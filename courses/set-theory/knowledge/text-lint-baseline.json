@@ -3,7 +3,7 @@
   "note": "文本公理门禁的存量欠账基线：键 = file+id+field+code；只许减不许增（新条目判红，已修条目没同步收紧也判红）。收紧用 `python3 courses/set-theory/knowledge/text_lint.py --update-baseline`。",
   "updated": "2026-11-28",
   "errors": 0,
-  "warnings": 116,
+  "warnings": 107,
   "entries": [
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
@@ -877,87 +877,6 @@
       "axiom": "X13",
       "level": "warning",
       "note": "选项中文 25 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.mulcomm-4",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.mulwdsnd-2",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.neg-lift-1",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.neg-lift-4",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.neg-lift-5",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.orderax-2",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.orderax-3",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.orderwd-3",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "II.1.orderwd-4",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
