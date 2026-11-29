@@ -54,6 +54,7 @@ import {
 } from '../lib/exercise-panel.mjs'
 import {
   NOTES_SCHEMA,
+  NOTES_VERSION,
   attachHistory,
   emptyBook,
   extractKnowledgeCards,
@@ -64,7 +65,7 @@ import {
   upsertKnowledgeCard,
 } from '../lib/class-notes.mjs'
 import { renderNotesHtml, renderNotesMarkdown } from '../lib/class-notes-view.mjs'
-import { allowedFigureFiles } from '../lib/class-notes-figures.mjs'
+import { NOTE_FIGURES, allowedFigureFiles, figuresForNote } from '../lib/class-notes-figures.mjs'
 
 const core = await loadQuizCore()
 const REPO = findRepoRoot()
@@ -1368,6 +1369,86 @@ function routeOf(host, routePath) {
   return route
 }
 
+/**
+ * A ledger written by the removed `plw/solution` class-notes implementation
+ * (the exact shape behind #158): note `image-elim` carries the old figure
+ * entry without a `file` field, an unmapped/retired card keeps a figure whose
+ * asset the route will never serve, and one note has no `figures` key at all.
+ */
+function legacyLedger() {
+  const note = (id, title, figures) => ({
+    id,
+    chapter: 'I.3',
+    title,
+    kicker: '',
+    oneLiner: '',
+    keyPoints: [],
+    definition: null,
+    questions: [],
+    mistakes: [],
+    ...(figures === undefined ? {} : { figures }),
+    sources: [],
+    tags: [],
+    firstSeenAt: '2026-11-27T01:00:00.000Z',
+    lastSeenAt: '2026-11-27T01:00:00.000Z',
+  })
+  return {
+    schema: 'soko.class-notes/1',
+    version: 1,
+    course: 'set-theory',
+    updatedAt: '2026-11-27T00:00:00.000Z',
+    notes: [
+      note('image-elim', '像的成员：构造与消去（mem_image_intro / mem_image_elim）', [{
+        id: 'image-elim-figure',
+        title: '像的成员与单调性',
+        alt: '像的成员刻画与 image_mono 图解',
+        src: '/sokonanoda-notes-asset?path=thm-tikz-image-mono.png',
+      }]),
+      note('retired-card', '已下线的卡片', [{
+        id: 'retired-figure',
+        title: '旧图',
+        alt: '',
+        src: '/sokonanoda-notes-asset?path=retired.png',
+      }]),
+      note('injective', '单射 · Injective'),
+    ],
+  }
+}
+
+function writeLegacyLedger(dataDir) {
+  fs.mkdirSync(path.join(dataDir, 'notes'), { recursive: true })
+  const file = path.join(dataDir, 'notes', 'set-theory.json')
+  fs.writeFileSync(file, JSON.stringify(legacyLedger(), null, 2) + '\n', 'utf8')
+  return file
+}
+
+test('class-notes figures: image-elim is mapped and every whitelisted file exists as a real PNG', () => {
+  /* #158 acceptance: the ledger note image-elim must get this exact asset back. */
+  const imageElim = figuresForNote('image-elim')
+  assert.equal(imageElim.length, 1, 'image-elim must be back in the figure whitelist')
+  assert.equal(imageElim[0].file, 'thm-tikz-image-mono.png')
+  assert.equal(imageElim[0].src, '/sokonanoda-notes-asset?path=thm-tikz-image-mono.png')
+  assert.equal(imageElim[0].title, '像的成员与单调性')
+  assert.equal(imageElim[0].alt, '像的成员刻画与 image_mono 图解')
+  assert.ok(allowedFigureFiles().has('thm-tikz-image-mono.png'))
+
+  /* Gate: every file the whitelist can serve must exist under the route's
+   * configured directory and be a real PNG. Deleting the PNG while keeping the
+   * mapping (the #158 root cause) fails here instead of 404-ing in the page. */
+  const settings = normalizeConfig({})
+  for (const [noteId, figures] of Object.entries(NOTE_FIGURES)) {
+    assert.ok(figures.length > 0, noteId + ' must map at least one figure')
+    for (const figure of figures) {
+      assert.equal(figure.file, path.basename(figure.file), noteId + ': `file` must be a basename')
+      assert.ok(/^[A-Za-z0-9._-]+\.png$/.test(figure.file), noteId + ': only PNG assets are allowed')
+      const file = path.join(settings.notesFiguresDir, figure.file)
+      assert.ok(fs.existsSync(file), 'whitelisted figure is missing on disk: ' + file)
+      const head = fs.readFileSync(file).subarray(0, 8)
+      assert.deepEqual([...head], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'not a PNG: ' + file)
+    }
+  }
+})
+
 test('class-notes: a seen knowledge card becomes one note with tags, points and a whitelisted figure', () => {
   const { card, payload } = cardPayload('injective')
   const extracted = extractKnowledgeCards(payload)
@@ -1460,6 +1541,35 @@ test('class-notes: readQuizHistory keeps a wrong attempt after a later correct r
   assert.equal(book.notes[0].mistakes[0].questionId, 'I.2.inj-1', 'the earlier wrong attempt stays in 易错')
 })
 
+test('class-notes: readLedger migrates stale/old-schema figures and heals the file', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-notes-migrate-'))
+  const file = writeLegacyLedger(dataDir)
+  const book = readLedger(file, 'set-theory', Date.parse('2026-11-29T00:00:00Z'))
+  const byId = Object.fromEntries(book.notes.map((note) => [note.id, note]))
+
+  assert.equal(book.version, NOTES_VERSION, 'a v1 ledger must be migrated to the current version')
+  assert.deepEqual(byId['image-elim'].figures, figuresForNote('image-elim'),
+    'the old figure entry must be rebuilt from the whitelist (file + src + title/alt)')
+  assert.equal(byId['image-elim'].figures[0].file, 'thm-tikz-image-mono.png')
+  assert.deepEqual(byId['retired-card'].figures, [],
+    'a figure the whitelist no longer serves must be dropped, never served as a dead link')
+  assert.deepEqual(byId['injective'].figures.map((figure) => figure.file), ['injective.png'],
+    'a mapped card gains its figure even when the v1 note had no figures key')
+
+  /* The on-disk ledger is healed atomically on read: another reader never
+   * keeps seeing the stale entry, and a second read is a no-op. */
+  const healed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  assert.equal(healed.version, NOTES_VERSION)
+  assert.equal(healed.updatedAt, '2026-11-29T00:00:00.000Z')
+  assert.ok(!JSON.stringify(healed).includes('retired.png'), 'the dead asset must not survive on disk')
+  assert.equal(healed.notes.find((note) => note.id === 'image-elim').figures[0].file,
+    'thm-tikz-image-mono.png')
+  const again = readLedger(file, 'set-theory', Date.parse('2026-11-30T00:00:00Z'))
+  assert.equal(again.updatedAt, '2026-11-29T00:00:00.000Z', 'an already-migrated ledger must not be rewritten')
+  assert.deepEqual(again.notes.find((note) => note.id === 'image-elim').figures,
+    figuresForNote('image-elim'))
+})
+
 test('class-notes: HTML and Markdown render ✓/×, why and the figure', () => {
   const { payload } = cardPayload('injective')
   const book = emptyBook('set-theory', Date.parse('2026-11-27T00:00:00Z'))
@@ -1540,6 +1650,44 @@ test('GET /sokonanoda-notes*: owner-only, read-only and whitelisted PNG assets',
     assert.equal(assetForbidden.status, 403)
     const assetPost = await callRouteUrl(assetRoute, '/sokonanoda-notes-asset?path=injective.png', OWNER, 'POST')
     assert.equal(assetPost.status, 405)
+  } finally {
+    await host.disposeAll()
+  }
+})
+
+test('GET /sokonanoda-notes*: every figure of a legacy ledger is served as image/png (#158)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-notes-legacy-routes-'))
+  writeLegacyLedger(dataDir)
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  try {
+    const response = await callRouteUrl(routeOf(host, '/sokonanoda-notes'), '/sokonanoda-notes', OWNER)
+    assert.equal(response.status, 200)
+    const book = JSON.parse(response.body).book
+    const figures = book.notes.flatMap((note) => note.figures || [])
+    assert.ok(figures.some((figure) => figure.file === 'thm-tikz-image-mono.png'),
+      'the served ledger must carry the migrated image-elim figure: ' + JSON.stringify(figures))
+
+    /* Every figure the page can render must come back 200 image/png — the
+     * assertion whose absence let the #158 dead link ship. */
+    const assetRoute = routeOf(host, '/sokonanoda-notes-asset')
+    for (const figure of figures) {
+      assert.ok(allowedFigureFiles().has(figure.file), 'served figure is not whitelisted: ' + figure.file)
+      const png = await callRouteUrl(assetRoute, figure.src, OWNER)
+      assert.equal(png.status, 200, 'figure must be served: ' + figure.src)
+      assert.equal(png.headers['content-type'], 'image/png')
+      assert.ok(Number(png.headers['content-length']) > 1000, 'real PNG bytes expected: ' + figure.src)
+    }
+    const imageMono = await callRouteUrl(assetRoute,
+      '/sokonanoda-notes-asset?path=thm-tikz-image-mono.png', OWNER)
+    assert.equal(imageMono.status, 200, '#158 acceptance: the figure path must no longer 404')
+    assert.equal(imageMono.headers['content-type'], 'image/png')
+
+    /* The iframe page renders the same migrated figure. */
+    const view = await callRouteUrl(routeOf(host, '/sokonanoda-notes-view'), '/sokonanoda-notes-view', OWNER)
+    assert.equal(view.status, 200)
+    assert.match(view.body, /\/sokonanoda-notes-asset\?path=thm-tikz-image-mono\.png/)
+    assert.ok(!view.body.includes('retired.png'), 'no dead figure may reach the page')
   } finally {
     await host.disposeAll()
   }

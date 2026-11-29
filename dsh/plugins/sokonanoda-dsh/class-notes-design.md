@@ -27,7 +27,7 @@
 ```json
 {
   "schema": "soko.class-notes/1",
-  "version": 1,
+  "version": 2,
   "course": "set-theory",
   "updatedAt": "2026-11-27T15:45:45.000Z",
   "notes": [{
@@ -54,6 +54,12 @@
 
 写入是**原子**的（临时文件 + rename），reader 永远看到完整账本。
 
+**读时迁移**（`NOTES_VERSION = 2`，2026-11-29 / #158）：`figures` 是派生字段，而账本
+只会被「再次见到的卡」刷新——不再出现的卡会永久保留旧条目。因此 `readLedger` 按当前
+`class-notes-figures.mjs` 白名单重建每个 note 的 `figures`（旧 schema 缺 `file` 的条目、
+以及白名单不再服务的文件一律丢弃/替换），并在有变化时把迁移结果原子回写磁盘。这样
+白名单是「页面能显示什么」的唯一真相：删图/改映射不会留下裂图。
+
 ## 3. 知识卡 → 笔记
 
 - 输入是 quiz service 的原始 chat-completions payload，取
@@ -64,6 +70,7 @@
 - `keyPoints` = `oneLiner` + 各 section 的 `list.items` / `paragraph.text`，去重、截断 12 条；
   表格不塞进要点（避免把复习页变成表格墙）。
 - 图解**只**来自 `lib/class-notes-figures.mjs` 的显式映射；没有映射就不显示图。
+  读账本时按同一份映射重建（见 §2「读时迁移」），旧条目不会把死链带进页面。
 
 ## 4. 题目 → 笔记
 
@@ -122,7 +129,8 @@ node dsh/plugins/sokonanoda-dsh/test/run.mjs
 
 ## 8. 已知限制
 
-- 图解只映射了少数卡片 id（`injective`、`set-ext`）；补图需要加 PNG 与一行映射。
+- 图解只映射了少数卡片 id（`injective`、`set-ext`、旧账本里的 `image-elim`）；补图需要
+  加 PNG 与一行映射，`test/host.test.mjs` 会断言白名单里的每个文件都存在且是 PNG。
 - 题目归属是 **tag 启发式**，不是 AI 自由总结；匹配不到就跳过，不硬塞。
 - 笔记按课程单文件（`<course>.json`）；多课程/多会话还没有独立账本。
 - 没有编辑、用户截图、导出接口（Markdown 路由可复制）。
