@@ -2,7 +2,7 @@
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
   "version": 36,
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -541,15 +541,15 @@
         "rel",
         "unfold"
       ],
-      "prompt": "`Rel α β` 是什么类型？",
+      "prompt": "下面哪个类型与 `Rel α β` 按定义相等？",
       "options": [
-        "`α → β → Prop`",
-        "`α → β`",
-        "`Prop`",
-        "`α × β`"
+        "α → β → Prop",
+        "α → β",
+        "Prop",
+        "α × β"
       ],
       "answer": 1,
-      "why": "关系 = 二元谓词：`Rel A B := A → B → Prop`（库里与 `A → B → Prop` 是定义等式）。",
+      "why": "关系就是二元谓词：`Rel A B := A → B → Prop`。`α → β` 是函数类型，`Prop` 是 `r a b` 的类型，`α × β` 是序对类型。",
       "source": "lib/Rel.sokonanoda:43",
       "difficulty": -1.5,
       "variants": [
@@ -570,15 +570,15 @@
         "rel",
         "apply"
       ],
-      "prompt": "已知 `r : Rel α β`、`a : α`、`b : β`，`r a b` 是什么类型？",
+      "prompt": "已知 `r : Rel α β`、`a : α`、`b : β`。`r a b` 是什么类型？",
       "options": [
-        "`Prop`",
-        "`β`",
-        "`α → β`",
-        "`Set β`"
+        "β",
+        "Prop",
+        "α → β",
+        "Set β"
       ],
-      "answer": 1,
-      "why": "吃两个元素后吐一个命题：`r a b : Prop`（「a 与 b 有关系 r」这件事本身）。",
+      "answer": 2,
+      "why": "吃两个元素后吐一个命题：`r a b : Prop`，即「`a` 与 `b` 有关系 `r`」这件事本身。`r a` 才是 `β → Prop`。",
       "source": "lib/Rel.sokonanoda:43",
       "difficulty": -1.5,
       "variants": [
@@ -845,16 +845,16 @@
         "function",
         "compose"
       ],
-      "prompt": "已知 `f : α → β`、`g : β → γ`，`g ∘ f` 展开后是什么函数？",
+      "prompt": "已知 `f : α → β`、`g : β → γ`。`g ∘ f` 展开成哪个函数？",
       "options": [
-        "展开后是函数 `fun x => g (f x)`，也就是先作用 f 再作用 g。",
-        "`fun x => f (g x)`",
-        "`fun x => g x`",
-        "`fun x => f x`"
+        "fun (x : α) => f (g x)",
+        "fun (x : α) => g (f x)",
+        "fun (x : β) => g x",
+        "fun (x : α) => f x"
       ],
-      "answer": 1,
-      "why": "记法 `g ∘ f` 先作用 f 再作用 g：`Function.comp g f = fun x => g (f x)`。",
-      "source": "lib/Fun.sokonanoda:64 + `Function.comp_apply`",
+      "answer": 2,
+      "why": "`Function.comp g f` 的定义体是 `fun (x : α) => g (f x)`：先 `f` 后 `g`。交换顺序写成 `f (g x)` 时类型就对不上，因为 `f` 的输入是 `α` 而不是 `γ`。",
+      "source": "lib/Fun.sokonanoda:64 · lib/Fun.sokonanoda:110",
       "difficulty": 0.0,
       "variants": [
         "I.2.inj-1",
@@ -969,16 +969,16 @@
         "function",
         "apply"
       ],
-      "prompt": "已知 `inj : Injective f` 和 `h : f a = f b`，要证 `a = b`，该用哪个表达式？",
+      "prompt": "已知 `inj : Function.Injective α β f`、`h : f a = f b`。要证 `a = b`，哪个证明项正确？",
       "options": [
-        "`inj a b h`",
-        "`h`",
-        "`Eq.refl`",
-        "`congrArg f h`"
+        "inj a b h",
+        "inj b a h",
+        "congrArg f h",
+        "Eq.refl"
       ],
       "answer": 1,
-      "why": "单射是把等式从输出层拉回输入层的工具：`inj a b : f a = f b → a = b`。",
-      "source": "lib/Fun.sokonanoda:78",
+      "why": "单射把输出等式拉回输入等式：`inj a b : f a = f b → a = b`。元素顺序要与等式两端一致；`inj b a h` 的类型是 `b = a`，`congrArg f h` 则向更外层再套一次 `f`。",
+      "source": "lib/Fun.sokonanoda:78 · lib/Fun.sokonanoda:113",
       "difficulty": 0.0,
       "variants": [
         "I.2.comp-1",
@@ -1032,16 +1032,16 @@
         "choice",
         "boundary"
       ],
-      "prompt": "「满射可裂」这一命题（`Surjective f → ∃ g, RightInverse g f`）在本课程里能证明吗？",
+      "prompt": "满射可裂 `Surjective f → ∃ g, RightInverse g f` 是课程边界。要补上它需要哪条本课没有的公理？",
       "options": [
-        "证不出来：它等价于选择公理，而本语言没有 Classical.choice",
-        "用 `Set.ext` 逐点展开就能把这个命题证出来。",
-        "由 `rfl` 直接就能得到这个命题。",
-        "由 `funext` 可以把这个命题推出来。"
+        "funext",
+        "Classical.choice",
+        "propext",
+        "Classical.em"
       ],
-      "answer": 1,
-      "why": "课程只立数据版逆（g 由调用者交出）；存在版需要选择公理，故意留作边界。",
-      "source": "units/I.2/unit07-functions.sokonanoda:63",
+      "answer": 2,
+      "why": "满射只保证每个 `y` 有原像，没有给出统一的挑选规则。要从 `∀ y, ∃ x` 一次选出函数 `g`，用的正是选择公理。`funext` 与 `propext` 是外延性，排中律也不足以产生选择函数。",
+      "source": "units/I.2/unit07-functions.sokonanoda:63 · lib/Fun.sokonanoda:49",
       "difficulty": 1.5,
       "variants": [
         "I.3.axiom-choice-1"
@@ -1060,16 +1060,16 @@
       "tags": [
         "product"
       ],
-      "prompt": "已知 `h : p ∈ s ×ˢ t`，要分别得到两个投影的成员证据，先把 `h` 展开成哪个命题？",
+      "prompt": "已知 `h : p ∈ s ×ˢ t`（`s : Set A`、`t : Set B`、`p : Prod A B`）。要取出第一个坐标的成员证据 `Prod.fst A B p ∈ s`，哪个证明项正确？",
       "options": [
-        "`Prod.fst p ∈ s ∧ Prod.snd p ∈ t`",
-        "`p = s`",
-        "`s ⊆ t`",
-        "`s ∩ t ≠ ∅`"
+        "And.left (Iff.mp (Set.mem_prod_iff A B s t p) h)",
+        "And.right (Iff.mp (Set.mem_prod_iff A B s t p) h)",
+        "And.left (Iff.mp (Set.mem_prod_iff A B t s p) h)",
+        "Iff.mp (Set.mem_prod_iff A B s t p) h"
       ],
       "answer": 1,
-      "why": "积集合的成员刻画：两个坐标各自满足（`Set.mem_prod_iff`）。",
-      "source": "lib/Prod.sokonanoda:88 `Set.mem_prod_iff`",
+      "why": "积的成员刻画把 `p ∈ s ×ˢ t` 变成两个坐标的合取。第一个坐标取左支，所以用 `And.left`。`And.right` 给的是第二个坐标，`Iff.mpr` 的方向与 `h` 相反。",
+      "source": "lib/Prod.sokonanoda:88 · lib/Prod.sokonanoda:74",
       "difficulty": 0.0,
       "variants": [],
       "prereq": [],
@@ -1595,16 +1595,16 @@
       "prereq": [
         "I.2.refl-1"
       ],
-      "prompt": "已知 `hr : Reflexive α r`，要得到 `r a a`，该用哪个表达式？",
+      "prompt": "已知 `hr : Reflexive α r`。要得到 `r a a`，哪个证明项正确？",
       "options": [
-        "`hr a a`",
-        "`hr`",
-        "`hr a`",
-        "`r a a`"
+        "hr a a",
+        "hr",
+        "hr a",
+        "r a a"
       ],
       "answer": 3,
-      "why": "`Reflexive α r` 展开是 `∀ (a : α), r a a`，把元素 `a` 喂进去就得到结论 `r a a`。",
-      "source": "lib/Order.sokonanoda:49 `Reflexive`",
+      "why": "`Reflexive α r` 展开是 `∀ (a : α), r a a`。把元素 `a` 喂进去就得到 `r a a`；多喂一个 `a` 就多给了参数。",
+      "source": "lib/Order.sokonanoda:49",
       "kps": [
         "kp.i2.rel.refl"
       ]
@@ -1747,16 +1747,16 @@
       "prereq": [
         "I.2.bij-1"
       ],
-      "prompt": "已知 `h : Bijective α β f`，要拆出满射那一半时该用哪个表达式？",
+      "prompt": "已知 `h : Function.Bijective α β f`。要取出满射那一半，哪个证明项正确？",
       "options": [
-        "`And.left h`",
-        "`And.right h`",
-        "`Or.inr h`",
-        "`Iff.mp h`"
+        "And.left h",
+        "Or.inr h",
+        "And.right h",
+        "Iff.mp h"
       ],
-      "answer": 2,
-      "why": "`Bijective` 是 `Injective ∧ Surjective`；左支是单射、右支是满射，`And.right` 取后者。",
-      "source": "lib/Fun.sokonanoda:123 `Function.bijective_def`",
+      "answer": 3,
+      "why": "`Bijective` 的定义是 `Injective ∧ Surjective`，右支才是满射。`And.left` 拿到的是单射那一半；`Or.inr` 与 `Iff.mp` 的形状都对不上。",
+      "source": "lib/Fun.sokonanoda:86 · lib/Fun.sokonanoda:123",
       "kps": [
         "kp.i2.fun.bij",
         "kp.i2.fun.surj"
@@ -2265,7 +2265,7 @@
         "order"
       ],
       "difficulty": 1.5,
-      "prompt": "为什么说“反对称”是“序”与“等价关系”的分水岭，能否各举一个例子说明？",
+      "prompt": "等价关系要求对称：`a ~ b` 时方向可以反。偏序要求反对称：两个方向都成立时只能相等。请各举一个例子，并说明两条性质在方向上的差别是什么？",
       "rubric": {
         "minScore": 0.7,
         "points": [
@@ -2277,7 +2277,7 @@
               "a = b",
               "相等"
             ],
-            "note": "反对称：两个方向都有 ⇒ a = b"
+            "note": "反对称：两个方向都成立 ⇒ a = b"
           },
           {
             "id": "p2",
@@ -2286,10 +2286,9 @@
               "对称",
               "等价",
               "同余",
-              "后一类",
-              "不可互换"
+              "方向可反"
             ],
-            "note": "等价关系用对称（方向可反）"
+            "note": "等价关系用对称（方向可以反过来）"
           },
           {
             "id": "p3",
@@ -2298,8 +2297,7 @@
               "≤",
               "⊆",
               "序",
-              "比较",
-              "大小"
+              "比较"
             ],
             "note": "序的例子：≤ / ⊆"
           },
@@ -2310,16 +2308,15 @@
               "=",
               "同余",
               "mod",
-              "同班",
               "等价关系"
             ],
             "note": "等价的例子"
           }
         ]
       },
-      "reference": "等价关系 = 自反+对称+传递（类内可互换、无先后）；偏序 = 自反+反对称+传递（有先后）。≤ 反对称；同余对称不反对称。",
-      "why": "把“对称”换成“反对称”，分类关系就变成比较关系。",
-      "source": "lib/Order.sokonanoda:57/61/76",
+      "reference": "等价关系 = 自反+对称+传递：类内可互换，方向可以反。偏序 = 自反+反对称+传递：两个方向都成立时只能相等，所以有先后。`≤`、`⊆` 反对称；同余（如 `≡ (mod 2)`）对称但不反对称。",
+      "why": "把「对称」换成「反对称」，分类关系就变成比较关系。`⊆` 两个方向都成立时两个集合相等，所以它是序；同余方向可反却不推出相等，所以它是等价关系。",
+      "source": "lib/Order.sokonanoda:57 · lib/Order.sokonanoda:61 · lib/Order.sokonanoda:76",
       "variants": [],
       "prereq": [],
       "kps": [
@@ -2339,7 +2336,7 @@
         "strict-order"
       ],
       "difficulty": 0,
-      "prompt": "严格序为什么不需要“反对称”这一条？",
+      "prompt": "严格序只有「非自反 + 传递」两条，为什么有了这两条就不必再写反对称？",
       "rubric": {
         "minScore": 0.6,
         "points": [
@@ -2352,7 +2349,7 @@
               "a < a",
               "不可比"
             ],
-            "note": "非自反：∀a, ¬(r a a)"
+            "note": "非自反：∀ a, ¬(r a a)"
           },
           {
             "id": "p2",
@@ -2360,15 +2357,16 @@
             "any": [
               "传递",
               "推",
-              "矛盾"
+              "矛盾",
+              "a < a"
             ],
             "note": "若有 a<b 且 b<a，传递得 a<a，与非自反矛盾"
           }
         ]
       },
-      "reference": "严格序只有“非自反 + 传递”；若同时 a < b 与 b < a，传递性给 a < a，与非自反矛盾。",
-      "why": "非自反+传递已排除双向比较，所以不需要单独写反对称。",
-      "source": "lib/Order.sokonanoda:53/65/80",
+      "reference": "严格序 = 非自反 + 传递。若同时有 `a < b` 与 `b < a`，传递性给出 `a < a`，与非自反冲突；所以反对称自动成立。",
+      "why": "非自反排除 `a < a`，传递把双向比较折成自环。两项合起来已经蕴含反对称，不必单列。",
+      "source": "lib/Order.sokonanoda:53 · lib/Order.sokonanoda:65 · lib/Order.sokonanoda:80",
       "variants": [],
       "prereq": [],
       "kps": [
@@ -3821,16 +3819,16 @@
       "prereq": [
         "I.2.comp-1"
       ],
-      "prompt": "`demo_graph_single_valued` 说明：把函数 `f : α → β` 看成关系时，它满足哪条性质？",
+      "prompt": "把函数 `f : α → β` 看成关系 `fun (x : α) (y : β) => f x = y`。`demo_graph_single_valued` 证明的是哪个命题？",
       "options": [
-        "对称性：`f x = y` 推出 `f y = x`",
-        "传递性：`f x = y` 与 `f y = z` 推出 `f x = z`",
-        "自反性：`f x = x` 对每个 `x` 都成立。",
-        "单值性：`f x = y` 与 `f x = z` 推出 `y = z`"
+        "∀ (x : α) (y : β) (z : β), f x = y → f x = z → y = z",
+        "∀ (x : α) (y : β), f x = y → f y = x",
+        "∀ (x : α), f x = x",
+        "∀ (x : α) (y : β) (z : β), f x = y → f y = z → f x = z"
       ],
-      "answer": 4,
-      "why": "同一个输入只有一个输出：两条 `f x = …` 的等式经 `Eq.symm`/`Eq.trans` 直接接出 `y = z`（演示的证明就是 `Eq.trans (Eq.symm hxy) hxz`）。",
-      "source": "units/I.2/unit07-functions.sokonanoda:81",
+      "answer": 1,
+      "why": "单值性：同一个输入 `x` 的两个输出 `y`、`z` 必须相等。证明就是把 `f x = y` 经 `Eq.symm` 反转，再与 `f x = z` 用 `Eq.trans` 相连。对称、自反、传递都不是函数图必然具备的性质。",
+      "source": "units/I.2/unit07-functions.sokonanoda:81 · lib/Rel.sokonanoda:43",
       "kps": [
         "kp.i2.fun"
       ]
@@ -3853,16 +3851,16 @@
       "prereq": [
         "I.2.comp-1"
       ],
-      "prompt": "课程把函数写成类型 `α → β`，而不是「满足单值性的序对集合」，直接好处是什么？",
+      "prompt": "已知 `hxy : f x = y`、`hxz : f x = z`。要证关系 `fun (x : α) (y : β) => f x = y` 的单值性，`intro x y z hxy hxz` 之后，哪个证明项是正确的收尾？",
       "options": [
-        "可以直接用 `funext` 证明两个函数相等。",
-        "函数从此不能再与关系互相转换。",
-        "类型层直接保证全域与单值：每个 `x : α` 恰好有一个 `f x : β`，复合与应用都是语言原语",
-        "`α → β` 与 `Rel α β` 会变成同一个类型。"
+        "Eq.trans hxy hxz",
+        "Eq.symm hxy",
+        "Eq.trans (Eq.symm hxy) hxz",
+        "congrArg f hxy"
       ],
       "answer": 3,
-      "why": "`Rel α β` 是任意二元谓词（`A → B → Prop`），对全域/单值都没有约束；写成类型 `α → β` 时这两条由类型系统直接给出，不需要额外条件。",
-      "source": "lib/Rel.sokonanoda:43 + units/I.2/unit07-functions.sokonanoda:81",
+      "why": "`hxy : f x = y` 经 `Eq.symm` 得到 `y = f x`，再与 `hxz : f x = z` 用 `Eq.trans` 接成 `y = z`。直接 `Eq.trans hxy hxz` 的两端对不上；`congrArg f` 又向更外层套了一次 `f`。",
+      "source": "units/I.2/unit07-functions.sokonanoda:81 · units/I.2/unit07-functions.sokonanoda:84",
       "kps": [
         "kp.i2.fun"
       ]
@@ -3917,15 +3915,15 @@
       "prereq": [
         "I.2.inv-2"
       ],
-      "prompt": "为什么「左逆 ⇒ 单射」（`leftInverse_injective`）？",
+      "prompt": "已知 `h : Function.LeftInverse α β g f`（即 `∀ (x : α), g (f x) = x`）、`hxy : f x = f y`。要证 `x = y`，哪个证明项正确？",
       "options": [
-        "设 `h : ∀ (x : α), g (f x) = x`；若 `f x = f y`，把等式送进 `g` 得 `g (f x) = g (f y)`，再用 `h` 把两端算回 `x`、`y`",
-        "因为左逆 `g` 本身就是一个单射。",
-        "因为 `f` 的像里元素互不相同。",
-        "要先用选择公理从 `g` 里取出原像。"
+        "Eq.trans (h x) (Eq.trans (congrArg g hxy) (Eq.symm (h y)))",
+        "Eq.trans (Eq.symm (h x)) (Eq.trans (congrArg f hxy) (h y))",
+        "congrArg g hxy",
+        "Eq.trans (Eq.symm (h x)) (Eq.trans (congrArg g hxy) (h y))"
       ],
-      "answer": 1,
-      "why": "单射要 `f x = f y → x = y`：`congrArg g` 把等式抬到 `g` 层；左逆律 `g (f x) = x`、`g (f y) = y` 再把两端算回去，`Eq.trans`/`Eq.symm` 串联。",
+      "answer": 4,
+      "why": "左逆律给 `g (f x) = x` 与 `g (f y) = y`。把 `hxy` 沿 `g` 应用一次得到 `g (f x) = g (f y)`，再从两端把 `g` 算回去。方向和左端的 `Eq.symm` 缺一个就连不起来。",
       "source": "units/I.2/unit07-functions.sokonanoda:137",
       "kps": [
         "kp.i2.fun.inverse"
@@ -3979,16 +3977,16 @@
       "prereq": [
         "I.2.surj-2"
       ],
-      "prompt": "已知 `h : ∃ (x : α), p x`，要证 `Q`，该怎么做？",
+      "prompt": "已知 `h : ∃ (x : α), p x`，要证 `Q`。用 `Exists.elim` 消去它时，交给它的函数类型应是哪个？",
       "options": [
-        "用 `Exists.intro` 交出一个证人即可。",
-        "直接 `exact h`，因为 `h` 的类型就是 `Q`",
-        "用 `Exists.elim h (fun (x : α) (hx : p x) => …)`：对**任意**见证 `x` 与它的证据都要能证出 `Q`",
-        "对 `h` 用 `And.left` 把 `x` 取出来。"
+        "(x : α) → Q → p x",
+        "(x : α) → p x → Q",
+        "(x : α) → Q",
+        "Q → (x : α) → p x"
       ],
-      "answer": 3,
-      "why": "消去 `∃` 要证「结论与证人无关」：`Exists.elim` 把证人 `x` 与 `hx : p x` 交给你的函数，函数返回的 `Q` 不能依赖 `x`（本语言 `Exists.rec` 的 motive 只在 `Prop`）。",
-      "source": "lib/Exists.sokonanoda:95",
+      "answer": 2,
+      "why": "消去存在式要交给它一个函数：收下证人 `x` 与证据 `p x`，产出结论 `Q`。结论 `Q` 不许提到 `x`，所以返回类型是固定的 `Q`；多收或少收一个参数都配不上签名。",
+      "source": "lib/Exists.sokonanoda:95 · lib/Exists.sokonanoda:85",
       "kps": [
         "kp.i2.logic"
       ]
@@ -4045,15 +4043,15 @@
       "prereq": [
         "I.2.antisymm-1"
       ],
-      "prompt": "已知 `h : Antisymmetric α r`、`hab : r a b`、`hba : r b a`，要得到 `a = b`，该用哪个表达式？",
+      "prompt": "已知 `h : Antisymmetric α r`、`hab : r a b`、`hba : r b a`。要得到 `a = b`，哪个证明项正确？",
       "options": [
-        "`h a b hab hba`",
-        "`h a b hba hab`",
-        "`h hab hba`",
-        "`hba`"
+        "h a b hab hba",
+        "h a b hba hab",
+        "h hab hba",
+        "hba"
       ],
       "answer": 1,
-      "why": "`Antisymmetric α r` 展开是 `∀ a b, r a b → r b a → a = b`：先喂两个元素，再按顺序喂两个方向的证据。",
+      "why": "`Antisymmetric α r` 展开是 `∀ (a b : α), r a b → r b a → a = b`。先喂两个元素，再按「先 `r a b`、后 `r b a`」喂证据。两个方向反了就配不上参数类型。",
       "source": "lib/Order.sokonanoda:61",
       "kps": [
         "kp.i2.rel.antisymm"
@@ -4139,16 +4137,16 @@
       "prereq": [
         "I.2.rel-1"
       ],
-      "prompt": "关系复合的结合律 `r • (s • t) = (r • s) • t` 为什么不能只靠 `rfl`，而要用 `Rel.ext`？",
+      "prompt": "用 `Rel.ext` 把 `r • (s • t) = (r • s) • t` 化归成逐点命题后，固定 `a`、`d`，要证的 `↔` 是下面哪一个？",
       "options": [
-        "因为 `rfl` 只能证 `=` 的自反性，对任何等式都不够",
-        "两边展开后都是「∃ 两个证人」但**证人的出现顺序**不同（先 b 后 c vs 先 c 后 b），不是同一个 λ；只能逐对 `(a, d)` 证 `↔`，再用 `Rel.ext` 升成关系相等",
-        "因为复合不可结合，这个命题其实是假的。",
-        "因为 `Rel.ext` 能直接算出 `∃` 的证人。"
+        "(∀ (b : B), r a b ∧ (∃ (c : C), s b c ∧ t c d)) ↔ (∃ (c : C), (∃ (b : B), r a b ∧ s b c) ∧ t c d)",
+        "(∃ (b : B), r a b ∧ (∃ (c : C), s b c ∧ t c d)) ↔ (∃ (c : C), (∃ (b : B), r a b ∧ s b c) ∨ t c d)",
+        "(∃ (b : B), r a b ∧ (∃ (c : C), s b c ∧ t c d)) ↔ (∃ (c : C), (∃ (b : B), r a b ∧ s b c) ∧ t c d)",
+        "(∃ (b : B), r a b ∧ (∃ (c : C), s b c ∧ t c d)) ↔ (∀ (c : C), (∃ (b : B), r a b ∧ s b c) ∧ t c d)"
       ],
-      "answer": 2,
-      "why": "`(r • (s • t)) a d` 是 `∃ b, r a b ∧ (∃ c, s b c ∧ t c d)`，右边是 `∃ c, (∃ b, r a b ∧ s b c) ∧ t c d`；交换证人顺序不是定义等式，要逐对 `↔` + `Rel.ext`。",
-      "source": "lib/Rel.sokonanoda:78 + units/I.2/unit06-relations.sokonanoda:98",
+      "answer": 3,
+      "why": "`Rel.ext` 把关系等式化归成逐点 `↔`。展开复合后左边是「先 `b` 后 `c`」的嵌套存在，右边把两个证人的出场顺序换掉。两层存在式只能同 `∃`、同合取地逐点比较。",
+      "source": "lib/Rel.sokonanoda:78 · units/I.2/unit06-relations.sokonanoda:98",
       "kps": [
         "kp.i2.rel.comp"
       ]
@@ -4171,16 +4169,16 @@
       "prereq": [
         "I.2.inv-2"
       ],
-      "prompt": "本课把「互逆」写成数据版定义：`Function.Inverse α β f g` 展开后是什么形式的合取？",
+      "prompt": "本课的 `Function.Inverse α β f g` 是数据版互逆。它展开后是哪个合取？",
       "options": [
-        "`Function.LeftInverse α β g f ∧ Function.RightInverse α β g f`",
-        "`Function.LeftInverse α β g f ∨ Function.RightInverse α β g f`",
-        "`Function.Injective α β f`",
-        "`f = g`"
+        "Function.LeftInverse α β g f ∨ Function.RightInverse α β g f",
+        "Function.Injective α β f",
+        "f = g",
+        "Function.LeftInverse α β g f ∧ Function.RightInverse α β g f"
       ],
-      "answer": 1,
-      "why": "双边逆 = 左逆 ∧ 右逆；注意 `Inverse` 是**数据版**：`g` 是参数，不是被存在量词选出来的。",
-      "source": "lib/Fun.sokonanoda:101",
+      "answer": 4,
+      "why": "`Inverse f g` 展开成「左逆 ∧ 右逆」，注意逆函数 `g` 在前、原函数 `f` 在后。这里 `g` 是调用者交进来的参数，不是存在量词选出来的。",
+      "source": "lib/Fun.sokonanoda:101 · lib/Fun.sokonanoda:92",
       "kps": [
         "kp.i2.fun.inverse"
       ]
@@ -4235,16 +4233,16 @@
       "prereq": [
         "I.2.comp-2"
       ],
-      "prompt": "为什么 `h ∘ (g ∘ f) = (h ∘ g) ∘ f` 用 `Eq.refl` 就能证？",
+      "prompt": "要证 `h ∘ (g ∘ f) = (h ∘ g) ∘ f`，两边按定义展开后是同一个 λ。这个 λ 体是哪个？",
       "options": [
-        "因为函数相等总是定义上的等式。",
-        "因为 `f`、`g`、`h` 都是单射。",
-        "复合只是 λ 的包装；两边按定义展开（delta/beta）后是同一个项 `fun (x : α) => h (g (f x))`，不需要 `funext`",
-        "因为 `funext` 在本课中可用。"
+        "fun (x : α) => f (g (h x))",
+        "fun (x : δ) => h (g (f x))",
+        "fun (x : α) => g (h (f x))",
+        "fun (x : α) => h (g (f x))"
       ],
-      "answer": 3,
-      "why": "`Function.comp` 的定义体是 `fun x => g (f x)`，所以三重复合的两边都归约到同一个 λ；本课没有 `funext`，函数等式只能这样靠定义展开证（`comp_assoc` 的证明就是 `@Eq.refl`）。",
-      "source": "units/I.2/unit07-functions.sokonanoda:107",
+      "answer": 4,
+      "why": "`g ∘ f` 展开为 `fun x => g (f x)`，两边再套 `h` 后 λ 体都是 `h (g (f x))`。本课没有 `funext`，函数等式只能靠这种定义上的同一来证。",
+      "source": "units/I.2/unit07-functions.sokonanoda:107 · lib/Fun.sokonanoda:64",
       "kps": [
         "kp.i2.fun.comp"
       ]
@@ -4299,16 +4297,16 @@
       "prereq": [
         "I.2.linear-1"
       ],
-      "prompt": "为什么全序的「全」性质不需要写成 `r a b ∨ r b a ∨ a = b`？",
+      "prompt": "全序的 `Total α r` 定义是 `∀ (a b : α), r a b ∨ r b a`，没有单独的 `a = b` 支。已知 `e : a = b`。要在 `a = b` 时得到 `r a b`，应先取哪条现成命题沿 `e` 改写？",
       "options": [
-        "偏序自带自反，`a = b` 时 `r a a` 已成立，所以 `a = b` 那一支是多余的。",
-        "因为 `a = b` 永远不成立。",
-        "因为 `∨` 只能容纳两支。",
-        "因为反对称会把 `a = b` 变成 `a ≠ b`。"
+        "r b a",
+        "¬ (r a a)",
+        "r a a",
+        "a ≠ b"
       ],
-      "answer": 1,
-      "why": "`IsLinearOrder = IsPartialOrder ∧ Total`，偏序含 `Reflexive`；`a = b` 时把 `r a a` 代进去就落在 `r a b`/`r b a` 上。",
-      "source": "lib/Order.sokonanoda:70 + 84",
+      "answer": 3,
+      "why": "`IsLinearOrder = IsPartialOrder ∧ Total`，偏序含自反，所以先有 `r a a`。把 `r a a` 沿 `e` 改写成 `r a b`，就落到 `Total` 的左支。",
+      "source": "lib/Order.sokonanoda:70 · lib/Order.sokonanoda:76 · lib/Order.sokonanoda:84",
       "kps": [
         "kp.i2.order.linear"
       ]
@@ -4330,16 +4328,16 @@
       "prereq": [
         "I.2.partial-1"
       ],
-      "prompt": "`⊆` 是哪种序的样板？",
+      "prompt": "「两个集合互相包含就会相等」体现 `IsPartialOrder` 的哪条性质？",
       "options": [
-        "它是严格序的样板，而严格序要求非自反与传递。",
-        "它是全序的样板，而全序要求偏序再加上全。",
-        "它是等价关系的样板，而等价关系要求自反、对称与传递。",
-        "它是偏序的样板，而偏序要求自反、反对称与传递。"
+        "Reflexive (Set α) (fun (A B : Set α) => A ⊆ B)",
+        "Antisymmetric (Set α) (fun (A B : Set α) => A ⊆ B)",
+        "Transitive (Set α) (fun (A B : Set α) => A ⊆ B)",
+        "strictOrder_irrefl (Set α) (fun (A B : Set α) => A ⊆ B) (fun (A : Set α) => A ⊆ A)"
       ],
-      "answer": 4,
-      "why": "`⊆` 自反、反对称（互相包含 ⇒ 相等）、传递，正是偏序的样板；`<` 才是严格序的样板。",
-      "source": "lib/Order.sokonanoda:76",
+      "answer": 2,
+      "why": "「两个方向都成立 ⇒ 相等」正是反对称的定义。自反只给 `A ⊆ A`，传递只做三段接力，都推不出相等。`⊆` 因此是偏序的样板。",
+      "source": "lib/Order.sokonanoda:61 · lib/Order.sokonanoda:76",
       "kps": [
         "kp.i2.order.partial"
       ]
@@ -4394,16 +4392,16 @@
       "prereq": [
         "I.2.strict-1"
       ],
-      "prompt": "`strictOf α r a b` 等价于哪个命题？",
+      "prompt": "`strictOf α r a b` 展开后是哪个命题？",
       "options": [
-        "`r a b ∨ a = b`",
-        "`r a b ∧ a ≠ b`",
-        "`r a b → a = b`",
-        "`¬ (r a b)`"
+        "r a b ∨ a = b",
+        "r a b → a = b",
+        "r a b ∧ a ≠ b",
+        "¬ (r a b)"
       ],
-      "answer": 2,
-      "why": "`strictOf r := fun a b => r a b ∧ a ≠ b`；`nonstrictOf` 是对偶方向：`r a b ∨ a = b`。",
-      "source": "lib/Order.sokonanoda:242",
+      "answer": 3,
+      "why": "`strictOf r` 把非严格序「相等那一份」切掉，定义体是 `r a b ∧ a ≠ b`。`r a b ∨ a = b` 是对偶方向的 `nonstrictOf`；箭头与否定都不是它的形状。",
+      "source": "lib/Order.sokonanoda:242 · lib/Order.sokonanoda:117",
       "kps": [
         "kp.i2.order.strict"
       ]
@@ -4456,16 +4454,16 @@
       "prereq": [
         "I.2.prod-1"
       ],
-      "prompt": "证明 `(a, b) = (a', b') → a = a' ∧ b = b'` 的关键是什么？",
+      "prompt": "已知 `h : @prod_mk A B a b = @prod_mk A B a1 b1`。要证第一个分量 `a = a1`，下面哪个证明项正确？",
       "options": [
-        "对等式的两边分别用 `And.left` 与 `And.right`。",
-        "对 `a` 与 `b` 各做一次 `rfl` 就够了。",
-        "用 `Prod.eta` 把两个序对都拆成投影。",
-        "把等式沿 `Prod.fst` / `Prod.snd` 搬运（`congrArg`），再用 `Prod.fst_mk` / `Prod.snd_mk` 算掉投影"
+        "Eq.trans (Eq.symm (Prod.snd_mk A B a b)) (Eq.trans (congrArg (Prod.snd A B) h) (Prod.snd_mk A B a1 b1))",
+        "Eq.trans (Eq.symm (Prod.fst_mk A B a b)) (Eq.trans (congrArg (Prod.fst A B) h) (Prod.fst_mk A B a1 b1))",
+        "Eq.symm (Prod.fst_mk A B a b)",
+        "Eq.trans (Prod.fst_mk A B a b) (Eq.symm (Prod.fst_mk A B a1 b1))"
       ],
-      "answer": 4,
-      "why": "等式沿函数搬运保持相等：`fst` 把 `(a,b)=(a',b')` 变成 `a = fst (a',b') = a'`；`snd` 同理——`prod_mk_inj` 就是这么证的。",
-      "source": "units/I.2/unit05-pairs-products.sokonanoda:85",
+      "answer": 2,
+      "why": "先把 `h` 沿 `Prod.fst` 抬成投影的等式。左端用 `Eq.symm (Prod.fst_mk …)` 把 `a` 换成投影，右端用 `Prod.fst_mk` 算回 `a1`。顺序或方向写反，`Eq.trans` 两端就对不上。",
+      "source": "units/I.2/unit05-pairs-products.sokonanoda:85 · lib/Prod.sokonanoda:59",
       "kps": [
         "kp.i2.pair"
       ]
@@ -4519,16 +4517,16 @@
       "prereq": [
         "I.2.prod-1"
       ],
-      "prompt": "为什么积对并分配：`s ×ˢ (t ∪ u) = (s ×ˢ t) ∪ (s ×ˢ u)`？",
+      "prompt": "已知 `h : p ∈ s ×ˢ (t ∪ u)`，展开后 `h1 : Prod.fst A B p ∈ s`、`h2 : Prod.snd A B p ∈ t ∪ u`；设 `h2t : Prod.snd A B p ∈ t`。要证 `p ∈ (s ×ˢ t) ∪ (s ×ˢ u)` 的左支，哪个证明项正确？",
       "options": [
-        "因为 `×ˢ` 对 `∪` 可交换：`s ×ˢ (t ∪ u) = (t ∪ u) ×ˢ s`",
-        "逐点：`p ∈ s ×ˢ (t ∪ u) ↔ fst p ∈ s ∧ snd p ∈ t ∪ u`；把 `snd p ∈ t ∪ u` 拆成析取后，用合取对析取的分配把 `∧` 分进两支，反方向再按两支分别装回",
-        "因为 `t ∪ u` 的元素个数等于 `t` 与 `u` 的个数之和。",
-        "因为积集合的成员是一个合取，而合取永远满足分配律"
+        "Or.inr (Iff.mpr (Set.mem_prod_iff A B s t p) (And.intro h1 h2t))",
+        "Or.inl (And.intro h1 h2)",
+        "Or.inl (Iff.mpr (Set.mem_prod_iff A B t s p) (And.intro h1 h2t))",
+        "Or.inl (Iff.mpr (Set.mem_prod_iff A B s t p) (And.intro h1 h2t))"
       ],
-      "answer": 2,
-      "why": "积的成员刻画是 `fst ∈ s ∧ snd ∈ …`；`snd p ∈ t ∪ u` 用 `Set.mem_union` 拆成析取，再在合取里分情况（`mem_prod_union_iff`）。",
-      "source": "units/I.2/unit75-prod-distrib.sokonanoda:72",
+      "answer": 4,
+      "why": "目标左支是 `p ∈ s ×ˢ t`，由两个坐标的合取经 `Set.mem_prod_iff` 回装。`Or.inr` 要的是右边那张积集；`h2` 还是并集成员，不能直接当坐标证据。",
+      "source": "units/I.2/unit75-prod-distrib.sokonanoda:72 · lib/Prod.sokonanoda:88",
       "kps": [
         "kp.i2.prod"
       ]
@@ -4680,15 +4678,15 @@
       "prereq": [
         "I.2.inj-2"
       ],
-      "prompt": "已知 `h : Injective f` 和 `hne : x ≠ y`，要证 `f x ≠ f y`，该怎么做？",
+      "prompt": "已知 `h : Function.Injective α β f`、`hne : x ≠ y`。要证 `f x ≠ f y`，第一步应引入哪个假设？",
       "options": [
-        "反设 `f x = f y`，由单射得 `x = y`，与 `hne` 矛盾",
-        "直接 `exact hne` 就可以收尾。",
-        "对 `hne` 用 `congrArg f` 处理这个目标。",
-        "用 `h` 把 `f x ≠ f y` 直接变成 `x ≠ y`。"
+        "x = y",
+        "f x ≠ f y",
+        "f x = f y",
+        "x ≠ y"
       ],
-      "answer": 1,
-      "why": "单射是「输出相等 ⇒ 输入相等」；要证两个输出不相等，就假设它们相等、用单射拉回输入层，再与输入不等矛盾（单射的逆否用法）。",
+      "answer": 3,
+      "why": "要证 `≠` 就先假设两个输出相等。`intro hEq` 之后用单射 `h x y hEq` 得到 `x = y`，与 `hne` 冲突。假设输入相等或直接假设目标都推不下去。",
       "source": "lib/Fun.sokonanoda:78",
       "kps": [
         "kp.i2.fun.inj"
@@ -4712,15 +4710,15 @@
       "prereq": [
         "I.2.rel-3"
       ],
-      "prompt": "`Rel.ext` 把「逐点等价」升级成「关系相等」，整体是什么形式的命题？",
+      "prompt": "`Rel.ext` 把逐点等价升级成关系相等。它的整体形式是哪个？",
       "options": [
-        "`r = s → ∀ (a : A) (b : B), r a b`",
-        "`(∀ (a : A), r a a) → r = s`",
-        "`r a b → s a b`",
-        "`(∀ (a : A) (b : B), r a b ↔ s a b) → r = s`"
+        "r = s → ∀ (a : A) (b : B), r a b",
+        "(∀ (a : A), r a a) → r = s",
+        "r a b → s a b",
+        "(∀ (a : A) (b : B), r a b ↔ s a b) → r = s"
       ],
       "answer": 4,
-      "why": "与 `Set.ext` 同族：把「逐点 `↔`」升级成「关系相等」；本课只有这两条外延性公理（`Rel.ext` 与 `Set.ext`）。",
+      "why": "与 `Set.ext` 同族：先证逐点的 `↔`，再升成 `r = s`。箭头方向反了就变成「相等推逐点」，那是另一件（更容易的）事。",
       "source": "lib/Rel.sokonanoda:78",
       "kps": [
         "kp.i2.rel"
@@ -4808,16 +4806,16 @@
       "prereq": [
         "I.2.comp-1"
       ],
-      "prompt": "为什么「函数复合 `g ∘ f`」与「关系复合 `r • s`」的写法不同？",
+      "prompt": "把 `f : α → β`、`g : β → γ` 看成关系 `fun (x : α) (y : β) => f x = y` 与 `fun (y : β) (z : γ) => g y = z`。关系复合 `(fun x y => f x = y) • (fun y z => g y = z)` 在 `x`、`z` 上展开成哪个命题？",
       "options": [
-        "函数复合直接套用（每个输入唯一输出，`fun x => g (f x)`）；关系复合要存在量化（`∃` 中间点，因为关系可能多值或缺值）",
-        "两者完全一样，`•` 只是 `∘` 的别名。",
-        "函数复合需要选择公理，而关系复合不需要。",
-        "关系复合不可结合，所以两者写法不同。"
+        "∃ (x : α), f x = y ∧ g y = z",
+        "∃ (y : β), f x = y ∧ g y = z",
+        "∀ (y : β), f x = y ∧ g y = z",
+        "∃ (y : β), f x = y ∨ g y = z"
       ],
-      "answer": 1,
-      "why": "`Function.comp` 的定义体是 `fun x => g (f x)`（应用即定义等式）；`Rel.comp r s` 的定义体是 `fun a c => ∃ b, r a b ∧ s b c`——单值性让函数复合不必写出 `∃`。",
-      "source": "lib/Fun.sokonanoda:64 + lib/Rel.sokonanoda:64",
+      "answer": 2,
+      "why": "关系复合展开是存在中间点加两个合取支：先 `f x = y`、再 `g y = z`。函数每个输入只有一个值，所以函数复合把这条存在式收成直接应用 `g (f x)`；合取换成析取或全称都不是复合。",
+      "source": "lib/Rel.sokonanoda:64 · lib/Fun.sokonanoda:64",
       "kps": [
         "kp.i2.fun"
       ],
@@ -4841,16 +4839,16 @@
       "prereq": [
         "I.2.inv-2"
       ],
-      "prompt": "`surjective_of_rightInverse` 说明若 `g` 是 `f` 的右逆则 `f` 是满射；在这个结论下，给 `y : β` 时应该取什么作为原像？",
+      "prompt": "`surjective_of_rightInverse` 里 `h : Function.RightInverse α β g f`。对任意 `y : β`，满射要求的原像与证据分别是哪个证明项？",
       "options": [
-        "取 `f y` 作原像，证据是 `Eq.refl`。",
-        "任取一个 `x : α` 作原像即可。",
-        "取 `y` 自己作原像即可。",
-        "取 `g y` 作原像，证据是右逆律 `f (g y) = y`。"
+        "Exists.intro (g y) (h y)",
+        "Exists.intro y (h y)",
+        "Exists.intro (f y) (Eq.refl (f y))",
+        "Exists.intro (g y) (Eq.refl y)"
       ],
-      "answer": 4,
-      "why": "右逆律 `h y : f (g y) = y` 正好就是「`g y` 被送到 `y`」的证据，所以 `Exists.intro (g y) (h y)` 直接给出满射。",
-      "source": "units/I.2/unit07-functions.sokonanoda:145",
+      "answer": 1,
+      "why": "右逆律 `h y : f (g y) = y` 正好是「`g y` 被送到 `y`」的证据。证人取 `g y`、证据取 `h y`；证人取 `y` 或 `f y` 都过不了类型检查。",
+      "source": "units/I.2/unit07-functions.sokonanoda:145 · lib/Fun.sokonanoda:96",
       "kps": [
         "kp.i2.fun.inverse"
       ]
@@ -4875,14 +4873,14 @@
       ],
       "prompt": "`swap_exists_forall` 说明量词换序的哪个方向恒真？",
       "options": [
-        "`(∀ (x : α), ∃ (y : β), P x y) → ∃ (y : β), ∀ (x : α), P x y`",
-        "量词换序的两个方向都恒真。",
-        "`(∃ (y : β), ∀ (x : α), P x y) → ∀ (x : α), ∃ (y : β), P x y`",
-        "量词换序的两个方向都不恒真。"
+        "(∀ (x : α), ∃ (y : β), P x y) → ∃ (y : β), ∀ (x : α), P x y",
+        "(∀ (x : α), ∃ (y : β), P x y) ↔ ∃ (y : β), ∀ (x : α), P x y",
+        "(∃ (y : β), ∀ (x : α), P x y) → ∃ (x : α), ∀ (y : β), P x y",
+        "(∃ (y : β), ∀ (x : α), P x y) → ∀ (x : α), ∃ (y : β), P x y"
       ],
-      "answer": 3,
-      "why": "同一个证人 `y` 若对所有 `x` 都合用，当然可以换成逐点取它；反方向不成立（`swap_converse_false` 用 `Set Nat` 上的反例给出）。",
-      "source": "units/I.2/unit07-functions.sokonanoda:194",
+      "answer": 4,
+      "why": "同一个证人 `y` 若对所有 `x` 都合用，逐个 `x` 取同一个 `y` 就得到 `∀ x, ∃ y`。反方向要求一个统一的 `y`，各 `x` 之间可能对不上。",
+      "source": "units/I.2/unit07-functions.sokonanoda:194 · units/I.2/unit07-functions.sokonanoda:213",
       "kps": [
         "kp.i2.logic"
       ]
@@ -4905,16 +4903,16 @@
       "prereq": [
         "I.2.partial-2"
       ],
-      "prompt": "已知 `h : IsPartialOrder α r`、`hab : r a b`、`hba : r b a`，要得到 `a = b`，用库里哪个引理？",
+      "prompt": "已知 `h : IsPartialOrder α r`、`hab : r a b`、`hba : r b a`。要得到 `a = b`，用库里哪个引理？",
       "options": [
-        "`partialOrder_refl α r h a`",
-        "`partialOrder_antisymm α r h a b hab hba`",
-        "`partialOrder_trans α r h a b a hab hba`",
-        "`strictOrder_irrefl α r h a`"
+        "partialOrder_refl α r h a",
+        "partialOrder_antisymm α r h a b hab hba",
+        "partialOrder_trans α r h a b a hab hba",
+        "strictOrder_irrefl α r h a"
       ],
       "answer": 2,
-      "why": "`partialOrder_antisymm` 是「偏序 ⇒ 反对称」的取用子，参数一次给全 `(α) (r) (h) (a) (b)`，结论是 `r a b → r b a → a = b`。",
-      "source": "lib/Order.sokonanoda:195",
+      "why": "偏序是三条性质的合取，反对称那一半由 `partialOrder_antisymm` 取出。它按 `(α) (r) (h) (a) (b)` 接参数，结论是 `r a b → r b a → a = b`。`partialOrder_trans` 给的是传递，`strictOrder_irrefl` 属严格序。",
+      "source": "lib/Order.sokonanoda:195 · lib/Order.sokonanoda:76",
       "kps": [
         "kp.i2.rel.antisymm"
       ]
@@ -5001,15 +4999,15 @@
       "prereq": [
         "I.2.inj-2"
       ],
-      "prompt": "`injective_of_comp_injective` 说 `g ∘ f` 单射 ⇒ `f` 单射。为什么这里**不需要** `g` 单射？",
+      "prompt": "`injective_of_comp_injective` 要证 `f` 单射（`h : Function.Injective α γ (g ∘ f)`）。`intro x y hxy` 后拿到的 `hxy` 是 `f x = f y`；要交给 `h`，先用哪个证明项把它变到复合层？",
       "options": [
-        "因为 `g` 一定是单射。",
-        "因为 `g` 的陪域只有一个元素。",
-        "把 `f x = f y` 抬过 `g` 只需等式搬运（`congrArg g`），不要求 `g` 不撞车；单射性只从复合那一层把等式拉回 `x = y`",
-        "因为单射的复合等价于两个函数都单射。"
+        "congrArg f hxy",
+        "congrArg g hxy",
+        "h x y hxy",
+        "Eq.symm hxy"
       ],
-      "answer": 3,
-      "why": "`h : Injective (g ∘ f)` 给的是 `(g ∘ f) x = (g ∘ f) y → x = y`；`f x = f y` 经 `congrArg g` 得到复合层等式，直接交给 `h`——`g` 在别处是否撞车无关。",
+      "answer": 2,
+      "why": "复合层等式是 `g (f x) = g (f y)`，把 `hxy` 沿 `g` 应用一次 `congrArg` 就得到它。单射性只由 `h` 从复合层拉回输入层，`g` 自己不必单射；其余选项或抬错函数，或参数类型不匹配。",
       "source": "units/I.2/unit07-functions.sokonanoda:166",
       "kps": [
         "kp.i2.fun.inj"
@@ -5033,16 +5031,16 @@
       "prereq": [
         "I.2.surj-2"
       ],
-      "prompt": "`surjective_comp`（满射的复合仍满射）的证明思路是什么？",
+      "prompt": "证 `surjective_comp`：已知 `hg : Function.Surjective β γ g`、`hf : Function.Surjective α β f`、`z : γ`。由 `hg z` 拆出 `y` 与 `hy : g y = z`，由 `hf y` 拆出 `x` 与 `hx : f x = y`。要交 `∃ (x : α), (g ∘ f) x = z`，等式证据用哪个证明项？",
       "options": [
-        "给 `z : γ` 之后，直接取 `x := z` 当原像。",
-        "给 `z : γ`：由 `hg` 取 `y` 使 `g y = z`，再由 `hf` 取 `x` 使 `f x = y`；于是 `(g ∘ f) x = z`（`congrArg g` + `Eq.trans`）",
-        "因为复合是单射，所以它当然也是满射。",
-        "用选择公理从 `γ` 里选出原像。"
+        "Eq.trans (congrArg g hx) hy",
+        "Eq.trans hy (congrArg g hx)",
+        "Eq.trans hx hy",
+        "congrArg g (Eq.trans hx hy)"
       ],
-      "answer": 2,
-      "why": "满射要逐 `z` 造证人：两次 `Exists.elim` 拆出 `y`、`x` 与两条等式，再用 `Eq.trans (congrArg g hx) hy` 把 `g (f x)` 接到 `z`。",
-      "source": "units/I.2/unit07-functions.sokonanoda:124",
+      "answer": 1,
+      "why": "复合输出是 `g (f x)`：先用 `congrArg g hx` 得到 `g (f x) = g y`，再接上 `hy : g y = z`。两段反接或省掉 `congrArg` 都得不到目标等式。",
+      "source": "units/I.2/unit07-functions.sokonanoda:124 · lib/Fun.sokonanoda:64",
       "kps": [
         "kp.i2.fun.surj"
       ]
@@ -5065,16 +5063,16 @@
       "prereq": [
         "I.2.symm-1"
       ],
-      "prompt": "空关系 `EmptyRelation` 为什么是对称的？",
+      "prompt": "证 `Symmetric A (EmptyRelation A)` 时，`intro a b h` 之后目标是 `EmptyRelation A b a`；展开后 `h` 与目标都是 `False`。哪个证明项收尾正确？",
       "options": [
-        "对称要 `r a b → r b a`；`EmptyRelation` 对任何 `a b` 都是 `False`，前提永不成立，蕴含空洞成立",
-        "因为空关系本身满足自反性。",
-        "因为空关系里只有一对元素。",
-        "因为空关系本身就是一个等价关系。"
+        "And.left h",
+        "Eq.refl a",
+        "Or.inl h",
+        "h"
       ],
-      "answer": 1,
-      "why": "`EmptyRelation A := fun a b => False`：对称的证明就是 `intro a b h; exact h`——从假前提出发，目标 `r b a` 也是 `False`，交还假设即可。",
-      "source": "units/I.2/unit06-relations.sokonanoda:69",
+      "answer": 4,
+      "why": "空关系的定义体是 `fun (a b : A) => False`，前提 `h` 就是 `False`。目标展开后也是 `False`，直接把 `h` 交出去。`And.left` 与 `Or.inl` 要求别的形状，`Eq.refl` 给的是等式。",
+      "source": "units/I.2/unit06-relations.sokonanoda:69 · units/I.2/unit06-relations.sokonanoda:61",
       "kps": [
         "kp.i2.rel.symm"
       ]
@@ -5097,16 +5095,16 @@
       "prereq": [
         "I.2.trans-1"
       ],
-      "prompt": "`nearStep`（ℕ 上「相差不超过 1」）满足自反与对称但不传递，其反例的关键一步是什么？",
+      "prompt": "要证 `¬ (Transitive Nat nearStep)`。下面哪一组三点事实正好构成反例？",
       "options": [
-        "反例的关键一步是 `nearStep 0 0` 并不成立。",
-        "反例的关键一步是 `nearStep 0 1` 成立而 `nearStep 1 0` 不成立。",
-        "反例的关键一步是 `nearStep` 在空类型上不成立。",
-        "`nearStep 0 1` 与 `nearStep 1 2` 成立，但 `nearStep 0 2` 不成立（0 与 2 相差 2）"
+        "nearStep 0 1 ∧ nearStep 1 2 ∧ ¬ (nearStep 0 2)",
+        "nearStep 0 1 ∧ nearStep 1 0 ∧ ¬ (nearStep 0 0)",
+        "nearStep 0 0 ∧ nearStep 0 2 ∧ ¬ (nearStep 0 2)",
+        "nearStep 1 2 ∧ nearStep 2 1 ∧ ¬ (nearStep 1 1)"
       ],
-      "answer": 4,
-      "why": "传递要求 `nearStep 0 1 → nearStep 1 2 → nearStep 0 2`；最后一项展开是 `0 = 2 ∨ 1 = 2 ∨ 0 = 3`，三个析取项都被 `Nat.zero_ne_succ`/`Nat.succ.inj` 否掉。",
-      "source": "units/I.2/unit06-relations.sokonanoda:208",
+      "answer": 1,
+      "why": "传递把 `0 → 1` 与 `1 → 2` 接成 `0 → 2`，而 `nearStep 0 2` 不成立（相差 2）。其余三组里被否定的事实本身成立，合取为假。",
+      "source": "units/I.2/unit06-relations.sokonanoda:208 · units/I.2/unit06-relations.sokonanoda:199",
       "kps": [
         "kp.i2.rel.trans"
       ]
@@ -5129,16 +5127,16 @@
       "prereq": [
         "I.2.linear-1"
       ],
-      "prompt": "已知 `h : IsLinearOrder α r`，要得到 `r a b ∨ r b a`，用库里哪个引理？",
+      "prompt": "已知 `h : IsLinearOrder α r`。要得到 `r a b ∨ r b a`，哪个证明项正确？",
       "options": [
-        "`linearOrder_def α r h`",
-        "`partialOrder_refl α r h a`",
-        "`linearOrder_total α r h a b`",
-        "`wellOrder_linear α r h`"
+        "linearOrder_total α r (And.right h) a b",
+        "partialOrder_refl α r (And.left h) a",
+        "And.right h",
+        "linearOrder_total α r h a b"
       ],
-      "answer": 3,
-      "why": "`linearOrder_total` 是「全序 ⇒ 全」的取用子：参数 `(α) (r) (h) (a) (b)`，结论就是 `r a b ∨ r b a`。",
-      "source": "lib/Order.sokonanoda:211",
+      "answer": 4,
+      "why": "全序的「全」那一半由 `linearOrder_total` 取出，参数一次给全 `(α) (r) (h) (a) (b)`。交换 `a`、`b` 得到的是反方向的析取；`And.right h` 是未应用的 `Total α r`。",
+      "source": "lib/Order.sokonanoda:211 · lib/Order.sokonanoda:84",
       "kps": [
         "kp.i2.order.linear"
       ]
@@ -5161,16 +5159,16 @@
       "prereq": [
         "I.2.rel-1"
       ],
-      "prompt": "复合对两个因子都单调（`Rel.comp_mono`）：为什么从 `(r • s) a c` 到 `(r' • s') a c` 需要两条单调假设 `hr`、`hs`？",
+      "prompt": "已知 `hr : ∀ (a : A) (b : B), r a b → r' a b`、`hs : ∀ (b : B) (c : C), s b c → s' b c`，且 `h : (r • s) a c`。对 `h` 用 `Exists.elim` 得到 `b` 与 `hb : r a b ∧ s b c`。要把 `(r' • s') a c` 证出来，哪个证明项正确？",
       "options": [
-        "因为 `r` 与 `s` 必须是同一个关系。",
-        "`(r • s) a c` 拆开是 `∃ b, r a b ∧ s b c`；同一个证人 `b` 上的两个合取支分别要用 `hr a b` 与 `hs b c` 各抬一层",
-        "因为复合不可结合，所以需要额外的假设。",
-        "因为 `r'`、`s'` 必须与 `r`、`s` 相等"
+        "Exists.intro b (And.intro (hs b c (And.right hb)) (hr a b (And.left hb)))",
+        "Exists.intro b (And.intro (hr a b (And.left hb)) (hs b c (And.right hb)))",
+        "Exists.intro b (And.intro (hr a b (And.right hb)) (hs b c (And.left hb)))",
+        "Exists.intro c (And.intro (hr a b (And.left hb)) (hs b c (And.right hb)))"
       ],
       "answer": 2,
-      "why": "逐点蕴含分别作用在两个坐标上：`Exists.elim` 拆出 `b` 与 `r a b ∧ s b c`；`hr a b (And.left …)`、`hs b c (And.right …)` 各得一份，再 `Exists.intro b` 装回。",
-      "source": "lib/Rel.sokonanoda:218",
+      "why": "同一个证人 `b` 上，两个合取支分别用 `hr a b` 与 `hs b c` 各改一层。交回时合取顺序必须与 `(r' • s')` 的 `∃ b, r' a b ∧ s' b c` 一致，证人也要还是 `b`。",
+      "source": "lib/Rel.sokonanoda:218 · lib/Rel.sokonanoda:87",
       "kps": [
         "kp.i2.rel.comp"
       ]
@@ -5193,16 +5191,16 @@
       "prereq": [
         "I.2.prod-1"
       ],
-      "prompt": "为什么 `p ∈ s ×ˢ ∅` 不可能？",
+      "prompt": "已知 `h : p ∈ s ×ˢ ∅`（`s : Set A`、`t : Set B`、`p : Prod A B`）。要用 `Set.mem_prod_iff` 取出第二个坐标的成员证据，哪个证明项正确？",
       "options": [
-        "`Set.mem_prod_iff` 给出 `snd p ∈ ∅`，与 `Set.notMem_empty` 矛盾",
-        "因为 `s` 可能是空集。",
-        "因为 `×ˢ` 这个运算不交换。",
-        "因为 `p` 的类型不是 `Prod A B`。"
+        "And.left (Iff.mp (Set.mem_prod_iff A B s ∅ p) h)",
+        "And.right (Iff.mp (Set.mem_prod_iff A B s t p) h)",
+        "And.right (Iff.mp (Set.mem_prod_iff A B s ∅ p) h)",
+        "And.right (And.left (Iff.mp (Set.mem_prod_iff A B s ∅ p) h))"
       ],
-      "answer": 1,
-      "why": "积的成员刻画要求两个坐标都在各自的集合里；第二个坐标要落在 `∅` 里，而空集没有成员（`not_mem_prod_empty`）。",
-      "source": "units/I.2/unit75-prod-distrib.sokonanoda:90",
+      "answer": 3,
+      "why": "积的成员刻画给出 `fst p ∈ s ∧ snd p ∈ ∅`。第二个坐标是合取右支，所以用 `And.right`；它的类型随后与空集无成员冲突。",
+      "source": "units/I.2/unit75-prod-distrib.sokonanoda:90 · lib/Prod.sokonanoda:88",
       "kps": [
         "kp.i2.prod"
       ]
@@ -5225,15 +5223,15 @@
       "prereq": [
         "I.2.rel-1"
       ],
-      "prompt": "`(r • s) ⁻¹` 与 `s ⁻¹ • r ⁻¹` 之间是什么关系？",
+      "prompt": "已知 `h : (r • s) ⁻¹ c a`。用 `Rel.inv_comp_apply` 把它换成 `(s ⁻¹ • r ⁻¹) c a`，哪个证明项正确？",
       "options": [
-        "它们一般相等但当且仅当 `r`、`s` 都是函数",
-        "两者相等，即 `(r • s) ⁻¹ = r ⁻¹ • s ⁻¹`，复合顺序不变。",
-        "两者之间没有任何关系。",
-        "逐点等价（因此作为关系相等）：`(r • s) ⁻¹ c a ↔ ∃ b, s b c ∧ r a b`，与 `s ⁻¹ • r ⁻¹` 展开后是同一个存在式——逆复合要反序"
+        "Iff.mp (Rel.inv_comp_apply r s a c) h",
+        "Iff.mpr (Rel.inv_comp_apply r s a c) h",
+        "Iff.mp (Rel.inv_comp_apply s r c a) h",
+        "Iff.mp (Rel.inv_comp_apply r s c a) h"
       ],
-      "answer": 4,
-      "why": "`inv_comp_apply` 给出 `(r • s) ⁻¹ c a ↔ (s ⁻¹ • r ⁻¹) c a`：逆把「先 r 后 s」变成「先逆 s 后逆 r」。",
+      "answer": 1,
+      "why": "`Rel.inv_comp_apply` 的形状是 `(r • s) ⁻¹ c a ↔ (s ⁻¹ • r ⁻¹) c a`。`h` 在左端，所以用 `Iff.mp`；参数顺序是 `r s a c`，逆复合本身要把 `r`、`s` 对调。",
       "source": "lib/Rel.sokonanoda:430",
       "kps": [
         "kp.i2.rel.inv",
@@ -5292,16 +5290,16 @@
       "prereq": [
         "I.2.rel-3"
       ],
-      "prompt": "「函数是关系，但关系不一定是函数」在类型上怎么表述？",
+      "prompt": "把函数 `f : α → β` 看成关系 `fun (x : α) (y : β) => f x = y`。这个关系的类型是什么？",
       "options": [
-        "`Rel α β` 与 `α → β` 是同一个类型，只是名字不同",
-        "`Rel α β` 是任意二元谓词 `α → β → Prop`（可多值或缺值）；函数是类型 `α → β`，每个输入恰好一个输出——把函数当关系要额外读出单值性",
-        "关系一定是函数，而函数不一定是关系。",
-        "`Rel α β` 要求每个 `a` 都存在一个 `b`。"
+        "α → β",
+        "Rel β α",
+        "Rel α β",
+        "Set (Prod α β)"
       ],
-      "answer": 2,
-      "why": "`Rel A B := A → B → Prop` 对输出不做任何约束；`α → β` 是函数类型，应用 `f x` 唯一——单值性（`demo_graph_single_valued`）从函数侧白拿、从关系侧要额外证明。",
-      "source": "lib/Rel.sokonanoda:43 + units/I.2/unit07-functions.sokonanoda:81",
+      "answer": 3,
+      "why": "关系是二元谓词 `Rel α β = α → β → Prop`，先收 `α` 再收 `β`。函数 `α → β` 不是关系类型；`Rel β α` 把两个槽反了；`Set (Prod α β)` 是序对的集合。",
+      "source": "lib/Rel.sokonanoda:43 · units/I.2/unit07-functions.sokonanoda:81",
       "kps": [
         "kp.i2.fun",
         "kp.i2.rel"
@@ -7020,7 +7018,7 @@
         "I.2.refl-1",
         "I.2.symm-1"
       ],
-      "prompt": "「对称 + 传递」能否推出「自反」，若不能请给出反例并说明为什么两条前提在该反例上仍然成立？",
+      "prompt": "「对称 + 传递」推不出「自反」。请给出反例，并说明它的对称与传递为什么成立、自反为什么失败？",
       "rubric": {
         "minScore": 0.75,
         "points": [
@@ -7069,9 +7067,9 @@
           }
         ]
       },
-      "reference": "推不出。反例：取非空类型（如 `Nat`）上的空关系 `EmptyRelation`——它没有任何一对元素相关，所以「对称」「传递」都是空洞成立；但自反要求每个 `a` 满足 `r a a`，空关系给不出，所以不成立（`not_symm_trans_implies_refl`）。",
-      "why": "两条前提都是「若有 r a b 则…」的箭头，空关系让前提永假；自反不是箭头，而是对每个 a 的断言。",
-      "source": "units/I.2/unit06-relations.sokonanoda:218 + lib/Order.sokonanoda:49 + lib/Order.sokonanoda:329",
+      "reference": "推不出。反例：非空类型（如 `Nat`）上的空关系 `EmptyRelation`。它没有任何一对元素相关，所以对称与传递的前提永不成立、空洞成立；自反要求每个 `a` 都有 `r a a`，空关系给不出。",
+      "why": "对称与传递都是「若有 `r a b` 则…」的箭头，空关系让前提永假。自反不是箭头，它要求每个元素与自己相关，空关系做不到。",
+      "source": "units/I.2/unit06-relations.sokonanoda:218 · units/I.2/unit06-relations.sokonanoda:61 · units/I.2/unit06-relations.sokonanoda:69",
       "kps": [
         "kp.i2.rel.refl",
         "kp.i2.rel.symm"
@@ -7425,15 +7423,15 @@
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `h : IsPartialOrder α r`，要从 `h` 里取出「反对称」那条性质，下面哪种写法是正确的？",
+      "prompt": "已知 `h : IsPartialOrder α r`。要取出「反对称」那一条性质，哪个证明项正确？",
       "options": [
-        "`And.left h`",
-        "`And.right h`",
-        "`And.left (And.right h)`",
-        "`And.right (And.right h)`"
+        "And.left h",
+        "And.right h",
+        "And.right (And.right h)",
+        "And.left (And.right h)"
       ],
-      "answer": 3,
-      "why": "`IsPartialOrder` 展开成右结合的合取：`Reflexive ∧ (Antisymmetric ∧ Transitive)`。所以 `And.left h` 是自反、`And.right h` 是「反对称 ∧ 传递」，再取一次 `And.left` 才落到反对称。`And.right (And.right h)` 取的是传递，不是反对称。",
+      "answer": 4,
+      "why": "`IsPartialOrder` 展开成右结合的合取：`Reflexive ∧ (Antisymmetric ∧ Transitive)`。所以 `And.left h` 是自反，再取 `And.right h` 的左支才落到反对称。",
       "source": "lib/Order.sokonanoda:76 · lib/Order.sokonanoda:61",
       "kps": [
         "kp.i2.order.partial"
