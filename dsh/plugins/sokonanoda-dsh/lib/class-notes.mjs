@@ -20,7 +20,11 @@ import path from 'node:path'
 import { figuresForNote } from './class-notes-figures.mjs'
 
 export const NOTES_SCHEMA = 'soko.class-notes/1'
-export const NOTES_VERSION = 1
+/* v2 (2026-11-29): `figures` is rebuilt from the current whitelist on read.
+ * v1 ledgers could keep a figure entry for a card that is never seen again
+ * (`upsertKnowledgeCard` only rewrites cards it sees), so a renamed or removed
+ * asset stayed a dead `<img>` forever. Reading now migrates in place. */
+export const NOTES_VERSION = 2
 
 /** Tags too generic to prove a card is about a question (same policy as engine.py). */
 export const GENERIC_TAGS = new Set(['function', 'logic', 'types', 'glossary', 'order'])
@@ -163,6 +167,36 @@ function stable(value) {
 
 function sameContent(left, right) {
   return stable(left) === stable(right)
+}
+
+/**
+ * Rebuild every note's display-only figure list from the current whitelist.
+ *
+ * `figures` is derived state, but a ledger is append/refresh-only: a card the
+ * learner never opens again is never written by `upsertKnowledgeCard`, so a
+ * stale entry (old schema without `file`, or a file no longer whitelisted)
+ * would keep a broken `<img>` forever. Reading through this migration makes
+ * the whitelist the single source of truth for what the page may show.
+ *
+ * @returns true when the book changed and should be written back.
+ */
+export function migrateBook(book) {
+  if (book === null || typeof book !== 'object' || !Array.isArray(book.notes)) return false
+  let changed = false
+  if (book.version !== NOTES_VERSION) {
+    book.version = NOTES_VERSION
+    changed = true
+  }
+  for (const note of book.notes) {
+    if (note === null || typeof note !== 'object' || typeof note.id !== 'string') continue
+    const figures = figuresForNote(note.id)
+    const previous = note.figures === undefined ? [] : note.figures
+    if (!sameContent(previous, figures)) {
+      note.figures = figures
+      changed = true
+    }
+  }
+  return changed
 }
 
 /**
@@ -315,14 +349,25 @@ export function readLedger(file, course, now = Date.now()) {
     if (parsed === null || typeof parsed !== 'object' || !Array.isArray(parsed.notes)) {
       return emptyBook(course, now)
     }
-    return {
+    const notes = parsed.notes.filter((note) => note !== null && typeof note === 'object'
+      && typeof note.id === 'string' && note.id !== '')
+    const book = {
       schema: NOTES_SCHEMA,
       version: NOTES_VERSION,
       course: typeof parsed.course === 'string' && parsed.course !== '' ? parsed.course : course,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : nowIso(now),
-      notes: parsed.notes.filter((note) => note !== null && typeof note === 'object'
-        && typeof note.id === 'string' && note.id !== ''),
+      notes,
     }
+    if (migrateBook(book) || notes.length !== parsed.notes.length) {
+      /* Heal the on-disk copy too, so another process/reader does not keep
+       * seeing the stale figures. A read-only data dir still serves the
+       * migrated in-memory book, so the page is fixed either way. */
+      try {
+        book.updatedAt = nowIso(now)
+        writeLedger(file, book)
+      } catch { /* read-only data dir: in-memory migration is enough for the page */ }
+    }
+    return book
   } catch {
     return emptyBook(course, now)
   }

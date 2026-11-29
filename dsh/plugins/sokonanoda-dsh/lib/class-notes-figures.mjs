@@ -27,6 +27,18 @@ export const NOTE_FIGURES = Object.freeze({
       alt: 'A ⊆ B 与 B ⊆ A 同时成立时两个集合重合',
     }),
   ]),
+  /* 旧账本里的卡片 id（课程题库改版后该卡不再出现在 cards.json，但已经
+   * 沉进用户账本的笔记不能因此丢图）。PNG 来自
+   * `dsh/plugins/dsh-inline-image/public/thm-tikz-image-mono.png`（同一张
+   * Set.image_mono 图）；旧实现 `767e7197` 的映射缺 `file` 字段，见 #158。 */
+  'image-elim': Object.freeze([
+    Object.freeze({
+      id: 'image-elim',
+      file: 'thm-tikz-image-mono.png',
+      title: '像的成员与单调性',
+      alt: '像的成员刻画与 image_mono 图解',
+    }),
+  ]),
 })
 
 /** Every PNG the asset route may serve. */

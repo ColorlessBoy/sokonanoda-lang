@@ -1,3 +1,12 @@
+## 当前快照（2026-11-29 · 课堂笔记图解断链修复 · #158）
+
+#158：`image-elim` 的「像的成员与单调性」裂图。① `NOTE_FIGURES` 补回
+`image-elim → thm-tikz-image-mono.png`（PNG 从 `dsh-inline-image/public/` 复制进
+`docs/figures/`）；② `readLedger` 读时按白名单重建 `figures`（`NOTES_VERSION` 1→2，
+旧 schema/白名单外条目丢弃，有变化才原子回写磁盘）；③ 门禁：白名单文件都存在且是 PNG、
+旧账本走 asset 路由每个 figure 都 200 `image/png`、迁移前后对比。判据
+`node dsh/plugins/sokonanoda-dsh/test/run.mjs`。Before/After 见 PR #158。
+
 ## 当前快照（2026-11-29 · 做题内容质量门禁 · 总任务 #147）
 
 #147 把做题内容质量做成可执行门禁：`text_lint.py` 的 options 进扫描（X11 自造术语
@@ -17,17 +26,3 @@ error 23→0；X12/X13 按基线冻结）；`card-lint.py` 新增内容规则（
 0 card→fallback（明细 `reports/2026-11-28-card-coverage-gate/`）。已接 `soko gate` /
 CI `gates-course` / `ci-local.sh` + 咬住证明台账；判据与已知限制见
 `skills/sokonanoda-prep/references/card-coverage.md`。
-
-
-
-
-## 当前快照（2026-11-28 · 文本公理 lint 门禁 · #144）
-
-#144：`courses/set-theory/knowledge/text_lint.py` 机检 X1/X3/X4/X5/X6/X7/X8（X2/X9/X10
-走 `--review`），`--selftest` 每公理一红一绿；errors 即红，存量 warnings 冻结在
-`text-lint-baseline.json`（file+id+field+code，双向棘轮）。公理/误报治理见
-`skills/sokonanoda-prep/references/text-axioms.md`；已接 `soko gate` / CI `gates-course` /
-`ci-local.sh`。清账：**15/161 → 0/107**（errors 清零；lessons/cards/glossary 0 warning，
-余 107 条全在 questions why，按卷冻结）；lessons 89 条提纲式 intuition 改真讲解。
-
-
