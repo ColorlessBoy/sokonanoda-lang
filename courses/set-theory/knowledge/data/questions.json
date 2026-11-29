@@ -7629,16 +7629,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "为什么 `(s ×ˢ t) ⊆ (s' ×ˢ t')` 不能反推出 `s ⊆ s'` 与 `t ⊆ t'`？",
+      "prompt": "反例取 `t = ∅`。已知 `hp : p ∈ (s ×ˢ ∅)`，要取出「第二坐标落在空集里」这一步，哪个证明项给出 `Prod.snd A B p ∈ ∅`？",
       "options": [
-        "因为积的成员刻画只能从坐标读出成员关系，不能从积反读因子。",
-        "因为 `t` 为空时积也为空，包含关系空真，却推不出 `s` 的任何信息。",
-        "因为 `⊆` 在积上会反向，只能得到 `s' ⊆ s` 与 `t' ⊆ t`。",
-        "因为积只保留两个坐标的合取，析取信息在构造时已经丢失了。"
+        "`And.left (Iff.mp (Set.mem_prod_iff A B s ∅ p) hp)`",
+        "`And.left (Iff.mpr (Set.mem_prod_iff A B s ∅ p) hp)`",
+        "`And.right (Iff.mp (Set.mem_prod_iff A B s p ∅) hp)`",
+        "`And.right (Iff.mp (Set.mem_prod_iff A B s ∅ p) hp)`"
       ],
-      "answer": 2,
-      "why": "取 `t = ∅` 时 `s ×ˢ t` 是空集，包含关系空真，但 `s` 与 `s'` 可以任意。所以要反过来推因子，必须额外假设两个因子都非空。这不是 `⊆` 方向的问题，也不是析取信息丢失的问题。",
-      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:37 · units/I.9/unit23-products.sokonanoda:112",
+      "answer": 4,
+      "why": "积的成员是两个坐标的合取：`Iff.mp` 把它变成 `fst p ∈ s ∧ snd p ∈ ∅`，第二坐标用 `And.right` 取。`And.left` 取的是第一坐标，`Iff.mpr` 的方向反了。`t = ∅` 时积为空，所以任何序对都不在积里；包含关系在空积上空真，推不出 `s ⊆ s'`。",
+      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:37 · units/I.8/unit20-cardinal-arithmetic.sokonanoda:87",
       "kps": [
         "kp.i8.prod"
       ]
@@ -7713,16 +7713,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "为什么 `(s ×ˢ t) ≈ (t ×ˢ s)` 不能写成 `s ×ˢ t = t ×ˢ s`？",
+      "prompt": "已知 `s ×ˢ t : Set (Prod A B)`、`t ×ˢ s : Set (Prod B A)`。`(s ×ˢ t) ≈ (t ×ˢ s)` 展开成哪个命题？",
       "options": [
-        "因为 `s ×ˢ t` 与 `t ×ˢ s` 住在不同的类型里，相等根本说不出口。",
-        "因为两个积的元素个数一般不相等，只有存在单射时才等势。",
-        "因为集合相等要求两个方向都有包含，而交换坐标只给一个方向。",
-        "因为 `≈` 只对无穷集合有效，有限积的基数要另外计算。"
+        "`Set.Equiv (Prod A B) (Prod B A) (s ×ˢ t) (t ×ˢ s)`",
+        "`Set.Equiv (Prod B A) (Prod A B) (s ×ˢ t) (t ×ˢ s)`",
+        "`@Eq (Set (Prod A B)) (s ×ˢ t) (t ×ˢ s)`",
+        "`Set.Equiv (Prod A B) (Prod A B) (s ×ˢ t) (t ×ˢ s)`"
       ],
       "answer": 1,
-      "why": "等势是跨类型的：`s ×ˢ t` 住在前两个论域的积上；`t ×ˢ s` 住在交换后的积上，不是同一个类型里的两个集合。交换坐标给出的是双射，不是同一个类型里的相等；若强行写成相等，类型检查会先失败。元素个数一致并不自动给出可写下的相等。",
-      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:128 · lib/Equiv.sokonanoda:118",
+      "why": "`≈` 就是跨类型的 `Set.Equiv`，两侧论域按顺序写在最前面。`s ×ˢ t` 与 `t ×ˢ s` 住在不同的积类型里，所以写不出 `@Eq`。把两个论域写成同一个，第二项立刻类型不符。",
+      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:116 · lib/Equiv.sokonanoda:118",
       "kps": [
         "kp.i8.prod.comm"
       ]
@@ -7741,16 +7741,16 @@
       "difficulty": 0,
       "variants": [],
       "prereq": [],
-      "prompt": "在交换律的证明里，为什么两条互逆律都要显式用一次 `Prod.eta`？",
+      "prompt": "交换律证明里往回那一支要证 `prod_mk A B (Prod.fst A B p) (Prod.snd A B p) = p`。哪个证明项正确？",
       "options": [
-        "因为 `Prod.eta` 能证明两个不同类型的序对相等，补上类型差距。",
-        "因为本语言没有隐式 η 转换，`prod_mk (fst p) (snd p) = p` 必须显式调用。",
-        "因为只有 `Prod.eta` 才能把 `snd p` 换成 `fst p`，完成坐标交换。",
-        "因为 `Set.Equiv.mk` 的四条证据里，η 是唯一的映射构造子。"
+        "`Prod.eta B A p`",
+        "`Prod.fst_mk A B (Prod.fst A B p) (Prod.snd A B p)`",
+        "`Prod.eta A B p`",
+        "`Prod.snd_mk A B (Prod.fst A B p) (Prod.snd A B p)`"
       ],
-      "answer": 2,
-      "why": "交换两次得到 `prod_mk (fst p) (snd p)`，本语言没有隐式 η 转换，必须用 `Prod.eta` 显式把这条等式交出来。`Prod.eta` 只在同一个类型内部使用，它不能跨 `Prod A B` 与 `Prod B A`。`Set.Equiv.mk` 的四条证据也不需要 η 当构造子。",
-      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:63 · units/I.8/unit20-cardinal-arithmetic.sokonanoda:128",
+      "answer": 3,
+      "why": "本语言没有隐式 η 转换，`prod_mk (fst p) (snd p)` 与 `p` 不定义相等。`Prod.eta` 正是把这条等式显式交出来的引理，实参是论域与那个序对。`fst_mk` 与 `snd_mk` 只把投影算在构造子上，结论不是这条等式。",
+      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:63 · lib/Prod.sokonanoda:116",
       "kps": [
         "kp.i8.prod.comm"
       ]
@@ -7849,15 +7849,15 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "CH 的陈述里为什么用 `≼` 与 `≈` 而不用 `ℵ` 与 `2^ℵ₀`？",
+      "prompt": "`def CH` 展开后以 `∀ (X : Set (Set Nat)), ...` 开头。证它对 `X` 成立时，`intro X hX` 之后 `hX` 的类型是哪个命题？",
       "options": [
-        "因为 `≼` 与 `≈` 比基数符号更精确，能区分可数与不可数。",
-        "因为序数线仍在内核墙后，本课只能用「存在单射」与「存在互逆映射」来比较基数。",
-        "因为 `ℵ` 只是 `≈` 的缩写，写哪一个在数学上完全等价。",
-        "因为 CH 本身与基数无关，只是关于集合包含的一条命题。"
+        "`(@Set.univ Nat) ≼ X`",
+        "`X ≼ (@Set.univ Nat)`",
+        "`(@Set.univ Nat) ≈ X`",
+        "`X ≈ (𝒫 (@Set.univ Nat))`"
       ],
-      "answer": 2,
-      "why": "本课的序数线还在内核墙后，能用的只有「存在单射」与「存在互逆映射」这两种集合层说法。`def CH` 因此把「介于 `ℕ` 与 `𝒫 ℕ` 之间」写成两种等势的析取。这不是因为 `ℵ` 与 `≈` 等价，而是因为 `ℵ` 这条线在本课还没打通。",
+      "answer": 1,
+      "why": "`def CH` 的假设段写的是 `ℕ ≼ X`，即 `X` 不比 `ℕ` 小。本课序数线仍在内核墙后，没有 `ℵ` 与 `2^ℵ₀`，只能用 `≼` 与 `≈` 比较。`X ≼ ℕ` 方向反了，另两条是结论里的析取支。",
       "source": "units/I.8/unit113-continuum-hypothesis.sokonanoda:9 · units/I.8/unit113-continuum-hypothesis.sokonanoda:10",
       "kps": [
         "kp.i8.ch"
@@ -7877,15 +7877,15 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `h : (s ×ˢ t) ≼ ∅`。由 I.8 的结论，可以同时推出下面哪个结论？",
+      "prompt": "已知 `h : (s ×ˢ t) ≼ ∅`、`p : Prod A B`。要证 `p` 不在积里，哪个证明项给出 `¬ (p ∈ (s ×ˢ t))`？",
       "options": [
-        "`s` 与 `t` 都为空，因为积空必然意味着两个因子都空。",
-        "`s` 为空但 `t` 任意，因为只有第一因子决定成员。",
-        "积没有元素，因此也不存在同时落在 `s` 与 `t` 里的坐标对。",
-        "`s ×ˢ t ≈ ∅`，因此两个因子都等势于空集。"
+        "`le_empty (Prod A B) (s ×ˢ t) h`",
+        "`le_empty (Prod A B) (s ×ˢ t) h p`",
+        "`le_empty (Prod A B) (s ×ˢ t) p h`",
+        "`le_empty A s h p`"
       ],
-      "answer": 3,
-      "why": "`(s ×ˢ t) ≼ ∅` 由 `le_empty` 给出「积没有成员」，再由积的成员刻画可知不存在同时落在 `s`、`t` 里的坐标对。积空推不出两个因子都空：只要有一个因子为空，积就为空。",
+      "answer": 2,
+      "why": "`le_empty` 把 `A ≼ ∅` 换成逐点形式 `∀ (x : α), ¬ (x ∈ A)`，再把 `p` 交进去就是目标。它的实参依次是论域、集合、比较证据。省掉 `p`、调换顺序或换错论域，都过不了类型检查。",
       "source": "units/I.8/unit19-cardinal-le.sokonanoda:141 · units/I.8/unit20-cardinal-arithmetic.sokonanoda:37",
       "kps": [
         "kp.i8.le.empty",
@@ -7935,16 +7935,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `(s ×ˢ t) ≼ ∅` 且 `(s ×ˢ t) ≈ (t ×ˢ s)`。能否推出 `(t ×ˢ s) ≼ ∅`？",
+      "prompt": "已知 `h1 : (s ×ˢ t) ≼ ∅`、`h2 : (s ×ˢ t) ≈ (t ×ˢ s)`。要证 `(t ×ˢ s) ≼ ∅`，先用哪个证明项得到「交换后的积 ≼ 原来的积」？",
       "options": [
-        "能：等势给出 `(s ×ˢ t) ≼ (t ×ˢ s)`，再与已知用 `≼` 传递接起来。",
-        "不能：交换律只给等势，不保证与空集的比较能传递。",
-        "能，但需要先证 `(t ×ˢ s) ≈ ∅`，而这不是交换律的结论。",
-        "不能，因为两个积的类型不同，`≼` 无法比较。"
+        "`Set.Le.of_equiv (Prod A B) (Prod B A) (s ×ˢ t) (t ×ˢ s) (Set.Equiv.symm (Prod A B) (Prod B A) (s ×ˢ t) (t ×ˢ s) h2)`",
+        "`Set.Le.of_equiv (Prod B A) (Prod A B) (t ×ˢ s) (s ×ˢ t) h2`",
+        "`Set.Le.of_equiv (Prod B A) (Prod A B) (t ×ˢ s) (s ×ˢ t) (Set.Equiv.symm (Prod A B) (Prod B A) (s ×ˢ t) (t ×ˢ s) h2)`",
+        "`Set.Equiv.symm (Prod A B) (Prod B A) (s ×ˢ t) (t ×ˢ s) h2`"
       ],
-      "answer": 1,
-      "why": "等势强于单射：`le_of_equiv` 从 `(s ×ˢ t) ≈ (t ×ˢ s)` 给出 `(s ×ˢ t) ≼ (t ×ˢ s)`。再用 `le_trans` 把「积比空集小」接到交换后的积上。类型不同不构成障碍，`≼` 本来就允许两侧论域不同。",
-      "source": "units/I.8/unit20-cardinal-arithmetic.sokonanoda:128 · units/I.8/unit54-equiv-algebra.sokonanoda:105 · units/I.8/unit19-cardinal-le.sokonanoda:119",
+      "answer": 3,
+      "why": "先用 `Set.Equiv.symm` 把 `h2` 翻成 `(t ×ˢ s) ≈ (s ×ˢ t)`，再用 `Set.Le.of_equiv` 取正向的单射。等势比 `≼` 强，但方向必须对准目标。直接交 `h2` 会卡在论域不符，只交 `symm` 又只得到等势。",
+      "source": "units/I.3/unit09-equinumerosity.sokonanoda:122 · lib/Equiv.sokonanoda:390 · units/I.8/unit19-cardinal-le.sokonanoda:119",
       "kps": [
         "kp.i8.le.empty",
         "kp.i8.prod.comm"
