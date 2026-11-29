@@ -1123,7 +1123,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "`Acc α r x` 把「沿 `r` 可以一直往下取」写成归纳谓词。构造子是 `Acc.intro`，前提是 `∀ y, r y x → Acc α r y`（`acc_intro_apply`）。归纳原理是 `acc_ind`。step 收到 `∀ x, (∀ y, r y x → motive y) → motive x`，于是可以直接用前驱的结论（`acc_ind_apply`）。注意 `acc_ind` 的归纳假设只给 `motive y`，拿不到「前驱的 `Acc`」。取前驱要用库里的 `acc_inv`（`acc_inv_apply`）。递归方程两条解相等由 `acc_unique` 保证，不需要选择公理（`acc_unique_apply`）。`acc_no_self` 把 motive 取成 `fun z => ¬ r z z`，把归纳假设在 `z` 处自用得矛盾。",
+      "intuition": "`Acc α r x` 是可达性谓词，构造子 `Acc.intro` 的前提是每个前驱都可达：`∀ y, r y x → Acc α r y`（`acc_intro_apply`）。归纳原理是 `acc_ind`。step 收到 `∀ x, (∀ y, r y x → motive y) → motive x`，于是可以直接用前驱的结论（`acc_ind_apply`）。注意 `acc_ind` 的归纳假设只给 `motive y`，拿不到「前驱的 `Acc`」。取前驱要用库里的 `acc_inv`（`acc_inv_apply`）。递归方程两条解相等由 `acc_unique` 保证，不需要选择公理（`acc_unique_apply`）。`acc_no_self` 把 motive 取成 `fun z => ¬ r z z`，把归纳假设在 `z` 处自用得矛盾。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
