@@ -2,7 +2,7 @@
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
   "version": 36,
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -8044,16 +8044,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "`⋃₀ F ⊆ B` 与 `B ⊆ ⋂₀ F` 都能化成「每个族成员与 `B` 的关系」，为什么两者的方向相反？",
+      "prompt": "已知 `h : ∀ A, A ∈ F → B ⊆ A`。要证 `B ⊆ ⋂₀ F`，`intro x hx` 之后，`x ∈ ⋂₀ F` 展开出的目标是哪一个？",
       "options": [
-        "`⋃₀` 是存在量化，装进 `B` 要逐个成员验证；`⋂₀` 是全称量化，要让每个成员都满足。",
-        "因为 `⋃₀` 与 `⋂₀` 的定义里 `⊆` 的方向本来就相反，与量词无关。",
-        "因为 `⋃₀` 只对非空族有定义，空族时方向会翻转。",
-        "因为 `B ⊆ ⋂₀ F` 其实是 `⋃₀ F ⊆ B` 的逆否命题。"
+        "`∀ A, A ∈ F → x ∈ A`",
+        "`∃ A, A ∈ F ∧ x ∈ A`",
+        "`∀ A, A ∈ F → B ⊆ A`",
+        "`x ∈ ⋃₀ F`"
       ],
       "answer": 1,
-      "why": "`x ∈ ⋃₀ F` 是存在命题，所以「整体装进 `B`」等价于「每个成员都装进 `B`」；`x ∈ ⋂₀ F` 是对每个成员都成立的命题，所以「`B` 装进整体」等价于「`B` 装进每个成员」。两条都要逐成员验证，但前者验的是 `A ⊆ B`，后者验的是 `B ⊆ A`。两者不是逆否关系，空族也不影响这两条刻画。",
-      "source": "units/I.9/unit21-families.sokonanoda:91 · units/I.9/unit21-families.sokonanoda:110",
+      "why": "`x ∈ ⋂₀ F` 按定义展开成 `∀ A, A ∈ F → x ∈ A`，约束的是每个族成员。把 `hA : A ∈ F` 交给 `h` 得到 `B ⊆ A`，再用 `hx : x ∈ B` 得到 `x ∈ A`。`∃ A, A ∈ F ∧ x ∈ A` 是广义并的展开；`x ∈ ⋃₀ F` 也不是本题的目标。",
+      "source": "units/I.9/unit21-families.sokonanoda:110 · units/I.9/unit21-families.sokonanoda:44",
       "kps": [
         "kp.i9.family"
       ]
@@ -8157,16 +8157,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "为什么 `⋂₀ F ⊆ ⋃₀ F` 这条结论需要「`F` 非空」这个前提？",
+      "prompt": "已知 `hx : x ∈ ⋂₀ F`，以及 `F` 非空取出的 `A` 与 `hA : A ∈ F`。要证 `x ∈ ⋃₀ F`（即 `∃ B, B ∈ F ∧ x ∈ B`），下面哪个证明项可作为见证？",
       "options": [
-        "空族时广义交退化成全集，广义并是空集，两者只要论域有点就不相等。",
-        "空族时广义交为空集，而广义并退化成全集，方向正好反过来。",
-        "非空族的交一定非空，空族的交则无法与并比较大小。",
-        "因为 `⋂₀` 只在非空族上有定义，空族的写法不合法。"
+        "`⟨A, ⟨hx, hA⟩⟩`",
+        "`⟨A, ⟨hA, hx A hA⟩⟩`",
+        "`⟨x, ⟨hA, hx A hA⟩⟩`",
+        "`⟨A, ⟨hA, hx⟩⟩`"
       ],
-      "answer": 1,
-      "why": "`x ∈ ⋂₀ F` 展开成「每个 `A ∈ F` 都装得下 `x`」；`F` 为空时这条全称空真，于是每个点都在交里，交退化成全集。而空族的并没有成员可作见证，是空集，所以只要论域里有一个点，全集就不可能含于它。非空族的交也不一定非空，这不是理由。",
-      "source": "units/I.9/unit21-families.sokonanoda:146 · units/I.9/unit21-families.sokonanoda:156 · units/I.9/unit21-families.sokonanoda:44",
+      "answer": 2,
+      "why": "广义并的见证要是一个族成员：`A` 仍在 `F` 里，`hx A hA` 给出 `x ∈ A`。空族时取不出这个 `A`，所以 `⋂₀ F ⊆ ⋃₀ F` 必须假设 `F` 非空。见证必须是集合 `A` 而不是点 `x`，第二项也要 `x ∈ A` 而不是 `hx` 本身。",
+      "source": "units/I.9/unit21-families.sokonanoda:146 · units/I.9/unit21-families.sokonanoda:44",
       "kps": [
         "kp.i9.family.mono"
       ]
@@ -8269,16 +8269,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知某个坐标 `i` 的因子 `A i` 为空。为什么 `Set.pi ι α A` 里不可能有元素？",
+      "prompt": "已知 `hi : ∀ x, ¬ x ∈ A i` 与 `hf : f ∈ Set.pi ι α A`。要由空因子 `A i` 得到矛盾，下面哪个证明项给出 `False`？",
       "options": [
-        "因为积的成员要求在每个坐标上都落在对应因子里，空因子那个坐标无处可落。",
-        "因为积只能对非空族定义，空因子的出现让整个定义失效。",
-        "因为空因子会让索引族变空，积于是自动变成空集。",
-        "因为 `Set.pi` 要求所有因子两两不交，空因子破坏了这一要求。"
+        "`hi (f i) (Set.mem_pi_elim ι α A f i hf)`",
+        "`hi i (Set.mem_pi_elim ι α A f i hf)`",
+        "`hi (f i) hf`",
+        "`Set.mem_pi_elim ι α A f i hf`"
       ],
       "answer": 1,
-      "why": "积的成员条件逐坐标量化：若 `A i` 为空，任何函数在该坐标上的值都不在 `A i` 里。所以积里不可能有函数，这是成员条件直接给出的结论。`Set.pi` 对任意索引族都有定义，也不要求因子两两不交。",
-      "source": "units/I.9/unit23-products.sokonanoda:112 · units/I.9/unit23-products.sokonanoda:48",
+      "why": "`Set.mem_pi_elim` 先给出一个坐标上的 `f i ∈ A i`，这正是 `hi` 需要的第二个实参。`hi` 的第一个实参是元素 `f i`，不是坐标 `i`；`hf` 是积成员证据，类型不是 `f i ∈ A i`。只写取用子得到的是肯定命题，不是 `False`。",
+      "source": "units/I.9/unit23-products.sokonanoda:112 · units/I.9/unit23-products.sokonanoda:53 · lib/SUnion.sokonanoda:123",
       "kps": [
         "kp.i9.product"
       ]
@@ -8297,16 +8297,16 @@
       "difficulty": 0,
       "variants": [],
       "prereq": [],
-      "prompt": "把 `Set.pi ι α (fun i => A i ∩ B i)` 与 `Set.pi ι α A ∩ Set.pi ι α B` 接起来，下面哪个说法正确？",
+      "prompt": "已知 `hf : f ∈ Set.pi ι α (fun i => A i ∩ B i)` 与坐标 `i : ι`。要得到 `f i ∈ A i`，下面哪个证明项对？",
       "options": [
-        "只有 `pi (A ∩ B) ⊆ pi A ∩ pi B` 成立，反方向需要选择公理。",
-        "两个方向都成立，它们只是把逐坐标的合取重新分组，因此集合相等。",
-        "只有反方向成立，因为交在函数层会缩小定义域。",
-        "两者一般不可比较，因为 `∩` 只对集合有定义，不对函数有定义。"
+        "`And.right (Set.mem_pi_elim ι α (fun i => A i ∩ B i) f i hf)`",
+        "`And.left (Set.mem_pi_elim ι α (fun i => A i ∩ B i) f i hf)`",
+        "`Set.mem_pi_elim ι α A f i hf`",
+        "`Set.mem_pi_elim ι α (fun i => A i ∩ B i) f i hf`"
       ],
       "answer": 2,
-      "why": "`f` 在每个坐标同时属于 `A i`、`B i`，等价于在每个坐标属于 `A i ∩ B i`，两个方向都只是逐坐标展开。所以 `pi` 与逐坐标交完全交换，两个包含合起来就是集合相等。这一步不需要选择公理。",
-      "source": "units/I.9/unit23-products.sokonanoda:127 · units/I.9/unit23-products.sokonanoda:137",
+      "why": "`Set.mem_pi_elim` 取出的 `f i ∈ A i ∩ B i` 是合取命题。要取属于 `A i` 的那一支，所以用 `And.left`；`And.right` 给出的是 `f i ∈ B i`。把族换成 `A` 会要求 `hf` 的族是 `A`，类型对不上；直接写取用子得到的是整个合取。",
+      "source": "units/I.9/unit23-products.sokonanoda:127 · lib/SUnion.sokonanoda:123",
       "kps": [
         "kp.i9.product"
       ]
@@ -8353,16 +8353,16 @@
       "difficulty": 0,
       "variants": [],
       "prereq": [],
-      "prompt": "`choice` 给出的函数 `f` 要满足哪条性质，才能直接用 `Set.mem_pi_intro` 装进积里？",
+      "prompt": "用 `choice` 得到函数 `f : ι → α` 与 `hf : ∀ i, f i ∈ A i`。要证 `∃ g, g ∈ Set.pi ι α A`，下面哪个证明项对？",
       "options": [
-        "`f` 只在一个坐标上取到 `A i` 的元素，其余坐标可以任意。",
-        "`f` 是索引族上的恒等函数，所以每个 `i` 都落在 `A i` 里。",
-        "`f` 把每个 `A i` 都映成空集，从而让积变成空集。",
-        "`f i ∈ A i` 对每个坐标都成立，于是构造子的前提正好齐备。"
+        "`Exists.intro f hf`",
+        "`Exists.intro f (Set.mem_pi_elim ι α A f i hf)`",
+        "`Exists.intro f (Set.mem_pi_intro ι α A f hf)`",
+        "`Exists.intro (Set.mem_pi_intro ι α A f hf) f`"
       ],
-      "answer": 4,
-      "why": "`Set.mem_pi_intro` 的前提就是逐坐标的成员条件 `∀ i, f i ∈ A i`。`choice` 给出的函数恰好逐点满足选择关系，所以这条前提可以直接交出去。只满足一个坐标、恒等函数或映成空集，都不满足构造子的前提。",
-      "source": "units/I.9/unit23-products.sokonanoda:172 · units/I.9/unit23-products.sokonanoda:74",
+      "answer": 3,
+      "why": "存在量词的见证是函数 `f`，第二条要证 `f ∈ Set.pi ι α A`，由 `Set.mem_pi_intro` 从 `hf` 得到。`hf` 本身只是逐坐标条件，类型不是积成员；把两个实参的顺序倒过来也不成立。",
+      "source": "units/I.9/unit23-products.sokonanoda:172 · units/I.9/unit23-products.sokonanoda:74 · lib/SUnion.sokonanoda:127",
       "kps": [
         "kp.i9.product.ac"
       ]
@@ -8382,16 +8382,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "若把选择公理从工具里拿掉，「每个因子非空 ⇒ 积非空」会怎样？",
+      "prompt": "设 `A : ι → Set α`。下面哪一条命题必须用 `choice` 才能证明？",
       "options": [
-        "它不再可证：逐坐标都有元素，并不自动给出一个同时选好所有坐标的函数。",
-        "它仍然可证，因为 `Set.mem_pi_intro` 会自己产生一个满足条件的函数。",
-        "它变成假命题，因为可以造出每个因子非空但积为空的例子。",
-        "它退化成「某个因子非空 ⇒ 积非空」，因为量词顺序可以交换。"
+        "`(∃ i, ∀ x, ¬ x ∈ A i) → ∀ f, ¬ f ∈ Set.pi ι α A`",
+        "`∀ f, f ∈ Set.pi ι α A → ∀ i, f i ∈ A i`",
+        "`∀ f, (∀ i, f i ∈ A i) → f ∈ Set.pi ι α A`",
+        "`(∀ i, ∃ x, x ∈ A i) → ∃ f, f ∈ Set.pi ι α A`"
       ],
-      "answer": 1,
-      "why": "构造性地说，`∀ i, ∃ x, x ∈ A i` 只保证每个坐标单独有元素，并不给出一个统一的选择函数。要同时选好所有坐标，正是 `choice` 提供的步骤；没有它，这条命题就停在边界上。它不是被证伪，而是不可证。",
-      "source": "units/I.9/unit23-products.sokonanoda:172",
+      "answer": 4,
+      "why": "前三条只做逐坐标展开，单元㉓ 里不用 `choice` 就证出来了。最后一条要把逐坐标的 `∃` 变成一个统一的函数，这一步正是 `choice` 提供的。没有它，前提只保证每个坐标单独有元素，不给出同时选好所有坐标的函数。",
+      "source": "units/I.9/unit23-products.sokonanoda:172 · units/I.9/unit23-products.sokonanoda:112 · units/I.9/unit23-products.sokonanoda:74 · units/I.9/unit23-products.sokonanoda:66",
       "kps": [
         "kp.i9.product.ac"
       ]
@@ -8411,16 +8411,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `F` 非空且 `F ⊆ G`。下面哪个结论一定成立？",
+      "prompt": "已知 `h : F ⊆ G`、`hx : x ∈ ⋂₀ F`，以及 `F` 非空取出的 `A` 与 `hA : A ∈ F`。要证 `x ∈ ⋃₀ G`，下面哪个证明项对？",
       "options": [
-        "`⋂₀ G ⊆ ⋃₀ F`，因为交对族反单调而并对族单调。",
-        "`⋂₀ F ⊆ ⋃₀ F ⊆ ⋃₀ G`，交先落在自己的并里，再随族扩大进入 `G` 的并。",
-        "`⋃₀ F ⊆ ⋂₀ G`，因为每个族成员都落在 `G` 的交里。",
-        "`⋂₀ G = ⋂₀ F`，因为族扩大不会改变交。"
+        "`Set.mem_sUnion_intro α G A x hA (hx A hA)`",
+        "`Set.mem_sUnion_intro α F A x (h A hA) (hx A hA)`",
+        "`Set.mem_sUnion_intro α G A x (h A hA) (hx A hA)`",
+        "`Set.mem_sUnion_intro α G x A (hx A hA) (h A hA)`"
       ],
-      "answer": 2,
-      "why": "非空族的交含于自己的并，而并随族变大单调，两段接起来就是 `⋂₀ F ⊆ ⋃₀ G`。选项里的 `⋂₀ G ⊆ ⋃₀ F` 不一定成立：`G` 多出来的成员可能把交压小，而 `F` 的并并没有跟着变大。族扩大一般会改变交，所以等号也不成立。",
-      "source": "units/I.9/unit21-families.sokonanoda:146 · units/I.9/unit21-families.sokonanoda:124",
+      "answer": 3,
+      "why": "`Set.mem_sUnion_intro` 的参数依次是族、集合、点、`∈` 证据、点在集合里的证据。族要写 `G`，`A ∈ G` 由 `h A hA` 给出，`x ∈ A` 由 `hx A hA` 给出。族写成 `F` 还留在原族里，`hA` 的类型也不是 `A ∈ G`；交换 `x` 与 `A` 两个参数则类型对不上。",
+      "source": "units/I.9/unit21-families.sokonanoda:124 · units/I.9/unit21-families.sokonanoda:44 · lib/SUnion.sokonanoda:91",
       "kps": [
         "kp.i9.family",
         "kp.i9.family.mono"
@@ -8441,16 +8441,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "为什么「某个因子空 ⇒ 积空」是定理，而「每个因子非空 ⇒ 积非空」需要选择公理？",
+      "prompt": "把 `choice` 用在前提 `∀ i, ∃ x, x ∈ A i` 上（两侧集合都取全集）。它给出的结论中，量词顺序是哪一个？",
       "options": [
-        "前者是假命题，只有加上选择公理才变成真的，后者本来就是定理。",
-        "后者也需要 `choice` 才能陈述，它甚至不是一条有意义的命题。",
-        "前者靠一个坐标上的否定就能否定整个函数，后者要同时为所有坐标挑元素、组成函数。",
-        "两者都不需要选择公理，课程只是把后者写成边界来提醒读者。"
+        "`∀ i, ∃ f, f i ∈ A i`",
+        "`∀ f, ∃ i, f i ∈ A i`",
+        "`∃ f, ∃ i, f i ∈ A i`",
+        "`∃ f, ∀ i, f i ∈ A i`"
       ],
-      "answer": 3,
-      "why": "「某个因子空 ⇒ 积空」是逐坐标的否定：只要在一个坐标上矛盾，任何函数都进不了积。反方向要为每个坐标同时选一个元素并组成函数，这一步正是 `choice` 的内容。所以前者是定理，后者是边界。",
-      "source": "units/I.9/unit23-products.sokonanoda:112 · units/I.9/unit23-products.sokonanoda:172",
+      "answer": 4,
+      "why": "`choice` 的结论是存在一个函数，并对所有指标同时满足选择关系，量词顺序是 `∃ f, ∀ i`。其余三项要么对调两个量词的顺序，要么额外要求某个坐标；它们都得不到对全部坐标成立的函数。有了 `∃ f, ∀ i, f i ∈ A i`，取出 `f` 与逐坐标证据，再用 `Set.mem_pi_intro` 就得到积非空。",
+      "source": "units/I.9/unit23-products.sokonanoda:172 · lib/Choice.sokonanoda:46 · units/I.9/unit23-products.sokonanoda:74",
       "kps": [
         "kp.i9.product",
         "kp.i9.product.ac"
