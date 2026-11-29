@@ -9340,15 +9340,15 @@
         "nat-rec",
         "induction"
       ],
-      "prompt": "用 `Nat.rec` 对 `b` 归纳证明 `add a b = add b a` 时，动机（motive）应该写成什么？",
+      "prompt": "用 `Nat.rec` 对 `b` 归纳证 `add a b = add b a`。动机（`Nat.rec` 的第一个实参）应该写成哪一个命题族？",
       "options": [
-        "`Nat.succ` 本身，因为它负责后继情形。",
-        "`Eq.refl` 的证明项，因为它收尾零情形。",
-        "`fun n => add a n = add n a`，返回 Prop 的函数。",
-        "一个自然数，表示归纳进行到第几步，也决定递归从哪一项开始。"
+        "`fun n => add a n = add n a`",
+        "`fun n => add a n = add a n`",
+        "`fun n => add a n = add b n`",
+        "`add a b = add b a`"
       ],
-      "answer": 3,
-      "why": "`Nat.rec` 的动机是「对每个 n 要证什么」的命题族，所以写成 `fun n => … = …` 这样的函数。自然数、`Nat.succ` 或某个证明项都不是命题族；没有动机就无法说明归纳在证哪件事。",
+      "answer": 1,
+      "why": "`Nat.rec` 的动机是对每个 `n` 要证的命题，所以写成 `fun n => add a n = add n a`。`add a b = add b a` 是整体目标，不是命题族；另两个命题族要么恒真，要么与被归纳项无关。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:40",
       "difficulty": -1.5,
       "variants": [],
@@ -9367,16 +9367,16 @@
         "nat-rec",
         "induction"
       ],
-      "prompt": "`zero_add` 的后继情形要把归纳假设从 `n` 搬到 `Nat.succ n`。应该用哪件工具？",
+      "prompt": "`zero_add` 的后继情形有 `ih : add Nat.zero n = n`，要证 `Nat.succ (add Nat.zero n) = Nat.succ n`。`Eq.subst` 的谓词应该写成哪一个？",
       "options": [
-        "再调一次 `Nat.rec`，对 `Nat.succ n` 重新归纳。",
-        "`Quot.sound`，因为自然数也是商。",
-        "`Eq.refl`，因为后继情形是定义性相等的。",
-        "`Eq.subst` 加谓词，把等式沿 `Nat.succ` 重写。"
+        "`fun m => Nat.succ (add Nat.zero n) = m`",
+        "`fun m => Nat.succ (add Nat.zero n) = Nat.succ m`",
+        "`fun m => Nat.succ m = Nat.succ n`",
+        "`fun m => add Nat.zero n = m`"
       ],
-      "answer": 4,
-      "why": "归纳假设是 `add 0 n = n`，而后继情形要证 `Nat.succ (add 0 n) = Nat.succ n`；用 `Eq.subst` 配合谓词 `fun m => Nat.succ (add 0 n) = Nat.succ m` 把假设搬过去。`Quot.sound` 处理的是商，`Eq.refl` 在这里证不了目标，再归纳一次也不能搬假设。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:40",
+      "answer": 2,
+      "why": "谓词要把 `ih` 的左端 `add 0 n` 换成 `n`，同时保留外层 `Nat.succ`，得到 `Nat.succ (add 0 n) = Nat.succ n`。其它谓词把目标换成 `m` 或另一条等式，拿不到后继情形要证的目标。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:41",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9394,16 +9394,16 @@
         "nat-arithmetic",
         "nat-rec"
       ],
-      "prompt": "为什么 `add` 与 `mul` 要用 `def` 声明，而不能写成 `theorem`？",
+      "prompt": "已知 `add` 与 `mul` 的返回类型是 `Nat`。课程判卷只接受结论为 `Prop` 的 `theorem`，那么定义 `add` 应该用哪一种声明？",
       "options": [
-        "因为 `theorem` 不能带参数，而 `add` 需要两个参数。",
-        "因为 `def` 会自动生成归纳原理，`theorem` 不会。",
-        "因为 `def` 的判定比 `theorem` 快，课程为了性能这样写。",
-        "返回 `Nat` 是数据不是 Prop，`theorem` 只能声明命题。"
+        "`theorem add (a b : Nat) : Nat := …`",
+        "`def add (a b : Nat) : Prop := …`",
+        "`def add (a b : Nat) : Nat := …`",
+        "`theorem add (a b : Nat) : add a b = add b a := …`"
       ],
-      "answer": 4,
-      "why": "`theorem` 的结论类型必须是 `Prop`，而 `add`、`mul` 的返回类型是 `Nat`，属于数据。带参数对 `theorem` 是允许的，`def` 也不会自动生成课程要用的那套归纳原理；这条选择只由返回值类型决定。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:30",
+      "answer": 3,
+      "why": "`theorem` 的结论必须是 `Prop`，而 `add` 返回 `Nat`，所以定义它要用 `def`。`def … : Prop` 返回的不是 `Nat`；最后一条是命题，没有定义这个函数。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:18",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9421,16 +9421,16 @@
         "nat-rec",
         "induction"
       ],
-      "prompt": "归纳步里 `Eq.subst` 的谓词写成 `fun m => … m …` 时，谓词方向决定了哪个方面？",
+      "prompt": "要把 `ih : add Nat.zero n = n` 用到目标 `Nat.succ (add Nat.zero n) = Nat.succ n` 上。若把 `Eq.subst` 的谓词方向写反成 `fun m => Nat.succ m = Nat.succ (add Nat.zero n)`，得到的目标是哪一个？",
       "options": [
-        "决定了归纳从零开始还是从后继开始。",
-        "决定了 `Nat.rec` 用哪条递归规则展开。",
-        "决定等式往哪边重写，即最终目标的形状。",
-        "决定了证明项要写几个宇宙层级。"
+        "`Nat.succ (add Nat.zero n) = Nat.succ n`",
+        "`Nat.succ n = Nat.succ n`",
+        "`add Nat.zero n = n`",
+        "`Nat.succ n = Nat.succ (add Nat.zero n)`"
       ],
-      "answer": 3,
-      "why": "`Eq.subst` 把 `m` 处的等式替换进谓词：谓词里 `m` 出现的位置和方向，决定了替换后得到的是 `… n …` 还是 `… succ n …`。它不改变归纳的起点，也不影响 `Nat.rec` 的递归规则；宇宙层级与谓词方向是两件事。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:20",
+      "answer": 4,
+      "why": "代入方向写反后，`Eq.subst` 给出的是 `Nat.succ n = Nat.succ (add 0 n)`，与原目标相反。方向写对才得到 `Nat.succ (add 0 n) = Nat.succ n`；另两个选项连 `ih` 都用不上。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:20 · courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:21",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9447,15 +9447,15 @@
         "nat-arithmetic",
         "nat-add"
       ],
-      "prompt": "`add a b` 的定义对哪个参数递归？",
+      "prompt": "课程用 `Nat.rec` 定义 `add`：`Nat.rec (fun _ => Nat) a (fun n ih => Nat.succ ih) b`。把 `add a (Nat.succ n)` 展开一次，得到哪一个项？",
       "options": [
-        "第二个参数 `b`。",
-        "两个参数同时递归。",
-        "都不递归，`add` 直接调用内建加法。",
-        "第一个参数 `a`。"
+        "`Nat.succ (add a n)`",
+        "`add a n`",
+        "`add (Nat.succ a) n`",
+        "`Nat.succ a`"
       ],
       "answer": 1,
-      "why": "定义体是 `Nat.rec … b`，递归落在第二个参数上：`add a zero = a`、`add a (succ n) = succ (add a n)`。第一个参数 `a` 在递归中保持不变；课程这里还特意用 `Nat.rec` 自建加法，而不是直接调用内建版本。",
+      "why": "`add` 对第二个参数递归，后继情形取步函数 `fun n ih => Nat.succ ih`，展开得到 `Nat.succ (add a n)`。`add a n` 少了一层 `Nat.succ`；`add (Nat.succ a) n` 把后继加到第一个参数上，与定义不符。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:30",
       "difficulty": -1.5,
       "variants": [],
@@ -9473,15 +9473,15 @@
         "nat-arithmetic",
         "nat-add"
       ],
-      "prompt": "`add_zero` 的证明项是什么？",
+      "prompt": "证 `add_zero a : add a Nat.zero = a` 时，先把左边按定义归约。归约后的目标是哪一个？",
       "options": [
-        "`zero_add`，因为两条是同一个命题。",
-        "`Eq.refl Nat.zero`，因为零是递归起点。",
-        "`Eq.refl a`，因为 `add a 0` 就是 `a`。",
-        "`Nat.rec`，因为要再归纳一次。"
+        "`a = Nat.zero`",
+        "`a = a`",
+        "`add a Nat.zero = Nat.zero`",
+        "`a = add Nat.zero a`"
       ],
-      "answer": 3,
-      "why": "`add a Nat.zero` 按定义归约成 `a`，所以目标 `add a 0 = a` 就是 `a = a`，`Eq.refl a` 足够。`zero_add` 说的是 `add 0 b = b`，与这条方向不同；这里也不需要再归纳。",
+      "answer": 2,
+      "why": "`add a 0` 在零情形直接归约成 `a`，目标变成 `a = a`，`Eq.refl a` 就能证。`a = add 0 a` 是 `zero_add` 的方向，不是这里的目标；另两个选项都没有完成归约。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:34",
       "difficulty": 0,
       "variants": [],
@@ -9499,16 +9499,16 @@
         "nat-arithmetic",
         "nat-add"
       ],
-      "prompt": "`add_comm` 的零情形 `add a 0 = add 0 a` 应该接哪两条结论？",
+      "prompt": "已知 `zero_add a : add Nat.zero a = a`，要证 `add_comm a Nat.zero : add a Nat.zero = add Nat.zero a`。把左边归约成 `a` 之后，下面哪个证明项给出目标？",
       "options": [
-        "`add_assoc` 用两次。",
-        "`succ_add` 与 `add_succ`。",
-        "`mul_distrib` 与 `zero_mul`。",
-        "`zero_add` 与 `add_zero` 的对称。"
+        "`zero_add a`",
+        "`Eq.symm (add_zero a)`",
+        "`Eq.symm (zero_add a)`",
+        "`Eq.refl a`"
       ],
-      "answer": 4,
-      "why": "左边 `add 0 b` 按 `zero_add` 是 `b`，右边 `add b 0` 按 `add_zero` 也是 `b`，两边接起来就得到零情形。结合律、分配律与后继规则都不是这一步需要的；后继情形才会用到 `succ_add` 与 `add_succ`。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:59",
+      "answer": 3,
+      "why": "目标是 `add a 0 = add 0 a`，左边归约成 `a`，所以要用 `zero_add` 的对称得到 `a = add 0 a`。`zero_add a` 方向相反；`Eq.symm (add_zero a)` 的右边是 `add a 0`，不是 `add 0 a`。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:60 · courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:43",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9525,16 +9525,16 @@
         "nat-arithmetic",
         "nat-add"
       ],
-      "prompt": "`add_rotate` 的证明顺序为什么不能先把外层的 `a` 与 `b` 交换？",
+      "prompt": "证 `add_rotate a b c : add a (add b c) = add b (add a c)` 时，外层没有可直接交换的 `add a b`。哪个证明项先把左边化成 `add (add a b) c`？",
       "options": [
-        "因为 `add_rotate` 的证明不需要任何引理，直接 `Eq.refl`。",
-        "因为 `add_assoc` 只能从右往左用，顺序无关。",
-        "因为 `add_comm` 只能对零使用，外层交换会卡住。",
-        "先用结合律拆出 `(a+b)+c`，再交换内层，最后收回。"
+        "`add_assoc a b c`",
+        "`Eq.symm (add_comm a b)`",
+        "`Eq.refl (add a (add b c))`",
+        "`Eq.symm (add_assoc a b c)`"
       ],
       "answer": 4,
-      "why": "目标是 `a + (b + c) = b + (a + c)`；外层根本没有可以直接交换的 `a + b`，必须先用结合律把它露出来，再交换内层，最后用结合律收回。`add_comm` 并不限于零，`add_assoc` 也可双向使用；这条证明依赖前两条，不能只靠 `Eq.refl`。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:65",
+      "why": "`add_assoc a b c` 的类型是 `add (add a b) c = add a (add b c)`，取对称正好把左边化成 `add (add a b) c`。`add_assoc` 原方向是收括号；`add_comm` 换的是两个加数，不会露出内层 `add a b`。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:68 · courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:55",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9551,15 +9551,15 @@
         "nat-arithmetic",
         "nat-mul"
       ],
-      "prompt": "`mul a b` 的后继情形应该展开成哪个表达式？",
+      "prompt": "课程用 `Nat.rec` 定义 `mul`：`Nat.rec (fun _ => Nat) Nat.zero (fun n ih => add a ih) b`。把 `mul a (Nat.succ n)` 展开一次，得到哪一个项？",
       "options": [
-        "`mul a (Nat.succ n)` 本身，不需要展开。",
-        "`Nat.succ (mul a n)`。",
-        "`add a (mul a n)`。",
-        "`add n a`。"
+        "`add a (mul a n)`",
+        "`Nat.succ (mul a n)`",
+        "`mul a n`",
+        "`add n a`"
       ],
-      "answer": 3,
-      "why": "`mul` 的定义体在递归步用 `add a ih`：`mul a (succ n) = add a (mul a n)`。它把「乘以后继」化成一整份 `a` 加上原来的积；`Nat.succ (mul a n)` 少乘了一份 `a`，`add n a` 则把两个参数的角色对调了。",
+      "answer": 1,
+      "why": "`mul` 对第二个参数递归，后继情形的步函数是 `fun n ih => add a ih`，展开得到 `add a (mul a n)`。`Nat.succ (mul a n)` 少乘了一份 `a`；`add n a` 把两个参数的角色对调了。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:32",
       "difficulty": -1.5,
       "variants": [],
@@ -9577,15 +9577,15 @@
         "nat-arithmetic",
         "nat-mul"
       ],
-      "prompt": "`mul a Nat.zero` 应该归约成什么？",
+      "prompt": "要证 `mul a Nat.zero = Nat.zero`，先把左边按定义归约。归约后的目标是哪一个？",
       "options": [
-        "`a`，因为零个 `a` 相加等于一个 `a`。",
-        "`Nat.zero`，因为递归起点取零。",
-        "无法归约，需要先证 `mul_zero`。",
-        "`Nat.succ Nat.zero`。"
+        "`a = Nat.zero`",
+        "`Nat.zero = Nat.zero`",
+        "`mul a Nat.zero = a`",
+        "`add a Nat.zero = Nat.zero`"
       ],
       "answer": 2,
-      "why": "`mul` 的定义体在零情形取 `Nat.zero`，所以 `mul a 0` 直接归约成 0，`Eq.refl Nat.zero` 就能证。零个 `a` 相加是 0 而不是 `a`；这是定义性等式，不需要额外的引理。",
+      "why": "`mul a 0` 在零情形取 `Nat.zero`，目标变成 `0 = 0`，证明项写 `Eq.refl Nat.zero`。`add a 0 = 0` 是加法零律的形态，不是乘法归约的结果。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:32",
       "difficulty": 0,
       "variants": [],
@@ -9603,15 +9603,15 @@
         "nat-arithmetic",
         "nat-mul"
       ],
-      "prompt": "`zero_mul` 的后继情形在把归纳假设代入后，还要用哪条引理收尾？",
+      "prompt": "`zero_mul` 的后继情形有 `ih : mul Nat.zero n = Nat.zero`，当前目标是 `add Nat.zero (mul Nat.zero n) = Nat.zero`。`Eq.subst` 的谓词应该写成哪一个？",
       "options": [
-        "`add_comm`，交换两个零。",
-        "`add_zero`，把 `0 + 0` 收成 `0`。",
-        "`mul_distrib`，把零乘分配开。",
-        "`zero_add`，把 `0 + 0` 收成 `0`。"
+        "`fun m => add Nat.zero (mul Nat.zero n) = m`",
+        "`fun m => add Nat.zero m = Nat.zero`",
+        "`fun m => add Nat.zero (mul Nat.zero n) = add Nat.zero m`",
+        "`fun m => mul Nat.zero n = m`"
       ],
-      "answer": 4,
-      "why": "后继情形展开成 `0 + mul 0 n`；用归纳假设把 `mul 0 n` 换成 0，目标变成 `0 + 0 = 0`，正是 `zero_add` 的实例。`add_zero` 方向相反；分配律与交换律都不是这一小步需要的。",
+      "answer": 3,
+      "why": "谓词要把 `ih` 的左端 `mul 0 n` 换成 `0`，同时保留外层 `add 0 _`，于是得到 `add 0 (mul 0 n) = add 0 0`。再用 `zero_add 0` 收尾；其它谓词得到的目标不是这一步。",
       "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:72",
       "difficulty": 0,
       "variants": [],
@@ -9629,16 +9629,16 @@
         "nat-arithmetic",
         "nat-mul"
       ],
-      "prompt": "`mul_distrib` 的后继情形为什么需要 `add_rotate`？",
+      "prompt": "`mul_distrib` 后继情形代入归纳假设后，左边是 `add a (add (mul a b) (mul a n))`，右边按定义是 `add (mul a b) (add a (mul a n))`。哪个证明项给出这一步？",
       "options": [
-        "因为 `mul` 的递归在第一个参数上，后继情形会卡住。",
-        "因为 `add_rotate` 能把 `Nat.succ` 消掉。",
-        "因为分配律只对零成立，后继情形必须换一条引理。",
-        "要把 `a + (a·b + a·n)` 旋成 `a·b + (a + a·n)`。"
+        "`add_comm (mul a b) a`",
+        "`zero_add (mul a b)`",
+        "`Eq.symm (add_rotate a (mul a b) (mul a n))`",
+        "`add_rotate a (mul a b) (mul a n)`"
       ],
       "answer": 4,
-      "why": "左边 `a·(b + succ n)` 展开后是 `a + a·(b+n)`，代入归纳假设得到 `a + (a·b + a·n)`；右边按定义展开是 `a·b + (a + a·n)`。两者只差一次重排，正好由 `add_rotate` 接上。分配律对普通自然数都成立，`mul` 的递归在第二个参数上，`add_rotate` 也不会消去 `Nat.succ`。",
-      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:78",
+      "why": "`add_rotate a (mul a b) (mul a n)` 的类型正好是 `add a (add (mul a b) (mul a n)) = add (mul a b) (add a (mul a n))`。`add_comm` 只换外层两个加数；`zero_add` 处理零在左边的情形，都不是这一步。",
+      "source": "courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:78 · courses/analysis/units/II.1/unit03-nat-arith-review.sokonanoda:81",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9655,15 +9655,15 @@
         "int-reps",
         "addRep"
       ],
-      "prompt": "`addRep (a,b) (c,d)` 等于哪个代表元对？",
+      "prompt": "代表元层把 `(a - b) + (c - d)` 写成 `addRep`。把 `addRep (a,b) (c,d)` 按定义展开，得到哪一个序对？",
       "options": [
-        "`(a + c, b + d)`。",
-        "`(a + b, c + d)`。",
-        "`(a·c, b·d)`。",
-        "`(a + d, b + c)`。"
+        "`(a + c, b + d)`",
+        "`(a + d, b + c)`",
+        "`(a + b, c + d)`",
+        "`(a * c, b * d)`"
       ],
       "answer": 1,
-      "why": "`addRep` 把两个代表元的第一分量相加、第二分量相加，得到 `(a+c, b+d)`，对应 `(a-b)+(c-d)`。`(a+d,b+c)` 是减法的交叉形式，`(a+b,c+d)` 与 `(a·c,b·d)` 都不是加法公式。",
+      "why": "`addRep` 把两个分量分别相加：第一分量 `a + c`，第二分量 `b + d`。`(a + d, b + c)` 是减法的交叉形式；`(a * c, b * d)` 是乘法，不是加法。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:22",
       "difficulty": -1.5,
       "variants": [],
@@ -9681,16 +9681,16 @@
         "int-reps",
         "addRep"
       ],
-      "prompt": "`addRep_mk` 的证明项应该是什么？",
+      "prompt": "证 `addRep_mk` 时先把左边 `addRep (a,b) (c,d)` 展开。展开后要证的目标是哪一个？",
       "options": [
-        "`Eq.refl`，因为展开后两边逐字相同。",
-        "`Eq.symm`，因为要交换两个代表元。",
-        "`Quot.sound`，因为加法在商上定义。",
-        "`Nat.rec`，因为要对 a 归纳。"
+        "`(a + d, b + c) = (a + c, b + d)`",
+        "`(a + c, b + d) = (a + c, b + d)`",
+        "`(a + b, c + d) = (a + c, b + d)`",
+        "`(a, b) = (c, d)`"
       ],
-      "answer": 1,
-      "why": "`addRep (mk a b) (mk c d)` 定义性展开就是 `prod_mk (a+c) (b+d)`，两边逐字相同，`Eq.refl` 即可。`Eq.symm`、`Quot.sound` 与归纳都不是这条定义性等式需要的；商上的良定义性是后续单元的事。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47",
+      "answer": 2,
+      "why": "`addRep (a,b) (c,d)` 展开就是 `(a + c, b + d)`，与右边逐字相同，目标是自反等式。这时 `Eq.refl` 就能证；另三个选项的左边与右边不是同一个序对。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9707,15 +9707,15 @@
         "int-reps",
         "addRep"
       ],
-      "prompt": "`addRep (2,0) (3,1)` 的闭值计算结果是什么？",
+      "prompt": "闭值计算：把 `addRep (2,0) (3,1)` 按定义算出来，结果是哪一个序对？",
       "options": [
-        "`(2,3)`。",
-        "`(5,0)`。",
-        "`(5,1)`。",
-        "`(6,1)`。"
+        "`(5, 0)`",
+        "`(2, 3)`",
+        "`(5, 1)`",
+        "`(6, 1)`"
       ],
       "answer": 3,
-      "why": "第一分量 `2 + 3 = 5`，第二分量 `0 + 1 = 1`，所以结果是 `(5,1)`，也表示 `5 - 1 = 4`。`(5,0)` 表示 5，`(2,3)` 与 `(6,1)` 的分量都不是由这两个输入逐项相加得到的。",
+      "why": "第一个分量 `2 + 3 = 5`，第二个分量 `0 + 1 = 1`，所以结果是 `(5, 1)`。`(5, 0)` 表示 5，`(2, 3)` 与 `(6, 1)` 都不是两个输入逐项相加的结果。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:70",
       "difficulty": 0,
       "variants": [],
@@ -9734,16 +9734,16 @@
         "addRep",
         "well-defined"
       ],
-      "prompt": "代表元加法公式已经是定义性相等，为什么把它下降到 `Int` 还要另证良定义性？",
+      "prompt": "要把代表元公式 `addRep` 下降到 `Int` 上（固定第二个代表元 `r`），必须补一条相容性命题。这个义务是哪一个？",
       "options": [
-        "因为代表元公式只在闭值上成立，带参数时是假命题。",
-        "不同代表元可表示同一整数，需证公式对它们给同一结果。",
-        "因为商上的加法需要先证明 `Int` 是交换群。",
-        "因为 `Eq.refl` 不能用在 `Prod Nat Nat` 上。"
+        "`intRel p q → addRep p q = addRep q p`",
+        "`intRel p q → intRel p q`",
+        "`intRel (addRep p q) (addRep q p)`",
+        "`intRel p q → intRel (addRep p r) (addRep q r)`"
       ],
-      "answer": 2,
-      "why": "`addRep_mk` 只说明公式本身怎么算；要把它写成 `Int → Int → Int` 的函数，还得说明「换一对代表元，结果仍表示同一个整数」，也就是 `intRel` 与 `addRep` 相容。`Eq.refl` 当然能用在序对上，交换群也不是这一步的前提；带参数的公式本身已经由 `Eq.refl` 证过。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:7",
+      "answer": 4,
+      "why": "`addRep_mk` 只给代表元层的计算；下降到商还要换代表元后结果仍 `intRel`，即 `addRep_wd` 的命题。其它三项要么是交换性，要么是恒真式，都不涉及换代表元。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:7 · courses/analysis/units/II.1/unit06-int-add-wd.sokonanoda:84",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9761,16 +9761,16 @@
         "int-reps",
         "negRep"
       ],
-      "prompt": "`negRep (a,b)` 等于哪个代表元对？",
+      "prompt": "代表元层把 `-(a - b)` 写成 `negRep`。把 `negRep (a,b)` 按定义展开，得到哪一个序对？",
       "options": [
-        "`(a + b, 0)`。",
-        "`(a,b)`。",
-        "`(b,a)`。",
-        "`(0,a)`。"
+        "`(b, a)`",
+        "`(a, b)`",
+        "`(a + b, 0)`",
+        "`(0, a)`"
       ],
-      "answer": 3,
-      "why": "`negRep` 交换两个分量，把 `a-b` 变成 `b-a`，所以结果是 `(b,a)`。`(0,a)` 表示 `-a`，`(a+b,0)` 表示 `a+b`，都没有完成这次交换；保留 `(a,b)` 则等于没有取负。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:27",
+      "answer": 1,
+      "why": "`negRep` 交换两个分量，所以 `(a,b)` 变成 `(b,a)`，对应 `a - b` 取负后的 `b - a`。`(a,b)` 等于没有取负，另两项不是分量交换的结果。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:27 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:5",
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
@@ -9787,15 +9787,15 @@
         "int-reps",
         "negRep"
       ],
-      "prompt": "`negRep (2,5)` 的闭值计算结果是什么？",
+      "prompt": "闭值计算：把 `negRep (2,5)` 按定义算出来，结果是哪一个序对？",
       "options": [
-        "`(0,3)`。",
-        "`(5,2)`。",
-        "`(2,5)`。",
-        "`(7,0)`。"
+        "`(2, 5)`",
+        "`(5, 2)`",
+        "`(0, 3)`",
+        "`(7, 0)`"
       ],
       "answer": 2,
-      "why": "`negRep` 交换两个分量，输入 `(2,5)` 得到 `(5,2)`，也就是把 `2-5 = -3` 变成 `5-2 = 3`。`(2,5)` 没有交换，`(0,3)` 与 `(7,0)` 都不是分量对调的结果。",
+      "why": "`negRep` 交换分量，输入 `(2,5)` 得到 `(5,2)`，把 `2 - 5` 变成 `5 - 2`。`(2,5)` 没有交换，`(0,3)` 与 `(7,0)` 都不是分量对调的结果。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:78",
       "difficulty": 0,
       "variants": [],
@@ -9813,16 +9813,16 @@
         "int-reps",
         "negRep"
       ],
-      "prompt": "代表元 `(a,b)` 表示 `a-b`，那么取负之后应该表示什么？",
+      "prompt": "代表元 `(a,b)` 表示整数 `a - b`。取负之后 `negRep (a,b)` 表示哪一个值？",
       "options": [
-        "`a+b`。",
-        "`0`。",
-        "仍然表示 `a-b`。",
-        "`b-a`。"
+        "`a - b`",
+        "`a + b`",
+        "`b - a`",
+        "`0`"
       ],
-      "answer": 4,
-      "why": "取负把 `a-b` 变成 `-(a-b) = b-a`，这正是交换两个分量的效果。若仍表示 `a-b` 就没有取负；`a+b` 与 0 都不是这条代表元公式要表达的值。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:40",
+      "answer": 3,
+      "why": "取负把 `a - b` 变成 `b - a`，这正是交换两个分量的效果。仍写 `a - b` 等于没有取负，`a + b` 与 `0` 都不是取负的结果。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:5 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:27",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9840,16 +9840,16 @@
         "negRep",
         "well-defined"
       ],
-      "prompt": "为什么在商上定义取负之前，还要证明 `negRep` 的良定义性？",
+      "prompt": "要把 `negRep` 下降到 `Int` 上，对任意代表元 `p`、`q`，下面哪一条相容性命题必须补？",
       "options": [
-        "相关代表元取负后仍应表示同一整数，需证新代表元也相关。",
-        "因为 `negRep` 不是函数，只是一个命题。",
-        "因为 `(b,a)` 不是 `Prod Nat Nat` 的元素。",
-        "因为取负只有在 `a = b` 时有定义。"
+        "`intRel p q → negRep p = negRep q`",
+        "`negRep p = negRep q → intRel p q`",
+        "`intRel (negRep p) (negRep q)`",
+        "`intRel p q → intRel (negRep p) (negRep q)`"
       ],
-      "answer": 1,
-      "why": "`negRep` 在代表元层是函数，但要让它在 `Int` 上成为函数，必须说明 `intRel p q` 时 `negRep p` 与 `negRep q` 也相关。`negRep` 的返回类型确实是序对，定义也对所有 a、b 有效；问题只在商上的相容性，而不在定义域。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:7",
+      "answer": 4,
+      "why": "`negRep_wd` 证的是换代表元后取负的结果仍 `intRel`，即 `intRel p q → intRel (negRep p) (negRep q)`。`negRep p = negRep q` 比 `intRel` 强；方向反的是第二条，缺前提的是第三条。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:7 · courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:99",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9867,15 +9867,15 @@
         "int-reps",
         "subRep"
       ],
-      "prompt": "`subRep a b` 的定义是什么？",
+      "prompt": "课程把减法定义成「加第二个的负元」。`subRep a b` 的定义展开是哪一个？",
       "options": [
-        "`addRep a (negRep b)`。",
-        "`addRep (negRep a) b`。",
-        "`addRep b (negRep a)`。",
-        "`negRep (addRep a b)`。"
+        "`addRep a (negRep b)`",
+        "`addRep (negRep a) b`",
+        "`negRep (addRep a b)`",
+        "`addRep b (negRep a)`"
       ],
       "answer": 1,
-      "why": "课程把减法定义成「加上第二个的负元」：`subRep a b := addRep a (negRep b)`。另外三种写法分别把负号放在错误的一边、把整个和取负、或者把两个参数的顺序对调，都不等于 `a - b`。",
+      "why": "`subRep a b` 的定义就是 `addRep a (negRep b)`，对应 `a - b`。另外三项分别把负号放在第一个参数上、把整个和取负、把两个参数对调，都不等于 `a - b`。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:30",
       "difficulty": -1.5,
       "variants": [],
@@ -9893,15 +9893,15 @@
         "int-reps",
         "subRep"
       ],
-      "prompt": "`subRep (a,b) (c,d)` 展开后的代表元是什么？",
+      "prompt": "把 `subRep (a,b) (c,d)` 展开：先把 `(c,d)` 取负成 `(d,c)`，再与 `(a,b)` 相加。结果代表元是哪一个序对？",
       "options": [
-        "`(a + d, b + d)`。",
-        "`(a + d, b + c)`。",
-        "`(a + c, b + d)`。",
-        "`(a - c, b - d)`。"
+        "`(a + c, b + d)`",
+        "`(a + d, b + c)`",
+        "`(a + d, b + d)`",
+        "`(a + b, c + d)`"
       ],
       "answer": 2,
-      "why": "先把 `(c,d)` 取负成 `(d,c)`，再与 `(a,b)` 相加，得到 `(a+d, b+c)`，对应 `(a-b)-(c-d)`。`(a+c,b+d)` 是加法而不是减法；`(a-c,b-d)` 用了代表元层没有的减法，不是这条公式。",
+      "why": "`addRep (a,b) (d,c)` 逐分量相加得 `(a + d, b + c)`，对应 `(a - b) - (c - d)`。`(a + c, b + d)` 是加法公式，另两个的分量配法都不对。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:62",
       "difficulty": 0,
       "variants": [],
@@ -9919,15 +9919,15 @@
         "int-reps",
         "subRep"
       ],
-      "prompt": "`subRep (2,5) (1,3)` 的闭值计算结果是什么？",
+      "prompt": "闭值计算：`(2,5)` 表示 `-3`，`(1,3)` 表示 `-2`。把 `subRep (2,5) (1,3)` 按定义算出来，结果是哪一个序对？",
       "options": [
-        "`(5,6)`。",
-        "`(3,8)`。",
-        "`(5,2)`。",
-        "`(1,2)`。"
+        "`(3, 8)`",
+        "`(5, 2)`",
+        "`(5, 6)`",
+        "`(1, 2)`"
       ],
-      "answer": 1,
-      "why": "`(2,5)` 表示 `2-5 = -3`，`(1,3)` 表示 `1-3 = -2`，相减得 `-1`；代表元公式给出 `(2+3, 5+1) = (5,6)`，也表示 `5-6 = -1`。`(3,8)` 把分量加反了，`(1,2)` 与 `(5,2)` 都没有按 `(a+d,b+c)` 计算。",
+      "answer": 3,
+      "why": "取负 `(1,3)` 得 `(3,1)`，再与 `(2,5)` 相加得 `(5,6)`，也表示 `-1`。`(3,8)` 把分量加反了，`(5,2)` 与 `(1,2)` 都没有按 `(a + d, b + c)` 计算。",
       "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:85",
       "difficulty": 0,
       "variants": [],
@@ -9947,16 +9947,16 @@
         "addRep",
         "negRep"
       ],
-      "prompt": "为什么 `subRep` 不单独定义成一个递归运算，而复用 `addRep` 与 `negRep`？",
+      "prompt": "`subRep_mk` 的证明只写 `Eq.refl`。这依赖 `subRep` 的定义能展开成右边；下面哪一组定义是展开时依次用到的？",
       "options": [
-        "因为 `Prod Nat Nat` 上不能定义第三个函数。",
-        "减法就是加负元，复用后 `subRep_mk` 可直接展开。",
-        "因为单独定义会改变整数的相等关系。",
-        "因为 `negRep` 已经是递归定义的，减法不能再递归。"
+        "`addRep` → `addRep`",
+        "`negRep` → `negRep`",
+        "`intRel` → `Quot.sound`",
+        "`addRep` → `negRep`"
       ],
-      "answer": 2,
-      "why": "把减法写成 `a + (-b)` 是代数的标准做法；代表元层照做后，`subRep_mk` 只需展开 `addRep` 与 `negRep` 两条定义，不必再证一套递归律。序对上完全可以定义更多函数，单独定义也不会改变 `intRel`；这里的选择是为了少证一条公式。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:59",
+      "answer": 4,
+      "why": "`subRep a b` 的定义是 `addRep a (negRep b)`，依次展开这两个定义就得到 `(a + d, b + c)`，所以不用归纳。`intRel` 与 `Quot.sound` 属于下降到商那一步，代表元公式不需要。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:30 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:59",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9975,16 +9975,16 @@
         "int-reps",
         "rfl"
       ],
-      "prompt": "`addRep_mk`、`negRep_mk`、`subRep_mk` 三条证明的共同点是什么？",
+      "prompt": "`addRep_mk`、`negRep_mk`、`subRep_mk` 都在代表元层，两边展开后逐字相同。它们的证明项可以统一写成哪一个？",
       "options": [
-        "都要对自然数做归纳。",
-        "都能用 `Eq.refl` 收尾，两边是同一个 `prod_mk`。",
-        "都要先用 `Quot.sound` 把商元素变成代表元。",
-        "都要先证明 `intRel` 是等价关系。"
+        "`Eq.refl _`",
+        "`Eq.symm _`",
+        "`Nat.rec _`",
+        "`Quot.sound _`"
       ],
-      "answer": 2,
-      "why": "三条都是代表元层的定义性等式：把 `addRep`、`negRep`、`subRep` 展开后，目标两边逐字相同；`Eq.refl` 即可。它们还不在商上，不需要 `Quot.sound`；也不涉及递归或等价关系的证明。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44",
+      "answer": 1,
+      "why": "三条都是定义性相等：展开左边就得到右边，所以 `Eq.refl` 足够。`Eq.symm` 需要一条已有的等式，`Nat.rec` 与 `Quot.sound` 分别处理递归和商内相等，这里都用不到。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47",
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
@@ -10001,16 +10001,16 @@
         "int-reps",
         "rfl"
       ],
-      "prompt": "为什么 `addRep_mk` 不需要对 `a`、`b`、`c`、`d` 做归纳？",
+      "prompt": "`addRep` 的定义只是 `prod_mk` 两个分量相加，不含递归调用。因此 `addRep_mk` 的证明里哪个证明件根本用不到？",
       "options": [
-        "`addRep` 展开后与右边逐字相同。",
-        "因为 `a`、`b`、`c`、`d` 都是自然数，自然数上的命题都能直接判定。",
-        "因为 `Eq.refl` 会自动对所有参数做归纳。",
-        "因为 `addRep` 是商上的函数，商元素不能再归纳。"
+        "`Eq.refl`",
+        "`Nat.rec`",
+        "`@prod_mk Nat Nat`",
+        "`Nat.add`"
       ],
-      "answer": 1,
-      "why": "目标里的 `addRep` 是代表元层的函数，定义体没有任何递归调用，展开后就得到右边那个序对；所以证明项与参数无关。自然数命题并不都能直接判定，`Eq.refl` 也不会自动归纳，商上的函数是后续才定义的。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47",
+      "answer": 2,
+      "why": "`addRep` 没有递归调用，展开一次就得到右边，所以证明里不需要 `Nat.rec`。`Eq.refl` 正是要用的证明项，`prod_mk` 与 `Nat.add` 都出现在展开后的目标里。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:22 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -10028,16 +10028,16 @@
         "rfl",
         "well-defined"
       ],
-      "prompt": "代表元层的 `rfl` 与商上定义的良定义性是什么关系？",
+      "prompt": "`addRep_mk` 只证代表元层的定义性相等。对任意代表元 `p`、`q`、`r`，下面哪一条命题必须另证，不能由 `addRep_mk` 得到？",
       "options": [
-        "前者已经足够，后者可以由 `rfl` 自动推出。",
-        "后者是前者的特例，只需要证一次。",
-        "前者证公式，后者证换代表元后一致，两者都需要。",
-        "两者互斥：证了 `rfl` 就不能再谈良定义性。"
+        "`addRep (a,b) (c,d) = (a + c, b + d)`",
+        "`addRep (a,b) (c,d) = addRep (a,b) (c,d)`",
+        "`intRel p q → intRel (addRep p r) (addRep q r)`",
+        "`intRel (a,b) (a,b)`"
       ],
       "answer": 3,
-      "why": "`addRep_mk` 说明公式怎么算，但它没有说明不同代表元是否给同一个整数；良定义性要另外证明 `intRel` 与 `addRep` 相容。`rfl` 不会自动生成相容性，二者也不是互斥关系，而是「先有公式、再能下降」的两步。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:7",
+      "why": "换代表元后结果仍 `intRel` 是 `addRep_wd` 的内容，`addRep_mk` 只算固定代表元。第一条正是 `addRep_mk` 本身，后两条是自反等式，`Eq.refl` 就能给。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47 · courses/analysis/units/II.1/unit06-int-add-wd.sokonanoda:84",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -10057,16 +10057,16 @@
         "int-reps",
         "rfl"
       ],
-      "prompt": "若 `addRep` 不是定义性展开，而要先引一条引理才能算出 `(a+c,b+d)`，`addRep_mk` 的证明会怎样？",
+      "prompt": "如果 `addRep` 要先引一条 `addRep_unfold` 才能算出 `(a + c, b + d)`，那么 `addRep_mk` 的证明项应该换成哪一个？",
       "options": [
-        "会变成假命题，`addRep` 不再有值。",
-        "不能再用 `Eq.refl`，要先应用那条引理。",
-        "仍然是 `Eq.refl`，因为引理只是把计算变快。",
-        "会自动改用 `Quot.sound` 证明。"
+        "`Eq.refl (a + c, b + d)`",
+        "`Eq.symm (addRep_unfold a b c d)`",
+        "`addRep_unfold (a + c) (b + d)`",
+        "`addRep_unfold a b c d`"
       ],
-      "answer": 2,
-      "why": "`Eq.refl` 只认「两边定义性相同」；如果算出右边需要一条引理，目标就不再是自反等式，必须显式应用引理。引理不会只是性能优化，也不会把命题变成假；`Quot.sound` 处理的是商内相等，与代表元层的计算无关。",
-      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44",
+      "answer": 4,
+      "why": "`Eq.refl` 只认定义性相等；算出右边要先引理，就得把引理作用到参数上。取对称得到的是反方向；把 `(a + c, b + d)` 当实参则类型不对。",
+      "source": "courses/analysis/units/II.1/unit04-int-reps.sokonanoda:44 · courses/analysis/units/II.1/unit04-int-reps.sokonanoda:47",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
