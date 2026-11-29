@@ -177,15 +177,15 @@
         "empty",
         "library"
       ],
-      "prompt": "要证明 `a` 不属于空集，库引理 `Set.notMem_empty a` 直接交给你的命题是什么？",
+      "prompt": "库引理 `Set.notMem_empty a` 直接给出的命题是哪一个？",
       "options": [
-        "`a ∈ ∅`",
         "`¬ (a ∈ ∅)`",
-        "`a ∈ univ`",
+        "`a ∈ ∅`",
+        "`a ∈ Set.univ`",
         "`False`"
       ],
-      "answer": 2,
-      "why": "`notMem_empty` 把「空集里有东西」变成矛盾：`¬ (a ∈ ∅)`，即 `(a ∈ ∅) → False`。",
+      "answer": 1,
+      "why": "`Set.notMem_empty a` 的结论是 `¬ (a ∈ ∅)`，即 `(a ∈ ∅) → False`。`False` 是它的结论再消去后的目标，不是引理本身。",
       "source": "lib/Set.sokonanoda:175",
       "difficulty": 0.0,
       "variants": [
@@ -263,16 +263,16 @@
         "sdiff",
         "unfold"
       ],
-      "prompt": "已知 `h : x ∈ A \\ B`；要拿到「属于 `A`」与「不属于 `B`」两份证据，先把 `h` 展开成哪个命题？",
+      "prompt": "已知 `h : x ∈ A \\ B`。按差集的定义展开，`h` 变成哪个命题？",
       "options": [
-        "`A x ∧ ¬ B x`",
-        "`A x ∧ B x`",
-        "`A x ∨ ¬ B x`",
-        "`¬ A x ∧ B x`"
+        "`x ∈ A ∧ x ∈ B`",
+        "`x ∈ A ∧ ¬ (x ∈ B)`",
+        "`x ∈ A ∨ ¬ (x ∈ B)`",
+        "`¬ (x ∈ A) ∧ x ∈ B`"
       ],
-      "answer": 1,
-      "why": "差集是「在 A 里且不在 B 里」：`Set.sdiff A B = fun x => A x ∧ ¬ (B x)`。",
-      "source": "lib/Set.sokonanoda:95 + 209 `Set.mem_sdiff`",
+      "answer": 2,
+      "why": "差集是「在 `A` 里且不在 `B` 里」：`Set.sdiff A B` 就是 `fun (x : α) => A x ∧ ¬ (B x)`。中间用 `∧` 而不是 `∨`，否定的那一边是 `B`。",
+      "source": "lib/Set.sokonanoda:95",
       "difficulty": 0.0,
       "variants": [
         "I.1.mem-1",
@@ -350,15 +350,15 @@
         "extensionality",
         "axiom"
       ],
-      "prompt": "`Set.ext` 把「逐点等价」升级成「集合相等」，这条公理整体是什么形式的命题？",
+      "prompt": "课程把 `Set.ext` 声明成了一条公理。它的命题形状是哪一个？",
       "options": [
-        "`(∀ (x : α), x ∈ A ↔ x ∈ B) → A = B`",
         "`A ⊆ B → A = B`",
+        "`(∀ (x : α), x ∈ A ↔ x ∈ B) → A = B`",
         "`A = B → ∀ (x : α), x ∈ A`",
         "`(∀ (x : α), x ∈ A) → A = B`"
       ],
-      "answer": 1,
-      "why": "`Set.ext : {α} → (A B : Set α) → (∀ x, A x ↔ B x) → A = B`——卷 I 的两条外延性公理之一。",
+      "answer": 2,
+      "why": "`Set.ext` 要求逐点给出 `↔`，然后才得到两个集合相等。只给 `⊆` 或只给单边成员都不够。",
       "source": "lib/Set.sokonanoda:108",
       "difficulty": 0.0,
       "variants": [
@@ -379,16 +379,16 @@
         "extensionality",
         "explain"
       ],
-      "prompt": "为什么证集合相等要「两个方向」，而证 `A ⊆ B` 只要一个方向？",
+      "prompt": "要证 `A = B`。用 `Set.ext` 之后，逐点目标是哪一个命题？",
       "options": [
-        "因为相等靠外延性：逐点给出 `↔`（互相包含）；而 `⊆` 展开只是一条箭头（单方向）",
-        "因为 `refl` 只能证明自反性，无法展开出两个方向。",
-        "因为空集是特殊集合，它的成员判定与别的集合不同。",
-        "因为 `⊆` 本身就是双向关系，天然包含两个方向。"
+        "`∀ (x : α), x ∈ A → x ∈ B`",
+        "`∀ (x : α), x ∈ A ∨ x ∈ B`",
+        "`∀ (x : α), x ∈ A ↔ x ∈ B`",
+        "`∃ (x : α), x ∈ A ↔ x ∈ B`"
       ],
-      "answer": 1,
-      "why": "`Set.ext` 要求的是逐点 `Iff`（两个方向）；`⊆` 展开是 `∀ x, x ∈ A → x ∈ B`（一条箭头）。",
-      "source": "lib/Set.sokonanoda:108 与 159",
+      "answer": 3,
+      "why": "`Set.ext` 把集合等式换成逐点 `↔`，两个方向都要证。`∀ (x : α), x ∈ A → x ∈ B` 只是包含的一边，不够证相等。",
+      "source": "lib/Set.sokonanoda:108",
       "difficulty": 1.5,
       "variants": [
         "I.1.ext-1",
@@ -408,16 +408,16 @@
       "tags": [
         "powerset"
       ],
-      "prompt": "已知 `h : B ∈ 𝒫 A`，要把幂集成员换成一个可以直接展开的包含关系，它等价于哪个命题？",
+      "prompt": "已知 `h : B ∈ 𝒫 A`。用 `Set.mem_powerset_iff A B` 取出包含关系，正确的证明项是哪一个？",
       "options": [
-        "`B ⊆ A`",
-        "`A ⊆ B`",
-        "`B = A`",
-        "`B ∩ A = ∅`"
+        "`Iff.mp (Set.mem_powerset_iff A B) h`",
+        "`Iff.mp (Set.mem_powerset_iff B A) h`",
+        "`Iff.mp (Set.mem_powerset_iff A B)`",
+        "`And.left h`"
       ],
       "answer": 1,
-      "why": "幂集是「A 的所有子集」：`Set.powerset A = fun B => B ⊆ A`。",
-      "source": "lib/Set.sokonanoda:99 + 217 `Set.mem_powerset_iff`",
+      "why": "`Set.mem_powerset_iff A B` 的方向是 `(B ∈ 𝒫 A) ↔ B ⊆ A`。`h` 在左端，所以用 `Iff.mp`；换成 `B A` 参数后两边集合就反了。只写一半则还是函数，`And.left` 要求合取。",
+      "source": "lib/Set.sokonanoda:217",
       "difficulty": 0.0,
       "variants": [],
       "prereq": [],
@@ -433,16 +433,16 @@
       "tags": [
         "singleton"
       ],
-      "prompt": "已知 `h : x ∈ {a}`，要把它换成一个关于相等关系的命题，应该用哪个等价？",
+      "prompt": "已知 `h : x ∈ {a}`。`Iff.mp (Set.mem_singleton_iff x a) h` 的类型是哪一个？",
       "options": [
-        "`x = a`",
-        "`x ∈ A`",
-        "`x ≠ a`",
-        "`True`"
+        "`x ∈ {a}`",
+        "`a = x`",
+        "`x ∈ {x}`",
+        "`x = a`"
       ],
-      "answer": 1,
-      "why": "单点集是「等于 a 的那些 x」：`Set.singleton a = fun x => x = a`。",
-      "source": "lib/Set.sokonanoda:74 + 182 `Set.mem_singleton_iff`",
+      "answer": 4,
+      "why": "`Set.mem_singleton_iff x a` 的陈述是 `(x ∈ {a}) ↔ x = a`。`h` 在左端，所以 `Iff.mp` 一次就得到 `x = a`。",
+      "source": "lib/Set.sokonanoda:182",
       "difficulty": 0.0,
       "variants": [
         "I.1.singleton-2"
@@ -461,16 +461,16 @@
         "singleton",
         "refl"
       ],
-      "prompt": "要证明 `a ∈ {a}` 时，关键使用的引理是什么？",
+      "prompt": "要证 `a ∈ {a}`，按单点集的定义展开后，目标是哪一个等式？",
       "options": [
-        "关键引理是 `Eq.refl a`，它直接给出自反的等式。",
-        "`Set.notMem_empty a`",
-        "`And.left`",
-        "`Or.inl`"
+        "`a = a`",
+        "`a = a → False`",
+        "`∀ (x : α), x = a`",
+        "`a ∈ ∅`"
       ],
       "answer": 1,
-      "why": "`a ∈ {a}` 展开成 `a = a`，所以用自反性：库里 `mem_singleton_self` 的证明就是 `@Eq.refl.{1} α a`。",
-      "source": "lib/Set.sokonanoda:190",
+      "why": "单点集是等式谓词：`Set.singleton a` 就是 `fun (x : α) => x = a`。取 `x = a` 后目标就是 `a = a`，用 `Eq.refl a` 收尾。",
+      "source": "lib/Set.sokonanoda:74",
       "difficulty": 0.0,
       "variants": [
         "I.1.singleton-1"
@@ -515,16 +515,16 @@
         "or",
         "elim"
       ],
-      "prompt": "已知 `h : A ∨ B` 而要证明 `C` 时，该用哪一项？",
+      "prompt": "已知 `h : P ∨ Q`、`h1 : P → R`、`h2 : Q → R`。要证 `R`，正确的证明项是哪一个？",
       "options": [
-        "应该用 `Or.elim`，对两个来源各证一次 C。",
-        "`And.left h`",
-        "`Or.inl h`",
-        "`exact h`"
+        "`Or.elim h h1 h2`",
+        "`Or.elim h2 h1 h`",
+        "`Or.elim h1 h2 h`",
+        "`Or.inl h1`"
       ],
-      "answer": 1,
-      "why": "`Or.elim : (A → C) → (B → C) → A ∨ B → C`——两个来源都要能到 C。",
-      "source": "units/I.1/unit04-extensionality-identities.sokonanoda:80",
+      "answer": 3,
+      "why": "`Or.elim` 先吃两支的证明，再吃析取本身，最后得到 `R`。`h` 放在最后，写成 `Or.elim h h1 h2` 参数类型就对不上。",
+      "source": "units/solutions/I.1/unit66-solution.sokonanoda:55",
       "difficulty": 0.0,
       "variants": [],
       "prereq": [],
@@ -1379,16 +1379,16 @@
       "prereq": [
         "I.1.empty-1"
       ],
-      "prompt": "`Set.empty` 展开后是什么函数？",
+      "prompt": "`Set.empty` 按定义展开后是哪个函数？",
       "options": [
         "`fun (x : α) => True`",
-        "`fun (x : α) => False`",
         "`fun (x : α) => x = x`",
+        "`fun (x : α) => False`",
         "`fun (x : α) => ¬ (x = x)`"
       ],
-      "answer": 2,
-      "why": "空集是恒假谓词：`Set.empty α := fun (x : α) => False`，所以 `a ∈ ∅` 等价于 `False`（`Set.mem_empty_iff_false`）。",
-      "source": "lib/Set.sokonanoda:70 `Set.empty`",
+      "answer": 3,
+      "why": "空集是恒假谓词，对任何 `x` 都返回 `False`。另外几项分别返回 `True`、`x = x`、`¬ (x = x)`，都会装进元素。",
+      "source": "lib/Set.sokonanoda:70",
       "kps": [
         "kp.i1.empty"
       ]
@@ -1409,16 +1409,16 @@
       "prereq": [
         "I.1.singleton-1"
       ],
-      "prompt": "已知 `h : x ∈ {a, b}`，要分两种情况处理（`x = a` 或 `x = b`），先把 `h` 展开成哪个命题？",
+      "prompt": "已知 `h : x ∈ {a, b}`。按二元对的定义展开，`h` 变成哪个命题？",
       "options": [
         "`x = a ∧ x = b`",
+        "`x = a ∨ x = b`",
         "`x = a ↔ x = b`",
-        "`x = a → x = b`",
-        "`x = a ∨ x = b`"
+        "`x = a → x = b`"
       ],
-      "answer": 4,
-      "why": "二元集合字面量脱糖成 `Set.pair a b`，它的定义体就是逐点析取 `fun (x : α) => x = a ∨ x = b`。",
-      "source": "lib/Set.sokonanoda:76 `Set.pair`",
+      "answer": 2,
+      "why": "二元对是析取谓词：`Set.pair a b` 就是 `fun (x : α) => x = a ∨ x = b`。`∧` 要求两支都成立，`→` 只给单向蕴含，都不等价。",
+      "source": "lib/Set.sokonanoda:76",
       "kps": [
         "kp.i1.singleton"
       ]
@@ -1439,16 +1439,16 @@
       "prereq": [
         "I.1.subset-1"
       ],
-      "prompt": "为什么 `A ⊆ A` 无需额外假设就成立？",
+      "prompt": "要证 `A ⊆ A`：`intro x hx` 之后，`hx : x ∈ A`，目标也是 `x ∈ A`。正确的证明项是哪一个？",
       "options": [
-        "因为集合相等是自反的，直接 `rfl` 就能证明。",
-        "展开 `⊆` 后要证 `∀ (x : α), x ∈ A → x ∈ A`，把假设原样交还即可",
-        "因为 `A` 的元素个数有限，所以包含关系自动成立。",
-        "这个包含关系只有在 `A = ∅` 时才成立。"
+        "`Set.mem_univ x`",
+        "`And.intro hx hx`",
+        "`hx`",
+        "`False.elim hx`"
       ],
-      "answer": 2,
-      "why": "`Set.subset_def` 把包含换成逐点箭头；`A ⊆ A` 只需 `fun (x : α) (hx : x ∈ A) => hx`，不涉及集合相等（那才要 `Set.ext`）。",
-      "source": "lib/Set.sokonanoda:68 + 159 `Set.subset_def`",
+      "answer": 3,
+      "why": "`A ⊆ A` 展开为 `∀ (x : α), x ∈ A → x ∈ A`，假设与目标相同。直接把 `hx` 交出去即可，`True` 与合取都不在目标里。",
+      "source": "lib/Set.sokonanoda:159",
       "kps": [
         "kp.i1.subset",
         "kp.i1.subset.algebra"
@@ -1470,16 +1470,16 @@
       "prereq": [
         "I.1.union-1"
       ],
-      "prompt": "已知 `hb : x ∈ B`，要证 `x ∈ A ∪ B`，该选哪个？",
+      "prompt": "已知 `hb : x ∈ B`。要证 `x ∈ A ∪ B`，正确的证明项是哪一个？",
       "options": [
         "`Iff.mpr (Set.mem_union x A B) (Or.inl hb)`",
         "`Iff.mp (Set.mem_union x A B) hb`",
         "`Iff.mpr (Set.mem_union x A B) (Or.inr hb)`",
-        "`And.intro hb hb`"
+        "`Iff.mpr (Set.mem_union A B x) hb`"
       ],
       "answer": 3,
-      "why": "`Set.mem_union` 把 `x ∈ A ∪ B` 换成 `x ∈ A ∨ x ∈ B`；`hb : x ∈ B` 要用右支 `Or.inr`，左支 `Or.inl` 需要的是 `x ∈ A`。",
-      "source": "lib/Set.sokonanoda:193 `Set.mem_union`",
+      "why": "并用析取定义：`x ∈ A ∪ B` 就是 `x ∈ A ∨ x ∈ B`。证据在右支，所以用 `Or.inr hb`；参数换成 `A B x` 后顺序就不对。",
+      "source": "lib/Set.sokonanoda:193",
       "kps": [
         "kp.i1.union"
       ]
@@ -1500,16 +1500,16 @@
       "prereq": [
         "I.1.sdiff-1"
       ],
-      "prompt": "已知 `h : x ∈ A \\ B`，要取出 `x ∈ A`，该选哪个？",
+      "prompt": "已知 `h : x ∈ A \\ B`。要取出 `x ∈ A`，正确的证明项是哪一个？",
       "options": [
-        "`And.left (Iff.mp (Set.mem_sdiff x A B) h)`",
         "`And.right (Iff.mp (Set.mem_sdiff x A B) h)`",
-        "`Or.inl h`",
-        "`Iff.mp (Set.mem_inter_iff x A B) h`"
+        "`Iff.mp (Set.mem_sdiff x A B) h`",
+        "`And.left (Iff.mp (Set.mem_sdiff x A B) h)`",
+        "`Or.inl h`"
       ],
-      "answer": 1,
-      "why": "`Set.mem_sdiff` 给出合取 `x ∈ A ∧ ¬ (x ∈ B)`；左支才是 `x ∈ A`，右支是「不在 B 里」。",
-      "source": "lib/Set.sokonanoda:209 `Set.mem_sdiff`",
+      "answer": 3,
+      "why": "`Set.mem_sdiff` 把 `x ∈ A \\ B` 换成合取 `x ∈ A ∧ ¬ (x ∈ B)`。`x ∈ A` 是左支，所以用 `And.left`；`And.right` 给出的是否定那一支。",
+      "source": "lib/Set.sokonanoda:209",
       "kps": [
         "kp.i1.sdiff"
       ]
@@ -1532,16 +1532,16 @@
         "I.1.powerset-1",
         "I.1.empty-1"
       ],
-      "prompt": "为什么 `∅ ∈ 𝒫 A` 对任意 `A` 都成立，而不需要知道 `A` 里有什么？",
+      "prompt": "要证 `∅ ∈ 𝒫 A`。用 `Set.mem_powerset_iff A ∅` 归约后，目标变成哪一个命题？",
       "options": [
-        "因为空集是每个集合的元素，所以它属于幂集。",
-        "因为 `𝒫 A` 一定非空，所以空集必然在其中。",
-        "这个结论只有在 `A = ∅` 时才成立。",
-        "由 `Set.mem_powerset_iff` 归约到 `∅ ⊆ A`；展开 `⊆` 后假设是 `x ∈ ∅`（即 `False`），从矛盾可推出 `x ∈ A`"
+        "`A ⊆ ∅`",
+        "`∅ ⊆ A`",
+        "`∅ ∈ A`",
+        "`A ∈ 𝒫 ∅`"
       ],
-      "answer": 4,
-      "why": "`B ∈ 𝒫 A ↔ B ⊆ A`，取 `B = ∅` 后只需 `∅ ⊆ A`；`Set.mem_empty_iff_false` 把假设变成 `False`，再由 `False` 推出任意目标。",
-      "source": "lib/Set.sokonanoda:217 `Set.mem_powerset_iff` + 167 `Set.mem_empty_iff_false` + 159 `Set.subset_def`",
+      "answer": 2,
+      "why": "幂集成员等价于包含：`B ∈ 𝒫 A` 就是 `B ⊆ A`。取 `B = ∅` 后只需证 `∅ ⊆ A`，展开后假设是 `x ∈ ∅`。",
+      "source": "lib/Set.sokonanoda:217 · lib/Set.sokonanoda:159",
       "kps": [
         "kp.i1.powerset",
         "kp.i1.empty"
@@ -2217,7 +2217,7 @@
         "sdiff"
       ],
       "difficulty": 0,
-      "prompt": "请用「外延性」解释：为什么证明 `A = B` 要逐点证两个方向，而证明 `A ⊆ B` 只需要一个方向？",
+      "prompt": "用 `Set.ext` 与 `Set.subset_def` 展开后，证 `A = B` 与证 `A ⊆ B` 的目标分别是什么？",
       "rubric": {
         "minScore": 0.6,
         "points": [
@@ -2225,29 +2225,26 @@
             "id": "p1",
             "weight": 1,
             "any": [
-              "外延",
-              "逐点",
               "↔",
-              "互相包含",
-              "两个方向"
+              "两个方向",
+              "互相包含"
             ],
-            "note": "相等靠外延性：逐点 ↔ / 互相包含"
+            "note": "相等靠外延性：逐点 ↔，两个方向都要证"
           },
           {
             "id": "p2",
             "weight": 0.5,
             "any": [
-              "⊆",
-              "包含",
-              "箭头",
+              "→",
+              "一条箭头",
               "单向"
             ],
-            "note": "⊆ 展开是一条箭头"
+            "note": "⊆ 展开只是一条箭头，单向足够"
           }
         ]
       },
-      "reference": "相等由外延性给出：∀x, x∈A ↔ x∈B（两个方向）；⊆ 展开只是 ∀x, x∈A → x∈B（一条箭头）。",
-      "why": "外延性是相等公理；⊆ 是单向箭头。",
+      "reference": "`Set.ext` 把 `A = B` 换成逐点 `∀ (x : α), x ∈ A ↔ x ∈ B`，两个方向都要证；`Set.subset_def` 把 `A ⊆ B` 换成 `∀ (x : α), x ∈ A → x ∈ B`，只是一条箭头。",
+      "why": "`Set.ext` 要求逐点 `↔`，两个方向都要证。`A ⊆ B` 展开只是一条箭头 `∀ (x : α), x ∈ A → x ∈ B`，单向就够。",
       "source": "lib/Set.sokonanoda:108 / :159",
       "variants": [],
       "prereq": [],
@@ -2569,16 +2566,16 @@
       "prereq": [
         "I.1.subset-3"
       ],
-      "prompt": "已知 `h1 : A ⊆ C`、`h2 : B ⊆ C`，要证 `A ∪ B ⊆ C`。intro 之后对 `x ∈ A ∪ B` 的正确处理是？",
+      "prompt": "已知 `hx : x ∈ A ∪ B`。要分两支分别使用 `h1 : A ⊆ C` 与 `h2 : B ⊆ C`，先把 `hx` 展开成哪个命题？",
       "options": [
-        "直接把它交给 `h1` 就能收尾。",
-        "对 `A ∩ B` 用 `Set.mem_inter_iff` 拆开处理。",
-        "用 `Set.mem_union` 把它变成 `x ∈ A ∨ x ∈ B`，再 `Or.elim` 分两支分别交给 `h1` / `h2`",
-        "用 `Set.ext` 把目标换成集合相等。"
+        "`x ∈ A ∨ x ∈ B`",
+        "`x ∈ A ∧ x ∈ B`",
+        "`x ∈ A → x ∈ B`",
+        "`x ∈ C`"
       ],
-      "answer": 3,
-      "why": "`A ∪ B ⊆ C` 展开后得到 `x ∈ A ∪ B`；它是析取，要证同一个 `C`，必须两支各证一次——`h1 x hx` 与 `h2 x hx`（`union_subset_iff` 的构造方向）。",
-      "source": "units/I.1/unit66-subset-algebra.sokonanoda:87",
+      "answer": 1,
+      "why": "并用逐点析取定义：`x ∈ A ∪ B` 就是 `x ∈ A ∨ x ∈ B`。`∧` 是交的形态，`x ∈ C` 是两支各自要证的目标。",
+      "source": "lib/Set.sokonanoda:193 · units/I.1/unit66-subset-algebra.sokonanoda:87",
       "kps": [
         "kp.i1.subset.apply"
       ]
@@ -2601,16 +2598,16 @@
       "prereq": [
         "I.1.subset-1"
       ],
-      "prompt": "要证明 `A ⊆ B ∩ C` 时，`subset_inter_iff` 说明它等价于哪个命题？",
+      "prompt": "已知 `h1 : A ⊆ B`、`h2 : A ⊆ C`、`hx : x ∈ A`。要证 `x ∈ B ∩ C`，正确的证明项是哪一个？",
       "options": [
-        "`B ⊆ A ∧ C ⊆ A`",
-        "它等价于 `A ⊆ B ∧ A ⊆ C`，也就是两条包含都要证。",
-        "`A ⊆ B ∨ A ⊆ C`",
-        "`A ∩ B ⊆ C`"
+        "`And.intro (h2 x hx) (h1 x hx)`",
+        "`And.intro (h1 x hx) (h2 x hx)`",
+        "`And.intro (h1 x hx) (h1 x hx)`",
+        "`Or.inl (h1 x hx)`"
       ],
       "answer": 2,
-      "why": "`subset_inter_iff` 的形状是 `(A ⊆ B ∩ C) ↔ (A ⊆ B ∧ A ⊆ C)`：进交等于两条包含都成立，不是析取。",
-      "source": "units/I.1/unit03-union-inter-powerset.sokonanoda:136",
+      "why": "交是逐点合取：`x ∈ B ∩ C` 就是 `x ∈ B ∧ x ∈ C`。`h1 x hx : x ∈ B` 在前，`h2 x hx : x ∈ C` 在后，顺序不能换。",
+      "source": "units/I.1/unit03-union-inter-powerset.sokonanoda:126 · lib/Set.sokonanoda:201",
       "kps": [
         "kp.i1.subset.apply"
       ]
@@ -2728,16 +2725,16 @@
       "prereq": [
         "I.1.union-1"
       ],
-      "prompt": "要证 `A ⊆ A ∪ B`：intro x hx 之后目标是 `x ∈ A ∪ B`。下一步正确写法是？",
+      "prompt": "要证 `A ⊆ A ∪ B`：`intro x hx` 之后要证 `x ∈ A ∪ B`。正确的证明项是哪一个？",
       "options": [
         "`Iff.mpr (Set.mem_union x A B) (Or.inr hx)`",
-        "`Iff.mpr (Set.mem_union x A B) (Or.inl hx)`",
         "`Iff.mp (Set.mem_union x A B) hx`",
-        "`And.intro hx hx`"
+        "`Iff.mpr (Set.mem_union x A B) hx`",
+        "`Iff.mpr (Set.mem_union x A B) (Or.inl hx)`"
       ],
-      "answer": 2,
-      "why": "`hx : x ∈ A` 落在析取的左支，所以用 `Or.inl`；`Or.inr` 要的是 `x ∈ B` 的证据。",
-      "source": "units/I.1/unit03-union-inter-powerset.sokonanoda:87",
+      "answer": 4,
+      "why": "`hx : x ∈ A` 落在析取的左支，`Or.inl` 正是把左支的证据装进并集。`Or.inr` 要的是 `x ∈ B`，直接把 `hx` 交给 `Iff.mpr` 也不是析取。",
+      "source": "units/I.1/unit03-union-inter-powerset.sokonanoda:87 · lib/Set.sokonanoda:193",
       "kps": [
         "kp.i1.union"
       ]
@@ -2856,15 +2853,15 @@
       "prereq": [
         "I.1.compl-1"
       ],
-      "prompt": "已知 `h : a ∈ Aᶜ`，要把它变成对 `a ∈ A` 的否定，`demo_mem_compl` 给出的等价式是什么？",
+      "prompt": "已知 `h : a ∈ Aᶜ`。`demo_mem_compl` 给出的等价式是哪一个？",
       "options": [
         "`a ∈ Aᶜ ↔ a ∈ A`",
-        "`a ∈ Aᶜ ↔ ¬ (a ∈ A)`",
+        "`a ∈ Aᶜ ↔ a ∈ ∅`",
         "`a ∈ Aᶜ ↔ True`",
-        "`a ∈ Aᶜ ↔ a ∈ ∅`"
+        "`a ∈ Aᶜ ↔ ¬ (a ∈ A)`"
       ],
-      "answer": 2,
-      "why": "补集定义是逐点否定：`Set.compl A = fun x => ¬ (A x)`，所以 `a ∈ Aᶜ` 就是 `¬ (a ∈ A)`。",
+      "answer": 4,
+      "why": "补集是逐点否定：`Set.compl A` 就是 `fun (x : α) => ¬ (A x)`。所以 `a ∈ Aᶜ` 与 `¬ (a ∈ A)` 是同一个命题的两个写法。",
       "source": "units/I.1/unit60-compl-algebra.sokonanoda:35",
       "kps": [
         "kp.i1.compl"
@@ -3078,15 +3075,15 @@
       "prereq": [
         "I.1.ext-1"
       ],
-      "prompt": "本课程没有把集合相等写成构造，而是把 `Set.ext` 直接当作出发点；因此它属于下面哪一类陈述？",
+      "prompt": "课程没有 `propext` 与 `funext`，所以 `Set.ext` 在本课库里属于哪一类声明？",
       "options": [
-        "它是一条可以由 `rfl` 证明的定理。",
-        "它是一条由 `funext` 与 `propext` 推出的定理。",
-        "它是一条公理，与 `Rel.ext` 并列为卷 I 仅有的两条外延性公理。",
-        "它只是一条记法声明，并不产生命题。"
+        "`theorem ext`",
+        "`def ext`",
+        "`abbrev ext`",
+        "`axiom ext`"
       ],
-      "answer": 3,
-      "why": "本语言没有 `propext`/`funext`，所以集合相等只能就地取公理：`Set.ext : (∀ x, x ∈ A ↔ x ∈ B) → A = B`（lib/Set 注释明说与 `Rel.ext` 是仅有的两条外延性公理）。",
+      "answer": 4,
+      "why": "课程把集合相等直接取作公理，源文件写的是 `axiom ext`。它没有证明体，另外三种声明都会要求给出定义或证明。",
       "source": "lib/Set.sokonanoda:108",
       "kps": [
         "kp.i1.ext"
@@ -3141,15 +3138,15 @@
       "prereq": [
         "I.1.subset-1"
       ],
-      "prompt": "已知 `h1 : A ⊆ B`、`h2 : B ⊆ C`，要用库里哪条直接得到 `A ⊆ C`？",
+      "prompt": "已知 `h1 : A ⊆ B`、`h2 : B ⊆ C`。要得到 `A ⊆ C`，正确的证明项是哪一个？",
       "options": [
-        "`subset_trans α A B C h1 h2`",
         "`subset_refl α A`",
-        "`subset_antisymm α A C h1 h2`",
-        "`union_subset_iff α A B C h1 h2`"
+        "`subset_antisymm α A B h1 h2`",
+        "`subset_trans α A B C h2 h1`",
+        "`subset_trans α A B C h1 h2`"
       ],
-      "answer": 1,
-      "why": "`subset_trans` 就是包含的传递律，参数一次给全 `(α) (A) (B) (C) (h1) (h2)`；`subset_antisymm` 要的是两条反向包含。",
+      "answer": 4,
+      "why": "`subset_trans` 把 `A ⊆ B` 与 `B ⊆ C` 接成 `A ⊆ C`，参数顺序是两条链。`subset_antisymm` 要两条反向包含，链的顺序换过来也接不上。",
       "source": "units/I.1/unit66-subset-algebra.sokonanoda:56",
       "kps": [
         "kp.i1.subset.algebra"
@@ -3237,16 +3234,16 @@
       "prereq": [
         "I.1.compl-1"
       ],
-      "prompt": "为什么 `A \\ B = A ∩ Bᶜ`（逐点链）？",
+      "prompt": "要把 `A \\ B = A ∩ Bᶜ` 化归成逐点命题，正确的证明目标是哪一个？",
       "options": [
-        "因为 `A \\ B ⊆ A` 且 `A ∩ Bᶜ ⊆ A`，两条包含方向一致",
-        "`x ∈ A \\ B ↔ x ∈ A ∧ ¬ (x ∈ B)`（`Set.mem_sdiff`），而 `¬ (x ∈ B) ↔ x ∈ Bᶜ`（补集展开），再套 `Set.mem_inter_iff` 就是 `x ∈ A ∩ Bᶜ`",
-        "因为差集可交换，即 `A \\ B = B \\ A`。",
-        "因为 `Bᶜ` 是空集，所以两边相等。"
+        "`a ∈ A \\ B ↔ a ∈ A ∩ B`",
+        "`a ∈ A ∪ B ↔ a ∈ A ∩ Bᶜ`",
+        "`a ∈ A \\ B ↔ a ∈ B \\ A`",
+        "`a ∈ A \\ B ↔ a ∈ A ∩ Bᶜ`"
       ],
-      "answer": 2,
-      "why": "差集是「A 且非 B」；交是「A 且 Bᶜ」，两句话逐点相同：`mem_sdiff_compl` 就是这么证的。",
-      "source": "units/I.1/unit58-sdiff-algebra.sokonanoda:79",
+      "answer": 4,
+      "why": "差集与「交补集」逐点相同：左边是 `a ∈ A ∧ ¬ (a ∈ B)`。右边 `a ∈ A ∩ Bᶜ` 展开后正是同一条合取。",
+      "source": "units/I.1/unit58-sdiff-algebra.sokonanoda:71 · units/I.1/unit58-sdiff-algebra.sokonanoda:79",
       "kps": [
         "kp.i1.sdiff.algebra"
       ]
@@ -3269,16 +3266,16 @@
       "prereq": [
         "I.1.subset-1"
       ],
-      "prompt": "已知 `h : A ⊆ B`，在用 intro 开始证明 `Bᶜ ⊆ Aᶜ` 之后，手里的假设与目标分别是什么？",
+      "prompt": "已知 `h : A ⊆ B`。要证 `Bᶜ ⊆ Aᶜ`，`intro x hx` 之后正确的证明项是哪一个？",
       "options": [
-        "假设 `x ∈ Bᶜ`（即 `¬ (x ∈ B)`），目标 `x ∈ Aᶜ`（即 `¬ (x ∈ A)`）：给 `x ∈ A` 后经 `h` 得 `x ∈ B`，与假设矛盾",
-        "假设 `x ∈ B`，目标 `x ∈ A`：直接套 `h`",
-        "假设 `x ∈ Aᶜ`，目标 `x ∈ Bᶜ`：直接套 `h`",
-        "假设 `x ∈ A`，目标 `x ∈ B`：取补后方向不变"
+        "`fun (ha : x ∈ A) => hx (h x ha)`",
+        "`fun (ha : x ∈ A) => h x ha`",
+        "`fun (hb : x ∈ B) => hx hb`",
+        "`h x hx`"
       ],
       "answer": 1,
-      "why": "取补**反变**：`A ⊆ B` 推出 `Bᶜ ⊆ Aᶜ`（`compl_subset_of_subset`）；方向与 `h` 相反，靠矛盾证。",
-      "source": "units/I.1/unit60-compl-algebra.sokonanoda:74",
+      "why": "`hx : x ∈ Bᶜ` 就是 `¬ (x ∈ B)`。给 `ha : x ∈ A`，`h x ha` 得到 `x ∈ B`，与 `hx` 冲突，正好给出 `¬ (x ∈ A)`。",
+      "source": "units/I.1/unit60-compl-algebra.sokonanoda:66 · units/I.1/unit60-compl-algebra.sokonanoda:74",
       "kps": [
         "kp.i1.sdiff.algebra"
       ]
@@ -3365,16 +3362,16 @@
       "prereq": [
         "I.1.empty-1"
       ],
-      "prompt": "证 `A \\ A = ∅` 时，逐点目标 `x ∈ A \\ A ↔ x ∈ ∅` 的**左到右**支为什么是 `False.elim`？",
+      "prompt": "证 `A \\ A = ∅` 时，左到右支已知 `hx : x ∈ A \\ A`，要证 `False`。正确的证明项是哪一个？",
       "options": [
-        "因为 `∅` 是空集，所以左边也是空集。",
-        "因为左边展开是 `x ∈ A ∧ ¬ (x ∈ A)`：从合取里同时拿到命题与它的否定，已经矛盾，任何目标都能证",
-        "因为 `False.elim` 可以证明任何集合相等。",
-        "因为 `x ∈ A \\ A` 本身就等于 `True`。"
+        "`And.left (Iff.mp (Set.mem_sdiff x A A) hx)`",
+        "`And.right (Iff.mp (Set.mem_sdiff x A A) hx) (And.left (Iff.mp (Set.mem_sdiff x A A) hx))`",
+        "`And.right (Iff.mp (Set.mem_sdiff x A A) hx)`",
+        "`And.left (Iff.mp (Set.mem_sdiff x A A) hx) (And.right (Iff.mp (Set.mem_sdiff x A A) hx))`"
       ],
       "answer": 2,
-      "why": "`Set.mem_sdiff` 把假设拆成 `x ∈ A` 与 `¬ (x ∈ A)`；`And.right` 作用在 `And.left` 上就是 `False`，再用 `False.elim` 交出任意目标（`sdiff_self_eq_empty`）。",
-      "source": "units/I.1/unit61-ext-packing.sokonanoda:102",
+      "why": "`Set.mem_sdiff` 把 `hx` 拆成 `x ∈ A` 与 `¬ (x ∈ A)`。把否定那条用在肯定那条上就得到 `False`，顺序换过来则类型不对。",
+      "source": "units/I.1/unit58-sdiff-algebra.sokonanoda:114 · units/I.1/unit61-ext-packing.sokonanoda:102",
       "kps": [
         "kp.i1.sdiff.algebra"
       ]
@@ -3428,16 +3425,16 @@
         "I.1.sdiff-1",
         "I.1.subset-1"
       ],
-      "prompt": "经典线开启后，下面哪条**之前证不出、现在能证**（见 `subset_of_sdiff_empty`）？",
+      "prompt": "下面哪条命题必须用经典逻辑（排中律或双重否定消去）才能证明？",
       "options": [
+        "`A \\ B = ∅ → A ⊆ B`",
         "`∅ ⊆ A`",
-        "`A ⊆ A`",
         "`A ∩ B ⊆ A`",
-        "`A \\ B = ∅ → A ⊆ B`"
+        "`(A ∪ B) \\ B ⊆ A`"
       ],
-      "answer": 4,
-      "why": "这一条是经典等价：给 `x ∈ A` 要证 `x ∈ B`，否定支 `¬ (x ∈ B)` 会造出 `x ∈ A \\ B` 与空集矛盾。分情况要靠排中律或双重否定消去；`subset_of_sdiff_empty` 用 `Classical.byContradiction` 证。",
-      "source": "units/I.1/unit104-classical.sokonanoda:59",
+      "answer": 1,
+      "why": "第一条要把 `¬ (x ∈ B)` 变成 `x ∈ B`，这一步需要双重否定消去。另外三条在课程里都是构造性可证的：`∅ ⊆ A`、`A ∩ B ⊆ A`、并后减。",
+      "source": "units/I.1/unit104-classical.sokonanoda:59 · units/I.1/unit02-subsets-empty.sokonanoda:63 · units/I.1/unit03-union-inter-powerset.sokonanoda:113 · units/I.1/unit58-sdiff-algebra.sokonanoda:124",
       "kps": [
         "kp.i1.classical"
       ]
@@ -3458,15 +3455,15 @@
       "prereq": [
         "I.1.elim-1"
       ],
-      "prompt": "给 `em_cases P Q h1 h2` 两个前提 `h1 : P → Q` 和 `h2 : ¬ P → Q`，结论是什么？",
+      "prompt": "已知 `h1 : P → Q`、`h2 : ¬ P → Q`。`em_cases P Q h1 h2` 的结论是哪一个？",
       "options": [
         "`P`",
-        "`P ∨ ¬ P`",
         "`Q`",
-        "`False`"
+        "`P ∨ ¬ P`",
+        "`¬ P → P`"
       ],
-      "answer": 3,
-      "why": "`em_cases` 按排中律对 `P` 分情况，两支都到同一个 `Q`：它把「`Classical.em` + `Or.elim`」收成一条小引理。",
+      "answer": 2,
+      "why": "`em_cases` 按排中律对 `P` 分情况，两支都交到同一个 `Q`。`P ∨ ¬ P` 是分情况用的前提，不是结论。",
       "source": "units/I.1/unit104-classical.sokonanoda:43",
       "kps": [
         "kp.i1.classical"
@@ -3522,16 +3519,16 @@
       "prereq": [
         "I.1.pack-1"
       ],
-      "prompt": "`¬ (P ∧ Q) → (¬ P ∨ ¬ Q)` 为什么需要排中律？",
+      "prompt": "已知 `hp : P` 与 `h : ¬ (P ∧ Q)`。要证 `¬ Q`，正确的证明项是哪一个？",
       "options": [
-        "因为它要决定 `P` 是否成立：若 `P` 成立，则由 `¬ (P ∧ Q)` 得 `¬ Q`；若 `P` 不成立，直接得 `¬ P`——两支靠 `Classical.em` 分开",
-        "因为 `¬ (P ∧ Q)` 等价于 `¬ P ∨ ¬ Q`，直接用 `Iff.mp` 即可",
-        "因为 `Or` 的交换律本身就需要排中律。",
-        "这个命题不需要排中律，因为它是构造性的。"
+        "`fun (hq : Q) => h (And.intro hp hq)`",
+        "`fun (hq : Q) => h (And.intro hq hp)`",
+        "`h (And.intro hp hp)`",
+        "`And.left (h hp)`"
       ],
       "answer": 1,
-      "why": "前提只告诉你「P 与 Q 不同时成立」，并不告诉你哪一支失败；必须按 `P` 分情况（`not_and_imp` 的证明就是 `em_cases P (¬ P ∨ ¬ Q) …`）。",
-      "source": "units/I.1/unit105-classical-laws.sokonanoda:58",
+      "why": "`¬ Q` 是 `Q → False`：拿到 `hq : Q` 后与 `hp` 装成 `P ∧ Q`。前提 `h` 吃下这个合取就得到 `False`；其余几项都拿不出这个合取。",
+      "source": "units/I.1/unit105-classical-laws.sokonanoda:56 · units/I.1/unit105-classical-laws.sokonanoda:58",
       "kps": [
         "kp.i1.logic"
       ]
@@ -3658,16 +3655,16 @@
         "I.1.union-1",
         "I.1.sdiff-1"
       ],
-      "prompt": "为什么 `(A ∪ B) \\ B ⊆ A`（而 `= A` 是**假**的）？",
+      "prompt": "已知 `hx : x ∈ (A ∪ B) \\ B` 与 `hb : x ∈ B`。在 `x ∈ B` 这一支里要证 `x ∈ A`，交给 `False.elim` 的矛盾项是哪一个？",
       "options": [
-        "给 `x ∈ (A ∪ B) \\ B`：得 `x ∈ A ∪ B` 与 `¬ (x ∈ B)`；对并分两支——`x ∈ B` 那支与否定冲突（`False.elim`），只剩 `x ∈ A`。等号不成立：取 `A = B = univ`（论域取 `Nat`）时左边 `∅`、右边 `univ`",
-        "因为差集对并分配：`(A ∪ B) \\ B = (A \\ B) ∪ (B \\ B) = A`",
-        "因为 `B \\ B = B`，所以两个集合相等。",
-        "因为 `A` 与 `B` 的并再减掉 `B` 不会变小。"
+        "`And.left (Iff.mp (Set.mem_sdiff x (A ∪ B) B) hx)`",
+        "`hb`",
+        "`And.right (Iff.mp (Set.mem_sdiff x (A ∪ B) B) hx)`",
+        "`(And.right (Iff.mp (Set.mem_sdiff x (A ∪ B) B) hx)) hb`"
       ],
-      "answer": 1,
-      "why": "`mem_union_sdiff` 的证明就是 `Or.elim` + 与 `¬ (x ∈ B)` 冲突；等号的反例由 `union_sdiff_univ_ne_univ`（`A = B = univ`，论域 `Nat`）给出——A 与 B 相交时 A 的元素被一起抹掉。",
-      "source": "units/I.1/unit58-sdiff-algebra.sokonanoda:124",
+      "answer": 4,
+      "why": "差集给出 `x ∈ A ∪ B` 与 `¬ (x ∈ B)` 两条证据。把后一条用在 `hb` 上就得到 `False`，再由 `False.elim` 得到 `x ∈ A`。",
+      "source": "units/I.1/unit58-sdiff-algebra.sokonanoda:118 · units/I.1/unit58-sdiff-algebra.sokonanoda:124",
       "kps": [
         "kp.i1.union",
         "kp.i1.sdiff"
@@ -3727,16 +3724,16 @@
         "I.1.singleton-1",
         "I.1.empty-1"
       ],
-      "prompt": "为什么 `{a} ≠ ∅`？",
+      "prompt": "证 `{a} ≠ ∅` 时，先 `intro h` 得到 `h : {a} = ∅`。要把矛盾建立起来，还需要先拿到哪条成员证据？",
       "options": [
-        "因为 `∅` 不是一个集合。",
-        "因为单点集里有两个元素。",
-        "假设 `{a} = ∅`，把 `a ∈ {a}`（`Set.mem_singleton_self`）沿等式搬到 `a ∈ ∅`，与 `Set.notMem_empty a` 矛盾；所以不相等",
-        "因为 `a = a`，所以 `{a}` 一定有元素。"
+        "`a ∈ ∅`",
+        "`a ∈ {a}`",
+        "`¬ (a ∈ {a})`",
+        "`{a} = ∅`"
       ],
-      "answer": 3,
-      "why": "「不相等」展开是「相等 → False」：等式搬运把单点集的成员证据送到空集，而空集没有成员——`singleton_ne_empty` 的证明正是这条。",
-      "source": "units/I.1/unit02-subsets-empty.sokonanoda:117",
+      "answer": 2,
+      "why": "要证不相等，需要把一条成员证据沿 `h` 送到 `a ∈ ∅`。`a ∈ {a}` 由 `Set.mem_singleton_self a` 直接给出，送到空集后再与 `Set.notMem_empty` 冲突。",
+      "source": "units/I.1/unit02-subsets-empty.sokonanoda:97 · units/I.1/unit02-subsets-empty.sokonanoda:98",
       "kps": [
         "kp.i1.singleton",
         "kp.i1.empty"
@@ -7214,15 +7211,15 @@
       "id": "I.1.mem-s1",
       "level": 1,
       "cognitiveStep": 1,
-      "prompt": "`Set α` 本身的类型是什么？也就是说，集合被定义成了什么？",
+      "prompt": "`Set α` 按定义展开后是哪一个类型？",
       "options": [
-        "一个内建的原始类型，元素由 `∈` 内建给出。",
-        "`α → Prop`，即「一个元素，对应一个命题」。",
-        "`α × Prop` 这样的序对类型。",
-        "`Prop` 本身。"
+        "`α → Type`",
+        "`α → Prop`",
+        "`α × Prop`",
+        "`Prop`"
       ],
       "answer": 2,
-      "why": "`def Set (α : Type) : Type := α → Prop`：集合就是「给我一个元素，我告诉你它是否属于我」的函数。",
+      "why": "`Set α` 的定义体是 `α → Prop`，所以集合就是谓词。`α → Type` 返回类型而不是命题，另外两项也不对。",
       "source": "lib/Set.sokonanoda:56",
       "seqIndex": 1,
       "seqTotal": 5
@@ -7247,16 +7244,16 @@
       "id": "I.1.mem-s2",
       "level": 1,
       "cognitiveStep": 2,
-      "prompt": "已知 `h : a ∈ A`，要把它当成谓词直接作用在 `a` 上使用，应该把 `h` 看成哪个命题？",
+      "prompt": "已知 `h : a ∈ A`。`h` 作为证明项，最直接的类型是哪一个？",
       "options": [
         "`a = A`",
-        "`A a`",
         "`A ⊆ {a}`",
+        "`A a`",
         "`a → A`"
       ],
-      "answer": 2,
-      "why": "`a ∈ A` 就是 `A a` 的记法：`∈` 只是把函数应用写短（`demo_mem_def` 给出 `(a ∈ A) ↔ A a`）。",
-      "source": "units/I.1/unit01-sets-membership.sokonanoda:33",
+      "answer": 3,
+      "why": "`a ∈ A` 就是 `Set.mem a A`，展开为 `A a`。`a = A` 两边不同型，`A ⊆ {a}` 是另一条命题。",
+      "source": "lib/Set.sokonanoda:60",
       "seqIndex": 2,
       "seqTotal": 5
     },
@@ -7280,15 +7277,15 @@
       "id": "I.1.mem-s3",
       "level": 2,
       "cognitiveStep": 2,
-      "prompt": "上一题你把 `h : a ∈ A` 看成了 `A a`。反过来，已知 `h : A a`、目标是 `a ∈ A`，正确写法是哪一个？",
+      "prompt": "库里的 `demo_mem_def α a A` 是哪一个命题？",
       "options": [
-        "`Iff.mpr (demo_mem_def α a A) h`",
-        "`Iff.mp (demo_mem_def α a A) h`",
-        "`Iff.mpr (demo_subset_def α A A) h`",
-        "`Set.notMem_empty a`"
+        "`(a ∈ A) ↔ A a`",
+        "`(a ∈ A) → A a`",
+        "`(A a) → a ∈ A`",
+        "`(a ∈ A) ↔ Set α`"
       ],
       "answer": 1,
-      "why": "`demo_mem_def` 的陈述是 `(a ∈ A) ↔ A a`；手上是右端 `A a`，要到左端就用 `Iff.mpr`（`Iff.mp` 方向相反）。",
+      "why": "`demo_mem_def` 是双向等价：左边 `a ∈ A`，右边谓词应用 `A a`。只写 `→` 就丢了一个方向，`Set α` 是类型不是命题。",
       "source": "units/I.1/unit01-sets-membership.sokonanoda:33",
       "seqIndex": 3,
       "seqTotal": 5
@@ -7313,15 +7310,15 @@
       "id": "I.1.mem-s4",
       "level": 2,
       "cognitiveStep": 3,
-      "prompt": "已知 `h : a ∈ A`，要证明 `a ∈ A ∧ a ∈ A`，该怎么做？",
+      "prompt": "已知 `h : a ∈ A`，目标为 `a ∈ A ∧ a ∈ A`。哪个证明项正确？",
       "options": [
-        "把同一个 `h` 交给 `And.intro` 两次，因为两个合取支是同一个命题。",
-        "先用 `And.left` 取出左支，再用 `And.right` 取右支。",
-        "用 `Or.inl h` 放进合取。",
-        "先 `intro` 一个元素，再 `exact h`。"
+        "`And.left h`",
+        "`And.right h`",
+        "`Or.inl h`",
+        "`And.intro h h`"
       ],
-      "answer": 1,
-      "why": "两个合取支都是 `a ∈ A`，同一份证据可以重复使用（`And.intro h h`）；合取是「两份证据」，不是「两个不同的命题」。",
+      "answer": 4,
+      "why": "两个合取支是同一个命题 `a ∈ A`，同一份证据可以交两次。`And.left` 要求 `h` 本身是合取，`Or.inl` 造的是析取。",
       "source": "units/I.1/unit03-union-inter-powerset.sokonanoda:126",
       "seqIndex": 4,
       "seqTotal": 5
@@ -7346,16 +7343,16 @@
       "id": "I.1.mem-s5",
       "level": 3,
       "cognitiveStep": 3,
-      "prompt": "为什么不能把 `a ∈ A` 当成「`A` 这个集合对象内部有个成员表，`a` 在表里」来理解？",
+      "prompt": "设 `A : Set α`。下面哪一项的类型是 `Type` 而不是 `Prop`？",
       "options": [
-        "因为 `Set α` 被定义成 `α → Prop`，成员关系是「函数在 `a` 上取到的命题」，没有成员表这种东西。",
-        "因为 `a ∈ A` 的类型是 `Prop`，而 `A` 的类型是 `Type`，两者不能相提并论。",
-        "因为集合只能是空集或全集。",
-        "因为 `∈` 是内建符号，数学上不解释。"
+        "`A a`",
+        "`Set α`",
+        "`a ∈ A`",
+        "`A ⊆ A`"
       ],
-      "answer": 1,
-      "why": "集合 = 谓词；`a ∈ A` 是把谓词 `A` 作用到 `a` 上得到的一个命题。理解成「成员表」会让你在后面把 `A ⊆ B` 当成元素比较，而不是逐点箭头。",
-      "source": "lib/Set.sokonanoda:56 · docs/design/course-stdlib.md",
+      "answer": 2,
+      "why": "`Set α` 展开为 `α → Prop`，它是集合的类型，本身属于 `Type`。`A a`、`a ∈ A`、`A ⊆ A` 都是命题，属于 `Prop`。",
+      "source": "lib/Set.sokonanoda:56",
       "seqIndex": 5,
       "seqTotal": 5
     },
@@ -7373,16 +7370,16 @@
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `h : ¬ (∀ (x : α), ¬ (P x))`，要得到 `∃ (x : α), P x`，为什么必须请出 `Classical.byContradiction`？",
+      "prompt": "已知 `h : ¬ (∀ (x : α), ¬ (P x))`，要证 `∃ (x : α), P x`。用 `Classical.byContradiction` 时第一个实参写哪一个？",
       "options": [
-        "因为前提只否定「所有点都否定」这一断言，要跨过双重否定才能得到存在的肯定点。",
-        "因为 `Exists.intro` 需要先用 `Classical.em` 造出一个具体的见证，否则交不出见证。",
-        "因为「对任意 `x` 成立」在构造性逻辑里不能当作函数来应用，只能靠经典逻辑展开。",
-        "因为 `P x` 是命题而不是数据，命题不能放进存在量词，必须先经典地转成数据。"
+        "`∀ (x : α), ¬ (P x)`",
+        "`¬ (∃ (x : α), P x)`",
+        "`∃ (x : α), P x`",
+        "`False`"
       ],
-      "answer": 1,
-      "why": "前提等价于 `¬ ¬ (∃ (x : α), P x)`：`∀ (x : α), ¬ (P x)` 正是「不存在 `P` 的点」。要从双重否定里取出见证，就得做一次双重否定消去，这恰是 `Classical.byContradiction` 提供的。`Exists.intro` 只负责把已经拿到的见证装成存在命题，它本身不产生见证。",
-      "source": "units/I.1/unit104-classical.sokonanoda:65 · units/I.1/unit104-classical.sokonanoda:33",
+      "answer": 3,
+      "why": "`Classical.byContradiction` 的第一个实参就是要证的命题本身。本题目标是 `∃ (x : α), P x`；`¬ (∃ (x : α), P x)` 是反证时假设的那一条。",
+      "source": "units/I.1/unit104-classical.sokonanoda:33 · units/I.1/unit104-classical.sokonanoda:65",
       "kps": [
         "kp.i1.classical"
       ]
@@ -7400,16 +7397,16 @@
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
-      "prompt": "已知 `h : ¬ (a ∈ A)`，要得到 `a ∈ Aᶜ`，正确的一步是下面哪一个？",
+      "prompt": "已知 `h : ¬ (a ∈ A)`。要证 `a ∈ Aᶜ`，正确的证明项是哪一个？",
       "options": [
-        "先用 `Classical.em (a ∈ A)` 分成两种情况，两种都要证。",
-        "直接把 `h` 交出去：`a ∈ Aᶜ` 展开后就是 `¬ (a ∈ A)`。",
-        "用 `Iff.mp` 把 `h` 送进 `a ∈ Aᶜ ↔ ¬ (a ∈ A)` 这个等价式。",
-        "先证明 `a ∈ A`，再用补集刻画把这条肯定命题转成否定。"
+        "`h`",
+        "`Set.notMem_empty a`",
+        "`Iff.mp (demo_mem_compl α a A)`",
+        "`And.intro h h`"
       ],
-      "answer": 2,
-      "why": "补集是逐点否定：`a ∈ Aᶜ` 与 `¬ (a ∈ A)` 定义上就是同一个命题，所以拿到 `h : ¬ (a ∈ A)` 后直接返回即可。`Iff.mp` 的方向是从左到右，用它反而要先把 `a ∈ Aᶜ` 造出来。这道题不需要排中律，补集的取用子也不需要任何额外引理。",
-      "source": "units/I.1/unit60-compl-algebra.sokonanoda:58",
+      "answer": 1,
+      "why": "`a ∈ Aᶜ` 展开后就是 `¬ (a ∈ A)`，与 `h` 是同一个命题。`Set.notMem_empty a` 讲的是空集，`Iff.mp` 只写一半还是函数。",
+      "source": "units/I.1/unit60-compl-algebra.sokonanoda:58 · units/I.1/unit60-compl-algebra.sokonanoda:35",
       "kps": [
         "kp.i1.compl"
       ]

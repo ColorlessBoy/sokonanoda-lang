@@ -3,53 +3,8 @@
   "note": "文本公理门禁的存量欠账基线：键 = file+id+field+code；只许减不许增（新条目判红，已修条目没同步收紧也判红）。收紧用 `python3 courses/set-theory/knowledge/text_lint.py --update-baseline`。",
   "updated": "2026-11-28",
   "errors": 0,
-  "warnings": 130,
+  "warnings": 116,
   "entries": [
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.classical-4",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 34 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.classical-4",
-      "field": "options[2]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 32 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.classical-4",
-      "field": "options[3]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 30 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.ext-3",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 28 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.ext-5",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.1.logic-1",
@@ -61,70 +16,7 @@
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.logic-2",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 28 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.logic-2",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.mem-s5",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 29 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.mix-4",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 31 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.mix-4",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.1.mix-5",
-      "field": "why",
-      "code": "X5-long",
-      "axiom": "X5",
-      "level": "warning",
-      "note": "单句超过 48 字（占位符按 1 字计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.mix-6",
-      "field": "why",
-      "code": "X12-metaphor",
-      "axiom": "X12",
-      "level": "warning",
-      "note": "用隐喻代替代码/命名：搬运"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.mix-6",
       "field": "why",
       "code": "X5-long",
       "axiom": "X5",
@@ -178,15 +70,6 @@
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.sdiff-algebra-5",
-      "field": "options[1]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 33 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.1.singleton-5",
       "field": "why",
       "code": "X5-long",
@@ -220,15 +103,6 @@
       "axiom": "X13",
       "level": "warning",
       "note": "选项中文 25 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.1.subset-apply-1",
-      "field": "options[1]",
-      "code": "X12-metaphor",
-      "axiom": "X12",
-      "level": "warning",
-      "note": "用隐喻代替代码/命名：拆开"
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
