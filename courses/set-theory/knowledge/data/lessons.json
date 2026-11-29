@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 15,
-  "updated": "2026-11-28",
+  "version": 16,
+  "updated": "2026-11-30",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -613,7 +613,7 @@
     {
       "chapter": "I.4",
       "unit": "⑪ 论域与 Russell 悖论",
-      "goal": "学完这一单元，你能够处理：论域分层与每层自己的全集；概括公理与 Russell 悖论。",
+      "goal": "学完这一单元，你能够处理：`@Set.univ α` 与 `Set.univ (Set α)` 是两个不同层的全集；说清「所有集合的集合」和 Russell 集 `{x | x ∉ x}` 为什么在本语言里写不出。",
       "knowledgePoints": [
         {
           "id": "kp.i4.univ",
@@ -626,7 +626,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "每个类型都有自己的全集，`Set α` 的全集和 `α` 的全集不是同一个。正因为如此，「所有集合的集合」落不到类型上，Russell 悖论也就不会冒出来。",
+      "intuition": "`Set α` 的类型是 `α → Prop`，所以 `@Set.univ α` 就是恒真谓词 `fun _ => True`；任何 `A` 都满足 `A ⊆ @Set.univ α`（`subset_univ`）。`Set.univ (Set α)` 是上一层 `Set (Set α)` 的全集，它的元素是集合、不是 `α` 的元素。Russell 论证要写 `x ∈ x`，这要求同一个 `x` 同时是 `α` 与 `Set α`，两个类型对不上。因此自指在这里落不到类型上。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -637,7 +637,7 @@
     {
       "chapter": "I.4",
       "unit": "⑫ 综合与读证明",
-      "goal": "学完这一单元，你能够处理：集合→关系→函数→基数综合链；读证明与给错证找错。",
+      "goal": "学完这一单元，你能够处理：把「集合→关系→函数→基数」串成一条证明链；给一段假证明定位第一处「用了没有的前提」。",
       "knowledgePoints": [
         {
           "id": "kp.i4.synthesis",
@@ -650,7 +650,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "本单元把集合、关系、函数、基数四条线串成一条证明链。反方向也要练：给你一段错证，能指出它在哪一步越界，例如把「存在」直接当函数用。",
+      "intuition": "复合与像的等式按「拆开存在量词、再装回去」走：`f '' (A ∩ B) ⊆ f '' A ∩ f '' B` 的方向不需要单射，反方向才需要。读错证按三步：先判命题真假，再指出哪一步用了没有的前提，最后给改正版或反例。例如把 `C ⊆ f '' @Set.univ α` 提成前提，`f '' (f ⁻¹' C) = C` 才成立。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -661,7 +661,7 @@
     {
       "chapter": "I.4",
       "unit": "55 反例与不可证（一）",
-      "goal": "学完这一单元，你能够处理：驳倒全称：给反例；驳倒包含：找成员。",
+      "goal": "学完这一单元，你能够处理：用一条反例否定 `∀`（`not_all_of_counterexample`）；用「在 `A` 里、不在 `B` 里」的见证否定 `A ⊆ B`（`not_subset_of_witness`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.refute.forall",
@@ -674,7 +674,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "要反驳「所有 A 都满足 P」，最省事的是举一个反例。要反驳集合包含，就找出一个在 A 里却不在 B 里的元素。",
+      "intuition": "`¬ (∀ x, P x)` 的证明只做一件事：把全称假设按点应用 `h a`，与见证的否定 `¬ (P a)` 撞出 `False`。驳倒包含同理：`A ⊆ B` 展开是 `∀ x, x ∈ A → x ∈ B`。见证要给出 `a ∈ A` 与 `¬ (a ∈ B)`。把包含假设用在 `a` 上得到 `a ∈ B`，于是与后者冲突。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -685,7 +685,7 @@
     {
       "chapter": "I.4",
       "unit": "56 反例与不可证（二）",
-      "goal": "学完这一单元，你能够处理：驳倒存在：逐个消去；驳倒集合等式。",
+      "goal": "学完这一单元，你能够处理：把 `¬ ∃` 化成「每个 x 都不满足」（`not_exists_of_all_not`）；用「只在一边的见证」证明 `A ≠ B`（`ne_of_mem_not_mem`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.refute.exists",
@@ -698,7 +698,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "要证「不存在」这种否定说法，先引入一个假想的见证，再把它消去成矛盾。集合等式不成立时，同样是找一个只属于一边的成员。",
+      "intuition": "`¬ (∃ x, P x)` 要先 intro 那条存在假设。再用 `Exists.elim` 拆出见证 `x` 与 `P x`，把 `∀ x, ¬ (P x)` 用在 `x` 上得到 `False`。`A ≠ B` 不必逐点证不等：给一个 `a ∈ A` 与 `¬ (a ∈ B)`，假设 `A = B` 后沿等式把成员关系搬过去，于是与 `¬ (a ∈ B)` 冲突。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -709,7 +709,7 @@
     {
       "chapter": "I.4",
       "unit": "57 反例与不可证（三）",
-      "goal": "学完这一单元，你能够处理：差集取用与反例；“差集非空”的边界。",
+      "goal": "学完这一单元，你能够处理：用 `A \\ B` 的成员（在 `A` 里、不在 `B` 里）驳倒 `A ⊆ B`；说明「`A \\ B` 非空」与「`¬ (A ⊆ B)`」的差别。",
       "knowledgePoints": [
         {
           "id": "kp.i4.refute.sdiff",
@@ -722,7 +722,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "差集 `A \\ B` 的成员就是「在 A 里，且不在 B 里」。要说明 A 不包含于 B，去 `A \\ B` 里挑一个点就够了。",
+      "intuition": "`a ∈ A \\ B` 展开就是 `a ∈ A ∧ ¬ (a ∈ B)`（`Set.mem_sdiff`）。所以差集里的一个成员就能驳倒 `A ⊆ B`：把包含假设用在 `a` 上得到 `a ∈ B`，与右半冲突（`not_subset_of_mem_sdiff`）。差集有成员还能推出 `A \\ B ≠ ∅`（`not_eq_empty_of_mem_sdiff`）。反过来「`A \\ B = ∅` ⇒ `A ⊆ B`」本单元不收，只写构造性可证的逆否形态。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -733,7 +733,7 @@
     {
       "chapter": "I.4",
       "unit": "87 单射、满射与复合",
-      "goal": "学完这一单元，你能够处理：单射的复合与消去。",
+      "goal": "学完这一单元，你能够处理：证明单射的复合仍是单射（`inj_comp`）；从 `g ∘ f` 单射反推 `f` 单射（`inj_of_comp`），且知道这不需要 `g` 单射。",
       "knowledgePoints": [
         {
           "id": "kp.i4.comp.inj",
@@ -741,7 +741,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "复合 `g ∘ f` 是单射时，`f` 一定是单射。反过来 `g` 不必单射，因为它可以把不同的值再撞到一起。",
+      "intuition": "`Injective α β f` 展开就是 `∀ a b, f a = f b → a = b`，所以单射可以当函数用：`hf a b h` 交一条等式就降到下一层。证 `inj_comp` 时把 `g (f a) = g (f b)` 先交给 `hg` 得 `f a = f b`，再交给 `hf`。反方向 `inj_of_comp` 只要把 `g (f a) = g (f a)` 沿 `f a = f b` 搬成 `g (f a) = g (f b)`。外层 `g` 不必单射。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -752,7 +752,7 @@
     {
       "chapter": "I.4",
       "unit": "88 满射与复合",
-      "goal": "学完这一单元，你能够处理：满射的复合与消去。",
+      "goal": "学完这一单元，你能够处理：证明满射的复合仍是满射（`surj_comp`）；从 `g ∘ f` 满射反推外层 `g` 满射（`surj_of_surj_comp`），且知道内层 `f` 不必满射。",
       "knowledgePoints": [
         {
           "id": "kp.i4.comp.surj",
@@ -760,7 +760,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "复合 `g ∘ f` 满射时，`g` 一定满射。`f` 不必满射，`f` 漏掉的点由 `g` 补回来就行。",
+      "intuition": "`Surjective α β f` 展开是 `∀ b, ∃ a, f a = b`，用它就是给一个点、取回一个原像加一条等式。`surj_comp` 要连拆两次 `∃`。先给 `c` 用 `hg` 取 `b` 与 `g b = c`，再用 `hf` 取 `a` 与 `f a = b`。最后把 `g b = c` 沿 `f a = b` 搬成 `g (f a) = c`，这要 `Eq.subst` 与谓词 `fun x => g x = c`。`surj_of_surj_comp` 直接把复合给出的 `a` 与等式交出见证 `f a`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -771,7 +771,7 @@
     {
       "chapter": "I.4",
       "unit": "89 双射与复合",
-      "goal": "学完这一单元，你能够处理：双射的复合。",
+      "goal": "学完这一单元，你能够处理：证明 `f`、`g` 都单射且满射时 `g ∘ f` 也单射且满射（`bij_comp`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.comp.bij",
@@ -779,7 +779,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "两个双射复合起来还是双射。单射沿复合传递，并且满射也沿复合传递，两半都保住。",
+      "intuition": "双射 `BijPair α β f` 的定义就是 `Injective α β f ∧ Surjective α β f`。所以证 `bij_comp` 只做三件事：`And.intro` 把目标拆成两半，单射那半交给 `inj_comp`，满射那半交给 `surj_comp`。两个半边各自的假设就是现成的四条（`f` 单、`f` 满、`g` 单、`g` 满），`And.intro` 的前导命题要写全。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -790,7 +790,7 @@
     {
       "chapter": "I.4",
       "unit": "90 复合层的等式与外层单射",
-      "goal": "学完这一单元，你能够处理：复合层等式与外层单射。",
+      "goal": "学完这一单元，你能够处理：把 `f a = b`、`f a' = b'`、`g b = g b'` 三段等式接成 `g (f a) = g (f a')`（`comp_eq_of_eq`）；用「`f` 满射 + `g ∘ f` 单射」推出 `g` 单射（`inj_of_comp_surj`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.comp.eq",
@@ -798,7 +798,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "若 `g ∘ f = g ∘ f'`，且外层 `g` 是单射，就能把等式消回 `f = f'`。",
+      "intuition": "复合层的等式靠两次 `Eq.subst` 换函数参数那一格。`f a = b` 把 `g b` 换成 `g (f a)`；`f a' = b'` 把 `g b'` 换成 `g (f a')`。中间夹 `h : g b = g b'`，再用 `Eq.trans` 一接就成。反推外层单射时，`hgf` 给的是 `a = a'` 而不是 `f a = f a'`。所以还要再用一次 `Eq.subst`（谓词 `fun x => f a = f x`），最后与两条满射等式串成 `b = b'`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -809,7 +809,7 @@
     {
       "chapter": "I.4",
       "unit": "91 逆映射与双射代数",
-      "goal": "学完这一单元，你能够处理：逆映射与双射代数。",
+      "goal": "学完这一单元，你能够处理：由右逆 `f (g b) = b` 推出 `g` 单射、由左逆 `g (f a) = a` 推出 `g` 满射；两侧逆都在时 `g` 是双射（`inv_bij`）；并证明逆唯一（`inv_unique`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.inverse",
@@ -817,7 +817,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "左逆与右逆同时存在时，这条逆映射就是双射，而且逆只有一条。",
+      "intuition": "右逆 `∀ b, f (g b) = b` 把 `g` 的像送回原点。若 `g b = g b'`，两次用它把 `b`、`b'` 都写成 `f (g ·)`，再沿等式搬一次就得到 `b = b'`。所以 `g` 单射。左逆 `∀ a, g (f a) = a` 则直接给出 `g` 的满射性，见证取 `f a`。两侧逆都在时 `g` 既单又满（`inv_bij`）。这些逆律不需要满射假设就能推出 `g b = g' b`，这就是逆唯一（`inv_unique`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -828,7 +828,7 @@
     {
       "chapter": "I.4",
       "unit": "94 Cantor 对角线（函数版）",
-      "goal": "学完这一单元，你能够处理：Cantor 对角线（函数版）。",
+      "goal": "学完这一单元，你能够处理：证明「没有从 `α` 到 `Set α` 的满射」（`diag_not_surj`）；取对角线集 `fun x => ¬ (S x x)`，把假设的原像代进去撞出矛盾。",
       "knowledgePoints": [
         {
           "id": "kp.i4.diag",
@@ -836,7 +836,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "假设有从 A 到 `𝒫A` 的满射 f，构造集合 `{a | a ∉ f a}`。它不在 f 的像里，矛盾，所以满射根本不存在。",
+      "intuition": "`SurjOnSets α S` 说每个 `B : Set α` 都有原像 `a` 与逐点 `∀ x, S a x ↔ B x`。要证它不成立，取对角线集 `fun x => ¬ (S x x)`。满射给出原像 `a`，把逐点 `↔` 在 `x := a` 处拆成两条蕴含。`S a a → ¬ (S a a)` 与 `¬ (S a a) → S a a` 互相打，于是得到 `False`。这条论证不需要选择公理，也不需要排中。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -847,7 +847,7 @@
     {
       "chapter": "I.4",
       "unit": "95 对角线的一般形态",
-      "goal": "学完这一单元，你能够处理：对角线的一般形态。",
+      "goal": "学完这一单元，你能够处理：说明没有命题等于自己的否定（`no_prop_fixpoint`）；识别「自指 + 反证」的骨架，并把它套到函数版对角线上（`diag_not_surj`）。",
       "knowledgePoints": [
         {
           "id": "kp.i4.diag.general",
@@ -855,7 +855,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "对角线的骨架是「自指 + 反证」：先假设一个全覆盖的对应，再构造一个专门针对自己的对象。这个对象既必须被覆盖，又逃出了覆盖。",
+      "intuition": "对角线的一般形态是「自指 + 反证」：先假设一个全覆盖的对应，再构造一个专门与自身对立的成员。命题层的最简例是 `(P → ¬ P)` 与 `(¬ P → P)` 同时成立会推出 `False`（`no_prop_fixpoint`）。函数层把 `P` 换成 `S a a`，从逐点 `↔` 里拆出同样两条蕴含，于是得到 Cantor 定理。两处收尾是同一个动作：把候选者自己代进去，让同一个命题既真又假。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -866,7 +866,7 @@
     {
       "chapter": "I.5",
       "unit": "⑬ 偏序、全序与严格序",
-      "goal": "学完这一单元，你能够处理：偏序、全序与严格序（六条性质）；严格/非严格部分互译。",
+      "goal": "学完这一单元，你能够处理：按自反、反自反、对称、反对称、传递、可比判定偏序、全序与严格序；在严格部分 `strictOf r a b ↔ r a b ∧ a ≠ b` 与非严格部分 `nonstrictOf r a b ↔ r a b ∨ a = b` 之间互推。",
       "knowledgePoints": [
         {
           "id": "kp.i5.order",
@@ -879,7 +879,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "六条性质是自反、反自反、对称、反对称、传递与全序比较性，例如偏序只要自反、反对称与传递。拿一套性质逐条核对，就能判定关系属于哪一种。",
+      "intuition": "偏序的定义是 `Reflexive ∧ Antisymmetric ∧ Transitive` 三条。全序再多一条可比（`∀ a b, r a b ∨ r b a`），严格序则切掉相等那一份：`strictOf r a b` 就是 `r a b ∧ a ≠ b`。拿一套性质逐条核对就能判类型：`strictOf` 非自反（`strictOf_irrefl`），而 `nonstrictOf` 自反（`nonstrictOf_refl`）。互推方向 `r a b → nonstrictOf r a b` 用 `Or.inl`，`a = b → nonstrictOf r a b` 用 `Or.inr`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -890,7 +890,7 @@
     {
       "chapter": "I.5",
       "unit": "⑭ 良序与良基",
-      "goal": "学完这一单元，你能够处理：良序与良基；良基的硬后果；良基与自反互不包含。",
+      "goal": "学完这一单元，你能够处理：展开「每个非空子集有极小元」（`HasMin` 与 `IsWellFounded`）；证明良基的三条硬后果——非自反、子关系仍良基、没有无穷下降链；用空关系说明良基不蕴含自反。",
       "knowledgePoints": [
         {
           "id": "kp.i5.wellorder",
@@ -908,7 +908,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "良基说的是每个非空子集都有极小元，良序还要求这个极小元是最小元。良基并不要求关系自反，例如真包含 `⊂` 就是良基的。",
+      "intuition": "良基的定义是：对每个非空谓词 `P`，都存在极小元 `m`。`P m` 成立，且没有 `P` 里的元素排在 `m` 前面（`HasMin α r P`）。极小元能直接干活：把它用在 `r a`（排在 `a` 前面的元素）上，就得到非自反（`wellFounded_irrefl`）。把它用在序列的像 `SeqImage α f` 上，就撞掉无穷下降链（`no_descending_chain`）。良基不管自反性：空关系 `EmptyRelation` 良基（`emptyRelation_wellFounded`），却不自反（`emptyRelation_not_reflexive`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -919,7 +919,7 @@
     {
       "chapter": "I.5",
       "unit": "53 序嵌入",
-      "goal": "学完这一单元，你能够处理：序嵌入及反射。",
+      "goal": "学完这一单元，你能够处理：用 `IsEmbedding r s f` 的定义 `∀ a b, r a b ↔ s (f a) (f b)` 把序性质双向搬运；证明嵌入的复合仍是嵌入，并说明嵌入反射自反、对称、传递、非自反与全性。",
       "knowledgePoints": [
         {
           "id": "kp.i5.embedding",
@@ -927,7 +927,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "序嵌入是把一个序「搬进」另一个序，同时把自反、对称、传递这些性质原样保持下来。它还要能反射回来，例如连同构的构造也保住，所以不是随便一个映射都算。",
+      "intuition": "序嵌入 `IsEmbedding r s f` 的定义是逐点 `↔`：`r a b ↔ s (f a) (f b)`，所以它比「保序」强，还能把 `s` 里的事实搬回 `r`。两条取用子分工明确：`embedding_mp : r a b → s (f a) (f b)` 搬出去，`embedding_mpr : s (f a) (f b) → r a b` 搬回来。反射性质的套路统一：正向用前者、反向用后者。反对称反射不了，那需要单射性，属于序同构，本单元不做。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -938,7 +938,7 @@
     {
       "chapter": "I.5",
       "unit": "67 ⊆ 是一个偏序",
-      "goal": "学完这一单元，你能够处理：⊆ 是偏序（自反/传递/反对称）。",
+      "goal": "学完这一单元，你能够处理：证明包含 `⊆` 在 `Set α` 上自反、传递、反对称，从而是偏序；并用 `A = B ↔ A ⊆ B ∧ B ⊆ A` 证集合相等。",
       "knowledgePoints": [
         {
           "id": "kp.i5.order.subset",
@@ -946,7 +946,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "包含 `⊆` 满足自反、传递与反对称三条，所以它是一个偏序。反过来，两条包含同时成立就给出集合相等：`A = B ↔ A ⊆ B ∧ B ⊆ A`。",
+      "intuition": "`A ⊆ B` 的展开是 `∀ x, x ∈ A → x ∈ B`，所以自反只需 `fun a ha => ha`，传递是把两条包含显式复合：`fun x hx => h2 x (h1 x hx)`。反对称要用外延性：两条包含逐点给出 `↔`，用 `funext_spec` 与 `propext_spec` 打包成 `A = B`。反过来 `A = B ↔ A ⊆ B ∧ B ⊆ A` 是「证集合相等」的标准套路：两个方向各交一条包含。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
