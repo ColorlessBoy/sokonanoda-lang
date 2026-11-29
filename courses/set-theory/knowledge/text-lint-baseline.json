@@ -3,7 +3,7 @@
   "note": "文本公理门禁的存量欠账基线：键 = file+id+field+code；只许减不许增（新条目判红，已修条目没同步收紧也判红）。收紧用 `python3 courses/set-theory/knowledge/text_lint.py --update-baseline`。",
   "updated": "2026-11-28",
   "errors": 0,
-  "warnings": 64,
+  "warnings": 58,
   "entries": [
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
@@ -322,15 +322,6 @@
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.ch-4",
-      "field": "options[1]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 32 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.8.le-empty-3",
       "field": "options[3]",
       "code": "X12-metaphor",
@@ -349,15 +340,6 @@
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.mix-3",
-      "field": "options[0]",
-      "code": "X12-metaphor",
-      "axiom": "X12",
-      "level": "warning",
-      "note": "用隐喻代替代码/命名：接起来"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.8.prod-3",
       "field": "options[0]",
       "code": "X12-metaphor",
@@ -385,24 +367,6 @@
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.prod-4",
-      "field": "options[0]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 27 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.prod-4",
-      "field": "options[3]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 26 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
       "id": "I.8.prod-comm-2",
       "field": "options[0]",
       "code": "X13-option-long",
@@ -418,24 +382,6 @@
       "axiom": "X13",
       "level": "warning",
       "note": "选项中文 30 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.prod-comm-3",
-      "field": "options[1]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 25 字超过 24 字（代码/公式不计）"
-    },
-    {
-      "file": "courses/set-theory/knowledge/data/questions.json",
-      "id": "I.8.prod-comm-3",
-      "field": "options[2]",
-      "code": "X13-option-long",
-      "axiom": "X13",
-      "level": "warning",
-      "note": "选项中文 27 字超过 24 字（代码/公式不计）"
     },
     {
       "file": "courses/set-theory/knowledge/data/questions.json",
