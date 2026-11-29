@@ -18,6 +18,7 @@
 | `status-removed-rounds-2026-10-13.md.gz` | `STATUS.md` | 按 `AGENTS.md`「只保留最近 3 轮」移入的旧轮 ✓ | 2026-10-13 |
 | `requirements-sec9-removed-2026-10-13.md.gz` | `REQUIREMENTS.md` §9 | 最老 3 条正文（原文）✓ | 2026-10-13 |
 | `ci-failures-removed-2026-09-25-26.md.gz` | `docs/CI-FAILURES.md`（**切片** = 8 段：7 条 + 1 段残片） | **判据 ④ 回收**（该档冻结 **749** 行 / 实测 **749** 行 = **余量 0** ⇒ `AGENTS.md`「CI 失败记录」的「每次 CI 红了必须追加一条」被预算顶死 ✗）：退场的是 **2026-09-25/26 块里「机制已进守卫 或 已被后来的同类取代」**的 7 条 —— `in_progress` 掩盖失败（⇒ `scripts/ci-watch.sh` + `AGENTS.md:338`）· round 199 注解链路（⇒ `docs/gaps/README.md:39` 退出码表）· `0.72.0` 三条教训（⇒ `scripts/bump.py:15` 写四处 + 所有 `requires`）· `paths-filter` 看「这一推的 diff」（⇒ **已被 2026-10-15 同族第四次取代** + `scripts/check-ci-gate-coverage.py`）· 同一 step 两个 `run:` 键（⇒ `scripts/ci-yml-lint.py`，`ci-local.sh:62` + `ci.yml:1248`）· `status-lint` 被 skip（⇒ 独立 job `ci.yml:65`，无 `if:`）· `editor/**` 不跑真 e2e（⇒ `!cancelled()` + 逐条依赖判据 + 同族取代）—— 外加 1 段**无日期、无归属**的 `## 判据` 残片；**原文逐字未动** ✓（`gunzip -c … \| cmp -` 逐字节相等） | 2026-10-16 |
+| `ci-failures-removed-2026-09-25-10-13.md.gz` | `docs/CI-FAILURES.md`（**切片** = 2026-09-25 … 2026-10-13 的过程记录） | **判据 ①/④ 回收**（main 的 docs 预算「其它」类被 e2e 台账回写顶到上限 ⇒ 超 16 B，见该档 2026-11-29 条）：保留 2026-10-15 起的最近条目，更早的「已收口 / 机制已进守卫」过程记录退场；原文逐字未动 ✓（`gunzip -c … \| cmp -` 逐字节相等） | 2026-11-29 |
 
 ### 判据 ① 回收（2026-10-15 · 2026-10-16 续）—— **原文 ⇒ `git log --all -- docs/archive/readme-2026-10-15-docs-diet.md.gz`** ✓
 | 归档文件 | 原路径 | 内容 | 归档日 |
