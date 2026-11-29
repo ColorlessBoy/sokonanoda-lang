@@ -92,6 +92,10 @@ DSH 的发现入口是对应的
 - 右侧栏是 page tab `sokonanoda-notes`（guide 里也有入口）。body 是 same-origin iframe，
   内部每秒轮询账本 `updatedAt`；变化时保留滚动位置重载。账本第一次变化时**自动打开**
   一次（每个页面加载最多一次，用户关掉后不再抢焦点）。
+- **结构化导航（方案 A，#159）**：页内 sticky 导航条 = 章节 chips（带知识点计数）+
+  搜索 + `只看有错题` / `今天更新` + `目录` 抽屉（章 → 笔记两级锚点）+ `显示 N / M`；
+  正文按章分组、章头 `N 个知识点 · M 题 · K 错` 可折叠；每条笔记标「上次复习」；
+  Markdown 导出先给 `## 目录`。设计见 `class-notes-design.md` §6.1。
 - 只读路由（都只接受本机 owner）：
   - `GET /sokonanoda-notes`：JSON 账本；`?meta=1` 只回 `{updatedAt,count}`；
   - `GET /sokonanoda-notes-view`：iframe 用的自包含 HTML；

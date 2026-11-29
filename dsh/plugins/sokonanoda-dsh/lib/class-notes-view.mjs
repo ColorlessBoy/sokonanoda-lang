@@ -13,6 +13,7 @@
 
 const SYNC_MS = 1000
 const SCROLL_KEY = 'sokonanoda-notes-scroll'
+const UNGROUPED_CHAPTER = '未分章'
 const THEME_TOKENS = [
   '--dsw-alias-bg-base',
   '--dsw-alias-bg-layer-1',
@@ -61,6 +62,34 @@ function timeLabel(iso) {
   }
 }
 
+/**
+ * Local calendar day (`YYYY-MM-DD`) of one Date or ISO timestamp; `''` when
+ * unparsable. The nav's「今天更新」chip compares local days: an ISO stamp is
+ * UTC, so slicing it would hide a note seen this morning in Asia/Shanghai.
+ * Embedded into the page script with `toString()` — keep it self-contained.
+ */
+export function localDay(value) {
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (number) => String(number).padStart(2, '0')
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+}
+
+/**
+ * The nav's filter predicate, used by the page script (embedded verbatim) and
+ * by the host tests. `noteView` mirrors the rendered `data-*` attributes of one
+ * article; `filters` is `{chapter, query, mistake, today}` with the query
+ * already trimmed/lower-cased. Keep it self-contained: no imports, no closure.
+ */
+export function noteMatchesFilters(noteView, filters, today) {
+  if (filters.chapter !== 'all' && noteView.chapter !== filters.chapter) return false
+  if (filters.mistake && noteView.hasMistake !== true) return false
+  if (filters.today && noteView.updated !== today) return false
+  const query = typeof filters.query === 'string' ? filters.query : ''
+  if (query !== '' && noteView.text.toLowerCase().indexOf(query) < 0) return false
+  return true
+}
+
 function answerLine(question) {
   const answer = question.answer !== '' ? `答案 ${question.answer}` : ''
   const chosen = question.chosen !== '' ? `你选 ${question.chosen}` : ''
@@ -96,6 +125,9 @@ function figureBlock(figure) {
 }
 
 function noteBlock(note, index) {
+  /* `groupNotes` files a missing chapter under 未分章; the article must expose
+   * the same value or that chapter's chip would filter every note away. */
+  const chapterName = typeof note.chapter === 'string' && note.chapter !== '' ? note.chapter : UNGROUPED_CHAPTER
   const chapter = typeof note.chapter === 'string' && note.chapter !== ''
     ? `<span class="cn-chapter">${escapeHtml(note.chapter)}</span>` : ''
   const points = Array.isArray(note.keyPoints) ? note.keyPoints : []
@@ -107,12 +139,17 @@ function noteBlock(note, index) {
   /* A corrected question stays in 易错, so the tally follows the mistake list,
    * not the latest score of each question. */
   const wrongCount = mistakes.length
+  const lastSeen = typeof note.lastSeenAt === 'string' ? note.lastSeenAt : ''
+  const updatedDay = localDay(lastSeen)
   return [
-    `<article class="cn-note" id="note-${escapeHtml(note.id)}" data-note-index="${index}">`,
+    `<article class="cn-note" id="note-${escapeHtml(note.id)}" data-note-index="${index}" data-chapter="${escapeHtml(chapterName)}" data-has-mistake="${wrongCount > 0 ? '1' : '0'}" data-updated="${escapeHtml(updatedDay)}">`,
     '<header class="cn-note-head">',
     chapter,
     `<h2>${inlineHtml(note.title || note.id)}</h2>`,
     '</header>',
+    lastSeen !== ''
+      ? `<p class="cn-note-meta">上次复习 ${escapeHtml(timeLabel(lastSeen))}${wrongCount > 0 ? ` · <span class="cn-bad">${wrongCount} 道进易错</span>` : ''}</p>`
+      : (wrongCount > 0 ? `<p class="cn-note-meta"><span class="cn-bad">${wrongCount} 道进易错</span></p>` : ''),
     note.oneLiner !== '' ? `<p class="cn-lead">${inlineHtml(note.oneLiner)}</p>` : '',
     points.length > 0
       ? `<section class="cn-section"><h3>要点</h3><ul class="cn-points">${points.map((point) => `<li>${inlineHtml(point)}</li>`).join('')}</ul></section>`
@@ -133,6 +170,90 @@ function noteBlock(note, index) {
   ].join('')
 }
 
+/** Chapter ordering: I.1 < I.2 < ... < II.1 < III.1. */
+function chapterRank(chapter) {
+  const match = /^(I{1,3}|IV)\.(\d+)$/.exec(String(chapter || ''))
+  const roman = { I: 1, II: 2, III: 3, IV: 4 }
+  if (match === null) return [9, 99]
+  return [roman[match[1]] || 9, Number(match[2])]
+}
+
+function chapterCounts(notes) {
+  let questions = 0
+  let mistakes = 0
+  for (const note of notes) {
+    if (Array.isArray(note.questions)) questions += note.questions.length
+    if (Array.isArray(note.mistakes)) mistakes += note.mistakes.length
+  }
+  return { questions, mistakes }
+}
+
+/** Group the ledger by chapter, sorted, with per-chapter tallies. */
+function groupNotes(notes) {
+  const byChapter = new Map()
+  for (const note of notes) {
+    const chapter = typeof note.chapter === 'string' && note.chapter !== '' ? note.chapter : UNGROUPED_CHAPTER
+    if (!byChapter.has(chapter)) byChapter.set(chapter, [])
+    byChapter.get(chapter).push(note)
+  }
+  return Array.from(byChapter.entries())
+    .sort((left, right) => {
+      const a = chapterRank(left[0])
+      const b = chapterRank(right[0])
+      return a[0] - b[0] || a[1] - b[1] || left[0].localeCompare(right[0])
+    })
+    .map(([chapter, items]) => ({ chapter, notes: items, ...chapterCounts(items) }))
+}
+
+function chapterGroupHtml(group) {
+  const stats = `${group.notes.length} 个知识点 · ${group.questions} 题${group.mistakes > 0 ? ` · <b class="cn-bad">${group.mistakes} 错</b>` : ''}`
+  return [
+    `<section class="cn-chapter-group" id="cn-chapter-${escapeHtml(group.chapter)}" data-chapter="${escapeHtml(group.chapter)}">`,
+    `<button type="button" class="cn-chapter-head" aria-expanded="true" data-chapter-toggle="${escapeHtml(group.chapter)}">`,
+    `<span class="cn-chapter-code">${escapeHtml(group.chapter)}</span>`,
+    `<span class="cn-chapter-stats">${stats} <span class="cn-chapter-visible" data-visible-count></span></span>`,
+    '<span class="cn-chapter-chevron" aria-hidden="true">▾</span>',
+    '</button>',
+    `<div class="cn-chapter-body">${group.notes.map(noteBlock).join('')}</div>`,
+    '</section>',
+  ].join('')
+}
+
+function tocHtml(groups) {
+  const items = groups.map((group) => [
+    `<li class="cn-toc-chapter" data-toc-chapter="${escapeHtml(group.chapter)}">`,
+    `<a href="#cn-chapter-${escapeHtml(group.chapter)}">${escapeHtml(group.chapter)} <span class="cn-toc-count">${group.notes.length}</span></a>`,
+    '<ol>',
+    group.notes.map((note) => `<li data-toc-chapter="${escapeHtml(group.chapter)}"><a href="#note-${escapeHtml(note.id)}">${inlineHtml(note.title || note.id)}</a></li>`).join(''),
+    '</ol></li>',
+  ].join(''))
+  return [
+    '<aside class="cn-toc" id="cn-toc" hidden aria-label="笔记目录">',
+    '<div class="cn-toc-head"><span>目录</span><button type="button" class="cn-toc-close" id="cn-toc-close" aria-label="关闭目录">×</button></div>',
+    `<ol class="cn-toc-list">${items.join('')}</ol>`,
+    '</aside>',
+  ].join('')
+}
+
+function navHtml(groups) {
+  const chips = groups.map((group) => `<button type="button" class="cn-chip" data-chapter="${escapeHtml(group.chapter)}" aria-pressed="false">${escapeHtml(group.chapter)} <b>${group.notes.length}</b></button>`).join('')
+  return [
+    '<nav class="cn-nav" id="cn-nav" aria-label="笔记导航">',
+    '<div class="cn-nav-row cn-chapters" role="group" aria-label="按章节筛选">',
+    `<button type="button" class="cn-chip is-active" data-chapter="all" aria-pressed="true">全部 <b>${groups.reduce((sum, group) => sum + group.notes.length, 0)}</b></button>`,
+    chips,
+    '</div>',
+    '<div class="cn-nav-row cn-tools">',
+    '<input id="cn-search" class="cn-search" type="search" placeholder="搜索知识点 / 要点 / 题目" aria-label="搜索笔记">',
+    '<button type="button" class="cn-toggle" data-toggle="mistake" aria-pressed="false">只看有错题</button>',
+    '<button type="button" class="cn-toggle" data-toggle="today" aria-pressed="false">今天更新</button>',
+    '<button type="button" class="cn-toc-btn" id="cn-toc-btn" aria-expanded="false">目录</button>',
+    '<span class="cn-filter-count" id="cn-filter-count" aria-live="polite"></span>',
+    '</div>',
+    '</nav>',
+  ].join('')
+}
+
 /** The page shell: mirror theme tokens, then poll the ledger's updatedAt. */
 function pageScript(updatedAt) {
   return `<script>
@@ -141,6 +262,10 @@ function pageScript(updatedAt) {
   var STAMP = ${JSON.stringify(updatedAt)};
   var SYNC_MS = ${SYNC_MS};
   var SCROLL_KEY = ${JSON.stringify(SCROLL_KEY)};
+  /* These two helpers live in the module and are embedded verbatim, so the
+   * host tests exercise exactly the predicate this page runs. */
+  var localDay = ${localDay.toString()};
+  var noteMatchesFilters = ${noteMatchesFilters.toString()};
   function syncTheme() {
     var dark = null;
     try {
@@ -206,6 +331,144 @@ function pageScript(updatedAt) {
   } catch (error) { /* parent is not observable (standalone) */ }
   window.setInterval(tick, SYNC_MS);
   window.setInterval(syncTheme, 5000);
+  /* 章节筛选 / 搜索 / 只看错题 / 今天更新 / 目录 / 折叠 / 回到顶部。 */
+  (function () {
+    var nav = document.getElementById('cn-nav');
+    if (!nav) return;
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.cn-chapter-group'));
+    var notes = Array.prototype.slice.call(document.querySelectorAll('.cn-note'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.cn-chip'));
+    var toggles = Array.prototype.slice.call(document.querySelectorAll('.cn-toggle'));
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.cn-toc a'));
+    var tocItems = Array.prototype.slice.call(document.querySelectorAll('.cn-toc li[data-toc-chapter]'));
+    var search = document.getElementById('cn-search');
+    var countEl = document.getElementById('cn-filter-count');
+    var toc = document.getElementById('cn-toc');
+    var tocBtn = document.getElementById('cn-toc-btn');
+    var tocClose = document.getElementById('cn-toc-close');
+    var topBtn = document.getElementById('cn-top');
+    var state = { chapter: 'all', query: '', mistake: false, today: false };
+    var today = localDay(new Date());
+
+    function noteViewOf(note) {
+      return {
+        chapter: note.getAttribute('data-chapter') || '',
+        hasMistake: note.getAttribute('data-has-mistake') === '1',
+        updated: note.getAttribute('data-updated') || '',
+        text: note.textContent || '',
+      };
+    }
+
+    function visibleByFilters(note) {
+      return noteMatchesFilters(noteViewOf(note), state, today);
+    }
+
+    function applyFilters() {
+      var shown = 0;
+      notes.forEach(function (note) {
+        var visible = visibleByFilters(note);
+        if (visible) shown += 1;
+        note.hidden = !visible;
+      });
+      groups.forEach(function (group) {
+        var all = group.querySelectorAll('.cn-note').length;
+        var visible = group.querySelectorAll('.cn-note:not([hidden])').length;
+        group.hidden = visible === 0;
+        var badge = group.querySelector('[data-visible-count]');
+        if (badge) badge.textContent = visible === all ? '' : ' · 显示 ' + visible;
+      });
+      tocItems.forEach(function (item) {
+        var chapter = item.getAttribute('data-toc-chapter');
+        item.hidden = state.chapter !== 'all' && chapter !== state.chapter;
+      });
+      if (countEl) countEl.textContent = shown === notes.length ? '' : '显示 ' + shown + ' / ' + notes.length;
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        state.chapter = chip.getAttribute('data-chapter') || 'all';
+        chips.forEach(function (other) {
+          var active = other === chip;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        applyFilters();
+      });
+    });
+
+    toggles.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var key = button.getAttribute('data-toggle');
+        var active = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        button.classList.toggle('is-active', active);
+        state[key] = active;
+        applyFilters();
+      });
+    });
+
+    if (search) {
+      search.addEventListener('input', function () {
+        state.query = String(search.value || '').trim().toLowerCase();
+        applyFilters();
+      });
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll('[data-chapter-toggle]')).forEach(function (head) {
+      head.addEventListener('click', function () {
+        var group = head.parentNode;
+        var collapsed = group.classList.toggle('is-collapsed');
+        head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    });
+
+    function closeToc() {
+      if (toc) toc.setAttribute('hidden', '');
+      if (tocBtn) tocBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (tocBtn && toc) {
+      tocBtn.addEventListener('click', function () {
+        var open = toc.hasAttribute('hidden');
+        if (open) toc.removeAttribute('hidden'); else toc.setAttribute('hidden', '');
+        tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    if (tocClose) tocClose.addEventListener('click', closeToc);
+    tocLinks.forEach(function (link) { link.addEventListener('click', closeToc); });
+
+    if (topBtn) {
+      window.addEventListener('scroll', function () {
+        topBtn.hidden = window.scrollY < 420;
+      }, { passive: true });
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (typeof IntersectionObserver === 'function' && tocLinks.length > 0) {
+      var byId = {};
+      tocLinks.forEach(function (link) {
+        var href = link.getAttribute('href') || '';
+        if (href.charAt(0) === '#') byId[href.slice(1)] = link;
+      });
+      var current = null;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var link = byId[entry.target.id];
+          if (!link) return;
+          if (current !== null) current.classList.remove('is-current');
+          current = link;
+          link.classList.add('is-current');
+        });
+      }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+      notes.forEach(function (note) { observer.observe(note); });
+    }
+
+    applyFilters();
+  })();
+
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 })();
 </script>`
@@ -296,7 +559,51 @@ code{font:11.5px/1.55 var(--cn-mono);background:var(--cn-inline-code);border-rad
 .cn-empty h2{margin:0 0 6px;font-size:15px;color:var(--cn-text)}
 .cn-empty p{margin:0;font-size:13px}
 .cn-foot{margin:18px 2px 0;color:var(--cn-text-3);font-size:11.5px}
-@media (max-width: 460px){body{padding:14px 12px 24px}.cn-note{padding:13px 12px}.cn-note-head h2{font-size:15px}}
+.cn-nav{position:sticky;top:0;z-index:15;margin:-18px -18px 14px;padding:10px 18px 8px;background:color-mix(in srgb,var(--cn-bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--cn-border)}
+.cn-nav-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cn-nav-row+.cn-nav-row{margin-top:7px}
+.cn-chapters{gap:5px}
+.cn-chip{appearance:none;border:1px solid var(--cn-border);background:var(--cn-surface);color:var(--cn-text-2);font:600 11.5px/1 var(--cn-font);border-radius:999px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.cn-chip b{font:600 10.5px/1 var(--cn-mono);color:var(--cn-text-3)}
+.cn-chip.is-active{background:color-mix(in srgb,var(--cn-accent) 14%,transparent);border-color:color-mix(in srgb,var(--cn-accent) 45%,transparent);color:var(--cn-accent)}
+.cn-chip.is-active b{color:var(--cn-accent)}
+.cn-search{flex:1 1 120px;min-width:0;height:28px;border:1px solid var(--cn-border);border-radius:8px;background:var(--cn-bg);color:var(--cn-text);font:12px/1.4 var(--cn-font);padding:0 9px}
+.cn-search:focus{outline:2px solid color-mix(in srgb,var(--cn-accent) 45%,transparent);outline-offset:1px}
+.cn-toggle{appearance:none;border:1px solid var(--cn-border);background:var(--cn-bg);color:var(--cn-text-3);font:11px/1 var(--cn-font);border-radius:7px;padding:5px 8px;cursor:pointer}
+.cn-toggle.is-active{background:color-mix(in srgb,var(--cn-warn) 14%,transparent);border-color:color-mix(in srgb,var(--cn-warn) 45%,transparent);color:var(--cn-text-2)}
+.cn-toc-btn{appearance:none;border:1px solid var(--cn-border);background:var(--cn-surface);color:var(--cn-text-2);font:11px/1 var(--cn-font);border-radius:7px;padding:5px 8px;cursor:pointer}
+.cn-filter-count{font:11px/1 var(--cn-mono);color:var(--cn-text-3)}
+.cn-chapter-group{margin:0 0 18px}
+/* The nav stickies over the page: TOC anchors must not land the title under it. */
+.cn-chapter-group,.cn-note{scroll-margin-top:90px}
+.cn-chapter-group[hidden]{display:none}
+.cn-chapter-head{display:flex;align-items:baseline;gap:8px;width:100%;appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:6px 2px;cursor:pointer;text-align:left}
+.cn-chapter-code{font:700 11px/1 var(--cn-mono);color:var(--cn-accent);letter-spacing:.06em}
+.cn-chapter-stats{flex:1;color:var(--cn-text-3);font-size:11.5px}
+.cn-chapter-visible{color:var(--cn-accent)}
+.cn-chapter-chevron{color:var(--cn-text-3);font-size:12px;transition:transform .15s ease}
+.cn-chapter-group.is-collapsed .cn-chapter-chevron{transform:rotate(-90deg)}
+.cn-chapter-group.is-collapsed .cn-chapter-body{display:none}
+.cn-chapter-body{padding-top:2px}
+.cn-note-meta{margin:0 0 8px;color:var(--cn-text-3);font-size:11px}
+.cn-note[hidden]{display:none}
+.cn-toc{position:fixed;top:0;right:0;bottom:0;width:min(78%,300px);z-index:30;background:var(--cn-bg);border-left:1px solid var(--cn-border-strong);box-shadow:-8px 0 24px color-mix(in srgb,var(--cn-text) 12%,transparent);overflow:auto;padding:14px 16px 24px}
+.cn-toc[hidden]{display:none}
+.cn-toc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--cn-border);font:600 12px/1.4 var(--cn-font);letter-spacing:.04em;color:var(--cn-text-3);text-transform:uppercase}
+.cn-toc-close{appearance:none;border:0;background:transparent;color:var(--cn-text-3);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
+.cn-toc-list{list-style:none;margin:10px 0 0;padding:0}
+.cn-toc-list>li{margin:0 0 8px}
+.cn-toc-list a{display:block;padding:3px 0;color:var(--cn-text);text-decoration:none;font-size:12.5px;line-height:1.45;border-radius:5px}
+.cn-toc-list a:hover{color:var(--cn-accent)}
+.cn-toc-list a.is-current{color:var(--cn-accent);font-weight:600}
+.cn-toc-chapter>a{font:700 11px/1.5 var(--cn-mono);color:var(--cn-accent);letter-spacing:.04em}
+.cn-toc-chapter ol{list-style:none;margin:1px 0 0;padding:0 0 0 10px;border-left:1px solid var(--cn-border)}
+.cn-toc-chapter ol a{font-size:12px;color:var(--cn-text-2)}
+.cn-toc-count{font:10.5px/1 var(--cn-mono);color:var(--cn-text-3);margin-left:4px}
+.cn-toc li[hidden]{display:none}
+.cn-top{position:fixed;right:14px;bottom:14px;z-index:10;width:34px;height:34px;border-radius:50%;border:1px solid var(--cn-border-strong);background:var(--cn-surface);color:var(--cn-text-2);font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 8px color-mix(in srgb,var(--cn-text) 14%,transparent)}
+.cn-top[hidden]{display:none}
+@media (max-width: 460px){.cn-nav{margin:-14px -12px 12px;padding:9px 12px 7px}.cn-chapter-group,.cn-note{scroll-margin-top:145px}.cn-nav-row.cn-tools{gap:6px}.cn-search{flex:1 1 100%;order:-1}.cn-filter-count{margin-left:auto}body{padding:14px 12px 24px}.cn-note{padding:13px 12px}.cn-note-head h2{font-size:15px}}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 `
 
@@ -311,9 +618,10 @@ export function renderNotesHtml(book) {
   const noteCount = notes.length
   const questionCount = notes.reduce((sum, note) => sum + (Array.isArray(note.questions) ? note.questions.length : 0), 0)
   const wrongCount = notes.reduce((sum, note) => sum + (Array.isArray(note.mistakes) ? note.mistakes.length : 0), 0)
+  const groups = groupNotes(notes)
   const body = notes.length === 0
     ? `<section class="cn-empty"><h2>还没有课堂笔记</h2><p>做几道题，或点「不懂」看一张知识卡；看过的知识卡和答过的题会自动沉淀到这里，闲聊不会进来。</p></section>`
-    : notes.map(noteBlock).join('')
+    : navHtml(groups) + groups.map(chapterGroupHtml).join('') + tocHtml(groups)
   return `<!doctype html>
 <html lang="zh-CN" data-theme="light" data-updated-at="${escapeHtml(updatedAt)}">
 <head>
@@ -331,6 +639,7 @@ export function renderNotesHtml(book) {
 </header>
 <main>${body}</main>
 <footer class="cn-foot">只读 · 数据在 ~/.dsh/state/sokonanoda-dsh/notes/，不在仓库里；闲聊不进笔记。</footer>
+<button type="button" class="cn-top" id="cn-top" hidden aria-label="回到顶部">↑</button>
 ${pageScript(updatedAt)}
 </body>
 </html>`
@@ -346,8 +655,15 @@ export function renderNotesMarkdown(book) {
     lines.push('还没有课堂笔记：做几道题，或点「不懂」看一张知识卡。', '')
     return lines.join('\n')
   }
+  lines.push('## 目录', '')
+  for (const group of groupNotes(notes)) {
+    lines.push(`- **${group.chapter}**（${group.notes.length} 个知识点 · ${group.questions} 题）`)
+    for (const note of group.notes) lines.push(`  - ${note.title || note.id}`)
+  }
+  lines.push('')
   for (const note of notes) {
-    const title = note.chapter !== '' ? `${note.chapter} · ${note.title}` : note.title
+    const heading = typeof note.title === 'string' && note.title !== '' ? note.title : note.id
+    const title = typeof note.chapter === 'string' && note.chapter !== '' ? `${note.chapter} · ${heading}` : heading
     lines.push(`## ${title}`, '')
     if (note.oneLiner !== '') lines.push(note.oneLiner, '')
     if (Array.isArray(note.keyPoints) && note.keyPoints.length > 0) {

@@ -64,7 +64,7 @@ import {
   readQuizHistory,
   upsertKnowledgeCard,
 } from '../lib/class-notes.mjs'
-import { renderNotesHtml, renderNotesMarkdown } from '../lib/class-notes-view.mjs'
+import { localDay, noteMatchesFilters, renderNotesHtml, renderNotesMarkdown } from '../lib/class-notes-view.mjs'
 import { NOTE_FIGURES, allowedFigureFiles, figuresForNote } from '../lib/class-notes-figures.mjs'
 
 const core = await loadQuizCore()
@@ -1593,6 +1593,167 @@ test('class-notes: HTML and Markdown render ✓/×, why and the figure', () => {
   assert.match(markdown, /!\[[^\]]*\]\(\/sokonanoda-notes-asset\?path=injective\.png\)/)
   assert.match(markdown, /✅/)
 })
+
+/**
+ * Deterministic multi-chapter ledger built from the public course cards:
+ * I.1 / I.2 (two notes, one with a mistake) / II.1 / 未分章 (no chapter).
+ * `injective` is re-seen at runtime `now`, so it is the「今天」note;
+ * every other stamp is fixed in 2001 so the today filter can never collide.
+ */
+function demoNotesBook(now = Date.now()) {
+  const cards = Object.fromEntries(courseCards().map((card) => [card.id, card]))
+  const book = emptyBook('set-theory', now)
+  const seen = [
+    ['set-ext', '2001-02-03T02:00:00Z'],
+    ['injective', '2001-02-04T02:00:00Z'],
+    ['rel', '2001-02-05T02:00:00Z'],
+    ['int-as-quotient', '2001-02-06T02:00:00Z'],
+    ['types-101', '2001-02-07T02:00:00Z'],
+  ]
+  for (const [id, stamp] of seen) {
+    assert.ok(cards[id] !== undefined, 'missing fixture card ' + id)
+    assert.equal(upsertKnowledgeCard(book, cards[id], Date.parse(stamp)), true)
+  }
+  /* Seeing the same card again refreshes `lastSeenAt` only: that is today's note. */
+  assert.equal(upsertKnowledgeCard(book, cards.injective, now), true)
+  const byId = Object.fromEntries(courseQuestions().map((question) => [question.id, question]))
+  attachHistory(book, [
+    { qid: 'I.2.inj-1', choice: 1, correct: true, at: '2026-11-29T02:30:00Z' },
+    { qid: 'I.2.rel-1', choice: 2, correct: false, at: '2026-11-29T02:40:00Z' },
+  ], byId, now)
+  return book
+}
+
+/** Rendered articles as the page script sees them: `data-*` attributes + text. */
+function articleViewsOf(html) {
+  return [...html.matchAll(/<article class="cn-note"([^>]*)>([\s\S]*?)<\/article>/g)].map(([, attributes, body]) => ({
+    chapter: /data-chapter="([^"]*)"/.exec(attributes)[1],
+    hasMistake: /data-has-mistake="1"/.test(attributes),
+    updated: /data-updated="([^"]*)"/.exec(attributes)[1],
+    text: body.replace(/<[^>]+>/g, ' '),
+  }))
+}
+
+test('class-notes: chapter groups carry tallies and a two-level TOC above the book', () => {
+  const html = renderNotesHtml(demoNotesBook())
+
+  /* The fixed nav: chapter chips, search, the two toggles, the TOC button. */
+  assert.match(html, /<nav class="cn-nav" id="cn-nav" aria-label="笔记导航">/)
+  assert.match(html, /<input id="cn-search" class="cn-search" type="search"/)
+  assert.match(html, /data-toggle="mistake"/)
+  assert.match(html, /data-toggle="today"/)
+  assert.match(html, /id="cn-toc-btn"/)
+
+  const chips = [...html.matchAll(/class="cn-chip(?: is-active)?" data-chapter="([^"]*)" aria-pressed="(?:true|false)">([^<]*) <b>(\d+)<\/b>/g)]
+    .map(([, chapter, label, count]) => ({ chapter, label: label.trim(), count: Number(count) }))
+  assert.deepEqual(chips, [
+    { chapter: 'all', label: '全部', count: 5 },
+    { chapter: 'I.1', label: 'I.1', count: 1 },
+    { chapter: 'I.2', label: 'I.2', count: 2 },
+    { chapter: 'II.1', label: 'II.1', count: 1 },
+    { chapter: '未分章', label: '未分章', count: 1 },
+  ])
+
+  /* One section per chapter, ordered I.1 < I.2 < II.1 < 未分章. */
+  const groups = [...html.matchAll(/<section class="cn-chapter-group" id="cn-chapter-([^"]*)" data-chapter="([^"]*)">/g)]
+    .map(([, , chapter]) => chapter)
+  assert.deepEqual(groups, ['I.1', 'I.2', 'II.1', '未分章'])
+  assert.ok(html.indexOf('data-chapter="I.1">') < html.indexOf('data-chapter="I.2">'))
+
+  /* 章头 = N 个知识点 · M 题 · K 错 */
+  assert.match(html, /<span class="cn-chapter-stats">2 个知识点 · 2 题 · <b class="cn-bad">1 错<\/b>/)
+  assert.equal((html.match(/<span class="cn-chapter-stats">1 个知识点 · 0 题/g) || []).length, 3)
+
+  const views = articleViewsOf(html)
+  const perChapter = {}
+  for (const view of views) perChapter[view.chapter] = (perChapter[view.chapter] || 0) + 1
+  assert.deepEqual(perChapter, { 'I.1': 1, 'I.2': 2, 'II.1': 1, '未分章': 1 })
+
+  /* Overlay TOC: 章 → 笔记 anchors, chapter counts on the chapter row. */
+  assert.match(html, /<aside class="cn-toc" id="cn-toc" hidden aria-label="笔记目录">/)
+  assert.match(html, /href="#cn-chapter-I\.2">I\.2 <span class="cn-toc-count">2<\/span>/)
+  assert.match(html, /href="#note-injective">单射 · Injective/)
+  assert.match(html, /class="cn-top" id="cn-top"/)
+  /* TOC anchors scroll under a sticky nav — keep the offset that clears it. */
+  assert.match(html, /\.cn-chapter-group,\.cn-note\{scroll-margin-top:90px\}/)
+  assert.match(html, /\.cn-chapter-group,\.cn-note\{scroll-margin-top:145px\}/)
+
+  /* An empty ledger keeps the pre-nav empty state (no dead controls). */
+  assert.equal(renderNotesHtml(emptyBook('set-theory')).includes('id="cn-nav"'), false)
+})
+
+test('class-notes: 章节 / 只看有错题 / 搜索 / 今天更新 hide exactly the unmatched notes', () => {
+  const html = renderNotesHtml(demoNotesBook())
+  /* The page embeds the very predicates these assertions run — no second copy. */
+  assert.equal(html.includes(String(noteMatchesFilters)), true, 'the page must run the tested filter')
+  assert.equal(html.includes(String(localDay)), true, 'the page must run the tested local-day helper')
+
+  const views = articleViewsOf(html)
+  const today = localDay(new Date())
+  const filter = (overrides) => ({ chapter: 'all', query: '', mistake: false, today: false, ...overrides })
+
+  /* A chapter chip hides every other section: the page hides a group when no
+   * article survives its predicate. */
+  const onlyI2 = views.filter((view) => noteMatchesFilters(view, filter({ chapter: 'I.2' }), today))
+  assert.equal(onlyI2.length, 2)
+  assert.deepEqual([...new Set(onlyI2.map((view) => view.chapter))], ['I.2'])
+  for (const chapter of ['I.1', 'II.1', '未分章']) {
+    assert.equal(onlyI2.some((view) => view.chapter === chapter), false, chapter + ' must be hidden')
+  }
+
+  /* Regression: 未分章 is a real chip, not a dead one (`data-chapter` used to be ''). */
+  const ungrouped = views.filter((view) => noteMatchesFilters(view, filter({ chapter: '未分章' }), today))
+  assert.equal(ungrouped.length, 1)
+  assert.equal(ungrouped[0].chapter, '未分章')
+
+  /* 只看有错题 keeps only the note with a mistake; the tally comes from `mistakes`. */
+  const withMistake = views.filter((view) => noteMatchesFilters(view, filter({ mistake: true }), today))
+  assert.equal(withMistake.length, 1)
+  assert.equal(withMistake[0].hasMistake, true)
+  assert.equal(withMistake[0].chapter, 'I.2')
+
+  /* Search matches the rendered note text (title / 要点 / 题目). */
+  const searched = views.filter((view) => noteMatchesFilters(view, filter({ query: 'injective' }), today))
+  assert.equal(searched.length, 1)
+  assert.match(searched[0].text, /单射/)
+
+  /* 今天更新 keeps the note seen today and drops the fixed 2001 stamps. */
+  const todayViews = views.filter((view) => noteMatchesFilters(view, filter({ today: true }), today))
+  assert.equal(todayViews.length, 1)
+  assert.equal(todayViews[0].chapter, 'I.2')
+})
+
+test('class-notes: localDay uses the local calendar day (not a UTC date slice)', () => {
+  assert.equal(localDay(new Date(2026, 10, 29, 0, 30)), '2026-11-29')
+  assert.equal(localDay(new Date(2026, 10, 29, 23, 30)), '2026-11-29')
+  /* 00:30 local is still the previous UTC day west of UTC and the same day east of it. */
+  assert.equal(localDay(new Date(2026, 10, 29, 0, 30).toISOString()), '2026-11-29')
+  assert.equal(localDay(''), '')
+  assert.equal(localDay('not-a-date'), '')
+
+  const view = (updated) => ({ chapter: 'I.2', hasMistake: false, updated, text: 'x' })
+  const today = { chapter: 'all', query: '', mistake: false, today: true }
+  assert.equal(noteMatchesFilters(view('2026-11-29'), today, '2026-11-29'), true)
+  assert.equal(noteMatchesFilters(view('2026-11-28'), today, '2026-11-29'), false)
+})
+
+test('class-notes: Markdown export opens with a chapter TOC and keeps the book body after it', () => {
+  const markdown = renderNotesMarkdown(demoNotesBook())
+  const toc = markdown.indexOf('## 目录')
+  const firstNote = markdown.indexOf('## I.1 · ')
+  assert.ok(toc > 0, 'the export must have a 目录 section')
+  assert.ok(toc < firstNote, '目录 comes before the notes')
+
+  assert.match(markdown, /- \*\*I\.1\*\*（1 个知识点 · 0 题）\n  - 集合相等 · Set\.ext/)
+  assert.match(markdown, /- \*\*I\.2\*\*（2 个知识点 · 2 题）\n  - 单射 · Injective\n  - 关系 · Rel/)
+  assert.match(markdown, /- \*\*II\.1\*\*（1 个知识点 · 0 题）\n  - 整数 · Int = Quot intRel/)
+  assert.match(markdown, /- \*\*未分章\*\*（1 个知识点 · 0 题）/)
+
+  /* The TOC chapter order is the body order: I.1 < I.2 < II.1 < 未分章. */
+  const order = ['**I.1**', '**I.2**', '**II.1**', '**未分章**'].map((label) => markdown.indexOf(label))
+  assert.deepEqual([...order].sort((left, right) => left - right), order)
+})
+
 
 test('GET /sokonanoda-notes*: owner-only, read-only and whitelisted PNG assets', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-notes-routes-'))
