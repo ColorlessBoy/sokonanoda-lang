@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 16,
+  "version": 17,
   "updated": "2026-11-30",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -957,7 +957,7 @@
     {
       "chapter": "I.6",
       "unit": "⑮ 传递集与序数",
-      "goal": "学完这一单元，你能够处理：序数/传递集（预备）；传递集；序数 = 传递 + 元素传递 + 良基。",
+      "goal": "学完这一单元，你能够处理：把 `IsTransitive` 与 `IsOrdinal` 展开成可用的 `∀` 形式；用三条取用子拆开序数；证明「序数的元素仍是序数」（`ordinal_elem`）；说清为什么「传递」不能写成全局性质。",
       "knowledgePoints": [
         {
           "id": "kp.prep.ordinal",
@@ -975,7 +975,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "传递集说的是：一个集合的元素，也还是它的元素。把传递、元素传递与良基叠起来，就得到序数。",
+      "intuition": "`IsTransitive α E x` 的意思是：`x` 的元素还是 `x` 的元素。展开就是 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。`IsOrdinal α E x` 是三条合取：`x` 传递、`x` 的每个元素都传递、环境 `E` 良基（`isOrdinal_def`）。拆序数时用 `ordinal_isTransitive`、`ordinal_elems_isTransitive` 与 `ordinal_wellFounded`。证 `ordinal_elem` 按三条组装。`x` 的传递性由 `y` 的元素传递性用在 `E x y` 上。`x` 的元素传递性要先用 `y` 的传递性把 `z ∈ x ∈ y` 接成 `z ∈ y`。良基与 `y` 共用同一环境。把传递写成全局 `Transitive α E` 会让序数谓词退化：`global_transitive_ordinal_trivial` 证出它只剩良基那一半。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -986,7 +986,7 @@
     {
       "chapter": "I.6",
       "unit": "⑯ 序数的序：外延性、反对称与零序数",
-      "goal": "学完这一单元，你能够处理：序数外延性；序数反对称/无 2-循环；零序数。",
+      "goal": "学完这一单元，你能够处理：用 `extensional_apply` 从「元素相同」得出相等；把 `Set.ext` 认成包含关系层的外延性（`subset_extensional`）；用良基证反对称（`asymmetric_of_wellFounded`）；展开零序数的三条性质（`zero_isOrdinal`、`zero_no_elem`、`zero_unique`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.ext",
@@ -1004,7 +1004,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "序数也遵守外延性：元素相同就相等。它还不会自我循环，`a ∈ b` 与 `b ∈ a` 不能同时成立。",
+      "intuition": "`Extensional α E` 的意思是：元素相同就相等。展开成 `∀ x y, (∀ z, E z x ↔ E z y) → x = y`（`extensional_def`），取用子是 `extensional_apply`。`subset_extensional` 说明单元④的 `Set.ext` 正好是这条性质在 `Set α` 上的实例。把假设分别用在 `C := A` 与 `C := B` 上得到两条包含。良基关系反对称的证明把谓词取成 `fun z => E a z ∨ E b z`。极小元落在哪一支都撞上自己的极小性（`asymmetric_of_wellFounded`）。零序数由 `IsZero α E x ↔ IsOrdinal α E x ∧ ∀ y, ¬ E y x` 给出。取左支得序数（`zero_isOrdinal`），取右支得没有元素（`zero_no_elem`）。两个零序数用外延性相等（`zero_unique`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1015,7 +1015,7 @@
     {
       "chapter": "I.6",
       "unit": "㊷ 良序集的「最小元」",
-      "goal": "学完这一单元，你能够处理：最小元四件套；最小元与极小元对译。",
+      "goal": "学完这一单元，你能够处理：展开最小元（`hasLeast_def`）并构造（`hasLeast_intro`）；证最小元唯一（`hasLeast_unique`）；在全序里把极小元翻成最小元（`hasLeast_of_hasMin_total`），在严格序里反过来（`hasMin_of_hasLeast_strict`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.least",
@@ -1028,7 +1028,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "最小元是「比所有成员都小」的那一个，极小元只要求「没有成员比它更小」。良序集里两者可以互相对译，所以四件套可以互相搬。",
+      "intuition": "`HasLeast α r P` 读作「比 `P` 里谁都小」。展开是 `∃ m, P m ∧ ∀ y, P y → r m y`（`hasLeast_def`）。`HasMin α r P` 读作「没有 `P` 里的点排在它前面」。展开是 `∃ m, P m ∧ ∀ y, P y → ¬ r y m`。两个定义不能乱配：非严格序含自反，配极小版会直接矛盾。最小元唯一靠反对称。`r m m'` 与 `r m' m` 逼出 `m = m'`（`hasLeast_unique`）。全序里给定 `y ∈ P`，把 `r m y ∨ r y m` 拆开。右支与「`m` 极小」冲突（`hasLeast_of_hasMin_total`）。严格序里由最小性得 `r m y`。它与 `r y m` 传递出 `r m m`，再与非自反冲突（`hasMin_of_hasLeast_strict`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1039,7 +1039,7 @@
     {
       "chapter": "I.6",
       "unit": "80 序数的元素仍是序数",
-      "goal": "学完这一单元，你能够处理：序数的元素仍是序数。",
+      "goal": "学完这一单元，你能够处理：把传递性展开成点态（`mem_trans_of_trans`）；取序数元素的传递性（`ord_elems_trans`）；按 `isOrdinal_intro` 的三条组装出「序数的元素仍是序数」（`elem_isOrdinal`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.elem",
@@ -1047,7 +1047,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "序数的一个元素，本身仍是序数。这条可以当继承性来用：看到 `x ∈ a`，就可以把 x 也当序数处理。",
+      "intuition": "传递性展开成 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。于是 `E y x` 与 `E z y` 可以直接接成 `E z x`（`mem_trans_of_trans`）。序数的元素也传递：`E y x` 时用 `ordinal_elems_isTransitive` 取到 `IsTransitive α E y`（`ord_elems_trans`）。证 `elem_isOrdinal` 时按三条给证据。`y` 传递由上面那条取用子。`y` 的元素传递先用 `x` 的传递性把 `z ∈ y ∈ x` 接成 `z ∈ x`。良基从 `x` 直接取（`ordinal_wellFounded`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1058,7 +1058,7 @@
     {
       "chapter": "I.6",
       "unit": "81 后继的成员刻画",
-      "goal": "学完这一单元，你能够处理：后继成员刻画。",
+      "goal": "学完这一单元，你能够处理：把后继的规格展开成 `IsOrdinal α E x ∧ ∀ z, E z x ↔ (E z y ∨ z = y)`（`isSuccOf_def`）；在 `z := y` 处取出 `E y x`（`succ_self_mem`）；分出旧元素与新元素两个方向（`succ_mem_of_mem`、`succ_mem_cases`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.succ.spec",
@@ -1066,7 +1066,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "后继 `a⁺` 的成员只有两种来源：原来就在 a 里的，或者就是 a 自己。写成一条就是 `b ∈ a⁺ ↔ b ∈ a ∨ b = a`。",
+      "intuition": "后继的规格是 `IsSuccOf α E x y ↔ IsOrdinal α E x ∧ ∀ z, E z x ↔ (E z y ∨ z = y)`（`isSuccOf_def`）。把它落地成那个逐点 `∀` 之后，三个方向都是代入。取 `z := y` 得 `E y x`（`succ_self_mem`）。`E z y` 走 `Or.inl` 得 `E z x`（`succ_mem_of_mem`）。`E z x` 反过来拆成 `E z y ∨ z = y`（`succ_mem_cases`）。后继本身传递由 `ordinal_isTransitive` 给出（`succ_trans`）。旧元素的后代也在后继里：先用 `succ_mem_of_mem` 把 `z` 送进 `x`。再用传递性把 `w` 送进去（`succ_mem_trans`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1077,7 +1077,7 @@
     {
       "chapter": "I.6",
       "unit": "82 后继与序数的合流",
-      "goal": "学完这一单元，你能够处理：后继的前驱与元素。",
+      "goal": "学完这一单元，你能够处理：用「序数被 ∈ 继承」（`elem_isOrdinal`）证明后继的前驱也是序数（`succ_elem_ordinal`）；把后继的元素与前驱的元素都读成序数（`succ_mem_ordinal`、`succ_elems_ordinal`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.succ",
@@ -1085,7 +1085,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "后继的前驱是 a 自己，而 a 的元素也都是后继的元素。所以「前驱」和「元素」这两件事在序数上是同一批对象。",
+      "intuition": "`elem_isOrdinal` 说序数被 `∈` 继承：`E y x` 且 `x` 是序数，则 `y` 也是序数。后继 `x` 的规格在 `z := y` 处给出 `E y x`（`succ_self_mem`）。于是前驱 `y` 是序数（`succ_elem_ordinal`）。后继里有两类点。`x` 自己的元素 `z` 直接继承（`succ_mem_ordinal`）。前驱 `y` 的元素 `z` 先由上一段得 `y` 是序数，再继承（`succ_elems_ordinal`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1096,7 +1096,7 @@
     {
       "chapter": "I.6",
       "unit": "83 序数的无环性",
-      "goal": "学完这一单元，你能够处理：序数反对称/无 2-循环。",
+      "goal": "学完这一单元，你能够处理：用 `wellFounded_hasMin` 与 `hasMin_elim` 取极小元（`ordinal_min`）；证序数不属于自己（`ordinal_no_self_mem`）；证互属会推出自属（`mem_mem_self`）与序数上 `∈` 的反对称（`elem_mem_asymm`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.antisymm",
@@ -1104,7 +1104,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "序数上不会出现 `a ∈ b` 又 `b ∈ a` 的循环。排除它的办法是把两个方向都展开成传递性，再让良基出面。",
+      "intuition": "良基性给极小元。`wellFounded_hasMin` 把「每个非空性质有极小元」交出来。`hasMin_elim` 再把它拆成 `∃ m, P m ∧ ∀ y, P y → ¬ r y m`（`ordinal_min`）。证 `ordinal_no_self_mem` 时取 `P z := z = x`。极小元 `m` 满足 `m = x`。把假设 `E x x` 沿等式用 `rel_subst_right` 搬成 `E x m`。这与「`P` 里的点都不排在 `m` 前面」冲突。互属推出自属：`E y x` 与 `E x y` 用 `y` 的元素传递性接成 `E y y`（`mem_mem_self`）。反对称：互属先得 `E y y`，而 `y` 也是序数（`elem_isOrdinal`）。它与 `ordinal_no_self_mem` 冲突（`elem_mem_asymm`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1115,7 +1115,7 @@
     {
       "chapter": "I.6",
       "unit": "106 良基递归（Acc）",
-      "goal": "学完这一单元，你能够处理：Acc 与良基递归。",
+      "goal": "学完这一单元，你能够处理：用 `Acc.intro` 构造可达性；用 `acc_ind` 做良基归纳；用 `acc_unique` 证递归方程两条解相等；用 `acc_inv` 取前驱并证 `Acc` 下没有自环（`acc_no_self`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.acc",
@@ -1123,7 +1123,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "`Acc` 把「可以沿关系一直往下取」这件事本身写成了一棵树。要证某个性质对所有点成立，就在这棵树上递归。",
+      "intuition": "`Acc α r x` 是可达性谓词，构造子 `Acc.intro` 的前提是每个前驱都可达：`∀ y, r y x → Acc α r y`（`acc_intro_apply`）。归纳原理是 `acc_ind`。step 收到 `∀ x, (∀ y, r y x → motive y) → motive x`，于是可以直接用前驱的结论（`acc_ind_apply`）。注意 `acc_ind` 的归纳假设只给 `motive y`，拿不到「前驱的 `Acc`」。取前驱要用库里的 `acc_inv`（`acc_inv_apply`）。递归方程两条解相等由 `acc_unique` 保证，不需要选择公理（`acc_unique_apply`）。`acc_no_self` 把 motive 取成 `fun z => ¬ r z z`，把归纳假设在 `z` 处自用得矛盾。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1134,7 +1134,7 @@
     {
       "chapter": "I.6",
       "unit": "107 ∈-归纳与序数三歧（上）",
-      "goal": "学完这一单元，你能够处理：∈-归纳。",
+      "goal": "学完这一单元，你能够处理：由良基造成每点可达（`acc_of_wellFounded`）；用 `acc_ind` 组装 ∈-归纳原理（`ordinal_ind`）；用它证序数没有自环（`ordinal_no_self_mem_ind`）与三歧的「至多一个」半边（`trichotomy_at_most_one`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.ind",
@@ -1142,7 +1142,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "用 ∈-归纳证序数性质：假设所有更小的序数都满足它，再证当前这个也满足。例如「序数的元素仍是序数」就可以这样证。",
+      "intuition": "桥的方向是良基推出每点可达。反证取 `P z := ¬ Acc α r z`，良基给出极小元 `m`。`m` 的所有前驱都可达，于是装出 `Acc α r m`。这与 `m` 不可达冲突（`acc_of_wellFounded`）。`ordinal_ind` 的 step 形如 `IsOrdinal α E x → (∀ y, E y x → motive y) → motive x`。前驱的序数性由 `ordinal_elems_ordinal` 补上。证序数没有自环时动机取 `fun z => ¬ E z z`。归纳假设在 `z` 与 `E z z` 处自用即得矛盾（`ordinal_no_self_mem_ind`）。三歧的「至多一个」半边：`E x y` 与 `x = y` 同时成立。沿等式用 `Eq.subst` 把 `E x y` 搬成 `E y y`。这与上面的自环结论冲突（`trichotomy_at_most_one`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1153,7 +1153,7 @@
     {
       "chapter": "I.6",
       "unit": "108 序数三歧（引理与装配）",
-      "goal": "学完这一单元，你能够处理：序数三歧。",
+      "goal": "学完这一单元，你能够处理：证两条半边：`¬ E x y` 时 `y` 的元素都在 `x` 里（`pred_subset_of_not_mem`）；有缺口见证时 `E y x`（`mem_of_exists_gap`）；用排中律合流成 `mem_or_pred_subset`；两次归纳加外延性假设装配完整三歧（`ordinal_trichotomy`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.trichotomy",
@@ -1161,7 +1161,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "两个序数之间只有三种可能：`a ∈ b`、`a = b` 或者 `b ∈ a`。本单元把这三种情形拆成引理，再装成一条三歧结论。",
+      "intuition": "两条半边都靠内层归纳给出的三分 `E x v ∨ x = v ∨ E v x`。半边一：`¬ E x y` 且 `E v y` 时，`E x v` 会经 `y` 的传递性得到 `E x y`。这与前提冲突。`x = v` 沿等式搬成 `E x y` 也冲突，只剩 `E v x`（`pred_subset_of_not_mem`）。半边二：缺口见证 `w` 有 `E w x` 且 `¬ E w y`。三分里 `E w y` 直接冲突，`w = y` 沿等式搬出 `E y x`。`E y w` 与 `E w x` 用 `x` 的传递性得 `E y x`（`mem_of_exists_gap`）。有缺口给 `E y x`，无缺口给包含。排中律把两者合成 `E y x ∨ ∀ w, E w x → E w y`（`mem_or_pred_subset`）。装配时外层对 `x`、内层对 `y` 归纳。最后把两个包含交给外延性假设 `hext`（`ordinal_trichotomy`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1172,7 +1172,7 @@
     {
       "chapter": "I.6",
       "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
-      "goal": "学完这一单元，你能够处理：序数递归与加法。",
+      "goal": "学完这一单元，你能够处理：用 `Acc.rec` 沿良基关系定义到 `Nat` 的函数（`ordinal_rec_nat`）；写出它的计算规则与唯一性（`ordinal_rec_nat_eq`、`ordinal_rec_nat_unique`）；用 `AddsTo` 的 `zero` 与 `succ` 写出关系版加法，并证逆引理与结合律（`addsTo_succ_inv`、`addsTo_assoc`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.rec",
@@ -1180,7 +1180,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "加法先定义在「小于」这个关系上：每一步都往下走一格。定义好之后再证明加法结合，靠的是对第二个加数做递归。",
+      "intuition": "`ordinal_rec_nat` 用 `Acc.rec` 定义。motive 取具体类型 `Nat`，`step` 收到点 `z` 与前驱的递归值函数（`ordinal_rec_nat`）。计算规则对 `Acc.intro` 定义性地归约，等号右边正是 `step x (fun w hw => ordinal_rec_nat w …)`（`ordinal_rec_nat_eq`）。同一递归方程的两条解相等由 `acc_unique` 给出（`ordinal_rec_nat_unique`）。加法写成三元关系 `AddsTo α E σ zero x y z`，读作 `x + y = z`。构造子 `zero` 给 `x + 0 = x`（`addsTo_zero`）。`succ` 给 `x + σ y = σ (x + y)`（`addsTo_succ`）。逆引理把 `x + σ y = v` 的 `v` 取成某个 `σ z` 并交出前驱那一半。它对任意 `σ` 不成立。需要「`σ` 不取 `zero`」与「`σ` 单射」两条假设（`addsTo_succ_inv`）。结合律对第二条推导归纳（`addsTo_assoc`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1191,7 +1191,7 @@
     {
       "chapter": "I.6",
       "unit": "110 选择公理的取数据（良序定理线入口）",
-      "goal": "学完这一单元，你能够处理：选择公理的族版取数据。",
+      "goal": "学完这一单元，你能够处理：用 `choice` 把逐点存在打包成一条函数；把集合版改写成族版 `choice_family`；用 AC 造满射的右逆（`choice_right_inverse`）。",
       "knowledgePoints": [
         {
           "id": "kp.i6.choice",
@@ -1199,7 +1199,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "`choice_family` 把「每个 i 都有某个见证」打包成「存在一整条选择函数」。这是从 `Prop` 里往 `Type` 取数据，所以它需要公理；右逆那条线留给 I.7。",
+      "intuition": "`choice` 的结论是：如果 `∀ x ∈ A, ∃ y ∈ B, P x y`，那么 `∃ f : α → β, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice`）。这一步把 `Prop` 里的逐点 `∃` 打包成 `Type` 里的函数。所以选择公理必须外挂。族版把 `B` 取成 `Set.univ β`。再用 `Exists.elim` 去掉多出的 `f i ∈ Set.univ β` 合取支（`choice_family`）。右逆把类型参数对调：`A := B`、`B := A`，谓词取 `fun b a => f a = b`。得到 `∃ g, ∀ b ∈ B, g b ∈ A ∧ f (g b) = b`（`choice_right_inverse`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1210,7 +1210,7 @@
     {
       "chapter": "I.6",
       "unit": "111 ℕ 的算术律（自建 add/mul）",
-      "goal": "学完这一单元，你能够处理：ℕ 上的 add/mul 与算术律。",
+      "goal": "学完这一单元，你能够处理：用 `Nat.rec` 自建加法与乘法（`add`、`mul`）；用定义性等式与归纳证 `zero_add`、`succ_add`、`add_assoc`、`add_comm`、`zero_mul`、`mul_distrib`；用 `add_rotate` 完成分配律那一步旋转。",
       "knowledgePoints": [
         {
           "id": "kp.i6.nat",
@@ -1218,7 +1218,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "先在 ℕ 上用 `Nat.rec` 定义加法与乘法，再用归纳证明结合、交换与分配。每一步都看得见，不必依赖外部库。",
+      "intuition": "本课程的 prelude 里只有 `Nat` 的构造子与 `Nat.rec`，没有内建的加法与乘法。`add` 与 `mul` 都用 `Nat.rec` 定义，对第二个参数递归（`add`、`mul`）。定义性等式直接由 ι 归约给出。`add a 0 = a` 与 `add a (σ b) = σ (add a b)` 的证明项就是 `Eq.refl`（`add_zero`、`add_succ`）。归纳律用 `Nat.rec` 加 Prop 动机。`zero_add`、`succ_add`、`add_assoc`、`add_comm` 逐步搭起来。`add_rotate` 的结论是 `a + (b + c) = b + (a + c)`，由结合律与交换律两步接成。最后 `mul_distrib` 证 `a·(b+c) = a·b + a·c`。后继情形要把内层用归纳假设替换，再用 `add_rotate` 旋转外层（`mul_distrib`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1229,7 +1229,7 @@
     {
       "chapter": "I.7",
       "unit": "⑰ 选择公理",
-      "goal": "学完这一单元，你能够处理：选择公理（预备）；满射可裂：AC 造右逆；AC 不是处处要用。",
+      "goal": "学完这一单元，你能够处理：写出选择公理的形状并应用它（`choice_spec_apply`）；把满射裂开成右逆（`surjective_split`）；说清什么时候不需要 AC（`empty_family_hypothesis`、`singleton_choice`）。",
       "knowledgePoints": [
         {
           "id": "kp.prep.choice",
@@ -1247,7 +1247,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "只要某一步是在从 `Prop` 里「取出」一个具体对象，这一步就多半在偷偷用选择公理。满射造右逆是典型例子；反过来说，把函数当参数交进来就不需要它。",
+      "intuition": "`choice` 是外挂公理。给定 `∀ x ∈ A, ∃ y ∈ B, P x y`，它交出 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice_spec`）。应用时要反复拆 `∃` 再重新打包（`choice_spec_apply`）。本单元旗舰用关系 `fun y x => f x = y` 把满射裂开。`Function.Surjective f` 正好是「每个 `y` 都有原像」，选择公理给出 `∃ g, Function.RightInverse α β g f`（`surjective_split`）。`Function.RightInverse g f` 的展开就是 `∀ y, f (g y) = y`（`rightInverse_def`）。反方向提醒：小情形不用 AC。单点族的选择函数可以直接写成常量函数（`singleton_choice`）。空族的假设是真空的（`empty_family_hypothesis`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1258,7 +1258,7 @@
     {
       "chapter": "I.7",
       "unit": "⑱ ZF 公理体系与正则性",
-      "goal": "学完这一单元，你能够处理：ZF 公理清单；正则性；外延性的两个用法；IsUnionOf 接口与空族并。",
+      "goal": "学完这一单元，你能够处理：分清三条外挂公理（外延性、正则性、选择）与三条定义谓词（`IsEmpty`、`IsPair`、`IsUnionOf`）；用正则性取极小元（`regularity_apply`）；用外延性证空集唯一（`empty_unique`）与「相等 ⇒ 元素相同」（`extensional_sound`）；用 `IsUnionOf` 处理空族并（`union_empty_family`）。",
       "knowledgePoints": [
         {
           "id": "kp.i7.zf",
@@ -1281,7 +1281,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "外延性、正则性与选择是三条外挂公理；空集、无序对与并则是定义出来的。知道哪些是公理，就知道哪些说法可以正当引用。",
+      "intuition": "`IsRegular α E` 说每个非空集合有 `E`-极小元：`∃ m, E m A ∧ ∀ z, E z m → ¬ E z A`（`regularity_apply`）。它是假设而不是公理。对任意关系断言这件事会立刻矛盾，取 `E` 恒真即得。外延性有两个用法。元素相同推出相等（`extensional_apply`）；相等推出元素相同（`extensional_sound`，沿等式用 `rel_subst_left` 与 `rel_subst_right` 各搬一次）。空集、无序对、并是定义出来的谓词。`IsEmpty` 读作「没有元素」。`IsUnionOf α E x F` 读作 `∀ z, E z x ↔ ∃ A, F A ∧ E z A`。空族的并是空集。`z ∈ x` 会给出一个族成员，而空族没有成员（`union_empty_family`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1292,7 +1292,7 @@
     {
       "chapter": "I.7",
       "unit": "㊽ 覆盖与广义并",
-      "goal": "学完这一单元，你能够处理：⋃/⋂ 的包含演算与单调（空族并）。",
+      "goal": "学完这一单元，你能够处理：把 `⋃₀ F ⊆ A` 换成「每个族成员都 ⊆ A」的两个方向（`sUnion_subset_of_all_subset`、`all_subset_of_sUnion_subset`）；证并的单调与交的反变单调（`sUnion_mono`、`sInter_mono`）；用 `Set.mem_sUnion_iff` 与 `Set.mem_sInter_iff` 做成员演算，并处理空族（`sUnion_empty_apply`）。",
       "knowledgePoints": [
         {
           "id": "kp.i7.cover",
@@ -1300,7 +1300,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "广义并有两条基本翻译。`⋃F ⊆ A` 等价于「F 的每个成员都 ⊆ A」，而 `A ⊆ ⋂F` 等价于「每个成员都 ⊇ A」。还要照顾空族这一退化情形。",
+      "intuition": "广义并的成员刻画是 `x ∈ ⋃₀ F ↔ ∃ A, A ∈ F ∧ x ∈ A`（`Set.mem_sUnion_iff`）。广义交是 `x ∈ ⋂₀ F ↔ ∀ A, A ∈ F → x ∈ A`（`Set.mem_sInter_iff`）。包含演算靠这两条翻译。`⋃₀ F ⊆ A` 对每个 `x ∈ ⋃F` 拆出成员 `B ∈ F` 与 `x ∈ B`。再用「每个成员 ⊆ A」的假设（`sUnion_subset_of_all_subset`）。反方向把 `B ⊆ A` 用在 `x ∈ B` 上，再送回 `⋃F` 里（`all_subset_of_sUnion_subset`）。单调：族的包含逐点传给见证（`sUnion_mono`）。交的反变方向反过来：`⋂G` 的成员在每个 `G` 成员里。族变大意味着条件更多（`sInter_mono`）。空族并的消去会拿到 `A ∈ ∅` 的矛盾（`sUnion_empty_apply`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1311,7 +1311,7 @@
     {
       "chapter": "I.7",
       "unit": "㊾ 广义并的代数",
-      "goal": "学完这一单元，你能够处理：广义并的代数。",
+      "goal": "学完这一单元，你能够处理：证两条对偶「`x ∉ ⋃₀ F` ⇔ 每个成员都不含 `x`」（`all_not_of_not_mem_sUnion`、`not_mem_sUnion_of_all_not`）；证分配律 `⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G`（`sUnion_union`）；证非空族的交含在并里（`sInter_subset_sUnion_of_mem`）。",
       "knowledgePoints": [
         {
           "id": "kp.i7.sunion",
@@ -1319,7 +1319,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "广义并和普通并一样满足交换与结合：`⋃(F ∪ G)` 就等于两个族各自并起来。对偶到交上，方向要反过来。",
+      "intuition": "两条对偶是同一件事换方向。`x ∈ ⋃₀ F` 展开成 `∃ A, A ∈ F ∧ x ∈ A`，取否定就得到每个成员都不含 `x`（`all_not_of_not_mem_sUnion`）。反过来每个成员都不含 `x` 时，任何见证都立刻矛盾（`not_mem_sUnion_of_all_not`）。分配律 `⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G` 用 `Set.ext` 收口。两个方向都是拆出一个族成员，看它在 `F` 还是 `G` 里（`sUnion_union`）。单调 `F ⊆ G ⇒ ⋃F ⊆ ⋃G` 逐点把见证的族成员搬过去（`sUnion_mono`）。非空族的交含在并里。只要给出一个成员 `A ∈ F` 就能把交的成员送进 `⋃F`（`sInter_subset_sUnion_of_mem`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1330,7 +1330,7 @@
     {
       "chapter": "I.7",
       "unit": "69 并交的伴随刻画",
-      "goal": "学完这一单元，你能够处理：并交的伴随刻画。",
+      "goal": "学完这一单元，你能够处理：证「并是最小上界」的伴随式 `⋃₀ F ⊆ A ↔ ∀ B, B ∈ F → B ⊆ A`（`sUnion_subset_iff`）；证「交是最大下界」的伴随式 `A ⊆ ⋂₀ F ↔ ∀ B, B ∈ F → A ⊆ B`（`subset_sInter_iff`）；用 `mem_of_subset` 把包含用在具体的点上。",
       "knowledgePoints": [
         {
           "id": "kp.i7.adjunction",
@@ -1338,7 +1338,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "伴随刻画把「包含」翻译成「并交」：`A ⊆ B` 等价于某个并交式的成员关系。两个方向都要会读，证题时先换成点态成员。",
+      "intuition": "伴随式把包含翻译成成员关系，两个方向都要会读。并那一侧：`⋃₀ F ⊆ A` 的左到右用 `Set.mem_sUnion_iff` 造出「`x ∈ ⋃F`」再喂给包含。右到左用 `Set.mem_sUnion_elim` 一次拆出成员 `B`、`B ∈ F` 与 `x ∈ B`。再把假设 `B ⊆ A` 用在点上（`sUnion_subset_iff`）。交那一侧：左到右把 `x ∈ A` 送进 `⋂F`，再用 `Set.mem_sInter_iff` 的取用子拿到每个成员。右到左用 `Iff.mpr` 按族成员逐条应用（`subset_sInter_iff`）。这两条合起来就是「并是最小上界、交是最大下界」。中心工具是 `mem_of_subset`。它把 `A ⊆ B` 用在 `a ∈ A` 上得到 `a ∈ B`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1349,7 +1349,7 @@
     {
       "chapter": "I.7",
       "unit": "71 并交与交的分配",
-      "goal": "学完这一单元，你能够处理：交对族并/族交的分配。",
+      "goal": "学完这一单元，你能够处理：证交对族并的分配 `c ∈ A ∩ ⋃₀ F ↔ ∃ B, B ∈ F ∧ c ∈ A ∩ B`（`mem_inter_sUnion_iff`）；证交对族交的分配 `c ∈ A ∩ ⋂₀ F ↔ c ∈ A ∧ ∀ B, B ∈ F → c ∈ A ∩ B`（`mem_inter_sInter_iff`）；说清右边 `c ∈ A` 那一支为什么不能省。",
       "knowledgePoints": [
         {
           "id": "kp.i7.inter.family",
@@ -1357,7 +1357,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "交对族并成立分配律：`A ∩ ⋃F` 的成员就是「在 A 里，并且在 F 的某个成员里」。对族交方向同样成立，但 `c ∈ A` 这一支不能丢。",
+      "intuition": "本单元全部在成员层级做分配律。交对族并：左到右用交的右取用子拿到 `c ∈ ⋃F`。由 `Set.mem_sUnion_iff` 取出见证 `B`。再用交的左取用子得 `c ∈ A` 并合成 `c ∈ A ∩ B`（`mem_inter_sUnion_iff`）。交对族交的右边必须留下 `c ∈ A` 这一支。`F = ∅` 时 `⋂∅` 是全论域，没有 `c ∈ A` 命题就不真（`mem_inter_sInter_iff`）。两个方向都靠交的三条取用子与 `Set.mem_sInter_iff`。`c ∈ A ∩ B` 拆成 `c ∈ A ∧ c ∈ B`，再用 `Set.mem_sInter_iff` 的 `Iff.mpr` 折回族交。`∅ ∩ A` 没有成员，因为左取用子会要求 `c ∈ ∅`（`not_mem_empty_inter`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1368,7 +1368,7 @@
     {
       "chapter": "I.7",
       "unit": "72 广义并与交、单调与空族",
-      "goal": "学完这一单元，你能够处理：广义并的代数；并交的伴随刻画。",
+      "goal": "学完这一单元，你能够处理：证族先交再并变小 `x ∈ ⋃₀ (F ∩ G) → x ∈ ⋃₀ F ∩ ⋃₀ G`（`mem_sUnion_inter_of_mem`）；证并的单调（`mem_sUnion_of_subset`）与交的反变（`mem_sInter_of_subset`）；证空族的并没有成员（`not_mem_sUnion_empty`）。",
       "knowledgePoints": [
         {
           "id": "kp.i7.sunion",
@@ -1381,7 +1381,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "本单元把「广义并的代数」与「并交的伴随刻画」接在一起用：先证 `⋃(F ∪ G) = ⋃F ∪ ⋃G`，再用对偶与单调收口。",
+      "intuition": "旗舰方向只有一个。见证 `A ∈ F ∩ G` 在 `Set (Set α)` 这一层。用 `mem_inter_left` 与 `mem_inter_right` 分别得到 `A ∈ F` 与 `A ∈ G`。再把 `x ∈ A` 分别送回两个并（`mem_sUnion_inter_of_mem`）。反向不成立。取 `F = {A}`、`G = {B}` 时 `⋃F ∩ ⋃G = A ∩ B`，而 `F ∩ G = ∅`，所以 `⋃(F ∩ G) = ∅`。单调方向把见证 `A ∈ F` 经包含假设换成 `A ∈ G`（`mem_sUnion_of_subset`）。交的反变方向先用 `Set.mem_sInter_iff` 把 `x ∈ ⋂G` 展开成每个 `G` 成员都含 `x`。再换到 `F` 的成员上（`mem_sInter_of_subset`）。空族并的见证要求某个 `A ∈ ∅`，直接矛盾（`not_mem_sUnion_empty`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
