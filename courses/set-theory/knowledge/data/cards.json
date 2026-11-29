@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 14,
-  "updated": "2026-11-28",
+  "version": 15,
+  "updated": "2026-11-30",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -738,37 +738,37 @@
       "id": "choice-axiom",
       "kicker": "选择公理",
       "title": "选择公理：什么时候能用，什么时候不能用",
-      "oneLiner": "「存在某种选择」本身不给你可计算的函数。要用它，就必须把公理明确请进来；本课在 I.7 才请这条公理。",
+      "oneLiner": "选择公理 `choice` 的结论是：若每个 `x ∈ A` 都有 `y ∈ B` 使 `P x y`，则存在函数 `f : α → β` 对每个 `x ∈ A` 都有 `f x ∈ B ∧ P x (f x)`。",
       "definition": {
         "lang": "lean",
         "code": "axiom choice : (α β : Type) → (A : Set α) → (B : Set β) → (P : α → β → Prop) →\n  (∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ P x y) →\n  ∃ (f : α → β), ∀ (x : α), x ∈ A → f x ∈ B ∧ P x (f x)"
       },
       "sections": [
         {
-          "heading": "先分清「有」和「拿得到」",
+          "heading": "它是什么",
           "kind": "paragraph",
-          "text": "`∃` 是一个命题（有证据就成立），它只说「有这么个东西」，并不把那个东西交给你。所以你一旦要用「那个东西」，就必须另外拿到它。要么有人把它作为参数交进来，要么用一条公理保证它存在。"
+          "text": "`choice` 把逐点存在打包成一整条函数：`∀ x ∈ A, ∃ y ∈ B, P x y` 推出 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`choice_spec`）。它是外挂公理而不是定理：从 `Prop` 里的 `∃` 取出 `Type` 里的函数，本语言不给。"
         },
         {
-          "heading": "本课的两条纪律",
+          "heading": "怎么用",
           "kind": "list",
           "items": [
-            "没有请选择公理之前，任何「存在 ⇒ 取出一个具体对象」的推理都不许做。相关定理只能写成「你交进来」的数据版，例如 `Inverse f g` 的 g 由调用者给出。",
-            "用了 axiom choice 之后：可以从逐点存在里一次选出整条函数（I.7 才引入），从那以后这类推理才合法。"
+            "族版：`choice_family` 的结论是 `∀ i ∈ I, ∃ x, x ∈ F i` 推出 `∃ f, ∀ i ∈ I, f i ∈ F i`；把 `B` 取成 `Set.univ β` 后去掉多出的 `f i ∈ Set.univ β` 合取支。",
+            "满射裂开：`surjective_split` 的结论是 `Function.Surjective f → ∃ g, Function.RightInverse g f`，而 `Function.RightInverse g f` 就是 `∀ y, f (g y) = y`。"
           ]
         },
         {
-          "heading": "为什么会「一会能用一会不能用」",
+          "heading": "什么时候不用它",
           "kind": "paragraph",
-          "text": "不是规则变了，而是前提变了：前 6 章没有选择公理。所以「双射 ⇒ 存在逆函数」这种写成 ∃ 的版本证不出来。I.7 引入公理之后，同样的命题就能证。题目里出现「要选择公理」，意思是这个命题的 ∃ 版本超出了当前公理。出现「数据版」，就是把存在改成参数，绕开公理。"
+          "text": "小情形可以绕过公理：单点族的选择函数是常量函数（`singleton_choice`），空族的假设真空成立（`empty_family_hypothesis`）。判断标准是结论要不要「整条函数」：要，就得请 `choice`；把函数作为参数交进来，就不需要。"
         },
         {
           "heading": "怎么一眼判断",
           "kind": "list",
           "items": [
-            "定理结论是 ∃ g, … 且要由「每个 y 都有原像」挑出 g ⇒ 需要选择公理；",
-            "定理把 g 和证据作为参数（如 bijective_iff_inverse 的 g、hg）⇒ 不需要；",
-            "结论里有「存在一个函数」且要求对无限族同时选 ⇒ 需要。"
+            "结论是 `∃ g, …` 且要从「每个 `y` 都有原像」挑出 `g` ⇒ 需要 `choice`；",
+            "把 `g` 与它的性质作为参数交进来（数据版）⇒ 不需要公理；",
+            "结论要求对无限族同时选出一条函数 ⇒ 需要 `choice`。"
           ]
         }
       ],
@@ -776,7 +776,7 @@
       "types": [
         {
           "term": "选择公理",
-          "oneLiner": "这是允许把「逐点存在」打包成「存在一条函数」的公理。",
+          "oneLiner": "这是把「每个 `x` 都有 `y`」打包成「存在一条选择函数」的公理。",
           "source": "lib/Choice.sokonanoda:38"
         }
       ],
