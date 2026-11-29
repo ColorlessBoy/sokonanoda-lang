@@ -115,6 +115,25 @@
   同时把父窗口的 `--dsw-alias-*` token 与解析后的 font-family 镜像到 iframe，
   暗色/浅色与字体跟随 DSH，而不是跟随 OS。
 
+### 6.1 页内导航（方案 A，issue #159）
+
+有笔记时页面顶部出现 **sticky 导航条**，正文按 `chapter` 分 `<section>` 并可折叠：
+
+- **章节 chips**（`I.1 …` / `未分章`，带知识点计数）：单选过滤，`notes` 上的
+  `data-chapter` 与 `groupNotes()` 归组用同一个值（缺失章节兜底 `未分章`，否则该 chip 空转）。
+- **搜索**：即时过滤标题 / 一句话 / 要点 / 题目文本（大小写不敏感）。
+- **只看有错题**（`data-has-mistake`）/ **今天更新**（`data-updated`）：后者比较
+  `lastSeenAt` 的**本地日历日**（`localDay()`；直接切 ISO 前 10 位是 UTC 日，+08 清晨会错）。
+- **目录抽屉**：章 → 笔记两级锚点，`IntersectionObserver` 高亮当前条目；章与笔记带
+  `scroll-margin-top`，跳转目标不会被 sticky 条盖住；点击后自动收起。
+- **折叠 / 计数**：章头 `N 个知识点 · M 题 · K 错`；筛选后整章无可见笔记 ⇒ 整章隐藏，
+  导航显示 `显示 N / M`。另有滚动 >420px 出现的「回到顶部」。
+- 过滤判据 `noteMatchesFilters()` 与本地日 `localDay()` 从本模块导出，并由
+  `toString()` **原样嵌进 page script** ⇒ host 测试跑的就是浏览器执行的那份代码
+  （测试同时断言页面里含这两个函数的源码，防漂移）。
+- 样式只用 `var(--cn-*)` token，深浅色与字体跟随宿主；窄屏（≤460px）导航换行，
+  无横向溢出。**方案 B**（整页两栏：左目录 + 右正文）不在本单。
+
 ## 7. 测试
 
 ```bash
@@ -123,7 +142,10 @@ node dsh/plugins/sokonanoda-dsh/test/run.mjs
 
 - Host：卡片提取 / 去重 / 更新、`readQuizHistory` 保留错题、最新作答与易错分离、
   HTML/Markdown 渲染、四条路由的 owner/405/越权、图片白名单与 `..`、启动对账、
-  快路径知识卡真实落盘。
+  快路径知识卡真实落盘；**页内导航**：导航条 / 章节分组与计数 / Markdown 两级目录 /
+  章节·错题·搜索·今天更新的筛选隐藏（`noteMatchesFilters` 与页面嵌入源码一致）/
+  `localDay` 本地日。浏览器 Before/After 与 12 态点击断言见
+  `reports/2026-11-29-class-notes-nav/`。
 - Client：page type + guide 入口、iframe src/title/CSS、purpose 之外不渲染；
   原有 3 个 fence 层契约不变。
 
@@ -136,3 +158,5 @@ node dsh/plugins/sokonanoda-dsh/test/run.mjs
 - 没有编辑、用户截图、导出接口（Markdown 路由可复制）。
 - 自动出现每页只做一次；如果用户首次看到的新笔记发生在 poller 基线之前，
   本页不会自动弹出（guide 入口仍在）。
+- 导航是**页内**方案（chips / 搜索 / 目录抽屉 / 折叠）；整页两栏（方案 B）未做。
+  「今天更新」按 `lastSeenAt` 的本地日，不追踪题目挂载时间。

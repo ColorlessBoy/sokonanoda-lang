@@ -1,0 +1,263 @@
+{
+  "side": "before",
+  "generatedAt": "2026-11-29T06:49:22.396Z",
+  "expected": {
+    "notes": 20,
+    "chapters": [
+      "I.1",
+      "I.2",
+      "I.3",
+      "I.8",
+      "I.9",
+      "II.1",
+      "未分章"
+    ],
+    "mistakes": 3,
+    "today": 4
+  },
+  "states": {
+    "top": {
+      "title": "课堂笔记",
+      "theme": "light",
+      "sync": "实时同步",
+      "nav": false,
+      "filteredCount": "",
+      "activeChip": "",
+      "groups": [],
+      "notes": [
+        {
+          "id": "note-set-ext",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-or-elim",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-subset-lemmas",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-is-strict-order",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-rel",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-injective",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-antisymmetric",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-partial-order",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-inverse",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-equiv",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-cardinal-mk",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-ordinal-basics",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-cardinal-le",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-continuum-hypothesis",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-sunion-sinter",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-set-pi",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-int-as-quotient",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-quot-lift-well-defined",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-nat-add-lemmas",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-types-101",
+          "hidden": false,
+          "mistake": false
+        }
+      ],
+      "tocOpen": false,
+      "tocLinks": 0,
+      "topShown": false,
+      "navTop": null,
+      "overflowX": false,
+      "viewport": [
+        900,
+        1200
+      ],
+      "collapsedBodies": []
+    },
+    "mobile": {
+      "title": "课堂笔记",
+      "theme": "light",
+      "sync": "实时同步",
+      "nav": false,
+      "filteredCount": "",
+      "activeChip": "",
+      "groups": [],
+      "notes": [
+        {
+          "id": "note-set-ext",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-or-elim",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-subset-lemmas",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-is-strict-order",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-rel",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-injective",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-antisymmetric",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-partial-order",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-inverse",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-equiv",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-cardinal-mk",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-ordinal-basics",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-cardinal-le",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-continuum-hypothesis",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-sunion-sinter",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-set-pi",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-int-as-quotient",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-quot-lift-well-defined",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-nat-add-lemmas",
+          "hidden": false,
+          "mistake": false
+        },
+        {
+          "id": "note-types-101",
+          "hidden": false,
+          "mistake": false
+        }
+      ],
+      "tocOpen": false,
+      "tocLinks": 0,
+      "topShown": false,
+      "navTop": null,
+      "overflowX": false,
+      "viewport": [
+        390,
+        900
+      ],
+      "collapsedBodies": []
+    }
+  },
+  "failures": []
+}
