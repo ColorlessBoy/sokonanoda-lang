@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 17,
+  "version": 18,
   "updated": "2026-11-30",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1545,7 +1545,7 @@
     {
       "chapter": "I.10",
       "unit": "㉔ 关系闭包",
-      "goal": "学完这一单元，你能够处理：三种闭包；闭包是最小闭包；传递闭包幂等。",
+      "goal": "学完这一单元，你能够处理：展开自反与对称闭包（`reflClosure_apply`、`symClosure_apply`）；用取用子 `Rel.transClosure_elim` 把传递闭包用在手上的 `s` 上；证包含定律（`subset_reflClosure`、`subset_symClosure`、`subset_transClosure`）与极小性定律（`reflClosure_min`、`symClosure_min`、`transClosure_min`）；证传递闭包传递（`transClosure_trans`）与幂等（`transClosure_idem`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.closure",
@@ -1563,7 +1563,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "闭包是「含住原关系、又满足目标要求」的最小关系。自反、对称、传递三种闭包各有成员刻画，传递闭包还幂等。",
+      "intuition": "`Rel.reflClosure α r a b` 展开是 `r a b ∨ a = b`（`reflClosure_apply`）。`Rel.symClosure α r a b` 展开是 `r a b ∨ r b a`（`symClosure_apply`）。原关系总是含在闭包里（`subset_reflClosure`、`subset_symClosure`、`subset_transClosure`）。闭包还是满足目标性质的最小关系（`reflClosure_min`、`symClosure_min`、`transClosure_min`）。传递闭包不用「反复复合」来定义。它的展开是：在**每个**包含 `r` 的传递关系 `s` 里都有 `a s b`。取用子是 `Rel.transClosure_elim α r s a b h hs hr`，返回 `s a b`。证 `transClosure_trans` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别喂给同一组 `s`、传递性与包含。得到 `s a b` 与 `s b c` 后，用 `s` 的传递性合出 `s a c`。幂等由 `transClosure_min` 在 `r := r⁺`、`s := r⁺` 处得到（`transClosure_idem`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1574,7 +1574,7 @@
     {
       "chapter": "I.10",
       "unit": "㉕ 等价关系与划分",
-      "goal": "学完这一单元，你能够处理：等价类与商集；类相等 ↔ 相关。",
+      "goal": "学完这一单元，你能够处理：展开等价类（`mem_equivClass`）与商集（`mem_classes`）；把相关性翻成类的互含（`equivClass_of_rel`）与逐点相等（`class_eq_iff_rel`）；证划分三条（`classes_nonempty`、`classes_cover`、`equivClass_disjoint`）；用公共点取出相关性（`rel_of_meet`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.class",
@@ -1587,7 +1587,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "等价类 `[a]` 的成员就是所有和 a 等价的点。两个类要么完全重合，要么完全不交；这条性质是等价关系与划分之间的桥。",
+      "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`mem_equivClass`）。商集 `Rel.Classes α r C` 的意思是：存在代表元 `a`，使 `C c ↔ r a c`（`mem_classes`）。若 `r a b`，则两个点的类逐点相同：`∀ c, r a c ↔ r b c`（`equivClass_of_rel`）。反方向把逐点的 `↔` 用在 `c := a` 上。左边 `r a a` 由自反给出，于是拿到 `r b a`，再用对称性换回 `r a b`（`rel_of_equivClass_eq`）。两条合起来就是 `(∀ c, r a c ↔ r b c) ↔ r a b`（`class_eq_iff_rel`）。不相关的两点没有公共类成员：`r a c` 与 `r b c` 会经对称、传递推出 `r a b`（`equivClass_disjoint`）。划分的三条在这里取用：每个类非空（`classes_nonempty`）。每个点落在某个类里（`classes_cover`）。有公共点就相关（`rel_of_meet`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1598,7 +1598,7 @@
     {
       "chapter": "I.10",
       "unit": "㉖ 划分：等价关系的反方向",
-      "goal": "学完这一单元，你能够处理：划分；划分 ⇔ 等价关系。",
+      "goal": "学完这一单元，你能够处理：展开划分三条（`partition_def`）与同块关系（`mem_ofPartition`）；证划分给出等价关系（`equivalence_ofPartition`）；把等价类与块互译（`equivClass_of_mem`、`class_is_block`、`block_is_class`）；证往返恒等（`classes_iff_blocks`、`ofPartition_of_classes`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.partition",
@@ -1611,7 +1611,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "划分是一组不交、非空、且盖住全集的子集。拿一个划分去定义「在同一个块里」，就得到一个等价关系。",
+      "intuition": "划分 `Rel.Partition α P` 是三条合取（`partition_def`）。三条是：每块非空、每点落在某块里、有公共点的两块逐点相同。「落在同一个块里」写成 `Rel.ofPartition α P a b`。它展开是 `∃ A, P A ∧ A a ∧ A b`（`mem_ofPartition`）。自反由覆盖给出（`ofPartition_refl`），对称只是换合取支（`ofPartition_symm`）。传递要用有公共点的两块逐点相同（`ofPartition_trans`）。三条打包成 `IsEquivalence α (Rel.ofPartition α P)`（`equivalence_ofPartition`）。对应定理的两个方向：`a` 的等价类就是装着 `a` 的那个块（`equivClass_of_mem`）。反过来，等价类是块（`class_is_block`），块是等价类（`block_is_class`）。合起来是 `Rel.Classes α (Rel.ofPartition α P) C ↔ P C`（`classes_iff_blocks`）。把等价类族当划分，再取同块，就回到原来的关系（`ofPartition_of_classes`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1622,7 +1622,7 @@
     {
       "chapter": "I.10",
       "unit": "㉗ 商类型与良定义性",
-      "goal": "学完这一单元，你能够处理：商类型三件套；良定义性；商类型的边界。",
+      "goal": "学完这一单元，你能够处理：用 `Quot.sound` 把相关代表元变成商里的相等；给下降函数 `Quot.lift` 补良定义性并算 iota 归约；用 `Quot.ind` 证商上的全称性质；用缩回技巧证 `quot_mk_injective`；用 `quot_lift_unique` 说明唯一性。",
       "knowledgePoints": [
         {
           "id": "kp.i10.quot",
@@ -1640,7 +1640,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "`Quot.sound` 把代表元之间的关系变成相等；`Quot.lift` 要求先证良定义性；`Quot.ind` 把商上的命题降到代表元。没有 `Quot.exact`，所以反向不一定成立。",
+      "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，没有 `Quot.exact`：`mk a = mk b` 推不出 `r a b`。第二，见证是函数类型的存在量词构造不出来。唯一性只能写成逐点形态：`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧绕开缺失的 `exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1651,7 +1651,7 @@
     {
       "chapter": "I.10",
       "unit": "㊸ 等价类与商集的代数刻画",
-      "goal": "学完这一单元，你能够处理：类与商集的代数刻画。",
+      "goal": "学完这一单元，你能够处理：把类的成员写成相关性（`equivClass_mem`）；用一次相关性判包含（`equivClass_subset_iff`）；把两类逐点相等翻成相关（`equivClass_eq_iff`）；处理商集成员（`classes_mem`、`classes_nonempty`）与相交类（`equivClass_inter_nonempty_imp_eq`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.class.algebra",
@@ -1659,7 +1659,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "类与商集上的运算，都可以用成员刻画来读。把商上的加法展开成代表元上的加法，良定义性就是「换代表元结果不变」。",
+      "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`equivClass_mem`）。自己总在自己的类里（`equivClass_self`）。相关性就是成员性（`related_mem_equivClass`）。包含式只用一次相关性：`(∀ c, [a] c → [b] c) ↔ r b a`（`equivClass_subset_iff`）。注意右边是反着的 `r b a`。类逐点相等则两点相关：`(∀ c, [a] c ↔ [b] c) ↔ r a b`（`equivClass_eq_iff`）。每个等价类都是商集的成员（`classes_mem`）。商集成员都非空（`classes_nonempty`）。两个类有公共点就逐点相同（`equivClass_inter_nonempty_imp_eq`）。「要么相同要么不相交」的另一半要排中，本单元不做。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1670,7 +1670,7 @@
     {
       "chapter": "I.10",
       "unit": "76 像的核关系",
-      "goal": "学完这一单元，你能够处理：核关系；等价关系。",
+      "goal": "学完这一单元，你能够处理：用 `kernel f a b` 写核关系（即 `f a = f b`）；证它是等价关系（`kernel_isEquivalence`）；把核的类读成纤维（`mem_equivClass_kernel`）；用等式或公共像点造核关系证据（`kernel_of_eq`、`kernel_preimage`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.kernel",
@@ -1683,7 +1683,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "函数 f 的核关系是「`f x = f y`」。它一定是等价关系，而且它的类就是 f 的原像。",
+      "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里不要用 `congrArg`，用 `rel_subst_right` 更稳。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1694,7 +1694,7 @@
     {
       "chapter": "I.10",
       "unit": "77 等价类的代数",
-      "goal": "学完这一单元，你能够处理：类与商集的代数刻画。",
+      "goal": "学完这一单元，你能够处理：在等价类与相关性之间来回（`mem_equivClass_of_rel`、`rel_of_mem_equivClass`）；证成员可交换（`equivClass_mem_iff_symm`）；把相关翻成包含（`equivClass_subset_of_rel`）与不交（`not_mem_both_of_not_rel`）；由成员关系得反向包含（`equivClass_self_subset_of_mem`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.class.algebra",
@@ -1702,7 +1702,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "本单元把类与商集的成员刻画拿来算：运算定义在代表元上，落地到商上之前先验一次换代表元不变。",
+      "intuition": "进入等价类与离开都靠成员刻画（`mem_equivClass_of_rel`、`rel_of_mem_equivClass`）。自己总在自己的类里（`equivClass_self_mem`）。对称与传递各有取用子实例（`equivClass_symm`、`equivClass_trans`）。成员关系可以交换：`b ∈ [a] ↔ a ∈ [b]`（`equivClass_mem_iff_symm`）。相关给出包含：`r a b` 时 `[a] ⊆ [b]`（`equivClass_subset_of_rel`）。不相关给出不交：没有点同时属于两个类（`not_mem_both_of_not_rel`）。这是「要么相同要么不相交」中构造性可证的那一半。若有 `b ∈ [a]`，则 `[b] ⊆ [a]`（`equivClass_self_subset_of_mem`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1713,7 +1713,7 @@
     {
       "chapter": "I.10",
       "unit": "78 划分与等价关系的往返",
-      "goal": "学完这一单元，你能够处理：划分 ⇔ 等价关系。",
+      "goal": "学完这一单元，你能够处理：展开商集成员（`mem_classes_of_rel`）；证同块两点相关（`class_mem_iff`）；证相交的两块逐点相同（`classes_agree_on_meet`）；证划分给出等价关系（`ofPartition_isEquivalence`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.partition.equiv",
@@ -1721,7 +1721,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "从等价关系出发，把等价类收成一族，就得到划分。从划分出发，先把同一个块里的点看作等价，并且收成等价关系，两个方向合起来是往返。",
+      "intuition": "商集成员展开是 `Rel.Classes α r C ↔ ∃ a, ∀ c, C c ↔ r a c`（`mem_classes_of_rel`）。于是每个等价类都在商集里（`classes_of_equivClass`）。块里的点都有代表元（`mem_of_class`）。同块的两点相关（`class_mem_iff`）。相交两块的证明先用小引理 `rel_of_class`（同块的任意两点相关）。相交的两块互相包含（`class_meet_subset`），逐点相同就是 `classes_agree_on_meet`。反方向由块造同块关系要 `ofPartition_intro`，从关系取块用 `mem_of_ofPartition`。自反由划分的覆盖给出（`ofPartition_refl`）。对称只是换合取支（`ofPartition_symm`）。传递用有公共点的两块逐点相同（`partition_blocks_eq`、`ofPartition_trans`）。三条组装成 `IsEquivalence α (Rel.ofPartition α P)`（`ofPartition_isEquivalence`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1732,7 +1732,7 @@
     {
       "chapter": "I.10",
       "unit": "79 商集上的函数（well-defined）",
-      "goal": "学完这一单元，你能够处理：商集上函数的良定义义务。",
+      "goal": "学完这一单元，你能够处理：展开 `respects`（同类点同值）；把逐点写法换成逐类写法（`respects_iff_on_classes`）；用 `class_value_unique` 证同块代表同值；处理常值函数与交并运算（`constant_respects`、`respects_inter`、`respects_union`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.quot.map",
@@ -1740,7 +1740,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "要在商集上定义函数，必须先证明「换代表元不改变函数值」，这就是良定义义务。`respects` 与 `class_value_unique` 就是在说这件事。",
+      "intuition": "`respects α β r f` 就是 `∀ a b, r a b → f a = f b`，意思是同类点给同值。`kernel f` 记录的是 `f a = f b`。任何函数都尊重自己的核（`respects_kernel`）。把逐点写法换成逐类写法要过成员刻画：`respects α β r f ↔ ∀ a b, b ∈ [a] → f a = f b`（`respects_iff_on_classes`）。核心结论是 `class_value_unique`。`f` 尊重 `r` 时，同一个块里任意两个代表给同一个值。这就是商集上的函数良定义的核心义务。它不需要从类里选代表，所以不用选择公理。常值函数尊重任何关系（`constant_respects`）。关系变小更容易尊重（`respects_of_subset`）。交与并都保持 `respects`（`respects_inter`、`respects_union`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1751,7 +1751,7 @@
     {
       "chapter": "I.10",
       "unit": "84 商与像的往返",
-      "goal": "学完这一单元，你能够处理：商与像：类的像。",
+      "goal": "学完这一单元，你能够处理：用 `mem_image_elim` 取像里的原点、用 `image_intro` 造像点；处理原像（`mem_preimage_iff`）；证两条互为伴随的包含（`mem_of_mem_image`、`mem_image_of_mem`）；证核的像恰是单点（`image_of_equivClass`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.image.quot",
@@ -1759,7 +1759,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "同一等价类的点，在像里只能落在同一点上：`y ∈ f''[a]` 当且仅当 `y = f a`。这是类的像和商之间的往返。",
+      "intuition": "像的成员刻画是存在式：`y ∈ f '' A ↔ ∃ x, A x ∧ f x = y`（`mem_image_iff`）。拆存在式用 `mem_image_elim`，造像点用 `image_intro`。原像的刻画是 `x ∈ f ⁻¹' B ↔ f x ∈ B`（`mem_preimage_iff`）。两条伴随式包含是 `f '' (f ⁻¹' B) ⊆ B`（`mem_of_mem_image`）与 `A ⊆ f ⁻¹' (f '' A)`（`mem_image_of_mem`）。本单元的核心结论把核、商、像连成一条线。同一个等价类的像只有一个点，即 `y ∈ f '' [a] ↔ f a = y`（`image_of_equivClass`）。证明左到右时拆存在式，再用 `Eq.trans`。右到左取见证 `a`。把 `f x ∈ B` 沿 `f x = y` 改成 `y ∈ B` 用 `rel_subst_right`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1770,7 +1770,7 @@
     {
       "chapter": "I.10",
       "unit": "85 商到像的单射性",
-      "goal": "学完这一单元，你能够处理：商与像：类的像。",
+      "goal": "学完这一单元，你能够处理：证同类点让两个类逐点相同（`kernel_class_agree`）；证核的像仍是单点（`mem_image_kernel`）；证商到像单射（`kernel_image_injective`）；把逐点相同翻成值相同（`kernel_class_eq_iff`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.image.quot",
@@ -1778,7 +1778,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "把商到像的映射写出来之后，可以证明它是单射：两类不同就给出不同的像。",
+      "intuition": "先把核展开：`kernel f a b ↔ f a = f b`（`kernel_apply`）。设 `f a = f b`，则两个类逐点相同。两条方向都要用 `Eq.trans` 与 `Eq.symm`。取用子是 `mem_class_of_eq` 与 `kernel_class_agree`。核的像对每个类都是单点：`y ∈ f '' [a] ↔ f a = y`（`mem_image_kernel`）。于是商到像的映射是单射：`f a = f b` 时两个像逐点相同（`kernel_image_injective`）。反方向也成立：两个类逐点相同就推出 `f a = f b`（`kernel_class_eq_iff`）。这给出「商集到像一一对应」的逐点形态。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1789,7 +1789,7 @@
     {
       "chapter": "I.10",
       "unit": "86 核与复合、单射",
-      "goal": "学完这一单元，你能够处理：核与单射/复合。",
+      "goal": "学完这一单元，你能够处理：把单射翻成核平凡（`inj_iff_kernel_eq`）；处理复合的核（`kernel_comp_subset`、`kernel_comp_of_inj`、`kernel_comp_iff`）；证复合单射推出内层单射（`inj_of_kernel_comp_inj`）。",
       "knowledgePoints": [
         {
           "id": "kp.i10.kernel.inj",
@@ -1797,7 +1797,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "核关系是 `f x = f y`。它平凡（只剩自己和自己相关）就等价于 f 是单射，核与复合还能互相搬运。",
+      "intuition": "单射的展开是 `∀ a b, f a = f b → a = b`（`Injective`）。核关系记录的是 `f a = f b`（`kernel`）。两者一对照就得到 `Injective α β f ↔ ∀ a b, kernel α β f a b → a = b`（`inj_iff_kernel_eq`）。复合不会让核变小：`kernel f a b` 给出 `kernel (g ∘ f) a b`（`kernel_comp_subset`）。外层 `g` 单射时两个核一样大（`kernel_comp_of_inj`、`kernel_comp_iff`）。复合单射推出内层单射（`inj_of_kernel_comp_inj`）。证明时设 `f a = f b`。沿等式把 `g (f a) = g (f a)` 改成 `g (f a) = g (f b)`，再用复合的单射性。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1808,7 +1808,7 @@
     {
       "chapter": "I.11",
       "unit": "㉘ 集合代数：分配律与 De Morgan",
-      "goal": "学完这一单元，你能够处理：分配律与 De Morgan；吸收律与逆否；差就是交补。",
+      "goal": "学完这一单元，你能够处理：把差改写成交补（`sdiff_eq_inter_compl`）；用 `Set.ext` 证并交分配（`union_inter_distrib_right`、`inter_union_distrib_right`）；证能证的那条 De Morgan（`compl_union`）与半条（`compl_inter_subset`）；用吸收律与逆否（`union_absorb`、`inter_absorb`、`compl_subset_of_subset`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.distrib",
@@ -1826,7 +1826,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "并交分配与 De Morgan 是集合代数的两条主律。De Morgan 只有方向在构造性逻辑里能证，另一半要补经典逻辑。",
+      "intuition": "差就是交补：`A \\ B = A ∩ Bᶜ`（`sdiff_eq_inter_compl`）。两个方向的分配律都用 `Set.ext` 收口，逐点拆 `∨` 与 `∧` 即可（`union_inter_distrib_right`、`inter_union_distrib_right`）。De Morgan 两条在构造性逻辑里不对称。`(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ` 整条能证（`compl_union`）。`(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ` 只有一个方向能证：`Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ`（`compl_inter_subset`）。另一个方向要排中律，本单元不排。吸收律是 `A ∪ (A ∩ B) = A` 与 `A ∩ (A ∪ B) = A`（`union_absorb`、`inter_absorb`）。逆否是 `A ⊆ B → Bᶜ ⊆ Aᶜ`（`compl_subset_of_subset`）。反方向同样要排中律。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1837,7 +1837,7 @@
     {
       "chapter": "I.11",
       "unit": "㉙ 上界、下界与确界",
-      "goal": "学完这一单元，你能够处理：界与确界；确界唯一；并交即确界。",
+      "goal": "学完这一单元，你能够处理：展开上界（`mem_upperBound`）与上确界（`mem_isSup`）；用两条取用子（`sup_least_apply`、`inf_lower_apply`）；证确界唯一（`sup_unique`、`sup_unique_of_antisymm`）；证广义并交就是确界（`sUnion_isSup`、`sInter_isInf`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.bounds",
@@ -1855,7 +1855,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "上界是「压在整个集合上面」的点；最小上界是其中最小的那个。要证确界，必须同时给出「是上界」与「没有更小的上界」两条义务。",
+      "intuition": "上界展开是 `UpperBound α r A b ↔ ∀ a, A a → r a b`（`mem_upperBound`）。上确界是上界里最小的那个：`IsSup α r A b ↔ UpperBound α r A b ∧ ∀ c, UpperBound α r A c → r b c`（`mem_isSup`）。两条取用子对应两条义务。`isSup_upper` 给出它是上界，`isSup_least` 把最小性用在具体的上界 `c` 上（`sup_least_apply`）。下界的用法与上界对偶，下确界的两条取用子同理（`inf_lower_apply`）。两个上确界互相 `≤`，再由反对称得到相等（`sup_unique`、`sup_unique_of_antisymm`）。在 `(Set α, ⊆)` 里，`⋃₀ F` 是 `F` 的上确界（`sUnion_isSup`）。`⋂₀ F` 是 `F` 的下确界（`sInter_isInf`）。上确界对集合包含单调（`sup_mono`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1866,7 +1866,7 @@
     {
       "chapter": "I.11",
       "unit": "㉚ 格与对偶：确界的代数",
-      "goal": "学完这一单元，你能够处理：确界代数与对偶原理；退化的确界。",
+      "goal": "学完这一单元，你能够处理：证单点的确是它自己（`isSup_singleton`、`isInf_singleton`）；算空集的确界（`sup_empty_iff_bot`、`inf_empty_iff_top`）；用对偶原理（`sup_of_upperBounds_inf`、`inf_of_lowerBounds_sup`）；写出广义并交的泛性质（`sUnion_subset_iff`、`subset_sInter_iff`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.lattice",
@@ -1879,7 +1879,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "把 `⊆` 换成 `⊇`，上确界与下确界就互换，这就是对偶原理。退化情形也要交代：空族的并是 ⊥，空族的交是 ⊤。",
+      "intuition": "单点的上确界就是那个点（`isSup_singleton`），下确界同理（`isInf_singleton`）。空集的上确界就是最小元：`IsSup α r (fun _ => False) b ↔ ∀ c, r b c`（`sup_empty_iff_bot`）。空集的下确界就是最大元（`inf_empty_iff_top`）。对偶原理把上界族的下确界翻成上确界。若 `b` 是「`A` 的所有上界」这一族的下确界，`b` 就是 `A` 的上确界（`sup_of_upperBounds_inf`）。反方向同样成立（`inf_of_lowerBounds_sup`）。广义并交的泛性质是两条 `↔`。`⋃₀ F ⊆ C ↔ ∀ A, A ∈ F → A ⊆ C`（`sUnion_subset_iff`）。`C ⊆ ⋂₀ F ↔ ∀ A, A ∈ F → C ⊆ A`（`subset_sInter_iff`）。族里成员含于广义并（`subset_sUnion_of_mem`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1890,7 +1890,7 @@
     {
       "chapter": "I.11",
       "unit": "㉛ 单调函数与序同构保持确界",
-      "goal": "学完这一单元，你能够处理：单调、序反射与序同构保上确界。",
+      "goal": "学完这一单元，你能够处理：证单调的合成与常函数（`monotone_comp`、`monotone_const`）；把界送到像上（`monotone_upper_bound`、`monotone_lower_bound`）；处理序反射（`orderReflecting_comp`、`orderReflecting_of_monotone_inverse`）；证序同构保持上确界（`orderIso_isSup`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.mono",
@@ -1898,7 +1898,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "单调函数保序；序同构还要反射序，并且把上确界原样带过去。常函数与合成是两条最容易上手的检查。",
+      "intuition": "单调展开是 `∀ a b, r a b → s (f a) (f b)`（`monotone_def`）。序反射反过来：`s (f a) (f b) → r a b`（`orderReflecting_def`）。单调的合成还是单调（`monotone_comp`），常函数在陪域自反时单调（`monotone_const`）。单调把上界送到像族的上界上（`monotone_upper_bound`），下界同理（`monotone_lower_bound`）。单调的左逆给出反射：`g` 单调且 `g (f a) = a` 时 `f` 反射序（`orderReflecting_of_monotone_inverse`）。序同构需要三条假设：单调、反射、满射。单调把 `b` 的上界性带到 `f b`（`monotone_upper_bound`）。反射与满射把像族的上界拉回原域，才能用 `b` 的最小性。所以序同构把上确界送到上确界（`orderIso_isSup`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1909,7 +1909,7 @@
     {
       "chapter": "I.11",
       "unit": "㉜ 函数空间上的逐点序",
-      "goal": "学完这一单元，你能够处理：逐点序。",
+      "goal": "学完这一单元，你能够处理：展开逐点序（`pointwiseLe_def_apply`）；证自反与传递（`pointwiseLe_refl`、`pointwiseLe_trans`）；做逐点反对称（`pointwiseLe_antisymm_apply`）；证逐点上确界（`isSup_pointwise`、`isInf_pointwise`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.pointwise",
@@ -1917,7 +1917,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "逐点序比较的是每个点的值：`f ≤ g` 当且仅当对每个 x 都有 `f x ≤ g x`。自反与传递逐点成立，反对称要靠外延性。",
+      "intuition": "逐点序展开是 `PointwiseLe α β r f g ↔ ∀ a, r (f a) (g a)`（`pointwiseLe_def_apply`）。陪域自反则逐点序自反（`pointwiseLe_refl`）。陪域传递则逐点序传递（`pointwiseLe_trans`）。只要 `α` 有元素，常函数之间的逐点序就是值之间的序（`pointwiseLe_const`）。反对称本单元只证到逐点：`∀ a, f a = g a`（`pointwiseLe_antisymm_apply`）。再往前一步要函数外延，那一步在单元㊹里做。逐点相等给出逐点序要陪域自反（`pointwiseLe_of_pointwise_eq`）。单调函数逐点作用于两边（`pointwiseLe_comp`）。本单元的核心结论是逐点上确界：每个坐标的上确界都存在时，拼起来的函数就是函数族的上确界（`isSup_pointwise`）。下确界同理（`isInf_pointwise`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1928,7 +1928,7 @@
     {
       "chapter": "I.11",
       "unit": "㊻ 对称差与布尔环",
-      "goal": "学完这一单元，你能够处理：对称差的成员刻画与代数。",
+      "goal": "学完这一单元，你能够处理：展开对称差的成员（`mem_symmDiff`）；证交换律（`symmDiff_comm_apply`、`symmDiff_comm`）；算自己、空集与全集（`symmDiff_self`、`symmDiff_empty_apply`、`symmDiff_univ`）；证对称差含在并里（`symmDiff_subset_union`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.symdiff",
@@ -1936,7 +1936,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "对称差 `A △ B` 的成员是「恰好在一边」的点。它满足交换、结合与 `A △ A = ∅`，配上交就得到布尔环。",
+      "intuition": "对称差 `symmDiff α A B` 的成员是「恰好落在一个里面」的点（`mem_symmDiff`）。交换律先证逐点形态（`symmDiff_comm_apply`），再用 `Set.ext` 收成方程（`symmDiff_comm`）。自己与自己没有元素（`symmDiff_self_apply`），所以 `A △ A = ∅`（`symmDiff_self`）。空集是单位元：`A △ ∅ = A`（`symmDiff_empty_apply`）。全集给出补：`A △ univ = Aᶜ`（`symmDiff_univ_apply`、`symmDiff_univ`）。对称差含在并里：`A △ B ⊆ A ∪ B`（`symmDiff_subset_union`）。集合相等写成方程时用 `Set.ext` 加一条逐点引理。别在 `Set.ext` 的 λ 里直接写 `Iff.intro`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1947,7 +1947,7 @@
     {
       "chapter": "I.11",
       "unit": "㊿ 分配律族",
-      "goal": "学完这一单元，你能够处理：分配律与 De Morgan。",
+      "goal": "学完这一单元，你能够处理：证分配律的两个包含方向（`inter_union_subset`、`union_inter_subset`）；取逐点形态（`inter_union_subset_apply`、`union_inter_subset_apply`）；证并与交的单调（`union_subset_union`、`inter_subset_inter`）；用包含形态做交换（`inter_comm_subset`、`union_comm_subset`）。",
       "knowledgePoints": [
         {
           "id": "kp.i11.distrib",
@@ -1955,7 +1955,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "本单元把分配律与 De Morgan 收成一族：并交分配可以逐条搬，De Morgan 只保证可证的那个方向。",
+      "intuition": "分配律在本单元写成两个包含。一向是 `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`（`inter_union_subset`）。反向是 `(A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C)`（`union_inter_subset`）。两条合起来就是分配律。逐点形态把包含用在具体的点上（`inter_union_subset_apply`、`union_inter_subset_apply`）。并与交对子集关系单调：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∪ C ⊆ B ∪ D`（`union_subset_union`）。交的单调同理：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∩ C ⊆ B ∩ D`（`inter_subset_inter`）。单调用在具体的点上也有取用子（`inter_subset_inter_apply`、`union_subset_union_apply`）。包含形态下交换律直接可证（`inter_comm_subset`、`union_comm_subset`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
