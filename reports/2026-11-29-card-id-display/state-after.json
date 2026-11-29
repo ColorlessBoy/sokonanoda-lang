@@ -1,0 +1,145 @@
+{
+  "side": "after",
+  "origin": "http://127.0.0.1:3981",
+  "generatedAt": "2026-11-29T07:25:35.945Z",
+  "states": {
+    "fastPathNotice": false,
+    "sidebarCloseAttempt": false,
+    "question": {
+      "kind": "question",
+      "text": "I.1.compl-4\n\n已知 h : ¬ (a ∈ A)，要得到 a ∈ Aᶜ，正确的一步是下面哪一个？\n\nA\n先用 Classical.em (a ∈ A) 分成两种情况，两种都要证。\nB\n直接把 h 交出去：a ∈ Aᶜ 展开后就是 ¬ (a ∈ A)。\nC\n用 Iff.mp 把 h 送进 a ∈ Aᶜ ↔ ¬ (a ∈ A) 这个等价式。\nD\n先证明 a ∈ A，再用补集刻画把这条肯定命题转成否定。\n?\n我不知道",
+      "codeLine": "I.1.compl-4",
+      "codeLineStyle": {
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "12px",
+        "color": "rgb(129, 133, 140)",
+        "overflowWrap": "anywhere"
+      },
+      "cardRect": {
+        "x": 454,
+        "y": 295,
+        "width": 646,
+        "height": 347
+      },
+      "lineTop": 295,
+      "overflowX": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "themeDark": false,
+      "bg": "rgb(255, 255, 255)"
+    },
+    "questionSidebarClosed": false,
+    "knowledge": {
+      "kind": "knowledge",
+      "text": "知识卡 explain-I.1.compl-4\n\n这题在考什么\n\n补集是逐点否定：a ∈ Aᶜ 与 ¬ (a ∈ A) 定义上就是同一个命题，所以拿到 h : ¬ (a ∈ A) 后直接返回即可。Iff.mp 的方向是从左到右，用它反而要先把 a ∈ Aᶜ 造出来。这道题不需要排中律，补集的取用子也不需要任何额外引理。\n\n直接把 `h` 交出去：`a ∈ Aᶜ` 展开后就是 `¬ (a ∈ A)`。\n\n为什么\n\n补集是逐点否定：a ∈ Aᶜ 与 ¬ (a ∈ A) 定义上就是同一个命题，所以拿到 h : ¬ (a ∈ A) 后直接返回即可。Iff.mp 的方向是从左到右，用它反而要先把 a ∈ Aᶜ 造出来。这道题不需要排中律，补集的取用子也不需要任何额外引理。\n\n这题涉及的术语/类型\n\na ∈ A：隶属：A a（集合是一元谓词）。\n\n再想一步\n\n把正确的选项逐字读一遍，确认每个符号的含义",
+      "codeLine": "知识卡 explain-I.1.compl-4",
+      "codeLineStyle": {
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "12px",
+        "color": "rgb(129, 133, 140)",
+        "overflowWrap": "anywhere"
+      },
+      "cardRect": {
+        "x": 454,
+        "y": 251,
+        "width": 646,
+        "height": 444
+      },
+      "lineTop": 251,
+      "overflowX": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "themeDark": false,
+      "bg": "rgb(255, 255, 255)"
+    },
+    "nextQuestion": {
+      "kind": "question",
+      "text": "I.1.empty-1\n\n已知 h : a ∈ ∅，要立刻得到矛盾，应该把 h 看成哪个命题？\n\nA\nFalse\nB\nTrue\nC\na = a\nD\n¬ (a = a)\n?\n我不知道",
+      "codeLine": "I.1.empty-1",
+      "codeLineStyle": {
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "12px",
+        "color": "rgb(129, 133, 140)",
+        "overflowWrap": "anywhere"
+      },
+      "cardRect": {
+        "x": 454,
+        "y": 348,
+        "width": 646,
+        "height": 347
+      },
+      "lineTop": 348,
+      "overflowX": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "themeDark": false,
+      "bg": "rgb(255, 255, 255)"
+    },
+    "review": {
+      "kind": "question",
+      "text": "I.1.compl-4\n\n已知 h : ¬ (a ∈ A)，要得到 a ∈ Aᶜ，正确的一步是下面哪一个？\n\nA\n先用 Classical.em (a ∈ A) 分成两种情况，两种都要证。\nB\n直接把 h 交出去：a ∈ Aᶜ 展开后就是 ¬ (a ∈ A)。\nC\n用 Iff.mp 把 h 送进 a ∈ Aᶜ ↔ ¬ (a ∈ A) 这个等价式。\nD\n先证明 a ∈ A，再用补集刻画把这条肯定命题转成否定。\n\n回看 · 正确答案 B（不计分）\n\n解析：补集是逐点否定：a ∈ Aᶜ 与 ¬ (a ∈ A) 定义上就是同一个命题，所以拿到 h : ¬ (a ∈ A) 后直接返回即可。Iff.mp 的方向是从左到右，用它反而要先把 a ∈ Aᶜ 造出来。这道题不需要排中律，补集的取用子也不需要任何额外引理。",
+      "codeLine": "I.1.compl-4",
+      "codeLineStyle": {
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "12px",
+        "color": "rgb(129, 133, 140)",
+        "overflowWrap": "anywhere"
+      },
+      "cardRect": {
+        "x": 454,
+        "y": 293,
+        "width": 646,
+        "height": 402
+      },
+      "lineTop": 293,
+      "overflowX": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "themeDark": false,
+      "bg": "rgb(255, 255, 255)"
+    },
+    "mobile": {
+      "cardWidth": 285,
+      "overflowX": false,
+      "codeLine": "I.1.compl-4",
+      "viewport": [
+        390,
+        900
+      ]
+    },
+    "dark": {
+      "kind": "question",
+      "text": "I.1.compl-4\n\n已知 h : ¬ (a ∈ A)，要得到 a ∈ Aᶜ，正确的一步是下面哪一个？\n\nA\n先用 Classical.em (a ∈ A) 分成两种情况，两种都要证。\nB\n直接把 h 交出去：a ∈ Aᶜ 展开后就是 ¬ (a ∈ A)。\nC\n用 Iff.mp 把 h 送进 a ∈ Aᶜ ↔ ¬ (a ∈ A) 这个等价式。\nD\n先证明 a ∈ A，再用补集刻画把这条肯定命题转成否定。\n\n回看 · 正确答案 B（不计分）\n\n解析：补集是逐点否定：a ∈ Aᶜ 与 ¬ (a ∈ A) 定义上就是同一个命题，所以拿到 h : ¬ (a ∈ A) 后直接返回即可。Iff.mp 的方向是从左到右，用它反而要先把 a ∈ Aᶜ 造出来。这道题不需要排中律，补集的取用子也不需要任何额外引理。",
+      "codeLine": "I.1.compl-4",
+      "codeLineStyle": {
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "12px",
+        "color": "rgb(173, 178, 184)",
+        "overflowWrap": "anywhere"
+      },
+      "cardRect": {
+        "x": 454,
+        "y": 293,
+        "width": 646,
+        "height": 402
+      },
+      "lineTop": 293,
+      "overflowX": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "themeDark": true,
+      "bg": "rgb(21, 21, 23)"
+    }
+  },
+  "failures": []
+}

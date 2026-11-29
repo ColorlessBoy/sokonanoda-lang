@@ -249,6 +249,7 @@ function resultProps(kind, payload, extra) {
 }
 
 const QUESTION = {
+  code: 'I.9.family-3',
   chapter: '集合论',
   unit: '映射与函数',
   unitNo: 4,
@@ -266,6 +267,7 @@ const QUESTION = {
 }
 
 const KNOWLEDGE = {
+  id: 'injective',
   chapter: '集合论',
   unit: '映射与函数',
   title: '单射（injective）',
@@ -590,6 +592,24 @@ test('question fence stays display-only without input actions', () => {
   expect(quietOptions[0].props.onClick === undefined, 'no inputActions => no click handler')
 })
 
+test('question card renders its engine id as the first line (payload.code)', () => {
+  const view = render(LearnCardFence(fenceProps('question', QUESTION)))
+  const nodes = nodesOf(view)
+  const codeIndex = nodes.findIndex((node) => node.props?.className === 'dslc-code-line')
+  const stemIndex = nodes.findIndex((node) => node.props?.className === 'dslc-stem')
+  expect(codeIndex >= 0, 'question card must render a .dslc-code-line')
+  expect(textOf(nodes[codeIndex]) === 'I.9.family-3', 'id line must be the engine question id, got ' + JSON.stringify(textOf(nodes[codeIndex])))
+  expect(codeIndex < stemIndex, 'the id line must come before the stem')
+  const plain = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, { code: '' }))))
+  expect(byClass(plain, 'dslc-code-line').length === 0, 'a card without an id must not render an empty id line')
+})
+
+test('review question card keeps the id line (复习复用的卡片同样有)', () => {
+  const review = Object.assign({}, QUESTION, { review: true, correctKey: 'B', why: '自反是每个元素与自己有关系。' })
+  const view = render(LearnCardFence(fenceProps('question', review)))
+  expect(textOf(oneByClass(view, 'dslc-code-line')) === 'I.9.family-3', 'review card lost its question id')
+})
+
 test('review question card highlights the correct option and disables answering', () => {
   const review = Object.assign({}, QUESTION, { review: true, correctKey: 'B', why: '自反是每个元素与自己有关系。' })
   const view = render(LearnCardFence(fenceProps('question', review, {
@@ -626,6 +646,33 @@ test('knowledge fence renders title, definition tokens and source', () => {
   expect(textOf(view).includes('∀'), 'highlighted definition must keep its text')
   expect(byClass(view, 'dslc-hl').length >= 1, 'definition must be highlighted')
   expect(textOf(view).includes('这条第三点也必须显示，不再截断。'), 'all legacy points must render (no slice(0, 2))')
+})
+
+test('knowledge card renders 「知识卡 <id>」 as the first line', () => {
+  const view = render(LearnCardFence(fenceProps('knowledge', KNOWLEDGE)))
+  const nodes = nodesOf(view)
+  const codeIndex = nodes.findIndex((node) => node.props?.className === 'dslc-code-line')
+  const titleIndex = nodes.findIndex((node) => node.props?.className === 'dslc-heading')
+  expect(codeIndex >= 0, 'knowledge card must render a .dslc-code-line')
+  expect(textOf(nodes[codeIndex]) === '知识卡 injective', 'knowledge id line must read 「知识卡 <id>」, got ' + JSON.stringify(textOf(nodes[codeIndex])))
+  expect(codeIndex < titleIndex, 'the knowledge id line must come before the title')
+  const noId = render(LearnCardFence(fenceProps('knowledge', Object.assign({}, KNOWLEDGE, { id: '' }))))
+  expect(byClass(noId, 'dslc-code-line').length === 0, 'a card without an id must not render an empty id line')
+})
+
+test('knowledge card id line follows the locale dictionary', () => {
+  const view = render(LearnCardFence(Object.assign(fenceProps('knowledge', KNOWLEDGE), { t: translator(en) })))
+  expect(textOf(oneByClass(view, 'dslc-code-line')) === 'Knowledge card injective', 'English card must use the English label')
+})
+
+test('card id line CSS is mono, small, tertiary and wraps long ids', () => {
+  const rule = cssRule('.dslc-code-line')
+  for (const needle of ['ui-monospace', 'font-size:12px', 'var(--dsw-alias-label-tertiary', 'overflow-wrap:anywhere', 'margin:0']) {
+    expect(rule.includes(needle), '.dslc-code-line missing ' + needle)
+  }
+  const longId = 'I.9.family-3-' + 'x'.repeat(80)
+  const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, { code: longId }))))
+  expect(textOf(oneByClass(view, 'dslc-code-line')) === longId, 'long ids must stay intact (CSS wraps, text is not truncated)')
 })
 
 test('knowledge fence renders every section in order (no truncation)', () => {

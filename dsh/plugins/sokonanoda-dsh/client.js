@@ -113,6 +113,8 @@ window.__ModuleLoader__.load({
       '.dslc-card{display:flex;flex-direction:column;gap:10px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:0;border:0;background:transparent;border-radius:0;color:var(--dsw-alias-label-primary,#15171a);font-size:15px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}',
       '.dslc-stem{margin:0;font-size:15px;line-height:1.55;font-weight:600;overflow-wrap:anywhere}',
       '.dslc-plain{margin:0;font-size:13px;line-height:1.55;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      /* Card id line: engine question id / knowledge card id, first line of the card. */
+      '.dslc-code-line{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
       '.dslc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:1px 4px;border-radius:5px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);overflow-wrap:anywhere}',
       '.dslc-bold{font-weight:700}',
       '.dslc-options{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;min-width:0}',
@@ -296,6 +298,7 @@ window.__ModuleLoader__.load({
       goalLabel: '目标',
       intuitionLabel: '直觉',
       sourceLabel: '出处',
+      knowledgeCardCode: '知识卡',
       cardPreparing: '卡片准备中…',
       cardUnavailable: '这张卡片的内容暂时不可用。',
       unsupportedKind: '未知卡片类型',
@@ -386,6 +389,7 @@ window.__ModuleLoader__.load({
       goalLabel: 'Goal',
       intuitionLabel: 'Intuition',
       sourceLabel: 'Source',
+      knowledgeCardCode: 'Knowledge card',
       cardPreparing: 'Preparing the card…',
       cardUnavailable: 'This card has no readable content.',
       unsupportedKind: 'Unknown card kind',
@@ -706,6 +710,7 @@ window.__ModuleLoader__.load({
       card: { display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', color: 'var(--dsw-alias-label-primary,#15171a)', fontSize: '15px', lineHeight: 1.55, overflowWrap: 'anywhere', wordBreak: 'break-word' },
       stem: { margin: 0, fontSize: '15px', lineHeight: 1.55, fontWeight: 600, overflowWrap: 'anywhere' },
       plain: { margin: 0, fontSize: '13px', lineHeight: 1.55, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      codeLine: { margin: 0, fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
       code: { fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.92em', padding: '1px 4px', borderRadius: '5px', background: 'rgba(127,127,127,0.10)', overflowWrap: 'anywhere' },
       bold: { fontWeight: 700 },
       list: { display: 'flex', flexDirection: 'column', gap: '6px', margin: 0, padding: 0, listStyle: 'none' },
@@ -841,6 +846,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------- renderers */
 
     function questionCard(payload, onPick, picked, t, onSkip) {
+      const code = textOf(payload.code)
       const stem = textOf(payload.stem) !== '' ? textOf(payload.stem) : textOf(payload.prompt)
       const plain = textOf(payload.plain)
       const options = normalizeOptions(payload.options)
@@ -855,6 +861,7 @@ window.__ModuleLoader__.load({
           t !== undefined && typeof t === 'function' ? t('openAnswerHint', '直接在输入框写下你的回答，不用选字母。') : '直接在输入框写下你的回答，不用选字母。')
         : null
       return cardShell('question', [
+        code !== '' ? h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine }, code) : null,
         stem !== '' ? h('p', { className: 'dslc-stem', key: 'stem', style: S.stem }, inlineNodes(stem)) : null,
         plain !== '' ? h('p', { className: 'dslc-plain', key: 'plain', style: S.plain }, inlineNodes(plain)) : null,
         openHint,
@@ -962,6 +969,7 @@ window.__ModuleLoader__.load({
     }
 
     function knowledgeCard(t, payload) {
+      const code = textOf(payload.id) !== '' ? textOf(payload.id) : textOf(payload.code)
       const title = textOf(payload.title)
       const summary = textOf(payload.summary) !== '' ? textOf(payload.summary) : textOf(payload.oneLiner)
       const definition = textOf(payload.definition) !== ''
@@ -971,6 +979,8 @@ window.__ModuleLoader__.load({
       const sections = normalizeSections(payload.sections)
       const source = sourceOf(payload.source, payload.sourceLink)
       return cardShell('knowledge', [
+        code !== '' ? h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine },
+          t('knowledgeCardCode', '知识卡') + ' ' + code) : null,
         title !== '' ? h('p', { className: 'dslc-heading', key: 'title', style: S.heading }, inlineNodes(title)) : null,
         summary !== '' ? h('p', { className: 'dslc-summary', key: 'summary', style: S.body }, inlineNodes(summary)) : null,
         definition !== ''

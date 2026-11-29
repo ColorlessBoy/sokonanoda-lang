@@ -774,7 +774,9 @@ export function buildLearnCardToolCall(kind, payload) {
 /**
  * 选择题 → learn_card(kind='question')。
  * payload 字段按 card-dev 的 README §Exact proxy change spec：
- * {chapter, unit, unitNo, unitTotal, questionNo, questionTotal, stem, plain, options:[{key,text}]}。
+ * {code, chapter, unit, unitNo, unitTotal, questionNo, questionTotal, stem, plain,
+ *  options:[{key,text}]}。`code` = 引擎题号（= state.issued_qid），客户端在卡片首行渲染；
+ * 缺了它用户就看不到 `I.9.family-3` 这类编号（issue #161）。
  */
 export function buildLearnQuestionCard(question, position = null) {
   const q = question || {};
@@ -783,6 +785,7 @@ export function buildLearnQuestionCard(question, position = null) {
     (item) => typeof item === 'string',
   );
   const payload = {
+    code: String(q.id || ''),
     chapter: q.chapter || pos.chapter || '',
     unit: q.unit || pos.unit || '',
     unitNo: Number(pos.unitIndex) || undefined,
