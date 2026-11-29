@@ -324,6 +324,18 @@ test('buildLearnQuestionCard: non-choice questions become open cards with no opt
   assert.equal(args.payload.questionKind, 'short')
   assert.deepEqual(args.payload.options, [])
   assert.equal(args.payload.stem, short.prompt)
+  assert.equal(args.payload.code, short.id, 'payload.code must carry the engine question id (issue #161)')
+})
+
+test('buildLearnQuestionCard: choice cards keep the engine id as payload.code on the first line', () => {
+  const choice = {
+    id: 'I.9.family-3', kind: 'choice', chapter: 'I.9', unit: '⑨ 集族',
+    prompt: '设 `I` 是集族，……', options: ['A 项', 'B 项', 'C 项', 'D 项'],
+  }
+  const args = JSON.parse(core.buildLearnQuestionCard(choice, null).function.arguments)
+  assert.equal(args.payload.code, choice.id, 'payload.code must be the engine qid')
+  assert.equal(Object.keys(args.payload)[0], 'code', 'code must be the first payload field (card id line)')
+  assert.equal(args.payload.stem, choice.prompt)
 })
 
 test('card mode: first wrong choice hints and re-sends the same card; second wrong grades and advances', async () => {
@@ -468,13 +480,15 @@ test('card mode: 上一题 re-opens the previous question as a read-only review'
   }, undefined))
   try {
     let first = null
+    let firstCode = ''
     let reply = await ask(['开始做题'])
     for (let i = 0; i < 3; i += 1) {
       const card = fenceOf(reply)
-      if (card !== null && card.kind === 'question') { first = card.payload.stem; break }
+      if (card !== null && card.kind === 'question') { first = card.payload.stem; firstCode = card.payload.code; break }
       reply = await ask(['继续'])
     }
     assert.ok(first !== null, 'quiz should reach a question card')
+    assert.match(firstCode, /^I\./, 'the first question card must carry its engine id (payload.code)')
     await ask(['换一题'])
     const before = readState()
     const reviewReply = await ask(['上一题'])
@@ -482,6 +496,7 @@ test('card mode: 上一题 re-opens the previous question as a read-only review'
     assert.ok(reviewCard !== null && reviewCard.kind === 'question', 'review must re-send a question card')
     assert.equal(reviewCard.payload.review, true, 'previous card must be marked as a review')
     assert.equal(reviewCard.payload.stem, first, 'review must show the previous question')
+    assert.equal(reviewCard.payload.code, firstCode, 'review card must keep the same id line (issue #161)')
     assert.ok(typeof reviewCard.payload.correctKey === 'string' && 'ABCD'.includes(reviewCard.payload.correctKey))
     assert.ok(typeof reviewCard.payload.why === 'string' && reviewCard.payload.why !== '', 'review must carry the explanation')
     const after = readState()
@@ -515,6 +530,12 @@ test('card mode: 不懂 returns a knowledge card without advancing the question'
     const card = JSON.parse(explainReply.match(/```learn-card\n([\s\S]*?)\n```/)[1])
     assert.equal(card.kind, 'knowledge', '不懂 must return a knowledge card')
     assert.equal(typeof card.payload.title, 'string')
+    const cardIds = new Set(JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses', 'set-theory', 'knowledge', 'data', 'cards.json'), 'utf8',
+    )).cards.map((entry) => entry.id))
+    const keepId = typeof card.payload.id === 'string' && card.payload.id !== ''
+      && (cardIds.has(card.payload.id) || /^explain-/.test(card.payload.id))
+    assert.ok(keepId, 'knowledge card payload must keep its engine card id (card id line, issue #161)')
     const after = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
     assert.equal(after.issued_qid, before.issued_qid, 'knowledge card must not advance the question')
   } finally {

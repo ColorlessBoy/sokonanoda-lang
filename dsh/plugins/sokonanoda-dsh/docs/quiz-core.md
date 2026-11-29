@@ -160,7 +160,7 @@ QUIZ_PROXY_CARDS=learn ./start.sh     # 启用 learn_card 真卡片
    ← assistant：content=""，
      tool_calls=[learn_card({
        kind: "lesson" | "question",
-       payload: { chapter, unit, unitNo, unitTotal, questionNo, questionTotal,
+       payload: { code, chapter, unit, unitNo, unitTotal, questionNo, questionTotal,
                   stem, plain?, options: [{key:"A", text:"<选项原文>"}, …] } })]
    DSH 执行该工具 → 聊天里渲染真卡片（教学环节 / 选择题）
 
@@ -177,11 +177,13 @@ QUIZ_PROXY_CARDS=learn ./start.sh     # 启用 learn_card 真卡片
 
 payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）：
 
-- **question**：`{chapter, unit, unitNo, unitTotal, questionNo, questionTotal, stem, plain?,
-  options:[{key:"A", text}, …]}`；`unitNo/questionNo` 来自 engine `next` 的 `position`
-  （`unitIndex/questionIndex`），`stem` 是题干原文，`options` 不带 A/B/C/D 前缀。
+- **question**：`{code, chapter, unit, unitNo, unitTotal, questionNo, questionTotal, stem, plain?,
+  options:[{key:"A", text}, …]}`；`code` = 引擎题号（`question.id`，即 `state.issued_qid`），
+  客户端在卡片首行渲染（空则不出空行）；`unitNo/questionNo` 来自 engine `next` 的
+  `position`（`unitIndex/questionIndex`），`stem` 是题干原文，`options` 不带 A/B/C/D 前缀。
 - **knowledge**：`我不懂 / 讲讲 / 解释一下` → engine `explain` 的 card 对象原样透传
-  （客户端认 `oneLiner` / `definition.code` / `sections[].items` 等别名）。`sections[]`
+  （`id` 原样保留，客户端在卡片首行渲染「知识卡 <id>」；另认 `oneLiner` /
+  `definition.code` / `sections[].items` 等别名）。`sections[]`
   **按引擎顺序全部渲染**：`list` 全部 items、`paragraph` 的 `text`、`table` 的
   `columns`/`rows`（与课程海报渲染器同形）；标题 / 一句话 / `definition.code` /
   `source` 位置不变，长卡片换行 + 聊天滚动，不静默截断。
