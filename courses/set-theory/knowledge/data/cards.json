@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 15,
+  "version": 16,
   "updated": "2026-11-30",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -1185,12 +1185,17 @@
       "id": "int-as-quotient",
       "kicker": "卷 II · II.1 整数",
       "title": "整数 · Int = Quot intRel",
-      "oneLiner": "整数用一个自然数对的等价类表示：`(a,b)` 读作 `a−b`，`intRel` 规定什么时候两个代表元表示同一个整数。",
+      "oneLiner": "`Int` 就是商 `Quot intRel`：把 `ℕ × ℕ` 按「差相等」粘成整数。`intRel (a,b) (c,d)` 的结论是 `a + d = b + c`，`intOfNat n` 是代表元 `(n,0)` 的等价类。",
       "definition": {
         "lang": "lean",
         "code": "def intRel (a b : Prod Nat Nat) : Prop :=\n  Nat.add (Prod.fst Nat Nat a) (Prod.snd Nat Nat b) =\n  Nat.add (Prod.fst Nat Nat b) (Prod.snd Nat Nat a)\n\ndef Int : Type := @Quot.{1} (Prod Nat Nat) intRel\n\ndef intOfNat (n : Nat) : Int :=\n  @Quot.mk.{1} (Prod Nat Nat) intRel (@prod_mk Nat Nat n Nat.zero)"
       },
       "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "代表元写成序对 `(a,b)`，读作 `a − b`。两个代表元 `(a,b)` 与 `(c,d)` 表示同一个整数，当且仅当交叉和相等：`a + d = b + c`。这正是 `intRel` 的结论。"
+        },
         {
           "heading": "人话拆解",
           "kind": "table",
@@ -1215,6 +1220,15 @@
               "`(n,0)` 的等价类",
               "`intOfNat 2 = mk (3,1)`"
             ]
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`intRel_refl p` 的结论是 `intRel p p`：展开后两边是同一个自然数，`Eq.refl` 就够。",
+            "`intRel_swap a b h` 的结论是 `intRel b a`：把 `a + d = b + c` 的左右交换。",
+            "`Quot.sound h` 的结论是 `mk a = mk b`：代表元相关就在商里相等。"
           ]
         },
         {
@@ -1243,12 +1257,17 @@
       "id": "quot-lift-well-defined",
       "kicker": "卷 II · II.1 商",
       "title": "良定义性 · Quot.lift",
-      "oneLiner": "想从代表元函数得到商上的函数，必须先证明相关的代表元给出同一个值；这条义务就是良定义性。",
+      "oneLiner": "`Quot.lift f h` 是商上的函数：只要良定义性义务 `h : ∀ a b, r a b → f a = f b` 给出，它就把代表元函数 `f` 下降到商上。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`。",
       "definition": {
         "lang": "lean",
         "code": "theorem demo_quot_lift_iota (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)"
       },
       "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "商类型把代表元按关系 `r` 粘在一起。想从代表元函数 `f : α → β` 得到商上的函数，必须先证明相关的代表元给出同一个值：`∀ a b, r a b → f a = f b`。交出这条义务，`Quot.lift f h` 才是函数。"
+        },
         {
           "heading": "三件套对照",
           "kind": "table",
@@ -1279,7 +1298,7 @@
           "heading": "边界",
           "kind": "list",
           "items": [
-            "良定义性义务不成立时，下降结果不是函数：同一商元素会给出两个值。",
+            "良定义性不成立时，下降结果不是函数：同一个商元素会给出两个值。",
             "`Quot.ind` 只能证 `Prop`；要构造数据得用 `Quot.lift`。",
             "本课程没有 `Quot.exact`，不能用商内相等反推代表元关系。"
           ]
@@ -1288,9 +1307,8 @@
           "heading": "同名引理速查（良定义题常要）",
           "kind": "list",
           "items": [
-            "`rel_subst_right α r a b c h : r a b → r a c`（`h : b = c`）：相关性对右端点替换稳定。",
-            "`add_assoc` 与 `add_comm`：整数加法的良定义性证明里用它们在代表元上重排。",
-            "没有 `Quot.exact` 时，按相等作商的单射性要用 `Quot.lift` 缩回再搬运。"
+            "`rel_subst_right α r a b c h` 的结论是 `r a b → r a c`，条件是 `h : b = c`：相关性对右端点替换稳定。",
+            "没有 `Quot.exact` 时，按相等作商的单射性要用 `Quot.lift` 缩回，再沿等式搬运（`quot_mk_injective`）。"
           ]
         }
       ],
@@ -1316,12 +1334,17 @@
       "id": "int-rep-formulas",
       "kicker": "卷 II · II.1 代表元运算",
       "title": "整数运算 · addRep / negRep / subRep",
-      "oneLiner": "整数加法、取负、减法先在代表元对上写成公式，这些公式都是定义性相等。",
+      "oneLiner": "`addRep` 的结论是 `addRep (a,b) (c,d) = (a+c, b+d)`。`negRep` 的结论是 `negRep (a,b) = (b,a)`。`subRep` 的结论是 `subRep (a,b) (c,d) = (a+d, b+c)`。",
       "definition": {
         "lang": "lean",
         "code": "def addRep (a b : Prod Nat Nat) : Prod Nat Nat :=\n  @prod_mk Nat Nat\n    (Nat.add (Prod.fst Nat Nat a) (Prod.fst Nat Nat b))\n    (Nat.add (Prod.snd Nat Nat a) (Prod.snd Nat Nat b))\n\ndef negRep (p : Prod Nat Nat) : Prod Nat Nat :=\n  @prod_mk Nat Nat (Prod.snd Nat Nat p) (Prod.fst Nat Nat p)\n\ndef subRep (a b : Prod Nat Nat) : Prod Nat Nat :=\n  addRep a (negRep b)"
       },
       "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "三条公式都写在代表元对上：加法逐分量相加，取负交换两个分量，减法等于加负。它们都只算代表元，还没有落到 `Int` 上。"
+        },
         {
           "heading": "三条代表元公式",
           "kind": "table",
@@ -1346,6 +1369,15 @@
               "`subRep (a,b) (c,d) = (a+d, b+c)`",
               "`(a-b)-(c-d)`"
             ]
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`addRep_mk` 的结论是 `addRep (a,b) (c,d) = (a+c, b+d)`，`Eq.refl` 就证。",
+            "`negRep_mk` 与 `subRep_mk` 同理：展开后两边是同一个 `prod_mk`。",
+            "向下走到商之前，必须先证这些公式对 `intRel` 相容（`addRep_wd`）。"
           ]
         },
         {
@@ -1894,12 +1926,17 @@
       "id": "nat-add-lemmas",
       "kicker": "卷 II · II.1 ℕ 算术",
       "title": "ℕ 加法引理：zero_add / add_zero / add_assoc / add_comm / add_rotate",
-      "oneLiner": "零律两条方向不同；结合律负责括号，交换律负责换位，旋转律负责重排三段加法。",
+      "oneLiner": "`add` 对第二个参数递归：`add a 0 = a` 与 `add a (succ b) = succ (add a b)` 是定义性相等（`add_zero`、`add_succ`）。`zero_add b` 的结论是 `0 + b = b`，`add_comm a b` 的结论是 `a + b = b + a`。`add_assoc` 管括号，`add_rotate a b c` 的结论是 `a + (b + c) = b + (a + c)`。",
       "definition": {
         "lang": "lean",
         "code": "theorem zero_add (b : Nat) : add Nat.zero b = b\n\ntheorem add_zero (a : Nat) : add a Nat.zero = a\n\ntheorem add_assoc (a b c : Nat) : add (add a b) c = add a (add b c)\n\ntheorem add_comm (a b : Nat) : add a b = add b a\n\ntheorem add_rotate (a b c : Nat) : add a (add b c) = add b (add a c)\n\ntheorem succ_add (a b : Nat) : add (Nat.succ a) b = Nat.succ (add a b)\n\ntheorem add_succ (a b : Nat) : add a (Nat.succ b) = Nat.succ (add a b)\n\ntheorem mul_distrib (a b c : Nat) : mul a (add b c) = add (mul a b) (mul a c)\n\ntheorem zero_mul (b : Nat) : mul Nat.zero b = Nat.zero"
       },
       "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`add` 从 `Nat.rec` 自建，递归发生在第二个参数上。由此直接得到两条定义性相等：`add a 0 = a` 与 `add a (succ b) = succ (add a b)`。其余加法律不是定义性的，要用归纳证。"
+        },
         {
           "heading": "零律有两条方向",
           "kind": "list",
@@ -1948,12 +1985,17 @@
       "id": "nat-mul-lemmas",
       "kicker": "卷 II · II.1 ℕ 算术",
       "title": "ℕ 乘法引理：mul_zero / zero_mul / mul_distrib / add_rotate",
-      "oneLiner": "`mul a 0` 归约成 0；`zero_mul` 说 `0 · b = 0`；分配律把乘法拆成加法。",
+      "oneLiner": "`mul` 对第二个参数递归：`mul a 0 = 0` 与 `mul a (succ b) = a + mul a b` 是定义性相等（`mul_zero`、`mul_succ`）。`zero_mul b` 的结论是 `0 · b = 0`，`mul_distrib a b c` 的结论是 `a·(b+c) = a·b + a·c`。",
       "definition": {
         "lang": "lean",
         "code": "theorem mul_zero (a : Nat) : mul a Nat.zero = Nat.zero\n\ntheorem zero_mul (b : Nat) : mul Nat.zero b = Nat.zero\n\ntheorem mul_distrib (a b c : Nat) : mul a (add b c) = add (mul a b) (mul a c)\n\ntheorem add_rotate (a b c : Nat) : add a (add b c) = add b (add a c)\n\ntheorem add_comm (a b : Nat) : add a b = add b a\n\ntheorem add_zero (a : Nat) : add a Nat.zero = a\n\ntheorem zero_add (b : Nat) : add Nat.zero b = b"
       },
       "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`mul` 与 `add` 一样从 `Nat.rec` 自建，递归在第二个参数上。两条递归律是定义性相等：`mul a 0 = 0`（`mul_zero`）与 `mul a (succ b) = a + mul a b`（`mul_succ`）。其余乘法律要用归纳。"
+        },
         {
           "heading": "零乘的两条方向",
           "kind": "list",
@@ -1997,34 +2039,33 @@
       "id": "nat-order-lemmas",
       "kicker": "卷 II · II.1 ℕ 序",
       "title": "ℕ 序 · LeNat 的构造子与引理",
-      "oneLiner": "`LeNat` 只有两个构造子 `le_refl` 与 `le_succ`；`leNat_trans` 是用它们证的定理。",
+      "oneLiner": "`LeNat` 是 ℕ 上的归纳序，只有 `le_refl n : LeNat n n` 与 `le_succ m n : LeNat m n → LeNat m (succ n)` 两个构造子。`leNat_trans` 的结论是 `LeNat a b → LeNat b c → LeNat a c`，`leNat_add_right` 的结论是 `LeNat a b → LeNat (a+k) (b+k)`。",
       "definition": {
         "lang": "lean",
         "code": "inductive LeNat : Nat → Nat → Prop\n| le_refl (n : Nat) : LeNat n n\n| le_succ (m n : Nat) : LeNat m n → LeNat m (Nat.succ n)\n\ntheorem leNat_trans (a b c : Nat) (h1 : LeNat a b) (h2 : LeNat b c) : LeNat a c"
       },
       "sections": [
         {
-          "heading": "两个构造子",
-          "kind": "list",
-          "items": [
-            "`le_refl n : LeNat n n` 是自反；`le_succ m n h : LeNat m (Nat.succ n)` 往右抬一格。",
-            "构造子只有这两个；`leNat_trans` 是定理，不是第三个构造子。"
-          ]
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`LeNat n m` 读作 `n ≤ m`，它是命题而不是布尔值。两个构造子 `le_refl` 与 `le_succ` 就是序的全部来源。消除证明要用 `LeNat.rec`：它的动机同时收两个指标（`m` 与 `n`）与证明。`match` 只把参数代进动机，指标会留在分支里，所以这条证明不能写 `match`。"
         },
         {
-          "heading": "链怎么读",
+          "heading": "构造子与链",
           "kind": "list",
           "items": [
-            "`0 ≤ 2` 要拆成 `0 ≤ 1` 与 `1 ≤ 2`：前一段是 `le_succ 0 0 (le_refl 0)`。",
-            "后一段是 `le_succ 1 1 (le_refl 1)`；再用 `leNat_trans` 接成 `0 ≤ 2`。"
+            "`le_refl n : LeNat n n` 是自反；`le_succ m n h : LeNat m (Nat.succ n)` 把上界抬一格。",
+            "`0 ≤ 2` 要拆成 `0 ≤ 1` 与 `1 ≤ 2`：前一段是 `le_succ 0 0 (le_refl 0)`，后一段是 `le_succ 1 1 (le_refl 1)`。",
+            "`leNat_trans` 是定理，不是第三个构造子。"
           ]
         },
         {
           "heading": "加法与序的搬运",
           "kind": "list",
           "items": [
-            "`leNat_add_cancel_right` 先把 `LeNat (a+k) (b+k)` 翻成存在式，再用 `add_rotate`（`add a (add b c) = add b (add a c)`）重排。",
-            "最后用加法消去律得到 `b = a+j`，再翻回 `LeNat`。"
+            "`leNat_exists_add m n` 的结论是 `LeNat m n → ∃ k, n = m + k`，把序翻成「存在加数」。",
+            "`leNat_add_cancel_right a b k` 的结论是 `LeNat (a+k) (b+k) → LeNat a b`，证明先用 `add_rotate` 重排再对等式消去。",
+            "`nat_add_cancel_right a b k` 的结论是 `a + k = b + k → a = b`，对 `k` 归纳，用 `Nat.succ.inj` 剥一层。"
           ]
         },
         {
@@ -2054,17 +2095,22 @@
       "id": "int-add-laws",
       "kicker": "卷 II · II.1 整数",
       "title": "整数加法律 · addRep 与群结构",
-      "oneLiner": "商上的加法律先对代表元证：交换律靠两次 `add_comm`，结合律靠两侧 `add_assoc`；零元与负元再交给群结构。",
+      "oneLiner": "整数加法的交换律与结合律先在代表元上证成 `intRel`：`addRep_comm` 的结论是 `intRel (addRep p q) (addRep q p)`，`addRep_assoc` 同理。再用 `Quot.sound` 得到 `Int` 上的 `int_add_comm` 与 `int_add_assoc`。",
       "definition": {
         "lang": "lean",
         "code": "theorem addRep_comm (a b c d : Nat) :\n    intRel (addRep (a, b) (c, d)) (addRep (c, d) (a, b))\n\ntheorem addRep_assoc (a b c d e f : Nat) :\n    intRel (addRep (addRep (a, b) (c, d)) (e, f))\n           (addRep (a, b) (addRep (c, d) (e, f)))\n\ntheorem add_assoc (a b c : Nat) : add (add a b) c = add a (add b c)\n\ntheorem add_comm (a b : Nat) : add a b = add b a"
       },
       "sections": [
         {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "商上的等式只有 `Quot.sound` 一个来源：由 `intRel a b` 得到 `mk a = mk b`。所以加法律分两层证：先在代表元上证相关性 `intRel`，再交给 `Quot.sound`。"
+        },
+        {
           "heading": "先证代表元相关",
           "kind": "list",
           "items": [
-            "`addRep_comm` 的目标是 `intRel`：同一整数的两个代表元给出同一个结果。",
+            "`addRep_comm` 的目标是 `intRel (addRep p q) (addRep q p)`：同一整数的两个代表元给出同一个结果。",
             "证明先改写右边：把 `d + b` 换成 `b + d`，再把 `a + c` 换成 `c + a`，两边就对齐了。",
             "两次改写都用 `add_comm`；`add_assoc` 不参与这一步。"
           ]
@@ -2081,24 +2127,16 @@
           "heading": "怎么落到商上",
           "kind": "list",
           "items": [
-            "商里的等式只能由 `Quot.sound` 得到：把 `addRep_comm` 或 `addRep_assoc` 作为相关性证据交出去。",
+            "`Quot.sound` 的结论是 `mk a = mk b`：把 `addRep_comm` 或 `addRep_assoc` 作为相关性证据交出去。",
             "拿到的就是 `int_add_comm` 与 `int_add_assoc`。"
-          ]
-        },
-        {
-          "heading": "常见错误",
-          "kind": "list",
-          "items": [
-            "只改左边：右边是 `b + d`，改完也对不上。",
-            "在这一步找归纳：两条证明都不需要归纳，只是重排。"
           ]
         },
         {
           "heading": "零元与负元",
           "kind": "list",
           "items": [
-            "零元：`int_add_zero` 由 `Quot.sound` 加 `zero_rep` 得到，零的代表元取 `zero_rep a b`。",
-            "负元：`int_add_neg` 用 `negRep_neg` 的对称，或 `Quot.sound` 加 `add_neg_rep`。",
+            "零元：`int_add_zero` 由 `Quot.sound` 加 `zero_rep` 得到，零的代表元取 `(0,0)`。",
+            "负元：`int_add_neg` 用 `Quot.sound` 加 `add_neg_rep`，负的代表元是交换分量后的 `(b,a)`。",
             "取负下降到商之前要证 `negRep_wd`；`negRep_neg` 只是代表元等式，不需要良定义性。"
           ]
         },
@@ -2107,7 +2145,15 @@
           "kind": "list",
           "items": [
             "`int_sub_add` 不能直接用 `int_add_neg` 收尾：减法要先展开 `subRep`，再换到加负元。",
-            "`add_neg_rep` 的结论是「代表元加上负代表元等于零代表元」这一条等式。"
+            "`subRep_add_rep` 的结论是「代表元先减再加回同一个数，结果仍相关」这一条等式。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "只改左边：右边是 `b + d`，改完也对不上。",
+            "在这一步找归纳：两条证明都不需要归纳，只是重排。"
           ]
         }
       ],
@@ -2127,19 +2173,23 @@
       "id": "int-mul-comm",
       "kicker": "卷 II · II.1 整数",
       "title": "整数乘法交换律 · myMul_comm / mulRep_comm",
-      "oneLiner": "`myMul_comm` 对第二个参数归纳；`mulRep_comm` 在它之外还要用 `add_comm` 交换交叉项。",
+      "oneLiner": "`myMul_comm a b` 的结论是 `myMul a b = myMul b a`，它对第二个参数归纳。`mulRep_comm (a,b) (c,d)` 的结论是 `mulRep (a,b) (c,d) = mulRep (c,d) (a,b)`，逐分量用 `myMul_comm`，交叉项还要 `add_comm` 换位。",
       "definition": {
         "lang": "lean",
         "code": "theorem myMul_comm (a b : Nat) : myMul a b = myMul b a\n\ntheorem succ_mul (a b : Nat) : myMul (Nat.succ a) b = add (myMul a b) b\n\ntheorem zero_mul (b : Nat) : mul Nat.zero b = Nat.zero\n\ntheorem mulRep_comm (a b c d : Nat) :\n    mulRep (a, b) (c, d) = mulRep (c, d) (a, b)\n\ntheorem add_comm (a b : Nat) : add a b = add b a"
       },
       "sections": [
         {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`myMul` 对第二个参数递归，所以交换律也对第二个参数归纳。零情形两边都归约成 0，后继情形把左边展开成 `a + myMul a n`。"
+        },
+        {
           "heading": "交换律归纳在哪",
           "kind": "list",
           "items": [
-            "`myMul` 对第二个参数递归，所以交换律对 `b` 归纳。",
-            "零情形两边都归约成 0；后继情形把左边展开成 `a + myMul a n`。",
-            "再用归纳假设换成 `a + myMul n a`，最后用 `add_comm` 与 `succ_mul` 收口。"
+            "零情形用 `zero_mul` 把两边都变成 0；后继情形把左边展开成 `a + myMul a n`。",
+            "再用归纳假设换成 `a + myMul n a`，接着用 `add_comm` 与 `succ_mul` 收口。"
           ]
         },
         {
@@ -2154,7 +2204,7 @@
           "heading": "零乘的两条",
           "kind": "list",
           "items": [
-            "`zero_mul b : 0 · b = 0` 是 `myMul` 的零情形；`mul_zero a : a · 0 = 0` 是另一条。"
+            "`zero_mul b : 0 · b = 0` 是 `myMul` 的零情形；`myMul_zero a : a · 0 = 0` 是另一条定义性相等。"
           ]
         },
         {
