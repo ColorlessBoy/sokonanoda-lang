@@ -1,0 +1,166 @@
+-- 单元176 完整区间可加性：端点替换引擎
+--
+-- 面积值 `HasIntegral a c f I1` 与 `HasIntegral c b f I2` 要拼成
+-- `HasIntegral a b f (I1+I2)`。单元172–175 已把「沿切点切开再拼」的引擎做到
+-- 了严格切分；差的最后一刀是：任意 `[a,b]` 的分割不一定在 `c` 处有切点，
+-- 切点 `p k` 可能只与 `c` 差一个代表元。
+--
+-- 本单元补齐三件：
+--   · 切点定位：存在一段 `k`，使 `p k ≤ c ≤ p (k+1)`；
+--   · 端点替换：把分割最后一个切点换成与它等价的 `c`，上下界与矩形和原样
+--     搬过去；
+--   · 弱接缝：`p k ~ c` 时切断尾巴，台阶与矩形和照样搬过去。
+-- 三件合起来，就把「任意分割的上下和都被 `I1+I2` 夹住」这项条件补全。
+--
+-- 边界：停在 `ratRep` 层；不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatPart
+import lib.IntegralCatValue
+import lib.IntegralCatLocate
+import lib.IntegralCatReplace
+import lib.IntegralCatTailRel
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.Sum
+import lib.SumSplit
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、切点定位：内点落在哪一段
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：对段数归纳，看第一段 `[p 0, p 1] = [a, p 1]`；`c ≤ p 1` 时取 `k=0`，否则把问题交给后缀 `suffixPart 1 n p` 再让下标加一。
+-- soko:hint 目标形态：`∃ k, k < partCount p ∧ p k ≤ c ≤ p (k+1)`。
+-- soko:hint 关键件：suffixPart_isPartition · ratLeRep_total · ratLeRep_eq_or_lt · add_one_succ。
+theorem u176_exists_segment (a b c : ratRep) (p : Partition)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :
+    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧
+      ratLeRep c (partPoint p (Nat.succ k)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、端点替换：最后一个切点换成等价的点
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`replaceLast c p` 的前 `n` 个切点就是 `p` 的切点，最后一个换成 `c`；接缝那一步用 `c' ~ c` 把严格上升搬过去。
+-- soko:hint 目标形态：`IsPartition a c (replaceLast c p)`。
+-- soko:hint 关键件：replaceLast_point_le · replaceLast_last · ratLtRep_congr_snd。
+theorem u176_replaceLast_partition (a c' c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) :
+    IsPartition a c (replaceLast c p) :=
+  sorry
+
+-- soko:hint 思路：内部段原样；接缝段 `[p n, c]` 落在原段 `[p n, c']` 里（`c ≤ c'` 由 `ratRel` 给），于是原下界仍然垫得住。
+-- soko:hint 目标形态：`LowerStep a c (replaceLast c p) f l`。
+-- soko:hint 关键件：replaceLast_point_le · ratLeRep_trans · ratLeRep_of_ratRel。
+theorem u176_replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) (hl : LowerStep a c' p f l) :
+    LowerStep a c (replaceLast c p) f l :=
+  sorry
+
+-- soko:hint 思路：与下界同形，方向相反。
+-- soko:hint 目标形态：`UpperStep a c (replaceLast c p) f u`。
+-- soko:hint 关键件：replaceLast_point_le · ratLeRep_trans · ratLeRep_of_ratRel。
+theorem u176_replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) (hu : UpperStep a c' p f u) :
+    UpperStep a c (replaceLast c p) f u :=
+  sorry
+
+-- soko:hint 思路：段数相同、内部段宽不变、接缝段宽从 `c'-p n` 换成 `c-p n`（只差代表元）；逐项同余后用 `sumTo_congr_upto` 收成整条和。
+-- soko:hint 目标形态：`ratRel (stepSum (replaceLast c p) l) (stepSum p l)`。
+-- soko:hint 关键件：sumTo_congr_upto · ratSubRep_wd · ratMulRep_wd_left / ratMulRep_wd_snd_gen。
+theorem u176_replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.succ n)
+    (hp : IsPartition a c' p) (hrel : ratRel c' c) :
+    ratRel (stepSum (replaceLast c p) l) (stepSum p l) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、弱接缝：`p k ~ c` 时切断尾巴
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：接缝段 `[c, p(k+1)]` 落在原段 `[p k, p(k+1)]` 里；只需要 `p k ≤ c`（不再要求严格小）。
+-- soko:hint 目标形态：`LowerStep c b (cutTail k m c p) f (fun j => l (k+j))`。
+-- soko:hint 关键件：cutTail_inClosed_zero_rel · leNat_pred · leNat_add_left。
+theorem u176_cutTail_rel_lower (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hl : LowerStep a b p f l) :
+    LowerStep c b (cutTail k m c p) f (fun (j : Nat) => l (Nat.add k j)) :=
+  sorry
+
+-- soko:hint 思路：与下界同形，方向相反。
+-- soko:hint 目标形态：`UpperStep c b (cutTail k m c p) f (fun j => u (k+j))`。
+-- soko:hint 关键件：cutTail_inClosed_zero_rel · leNat_pred · leNat_add_left。
+theorem u176_cutTail_rel_upper (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hu : UpperStep a b p f u) :
+    UpperStep c b (cutTail k m c p) f (fun (j : Nat) => u (Nat.add k j)) :=
+  sorry
+
+-- soko:hint 思路：接缝那一项的宽从 `p(k+1)-p k` 换成 `p(k+1)-c`（只差代表元），其余项原样；逐项同余后收成整条和。
+-- soko:hint 目标形态：`ratRel (stepSum (cutTail k m c p) (l∘(+k))) (sumTo (fun j => stepTerm p l (k+j)) (m+1))`。
+-- soko:hint 关键件：sumTo_congr_upto · segLen_cutTail_zero · segLen_cutTail_succ · succ_add。
+theorem u176_cutTail_rel_stepSum (a b c : ratRep) (p : Partition) (k m : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.add k (Nat.succ m))
+    (hrel : ratRel (partPoint p k) c) :
+    ratRel (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))
+      (sumTo (fun (j : Nat) => stepTerm p l (Nat.add k j)) (Nat.succ m)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、完整区间可加性
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：任意 `[a,b]` 的分割先定位 `c` 所在段；严格在段内用 `cutHead`/`cutTail` 拆，只差代表元用 `replaceLast`/`cutTail_rel` 拆；两块的下和分别被 `I1`、`I2` 压住，拼起来就压住原来的下和。上界同形，可积性用 `integrable_cat`。
+-- soko:hint 目标形态：`HasIntegral a b f (I1+I2)`。
+-- soko:hint 关键件：exists_segment · cutStepSum · replaceLast_stepSum · cutTail_stepSum_rel · sumTo_shift · hasIntegral_lower / hasIntegral_upper · integrable_cat。
+theorem u176_hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep)
+    (I1 I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    HasIntegral a b f (ratAddRep I1 I2) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、可算读数：常值曲线
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两块常值曲线的面积值分别是 `k(c-a)` 与 `k(b-c)`；把它们喂给完整可加性，得到 `[a,b]` 上的一个面积值。
+-- soko:hint 目标形态：`HasIntegral a b (fun _ => k) (k(c-a) + k(b-c))`。
+-- soko:hint 关键件：hasIntegral_cat · hasIntegral_const。
+theorem demo_u176_cat_const (a b c k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    HasIntegral a b (fun (_ : ratRep) => k)
+      (ratAddRep (ratMulRep k (ratSubRep c a))
+        (ratMulRep k (ratSubRep b c))) :=
+  sorry
+
+-- soko:hint 思路：同一个函数在 `[a,b]` 上的面积值至多一个；把上一条与 `hasIntegral_const a b k` 放在一起比，得到两条读数相等。
+-- soko:hint 目标形态：`ratRel (k(c-a) + k(b-c)) (k(b-a))`。
+-- soko:hint 关键件：hasIntegral_unique · hasIntegral_const · ratLtRep_trans。
+theorem demo_u176_cat_const_read (a b c k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    ratRel
+      (ratAddRep (ratMulRep k (ratSubRep c a))
+        (ratMulRep k (ratSubRep b c)))
+      (ratMulRep k (ratSubRep b a)) :=
+  sorry

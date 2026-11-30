@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:37746dbc021b982c9ee5f31aa9558909cb892746224a54ed849e071e50885f2d",
+  "source_fingerprint": "sha256:f88de103f1995b8cda7c676e6edcd48965ca902595c0998ae17302e08c6653fc",
   "counts": {
-    "units": 175,
-    "units_with_exercises": 175,
-    "exercises": 1046,
-    "hints": 3081,
-    "solutions": 1046,
-    "prompt": 787
+    "units": 177,
+    "units_with_exercises": 177,
+    "exercises": 1063,
+    "hints": 3132,
+    "solutions": 1063,
+    "prompt": 797
   },
   "units": [
     {
@@ -1937,6 +1937,28 @@
       "file": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda",
       "exercises": 5,
       "hints": 15
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": 176,
+      "title": "单元176 完整区间可加性：端点替换引擎",
+      "title_en": "Unit 176 — Full Interval Additivity: The Endpoint-Replacement Engine",
+      "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+      "exercises": 11,
+      "hints": 33
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": 177,
+      "title": "单元177 面积函数的连续性",
+      "title_en": "Unit 177 — Continuity of the Area Function",
+      "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+      "exercises": 6,
+      "hints": 18
     }
   ],
   "exercises": [
@@ -50666,6 +50688,1064 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/III.9/unit175-capstone-area-function-solution.sokonanoda",
         "line": 66
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_exists_segment",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_exists_segment",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元176 完整区间可加性：端点替换引擎",
+      "prompt": "单元176 完整区间可加性：端点替换引擎\n\n面积值 `HasIntegral a c f I1` 与 `HasIntegral c b f I2` 要拼成 `HasIntegral a b f (I1+I2)`。单元172–175 已把「沿切点切开再拼」的引擎做到 了严格切分；差的最后一刀是：任意 `[a,b]` 的分割不一定在 `c` 处有切点， 切点 `p k` 可能只与 `c` 差一个代表元。\n\n本单元补齐三件： · 切点定位：存在一段 `k`，使 `p k ≤ c ≤ p (k+1)`； · 端点替换：把分割最后一个切点换成与它等价的 `c`，上下界与矩形和原样 搬过去； · 弱接缝：`p k ~ c` 时切断尾巴，台阶与矩形和照样搬过去。 三件合起来，就把「任意分割的上下和都被 `I1+I2` 夹住」这项条件补全。\n\n边界：停在 `ratRep` 层；不新增公理，也不碰 kernel/front。\n\n一、切点定位：内点落在哪一段",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对段数归纳，看第一段 `[p 0, p 1] = [a, p 1]`；`c ≤ p 1` 时取 `k=0`，否则把问题交给后缀 `suffixPart 1 n p` 再让下标加一。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ k, k < partCount p ∧ p k ≤ c ≤ p (k+1)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "suffixPart_isPartition · ratLeRep_total · ratLeRep_eq_or_lt · add_one_succ。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_exists_segment (a b c : ratRep) (p : Partition)\n    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :\n    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧\n      ratLeRep (partPoint p k) c ∧\n      ratLeRep c (partPoint p (Nat.succ k)) :=\n  sorry",
+      "solution": "theorem u176_exists_segment (a b c : ratRep) (p : Partition)\n    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :\n    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧\n      ratLeRep (partPoint p k) c ∧\n      ratLeRep c (partPoint p (Nat.succ k)) :=\n  exists_segment a b c p hp hac hcb",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 43
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_replaceLast_partition",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_replaceLast_partition",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、端点替换：最后一个切点换成等价的点",
+      "prompt": "二、端点替换：最后一个切点换成等价的点",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`replaceLast c p` 的前 `n` 个切点就是 `p` 的切点，最后一个换成 `c`；接缝那一步用 `c' ~ c` 把严格上升搬过去。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`IsPartition a c (replaceLast c p)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "replaceLast_point_le · replaceLast_last · ratLtRep_congr_snd。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_replaceLast_partition (a c' c : ratRep) (p : Partition) (n : Nat)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) :\n    IsPartition a c (replaceLast c p) :=\n  sorry",
+      "solution": "theorem u176_replaceLast_partition (a c' c : ratRep) (p : Partition) (n : Nat)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) :\n    IsPartition a c (replaceLast c p) :=\n  replaceLast_isPartition a c' c p n hn hp hrel",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 57
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 37
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_replaceLast_lowerStep",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_replaceLast_lowerStep",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u176_replaceLast_lowerStep",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "内部段原样；接缝段 `[p n, c]` 落在原段 `[p n, c']` 里（`c ≤ c'` 由 `ratRel` 给），于是原下界仍然垫得住。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`LowerStep a c (replaceLast c p) f l`。"
+        },
+        {
+          "label": "关键件",
+          "body": "replaceLast_point_le · ratLeRep_trans · ratLeRep_of_ratRel。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)\n    (f : ratRep → ratRep) (l : Nat → ratRep)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) (hl : LowerStep a c' p f l) :\n    LowerStep a c (replaceLast c p) f l :=\n  sorry",
+      "solution": "theorem u176_replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)\n    (f : ratRep → ratRep) (l : Nat → ratRep)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) (hl : LowerStep a c' p f l) :\n    LowerStep a c (replaceLast c p) f l :=\n  replaceLast_lowerStep a c' c p n f l hn hp hrel hl",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 66
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 44
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_replaceLast_upperStep",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_replaceLast_upperStep",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u176_replaceLast_upperStep",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "与下界同形，方向相反。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`UpperStep a c (replaceLast c p) f u`。"
+        },
+        {
+          "label": "关键件",
+          "body": "replaceLast_point_le · ratLeRep_trans · ratLeRep_of_ratRel。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)\n    (f : ratRep → ratRep) (u : Nat → ratRep)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) (hu : UpperStep a c' p f u) :\n    UpperStep a c (replaceLast c p) f u :=\n  sorry",
+      "solution": "theorem u176_replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)\n    (f : ratRep → ratRep) (u : Nat → ratRep)\n    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)\n    (hrel : ratRel c' c) (hu : UpperStep a c' p f u) :\n    UpperStep a c (replaceLast c p) f u :=\n  replaceLast_upperStep a c' c p n f u hn hp hrel hu",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 76
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 52
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_replaceLast_stepSum",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_replaceLast_stepSum",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u176_replaceLast_stepSum",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "段数相同、内部段宽不变、接缝段宽从 `c'-p n` 换成 `c-p n`（只差代表元）；逐项同余后用 `sumTo_congr_upto` 收成整条和。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`ratRel (stepSum (replaceLast c p) l) (stepSum p l)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "sumTo_congr_upto · ratSubRep_wd · ratMulRep_wd_left / ratMulRep_wd_snd_gen。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)\n    (l : Nat → ratRep) (hn : partCount p = Nat.succ n)\n    (hp : IsPartition a c' p) (hrel : ratRel c' c) :\n    ratRel (stepSum (replaceLast c p) l) (stepSum p l) :=\n  sorry",
+      "solution": "theorem u176_replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)\n    (l : Nat → ratRep) (hn : partCount p = Nat.succ n)\n    (hp : IsPartition a c' p) (hrel : ratRel c' c) :\n    ratRel (stepSum (replaceLast c p) l) (stepSum p l) :=\n  replaceLast_stepSum a c' c p n l hn hp hrel",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 86
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 60
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_cutTail_rel_lower",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_cutTail_rel_lower",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "三、弱接缝：`p k ~ c` 时切断尾巴",
+      "prompt": "三、弱接缝：`p k ~ c` 时切断尾巴",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "接缝段 `[c, p(k+1)]` 落在原段 `[p k, p(k+1)]` 里；只需要 `p k ≤ c`（不再要求严格小）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`LowerStep c b (cutTail k m c p) f (fun j => l (k+j))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cutTail_inClosed_zero_rel · leNat_pred · leNat_add_left。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_cutTail_rel_lower (a b c : ratRep) (p : Partition) (k m : Nat)\n    (f : ratRep → ratRep) (l : Nat → ratRep) (hp : IsPartition a b p)\n    (hn : partCount p = Nat.add (Nat.succ k) m)\n    (hle : ratLeRep (partPoint p k) c)\n    (hk : LeNat (Nat.succ k) (partCount p))\n    (hl : LowerStep a b p f l) :\n    LowerStep c b (cutTail k m c p) f (fun (j : Nat) => l (Nat.add k j)) :=\n  sorry",
+      "solution": "theorem u176_cutTail_rel_lower (a b c : ratRep) (p : Partition) (k m : Nat)\n    (f : ratRep → ratRep) (l : Nat → ratRep) (hp : IsPartition a b p)\n    (hn : partCount p = Nat.add (Nat.succ k) m)\n    (hle : ratLeRep (partPoint p k) c)\n    (hk : LeNat (Nat.succ k) (partCount p))\n    (hl : LowerStep a b p f l) :\n    LowerStep c b (cutTail k m c p) f (fun (j : Nat) => l (Nat.add k j)) :=\n  cutTail_lowerStep_rel a b c p k m f l hp hn hle hk hl",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 99
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 67
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_cutTail_rel_upper",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_cutTail_rel_upper",
+      "anonymous": false,
+      "exercise_no": 7,
+      "title": "u176_cutTail_rel_upper",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "与下界同形，方向相反。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`UpperStep c b (cutTail k m c p) f (fun j => u (k+j))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cutTail_inClosed_zero_rel · leNat_pred · leNat_add_left。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_cutTail_rel_upper (a b c : ratRep) (p : Partition) (k m : Nat)\n    (f : ratRep → ratRep) (u : Nat → ratRep) (hp : IsPartition a b p)\n    (hn : partCount p = Nat.add (Nat.succ k) m)\n    (hle : ratLeRep (partPoint p k) c)\n    (hk : LeNat (Nat.succ k) (partCount p))\n    (hu : UpperStep a b p f u) :\n    UpperStep c b (cutTail k m c p) f (fun (j : Nat) => u (Nat.add k j)) :=\n  sorry",
+      "solution": "theorem u176_cutTail_rel_upper (a b c : ratRep) (p : Partition) (k m : Nat)\n    (f : ratRep → ratRep) (u : Nat → ratRep) (hp : IsPartition a b p)\n    (hn : partCount p = Nat.add (Nat.succ k) m)\n    (hle : ratLeRep (partPoint p k) c)\n    (hk : LeNat (Nat.succ k) (partCount p))\n    (hu : UpperStep a b p f u) :\n    UpperStep c b (cutTail k m c p) f (fun (j : Nat) => u (Nat.add k j)) :=\n  cutTail_upperStep_rel a b c p k m f u hp hn hle hk hu",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 111
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 77
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_cutTail_rel_stepSum",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_cutTail_rel_stepSum",
+      "anonymous": false,
+      "exercise_no": 8,
+      "title": "u176_cutTail_rel_stepSum",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "接缝那一项的宽从 `p(k+1)-p k` 换成 `p(k+1)-c`（只差代表元），其余项原样；逐项同余后收成整条和。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`ratRel (stepSum (cutTail k m c p) (l∘(+k))) (sumTo (fun j => stepTerm p l (k+j)) (m+1))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "sumTo_congr_upto · segLen_cutTail_zero · segLen_cutTail_succ · succ_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_cutTail_rel_stepSum (a b c : ratRep) (p : Partition) (k m : Nat)\n    (l : Nat → ratRep) (hn : partCount p = Nat.add k (Nat.succ m))\n    (hrel : ratRel (partPoint p k) c) :\n    ratRel (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))\n      (sumTo (fun (j : Nat) => stepTerm p l (Nat.add k j)) (Nat.succ m)) :=\n  sorry",
+      "solution": "theorem u176_cutTail_rel_stepSum (a b c : ratRep) (p : Partition) (k m : Nat)\n    (l : Nat → ratRep) (hn : partCount p = Nat.add k (Nat.succ m))\n    (hrel : ratRel (partPoint p k) c) :\n    ratRel (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))\n      (sumTo (fun (j : Nat) => stepTerm p l (Nat.add k j)) (Nat.succ m)) :=\n  cutTail_stepSum_rel a b c p k m l hn hrel",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 123
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 87
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/u176_hasIntegral_cat",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "u176_hasIntegral_cat",
+      "anonymous": false,
+      "exercise_no": 9,
+      "title": "四、完整区间可加性",
+      "prompt": "四、完整区间可加性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "任意 `[a,b]` 的分割先定位 `c` 所在段；严格在段内用 `cutHead`/`cutTail` 拆，只差代表元用 `replaceLast`/`cutTail_rel` 拆；两块的下和分别被 `I1`、`I2` 压住，拼起来就压住原来的下和。上界同形，可积性用 `integrable_cat`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`HasIntegral a b f (I1+I2)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "exists_segment · cutStepSum · replaceLast_stepSum · cutTail_stepSum_rel · sumTo_shift · hasIntegral_lower / hasIntegral_upper · integrable_cat。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem u176_hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep)\n    (I1 I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :\n    HasIntegral a b f (ratAddRep I1 I2) :=\n  sorry",
+      "solution": "theorem u176_hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep)\n    (I1 I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :\n    HasIntegral a b f (ratAddRep I1 I2) :=\n  hasIntegral_cat a b c f I1 I2 hac hcb h1 h2",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 137
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 95
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/demo_u176_cat_const",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "demo_u176_cat_const",
+      "anonymous": false,
+      "exercise_no": 10,
+      "title": "五、可算读数：常值曲线",
+      "prompt": "五、可算读数：常值曲线",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两块常值曲线的面积值分别是 `k(c-a)` 与 `k(b-c)`；把它们喂给完整可加性，得到 `[a,b]` 上的一个面积值。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`HasIntegral a b (fun _ => k) (k(c-a) + k(b-c))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "hasIntegral_cat · hasIntegral_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem demo_u176_cat_const (a b c k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    HasIntegral a b (fun (_ : ratRep) => k)\n      (ratAddRep (ratMulRep k (ratSubRep c a))\n        (ratMulRep k (ratSubRep b c))) :=\n  sorry",
+      "solution": "theorem demo_u176_cat_const (a b c k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    HasIntegral a b (fun (_ : ratRep) => k)\n      (ratAddRep (ratMulRep k (ratSubRep c a))\n        (ratMulRep k (ratSubRep b c))) :=\n  hasIntegral_cat a b c (fun (_ : ratRep) => k)\n    (ratMulRep k (ratSubRep c a)) (ratMulRep k (ratSubRep b c))\n    hac hcb (hasIntegral_const a c k hac) (hasIntegral_const c b k hcb)",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 150
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 102
+      }
+    },
+    {
+      "id": "analysis/III.9/unit176-cat-full/demo_u176_cat_const_read",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元176 完整区间可加性：端点替换引擎",
+      "unit_index": 176,
+      "kind": "theorem",
+      "name": "demo_u176_cat_const_read",
+      "anonymous": false,
+      "exercise_no": 11,
+      "title": "demo_u176_cat_const_read",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "同一个函数在 `[a,b]` 上的面积值至多一个；把上一条与 `hasIntegral_const a b k` 放在一起比，得到两条读数相等。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`ratRel (k(c-a) + k(b-c)) (k(b-a))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "hasIntegral_unique · hasIntegral_const · ratLtRep_trans。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatLocate",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralCatTailRel",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.Sum",
+        "import lib.SumSplit"
+      ],
+      "template": "theorem demo_u176_cat_const_read (a b c k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    ratRel\n      (ratAddRep (ratMulRep k (ratSubRep c a))\n        (ratMulRep k (ratSubRep b c)))\n      (ratMulRep k (ratSubRep b a)) :=\n  sorry",
+      "solution": "theorem demo_u176_cat_const_read (a b c k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    ratRel\n      (ratAddRep (ratMulRep k (ratSubRep c a))\n        (ratMulRep k (ratSubRep b c)))\n      (ratMulRep k (ratSubRep b a)) :=\n  hasIntegral_unique a b (fun (_ : ratRep) => k)\n    (ratAddRep (ratMulRep k (ratSubRep c a))\n      (ratMulRep k (ratSubRep b c)))\n    (ratMulRep k (ratSubRep b a))\n    (demo_u176_cat_const a b c k hac hcb)\n    (hasIntegral_const a b k (ratLtRep_trans a c b hac hcb))",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda",
+        "line": 160
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit176-cat-full-solution.sokonanoda",
+        "line": 112
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/u177_exists_small_mul",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "u177_exists_small_mul",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元173 证明了面积函数 `F x = ∫a..x f` 在区间内部可导；本单元证明它首先 是**连续**的。做法不靠导数：把任意 `[c,x]` 上的积分夹在两条常数台阶之间， 差界只有 `eps·|x-c|` 量级；再补一件小事——`",
+      "prompt": "单元173 证明了面积函数 `F x = ∫a..x f` 在区间内部可导；本单元证明它首先 是**连续**的。做法不靠导数：把任意 `[c,x]` 上的积分夹在两条常数台阶之间， 差界只有 `eps·|x-c|` 量级；再补一件小事——`x` 与 `c` 只差一个代表元时， 面积值也必须相同（把最后一个切点换掉）。\n\n四件： · 任意小的正数：给定非负 `M` 与正 `eps`，存在正 `delta` 使 `M·delta < eps`； · `close x c delta` 沿区间搬到中间点； · 端点只差代表元时面积值不变（候选值版本）； · 主定理：一致连续曲线的面积函数连续。\n\n边界：停在 `ratRep` 层；不新增公理，也不碰 kernel/front。\n\n一、任意小的正数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "阿基米德性质给出自然数超过 `2M`，于是 `M` 小于它的后继；把 `eps/2` 除以这个后继再做乘法，`M` 乘上去就落在 `eps` 以下。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ delta, 0 < delta ∧ M·delta < eps`（`0 ≤ M`、`0 < eps`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "exists_nat_gt_double · ratDiv_mul · ratLtRep_mul_pos_right · ratLtRep_half_self。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem u177_exists_small_mul (M eps : ratRep) (hM : ratLeRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep M delta) eps :=\n  sorry",
+      "solution": "theorem u177_exists_small_mul (M eps : ratRep) (hM : ratLeRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep M delta) eps :=\n  exists_small_mul M eps hM heps",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 54
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 39
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/u177_close_between_right",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "u177_close_between_right",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、`close` 沿区间搬运",
+      "prompt": "二、`close` 沿区间搬运",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`t` 落在 `[c,x]` 里时 `t-c ≤ x-c < delta`，于是 `c ≤ t` 且 `t < c+delta`，用 `close_of_le_lt` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`close t c delta`。"
+        },
+        {
+          "label": "关键件",
+          "body": "close_right_dist · ratLeRep_add_right · ratLtRep_of_le_lt · ratLtRep_of_sub_lt。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem u177_close_between_right (x c delta t : ratRep) (h : close x c delta)\n    (hct : ratLeRep c t) (htx : ratLeRep t x) :\n    close t c delta :=\n  sorry",
+      "solution": "theorem u177_close_between_right (x c delta t : ratRep) (h : close x c delta)\n    (hct : ratLeRep c t) (htx : ratLeRep t x) :\n    close t c delta :=\n  close_between_right x c delta t h hct htx",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 67
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 46
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/u177_close_between_left",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "u177_close_between_left",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u177_close_between_left",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`t` 落在 `[x,c]` 里时 `c-t ≤ c-x < delta`；先证 `close c t delta`，再用 `close` 的对称性翻回来。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`close t c delta`。"
+        },
+        {
+          "label": "关键件",
+          "body": "close_left_dist · ratLeRep_neg_gen · ratLtRep_of_sub_lt · close_symm。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem u177_close_between_left (x c delta t : ratRep) (h : close x c delta)\n    (hxt : ratLeRep x t) (htc : ratLeRep t c) :\n    close t c delta :=\n  sorry",
+      "solution": "theorem u177_close_between_left (x c delta t : ratRep) (h : close x c delta)\n    (hxt : ratLeRep x t) (htc : ratLeRep t c) :\n    close t c delta :=\n  close_between_left x c delta t h hxt htc",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 75
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 52
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/u177_area_value_right_representative",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "u177_area_value_right_representative",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、端点只差代表元：面积值不变",
+      "prompt": "三、端点只差代表元：面积值不变",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "任意一个 `[a,c]` 的上下和，把最后一个切点换成与 `c` 等价的 `c'` 就搬到 `[a,c']` 上，数值只差代表元；于是 `I` 仍是 `[a,c]` 的候选值。"
+        },
+        {
+          "label": "目标形态",
+          "body": "（对 `[a,c]` 的每个下和 `L` 有 `L ≤ I`）∧（对每个上和 `U` 有 `I ≤ U`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "replaceLast_isPartition · replaceLast_lowerStep / replaceLast_upperStep · replaceLast_stepSum · hasIntegral_lower / hasIntegral_upper。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem u177_area_value_right_representative (a c' c : ratRep)\n    (f : ratRep → ratRep) (I : ratRep) (hac : ratLtRep a c)\n    (hrel : ratRel c' c) (h : HasIntegral a c' f I) :\n    (∀ (p : Partition) (L : ratRep), IsPartition a c p →\n      LowerSum a c p f L → ratLeRep L I) ∧\n    (∀ (p : Partition) (U : ratRep), IsPartition a c p →\n      UpperSum a c p f U → ratLeRep I U) :=\n  sorry",
+      "solution": "theorem u177_area_value_right_representative (a c' c : ratRep)\n    (f : ratRep → ratRep) (I : ratRep) (hac : ratLtRep a c)\n    (hrel : ratRel c' c) (h : HasIntegral a c' f I) :\n    (∀ (p : Partition) (L : ratRep), IsPartition a c p →\n      LowerSum a c p f L → ratLeRep L I) ∧\n    (∀ (p : Partition) (U : ratRep), IsPartition a c p →\n      UpperSum a c p f U → ratLeRep I U) :=\n  area_value_right_representative a c' c f I hac hrel h",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 87
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 58
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/u177_integral_continuous",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "u177_integral_continuous",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "四、主定理：面积函数连续",
+      "prompt": "四、主定理：面积函数连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给 `eps` 后取一致连续半径 `deltaU`；用两块常数台阶 `f c ± eta` 把 `[c,x]` 上的面积差压到 `(B+eta)·|x-c|` 以内（`B` 是 `|f c|` 的上界）；再把 `delta` 取得比 `min(deltaU, eps/(B+eta), b-c, c-a)` 还小。`x` 与 `c` 只差代表元时用上一条换成候选值再比。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`ContinuousAt F c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "area_diff_bound_right / area_diff_bound_left · close_between_right / close_between_left · exists_small_mul · area_value_right_representative · hasIntegral_unique · ratAbsRel_lt_of_bounds。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem u177_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (huc : UniformlyContinuous f)\n    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b →\n      HasIntegral a x f (F x)) :\n    ContinuousAt F c :=\n  sorry",
+      "solution": "theorem u177_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (huc : UniformlyContinuous f)\n    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b →\n      HasIntegral a x f (F x)) :\n    ContinuousAt F c :=\n  integral_continuous a c b f F hac hcb huc hF",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 103
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 68
+      }
+    },
+    {
+      "id": "analysis/III.9/unit177-area-continuity/demo_u177_const",
+      "course": "analysis",
+      "chapter": "III.9",
+      "chapter_title": "综合、读证明、小项目",
+      "unit": "单元177 面积函数的连续性",
+      "unit_index": 177,
+      "kind": "theorem",
+      "name": "demo_u177_const",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "五、可算读数：常值曲线的面积函数",
+      "prompt": "五、可算读数：常值曲线的面积函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常值曲线的面积函数就是 `k·(x-a)`，它一致连续、每个 `[a,x]` 上的面积值是 `k·(x-a)`；把这两条喂给主定理。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`ContinuousAt (fun x => k·(x-a)) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "integral_continuous · hasIntegral_const · uniformlyContinuous_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatOrder",
+        "import lib.RatAbs",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.MaxOn",
+        "import lib.Monotone",
+        "import lib.RealEq",
+        "import lib.LimAtAlgebra",
+        "import lib.RatClose",
+        "import lib.RatCloseTrans",
+        "import lib.RatRing",
+        "import lib.RatGroup",
+        "import lib.RatSub",
+        "import lib.Integral",
+        "import lib.IntegralCat",
+        "import lib.IntegralCatPart",
+        "import lib.IntegralCatValue",
+        "import lib.IntegralCatReplace",
+        "import lib.IntegralRect",
+        "import lib.IntegralStep",
+        "import lib.IntegralSum",
+        "import lib.IntegralValue",
+        "import lib.IntegralMesh",
+        "import lib.IntegralStrip",
+        "import lib.IntegralContinuous",
+        "import lib.IntegralFTC",
+        "import lib.IntegralAreaCont",
+        "import lib.Uniform",
+        "import lib.Cont"
+      ],
+      "template": "theorem demo_u177_const (a c b k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    ContinuousAt (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) c :=\n  sorry",
+      "solution": "theorem demo_u177_const (a c b k : ratRep) (hac : ratLtRep a c)\n    (hcb : ratLtRep c b) :\n    ContinuousAt (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) c :=\n  integral_continuous a c b (fun (_ : ratRep) => k)\n    (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) hac hcb\n    (uniformlyContinuous_const k)\n    (fun (x : ratRep) (_hax : ratLtRep a x) (hxb : ratLtRep x b) =>\n      hasIntegral_const a x k _hax)",
+      "source": {
+        "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
+        "line": 118
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
+        "line": 77
       }
     }
   ]

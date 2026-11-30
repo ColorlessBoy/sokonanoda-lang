@@ -1,0 +1,400 @@
+-- 课程库：端点替换引擎（把分割的最后一个切点换成只差代表元的新点）
+--
+-- 区间可加性里有一类「切点只差代表元」的情形：`p` 是 `[a,c']` 的合格分割，
+-- 而真正要用的右端点是 `c`（`c' ~ c`）。这时不必重新造分割：把最后一个切点
+-- 换成 `c`，段数不变、前 n 个切点不变，上下界与矩形和都原样搬过去。
+--
+-- 已证：
+--   · `replaceLast` —— 最后一个切点换成 `c` 的分割；
+--   · `replaceLast_point_le` / `replaceLast_last` —— 前 n 个切点不变、最后是 c；
+--   · `replaceLast_isPartition` —— 仍是合格分割（接缝那一步用 `c' ~ c`）；
+--   · `replaceLast_lowerStep` / `replaceLast_upperStep` —— 台阶逐段搬运；
+--   · `replaceLast_stepSum` —— 矩形和等价。
+--
+-- 边界：函数取 `ratRep → ratRep`，停在有理代表元层；不新增公理。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatRing
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatValue
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+
+-- ─────────────────────────────────────────────────────────────
+-- 最后一个切点换成 c
+-- ─────────────────────────────────────────────────────────────
+
+-- 段数仍是 `partCount p`：前 `partCount p` 个切点照抄，接缝之后（下标
+-- `partCount p` 起）一律放 `c`。因为只改最后一个切点，`catFun` 的左半就是
+-- `partPoint p`，右半是常值 `c`。
+def replaceLast (c : ratRep) (p : Partition) : Partition :=
+  @prod_mk Nat (Nat → ratRep) (partCount p)
+    (catFun (partCount p) (partPoint p) (fun (_ : Nat) => c))
+
+-- 前 n 个切点不变：下标 `i` 落在左半（`succ i ≤ partCount p`）时取值就是
+-- `partPoint p i`。`hn` 把 `partCount p` 搬到 `succ n` 以便用前提 `hi`。
+theorem replaceLast_point_le (n : Nat) (c : ratRep) (p : Partition) (i : Nat)
+    (hn : partCount p = Nat.succ n) (hi : LeNat (Nat.succ i) (Nat.succ n)) :
+    partPoint (replaceLast c p) i = partPoint p i :=
+  catFun_left (partPoint p) (fun (_ : Nat) => c) (partCount p) i
+    (@Eq.subst.{1} Nat (fun (z : Nat) => LeNat (Nat.succ i) z)
+      (Nat.succ n) (partCount p) (@Eq.symm.{1} Nat (partCount p) (Nat.succ n) hn) hi)
+
+-- 最后一个切点是 c：下标 `succ n` 正是 `partCount p`，接缝处的值是常值 `c`。
+theorem replaceLast_last (n : Nat) (c : ratRep) (p : Partition)
+    (hn : partCount p = Nat.succ n) :
+    partPoint (replaceLast c p) (Nat.succ n) = c :=
+  @Eq.subst.{1} Nat
+    (fun (z : Nat) => partPoint (replaceLast c p) z = c)
+    (Nat.add (partCount p) Nat.zero) (Nat.succ n)
+    (@Eq.trans.{1} Nat
+      (Nat.add (partCount p) Nat.zero)
+      (Nat.add (Nat.succ n) Nat.zero)
+      (Nat.succ n)
+      (congrArg (fun (z : Nat) => Nat.add z Nat.zero) hn)
+      (add_zero (Nat.succ n)))
+    (catFun_at (partPoint p) (fun (_ : Nat) => c) (partCount p) Nat.zero)
+
+-- ─────────────────────────────────────────────────────────────
+-- 段数与前提的换算
+-- ─────────────────────────────────────────────────────────────
+
+-- 段数不变：`replaceLast` 的 `partCount` 与 `p` 的相同（定义性相等）。
+theorem replaceLast_count (c : ratRep) (p : Partition) :
+    partCount (replaceLast c p) = partCount p :=
+  @Eq.refl.{1} Nat (partCount (replaceLast c p))
+
+-- 段数写成 `succ n`。
+theorem replaceLast_count_succ (n : Nat) (c : ratRep) (p : Partition)
+    (hn : partCount p = Nat.succ n) :
+    partCount (replaceLast c p) = Nat.succ n :=
+  @Eq.trans.{1} Nat
+    (partCount (replaceLast c p)) (partCount p) (Nat.succ n)
+    (replaceLast_count c p) hn
+
+-- `replaceLast` 上的「第 i 段存在」搬回 `succ n`。
+theorem leNat_succ_of_replaceLast (n i : Nat) (c : ratRep) (p : Partition)
+    (hn : partCount p = Nat.succ n)
+    (hi : LeNat (Nat.succ i) (partCount (replaceLast c p))) :
+    LeNat (Nat.succ i) (Nat.succ n) :=
+  @Eq.subst.{1} Nat (fun (z : Nat) => LeNat (Nat.succ i) z)
+    (partCount (replaceLast c p)) (Nat.succ n)
+    (replaceLast_count_succ n c p hn) hi
+
+-- `n ≤ partCount p`。
+theorem leNat_partCount_succ (n : Nat) (p : Partition)
+    (hn : partCount p = Nat.succ n) : LeNat n (partCount p) :=
+  @Eq.subst.{1} Nat (fun (z : Nat) => LeNat n z)
+    (Nat.succ n) (partCount p) (@Eq.symm.{1} Nat (partCount p) (Nat.succ n) hn)
+    (leNat_succ_self n)
+
+-- `succ n ≤ partCount p`：接缝那一段存在。
+theorem leNat_succ_partCount (n : Nat) (p : Partition)
+    (hn : partCount p = Nat.succ n) : LeNat (Nat.succ n) (partCount p) :=
+  @Eq.subst.{1} Nat (fun (z : Nat) => LeNat (Nat.succ n) z)
+    (Nat.succ n) (partCount p) (@Eq.symm.{1} Nat (partCount p) (Nat.succ n) hn)
+    (le_refl (Nat.succ n))
+
+-- 最后一个切点在原分割里就是 `c'`。
+theorem partPoint_succ_last (a c' : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) :
+    partPoint p (Nat.succ n) = c' :=
+  @Eq.subst.{1} Nat (fun (z : Nat) => partPoint p z = c')
+    (partCount p) (Nat.succ n) hn (isPartition_right a c' p hp)
+
+-- 原分割最后一个切点与 c 只差代表元：先落到 c'，再用 `c' ~ c`。
+theorem ratRel_succ_last (a c' c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) (hrel : ratRel c' c) :
+    ratRel (partPoint p (Nat.succ n)) c :=
+  ratRel_trans_gen (partPoint p (Nat.succ n)) c' c
+    (ratRel_of_eq (partPoint p (Nat.succ n)) c'
+      (partPoint_succ_last a c' p n hn hp))
+    hrel
+
+-- ─────────────────────────────────────────────────────────────
+-- 闭区间的搬运
+-- ─────────────────────────────────────────────────────────────
+
+-- 内部第 i 段（`i+1 ≤ n`）在新旧分割里是同一段。
+theorem replaceLast_inClosed_lt (c : ratRep) (p : Partition) (n i : Nat)
+    (hn : partCount p = Nat.succ n) (hsucc : LeNat (Nat.succ i) n) (x : ratRep)
+    (hx : InClosed (partPoint (replaceLast c p) i)
+      (partPoint (replaceLast c p) (Nat.succ i)) x) :
+    InClosed (partPoint p i) (partPoint p (Nat.succ i)) x :=
+  And.intro
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep z x)
+      (partPoint (replaceLast c p) i) (partPoint p i)
+      (replaceLast_point_le n c p i hn
+        (leNat_trans (Nat.succ i) n (Nat.succ n) hsucc (leNat_succ_self n)))
+      (And.left hx))
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep x z)
+      (partPoint (replaceLast c p) (Nat.succ i)) (partPoint p (Nat.succ i))
+      (replaceLast_point_le n c p (Nat.succ i) hn
+        (leNat_succ_succ (Nat.succ i) n hsucc))
+      (And.right hx))
+
+-- 接缝段 `[p n, c]` 落在原来的 `[p n, p (succ n)] = [p n, c']` 里：右端用
+-- `c' ~ c` 换过去。
+theorem replaceLast_inClosed_last (a c' c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) (hrel : ratRel c' c)
+    (x : ratRep)
+    (hx : InClosed (partPoint (replaceLast c p) n)
+      (partPoint (replaceLast c p) (Nat.succ n)) x) :
+    InClosed (partPoint p n) (partPoint p (Nat.succ n)) x :=
+  And.intro
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep z x)
+      (partPoint (replaceLast c p) n) (partPoint p n)
+      (replaceLast_point_le n c p n hn (le_refl (Nat.succ n)))
+      (And.left hx))
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep x z)
+      c' (partPoint p (Nat.succ n))
+      (@Eq.symm.{1} ratRep (partPoint p (Nat.succ n)) c'
+        (partPoint_succ_last a c' p n hn hp))
+      (ratLeRep_trans x c c'
+        (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep x z)
+          (partPoint (replaceLast c p) (Nat.succ n)) c
+          (replaceLast_last n c p hn) (And.right hx))
+        (ratLeRep_of_ratRel c c' (ratRel_symm c' c hrel))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 段宽的读数
+-- ─────────────────────────────────────────────────────────────
+
+-- 内部第 i 段的宽不变。
+theorem segLen_replaceLast_lt (c : ratRep) (p : Partition) (n i : Nat)
+    (hn : partCount p = Nat.succ n) (hsucc : LeNat (Nat.succ i) n) :
+    ratRel (segLen (replaceLast c p) i) (segLen p i) :=
+  ratRel_of_eq (segLen (replaceLast c p) i) (segLen p i)
+    (ratSubRep_congr_eq
+      (partPoint (replaceLast c p) (Nat.succ i))
+      (partPoint p (Nat.succ i))
+      (partPoint (replaceLast c p) i)
+      (partPoint p i)
+      (replaceLast_point_le n c p (Nat.succ i) hn
+        (leNat_succ_succ (Nat.succ i) n hsucc))
+      (replaceLast_point_le n c p i hn
+        (leNat_trans (Nat.succ i) n (Nat.succ n) hsucc (leNat_succ_self n))))
+
+-- 接缝段的宽是 `c - p n`。
+theorem segLen_replaceLast_last (c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) :
+    ratRel (segLen (replaceLast c p) n) (ratSubRep c (partPoint p n)) :=
+  ratRel_of_eq (segLen (replaceLast c p) n) (ratSubRep c (partPoint p n))
+    (ratSubRep_congr_eq
+      (partPoint (replaceLast c p) (Nat.succ n)) c
+      (partPoint (replaceLast c p) n) (partPoint p n)
+      (replaceLast_last n c p hn)
+      (replaceLast_point_le n c p n hn (le_refl (Nat.succ n))))
+
+-- 原分割接缝段的宽是 `c' - p n`。
+theorem segLen_last_eq (a c' : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) :
+    ratRel (segLen p n) (ratSubRep c' (partPoint p n)) :=
+  ratRel_of_eq (segLen p n) (ratSubRep c' (partPoint p n))
+    (ratSubRep_congr_eq
+      (partPoint p (Nat.succ n)) c'
+      (partPoint p n) (partPoint p n)
+      (partPoint_succ_last a c' p n hn hp)
+      (@Eq.refl.{1} ratRep (partPoint p n)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 仍是合格分割
+-- ─────────────────────────────────────────────────────────────
+
+-- 仍是合格分割：左端照抄，右端是 c（`c' ~ c` 只在这里用），上升条件分
+-- 「内部一段」与「接缝」两支。
+theorem replaceLast_isPartition (a c' c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) (hrel : ratRel c' c) :
+    IsPartition a c (replaceLast c p) :=
+  And.intro
+    (@Eq.trans.{1} ratRep
+      (partPoint (replaceLast c p) Nat.zero)
+      (partPoint p Nat.zero)
+      a
+      (replaceLast_point_le n c p Nat.zero hn
+        (leNat_succ_succ Nat.zero n (leNat_zero_le n)))
+      (isPartition_left a c' p hp))
+    (And.intro
+      (@Eq.subst.{1} Nat
+        (fun (z : Nat) => partPoint (replaceLast c p) z = c)
+        (Nat.succ n) (partCount (replaceLast c p))
+        (@Eq.symm.{1} Nat (partCount (replaceLast c p)) (Nat.succ n)
+          (replaceLast_count_succ n c p hn))
+        (replaceLast_last n c p hn))
+      (fun (i : Nat) (hi : LeNat (Nat.succ i) (partCount (replaceLast c p))) =>
+        Or.elim
+          (fun (heq : i = n) =>
+            @Eq.subst.{1} Nat
+              (fun (z : Nat) =>
+                ratLtRep (partPoint (replaceLast c p) z)
+                  (partPoint (replaceLast c p) (Nat.succ z)))
+              n i (@Eq.symm.{1} Nat i n heq)
+              (ratLtRep_congr_eq
+                (partPoint p n) (partPoint (replaceLast c p) n)
+                c (partPoint (replaceLast c p) (Nat.succ n))
+                (@Eq.symm.{1} ratRep (partPoint (replaceLast c p) n)
+                  (partPoint p n)
+                  (replaceLast_point_le n c p n hn (le_refl (Nat.succ n))))
+                (@Eq.symm.{1} ratRep (partPoint (replaceLast c p) (Nat.succ n))
+                  c (replaceLast_last n c p hn))
+                (ratLtRep_congr_snd
+                  (partPoint p n) (partPoint p (Nat.succ n)) c
+                  (isPartition_step a c' p hp n (leNat_succ_partCount n p hn))
+                  (ratRel_succ_last a c' c p n hn hp hrel))))
+          (fun (hsucc : LeNat (Nat.succ i) n) =>
+            ratLtRep_congr_eq
+              (partPoint p i) (partPoint (replaceLast c p) i)
+              (partPoint p (Nat.succ i)) (partPoint (replaceLast c p) (Nat.succ i))
+              (@Eq.symm.{1} ratRep (partPoint (replaceLast c p) i) (partPoint p i)
+                (replaceLast_point_le n c p i hn
+                  (leNat_trans (Nat.succ i) n (Nat.succ n) hsucc
+                    (leNat_succ_self n))))
+              (@Eq.symm.{1} ratRep (partPoint (replaceLast c p) (Nat.succ i))
+                (partPoint p (Nat.succ i))
+                (replaceLast_point_le n c p (Nat.succ i) hn
+                  (leNat_succ_succ (Nat.succ i) n hsucc)))
+              (isPartition_step a c' p hp i
+                (leNat_trans (Nat.succ i) n (partCount p) hsucc
+                  (leNat_partCount_succ n p hn))))
+          (leNat_eq_or_succ i n
+            (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 台阶逐段搬运
+-- ─────────────────────────────────────────────────────────────
+
+-- 下界逐段搬运：内部段原样，接缝段 `[p n, c]` 落在原段 `[p n, c']` 里，
+-- 再用 `c' ~ c` 把上端换成 c。
+theorem replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) (hrel : ratRel c' c)
+    (hl : LowerStep a c' p f l) :
+    LowerStep a c (replaceLast c p) f l :=
+  fun (i : Nat) (hi : LeNat (Nat.succ i) (partCount (replaceLast c p)))
+      (x : ratRep)
+      (hx : InClosed (partPoint (replaceLast c p) i)
+        (partPoint (replaceLast c p) (Nat.succ i)) x) =>
+    Or.elim
+      (fun (heq : i = n) =>
+        @Eq.subst.{1} Nat
+          (fun (z : Nat) => ratLeRep (l z) (f x))
+          n i (@Eq.symm.{1} Nat i n heq)
+          (hl n (leNat_succ_partCount n p hn) x
+            (replaceLast_inClosed_last a c' c p n hn hp hrel x
+              (@Eq.subst.{1} Nat
+                (fun (z : Nat) => InClosed (partPoint (replaceLast c p) z)
+                  (partPoint (replaceLast c p) (Nat.succ z)) x)
+                i n heq hx))))
+      (fun (hsucc : LeNat (Nat.succ i) n) =>
+        hl i (leNat_trans (Nat.succ i) n (partCount p) hsucc
+            (leNat_partCount_succ n p hn))
+          x (replaceLast_inClosed_lt c p n i hn hsucc x hx))
+      (leNat_eq_or_succ i n
+        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
+
+-- 上界同形。
+theorem replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p) (hrel : ratRel c' c)
+    (hu : UpperStep a c' p f u) :
+    UpperStep a c (replaceLast c p) f u :=
+  fun (i : Nat) (hi : LeNat (Nat.succ i) (partCount (replaceLast c p)))
+      (x : ratRep)
+      (hx : InClosed (partPoint (replaceLast c p) i)
+        (partPoint (replaceLast c p) (Nat.succ i)) x) =>
+    Or.elim
+      (fun (heq : i = n) =>
+        @Eq.subst.{1} Nat
+          (fun (z : Nat) => ratLeRep (f x) (u z))
+          n i (@Eq.symm.{1} Nat i n heq)
+          (hu n (leNat_succ_partCount n p hn) x
+            (replaceLast_inClosed_last a c' c p n hn hp hrel x
+              (@Eq.subst.{1} Nat
+                (fun (z : Nat) => InClosed (partPoint (replaceLast c p) z)
+                  (partPoint (replaceLast c p) (Nat.succ z)) x)
+                i n heq hx))))
+      (fun (hsucc : LeNat (Nat.succ i) n) =>
+        hu i (leNat_trans (Nat.succ i) n (partCount p) hsucc
+            (leNat_partCount_succ n p hn))
+          x (replaceLast_inClosed_lt c p n i hn hsucc x hx))
+      (leNat_eq_or_succ i n
+        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 矩形和等价
+-- ─────────────────────────────────────────────────────────────
+
+-- 矩形和等价：段数相同，内部段宽不变，接缝段宽从 `c' - p n` 换成 `c - p n`，
+-- 逐项同余后用 `sumTo_congr_upto` 收成整条和。
+theorem replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) :
+    ratRel (stepSum (replaceLast c p) l) (stepSum p l) :=
+  ratRel_trans_gen
+    (stepSum (replaceLast c p) l)
+    (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen (replaceLast c p) i))
+      (Nat.succ n))
+    (stepSum p l)
+    (ratRel_of_eq
+      (stepSum (replaceLast c p) l)
+      (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen (replaceLast c p) i))
+        (Nat.succ n))
+      (congrArg
+        (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen (replaceLast c p) i)))
+        (replaceLast_count_succ n c p hn)))
+    (ratRel_trans_gen
+      (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen (replaceLast c p) i))
+        (Nat.succ n))
+      (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i)) (Nat.succ n))
+      (stepSum p l)
+      (sumTo_congr_upto
+        (fun (i : Nat) => ratMulRep (l i) (segLen (replaceLast c p) i))
+        (fun (i : Nat) => ratMulRep (l i) (segLen p i))
+        (Nat.succ n)
+        (fun (k : Nat) (hk : LeNat (Nat.succ k) (Nat.succ n)) =>
+          Or.elim
+            (fun (heq : k = n) =>
+              @Eq.subst.{1} Nat
+                (fun (z : Nat) =>
+                  ratRel (ratMulRep (l z) (segLen (replaceLast c p) z))
+                    (ratMulRep (l z) (segLen p z)))
+                n k (@Eq.symm.{1} Nat k n heq)
+                (ratMulRep_wd_snd_gen (l n)
+                  (segLen (replaceLast c p) n) (segLen p n)
+                  (ratRel_trans_gen
+                    (segLen (replaceLast c p) n)
+                    (ratSubRep c (partPoint p n))
+                    (segLen p n)
+                    (segLen_replaceLast_last c p n hn)
+                    (ratRel_trans_gen
+                      (ratSubRep c (partPoint p n))
+                      (ratSubRep c' (partPoint p n))
+                      (segLen p n)
+                      (ratSubRep_wd c c' (partPoint p n) (partPoint p n)
+                        (ratRel_symm c' c hrel)
+                        (ratRel_refl (partPoint p n)))
+                      (ratRel_symm (segLen p n)
+                        (ratSubRep c' (partPoint p n))
+                        (segLen_last_eq a c' p n hn hp))))))
+            (fun (hsucc : LeNat (Nat.succ k) n) =>
+              ratMulRep_wd_snd_gen (l k)
+                (segLen (replaceLast c p) k) (segLen p k)
+                (segLen_replaceLast_lt c p n k hn hsucc))
+            (leNat_eq_or_succ k n (leNat_pred k n hk))))
+      (ratRel_of_eq
+        (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i)) (Nat.succ n))
+        (stepSum p l)
+        (@Eq.symm.{1} ratRep
+          (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i)) (partCount p))
+          (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i)) (Nat.succ n))
+          (congrArg
+            (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i))) hn))))
