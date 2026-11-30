@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 18,
+  "version": 19,
   "updated": "2026-11-30",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1966,7 +1966,7 @@
     {
       "chapter": "I.12",
       "unit": "㉝ 幂集代数与特征函数",
-      "goal": "学完这一单元，你能够处理：幂集代数；特征函数对应。",
+      "goal": "学完这一单元，你能够处理：用 `Set.mem_powerset_iff` 在 `A ∈ 𝒫 B` 与 `A ⊆ B` 之间来回；用 `Set.ext` 证 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B`，并证一半的 `(𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)`；用广义并的成员刻画证 `⋃₀ (𝒫 A) = A`；展开 `charSet` 的成员刻画（`mem_charSet`）、逐点相等（`charSet_eq_of_eq`）与单调性（`charSet_mono`）。",
       "knowledgePoints": [
         {
           "id": "kp.i12.powerset",
@@ -1979,7 +1979,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "幂集对交完全交换，对并只换一半。特征函数把这套代数翻译成逐点的真假运算。",
+      "intuition": "幂集的成员刻画是 `A ∈ 𝒫 B ↔ A ⊆ B`（`Set.mem_powerset_iff`）。处理幂集等式时先把它折成包含关系，再按点展开。`𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两方向都是逐点拆合取（`powerset_inter`）。用 `Set.ext` 收口时要写全论域与两个集合。并只有一半：`(𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)`（`powerset_union_subset`）。反方向为假：举反例要能区分 `Bool` 的两个构造子，本语言证不出来。`⋃₀ (𝒫 A) = A` 的正向用 `Set.mem_sUnion_elim` 拆出见证 `B ⊆ A`，反向用 `A` 自己当见证（`sUnion_powerset`）。特征函数方向只做 `α → Bool` 到 `𝒫 α`：`charSet α f` 就是「`f` 取真值的点」。它的成员刻画是 `x ∈ charSet α f ↔ f x = true`（`mem_charSet`）。逐点相等的两个函数给出同样的集合（`charSet_eq_of_eq`），逐点蕴含给出包含（`charSet_mono`）。反方向要从集合造特征函数，需要对每个点判定成员关系。这需要可判定性，本课不做。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1990,7 +1990,7 @@
     {
       "chapter": "I.12",
       "unit": "㉞ 函数代数：合成与单满射",
-      "goal": "学完这一单元，你能够处理：合成基本律；单射的复合与消去；满射的复合与消去；双射的复合。",
+      "goal": "学完这一单元，你能够处理：展开单射、满射、双射三条定义（`Function.injective_def`、`Function.surjective_def`、`Function.bijective_def`）；本单元写合成律的逐点形态（`comp_apply_apply`、`comp_assoc_apply`、`id_comp_apply`）；证单射、满射、双射沿复合传递（`injective_comp`、`surjective_comp`、`bijective_comp`）；证两条消去律（`injective_of_comp_injective`、`surjective_of_comp_surjective`）并用 `bijective_injective`、`bijective_surjective` 拆双射。",
       "knowledgePoints": [
         {
           "id": "kp.i12.comp",
@@ -2013,7 +2013,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "合成的基本律是结合与单位律。单射、满射、双射各自沿复合传递，反方向还要额外条件。",
+      "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边要用搬运引理 `rel_subst_right`，别用 `congrArg`。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了：见证是函数，本语言的 `∃` 构造不出函数见证（L-06）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2024,7 +2024,7 @@
     {
       "chapter": "I.12",
       "unit": "㉟ 逆函数：左逆、右逆与双边逆",
-      "goal": "学完这一单元，你能够处理：逆函数的合成保持与对称。",
+      "goal": "学完这一单元，你能够处理：展开左逆、右逆与双边逆（`leftInverse_apply`、`inverse_left`、`inverse_right`）；证有左逆 ⇒ 单射（`injective_of_leftInverse`）、有右逆 ⇒ 满射（`surjective_of_rightInverse`）、双边逆 ⇒ 双射（`bijective_of_inverse`）；证逆在合成下保持（`leftInverse_comp`、`rightInverse_comp`）；证左逆与右逆逐点相等（`inverse_unique_apply`），并用 `inverse_swap` 交换双边逆两侧。",
       "knowledgePoints": [
         {
           "id": "kp.i12.inverse",
@@ -2032,7 +2032,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "左逆与右逆其实逐点相等，这一点要用外延性来收口。逆在合成下保持，并且逆的逆就是原来的函数。",
+      "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了：见证是函数，`∃` 构造不出函数见证（L-06）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2043,7 +2043,7 @@
     {
       "chapter": "I.12",
       "unit": "㊹ 两条外延公理的应用",
-      "goal": "学完这一单元，你能够处理：funext 与 propext；逐点序是偏序。",
+      "goal": "学完这一单元，你能够处理：用 `funext_spec` 把逐点相等升成函数相等，用 `propext_spec` 把 `↔` 升成命题相等；把单元㉞㉟ 的逐点结论补成等式（`comp_assoc_eq`、`comp_id_eq`、`id_comp_eq`、`inverse_unique_eq`）；用外延证逐点序是偏序（`pointwiseLe_antisymm`、`pointwiseLe_isPartialOrder`）；从两条公理推出集合外延与关系外延（`set_ext_of_funext`、`rel_ext_of_funext`）。",
       "knowledgePoints": [
         {
           "id": "kp.i12.funext",
@@ -2056,7 +2056,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "`funext` 说函数逐点相等就相等；`propext` 说逻辑等价的两个命题可以互换。两条合起来，才能证逐点序是偏序。",
+      "intuition": "函数外延的取用子是 `funext_spec`：结论是 `(∀ x, f x = g x) → f = g`。非依赖情形把族参数写成常值 `fun _ => β`（`funext_apply`）。命题外延的取用子是 `propext_spec`：结论是 `(a ↔ b) → a = b`（`propext_apply`）。有了这两条，「逐点相等」与「函数相等」之间只差一次外延。合成结合律与恒等律的等式形态由此成立（`comp_assoc_eq`、`comp_id_eq`、`id_comp_eq`）。逐点序的反对称：每个坐标用陪域的反对称得逐点相等，再用外延收成函数相等（`pointwiseLe_antisymm`）。自反与传递逐点给，三条一起打包成 `IsPartialOrder (α → β) (PointwiseLe α β r)`（`pointwiseLe_isPartialOrder`）。单元㉜ 当时把这一条判成「做不到」。那是误报：`funext` 与 `propext` 一直在库里，只是没 import（G-77 已改正）。集合外延：`Set α` 就是 `α → Prop`，先对每个点用命题外延，再用函数外延收成集合相等（`set_ext_of_funext`）。关系外延是同样的两步做两次（`rel_ext_of_funext`）。双边逆唯一也从逐点升级成函数等式（`inverse_unique_eq`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2067,7 +2067,7 @@
     {
       "chapter": "I.12",
       "unit": "51 幂集的格性质",
-      "goal": "学完这一单元，你能够处理：幂集的格性质。",
+      "goal": "学完这一单元，你能够处理：用 `Set.mem_powerset_iff` 两个方向在 `C ∈ 𝒫 A` 与 `C ⊆ A` 之间来回（`mem_powerset_mp`、`mem_powerset_mpr`）；证幂集单调（`powerset_mem_of_subset`）与 `A ∈ 𝒫 A`、`A ∈ 𝒫 univ`；用交的两条取用子（`inter_apply_left`、`inter_apply_right`）与三条包含合成（`subset_inter_left`、`subset_inter_right`、`subset_inter_intro`）。",
       "knowledgePoints": [
         {
           "id": "kp.i12.powerset.lattice",
@@ -2075,7 +2075,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "`𝒫A` 上的包含就是一个偏序，交与并分别是下确界与上确界。处理 `⋂` 取用子时，用成员刻画最省事。",
+      "intuition": "`𝒫 A` 上的格性质都化到成员与包含上：`C ∈ 𝒫 A` 就是 `C ⊆ A`（`Set.mem_powerset_iff`）。于是幂集单调写成 `A ⊆ B → C ∈ 𝒫 A → C ∈ 𝒫 B`（`powerset_mem_of_subset`）。证明分两步：先把 `C ∈ 𝒫 A` 拆成 `C ⊆ A`，再与 `A ⊆ B` 显式复合。子集链要显式复合：`fun x hx => h x (hCA x hx)`，不能一次应用。每个集合都是自己幂集的成员（`powerset_subset_self`），也都落在论域的幂集里（`powerset_univ_mem`）。交的取用子来自 `Set.mem_inter_iff`：`(A ∩ B) x ↔ A x ∧ B x`。所以取左半用 `And.left`（`inter_apply_left`），取右半用 `And.right`（`inter_apply_right`）。含在交里就含在两边（`subset_inter_left`、`subset_inter_right`）；反过来两条包含也能拼回含在交里（`subset_inter_intro`）。三条合起来就是 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两半（见单元㉝）。证明里 λ 绑定注解只放简单变元，写 `A ∩ B` 这种复合项会判红（G-73 第十八例）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2086,7 +2086,7 @@
     {
       "chapter": "I.12",
       "unit": "68 幂集是完备格",
-      "goal": "学完这一单元，你能够处理：幂集完备格。",
+      "goal": "学完这一单元，你能够处理：用 `Set.subset_def` 把包含用在点上（`mem_of_subset`）；证 `∅ ⊆ A`（bottom）与 `A ∈ 𝒫 A`（top）；证 `⋃₀ (𝒫 A) = A` 的两半（`sUnion_powerset_subset`、`subset_sUnion_powerset`）；证 `⋂₀ (𝒫 A) ⊆ A`（`sInter_powerset_subset`）与幂集单调（`powerset_mono`）。",
       "knowledgePoints": [
         {
           "id": "kp.i12.complete",
@@ -2094,7 +2094,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "幂集是完备格：任意族的并与交都落在 `𝒫A` 里。退化情形是 `⋃₀(𝒫A) = A` 与 `⋂₀(𝒫A) ⊆ A`。",
+      "intuition": "完备格的意思是：`𝒫 A` 里的任意族都有并和交，且结果仍落在 `𝒫 A` 里。本课把它拆成可证的点态式：bottom 是 `∅ ⊆ A`（`empty_subset`），top 是 `A ∈ 𝒫 A`（`powerset_self_mem`）。`⋃₀ (𝒫 A) ⊆ A`：拆广义并拿到族成员 `B`，`B ∈ 𝒫 A` 给出 `B ⊆ A`，再把点送进 `A`（`sUnion_powerset_subset`）。反方向 `A ⊆ ⋃₀ (𝒫 A)` 的见证直接取 `A` 自己（`subset_sUnion_powerset`）。两半合起来就是 `⋃₀ (𝒫 A) = A`。`⋂₀ (𝒫 A) ⊆ A`：把「在每个族成员里」用在成员 `A` 自己上（`sInter_powerset_subset`）。`Set.mem_sInter_elim` 的第四位是目标命题 `C`，不是集合，传错会判红。`𝒫`、`⋃`、`⋂` 在本课源文件里没有记法，源文件一律写 `Set.powerset`、`Set.sUnion`、`Set.sInter`。幂集单调：`A ⊆ B` 时 `C ∈ 𝒫 A` 给出 `C ∈ 𝒫 B`（`powerset_mono`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2105,7 +2105,7 @@
     {
       "chapter": "I.12",
       "unit": "70 幂集对交并的分配",
-      "goal": "学完这一单元，你能够处理：幂集代数。",
+      "goal": "学完这一单元，你能够处理：用成员取用子在 `C ∈ 𝒫 A`、`C ⊆ A` 与点成员之间来回（`mem_of_subset`、`mem_inter_intro`、`mem_inter_left`、`mem_inter_right`）；证幂集对交分配 `C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`（`mem_powerset_inter_iff`）；证并只有一半 `C ∈ 𝒫 A ∪ 𝒫 B → C ∈ 𝒫 (A ∪ B)`（`mem_powerset_union_of_mem`）；证幂等（`mem_powerset_inter_self`）与 `C ∈ 𝒫 ∅ ↔ ∀ c, c ∉ C`（`mem_powerset_empty_iff`）。",
       "knowledgePoints": [
         {
           "id": "kp.i12.powerset",
@@ -2113,7 +2113,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "本单元把幂集代数的结论接到主线上：`𝒫` 对交完全交换。对并只有一半成立，反例要能说清。",
+      "intuition": "本单元全部在成员层级做。把 `C ∈ 𝒫 A` 折成 `C ⊆ A`，对每个 `c ∈ C` 用一次取用子，再折回 `C ∈ 𝒫 (A ∩ B)`。于是幂集对交分配：`C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`（`mem_powerset_inter_iff`）。并只有一半：`C ∈ 𝒫 A ∪ 𝒫 B → C ∈ 𝒫 (A ∪ B)`（`mem_powerset_union_of_mem`）。反方向为假：取 `A = {0}`、`B = {1}` 时 `{0,1} ∈ 𝒫 (A ∪ B)` 却不在任何一边。成员层级是教学选择，不是引擎所迫：`⊆` 记法在这一层今天也能用。幂等：`C ∈ 𝒫 A ∩ 𝒫 A ↔ C ∈ 𝒫 A`（`mem_powerset_inter_self`）。幂集里只有空集：`C ∈ 𝒫 ∅ ↔ ∀ c, c ∉ C`（`mem_powerset_empty_iff`）。收尾那条的反方向要用 `False.elim`，并且把目标写全。交的取用子来自 `Set.mem_inter_iff`，取左用 `And.left`、取右用 `And.right`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2124,7 +2124,7 @@
     {
       "chapter": "I.13",
       "unit": "㊱ 关系的代数",
-      "goal": "学完这一单元，你能够处理：关系复合与结合律；逆关系；恒等关系。",
+      "goal": "学完这一单元，你能够处理：用 `Rel.ext` 把关系等式化成逐点证明；证逆的对合 `inv_inv` 与逆反穿过复合 `inv_comp`；证复合的结合律 `comp_assoc`；证复合与逆对逐点蕴含的单调性 `comp_mono_left`、`comp_mono_right`、`inv_mono`；证恒等关系的成员刻画 `idRel_apply` 与两侧单位元 `idRel_comp`、`comp_idRel`。",
       "knowledgePoints": [
         {
           "id": "kp.i13.comp",
@@ -2142,7 +2142,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "复合关系的成员是「存在一个中间点，两边都连上」：`(r • s) a c` 当且仅当存在 b 使 `r a b` 与 `s b c`。复合满足结合律。",
+      "intuition": "复合的成员刻画带一个存在量词：`(r • s) a c` 就是存在中间点 `b`，使 `r a b` 与 `s b c` 同时成立（`Rel.comp_apply`）。逆关系把两个点掉头：`(r ⁻¹) b a` 就是 `r a b`（`Rel.inv_apply`）。关系相等可以写成 `=`，依据是库里的公理 `Rel.ext`：给出两个类型与两条关系，然后逐点证 `↔`。逆的对合 `(r ⁻¹) ⁻¹ = r`（`inv_inv`）逐点就是掉两次头回到原地（`Rel.inv_inv_apply`）。逆穿过复合要把顺序反过来：`(r • s) ⁻¹ = s ⁻¹ • r ⁻¹`（`inv_comp`）。左右两边逐点展开后只差合取两支的顺序，见证取同一个 `b` 即可。结合律 `(r • s) • t = r • (s • t)`（`comp_assoc`）两边都展成「存在两个中间点」。两个方向的差别只在两个 `∃` 的取用与构造顺序不同。嵌套超过两层时，把两个方向分成 `comp_assoc_fwd` 与 `comp_assoc_bwd` 两条辅助定理。单调性的做法是取出左式的见证，把指定的那一支换成更强的假设，然后用同一个点造回 `∃`（`comp_mono_left`、`comp_mono_right`）。逆对逐点蕴含也单调，因为 `⁻¹` 只是把两个点掉头（`inv_mono`）。恒等关系的成员刻画是 `(idRel α) a b ↔ a = b`（`idRel_apply`）。左单位元 `idRel • r = r`（`idRel_comp`）的正方向要沿 `a = a1` 改写第一坐标。改写第一坐标时 `rel_subst_right` 的关系取 `fun u v => r v b`，等式取 `Eq.symm`。右单位元 `r • idRel = r`（`comp_idRel`）改的是第二坐标，可以直接用 `rel_subst_right`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2153,7 +2153,7 @@
     {
       "chapter": "I.13",
       "unit": "㊲ 关系的代数刻画",
-      "goal": "学完这一单元，你能够处理：三性质的代数形态；代数三条件 ⇔ 等价关系。",
+      "goal": "学完这一单元，你能够处理：把自反刻成恒等关系含于关系（`refl_iff_idRel_subset`）；把对称刻成逆关系含于关系（`symm_iff_inv_subset`）；把传递刻成自复合含于关系（`trans_iff_comp_subset`）；用三条取用子 `comp_self_subset_of_trans`、`inv_subset_of_symm`、`idRel_subset_of_refl`；把三个代数条件打包成等价关系（`algebraic_is_equivalence`）并证自复合幂等（`equivalence_comp_idempotent`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.char",
@@ -2166,7 +2166,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "把自反、对称、传递写成代数式。自反对应 `id ⊆ r`，对称对应 `r⁻¹ ⊆ r`，并且传递对应 `r • r ⊆ r`。三个条件合起来正好是等价关系。",
+      "intuition": "自反、对称、传递都展开成逐点的 `∀` 条件，所以它们的代数刻画也写成逐点形态。自反 `Reflexive α r` 就是每个点都有 `r a a`。它等价于恒等关系含于 `r`：`Reflexive α r ↔ ∀ a, (idRel α) a a → r a a`（`refl_iff_idRel_subset`）。正方向在每个点上直接给出 `r a a`，反方向把假设用在 `a = a` 上。对称 `Symmetric α r` 是把每条关系证据掉头，它刻成 `∀ a b, (r ⁻¹) a b → r a b`（`symm_iff_inv_subset`）。注意两个方向里点的顺序要换。传递 `Transitive α r` 是把两点证据合出第三点，它刻成自复合含于 `r`：`Transitive α r ↔ ∀ a c, (r • r) a c → r a c`（`trans_iff_comp_subset`）。正方向先用 `Exists.elim` 取出见证 `b`，再用传递性在 `a`、`b`、`c` 三点上合出 `r a c`。取用子有 `comp_self_subset_of_trans`、`inv_subset_of_symm`、`idRel_subset_of_refl` 三条，分别把三条性质直接用在点与证据上。这些位置不要走 `Iff.mp` 或 `Iff.mpr`：实测那里解不出类型，直接重证一遍更稳。反方向由自反得到 `r` 含于自复合（`subset_comp_self_of_refl`），见证取起点自己。`idRel • r ⊆ r` 这一条要沿 `a = a1` 改写第一坐标（`comp_idRel_subset_of_refl`）。本单元的核心结论用 `isEquivalence_intro` 把三个代数条件打包成 `IsEquivalence α r`（`algebraic_is_equivalence`）。等价关系的自复合两个方向都消化得掉，答案写成逐点形态的合取（`equivalence_comp_idempotent`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2177,7 +2177,7 @@
     {
       "chapter": "I.13",
       "unit": "㊳ 序关系的关系代数视角",
-      "goal": "学完这一单元，你能够处理：偏序的代数条件。",
+      "goal": "学完这一单元，你能够处理：把反对称刻成两个方向给出相等（`antisymm_algebraic`）；把非自反刻成恒等关系那一份被排除（`irrefl_algebraic`）；证非自反加传递推出非对称（`irrefl_trans_imp_asymmetric`）；用偏序的三条取用子 `partialOrder_refl_algebraic`、`partialOrder_antisymm_algebraic`、`partialOrder_trans_algebraic`；把三条代数条件打包成偏序（`algebraic_is_partialOrder`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.order",
@@ -2185,7 +2185,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "用代数式刻画序：反对称是 `r ∩ r⁻¹ ⊆ id`，非自反是 `r ∩ id = ∅`。这些式子把「一条性质」变成「一个包含关系」。",
+      "intuition": "序关系的几条性质也能写成代数式，用到的只有 `idRel`、`⁻¹`、`•` 三样与逐点蕴含。反对称 `Antisymmetric α r` 就是 `∀ a b, r a b → r b a → a = b`，即两个方向同时成立时两个点相等。它的代数形态把 `r b a` 读成 `(r ⁻¹) a b`，把结论读成 `(idRel α) a b`（`antisymm_algebraic`）。非自反 `Irreflexive α r` 就是每个点都不与自己相关：`∀ a, ¬ (r a a)`。它的代数形态把前提写成 `(idRel α) a a`，于是条件变成恒等关系那一份被排除（`irrefl_algebraic`）。非对称 `Asymmetric α r` 比反对称强：两个方向一律不允许同时成立（`asymmetric_iff`）。反对称允许两个方向同时成立时两边相等，非对称连这种情况也不允许。用在一对点上，非对称给出 `r a b → ¬ (r b a)`（`asymmetric_apply`）。把两个点取成同一个，就得到非自反（`asymmetric_imp_irreflexive`）。本单元的核心一步是非自反加传递推出非对称（`irrefl_trans_imp_asymmetric`）。设 `r a b` 与 `r b a`，用传递性在 `a`、`b`、`a` 三点上得到 `r a a`，与非自反冲突。偏序的三条代数条件分别是：恒等关系含于它（`partialOrder_refl_algebraic`）、两个方向给出相等（`partialOrder_antisymm_algebraic`）、自复合含于它（`partialOrder_trans_algebraic`）。反方向用 `isPartialOrder_intro` 把三条打包成 `IsPartialOrder α r`（`algebraic_is_partialOrder`）。严格序由 `strictOf α r` 切掉相等那一份得到，它一定非自反（`demo_strictOf_irreflexive`）；要保持传递，切之前要配反对称（`demo_strictOf_transitive`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2196,7 +2196,7 @@
     {
       "chapter": "I.13",
       "unit": "㊴ 关系的像、原像与等价核",
-      "goal": "学完这一单元，你能够处理：关系像/原像/核；像穿过复合；等价核与单射判定。",
+      "goal": "学完这一单元，你能够处理：展开关系像与原像的成员（`demo_mem_relImg`、`demo_mem_relPre`）；证两者对集合与对关系单调（`relImg_mono`、`relPre_mono`、`relImg_mono_rel`）并处理全集与空集两端（`relImg_univ_mem`、`relImg_empty`）；证像与原像穿过复合（`relImg_comp`、`relPre_comp`）；证恒等关系的像是原集合（`relImg_idRel`）；证函数的核是等价关系（`kernel_is_equivalence`）并判单射（`injective_iff_kernel`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.image",
@@ -2214,7 +2214,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "关系的像 `relImg` 是「从 A 出发能到 B 的点」，原像反过来。核 `kernel` 把「到同一点的入边」收成一个等价关系。",
+      "intuition": "关系的像 `relImg α β r A` 就是「从 `A` 里的点出发能到达的点」：`b ∈ relImg r A ↔ ∃ a, A a ∧ r a b`（`demo_mem_relImg`）。原像反过来，收的是「能一步走到 `B` 里的点」：`a ∈ relPre r B ↔ ∃ b, B b ∧ r a b`（`demo_mem_relPre`）。两者对集合单调：`A ⊆ B` 时 `relImg r A ⊆ relImg r B`（`relImg_mono`），原像同理（`relPre_mono`）。做法是取出 `∃` 的见证，把「在 `A` 里」换成「在 `B` 里」，其余照抄。像还对关系单调，逐点蕴含 `r ⊆ r1` 时 `relImg r A ⊆ relImg r1 A`（`relImg_mono_rel`）。全集与空集这两种边界情形要单独处理：全集上的像就是值域，`b ∈ relImg r univ ↔ ∃ a, r a b`（`relImg_univ_mem`）；空集上的像是空集，`¬ (b ∈ relImg r ∅)`（`relImg_empty`）。本单元的核心结论之一是像穿过复合：`relImg (r • s) A = relImg s (relImg r A)`（`relImg_comp`）。这是集合等式，要用 `Set.ext` 逐点证。两边都是「存在一条两步的路」，只是先取用哪个 `∃` 的顺序不同；嵌套超过两层时，就拆辅助定理。原像对偶且顺序相反：`relPre (r • s) C = relPre r (relPre s C)`（`relPre_comp`）。恒等关系的像是原集合：`relImg (idRel α) A = A`（`relImg_idRel`）。正方向沿 `a = b` 改写点的成员资格，用 `rel_subst_right`。函数的核 `kernel α β f a b` 就是 `f a = f b`（`demo_mem_kernel`）。三条性质分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出，打包成 `IsEquivalence α (kernel f)`（`kernel_is_equivalence`）。单射等价于核退化成恒等关系：`Function.Injective α β f ↔ ∀ a b, kernel f a b → (idRel α) a b`（`injective_iff_kernel`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2225,7 +2225,7 @@
     {
       "chapter": "I.13",
       "unit": "㊵ 传递闭包的代数刻画",
-      "goal": "学完这一单元，你能够处理：闭包的代数刻画。",
+      "goal": "学完这一单元，你能够处理：展开自反与对称闭包（`Rel.reflClosure_apply`、`Rel.symClosure_apply`）；用取用子 `Rel.transClosure_elim` 把 `r⁺ a b` 用在给定的传递 `s ⊇ r` 上；证闭包两端与最小性（`subset_transClosure`、`transClosure_transitive`、`transClosure_least`）及单调（`transClosure_mono`）；证 `r` 传递与闭包不动等价（`trans_iff_transClosure_subset`）并证幂等（`transClosure_idempotent`）；证闭包对复合封闭（`comp_transClosure_subset`、`transClosure_comp_subset`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.closure",
@@ -2233,7 +2233,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "传递闭包有两个端口：它含住原关系，又落在任何含住原关系的传递关系里。它还幂等，并且对复合封闭。",
+      "intuition": "传递闭包 `Rel.transClosure α r a b` 就是：在每个包含 `r` 的传递关系 `s` 里都有 `s a b`。定义是交集式的，不写反复复合；用取用子 `Rel.transClosure_elim` 时，给 `s` 的传递性与 `r ⊆ s`，就返回 `s a b`。反方向造一条闭包成员用 `transClosure_intro`：手里有对所有 `s` 都成立的假设，直接交出去。闭包两端是 `subset_transClosure`（`r a b` 给出 `r⁺ a b`）与 `transClosure_transitive`（`r⁺` 传递）；最小性是 `transClosure_least`（任何传递 `s ⊇ r` 都包含 `r⁺`）。取 `s := r⁺` 时，取用子要的传递性正是 `transClosure_transitive`。证 `transClosure_transitive` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别用取用子换成同一个 `s` 上的 `s a b`、`s b c`。再用 `s` 的传递性得 `s a c`。旗舰 `trans_iff_transClosure_subset` 说：`r` 传递，当且仅当每个 `r⁺ a b` 都能降回 `r a b`。左到右取 `s := r`，含入前提写恒等函数；右到左先由 `r a b` 得到 `r⁺ a b`，再用闭包传递性得到 `r⁺ a c`，最后降回。幂等 `transClosure_idempotent` 用 `Rel.ext` 逐点证两个方向，注意外层最小性的源关系是 `r⁺`。封闭性两条 `comp_transClosure_subset` 与 `transClosure_comp_subset` 都把 `∃` 展开出中间点，再用闭包传递性得到目标。单调 `transClosure_mono` 把含入前提先送到 `r1`、再送到 `r1⁺`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2244,7 +2244,7 @@
     {
       "chapter": "I.13",
       "unit": "㊶ 良基关系（极小元原理）",
-      "goal": "学完这一单元，你能够处理：良基与极小元原理；良基的保持；良基归纳的边界。",
+      "goal": "学完这一单元，你能够处理：展开良基与极小元（`isWellFounded_def`、`hasMin_def`）；把良基取到具体的 `P` 上（`wellFounded_hasMin`）并反方向包装（`isWellFounded_intro`）；证极小反例原理（`wf_minimal_counterexample`）与 `HasMin` 的两条投影（`hasMin_apply`、`hasMin_witness_apply`）；证两个旗舰（`wf_irreflexive`、`wf_and_refl_empty`）；证良基的保持（`wf_of_subrel`、`wf_strictOf`、`wf_empty`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.wf",
@@ -2262,7 +2262,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "良基关系里，每个非空子集都有极小元。这条判定可以沿嵌入保持，但良基归纳要小心边界，不是所有关系都能用。",
+      "intuition": "良基关系就是每个非空子集都有极小元的关系（`IsWellFounded α r`）。展开用的是 `isWellFounded_def`。`HasMin α r P` 的意思是：存在 `m` 在 `P` 里，而且 `P` 里没有点排在 `m` 前面。展开用 `hasMin_def`，其中那一支写作 `¬ (r y m)`。注意这是极小而不是最小，在偏序里不要求唯一。最平凡的例子是空关系，任何点都是它的极小元（`demo_wf_empty_hasMin`）。取用子 `wellFounded_hasMin` 给良基、具体的 `P` 与非空见证，得到 `HasMin α r P`。拿到后再用 `hasMin_elim` 展开成见证与极小性。反方向把每个非空 `P` 都有极小元包装成良基，用 `isWellFounded_intro`。本单元的正题是极小反例原理 `wf_minimal_counterexample`。若 `P` 有反例，就对 `¬ P` 用良基，得到任何更小的点都不是反例的极小反例。再往前一步是本单元的边界。把极小反例变成归纳原理要 `¬¬`-消去，属 G-74，本单元不证。本单元也不用 `Acc` 那套良基递归，只做到极小反例原理。旗舰一 `wf_irreflexive` 说良基关系一定非自反。把良基用在单点族 `fun x => x = a` 上，取到的极小元 `m` 满足 `¬ (r a m)`，再沿 `m = a` 得矛盾。旗舰二 `wf_and_refl_empty` 说良基且自反的关系只能定义在空论域上。非自反给出 `¬ (r a a)`，自反给出 `r a a`。这条同时是 L-07 库缺陷的证明：旧的非严格 `IsWellOrder` 含自反，配极小版 `HasMin` 就只留下空论域。保持三条。子关系保持良基（`wf_of_subrel`）。切掉相等那一份的 `strictOf r` 仍良基（`wf_strictOf`）。空关系良基（`wf_empty`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2273,7 +2273,7 @@
     {
       "chapter": "I.13",
       "unit": "㊺ 关系的单值性与函数的图",
-      "goal": "学完这一单元，你能够处理：单值性与图。",
+      "goal": "学完这一单元，你能够处理：展开单值、全与函数图（`SingleValued`、`TotalRel`、`graph`）；把单值与全用在具体点上（`singleValued_apply`、`totalRel_apply`）；证函数的图单值且全（`graph_singleValued`、`graph_totalRel`）；证单值当且仅当 `r ⁻¹ • r ⊆ idRel`（`singleValued_iff_inv_comp`）与对偶（`inv_singleValued_iff_comp_inv`）；证复合保持单值与全（`singleValued_comp`、`totalRel_comp`）并核对 `graph_comp`。",
       "knowledgePoints": [
         {
           "id": "kp.i13.single",
@@ -2281,7 +2281,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "单值性说的是「每个点最多一个出边」。一个关系是单值的，它的图才像函数；反过来，函数就是单值的关系。",
+      "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换用 `rel_subst_right`，不要用 `congrArg`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2292,7 +2292,7 @@
     {
       "chapter": "I.13",
       "unit": "52 关系的复合：单位律与逐点形态",
-      "goal": "学完这一单元，你能够处理：恒等关系；关系复合与结合律。",
+      "goal": "学完这一单元，你能够处理：把复合展开成中间点或从中间点造出复合（`comp_apply_elim`、`comp_intro`，底层是 `Rel.comp_apply`）；证恒等关系的逐点单位律（`comp_idRel_right`、`idRel_comp_left`）；证复合的逐点单调与单边单调（`comp_mono_apply`、`comp_mono_left`）；把传递性用在复合上（`trans_comp_apply`）；证逆关系的引入与复合的逆（`inv_intro`、`comp_inv_apply`、`inv_comp_apply`）。",
       "knowledgePoints": [
         {
           "id": "kp.i13.id",
@@ -2305,7 +2305,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "本单元把恒等关系与复合接到主线上：`id • r = r = r • id`。逐点看，复合就是「存在中间点」这条公式。",
+      "intuition": "关系复合 `r • s` 的逐点展开是：`(r • s) a c` 等价于存在中间点 `b` 使 `r a b ∧ s b c`（`Rel.comp_apply`）。两个方向分开写成取用子。从两条前提与中间点造复合用 `comp_intro`。把复合成员展开成中间点用 `comp_apply_elim`。恒等关系 `idRel α` 就是让 `a = b` 成立的关系。单位律写成逐点形态，右单位律是 `comp_idRel_right`（`r a b` 给出 `(r • idRel β) a b`）。见证取 `b` 自己，第二条前提是 `Eq.refl` 给的 `b = b`。左单位律 `idRel_comp_left` 见证取 `a` 自己。单调 `comp_mono_apply` 说两个方向的逐点包含给出复合的逐点包含。先用 `comp_apply_elim` 得到中间点。把两条前提分别沿包含走一步。再用 `comp_intro` 得到目标。单边单调 `comp_mono_left` 是右边前提取恒等函数的特例。传递性在复合上的形态是 `trans_comp_apply`：若 `r` 传递，则 `(r • r) a c` 给出 `r a c`。逆关系一侧，`(r ⁻¹) b a` 等价于 `r a b`（`Rel.inv_apply`）。注意点序是先陪域的点、再定义域的点。`inv_intro` 把 `r a b` 变成 `(r ⁻¹) b a`。`comp_inv_apply` 与 `inv_comp_apply` 是 `(r • s) ⁻¹ = s ⁻¹ • r ⁻¹` 的两个逐点方向。展开出中间点后，把两条前提各自换成逆相关。再以 `b` 为新复合的中间点得到 `(s ⁻¹ • (r ⁻¹)) c a`。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
