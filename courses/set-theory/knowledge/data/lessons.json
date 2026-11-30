@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 19,
+  "version": 20,
   "updated": "2026-11-30",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -2316,7 +2316,7 @@
     {
       "chapter": "II.1",
       "unit": "① 整数与商构造",
-      "goal": "学完这一单元，你能够从「差相等」关系构造 ℤ，并把自然数嵌入为 (n,0) 的等价类。",
+      "goal": "学完这一单元，你能够处理：展开 `intRel (a,b) (c,d)` 得到 `a + d = b + c`；用 `intRel_refl` 与 `intRel_swap` 证代表元关系自反、对称；用 `Quot.sound` 把代表元相关变成商里相等（`intOfNat_sound`）；说清 `Int` 是 `Quot intRel`、`intOfNat n` 是 `(n,0)` 的类。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.intrel",
@@ -2334,7 +2334,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "本单元把整数定义成 ℕ×ℕ 按 `intRel` 作商。先用 `intRel` 与 `Quot.sound` 把代表元相等写顺。",
+      "intuition": "整数是 `ℕ × ℕ` 按「差相等」作的商。`intRel (a,b) (c,d)` 展开成 `a + d = b + c`：两边都是交叉和。先证代表元层的自反与对称：`intRel_refl p` 展开后两边是同一个自然数，`Eq.refl` 就够；`intRel_swap a b h` 把 `a + d = b + c` 的左右交换。商里的相等只有一个来源：`Quot.sound` 把 `intRel a b` 变成 `mk a = mk b`。所以 `intOfNat 2` 与 `mk (3,1)` 是同一个整数，因为 `2 + 1 = 3 + 0`。`intOfNat n` 只是 `(n,0)` 的等价类，它直接构造商元素，不需要良定义性。要区分两件事：代表元相关是 `intRel`，商里相等是 `mk` 的相等。",
       "cards": [
         "int-as-quotient"
       ],
@@ -2347,7 +2347,7 @@
     {
       "chapter": "II.1",
       "unit": "② 商类型与良定义性（复习）",
-      "goal": "学完这一单元，你能够用 Quot.sound、Quot.lift、Quot.ind 在商上做证明与定义，并说出没有 Quot.exact 的边界。",
+      "goal": "学完这一单元，你能够处理：用 `Quot.sound` 把 `r a b` 变成 `mk a = mk b`；用 `Quot.lift f h` 从代表元定义商上的函数，并用 iota 规则 `Quot.lift f h (mk a) = f a` 计算；用 `Quot.ind` 把商上的命题归约到代表元；说出三条边界：没有 `Quot.exact`、函数见证的 `∃` 构造不出、`congrArg` 在大类型上解不出宇宙层级。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.quot.sound",
@@ -2375,7 +2375,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "本单元复习商的三件套：`Quot.sound` 把关系变成相等，`Quot.lift` 要求良定义性。`Quot.ind` 则把商上的性质降到代表元。",
+      "intuition": "商的三件套各管一件事。`Quot.sound` 把关系变成相等：由 `h : r a b` 得到 `mk a = mk b`。`Quot.lift` 要一条良定义性义务 `h : ∀ a b, r a b → f a = f b`，交出它才得到商上的函数。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`，`Eq.refl` 就能证。`Quot.ind` 负责证明：要证 `∀ q, C q`，只需对代表元证 `∀ a, C (mk a)`，动机写成 λ 并带上固定参数。本课没有 `Quot.exact`，所以 `mk a = mk b` 不能反推 `r a b`。要做单射就用缩回技巧：先把下降函数作用在等式两边，再用 `rel_subst_right` 沿等式搬运。`∃ (g : Quot r → β)` 这种函数见证构造不出来，全称性质只能写成逐点形态。",
       "cards": [
         "quot-lift-well-defined"
       ],
@@ -2388,7 +2388,7 @@
     {
       "chapter": "II.1",
       "unit": "③ ℕ 的算术律（复习）",
-      "goal": "学完这一单元，你能够用 Nat.rec 的归纳证明加法的基本律，并用这些律重排等式。",
+      "goal": "学完这一单元，你能够处理：用 `Nat.rec` 与 `Eq.subst` 归纳证明 `zero_add`、`succ_add`、`add_assoc`、`add_comm`；用结合律与交换律拼出重排引理 `add_rotate`（`a + (b + c) = b + (a + c)`）；证 `zero_mul`（`0 · b = 0`）与分配律 `mul_distrib`（`a·(b+c) = a·b + a·c`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.nat.rec",
@@ -2406,7 +2406,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "本单元用 `Nat.rec` 自建 `add` 与 `mul`。归纳用 `Prop` 做动机，再用 `Eq.subst` 把假设搬到后继情形。",
+      "intuition": "`add` 与 `mul` 都对第二个参数递归，四条递归律是定义性相等，即 `add a 0 = a`、`add a (succ b) = succ (add a b)`、`mul a 0 = 0`、`mul a (succ b) = a + mul a b`，`Eq.refl` 直接证。其余律都对被递归的参数归纳。动机写成 `fun n => … = …`，零情形用 `Eq.refl`。后继情形用 `Eq.subst` 把归纳假设沿 `Nat.succ` 搬过去。`add_comm` 的零情形要用 `zero_add` 的对称；后继情形把归纳假设搬到 `Nat.succ` 下，再用 `succ_add` 的对称收口。`add_rotate` 由 `add_assoc` 与 `add_comm` 接成三步。乘法两条：`zero_mul` 后继情形用 `zero_add` 收尾，`mul_distrib` 后继情形差一次 `add_rotate` 重排。",
       "cards": [],
       "questionTotal": 12,
       "sources": [
@@ -2417,7 +2417,7 @@
     {
       "chapter": "II.1",
       "unit": "④ 整数加法 / 负 / 减的代表元公式",
-      "goal": "学完这一单元，你能够写出整数加法、取负、减法的代表元公式，并分清定义性相等与下降前的良定义性。",
+      "goal": "学完这一单元，你能够处理：写出三条代表元公式 `addRep (a,b) (c,d) = (a+c, b+d)`、`negRep (a,b) = (b,a)`、`subRep (a,b) (c,d) = (a+d, b+c)`；用 `addRep_mk`、`negRep_mk`、`subRep_mk` 做定义展开；用闭值计算（`addRep_closed`、`negRep_closed`、`subRep_closed`）核对公式。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.addrep",
@@ -2440,7 +2440,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "本单元把 ℤ 上的运算先写成 ℕ×ℕ 代表元上的公式，这些公式在代表元层都是 `rfl`。下降到商上，则需要后续单元证良定义性。",
+      "intuition": "三条公式都先在代表元层写：加法逐分量相加，取负交换两个分量，减法等于加负。`addRep`、`negRep`、`subRep` 都是 `def`，展开后两边是同一个 `prod_mk`，所以 `addRep_mk` 一类等式都是定义性相等，证明项就是 `Eq.refl`。闭值计算走同一条路：`addRep (2,0) (3,1)` 归约成 `(5,1)`。这一层只算代表元，还没有落到 `Int` 上。要把公式变成商上的运算，必须另证它对 `intRel` 相容，那是后续单元的事。",
       "cards": [
         "int-rep-formulas"
       ],
@@ -2453,7 +2453,7 @@
     {
       "chapter": "II.1",
       "unit": "⑤ 整数乘法的代表元公式",
-      "goal": "学完这一单元，你能够写出整数乘法的代表元公式，并用闭值计算检查它。",
+      "goal": "学完这一单元，你能够处理：展开 `mulRep` 的结论 `(a·c + b·d, a·d + b·c)`；用 `mulRep_mk` 做定义展开；用 `mulRep_closed`、`mulRep_zero`、`mulRep_one`、`mulRep_neg`、`mulRep_comm_closed` 核对闭值计算。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.mulrep",
@@ -2464,15 +2464,15 @@
       "cards": [],
       "questionTotal": 4,
       "sources": [
-        "courses/analysis/units/II.1/unit05.sokonanoda:1",
-        "courses/analysis/units/II.1/unit05.sokonanoda:26"
+        "courses/analysis/units/II.1/unit05-int-mul-reps.sokonanoda:1",
+        "courses/analysis/units/II.1/unit05-int-mul-reps.sokonanoda:26"
       ],
-      "intuition": "本单元把 `(a-b)(c-d)` 展开成 `(ac+bd)-(ad+bc)`，先只在代表元层写出公式。"
+      "intuition": "乘法公式来自 `(a-b)(c-d) = (ac+bd) - (ad+bc)`：两个分量分别是 `a·c + b·d` 与 `a·d + b·c`。本单元用自建的 `myAdd` 与 `myMul` 写公式；它们逐点等于单元③的 `add`、`mul`，但本语言里不是定义性相等。`mulRep_mk` 是定义性相等：把 `prod_mk` 代进去，两边逐字相同，`Eq.refl` 就够。闭值计算同样直接归约：`(2,0)` 乘 `(3,1)` 得 `(6,2)`。这一层只算代表元；要把它降到 `Int` 上还要证 `mulRep` 对 `intRel` 相容，那是单元⑪的事。"
     },
     {
       "chapter": "II.1",
       "unit": "⑥ 整数加法的良定义性",
-      "goal": "学完这一单元，你能够用 add_shift 与 intRel 的假设证明整数加法尊重代表元相等。",
+      "goal": "学完这一单元，你能够处理：用 `add_assoc` 与 `add_comm` 证搬运律 `add_shift`（`(a+c)+(b+d) = (a+b)+(c+d)`）；用 `add_shift` 与 `intRel` 假设证 `addRep` 尊重代表元（`addRep_wd`）；说清良定义性为什么必须在代表元层证。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.add.wd",
@@ -2483,15 +2483,15 @@
       "cards": [],
       "questionTotal": 5,
       "sources": [
-        "courses/analysis/units/II.1/unit06.sokonanoda:1",
-        "courses/analysis/units/II.1/unit06.sokonanoda:76"
+        "courses/analysis/units/II.1/unit06-int-add-wd.sokonanoda:1",
+        "courses/analysis/units/II.1/unit06-int-add-wd.sokonanoda:76"
       ],
-      "intuition": "本单元用 add_shift 重排交叉和，证明 addRep 对 intRel 的两个槽都相容。"
+      "intuition": "要在商上定义加法，先要证 `addRep` 尊重 `intRel`：代表元相关时，加同一个数后结果也相关。关键一步是 ℕ 的搬运律 `add_shift`：`(a+c)+(b+d) = (a+b)+(c+d)`。它的证明是三次重排：先用结合律把左式拆开，然后用交换律把中间两个加数换位，最后按结合律拼回。`addRep_wd` 的假设 `h` 就是 `a + b' = a' + b`。两边各用一次 `add_shift` 把 `c`、`d` 配进去，再用 `h` 换掉中间项。最后用 `Eq.subst` 与 `Eq.trans` 收口。本单元自带全部 ℕ 加法律，不 import 单元③。"
     },
     {
       "chapter": "II.1",
       "unit": "⑦ 整数加法的交换律与结合律",
-      "goal": "学完这一单元，你能够在商上证明加法的交换律与结合律，并分清代表元层与商层。",
+      "goal": "学完这一单元，你能够处理：用 `add_comm` 在代表元上证 `addRep_comm`（`intRel (addRep p q) (addRep q p)`）；用 `add_assoc` 证 `addRep_assoc`；用 `Quot.sound` 把两条相关性证据变成 `Int` 上的 `int_add_comm` 与 `int_add_assoc`。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.add.laws",
@@ -2502,15 +2502,15 @@
       "cards": [],
       "questionTotal": 5,
       "sources": [
-        "courses/analysis/units/II.1/unit07.sokonanoda:1",
-        "courses/analysis/units/II.1/unit07.sokonanoda:81"
+        "courses/analysis/units/II.1/unit07-int-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.1/unit07-int-add-laws.sokonanoda:81"
       ],
-      "intuition": "本单元把代表元层的交换与结合交给 `Quot.sound`，得到商上的加法律。"
+      "intuition": "商上的等式只有一个来源：`Quot.sound` 把 `r a b` 变成 `mk a = mk b`。所以先在代表元上证相关性 `intRel`。`addRep_comm` 的目标是 `((a+c)+(d+b)) = ((c+a)+(b+d))`。证明先把 `d + b` 换成 `b + d`，再把 `a + c` 换成 `c + a`，两次都用 `add_comm` 与 `Eq.subst`。`addRep_assoc` 把左端的 `(a+c)+e` 按 `add_assoc` 拼成 `a+(c+e)`，右端把 `b+(d+f)` 拼成 `(b+d)+f`。拿到这两条后，交给 `Quot.sound` 就得到 `int_add_comm` 与 `int_add_assoc`。本课不把加法下降成函数，而是对代表元给出的整数陈述等式。"
     },
     {
       "chapter": "II.1",
       "unit": "⑧ 整数加法的零元与负元",
-      "goal": "学完这一单元，你能够证明整数加法的零元律与逆元律，并说明取负为什么需要良定义性。",
+      "goal": "学完这一单元，你能够处理：证代表元零元 `zero_rep`（`intRel (addRep p 0) p`）与逆元 `add_neg_rep`；用 `Quot.sound` 把它们搬到商上，得到 `int_add_zero` 与 `int_add_neg`；证取负尊重代表元（`negRep_wd`）与对合律（`negRep_neg`、`int_neg_neg`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.add.group",
@@ -2526,15 +2526,15 @@
       "cards": [],
       "questionTotal": 8,
       "sources": [
-        "courses/analysis/units/II.1/unit08.sokonanoda:1",
-        "courses/analysis/units/II.1/unit08.sokonanoda:73"
+        "courses/analysis/units/II.1/unit08-int-add-group.sokonanoda:1",
+        "courses/analysis/units/II.1/unit08-int-add-group.sokonanoda:73"
       ],
-      "intuition": "本单元用 zero_rep 与 add_neg_rep 给出商上的零元与逆元，并证明取负的良定义性。"
+      "intuition": "零元与负元都先在代表元上证成 `intRel`。`zero_rep` 的目标是 `(a+0)+b = a+(b+0)`：两个 `+0` 分别用 `add_zero` 消掉，中间用 `Eq.subst` 改写。`add_neg_rep` 的目标是 `(a+b)+0 = 0+(b+a)`：用 `add_zero`、`add_comm` 与 `zero_add` 接起来。把两条交给 `Quot.sound` 就得到商上的 `int_add_zero` 与 `int_add_neg`。取负是交换两个分量，所以它尊重代表元：`negRep_wd` 把假设 `a+b' = a'+b` 的两边交换再各用一次 `add_comm`。做两次取负回到原处，这是定义性相等（`negRep_neg`），商上的对合律 `int_neg_neg` 连 `Quot.sound` 都不用。"
     },
     {
       "chapter": "II.1",
       "unit": "⑨ 整数减法的良定义性与基本律",
-      "goal": "学完这一单元，你能够证明减法尊重代表元相等，并证明 p-p=0 与 (p-q)+q=p。",
+      "goal": "学完这一单元，你能够处理：证减法的良定义性 `subRep_wd`（两个槽同时替换）；证 `(x-y)+y = x` 的代表元版 `subRep_add_rep`；用 `Quot.sound` 得到商上的 `int_sub_self`（`x - x = 0`）与 `int_sub_add`（`(x-y)+y = x`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.sub.wd",
@@ -2550,15 +2550,15 @@
       "cards": [],
       "questionTotal": 8,
       "sources": [
-        "courses/analysis/units/II.1/unit09.sokonanoda:1",
-        "courses/analysis/units/II.1/unit09.sokonanoda:208"
+        "courses/analysis/units/II.1/unit09-int-sub.sokonanoda:1",
+        "courses/analysis/units/II.1/unit09-int-sub.sokonanoda:208"
       ],
-      "intuition": "本单元证明减法尊重代表元相等，并导出 p-p=0 与 (p-q)+q=p。"
+      "intuition": "减法按 `subRep p q = addRep p (negRep q)` 定义。良定义性 `subRep_wd` 同时替换两个槽。把目标展开成 `(a+d)+(b'+c') = (a'+d')+(b+c)`，用 `add_shift` 把左边换成 `(a+b')+(d+c')`。用第一个假设改写，再用第二个假设把 `d+c'` 换成 `d'+c`。最后反用 `add_shift`。`subRep_add_rep` 证 `(p-q)+q` 与 `p` 相关：展开成 `((a+d)+c)+b = a+((b+c)+d)`，靠 `add_assoc` 与 `add_comm` 重排。拿到这两条后，交给 `Quot.sound` 得到商上的 `int_sub_self` 与 `int_sub_add`。"
     },
     {
       "chapter": "II.1",
       "unit": "⑩ 整数乘法的零元与单位元",
-      "goal": "学完这一单元，你能够证明整数乘零与乘一的代表元事实，并区分相关与逐字相等。",
+      "goal": "学完这一单元，你能够处理：用 `myMul_zero` 与 `myMul_succ` 展开 `myMul`；证单位元 `myMul_one`（`myMul a 1 = a`）与 `zero_mul`（`0 · a = 0`）；把两条律用到代表元上，得到 `mulRep_zero_rep` 与 `mulRep_one_rep` 的 `intRel` 证据。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.mul.identity",
@@ -2572,12 +2572,12 @@
         "courses/analysis/units/II.1/unit10-int-mul-identity.sokonanoda:1",
         "courses/analysis/units/II.1/unit10-int-mul-identity.sokonanoda:77"
       ],
-      "intuition": "本单元用 myMul 的计算规则把乘零与乘一化到代表元层。"
+      "intuition": "`myMul` 对第二个参数递归：`myMul a 0 = 0` 与 `myMul a (succ b) = a + myMul a b` 是定义性相等。单位元 `myMul a 1` 展开两次就归约到 `myAdd a 0`，再归约到 `a`，所以 `Eq.refl` 就够。`zero_mul` 是本章第一条乘法归纳：零情形 `myMul 0 0 = 0` 定义性成立，后继情形用归纳假设改写再收尾。把两条律用到代表元上。`mulRep (a,b) (0,0)` 的两个分量都归约成 0，所以它与 `(0,0)` 相关。`mulRep (a,b) (1,0)` 的两个分量归约后与 `(a,b)` 相同。这些都是代表元层的事实，下一步才证 `mulRep` 对 `intRel` 的相容性。"
     },
     {
       "chapter": "II.1",
       "unit": "⑪ 整数乘法的良定义性",
-      "goal": "学完这一单元，你能够用分配律与加法重排证明乘法尊重第一个代表元。",
+      "goal": "学完这一单元，你能够处理：证右分配律 `mul_add`（`(a+b)·c = a·c + b·c`）与等价假设乘开 `mul_shift_c`（`a + b' = a' + b → a·c + b'·c = a'·c + b·c`）；用两者证 `mulRep` 尊重第一个代表元（`mulRep_wd`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.mul.wd",
@@ -2591,12 +2591,12 @@
         "courses/analysis/units/II.1/unit11-int-mul-wd.sokonanoda:1",
         "courses/analysis/units/II.1/unit11-int-mul-wd.sokonanoda:178"
       ],
-      "intuition": "本单元用分配律把乘积展开，再用乘法同余搬交叉项。最后证明换第一个因子不变。"
+      "intuition": "乘法良定义性 `mulRep_wd` 固定第二个因子，只换第一个。关键工具是右分配律 `mul_add`：`(a+b)·c = a·c + b·c`，对 `c` 归纳，后继情形用 `add_shift` 把两边的中间项对上。`mul_shift_c` 把等价假设乘开：先用 `mul_add` 的对称把 `a·c + b'·c` 收回成 `(a+b')·c`，然后用 `mul_congr` 把 `a+b'` 换成 `a'+b`，最后展开。`mulRep_wd` 把 `intRel` 展开成 ℕ 等式，用两次 `mul_shift_c`（一次取 `c`、一次取 `d`）与 `add_shift`、`add_comm` 重排到目标。"
     },
     {
       "chapter": "II.1",
       "unit": "⑫ 整数序的代表元公式",
-      "goal": "学完这一单元，你能够把 a-b≤c-d 化归成 a+d≤c+b，并在序对上做定义展开。",
+      "goal": "学完这一单元，你能够处理：写出整数序的代表元公式 `leRep (a,b) (c,d) = LeNat (a+d) (c+b)`；用 `leRep_mk`、`leRep_to_leNat`、`leRep_of_leNat` 在两种形态间转换；证 `leRep_refl` 与 `0 ≤ n`（`leNat_zero_le`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.orderrep",
@@ -2610,12 +2610,12 @@
         "courses/analysis/units/II.1/unit12-int-order-reps.sokonanoda:1",
         "courses/analysis/units/II.1/unit12-int-order-reps.sokonanoda:31"
       ],
-      "intuition": "本单元把整数序化成 ℕ 上的 `LeNat` 交叉和，先只写代表元公式。"
+      "intuition": "整数序化归到 ℕ 序：`a - b ≤ c - d` 当且仅当两边同加 `b + d`，得到 `a + d ≤ c + b`。本语言没有内建的 `≤`，所以先自定义归纳族 `LeNat`：`le_refl n` 与 `le_succ` 两个构造子，序是命题而不是布尔值。`leRep (a,b) (c,d)` 就是 `LeNat (a+d) (c+b)`。`leRep_mk` 是定义展开，`Eq.refl` 就够。两个方向 `leRep_to_leNat` 与 `leRep_of_leNat` 都不需要归纳：假设的类型与目标定义性相等。`leRep_refl` 对序对做 `match` 拆成 `prod_mk a b`，此时两边都是 `a+b`，用 `le_refl`。`leNat_zero_le` 对 `n` 归纳：零情形 `le_refl`，后继情形用 `le_succ` 抬一层。"
     },
     {
       "chapter": "II.1",
       "unit": "⑬ ℕ 序的传递性与单调性",
-      "goal": "学完这一单元，你能够用 LeNat 的构造子证明传递性、后继单调与加法单调。",
+      "goal": "学完这一单元，你能够处理：用 `LeNat.rec` 证传递性 `leNat_trans`（`LeNat a b → LeNat b c → LeNat a c`）；证后继保持序 `leNat_succ_succ` 与加法单调 `leNat_add_right`（`LeNat a b → LeNat (a+k) (b+k)`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.nat.order",
@@ -2629,12 +2629,12 @@
         "courses/analysis/units/II.1/unit13-nat-order-lemmas.sokonanoda:1",
         "courses/analysis/units/II.1/unit13-nat-order-lemmas.sokonanoda:43"
       ],
-      "intuition": "本单元用 LeNat 的构造子链证明传递性、后继单调与加法单调。"
+      "intuition": "`LeNat` 有两个构造子：`le_refl n : LeNat n n` 与 `le_succ m n : LeNat m n → LeNat m (succ n)`。消除证明必须用归纳原理 `LeNat.rec`：动机同时收两个指标与证明，写成 `fun m n h => …`。`leNat_trans` 的动机取 `LeNat a m → LeNat a n`，基例是恒等函数，步例对归纳假设用一次 `le_succ`。`leNat_succ_succ` 的动机是 `LeNat (succ m) (succ n)`，基例 `le_refl`，步例再抬一层 `le_succ`。`leNat_add_right` 对 `k` 归纳：基例定义性成立，步例用 `leNat_succ_succ`，因为 `a + succ k` 归约成 `succ (a + k)`。"
     },
     {
       "chapter": "II.1",
       "unit": "⑭ ℕ 序的加法消去律",
-      "goal": "学完这一单元，你能够证明 ℕ 加法的右消去律，并把序翻成「存在加数」再消去。",
+      "goal": "学完这一单元，你能够处理：证 ℕ 加法右消去 `nat_add_cancel_right`（`a + k = b + k → a = b`）；把序刻成「存在加数」`leNat_exists_add`（`LeNat m n → ∃ k, n = m + k`）及反向 `leNat_of_exists_add`；用两者证序的加法消去 `leNat_add_cancel_right`（`LeNat (a+k) (b+k) → LeNat a b`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.nat.add.cancel",
@@ -2658,12 +2658,12 @@
         "courses/analysis/units/II.1/unit14-leNat-cancel.sokonanoda:1",
         "courses/analysis/units/II.1/unit14-leNat-cancel.sokonanoda:110"
       ],
-      "intuition": "本单元先证 ℕ 加法消去，再把序翻成存在加数。最后用重排与消去证序的消去律。"
+      "intuition": "直接对 `k` 归纳证序消去会卡住：目标到后继变成 `LeNat (succ m) (succ n) → LeNat m n`，而 `LeNat` 的证明不能直接拆掉一层。所以分两步。先证等式消去：对 `k` 归纳，步例两边各露一层 `Nat.succ`，用 `Nat.succ.inj` 剥掉再交给归纳假设。本语言没有内建 `Nat.succ.inj`，用 `congrArg` 取前驱 `Nat.pred` 即得。再证序的存在加数刻画：对证明归纳，`le_refl` 的见证取 0，`le_succ` 把见证抬成 `succ k`。最后证序消去。先取出加数 `j`，然后用 `add_rotate` 把 `(a+k)+j` 转成 `(a+j)+k`。交给等式消去得 `b = a + j`，再用刻画翻回 `LeNat a b`。"
     },
     {
       "chapter": "II.1",
       "unit": "⑮ 整数序的良定义性",
-      "goal": "学完这一单元，你能够证明整数序尊重两个代表元槽的替换。",
+      "goal": "学完这一单元，你能够处理：用 `intRel_to_eq` 把 `intRel` 假设读成 ℕ 等式；证 `leRep` 对第一槽的良定义性 `leRep_wd_fst` 与对第二槽的 `leRep_wd_snd`，两者都用「补平再消去」与 `leNat_add_cancel_right`；用 `leRep_wd` 与 `leRep_wd_iff` 证两个代表元槽一起换时序的真假不变。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.order.wd",
@@ -2677,12 +2677,12 @@
         "courses/analysis/units/II.1/unit15-leRep-wd.sokonanoda:1",
         "courses/analysis/units/II.1/unit15-leRep-wd.sokonanoda:189"
       ],
-      "intuition": "本单元把 `intRel` 假设读成等式，用序的加法消去律证明 `leRep` 的两个槽都稳定。"
+      "intuition": "整数序要搬到商上，先要证它不依赖代表元的选择。两条假设按定义是 `a + b' = b + a'` 与 `c + d' = d + c'`，可以用 `intRel_to_eq` 读成等式。证明套路是「把差补平再消掉」。两边同加一个数，用 `leNat_add_right` 保持序。再用 `add_rotate` 与假设把新加的数搬到对面。最后对加法消去律 `leNat_add_cancel_right` 用一次。`leRep_wd_fst` 换第一对代表元，`leRep_wd_snd` 换第二对，两者结构对偶。`leRep_wd` 依次用这两条；`leRep_wd_iff` 两个方向：正向就是 `leRep_wd`，反向先把两条假设用 `intRel_symm` 取对称，再对调两组代表元。"
     },
     {
       "chapter": "II.1",
       "unit": "⑯ 整数序的传递性与加法单调",
-      "goal": "学完这一单元，你能够在代表元层证明整数序的传递性与加法单调。",
+      "goal": "学完这一单元，你能够在代表元层证明整数序的传递性 `leRep_trans` 与加法单调 `leRep_add_right`；用四项交换引理 `add4`（`(a+d)+(e+f) = (a+e)+(d+f)`）对齐加法的位置。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.order.axioms",
@@ -2696,12 +2696,12 @@
         "courses/analysis/units/II.1/unit16-int-order-axioms.sokonanoda:1",
         "courses/analysis/units/II.1/unit16-int-order-axioms.sokonanoda:177"
       ],
-      "intuition": "本单元用 leNat_trans 与 add4 把 ℕ 序的传递性和加法单调搬到整数上。"
+      "intuition": "序公理继续在代表元层陈述：`a - b ≤ c - d ⇔ a + d ≤ c + b`。传递性 `leRep_trans` 的两条假设是 `a + d ≤ c + b` 与 `c + f ≤ e + d`，目标是 `a + f ≤ e + b`。先把两条假设分别同加 `f` 与 `b`，用 `leNat_add_right`。再用 `add_rotate` 把两边转成能接上的形状。`leNat_trans` 传递后，对 `d` 用 `leNat_add_cancel_right`。加法单调 `leRep_add_right` 更直接。假设两边同加 `e + f`，再用 `add4` 把左边改成 `(a+e)+(d+f)`、右边改成 `(c+e)+(b+f)`。这正是 `addRep` 展开后的两层。"
     },
     {
       "chapter": "II.1",
       "unit": "⑰ 整数乘法的交换律（代表元层）",
-      "goal": "学完这一单元，你能够证明自建乘法的交换律与代表元乘积的交换。",
+      "goal": "学完这一单元，你能够处理：证 `succ_mul`（`(a+1)·b = a·b + b`）与 `myMul_comm`（`a·b = b·a`）；证代表元层交换 `mulRep_comm`（`mulRep (a,b) (c,d) = mulRep (c,d) (a,b)`）；说明第二个分量的相等为什么还要 `add_comm` 换位。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.mul.comm",
@@ -2715,12 +2715,12 @@
         "courses/analysis/units/II.1/unit17-int-mul-comm.sokonanoda:1",
         "courses/analysis/units/II.1/unit17-int-mul-comm.sokonanoda:170"
       ],
-      "intuition": "本单元先证 ℕ 乘法交换，再用 congrArg 与 add_comm 证代表元乘积交换。"
+      "intuition": "`myMul` 对第二个参数递归，所以 `myMul_comm` 也对第二个参数归纳。零情形两边都归约成 0。后继情形把左边展开成 `a + myMul a n`，用归纳假设换成 `a + myMul n a`。再用 `add_comm` 与 `succ_mul` 的对称收口。`succ_mul` 自己也要归纳：步例用 `succ_add` 与 `add_assoc` 把两边对到同一个中间项。`mulRep_comm` 逐分量证。第一个分量用两次 `myMul_comm`。第二个分量是 `a·d + b·c` 与 `c·b + d·a`，交换因子后还要用 `add_comm` 把两个加数换位。最后用 `congrArg` 把分量相等装回序对。"
     },
     {
       "chapter": "II.1",
       "unit": "⑱ 整数乘法的第二个因子良定义（代表元层）",
-      "goal": "学完这一单元，你能够用交换律把乘法的第二个槽化归到第一个槽。",
+      "goal": "学完这一单元，你能够处理：用 `intRel_symm` 把相关性反向；把 `mulRep_comm` 与 `mulRep_wd` 组合成第二个因子的良定义性 `mulRep_wd_snd`（`p ~ p' → q·p ~ q·p'`）；说明两条良定义义务齐了之后，乘法为什么仍停在代表元层。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.mul.wd.snd",
@@ -2734,12 +2734,12 @@
         "courses/analysis/units/II.1/unit18-int-mul-wd-snd.sokonanoda:1",
         "courses/analysis/units/II.1/unit18-int-mul-wd-snd.sokonanoda:237"
       ],
-      "intuition": "本单元用乘法交换律把第二个槽化归到第一个槽，复用 mulRep_wd。"
+      "intuition": "`Quot.lift` 要求「代表元换掉，值不变」。第一个因子的义务由单元⑪的 `mulRep_wd` 提供，第二个因子由本单元的 `mulRep_wd_snd` 提供。证明只有一步搬运。先用 `mulRep_comm` 把 `q·p` 换成 `p·q`，中间那步正是 `mulRep_wd`。再用两次 `Eq.subst` 沿交换律的等式把结论搬回「q 在前」。`intRel_symm` 把相关性反向：把那条 ℕ 等式左右对调，再取 `Eq.symm` 即得。两条义务齐了，`fun p q => mk (mulRep p q)` 才具备下降成 `Int → Int → Int` 的前提。但真正下降还要在 `Int → Int` 这一层再证函数相等，所以乘法继续停在代表元层（见单元⑲）。"
     },
     {
       "chapter": "II.1",
       "unit": "⑲ 把取负下降成函数（`Quot.lift`）",
-      "goal": "学完这一单元，你能够用 Quot.lift 定义 intNeg，并证计算规则与对合律。",
+      "goal": "学完这一单元，你能够处理：用 `Quot.lift` 把代表元层的取负下降成函数 `intNeg : Int → Int`；用 iota 归约证计算规则 `intNeg_mk`（`intNeg (mk (a,b)) = mk (b,a)`）；用 `Quot.ind` 与 `Quot.sound` 证对合律 `intNeg_invol`（`intNeg (intNeg z) = z`）。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.int.neg.lift",
@@ -2753,7 +2753,7 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:1",
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
-      "intuition": "本单元用 Quot.lift 加 negRep_wd 定义 intNeg，再用 iota 与 Quot.ind 证计算与对合。"
+      "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
     }
   ]
 }
