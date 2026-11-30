@@ -113,6 +113,7 @@
 | `docs/design/module-artifacts.md` | 模块级产物三块（内核环境 / 前端表 / 报告）· per-module Merkle 键 · §8 产物落盘 · §9 一个 builder 贯穿全场 | **切片 1 已收口**（`build_one(…, precomputed)` + `PassTables`）；**仍未做** = 产物落盘（P3 可下载 cache） | 做**模块级产物 / 结果复用**那条线前 |
 | `docs/design/notation-subset.md` | 用户自定义记法子集（`infix:N` 族 + 零元 `notation`）的边界与第二刀清单；§17 是 E19 行 | 第一刀 0.59.0 落地；**E19 已收口（`v0.79.0`）**；后继 = `metavar-engine.md`（IA-4） | 动记法 / 做 IA-4 前 |
 | `docs/design/v077-kernel-deficiencies.md` | 未做完的四章（ST6/7/9/11）的**根因定位**（G-56/58/59） | **仍是 E19 的取证材料** | 开 E19 前 |
+| **`courses/analysis/ROUTE.md` §9**（M7 设计） | M7 实数层微积分：载体与函数、ε-δ 口径、完备性（LUB）路线、里程碑切片（#186–#188）、与 ratRep 层的关系 + 风险表；探针 `courses/analysis/probes/p6-real-calculus.sokonanoda` | **设计 + 探针完成（2026-11-30，#185）；实现未开始** | 做 M7 / 评审 M7 设计前 |
 | `STATUS.md`（未决项 + 最近 3 轮） | 轮次流水 · **当前未决项**（**不含队列**） | 每轮收尾更新 | 每次开工 + 收尾记账 |
 | `scripts/docs-gc.py` | **文档清理机制**（报告式）：零引用 / 不在权威链 / ≥30 天没动 ⇒ 报候选，**不自删** | 机制已就位 | 每次"文档又堆了"的反馈后 |
 | `crates/front/tests/judge_inplace{,_on,_wide,_by,_by_reverse}.rs` | 三个档位（+ `by` 两档）的**判据模式**（照抄即可） | 在跑 | 加新接线点时 |

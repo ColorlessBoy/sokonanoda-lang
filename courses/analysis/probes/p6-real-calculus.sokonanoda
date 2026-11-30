@@ -1,0 +1,112 @@
+-- P6 probe: real-layer calculus shape over the delivered `Real := Quot realRel`.
+--
+-- Unlike P1-P5 (abstract models), this probe imports the real M2 library and
+-- checks the M7 design's definitions against the *actual* carrier: Real order
+-- `realLe`, the ternary addition `addRel`, and Cauchy completeness. Binary
+-- multiplication is the piece M7 still has to build, so `mulRel` is declared
+-- as a probe-local axiom (a shape placeholder, exactly like P4/P5's abstract
+-- R). Unary negation is already a total function in the delivered course
+-- (unit 59's `Real.neg`, to be collected into `lib/RealNeg`); `realNeg` below
+-- is a probe-local placeholder for it. EVT / LUB / Rolle / MVT are stated as
+-- Prop targets. The probe fixes the *shape* of the API M7 must deliver.
+--
+-- Design decisions exercised here (see courses/analysis/ROUTE.md §9):
+--   · functions are total `Real → Real`; analysis quantifies over `Good` reals
+--     (reals with a Cauchy representative) because the quotient `realRel`
+--     carries Cauchy guards and therefore has junk points;
+--   · epsilon/delta are `Real`, closeness is the two-sided inequality
+--     `a ≤ b + eps ∧ b ≤ a + eps` (no `abs`/`dist` primitive needed);
+--   · the derivative is the slope equation `q x · (x - a) = f x - f a`
+--     (multiplication relation), mirroring the ratRep layer's `IsSlope`;
+--   · completeness goes through LUB (stated here, proved in M7-B); it reuses
+--     the generic `UpperBound`/`IsSup` vocabulary from `lib/Order`.
+--
+-- Probe only: not in course.json, not in the course gate, not for learners.
+
+import lib.Exists
+import lib.Order
+import lib.RealAddRel
+import lib.RealOrderLift
+
+-- ── 0. constants and strict order on the delivered carrier ────────────────
+
+def realZero : Real := Real.mk zeroSeq
+
+def realLt (a b : Real) : Prop := realLe a b ∧ ¬ realLe b a
+
+-- ── 1. the analysis domain: reals that carry a Cauchy representative ──────
+
+def Good (a : Real) : Prop := ∃ (x : Seq), Cauchy x ∧ a = Real.mk x
+
+-- ── 2. M7 arithmetic (the missing pieces, placeholders here) ─────────────
+
+axiom mulRel : Real → Real → Real → Prop
+axiom realNeg : Real → Real
+
+def subRel (a b c : Real) : Prop :=
+  addRel a (realNeg b) c
+
+-- ── 3. epsilon-delta: epsilon is a Real, closeness is two-sided ───────────
+
+def closeR (a b : Real) (eps : Real) : Prop :=
+  (∃ (u : Real), addRel b eps u ∧ realLe a u) ∧
+    (∃ (v : Real), addRel a eps v ∧ realLe b v)
+
+def TendsToAt (f : Real → Real) (a L : Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → ¬ x = a → closeR x a delta → closeR (f x) L eps
+
+def ContinuousAt (f : Real → Real) (a : Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → closeR x a delta → closeR (f x) (f a) eps
+
+def ContinuousOn (f : Real → Real) (a b : Real) : Prop :=
+  ∀ (x : Real), Good x → realLe a x → realLe x b → ContinuousAt f x
+
+-- ── 4. derivative: slope equation, no division ────────────────────────────
+
+def IsSlope (f : Real → Real) (a : Real) (q : Real → Real) : Prop :=
+  ∀ (x : Real), Good x → ¬ x = a →
+    ∃ (dx : Real), subRel x a dx ∧
+      ∃ (d : Real), subRel (f x) (f a) d ∧ mulRel (q x) dx d
+
+def HasDerivAt (f : Real → Real) (a L : Real) : Prop :=
+  ∃ (q : Real → Real), IsSlope f a q ∧ TendsToAt q a L
+
+-- ── 5. EVT: max attained on a closed interval ─────────────────────────────
+
+def IsMaxOn (f : Real → Real) (a b : Real) (x : Real) : Prop :=
+  realLe a x ∧ realLe x b ∧
+    ∀ (y : Real), realLe a y → realLe y b → realLe (f y) (f x)
+
+def EVTStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLe a b →
+    ContinuousOn f a b → ∃ (x : Real), IsMaxOn f a b x
+
+-- ── 6. completeness route: LUB (proved in M7-B from Cauchy completeness) ──
+
+def LUBStatement : Prop :=
+  ∀ (S : Real → Prop),
+    (∃ (x : Real), S x) →
+    (∃ (M : Real), UpperBound Real realLe S M) →
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M
+
+-- ── 7. M7-B statements: Rolle / MVT (proved after EVT) ────────────────────
+
+def DifferentiableOn (f : Real → Real) (a b : Real) : Prop :=
+  ∀ (x : Real), Good x → realLt a x → realLt x b → ∃ (L : Real), HasDerivAt f x L
+
+def RolleStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLt a b →
+    ContinuousOn f a b → DifferentiableOn f a b →
+    f a = f b → ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧ HasDerivAt f c realZero
+
+def MVTStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLt a b →
+    ContinuousOn f a b → DifferentiableOn f a b →
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), HasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d
