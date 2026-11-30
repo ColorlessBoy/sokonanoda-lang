@@ -1,0 +1,871 @@
+-- 课程库：面积函数的连续性——把「差界」收成「连续」
+--
+-- 单元177 要在 `ratRep` 层证明：一致连续的曲线 `f` 的面积函数
+-- `F x = ∫a..x f` 在区间内部每一点连续。本模块放证明要用的两件小工具，
+-- 以及主定理 `integral_continuous`。
+--
+--   · `exists_small_mul` —— 给定非负 `M` 与正 `eps`，存在正 `delta`
+--     使 `M·delta < eps`（阿基米德性质 + 除以自然数）；
+--   · `close_between_right` / `close_between_left` —— 夹在 `c` 与 `x` 之间的点
+--     到 `c` 的距离不超过 `|x-c|`，于是 `close x c delta` 沿区间搬到每个中间点。
+--
+-- 边界：函数取 `ratRep → ratRep`，停在有理代表元层；不新增公理，也不碰
+-- kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Monotone
+import lib.RealEq
+import lib.LimAtAlgebra
+import lib.RatHalf
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatRing
+import lib.RatGroup
+import lib.RatSub
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatArch
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatPart
+import lib.IntegralCatValue
+import lib.IntegralCatReplace
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.IntegralMesh
+import lib.IntegralContinuous
+import lib.IntegralStrip
+import lib.IntegralFTC
+import lib.Uniform
+import lib.DerivShift
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、任意小的正数：`M·delta < eps`
+-- ─────────────────────────────────────────────────────────────
+
+-- 阿基米德性质给一个自然数超过 `2M`，于是 `M` 严格小于它的后继；把 `eps`
+-- 折半再除以这个后继（`ratDiv` 给出 `eps/2` 除以 `n+1`），`M` 乘上去就
+-- 落在 `eps/2` 以下，再小于 `eps`。
+theorem exists_small_mul (M eps : ratRep) (hM : ratLeRep ratZeroRep M)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep M delta) eps :=
+  @Exists.elim Nat
+    (fun (n : Nat) => ratLtRep (ratAddRep M M) (natToRat (Nat.succ n)))
+    (∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep M delta) eps)
+    (exists_nat_gt_double M hM)
+    (fun (n : Nat)
+        (hn : ratLtRep (ratAddRep M M) (natToRat (Nat.succ n))) =>
+      Exists.intro (ratDiv n (ratHalf eps))
+        (And.intro
+          (ratDiv_pos n (ratHalf eps) (ratLtRep_half eps heps))
+          (ratLtRep_trans
+            (ratMulRep M (ratDiv n (ratHalf eps)))
+            (ratHalf eps) eps
+            (ratLtRep_congr_snd
+              (ratMulRep M (ratDiv n (ratHalf eps)))
+              (ratMulRep (natToRat (Nat.succ n)) (ratDiv n (ratHalf eps)))
+              (ratHalf eps)
+              (ratLtRep_mul_pos_right M (natToRat (Nat.succ n))
+                (ratDiv n (ratHalf eps))
+                (ratLtRep_of_le_lt M (ratAddRep M M)
+                  (natToRat (Nat.succ n))
+                  (ratLeRep_self_add_nonneg M M hM) hn)
+                (ratDiv_pos n (ratHalf eps) (ratLtRep_half eps heps)))
+              (ratDiv_mul n (ratHalf eps)))
+            (ratLtRep_half_self eps heps))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、`close` 沿区间搬运
+-- ─────────────────────────────────────────────────────────────
+
+-- `t` 落在 `[c,x]` 里：`t-c ≤ x-c < delta`，于是 `c ≤ t` 且 `t < c+delta`，
+-- 这正是 `close_of_le_lt` 的形状。
+theorem close_between_right (x c delta t : ratRep) (h : close x c delta)
+    (hct : ratLeRep c t) (htx : ratLeRep t x) :
+    close t c delta :=
+  close_of_le_lt t c delta hct
+    (ratLtRep_of_sub_lt t (ratAddRep c delta) c
+      (ratLtRep_congr_snd (ratSubRep t c) delta
+        (ratSubRep (ratAddRep c delta) c)
+        (ratLtRep_of_le_lt (ratSubRep t c) (ratSubRep x c) delta
+          (ratLeRep_add_right t x (ratNegRep c) htx)
+          (close_right_dist x c delta h))
+        (ratRel_symm (ratSubRep (ratAddRep c delta) c) delta
+          (ratSubRep_add_self_sub c delta))))
+
+-- `t` 落在 `[x,c]` 里：`c-t ≤ c-x < delta`，先把 `close c t delta` 拼出来，
+-- 再用 `close` 的对称性翻回去。
+theorem close_between_left (x c delta t : ratRep) (h : close x c delta)
+    (hxt : ratLeRep x t) (htc : ratLeRep t c) :
+    close t c delta :=
+  close_symm c t delta
+    (close_of_le_lt c t delta htc
+      (ratLtRep_of_sub_lt c (ratAddRep t delta) t
+        (ratLtRep_congr_snd (ratSubRep c t) delta
+          (ratSubRep (ratAddRep t delta) t)
+          (ratLtRep_of_le_lt (ratSubRep c t) (ratSubRep c x) delta
+            (ratLeRep_add_left (ratNegRep t) (ratNegRep x) c
+              (ratLeRep_neg_gen x t hxt))
+            (close_left_dist x c delta h))
+          (ratRel_symm (ratSubRep (ratAddRep t delta) t) delta
+            (ratSubRep_add_self_sub t delta)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、子区间上的差界（把 `interval_abs_bound` 摆成两个方向）
+-- ─────────────────────────────────────────────────────────────
+
+-- 右支（`c < x`）：`u = c`、`v = x`，差界就是
+-- `∃ dN, |(F x - F c) - f c·(x-c)| ≤ eps·(x-c)`。
+theorem area_diff_bound_right (a b c x : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcx : ratLtRep c x) (hxb : ratLtRep x b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b →
+      HasIntegral a y f (F y))
+    (eps deltaU : ratRep) (heps : ratLtRep ratZeroRep eps)
+    (hdeltaU : ratLtRep ratZeroRep deltaU)
+    (hucd : ∀ (u v : ratRep), close u v deltaU →
+      close (f u) (f v) (ratHalf (ratHalf eps)))
+    (hcl : ∀ (t : ratRep), InClosed c x t → close t c deltaU) :
+    ∃ (dN : ratRep),
+      ratAbsRel
+        (ratSubRep (ratSubRep (F x) (F c))
+          (ratMulRep (f c) (ratSubRep x c))) dN ∧
+      ratLeRep dN (ratMulRep eps (ratSubRep x c)) :=
+  interval_abs_bound a b c c x f F hac hcx hxb hF eps heps deltaU
+    hdeltaU hucd hcl
+
+-- 左支（`x < c`）：`u = x`、`v = c`，得到的差界是
+-- `∃ dN, |(F c - F x) - f c·(c-x)| ≤ eps·(c-x)`。
+theorem area_diff_bound_left (a b c x : ratRep) (f F : ratRep → ratRep)
+    (hax : ratLtRep a x) (hxc : ratLtRep x c) (hcb : ratLtRep c b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b →
+      HasIntegral a y f (F y))
+    (eps deltaU : ratRep) (heps : ratLtRep ratZeroRep eps)
+    (hdeltaU : ratLtRep ratZeroRep deltaU)
+    (hucd : ∀ (u v : ratRep), close u v deltaU →
+      close (f u) (f v) (ratHalf (ratHalf eps)))
+    (hcl : ∀ (t : ratRep), InClosed x c t → close t c deltaU) :
+    ∃ (dN : ratRep),
+      ratAbsRel
+        (ratSubRep (ratSubRep (F c) (F x))
+          (ratMulRep (f c) (ratSubRep c x))) dN ∧
+      ratLeRep dN (ratMulRep eps (ratSubRep c x)) :=
+  interval_abs_bound a b c x c f F hax hxc hcb hF eps heps deltaU
+    hdeltaU hucd hcl
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、端点只差代表元：面积值不变
+-- ─────────────────────────────────────────────────────────────
+
+-- `c' ~ c` 时，`[a,c']` 上的面积值 `I` 也能当 `[a,c]` 的候选值用：任意一个
+-- `[a,c]` 的上下和，把最后一个切点换成 `c'` 就搬到 `[a,c']` 上，数值只差
+-- 代表元。连续性的「`x` 与 `c` 只差代表元」那一支就靠这条。
+theorem area_value_right_representative (a c' c : ratRep)
+    (f : ratRep → ratRep) (I : ratRep) (hac : ratLtRep a c)
+    (hrel : ratRel c' c) (h : HasIntegral a c' f I) :
+    (∀ (p : Partition) (L : ratRep), IsPartition a c p →
+      LowerSum a c p f L → ratLeRep L I) ∧
+    (∀ (p : Partition) (U : ratRep), IsPartition a c p →
+      UpperSum a c p f U → ratLeRep I U) :=
+  And.intro
+    (fun (p : Partition) (L : ratRep) (hp : IsPartition a c p)
+        (hL : LowerSum a c p f L) =>
+      Exists.elim
+        (nat_succ_of_ne_zero (partCount p)
+          (partCount_ne_zero a c p hp hac))
+        (fun (n : Nat) (hn : partCount p = Nat.succ n) =>
+          Exists.elim (lowerSum_witness a c p f L hL)
+            (fun (l : Nat → ratRep)
+                (hl : LowerStep a c p f l ∧ ratRel L (stepSum p l)) =>
+              ratLeRep_trans L (stepSum p l) I
+                (ratLeRep_of_ratRel L (stepSum p l) (And.right hl))
+                (ratLeRep_trans (stepSum p l)
+                  (stepSum (replaceLast c' p) l) I
+                  (ratLeRep_of_ratRel (stepSum p l)
+                    (stepSum (replaceLast c' p) l)
+                    (ratRel_symm (stepSum (replaceLast c' p) l)
+                      (stepSum p l)
+                      (replaceLast_stepSum a c c' p n l hn hp
+                        (ratRel_symm c' c hrel))))
+                  (hasIntegral_lower a c' f I h (replaceLast c' p)
+                    (stepSum (replaceLast c' p) l)
+                    (replaceLast_isPartition a c c' p n hn hp
+                      (ratRel_symm c' c hrel))
+                    (Exists.intro l
+                      (And.intro
+                        (replaceLast_lowerStep a c c' p n f l hn hp
+                          (ratRel_symm c' c hrel) (And.left hl))
+                        (ratRel_refl
+                          (stepSum (replaceLast c' p) l)))))))))
+    (fun (p : Partition) (U : ratRep) (hp : IsPartition a c p)
+        (hU : UpperSum a c p f U) =>
+      Exists.elim
+        (nat_succ_of_ne_zero (partCount p)
+          (partCount_ne_zero a c p hp hac))
+        (fun (n : Nat) (hn : partCount p = Nat.succ n) =>
+          Exists.elim (upperSum_witness a c p f U hU)
+            (fun (u : Nat → ratRep)
+                (hu : UpperStep a c p f u ∧ ratRel U (stepSum p u)) =>
+              ratLeRep_trans I (stepSum (replaceLast c' p) u) U
+                (hasIntegral_upper a c' f I h (replaceLast c' p)
+                  (stepSum (replaceLast c' p) u)
+                  (replaceLast_isPartition a c c' p n hn hp
+                    (ratRel_symm c' c hrel))
+                  (Exists.intro u
+                    (And.intro
+                      (replaceLast_upperStep a c c' p n f u hn hp
+                        (ratRel_symm c' c hrel) (And.left hu))
+                      (ratRel_refl
+                        (stepSum (replaceLast c' p) u)))))
+                (ratLeRep_of_ratRel (stepSum (replaceLast c' p) u) U
+                  (ratRel_trans_gen (stepSum (replaceLast c' p) u)
+                    (stepSum p u) U
+                    (replaceLast_stepSum a c c' p n u hn hp
+                      (ratRel_symm c' c hrel))
+                    (ratRel_symm U (stepSum p u) (And.right hu)))))))
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、主定理：面积函数连续
+-- ─────────────────────────────────────────────────────────────
+
+-- 双侧界 `fc ≤ B`、`-fc ≤ B` 给出 `0 ≤ B`。
+theorem cont_B_nonneg (fc B : ratRep) (h1 : ratLeRep fc B)
+    (h2 : ratLeRep (ratNegRep fc) B) : ratLeRep ratZeroRep B :=
+  Or.elim
+    (fun (h0 : ratLeRep ratZeroRep fc) =>
+      ratLeRep_trans ratZeroRep fc B h0 h1)
+    (fun (hfc : ratLeRep fc ratZeroRep) =>
+      ratLeRep_trans ratZeroRep (ratNegRep fc) B
+        (ratLeRep_congr_gen (ratNegRep ratZeroRep) ratZeroRep
+          (ratNegRep fc) (ratNegRep fc)
+          (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep fc))
+          (ratLeRep_neg_gen fc ratZeroRep hfc))
+        h2)
+    (ratLeRep_total ratZeroRep fc)
+
+-- 两段上界合起来：`z ~ e + w`、`e ≤ dN`、`w ≤ B·d`、`dN ≤ eta·d`
+-- 推出 `z ≤ (B+eta)·d`。
+theorem cont_sum_bound (z e w dN B eta d : ratRep)
+    (hz : ratRel z (ratAddRep e w))
+    (he : ratLeRep e dN)
+    (hw : ratLeRep w (ratMulRep B d))
+    (hdN : ratLeRep dN (ratMulRep eta d)) :
+    ratLeRep z (ratMulRep (ratAddRep B eta) d) :=
+  ratLeRep_trans z (ratAddRep e w) (ratMulRep (ratAddRep B eta) d)
+    (ratLeRep_of_ratRel z (ratAddRep e w) hz)
+    (ratLeRep_trans (ratAddRep e w) (ratAddRep dN (ratMulRep B d))
+      (ratMulRep (ratAddRep B eta) d)
+      (ratLeRep_add e dN w (ratMulRep B d) he hw)
+      (ratLeRep_trans (ratAddRep dN (ratMulRep B d))
+        (ratAddRep (ratMulRep eta d) (ratMulRep B d))
+        (ratMulRep (ratAddRep B eta) d)
+        (ratLeRep_add dN (ratMulRep eta d) (ratMulRep B d) (ratMulRep B d)
+          hdN (ratLeRep_refl (ratMulRep B d)))
+        (ratLeRep_trans (ratAddRep (ratMulRep eta d) (ratMulRep B d))
+          (ratAddRep (ratMulRep B d) (ratMulRep eta d))
+          (ratMulRep (ratAddRep B eta) d)
+          (ratLeRep_of_ratRel
+            (ratAddRep (ratMulRep eta d) (ratMulRep B d))
+            (ratAddRep (ratMulRep B d) (ratMulRep eta d))
+            (ratAdd_comm (ratMulRep eta d) (ratMulRep B d)))
+          (ratLeRep_of_ratRel
+            (ratAddRep (ratMulRep B d) (ratMulRep eta d))
+            (ratMulRep (ratAddRep B eta) d)
+            (ratRel_symm (ratMulRep (ratAddRep B eta) d)
+              (ratAddRep (ratMulRep B d) (ratMulRep eta d))
+              (ratMul_add_left B eta d))))))
+
+-- 见证 `dx` 与区间长度只差代表元：乘同一个正因子后仍是 `≤`。
+theorem cont_mul_witness (M d dx : ratRep) (hd : ratRel d dx) :
+    ratLeRep (ratMulRep M d) (ratMulRep M dx) :=
+  ratLeRep_of_ratRel (ratMulRep M d) (ratMulRep M dx)
+    (ratMulRep_wd_snd_gen M d dx hd)
+
+-- 左支的分解：`F x - F c ~ (-e) + (-f c)·(c-x)`。
+theorem cont_left_z (F : ratRep → ratRep) (c x fc e0 r : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F c) (F x)) (ratMulRep fc r))) :
+    ratRel (ratSubRep (F x) (F c))
+      (ratAddRep (ratNegRep e0) (ratMulRep (ratNegRep fc) r)) :=
+  ratRel_trans_gen
+    (ratSubRep (F x) (F c))
+    (ratNegRep (ratSubRep (F c) (F x)))
+    (ratAddRep (ratNegRep e0)
+      (ratMulRep (ratNegRep fc) r))
+    (ratSubRep_neg (F c) (F x))
+    (ratRel_trans_gen
+      (ratNegRep (ratSubRep (F c) (F x)))
+      (ratNegRep (ratAddRep e0 (ratMulRep fc r)))
+      (ratAddRep (ratNegRep e0)
+        (ratMulRep (ratNegRep fc) r))
+      (ratNegRep_wd (ratSubRep (F c) (F x))
+        (ratAddRep e0 (ratMulRep fc r))
+        (ratRel_trans_gen (ratSubRep (F c) (F x))
+          (ratAddRep
+            (ratSubRep (ratSubRep (F c) (F x))
+              (ratMulRep fc r))
+            (ratMulRep fc r))
+          (ratAddRep e0 (ratMulRep fc r))
+          (ratRel_symm
+            (ratAddRep
+              (ratSubRep (ratSubRep (F c) (F x))
+                (ratMulRep fc r))
+              (ratMulRep fc r))
+            (ratSubRep (F c) (F x))
+            (ratSubRep_add_self (ratSubRep (F c) (F x))
+              (ratMulRep fc r)))
+          (ratAddRep_wd_gen
+            (ratSubRep (ratSubRep (F c) (F x))
+              (ratMulRep fc r))
+            e0 (ratMulRep fc r)
+            (ratRel_symm e0
+              (ratSubRep (ratSubRep (F c) (F x))
+                (ratMulRep fc r))
+              he0))))
+      (ratRel_trans_gen
+        (ratNegRep (ratAddRep e0 (ratMulRep fc r)))
+        (ratAddRep (ratNegRep e0)
+          (ratNegRep (ratMulRep fc r)))
+        (ratAddRep (ratNegRep e0)
+          (ratMulRep (ratNegRep fc) r))
+        (ratNegRep_add e0 (ratMulRep fc r))
+        (ratAddRep_wd_snd_gen (ratNegRep e0)
+          (ratNegRep (ratMulRep fc r))
+          (ratMulRep (ratNegRep fc) r)
+          (ratRel_symm (ratMulRep (ratNegRep fc) r)
+            (ratNegRep (ratMulRep fc r))
+            (ratMul_neg_left fc r)))))
+
+-- 左支的另一侧：`-(F x - F c) ~ e + f c·(c-x)`。
+theorem cont_left_neg_z (F : ratRep → ratRep) (c x fc e0 r : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F c) (F x)) (ratMulRep fc r))) :
+    ratRel (ratNegRep (ratSubRep (F x) (F c)))
+      (ratAddRep e0 (ratMulRep fc r)) :=
+  ratRel_trans_gen
+    (ratNegRep (ratSubRep (F x) (F c)))
+    (ratSubRep (F c) (F x))
+    (ratAddRep e0 (ratMulRep fc r))
+    (ratRel_symm (ratSubRep (F c) (F x))
+      (ratNegRep (ratSubRep (F x) (F c)))
+      (ratSubRep_neg (F x) (F c)))
+    (ratRel_trans_gen (ratSubRep (F c) (F x))
+      (ratAddRep
+        (ratSubRep (ratSubRep (F c) (F x))
+          (ratMulRep fc r))
+        (ratMulRep fc r))
+      (ratAddRep e0 (ratMulRep fc r))
+      (ratRel_symm
+        (ratAddRep
+          (ratSubRep (ratSubRep (F c) (F x))
+            (ratMulRep fc r))
+          (ratMulRep fc r))
+        (ratSubRep (F c) (F x))
+        (ratSubRep_add_self (ratSubRep (F c) (F x))
+          (ratMulRep fc r)))
+      (ratAddRep_wd_gen
+        (ratSubRep (ratSubRep (F c) (F x))
+          (ratMulRep fc r))
+        e0 (ratMulRep fc r)
+        (ratRel_symm e0
+          (ratSubRep (ratSubRep (F c) (F x))
+            (ratMulRep fc r))
+          he0)))
+
+-- 右支的分解：`F x - F c ~ e + f c·(x-c)`。
+theorem cont_right_z (F : ratRep → ratRep) (c x fc e0 r : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F x) (F c)) (ratMulRep fc r))) :
+    ratRel (ratSubRep (F x) (F c))
+      (ratAddRep e0 (ratMulRep fc r)) :=
+  ratRel_trans_gen
+    (ratSubRep (F x) (F c))
+    (ratAddRep
+      (ratSubRep (ratSubRep (F x) (F c))
+        (ratMulRep fc r))
+      (ratMulRep fc r))
+    (ratAddRep e0 (ratMulRep fc r))
+    (ratRel_symm
+      (ratAddRep
+        (ratSubRep (ratSubRep (F x) (F c))
+          (ratMulRep fc r))
+        (ratMulRep fc r))
+      (ratSubRep (F x) (F c))
+      (ratSubRep_add_self (ratSubRep (F x) (F c))
+        (ratMulRep fc r)))
+    (ratAddRep_wd_gen
+      (ratSubRep (ratSubRep (F x) (F c))
+        (ratMulRep fc r))
+      e0 (ratMulRep fc r)
+      (ratRel_symm e0
+        (ratSubRep (ratSubRep (F x) (F c))
+          (ratMulRep fc r))
+        he0))
+
+-- 右支的另一侧：`-(F x - F c) ~ (-e) + (-f c)·(x-c)`。
+theorem cont_right_neg_z (F : ratRep → ratRep) (c x fc e0 r : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F x) (F c)) (ratMulRep fc r))) :
+    ratRel (ratNegRep (ratSubRep (F x) (F c)))
+      (ratAddRep (ratNegRep e0) (ratMulRep (ratNegRep fc) r)) :=
+  ratRel_trans_gen
+    (ratNegRep (ratSubRep (F x) (F c)))
+    (ratNegRep (ratAddRep e0 (ratMulRep fc r)))
+    (ratAddRep (ratNegRep e0)
+      (ratMulRep (ratNegRep fc) r))
+    (ratNegRep_wd (ratSubRep (F x) (F c))
+      (ratAddRep e0 (ratMulRep fc r))
+      (cont_right_z F c x fc e0 r he0))
+    (ratRel_trans_gen
+      (ratNegRep (ratAddRep e0 (ratMulRep fc r)))
+      (ratAddRep (ratNegRep e0)
+        (ratNegRep (ratMulRep fc r)))
+      (ratAddRep (ratNegRep e0)
+        (ratMulRep (ratNegRep fc) r))
+      (ratNegRep_add e0 (ratMulRep fc r))
+      (ratAddRep_wd_snd_gen (ratNegRep e0)
+        (ratNegRep (ratMulRep fc r))
+        (ratMulRep (ratNegRep fc) r)
+        (ratRel_symm (ratMulRep (ratNegRep fc) r)
+          (ratNegRep (ratMulRep fc r))
+          (ratMul_neg_left fc r))))
+
+-- 左支的上界收口：`F x - F c` 与 `-(F x - F c)` 都被 `(B+eta)·r` 压住。
+theorem cont_left_bound_z (F : ratRep → ratRep) (c x fc B eta dN r e0 : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F c) (F x)) (ratMulRep fc r)))
+    (hB2 : ratLeRep (ratNegRep fc) B)
+    (hdN1 : ratLeRep (ratNegRep e0) dN)
+    (hdN2 : ratLeRep dN (ratMulRep eta r))
+    (hrpos : ratLtRep ratZeroRep r) :
+    ratLeRep (ratSubRep (F x) (F c))
+      (ratMulRep (ratAddRep B eta) r) :=
+  cont_sum_bound (ratSubRep (F x) (F c)) (ratNegRep e0)
+    (ratMulRep (ratNegRep fc) r) dN B eta r
+    (cont_left_z F c x fc e0 r he0) hdN1
+    (ratLeRep_mul_pos_right (ratNegRep fc) B r hB2 hrpos) hdN2
+
+theorem cont_left_bound_neg_z (F : ratRep → ratRep) (c x fc B eta dN r e0 : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F c) (F x)) (ratMulRep fc r)))
+    (hB1 : ratLeRep fc B)
+    (hdN1 : ratLeRep e0 dN)
+    (hdN2 : ratLeRep dN (ratMulRep eta r))
+    (hrpos : ratLtRep ratZeroRep r) :
+    ratLeRep (ratNegRep (ratSubRep (F x) (F c)))
+      (ratMulRep (ratAddRep B eta) r) :=
+  cont_sum_bound (ratNegRep (ratSubRep (F x) (F c))) e0
+    (ratMulRep fc r) dN B eta r
+    (cont_left_neg_z F c x fc e0 r he0) hdN1
+    (ratLeRep_mul_pos_right fc B r hB1 hrpos) hdN2
+
+-- 右支的上界收口：与左支对偶。
+theorem cont_right_bound_z (F : ratRep → ratRep) (c x fc B eta dN r e0 : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F x) (F c)) (ratMulRep fc r)))
+    (hB1 : ratLeRep fc B)
+    (hdN1 : ratLeRep e0 dN)
+    (hdN2 : ratLeRep dN (ratMulRep eta r))
+    (hrpos : ratLtRep ratZeroRep r) :
+    ratLeRep (ratSubRep (F x) (F c))
+      (ratMulRep (ratAddRep B eta) r) :=
+  cont_sum_bound (ratSubRep (F x) (F c)) e0 (ratMulRep fc r) dN B eta r
+    (cont_right_z F c x fc e0 r he0) hdN1
+    (ratLeRep_mul_pos_right fc B r hB1 hrpos) hdN2
+
+theorem cont_right_bound_neg_z (F : ratRep → ratRep) (c x fc B eta dN r e0 : ratRep)
+    (he0 : ratRel e0
+      (ratSubRep (ratSubRep (F x) (F c)) (ratMulRep fc r)))
+    (hB2 : ratLeRep (ratNegRep fc) B)
+    (hdN1 : ratLeRep (ratNegRep e0) dN)
+    (hdN2 : ratLeRep dN (ratMulRep eta r))
+    (hrpos : ratLtRep ratZeroRep r) :
+    ratLeRep (ratNegRep (ratSubRep (F x) (F c)))
+      (ratMulRep (ratAddRep B eta) r) :=
+  cont_sum_bound (ratNegRep (ratSubRep (F x) (F c))) (ratNegRep e0)
+    (ratMulRep (ratNegRep fc) r) dN B eta r
+    (cont_right_neg_z F c x fc e0 r he0) hdN1
+    (ratLeRep_mul_pos_right (ratNegRep fc) B r hB2 hrpos) hdN2
+
+-- 左支（`x < c`，且 `x` 已足够接近 `c`）：把 `[x,c]` 上的面积差压到
+-- `(B+eta)·(c-x)` 以内，再换成 `(B+eta)·dx` 并用 `(B+eta)·delta0 < eps` 收口。
+theorem cont_left (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b → HasIntegral a y f (F y))
+    (eps eta deltaU delta0 delta B : ratRep)
+    (heps : ratLtRep ratZeroRep eps) (heta : ratLtRep ratZeroRep eta)
+    (hB1 : ratLeRep (f c) B) (hB2 : ratLeRep (ratNegRep (f c)) B)
+    (hdeltaU : ratLtRep ratZeroRep deltaU)
+    (hucd : ∀ (u v : ratRep), close u v deltaU →
+      close (f u) (f v) (ratHalf (ratHalf eta)))
+    (hdelta_le_U : ratLeRep delta deltaU)
+    (hdelta_le0 : ratLeRep delta delta0)
+    (hsmall : ratLtRep (ratMulRep (ratAddRep B eta) delta0) eps)
+    (hdelta_ca : ratLeRep delta (ratSubRep c a))
+    (x : ratRep) (hxc : ratLeRep x c) (hxlt : ratLtRep x c)
+    (hcl : close x c delta) :
+    close (F x) (F c) eps :=
+  Exists.elim hcl
+    (fun (dx : ratRep)
+        (hdx : ratAbsRel (ratSubRep x c) dx ∧ ratLtRep dx delta) =>
+      Exists.elim
+        (area_diff_bound_left a b c x f F
+          (ratLtRep_of_sub_lt_left c x a
+            (ratLtRep_of_lt_le (ratSubRep c x) delta (ratSubRep c a)
+              (close_left_dist x c delta hcl) hdelta_ca))
+          hxlt hcb hF eta deltaU heta hdeltaU hucd
+          (fun (t : ratRep) (ht : InClosed x c t) =>
+            close_between_left x c deltaU t
+              (close_mono_eps x c delta deltaU hcl hdelta_le_U)
+              (And.left ht) (And.right ht)))
+        (fun (dN : ratRep)
+            (hdN : ratAbsRel
+              (ratSubRep (ratSubRep (F c) (F x))
+                (ratMulRep (f c) (ratSubRep c x))) dN ∧
+              ratLeRep dN (ratMulRep eta (ratSubRep c x))) =>
+          @Exists.elim ratRep
+            (fun (dz : ratRep) => ratAbsRel (ratSubRep (F x) (F c)) dz)
+            (close (F x) (F c) eps)
+            (ratAbsRel_total (ratSubRep (F x) (F c)))
+            (fun (dz : ratRep)
+                (hdz : ratAbsRel (ratSubRep (F x) (F c)) dz) =>
+              Exists.intro dz
+                (And.intro hdz
+                  (ratAbsRel_lt_of_bounds (ratSubRep (F x) (F c)) dz
+                    (ratMulRep (ratAddRep B eta) dx) eps hdz
+                    (ratLeRep_trans (ratSubRep (F x) (F c))
+                      (ratMulRep (ratAddRep B eta) (ratSubRep c x))
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (cont_left_bound_z F c x (f c) B eta dN
+                        (ratSubRep c x)
+                        (ratSubRep (ratSubRep (F c) (F x))
+                          (ratMulRep (f c) (ratSubRep c x)))
+                        (ratRel_refl
+                          (ratSubRep (ratSubRep (F c) (F x))
+                            (ratMulRep (f c) (ratSubRep c x))))
+                        hB2
+                        (ratAbsRel_neg_le
+                          (ratSubRep (ratSubRep (F c) (F x))
+                            (ratMulRep (f c) (ratSubRep c x)))
+                          dN (And.left hdN))
+                        (And.right hdN)
+                        (ratLtRep_sub_pos c x hxlt))
+                      (cont_mul_witness (ratAddRep B eta)
+                        (ratSubRep c x) dx
+                        (ratRel_symm dx (ratSubRep c x)
+                          (abs_left_witness x c dx hxc (And.left hdx)))))
+                    (ratLeRep_trans (ratNegRep (ratSubRep (F x) (F c)))
+                      (ratMulRep (ratAddRep B eta) (ratSubRep c x))
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (cont_left_bound_neg_z F c x (f c) B eta dN
+                        (ratSubRep c x)
+                        (ratSubRep (ratSubRep (F c) (F x))
+                          (ratMulRep (f c) (ratSubRep c x)))
+                        (ratRel_refl
+                          (ratSubRep (ratSubRep (F c) (F x))
+                            (ratMulRep (f c) (ratSubRep c x))))
+                        hB1
+                        (ratAbsRel_le
+                          (ratSubRep (ratSubRep (F c) (F x))
+                            (ratMulRep (f c) (ratSubRep c x)))
+                          dN (And.left hdN))
+                        (And.right hdN)
+                        (ratLtRep_sub_pos c x hxlt))
+                      (cont_mul_witness (ratAddRep B eta)
+                        (ratSubRep c x) dx
+                        (ratRel_symm dx (ratSubRep c x)
+                          (abs_left_witness x c dx hxc (And.left hdx)))))
+                    (ratLtRep_trans
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (ratMulRep (ratAddRep B eta) delta0) eps
+                      (ratLtRep_of_lt_le
+                        (ratMulRep (ratAddRep B eta) dx)
+                        (ratMulRep (ratAddRep B eta) delta)
+                        (ratMulRep (ratAddRep B eta) delta0)
+                        (ratLtRep_mul_pos_left dx delta
+                          (ratAddRep B eta) (And.right hdx)
+                          (ratLtRep_of_le_lt ratZeroRep B
+                            (ratAddRep B eta)
+                            (cont_B_nonneg (f c) B hB1 hB2)
+                            (ratLtRep_self_add_pos B eta heta)))
+                        (ratLeRep_mul_pos_left delta delta0
+                          (ratAddRep B eta) hdelta_le0
+                          (ratLtRep_of_le_lt ratZeroRep B
+                            (ratAddRep B eta)
+                            (cont_B_nonneg (f c) B hB1 hB2)
+                            (ratLtRep_self_add_pos B eta heta))))
+                      hsmall))))))
+
+-- 右支（`c < x`）：完全对偶。
+theorem cont_right (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b → HasIntegral a y f (F y))
+    (eps eta deltaU delta0 delta B : ratRep)
+    (heps : ratLtRep ratZeroRep eps) (heta : ratLtRep ratZeroRep eta)
+    (hB1 : ratLeRep (f c) B) (hB2 : ratLeRep (ratNegRep (f c)) B)
+    (hdeltaU : ratLtRep ratZeroRep deltaU)
+    (hucd : ∀ (u v : ratRep), close u v deltaU →
+      close (f u) (f v) (ratHalf (ratHalf eta)))
+    (hdelta_le_U : ratLeRep delta deltaU)
+    (hdelta_le0 : ratLeRep delta delta0)
+    (hsmall : ratLtRep (ratMulRep (ratAddRep B eta) delta0) eps)
+    (hdelta_bc : ratLeRep delta (ratSubRep b c))
+    (x : ratRep) (hcx : ratLeRep c x) (hxlt : ratLtRep c x)
+    (hcl : close x c delta) :
+    close (F x) (F c) eps :=
+  Exists.elim hcl
+    (fun (dx : ratRep)
+        (hdx : ratAbsRel (ratSubRep x c) dx ∧ ratLtRep dx delta) =>
+      Exists.elim
+        (area_diff_bound_right a b c x f F hac hxlt
+          (ratLtRep_of_sub_lt x b c
+            (ratLtRep_of_lt_le (ratSubRep x c) delta (ratSubRep b c)
+              (close_right_dist x c delta hcl) hdelta_bc))
+          hF eta deltaU heta
+          hdeltaU hucd
+          (fun (t : ratRep) (ht : InClosed c x t) =>
+            close_between_right x c deltaU t
+              (close_mono_eps x c delta deltaU hcl hdelta_le_U)
+              (And.left ht) (And.right ht)))
+        (fun (dN : ratRep)
+            (hdN : ratAbsRel
+              (ratSubRep (ratSubRep (F x) (F c))
+                (ratMulRep (f c) (ratSubRep x c))) dN ∧
+              ratLeRep dN (ratMulRep eta (ratSubRep x c))) =>
+          @Exists.elim ratRep
+            (fun (dz : ratRep) => ratAbsRel (ratSubRep (F x) (F c)) dz)
+            (close (F x) (F c) eps)
+            (ratAbsRel_total (ratSubRep (F x) (F c)))
+            (fun (dz : ratRep)
+                (hdz : ratAbsRel (ratSubRep (F x) (F c)) dz) =>
+              Exists.intro dz
+                (And.intro hdz
+                  (ratAbsRel_lt_of_bounds (ratSubRep (F x) (F c)) dz
+                    (ratMulRep (ratAddRep B eta) dx) eps hdz
+                    (ratLeRep_trans (ratSubRep (F x) (F c))
+                      (ratMulRep (ratAddRep B eta) (ratSubRep x c))
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (cont_right_bound_z F c x (f c) B eta dN
+                        (ratSubRep x c)
+                        (ratSubRep (ratSubRep (F x) (F c))
+                          (ratMulRep (f c) (ratSubRep x c)))
+                        (ratRel_refl
+                          (ratSubRep (ratSubRep (F x) (F c))
+                            (ratMulRep (f c) (ratSubRep x c))))
+                        hB1
+                        (ratAbsRel_le
+                          (ratSubRep (ratSubRep (F x) (F c))
+                            (ratMulRep (f c) (ratSubRep x c)))
+                          dN (And.left hdN))
+                        (And.right hdN)
+                        (ratLtRep_sub_pos x c hxlt))
+                      (cont_mul_witness (ratAddRep B eta)
+                        (ratSubRep x c) dx
+                        (ratRel_symm dx (ratSubRep x c)
+                          (abs_right_witness x c dx hcx (And.left hdx)))))
+                    (ratLeRep_trans (ratNegRep (ratSubRep (F x) (F c)))
+                      (ratMulRep (ratAddRep B eta) (ratSubRep x c))
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (cont_right_bound_neg_z F c x (f c) B eta dN
+                        (ratSubRep x c)
+                        (ratSubRep (ratSubRep (F x) (F c))
+                          (ratMulRep (f c) (ratSubRep x c)))
+                        (ratRel_refl
+                          (ratSubRep (ratSubRep (F x) (F c))
+                            (ratMulRep (f c) (ratSubRep x c))))
+                        hB2
+                        (ratAbsRel_neg_le
+                          (ratSubRep (ratSubRep (F x) (F c))
+                            (ratMulRep (f c) (ratSubRep x c)))
+                          dN (And.left hdN))
+                        (And.right hdN)
+                        (ratLtRep_sub_pos x c hxlt))
+                      (cont_mul_witness (ratAddRep B eta)
+                        (ratSubRep x c) dx
+                        (ratRel_symm dx (ratSubRep x c)
+                          (abs_right_witness x c dx hcx (And.left hdx)))))
+                    (ratLtRep_trans
+                      (ratMulRep (ratAddRep B eta) dx)
+                      (ratMulRep (ratAddRep B eta) delta0) eps
+                      (ratLtRep_of_lt_le
+                        (ratMulRep (ratAddRep B eta) dx)
+                        (ratMulRep (ratAddRep B eta) delta)
+                        (ratMulRep (ratAddRep B eta) delta0)
+                        (ratLtRep_mul_pos_left dx delta
+                          (ratAddRep B eta) (And.right hdx)
+                          (ratLtRep_of_le_lt ratZeroRep B
+                            (ratAddRep B eta)
+                            (cont_B_nonneg (f c) B hB1 hB2)
+                            (ratLtRep_self_add_pos B eta heta)))
+                        (ratLeRep_mul_pos_left delta delta0
+                          (ratAddRep B eta) hdelta_le0
+                          (ratLtRep_of_le_lt ratZeroRep B
+                            (ratAddRep B eta)
+                            (cont_B_nonneg (f c) B hB1 hB2)
+                            (ratLtRep_self_add_pos B eta heta))))
+                      hsmall))))))
+
+-- `x` 与 `c` 只差代表元：面积值不变，直接 `close_of_ratRel`。
+theorem cont_rel (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b → HasIntegral a y f (F y))
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps)
+    (x : ratRep) (hrel : ratRel x c) :
+    close (F x) (F c) eps :=
+  close_of_ratRel (F x) (F c)
+    (hasIntegral_unique a c f (F x) (F c)
+      (And.intro
+        (And.left
+          (area_value_right_representative a x c f (F x) hac hrel
+            (hF x
+              (ratLtRep_congr_snd a c x hac (ratRel_symm x c hrel))
+              (ratLtRep_congr_fst x c b hcb hrel))))
+        (And.intro
+          (And.right
+            (area_value_right_representative a x c f (F x) hac hrel
+              (hF x
+                (ratLtRep_congr_snd a c x hac (ratRel_symm x c hrel))
+                (ratLtRep_congr_fst x c b hcb hrel))))
+          (hasIntegral_integrable a c f (F c) (hF c hac hcb))))
+      (hF c hac hcb))
+    eps heps
+
+-- 取四个正半径的最小值：`delta0`、`deltaU`、`b-c`、`c-a`。
+theorem cont_pick_delta (delta0 deltaU b c a : ratRep)
+    (h0 : ratLtRep ratZeroRep delta0)
+    (hU : ratLtRep ratZeroRep deltaU)
+    (hbc : ratLtRep ratZeroRep (ratSubRep b c))
+    (hca : ratLtRep ratZeroRep (ratSubRep c a)) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLeRep delta delta0 ∧ ratLeRep delta deltaU ∧
+      ratLeRep delta (ratSubRep b c) ∧ ratLeRep delta (ratSubRep c a) :=
+  Exists.elim (exists_min_pos delta0 deltaU h0 hU)
+    (fun (m1 : ratRep)
+        (hm1 : ratLtRep ratZeroRep m1 ∧
+          ratLeRep m1 delta0 ∧ ratLeRep m1 deltaU) =>
+      Exists.elim (exists_min_pos m1 (ratSubRep b c) (And.left hm1) hbc)
+        (fun (m2 : ratRep)
+            (hm2 : ratLtRep ratZeroRep m2 ∧
+              ratLeRep m2 m1 ∧ ratLeRep m2 (ratSubRep b c)) =>
+          Exists.elim (exists_min_pos m2 (ratSubRep c a) (And.left hm2) hca)
+            (fun (d : ratRep)
+                (hd : ratLtRep ratZeroRep d ∧
+                  ratLeRep d m2 ∧ ratLeRep d (ratSubRep c a)) =>
+              Exists.intro d
+                (And.intro (And.left hd)
+                  (And.intro
+                    (ratLeRep_trans d m2 delta0 (And.left (And.right hd))
+                      (ratLeRep_trans m2 m1 delta0 (And.left (And.right hm2))
+                        (And.left (And.right hm1))))
+                    (And.intro
+                      (ratLeRep_trans d m2 deltaU (And.left (And.right hd))
+                        (ratLeRep_trans m2 m1 deltaU
+                          (And.left (And.right hm2))
+                          (And.right (And.right hm1))))
+                      (And.intro
+                        (ratLeRep_trans d m2 (ratSubRep b c)
+                          (And.left (And.right hd))
+                          (And.right (And.right hm2)))
+                        (And.right (And.right hd)))))))))
+
+-- 主定理的 case 分支：`x` 与 `c` 只差代表元 / `x < c` / `c < x`。
+theorem cont_dispatch (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (hF : ∀ (y : ratRep), ratLtRep a y → ratLtRep y b → HasIntegral a y f (F y))
+    (eps eta deltaU delta0 delta B : ratRep)
+    (heps : ratLtRep ratZeroRep eps) (heta : ratLtRep ratZeroRep eta)
+    (hB1 : ratLeRep (f c) B) (hB2 : ratLeRep (ratNegRep (f c)) B)
+    (hdeltaU : ratLtRep ratZeroRep deltaU)
+    (hucd : ∀ (u v : ratRep), close u v deltaU →
+      close (f u) (f v) (ratHalf (ratHalf eta)))
+    (hdelta_le_U : ratLeRep delta deltaU)
+    (hdelta_le0 : ratLeRep delta delta0)
+    (hsmall : ratLtRep (ratMulRep (ratAddRep B eta) delta0) eps)
+    (hdelta_ca : ratLeRep delta (ratSubRep c a))
+    (hdelta_bc : ratLeRep delta (ratSubRep b c))
+    (x : ratRep) (hcl : close x c delta) :
+    close (F x) (F c) eps :=
+  Or.elim
+    (fun (hxc : ratLeRep x c) =>
+      Or.elim
+        (fun (hrel : ratRel x c) =>
+          cont_rel a c b f F hac hcb hF eps heps x hrel)
+        (fun (hlt : ratLtRep x c) =>
+          cont_left a c b f F hac hcb hF eps eta deltaU delta0 delta B
+            heps heta hB1 hB2 hdeltaU hucd hdelta_le_U hdelta_le0 hsmall
+            hdelta_ca x hxc hlt hcl)
+        (ratLeRep_eq_or_lt x c hxc))
+    (fun (hcx : ratLeRep c x) =>
+      Or.elim
+        (fun (hrel : ratRel c x) =>
+          cont_rel a c b f F hac hcb hF eps heps x
+            (ratRel_symm c x hrel))
+        (fun (hlt : ratLtRep c x) =>
+          cont_right a c b f F hac hcb hF eps eta deltaU delta0 delta B
+            heps heta hB1 hB2 hdeltaU hucd hdelta_le_U hdelta_le0 hsmall
+            hdelta_bc x hcx hlt hcl)
+        (ratLeRep_eq_or_lt c x hcx))
+    (ratLeRep_total x c)
+
+-- 主定理：一致连续曲线的面积函数在区间内部连续。
+theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b) (huc : UniformlyContinuous f)
+    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x)) :
+    ContinuousAt F c :=
+  fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+    Exists.elim
+      (huc (ratHalf (ratHalf (ratHalf eps)))
+        (ratLtRep_half (ratHalf (ratHalf eps))
+          (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))))
+      (fun (deltaU : ratRep)
+          (hUD : ratLtRep ratZeroRep deltaU ∧
+            ∀ (u v : ratRep), close u v deltaU →
+              close (f u) (f v) (ratHalf (ratHalf (ratHalf eps)))) =>
+        Exists.elim (exists_two_sided_bound (f c))
+          (fun (B : ratRep)
+              (hB : ratLeRep (f c) B ∧ ratLeRep (ratNegRep (f c)) B) =>
+            Exists.elim
+              (exists_small_mul (ratAddRep B (ratHalf eps)) eps
+                (ratLeRep_trans ratZeroRep B (ratAddRep B (ratHalf eps))
+                  (cont_B_nonneg (f c) B (And.left hB) (And.right hB))
+                  (ratLeRep_self_add_nonneg B (ratHalf eps)
+                    (ratLtRep_le ratZeroRep (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                heps)
+              (fun (delta0 : ratRep)
+                  (hd0 : ratLtRep ratZeroRep delta0 ∧
+                    ratLtRep
+                      (ratMulRep (ratAddRep B (ratHalf eps)) delta0) eps) =>
+                Exists.elim
+                  (cont_pick_delta delta0 deltaU b c a (And.left hd0)
+                    (And.left hUD) (ratLtRep_sub_pos b c hcb)
+                    (ratLtRep_sub_pos c a hac))
+                  (fun (delta : ratRep)
+                      (hd : ratLtRep ratZeroRep delta ∧
+                        ratLeRep delta delta0 ∧ ratLeRep delta deltaU ∧
+                        ratLeRep delta (ratSubRep b c) ∧
+                        ratLeRep delta (ratSubRep c a)) =>
+                    Exists.intro delta
+                      (And.intro (And.left hd)
+                        (fun (x : ratRep) (hcl : close x c delta) =>
+                          cont_dispatch a c b f F hac hcb hF eps
+                            (ratHalf eps) deltaU delta0 delta B heps
+                            (ratLtRep_half eps heps) (And.left hB)
+                            (And.right hB) (And.left hUD)
+                            (And.right hUD)
+                            (And.left (And.right (And.right hd)))
+                            (And.left (And.right hd))
+                            (And.right hd0)
+                            (And.right (And.right (And.right (And.right hd))))
+                            (And.left (And.right (And.right (And.right hd))))
+                            x hcl))))))

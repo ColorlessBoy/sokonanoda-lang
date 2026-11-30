@@ -1,0 +1,218 @@
+-- 课程库：切尾的弱接缝版本——接缝处只要求「代表元等价」
+--
+-- `lib/IntegralCatValue` 里的 `cutTail` 系列要求接缝严格：`p k < c`。
+-- 但在面积值可加性的最后一步，我们只知道切点 `p k` 与 `c` **等价**
+-- （`ratRel (partPoint p k) c`），并不严格小。本文件把三条搬运引理
+-- 弱化成「只差代表元」的版本：
+--
+--   · `cutTail_inClosed_zero_rel` —— 接缝段仍落在原来的第 k 段里；
+--   · `cutTail_lowerStep_rel` / `cutTail_upperStep_rel` —— 台阶逐段搬运；
+--   · `cutTail_stepSum_rel` —— 矩形和沿切尾搬运（接缝一项的宽只差一个等价）。
+--
+-- 证明结构与严格版逐字同形，只把 `p k < c` 换成 `p k ≤ c`、把「宽」的
+-- 等式换成等价。边界：停在有理代表元层；不新增公理。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.RatClose
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatValue
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.RatRing
+import lib.RatAssoc
+
+-- ─────────────────────────────────────────────────────────────
+-- 接缝段仍落在原来的第 k 段里（弱序版）
+-- ─────────────────────────────────────────────────────────────
+
+theorem cutTail_inClosed_zero_rel (a b c : ratRep) (p : Partition) (k m : Nat)
+    (hle : ratLeRep (partPoint p k) c) (x : ratRep)
+    (hx : InClosed (partPoint (cutTail k m c p) Nat.zero)
+      (partPoint (cutTail k m c p) (Nat.succ Nat.zero)) x) :
+    InClosed (partPoint p k) (partPoint p (Nat.succ k)) x :=
+  And.intro
+    (ratLeRep_trans (partPoint p k) c x
+      hle
+      (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep z x)
+        (partPoint (cutTail k m c p) Nat.zero) c
+        (cutTail_zero k m c p) (And.left hx)))
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratLeRep x z)
+      (partPoint (cutTail k m c p) (Nat.succ Nat.zero))
+      (partPoint p (Nat.succ k))
+      (cutTail_succ k m c p Nat.zero)
+      (And.right hx))
+
+-- ─────────────────────────────────────────────────────────────
+-- 台阶沿切尾搬运（弱序版）
+-- ─────────────────────────────────────────────────────────────
+
+theorem cutTail_lowerStep_rel (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hl : LowerStep a b p f l) :
+    LowerStep c b (cutTail k m c p) f (fun (j : Nat) => l (Nat.add k j)) :=
+  fun (j : Nat) (hj : LeNat (Nat.succ j) (partCount (cutTail k m c p)))
+      (x : ratRep)
+      (hx : InClosed (partPoint (cutTail k m c p) j)
+        (partPoint (cutTail k m c p) (Nat.succ j)) x) =>
+    @Nat.rec
+      (fun (z : Nat) =>
+        LeNat (Nat.succ z) (partCount (cutTail k m c p)) →
+          ∀ (x : ratRep),
+            InClosed (partPoint (cutTail k m c p) z)
+              (partPoint (cutTail k m c p) (Nat.succ z)) x →
+            ratLeRep (l (Nat.add k z)) (f x))
+      (fun (_hj : LeNat (Nat.succ Nat.zero)
+            (partCount (cutTail k m c p)))
+          (x0 : ratRep)
+          (hx0 : InClosed (partPoint (cutTail k m c p) Nat.zero)
+            (partPoint (cutTail k m c p) (Nat.succ Nat.zero)) x0) =>
+        hl k hk x0 (cutTail_inClosed_zero_rel a b c p k m hle x0 hx0))
+      (fun (j' : Nat)
+          (_ih : LeNat (Nat.succ j') (partCount (cutTail k m c p)) →
+            ∀ (x : ratRep),
+              InClosed (partPoint (cutTail k m c p) j')
+                (partPoint (cutTail k m c p) (Nat.succ j')) x →
+              ratLeRep (l (Nat.add k j')) (f x))
+          (_hj : LeNat (Nat.succ (Nat.succ j'))
+            (partCount (cutTail k m c p)))
+          (x0 : ratRep)
+          (hx0 : InClosed (partPoint (cutTail k m c p) (Nat.succ j'))
+            (partPoint (cutTail k m c p) (Nat.succ (Nat.succ j'))) x0) =>
+        @Eq.subst.{1} Nat (fun (z : Nat) => ratLeRep (l z) (f x0))
+          (Nat.add (Nat.succ k) j') (Nat.add k (Nat.succ j'))
+          (succ_add k j')
+          (hl (Nat.add (Nat.succ k) j')
+            (@Eq.subst.{1} Nat
+              (fun (z : Nat) => LeNat (Nat.succ (Nat.add (Nat.succ k) j')) z)
+              (Nat.add (Nat.succ k) m) (partCount p)
+              (@Eq.symm.{1} Nat (partCount p) (Nat.add (Nat.succ k) m) hn)
+              (leNat_add_left (Nat.succ j') m (Nat.succ k)
+                (leNat_pred (Nat.succ j') m _hj)))
+            x0 (cutTail_inClosed_succ a b c p k m j' x0 hx0)))
+      j hj x hx
+
+theorem cutTail_upperStep_rel (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hu : UpperStep a b p f u) :
+    UpperStep c b (cutTail k m c p) f (fun (j : Nat) => u (Nat.add k j)) :=
+  fun (j : Nat) (hj : LeNat (Nat.succ j) (partCount (cutTail k m c p)))
+      (x : ratRep)
+      (hx : InClosed (partPoint (cutTail k m c p) j)
+        (partPoint (cutTail k m c p) (Nat.succ j)) x) =>
+    @Nat.rec
+      (fun (z : Nat) =>
+        LeNat (Nat.succ z) (partCount (cutTail k m c p)) →
+          ∀ (x : ratRep),
+            InClosed (partPoint (cutTail k m c p) z)
+              (partPoint (cutTail k m c p) (Nat.succ z)) x →
+            ratLeRep (f x) (u (Nat.add k z)))
+      (fun (_hj : LeNat (Nat.succ Nat.zero)
+            (partCount (cutTail k m c p)))
+          (x0 : ratRep)
+          (hx0 : InClosed (partPoint (cutTail k m c p) Nat.zero)
+            (partPoint (cutTail k m c p) (Nat.succ Nat.zero)) x0) =>
+        hu k hk x0 (cutTail_inClosed_zero_rel a b c p k m hle x0 hx0))
+      (fun (j' : Nat)
+          (_ih : LeNat (Nat.succ j') (partCount (cutTail k m c p)) →
+            ∀ (x : ratRep),
+              InClosed (partPoint (cutTail k m c p) j')
+                (partPoint (cutTail k m c p) (Nat.succ j')) x →
+              ratLeRep (f x) (u (Nat.add k j')))
+          (_hj : LeNat (Nat.succ (Nat.succ j'))
+            (partCount (cutTail k m c p)))
+          (x0 : ratRep)
+          (hx0 : InClosed (partPoint (cutTail k m c p) (Nat.succ j'))
+            (partPoint (cutTail k m c p) (Nat.succ (Nat.succ j'))) x0) =>
+        @Eq.subst.{1} Nat (fun (z : Nat) => ratLeRep (f x0) (u z))
+          (Nat.add (Nat.succ k) j') (Nat.add k (Nat.succ j'))
+          (succ_add k j')
+          (hu (Nat.add (Nat.succ k) j')
+            (@Eq.subst.{1} Nat
+              (fun (z : Nat) => LeNat (Nat.succ (Nat.add (Nat.succ k) j')) z)
+              (Nat.add (Nat.succ k) m) (partCount p)
+              (@Eq.symm.{1} Nat (partCount p) (Nat.add (Nat.succ k) m) hn)
+              (leNat_add_left (Nat.succ j') m (Nat.succ k)
+                (leNat_pred (Nat.succ j') m _hj)))
+            x0 (cutTail_inClosed_succ a b c p k m j' x0 hx0)))
+      j hj x hx
+
+-- ─────────────────────────────────────────────────────────────
+-- 矩形和沿切尾搬运（弱接缝）
+-- ─────────────────────────────────────────────────────────────
+
+-- 接缝一项：`l k · (p(k+1) - c)` 与 `l k · (p(k+1) - p k)` 只差代表元。
+theorem tail_rel_zero (a b c : ratRep) (p : Partition) (k m : Nat)
+    (l : Nat → ratRep) (hrel : ratRel (partPoint p k) c) :
+    ratRel
+      (ratMulRep (l k) (segLen (cutTail k m c p) Nat.zero))
+      (ratMulRep (l k) (segLen p k)) :=
+  ratMulRep_wd_snd_gen (l k)
+    (segLen (cutTail k m c p) Nat.zero)
+    (segLen p k)
+    (ratRel_trans_gen
+      (segLen (cutTail k m c p) Nat.zero)
+      (ratSubRep (partPoint p (Nat.succ k)) c)
+      (segLen p k)
+      (segLen_cutTail_zero a b c p k m)
+      (ratSubRep_wd (partPoint p (Nat.succ k)) (partPoint p (Nat.succ k))
+        c (partPoint p k)
+        (ratRel_refl (partPoint p (Nat.succ k)))
+        (ratRel_symm (partPoint p k) c hrel)))
+
+-- 内部一项：`l (k+succ j) · segLen(cutTail) (succ j)` 回到原来的第 `k+1+j` 段。
+theorem tail_rel_succ (a b c : ratRep) (p : Partition) (k m j : Nat)
+    (l : Nat → ratRep) :
+    ratRel
+      (ratMulRep (l (Nat.add k (Nat.succ j)))
+        (segLen (cutTail k m c p) (Nat.succ j)))
+      (ratMulRep (l (Nat.add k (Nat.succ j)))
+        (segLen p (Nat.add k (Nat.succ j)))) :=
+  ratMulRep_wd_snd_gen (l (Nat.add k (Nat.succ j)))
+    (segLen (cutTail k m c p) (Nat.succ j))
+    (segLen p (Nat.add k (Nat.succ j)))
+    (@Eq.subst.{1} Nat
+      (fun (z : Nat) =>
+        ratRel (segLen (cutTail k m c p) (Nat.succ j)) (segLen p z))
+      (Nat.add (Nat.succ k) j) (Nat.add k (Nat.succ j))
+      (succ_add k j)
+      (segLen_cutTail_succ a b c p k m j))
+
+theorem cutTail_stepSum_rel (a b c : ratRep) (p : Partition) (k m : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.add k (Nat.succ m))
+    (hrel : ratRel (partPoint p k) c) :
+    ratRel (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))
+      (sumTo (fun (j : Nat) => stepTerm p l (Nat.add k j)) (Nat.succ m)) :=
+  sumTo_congr_upto
+    (fun (j : Nat) => ratMulRep (l (Nat.add k j)) (segLen (cutTail k m c p) j))
+    (fun (j : Nat) => stepTerm p l (Nat.add k j))
+    (Nat.succ m)
+    (fun (j : Nat) (hj : LeNat (Nat.succ j) (Nat.succ m)) =>
+      @Nat.rec
+        (fun (z : Nat) =>
+          LeNat (Nat.succ z) (Nat.succ m) →
+            ratRel
+              (ratMulRep (l (Nat.add k z)) (segLen (cutTail k m c p) z))
+              (ratMulRep (l (Nat.add k z)) (segLen p (Nat.add k z))))
+        (fun (_hj : LeNat (Nat.succ Nat.zero) (Nat.succ m)) =>
+          tail_rel_zero a b c p k m l hrel)
+        (fun (j' : Nat)
+            (_ih : LeNat (Nat.succ j') (Nat.succ m) →
+              ratRel
+                (ratMulRep (l (Nat.add k j')) (segLen (cutTail k m c p) j'))
+                (ratMulRep (l (Nat.add k j')) (segLen p (Nat.add k j'))))
+            (_hj : LeNat (Nat.succ (Nat.succ j')) (Nat.succ m)) =>
+          tail_rel_succ a b c p k m j' l)
+        j hj)

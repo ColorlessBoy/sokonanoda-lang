@@ -1,0 +1,123 @@
+-- 单元176 解答：完整区间可加性（端点替换引擎）
+--
+-- 引擎在 `lib.IntegralCatLocate` / `IntegralCatReplace` / `IntegralCatTailRel` /
+-- `IntegralCatFull`；本解答把定位、端点替换、弱接缝合起来，收口成
+-- `HasIntegral a b f (I1+I2)`。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatPart
+import lib.IntegralCatValue
+import lib.IntegralCatLocate
+import lib.IntegralCatReplace
+import lib.IntegralCatTailRel
+import lib.IntegralCatFull
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.Sum
+import lib.SumSplit
+
+-- 切点定位。
+theorem u176_exists_segment (a b c : ratRep) (p : Partition)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :
+    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧
+      ratLeRep c (partPoint p (Nat.succ k)) :=
+  exists_segment a b c p hp hac hcb
+
+-- 端点替换后仍是合格分割。
+theorem u176_replaceLast_partition (a c' c : ratRep) (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) :
+    IsPartition a c (replaceLast c p) :=
+  replaceLast_isPartition a c' c p n hn hp hrel
+
+-- 下界沿端点替换搬运。
+theorem u176_replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) (hl : LowerStep a c' p f l) :
+    LowerStep a c (replaceLast c p) f l :=
+  replaceLast_lowerStep a c' c p n f l hn hp hrel hl
+
+-- 上界沿端点替换搬运。
+theorem u176_replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a c' p)
+    (hrel : ratRel c' c) (hu : UpperStep a c' p f u) :
+    UpperStep a c (replaceLast c p) f u :=
+  replaceLast_upperStep a c' c p n f u hn hp hrel hu
+
+-- 矩形和沿端点替换不变（差一个等价）。
+theorem u176_replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.succ n)
+    (hp : IsPartition a c' p) (hrel : ratRel c' c) :
+    ratRel (stepSum (replaceLast c p) l) (stepSum p l) :=
+  replaceLast_stepSum a c' c p n l hn hp hrel
+
+-- 弱接缝：下界沿切尾搬运。
+theorem u176_cutTail_rel_lower (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hl : LowerStep a b p f l) :
+    LowerStep c b (cutTail k m c p) f (fun (j : Nat) => l (Nat.add k j)) :=
+  cutTail_lowerStep_rel a b c p k m f l hp hn hle hk hl
+
+-- 弱接缝：上界沿切尾搬运。
+theorem u176_cutTail_rel_upper (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hle : ratLeRep (partPoint p k) c)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hu : UpperStep a b p f u) :
+    UpperStep c b (cutTail k m c p) f (fun (j : Nat) => u (Nat.add k j)) :=
+  cutTail_upperStep_rel a b c p k m f u hp hn hle hk hu
+
+-- 弱接缝：矩形和沿切尾搬运。
+theorem u176_cutTail_rel_stepSum (a b c : ratRep) (p : Partition) (k m : Nat)
+    (l : Nat → ratRep) (hn : partCount p = Nat.add k (Nat.succ m))
+    (hrel : ratRel (partPoint p k) c) :
+    ratRel (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))
+      (sumTo (fun (j : Nat) => stepTerm p l (Nat.add k j)) (Nat.succ m)) :=
+  cutTail_stepSum_rel a b c p k m l hn hrel
+
+-- 完整区间可加性。
+theorem u176_hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep)
+    (I1 I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    HasIntegral a b f (ratAddRep I1 I2) :=
+  hasIntegral_cat a b c f I1 I2 hac hcb h1 h2
+
+-- 常值曲线：两块的读数相加。
+theorem demo_u176_cat_const (a b c k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    HasIntegral a b (fun (_ : ratRep) => k)
+      (ratAddRep (ratMulRep k (ratSubRep c a))
+        (ratMulRep k (ratSubRep b c))) :=
+  hasIntegral_cat a b c (fun (_ : ratRep) => k)
+    (ratMulRep k (ratSubRep c a)) (ratMulRep k (ratSubRep b c))
+    hac hcb (hasIntegral_const a c k hac) (hasIntegral_const c b k hcb)
+
+-- 常值曲线：相加的读数与整段读数一致。
+theorem demo_u176_cat_const_read (a b c k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    ratRel
+      (ratAddRep (ratMulRep k (ratSubRep c a))
+        (ratMulRep k (ratSubRep b c)))
+      (ratMulRep k (ratSubRep b a)) :=
+  hasIntegral_unique a b (fun (_ : ratRep) => k)
+    (ratAddRep (ratMulRep k (ratSubRep c a))
+      (ratMulRep k (ratSubRep b c)))
+    (ratMulRep k (ratSubRep b a))
+    (demo_u176_cat_const a b c k hac hcb)
+    (hasIntegral_const a b k (ratLtRep_trans a c b hac hcb))

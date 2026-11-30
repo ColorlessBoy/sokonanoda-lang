@@ -93,6 +93,11 @@ import lib.IntegralStrip
 import lib.IntegralMesh
 import lib.IntegralSign
 import lib.IntegralMono
+import lib.IntegralCatLocate
+import lib.IntegralCatReplace
+import lib.IntegralCatTailRel
+import lib.IntegralCatFull
+import lib.IntegralAreaCont
 
 theorem demo_lib_closure : True := True.intro
 
@@ -579,3 +584,23 @@ theorem demo_lib_hasIntegral_bounds (a b : ratRep) (f : ratRep → ratRep)
     ratLeRep (ratMulRep lo (ratSubRep b a)) I ∧
       ratLeRep I (ratMulRep hi (ratSubRep b a)) :=
   hasIntegral_bounds a b f I lo hi hab h hlo hhi
+
+theorem demo_lib_exists_segment (a b c : ratRep) (p : Partition)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :
+    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧
+      ratLeRep c (partPoint p (Nat.succ k)) :=
+  exists_segment a b c p hp hac hcb
+
+theorem demo_lib_hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep)
+    (I1 I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    HasIntegral a b f (ratAddRep I1 I2) :=
+  hasIntegral_cat a b c f I1 I2 hac hcb h1 h2
+
+theorem demo_lib_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b) (huc : UniformlyContinuous f)
+    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b →
+      HasIntegral a x f (F x)) :
+    ContinuousAt F c :=
+  integral_continuous a c b f F hac hcb huc hF

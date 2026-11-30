@@ -1,0 +1,84 @@
+-- 单元177 解答：面积函数的连续性
+--
+-- 引擎在 `lib.IntegralAreaCont`（任意小正数、close 搬运、端点替换、差界）；
+-- 本解答把四件接成 `integral_continuous`。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Monotone
+import lib.RealEq
+import lib.LimAtAlgebra
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatRing
+import lib.RatGroup
+import lib.RatSub
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatPart
+import lib.IntegralCatValue
+import lib.IntegralCatReplace
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.IntegralMesh
+import lib.IntegralStrip
+import lib.IntegralContinuous
+import lib.IntegralFTC
+import lib.IntegralAreaCont
+import lib.Uniform
+import lib.Cont
+
+-- 任意小的正数。
+theorem u177_exists_small_mul (M eps : ratRep) (hM : ratLeRep ratZeroRep M)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep M delta) eps :=
+  exists_small_mul M eps hM heps
+
+-- `close` 沿 `[c,x]` 搬到中间点。
+theorem u177_close_between_right (x c delta t : ratRep) (h : close x c delta)
+    (hct : ratLeRep c t) (htx : ratLeRep t x) :
+    close t c delta :=
+  close_between_right x c delta t h hct htx
+
+-- `close` 沿 `[x,c]` 搬到中间点。
+theorem u177_close_between_left (x c delta t : ratRep) (h : close x c delta)
+    (hxt : ratLeRep x t) (htc : ratLeRep t c) :
+    close t c delta :=
+  close_between_left x c delta t h hxt htc
+
+-- 端点只差代表元：面积值仍是候选值。
+theorem u177_area_value_right_representative (a c' c : ratRep)
+    (f : ratRep → ratRep) (I : ratRep) (hac : ratLtRep a c)
+    (hrel : ratRel c' c) (h : HasIntegral a c' f I) :
+    (∀ (p : Partition) (L : ratRep), IsPartition a c p →
+      LowerSum a c p f L → ratLeRep L I) ∧
+    (∀ (p : Partition) (U : ratRep), IsPartition a c p →
+      UpperSum a c p f U → ratLeRep I U) :=
+  area_value_right_representative a c' c f I hac hrel h
+
+-- 主定理：面积函数连续。
+theorem u177_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (huc : UniformlyContinuous f)
+    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b →
+      HasIntegral a x f (F x)) :
+    ContinuousAt F c :=
+  integral_continuous a c b f F hac hcb huc hF
+
+-- 常值曲线的面积函数连续。
+theorem demo_u177_const (a c b k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    ContinuousAt (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) c :=
+  integral_continuous a c b (fun (_ : ratRep) => k)
+    (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) hac hcb
+    (uniformlyContinuous_const k)
+    (fun (x : ratRep) (_hax : ratLtRep a x) (hxb : ratLtRep x b) =>
+      hasIntegral_const a x k _hax)

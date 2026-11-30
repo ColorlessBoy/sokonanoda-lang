@@ -1,0 +1,249 @@
+-- 课程库：在分割里定位包含某个内点的段
+--
+-- 区间可加性（`lib/IntegralCatValue`）在 c 恰为切点时把分割切成两半；但要把
+-- 「任意分割」化归到那种情形，先得知道 c 落在哪一段里：存在下标 k，使第 k 段
+-- `[p k, p (k+1)]` 同时压住 c 的两侧。本文件补上这条定位引理。
+--
+-- 证明对段数归纳：段数为 1 时取第 0 段；段数更多时把第一个切点之后的部分截成
+-- 后缀分割（`suffixPart`），先看 `p 1` 与 c 的弱序——c 在 `p 1` 左边就取第 0
+-- 段，否则在后缀上用归纳假设，再把下标 `1 + k` 搬回 `succ k`。
+--
+-- 已证：
+--   · `seg_suffixPart_count` / `seg_suffixPart_point` —— 后缀分割的两个投影；
+--   · `seg_count_add_one` / `seg_one_le_count` —— 段数与「至少一段」的换算；
+--   · `seg_left_le` / `seg_right_zero` —— 第 0 段的两条界；
+--   · `seg_step_bound` / `seg_suffix_bound` —— 归纳步的下标界搬运；
+--   · `seg_suffix_point_add_one` —— 后缀切点搬回原分割；
+--   · `seg_exists_aux` / `exists_segment` —— 定位引理（对段数归纳）。
+--
+-- 边界：只做定位，不谈段长为正，也不谈面积值；不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.LimitOrder
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatValue
+import lib.IntegralFTC
+
+-- ─────────────────────────────────────────────────────────────
+-- 后缀分割的两个定义性投影
+-- ─────────────────────────────────────────────────────────────
+
+-- 后缀的段数就是参数 m。
+theorem seg_suffixPart_count (j m : Nat) (p : Partition) :
+    partCount (suffixPart j m p) = m :=
+  @Eq.refl.{1} Nat m
+
+-- 后缀的第 i 个切点是原来的第 j+i 个切点。
+theorem seg_suffixPart_point (j m : Nat) (p : Partition) (i : Nat) :
+    partPoint (suffixPart j m p) i = partPoint p (Nat.add j i) :=
+  @Eq.refl.{1} ratRep (partPoint p (Nat.add j i))
+
+-- ─────────────────────────────────────────────────────────────
+-- 段数与「至少一段」的换算
+-- ─────────────────────────────────────────────────────────────
+
+-- `partCount p = succ (succ n)` 改写成 `1 + succ n` 的形状，供后缀分割用。
+theorem seg_count_add_one (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ (Nat.succ n)) :
+    partCount p = Nat.add (Nat.succ Nat.zero) (Nat.succ n) :=
+  @Eq.trans.{1} Nat
+    (partCount p)
+    (Nat.succ (Nat.succ n))
+    (Nat.add (Nat.succ Nat.zero) (Nat.succ n))
+    hn
+    (@Eq.symm.{1} Nat
+      (Nat.add (Nat.succ Nat.zero) (Nat.succ n))
+      (Nat.succ (Nat.succ n))
+      (add_one_succ (Nat.succ n)))
+
+-- 段数 `succ (succ n)` 至少是 1。
+theorem seg_one_le_count (p : Partition) (n : Nat)
+    (hn : partCount p = Nat.succ (Nat.succ n)) :
+    LeNat (Nat.succ Nat.zero) (partCount p) :=
+  leNat_of_exists_add (Nat.succ Nat.zero) (partCount p)
+    (Exists.intro (Nat.succ n) (seg_count_add_one p n hn))
+
+-- ─────────────────────────────────────────────────────────────
+-- 第 0 段的两条界
+-- ─────────────────────────────────────────────────────────────
+
+-- 左端：`p 0 = a ≤ c`。
+theorem seg_left_le (a b c : ratRep) (p : Partition)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) :
+    ratLeRep (partPoint p Nat.zero) c :=
+  @Eq.subst.{1} ratRep
+    (fun (z : ratRep) => ratLeRep z c)
+    a (partPoint p Nat.zero)
+    (@Eq.symm.{1} ratRep (partPoint p Nat.zero) a
+      (isPartition_left a b p hp))
+    (ratLtRep_le a c hac)
+
+-- 右端（段数为 1 时）：`c ≤ b = p (succ 0)`。
+theorem seg_right_zero (a b c : ratRep) (p : Partition)
+    (hn : partCount p = Nat.succ Nat.zero) (hp : IsPartition a b p)
+    (hcb : ratLtRep c b) :
+    ratLeRep c (partPoint p (Nat.succ Nat.zero)) :=
+  @Eq.subst.{1} ratRep
+    (fun (z : ratRep) => ratLeRep c z)
+    b (partPoint p (Nat.succ Nat.zero))
+    (@Eq.symm.{1} ratRep
+      (partPoint p (Nat.succ Nat.zero)) b
+      (@Eq.subst.{1} Nat
+        (fun (z : Nat) => partPoint p z = b)
+        (partCount p) (Nat.succ Nat.zero) hn
+        (isPartition_right a b p hp)))
+    (ratLtRep_le c b hcb)
+
+-- ─────────────────────────────────────────────────────────────
+-- 归纳步的下标界搬运
+-- ─────────────────────────────────────────────────────────────
+
+-- `succ k ≤ succ n` 与 `partCount p = succ (succ n)` 合成
+-- `succ (succ k) ≤ partCount p`。
+theorem seg_step_bound (p : Partition) (n k : Nat)
+    (hn : partCount p = Nat.succ (Nat.succ n))
+    (h : LeNat (Nat.succ k) (Nat.succ n)) :
+    LeNat (Nat.succ (Nat.succ k)) (partCount p) :=
+  @Eq.subst.{1} Nat
+    (fun (z : Nat) => LeNat (Nat.succ (Nat.succ k)) z)
+    (Nat.succ (Nat.succ n)) (partCount p)
+    (@Eq.symm.{1} Nat (partCount p) (Nat.succ (Nat.succ n)) hn)
+    (leNat_succ_succ (Nat.succ k) (Nat.succ n) h)
+
+-- 后缀的计数界搬回参数 m。
+theorem seg_suffix_bound (m k : Nat) (p : Partition)
+    (h : LeNat (Nat.succ k) (partCount (suffixPart (Nat.succ Nat.zero) m p))) :
+    LeNat (Nat.succ k) m :=
+  @Eq.subst.{1} Nat
+    (fun (z : Nat) => LeNat (Nat.succ k) z)
+    (partCount (suffixPart (Nat.succ Nat.zero) m p)) m
+    (seg_suffixPart_count (Nat.succ Nat.zero) m p) h
+
+-- 后缀的第 i 个切点回到原来的第 `succ i` 个切点（把 `1 + i` 收成 `succ i`）。
+theorem seg_suffix_point_add_one (m : Nat) (p : Partition) (i : Nat) :
+    partPoint (suffixPart (Nat.succ Nat.zero) m p) i =
+      partPoint p (Nat.succ i) :=
+  @Eq.trans.{1} ratRep
+    (partPoint (suffixPart (Nat.succ Nat.zero) m p) i)
+    (partPoint p (Nat.add (Nat.succ Nat.zero) i))
+    (partPoint p (Nat.succ i))
+    (seg_suffixPart_point (Nat.succ Nat.zero) m p i)
+    (congrArg.{1} (fun (z : Nat) => partPoint p z) (add_one_succ i))
+
+-- ─────────────────────────────────────────────────────────────
+-- 对段数归纳的定位引理
+-- ─────────────────────────────────────────────────────────────
+
+-- 辅助版：把「段数是后继」写成显式前提 `hn`，对 n 归纳。
+theorem seg_exists_aux (n : Nat) (a b c : ratRep) (p : Partition)
+    (hn : partCount p = Nat.succ n) (hp : IsPartition a b p)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b) :
+    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧ ratLeRep c (partPoint p (Nat.succ k)) :=
+  @Nat.rec
+    (fun (n : Nat) =>
+      ∀ (a b c : ratRep) (p : Partition),
+        partCount p = Nat.succ n → IsPartition a b p →
+        ratLtRep a c → ratLtRep c b →
+        ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+          ratLeRep (partPoint p k) c ∧
+          ratLeRep c (partPoint p (Nat.succ k)))
+    (fun (a b c : ratRep) (p : Partition)
+        (hn : partCount p = Nat.succ Nat.zero)
+        (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) =>
+      Exists.intro Nat.zero
+        (And.intro
+          (@Eq.subst.{1} Nat
+            (fun (z : Nat) => LeNat (Nat.succ Nat.zero) z)
+            (Nat.succ Nat.zero) (partCount p)
+            (@Eq.symm.{1} Nat (partCount p) (Nat.succ Nat.zero) hn)
+            (le_refl (Nat.succ Nat.zero)))
+          (And.intro
+            (seg_left_le a b c p hp hac)
+            (seg_right_zero a b c p hn hp hcb))))
+    (fun (n : Nat)
+        (ih : ∀ (a b c : ratRep) (p : Partition),
+          partCount p = Nat.succ n → IsPartition a b p →
+          ratLtRep a c → ratLtRep c b →
+          ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+            ratLeRep (partPoint p k) c ∧
+            ratLeRep c (partPoint p (Nat.succ k)))
+        (a b c : ratRep) (p : Partition)
+        (hn : partCount p = Nat.succ (Nat.succ n))
+        (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) =>
+      Or.elim
+        (fun (hle : ratLeRep (partPoint p (Nat.succ Nat.zero)) c) =>
+          Or.elim
+            (fun (hrel : ratRel (partPoint p (Nat.succ Nat.zero)) c) =>
+              Exists.intro Nat.zero
+                (And.intro
+                  (seg_one_le_count p n hn)
+                  (And.intro
+                    (seg_left_le a b c p hp hac)
+                    (ratLeRep_of_ratRel c (partPoint p (Nat.succ Nat.zero))
+                      (ratRel_symm (partPoint p (Nat.succ Nat.zero)) c hrel)))))
+            (fun (hlt : ratLtRep (partPoint p (Nat.succ Nat.zero)) c) =>
+              Exists.elim
+                (ih (partPoint p (Nat.succ Nat.zero)) b c
+                  (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p)
+                  (seg_suffixPart_count (Nat.succ Nat.zero) (Nat.succ n) p)
+                  (suffixPart_isPartition a b p (Nat.succ Nat.zero) (Nat.succ n)
+                    hp (seg_count_add_one p n hn))
+                  hlt hcb)
+                (fun (k : Nat)
+                    (hk : LeNat (Nat.succ k)
+                          (partCount (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p)) ∧
+                        ratLeRep
+                          (partPoint (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p) k) c ∧
+                        ratLeRep c
+                          (partPoint (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p)
+                            (Nat.succ k))) =>
+                  Exists.intro (Nat.succ k)
+                    (And.intro
+                      (seg_step_bound p n k hn
+                        (seg_suffix_bound (Nat.succ n) k p (And.left hk)))
+                      (And.intro
+                        (@Eq.subst.{1} ratRep
+                          (fun (z : ratRep) => ratLeRep z c)
+                          (partPoint (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p) k)
+                          (partPoint p (Nat.succ k))
+                          (seg_suffix_point_add_one (Nat.succ n) p k)
+                          (And.left (And.right hk)))
+                        (@Eq.subst.{1} ratRep
+                          (fun (z : ratRep) => ratLeRep c z)
+                          (partPoint (suffixPart (Nat.succ Nat.zero) (Nat.succ n) p)
+                            (Nat.succ k))
+                          (partPoint p (Nat.succ (Nat.succ k)))
+                          (seg_suffix_point_add_one (Nat.succ n) p (Nat.succ k))
+                          (And.right (And.right hk)))))))
+            (ratLeRep_eq_or_lt (partPoint p (Nat.succ Nat.zero)) c hle))
+        (fun (hge : ratLeRep c (partPoint p (Nat.succ Nat.zero))) =>
+          Exists.intro Nat.zero
+            (And.intro
+              (seg_one_le_count p n hn)
+              (And.intro
+                (seg_left_le a b c p hp hac)
+                hge)))
+        (ratLeRep_total (partPoint p (Nat.succ Nat.zero)) c))
+    n a b c p hn hp hac hcb
+
+-- ─────────────────────────────────────────────────────────────
+-- 定位引理
+-- ─────────────────────────────────────────────────────────────
+
+-- `a < c < b`，`p` 是 `[a,b]` 的合格分割，则存在一段下标 k，使
+-- `p k ≤ c ≤ p (k+1)`。段数非零由 `partCount_ne_zero` 给出，再交给归纳版。
+theorem exists_segment (a b c : ratRep) (p : Partition) (hp : IsPartition a b p)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b) :
+    ∃ (k : Nat), LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧ ratLeRep c (partPoint p (Nat.succ k)) :=
+  Exists.elim
+    (nat_succ_of_ne_zero (partCount p)
+      (partCount_ne_zero a b p hp (ratLtRep_trans a c b hac hcb)))
+    (fun (n : Nat) (hn : partCount p = Nat.succ n) =>
+      seg_exists_aux n a b c p hn hp hac hcb)

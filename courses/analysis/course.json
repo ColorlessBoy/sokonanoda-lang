@@ -1268,7 +1268,7 @@
             "capstone"
           ],
           "quota": {
-            "exercises": 25
+            "exercises": 42
           },
           "units": [
             {
@@ -1324,6 +1324,18 @@
               "title": "单元175 卷 III capstone：面积函数的画像——可导、唯一、不降",
               "title_en": "Unit 175 — Volume III Capstone: The Profile of the Area Function — Differentiable, Unique, Nondecreasing",
               "unit": 175
+            },
+            {
+              "file": "units/III.9/unit176-cat-full.sokonanoda",
+              "title": "单元176 完整区间可加性：端点替换引擎",
+              "title_en": "Unit 176 — Full Interval Additivity: The Endpoint-Replacement Engine",
+              "unit": 176
+            },
+            {
+              "file": "units/III.9/unit177-area-continuity.sokonanoda",
+              "title": "单元177 面积函数的连续性",
+              "title_en": "Unit 177 — Continuity of the Area Function",
+              "unit": 177
             }
           ]
         }

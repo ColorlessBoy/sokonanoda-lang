@@ -1,3 +1,12 @@
+## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
+
+#189 补齐 #97 余下的两条 `ratRep` 层内容缺口：**完整区间可加性**（切点定位
+`exists_segment` + 端点替换 `replaceLast` + 弱接缝 `cutTail_*_rel` + `hasIntegral_cat`）
+与**面积函数连续性**（任意小正数、`close` 搬运、两个方向的差界、端点替换 +
+`integral_continuous`）。分析课 175→**177** 单元（III.9 新增 176/177），新增
+`IntegralCatLocate` / `IntegralCatReplace` / `IntegralCatTailRel` / `IntegralCatFull` /
+`IntegralAreaCont`。判据：`check.py --only`（新单元与
+解答）0 判负、`notation-lint` rc=0、`exercise-dataset build --check` clean；全量门禁交由 CI 复跑。Rolle / 中值定理 / 通用 Newton–Leibniz 仍是 `ratRep` 层数学边界，走 M7。
 ## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
 
 #161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
@@ -16,12 +25,3 @@ token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含
 嵌进 page script（host 49 · client smoke 47 全绿）。证据见
 `reports/2026-11-29-class-notes-nav/README.md`。
 
-## 当前快照（2026-11-29 · 做题内容质量门禁 · 总任务 #147）
-
-#147 把做题内容质量做成可执行门禁：`text_lint.py` 的 options 进扫描（X11 自造术语
-error 23→0；X12/X13 按基线冻结）；`card-lint.py` 新增内容规则（覆盖的引理必须给结论/
-签名）；新增 `scripts/lesson-preflight.py` + fast path 出题前预检（22 题 / 409 题
-0 blocker）；`dsh-images` 支持 `darkPath`；X5-splice 26→0、文本 warnings 200→173
-（基线只收紧）。判据：三个 lint 的 `--selftest` + `node test/run.mjs`；均已接
-`soko gate`/CI/`ci-local.sh`。Before/After 见
-`reports/2026-11-28-quality-gates-umbrella/README.md`。

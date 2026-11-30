@@ -1,0 +1,785 @@
+-- 课程库：面积值沿切点可加——完整版
+--
+-- `lib/IntegralCatValue` 已经证了可积性沿切点相加（`integrable_cat`），并备好了
+-- 严格切分的搬运引擎（`cutHead` / `cutTail` / `cutStepSum`）与现成切点的前缀/
+-- 后缀引擎（`prefixPart` / `suffixPart`）。但 `HasIntegral a c f I1` 与
+-- `HasIntegral c b f I2` 合起来给出 `HasIntegral a b f (I1 + I2)`，还需要对
+-- **任意**一个 `[a,b]` 的分割证明上下界两条：
+--
+--   · 下界：任取分割 `p` 与下界 `l`，用 `exists_segment` 找到压住 `c` 的那一段；
+--   · 上界：逐条对偶。
+--
+-- 定位引理只保证 `p k ≤ c ≤ p (k+1)`。三种情形：
+--   · 严格（`p k < c < p (k+1)`）：直接 `cutHead` / `cutTail` 切成两半；
+--   · 切点只差代表元且落在左端（`c ~ p k`）：把 `prefixPart k p` 的最后一个
+--     切点换成 `c`（`replaceLast`），尾部用弱接缝的 `cutTail_*_rel`；
+--   · 切点只差代表元且落在右端（`c ~ p (k+1)`）：把下标挪到 `k+1`，化归到上一支。
+--
+-- 已证：
+--   · `cat_lower_strict` / `cat_upper_strict` —— 严格切分情形；
+--   · `cat_lower_rel_left` / `cat_upper_rel_left` —— 左端只差代表元情形；
+--   · `cat_lower` / `cat_upper` —— 任意分割的下界/上界；
+--   · `hasIntegral_cat` —— 面积值沿切点可加（主定理）。
+--
+-- 边界：函数取 `ratRep → ratRep`，停在有理代表元层；不新增公理。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatRing
+import lib.RatAssoc
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatValue
+import lib.IntegralCatPart
+import lib.IntegralCatLocate
+import lib.IntegralCatReplace
+import lib.IntegralCatTailRel
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.SumSplit
+
+-- ─────────────────────────────────────────────────────────────
+-- 严格切分：p k < c < p (k+1)
+-- ─────────────────────────────────────────────────────────────
+
+-- 下界。`cutHead` / `cutTail` 把分割在 c 处切成两半，`cutStepSum` 说矩形和
+-- 精确相加；两半各自的下和分别压着 `I1`、`I2`。
+theorem cat_lower_strict (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (I1 I2 L : ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hlt : ratLtRep (partPoint p k) c)
+    (hgt : ratLtRep c (partPoint p (Nat.succ k)))
+    (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l))
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ratLeRep L (ratAddRep I1 I2) :=
+  ratLeRep_trans L
+    (ratAddRep (stepSum (cutHead k c p) l)
+      (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j))))
+    (ratAddRep I1 I2)
+    (ratLeRep_of_ratRel L
+      (ratAddRep (stepSum (cutHead k c p) l)
+        (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j))))
+      (ratRel_trans_gen L (stepSum p l)
+        (ratAddRep (stepSum (cutHead k c p) l)
+          (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j))))
+        hLrel
+        (cutStepSum a b c p k m l hn)))
+    (ratLeRep_add
+      (stepSum (cutHead k c p) l) I1
+      (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j))) I2
+      (hasIntegral_lower a c f I1 h1 (cutHead k c p)
+        (stepSum (cutHead k c p) l)
+        (cutHead_isPartition a b c p k hp hk hlt)
+        (Exists.intro l
+          (And.intro
+            (cutHead_lowerStep a b c p k f l hp hk hlt hgt hl)
+            (ratRel_refl (stepSum (cutHead k c p) l)))))
+      (hasIntegral_lower c b f I2 h2 (cutTail k m c p)
+        (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j)))
+        (cutTail_isPartition a b c p k m hp hn hgt)
+        (Exists.intro (fun (j : Nat) => l (Nat.add k j))
+          (And.intro
+            (cutTail_lowerStep a b c p k m f l hp hn hlt hk hl)
+            (ratRel_refl
+              (stepSum (cutTail k m c p) (fun (j : Nat) => l (Nat.add k j))))))))
+
+-- 上界。与 `cat_lower_strict` 逐条对偶。
+theorem cat_upper_strict (a b c : ratRep) (p : Partition) (k m : Nat)
+    (f : ratRep → ratRep) (I1 I2 U : ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ k) m)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hlt : ratLtRep (partPoint p k) c)
+    (hgt : ratLtRep c (partPoint p (Nat.succ k)))
+    (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u))
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ratLeRep (ratAddRep I1 I2) U :=
+  ratLeRep_trans (ratAddRep I1 I2)
+    (ratAddRep (stepSum (cutHead k c p) u)
+      (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j))))
+    U
+    (ratLeRep_add I1 (stepSum (cutHead k c p) u) I2
+      (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j)))
+      (hasIntegral_upper a c f I1 h1 (cutHead k c p)
+        (stepSum (cutHead k c p) u)
+        (cutHead_isPartition a b c p k hp hk hlt)
+        (Exists.intro u
+          (And.intro
+            (cutHead_upperStep a b c p k f u hp hk hlt hgt hu)
+            (ratRel_refl (stepSum (cutHead k c p) u)))))
+      (hasIntegral_upper c b f I2 h2 (cutTail k m c p)
+        (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j)))
+        (cutTail_isPartition a b c p k m hp hn hgt)
+        (Exists.intro (fun (j : Nat) => u (Nat.add k j))
+          (And.intro
+            (cutTail_upperStep a b c p k m f u hp hn hlt hk hu)
+            (ratRel_refl
+              (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j))))))))
+    (ratLeRep_of_ratRel
+      (ratAddRep (stepSum (cutHead k c p) u)
+        (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j))))
+      U
+      (ratRel_trans_gen
+        (ratAddRep (stepSum (cutHead k c p) u)
+          (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j))))
+        (stepSum p u) U
+        (ratRel_symm (stepSum p u)
+          (ratAddRep (stepSum (cutHead k c p) u)
+            (stepSum (cutTail k m c p) (fun (j : Nat) => u (Nat.add k j))))
+          (cutStepSum a b c p k m u hn))
+        (ratRel_symm U (stepSum p u) hUrel)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 左端只差代表元：c ~ p (succ j)
+-- ─────────────────────────────────────────────────────────────
+
+-- 接缝右侧仍是严格上升：`p (succ j) ~ c` 且 `p (succ j) < p (succ (succ j))`。
+theorem cat_rel_strict (a b c : ratRep) (p : Partition) (j : Nat)
+    (hp : IsPartition a b p) (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c) :
+    ratLtRep c (partPoint p (Nat.succ (Nat.succ j))) :=
+  ratLtRep_congr_fst c (partPoint p (Nat.succ j))
+    (partPoint p (Nat.succ (Nat.succ j)))
+    (isPartition_step a b p hp (Nat.succ j) hk)
+    (ratRel_symm (partPoint p (Nat.succ j)) c hrel)
+
+-- 头部仍是合格分割：`prefixPart (succ j) p` 的端点换成 c。
+theorem cat_prefix_head_isPartition (a b c : ratRep) (p : Partition) (j : Nat)
+    (hp : IsPartition a b p) (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c) :
+    IsPartition a c (replaceLast c (prefixPart (Nat.succ j) p)) :=
+  replaceLast_isPartition a (partPoint p (Nat.succ j)) c
+    (prefixPart (Nat.succ j) p) j
+    (@Eq.refl.{1} Nat (Nat.succ j))
+    (prefixPart_isPartition a b p (Nat.succ j) hp
+      (leNat_of_succ_le (Nat.succ j) (partCount p) hk))
+    hrel
+
+-- 头部的下界：内部段原样，接缝段用 `replaceLast_lowerStep`。
+theorem cat_rel_head_lowerStep (a b c : ratRep) (p : Partition) (j : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hl : LowerStep a b p f l) :
+    LowerStep a c (replaceLast c (prefixPart (Nat.succ j) p)) f l :=
+  replaceLast_lowerStep a (partPoint p (Nat.succ j)) c
+    (prefixPart (Nat.succ j) p) j f l
+    (@Eq.refl.{1} Nat (Nat.succ j))
+    (prefixPart_isPartition a b p (Nat.succ j) hp
+      (leNat_of_succ_le (Nat.succ j) (partCount p) hk))
+    hrel
+    (prefixPart_lowerStep a b p (Nat.succ j) f l hp
+      (leNat_of_succ_le (Nat.succ j) (partCount p) hk) hl)
+
+-- 头部的上界：与 `cat_rel_head_lowerStep` 逐条对偶。
+theorem cat_rel_head_upperStep (a b c : ratRep) (p : Partition) (j : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hu : UpperStep a b p f u) :
+    UpperStep a c (replaceLast c (prefixPart (Nat.succ j) p)) f u :=
+  replaceLast_upperStep a (partPoint p (Nat.succ j)) c
+    (prefixPart (Nat.succ j) p) j f u
+    (@Eq.refl.{1} Nat (Nat.succ j))
+    (prefixPart_isPartition a b p (Nat.succ j) hp
+      (leNat_of_succ_le (Nat.succ j) (partCount p) hk))
+    hrel
+    (prefixPart_upperStep a b p (Nat.succ j) f u hp
+      (leNat_of_succ_le (Nat.succ j) (partCount p) hk) hu)
+
+-- 头部的矩形和：`replaceLast` 只把接缝段的宽换成 `c - p j`，整条和等价于
+-- 原分割的前 `succ j` 项。
+theorem cat_rel_head_stepSum (a b c : ratRep) (p : Partition) (j : Nat)
+    (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c) :
+    ratRel (sumTo (stepTerm p l) (Nat.succ j))
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l) :=
+  ratRel_trans_gen
+    (sumTo (stepTerm p l) (Nat.succ j))
+    (stepSum (prefixPart (Nat.succ j) p) l)
+    (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+    (ratRel_of_eq (sumTo (stepTerm p l) (Nat.succ j))
+      (stepSum (prefixPart (Nat.succ j) p) l)
+      (@Eq.symm.{1} ratRep
+        (stepSum (prefixPart (Nat.succ j) p) l)
+        (sumTo (stepTerm p l) (Nat.succ j))
+        (prefixPart_stepSum p (Nat.succ j) l)))
+    (ratRel_symm
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+      (stepSum (prefixPart (Nat.succ j) p) l)
+      (replaceLast_stepSum a (partPoint p (Nat.succ j)) c
+        (prefixPart (Nat.succ j) p) j l
+        (@Eq.refl.{1} Nat (Nat.succ j))
+        (prefixPart_isPartition a b p (Nat.succ j) hp
+          (leNat_of_succ_le (Nat.succ j) (partCount p) hk))
+        hrel))
+
+-- 尾部的下界：弱接缝版的 `cutTail_lowerStep_rel`。
+theorem cat_rel_tail_lowerStep (a b c : ratRep) (p : Partition) (j m : Nat)
+    (f : ratRep → ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hl : LowerStep a b p f l) :
+    LowerStep c b (cutTail (Nat.succ j) m c p) f
+      (fun (i : Nat) => l (Nat.add (Nat.succ j) i)) :=
+  cutTail_lowerStep_rel a b c p (Nat.succ j) m f l hp hn
+    (ratLeRep_of_ratRel (partPoint p (Nat.succ j)) c hrel) hk hl
+
+-- 尾部的上界：与 `cat_rel_tail_lowerStep` 逐条对偶。
+theorem cat_rel_tail_upperStep (a b c : ratRep) (p : Partition) (j m : Nat)
+    (f : ratRep → ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hu : UpperStep a b p f u) :
+    UpperStep c b (cutTail (Nat.succ j) m c p) f
+      (fun (i : Nat) => u (Nat.add (Nat.succ j) i)) :=
+  cutTail_upperStep_rel a b c p (Nat.succ j) m f u hp hn
+    (ratLeRep_of_ratRel (partPoint p (Nat.succ j)) c hrel) hk hu
+
+-- 尾部的矩形和：弱接缝版的 `cutTail_stepSum_rel`，方向反过来用。
+theorem cat_rel_tail_stepSum (a b c : ratRep) (p : Partition) (j m : Nat)
+    (l : Nat → ratRep)
+    (hn : partCount p = Nat.add (Nat.succ j) (Nat.succ m))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c) :
+    ratRel
+      (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+        (Nat.succ m))
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => l (Nat.add (Nat.succ j) i))) :=
+  ratRel_symm
+    (stepSum (cutTail (Nat.succ j) m c p)
+      (fun (i : Nat) => l (Nat.add (Nat.succ j) i)))
+    (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+      (Nat.succ m))
+    (cutTail_stepSum_rel a b c p (Nat.succ j) m l hn hrel)
+
+
+
+-- 由「段数 = `succ (succ j) + m`」读出定位下标的合法范围。
+theorem cat_hk_of_hn (p : Partition) (j m : Nat)
+    (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m) :
+    LeNat (Nat.succ (Nat.succ j)) (partCount p) :=
+  @Eq.subst.{1} Nat
+    (fun (z : Nat) => LeNat (Nat.succ (Nat.succ j)) z)
+    (Nat.add (Nat.succ (Nat.succ j)) m) (partCount p)
+    (@Eq.symm.{1} Nat (partCount p)
+      (Nat.add (Nat.succ (Nat.succ j)) m) hn)
+    (leNat_self_add (Nat.succ (Nat.succ j)) m)
+
+-- `Nat.add (succ (succ j)) m = Nat.add (succ j) (succ m)`：rel 情形的拆和要
+-- 把「切点前 `succ j` 项 + 尾部 `succ m` 项」对到整条 `partCount p` 上。
+theorem add_shift_succ (j m : Nat) :
+    Nat.add (Nat.succ (Nat.succ j)) m = Nat.add (Nat.succ j) (Nat.succ m) :=
+  @Eq.trans.{1} Nat
+    (Nat.add (Nat.succ (Nat.succ j)) m)
+    (Nat.succ (Nat.succ (Nat.add j m)))
+    (Nat.add (Nat.succ j) (Nat.succ m))
+    (@Eq.trans.{1} Nat
+      (Nat.add (Nat.succ (Nat.succ j)) m)
+      (Nat.succ (Nat.add (Nat.succ j) m))
+      (Nat.succ (Nat.succ (Nat.add j m)))
+      (succ_add (Nat.succ j) m)
+      (congrArg (fun (z : Nat) => Nat.succ z) (succ_add j m)))
+    (@Eq.symm.{1} Nat
+      (Nat.add (Nat.succ j) (Nat.succ m))
+      (Nat.succ (Nat.succ (Nat.add j m)))
+      (@Eq.trans.{1} Nat
+        (Nat.add (Nat.succ j) (Nat.succ m))
+        (Nat.succ (Nat.add j (Nat.succ m)))
+        (Nat.succ (Nat.succ (Nat.add j m)))
+        (succ_add j (Nat.succ m))
+        (congrArg (fun (z : Nat) => Nat.succ z) (add_succ j m))))
+
+-- rel 情形的拆和：整条 `stepSum p l` 等于头部（`replaceLast`）与尾部
+-- （弱接缝 `cutTail`）两块之和。
+theorem cat_rel_decomp (a b c : ratRep) (p : Partition) (j m : Nat)
+    (l : Nat → ratRep) (hp : IsPartition a b p)
+    (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (hrel : ratRel (partPoint p (Nat.succ j)) c) :
+    ratRel (stepSum p l)
+      (ratAddRep
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i)))) :=
+  ratRel_trans_gen (stepSum p l)
+    (ratAddRep (sumTo (stepTerm p l) (Nat.succ j))
+      (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+        (Nat.succ m)))
+    (ratAddRep
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))
+    (ratRel_trans_gen (stepSum p l)
+      (sumTo (stepTerm p l) (Nat.add (Nat.succ j) (Nat.succ m)))
+      (ratAddRep (sumTo (stepTerm p l) (Nat.succ j))
+        (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+          (Nat.succ m)))
+      (ratRel_of_eq (stepSum p l)
+        (sumTo (stepTerm p l) (Nat.add (Nat.succ j) (Nat.succ m)))
+        (@Eq.trans.{1} ratRep
+          (stepSum p l)
+          (sumTo (stepTerm p l) (partCount p))
+          (sumTo (stepTerm p l) (Nat.add (Nat.succ j) (Nat.succ m)))
+          (@Eq.refl.{1} ratRep (stepSum p l))
+          (congrArg (sumTo (stepTerm p l))
+            (@Eq.trans.{1} Nat (partCount p)
+              (Nat.add (Nat.succ (Nat.succ j)) m)
+              (Nat.add (Nat.succ j) (Nat.succ m))
+              hn (add_shift_succ j m)))))
+      (sumTo_shift (stepTerm p l) (Nat.succ j) (Nat.succ m)))
+    (ratRel_trans_gen
+      (ratAddRep (sumTo (stepTerm p l) (Nat.succ j))
+        (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+          (Nat.succ m)))
+      (ratAddRep
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+          (Nat.succ m)))
+      (ratAddRep
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))
+      (ratAddRep_wd_gen
+        (sumTo (stepTerm p l) (Nat.succ j))
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+          (Nat.succ m))
+        (cat_rel_head_stepSum a b c p j l hp
+          (cat_hk_of_hn p j m hn) hrel))
+      (ratAddRep_wd_snd_gen
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (sumTo (fun (i : Nat) => stepTerm p l (Nat.add (Nat.succ j) i))
+          (Nat.succ m))
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i)))
+        (cat_rel_tail_stepSum a b c p j m l
+          (@Eq.trans.{1} Nat (partCount p)
+            (Nat.add (Nat.succ (Nat.succ j)) m)
+            (Nat.add (Nat.succ j) (Nat.succ m))
+            hn (add_shift_succ j m))
+          hrel)))
+
+-- 下界。头部是 `replaceLast c (prefixPart (succ j) p)`：前 `succ j` 个切点
+-- 不变、最后一个换成 c；尾部是弱接缝的 `cutTail (succ j) m c p`。整条
+-- `stepSum p l` 用 `sumTo_shift` 在 `succ j` 处拆开，两段分别等价于两半的和。
+theorem cat_lower_rel_left (a b c : ratRep) (p : Partition) (j m : Nat)
+    (f : ratRep → ratRep) (I1 I2 L : ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l))
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ratLeRep L (ratAddRep I1 I2) :=
+  ratLeRep_trans L
+    (ratAddRep
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))
+    (ratAddRep I1 I2)
+    (ratLeRep_of_ratRel L
+      (ratAddRep
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))
+      (ratRel_trans_gen L (stepSum p l)
+        (ratAddRep
+          (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+          (stepSum (cutTail (Nat.succ j) m c p)
+            (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))
+        hLrel
+        (cat_rel_decomp a b c p j m l hp hn hrel)))
+    (ratLeRep_add
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l) I1
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => l (Nat.add (Nat.succ j) i))) I2
+      (hasIntegral_lower a c f I1 h1
+        (replaceLast c (prefixPart (Nat.succ j) p))
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)
+        (cat_prefix_head_isPartition a b c p j hp
+          (cat_hk_of_hn p j m hn) hrel)
+        (Exists.intro l
+          (And.intro
+            (cat_rel_head_lowerStep a b c p j f l hp
+              (cat_hk_of_hn p j m hn) hrel hl)
+            (ratRel_refl
+              (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) l)))))
+      (hasIntegral_lower c b f I2 h2
+        (cutTail (Nat.succ j) m c p)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i)))
+        (cutTail_isPartition a b c p (Nat.succ j) m hp hn
+          (cat_rel_strict a b c p j hp (cat_hk_of_hn p j m hn) hrel))
+        (Exists.intro
+          (fun (i : Nat) => l (Nat.add (Nat.succ j) i))
+          (And.intro
+            (cat_rel_tail_lowerStep a b c p j m f l hp hn
+              (cat_hk_of_hn p j m hn) hrel hl)
+            (ratRel_refl
+              (stepSum (cutTail (Nat.succ j) m c p)
+                (fun (i : Nat) => l (Nat.add (Nat.succ j) i))))))))
+
+-- 上界。与 `cat_lower_rel_left` 逐条对偶。
+theorem cat_upper_rel_left (a b c : ratRep) (p : Partition) (j m : Nat)
+    (f : ratRep → ratRep) (I1 I2 U : ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hn : partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (hk : LeNat (Nat.succ (Nat.succ j)) (partCount p))
+    (hrel : ratRel (partPoint p (Nat.succ j)) c)
+    (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u))
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ratLeRep (ratAddRep I1 I2) U :=
+  ratLeRep_trans (ratAddRep I1 I2)
+    (ratAddRep
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => u (Nat.add (Nat.succ j) i))))
+    U
+    (ratLeRep_add I1
+      (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u) I2
+      (stepSum (cutTail (Nat.succ j) m c p)
+        (fun (i : Nat) => u (Nat.add (Nat.succ j) i)))
+      (hasIntegral_upper a c f I1 h1
+        (replaceLast c (prefixPart (Nat.succ j) p))
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)
+        (cat_prefix_head_isPartition a b c p j hp
+          (cat_hk_of_hn p j m hn) hrel)
+        (Exists.intro u
+          (And.intro
+            (cat_rel_head_upperStep a b c p j f u hp
+              (cat_hk_of_hn p j m hn) hrel hu)
+            (ratRel_refl
+              (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)))))
+      (hasIntegral_upper c b f I2 h2
+        (cutTail (Nat.succ j) m c p)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => u (Nat.add (Nat.succ j) i)))
+        (cutTail_isPartition a b c p (Nat.succ j) m hp hn
+          (cat_rel_strict a b c p j hp (cat_hk_of_hn p j m hn) hrel))
+        (Exists.intro
+          (fun (i : Nat) => u (Nat.add (Nat.succ j) i))
+          (And.intro
+            (cat_rel_tail_upperStep a b c p j m f u hp hn
+              (cat_hk_of_hn p j m hn) hrel hu)
+            (ratRel_refl
+              (stepSum (cutTail (Nat.succ j) m c p)
+                (fun (i : Nat) => u (Nat.add (Nat.succ j) i))))))))
+    (ratLeRep_of_ratRel
+      (ratAddRep
+        (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)
+        (stepSum (cutTail (Nat.succ j) m c p)
+          (fun (i : Nat) => u (Nat.add (Nat.succ j) i))))
+      U
+      (ratRel_trans_gen
+        (ratAddRep
+          (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)
+          (stepSum (cutTail (Nat.succ j) m c p)
+            (fun (i : Nat) => u (Nat.add (Nat.succ j) i))))
+        (stepSum p u) U
+        (ratRel_symm (stepSum p u)
+          (ratAddRep
+            (stepSum (replaceLast c (prefixPart (Nat.succ j) p)) u)
+            (stepSum (cutTail (Nat.succ j) m c p)
+              (fun (i : Nat) => u (Nat.add (Nat.succ j) i))))
+          (cat_rel_decomp a b c p j m u hp hn hrel))
+        (ratRel_symm U (stepSum p u) hUrel)))
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 定位后的三支收口用的工具
+-- ─────────────────────────────────────────────────────────────
+
+-- 左端只差代表元时 `k ≠ 0`：`k = 0` 会给出 `a ~ c`，与 `a < c` 矛盾。
+theorem cat_rel_left_not_zero (a b c : ratRep) (p : Partition) (k : Nat)
+    (hp : IsPartition a b p) (hac : ratLtRep a c)
+    (hrel : ratRel (partPoint p k) c) (h0 : k = Nat.zero) : False :=
+  ratLtRep_right a c hac
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratRel z c)
+      (partPoint p Nat.zero) a (isPartition_left a b p hp)
+      (@Eq.subst.{1} Nat (fun (z : Nat) => ratRel (partPoint p z) c)
+        k Nat.zero h0 hrel))
+
+-- 右端只差代表元时 `succ k` 不可能是段数：否则 `p (succ k) = b` 而 `c ~ b`，
+-- 与 `c < b` 矛盾。
+theorem cat_rel_right_ne_count (a b c : ratRep) (p : Partition) (k : Nat)
+    (hp : IsPartition a b p) (hcb : ratLtRep c b)
+    (hrel : ratRel c (partPoint p (Nat.succ k)))
+    (hs : Nat.succ k = partCount p) : False :=
+  ratLtRep_right c b hcb
+    (@Eq.subst.{1} ratRep (fun (z : ratRep) => ratRel c z)
+      (partPoint p (partCount p)) b (isPartition_right a b p hp)
+      (@Eq.subst.{1} Nat (fun (z : Nat) => ratRel c (partPoint p z))
+        (Nat.succ k) (partCount p) hs hrel))
+
+-- `succ k` 不是段数时再前进一格。
+theorem cat_rel_right_hk (k : Nat) (p : Partition)
+    (h1 : LeNat (Nat.succ k) (partCount p))
+    (hne : ¬ Nat.succ k = partCount p) :
+    LeNat (Nat.succ (Nat.succ k)) (partCount p) :=
+  Or.elim
+    (fun (hs : Nat.succ k = partCount p) => False.elim (hne hs))
+    (fun (h2 : LeNat (Nat.succ (Nat.succ k)) (partCount p)) => h2)
+    (leNat_eq_or_succ (Nat.succ k) (partCount p) h1)
+
+-- 左端 rel 支：`k = succ j`，把定位引理的两条读数搬过去再交给
+-- `cat_lower_rel_left`。
+theorem cat_lower_rel_via (a b c : ratRep) (p : Partition) (k j : Nat)
+    (f : ratRep → ratRep) (I1 I2 L : ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hj : k = Nat.succ j)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hrel : ratRel (partPoint p k) c)
+    (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l)) :
+    ratLeRep L (ratAddRep I1 I2) :=
+  Exists.elim
+    (leNat_exists_add (Nat.succ (Nat.succ j)) (partCount p)
+      (@Eq.subst.{1} Nat
+        (fun (z : Nat) => LeNat (Nat.succ z) (partCount p))
+        k (Nat.succ j) hj hk))
+    (fun (m : Nat)
+        (hnm : partCount p = Nat.add (Nat.succ (Nat.succ j)) m) =>
+      cat_lower_rel_left a b c p j m f I1 I2 L l hp hnm
+        (cat_hk_of_hn p j m hnm)
+        (@Eq.subst.{1} Nat (fun (z : Nat) => ratRel (partPoint p z) c)
+          k (Nat.succ j) hj hrel)
+        hl hLrel h1 h2)
+
+-- 右端 rel 支：把下标挪到 `succ k`，再交给 `cat_lower_rel_via`（取 `j = k`）。
+theorem cat_lower_rel_right_via (a b c : ratRep) (p : Partition) (k : Nat)
+    (f : ratRep → ratRep) (I1 I2 L : ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hrel : ratRel c (partPoint p (Nat.succ k)))
+    (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l)) :
+    ratLeRep L (ratAddRep I1 I2) :=
+  @Exists.elim Nat
+    (fun (m : Nat) => partCount p = Nat.add (Nat.succ (Nat.succ k)) m)
+    (ratLeRep L (ratAddRep I1 I2))
+    (leNat_exists_add (Nat.succ (Nat.succ k)) (partCount p)
+      (cat_rel_right_hk k p hk
+        (fun (hs : Nat.succ k = partCount p) =>
+          cat_rel_right_ne_count a b c p k hp hcb hrel hs)))
+    (fun (m : Nat)
+        (hnm : partCount p = Nat.add (Nat.succ (Nat.succ k)) m) =>
+      cat_lower_rel_left a b c p k m f I1 I2 L l hp hnm
+        (cat_hk_of_hn p k m hnm)
+        (ratRel_symm c (partPoint p (Nat.succ k)) hrel)
+        hl hLrel h1 h2)
+
+-- ─────────────────────────────────────────────────────────────
+-- 任意分割的下界与上界
+-- ─────────────────────────────────────────────────────────────
+
+-- 下界：定位、分情形（严格 / 左端 rel / 右端 rel 化归到左端 rel），
+-- 再交给上面两条。
+-- 定位后的一支：给定压住 `c` 的那一段，分「严格 / 左端 rel / 右端 rel」三支。
+theorem cat_lower_three (a b c : ratRep) (p : Partition) (k : Nat)
+    (f : ratRep → ratRep) (I1 I2 L : ratRep) (l : Nat → ratRep)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧
+      ratLeRep c (partPoint p (Nat.succ k)))
+    (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l)) :
+    ratLeRep L (ratAddRep I1 I2) :=
+  Or.elim
+    (fun (hrel_k : ratRel (partPoint p k) c) =>
+      @Exists.elim Nat
+        (fun (j : Nat) => k = Nat.succ j)
+        (ratLeRep L (ratAddRep I1 I2))
+        (nat_succ_of_ne_zero k
+          (fun (h0 : k = Nat.zero) =>
+            cat_rel_left_not_zero a b c p k hp hac hrel_k h0))
+        (fun (j : Nat) (hj : k = Nat.succ j) =>
+          cat_lower_rel_via a b c p k j f I1 I2 L l hp hj
+            h1 h2 (And.left hk) hrel_k hl hLrel))
+    (fun (hlt_k : ratLtRep (partPoint p k) c) =>
+      Or.elim
+        (fun (hrel_r : ratRel c (partPoint p (Nat.succ k))) =>
+          cat_lower_rel_right_via a b c p k f I1 I2 L l hp hcb
+            h1 h2 (And.left hk) hrel_r hl hLrel)
+        (fun (hgt : ratLtRep c (partPoint p (Nat.succ k))) =>
+          @Exists.elim Nat
+            (fun (m : Nat) => partCount p = Nat.add (Nat.succ k) m)
+            (ratLeRep L (ratAddRep I1 I2))
+            (leNat_exists_add (Nat.succ k) (partCount p) (And.left hk))
+            (fun (m : Nat)
+                (hnm : partCount p = Nat.add (Nat.succ k) m) =>
+              cat_lower_strict a b c p k m f I1 I2 L l hp hnm
+                (And.left hk) hlt_k hgt hl hLrel h1 h2))
+        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
+          (And.right (And.right hk))))
+    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
+
+-- 下界：定位，再把整个分段交给 `cat_lower_three`。
+theorem cat_lower (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ∀ (p : Partition) (L : ratRep), IsPartition a b p →
+      LowerSum a b p f L → ratLeRep L (ratAddRep I1 I2) :=
+  fun (p : Partition) (L : ratRep) (hp : IsPartition a b p)
+      (hL : LowerSum a b p f L) =>
+    @Exists.elim (Nat → ratRep)
+      (fun (l : Nat → ratRep) =>
+        LowerStep a b p f l ∧ ratRel L (stepSum p l))
+      (ratLeRep L (ratAddRep I1 I2))
+      (lowerSum_witness a b p f L hL)
+      (fun (l : Nat → ratRep)
+          (hl : LowerStep a b p f l ∧ ratRel L (stepSum p l)) =>
+        @Exists.elim Nat
+          (fun (k : Nat) =>
+            LeNat (Nat.succ k) (partCount p) ∧
+              ratLeRep (partPoint p k) c ∧
+              ratLeRep c (partPoint p (Nat.succ k)))
+          (ratLeRep L (ratAddRep I1 I2))
+          (exists_segment a b c p hp hac hcb)
+          (fun (k : Nat)
+              (hk : LeNat (Nat.succ k) (partCount p) ∧
+                ratLeRep (partPoint p k) c ∧
+                ratLeRep c (partPoint p (Nat.succ k))) =>
+            cat_lower_three a b c p k f I1 I2 L l hp hac hcb h1 h2 hk
+              (And.left hl) (And.right hl)))
+
+-- 上界 rel 情形：把 `k = succ j` 或右端情形交给 `cat_upper_rel_left`。
+theorem cat_upper_rel_via (a b c : ratRep) (p : Partition) (k j : Nat)
+    (f : ratRep → ratRep) (I1 I2 U : ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hj : k = Nat.succ j)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hrel : ratRel (partPoint p k) c)
+    (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u)) :
+    ratLeRep (ratAddRep I1 I2) U :=
+  @Exists.elim Nat
+    (fun (m : Nat) =>
+      partCount p = Nat.add (Nat.succ (Nat.succ j)) m)
+    (ratLeRep (ratAddRep I1 I2) U)
+    (leNat_exists_add (Nat.succ (Nat.succ j)) (partCount p)
+      (@Eq.subst.{1} Nat
+        (fun (z : Nat) => LeNat (Nat.succ z) (partCount p))
+        k (Nat.succ j) hj hk))
+    (fun (m : Nat)
+        (hnm : partCount p = Nat.add (Nat.succ (Nat.succ j)) m) =>
+      cat_upper_rel_left a b c p j m f I1 I2 U u hp hnm
+        (cat_hk_of_hn p j m hnm)
+        (@Eq.subst.{1} Nat (fun (z : Nat) => ratRel (partPoint p z) c)
+          k (Nat.succ j) hj hrel)
+        hu hUrel h1 h2)
+
+theorem cat_upper_rel_right_via (a b c : ratRep) (p : Partition) (k : Nat)
+    (f : ratRep → ratRep) (I1 I2 U : ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p))
+    (hrel : ratRel c (partPoint p (Nat.succ k)))
+    (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u)) :
+    ratLeRep (ratAddRep I1 I2) U :=
+  @Exists.elim Nat
+    (fun (m : Nat) =>
+      partCount p = Nat.add (Nat.succ (Nat.succ k)) m)
+    (ratLeRep (ratAddRep I1 I2) U)
+    (leNat_exists_add (Nat.succ (Nat.succ k)) (partCount p)
+      (cat_rel_right_hk k p hk
+        (fun (hs : Nat.succ k = partCount p) =>
+          cat_rel_right_ne_count a b c p k hp hcb hrel hs)))
+    (fun (m : Nat)
+        (hnm : partCount p = Nat.add (Nat.succ (Nat.succ k)) m) =>
+      cat_upper_rel_left a b c p k m f I1 I2 U u hp hnm
+        (cat_hk_of_hn p k m hnm)
+        (ratRel_symm c (partPoint p (Nat.succ k)) hrel)
+        hu hUrel h1 h2)
+
+-- 上界：与 `cat_lower` 逐条对偶。
+theorem cat_upper_three (a b c : ratRep) (p : Partition) (k : Nat)
+    (f : ratRep → ratRep) (I1 I2 U : ratRep) (u : Nat → ratRep)
+    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2)
+    (hk : LeNat (Nat.succ k) (partCount p) ∧
+      ratLeRep (partPoint p k) c ∧
+      ratLeRep c (partPoint p (Nat.succ k)))
+    (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u)) :
+    ratLeRep (ratAddRep I1 I2) U :=
+  Or.elim
+    (fun (hrel_k : ratRel (partPoint p k) c) =>
+      @Exists.elim Nat
+        (fun (j : Nat) => k = Nat.succ j)
+        (ratLeRep (ratAddRep I1 I2) U)
+        (nat_succ_of_ne_zero k
+          (fun (h0 : k = Nat.zero) =>
+            cat_rel_left_not_zero a b c p k hp hac hrel_k h0))
+        (fun (j : Nat) (hj : k = Nat.succ j) =>
+          cat_upper_rel_via a b c p k j f I1 I2 U u hp hj
+            h1 h2 (And.left hk) hrel_k hu hUrel))
+    (fun (hlt_k : ratLtRep (partPoint p k) c) =>
+      Or.elim
+        (fun (hrel_r : ratRel c (partPoint p (Nat.succ k))) =>
+          cat_upper_rel_right_via a b c p k f I1 I2 U u hp hcb
+            h1 h2 (And.left hk) hrel_r hu hUrel)
+        (fun (hgt : ratLtRep c (partPoint p (Nat.succ k))) =>
+          @Exists.elim Nat
+            (fun (m : Nat) => partCount p = Nat.add (Nat.succ k) m)
+            (ratLeRep (ratAddRep I1 I2) U)
+            (leNat_exists_add (Nat.succ k) (partCount p) (And.left hk))
+            (fun (m : Nat)
+                (hnm : partCount p = Nat.add (Nat.succ k) m) =>
+              cat_upper_strict a b c p k m f I1 I2 U u hp hnm
+                (And.left hk) hlt_k hgt hu hUrel h1 h2))
+        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
+          (And.right (And.right hk))))
+    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
+
+theorem cat_upper (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    ∀ (p : Partition) (U : ratRep), IsPartition a b p →
+      UpperSum a b p f U → ratLeRep (ratAddRep I1 I2) U :=
+  fun (p : Partition) (U : ratRep) (hp : IsPartition a b p)
+      (hU : UpperSum a b p f U) =>
+    @Exists.elim (Nat → ratRep)
+      (fun (u : Nat → ratRep) =>
+        UpperStep a b p f u ∧ ratRel U (stepSum p u))
+      (ratLeRep (ratAddRep I1 I2) U)
+      (upperSum_witness a b p f U hU)
+      (fun (u : Nat → ratRep)
+          (hu : UpperStep a b p f u ∧ ratRel U (stepSum p u)) =>
+        @Exists.elim Nat
+          (fun (k : Nat) =>
+            LeNat (Nat.succ k) (partCount p) ∧
+              ratLeRep (partPoint p k) c ∧
+              ratLeRep c (partPoint p (Nat.succ k)))
+          (ratLeRep (ratAddRep I1 I2) U)
+          (exists_segment a b c p hp hac hcb)
+          (fun (k : Nat)
+              (hk : LeNat (Nat.succ k) (partCount p) ∧
+                ratLeRep (partPoint p k) c ∧
+                ratLeRep c (partPoint p (Nat.succ k))) =>
+            cat_upper_three a b c p k f I1 I2 U u hp hac hcb h1 h2 hk
+              (And.left hu) (And.right hu)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 主定理
+-- ─────────────────────────────────────────────────────────────
+
+-- `HasIntegral` 是三条合取：下界、上界、可积。下界与上界分别由
+-- `cat_lower` / `cat_upper` 给出；可积性直接用现成的 `integrable_cat`。
+theorem hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :
+    HasIntegral a b f (ratAddRep I1 I2) :=
+  And.intro
+    (cat_lower a b c f I1 I2 hac hcb h1 h2)
+    (And.intro
+      (cat_upper a b c f I1 I2 hac hcb h1 h2)
+      (integrable_cat a b c f hac hcb
+        (hasIntegral_integrable a c f I1 h1)
+        (hasIntegral_integrable c b f I2 h2)))

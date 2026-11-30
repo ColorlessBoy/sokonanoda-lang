@@ -1,0 +1,121 @@
+-- 单元177 面积函数的连续性
+--
+-- 单元173 证明了面积函数 `F x = ∫a..x f` 在区间内部可导；本单元证明它首先
+-- 是**连续**的。做法不靠导数：把任意 `[c,x]` 上的积分夹在两条常数台阶之间，
+-- 差界只有 `eps·|x-c|` 量级；再补一件小事——`x` 与 `c` 只差一个代表元时，
+-- 面积值也必须相同（把最后一个切点换掉）。
+--
+-- 四件：
+--   · 任意小的正数：给定非负 `M` 与正 `eps`，存在正 `delta` 使 `M·delta < eps`；
+--   · `close x c delta` 沿区间搬到中间点；
+--   · 端点只差代表元时面积值不变（候选值版本）；
+--   · 主定理：一致连续曲线的面积函数连续。
+--
+-- 边界：停在 `ratRep` 层；不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatOrder
+import lib.RatAbs
+import lib.Cauchy
+import lib.Bounded
+import lib.MaxOn
+import lib.Monotone
+import lib.RealEq
+import lib.LimAtAlgebra
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatRing
+import lib.RatGroup
+import lib.RatSub
+import lib.Integral
+import lib.IntegralCat
+import lib.IntegralCatPart
+import lib.IntegralCatValue
+import lib.IntegralCatReplace
+import lib.IntegralRect
+import lib.IntegralStep
+import lib.IntegralSum
+import lib.IntegralValue
+import lib.IntegralMesh
+import lib.IntegralStrip
+import lib.IntegralContinuous
+import lib.IntegralFTC
+import lib.IntegralAreaCont
+import lib.Uniform
+import lib.Cont
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、任意小的正数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：阿基米德性质给出自然数超过 `2M`，于是 `M` 小于它的后继；把 `eps/2` 除以这个后继再做乘法，`M` 乘上去就落在 `eps` 以下。
+-- soko:hint 目标形态：`∃ delta, 0 < delta ∧ M·delta < eps`（`0 ≤ M`、`0 < eps`）。
+-- soko:hint 关键件：exists_nat_gt_double · ratDiv_mul · ratLtRep_mul_pos_right · ratLtRep_half_self。
+theorem u177_exists_small_mul (M eps : ratRep) (hM : ratLeRep ratZeroRep M)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep M delta) eps :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、`close` 沿区间搬运
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`t` 落在 `[c,x]` 里时 `t-c ≤ x-c < delta`，于是 `c ≤ t` 且 `t < c+delta`，用 `close_of_le_lt` 收口。
+-- soko:hint 目标形态：`close t c delta`。
+-- soko:hint 关键件：close_right_dist · ratLeRep_add_right · ratLtRep_of_le_lt · ratLtRep_of_sub_lt。
+theorem u177_close_between_right (x c delta t : ratRep) (h : close x c delta)
+    (hct : ratLeRep c t) (htx : ratLeRep t x) :
+    close t c delta :=
+  sorry
+
+-- soko:hint 思路：`t` 落在 `[x,c]` 里时 `c-t ≤ c-x < delta`；先证 `close c t delta`，再用 `close` 的对称性翻回来。
+-- soko:hint 目标形态：`close t c delta`。
+-- soko:hint 关键件：close_left_dist · ratLeRep_neg_gen · ratLtRep_of_sub_lt · close_symm。
+theorem u177_close_between_left (x c delta t : ratRep) (h : close x c delta)
+    (hxt : ratLeRep x t) (htc : ratLeRep t c) :
+    close t c delta :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、端点只差代表元：面积值不变
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：任意一个 `[a,c]` 的上下和，把最后一个切点换成与 `c` 等价的 `c'` 就搬到 `[a,c']` 上，数值只差代表元；于是 `I` 仍是 `[a,c]` 的候选值。
+-- soko:hint 目标形态：（对 `[a,c]` 的每个下和 `L` 有 `L ≤ I`）∧（对每个上和 `U` 有 `I ≤ U`）。
+-- soko:hint 关键件：replaceLast_isPartition · replaceLast_lowerStep / replaceLast_upperStep · replaceLast_stepSum · hasIntegral_lower / hasIntegral_upper。
+theorem u177_area_value_right_representative (a c' c : ratRep)
+    (f : ratRep → ratRep) (I : ratRep) (hac : ratLtRep a c)
+    (hrel : ratRel c' c) (h : HasIntegral a c' f I) :
+    (∀ (p : Partition) (L : ratRep), IsPartition a c p →
+      LowerSum a c p f L → ratLeRep L I) ∧
+    (∀ (p : Partition) (U : ratRep), IsPartition a c p →
+      UpperSum a c p f U → ratLeRep I U) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、主定理：面积函数连续
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：给 `eps` 后取一致连续半径 `deltaU`；用两块常数台阶 `f c ± eta` 把 `[c,x]` 上的面积差压到 `(B+eta)·|x-c|` 以内（`B` 是 `|f c|` 的上界）；再把 `delta` 取得比 `min(deltaU, eps/(B+eta), b-c, c-a)` 还小。`x` 与 `c` 只差代表元时用上一条换成候选值再比。
+-- soko:hint 目标形态：`ContinuousAt F c`。
+-- soko:hint 关键件：area_diff_bound_right / area_diff_bound_left · close_between_right / close_between_left · exists_small_mul · area_value_right_representative · hasIntegral_unique · ratAbsRel_lt_of_bounds。
+theorem u177_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
+    (hac : ratLtRep a c) (hcb : ratLtRep c b)
+    (huc : UniformlyContinuous f)
+    (hF : ∀ (x : ratRep), ratLtRep a x → ratLtRep x b →
+      HasIntegral a x f (F x)) :
+    ContinuousAt F c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、可算读数：常值曲线的面积函数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：常值曲线的面积函数就是 `k·(x-a)`，它一致连续、每个 `[a,x]` 上的面积值是 `k·(x-a)`；把这两条喂给主定理。
+-- soko:hint 目标形态：`ContinuousAt (fun x => k·(x-a)) c`。
+-- soko:hint 关键件：integral_continuous · hasIntegral_const · uniformlyContinuous_const。
+theorem demo_u177_const (a c b k : ratRep) (hac : ratLtRep a c)
+    (hcb : ratLtRep c b) :
+    ContinuousAt (fun (x : ratRep) => ratMulRep k (ratSubRep x a)) c :=
+  sorry
