@@ -1300,7 +1300,7 @@
           "items": [
             "良定义性不成立时，下降结果不是函数：同一个商元素会给出两个值。",
             "`Quot.ind` 只能证 `Prop`；要构造数据得用 `Quot.lift`。",
-            "本课程没有 `Quot.exact`，不能用商内相等反推代表元关系。"
+            "`Quot.exact` 只在 `r` 是等价关系时才能把商内相等还原成 `r a b`；要交自反、对称、传递三条证明。"
           ]
         },
         {
@@ -1308,7 +1308,7 @@
           "kind": "list",
           "items": [
             "`rel_subst_right α r a b c h` 的结论是 `r a b → r a c`，条件是 `h : b = c`：相关性对右端点替换稳定。",
-            "没有 `Quot.exact` 时，按相等作商的单射性要用 `Quot.lift` 缩回，再沿等式搬运（`quot_mk_injective`）。"
+            "按相等作商的单射性可以直接用 `Quot.exact`（三条证明取 `Eq.refl`、`Eq.symm`、`Eq.trans`），也可以用 `Quot.lift` 缩回（`quot_mk_injective`）。"
           ]
         }
       ],

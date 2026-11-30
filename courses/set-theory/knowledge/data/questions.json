@@ -8470,15 +8470,15 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "在 `intRel` 的定义里，`intRel (a,b) (c,d)` 展开后是哪个自然数等式？",
+      "prompt": "已知 `a = (2,0)`、`b = (3,1)` 都是 `Prod Nat Nat`。把 `intRel a b` 展开后，要证的 `Nat` 等式是哪一个？",
       "options": [
-        "`a − d = b − c`",
-        "`a + b = c + d`",
-        "`a + d = b + c`",
-        "`a + c = b + d`"
+        "`Nat.add 2 0 = Nat.add 3 1`",
+        "`Nat.add 2 1 = Nat.add 3 0`",
+        "`Nat.add 2 1 = Nat.add 3 1`",
+        "`Nat.add 2 0 = Nat.add 1 3`"
       ],
-      "answer": 3,
-      "why": "`intRel` 把「差相等」写成交叉相加：`a + d = b + c`，这样只用 `Nat.add`，不依赖减法。`a + b = c + d` 只是把对应位置相加，不能表达差相等；`a + c = b + d` 则是另一条关系。",
+      "answer": 2,
+      "why": "`intRel a b` 展开是 `fst a + snd b = fst b + snd a`。代入 `(2,0)` 与 `(3,1)` 得到 `2 + 1 = 3 + 0`。其余选项把交叉项配错了位置。",
       "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:11",
       "difficulty": -1.5,
       "variants": [],
@@ -8496,16 +8496,16 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "要证 `intRel b a`，而手里只有 `h : intRel a b`，把定义展开后应该用哪件工具收尾？",
+      "prompt": "已知 `h : intRel a b`。要证 `intRel b a`，展开 `intRel` 后哪个证明项直接收尾？",
       "options": [
-        "用 `Eq.refl` 直接收尾，因为两边是同一个表达式。",
-        "用 `Quot.sound` 把相关代表元变成商里的相等。",
-        "用 `Eq.symm h` 把两条交叉和等式换方向。",
-        "用 `Nat.add` 的交换律把两个加数对调。"
+        "`Eq.symm h`",
+        "`h`",
+        "`Eq.trans h h`",
+        "`Eq.refl h`"
       ],
-      "answer": 3,
-      "why": "`intRel a b` 展开后是 `a + d = b + c`，而 `intRel b a` 要的是 `b + c = a + d`，正好是前者的对称。因此 `Eq.symm h` 就是完整证明；`Eq.refl` 在这里类型不对，`Quot.sound` 则是从关系到商内相等，方向反了。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:42",
+      "answer": 1,
+      "why": "`intRel b a` 展开是 `b + c = a + d`，正是 `h` 的两边交换。`Eq.symm h` 直接给出这个反向等式。`h` 方向相反，`Eq.trans h h` 仍是原方向，`Eq.refl h` 的类型不对。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:39",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8522,16 +8522,16 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "`zero_rel` 要证 `intRel (0,0) (1,1)`。为什么 `Eq.refl 1` 能直接收尾？",
+      "prompt": "证 `zero_rel : intRel (0,0) (1,1)` 时，展开定义并归约后要证的等式是哪一个？",
       "options": [
-        "因为 `Eq.refl 0` 证的是 `0 = 0`，而这条目标其实是 `0 = 1`，所以两者不可能互相替代。",
-        "因为 `Nat.add` 在这个语言里不可计算，必须先换成 `Quot.sound` 才能得到等式。",
-        "因为 `intRel` 是对称关系，要先把两个代表元交换位置，再用 `Eq.refl` 收尾。",
-        "因为展开后两边都归约成 `1`，目标就是 `1 = 1`，`Eq.refl 1` 正好证它。"
+        "`Nat.add 0 0 = Nat.add 1 1`",
+        "`Nat.add 0 1 = Nat.add 0 0`",
+        "`Nat.add 1 0 = Nat.add 1 1`",
+        "`Nat.add 0 1 = Nat.add 1 0`"
       ],
       "answer": 4,
-      "why": "`intRel (0,0) (1,1)` 展开是 `0 + 1 = 1 + 0`，两边都归约成 `1`，所以目标就是 `1 = 1`。`Eq.refl 0` 证的是 `0 = 0`，类型不匹配；这条计算也不需要商或对称性。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:48",
+      "why": "`intRel (0,0) (1,1)` 展开是 `0 + 1 = 1 + 0`，两边都算成 `1`。因此 `Eq.refl 1` 就能收尾。其余选项把交叉项配错，左右算出来不相等。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:45",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8548,16 +8548,16 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "`intRel_refl` 对任意 `p : Prod Nat Nat` 成立。为什么证明不需要对 `p` 分情况，直接 `Eq.refl` 就够？",
+      "prompt": "证 `intRel_refl (p : Prod Nat Nat) : intRel p p` 时，`Eq.refl` 的第一个实参应写成哪个项？",
       "options": [
-        "因为 `intRel p p` 展开后两边是同一个表达式，`Eq.refl` 对任意 p 都适用。",
-        "因为 `intRel` 已经是等价关系，而等价关系的自反性按定义就应当直接用 `Eq.refl` 证明。",
-        "因为要先对 `p` 做 `cases`，再对两个分量分别用 `Eq.refl`，两步都不能省。",
-        "因为 `p` 的两个分量一定是相等的自然数，所以交叉和当然相等。"
+        "`Nat.add (Prod.fst Nat Nat p) (Prod.fst Nat Nat p)`",
+        "`Nat.add (Prod.snd Nat Nat p) (Prod.snd Nat Nat p)`",
+        "`Nat.add (Prod.fst Nat Nat p) (Prod.snd Nat Nat p)`",
+        "`Prod.snd Nat Nat p`"
       ],
-      "answer": 1,
-      "why": "把 `p` 写成 `(a,b)` 时，`intRel p p` 的两边都是 `a + b`，不依赖 a、b 的具体值，因此 `Eq.refl (a + b)` 是通用证明。说「等价关系自反性就是 Eq.refl」混淆了关系与相等；而分量相等并不是 `intRel` 自反的前提。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:36",
+      "answer": 3,
+      "why": "`intRel p p` 展开后左右都是 `Nat.add (fst p) (snd p)`。`Eq.refl` 要的正是这个公共表达式，不必对 `p` 分情况。其余选项是别的 `Nat` 项，与目标左右对不上。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:34",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -8574,15 +8574,15 @@
         "int-quotient",
         "quotient"
       ],
-      "prompt": "课程里 `Int` 对应下面哪个类型？",
+      "prompt": "课程里 `Int` 的定义是哪个类型表达式？",
       "options": [
-        "从 `ℕ` 到 `ℕ` 的函数空间，用函数表示整数。",
-        "`ℕ` 再加一个「负号」构造子、用递归定义得到的归纳类型。",
-        "所有整数对组成的集合，尚未按任何关系作商。",
-        "`ℕ × ℕ` 按 `intRel` 作商得到的商类型。"
+        "`@Quot.{1} (Prod Nat Nat) intRel`",
+        "`@Quot.{1} (Prod Nat Nat) (fun _ _ => True)`",
+        "`@Quot.{1} Nat intRel`",
+        "`@Quot.{1} (Prod Nat Nat) (fun x y => x = y)`"
       ],
-      "answer": 4,
-      "why": "`Int` 的定义体是 `@Quot.{1} (Prod Nat Nat) intRel`，即把整数对按「差相等」粘成等价类。直接取 `Prod Nat Nat` 会把 `(2,0)` 与 `(3,1)` 当成不同元素，而它们应当表示同一个整数；归纳类型与函数空间则都不是本课的定义。",
+      "answer": 1,
+      "why": "`Int` 的定义就是 `@Quot.{1} (Prod Nat Nat) intRel`。它把整数对按 `intRel` 粘成等价类。`Prod Nat Nat` 没作商，`Nat` 换了论域，另外两个关系也不是 `intRel`。",
       "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:16",
       "difficulty": -1.5,
       "variants": [],
@@ -8601,15 +8601,15 @@
         "quotient",
         "quot-sound"
       ],
-      "prompt": "在 `Int := Quot intRel` 里，`Quot.mk a = Quot.mk b` 由哪条信息给出？",
+      "prompt": "在 `Int` 里已知 `h : intRel a b`。要证 `Quot.mk intRel a = Quot.mk intRel b`，交出哪个证明项？",
       "options": [
-        "由 `intRel a b` 经 `Quot.sound` 得到。",
-        "由 `Eq.refl` 给出，只要 a、b 的类型相同就自动成立。",
-        "由 `a` 与 `b` 作为序对逐分量相等给出，不需要别的条件。",
-        "由 `Quot.exact` 把商内相等还原成代表元关系后给出。"
+        "`Quot.ind h`",
+        "`Quot.lift h`",
+        "`Quot.sound h`",
+        "`Eq.refl h`"
       ],
-      "answer": 1,
-      "why": "`Quot.sound` 的结论正好是「相关代表元在商里相等」，所以 `h : intRel a b` 经它得到 `mk a = mk b`。逐分量相等只是 `intRel` 成立的一种情形，不是唯一情形；本课程也没有 `Quot.exact`，不能反过来用。",
+      "answer": 3,
+      "why": "`Quot.sound` 正好把代表元关系 `intRel a b` 变成商内相等。`Quot.ind` 是对商元素归纳，`Quot.lift` 从代表元函数造商上函数。`Eq.refl h` 的类型不对。",
       "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:28",
       "difficulty": 0,
       "variants": [],
@@ -8628,16 +8628,16 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "在 `Int` 里，为什么不能用「两个代表元的分量都相等」来判断两个整数相等？",
+      "prompt": "在 `Int := Quot intRel` 里，要由 `Quot.sound` 得到 `Quot.mk intRel (2,0) = Quot.mk intRel (3,1)`，需要交出哪个命题的证明？",
       "options": [
-        "因为同一个整数可以有不同代表元，只要满足 `intRel` 就相等。",
-        "因为 `Quot` 把相等的判断变成了函数应用，分量不再可见。",
-        "因为 `Nat` 上的相等不可判定，课程改用 `intRel` 代替。",
-        "因为 `Prod Nat Nat` 上没有相等关系，无法比较两个序对。"
+        "`(2,0) = (3,1)`",
+        "`intRel (2,0) (3,1)`",
+        "`Prod.fst Nat Nat (2,0) = Prod.fst Nat Nat (3,1)`",
+        "`Nat.add 2 0 = Nat.add 3 1`"
       ],
-      "answer": 1,
-      "why": "`Int` 的元素是等价类，`(2,0)` 与 `(3,1)` 虽然分量不同，却满足 `intRel`，因此是同一个整数。分量逐项相等只是相等的一种充分情形，会漏掉这些代表元；另外三个选项都与商的定义不符。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:10",
+      "answer": 2,
+      "why": "`Quot.sound` 要的是代表元之间的关系 `intRel (2,0) (3,1)`。它展开是 `2 + 1 = 3 + 0`，确实成立。分量相等与分量和相等都不必成立，也不能代替 `intRel`。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:24",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8655,16 +8655,16 @@
         "int-quotient",
         "intRel"
       ],
-      "prompt": "若把 `Int` 直接定义成 `Prod Nat Nat`（不取商），`intOfNat 2` 与 `intOfNat 3` 会怎样？",
+      "prompt": "若把 `Int` 直接定义成 `Prod Nat Nat`（不取商），`intOfNat 2 = intOfNat 3` 会变成哪个命题？",
       "options": [
-        "它们不再有类型，因为 `Prod Nat Nat` 不是类型。",
-        "它们会变成两个不同的序对，`intRel` 不再参与整数相等的判断。",
-        "它们仍然相等，因为 `Eq.refl` 能证 `(2,0) = (3,0)`。",
-        "它们仍然相等，因为 `intRel (2,0) (3,0)` 成立。"
+        "`(2,0) = (3,1)`",
+        "`intRel (2,0) (3,0)`",
+        "`Nat.add 2 0 = Nat.add 3 0`",
+        "`(2,0) = (3,0)`"
       ],
-      "answer": 2,
-      "why": "不取商时 `intOfNat 2` 是 `(2,0)`、`intOfNat 3` 是 `(3,0)`，这是两个不同序对；`intRel` 只是普通命题，不再决定整数相等。`Eq.refl` 证不了 `(2,0) = (3,0)`，而 `intRel (2,0) (3,0)` 展开是 `2 = 3`，也不成立。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:15",
+      "answer": 4,
+      "why": "不取商时 `intOfNat 2` 是 `(2,0)`、`intOfNat 3` 是 `(3,0)`。所以相等变成这两个序对的相等，而它是假的。取商后才改用 `intRel` 判断相等。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:19",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -8682,16 +8682,16 @@
         "int-quotient",
         "intOfNat"
       ],
-      "prompt": "`intOfNat n` 用的是哪个代表元对？",
+      "prompt": "`intOfNat n` 用 `Quot.mk intRel` 把哪个序对送进商？",
       "options": [
-        "`(n, 0)`，表示 `n - 0`。",
-        "`(n + 1, 1)`，表示 `(n + 1) - 1`。",
-        "`(0, n)`，表示 `0 - n`。",
-        "`(n, n)`，表示 `n - n`。"
+        "`(0,n)`",
+        "`(n,n)`",
+        "`(n,0)`",
+        "`(n + 1, 1)`"
       ],
-      "answer": 1,
-      "why": "`intOfNat` 的定义体是 `Quot.mk intRel (n, 0)`，注释也写明它表示 `n - 0`。`(0,n)` 表示的是 `-n`，`(n,n)` 表示 0；`(n+1,1)` 虽然与 `(n,0)` 相关，但不是定义里写的那一对。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:19",
+      "answer": 3,
+      "why": "`intOfNat` 的定义就是 `Quot.mk intRel (n,0)`，用 `(n,0)` 表示 `n - 0`。`(0,n)` 表示 `-n`，`(n,n)` 表示 `0`。`(n+1,1)` 虽然与 `(n,0)` 相关，但不是定义里写的那一对。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:20",
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
@@ -8709,16 +8709,16 @@
         "intOfNat",
         "quot-sound"
       ],
-      "prompt": "要证 `intOfNat 2 = Quot.mk (3,1)`，应该把哪条相关性证明交给 `Quot.sound`？",
+      "prompt": "要证 `intOfNat 2 = Quot.mk intRel (3,1)`，`Quot.sound` 需要哪条相关性证明？",
       "options": [
-        "`2 = 3`，用 `Eq.refl 3` 证明。",
-        "`intRel (2,0) (3,1)`，用 `Eq.refl 3` 证明。",
-        "`(2,0) = (3,1)`，用 `Eq.refl (2,0)` 证明。",
-        "`intRel (3,1) (2,0)`，方向反过来才符合 `Quot.sound`。"
+        "`Eq.refl 3`",
+        "`Eq.refl 2`",
+        "`Eq.refl 0`",
+        "`True.intro`"
       ],
-      "answer": 2,
-      "why": "`intOfNat 2` 就是 `Quot.mk (2,0)`，所以需要 `intRel (2,0) (3,1)`；它展开为 `2 + 1 = 3 + 0`，两边都是 3，`Eq.refl 3` 即可。`2 = 3` 与 `(2,0) = (3,1)` 都不是 `intRel` 的实例；反方向交给 `Quot.sound` 只会得到相反方向的相等。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:55",
+      "answer": 1,
+      "why": "`intOfNat 2` 就是 `Quot.mk intRel (2,0)`，需要 `intRel (2,0) (3,1)` 的证明。展开后是 `2 + 1 = 3 + 0`，归约成 `3 = 3`。所以 `Eq.refl 3` 就够，另外几项的类型都不对。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:54",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8736,16 +8736,16 @@
         "int-quotient",
         "intOfNat"
       ],
-      "prompt": "定义 `intOfNat n := Quot.mk (n,0)` 时，是否要先证明良定义性义务？",
+      "prompt": "课程把 `intOfNat n : Int` 定义成代表元对 `(n,0)` 送进商。构造这个商元素只需要哪个项？",
       "options": [
-        "需要先用 `Quot.lift` 把它下降到商上。",
-        "不需要额外的良定义性证明，因为它直接返回一个 `Quot.mk`。",
-        "需要先证 `intRel (n,0) (n,0)` 才能构造这个商元素。",
-        "需要证明任意两个 n 的代表元都相等。"
+        "`Quot.lift intRel (n,0)`",
+        "`Quot.ind intRel (n,0)`",
+        "`Quot.sound intRel (n,0)`",
+        "`Quot.mk intRel (n,0)`"
       ],
-      "answer": 2,
-      "why": "`Quot.mk` 是商类型的构造子，任何代表元都可以直接送入，不需要先证明自反性。良定义性义务出现在「从代表元定义商上的函数」时，也就是用 `Quot.lift` 的时候；`intOfNat` 只是构造元素。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:19",
+      "answer": 4,
+      "why": "`Quot.mk` 是商类型的构造子，任何代表元都可以直接送入。良定义性义务出现在用 `Quot.lift` 从代表元定义商上函数时。`Quot.sound` 与 `Quot.ind` 都不构造元素。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:20",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8762,16 +8762,16 @@
         "int-quotient",
         "intOfNat"
       ],
-      "prompt": "如果把 `intOfNat n` 改成 `Quot.mk (0,n)`，它表示的整数属于哪一种？",
+      "prompt": "把 `intOfNat n` 改成 `Quot.mk intRel (0,n)` 后它表示 `-n`。要证它与 `intOfNat 0` 相等，`Quot.sound` 需要的关系证明展开后是哪个等式？",
       "options": [
-        "仍然表示 `n`，因为 `(0,n)` 与 `(n,0)` 总在 `intRel` 下相关。",
-        "无法构造，因为 `(0,n)` 不是 `Prod Nat Nat` 的元素。",
-        "表示 `-n`，而不是 `n`；只有 `n = 0` 时两者相同。",
-        "表示 `n + 1`，因为第一个分量是 0。"
+        "`Nat.add 0 n = Nat.add 0 1`",
+        "`Nat.add 0 0 = Nat.add 0 n`",
+        "`Nat.add 0 1 = Nat.add 0 0`",
+        "`Nat.add 0 0 = Nat.add n 0`"
       ],
-      "answer": 3,
-      "why": "代表元 `(a,b)` 读作 `a - b`，所以 `(0,n)` 表示 `0 - n = -n`。它与 `(n,0)` 只有在 `n = 0` 时才满足 `intRel`；对一般的 n，`(0,n)` 与 `(n,0)` 展开后是 `0 = 2n`，并不成立。",
-      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:19",
+      "answer": 2,
+      "why": "`intRel (0,n) (0,0)` 展开是 `0 + 0 = 0 + n`，只有 `n = 0` 时成立。因此 `(0,n)` 与 `(0,0)` 只在 `n = 0` 时相等。一般情况下 `(0,n)` 表示 `-n`，不是 `0`。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:11",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -8788,15 +8788,15 @@
         "quotient",
         "quot-sound"
       ],
-      "prompt": "`Quot.sound` 的结论是什么？",
+      "prompt": "`Quot.sound` 的结论是下面哪个命题？",
       "options": [
-        "商上的每个元素都有代表元。",
-        "若 `Quot.mk r a = Quot.mk r b`，则 `r a b`。",
-        "`Quot.lift f h` 作用在 `Quot.mk r a` 上算得动。",
-        "若 `r a b`，则 `Quot.mk r a = Quot.mk r b`。"
+        "`Quot.mk r a = Quot.mk r b → r a b`",
+        "`Quot.lift f h (Quot.mk r a) = f a`",
+        "`(∀ (a : α), C (Quot.mk r a)) → C q`",
+        "`r a b → Quot.mk r a = Quot.mk r b`"
       ],
       "answer": 4,
-      "why": "`Quot.sound` 把代表元之间的关系变成商内的相等，这是商构造最核心的一条原语。反方向 `mk a = mk b → r a b` 属于 `Quot.exact`，本课程没有；第三条是 iota 归约，第四条是商元素的构造性质。",
+      "why": "`Quot.sound` 把代表元关系 `r a b` 变成商内相等 `mk a = mk b`。反方向 `mk a = mk b → r a b` 属于 `Quot.exact`，它要求 `r` 是等价关系。第三条是 iota 归约，第四条是 `Quot.ind`。",
       "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:42",
       "difficulty": -1.5,
       "variants": [],
@@ -8814,16 +8814,16 @@
         "quotient",
         "quot-sound"
       ],
-      "prompt": "手里有 `h : r a b`，要证 `Quot.mk r a = Quot.mk r b`，应该用哪件工具？",
+      "prompt": "要证 `quot_all_eq : Quot.mk (fun _ _ => True) a = Quot.mk (fun _ _ => True) b`，`Quot.sound` 应喂给它哪个证明项？",
       "options": [
-        "`Quot.ind`，因为它能消去商元素。",
-        "`Quot.sound h`。",
-        "`Quot.lift`，因为它定义了商上的函数。",
-        "`Eq.refl`，因为两边是同一个命题。"
+        "`True.intro`",
+        "`Eq.refl a`",
+        "`Eq.refl b`",
+        "`Eq.symm (Eq.refl a)`"
       ],
-      "answer": 2,
-      "why": "目标正是 `Quot.sound` 的结论形状，直接把 `h` 交给它即可。`Quot.lift` 是从代表元函数构造商上函数；`Quot.ind` 是证商上每个元素的性质，二者都不能直接产生这条相等。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:42",
+      "answer": 1,
+      "why": "关系取恒真 `fun _ _ => True`，它的证明就是 `True.intro`。所以 `Quot.sound True.intro` 给出商内相等。`Eq.refl a` 证的是 `a = a`，类型不是恒真关系。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:134",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8841,16 +8841,16 @@
         "quot-sound",
         "quot-exact"
       ],
-      "prompt": "本课程能否直接使用 `Quot.sound` 的反方向 `Quot.mk r a = Quot.mk r b → r a b`？",
+      "prompt": "已知 `h : Quot.mk r a = Quot.mk r b`。本课程里哪个原语能把它还原成 `r a b`？",
       "options": [
-        "不能；课程没有 `Quot.exact`，这个反方向是明确记下的边界。",
-        "能；用 `Eq.refl` 对 `mk a = mk b` 归纳即可。",
-        "能；`Quot.exact` 就是它的名字，只是要写宇宙层级。",
-        "能；只要 r 是等价关系，`Quot.sound` 自动给出反方向。"
+        "`Quot.sound`",
+        "`Quot.lift`",
+        "`Quot.exact`",
+        "`Quot.ind`"
       ],
-      "answer": 1,
-      "why": "单元开头把「没有 `Quot.exact`」列为三条边界之一，因此不能把商内相等还原成代表元关系。等价关系或自反性都不会自动补出反方向；单射那条只能改用缩回函数加 `rel_subst_right` 的绕法。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:19",
+      "answer": 3,
+      "why": "`Quot.exact` 是 `Quot.sound` 的反方向，但它要求 `r` 是等价关系、要交三条证明。`Quot.sound` 是正方向，`Quot.lift` 造商上函数，`Quot.ind` 做归纳。",
+      "source": "courses/analysis/probes/p2-real-skeleton.sokonanoda:64; courses/analysis/units/II.6/unit59-real-neg.sokonanoda:6",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8868,16 +8868,16 @@
         "quotient",
         "quot-sound"
       ],
-      "prompt": "为什么 `demo_quot_sound` 里要写全 `@Quot.sound.{1}`，而不能只写 `Quot.sound`？",
+      "prompt": "课程在 `demo_quot_sound` 里把 `Quot.sound` 写成哪个形式？",
       "options": [
-        "因为结论是相等命题，此处等号记法解不出宇宙层级，必须点名并写全层级。",
-        "因为 `Quot.sound` 只在 `Nat` 上工作，其他类型要显式层级。",
-        "因为不点名就会被解析成 `Quot.lift`。",
-        "因为点名只是为了风格统一，省掉也能通过。"
+        "`@Quot.mk.{1} α r a`",
+        "`@Quot.sound.{1} α r a b h`",
+        "`@Quot.lift.{1, 1} α r β f h`",
+        "`@Quot.ind.{1} α r C k q`"
       ],
-      "answer": 1,
-      "why": "注释说明：这条的结论是相等命题，而在这个位置等号的记法解不出宇宙层级，所以必须点名 `@Quot.sound.{1}`。这不是风格问题；省掉层级会留下无法求解的宇宙参数。把 `Quot.sound` 与 `Quot.lift` 混为一谈也不对，二者签名完全不同。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:40",
+      "answer": 2,
+      "why": "课程写全 `@Quot.sound.{1} α r a b h`，因为结论是相等命题，等号记法在这里解不出宇宙层级。`Quot.mk` 是构造子，`Quot.lift` 造函数，`Quot.ind` 做归纳。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:44",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -8895,16 +8895,16 @@
         "quot-lift",
         "well-defined"
       ],
-      "prompt": "想从代表元函数 `f : α → β` 得到商上的函数 `Quot r → β`，`Quot.lift` 要求先交出哪条证明？",
+      "prompt": "想用 `Quot.lift f h` 把 `f : α → β` 下降成 `Quot r → β`。`h` 要证哪个命题？",
       "options": [
-        "`∀ a b, f a = f b → r a b`。",
-        "`∀ q, ∃ a, q = Quot.mk r a`。",
-        "`∀ a, r a a`。",
-        "`∀ a b, r a b → f a = f b`。"
+        "`∀ (a b : α), f a = f b → r a b`",
+        "`∀ (a b : α), r a b → f a = f b`",
+        "`∀ (a : α), r a a`",
+        "`∀ (q : Quot r), ∃ (a : α), q = Quot.mk r a`"
       ],
-      "answer": 4,
-      "why": "题干描述的是良定义性义务：相关的代表元必须给出同一个函数值，否则下降后的结果不是函数。`∀ a, r a a` 是关系的自反性；第三条把蕴含方向写反了，第四条是代表元存在性，`Quot.lift` 都不要求。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:46",
+      "answer": 2,
+      "why": "良定义性义务是相关的代表元必须给出同一个函数值。方向是 `r a b → f a = f b`，写反了就没有保证。自反性与代表元存在性都不是 `Quot.lift` 要求的。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:49",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8922,16 +8922,16 @@
         "quot-lift",
         "well-defined"
       ],
-      "prompt": "`quot_lift_eq` 要证下降函数在相关代表元上取同一个值。为什么证明只需交出 `h a b hab`？",
+      "prompt": "`quot_lift_eq` 要证 `lift f h (mk a) = lift f h (mk b)`，且已知 `hab : r a b`。两边 iota 归约后，哪个项直接收尾？",
       "options": [
-        "因为 `Quot.ind` 把两个代表元都消掉了。",
-        "因为 `Quot.lift` 的定义就是返回 `h a b hab`。",
-        "因为 `Quot.sound` 直接给出两个商元素相等。",
-        "两边 iota 归约成 `f a`、`f b`，正好由 `h a b hab` 接上。"
+        "`h a b (Eq.refl a)`",
+        "`h b a hab`",
+        "`h a a (Eq.refl a)`",
+        "`h a b hab`"
       ],
       "answer": 4,
-      "why": "`lift f h (mk a)` 与 `lift f h (mk b)` 各自归约成 `f a` 与 `f b`，目标于是变成 `f a = f b`，正是 `h` 在 `a`、`b`、`hab` 上的实例。`Quot.sound` 得到的是商内相等而不是函数值相等；`Quot.lift` 返回的是函数，也不会直接返回证明。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:62",
+      "why": "两边分别 iota 成 `f a` 与 `f b`，目标就是 `f a = f b`。这正是 `h` 在 `a`、`b`、`hab` 上的实例。`h b a hab` 的实参顺序反了，类型对不上。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:64",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -8949,16 +8949,16 @@
         "quot-lift",
         "well-defined"
       ],
-      "prompt": "把 `f p := Nat.add (Prod.fst p) (Prod.snd p)` 经 `Quot.lift` 下降到 `Int`，结果会怎样？",
+      "prompt": "代表元函数 `f p := Nat.add (Prod.fst p) (Prod.snd p)` 想下降到 `Int` 会失败。下面哪对代表元说明良定义性义务不成立？",
       "options": [
-        "下降不了：因为 `Nat.add` 在这个语言里不满足结合律，无法重排。",
-        "下降不了：`(2,0)` 与 `(3,1)` 相关，但分量和 2≠4。",
-        "能下降：`intRel` 保证两个分量之和一定相等，和就是 2。",
-        "能下降：只要再证 `intRel` 自反即可。"
+        "`((2,0),(3,1))`",
+        "`((2,0),(2,0))`",
+        "`((2,0),(1,1))`",
+        "`((3,0),(2,0))`"
       ],
-      "answer": 2,
-      "why": "良定义性要求相关的代表元给出同一个值。`(2,0)` 与 `(3,1)` 满足 `intRel`（`2 + 1 = 3 + 0`），但两分量之和分别是 2 与 4，义务不成立，所以 `f` 不能下降。`intRel` 保的是交叉和 `a + d = b + c`，不是 `a + b`；`Nat.add` 的结合律与此无关。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:62",
+      "answer": 1,
+      "why": "`(2,0)` 与 `(3,1)` 满足 `intRel`，但分量和分别是 `2` 与 `4`。良定义性要求相关代表元给同一个值，这里差 2。其余三对并不满足 `intRel`，不构成反例。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:24; courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:49",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -8976,16 +8976,16 @@
         "quot-lift",
         "well-defined"
       ],
-      "prompt": "为什么 `Quot.lift` 的良定义性义务不能省？若省略它直接写 `g (mk a) := f a` 会出什么问题？",
+      "prompt": "`(2,0)` 与 `(3,1)` 在 `Int` 里是同一个元素。若对代表元函数 `f p := Nat.add (Prod.fst p) (Prod.snd p)` 不证良定义性就下降，这个商元素会被算成哪两个值？",
       "options": [
-        "省略后商类型不再成立，`Quot` 会退化成 `Prod`。",
-        "省略后仍能定义，只要 `f` 是单射。",
-        "省略后 `Quot.lift` 会自动选择第一个代表元，所以只是性能问题。",
-        "同一商元素可由不同代表元给出，`f` 取值不同时 `g` 不是函数。"
+        "`(2,3)`",
+        "`(3,4)`",
+        "`(2,4)`",
+        "`(2,2)`"
       ],
-      "answer": 4,
-      "why": "商的元素只记得等价类，同一个元素可以写成 `mk a` 也可以写成 `mk b`（当 `r a b` 时）。如果 `f a ≠ f b`，同一输入就对应两个输出，定义不再是函数。单射也不能补救这一点，反而与「相关代表元可以不同」相冲突；`Quot` 也不会退化成 `Prod`。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:62",
+      "answer": 3,
+      "why": "`Quot.lift` 要求相关代表元给同一个值，否则下降结果不是函数。`(2,0)` 与 `(3,1)` 满足 `intRel`，但分量和分别是 `2` 与 `4`。同一商元素被算成两个值，所以 `f` 不能下降。",
+      "source": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:24; courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:49",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9003,16 +9003,16 @@
         "quot-lift",
         "quot-iota"
       ],
-      "prompt": "`quot_lift_comp` 证明 `(fun q => lift f h q) (mk a) = f a`。这个等式为什么能直接用 `Eq.refl` 收尾？",
+      "prompt": "`quot_lift_comp` 的左边是 `(fun q => lift f h q) (mk a)`。只做函数应用的化简、还没用 iota 规则时，左边是哪个表达式？",
       "options": [
-        "因为 `h a a (intRel_refl a)` 给出 `f a = f a` 后才能重写。",
-        "因为函数外延 `funext` 把两边变成同一个函数。",
-        "`lift` 在 `mk a` 上 iota 归约成 `f a`，目标立刻变成 `f a = f a`。",
-        "因为要先用 `Quot.ind` 对 q 归纳，归纳后再用 `Eq.refl`。"
+        "`f a`",
+        "`lift f h (mk a)`",
+        "`lift f h (mk b)`",
+        "`f b`"
       ],
-      "answer": 3,
-      "why": "`Quot.lift` 的计算规则就是 `lift f h (mk a) ≡ f a`，所以整个左边一步归约成 `f a`，目标成为自反等式。这里不需要归纳，也不需要用 `h` 的自反实例；`funext` 是函数相等的外延原则，与这个逐点计算无关。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:88",
+      "answer": 2,
+      "why": "`(fun q => lift f h q) (mk a)` 直接化简成 `lift f h (mk a)`。再用 iota 归约成 `f a`，所以 `Eq.refl (f a)` 收尾。`f a` 是下一步的结果，不是函数应用化简后的形态。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:86",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9032,14 +9032,14 @@
       ],
       "prompt": "`Quot.lift f h (Quot.mk r a)` 归约成哪个表达式？",
       "options": [
-        "无法归约，只能保留为变量。",
-        "`h a a`。",
-        "`f a`。",
-        "`Quot.mk r (f a)`。"
+        "`h a a`",
+        "`Quot.mk r a`",
+        "`f a`",
+        "`Quot.mk r (f a)`"
       ],
       "answer": 3,
-      "why": "`Quot.lift` 的 iota 规则规定：下降后的函数作用在 `mk a` 上就算成 `f a`。`Quot.mk r (f a)` 类型就不对（`f a` 未必是 α 的元素）；`h a a` 是良定义性证明的一个实例，不是计算结果。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:46",
+      "why": "`Quot.lift` 的 iota 规则规定下降函数作用在 `mk a` 上算成 `f a`。`h a a` 只是良定义性证明的实例，`Quot.mk r (f a)` 类型也不对。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:50",
       "difficulty": -1.5,
       "variants": [],
       "prereq": [],
@@ -9056,16 +9056,16 @@
         "quotient",
         "quot-iota"
       ],
-      "prompt": "要证 `Quot.lift f h (Quot.mk r a) = f a`，最直接的证明项是什么？",
+      "prompt": "要证 `Quot.lift f h (Quot.mk r a) = f a`，左边 iota 归约后哪个证明项直接收尾？",
       "options": [
-        "`Eq.refl (f a)`。",
-        "`h a a`，因为自反性给出 `f a = f a`。",
-        "`Quot.sound`，因为两个商元素相等。",
-        "`Quot.ind`，因为要对商元素归纳。"
+        "`@Eq.refl.{1} β (f a)`",
+        "`@Eq.refl.{1} β (f b)`",
+        "`@Eq.refl.{1} α a`",
+        "`@Eq.refl.{1} (Quot r) (Quot.mk r a)`"
       ],
       "answer": 1,
-      "why": "目标左边按 iota 归约就是 `f a`，所以自反证明 `Eq.refl (f a)` 直接收尾。`Quot.sound` 证的是商元素相等；`Quot.ind` 用来证商上每个元素的性质，`h a a` 则需要先有 `r a a`，都不是这条计算等式的证明。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:48",
+      "why": "左边按 iota 归约就是 `f a`，目标变成 `f a = f a`。所以 `Eq.refl (f a)` 正好收尾。换成 `f b` 或别的类型都不匹配这个自反等式。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:51",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9082,15 +9082,15 @@
         "quotient",
         "quot-iota"
       ],
-      "prompt": "如果 `Quot.lift` 没有 iota 归约（作用在 `mk a` 上不计算），`quot_lift_comp` 这类题会怎样？",
+      "prompt": "去掉 iota 规则后，`demo_quot_lift_iota` 的目标左边停在 `lift f h (mk a)`。这时 `@Eq.refl (f a)` 要求目标左边是什么？",
       "options": [
-        "会变成假命题，`lift` 不再返回 `f a`。",
-        "会自动退化成 `Quot.ind`。",
-        "仍然能用 `Eq.refl`，因为商元素相等就是代表元相等。",
-        "就无法用 `Eq.refl` 收尾，得另找计算规则或更强假设。"
+        "`lift f h (mk a)`",
+        "`f a`",
+        "`Quot.mk r a`",
+        "`f b`"
       ],
-      "answer": 4,
-      "why": "`quot_lift_comp` 的证明完全依赖「`lift f h (mk a)` 能算成 `f a`」这一步；没有 iota 规则，左边就是一个不透明的项，`Eq.refl` 对不上。它未必变成假命题，只是本课程现有工具证不出来；`Quot.ind` 也不会自动接管计算。",
+      "answer": 2,
+      "why": "`@Eq.refl.{1} β (f a)` 的类型是 `f a = f a`，要求目标左边也是 `f a`。没有 iota 时左边停在 `lift f h (mk a)`，对不上。因此只能另找计算规则或更强假设。",
       "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:46",
       "difficulty": 0,
       "variants": [],
@@ -9108,16 +9108,16 @@
         "quotient",
         "quot-iota"
       ],
-      "prompt": "`demo_quot_lift_iota` 的类型里 `h` 是 `∀ a b, r a b → f a = f b`。为什么这个证明不需要用到 `h`？",
+      "prompt": "`quot_lift_const` 的下降函数是 `f := fun (_ : α) => b`。iota 归约后 `lift f hh (mk a)` 等于哪个表达式？",
       "options": [
-        "iota 已把 `lift (mk a)` 算成 `f a`，不需要 `h` 的内容。",
-        "因为 `Quot.sound` 已经把 `h` 消掉。",
-        "因为 `f a = f a` 必须先由 `h a a` 才能成立。",
-        "因为 `h` 是自动填充的隐式参数，证明里看不见。"
+        "`a`",
+        "`Quot.mk r a`",
+        "`Nat.zero`",
+        "`b`"
       ],
-      "answer": 1,
-      "why": "`h` 是 `Quot.lift` 的第二个显式参数，用来保证下降合法；一旦函数已经构造出来，它在 `mk a` 上的计算值只由 iota 规则决定。`f a = f a` 本来就是自反的，不需要 `h a a`；`h` 也不是隐式参数。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:48",
+      "answer": 4,
+      "why": "`f` 是常函数，它作用在任何代表元上都得 `b`。iota 把 `lift f hh (mk a)` 算成 `f a`，即 `b`。`a`、`Quot.mk r a` 与 `Nat.zero` 的类型都不对。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:74",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9134,15 +9134,15 @@
         "quotient",
         "quot-ind"
       ],
-      "prompt": "`Quot.ind` 把「证商上每个元素 q 都满足 C q」降成哪个命题？",
+      "prompt": "`Quot.ind` 把「证商上每个元素都满足 `C`」降成哪个命题？",
       "options": [
-        "在商上找一个代表元 q。",
-        "证明 C 在商上可判定。",
-        "对每个代表元 a 证 `C (Quot.mk r a)`。",
-        "证 `∀ a b, r a b → C a`，也就是关系上的传递性。"
+        "`C q → ∀ (a : α), C (Quot.mk r a)`",
+        "`(∀ (a : α), C (Quot.mk r a)) → ∀ q, C q`",
+        "`r a b → C (Quot.mk r a)`",
+        "`(∀ (a b : α), r a b → C a) → ∀ q, C q`"
       ],
-      "answer": 3,
-      "why": "`Quot.ind` 的类型是 `(∀ a, C (mk a)) → ∀ q, C q`，所以只需对代表元证。它不要求在商上找代表元，也不把 C 变成关系或可判定性；那些都不是 `Quot.ind` 的前提。",
+      "answer": 2,
+      "why": "`Quot.ind` 的结论是：每个代表元都满足 `C`，则商上每个元素都满足 `C`。另外几项把方向或量词写错了。最后一项要求关系上的传递性，不是对代表元归纳。",
       "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:54",
       "difficulty": 0,
       "variants": [],
@@ -9160,16 +9160,16 @@
         "quotient",
         "quot-ind"
       ],
-      "prompt": "`quot_lift_unique` 要证 `g q = lift f h q`，对 q 归纳后代表元那一步为什么直接交出 `hg a`？",
+      "prompt": "`quot_lift_unique` 对商元素 `q` 做 `Quot.ind`。代表元那一步的目标是 `g (mk a) = lift f h (mk a)`，哪个项直接收尾？",
       "options": [
-        "因为要对 a 再做一次 `Quot.ind`。",
-        "`lift (mk a)` iota 成 `f a`，目标就是 `hg a` 的类型。",
-        "因为 `Quot.sound` 给出 `g (mk a) = f (mk a)`。",
-        "因为 `g` 与 `lift f h` 按定义就是同一个函数。"
+        "`hg a`",
+        "`hg (Quot.mk r a)`",
+        "`h a a (Eq.refl a)`",
+        "`Quot.sound True.intro`"
       ],
-      "answer": 2,
-      "why": "代表元那一步的目标是 `g (mk a) = lift f h (mk a)`；右边归约成 `f a`，于是需要 `g (mk a) = f a`，这正好是假设 `hg` 在 a 上的实例。`g` 是任意满足逐点一致的函数，并不能按定义等同于 `lift`；`Quot.sound` 也不会给出这个等式。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:146",
+      "answer": 1,
+      "why": "右边 `lift f h (mk a)` 按 iota 归约成 `f a`，目标就是 `g (mk a) = f a`。这正好是 `hg` 在 `a` 上的实例。`hg` 的实参是代表元 `a`，不能直接喂商元素。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:149",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9186,16 +9186,16 @@
         "quotient",
         "quot-ind"
       ],
-      "prompt": "`quot_lift_const_all` 要证两个商元素上的下降函数相等。为什么证明要用两次 `Quot.ind`？",
+      "prompt": "`quot_lift_const_all` 用两次 `Quot.ind`。外层归纳的动机里出现哪个固定项？",
       "options": [
-        "因为第一次归纳会失败，必须重试一次。",
-        "因为 `Quot.ind` 一次只能消去一个函数参数，另一个必须用 `Quot.sound`。",
-        "外层归纳第一个商元素、内层归纳第二个；两边都降到代表元后才能用良定义性假设。",
-        "因为 `lift` 的良定义性证明本身需要两次归纳。"
+        "`q1`",
+        "`a`",
+        "`h`",
+        "`q2`"
       ],
-      "answer": 3,
-      "why": "目标里有两个商元素 q1、q2，`Quot.ind` 一次只拆一个，所以先拆 q1，再在代表元分支里拆 q2。两个都变成 `mk` 之后，`lift` 的 iota 归约与良定义性假设才能接上；`Quot.sound` 在这里既不需要也不适用。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:164",
+      "answer": 4,
+      "why": "外层归纳拆 `q1`，动机里要保留固定的 `q2`。内层归纳拆 `q2`，动机里保留已经拆出的 `Quot.mk r a`。两次归纳分别消去一个商元素。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:162",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9212,15 +9212,15 @@
         "quotient",
         "quot-ind"
       ],
-      "prompt": "为什么 `Quot.ind` 可以用来证商上的性质，却不能用来从商构造一个 `Type` 值（例如返回一个函数）？",
+      "prompt": "`demo_quot_ind` 的动机 `C` 必须是哪种类型的函数？",
       "options": [
-        "因为 `Quot.ind` 只能用在 `Nat` 上，其他类型要换工具。",
-        "`Quot.ind` 只证命题；构造数据要用 `Quot.lift` 并证良定义性。",
-        "因为 `Quot.ind` 需要 `Quot.sound` 作为额外参数。",
-        "因为 `Quot.ind` 会丢失代表元信息，直接返回 `False`。"
+        "`Quot r → Type`",
+        "`α → Prop`",
+        "`Quot r → Prop`",
+        "`α → Type`"
       ],
-      "answer": 2,
-      "why": "`Quot.ind` 的动机 `C` 的类型是 `Quot r → Prop`，所以它只能消去成命题。若想要商上的函数或别的数据，必须用 `Quot.lift`，并先证明代表元函数在相关代表元上同值；`Quot.ind` 本身不要求 `Quot.sound` 作参数。",
+      "answer": 3,
+      "why": "`Quot.ind` 只消去成命题，所以动机 `C` 的类型是 `Quot r → Prop`。若想要商上的函数或数据，必须改用 `Quot.lift` 并证良定义性。把动机写成 `Type` 就没法用 `Quot.ind` 了。",
       "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:54",
       "difficulty": 1.5,
       "variants": [],
@@ -9239,16 +9239,16 @@
         "quot-ind",
         "quot-lift"
       ],
-      "prompt": "想在商上定义「取代表元的第一个分量」，为什么不能只靠 `Quot.ind`？",
+      "prompt": "要在 `Int` 上定义 `f : Int → Nat`（取代表元第一分量），用 `Quot.lift` 先要交出哪个命题？",
       "options": [
-        "`Quot.ind` 可以定义函数，只是需要先证明 `intRel` 自反。",
-        "不能定义，因为商类型根本没有元素。",
-        "可以定义，因为同一个商元素的代表元第一个分量总相同。",
-        "`Quot.ind` 只证 Prop；定义函数要用 `Quot.lift`，而 `fst` 不良定义。"
+        "`∀ (a b : Prod Nat Nat), intRel a b → Prod.fst Nat Nat a = Prod.fst Nat Nat b`",
+        "`∀ (a b : Prod Nat Nat), Prod.fst Nat Nat a = Prod.fst Nat Nat b → intRel a b`",
+        "`∀ (q : Int), ∃ (p : Prod Nat Nat), q = Quot.mk intRel p`",
+        "`∀ (p : Prod Nat Nat), p = p`"
       ],
-      "answer": 4,
-      "why": "定义函数是构造数据，`Quot.ind` 的结论只在 `Prop` 里，帮不上忙；而用 `Quot.lift` 又需要 `fst` 在相关代表元上同值，`(2,0)` 与 `(3,1)` 给出 2 与 3，义务不成立。商类型当然有元素（例如 `intOfNat 0`），问题不在元素存在性。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:53",
+      "answer": 1,
+      "why": "从代表元定义商上函数要证相关代表元给同一个值，即 `intRel` 下 `fst` 不变。`(2,0)` 与 `(3,1)` 满足 `intRel`，但第一分量是 `2` 与 `3`。所以这条义务是假的，`fst` 不能这样下降。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:49",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9266,16 +9266,16 @@
         "quotient",
         "quot-exact"
       ],
-      "prompt": "本课程没有 `Quot.exact`。它本应给出哪条蕴含？",
+      "prompt": "`Quot.exact` 把商内相等还原成 `r a b`，但要求 `r` 是等价关系。下面哪条不是它要求的前提？",
       "options": [
-        "`Quot.lift f h (Quot.mk r a) = f a`。",
-        "`Quot.mk r a = Quot.mk r b → r a b`。",
-        "`r a b → Quot.mk r a = Quot.mk r b`。",
-        "`(∀ a, C (Quot.mk r a)) → ∀ q, C q`。"
+        "`∀ (a : α), r a a`",
+        "`∀ (a b : α), r a b → r b a`",
+        "`∀ (a b c : α), r a b → r b c → r a c`",
+        "`∀ (a b : α), r a b → r a b`"
       ],
-      "answer": 2,
-      "why": "`Quot.exact` 是 `Quot.sound` 的反方向：从商内相等还原出代表元关系。第二条是 `Quot.sound` 本身，第三条是 iota 计算规则，第四条是 `Quot.ind`，都不是精确性。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:19",
+      "answer": 4,
+      "why": "`Quot.exact` 要交自反、对称、传递三条证明。`∀ (a b : α), r a b → r a b` 只是恒真命题，不是等价关系的前提。少了三条中任何一条，都不能从商内相等还原 `r a b`。",
+      "source": "courses/analysis/probes/p2-real-skeleton.sokonanoda:66; courses/analysis/units/II.6/unit59-real-neg.sokonanoda:6",
       "difficulty": 0,
       "variants": [],
       "prereq": [],
@@ -9292,16 +9292,16 @@
         "quotient",
         "quot-exact"
       ],
-      "prompt": "没有 `Quot.exact` 时，`quot_mk_injective`（按相等作商，`mk` 是单射）应该怎样证？",
+      "prompt": "对 `r := fun x y => x = y`，想用 `Quot.exact` 直接证 `quot_mk_injective`。它要求的对称性证明应写成哪个项？",
       "options": [
-        "先 `Quot.lift` 出缩回，再用 `rel_subst_right` 搬运。",
-        "用 `congrArg` 把 `mk` 直接消掉，得到两个代表元相等。",
-        "直接用 `Quot.exact`，只是要把宇宙层级写全。",
-        "用 `Quot.ind` 对两个商元素各归纳一次，再交给 `Eq.refl`。"
+        "`fun (a b : α) (h : a = b) => Eq.symm h`",
+        "`fun (a b : α) (h : a = b) => h`",
+        "`fun (a b : α) (h : a = b) => Eq.trans h h`",
+        "`fun (a b : α) (h : a = b) => Eq.refl a`"
       ],
       "answer": 1,
-      "why": "本单元给出的路线是缩回技巧：用 `quot_lift_id` 那类下降函数作缩回；把等式两边都缩回代表元，再用 `rel_subst_right` 沿 `mk a = mk b` 搬运，最后算出 `a = b`。课程没有 `Quot.exact`；`congrArg` 在大类型上解不出宇宙层级，也是文件头记下的边界。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:124",
+      "why": "对称性要证 `a = b → b = a`，正好是 `Eq.symm h`。`h` 方向反了，`Eq.trans h h` 仍是 `a = a`，`Eq.refl a` 是自反那一条。",
+      "source": "courses/analysis/probes/p2-real-skeleton.sokonanoda:66; courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:124",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
@@ -9318,16 +9318,16 @@
         "quotient",
         "quot-exact"
       ],
-      "prompt": "为什么 `∃ (g : Quot r → β), …` 这种「见证是函数」的存在量词在本单元构造不出来？",
+      "prompt": "`quot_lift_unique` 的结论写成逐点形态 `∀ q, g q = lift f h q`，而不是 `g = lift f h`。本单元的导入闭包里缺少哪个定理？",
       "options": [
-        "因为商类型里没有元素，函数也无从定义。",
-        "因为函数类型不在 `Type` 里，无法被存在量词引用。",
-        "`Exists.intro` 的见证只能是 `Sort 0`，装不下函数。",
-        "因为 `Quot.lift` 只返回证明，不返回商上的函数。"
+        "`Quot.exact`",
+        "`Quot.ind`",
+        "`Quot.lift`",
+        "`funext`"
       ],
-      "answer": 3,
-      "why": "单元开头把这条列为边界②：本语言的 `Exists.intro` 只接受 `Sort 0` 的见证，而 `Quot r → β` 是函数类型，因此「存在一个函数」这样的命题构造不出证明。于是全称性质只能写成 `∀ q, …` 的逐点形态；这并不意味着商没有元素或 `Quot.lift` 不返回函数。",
-      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:20",
+      "answer": 4,
+      "why": "本单元的导入闭包里没有 `funext`，不能把逐点相等写成函数相等。`quot_lift_unique` 于是只写 `∀ q, g q = lift f h q`。另外三项都是商的原语，不是函数外延。",
+      "source": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:14",
       "difficulty": 1.5,
       "variants": [],
       "prereq": [],
