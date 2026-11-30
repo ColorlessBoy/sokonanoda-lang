@@ -2347,7 +2347,7 @@
     {
       "chapter": "II.1",
       "unit": "② 商类型与良定义性（复习）",
-      "goal": "学完这一单元，你能够处理：用 `Quot.sound` 把 `r a b` 变成 `mk a = mk b`；用 `Quot.lift f h` 从代表元定义商上的函数，并用 iota 规则 `Quot.lift f h (mk a) = f a` 计算；用 `Quot.ind` 把商上的命题归约到代表元；说出三条边界：没有 `Quot.exact`、函数见证的 `∃` 构造不出、`congrArg` 在大类型上解不出宇宙层级。",
+      "goal": "学完这一单元，你能够处理：用 `Quot.sound` 把 `r a b` 变成 `mk a = mk b`；用 `Quot.lift f h` 从代表元定义商上的函数，并用 iota 规则 `Quot.lift f h (mk a) = f a` 计算；用 `Quot.ind` 把商上的命题归约到代表元；说出三条边界：无条件反射不可用，`Quot.exact` 只在 `r` 是等价关系时可用；`Exists` 的大消去只到 `Prop`，函数见证取不出来；`congrArg` 可用而缩回技巧是另一条路线。",
       "knowledgePoints": [
         {
           "id": "kp.ii1.quot.sound",
@@ -2375,7 +2375,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "商的三件套各管一件事。`Quot.sound` 把关系变成相等：由 `h : r a b` 得到 `mk a = mk b`。`Quot.lift` 要一条良定义性义务 `h : ∀ a b, r a b → f a = f b`，交出它才得到商上的函数。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`，`Eq.refl` 就能证。`Quot.ind` 负责证明：要证 `∀ q, C q`，只需对代表元证 `∀ a, C (mk a)`，动机写成 λ 并带上固定参数。本课没有 `Quot.exact`，所以 `mk a = mk b` 不能反推 `r a b`。要做单射就用缩回技巧：先把下降函数作用在等式两边，再用 `rel_subst_right` 沿等式搬运。`∃ (g : Quot r → β)` 这种函数见证构造不出来，全称性质只能写成逐点形态。",
+      "intuition": "商的三件套各管一件事。`Quot.sound` 把关系变成相等：由 `h : r a b` 得到 `mk a = mk b`。`Quot.lift` 要一条良定义性义务 `h : ∀ a b, r a b → f a = f b`，交出它才得到商上的函数。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`，`Eq.refl` 就能证。`Quot.ind` 负责证明：要证 `∀ q, C q`，只需对代表元证 `∀ a, C (mk a)`，动机写成 λ 并带上固定参数。`Quot.exact` 是反方向原语，但它要求 `r` 是等价关系，要交自反、对称、传递三条证明。要做单射可以用 `Quot.exact`，也可以用缩回技巧。`∃ (g : Quot r → β)` 这种函数见证可以构造，但不能从存在证明里取出来，所以全称性质写成逐点形态。",
       "cards": [
         "quot-lift-well-defined"
       ],
