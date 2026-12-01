@@ -8,15 +8,16 @@
 -- 也就是 `a ≤ b + eps` 且 `b ≤ a + eps`。两个分量都写成三元加法关系
 -- `addRel` 的存在形式，于是 `closeR` 只在「真数」（Good）上有内容。
 --
--- 本模块给出第一组代数律：
+-- 本模块给出代数律：
 --   · `closeR_symm` —— 对称（互换两条合取）；
 --   · `closeR_mono` —— 对 ε 单调（ε 变大只更容易成立）；
 --   · `closeR_refl_of_good` —— Good 点自反（`0 ≤ eps` ⇒ `a ≤ a+eps`）；
+--   · `closeR_trans` —— 传递（两个 ε 合成 ε+ε'）；
+--   · `closeR_add` —— 两条接近性相加（逐点加法把 ε 相加）；
 -- 以及把 `realLe` / `addRel` 的输入「还原成 Good」的五条工具引理
--- （`realLe_good_fst/snd`、`addRel_good_fst/snd/out`）。
+-- （`realLe_good_fst/snd`、`addRel_good_fst/snd/out`）与 `closeR_left/right`。
 --
--- 边界：传递（两个 eps 合成 eps+eps'）与两条接近性相加是后续批次；本模块
--- 不新增公理、不碰 kernel/front。
+-- 边界：本模块不新增公理、不碰 kernel/front。
 
 import lib.Cauchy
 import lib.RealGoodBasic
@@ -164,3 +165,180 @@ theorem closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)
           (And.intro hv
             (realLe_add_left realZero eps a a v h0
               (addRel_zero_right_good a ha) hv))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.5 传递：两个 ε 合成 `eps1 + eps2`
+-- ─────────────────────────────────────────────────────────────
+
+-- `closeR` 的两条合取同形，先证一条把 `A B C` 与 `E1 E2` 都参数化的局部引理
+-- `step`：由 `closeR A B E1` 取 `u1`（`B + E1` 的输出，且 `A ≤ u1`），由
+-- `closeR B C E2` 取 `u2`（`C + E2` 的输出，且 `B ≤ u2`），见证取 `u2 + E1`。
+-- 第一分量：`A ≤ u1` 再用 `realLe_add_right` 把 `B ≤ u2` 右加 `E1` 得
+-- `u1 ≤ u2 + E1`。第二分量：`addRel_assoc` 把 `u2 + E1` 读成 `C + (E2 + E1)`
+-- 的输出，再用 `addRel_comm` 与 `addRel_unique` 换成题设的 `E1 + E2`。
+-- 第二条合取把 `A B C` 与 `E1 E2` 同时互换（`closeR_symm`）套同一个 `step`。
+theorem closeR_trans (a b c eps1 eps2 s : Real) (hs : addRel eps1 eps2 s)
+    (h1 : closeR a b eps1) (h2 : closeR b c eps2) : closeR a c s :=
+  let step : ∀ (A B C E1 E2 S : Real), addRel E1 E2 S →
+      closeR A B E1 → closeR B C E2 →
+      (∃ (u : Real), addRel C S u ∧ realLe A u) :=
+    fun (A B C E1 E2 S : Real) (hS : addRel E1 E2 S)
+        (hAB : closeR A B E1) (hBC : closeR B C E2) =>
+      Exists.elim (closeR_left A B E1 hAB)
+        (fun (u1 : Real) (hu1 : addRel B E1 u1 ∧ realLe A u1) =>
+          Exists.elim (closeR_left B C E2 hBC)
+            (fun (u2 : Real) (hu2 : addRel C E2 u2 ∧ realLe B u2) =>
+              Exists.elim
+                (addRel_exists_of_good u2 E1
+                  (addRel_good_out C E2 u2 (And.left hu2))
+                  (addRel_good_fst E1 E2 S hS))
+                (fun (u : Real) (hu : addRel u2 E1 u) =>
+                  Exists.intro u
+                    (And.intro
+                      (Exists.elim
+                        (addRel_assoc C E2 E1 u2 u (And.left hu2) hu)
+                        (fun (w : Real)
+                            (hw : addRel E2 E1 w ∧ addRel C w u) =>
+                          @Eq.subst.{1} Real (fun (z : Real) => addRel C z u)
+                            w S
+                            (addRel_unique E2 E1 w S (And.left hw)
+                              (addRel_comm E1 E2 S hS))
+                            (And.right hw)))
+                      (realLe_trans A u1 u (And.right hu1)
+                        (realLe_add_right B u2 E1 u1 u (And.right hu2)
+                          (And.left hu1) hu))))));
+  And.intro
+    (step a b c eps1 eps2 s hs h1 h2)
+    (step c b a eps2 eps1 s (addRel_comm eps1 eps2 s hs)
+      (closeR_symm b c eps2 h2) (closeR_symm a b eps1 h1))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.6 两条接近性相加
+-- ─────────────────────────────────────────────────────────────
+
+-- 主证明先把四条重排 / 序的局部事实收成证明项里的局部引理（不新增顶层声明）：
+--   · `build`：由 `A + B = S`、`B + C = U` 构造 `S + C = A + U`（结合律的
+--     构造方向：判别方向由 `addRel_assoc` 给出，先用 `addRel_exists_of_good`
+--     手工立起 `S + C` 的见证，再把 `A + U` 换回去）；
+--   · `reassoc`：`(B + D) + (E1 + E2)` 与 `(B + E1) + (D + E2)` 是同一输出；
+--   · `lechain`：`A ≤ U1`、`C ≤ U2` 给 `A + C ≤ U1 + U2` 的输出；
+--   · `step`：一条合取（`closeR A B E1` 与 `closeR C D E2` 给出 `F + S` 的
+--     见证，且 `E ≤ 见证`）。第二条合取把 `A C E` 与 `B D F` 互换，两条
+--     接近性各用一次 `closeR_symm`，再套同一个 `step`。
+theorem closeR_add (a b c d e f eps1 eps2 : Real)
+    (hac : addRel a c e) (hbd : addRel b d f)
+    (h1 : closeR a b eps1) (h2 : closeR c d eps2) :
+    ∃ (s : Real), addRel eps1 eps2 s ∧ closeR e f s :=
+  let build : ∀ (A B C S U : Real), addRel A B S → addRel B C U →
+      (∃ (T : Real), addRel S C T ∧ addRel A U T) :=
+    fun (A B C S U : Real) (hAB : addRel A B S) (hBC : addRel B C U) =>
+      Exists.elim
+        (addRel_exists_of_good S C
+          (addRel_good_out A B S hAB)
+          (addRel_good_snd B C U hBC))
+        (fun (T : Real) (hSC : addRel S C T) =>
+          Exists.intro T
+            (And.intro hSC
+              (Exists.elim
+                (addRel_assoc A B C S T hAB hSC)
+                (fun (V : Real) (hV : addRel B C V ∧ addRel A V T) =>
+                  @Eq.subst.{1} Real (fun (z : Real) => addRel A z T)
+                    V U
+                    (addRel_unique B C V U (And.left hV) hBC)
+                    (And.right hV)))));
+  let reassoc : ∀ (B D F E1 E2 S U1 U2 Z : Real), addRel B D F →
+      addRel E1 E2 S → addRel B E1 U1 → addRel D E2 U2 →
+      addRel U1 U2 Z → addRel F S Z :=
+    fun (B D F E1 E2 S U1 U2 Z : Real)
+        (hBDF : addRel B D F) (hS : addRel E1 E2 S)
+        (hB1 : addRel B E1 U1) (hD2 : addRel D E2 U2)
+        (hZ : addRel U1 U2 Z) =>
+      Exists.elim
+        (addRel_exists_of_good F S
+          (addRel_good_out B D F hBDF)
+          (addRel_good_out E1 E2 S hS))
+        (fun (V : Real) (hV : addRel F S V) =>
+          Exists.elim
+            (addRel_assoc B D S F V hBDF hV)
+            (fun (M1 : Real) (hM1 : addRel D S M1 ∧ addRel B M1 V) =>
+              Exists.elim
+                (addRel_assoc E1 E2 D S M1 hS
+                  (addRel_comm D S M1 (And.left hM1)))
+                (fun (M2 : Real)
+                    (hM2 : addRel E2 D M2 ∧ addRel E1 M2 M1) =>
+                  Exists.elim
+                    (addRel_assoc B E1 U2 U1 Z hB1 hZ)
+                    (fun (M3 : Real)
+                        (hM3 : addRel E1 U2 M3 ∧ addRel B M3 Z) =>
+                      Exists.elim
+                        (build B D S F M1 hBDF (And.left hM1))
+                        (fun (T : Real)
+                            (hT : addRel F S T ∧ addRel B M1 T) =>
+                          @Eq.subst.{1} Real (fun (z : Real) => addRel F S z)
+                            T Z
+                            (addRel_unique B M1 T Z (And.right hT)
+                              (@Eq.subst.{1} Real
+                                (fun (z : Real) => addRel B z Z)
+                                M3 M1
+                                (addRel_unique E1 U2 M3 M1 (And.left hM3)
+                                  (@Eq.subst.{1} Real
+                                    (fun (z : Real) => addRel E1 z M1)
+                                    M2 U2
+                                    (addRel_unique E2 D M2 U2 (And.left hM2)
+                                      (addRel_comm D E2 U2 hD2))
+                                    (And.right hM2)))
+                                (And.right hM3)))
+                            (And.left hT))))));
+  let lechain : ∀ (A C E B D E1 E2 U1 U2 Z : Real), addRel A C E →
+      addRel B E1 U1 → addRel D E2 U2 → realLe A U1 → realLe C U2 →
+      addRel U1 U2 Z → realLe E Z :=
+    fun (A C E B D E1 E2 U1 U2 Z : Real) (hACE : addRel A C E)
+        (hB1 : addRel B E1 U1) (hD2 : addRel D E2 U2)
+        (hU1 : realLe A U1) (hU2 : realLe C U2)
+        (hZ : addRel U1 U2 Z) =>
+      Exists.elim
+        (addRel_exists_of_good U1 C
+          (addRel_good_out B E1 U1 hB1)
+          (addRel_good_snd A C E hACE))
+        (fun (W : Real) (hW : addRel U1 C W) =>
+          realLe_trans E W Z
+            (realLe_add_right A U1 C E W hU1 hACE hW)
+            (realLe_add_left C U2 U1 W Z hU2 hW hZ));
+  let step : ∀ (A C E B D F E1 E2 S : Real), addRel E1 E2 S →
+      addRel A C E → addRel B D F → closeR A B E1 → closeR C D E2 →
+      (∃ (u : Real), addRel F S u ∧ realLe E u) :=
+    fun (A C E B D F E1 E2 S : Real) (hS : addRel E1 E2 S)
+        (hACE : addRel A C E) (hBDF : addRel B D F)
+        (hAB : closeR A B E1) (hCD : closeR C D E2) =>
+      Exists.elim (closeR_left A B E1 hAB)
+        (fun (u1 : Real) (hu1 : addRel B E1 u1 ∧ realLe A u1) =>
+          Exists.elim (closeR_left C D E2 hCD)
+            (fun (u2 : Real) (hu2 : addRel D E2 u2 ∧ realLe C u2) =>
+              Exists.elim
+                (addRel_exists_of_good u1 u2
+                  (addRel_good_out B E1 u1 (And.left hu1))
+                  (addRel_good_out D E2 u2 (And.left hu2)))
+                (fun (z : Real) (hz : addRel u1 u2 z) =>
+                  Exists.intro z
+                    (And.intro
+                      (reassoc B D F E1 E2 S u1 u2 z hBDF hS
+                        (And.left hu1) (And.left hu2) hz)
+                      (lechain A C E B D E1 E2 u1 u2 z hACE
+                        (And.left hu1) (And.left hu2)
+                        (And.right hu1) (And.right hu2) hz)))));
+  Exists.elim (closeR_left a b eps1 h1)
+    (fun (u1 : Real) (hu1 : addRel b eps1 u1 ∧ realLe a u1) =>
+      Exists.elim (closeR_left c d eps2 h2)
+        (fun (u2 : Real) (hu2 : addRel d eps2 u2 ∧ realLe c u2) =>
+          Exists.elim
+            (addRel_exists_of_good eps1 eps2
+              (addRel_good_snd b eps1 u1 (And.left hu1))
+              (addRel_good_snd d eps2 u2 (And.left hu2)))
+            (fun (s : Real) (hs : addRel eps1 eps2 s) =>
+              Exists.intro s
+                (And.intro hs
+                  (And.intro
+                    (step a c e b d f eps1 eps2 s hs hac hbd h1 h2)
+                    (step b d f a c e eps1 eps2 s hs hbd hac
+                      (closeR_symm a b eps1 h1)
+                      (closeR_symm c d eps2 h2)))))))

@@ -1,0 +1,217 @@
+-- 课程库：ℝ 上的函数极限 RealTendsToAt（M7-A2）
+--
+-- M7-A2 要在 **Real 层**重做函数在一点的极限。ε、δ 都是 `Real`，接近性直接
+-- 复用 `lib/RealCloseR` 的双边不等式 `closeR`（不把 `abs`/距离当原语，
+-- ROUTE §9.3）：
+--
+--   RealTendsToAt f a L :=
+--     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
+--       ∀ x, Good x → closeR x a delta → closeR (f x) L eps
+--
+-- ⚠ **重名冲突**：有理代表元层已有一份 `TendsToAt`（`lib/LimAt`，函数取
+-- `ratRep → ratRep`）。本模块一律加 `Real` 前缀（`RealTendsToAt` /
+-- `RealAgreeNear`），不与那份重名；两者是**不同层**的同一概念，前者不 import
+-- 后者、也不复用它的名字。
+--
+-- 本模块给出 M7-A2 的第一组事实：
+--   · `realLt_zero_good` —— 正 ε 一定落在分析域 `Good` 里；
+--   · `realLe_zero_one` / `realLt_zero_one` —— `0 ≤ 1` 与 `0 < 1`（后者把
+--     `lib/Bounded` 的 `ratLtRep_zero_one` 沿 `realLe_mk` 抬到 ℝ 层）；
+--   · `RealTendsToAt` / `RealAgreeNear` —— 两个定义；
+--   · `realTendsToAt_const` / `realTendsToAt_id` —— 常函数与恒等函数的极限；
+--   · `realAgreeNear_refl` —— 局部一致的自反；
+--   · `realTendsToAt_locality` —— 极限只依赖「a 附近」的取值（局部性）；
+--   · `realTendsToAt_congr_value` —— 极限值沿 `Eq` 换名。
+--
+-- **边界**：不新增公理、不碰 kernel/front，0 `sorry`。极限的唯一性、与序列
+-- 判据 / 四则运算的相容性留后续批次；本模块只做「定义 + 局部性 + 两个基本
+-- 例子」，不碰 `funext`。
+
+import lib.Cauchy
+import lib.Bounded
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealLt
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.0 正 ε 落在分析域里
+-- ─────────────────────────────────────────────────────────────
+
+-- `0 < eps` 展开是 `0 ≤ eps ∧ ¬ eps ≤ 0`；弱序的右端必是 Good 的
+-- （`realLe` 的代表元层定义带 Cauchy 守卫）。后续每个 `∃ delta, 0 < delta`
+-- 都要把见证喂给 `Good` 前提，所以这条单独命名。
+theorem realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=
+  realLe_good_snd realZero eps (And.left h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 `0 ≤ 1` 与 `0 < 1`
+-- ─────────────────────────────────────────────────────────────
+
+-- `0 ≤ 1` 直接在代表元层做：两条常序列的差逐点就是 `0 - 1`（在 `eps` 内），
+-- 只要 `0 ≤ eps`。把 `ratSubRep ratZeroRep ratOneRep ≤ ratZeroRep` 证好，再用
+-- `ratLtRep_le` 接上 `ratZeroRep ≤ eps`。
+--
+-- 前一条用 ㊿ 的「右加保序」：`0 ≤ 1` 两边同加 `-1`，右边经 `ratAdd_neg_gen`
+-- 认成 `0`；左边正是 `ratSubRep 0 1`。
+theorem realLe_zero_one : realLe realZero realOne :=
+  Iff.mpr (realLe_mk zeroSeq (constSeq ratOneRep))
+    (And.intro cauchy_zero
+      (And.intro (cauchy_const ratOneRep)
+        (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+          Exists.intro Nat.zero
+            (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+              ratLeRep_trans (ratSubRep ratZeroRep ratOneRep) ratZeroRep eps
+                (ratLeRep_congr_gen
+                  (ratAddRep ratZeroRep (ratNegRep ratOneRep))
+                  (ratAddRep ratZeroRep (ratNegRep ratOneRep))
+                  (ratAddRep ratOneRep (ratNegRep ratOneRep))
+                  ratZeroRep
+                  (ratRel_refl (ratAddRep ratZeroRep (ratNegRep ratOneRep)))
+                  (ratAdd_neg_gen ratOneRep)
+                  (ratLeRep_add_right ratZeroRep ratOneRep
+                    (ratNegRep ratOneRep)
+                    (And.left ratLtRep_zero_one)))
+                (ratLtRep_le ratZeroRep eps heps)))))
+
+-- `0 < 1`：弱序部分是上一条，严格性反证。若 `1 ≤ 0`，在 `eps := 1/2` 处
+-- 假设的逐点界给 `1 - 0 ≤ 1/2`（沿 `ratRel` 搬成 `1 ≤ 1/2`）；而
+-- `ratHalf_lt_self` 又给 `1/2 ≤ 1`。两条夹出 `1 ~ 1/2`，正好撞上
+-- `ratHalf_lt_self` 的严格分量 `¬ 1/2 ~ 1`。
+theorem realLt_zero_one : realLt realZero realOne :=
+  And.intro realLe_zero_one
+    (fun (h : realLe realOne realZero) =>
+      Exists.elim
+        (And.right (And.right (Iff.mp (realLe_mk (constSeq ratOneRep) zeroSeq) h))
+          (ratHalf ratOneRep) (ratLtRep_half ratOneRep ratLtRep_zero_one))
+        (fun (N : Nat)
+            (hN : ∀ (n : Nat), LeNat N n →
+              ratLeRep (ratSubRep ((constSeq ratOneRep) n) (zeroSeq n))
+                (ratHalf ratOneRep)) =>
+          (And.right (ratHalf_lt_self ratOneRep ratLtRep_zero_one))
+            (ratRel_symm ratOneRep (ratHalf ratOneRep)
+              (ratLeRep_antisymm ratOneRep (ratHalf ratOneRep)
+                (ratLeRep_congr_gen
+                  (ratSubRep ratOneRep ratZeroRep) ratOneRep
+                  (ratHalf ratOneRep) (ratHalf ratOneRep)
+                  (ratRel_trans_gen
+                    (ratAddRep ratOneRep (ratNegRep ratZeroRep))
+                    (ratAddRep ratOneRep ratZeroRep)
+                    ratOneRep
+                    (ratAddRep_wd_snd_gen ratOneRep
+                      (ratNegRep ratZeroRep) ratZeroRep
+                      (ratRel_refl ratZeroRep))
+                    (ratAdd_zero ratOneRep))
+                  (ratRel_refl (ratHalf ratOneRep))
+                  (hN N (le_refl N)))
+                (And.left (ratHalf_lt_self ratOneRep ratLtRep_zero_one))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 定义
+-- ─────────────────────────────────────────────────────────────
+
+-- 函数在一点的 ε-δ 极限（ε、δ 都是 `Real`）。`Good x` 是必需的前提：
+-- 商 `Real` 带杂点，分析只在真实数上做（见 `lib/RealGoodBasic`）。
+def RealTendsToAt (f : Real → Real) (a L : Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → closeR x a delta → closeR (f x) L eps
+
+-- 两个函数在 `a` 附近一致：存在 `a` 的一个正邻域，邻域里取值相等。
+def RealAgreeNear (f g : Real → Real) (a : Real) : Prop :=
+  ∃ (delta : Real), realLt realZero delta ∧
+    ∀ (x : Real), Good x → closeR x a delta → f x = g x
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 常函数与恒等函数
+-- ─────────────────────────────────────────────────────────────
+
+-- 常函数：δ 随便取（取 ε 本身），`closeR c c eps` 由 `closeR_refl_of_good`
+-- 给出（需要 `Good c` 与 `0 ≤ eps`）。
+theorem realTendsToAt_const (c a : Real) (hc : Good c) :
+    RealTendsToAt (fun (x : Real) => c) a c :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.intro eps
+      (And.intro hpos
+        (fun (x : Real) (_hx : Good x) (_hc : closeR x a eps) =>
+          closeR_refl_of_good c eps hc (realLt_zero_good eps hpos)
+            (realLt_le realZero eps hpos)))
+
+-- 恒等函数：目标 `closeR x a eps` 与前提是同一条命题。
+theorem realTendsToAt_id (a : Real) :
+    RealTendsToAt (fun (x : Real) => x) a a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.intro eps
+      (And.intro hpos
+        (fun (x : Real) (_hx : Good x) (hc : closeR x a eps) => hc))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 局部一致的自反
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证取 `realOne`：`0 < 1` 是刚证好的 `realLt_zero_one`；等式用 `Eq.refl`。
+theorem realAgreeNear_refl (f : Real → Real) (a : Real) : RealAgreeNear f f a :=
+  Exists.intro realOne
+    (And.intro realLt_zero_one
+      (fun (x : Real) (_hx : Good x) (_hc : closeR x a realOne) =>
+        Eq.refl (f x)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.5 局部性：极限只看 a 附近
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个 δ 由序全性（`realLe_total_of_good`）分两支：取较小的那个，先用
+-- `closeR_mono` 把 `x` 与 `a` 的接近性搬到另一个 δ 上，再用 `f x = g x`
+-- （`Eq.subst`）把 `closeR (f x) L eps` 换成 `closeR (g x) L eps`。
+theorem realTendsToAt_locality (f g : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) : RealTendsToAt g a L :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim (h eps hpos)
+      (fun (delta1 : Real)
+          (hd1 : realLt realZero delta1 ∧
+            ∀ (x : Real), Good x → closeR x a delta1 → closeR (f x) L eps) =>
+        Exists.elim hfg
+          (fun (delta2 : Real)
+              (hd2 : realLt realZero delta2 ∧
+                ∀ (x : Real), Good x → closeR x a delta2 → f x = g x) =>
+            Or.elim
+              (fun (hle : realLe delta1 delta2) =>
+                Exists.intro delta1
+                  (And.intro (And.left hd1)
+                    (fun (x : Real) (hx : Good x) (hc1 : closeR x a delta1) =>
+                      @Eq.subst.{1} Real (fun (z : Real) => closeR z L eps)
+                        (f x) (g x)
+                        ((And.right hd2) x hx
+                          (closeR_mono x a delta1 delta2 hle hc1))
+                        ((And.right hd1) x hx hc1))))
+              (fun (hle : realLe delta2 delta1) =>
+                Exists.intro delta2
+                  (And.intro (And.left hd2)
+                    (fun (x : Real) (hx : Good x) (hc2 : closeR x a delta2) =>
+                      @Eq.subst.{1} Real (fun (z : Real) => closeR z L eps)
+                        (f x) (g x)
+                        ((And.right hd2) x hx hc2)
+                        ((And.right hd1) x hx
+                          (closeR_mono x a delta2 delta1 hle hc2)))))
+              (realLe_total_of_good delta1 delta2
+                (realLt_zero_good delta1 (And.left hd1))
+                (realLt_zero_good delta2 (And.left hd2)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.6 极限值沿 `Eq` 换名
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证与逐点界都不动，只把 `closeR` 的第二个参数沿 `L = M` 搬一次。
+theorem realTendsToAt_congr_value (f : Real → Real) (a L M : Real)
+    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim (h eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → closeR x a delta → closeR (f x) L eps) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
+              @Eq.subst.{1} Real (fun (z : Real) => closeR (f x) z eps)
+                L M hLM ((And.right hd) x hx hc))))

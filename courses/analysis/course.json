@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 16
+            "exercises": 22
           },
           "units": [
             {
@@ -1430,6 +1430,18 @@
               "title": "单元186 Good 上的局部全化：把关系写成函数",
               "title_en": "Unit 186 — Local Totalization on the Good Reals: Turning Relations into Functions",
               "unit": 186
+            },
+            {
+              "file": "units/IV.2/unit187-real-lim-at.sokonanoda",
+              "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+              "title_en": "Unit 187 — Function Limits on ℝ: RealTendsToAt, Constants, and the Identity",
+              "unit": 187
+            },
+            {
+              "file": "units/IV.2/unit188-real-lim-local.sokonanoda",
+              "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+              "title_en": "Unit 188 — Locality of Limits: RealAgreeNear and Swapping Functions",
+              "unit": 188
             }
           ]
         }

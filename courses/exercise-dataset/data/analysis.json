@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:e6c37cf2f159edca6dd7976f4070aba92d59de7832f01eddcc505e0e76325b68",
+  "source_fingerprint": "sha256:dda0b9e7f6d3e8bec596b868d3ce9af046f136e8c2490afc29aad470bf71f3d1",
   "counts": {
-    "units": 186,
-    "units_with_exercises": 186,
-    "exercises": 1116,
-    "hints": 3291,
-    "solutions": 1116,
-    "prompt": 820
+    "units": 188,
+    "units_with_exercises": 188,
+    "exercises": 1122,
+    "hints": 3309,
+    "solutions": 1122,
+    "prompt": 826
   },
   "units": [
     {
@@ -2058,6 +2058,28 @@
       "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
       "exercises": 11,
       "hints": 33
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 187,
+      "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "title_en": "Unit 187 — Function Limits on ℝ: RealTendsToAt, Constants, and the Identity",
+      "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 188,
+      "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "title_en": "Unit 188 — Locality of Limits: RealAgreeNear and Swapping Functions",
+      "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+      "exercises": 3,
+      "hints": 9
     }
   ],
   "exercises": [
@@ -54321,6 +54343,291 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
         "line": 63
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realLt_zero_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realLt_zero_good",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "prompt": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等\n\nM7 不把「距离」当原语：ε、δ 都是 ℝ，接近性用 `closeR`（双边不等式）。 于是函数极限写成\n\nRealTendsToAt f a L := ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧ ∀ x, Good x → closeR x a delta → closeR (f x) L eps\n\n与 M5 在有理代表元层定义的 `TendsToAt`（`lib/LimAt`）同形；M7 这边加 `Real` 前缀是因为两个定义在「同时 import 时」会重名（`lib/Demo` 必须同时看见它们）。\n\n本单元读 `lib/RealLimAt` 的开头： · `0 < eps` 逼出 `Good eps`（代表元层的序带 Cauchy 守卫）——这是后面 所有「ε 也是真数」的台阶； · 常函数在 Good 点处趋于自身（δ 取 ε 即可：`closeR c c eps` 由自反律）； · 恒等函数趋于该点（δ 取 ε 即可：目标与假设同一项）。\n\n边界：局部性与唯一性在后续单元；不新增公理，也不碰 kernel/front。\n\n一、`0 < eps` 逼出 Good",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt 0 eps` 展开取第一分量 `realLe 0 eps`；有序的右端是 Good（代表元层的序带 Cauchy 守卫）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt realZero eps → Good eps`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_zero_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=\n  sorry",
+      "solution": "theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=\n  realLt_zero_good eps h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realTendsToAt_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realTendsToAt_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数的极限",
+      "prompt": "二、常函数的极限",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给定 `0 < eps`，δ 取 `eps`；对任意 x，`closeR c c eps` 由 `closeR_refl_of_good`（Good c、Good eps、`0 ≤ eps`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealTendsToAt (fun x => c) a c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :\n    RealTendsToAt (fun (x : Real) => c) a c :=\n  sorry",
+      "solution": "theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :\n    RealTendsToAt (fun (x : Real) => c) a c :=\n  realTendsToAt_const c a hc",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realTendsToAt_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realTendsToAt_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、恒等函数的极限",
+      "prompt": "三、恒等函数的极限",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；假设 `closeR x a eps` 与目标 `closeR x a eps` 是同一项。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt (fun x => x) a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realTendsToAt_id (a : Real) :\n    RealTendsToAt (fun (x : Real) => x) a a :=\n  sorry",
+      "solution": "theorem u187_realTendsToAt_id (a : Real) :\n    RealTendsToAt (fun (x : Real) => x) a a :=\n  realTendsToAt_id a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 57
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realAgreeNear_refl",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realAgreeNear_refl",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "prompt": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」\n\n极限只看**该点附近**的值。把「附近」写成 `RealAgreeNear`：\n\nRealAgreeNear f g a := ∃ delta, 0 < delta ∧ ∀ x, Good x → closeR x a delta → f x = g x\n\n于是局部性：若 `f` 在 `a` 处趋于 `L`，而 `g` 与 `f` 在 `a` 附近相同， 则 `g` 也在 `a` 处趋于 `L`。\n\n证明的关键是**两个 δ 取小的那个**：两个正数 δ1、δ2 在 Good 点上由序全性 必有一个 ≤ 另一个，取较小的那个就让两条「附近」同时成立（`closeR_mono` 把较小的接近性放大到较大 δ）。\n\n本单元读 `lib/RealLimAt` 的局部性三条： · `realAgreeNear_refl` —— 同一个函数与自己「在附近相同」（δ 取 1）； · `realTendsToAt_congr_value` —— 极限值沿相等改写； · `realTendsToAt_locality` —— 局部性本身。\n\n边界：唯一性与序列判据在后续单元；不新增公理，也不碰 kernel/front。\n\n一、自反：同一函数在附近相同",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证 δ 取 `realOne`（`0 < 1` 由引擎的 `realLt_zero_one`）；同一个函数取值为 `Eq.refl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealAgreeNear f f a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realAgreeNear_refl。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :\n    RealAgreeNear f f a :=\n  sorry",
+      "solution": "theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :\n    RealAgreeNear f f a :=\n  realAgreeNear_refl f a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realTendsToAt_congr_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realTendsToAt_congr_value",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、极限值沿相等改写",
+      "prompt": "二、极限值沿相等改写",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `L = M` 代进目标（`Eq.subst` 在极限谓词的值位上）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt f a L → L = M → RealTendsToAt f a M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_congr_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)\n    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=\n  sorry",
+      "solution": "theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)\n    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=\n  realTendsToAt_congr_value f a L M h hLM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realTendsToAt_locality",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realTendsToAt_locality",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、局部性",
+      "prompt": "三、局部性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给定 `0 < eps`，取 f 的 δ1 与「附近相同」的 δ2；两个正数由 `realLe_total_of_good` 必有一个 ≤ 另一个，δ 取较小的；再用 `closeR_mono` 同时满足两条，最后把 `f x` 换成 `g x`（`Eq.subst`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt f a L → RealAgreeNear f g a → RealTendsToAt g a L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_locality。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :\n    RealTendsToAt g a L :=\n  sorry",
+      "solution": "theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :\n    RealTendsToAt g a L :=\n  realTendsToAt_locality f g a L h hfg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 26
       }
     }
   ]

@@ -46,6 +46,7 @@ import lib.RealLeAdd
 import lib.RealOrderTotal
 import lib.RealCloseR
 import lib.RealTotal
+import lib.RealLimAt
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -724,3 +725,16 @@ theorem demo_lib_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
 theorem demo_lib_realAbsTotal_nonneg (a : Real) (ha : Good a)
     (h : realLe realZero a) : realAbsTotal a ha = a :=
   realAbsTotal_of_nonneg a ha h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：ℝ 上的函数极限
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_id (a : Real) :
+    RealTendsToAt (fun (x : Real) => x) a a :=
+  realTendsToAt_id a
+
+theorem demo_lib_realTendsToAt_locality (f g : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :
+    RealTendsToAt g a L :=
+  realTendsToAt_locality f g a L h hfg
