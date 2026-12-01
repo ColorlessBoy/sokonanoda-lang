@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-01",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,146 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii2.rat.quot",
+      "chapter": "II.2",
+      "title": "有理数类型 Rat = Quot ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRep、ratRel、Rat 与 ratOf 串成同一个商构造，并说出分母为什么用 Nat.succ n 编码。",
+      "note": "分母永不为零；分子停在整数代表元层。"
+    },
+    {
+      "id": "kp.ii2.ratrel",
+      "chapter": "II.2",
+      "title": "有理数相等的交叉相乘 ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii2.rat.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRel x y 展开成 mulRep 与 den 的两个交叉乘积的 intRel 等式。",
+      "note": "ratRel 是 ℚ 的相等关系，不是整数相等。"
+    },
+    {
+      "id": "kp.ii2.ratrel.reflsymm",
+      "chapter": "II.2",
+      "title": "ratRel 的自反、对称与 Quot.sound",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.ratrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 intRel_refl 与 Eq.symm 证 ratRel 的两条腿，再用 Quot.sound 落到商内相等。",
+      "note": "传递性留给下一批的 ratRel_trans。"
+    },
+    {
+      "id": "kp.ii2.intrel.trans",
+      "chapter": "II.2",
+      "title": "整数相等的传递性 intRel_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.intrel",
+        "kp.ii1.nat.add.cancel"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 intRel 假设接到同一条中间式，再用 nat_add_cancel_right 消去公共加数。",
+      "note": "这是 ratRel 传递性的第一块地基。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.laws",
+      "chapter": "II.2",
+      "title": "ℕ 乘法的分配律与结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.int.mul.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 c 归纳证 mul_add，再用交换律导出右分配与结合律。",
+      "note": "三条律都停在 ℕ 上，不碰商。"
+    },
+    {
+      "id": "kp.ii2.int.mul.assoc.rep",
+      "chapter": "II.2",
+      "title": "ℤ 乘法结合律（代表元层）",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.intrel.trans",
+        "kp.ii2.nat.mul.laws",
+        "kp.ii1.int.mulrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 mulRep 的结合律化归成两个分量的 Nat 等式，再用 add_congr 装成 intRel。",
+      "note": "结论是 intRel，不是 Int 上的等式。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.cancel",
+      "chapter": "II.2",
+      "title": "ℕ 正因子的消去律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add.cancel",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用乘积为零则因子为零与加法消去，从 a·(n+1)=b·(n+1) 推出 a=b。",
+      "note": "n+1 是正因子，所以可以消去；0 不在消去范围。"
     }
   ]
 }

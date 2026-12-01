@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 36,
-  "updated": "2026-11-30",
+  "version": 37,
+  "updated": "2026-12-01",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -18,7 +18,8 @@
     "I.11": "集合代数（单元㉘–㉜）",
     "I.12": "幂集与函数空间（单元㉝–㉟）",
     "I.13": "关系的代数（单元㊱–㊳）",
-    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）"
+    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
+    "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）"
   },
   "questions": [
     {
@@ -12232,6 +12233,740 @@
       "kps": [
         "kp.ii1.int.neg.lift",
         "kp.ii1.quot.sound"
+      ]
+    },
+    {
+      "id": "II.2.rat-quot-1",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 1,
+      "tags": [
+        "rat-quotient",
+        "denominator"
+      ],
+      "prompt": "有理数代表元写成 `(a, n)`，分母由 `den n` 给出。`den n` 展开后是哪一个序对？",
+      "options": [
+        "`(n, Nat.zero)`",
+        "`(Nat.succ n, Nat.zero)`",
+        "`(Nat.zero, Nat.succ n)`",
+        "`(Nat.zero, n)`"
+      ],
+      "answer": 2,
+      "why": "`den n` 把正整数分母 `n+1` 写成序对 `(Nat.succ n, Nat.zero)`。`Nat.succ n` 一定非零，所以 `ratRep` 里不会出现零分母。其余选项把分量或后继写反了。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.quot"
+      ]
+    },
+    {
+      "id": "II.2.rat-quot-2",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 1,
+      "tags": [
+        "rat-quotient",
+        "Quot.mk"
+      ],
+      "prompt": "`Rat` 的定义是 `Quot ratRel`。给定 `a : Prod Nat Nat` 与 `n : Nat`，`ratOf a n` 展开后是哪一个构造子应用？",
+      "options": [
+        "`Quot.mk (prod_mk a n)`",
+        "`Quot.lift a n`",
+        "`Quot.ind a n`",
+        "`Quot.sound a n`"
+      ],
+      "answer": 1,
+      "why": "`ratOf` 把分子 `a` 与分母编号 `n` 装成序对 `(a, n)`，再交给 `Quot.mk`。`Quot.lift` 与 `Quot.ind` 是消去子，`Quot.sound` 要一条 `ratRel` 证据，三者都不是构造子。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.quot"
+      ]
+    },
+    {
+      "id": "II.2.rat-quot-3",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "rat-quotient",
+        "Quot"
+      ],
+      "prompt": "`Rat` 是下面哪一个商类型？",
+      "options": [
+        "`Quot intRel`",
+        "`Quot ratRel`",
+        "`Quot (fun _ _ => True)`",
+        "`Prod (Prod Nat Nat) Nat`"
+      ],
+      "answer": 2,
+      "why": "`Rat` 把代表元 `ratRep` 按 `ratRel` 粘起来，所以是 `Quot ratRel`。`Quot intRel` 得到的是 `Int`。后两项一个把所有代表元粘成一个类，一个只是代表元类型，都还没有作商。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.quot"
+      ]
+    },
+    {
+      "id": "II.2.rat-quot-4",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 3,
+      "tags": [
+        "rat-quotient",
+        "cross-multiply"
+      ],
+      "prompt": "`demo_rat_half` 证明 `ratOf (1,0) 1 = ratOf (2,0) 3`。交叉相乘展开后，要证的 `Nat` 等式是哪一个？",
+      "options": [
+        "`myMul 1 2 = myMul 4 2`",
+        "`myMul 1 4 = myMul 4 2`",
+        "`myMul 1 4 = myMul 2 2`",
+        "`myMul 1 2 = myMul 2 4`"
+      ],
+      "answer": 3,
+      "why": "`ratOf (1,0) 1` 的分母是 `1+1=2`，`ratOf (2,0) 3` 的分母是 `3+1=4`。交叉相乘得到 `myMul 1 4 = myMul 2 2`，两边都归约成 `4`。`demo_rat_half` 的证明项正是 `Eq.refl 4`。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:64",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.quot",
+        "kp.ii2.ratrel"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-1",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 1,
+      "tags": [
+        "ratRel",
+        "cross-multiply"
+      ],
+      "prompt": "把 `ratRel (a, m) (c, n)` 完全展开，下面哪个命题是它的定义？",
+      "options": [
+        "`intRel (mulRep a (den n)) (mulRep c (den m))`",
+        "`intRel (mulRep a c) (mulRep m n)`",
+        "`intRel a c`",
+        "`intRel (den m) (den n)`"
+      ],
+      "answer": 1,
+      "why": "`ratRel x y` 用 `x` 的分子乘 `y` 的分母，再用 `y` 的分子乘 `x` 的分母。`x = (a,m)`、`y = (c,n)` 时就是 `a·(n+1)` 与 `c·(m+1)` 的 `intRel`。其余选项把分子与分母配错了。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-2",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "cross-multiply"
+      ],
+      "prompt": "已知 `x = (a, m)`、`y = (c, n)`。要证 `ratRel x y`，展开后只需要交出哪条等式？",
+      "options": [
+        "`a = c`",
+        "`intRel (mulRep a (den n)) (mulRep c (den m))`",
+        "`m = n`",
+        "`mulRep a (den m) = mulRep c (den n)`"
+      ],
+      "answer": 2,
+      "why": "`ratRel` 是 `intRel` 应用在两个交叉乘积上。`intRel p q` 展开是 `p` 与 `q` 的交叉和相等，因此要交的是 `mulRep a (den n)` 与 `mulRep c (den m)` 的 `intRel`。最后一项把分母配给了自己的分子。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-3",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "zero"
+      ],
+      "prompt": "`demo_rat_zero` 证明 `0/1 = 0/6`。它最后交给 `Quot.sound` 的证明项是哪一个？",
+      "options": [
+        "`Eq.refl 1`",
+        "`Eq.refl 6`",
+        "`Eq.refl 0`",
+        "`Eq.refl (Nat.succ 5)`"
+      ],
+      "answer": 3,
+      "why": "分子都是 `(0,0)`，交叉相乘的两个乘积都归约成 `0`。`demo_rat_zero` 的证据是 `Eq.refl Nat.zero`。其余选项归约成非零的数，不能证明 `ratRel`。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:72",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-4",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 3,
+      "tags": [
+        "ratRel",
+        "definitional-equality"
+      ],
+      "prompt": "`demo_ratRel_unfold` 证明 `ratRel (1/2) (2/4)`。它的证明项是哪一个？",
+      "options": [
+        "`Eq.refl 2`",
+        "`Eq.refl 1`",
+        "`Eq.refl 0`",
+        "`Eq.refl 4`"
+      ],
+      "answer": 4,
+      "why": "`ratRel (1/2) (2/4)` 展开是 `1·4 = 2·2`。`myMul` 在两边都归约成 `4`，所以证明项是 `Eq.refl 4`。`Eq.refl 2` 等项的类型不是目标等式，不能收尾。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel",
+        "kp.ii2.rat.quot"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-refl-1",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "reflexivity"
+      ],
+      "prompt": "要证 `ratRel_refl x`，也就是 `ratRel x x`。展开后两个交叉乘积是同一个项，应该用哪条引理收尾？",
+      "options": [
+        "`intRel_refl (mulRep (fst x) (den (snd x)))`",
+        "`intRel_refl (mulRep (snd x) (den (snd x)))`",
+        "`Quot.sound (ratRel_refl x)`",
+        "`ratRel_symm x x`"
+      ],
+      "answer": 1,
+      "why": "`ratRel x x` 展开成 `intRel p p`，其中 `p` 是 `mulRep (fst x) (den (snd x))`。`intRel_refl p` 的结论正是 `intRel p p`。交错一项把 `p` 的 `fst x` 换成了 `snd x`，类型与目标不同；另外两项会循环或方向不对。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:104",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.reflsymm"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-refl-2",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "symmetry"
+      ],
+      "prompt": "已知 `h : ratRel x y`。要证 `ratRel y x`，哪一个证明项直接收尾？",
+      "options": [
+        "`h`",
+        "`Eq.symm h`",
+        "`Eq.trans h h`",
+        "`Quot.sound h`"
+      ],
+      "answer": 2,
+      "why": "`ratRel y x` 展开后正好是 `h` 的两边交换。`Eq.symm h` 给出这个反向等式。`h` 的方向相反，`Eq.trans h h` 仍是原方向，`Quot.sound h` 得到的是商内相等。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:114",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.reflsymm"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-refl-3",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "Quot.sound"
+      ],
+      "prompt": "已知 `h : ratRel x y`。`rat_sound h` 的结论是什么？",
+      "options": [
+        "`ratRel y x`",
+        "`x = y`",
+        "`Quot.mk x = Quot.mk y`",
+        "`Quot.lift ratRel h x = y`"
+      ],
+      "answer": 3,
+      "why": "`rat_sound` 把 `Quot.sound` 包在 `ratRel` 上：由 `h : ratRel x y` 得到两个 `Quot.mk` 相等。它不证明代表元相等，也不改变关系方向。`Quot.lift` 需要良定义性证据，不是这条引理的结论。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:124",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.reflsymm"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-refl-4",
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "level": 3,
+      "tags": [
+        "ratRel",
+        "Quot.sound"
+      ],
+      "prompt": "令 `p := ((3,1), 4)`。`demo_rat_sound_refl` 证明 `ratOf (3,1) 4 = ratOf (3,1) 4`。它的证明项是哪一个？",
+      "options": [
+        "`rat_sound p p (ratRel_symm p p)`",
+        "`Quot.lift ratRel (ratRel_refl p)`",
+        "`Quot.ind (ratRel_refl p)`",
+        "`rat_sound p p (ratRel_refl p)`"
+      ],
+      "answer": 4,
+      "why": "`rat_sound` 需要一条 `ratRel p p` 证据，`ratRel_refl p` 正好提供。两条合起来把自反性落到商内相等。`ratRel_symm` 要两条不同代表元，`Quot.lift` 与 `Quot.ind` 都是消去子。",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:129",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.reflsymm"
+      ]
+    },
+    {
+      "id": "II.2.intrel-trans-1",
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "level": 2,
+      "tags": [
+        "intRel",
+        "transitivity"
+      ],
+      "prompt": "`intRel_trans_mid` 的两条假设是 `h1 : a + d = c + b` 与 `h2 : c + f = e + d`。它的结论是哪条等式？",
+      "options": [
+        "`a+f = e+b`",
+        "`(a+d)+f = (c+d)+b`",
+        "`(a+d)+f = (e+d)+b`",
+        "`a+d = c+b`"
+      ],
+      "answer": 3,
+      "why": "`intRel_trans_mid` 先把两条假设各自加一个数，使中间项 `c` 与 `d` 对齐。结论保留公共的 `d`，留给下一步 `nat_add_cancel_right` 消去。第一项是最终目标，不是这条引理的结论。",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:115",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.intrel-trans-2",
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "level": 2,
+      "tags": [
+        "intRel",
+        "transitivity"
+      ],
+      "prompt": "要把 `h1 : a + d = c + b` 与 `h2 : c + f = e + d` 接到同一条中间式上，`intRel_trans_mid` 的两个 `congrArg` 分别是哪一个？",
+      "options": [
+        "`[congrArg (fun x => x + b) h1, congrArg (fun x => x + f) h2]`",
+        "`[congrArg (fun x => x + f) h1, congrArg (fun x => x + b) h2]`",
+        "`[congrArg (fun x => x + d) h1, congrArg (fun x => x + d) h2]`",
+        "`[congrArg (fun x => x + e) h1, congrArg (fun x => x + c) h2]`"
+      ],
+      "answer": 2,
+      "why": "给 `h1` 加 `f` 后左边出现 `(a+d)+f`，给 `h2` 加 `b` 后右边出现 `(e+d)+b`。中间的 `(c+b)+f` 再用 `add_rotate` 转成 `(c+f)+b`，就能接上。加反了会对不上目标。",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:115",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.intrel-trans-3",
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "level": 2,
+      "tags": [
+        "intRel",
+        "cancellation"
+      ],
+      "prompt": "`intRel_trans` 拿到 `(a+d)+f = (e+d)+b` 后，要把两边的 `d` 消掉。它用哪条引理？",
+      "options": [
+        "`add_rotate`",
+        "`add_comm`",
+        "`nat_add_cancel_right`",
+        "`congrArg`"
+      ],
+      "answer": 3,
+      "why": "先把两边的 `d` 用 `add_rotate` 转到最右边，等式变成 `(a+f)+d = (e+b)+d`。这时 `nat_add_cancel_right` 正好消去公共的 `d`。`add_rotate` 与 `add_comm` 只改顺序，`congrArg` 只做改写，不能消去。",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:128",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.intrel-trans-4",
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "level": 3,
+      "tags": [
+        "intRel",
+        "transitivity",
+        "chain"
+      ],
+      "prompt": "已知 `h1 : intRel p q`、`h2 : intRel q r`、`h3 : intRel r s`。哪个证明项给出 `intRel p s`？",
+      "options": [
+        "`intRel_trans q r s (intRel_trans p q r h1 h2) h3`",
+        "`intRel_trans p q r h1 h2`",
+        "`intRel_trans p q r h1 h3`",
+        "`intRel_trans p r s (intRel_trans p q r h1 h2) h3`"
+      ],
+      "answer": 4,
+      "why": "第一次传递把 `p ~ q` 与 `q ~ r` 合成 `p ~ r`。第二次再用 `p ~ r` 与 `r ~ s` 得到 `p ~ s`。其余选项只合成一段，或者把 `h3` 喂给了需要 `intRel q r` 的位置。",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:139",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.mul-laws-1",
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "level": 1,
+      "tags": [
+        "nat-mul",
+        "distributivity"
+      ],
+      "prompt": "`mul_add a b c` 的结论是哪条等式？",
+      "options": [
+        "`myMul (Nat.add a b) c = Nat.add (myMul a c) (myMul b c)`",
+        "`myMul a (Nat.add b c) = Nat.add (myMul a b) (myMul a c)`",
+        "`myMul a (Nat.add b c) = Nat.add (myMul b c) a`",
+        "`Nat.add (myMul a b) c = myMul a (Nat.add b c)`"
+      ],
+      "answer": 2,
+      "why": "`mul_add` 是左分配律：`a·(b+c) = a·b + a·c`。第一项是右分配律 `mul_add_right`，后两项把加数或因子配错。",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:239",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-laws-2",
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "level": 2,
+      "tags": [
+        "nat-mul",
+        "distributivity"
+      ],
+      "prompt": "`mul_add` 的后继情形把目标变成 `a + (a·b + a·n) = a·b + (a + a·n)`。哪条引理直接完成这一步？",
+      "options": [
+        "`add_mid`",
+        "`myMul_comm`",
+        "`add_shift`",
+        "`Eq.refl`"
+      ],
+      "answer": 1,
+      "why": "`add_mid a x y` 的结论是 `a + (x + y) = x + (a + y)`，取 `x = a·b`、`y = a·n` 就是目标。`myMul_comm` 改因子顺序，`add_shift` 改两组加数的配对，`Eq.refl` 只证定义性相等。",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:218",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-laws-3",
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "level": 2,
+      "tags": [
+        "nat-mul",
+        "distributivity"
+      ],
+      "prompt": "`mul_add_right` 要把 `(a+b)·c` 变成 `a·c + b·c`。它先用哪条引理把左边翻成 `c·(a+b)`？",
+      "options": [
+        "`mul_add c a b`",
+        "`add_comm a b`",
+        "`myMul_assoc a b c`",
+        "`myMul_comm (Nat.add a b) c`"
+      ],
+      "answer": 4,
+      "why": "`myMul_comm` 交换乘法的两个因子，把 `(a+b)·c` 变成 `c·(a+b)`。接着 `mul_add c a b` 展开，最后再用两次 `myMul_comm` 把因子顺序摆回来。`add_comm` 只管加法，`myMul_assoc` 管括号。",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:250",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-laws-4",
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "level": 3,
+      "tags": [
+        "nat-mul",
+        "associativity"
+      ],
+      "prompt": "`myMul_assoc` 的后继情形右边是 `a·(b + b·n)`。哪条引理把它展开成 `a·b + a·(b·n)`？",
+      "options": [
+        "`mul_add`",
+        "`mul_add_right`",
+        "`add_mid`",
+        "`add_comm`"
+      ],
+      "answer": 1,
+      "why": "`mul_add a b (b·n)` 的结论正是 `a·(b + b·n) = a·b + a·(b·n)`。`mul_add_right` 展开的是 `(a+b)·c`，`add_mid` 与 `add_comm` 只改加法顺序。归纳变量在 `myMul` 的定义里已经固定为 `c`。",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:261",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-assoc-1",
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "level": 1,
+      "tags": [
+        "int-mul",
+        "associativity"
+      ],
+      "prompt": "`mulRep_assoc` 的结论是什么？",
+      "options": [
+        "`mulRep (mulRep p q) r = mulRep p (mulRep q r)`",
+        "`intRel (mulRep (mulRep p q) r) (mulRep p (mulRep q r))`",
+        "`intRel (mulRep p q) (mulRep q p)`",
+        "`mulRep p (mulRep q r) = mulRep (mulRep p q) r`"
+      ],
+      "answer": 2,
+      "why": "`mulRep_assoc` 停在代表元层，结论是 `intRel` 而不是 `Int` 上的等式。第二项把结论写成了代表元相等，第三项是交换律，第四项是同一个等式的反向写法但缺少关系。",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:467",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.int.mul.assoc.rep"
+      ]
+    },
+    {
+      "id": "II.2.mul-assoc-2",
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "level": 2,
+      "tags": [
+        "int-mul",
+        "associativity"
+      ],
+      "prompt": "`mulRep_assoc_fst` 的证明按顺序用了哪些步骤？",
+      "options": [
+        "`fst_expand_left` → `fst_shift` → `fst_normalize` → `fst_expand_right`",
+        "`fst_normalize` → `fst_expand_left` → `fst_expand_right` → `fst_shift`",
+        "`fst_expand_right` → `fst_shift` → `fst_normalize` → `fst_expand_left`",
+        "`fst_expand_left` → `fst_normalize` → `fst_shift` → `Eq.symm (fst_expand_right …)`"
+      ],
+      "answer": 4,
+      "why": "先把左边用右分配律展开，再把四个乘积改成规范形，然后在规范形上换一次配对。最后取右边展开的对称，方向才接得上。顺序换了会在中间项上对不上。",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:443",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.int.mul.assoc.rep",
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-assoc-3",
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "level": 2,
+      "tags": [
+        "int-mul",
+        "associativity"
+      ],
+      "prompt": "`fst_shift` 把 `(T1+T2)+(T3+T4)` 变成 `(T1+T3)+(T4+T2)`。它主要用哪些引理？",
+      "options": [
+        "`[add_assoc, myMul_assoc]`",
+        "`[add_shift, add_comm]`",
+        "`[mul_add, mul_add_right]`",
+        "`[add_mid, myMul_comm]`"
+      ],
+      "answer": 2,
+      "why": "`add_shift` 把两组的中间项重新配对，得到 `(T1+T3)+(T2+T4)`。再用 `add_comm` 把 `T2` 与 `T4` 对调，才是目标。`add_assoc` 与乘法引理都不改变这个配对。",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:368",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.int.mul.assoc.rep"
+      ]
+    },
+    {
+      "id": "II.2.mul-assoc-4",
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "level": 3,
+      "tags": [
+        "int-mul",
+        "associativity",
+        "boundary"
+      ],
+      "prompt": "`mulRep_assoc` 只证 `intRel`，不直接证 `Int` 上的乘法结合律。缺少的那条公理是哪一个？",
+      "options": [
+        "`propext`",
+        "`Classical.em`",
+        "`Quot.sound`",
+        "`funext`"
+      ],
+      "answer": 4,
+      "why": "`Quot.lift` 对一元函数只需一条良定义性证据，对二元函数则要证明两个函数相等。那需要函数外延性 `funext`，本课不加这条公理。`propext` 管命题相等，`Classical.em` 管排中律，`Quot.sound` 只把关系变成商内相等。",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.int.mul.assoc.rep"
+      ]
+    },
+    {
+      "id": "II.2.mul-cancel-1",
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "level": 1,
+      "tags": [
+        "nat-mul",
+        "zero"
+      ],
+      "prompt": "`succ_ne_zero n` 的结论是什么？",
+      "options": [
+        "`Nat.zero = Nat.succ n`",
+        "`Nat.succ n = Nat.zero → False`",
+        "`Nat.succ n = Nat.succ n`",
+        "`Nat.succ n = Nat.zero`"
+      ],
+      "answer": 2,
+      "why": "`succ_ne_zero` 说后继不可能等于零，结论是一个蕴含式。它用 `match` 把 `0` 映成 `True`、`succ` 映成 `False`，再用 `Eq.subst` 把 `True.intro` 放到 `succ n` 上。",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:319",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.cancel"
+      ]
+    },
+    {
+      "id": "II.2.mul-cancel-2",
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "level": 2,
+      "tags": [
+        "nat-mul",
+        "zero"
+      ],
+      "prompt": "证 `add_eq_zero_right a b : a + b = 0 → b = 0` 时，后继情形 `b = succ n` 要先用哪条引理得到矛盾？",
+      "options": [
+        "`add_comm`",
+        "`zero_mul`",
+        "`succ_ne_zero`",
+        "`mul_cancel_pos`"
+      ],
+      "answer": 3,
+      "why": "后继情形里 `a + succ n` 定义性等于 `succ (a+n)`。目标假设于是变成 `succ (a+n) = 0`，正好交给 `succ_ne_zero` 得到 `False`。`add_comm` 只换顺序，另外两条是乘法引理。",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:326",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.cancel"
+      ]
+    },
+    {
+      "id": "II.2.mul-cancel-3",
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "level": 2,
+      "tags": [
+        "nat-mul",
+        "zero"
+      ],
+      "prompt": "证 `mul_eq_zero_right b n : b·(n+1) = 0 → b = 0` 时，后继情形要把 `(b+1)·(n+1)` 展开成哪一个项？",
+      "options": [
+        "`b·(n+1) + b`",
+        "`(b+1)·n + 1`",
+        "`b·n + (n+1)`",
+        "`b·(n+1) + (n+1)`"
+      ],
+      "answer": 4,
+      "why": "`succ_mul b (n+1)` 把 `(b+1)·(n+1)` 展开成 `b·(n+1) + (n+1)`。再用 `add_eq_zero_right` 得到 `n+1 = 0`，由 `succ_ne_zero` 收尾。其余选项把第二个因子或加法项配错。",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:333",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.cancel",
+        "kp.ii2.nat.mul.laws"
+      ]
+    },
+    {
+      "id": "II.2.mul-cancel-4",
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "level": 3,
+      "tags": [
+        "nat-mul",
+        "cancellation"
+      ],
+      "prompt": "`mul_cancel_pos` 的后继情形要把 `(a+1)·d = (b+1)·d` 降成 `a·d = b·d`。它用哪条引理？",
+      "options": [
+        "`mul_succ_cancel`",
+        "`mul_eq_zero_right`",
+        "`nat_add_cancel_right`",
+        "`mul_zero_eq`"
+      ],
+      "answer": 1,
+      "why": "`mul_succ_cancel` 用 `succ_mul` 把两边各展开成 `a·d + d` 与 `b·d + d`。再用 `nat_add_cancel_right` 消去公共的 `d`，剩下的正是 `a·d = b·d`。`mul_eq_zero_right` 与 `mul_zero_eq` 只处理零因子。",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:340",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.nat.mul.cancel"
       ]
     }
   ]
