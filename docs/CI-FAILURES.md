@@ -99,4 +99,15 @@
 **预防**：任何动 `courses/**/units/**` 画布或 `course.json` 的批次，收尾必须跑
 `python3 courses/exercise-dataset/build.py` + `--check`；注释也算正文。
 
+## 2026-12-01 · PR #205 `test (sokonanoda-front, lib)` 偶发红（`probe_pass_off_pays_unsolved_miss`）
+**事实**：run 46696459521（`f1c7db1c`，本 PR 只改课程/文档/数据集，零 Rust 改动）`test (sokonanoda-front, lib)`
+红：`compile::kernel_app_tests::probe_pass_off_pays_unsolved_miss`（`crates/front/src/compile/tests/kernel_app.rs:464`）
+断言 `misses > 0 && fallback > 0` 失败；同 run 其余 job（含 `gates-course`、`editor`）全绿。
+**定性**：该用例读 thread-local 计数器（`TEST_SOLVED`/`TEST_FALLBACK`/`TEST_UNSOLVED_MISSES`），并行测试下对顺序
+敏感；本机 `cargo test -p sokonanoda-front --lib probe_pass_off_pays_unsolved_miss` 0.04s 通过 ⇒ 偶发。
+**修复**：`gh run rerun <run> --failed` 复跑该 job；若复跑仍红/卡，按「同一处连红 3 次才当回归」的规则换查
+（本 PR 无 Rust 改动，可排除课程内容影响）。
+**预防**：这类计数器型 front 单测只在本机全量 `cargo test -p sokonanoda-front --lib` 下才覆盖并行路径；
+只改课程的批次遇到它先复跑、不急着改 Rust。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）
