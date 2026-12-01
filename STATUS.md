@@ -1,3 +1,12 @@
+## 当前快照（2026-12-01 · II.1 商单元旧表述修正 · #202）
+
+#202 修正三条过时边界：`Quot.exact` 已有 sound 版本（要求 `r` 是等价关系）、
+函数见证可用 `Exists.intro` 加 `Quot.lift` 构造（限制是 `Exists` 大消去只到 `Prop`）、
+`congrArg` 已能用于大类型。分析 II.1 unit②、集合论 I.10 unit㉗、两个 keyPoint、
+I.10 ㉗ 与 I.12 ㉞/㉟、I.13 ㊺ 的 lesson 与 I.12/I.13 三个画布同步改写。判据：
+分析课 483/4944/1063/0；集合论 258/2191/914/0；validate、text_lint、card-lint、
+lesson-preflight 与 notation-lint 全 rc=0；docs-lint 与 check-site rc=0。
+
 ## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
 
 #189 补齐 #97 余下的两条 `ratRep` 层内容缺口：**完整区间可加性**（切点定位
@@ -15,13 +24,3 @@
 token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
 （真 DSH Web + CDP，Before/After light/dark/mobile）见
 `reports/2026-11-29-card-id-display/README.md`。
-
-## 当前快照（2026-11-29 · 课堂笔记结构化导航（方案 A）· #159）
-
-#159：owner 分支 `plw/solution` @ `bc505ab5` 收敛进 main：右栏笔记页顶部 sticky 导航
-（章节 chips / 搜索 / 只看有错题 / 今天更新 / 目录抽屉 / 显示 N/M）、按章分组折叠、
-「上次复习」小字、Markdown 导出两级目录。评审补修：`未分章` 的 `data-chapter` 与分组
-同源、「今天更新」改本地日、目录跳转避开 sticky 条；过滤判据导出后由 `toString()`
-嵌进 page script（host 49 · client smoke 47 全绿）。证据见
-`reports/2026-11-29-class-notes-nav/README.md`。
-
