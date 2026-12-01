@@ -42,6 +42,8 @@ import lib.RealSubRel
 import lib.RealLt
 import lib.RealGoodBasic
 import lib.RealGoodClosure
+import lib.RealLeAdd
+import lib.RealOrderTotal
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -680,3 +682,19 @@ theorem demo_lib_good_mul (a b c : Real) (ha : Good a) (hb : Good b)
 theorem demo_lib_good_sub (a b c : Real) (ha : Good a) (hb : Good b)
     (h : subRel a b c) : Good c :=
   good_sub a b c ha hb h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 前置引擎：序与加法相容、Good 点上的序全性
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realLe_add_right (a b c d e : Real) (h : realLe a b)
+    (hac : addRel a c d) (hbc : addRel b c e) : realLe d e :=
+  realLe_add_right a b c d e h hac hbc
+
+theorem demo_lib_realLe_neg (a b : Real) (h : realLe a b) :
+    realLe (Real.neg b) (Real.neg a) :=
+  realLe_neg a b h
+
+theorem demo_lib_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
+  realLe_total_of_good a b ha hb

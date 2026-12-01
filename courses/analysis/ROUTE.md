@@ -267,11 +267,11 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
 ### 9.10 落库状态：M7-A1（2026-12-01，#186）
 
 - **单元 178–184（卷 IV / 章 IV.1）**：178 Good 与杂点（`good_mk/good_zero/good_one/good_neg/good_add`、Good 点上的
-  `realLe_refl_of_good`（`realLe_total_of_good` 仍待补））；179 开场读数（收编 `Real.neg` 的 ι 规则、`cauchy_neg`、
+  `realLe_refl_of_good` 与 `realLe_total_of_good`）；179 开场读数（收编 `Real.neg` 的 ι 规则、`cauchy_neg`、
   `cauchy_bounded` 与平移/常序列读数）；180 实数乘法（`mulSeq`、`cauchy_mul`、`realRel_mul` + 估计引擎的三条读数）；
   181 乘法关系 `mulRel`（两次 lift、ι、引入/声音/唯一/存在唯一）；182 减法关系 `subRel`（= `addRel` + `Real.neg`，
   不需要另证良定义）；183 严格序 `realLt := realLe a b ∧ ¬ realLe b a` 与传递/反对称/改写；184 Good 的乘法与减法
-  封闭律（`good_mul` / `good_sub`）与零乘零读数。正文合计 36 题；解答 0 open、0 rejected（`check.py --only` 与本机
+  封闭律（`good_mul` / `good_sub`）与零乘零读数。正文合计 37 题；解答 0 open、0 rejected（`check.py --only` 与本机
   `grade` 逐单元复验）。
 - **引擎进库**：`lib.RealMulBound`（非负因子保序、`ratAbsRel_mul_bound`、`ratSubRep_mul_sub_rearrange`、
   `ratQuot_pos`、`exists_delta_double_mul_lt`）、`lib.RealMul`（`mulSeq`/`cauchy_mul`/`realRel_mul`）、

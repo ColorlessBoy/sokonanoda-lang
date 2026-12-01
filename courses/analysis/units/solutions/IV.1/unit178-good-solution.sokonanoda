@@ -9,6 +9,7 @@ import lib.RealAddRel
 import lib.RealOrderLift
 import lib.RealOrderLaws
 import lib.RealGoodBasic
+import lib.RealOrderTotal
 
 -- `mk` 的像是 Good 的。
 theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=
@@ -34,3 +35,8 @@ theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)
 -- Good 点上序自反。
 theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
   realLe_refl_of_good a h
+
+-- 两个 Good 点之间序全。
+theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
+  realLe_total_of_good a b ha hb

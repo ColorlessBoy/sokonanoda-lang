@@ -1,0 +1,330 @@
+-- 课程库：序与加法的相容（M7-A2 的引擎）
+--
+-- M7-A2 的 ε-δ 代数与后续的导数、LUB 都要把「序」和「加法」放在一起用：
+-- 两边同加一个数不改变不等号、取负把不等号翻向。这些事实此前只散在
+-- 画布与解答里，本模块按「引擎进库」惯例收进 L2：
+--
+--   · `realLe_congr_fst` / `realLe_congr_snd` —— 序沿 `Eq` 换两端；
+--   · `realLeRep_add` —— 代表元层：两个序关系逐点相加仍有序（ε/2 合成）；
+--   · `addRel_exists_of_good` —— Good 点上加法关系有输出（不用再手写见证）；
+--   · `realLe_add_right` —— 右加同余：`a ≤ b ⇒ a + c ≤ b + c`；
+--   · `realLeRep_add_left` / `realLe_add_left` —— 左加同余（差换形到 `x-y`）；
+--   · `realLeRep_neg` / `realLe_neg` —— 取负翻向：`a ≤ b ⇒ -b ≤ -a`。
+--
+-- **思路**：`realLeRep_add` 的第三分量逐点用 `lib.RealAdd` 的
+-- `ratSubRep_add_sub`（`(x+y)-(x'+y') ~ (x-x')+(y-y')`）把差换形，再把
+-- 两个 `ε/2` 的界用 `lib.RatClose` 的 `ratLeRep_add` 合成、`ratHalf_add_self`
+-- 收到 `ε`；Cauchy 分量用 `cauchy_add`。商上的三条用嵌套 `Quot.ind` 把
+-- 两端烧成 `mk`，再沿 `realLe_mk` / `addRel_mk` / `Real.neg_mk` 的 ι 规则进出。
+-- 左加版不让两个加数交换，而是把 `(z+x)-(z+y)` 换成 `(z-z)+(x-y)` 再消掉
+-- `z-z`。`realLeRep_neg` 的第三分量：`(-y)-(-x) ~ -(y-x) ~ x-y`，界原样搬过来。
+--
+-- **边界**：只在 Good 点 / 带 Cauchy 代表元的点上工作（商里的杂点上
+-- `addRel` 没有输出，这是 M7 的诚实部分关系，不是被绕过的洞）；不新增公理，
+-- 不碰 `funext`/`propext` 以外的东西，也不碰 kernel/front。
+
+import lib.RealOrder
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RatClose
+import lib.RatAbs
+import lib.RealGoodBasic
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.0 序沿 `Eq` 换两端
+-- ─────────────────────────────────────────────────────────────
+
+-- 左端点沿等式搬运：把 `realLe · b` 看成 `a` 的谓词，用 `Eq.subst` 一次。
+theorem realLe_congr_fst (a a' b : Real) (h : a = a') :
+    realLe a b → realLe a' b :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLe z b)
+    a a' h
+
+-- 右端点同理：谓词改成 `realLe a ·`。
+theorem realLe_congr_snd (a b b' : Real) (h : b = b') :
+    realLe a b → realLe a b' :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLe a z)
+    b b' h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 代表元层：两个序关系逐点相加仍有序
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个 `Cauchy` 分量是 60 的 `cauchy_add`；第三分量对 `ε/2` 各取一组阈值，
+-- `leNat_max` 合并后逐点：先用 60.1 的 `ratSubRep_add_sub` 把
+-- `(x+y)-(x'+y')` 换成 `(x-x')+(y-y')`（取对称），两个 `ε/2` 的界经
+-- ㊽ 的 `ratLeRep_add` 合成 `ε/2 + ε/2`，再由 `ratHalf_add_self` 收到 `ε`。
+theorem realLeRep_add (x x' y y' : Seq)
+    (hx : realLeRep x x') (hy : realLeRep y y') :
+    realLeRep (addSeq x y) (addSeq x' y') :=
+  And.intro
+    (cauchy_add x y (And.left hx) (And.left hy))
+    (And.intro
+      (cauchy_add x' y' (And.left (And.right hx)) (And.left (And.right hy)))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.elim
+          (realLeRep_close x x' hx (ratHalf eps) (ratLtRep_half eps heps))
+          (fun (N1 : Nat)
+              (hN1 : ∀ (n : Nat), LeNat N1 n →
+                ratLeRep (ratSubRep (x n) (x' n)) (ratHalf eps)) =>
+            Exists.elim
+              (realLeRep_close y y' hy (ratHalf eps) (ratLtRep_half eps heps))
+              (fun (N2 : Nat)
+                  (hN2 : ∀ (n : Nat), LeNat N2 n →
+                    ratLeRep (ratSubRep (y n) (y' n)) (ratHalf eps)) =>
+                Exists.elim (leNat_max N1 N2)
+                  (fun (N : Nat) (hN : LeNat N1 N ∧ LeNat N2 N) =>
+                    Exists.intro N
+                      (fun (n : Nat) (hn : LeNat N n) =>
+                        ratLeRep_congr_gen
+                          (ratAddRep (ratSubRep (x n) (x' n))
+                                     (ratSubRep (y n) (y' n)))
+                          (ratSubRep (addSeq x y n) (addSeq x' y' n))
+                          (ratAddRep (ratHalf eps) (ratHalf eps))
+                          eps
+                          (ratRel_symm
+                            (ratSubRep (addSeq x y n) (addSeq x' y' n))
+                            (ratAddRep (ratSubRep (x n) (x' n))
+                                       (ratSubRep (y n) (y' n)))
+                            (ratSubRep_add_sub (x n) (x' n) (y n) (y' n)))
+                          (ratHalf_add_self eps)
+                          (ratLeRep_add
+                            (ratSubRep (x n) (x' n)) (ratHalf eps)
+                            (ratSubRep (y n) (y' n)) (ratHalf eps)
+                            (hN1 n (leNat_trans N1 N n (And.left hN) hn))
+                            (hN2 n (leNat_trans N2 N n (And.right hN) hn)))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 Good 点上加法关系有输出
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆开两个 `Good` 见证，得到 `a = mk x`、`b = mk y`；先沿这两条等式把
+-- `addRel a b c` 的**两个输入**搬成 `mk` 形状（内层换 `b`、外层换 `a`），
+-- 再用 61.2 的 `addRel_intro` 给见证 `mk (addSeq x y)`。
+theorem addRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), addRel a b c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (Real.mk (addSeq x y))
+            (@Eq.subst.{1} Real
+              (fun (z : Real) => addRel z b (Real.mk (addSeq x y)))
+              (Real.mk x) a (Eq.symm (And.right hx))
+              (@Eq.subst.{1} Real
+                (fun (z : Real) => addRel (Real.mk x) z (Real.mk (addSeq x y)))
+                (Real.mk y) b (Eq.symm (And.right hy))
+                (addRel_intro x y (And.left hx) (And.left hy))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 右加同余：`a ≤ b ⇒ a + c ≤ b + c`
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `a`、`b`、`c` 依次 `Quot.ind`，把两个 `addRel` 的第三分量读成
+-- `d = mk (x+z)`、`e = mk (y+z)`（`addRel_mk` 的 ι 规则），序前提用
+-- `realLe_mk` 化成 `realLeRep x y`；再给 `z` 补一条自反（`z` 的 `Cauchy`
+-- 由第一条 `addRel` 的守卫给出），交给 M7-A2.1 得到 `mk (x+z) ≤ mk (y+z)`，
+-- 最后沿两条输出等式把端点换回去。
+theorem realLe_add_right (a b c d e : Real) (h : realLe a b)
+    (hac : addRel a c d) (hbc : addRel b c e) : realLe d e :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) =>
+      ∀ (b c d e : Real), realLe a b → addRel a c d → addRel b c e →
+        realLe d e)
+    (fun (x : Seq) =>
+      fun (b' : Real) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) =>
+            ∀ (c d e : Real),
+              realLe (Real.mk x) b → addRel (Real.mk x) c d →
+                addRel b c e → realLe d e)
+          (fun (y : Seq) =>
+            fun (c' : Real) =>
+              @Quot.ind.{1} Seq realRel
+                (fun (c : Real) =>
+                  ∀ (d e : Real),
+                    realLe (Real.mk x) (Real.mk y) →
+                      addRel (Real.mk x) c d → addRel (Real.mk y) c e →
+                        realLe d e)
+                (fun (z : Seq) =>
+                  fun (d e : Real)
+                      (hxy : realLe (Real.mk x) (Real.mk y))
+                      (hac : addRel (Real.mk x) (Real.mk z) d)
+                      (hbc : addRel (Real.mk y) (Real.mk z) e) =>
+                    realLe_congr_snd d (Real.mk (addSeq y z)) e
+                      (Eq.symm (And.right (And.right
+                        (Iff.mp (addRel_mk y z e) hbc))))
+                      (realLe_congr_fst (Real.mk (addSeq x z)) d
+                        (Real.mk (addSeq y z))
+                        (Eq.symm (And.right (And.right
+                          (Iff.mp (addRel_mk x z d) hac))))
+                        (Iff.mpr (realLe_mk (addSeq x z) (addSeq y z))
+                          (realLeRep_add x y z z
+                            (Iff.mp (realLe_mk x y) hxy)
+                            (realLeRep_refl z
+                              (And.left (And.right
+                                (Iff.mp (addRel_mk x z d) hac))))))))
+                c')
+          b')
+    a b c d e h hac hbc
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 左加同余：`a ≤ b ⇒ c + a ≤ c + b`
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层先证左加版：两个 `Cauchy` 分量与 A2.1 同形；第三分量把
+-- `(z+x)-(z+y)` 用 60.1 的 `ratSubRep_add_sub` 换成 `(z-z)+(x-y)`，
+-- 再用 `z-z ~ 0`（55 的 `ratAdd_neg_gen`）与 `0+(x-y) ~ x-y`
+-- （㊸ 的 `ratAdd_zero_left`）把差换回 `x-y`，64 的 `ε` 界原样搬过来。
+theorem realLeRep_add_left (z x y : Seq) (hz : Cauchy z) (h : realLeRep x y) :
+    realLeRep (addSeq z x) (addSeq z y) :=
+  And.intro
+    (cauchy_add z x hz (And.left h))
+    (And.intro
+      (cauchy_add z y hz (And.left (And.right h)))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.elim (realLeRep_close x y h eps heps)
+          (fun (N : Nat)
+              (hN : ∀ (n : Nat), LeNat N n →
+                ratLeRep (ratSubRep (x n) (y n)) eps) =>
+            Exists.intro N
+              (fun (n : Nat) (hn : LeNat N n) =>
+                ratLeRep_congr_gen
+                  (ratSubRep (x n) (y n))
+                  (ratSubRep (addSeq z x n) (addSeq z y n))
+                  eps eps
+                  (ratRel_symm
+                    (ratSubRep (addSeq z x n) (addSeq z y n))
+                    (ratSubRep (x n) (y n))
+                    (ratRel_trans_gen
+                      (ratSubRep (addSeq z x n) (addSeq z y n))
+                      (ratAddRep (ratSubRep (z n) (z n))
+                                 (ratSubRep (x n) (y n)))
+                      (ratSubRep (x n) (y n))
+                      (ratSubRep_add_sub (z n) (z n) (x n) (y n))
+                      (ratRel_trans_gen
+                        (ratAddRep (ratSubRep (z n) (z n))
+                                   (ratSubRep (x n) (y n)))
+                        (ratAddRep ratZeroRep (ratSubRep (x n) (y n)))
+                        (ratSubRep (x n) (y n))
+                        (ratAddRep_wd_gen
+                          (ratSubRep (z n) (z n)) ratZeroRep
+                          (ratSubRep (x n) (y n))
+                          (ratAdd_neg_gen (z n)))
+                        (ratAdd_zero_left (ratSubRep (x n) (y n))))))
+                  (ratRel_refl eps)
+                  (hN n hn)))))
+
+-- 商上的左加同余与 A2.3 同形：依次对 `a`、`b`、`c` 做 `Quot.ind`，把两条
+-- `addRel` 的第三分量读成 `mk (z+x)`、`mk (z+y)`，交给上面的代表元版。
+theorem realLe_add_left (a b c d e : Real) (h : realLe a b)
+    (hca : addRel c a d) (hcb : addRel c b e) : realLe d e :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) =>
+      ∀ (b c d e : Real), realLe a b → addRel c a d → addRel c b e →
+        realLe d e)
+    (fun (x : Seq) =>
+      fun (b' : Real) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) =>
+            ∀ (c d e : Real),
+              realLe (Real.mk x) b → addRel c (Real.mk x) d →
+                addRel c b e → realLe d e)
+          (fun (y : Seq) =>
+            fun (c' : Real) =>
+              @Quot.ind.{1} Seq realRel
+                (fun (c : Real) =>
+                  ∀ (d e : Real),
+                    realLe (Real.mk x) (Real.mk y) →
+                      addRel c (Real.mk x) d → addRel c (Real.mk y) e →
+                        realLe d e)
+                (fun (z : Seq) =>
+                  fun (d e : Real)
+                      (hxy : realLe (Real.mk x) (Real.mk y))
+                      (hca : addRel (Real.mk z) (Real.mk x) d)
+                      (hcb : addRel (Real.mk z) (Real.mk y) e) =>
+                    realLe_congr_snd d (Real.mk (addSeq z y)) e
+                      (Eq.symm (And.right (And.right
+                        (Iff.mp (addRel_mk z y e) hcb))))
+                      (realLe_congr_fst (Real.mk (addSeq z x)) d
+                        (Real.mk (addSeq z y))
+                        (Eq.symm (And.right (And.right
+                          (Iff.mp (addRel_mk z x d) hca))))
+                        (Iff.mpr (realLe_mk (addSeq z x) (addSeq z y))
+                          (realLeRep_add_left z x y
+                            (And.left (Iff.mp (addRel_mk z x d) hca))
+                            (Iff.mp (realLe_mk x y) hxy)))))
+                c')
+          b')
+    a b c d e h hca hcb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.5 代表元层：取负翻向
+-- ─────────────────────────────────────────────────────────────
+
+-- `Cauchy` 分量由 59.3 的 `cauchy_neg` 给出；第三分量要证
+-- `(-y)-(-x) ≤ ε`，而 `(-y)-(-x) ~ -(y-x)`（59.1 的 `ratSubRep_neg_neg`），
+-- `-(y-x) ~ x-y`（㊷ 的 `ratSubRep_neg` 反过来读），于是 64 的界原样搬过来。
+-- 差的换形用 `ratLeRep_congr_gen`，右端的 `ε` 保持不动。
+theorem realLeRep_neg (x y : Seq) (h : realLeRep x y) :
+    realLeRep (negSeq y) (negSeq x) :=
+  And.intro
+    (cauchy_neg y (And.left (And.right h)))
+    (And.intro
+      (cauchy_neg x (And.left h))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.elim (realLeRep_close x y h eps heps)
+          (fun (N : Nat)
+              (hN : ∀ (n : Nat), LeNat N n →
+                ratLeRep (ratSubRep (x n) (y n)) eps) =>
+            Exists.intro N
+              (fun (n : Nat) (hn : LeNat N n) =>
+                ratLeRep_congr_gen
+                  (ratSubRep (x n) (y n))
+                  (ratSubRep (negSeq y n) (negSeq x n))
+                  eps eps
+                  (ratRel_trans_gen
+                    (ratSubRep (x n) (y n))
+                    (ratNegRep (ratSubRep (y n) (x n)))
+                    (ratSubRep (negSeq y n) (negSeq x n))
+                    (ratSubRep_neg (y n) (x n))
+                    (ratRel_symm
+                      (ratSubRep (negSeq y n) (negSeq x n))
+                      (ratNegRep (ratSubRep (y n) (x n)))
+                      (ratSubRep_neg_neg (y n) (x n))))
+                  (ratRel_refl eps)
+                  (hN n hn)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.6 商上：取负翻向
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `a`、`b` 依次 `Quot.ind`；`realLe_mk` 读出代表元层的序，M7-A2.5 把它
+-- 翻到 `negSeq` 上，再沿两条 `Real.neg_mk` 的等式（取对称）把端点搬成
+-- `Real.neg` 的形状。
+theorem realLe_neg (a b : Real) (h : realLe a b) :
+    realLe (Real.neg b) (Real.neg a) :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) =>
+      ∀ (b : Real), realLe a b → realLe (Real.neg b) (Real.neg a))
+    (fun (x : Seq) =>
+      fun (b' : Real) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) =>
+            realLe (Real.mk x) b → realLe (Real.neg b) (Real.neg (Real.mk x)))
+          (fun (y : Seq) (hxy : realLe (Real.mk x) (Real.mk y)) =>
+            realLe_congr_snd (Real.neg (Real.mk y)) (Real.mk (negSeq x))
+              (Real.neg (Real.mk x))
+              (Eq.symm (Real.neg_mk x))
+              (realLe_congr_fst (Real.mk (negSeq y)) (Real.neg (Real.mk y))
+                (Real.mk (negSeq x))
+                (Eq.symm (Real.neg_mk y))
+                (Iff.mpr (realLe_mk (negSeq y) (negSeq x))
+                  (realLeRep_neg x y (Iff.mp (realLe_mk x y) hxy)))))
+          b')
+    a b h

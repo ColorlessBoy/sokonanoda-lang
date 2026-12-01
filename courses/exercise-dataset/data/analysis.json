@@ -3,13 +3,13 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:93f4631685cb06f4f8e96db7c1906ae7b9c4d3508bdae7690f197b5cffec6121",
+  "source_fingerprint": "sha256:bb5806736bcfd19b11a462f4ad437458b85d6614186b43219cc25ccdcbe45fe7",
   "counts": {
     "units": 184,
     "units_with_exercises": 184,
-    "exercises": 1099,
-    "hints": 3240,
-    "solutions": 1099,
+    "exercises": 1100,
+    "hints": 3243,
+    "solutions": 1100,
     "prompt": 813
   },
   "units": [
@@ -1968,8 +1968,8 @@
       "title": "单元178 实数层的分析域：Good 与商里的杂点",
       "title_en": "Unit 178 — The Analysis Domain: Good Reals and the Junk Points of the Quotient",
       "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-      "exercises": 6,
-      "hints": 18
+      "exercises": 7,
+      "hints": 21
     },
     {
       "id": "analysis/IV.1/unit179-collect-engine",
@@ -51837,7 +51837,7 @@
       "anonymous": false,
       "exercise_no": 1,
       "title": "单元178 实数层的分析域：Good 与商里的杂点",
-      "prompt": "单元178 实数层的分析域：Good 与商里的杂点\n\n卷 II 把实数造成 ℚ 的 Cauchy 序列商 `Real := Quot realRel`。`realRel` 的 **每个分量都带 `Cauchy` 守卫**（两个序列都得是 Cauchy 的），于是商里有 「杂点」：`Real.mk x`（x 不是 Cauchy 序列）是孤立的等价类。对杂点，任何 关系型算术与序都没有输出——加法、乘法、`realLe` 都是空关系；只有一元 全函数 `Real.neg` 例外。\n\n分析（极限、连续、导数）只应该在「真正的实数」上做。本单元把这句话写成 谓词：\n\nGood a := ∃ x, Cauchy x ∧ a = Real.mk x\n\n并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。 序的一条基本性质也在这里：Good 点上 `realLe` 自反（全性要更长的论证， 留给后续批次）。\n\n边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理， 也不碰 kernel/front。\n\n一、分析域的定义与基本成员",
+      "prompt": "单元178 实数层的分析域：Good 与商里的杂点\n\n卷 II 把实数造成 ℚ 的 Cauchy 序列商 `Real := Quot realRel`。`realRel` 的 **每个分量都带 `Cauchy` 守卫**（两个序列都得是 Cauchy 的），于是商里有 「杂点」：`Real.mk x`（x 不是 Cauchy 序列）是孤立的等价类。对杂点，任何 关系型算术与序都没有输出——加法、乘法、`realLe` 都是空关系；只有一元 全函数 `Real.neg` 例外。\n\n分析（极限、连续、导数）只应该在「真正的实数」上做。本单元把这句话写成 谓词：\n\nGood a := ∃ x, Cauchy x ∧ a = Real.mk x\n\n并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。 序的两条基本性质也在这里：Good 点上 `realLe` 自反，两个 Good 点之间 `realLe` **全**（全性要经典逻辑取反例 ε，引擎收在 `lib/RealOrderTotal`）。\n\n边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理， 也不碰 kernel/front。\n\n一、分析域的定义与基本成员",
       "hints": [
         {
           "label": "思路",
@@ -51858,17 +51858,18 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  sorry",
       "solution": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  good_mk x hx",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 35
+        "line": 36
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 14
+        "line": 15
       }
     },
     {
@@ -51904,17 +51905,18 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_good_zero : Good realZero :=\n  sorry",
       "solution": "theorem u178_good_zero : Good realZero :=\n  good_zero",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 41
+        "line": 42
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 18
+        "line": 19
       }
     },
     {
@@ -51950,17 +51952,18 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_good_one : Good realOne :=\n  sorry",
       "solution": "theorem u178_good_one : Good realOne :=\n  good_one",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 47
+        "line": 48
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 22
+        "line": 23
       }
     },
     {
@@ -51996,17 +51999,18 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  sorry",
       "solution": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  good_neg a h",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 53
+        "line": 54
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 26
+        "line": 27
       }
     },
     {
@@ -52042,17 +52046,18 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  sorry",
       "solution": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  good_add a b c ha hb h",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 59
+        "line": 60
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 30
+        "line": 31
       }
     },
     {
@@ -52088,17 +52093,65 @@
         "import lib.RealAddRel",
         "import lib.RealOrderLift",
         "import lib.RealOrderLaws",
-        "import lib.RealGoodBasic"
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
       ],
       "template": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  sorry",
       "solution": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  realLe_refl_of_good a h",
       "source": {
         "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
-        "line": 70
+        "line": 71
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
-        "line": 35
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_realLe_total_of_good",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_realLe_total_of_good",
+      "anonymous": false,
+      "exercise_no": 7,
+      "title": "u178_realLe_total_of_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个见证都换成 `mk`，`realLe_mk` 把目标化成代表元层；`realLeRep` 的全性用经典逻辑（`Classical.em` + 取反例 ε）证明，收在 `lib/RealOrderTotal` 的 `realLe_total_of_good`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a b ∨ realLe b a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_total_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    realLe a b ∨ realLe b a :=\n  sorry",
+      "solution": "theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    realLe a b ∨ realLe b a :=\n  realLe_total_of_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 77
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 40
       }
     },
     {

@@ -12,8 +12,8 @@
 --   Good a := ∃ x, Cauchy x ∧ a = Real.mk x
 --
 -- 并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。
--- 序的一条基本性质也在这里：Good 点上 `realLe` 自反（全性要更长的论证，
--- 留给后续批次）。
+-- 序的两条基本性质也在这里：Good 点上 `realLe` 自反，两个 Good 点之间
+-- `realLe` **全**（全性要经典逻辑取反例 ε，引擎收在 `lib/RealOrderTotal`）。
 --
 -- 边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理，
 -- 也不碰 kernel/front。
@@ -24,6 +24,7 @@ import lib.RealAddRel
 import lib.RealOrderLift
 import lib.RealOrderLaws
 import lib.RealGoodBasic
+import lib.RealOrderTotal
 
 -- ─────────────────────────────────────────────────────────────
 -- 一、分析域的定义与基本成员
@@ -68,6 +69,13 @@ theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)
 -- soko:hint 目标形态：`realLe a a`。
 -- soko:hint 关键件：realLe_refl_of_good。
 theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  sorry
+
+-- soko:hint 思路：两个见证都换成 `mk`，`realLe_mk` 把目标化成代表元层；`realLeRep` 的全性用经典逻辑（`Classical.em` + 取反例 ε）证明，收在 `lib/RealOrderTotal` 的 `realLe_total_of_good`。
+-- soko:hint 目标形态：`realLe a b ∨ realLe b a`。
+-- soko:hint 关键件：realLe_total_of_good。
+theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
   sorry
 
 -- ─────────────────────────────────────────────────────────────
