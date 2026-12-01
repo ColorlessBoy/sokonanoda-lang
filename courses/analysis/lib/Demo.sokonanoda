@@ -47,6 +47,9 @@ import lib.RealOrderTotal
 import lib.RealCloseR
 import lib.RealTotal
 import lib.RealLimAt
+import lib.RealMulAlg
+import lib.RealPos
+import lib.RealHalf
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -738,3 +741,21 @@ theorem demo_lib_realTendsToAt_locality (f g : Real → Real) (a L : Real)
     (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :
     RealTendsToAt g a L :=
   realTendsToAt_locality f g a L h hfg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：乘法代数、正性、实数取半
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_mulRel_comm (a b c : Real) (h : mulRel a b c) :
+    mulRel b a c :=
+  mulRel_comm a b c h
+
+theorem demo_lib_realLt_mul_pos (a b p : Real) (hp : mulRel a b p)
+    (ha : realLt realZero a) (hb : realLt realZero b) : realLt realZero p :=
+  realLt_mul_pos a b p hp ha hb
+
+theorem demo_lib_realHalfMul_add_self (s : Real) (h : realLt realZero s) :
+    addRel
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good) s :=
+  realHalfMul_add_self s h
