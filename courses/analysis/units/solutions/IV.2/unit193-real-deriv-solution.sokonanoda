@@ -1,0 +1,31 @@
+-- 单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt（解答）
+--
+-- 引擎在 `lib/RealSlope`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+
+-- 斜率函数的乘积等式。
+theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)
+    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :
+    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=
+  realIsSlope_at f a q h x hx hne
+
+-- 常函数的导数为零。
+theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => c) a realZero :=
+  realHasDerivAt_const c a hc ha
+
+-- 恒等函数的导数为一。
+theorem u193_id (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => x) a realOne :=
+  realHasDerivAt_id a ha

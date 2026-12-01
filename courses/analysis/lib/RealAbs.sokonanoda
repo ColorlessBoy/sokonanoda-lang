@@ -1,0 +1,653 @@
+-- 课程库：ℝ 的绝对值代数（M7-A3 的引擎）
+--
+-- `lib/RealTotal` 用 `Exists.choose` 把「非负取 `a`、为负取 `-a`」全化成
+-- `realAbsTotal`，并给了三条基本的序律（`0 ≤ |a|`、`a ≤ |a|`、`-a ≤ |a|`）。
+-- M7-A3 的**极限代数**与**导数估计**要的是它的代数：绝对值对取负不变、
+-- 由两侧界读出绝对值界、三角不等式、以及**次可乘性**（`|ab| ≤ |a||b|`）。
+-- 它们此前只散在画布与后续单元里，这里按「引擎进库」惯例收进 L2：
+--
+--   · `realAbs_neg` —— `|-a| = |a|`；
+--   · `realLe_abs_of_bounds` —— 若 `a ≤ b` 且 `-a ≤ b`，则 `|a| ≤ b`
+--     （「两侧界 ⇒ 绝对值界」，|·| 估计的第一刀）；
+--   · `realLe_neg_abs_of_le` —— 反过来：`|a| ≤ b` 给出 `a ≤ b` 与 `-a ≤ b`；
+--   · `realLe_abs_add` —— 三角不等式 `|a + b| ≤ |a| + |b|`；
+--   · `realLe_abs_mul` —— 次可乘性 `|a·b| ≤ |a|·|b|`。
+--
+-- **为什么这些不是显然的**：`Real := Quot realRel` 带杂点，`realAdd` /
+-- `realMul` 是 `lib/RealOps` 用 `Classical.em` + `Exists.choose` 造的全函数，
+-- `realAbsTotal` 同样是不透明选择值 —— 三条都不是定义性相等，只能沿
+-- `_spec`（与关系的相容）与两条分支取值引理（`realAbsTotal_of_nonneg` /
+-- `_of_nonpos`）走；所有定理都带 `Good` 前提（杂点上关系没有输出，见
+-- `lib/RealTotal` 的边界说明）。
+--
+-- **证明思路概要**（细节见每条定理上方注释）：`realAbs_neg` 对 `0 ≤ a`
+-- 与 `0 ≤ -a` 经典二分，用 `realLe_neg` + `realLe_antisymm` 把「两个非负
+-- 同时成立」收成 `a = 0`；两条界用分支取值直接得到；三角不等式的第二条
+-- 界要先把 `-(a+b)` 认成 `(-a)+(-b)`（`realNeg_add`，代表元层
+-- `ratNegRep_add` 经 `addRel_neg` 关系版）；次可乘性先证值等式
+-- `realAbs_mul_abs`（四个符号象限，用 `mulRel_neg_left` / `mulRel_comm` 把
+-- 取负搬进乘积、用 `realMul_eq_of_mulRel` 把函数值换回关系输出），再由
+-- `Good` 点自反收口。
+--
+-- 辅助引理（本模块新增，尽量少）：`realLe_of_neg_le_neg` /
+-- `realLe_a_zero_of_zero_le_neg`（取负翻序的逆向用法）、
+-- `realAbsTotal_good`（选择值仍是 Good）、`realMul_eq_of_mulRel`（函数值
+-- 换回关系输出）、`addRel_neg` / `realNeg_add`（加法与取负交换）、
+-- `realRel_mul_zero_left_abs` / `mulRel_zero_left_abs`（`0·b = 0`）、
+-- `realLt_zero_of_nonneg_ne` / `realLe_zero_mul_of_nonneg`（非负数的积
+-- 非负）、`realAbs_mul_abs`（乘法与绝对值交换）。
+--
+-- **边界**：不新增公理（只用 prelude 的 `Classical.em` 与既有
+-- `lib/Choice` 的 `Exists.choose`，都已在既有模块里用过）；不做绝对值与
+-- 加法的**等式**（只有不等式），不做 `|a| = 0 ↔ a = 0` 这类后续单元要的
+-- 判别；不碰 kernel/front，0 `sorry`。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RatClose
+import lib.RatRing
+import lib.Limit
+import lib.RealEq
+import lib.RealNeg
+import lib.RealTotal
+import lib.RealOps
+import lib.RealAddRel
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealSign
+import lib.RealPos
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 取负翻序的两条逆向用法
+-- ─────────────────────────────────────────────────────────────
+
+-- `realLe_neg` 是「`a ≤ b ⇒ -b ≤ -a`」；这里要反向读一次：
+-- 由 `-a ≤ -b` 得 `b ≤ a`。先对假设用一次 `realLe_neg` 得到
+-- `-(-b) ≤ -(-a)`，再沿 `realNeg_neg` 把两个双重取负认回 `b`、`a`。
+theorem realLe_of_neg_le_neg (a b : Real)
+    (h : realLe (Real.neg a) (Real.neg b)) : realLe b a :=
+  realLe_congr_snd b (Real.neg (Real.neg a)) a (realNeg_neg a)
+    (realLe_congr_fst (Real.neg (Real.neg b)) b (Real.neg (Real.neg a))
+      (realNeg_neg b)
+      (realLe_neg (Real.neg a) (Real.neg b) h))
+
+-- 特例：`0 ≤ -a` 给出 `a ≤ 0`。先把左端 `0` 换成 `-0`（`realNeg_zero` 调向），
+-- 再交给上一条。
+theorem realLe_a_zero_of_zero_le_neg (a : Real)
+    (h : realLe realZero (Real.neg a)) : realLe a realZero :=
+  realLe_of_neg_le_neg realZero a
+    (realLe_congr_fst realZero (Real.neg realZero) (Real.neg a)
+      (Eq.symm realNeg_zero) h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 选择值仍是 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- `realAbsTotal` 的两个分支分别等于 `a`（Good）与 `-a`（`good_neg`），
+-- 沿两条分支取值等式把 `Good` 搬过去。
+theorem realAbsTotal_good (a : Real) (ha : Good a) :
+    Good (realAbsTotal a ha) :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      @Eq.subst.{1} Real (fun (z : Real) => Good z) a (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonneg a ha h)) ha)
+    (fun (hn : ¬ realLe realZero a) =>
+      @Eq.subst.{1} Real (fun (z : Real) => Good z) (Real.neg a)
+        (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn)) (good_neg a ha))
+    (Classical.em (realLe realZero a))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 函数值换回关系输出
+-- ─────────────────────────────────────────────────────────────
+
+-- `realMul a b` 与关系输出 `c` 相等：`realMul_spec` 给 `a·b = realMul a b`，
+-- 假设给 `a·b = c`，`mulRel_unique` 把两个输出收成相等（调向）。
+theorem realMul_eq_of_mulRel (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : realMul a b = c :=
+  Eq.symm (mulRel_unique a b c (realMul a b) h (realMul_spec a b ha hb))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 加法与取负交换
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层：`(-x) + (-y) ~ -(x + y)`。两个 `Cauchy` 分量是 `cauchy_add`
+-- 与 `cauchy_neg` 的合成；第三分量取 `N := 0`，逐点用 `lib/RatClose` 的
+-- `ratNegRep_add`（方向正好是 `-(x+y) ~ (-x)+(-y)`，这里用对称）加
+-- `lib/Limit` 的桥 `close_of_ratRel`。
+theorem realRel_add_neg_neg (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    realRel (addSeq (negSeq x) (negSeq y)) (negSeq (addSeq x y)) :=
+  And.intro
+    (cauchy_add (negSeq x) (negSeq y) (cauchy_neg x hx) (cauchy_neg y hy))
+    (And.intro
+      (cauchy_neg (addSeq x y) (cauchy_add x y hx hy))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (addSeq (negSeq x) (negSeq y) n)
+              (negSeq (addSeq x y) n)
+              (ratRel_symm (ratNegRep (ratAddRep (x n) (y n)))
+                (ratAddRep (ratNegRep (x n)) (ratNegRep (y n)))
+                (ratNegRep_add (x n) (y n)))
+              eps heps)))
+
+-- `mk` 层：`-(mk x) + -(mk y) = -(mk (x+y))`。先把输入沿 `Real.neg_mk`
+-- 换成 `mk (negSeq ·)`，见证取 `mk (addSeq (negSeq x) (negSeq y))`
+-- （`addRel_intro`），再把输出沿上一条的 `Real.sound` 换成
+-- `mk (negSeq (addSeq x y))`，最后沿 `Real.neg_mk` 换成 `-c`（`c` 由
+-- `addRel_mk` 读出 `c = mk (x+y)`）。
+theorem addRel_neg_mk (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (c : Real) (h : addRel (Real.mk x) (Real.mk y) c) :
+    addRel (Real.neg (Real.mk x)) (Real.neg (Real.mk y)) (Real.neg c) :=
+  @Eq.subst.{1} Real
+    (fun (u : Real) => addRel u (Real.neg (Real.mk y)) (Real.neg c))
+    (Real.mk (negSeq x)) (Real.neg (Real.mk x)) (Eq.symm (Real.neg_mk x))
+    (@Eq.subst.{1} Real
+      (fun (u : Real) => addRel (Real.mk (negSeq x)) u (Real.neg c))
+      (Real.mk (negSeq y)) (Real.neg (Real.mk y)) (Eq.symm (Real.neg_mk y))
+      (@Eq.subst.{1} Real
+        (fun (u : Real) => addRel (Real.mk (negSeq x)) (Real.mk (negSeq y)) u)
+        (Real.mk (addSeq (negSeq x) (negSeq y))) (Real.neg c)
+        (Eq.symm
+          (Eq.trans
+            (@congrArg.{1} Real Real c (Real.mk (addSeq x y))
+              (fun (v : Real) => Real.neg v)
+              (And.right (And.right (Iff.mp (addRel_mk x y c) h))))
+            (Real.neg_mk (addSeq x y))))
+        (@Eq.subst.{1} Real
+          (fun (u : Real) =>
+            addRel (Real.mk (negSeq x)) (Real.mk (negSeq y)) u)
+          (Real.mk (addSeq (negSeq x) (negSeq y)))
+          (Real.mk (negSeq (addSeq x y)))
+          (Eq.symm (Real.sound (negSeq (addSeq x y))
+            (addSeq (negSeq x) (negSeq y))
+            (realRel_add_neg_neg x y hx hy)))
+          (addRel_intro (negSeq x) (negSeq y)
+            (cauchy_neg x hx) (cauchy_neg y hy)))))
+
+-- 关系版：对 `a`、`b` 依次 `Quot.ind`（`c` 不拆，`addRel_mk` 已把它读成
+-- `mk (x+y)`），再交给 `mk` 层的 `addRel_neg_mk`。
+theorem addRel_neg (a b c : Real) (h : addRel a b c) :
+    addRel (Real.neg a) (Real.neg b) (Real.neg c) :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) => ∀ (b c : Real), addRel a b c →
+      addRel (Real.neg a) (Real.neg b) (Real.neg c))
+    (fun (x : Seq) =>
+      fun (b' : Real) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) => ∀ (c : Real), addRel (Real.mk x) b c →
+            addRel (Real.neg (Real.mk x)) (Real.neg b) (Real.neg c))
+          (fun (y : Seq) =>
+            fun (c' : Real) (hxyc : addRel (Real.mk x) (Real.mk y) c') =>
+              addRel_neg_mk x y
+                (And.left (Iff.mp (addRel_mk x y c') hxyc))
+                (And.left (And.right (Iff.mp (addRel_mk x y c') hxyc)))
+                c' hxyc)
+          b')
+    a b c h
+
+-- 函数值版：`-(a+b) = (-a) + (-b)`。`realAdd_spec` 给两条
+-- `addRel (·) (·) (·)`，`addRel_neg` 把第一条翻成
+-- `(-a) + (-b) = -(a+b)`，再与 `realAdd (neg a) (neg b)` 的 spec 用
+-- `addRel_unique` 收成相等。
+theorem realNeg_add (a b : Real) (ha : Good a) (hb : Good b) :
+    Real.neg (realAdd a b) = realAdd (Real.neg a) (Real.neg b) :=
+  addRel_unique (Real.neg a) (Real.neg b) (Real.neg (realAdd a b))
+    (realAdd (Real.neg a) (Real.neg b))
+    (addRel_neg a b (realAdd a b) (realAdd_spec a b ha hb))
+    (realAdd_spec (Real.neg a) (Real.neg b) (good_neg a ha) (good_neg b hb))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 `|-a| = |a|`
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `0 ≤ a` 经典二分。
+--   · 成立支：`|a| = a`。再看 `0 ≤ -a`：成立时 `|-a| = -a`，而
+--     `0 ≤ a` 与 `0 ≤ -a` 经 `realLe_neg` + `realLe_antisymm` 收成 `a = 0`，
+--     `-a` 与 `a` 于是都等于零（`realNeg_zero`）；不成立时
+--     `|-a| = -(-a) = a`（`realNeg_neg`），两边都等于 `a`。
+--   · 不成立支：`|a| = -a`；`0 ≤ -a` 由 `realLe_zero_neg_of_not_nonneg` 给，
+--     故 `|-a| = -a`，两边相同。
+theorem realAbs_neg (a : Real) (ha : Good a) :
+    realAbsTotal (Real.neg a) (good_neg a ha) = realAbsTotal a ha :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      Or.elim
+        (fun (h2 : realLe realZero (Real.neg a)) =>
+          Eq.trans
+            (realAbsTotal_of_nonneg (Real.neg a) (good_neg a ha) h2)
+            (Eq.trans
+              (Eq.trans
+                (@congrArg.{1} Real Real a realZero
+                  (fun (z : Real) => Real.neg z)
+                  (Eq.symm (realLe_antisymm realZero a h
+                    (realLe_a_zero_of_zero_le_neg a h2))))
+                (Eq.trans realNeg_zero
+                  (realLe_antisymm realZero a h
+                    (realLe_a_zero_of_zero_le_neg a h2))))
+              (Eq.symm (realAbsTotal_of_nonneg a ha h))))
+        (fun (hn2 : ¬ realLe realZero (Real.neg a)) =>
+          Eq.trans
+            (Eq.trans
+              (realAbsTotal_of_nonpos (Real.neg a) (good_neg a ha) hn2)
+              (realNeg_neg a))
+            (Eq.symm (realAbsTotal_of_nonneg a ha h)))
+        (Classical.em (realLe realZero (Real.neg a))))
+    (fun (hn : ¬ realLe realZero a) =>
+      Eq.trans
+        (realAbsTotal_of_nonneg (Real.neg a) (good_neg a ha)
+          (realLe_zero_neg_of_not_nonneg a ha hn))
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn)))
+    (Classical.em (realLe realZero a))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.6 两侧界 ⇒ 绝对值界
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `0 ≤ a` 经典二分：成立支 `|a| = a`，直接就是 `h1`；不成立支
+-- `|a| = -a`，直接就是 `h2`（沿分支取值等式换左端点）。
+theorem realLe_abs_of_bounds (a b : Real) (ha : Good a) (hb : Good b)
+    (h1 : realLe a b) (h2 : realLe (Real.neg a) b) :
+    realLe (realAbsTotal a ha) b :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      realLe_congr_fst a (realAbsTotal a ha) b
+        (Eq.symm (realAbsTotal_of_nonneg a ha h)) h1)
+    (fun (hn : ¬ realLe realZero a) =>
+      realLe_congr_fst (Real.neg a) (realAbsTotal a ha) b
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn)) h2)
+    (Classical.em (realLe realZero a))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.7 绝对值界 ⇒ 两侧界
+-- ─────────────────────────────────────────────────────────────
+
+-- 两条分量都由「`±a ≤ |a|`」与假设 `|a| ≤ b` 传递。
+theorem realLe_neg_abs_of_le (a b : Real) (ha : Good a) (hb : Good b)
+    (h : realLe (realAbsTotal a ha) b) :
+    realLe (Real.neg a) b ∧ realLe a b :=
+  And.intro
+    (realLe_trans (Real.neg a) (realAbsTotal a ha) b
+      (realLe_neg_self_absTotal a ha) h)
+    (realLe_trans a (realAbsTotal a ha) b
+      (realLe_self_absTotal a ha) h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.8 三角不等式
+-- ─────────────────────────────────────────────────────────────
+
+-- 用 `realLe_abs_of_bounds` 以 `|a| + |b|` 为界，给两条前提：
+--   · `a + b ≤ |a| + |b|`：`a ≤ |a|`、`b ≤ |b|` 各加一次
+--     （`realLe_add_right` 把 `b` 加在右边，`realLe_add_left` 再把 `|a|`
+--     加在左边）；
+--   · `-(a+b) ≤ |a| + |b|`：先把 `-(a+b)` 沿 `realNeg_add` 换成
+--     `(-a) + (-b)`，再对 `-a ≤ |a|`、`-b ≤ |b|` 各加一次。
+theorem realLe_abs_add (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realAdd a b) (realAdd_good a b ha hb))
+      (realAdd (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_abs_of_bounds (realAdd a b)
+    (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+    (realAdd_good a b ha hb)
+    (realAdd_good (realAbsTotal a ha) (realAbsTotal b hb)
+      (realAbsTotal_good a ha) (realAbsTotal_good b hb))
+    (realLe_trans (realAdd a b) (realAdd (realAbsTotal a ha) b)
+      (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+      (realLe_add_right a (realAbsTotal a ha) b
+        (realAdd a b) (realAdd (realAbsTotal a ha) b)
+        (realLe_self_absTotal a ha)
+        (realAdd_spec a b ha hb)
+        (realAdd_spec (realAbsTotal a ha) b (realAbsTotal_good a ha) hb))
+      (realLe_add_left b (realAbsTotal b hb) (realAbsTotal a ha)
+        (realAdd (realAbsTotal a ha) b)
+        (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+        (realLe_self_absTotal b hb)
+        (realAdd_spec (realAbsTotal a ha) b (realAbsTotal_good a ha) hb)
+        (realAdd_spec (realAbsTotal a ha) (realAbsTotal b hb)
+          (realAbsTotal_good a ha) (realAbsTotal_good b hb))))
+    (realLe_congr_fst (realAdd (Real.neg a) (Real.neg b))
+      (Real.neg (realAdd a b))
+      (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+      (Eq.symm (realNeg_add a b ha hb))
+      (realLe_trans (realAdd (Real.neg a) (Real.neg b))
+        (realAdd (realAbsTotal a ha) (Real.neg b))
+        (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+        (realLe_add_right (Real.neg a) (realAbsTotal a ha) (Real.neg b)
+          (realAdd (Real.neg a) (Real.neg b))
+          (realAdd (realAbsTotal a ha) (Real.neg b))
+          (realLe_neg_self_absTotal a ha)
+          (realAdd_spec (Real.neg a) (Real.neg b)
+            (good_neg a ha) (good_neg b hb))
+          (realAdd_spec (realAbsTotal a ha) (Real.neg b)
+            (realAbsTotal_good a ha) (good_neg b hb)))
+        (realLe_add_left (Real.neg b) (realAbsTotal b hb)
+          (realAbsTotal a ha)
+          (realAdd (realAbsTotal a ha) (Real.neg b))
+          (realAdd (realAbsTotal a ha) (realAbsTotal b hb))
+          (realLe_neg_self_absTotal b hb)
+          (realAdd_spec (realAbsTotal a ha) (Real.neg b)
+            (realAbsTotal_good a ha) (good_neg b hb))
+          (realAdd_spec (realAbsTotal a ha) (realAbsTotal b hb)
+            (realAbsTotal_good a ha) (realAbsTotal_good b hb)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.9 `0 · b = 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层：`mulSeq zeroSeq y ~ zeroSeq`。两个 `Cauchy` 分量是 `cauchy_mul`
+-- 与 `cauchy_zero`；第三分量取 `N := 0`，逐点用 `lib/RatRing` 的
+-- `ratMul_zero_left` 加 `lib/Limit` 的桥 `close_of_ratRel`。
+theorem realRel_mul_zero_left_abs (y : Seq) (hy : Cauchy y) :
+    realRel (mulSeq zeroSeq y) zeroSeq :=
+  And.intro
+    (cauchy_mul zeroSeq y cauchy_zero hy)
+    (And.intro cauchy_zero
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq zeroSeq y n) (zeroSeq n)
+              (ratMul_zero_left (y n)) eps heps)))
+
+-- 商层：`Good b ⇒ mulRel realZero b realZero`。拆 `Good b` 得 `b = mk y`，
+-- 目标先沿这条等式换成 `mk` 形状，再交给 `mulRel_mk`（输出沿上一条的
+-- `Real.sound` 调向）。
+theorem mulRel_zero_left_abs (b : Real) (hb : Good b) :
+    mulRel realZero b realZero :=
+  Exists.elim hb
+    (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+      @Eq.subst.{1} Real (fun (u : Real) => mulRel realZero u realZero)
+        (Real.mk y) b (Eq.symm (And.right hy))
+        (Iff.mpr (mulRel_mk zeroSeq y realZero)
+          (And.intro cauchy_zero
+            (And.intro (And.left hy)
+              (Eq.symm (Real.sound (mulSeq zeroSeq y) zeroSeq
+                (realRel_mul_zero_left_abs y (And.left hy))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.10 非负数严格化与非负数的积非负
+-- ─────────────────────────────────────────────────────────────
+
+-- `0 ≤ a` 且 `a ≠ 0` ⇒ `0 < a`：第二条分量若 `a ≤ 0`，`realLe_antisymm`
+-- 收成 `a = 0`，撞 `≠`。
+theorem realLt_zero_of_nonneg_ne (a : Real) (h : realLe realZero a)
+    (hne : a ≠ realZero) : realLt realZero a :=
+  And.intro h
+    (fun (hle : realLe a realZero) =>
+      hne (Eq.symm (realLe_antisymm realZero a h hle)))
+
+-- 两个非负数的积非负。对 `a = 0`、`b = 0` 经典二分：
+--   · `a = 0`：`realMul realZero b = realZero`（`mulRel_zero_left_abs` +
+--     `realMul_eq_of_mulRel`），再沿等式搬回来；
+--   · `b = 0`：同款（`mulRel_zero_left_abs` 交换一次）；
+--   · 两个都不为零：`realLt_zero_of_nonneg_ne` 给出两个严格正因子，交给
+--     `lib/RealPos` 的 `realLt_mul_pos`，再取弱序。
+theorem realLe_zero_mul_of_nonneg (a b : Real) (ha : Good a) (hb : Good b)
+    (h1 : realLe realZero a) (h2 : realLe realZero b) :
+    realLe realZero (realMul a b) :=
+  Or.elim
+    (fun (ha0 : a = realZero) =>
+      @Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
+        (realMul realZero b) (realMul a b)
+        (Eq.symm (@congrArg.{1} Real Real a realZero
+          (fun (u : Real) => realMul u b) ha0))
+        (@Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
+          realZero (realMul realZero b)
+          (Eq.symm (realMul_eq_of_mulRel realZero b realZero good_zero hb
+            (mulRel_zero_left_abs b hb)))
+          (realLe_refl_of_good realZero good_zero)))
+    (fun (hane : a ≠ realZero) =>
+      Or.elim
+        (fun (hb0 : b = realZero) =>
+          @Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
+            (realMul a realZero) (realMul a b)
+            (Eq.symm (@congrArg.{1} Real Real b realZero
+              (fun (v : Real) => realMul a v) hb0))
+            (@Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
+              realZero (realMul a realZero)
+              (Eq.symm (realMul_eq_of_mulRel a realZero realZero ha
+                good_zero
+                (mulRel_comm realZero a realZero
+                  (mulRel_zero_left_abs a ha))))
+              (realLe_refl_of_good realZero good_zero)))
+        (fun (hbne : b ≠ realZero) =>
+          realLt_le realZero (realMul a b)
+            (realLt_mul_pos a b (realMul a b) (realMul_spec a b ha hb)
+              (realLt_zero_of_nonneg_ne a h1 hane)
+              (realLt_zero_of_nonneg_ne b h2 hbne)))
+        (Classical.em (b = realZero)))
+    (Classical.em (a = realZero))
+
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.11 乘积的绝对值：四个象限的值等式与符号
+-- ─────────────────────────────────────────────────────────────
+
+-- 每个象限把 `realMul |a| |b|` 沿分支取值引理展开成 `|a|`、`|b|` 的具体
+-- 形状，再用 `mulRel_neg_left` / `mulRel_comm` 把取负搬进乘积、用
+-- `realMul_eq_of_mulRel` 换回关系输出 `realMul a b`。
+
+-- 非负 × 非负：`|a|·|b| = a·b`。
+theorem realMul_abs_abs_nonneg_nonneg (a b : Real) (ha : Good a) (hb : Good b)
+    (h1 : realLe realZero a) (h2 : realLe realZero b) :
+    realMul (realAbsTotal a ha) (realAbsTotal b hb) = realMul a b :=
+  Eq.trans
+    (@congrArg.{1} Real Real (realAbsTotal a ha) a
+      (fun (u : Real) => realMul u (realAbsTotal b hb))
+      (realAbsTotal_of_nonneg a ha h1))
+    (@congrArg.{1} Real Real (realAbsTotal b hb) b
+      (fun (v : Real) => realMul a v)
+      (realAbsTotal_of_nonneg b hb h2))
+
+-- 非负 × 负：`|a|·|b| = a·(-b) = -(a·b)`。
+theorem realMul_abs_abs_nonneg_nonpos (a b : Real) (ha : Good a) (hb : Good b)
+    (h1 : realLe realZero a) (hn2 : ¬ realLe realZero b) :
+    realMul (realAbsTotal a ha) (realAbsTotal b hb)
+      = Real.neg (realMul a b) :=
+  Eq.trans
+    (@congrArg.{1} Real Real (realAbsTotal a ha) a
+      (fun (u : Real) => realMul u (realAbsTotal b hb))
+      (realAbsTotal_of_nonneg a ha h1))
+    (Eq.trans
+      (@congrArg.{1} Real Real (realAbsTotal b hb) (Real.neg b)
+        (fun (v : Real) => realMul a v)
+        (realAbsTotal_of_nonpos b hb hn2))
+      (realMul_eq_of_mulRel a (Real.neg b) (Real.neg (realMul a b)) ha
+        (good_neg b hb)
+        (mulRel_comm (Real.neg b) a (Real.neg (realMul a b))
+          (mulRel_neg_left b a (realMul a b)
+            (mulRel_comm a b (realMul a b) (realMul_spec a b ha hb))))))
+
+-- 负 × 非负：`|a|·|b| = (-a)·b = -(a·b)`。
+theorem realMul_abs_abs_nonpos_nonneg (a b : Real) (ha : Good a) (hb : Good b)
+    (hn1 : ¬ realLe realZero a) (h2 : realLe realZero b) :
+    realMul (realAbsTotal a ha) (realAbsTotal b hb)
+      = Real.neg (realMul a b) :=
+  Eq.trans
+    (@congrArg.{1} Real Real (realAbsTotal a ha) (Real.neg a)
+      (fun (u : Real) => realMul u (realAbsTotal b hb))
+      (realAbsTotal_of_nonpos a ha hn1))
+    (Eq.trans
+      (@congrArg.{1} Real Real (realAbsTotal b hb) b
+        (fun (v : Real) => realMul (Real.neg a) v)
+        (realAbsTotal_of_nonneg b hb h2))
+      (realMul_eq_of_mulRel (Real.neg a) b (Real.neg (realMul a b))
+        (good_neg a ha) hb
+        (mulRel_neg_left a b (realMul a b) (realMul_spec a b ha hb))))
+
+-- 负 × 负：`|a|·|b| = (-a)·(-b) = -(-(a·b))`。
+theorem realMul_abs_abs_nonpos_nonpos (a b : Real) (ha : Good a) (hb : Good b)
+    (hn1 : ¬ realLe realZero a) (hn2 : ¬ realLe realZero b) :
+    realMul (realAbsTotal a ha) (realAbsTotal b hb)
+      = Real.neg (Real.neg (realMul a b)) :=
+  Eq.trans
+    (@congrArg.{1} Real Real (realAbsTotal a ha) (Real.neg a)
+      (fun (u : Real) => realMul u (realAbsTotal b hb))
+      (realAbsTotal_of_nonpos a ha hn1))
+    (Eq.trans
+      (@congrArg.{1} Real Real (realAbsTotal b hb) (Real.neg b)
+        (fun (v : Real) => realMul (Real.neg a) v)
+        (realAbsTotal_of_nonpos b hb hn2))
+      (realMul_eq_of_mulRel (Real.neg a) (Real.neg b)
+        (Real.neg (Real.neg (realMul a b))) (good_neg a ha) (good_neg b hb)
+        (mulRel_comm (Real.neg b) (Real.neg a)
+          (Real.neg (Real.neg (realMul a b)))
+          (mulRel_neg_left b (Real.neg a) (Real.neg (realMul a b))
+            (mulRel_comm (Real.neg a) b (Real.neg (realMul a b))
+              (mulRel_neg_left a b (realMul a b) (realMul_spec a b ha hb)))))))
+
+-- 非负 × 负 ⇒ 积非正：`a·b ≤ 0`。先由非负乘积得 `0 ≤ a·(-b)`，再沿
+-- `a·(-b) = -(a·b)` 换成 `0 ≤ -(a·b)`，最后用 `0 ≤ -x ⇒ x ≤ 0`。
+theorem realLe_realMul_zero_of_nonneg_nonpos (a b : Real) (ha : Good a)
+    (hb : Good b) (h1 : realLe realZero a) (hn2 : ¬ realLe realZero b) :
+    realLe (realMul a b) realZero :=
+  realLe_a_zero_of_zero_le_neg (realMul a b)
+    (realLe_congr_snd realZero (realMul a (Real.neg b))
+      (Real.neg (realMul a b))
+      (realMul_eq_of_mulRel a (Real.neg b) (Real.neg (realMul a b)) ha
+        (good_neg b hb)
+        (mulRel_comm (Real.neg b) a (Real.neg (realMul a b))
+          (mulRel_neg_left b a (realMul a b)
+            (mulRel_comm a b (realMul a b) (realMul_spec a b ha hb)))))
+      (realLe_zero_mul_of_nonneg a (Real.neg b) ha (good_neg b hb) h1
+        (realLe_zero_neg_of_not_nonneg b hb hn2)))
+
+-- 负 × 非负 ⇒ 积非正：同款（取负在第一因子）。
+theorem realLe_realMul_zero_of_nonpos_nonneg (a b : Real) (ha : Good a)
+    (hb : Good b) (hn1 : ¬ realLe realZero a) (h2 : realLe realZero b) :
+    realLe (realMul a b) realZero :=
+  realLe_a_zero_of_zero_le_neg (realMul a b)
+    (realLe_congr_snd realZero (realMul (Real.neg a) b)
+      (Real.neg (realMul a b))
+      (realMul_eq_of_mulRel (Real.neg a) b (Real.neg (realMul a b))
+        (good_neg a ha) hb
+        (mulRel_neg_left a b (realMul a b) (realMul_spec a b ha hb)))
+      (realLe_zero_mul_of_nonneg (Real.neg a) b (good_neg a ha) hb
+        (realLe_zero_neg_of_not_nonneg a ha hn1) h2))
+
+-- 负 × 负 ⇒ 积非负：`(-a)·(-b) = -(-(a·b))`，再用 `-(-p) = p` 换回。
+theorem realLe_zero_mul_of_nonpos_nonpos (a b : Real) (ha : Good a)
+    (hb : Good b) (hn1 : ¬ realLe realZero a) (hn2 : ¬ realLe realZero b) :
+    realLe realZero (realMul a b) :=
+  realLe_congr_snd realZero (Real.neg (Real.neg (realMul a b)))
+    (realMul a b) (realNeg_neg (realMul a b))
+    (realLe_congr_snd realZero (realMul (Real.neg a) (Real.neg b))
+      (Real.neg (Real.neg (realMul a b)))
+      (realMul_eq_of_mulRel (Real.neg a) (Real.neg b)
+        (Real.neg (Real.neg (realMul a b))) (good_neg a ha) (good_neg b hb)
+        (mulRel_comm (Real.neg b) (Real.neg a)
+          (Real.neg (Real.neg (realMul a b)))
+          (mulRel_neg_left b (Real.neg a) (Real.neg (realMul a b))
+            (mulRel_comm (Real.neg a) b (Real.neg (realMul a b))
+              (mulRel_neg_left a b (realMul a b) (realMul_spec a b ha hb))))))
+      (realLe_zero_mul_of_nonneg (Real.neg a) (Real.neg b)
+        (good_neg a ha) (good_neg b hb)
+        (realLe_zero_neg_of_not_nonneg a ha hn1)
+        (realLe_zero_neg_of_not_nonneg b hb hn2)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.12 乘法与绝对值交换：`|ab| = |a|·|b|`
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `0 ≤ a`、`0 ≤ b` 四个象限分别算：乘积的符号由上面的五条给出，
+-- 绝对值沿分支取值引理展开，值等式交给四个象限的引理。
+theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
+    realAbsTotal (realMul a b) (realMul_good a b ha hb)
+      = realMul (realAbsTotal a ha) (realAbsTotal b hb) :=
+  Or.elim
+    (fun (h1 : realLe realZero a) =>
+      Or.elim
+        (fun (h2 : realLe realZero b) =>
+          Eq.trans
+            (realAbsTotal_of_nonneg (realMul a b) (realMul_good a b ha hb)
+              (realLe_zero_mul_of_nonneg a b ha hb h1 h2))
+            (Eq.symm (realMul_abs_abs_nonneg_nonneg a b ha hb h1 h2)))
+        (fun (hn2 : ¬ realLe realZero b) =>
+          Or.elim
+            (fun (hP : realLe realZero (realMul a b)) =>
+              Eq.trans
+                (realAbsTotal_of_nonneg (realMul a b)
+                  (realMul_good a b ha hb) hP)
+                (Eq.trans
+                  (Eq.symm (realLe_antisymm realZero (realMul a b) hP
+                    (realLe_realMul_zero_of_nonneg_nonpos a b ha hb h1
+                      hn2)))
+                  (Eq.symm
+                    (Eq.trans
+                      (realMul_abs_abs_nonneg_nonpos a b ha hb h1 hn2)
+                      (Eq.trans
+                        (@congrArg.{1} Real Real (realMul a b) realZero
+                          (fun (z : Real) => Real.neg z)
+                          (Eq.symm (realLe_antisymm realZero (realMul a b)
+                            hP
+                            (realLe_realMul_zero_of_nonneg_nonpos a b ha hb
+                              h1 hn2))))
+                        realNeg_zero)))))
+            (fun (hnP : ¬ realLe realZero (realMul a b)) =>
+              Eq.trans
+                (realAbsTotal_of_nonpos (realMul a b)
+                  (realMul_good a b ha hb) hnP)
+                (Eq.symm (realMul_abs_abs_nonneg_nonpos a b ha hb h1 hn2)))
+            (Classical.em (realLe realZero (realMul a b))))
+        (Classical.em (realLe realZero b)))
+    (fun (hn1 : ¬ realLe realZero a) =>
+      Or.elim
+        (fun (h2 : realLe realZero b) =>
+          Or.elim
+            (fun (hP : realLe realZero (realMul a b)) =>
+              Eq.trans
+                (realAbsTotal_of_nonneg (realMul a b)
+                  (realMul_good a b ha hb) hP)
+                (Eq.trans
+                  (Eq.symm (realLe_antisymm realZero (realMul a b) hP
+                    (realLe_realMul_zero_of_nonpos_nonneg a b ha hb hn1
+                      h2)))
+                  (Eq.symm
+                    (Eq.trans
+                      (realMul_abs_abs_nonpos_nonneg a b ha hb hn1 h2)
+                      (Eq.trans
+                        (@congrArg.{1} Real Real (realMul a b) realZero
+                          (fun (z : Real) => Real.neg z)
+                          (Eq.symm (realLe_antisymm realZero (realMul a b)
+                            hP
+                            (realLe_realMul_zero_of_nonpos_nonneg a b ha hb
+                              hn1 h2))))
+                        realNeg_zero)))))
+            (fun (hnP : ¬ realLe realZero (realMul a b)) =>
+              Eq.trans
+                (realAbsTotal_of_nonpos (realMul a b)
+                  (realMul_good a b ha hb) hnP)
+                (Eq.symm (realMul_abs_abs_nonpos_nonneg a b ha hb hn1 h2)))
+            (Classical.em (realLe realZero (realMul a b))))
+        (fun (hn2 : ¬ realLe realZero b) =>
+          Eq.trans
+            (realAbsTotal_of_nonneg (realMul a b) (realMul_good a b ha hb)
+              (realLe_zero_mul_of_nonpos_nonpos a b ha hb hn1 hn2))
+            (Eq.symm
+              (Eq.trans
+                (realMul_abs_abs_nonpos_nonpos a b ha hb hn1 hn2)
+                (realNeg_neg (realMul a b)))))
+        (Classical.em (realLe realZero b)))
+    (Classical.em (realLe realZero a))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.13 次可乘性：`|ab| ≤ |a|·|b|`
+-- ─────────────────────────────────────────────────────────────
+
+-- 等式版 `realAbs_mul_abs` 的左端点沿等式搬到右端点，再用 `Good` 点自反
+-- （`realMul |a| |b|` 的两个输入都是 Good）。
+theorem realLe_abs_mul (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+      (realMul (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_congr_fst (realMul (realAbsTotal a ha) (realAbsTotal b hb))
+    (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+    (realMul (realAbsTotal a ha) (realAbsTotal b hb))
+    (Eq.symm (realAbs_mul_abs a b ha hb))
+    (realLe_refl_of_good (realMul (realAbsTotal a ha) (realAbsTotal b hb))
+      (realMul_good (realAbsTotal a ha) (realAbsTotal b hb)
+        (realAbsTotal_good a ha) (realAbsTotal_good b hb)))

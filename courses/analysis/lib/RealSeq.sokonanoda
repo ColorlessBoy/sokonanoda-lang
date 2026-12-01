@@ -1,0 +1,83 @@
+-- 课程库：ℝ 上的序列极限与轻量序列判据（M7-A2）
+--
+-- 序列用 `Nat → Real`，收敛仍用 `closeR` 的 ε 语言（不建子序列 / 不建
+-- Bolzano–Weierstrass，见 ROUTE §9 的 A2 切片）：
+--
+--   RealSeqTendsTo x L := ∀ eps, 0 < eps → ∃ N, ∀ n ≥ N, closeR (x n) L eps
+--
+-- 本模块只做「函数极限 ⇒ 序列判据」这一半（另一半点需要 ℝ 的阿基米德性质
+-- 造测试序列 `a + 1/(n+1)`，那是 M7-B1 的内容，不在这里造）：
+--   · `closeR_good_fst/snd` —— 接近性的两端都是 Good（接近性的加法关系带
+--     Cauchy 守卫）；序列元素是 Good 的凭据由它给，不用另设前提；
+--   · `realSeqTendsTo_const` —— 常序列收敛到它自己（需要值 Good）；
+--   · `realTendsToAt_imp_seqTendsTo` —— 若 `f` 在 `a` 处趋于 `L`，而
+--     `x n → a`（且每项 `x n ≠ a`），则 `f (x n) → L`。
+--
+-- 边界：不新增公理、不碰 kernel/front；反方向（序列判据 ⇒ ε-δ）留到 M7-B1
+-- 有了阿基米德性质之后。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealLimAt
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.7 接近性的两端都是 Good
+-- ─────────────────────────────────────────────────────────────
+
+theorem closeR_good_fst (a b eps : Real) (h : closeR a b eps) : Good a :=
+  Exists.elim (closeR_left a b eps h)
+    (fun (u : Real) (hu : addRel b eps u ∧ realLe a u) =>
+      realLe_good_fst a u (And.right hu))
+
+theorem closeR_good_snd (a b eps : Real) (h : closeR a b eps) : Good b :=
+  Exists.elim (closeR_right a b eps h)
+    (fun (v : Real) (hv : addRel a eps v ∧ realLe b v) =>
+      realLe_good_fst b v (And.right hv))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.8 序列极限的定义
+-- ─────────────────────────────────────────────────────────────
+
+def RealSeqTendsTo (x : Nat → Real) (L : Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (N : Nat), ∀ (n : Nat), LeNat N n → closeR (x n) L eps
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.9 常序列
+-- ─────────────────────────────────────────────────────────────
+
+theorem realSeqTendsTo_const (c : Real) (hc : Good c) :
+    RealSeqTendsTo (fun (n : Nat) => c) c :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.intro Nat.zero
+      (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+        closeR_refl_of_good c eps hc (realLt_zero_good eps hpos)
+          (realLt_le realZero eps hpos))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.10 函数极限 ⇒ 序列判据（轻量方向）
+-- ─────────────────────────────────────────────────────────────
+
+theorem realTendsToAt_imp_seqTendsTo (f : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (x : Nat → Real)
+    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
+    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim (h eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (y : Real), Good y → y ≠ a → closeR y a delta →
+              closeR (f y) L eps) =>
+        Exists.elim (hlim delta (And.left hd))
+          (fun (N : Nat)
+              (hN : ∀ (n : Nat), LeNat N n → closeR (x n) a delta) =>
+            Exists.intro N
+              (fun (n : Nat) (hn : LeNat N n) =>
+                (And.right hd) (x n)
+                  (closeR_good_fst (x n) a delta (hN n hn))
+                  (hx n) (hN n hn))))

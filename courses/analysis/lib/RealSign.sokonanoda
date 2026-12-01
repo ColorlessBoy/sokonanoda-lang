@@ -1,0 +1,198 @@
+-- 课程库：ℝ 的符号表（M7-A3 导数的引擎）
+--
+-- M7-A3 证「导数值唯一」时要**约掉非零因子** `x − a`：两条斜率函数
+-- `q`、`r` 在 `a` 之外逐点满足 `(x − a)·q x = (x − a)·r x`，而 `x ≠ a`
+-- 只说 `x − a` **不等于零**，要把它从等式里消去，就得知道「两个非零数的积
+-- 非零」（逆否：积为零则至少一个因子为零）。这条符号律此前只散在各单元画布
+-- 里，这里按「引擎进库」惯例收进 L2，导数唯一性与后续的极值判别直接引用：
+--
+--   · `realNeg_neg` —— 取负的对合：`−(−a) = a`（`Real.neg` 是全函数，杂点上也成立）；
+--   · `realLt_neg_neg` —— 取负翻序：`a < b ⇒ −b < −a`；
+--   · `realLt_zero_neg` / `realLt_neg_zero` —— 两个符号翻转的常用特例：
+--     `0 < a ⇒ −a < 0`、`a < 0 ⇒ 0 < −a`；
+--   · `realLt_lt_or_gt` —— 三歧的严格部分：两个 **Good** 实数不相等，则严格
+--     地有一边成立（`a < b ∨ b < a`）；这是「非零 ⇒ 正或负」的引擎；
+--   · `realMul_neg_of_pos_neg` —— 正 × 负 = 负；
+--   · `realMul_pos_of_neg_neg` —— 负 × 负 = 正；
+--   · `realMul_ne_zero` —— **两个非零数的积非零**（导数唯一性要的那条）。
+--
+-- **思路**：取负的对合停在代表元层读：`Real.neg` 是 `Quot.lift` 下降的全函数，
+-- 两次作用在 `mk x` 上 ι 归约成 `mk (negSeq (negSeq x))`；`ratNegRep` 的取负是
+-- 分子序对的翻转，翻两次（连同 `Prod` 的 η）在内核里就是定义性相等，所以
+-- `mk` 层的等式是 `Eq.refl`，`Quot.ind` 把它提升到全部 `Real`。翻序与两个
+-- 特例由此展开 `realLt` 的定义，把第二条分量翻回去撞矛盾。三歧用
+-- `realLe_total_of_good` 二分：两个弱序同时成立会被 `realLe_antisymm` 收成
+-- 相等，撞 `≠`。乘法符号先把负因子用 `mulRel_neg_left` / `mulRel_comm`
+-- 搬到「两个正因子」的形状，交给 `lib/RealPos` 的 `realLt_mul_pos`，再取负
+-- 翻回来；「积非零」按两个因子各自的 `0 < ·` / `· < 0` 四种组合分别落成
+-- 正或负，最后沿 `p = 0` 换形撞 `realLt_irrefl`。
+--
+-- **边界**：只做符号与三歧，不做乘法结合律、不做倒数、不做绝对值；乘法
+-- 仍是诚实的三元关系 `mulRel`（Good 输入才有输出），所以「积非零」带两个
+-- `Good` 前提。不新增公理、不碰 kernel/front，0 `sorry`。
+
+import lib.RealLt
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealNeg
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealPos
+import lib.RealGoodBasic
+import lib.RealOrderLift
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 取负的对合
+-- ─────────────────────────────────────────────────────────────
+
+-- `Real.neg` 是全函数（`Quot.lift`），对商里的杂点也有定义。两次作用在
+-- `mk x` 上，ι 归约把两边烧成 `mk (negSeq (negSeq x))` 与 `mk x`；
+-- `ratNegRep` 的取负是分子序对的翻转，翻两次（连同 `Prod` 的 η）在内核里
+-- 就是定义性相等 ⇒ `Eq.refl`。`Quot.ind` 把 `mk` 层的等式提升到全部 `Real`。
+theorem realNeg_neg (a : Real) : Real.neg (Real.neg a) = a :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) => Real.neg (Real.neg a) = a)
+    (fun (x : Seq) => @Eq.refl.{1} Real (Real.mk x))
+    a
+
+-- `−0 = 0`：`Real.neg realZero` 在 `mk zeroSeq` 上定义性就是 `realZero`
+-- （`negSeq zeroSeq` 逐点把零的分子序对翻一次，仍是零）。名字带 `realSign_`
+-- 前缀，避开 `lib/RealTotal` 已有的 `realNeg_zero`（两个模块可能被同一个
+-- 文件同时 import，重名会判红）。
+theorem realSign_neg_zero : Real.neg realZero = realZero :=
+  @Eq.refl.{1} Real realZero
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 取负翻序
+-- ─────────────────────────────────────────────────────────────
+
+-- `realLt a b` 展开成 `realLe a b ∧ ¬ realLe b a`。第一条分量由
+-- `realLe_neg` 翻成 `realLe (−b) (−a)`；第二条分量的反设 `realLe (−a) (−b)`
+-- 再翻一次得到 `realLe (−(−b)) (−(−a))`，用 `realNeg_neg` 把两个双重取负
+-- 认回 `b`、`a`，就撞上 `realLt a b` 的第二分量。
+theorem realLt_neg_neg (a b : Real) (h : realLt a b) :
+    realLt (Real.neg b) (Real.neg a) :=
+  And.intro
+    (realLe_neg a b (And.left h))
+    (fun (hle : realLe (Real.neg a) (Real.neg b)) =>
+      (fun (hnot : ¬ realLe b a) =>
+        hnot
+          (realLe_congr_snd b (Real.neg (Real.neg a)) a (realNeg_neg a)
+            (realLe_congr_fst (Real.neg (Real.neg b)) b
+              (Real.neg (Real.neg a)) (realNeg_neg b)
+              (realLe_neg (Real.neg a) (Real.neg b) hle))))
+      (And.right h))
+
+-- `0 < a ⇒ −a < 0`：翻序得 `−a < −0`，再把右端点 `−0` 换回 `0`。
+theorem realLt_zero_neg (a : Real) (h : realLt realZero a) :
+    realLt (Real.neg a) realZero :=
+  realLt_congr_snd (Real.neg a) (Real.neg realZero) realZero realSign_neg_zero
+    (realLt_neg_neg realZero a h)
+
+-- `a < 0 ⇒ 0 < −a`：翻序得 `−0 < −a`，再把左端点 `−0` 换回 `0`。
+theorem realLt_neg_zero (a : Real) (h : realLt a realZero) :
+    realLt realZero (Real.neg a) :=
+  realLt_congr_fst (Real.neg realZero) realZero (Real.neg a) realSign_neg_zero
+    (realLt_neg_neg a realZero h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 三歧的严格部分
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个 Good 实数由 `realLe_total_of_good` 一定可比。取 `a ≤ b` 一支：若同时
+-- `b ≤ a`，`realLe_antisymm` 会收成 `a = b`，撞 `h : a ≠ b`，所以严格的那条
+-- 成立；另一支对称。
+theorem realLt_lt_or_gt (a b : Real) (ha : Good a) (hb : Good b)
+    (h : a ≠ b) : realLt a b ∨ realLt b a :=
+  Or.elim
+    (fun (hab : realLe a b) =>
+      Or.inl
+        (And.intro hab
+          (fun (hba : realLe b a) =>
+            h (realLe_antisymm a b hab hba))))
+    (fun (hba : realLe b a) =>
+      Or.inr
+        (And.intro hba
+          (fun (hab : realLe a b) =>
+            h (realLe_antisymm a b hab hba))))
+    (realLe_total_of_good a b ha hb)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 乘法符号
+-- ─────────────────────────────────────────────────────────────
+
+-- 正 × 负 = 负。`b < 0` 翻成 `0 < −b`；把负因子搬到**第二个**位置：
+-- 先交换 `hp` 得 `b·a = p`，`mulRel_neg_left` 把 `b` 的取负搬进乘积，
+-- 再交换一次就得到 `a·(−b) = −p`。两个正因子交给 `lib/RealPos` 的
+-- `realLt_mul_pos` 得 `0 < −p`，再用 `realLt_neg_neg` 翻成 `−(−p) < −0`，
+-- 最后把两端换形成 `p < 0`。
+theorem realMul_neg_of_pos_neg (a b p : Real) (hp : mulRel a b p)
+    (ha : realLt realZero a) (hb : realLt b realZero) : realLt p realZero :=
+  realLt_congr_snd p (Real.neg realZero) realZero realSign_neg_zero
+    (realLt_congr_fst (Real.neg (Real.neg p)) p (Real.neg realZero)
+      (realNeg_neg p)
+      (realLt_neg_neg realZero (Real.neg p)
+        (realLt_mul_pos a (Real.neg b) (Real.neg p)
+          (mulRel_comm (Real.neg b) a (Real.neg p)
+            (mulRel_neg_left b a p (mulRel_comm a b p hp)))
+          ha (realLt_neg_zero b hb))))
+
+-- 负 × 负 = 正。`a < 0`、`b < 0` 各翻成 `0 < −a`、`0 < −b`；两次
+-- `mulRel_neg_left`（中间用 `mulRel_comm` 把因子换到第一个位置）给出
+-- `(−a)·(−b) = −(−p)`，两个正因子交给 `realLt_mul_pos` 得 `0 < −(−p)`，
+-- 最后用 `realNeg_neg` 把 `−(−p)` 认回 `p`。
+theorem realMul_pos_of_neg_neg (a b p : Real) (hp : mulRel a b p)
+    (ha : realLt a realZero) (hb : realLt b realZero) :
+    realLt realZero p :=
+  realLt_congr_snd realZero (Real.neg (Real.neg p)) p (realNeg_neg p)
+    (realLt_mul_pos (Real.neg a) (Real.neg b) (Real.neg (Real.neg p))
+      (mulRel_comm (Real.neg b) (Real.neg a) (Real.neg (Real.neg p))
+        (mulRel_neg_left b (Real.neg a) (Real.neg p)
+          (mulRel_comm (Real.neg a) b (Real.neg p)
+            (mulRel_neg_left a b p hp))))
+      (realLt_neg_zero a ha) (realLt_neg_zero b hb))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 两个非零数的积非零
+-- ─────────────────────────────────────────────────────────────
+
+-- `0 < p` 时 `p ≠ 0`：若 `p = 0`，沿等式把 `0 < p` 搬成 `0 < 0`，撞不自反。
+theorem realLt_pos_imp_ne_zero (p : Real) (h : realLt realZero p) :
+    p ≠ realZero :=
+  fun (e : p = realZero) =>
+    realLt_irrefl realZero
+      (@Eq.subst.{1} Real (fun (z : Real) => realLt realZero z) p realZero e h)
+
+-- `p < 0` 时 `p ≠ 0`：同样换形，谓词改成 `· < 0`。
+theorem realLt_neg_imp_ne_zero (p : Real) (h : realLt p realZero) :
+    p ≠ realZero :=
+  fun (e : p = realZero) =>
+    realLt_irrefl realZero
+      (@Eq.subst.{1} Real (fun (z : Real) => realLt z realZero) p realZero e h)
+
+-- 两个因子各由三歧落成「正 / 负」四种组合：负×负、正×负（含交换版）、
+-- 正×正；每种都得到一个严格符号，再交给上面两条「符号 ⇒ 非零」。
+theorem realMul_ne_zero (a b p : Real) (hp : mulRel a b p)
+    (ha : Good a) (hb : Good b) (hna : a ≠ realZero) (hnb : b ≠ realZero) :
+    p ≠ realZero :=
+  Or.elim
+    (fun (ha_neg : realLt a realZero) =>
+      Or.elim
+        (fun (hb_neg : realLt b realZero) =>
+          realLt_pos_imp_ne_zero p
+            (realMul_pos_of_neg_neg a b p hp ha_neg hb_neg))
+        (fun (hb_pos : realLt realZero b) =>
+          realLt_neg_imp_ne_zero p
+            (realMul_neg_of_pos_neg b a p (mulRel_comm a b p hp)
+              hb_pos ha_neg))
+        (realLt_lt_or_gt b realZero hb good_zero hnb))
+    (fun (ha_pos : realLt realZero a) =>
+      Or.elim
+        (fun (hb_neg : realLt b realZero) =>
+          realLt_neg_imp_ne_zero p
+            (realMul_neg_of_pos_neg a b p hp ha_pos hb_neg))
+        (fun (hb_pos : realLt realZero b) =>
+          realLt_pos_imp_ne_zero p (realLt_mul_pos a b p hp ha_pos hb_pos))
+        (realLt_lt_or_gt b realZero hb good_zero hnb))
+    (realLt_lt_or_gt a realZero ha good_zero hna)

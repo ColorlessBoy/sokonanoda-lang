@@ -1,0 +1,80 @@
+-- 单元181 实数乘法关系 mulRel：二元运算只能写成关系
+--
+-- 单元61 把实数加法写成了**三元关系** `addRel a b c`，而不是全函数
+-- `Real → Real → Real`。乘法的处境与加法相同，理由值得再说一遍：
+--
+-- `realRel` 的每个分量都带 `Cauchy` 守卫，所以商 `Real` 里有「杂点」
+-- （非 Cauchy 序列所在的孤立类）。一元运算 `Real.neg` 能沿一次 `Quot.lift`
+-- 降成全函数；二元运算却要**两次** lift，而第二次 lift 要求固定第一个因子时
+-- 对第二因子的任意代表元都成立——杂点上的第一次 lift 还没有输出。于是二元
+-- 运算只能写成「存在代表元 x、y 使 c = mk (x·y)」这样的关系：
+--
+--   mulRelRep x y c := Cauchy x ∧ Cauchy y ∧ c = Real.mk (mulSeq x y)
+--
+-- 本单元读 `lib.RealMulRel` 的五条义务：两次 lift 的定义、ι 规则、引入、
+-- 声音方向、唯一性，以及合起来的「存在且唯一」。它们与加法的
+-- `lib/RealAddRel` 逐条同形——差别只在代表元层的乘法换成了 `mulSeq`、
+-- 同余义务换成了 `realRel_mul`。
+--
+-- 边界：只在 `Good` 输入上才有输出（杂点上关系为空）；不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealMul
+import lib.RealMulRel
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、两次 lift 的 ι 规则
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两次 `Quot.lift` 都按 ι 归约，两边是定义性相等的命题，`Iff.intro` 的两个人射取恒等函数。
+-- soko:hint 目标形态：`(mulRel (Real.mk x) (Real.mk y) c) ↔ mulRelRep x y c`。
+-- soko:hint 关键件：mulRel_mk。
+theorem u181_mulRel_mk (x y : Seq) (c : Real) :
+    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、引入与声音方向
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两个 Cauchy 守卫由假设给，等式是定义性相等。
+-- soko:hint 目标形态：`mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y))`。
+-- soko:hint 关键件：mulRel_intro。
+theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=
+  sorry
+
+-- soko:hint 思路：`realRel z (mulSeq x y)` 换成等式，再套引入。
+-- soko:hint 目标形态：`mulRel (Real.mk x) (Real.mk y) (Real.mk z)`。
+-- soko:hint 关键件：mulRel_sound · Real.sound。
+theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : realRel z (mulSeq x y)) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、唯一性与「存在且唯一」
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：对 a、b 各做一次 `Quot.ind`，把两个假设都烧成 `c`、`c'` 与同一个 `mk (mulSeq x y)` 相等，再传递。
+-- soko:hint 目标形态：`mulRel a b c → mulRel a b c' → c = c'`。
+-- soko:hint 关键件：mulRel_unique。
+theorem u181_mulRel_unique (a b c c' : Real)
+    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=
+  sorry
+
+-- soko:hint 思路：见证取 `mk (mulSeq x y)`；存在方向用引入，唯一方向用 `mulRel_unique`。
+-- soko:hint 目标形态：`∃ c, mulRel (Real.mk x) (Real.mk y) c ∧ ∀ c', mulRel (Real.mk x) (Real.mk y) c' → c' = c`。
+-- soko:hint 关键件：mulRel_intro · mulRel_unique。
+theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧
+      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 关系只在两个 Cauchy 代表元上给出输出；杂点上是空关系。不新增公理，
+-- 也不碰 kernel/front。

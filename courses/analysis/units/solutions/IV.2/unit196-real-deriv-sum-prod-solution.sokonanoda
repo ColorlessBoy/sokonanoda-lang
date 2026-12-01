@@ -1,0 +1,37 @@
+-- 单元196 导数代数（二）：和、积与「可导 ⇒ 连续」（解答）
+--
+-- 引擎在 `lib/RealDerivAlg`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealCont
+import lib.RealSlope
+import lib.RealLimAlg
+import lib.RealMulAssoc
+import lib.RealDerivAlg
+
+-- 可导 ⇒ 连续。
+theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=
+  realContinuousAt_of_hasDerivAt f a L ha hf
+
+-- 和的导数。
+theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  realHasDerivAt_add f g a L M ha hf hg
+
+-- 积的导数。
+theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)) :=
+  realHasDerivAt_mul f g a L M ha hf hg

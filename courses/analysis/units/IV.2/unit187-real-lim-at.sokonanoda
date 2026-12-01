@@ -1,0 +1,69 @@
+-- 单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等
+--
+-- M7 不把「距离」当原语：ε、δ 都是 ℝ，接近性用 `closeR`（双边不等式）。
+-- 于是函数极限写成
+--
+--   RealTendsToAt f a L :=
+--     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
+--       ∀ x, Good x → x ≠ a → closeR x a delta → closeR (f x) L eps
+--
+-- （`x ≠ a` 是必需的：导数/连续性的论证要能对「趋于 a 但还不等于 a」的点用
+-- 条件；与 ROUTE §9.3 的 p6 探针定义逐字同形。）
+--
+-- 与 M5 在有理代表元层定义的 `TendsToAt`（`lib/LimAt`）同形；M7 这边加 `Real`
+-- 前缀是因为两个定义在「同时 import 时」会重名（`lib/Demo` 必须同时看见它们）。
+--
+-- 本单元读 `lib/RealLimAt` 的开头：
+--   · `0 < eps` 逼出 `Good eps`（代表元层的序带 Cauchy 守卫）——这是后面
+--     所有「ε 也是真数」的台阶；
+--   · 常函数在 Good 点处趋于自身（δ 取 ε 即可：`closeR c c eps` 由自反律）；
+--   · 恒等函数趋于该点（δ 取 ε 即可：目标与假设同一项）。
+--
+-- 边界：局部性与唯一性在后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、`0 < eps` 逼出 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`realLt 0 eps` 展开取第一分量 `realLe 0 eps`；有序的右端是 Good（代表元层的序带 Cauchy 守卫）。
+-- soko:hint 目标形态：`realLt realZero eps → Good eps`。
+-- soko:hint 关键件：realLt_zero_good。
+theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、常函数的极限
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：给定 `0 < eps`，δ 取 `eps`；对任意 x，`closeR c c eps` 由 `closeR_refl_of_good`（Good c、Good eps、`0 ≤ eps`）。
+-- soko:hint 目标形态：`Good c → RealTendsToAt (fun x => c) a c`。
+-- soko:hint 关键件：realTendsToAt_const。
+theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :
+    RealTendsToAt (fun (x : Real) => c) a c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、恒等函数的极限
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：δ 取 eps；假设 `closeR x a eps` 与目标 `closeR x a eps` 是同一项。
+-- soko:hint 目标形态：`RealTendsToAt (fun x => x) a a`。
+-- soko:hint 关键件：realTendsToAt_id。
+theorem u187_realTendsToAt_id (a : Real) :
+    RealTendsToAt (fun (x : Real) => x) a a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 极限定义只用 `closeR` 与 `realLt`；不引入 `abs`/距离原语。
+-- 不新增公理，也不碰 kernel/front。

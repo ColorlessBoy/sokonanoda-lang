@@ -1,0 +1,30 @@
+-- 单元184 Good 的封闭律：乘法与减法的输出（解答）
+--
+-- 引擎在 `lib.RealGoodClosure`；本解答全部是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealSubRel
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+
+-- 乘法的输出是 Good 的。
+theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : Good c :=
+  good_mul a b c ha hb h
+
+-- 减法的输出是 Good 的。
+theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : subRel a b c) : Good c :=
+  good_sub a b c ha hb h
+
+-- 零乘零的读数。
+theorem demo_u184_good_zero_mul :
+    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=
+  good_mul realZero realZero (Real.mk (mulSeq zeroSeq zeroSeq))
+    good_zero good_zero (mulRel_intro zeroSeq zeroSeq cauchy_zero cauchy_zero)
