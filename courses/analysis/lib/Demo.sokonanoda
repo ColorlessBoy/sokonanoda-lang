@@ -44,6 +44,8 @@ import lib.RealGoodBasic
 import lib.RealGoodClosure
 import lib.RealLeAdd
 import lib.RealOrderTotal
+import lib.RealCloseR
+import lib.RealTotal
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -698,3 +700,27 @@ theorem demo_lib_realLe_neg (a b : Real) (h : realLe a b) :
 theorem demo_lib_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
     realLe a b ∨ realLe b a :=
   realLe_total_of_good a b ha hb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：接近性 closeR
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_closeR_symm (a b eps : Real) (h : closeR a b eps) :
+    closeR b a eps :=
+  closeR_symm a b eps h
+
+theorem demo_lib_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')
+    (h : closeR a b eps) : closeR a b eps' :=
+  closeR_mono a b eps eps' hle h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：Good 上的局部全化
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMulTotal a b ha hb) :=
+  realMulTotal_spec a b ha hb
+
+theorem demo_lib_realAbsTotal_nonneg (a : Real) (ha : Good a)
+    (h : realLe realZero a) : realAbsTotal a ha = a :=
+  realAbsTotal_of_nonneg a ha h

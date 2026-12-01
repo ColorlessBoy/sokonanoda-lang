@@ -1403,6 +1403,35 @@
               "unit": 184
             }
           ]
+        },
+        {
+          "id": "IV.2",
+          "title": "M7-A2 实数层的接近性与极限",
+          "prereqs": [
+            "IV.1"
+          ],
+          "tags": [
+            "real-layer",
+            "close-r",
+            "tends-to"
+          ],
+          "quota": {
+            "exercises": 16
+          },
+          "units": [
+            {
+              "file": "units/IV.2/unit185-closeR.sokonanoda",
+              "title": "单元185 实数层的接近性 closeR：对称、单调与自反",
+              "title_en": "Unit 185 — Epsilon-Closeness closeR on ℝ: Symmetry, Monotonicity, Reflexivity",
+              "unit": 185
+            },
+            {
+              "file": "units/IV.2/unit186-real-total.sokonanoda",
+              "title": "单元186 Good 上的局部全化：把关系写成函数",
+              "title_en": "Unit 186 — Local Totalization on the Good Reals: Turning Relations into Functions",
+              "unit": 186
+            }
+          ]
         }
       ]
     }

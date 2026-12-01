@@ -1,0 +1,166 @@
+-- 课程库：实数层的接近性 closeR（M7-A2 的引擎）
+--
+-- 有理代表元层的 `close x y eps` 是「`|x − y| < eps`」；到了 ℝ 层 ε 本身也是
+-- 实数，接近性只能用**双边不等式**写，不把 `abs`/距离当原语（ROUTE §9.3）：
+--
+--   closeR a b eps := (∃ u, b + eps = u ∧ a ≤ u) ∧ (∃ v, a + eps = v ∧ b ≤ v)
+--
+-- 也就是 `a ≤ b + eps` 且 `b ≤ a + eps`。两个分量都写成三元加法关系
+-- `addRel` 的存在形式，于是 `closeR` 只在「真数」（Good）上有内容。
+--
+-- 本模块给出第一组代数律：
+--   · `closeR_symm` —— 对称（互换两条合取）；
+--   · `closeR_mono` —— 对 ε 单调（ε 变大只更容易成立）；
+--   · `closeR_refl_of_good` —— Good 点自反（`0 ≤ eps` ⇒ `a ≤ a+eps`）；
+-- 以及把 `realLe` / `addRel` 的输入「还原成 Good」的五条工具引理
+-- （`realLe_good_fst/snd`、`addRel_good_fst/snd/out`）。
+--
+-- 边界：传递（两个 eps 合成 eps+eps'）与两条接近性相加是后续批次；本模块
+-- 不新增公理、不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealAddLaws
+import lib.RealAddAssoc
+import lib.RealLeAdd
+import lib.RealLt
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.0 从关系还原 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- `realLe a b` 成立时 a 一定是 Good 的（代表元层的序带 Cauchy 守卫）。
+theorem realLe_good_fst (a b : Real) (h : realLe a b) : Good a :=
+  @Quot.ind.{1} Seq realRel (fun (a : Real) => realLe a b → Good a)
+    (fun (x : Seq) (hx : realLe (Real.mk x) b) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (b : Real) => realLe (Real.mk x) b → Good (Real.mk x))
+        (fun (y : Seq) (hy : realLe (Real.mk x) (Real.mk y)) =>
+          good_mk x (And.left (Iff.mp (realLe_mk x y) hy)))
+        b hx)
+    a h
+
+-- 右端的同理。
+theorem realLe_good_snd (a b : Real) (h : realLe a b) : Good b :=
+  @Quot.ind.{1} Seq realRel (fun (b : Real) => realLe a b → Good b)
+    (fun (y : Seq) (hy : realLe a (Real.mk y)) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (a : Real) => realLe a (Real.mk y) → Good (Real.mk y))
+        (fun (x : Seq) (hx : realLe (Real.mk x) (Real.mk y)) =>
+          good_mk y
+            (And.left (And.right (Iff.mp (realLe_mk x y) hx))))
+        a hy)
+    b h
+
+-- `addRel a b c` 的第一个输入是 Good 的。
+theorem addRel_good_fst (a b c : Real) (h : addRel a b c) : Good a :=
+  @Quot.ind.{1} Seq realRel (fun (a : Real) => addRel a b c → Good a)
+    (fun (x : Seq) (hx : addRel (Real.mk x) b c) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (b : Real) => addRel (Real.mk x) b c → Good (Real.mk x))
+        (fun (y : Seq) (hy : addRel (Real.mk x) (Real.mk y) c) =>
+          good_mk x (And.left (Iff.mp (addRel_mk x y c) hy)))
+        b hx)
+    a h
+
+-- `addRel a b c` 的第二个输入是 Good 的。
+theorem addRel_good_snd (a b c : Real) (h : addRel a b c) : Good b :=
+  @Quot.ind.{1} Seq realRel (fun (b : Real) => addRel a b c → Good b)
+    (fun (y : Seq) (hy : addRel a (Real.mk y) c) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (a : Real) => addRel a (Real.mk y) c → Good (Real.mk y))
+        (fun (x : Seq) (hx : addRel (Real.mk x) (Real.mk y) c) =>
+          good_mk y
+            (And.left (And.right (Iff.mp (addRel_mk x y c) hx))))
+        a hy)
+    b h
+
+-- 输出也是 Good 的（由加法封闭律）。
+theorem addRel_good_out (a b c : Real) (h : addRel a b c) : Good c :=
+  good_add a b c (addRel_good_fst a b c h) (addRel_good_snd a b c h) h
+
+-- Good 点上的「加零」：`addRel a 0 a`。代表元层的 `addRel_zero_right` 只在
+-- `mk` 上给结论，这里沿 `a = mk x` 把它搬回来。
+theorem addRel_zero_right_good (a : Real) (ha : Good a) :
+    addRel a realZero a :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      @Eq.subst.{1} Real (fun (z : Real) => addRel z realZero z)
+        (Real.mk x) a (Eq.symm (And.right hx))
+        (addRel_zero_right x (And.left hx)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 接近性的定义
+-- ─────────────────────────────────────────────────────────────
+
+def closeR (a b : Real) (eps : Real) : Prop :=
+  (∃ (u : Real), addRel b eps u ∧ realLe a u) ∧
+    (∃ (v : Real), addRel a eps v ∧ realLe b v)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 对称
+-- ─────────────────────────────────────────────────────────────
+
+theorem closeR_symm (a b eps : Real) (h : closeR a b eps) :
+    closeR b a eps :=
+  And.intro (And.right h) (And.left h)
+
+-- `closeR` 的两条分量各自单独命名（避免在深层项里对定义做隐式推断）。
+theorem closeR_left (a b eps : Real) (h : closeR a b eps) :
+    ∃ (u : Real), addRel b eps u ∧ realLe a u :=
+  And.left h
+
+theorem closeR_right (a b eps : Real) (h : closeR a b eps) :
+    ∃ (v : Real), addRel a eps v ∧ realLe b v :=
+  And.right h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 对 ε 单调
+-- ─────────────────────────────────────────────────────────────
+
+theorem closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')
+    (h : closeR a b eps) : closeR a b eps' :=
+  And.intro
+    (Exists.elim (closeR_left a b eps h)
+      (fun (u : Real) (hu : addRel b eps u ∧ realLe a u) =>
+        Exists.elim
+          (addRel_exists_of_good b eps' (addRel_good_fst b eps u (And.left hu))
+            (realLe_good_snd eps eps' hle))
+          (fun (u' : Real) (hu' : addRel b eps' u') =>
+            Exists.intro u'
+              (And.intro hu'
+                (realLe_trans a u u' (And.right hu)
+                  (realLe_add_left eps eps' b u u' hle (And.left hu) hu'))))))
+    (Exists.elim (closeR_right a b eps h)
+      (fun (v : Real) (hv : addRel a eps v ∧ realLe b v) =>
+        Exists.elim
+          (addRel_exists_of_good a eps' (addRel_good_fst a eps v (And.left hv))
+            (realLe_good_snd eps eps' hle))
+          (fun (v' : Real) (hv' : addRel a eps' v') =>
+            Exists.intro v'
+              (And.intro hv'
+                (realLe_trans b v v' (And.right hv)
+                  (realLe_add_left eps eps' a v v' hle (And.left hv) hv'))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 Good 点上的自反
+-- ─────────────────────────────────────────────────────────────
+
+theorem closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)
+    (h0 : realLe realZero eps) : closeR a a eps :=
+  And.intro
+    (Exists.elim (addRel_exists_of_good a eps ha he)
+      (fun (u : Real) (hu : addRel a eps u) =>
+        Exists.intro u
+          (And.intro hu
+            (realLe_add_left realZero eps a a u h0
+              (addRel_zero_right_good a ha) hu))))
+    (Exists.elim (addRel_exists_of_good a eps ha he)
+      (fun (v : Real) (hv : addRel a eps v) =>
+        Exists.intro v
+          (And.intro hv
+            (realLe_add_left realZero eps a a v h0
+              (addRel_zero_right_good a ha) hv))))
