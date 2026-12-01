@@ -1,0 +1,71 @@
+-- 单元192 闭区间上的连续性：ContinuousOn
+--
+-- 一点连续到位后，「在 [a, b] 上连续」就是逐点陈述：
+--
+--   RealContinuousOn f a b := ∀ x, Good x → a ≤ x → x ≤ b → RealContinuousAt f x
+--
+-- 区间里的「点」仍要求 Good：杂点上 `realLe` 根本没有内容（`realLe` 的代表元
+-- 定义带 Cauchy 守卫），分析只在真数上做。区间端点用弱序 `realLe` 说，
+-- 于是闭区间自然包含端点（端点本身也可以不是 Good——那样它不进量化）。
+--
+-- 本单元读四件基本事实：常函数与恒等函数在任意闭区间上连续、处处连续
+-- 蕴含区间上连续、以及从「区间上连续」读回内部点的连续。
+--
+-- 边界：区间上的最值/介值要 LUB（M7-B）；导数在后续单元。不新增公理，也不碰
+-- kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealCont
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、常函数与恒等函数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：逐点用点的常函数连续（Good c 前提照抄）。
+-- soko:hint 目标形态：`Good c → RealContinuousOn (fun x => c) a b`。
+-- soko:hint 关键件：realContinuousOn_const。
+theorem u192_const_on (c a b : Real) (hc : Good c) :
+    RealContinuousOn (fun (x : Real) => c) a b :=
+  sorry
+
+-- soko:hint 思路：逐点用恒等函数连续。
+-- soko:hint 目标形态：`RealContinuousOn (fun x => x) a b`。
+-- soko:hint 关键件：realContinuousOn_id。
+theorem u192_id_on (a b : Real) :
+    RealContinuousOn (fun (x : Real) => x) a b :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、处处连续 ⇒ 区间上连续
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：把 `∀ x, RealContinuousAt f x` 在区间里的 `x` 上直接取用。
+-- soko:hint 目标形态：`(∀ x, RealContinuousAt f x) → RealContinuousOn f a b`。
+-- soko:hint 关键件：realContinuousOn_of_pointwise。
+theorem u192_of_pointwise (f : Real → Real) (a b : Real)
+    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、读回内部点
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：定义展开，把区间的三条前提喂进去。
+-- soko:hint 目标形态：`RealContinuousOn f a b → Good x → a ≤ x → x ≤ b → RealContinuousAt f x`。
+-- soko:hint 关键件：realContinuousOn_at。
+theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)
+    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :
+    RealContinuousAt f x :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 区间最值/介值要 LUB（M7-B）；导数在后续单元。
+-- 不新增公理，也不碰 kernel/front。

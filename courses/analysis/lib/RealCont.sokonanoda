@@ -202,3 +202,35 @@ theorem realContinuousAt_comp (f g : Real → Real) (a : Real) (ha : Good a)
                     (closeR_good_fst (g x) (g a) deltaf
                       ((And.right hdg) x hx hc))
                     ((And.right hdg) x hx hc)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 区间上的连续性 ContinuousOn
+-- ─────────────────────────────────────────────────────────────
+
+-- 在闭区间 [a, b] 上逐点连续：每个 Good 点 x（a ≤ x ≤ b）处连续。
+-- 「Good」前提不能省：区间里的杂点上函数值没有内容。
+def RealContinuousOn (f : Real → Real) (a b : Real) : Prop :=
+  ∀ (x : Real), Good x → realLe a x → realLe x b → RealContinuousAt f x
+
+-- 常函数在任意闭区间上连续。
+theorem realContinuousOn_const (c : Real) (hc : Good c) (a b : Real) :
+    RealContinuousOn (fun (x : Real) => c) a b :=
+  fun (x : Real) (_hx : Good x) (_hax : realLe a x) (_hxb : realLe x b) =>
+    realContinuousAt_const c x hc
+
+-- 恒等函数在任意闭区间上连续。
+theorem realContinuousOn_id (a b : Real) :
+    RealContinuousOn (fun (x : Real) => x) a b :=
+  fun (x : Real) (_hx : Good x) (_hax : realLe a x) (_hxb : realLe x b) =>
+    realContinuousAt_id x
+
+-- 处处连续 ⇒ 区间上连续。
+theorem realContinuousOn_of_pointwise (f : Real → Real) (a b : Real)
+    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=
+  fun (x : Real) (_hx : Good x) (_hax : realLe a x) (_hxb : realLe x b) => h x
+
+-- 读回：区间上的连续在内部点就是连续。
+theorem realContinuousOn_at (f : Real → Real) (a b x : Real)
+    (h : RealContinuousOn f a b) (hx : Good x) (hax : realLe a x)
+    (hxb : realLe x b) : RealContinuousAt f x :=
+  h x hx hax hxb

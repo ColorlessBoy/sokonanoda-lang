@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 35
+            "exercises": 39
           },
           "units": [
             {
@@ -1460,6 +1460,12 @@
               "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
               "title_en": "Unit 191 — Continuity on ℝ: Definition, Constants, Identity, and Algebra",
               "unit": 191
+            },
+            {
+              "file": "units/IV.2/unit192-real-cont-on.sokonanoda",
+              "title": "单元192 闭区间上的连续性：ContinuousOn",
+              "title_en": "Unit 192 — Continuity on a Closed Interval: ContinuousOn",
+              "unit": 192
             }
           ]
         }

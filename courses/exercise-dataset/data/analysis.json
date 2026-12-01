@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:02cd228e876083184f69ddc19bdc486e47a8ee9d4617e17d9d55018feb54ab47",
+  "source_fingerprint": "sha256:3683b55902a1e24df45e6c335aab0c9e82f9b8f2cb60a6e33cdf27aabdd2a694",
   "counts": {
-    "units": 191,
-    "units_with_exercises": 191,
-    "exercises": 1135,
-    "hints": 3348,
-    "solutions": 1135,
-    "prompt": 837
+    "units": 192,
+    "units_with_exercises": 192,
+    "exercises": 1139,
+    "hints": 3360,
+    "solutions": 1139,
+    "prompt": 840
   },
   "units": [
     {
@@ -2113,6 +2113,17 @@
       "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
       "exercises": 5,
       "hints": 15
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 192,
+      "title": "单元192 闭区间上的连续性：ContinuousOn",
+      "title_en": "Unit 192 — Continuity on a Closed Interval: ContinuousOn",
+      "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+      "exercises": 4,
+      "hints": 12
     }
   ],
   "exercises": [
@@ -55322,6 +55333,194 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
         "line": 42
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_const_on",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_const_on",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元192 闭区间上的连续性：ContinuousOn",
+      "prompt": "单元192 闭区间上的连续性：ContinuousOn\n\n一点连续到位后，「在 [a, b] 上连续」就是逐点陈述：\n\nRealContinuousOn f a b := ∀ x, Good x → a ≤ x → x ≤ b → RealContinuousAt f x\n\n区间里的「点」仍要求 Good：杂点上 `realLe` 根本没有内容（`realLe` 的代表元 定义带 Cauchy 守卫），分析只在真数上做。区间端点用弱序 `realLe` 说， 于是闭区间自然包含端点（端点本身也可以不是 Good——那样它不进量化）。\n\n本单元读四件基本事实：常函数与恒等函数在任意闭区间上连续、处处连续 蕴含区间上连续、以及从「区间上连续」读回内部点的连续。\n\n边界：区间上的最值/介值要 LUB（M7-B）；导数在后续单元。不新增公理，也不碰 kernel/front。\n\n一、常函数与恒等函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点用点的常函数连续（Good c 前提照抄）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealContinuousOn (fun x => c) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_const_on (c a b : Real) (hc : Good c) :\n    RealContinuousOn (fun (x : Real) => c) a b :=\n  sorry",
+      "solution": "theorem u192_const_on (c a b : Real) (hc : Good c) :\n    RealContinuousOn (fun (x : Real) => c) a b :=\n  realContinuousOn_const c hc a b",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 32
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_id_on",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_id_on",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u192_id_on",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点用恒等函数连续。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousOn (fun x => x) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_id_on (a b : Real) :\n    RealContinuousOn (fun (x : Real) => x) a b :=\n  sorry",
+      "solution": "theorem u192_id_on (a b : Real) :\n    RealContinuousOn (fun (x : Real) => x) a b :=\n  realContinuousOn_id a b",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_of_pointwise",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_of_pointwise",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、处处连续 ⇒ 区间上连续",
+      "prompt": "二、处处连续 ⇒ 区间上连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `∀ x, RealContinuousAt f x` 在区间里的 `x` 上直接取用。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(∀ x, RealContinuousAt f x) → RealContinuousOn f a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_of_pointwise。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_of_pointwise (f : Real → Real) (a b : Real)\n    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=\n  sorry",
+      "solution": "theorem u192_of_pointwise (f : Real → Real) (a b : Real)\n    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=\n  realContinuousOn_of_pointwise f a b h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 25
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_at",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_at",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、读回内部点",
+      "prompt": "三、读回内部点",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "定义展开，把区间的三条前提喂进去。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousOn f a b → Good x → a ≤ x → x ≤ b → RealContinuousAt f x`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_at。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)\n    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :\n    RealContinuousAt f x :=\n  sorry",
+      "solution": "theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)\n    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :\n    RealContinuousAt f x :=\n  realContinuousOn_at f a b x h hx hax hxb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 30
       }
     }
   ]

@@ -814,3 +814,12 @@ theorem demo_lib_realContinuousAt_add (f g : Real → Real) (a : Real)
     (ha : Good a) (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
     RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
   realContinuousAt_add f g a ha hf hg
+
+theorem demo_lib_realContinuousOn_const (c a b : Real) (hc : Good c) :
+    RealContinuousOn (fun (x : Real) => c) a b :=
+  realContinuousOn_const c hc a b
+
+theorem demo_lib_realContinuousOn_at (f : Real → Real) (a b x : Real)
+    (h : RealContinuousOn f a b) (hx : Good x) (hax : realLe a x)
+    (hxb : realLe x b) : RealContinuousAt f x :=
+  realContinuousOn_at f a b x h hx hax hxb
