@@ -53,6 +53,8 @@ import lib.RealHalf
 import lib.RealNegAdd
 import lib.RealLimBasic
 import lib.RealSeq
+import lib.RealOps
+import lib.RealCont
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -799,3 +801,16 @@ theorem demo_lib_realTendsToAt_imp_seqTendsTo (f : Real → Real) (a L : Real)
     (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
     RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
   realTendsToAt_imp_seqTendsTo f a L h x hx hlim
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：连续性与全函数运算
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realContinuousAt_const (c a : Real) (hc : Good c) :
+    RealContinuousAt (fun (x : Real) => c) a :=
+  realContinuousAt_const c a hc
+
+theorem demo_lib_realContinuousAt_add (f g : Real → Real) (a : Real)
+    (ha : Good a) (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
+  realContinuousAt_add f g a ha hf hg

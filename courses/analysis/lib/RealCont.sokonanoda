@@ -1,0 +1,204 @@
+-- 课程库：ℝ 上的函数连续性 RealContinuousAt（M7-A3）
+--
+-- M7-A3 在 **Real 层**做「函数在一点连续」。定义照 ROUTE §9.3，与
+-- `lib/RealLimAt` 的 `RealTendsToAt` **逐字同形**，只差两处：
+--
+--   · **去掉 `x ≠ a`**：连续允许探针取到 `a` 自己；
+--   · **极限值换成 `f a`**：连续就是「极限值 = 函数值」的 ε-δ 写法。
+--
+--   RealContinuousAt f a :=
+--     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
+--       ∀ x, Good x → closeR x a delta → closeR (f x) (f a) eps
+--
+-- 除此之外量词形状、`closeR` 的接近性、`Good` 的分析域前提全部与
+-- `RealTendsToAt` 共用，因此 `lib/RealCloseR` / `lib/RealHalf` /
+-- `lib/RealOps` 的工具可以直接搬过来。
+--
+-- 本模块给出 M7-A3 的第一组事实：
+--   · `RealContinuousAt` —— 定义；
+--   · `realContinuousAt_good_value` —— 连续点的函数值 `f a` 是 Good 的
+--     （`closeR` 只在真数上有内容）；
+--   · `realContinuousAt_const` / `realContinuousAt_id` —— 常函数与恒等函数连续；
+--   · `realContinuousAt_add` —— 两个连续函数之和连续（取半 + `closeR_add`）；
+--   · `realContinuousAt_comp` —— 连续函数的复合连续（ε-δ 的三段接力：
+--     内层的 δ 就是外层的 ε）。
+--
+-- **边界**：不新增公理、不碰 kernel/front，0 `sorry`。`ContinuousOn`（区间上的
+-- 逐点连续）、导数（`HasDerivAt`）与连续性的完整代数（乘、差、商）留后续批次；
+-- 本模块只做「定义 + 值在分析域内 + 常数 / 恒等 / 和 / 复合」。
+--
+-- 加法/复合律额外带 `ha : Good a`，与 `RealTendsToAt` 的配套引理同口径
+-- （后续 `ContinuousOn` 与导数要用到「a 在分析域里」）；两条证明本身不消耗它。
+
+import lib.RealLimAt
+import lib.RealCloseR
+import lib.RealSeq
+import lib.RealLimBasic
+import lib.RealHalf
+import lib.RealOps
+import lib.RealOrderTotal
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealLt
+import lib.RealGoodBasic
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 定义
+-- ─────────────────────────────────────────────────────────────
+
+-- 与 `RealTendsToAt` 的唯一差别：去掉了 `x ≠ a`、把极限值 `L` 换成 `f a`。
+-- `Good x` 仍是必需前提（分析只在真实数上做，见 `lib/RealGoodBasic`）。
+def RealContinuousAt (f : Real → Real) (a : Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → closeR x a delta → closeR (f x) (f a) eps
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 连续点的函数值是 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- 取 `eps := 1`（`realLt_zero_one`），连续性给 `delta > 0` 与逐点性质；
+-- `realTendsToAt_near_point a delta ha` 造出 `a` 邻域里的探针 `x`（Good、异于 a、
+-- 接近 a），逐点性质给 `closeR (f x) (f a) realOne`，`closeR_good_snd`
+-- 读出 `Good (f a)`。
+theorem realContinuousAt_good_value (f : Real → Real) (a : Real)
+    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=
+  Exists.elim (h realOne realLt_zero_one)
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (x : Real), Good x → closeR x a delta →
+            closeR (f x) (f a) realOne) =>
+      Exists.elim (realTendsToAt_near_point a delta ha (And.left hd))
+        (fun (x : Real) (hx : Good x ∧ x ≠ a ∧ closeR x a delta) =>
+          closeR_good_snd (f x) (f a) realOne
+            ((And.right hd) x (And.left hx) (And.right (And.right hx)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 常函数与恒等函数
+-- ─────────────────────────────────────────────────────────────
+
+-- 常函数：δ 取 ε 本身，目标是 `closeR c c eps`，由 `closeR_refl_of_good` 给出
+-- （需要 `Good c`，以及 `0 ≤ eps` 由 `realLt_le` 从 `0 < eps` 来）。
+theorem realContinuousAt_const (c a : Real) (hc : Good c) :
+    RealContinuousAt (fun (x : Real) => c) a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.intro eps
+      (And.intro hpos
+        (fun (x : Real) (_hx : Good x) (_hc : closeR x a eps) =>
+          closeR_refl_of_good c eps hc (realLt_zero_good eps hpos)
+            (realLt_le realZero eps hpos)))
+
+-- 恒等函数：δ 取 ε 本身，目标 `closeR x a eps` 与前提是同一条命题。
+theorem realContinuousAt_id (a : Real) :
+    RealContinuousAt (fun (x : Real) => x) a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.intro eps
+      (And.intro hpos
+        (fun (x : Real) (_hx : Good x) (hc : closeR x a eps) => hc))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 加法
+-- ─────────────────────────────────────────────────────────────
+
+-- 加法引擎：`closeR_add` 把两段接近性拼成 `closeR (f x + g x) (f a + g a) s`，
+-- 其中 `s` 是两条 `eps` 的和；题设 `addRel s s eps` 再加 `addRel_unique`
+-- 把 `s` 认成 `eps`，最后沿等式把 `closeR` 的 ε 搬回 `eps`。
+-- 两个 `realAdd_spec` 需要四个 `Good`，全部由 `closeR_good_fst/snd` 从两条
+-- 接近性里读出来（`closeR` 两端必 Good，见 `lib/RealSeq`）。
+theorem realContinuousAt_add_close (f g : Real → Real) (a x eps s : Real)
+    (hs : addRel s s eps)
+    (h1 : closeR (f x) (f a) s) (h2 : closeR (g x) (g a) s) :
+    closeR (realAdd (f x) (g x)) (realAdd (f a) (g a)) eps :=
+  Exists.elim
+    (closeR_add (f x) (f a) (g x) (g a)
+      (realAdd (f x) (g x)) (realAdd (f a) (g a)) s s
+      (realAdd_spec (f x) (g x)
+        (closeR_good_fst (f x) (f a) s h1)
+        (closeR_good_fst (g x) (g a) s h2))
+      (realAdd_spec (f a) (g a)
+        (closeR_good_snd (f x) (f a) s h1)
+        (closeR_good_snd (g x) (g a) s h2))
+      h1 h2)
+    (fun (t : Real)
+        (ht : addRel s s t ∧
+          closeR (realAdd (f x) (g x)) (realAdd (f a) (g a)) t) =>
+      @Eq.subst.{1} Real
+        (fun (z : Real) =>
+          closeR (realAdd (f x) (g x)) (realAdd (f a) (g a)) z)
+        t eps
+        (addRel_unique s s t eps (And.left ht) hs)
+        (And.right ht))
+
+-- 给定 `eps`：取 `s := eps/2`（`realHalfOf`，`realHalfMul_add_self` 给
+-- `s + s = eps`）。两个连续函数各自在 `s` 处给 δ；由序全性分两支取较小的 δ，
+-- 再用 `closeR_mono` 把接近性放大到另一个 δ。两支都归到加法引擎上。
+theorem realContinuousAt_add (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim
+      (hf (realHalfOf eps hpos) (realLt_zero_mul_half eps hpos))
+      (fun (deltaf : Real)
+          (hdf : realLt realZero deltaf ∧
+            ∀ (x : Real), Good x → closeR x a deltaf →
+              closeR (f x) (f a) (realHalfOf eps hpos)) =>
+        Exists.elim
+          (hg (realHalfOf eps hpos) (realLt_zero_mul_half eps hpos))
+          (fun (deltag : Real)
+              (hdg : realLt realZero deltag ∧
+                ∀ (x : Real), Good x → closeR x a deltag →
+                  closeR (g x) (g a) (realHalfOf eps hpos)) =>
+            Or.elim
+              (fun (hle : realLe deltaf deltag) =>
+                Exists.intro deltaf
+                  (And.intro (And.left hdf)
+                    (fun (x : Real) (hx : Good x) (hc : closeR x a deltaf) =>
+                      realContinuousAt_add_close f g a x eps
+                        (realHalfOf eps hpos) (realHalfMul_add_self eps hpos)
+                        ((And.right hdf) x hx hc)
+                        ((And.right hdg) x hx
+                          (closeR_mono x a deltaf deltag hle hc)))))
+              (fun (hle : realLe deltag deltaf) =>
+                Exists.intro deltag
+                  (And.intro (And.left hdg)
+                    (fun (x : Real) (hx : Good x) (hc : closeR x a deltag) =>
+                      realContinuousAt_add_close f g a x eps
+                        (realHalfOf eps hpos) (realHalfMul_add_self eps hpos)
+                        ((And.right hdf) x hx
+                          (closeR_mono x a deltag deltaf hle hc))
+                        ((And.right hdg) x hx hc))))
+              (realLe_total_of_good deltaf deltag
+                (realLt_zero_good deltaf (And.left hdf))
+                (realLt_zero_good deltag (And.left hdg)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 复合
+-- ─────────────────────────────────────────────────────────────
+
+-- 外层 `f` 在 `g a` 处连续、内层 `g` 在 `a` 处连续。给定 `eps > 0`，
+-- 外层在 `eps` 处给 `deltaf`（逐点性质 `Pf`）；把 `deltaf` 当 ε 喂给内层，
+-- 内层在 `a` 处给 `deltag`（逐点性质 `Pg`）。取 `delta := deltag`：
+-- 对 `x`，`Pg` 给 `closeR (g x) (g a) deltaf`，`Pf` 需要 `Good (g x)`，
+-- 由 `closeR_good_fst` 从同一条接近性读出。于是 `closeR (f (g x)) (f (g a)) eps`。
+theorem realContinuousAt_comp (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => f (g x)) a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim (hf eps hpos)
+      (fun (deltaf : Real)
+          (hdf : realLt realZero deltaf ∧
+            ∀ (y : Real), Good y → closeR y (g a) deltaf →
+              closeR (f y) (f (g a)) eps) =>
+        Exists.elim (hg deltaf (And.left hdf))
+          (fun (deltag : Real)
+              (hdg : realLt realZero deltag ∧
+                ∀ (x : Real), Good x → closeR x a deltag →
+                  closeR (g x) (g a) deltaf) =>
+            Exists.intro deltag
+              (And.intro (And.left hdg)
+                (fun (x : Real) (hx : Good x) (hc : closeR x a deltag) =>
+                  (And.right hdf) (g x)
+                    (closeR_good_fst (g x) (g a) deltaf
+                      ((And.right hdg) x hx hc))
+                    ((And.right hdg) x hx hc)))))

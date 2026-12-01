@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 30
+            "exercises": 35
           },
           "units": [
             {
@@ -1454,6 +1454,12 @@
               "title": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
               "title_en": "Unit 190 — A Lightweight Sequence Criterion: Function Limits Imply Sequence Limits",
               "unit": 190
+            },
+            {
+              "file": "units/IV.2/unit191-real-cont.sokonanoda",
+              "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+              "title_en": "Unit 191 — Continuity on ℝ: Definition, Constants, Identity, and Algebra",
+              "unit": 191
             }
           ]
         }

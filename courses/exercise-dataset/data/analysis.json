@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:0ac278d72fe7f505fcfbc5ff30e91b1d5a8dc90bc8e3730935d5e56cea53c682",
+  "source_fingerprint": "sha256:02cd228e876083184f69ddc19bdc486e47a8ee9d4617e17d9d55018feb54ab47",
   "counts": {
-    "units": 190,
-    "units_with_exercises": 190,
-    "exercises": 1130,
-    "hints": 3333,
-    "solutions": 1130,
-    "prompt": 833
+    "units": 191,
+    "units_with_exercises": 191,
+    "exercises": 1135,
+    "hints": 3348,
+    "solutions": 1135,
+    "prompt": 837
   },
   "units": [
     {
@@ -2102,6 +2102,17 @@
       "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
       "exercises": 4,
       "hints": 12
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 191,
+      "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "title_en": "Unit 191 — Continuity on ℝ: Definition, Constants, Identity, and Algebra",
+      "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+      "exercises": 5,
+      "hints": 15
     }
   ],
   "exercises": [
@@ -55046,6 +55057,271 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit190-real-seq-solution.sokonanoda",
         "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_good_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_good_value",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "prompt": "单元191 ℝ 上的连续性：定义、常数、恒等与代数\n\n与函数极限同形，但**去掉 `x ≠ a`**、把极限值换成函数值：\n\nRealContinuousAt f a := ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧ ∀ x, Good x → closeR x a delta → closeR (f x) (f a) eps\n\n本单元先证一条把「连续」接回「Good」的推论：在 Good 点连续的函数，函数值 一定是 Good 的（连续对任意正 ε 给接近性，接近性的右端由 Cauchy 守卫逼成 代表元）。然后读四件基本事实：常函数连续、恒等连续、连续函数之和连续 （和用 `lib/RealOps` 的全函数加法 `realAdd`，因为 `f x` 在杂点上没有 保证），以及在 Good 点处的**复合**连续。\n\n和的证明与「取两次半」同款：两条连续性各在 `ε/2` 上取 δ，再取较小的 δ； 复合则直接把两个 ε-δ 条件接起来。\n\n边界：`ContinuousOn` 与导数在后续单元；不新增公理，也不碰 kernel/front。\n\n一、连续点的函数值必 Good",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `eps := 1`；由连续取 δ，再由「a 附近有 Good 点」取近点 `x`；`closeR (f x) (f a) 1` 的右端由 `closeR_good_snd` 逼成 Good。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousAt f a → Good a → Good (f a)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_good_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_good_value (f : Real → Real) (a : Real)\n    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=\n  sorry",
+      "solution": "theorem u191_good_value (f : Real → Real) (a : Real)\n    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=\n  realContinuousAt_good_value f a h ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数与恒等函数",
+      "prompt": "二、常函数与恒等函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；`closeR c c eps` 由自反律（Good c、Good eps、`0 ≤ eps`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealContinuousAt (fun x => c) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_const (c a : Real) (hc : Good c) :\n    RealContinuousAt (fun (x : Real) => c) a :=\n  sorry",
+      "solution": "theorem u191_const (c a : Real) (hc : Good c) :\n    RealContinuousAt (fun (x : Real) => c) a :=\n  realContinuousAt_const c a hc",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 52
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u191_id",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；假设与目标同一项。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousAt (fun x => x) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_id (a : Real) :\n    RealContinuousAt (fun (x : Real) => x) a :=\n  sorry",
+      "solution": "theorem u191_id (a : Real) :\n    RealContinuousAt (fun (x : Real) => x) a :=\n  realContinuousAt_id a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 31
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_add",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_add",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、和连续",
+      "prompt": "三、和连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "各在 ε/2 上取 δ（`realHalf` 引擎），取较小的 δ；`closeR_add` 把两条接近性相加，再用 `addRel_unique` 把 `ε/2 + ε/2` 认成 ε。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealContinuousAt f a → RealContinuousAt g a → RealContinuousAt (fun x => realAdd (f x) (g x)) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=\n  sorry",
+      "solution": "theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=\n  realContinuousAt_add f g a ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_comp",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_comp",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "四、复合连续",
+      "prompt": "四、复合连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "ε-δ 两条直接接起来：`g` 在 `a` 连续给 δg，`f` 在 `g a` 连续给 δf；`x` 落在 δg 内后 `g x` 落在 δf 内，套 `f` 的连续性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealContinuousAt f (g a) → RealContinuousAt g a → RealContinuousAt (fun x => f (g x)) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_comp。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => f (g x)) a :=\n  sorry",
+      "solution": "theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => f (g x)) a :=\n  realContinuousAt_comp f g a ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 82
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 42
       }
     }
   ]

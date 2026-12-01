@@ -1,0 +1,92 @@
+-- 单元191 ℝ 上的连续性：定义、常数、恒等与代数
+--
+-- 与函数极限同形，但**去掉 `x ≠ a`**、把极限值换成函数值：
+--
+--   RealContinuousAt f a :=
+--     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
+--       ∀ x, Good x → closeR x a delta → closeR (f x) (f a) eps
+--
+-- 本单元先证一条把「连续」接回「Good」的推论：在 Good 点连续的函数，函数值
+-- 一定是 Good 的（连续对任意正 ε 给接近性，接近性的右端由 Cauchy 守卫逼成
+-- 代表元）。然后读四件基本事实：常函数连续、恒等连续、连续函数之和连续
+-- （和用 `lib/RealOps` 的全函数加法 `realAdd`，因为 `f x` 在杂点上没有
+-- 保证），以及在 Good 点处的**复合**连续。
+--
+-- 和的证明与「取两次半」同款：两条连续性各在 `ε/2` 上取 δ，再取较小的 δ；
+-- 复合则直接把两个 ε-δ 条件接起来。
+--
+-- 边界：`ContinuousOn` 与导数在后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealSeq
+import lib.RealHalf
+import lib.RealOps
+import lib.RealCont
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、连续点的函数值必 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：取 `eps := 1`；由连续取 δ，再由「a 附近有 Good 点」取近点 `x`；`closeR (f x) (f a) 1` 的右端由 `closeR_good_snd` 逼成 Good。
+-- soko:hint 目标形态：`RealContinuousAt f a → Good a → Good (f a)`。
+-- soko:hint 关键件：realContinuousAt_good_value。
+theorem u191_good_value (f : Real → Real) (a : Real)
+    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、常函数与恒等函数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：δ 取 eps；`closeR c c eps` 由自反律（Good c、Good eps、`0 ≤ eps`）。
+-- soko:hint 目标形态：`Good c → RealContinuousAt (fun x => c) a`。
+-- soko:hint 关键件：realContinuousAt_const。
+theorem u191_const (c a : Real) (hc : Good c) :
+    RealContinuousAt (fun (x : Real) => c) a :=
+  sorry
+
+-- soko:hint 思路：δ 取 eps；假设与目标同一项。
+-- soko:hint 目标形态：`RealContinuousAt (fun x => x) a`。
+-- soko:hint 关键件：realContinuousAt_id。
+theorem u191_id (a : Real) :
+    RealContinuousAt (fun (x : Real) => x) a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、和连续
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：各在 ε/2 上取 δ（`realHalf` 引擎），取较小的 δ；`closeR_add` 把两条接近性相加，再用 `addRel_unique` 把 `ε/2 + ε/2` 认成 ε。
+-- soko:hint 目标形态：`Good a → RealContinuousAt f a → RealContinuousAt g a → RealContinuousAt (fun x => realAdd (f x) (g x)) a`。
+-- soko:hint 关键件：realContinuousAt_add。
+theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、复合连续
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：ε-δ 两条直接接起来：`g` 在 `a` 连续给 δg，`f` 在 `g a` 连续给 δf；`x` 落在 δg 内后 `g x` 落在 δf 内，套 `f` 的连续性。
+-- soko:hint 目标形态：`Good a → RealContinuousAt f (g a) → RealContinuousAt g a → RealContinuousAt (fun x => f (g x)) a`。
+-- soko:hint 关键件：realContinuousAt_comp。
+theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => f (g x)) a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 连续性只对 Good 点陈述；杂点上函数值没有内容。
+-- 不新增公理，也不碰 kernel/front。

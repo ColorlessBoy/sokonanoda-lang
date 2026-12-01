@@ -6,7 +6,7 @@
 `closeR` 的对称/单调/自反，`Good` 上 `Exists.choose` 局部全化
 `realMulTotal`/`realSubTotal`/`realAbsTotal` + 绝对值序律）。引擎 `lib.RealOrderTotal` /
 `RealLeAdd` / `RealCloseR` / `RealTotal` / `RealLimAt`（`RealAddLaws` 的 `close_of_ratRel` 与 `Limit` 去重）；
-A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` 局部性、唯一性（取两次半）、轻量序列判据（单向；反向归 M7-B1）。
+A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` 局部性、唯一性（取两次半）、轻量序列判据（单向）；M7-A3 开工：191 连续性（常数/恒等/和/复合）。
 判据：逐单元 `grade` 0 open/0 rejected、`check.py --json` 0 判负、`notation-lint` rc=0、
 `exercise-dataset` clean；CI 复跑。剩余：极限唯一性/序列判据（A2）、连续/导数（A3）；
 不新增公理、不碰 kernel/front。
@@ -14,7 +14,7 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 ## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性
-（`integral_continuous`）；175→177 单元（III.9 的 176/177）。判据：`--only` 0 判负、notation rc=0、dataset clean；Rolle/MVT 仍是 `ratRep` 层边界，走 M7。
+（`integral_continuous`）；175→177 单元。判据：`--only` 0 判负、notation rc=0；Rolle/MVT 走 M7。
 
 ## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
 
