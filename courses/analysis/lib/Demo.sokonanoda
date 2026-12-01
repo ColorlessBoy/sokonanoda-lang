@@ -60,6 +60,7 @@ import lib.RealAbs
 import lib.RealArch
 import lib.RealLimAlg
 import lib.RealDerivAlg
+import lib.RealFermat
 import lib.RealMulAssoc
 import lib.RealSign
 import lib.LimitClass
@@ -903,3 +904,15 @@ theorem demo_lib_realHasDerivAt_mul (f g : Real → Real) (a L M : Real) (ha : G
     RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
       (realAdd (realMul L (g a)) (realMul (f a) M)) :=
   realHasDerivAt_mul f g a L M ha hf hg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：费马定理
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realFermat_max (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=
+  realFermat_max f c L hf hmax
+
+theorem demo_lib_realFermat_min (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=
+  realFermat_min f c L hf hmin

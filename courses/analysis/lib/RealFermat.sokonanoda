@@ -1,0 +1,707 @@
+-- 课程库：费马定理的实数层版本（M7-A3）
+--
+-- 费马定理（M7-A3 的最后一块）：可导函数在局部极大 / 极小点处导数为零。
+-- 这是「导数与单调性」之间的第一座桥，也是 M7-B3 的 Rolle 定理与中值定理
+-- 的入口；本模块只交付**实数层**的版本，Rolle / MVT 留给 M7-B3。
+--
+-- 两个定义（与 `lib/RealSlope` 的 `RealIsSlope` / `RealHasDerivAt` 同口径）：
+--   · `RealIsLocalMax f c` —— `f` 在 `c` 的某个正半径 `delta` 邻域里不超过 `f c`；
+--   · `RealIsLocalMin f c` —— 对偶。
+-- 两条都显式要求 `Good c`：商 `Real` 带杂点（`lib/RealGoodBasic`），分析只在
+-- 真数上做；邻域用 `lib/RealCloseR` 的 `closeR`（ε 也是 `Real`），「不超过」
+-- 用弱序 `realLe` —— 极值点处的导数只需要弱序。
+--
+-- 主定理：
+--   · `realFermat_max` —— 局部极大 ⇒ 导数 `L = 0`；
+--   · `realFermat_min` —— 局部极小 ⇒ 导数 `L = 0`。
+--
+-- 证明思路（左右两侧的斜率符号 + 极限保号）：
+--   导数 `L` 是斜率函数 `q` 在 `c` 处的极限（`RealHasDerivAt`）。设 `c` 是
+--   局部极大点：
+--     · 在 `c` 的**右**邻域里 `f x ≤ f c`，于是
+--       `q x · (x − c) = f x − f c ≤ 0` 且 `x − c > 0`，给出 `q x ≤ 0`；
+--     · 在 `c` 的**左**邻域里同理，`x − c < 0` 把不等号翻向，给出 `q x ≥ 0`。
+--   极限 `L` 必须被两侧夹住：
+--     · 若 `L > 0`，取 `s := L/2`，`L` 的 ε-δ 定义在 `c` 的右邻域给
+--       `|q x − L| ≤ s`，于是 `q x ≥ L − s = s > 0`，与右侧的 `q x ≤ 0` 矛盾；
+--     · 若 `L < 0`，对称地取 `s := (−L)/2`，在 `c` 的左邻域得 `q x ≤ L + s = −s < 0`，
+--       与左侧的 `q x ≥ 0` 矛盾。
+--   两侧合起来 `L = 0`（`realLe_antisymm`）。`realFermat_min` 通过
+--   `g := fun x => −(f x)` 化归到 `realFermat_max`（导数变成 `−L`，
+--   `−L = 0 ⇒ L = 0`）。
+--
+-- 为什么不能更短：商 `Real` 的运算 `realAdd` / `realSub` / `realMul` 是
+-- `lib.RealOps` 用 `Exists.choose` 造的全函数（杂点上任意取值），代数的
+-- 恒等式都要带着 `Good` 前提、用 `addRel_unique` / `mulRel_unique` 逐条认定；
+-- 「取左邻域的显式点 `c + (−t)`」还要把 `(c + (−t)) + t = c` 这类结合律
+-- 形状自己算出来（见「邻域里的显式点」一节）。
+--
+-- 辅助引理（按用途分组）：
+--   · `realLe_realSub_zero_of_le` —— `a ≤ b ⇒ a − b ≤ 0`；
+--   · `realLe_of_add_right_le` —— 加法右消去（不等式版：`a + c ≤ b + c ⇒ a ≤ b`）；
+--   · `realPos_min_exists` —— 两个正数里总能取到较小的那个（正 δ 取小用）；
+--   · `realAdd_neg_of_half` —— `s + s = −L ⇒ L + s = −s`（左邻域的夹逼算出来的
+--     关键一步）；
+--   · `realAdd_add_neg_left` / `realSub_realAdd_right` / `realSub_realAdd_neg_right` /
+--     `realSub_neg_neg` —— 全函数加法 / 减法在「加一个数 / 加它的取负 / 取负过减法」
+--     上的等式；
+--   · `realLt_realAdd_pos` / `realLt_realAdd_neg` / `realAdd_pos_ne_self` /
+--     `realAdd_neg_ne_self` —— 显式邻点确实异于 `c` 且落在哪一侧；
+--   · `closeR_add_pos_right` / `closeR_add_neg_right` —— 显式右邻点 `c + t` 与
+--     显式左邻点 `c + (−t)` 满足 `closeR · c t`；
+--   · `realSlope_pos_lower` / `realSlope_neg_upper` —— 接近性给斜率函数的
+--     单侧界（右侧 `q x ≥ s`，左侧 `q x ≤ −s`）；
+--   · `realMul_le_zero_of_mulRel` / `realSlope_mul_pos_absurd` /
+--     `realSlope_mul_neg_absurd` —— 乘法关系与符号的矛盾（两侧共用）；
+--   · `realHasDerivAt_neg_image` / `realIsLocalMax_neg_of_localMin` ——
+--     取负把局部极小化成局部极大（`realFermat_min` 的化归）。
+--
+-- 边界：不新增公理（只用已批准的 `lib.Choice` 的 `Exists.choose` 与 prelude
+-- 的 `Classical.em`，且都经既有模块间接使用）；不碰 kernel/front，0 `sorry`；
+-- Rolle 定理 / 中值定理在 M7-B3，不在本模块。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealEq
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealAddLaws
+import lib.RealAddAssoc
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealSubRel
+import lib.RealTotal
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOps
+import lib.RealLt
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealLimAlg
+import lib.RealSeq
+import lib.RealSign
+import lib.RealSlope
+import lib.RealPos
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 局部极大 / 极小的定义
+-- ─────────────────────────────────────────────────────────────
+
+-- 局部极大：`c` 是 Good 的，且存在正半径 `delta`，`delta`-邻域里的 Good 点
+-- 都被 `f` 送得不超过 `f c`。邻域只要求 `closeR`（不要求 `x ≠ c`：极值点本身
+-- 当然满足），「不超过」用弱序 `realLe`。
+def RealIsLocalMax (f : Real → Real) (c : Real) : Prop :=
+  Good c ∧
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → closeR x c delta → realLe (f x) (f c)
+
+-- 局部极小：对偶。
+def RealIsLocalMin (f : Real → Real) (c : Real) : Prop :=
+  Good c ∧
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → closeR x c delta → realLe (f c) (f x)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 序的小工具
+-- ─────────────────────────────────────────────────────────────
+
+-- `a ≤ b ⇒ a − b ≤ 0`。把 `a ≤ b` 右加 `−b`（`realLe_add_right`）：
+-- 左端 `a + (−b)` 就是 `a − b`（`realSub_spec`），右端 `b + (−b)` 是零
+-- （`addRel_neg_right`）。
+theorem realLe_realSub_zero_of_le (a b : Real) (ha : Good a) (hb : Good b)
+    (h : realLe a b) : realLe (realSub a b) realZero :=
+  realLe_add_right a b (Real.neg b) (realSub a b) realZero h
+    (realSub_spec a b ha hb) (addRel_neg_right b hb)
+
+-- 加法右消去（不等式版）：`a + c = d`、`b + c = e`、`d ≤ e` ⇒ `a ≤ b`。
+-- 由序全性对 `a`、`b` 二分：`a ≤ b` 直接收口；`b ≤ a` 时右加同余给出
+-- `e ≤ d`，与 `d ≤ e` 反对称得 `d = e`，再沿它把 `b + c = e` 搬成
+-- `b + c = d`，与 `a + c = d` 交给等式版右消去（`addRel_right_cancel`）得
+-- `a = b`。
+theorem realLe_of_add_right_le (a b c d e : Real)
+    (hac : addRel a c d) (hbc : addRel b c e) (h : realLe d e) :
+    realLe a b :=
+  Or.elim
+    (fun (hab : realLe a b) => hab)
+    (fun (hba : realLe b a) =>
+      (fun (hde : d = e) =>
+        @Eq.subst.{1} Real (fun (z : Real) => realLe z b) b a
+          (Eq.symm
+            (addRel_right_cancel a b c d hac
+              (@Eq.subst.{1} Real (fun (z : Real) => addRel b c z) e d
+                (Eq.symm hde) hbc)))
+          (realLe_refl_of_good b (addRel_good_fst b c e hbc)))
+      (realLe_antisymm d e h
+        (realLe_add_right b a c e d hba hbc hac)))
+    (realLe_total_of_good a b
+      (addRel_good_fst a c d hac) (addRel_good_fst b c e hbc))
+
+-- 两个正数里总能取到较小的那个：见证就是其中一个，哪一支由序全性分。
+theorem realPos_min_exists (a b : Real) (ha : realLt realZero a)
+    (hb : realLt realZero b) :
+    ∃ (t : Real), realLt realZero t ∧ realLe t a ∧ realLe t b :=
+  Or.elim
+    (fun (hab : realLe a b) =>
+      Exists.intro a
+        (And.intro ha
+          (And.intro (realLe_refl_of_good a (realLt_zero_good a ha)) hab)))
+    (fun (hba : realLe b a) =>
+      Exists.intro b
+        (And.intro hb
+          (And.intro hba (realLe_refl_of_good b (realLt_zero_good b hb)))))
+    (realLe_total_of_good a b (realLt_zero_good a ha) (realLt_zero_good b hb))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 全函数运算的整理
+-- ─────────────────────────────────────────────────────────────
+
+-- `s + s = −L ⇒ L + s = −s`。左邻域的夹逼要用它：`q x ≤ L + s = −s < 0`。
+-- 由 `addRel_assoc` 在 `s + s = −L` 与 `(−L) + L = 0` 上得中间输出 `u`
+-- （`s + L = u`）且 `s + u = 0`；`u = L + s` 由交换 + `addRel_unique` 认，
+-- 再把 `s + u = 0` 交换成 `u + s = 0`，与 `(−s) + s = 0` 交给等式右消去。
+theorem realAdd_neg_of_half (L s : Real) (hL : Good L)
+    (hss : addRel s s (Real.neg L)) : realAdd L s = Real.neg s :=
+  Exists.elim
+    (addRel_assoc s s L (Real.neg L) realZero hss (addRel_neg_left L hL))
+    (fun (u : Real) (hu : addRel s L u ∧ addRel s u realZero) =>
+      (fun (hu_eq : u = realAdd L s) =>
+        Eq.trans (Eq.symm hu_eq)
+          (addRel_right_cancel u (Real.neg s) s realZero
+            (addRel_comm s u realZero (And.right hu))
+            (addRel_neg_left s (addRel_good_fst s s (Real.neg L) hss))))
+      (addRel_unique s L u (realAdd L s) (And.left hu)
+        (addRel_comm L s (realAdd L s)
+          (realAdd_spec L s hL (addRel_good_fst s s (Real.neg L) hss)))))
+
+-- `(c + (−t)) + t = c`：左邻点加回 `t` 回到 `c`。`addRel_assoc` 在
+-- `c + (−t) = c + (−t)` 与 `(c + (−t)) + t = u` 上给出中间输出 `w`
+-- （`(−t) + t = w`，由 `addRel_neg_left` 唯一地是零）；于是 `c + 0 = u`，
+-- 与 `c + 0 = c`（`realAdd_zero_right`）交给 `addRel_unique`。
+theorem realAdd_add_neg_left (c t : Real) (hc : Good c) (ht : Good t) :
+    realAdd (realAdd c (Real.neg t)) t = c :=
+  Exists.elim
+    (addRel_assoc c (Real.neg t) t (realAdd c (Real.neg t))
+      (realAdd (realAdd c (Real.neg t)) t)
+      (realAdd_spec c (Real.neg t) hc (good_neg t ht))
+      (realAdd_spec (realAdd c (Real.neg t)) t
+        (realAdd_good c (Real.neg t) hc (good_neg t ht)) ht))
+    (fun (u : Real)
+        (hu : addRel (Real.neg t) t u ∧
+          addRel c u (realAdd (realAdd c (Real.neg t)) t)) =>
+      Eq.trans
+        (addRel_unique c realZero (realAdd (realAdd c (Real.neg t)) t)
+          (realAdd c realZero)
+          (@Eq.subst.{1} Real
+            (fun (w : Real) =>
+              addRel c w (realAdd (realAdd c (Real.neg t)) t))
+            u realZero
+            (addRel_unique (Real.neg t) t u realZero (And.left hu)
+              (addRel_neg_left t ht))
+            (And.right hu))
+          (realAdd_spec c realZero hc good_zero))
+        (realAdd_zero_right c hc))
+
+-- `(c + t) − c = t`。`t + c = c + t`（交换）与 `(c + t) − c` 加回 `c` 都是
+-- `c + t` 的输出（`subRel_add`），等式右消去（`addRel_right_cancel`）收成
+-- `t = (c + t) − c`。
+theorem realSub_realAdd_right (c t : Real) (hc : Good c) (ht : Good t) :
+    realSub (realAdd c t) c = t :=
+  Eq.symm
+    (addRel_right_cancel t (realSub (realAdd c t) c) c (realAdd c t)
+      (addRel_comm c t (realAdd c t) (realAdd_spec c t hc ht))
+      (addRel_comm c (realSub (realAdd c t) c) (realAdd c t)
+        (subRel_add (realAdd c t) c (realSub (realAdd c t) c)
+          (realSub_spec (realAdd c t) c (realAdd_good c t hc ht) hc))))
+
+-- `(c + (−t)) − c = −t`：同款，只是第一个加数换成取负。
+theorem realSub_realAdd_neg_right (c t : Real) (hc : Good c) (ht : Good t) :
+    realSub (realAdd c (Real.neg t)) c = Real.neg t :=
+  Eq.symm
+    (addRel_right_cancel (Real.neg t)
+      (realSub (realAdd c (Real.neg t)) c) c (realAdd c (Real.neg t))
+      (addRel_comm c (Real.neg t) (realAdd c (Real.neg t))
+        (realAdd_spec c (Real.neg t) hc (good_neg t ht)))
+      (addRel_comm c (realSub (realAdd c (Real.neg t)) c)
+        (realAdd c (Real.neg t))
+        (subRel_add (realAdd c (Real.neg t)) c
+          (realSub (realAdd c (Real.neg t)) c)
+          (realSub_spec (realAdd c (Real.neg t)) c
+            (realAdd_good c (Real.neg t) hc (good_neg t ht)) hc))))
+
+-- `(−a) − (−b) = b − a`：两边都是 `(−a) + b` 的输出（左端先沿
+-- `realNeg_neg b` 把 `−(−b)` 认回 `b`，右端交换一次），`addRel_unique` 收口。
+theorem realSub_neg_neg (a b : Real) (ha : Good a) (hb : Good b) :
+    realSub (Real.neg a) (Real.neg b) = realSub b a :=
+  addRel_unique (Real.neg a) b
+    (realSub (Real.neg a) (Real.neg b)) (realSub b a)
+    (@Eq.subst.{1} Real
+      (fun (w : Real) => addRel (Real.neg a) w (realSub (Real.neg a) (Real.neg b)))
+      (Real.neg (Real.neg b)) b (realNeg_neg b)
+      (realSub_spec (Real.neg a) (Real.neg b) (good_neg a ha) (good_neg b hb)))
+    (addRel_comm b (Real.neg a) (realSub b a) (realSub_spec b a hb ha))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 邻域里的显式点
+-- ─────────────────────────────────────────────────────────────
+
+-- `c + t` 在 `c` 的右侧且异于 `c`（`t > 0` ⇒ `c < c + t`）。
+theorem realLt_realAdd_pos (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    realLt c (realAdd c t) :=
+  realLt_add_of_pos c t (realAdd c t) ht
+    (realAdd_spec c t hc (realLt_zero_good t ht))
+
+-- `c + (−t)` 在 `c` 的左侧（加 `t > 0` 回到 `c`，`realLt_add_of_pos` 给
+-- `c + (−t) < c`；「加回 `c`」用 `realAdd_add_neg_left` 的等式）。
+theorem realLt_realAdd_neg (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    realLt (realAdd c (Real.neg t)) c :=
+  realLt_add_of_pos (realAdd c (Real.neg t)) t c ht
+    (@Eq.subst.{1} Real
+      (fun (z : Real) => addRel (realAdd c (Real.neg t)) t z)
+      (realAdd (realAdd c (Real.neg t)) t) c
+      (realAdd_add_neg_left c t hc (realLt_zero_good t ht))
+      (realAdd_spec (realAdd c (Real.neg t)) t
+        (realAdd_good c (Real.neg t) hc (good_neg t (realLt_zero_good t ht)))
+        (realLt_zero_good t ht)))
+
+-- 显式邻点异于 `c`：若相等，严格序搬到 `c < c`，撞不自反。
+theorem realAdd_pos_ne_self (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    realAdd c t ≠ c :=
+  fun (heq : realAdd c t = c) =>
+    realLt_irrefl c
+      (realLt_congr_snd c (realAdd c t) c heq (realLt_realAdd_pos c t hc ht))
+
+theorem realAdd_neg_ne_self (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    realAdd c (Real.neg t) ≠ c :=
+  fun (heq : realAdd c (Real.neg t) = c) =>
+    realLt_irrefl c
+      (realLt_congr_fst (realAdd c (Real.neg t)) c c heq
+        (realLt_realAdd_neg c t hc ht))
+
+-- 显式右邻点满足 `closeR (c + t) c t`：左合取见证取 `c + t` 自己（`c + t ≤ c + t`），
+-- 右合取见证取 `(c + t) + t`，两条严格序 `c < c + t < (c + t) + t` 串成弱序。
+theorem closeR_add_pos_right (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    closeR (realAdd c t) c t :=
+  And.intro
+    (Exists.intro (realAdd c t)
+      (And.intro (realAdd_spec c t hc (realLt_zero_good t ht))
+        (realLe_refl_of_good (realAdd c t)
+          (realAdd_good c t hc (realLt_zero_good t ht)))))
+    (Exists.intro (realAdd (realAdd c t) t)
+      (And.intro
+        (realAdd_spec (realAdd c t) t
+          (realAdd_good c t hc (realLt_zero_good t ht)) (realLt_zero_good t ht))
+        (realLe_trans c (realAdd c t) (realAdd (realAdd c t) t)
+          (realLt_le c (realAdd c t) (realLt_realAdd_pos c t hc ht))
+          (realLt_le (realAdd c t) (realAdd (realAdd c t) t)
+            (realLt_realAdd_pos (realAdd c t) t
+              (realAdd_good c t hc (realLt_zero_good t ht)) ht)))))
+
+-- 显式左邻点满足 `closeR (c + (−t)) c t`：
+--   · 左合取见证取 `c + t`：`(c + (−t)) ≤ (c + t)` 由左加同余
+--     （`−t ≤ t`：`−t < 0 < t`）；
+--   · 右合取见证取 `(c + (−t)) + t`，它等于 `c`（`realAdd_add_neg_left`）。
+theorem closeR_add_neg_right (c t : Real) (hc : Good c) (ht : realLt realZero t) :
+    closeR (realAdd c (Real.neg t)) c t :=
+  And.intro
+    (Exists.intro (realAdd c t)
+      (And.intro (realAdd_spec c t hc (realLt_zero_good t ht))
+        (realLe_add_left (Real.neg t) t c (realAdd c (Real.neg t))
+          (realAdd c t)
+          (realLe_trans (Real.neg t) realZero t
+            (realLt_le (Real.neg t) realZero (realLt_zero_neg t ht))
+            (realLt_le realZero t ht))
+          (realAdd_spec c (Real.neg t) hc (good_neg t (realLt_zero_good t ht)))
+          (realAdd_spec c t hc (realLt_zero_good t ht)))))
+    (Exists.intro (realAdd (realAdd c (Real.neg t)) t)
+      (And.intro
+        (realAdd_spec (realAdd c (Real.neg t)) t
+          (realAdd_good c (Real.neg t) hc (good_neg t (realLt_zero_good t ht)))
+          (realLt_zero_good t ht))
+        (realLe_congr_snd c c (realAdd (realAdd c (Real.neg t)) t)
+          (Eq.symm (realAdd_add_neg_left c t hc (realLt_zero_good t ht)))
+          (realLe_refl_of_good c hc))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 接近性给斜率函数的单侧界
+-- ─────────────────────────────────────────────────────────────
+
+-- 若 `s + s = L`、`closeR (q x) L s`，则 `q x ≥ s`（取极限值的下方）：
+-- `closeR` 的右合取（`closeR_right`）给 `L ≤ (q x) + s`；把 `L` 认成
+-- `s + s`，于是 `s + s ≤ (q x) + s`，加法右消去（`realLe_of_add_right_le`）
+-- 得 `s ≤ q x`。
+theorem realSlope_pos_lower (q : Real → Real) (x L s : Real)
+    (hs : Good s) (hq : Good (q x)) (hss : addRel s s L)
+    (hclose : closeR (q x) L s) : realLe s (q x) :=
+  Exists.elim (closeR_right (q x) L s hclose)
+    (fun (v : Real) (hv : addRel (q x) s v ∧ realLe L v) =>
+      realLe_of_add_right_le s (q x) s (realAdd s s) (realAdd (q x) s)
+        (realAdd_spec s s hs hs)
+        (realAdd_spec (q x) s hq hs)
+        (realLe_congr_fst L (realAdd s s) (realAdd (q x) s)
+          (Eq.symm (addRel_unique s s (realAdd s s) L (realAdd_spec s s hs hs) hss))
+          (realLe_congr_snd L v (realAdd (q x) s)
+            (addRel_unique (q x) s v (realAdd (q x) s) (And.left hv)
+              (realAdd_spec (q x) s hq hs))
+            (And.right hv))))
+
+-- 若 `s + s = −L`（即 `L = −2s`）、`closeR (q x) L s`，则 `q x ≤ −s`
+-- （取极限值的上方）：`closeR` 的左合取（`closeR_left`）给 `q x ≤ L + s`；
+-- 上一条的 `realAdd_neg_of_half` 把 `L + s` 认成 `−s`。
+theorem realSlope_neg_upper (q : Real → Real) (x L s : Real)
+    (hL : Good L) (hs : Good s) (hss : addRel s s (Real.neg L))
+    (hclose : closeR (q x) L s) : realLe (q x) (Real.neg s) :=
+  Exists.elim (closeR_left (q x) L s hclose)
+    (fun (u : Real) (hu : addRel L s u ∧ realLe (q x) u) =>
+      realLe_congr_snd (q x) u (Real.neg s)
+        (Eq.trans
+          (addRel_unique L s u (realAdd L s) (And.left hu)
+            (realAdd_spec L s hL hs))
+          (realAdd_neg_of_half L s hL hss))
+        (And.right hu))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.6 乘法关系与符号的矛盾
+-- ─────────────────────────────────────────────────────────────
+
+-- 乘法关系的输出非正 ⇒ 全函数乘法的输出也非正：两个输出由 `mulRel_unique`
+-- 收成相等，再沿等号搬不等式。
+theorem realMul_le_zero_of_mulRel (a d p : Real) (ha : Good a) (hd : Good d)
+    (hrel : mulRel a d p) (hp : realLe p realZero) :
+    realLe (realMul a d) realZero :=
+  realLe_congr_fst p (realMul a d) realZero
+    (Eq.symm (mulRel_unique a d (realMul a d) p (realMul_spec a d ha hd) hrel))
+    hp
+
+-- 两个正因子（关系意义下）的积严格正，而又有乘积非正 —— 矛盾。
+theorem realSlope_mul_pos_absurd (a d p : Real) (ha : Good a) (hd : Good d)
+    (hrel : mulRel a d p) (hp : realLe p realZero)
+    (hapos : realLt realZero a) (hdpos : realLt realZero d) : False :=
+  (realLt_not_le realZero (realMul a d)
+    (realLt_mul_pos a d (realMul a d) (realMul_spec a d ha hd) hapos hdpos))
+    (realMul_le_zero_of_mulRel a d p ha hd hrel hp)
+
+-- 两个负因子（关系意义下）的积严格正，而又有乘积非正 —— 矛盾。
+theorem realSlope_mul_neg_absurd (a d p : Real) (ha : Good a) (hd : Good d)
+    (hrel : mulRel a d p) (hp : realLe p realZero)
+    (haneg : realLt a realZero) (hdneg : realLt d realZero) : False :=
+  (realLt_not_le realZero (realMul a d)
+    (realMul_pos_of_neg_neg a d (realMul a d) (realMul_spec a d ha hd)
+      haneg hdneg))
+    (realMul_le_zero_of_mulRel a d p ha hd hrel hp)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.7 右邻点处的矛盾（L > 0 的反证）
+-- ─────────────────────────────────────────────────────────────
+
+-- 前提：`t > 0`、`s + s = L`、`closeR (q (c + t)) L s`、`f (c + t) ≤ f c`。
+-- 斜率等式给 `q(c+t)·t = f(c+t) − f(c) ≤ 0`（`(c+t) − c = t` 由
+-- `realSub_realAdd_right`）；接近性又给 `q(c+t) ≥ s > 0`。两个正数的积
+-- 应当严格正，与「≤ 0」矛盾。
+theorem realSlope_pos_point_absurd (f : Real → Real) (c L : Real)
+    (q : Real → Real) (s t : Real) (hc : Good c) (hq : RealIsSlope f c q)
+    (hspos : realLt realZero s) (ht : realLt realZero t)
+    (hss : addRel s s L)
+    (hcloseq : closeR (q (realAdd c t)) L s)
+    (hmaxpt : realLe (f (realAdd c t)) (f c)) : False :=
+  (fun (hx : Good (realAdd c t)) =>
+    (fun (hne : realAdd c t ≠ c) =>
+      (fun (hrel : mulRel (q (realAdd c t)) (realSub (realAdd c t) c)
+          (realSub (f (realAdd c t)) (f c))) =>
+        (fun (hrel_t : mulRel (q (realAdd c t)) t
+            (realSub (f (realAdd c t)) (f c))) =>
+          (fun (hqg : Good (q (realAdd c t))) =>
+            (fun (hsuble : realLe (realSub (f (realAdd c t)) (f c)) realZero) =>
+              (fun (hsq : realLe s (q (realAdd c t))) =>
+                (fun (hqpos : realLt realZero (q (realAdd c t))) =>
+                  realSlope_mul_pos_absurd (q (realAdd c t)) t
+                    (realSub (f (realAdd c t)) (f c)) hqg
+                    (realLt_zero_good t ht) hrel_t hsuble hqpos ht)
+                (And.intro
+                  (realLe_trans realZero s (q (realAdd c t))
+                    (realLt_le realZero s hspos) hsq)
+                  (fun (hqz : realLe (q (realAdd c t)) realZero) =>
+                    (realLt_not_le realZero s hspos)
+                      (realLe_trans s (q (realAdd c t)) realZero hsq hqz))))
+              (realSlope_pos_lower q (realAdd c t) L s
+                (realLt_zero_good s hspos) hqg hss hcloseq))
+            (realLe_realSub_zero_of_le (f (realAdd c t)) (f c)
+              (realIsSlope_image f c q hq (realAdd c t) hx)
+              (realIsSlope_image f c q hq c hc) hmaxpt))
+          (mulRel_good_fst (q (realAdd c t)) (realSub (realAdd c t) c)
+            (realSub (f (realAdd c t)) (f c)) hrel))
+        (@Eq.subst.{1} Real
+          (fun (w : Real) =>
+            mulRel (q (realAdd c t)) w (realSub (f (realAdd c t)) (f c)))
+          (realSub (realAdd c t) c) t
+          (realSub_realAdd_right c t hc (realLt_zero_good t ht)) hrel))
+      (realIsSlope_at f c q hq (realAdd c t) hx hne))
+    (realAdd_pos_ne_self c t hc ht))
+  (realAdd_good c t hc (realLt_zero_good t ht))
+
+-- 正 `L` 的整段反证：取 `s := L/2`，`L` 的极限在 `s` 处给 `δq`，再与局部
+-- 极大的半径 `dmax` 取小得 `t`；右邻点 `c + t` 同时落在两个 `δ` 内。
+theorem realSlope_pos_absurd (f : Real → Real) (c L : Real) (q : Real → Real)
+    (s : Real) (hc : Good c) (hq : RealIsSlope f c q)
+    (hlim : RealTendsToAt q c L)
+    (dmax : Real) (hdmax : realLt realZero dmax)
+    (hmaxp : ∀ (x : Real), Good x → closeR x c dmax → realLe (f x) (f c))
+    (hspos : realLt realZero s) (hss : addRel s s L) : False :=
+  Exists.elim (hlim s hspos)
+    (fun (deltaq : Real)
+        (hdq : realLt realZero deltaq ∧
+          ∀ (x : Real), Good x → x ≠ c → closeR x c deltaq →
+            closeR (q x) L s) =>
+      Exists.elim
+        (realPos_min_exists deltaq dmax (And.left hdq) hdmax)
+        (fun (t : Real)
+            (htd : realLt realZero t ∧ realLe t deltaq ∧ realLe t dmax) =>
+          realSlope_pos_point_absurd f c L q s t hc hq hspos (And.left htd) hss
+            ((And.right hdq) (realAdd c t)
+              (realAdd_good c t hc (realLt_zero_good t (And.left htd)))
+              (realAdd_pos_ne_self c t hc (And.left htd))
+              (closeR_mono (realAdd c t) c t deltaq (And.left (And.right htd))
+                (closeR_add_pos_right c t hc (And.left htd))))
+            (hmaxp (realAdd c t)
+              (realAdd_good c t hc (realLt_zero_good t (And.left htd)))
+              (closeR_mono (realAdd c t) c t dmax (And.right (And.right htd))
+                (closeR_add_pos_right c t hc (And.left htd))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.8 左邻点处的矛盾（L < 0 的反证）
+-- ─────────────────────────────────────────────────────────────
+
+-- 前提：`t > 0`、`s + s = −L`、`closeR (q (c + (−t))) L s`、
+-- `f (c + (−t)) ≤ f c`。斜率等式给 `q(c+(−t))·(−t) = f(c+(−t)) − f(c) ≤ 0`
+-- （`(c+(−t)) − c = −t` 由 `realSub_realAdd_neg_right`）；接近性又给
+-- `q(c+(−t)) ≤ −s < 0`。两个负数的积应当严格正，与「≤ 0」矛盾。
+theorem realSlope_neg_point_absurd (f : Real → Real) (c L : Real)
+    (q : Real → Real) (s t : Real) (hc : Good c) (hq : RealIsSlope f c q)
+    (hL : Good L) (hspos : realLt realZero s) (ht : realLt realZero t)
+    (hss : addRel s s (Real.neg L))
+    (hcloseq : closeR (q (realAdd c (Real.neg t))) L s)
+    (hmaxpt : realLe (f (realAdd c (Real.neg t))) (f c)) : False :=
+  (fun (hx : Good (realAdd c (Real.neg t))) =>
+    (fun (hne : realAdd c (Real.neg t) ≠ c) =>
+      (fun (hrel : mulRel (q (realAdd c (Real.neg t)))
+          (realSub (realAdd c (Real.neg t)) c)
+          (realSub (f (realAdd c (Real.neg t))) (f c))) =>
+        (fun (hrel_t : mulRel (q (realAdd c (Real.neg t))) (Real.neg t)
+            (realSub (f (realAdd c (Real.neg t))) (f c))) =>
+          (fun (hqg : Good (q (realAdd c (Real.neg t)))) =>
+            (fun (hsuble : realLe
+                (realSub (f (realAdd c (Real.neg t))) (f c)) realZero) =>
+              (fun (hup : realLe (q (realAdd c (Real.neg t))) (Real.neg s)) =>
+                (fun (hqneg : realLt (q (realAdd c (Real.neg t))) realZero) =>
+                  realSlope_mul_neg_absurd (q (realAdd c (Real.neg t)))
+                    (Real.neg t) (realSub (f (realAdd c (Real.neg t))) (f c))
+                    hqg (good_neg t (realLt_zero_good t ht)) hrel_t hsuble
+                    hqneg (realLt_zero_neg t ht))
+                (And.intro
+                  (realLe_trans (q (realAdd c (Real.neg t))) (Real.neg s)
+                    realZero hup
+                    (realLt_le (Real.neg s) realZero (realLt_zero_neg s hspos)))
+                  (fun (h0 : realLe realZero (q (realAdd c (Real.neg t)))) =>
+                    (realLt_not_le (Real.neg s) realZero
+                      (realLt_zero_neg s hspos))
+                      (realLe_trans realZero (q (realAdd c (Real.neg t)))
+                        (Real.neg s) h0 hup))))
+              (realSlope_neg_upper q (realAdd c (Real.neg t)) L s hL
+                (realLt_zero_good s hspos) hss hcloseq))
+            (realLe_realSub_zero_of_le (f (realAdd c (Real.neg t))) (f c)
+              (realIsSlope_image f c q hq (realAdd c (Real.neg t)) hx)
+              (realIsSlope_image f c q hq c hc) hmaxpt))
+          (mulRel_good_fst (q (realAdd c (Real.neg t)))
+            (realSub (realAdd c (Real.neg t)) c)
+            (realSub (f (realAdd c (Real.neg t))) (f c)) hrel))
+        (@Eq.subst.{1} Real
+          (fun (w : Real) =>
+            mulRel (q (realAdd c (Real.neg t))) w
+              (realSub (f (realAdd c (Real.neg t))) (f c)))
+          (realSub (realAdd c (Real.neg t)) c) (Real.neg t)
+          (realSub_realAdd_neg_right c t hc (realLt_zero_good t ht)) hrel))
+      (realIsSlope_at f c q hq (realAdd c (Real.neg t)) hx hne))
+    (realAdd_neg_ne_self c t hc ht))
+  (realAdd_good c (Real.neg t) hc (good_neg t (realLt_zero_good t ht)))
+
+-- 负 `L` 的整段反证：取 `s := (−L)/2`，`L` 的极限在 `s` 处给 `δq`，再与
+-- 局部极大的半径 `dmax` 取小得 `t`；左邻点 `c + (−t)` 同时落在两个 `δ` 内。
+theorem realSlope_neg_absurd (f : Real → Real) (c L : Real) (q : Real → Real)
+    (s : Real) (hL : Good L) (hc : Good c) (hq : RealIsSlope f c q)
+    (hlim : RealTendsToAt q c L)
+    (dmax : Real) (hdmax : realLt realZero dmax)
+    (hmaxp : ∀ (x : Real), Good x → closeR x c dmax → realLe (f x) (f c))
+    (hspos : realLt realZero s) (hss : addRel s s (Real.neg L)) : False :=
+  Exists.elim (hlim s hspos)
+    (fun (deltaq : Real)
+        (hdq : realLt realZero deltaq ∧
+          ∀ (x : Real), Good x → x ≠ c → closeR x c deltaq →
+            closeR (q x) L s) =>
+      Exists.elim
+        (realPos_min_exists deltaq dmax (And.left hdq) hdmax)
+        (fun (t : Real)
+            (htd : realLt realZero t ∧ realLe t deltaq ∧ realLe t dmax) =>
+          realSlope_neg_point_absurd f c L q s t hc hq hL hspos (And.left htd) hss
+            ((And.right hdq) (realAdd c (Real.neg t))
+              (realAdd_good c (Real.neg t) hc
+                (good_neg t (realLt_zero_good t (And.left htd))))
+              (realAdd_neg_ne_self c t hc (And.left htd))
+              (closeR_mono (realAdd c (Real.neg t)) c t deltaq
+                (And.left (And.right htd))
+                (closeR_add_neg_right c t hc (And.left htd))))
+            (hmaxp (realAdd c (Real.neg t))
+              (realAdd_good c (Real.neg t) hc
+                (good_neg t (realLt_zero_good t (And.left htd))))
+              (closeR_mono (realAdd c (Real.neg t)) c t dmax
+                (And.right (And.right htd))
+                (closeR_add_neg_right c t hc (And.left htd))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.9 两条单侧不等式
+-- ─────────────────────────────────────────────────────────────
+
+-- `L ≤ 0`：反证 `¬ L ≤ 0`，由序全性得 `L > 0`（`realLe_antisymm` 的口径是
+-- 「`0 ≤ L` 且反方向不成立」），取 `s := L/2`（`s > 0`、`s + s = L`），
+-- 交给 `realSlope_pos_absurd`。
+theorem realSlope_le_zero_of_localMax (f : Real → Real) (c L : Real)
+    (q : Real → Real) (hc : Good c) (hq : RealIsSlope f c q)
+    (hlim : RealTendsToAt q c L)
+    (dmax : Real) (hdmax : realLt realZero dmax)
+    (hmaxp : ∀ (x : Real), Good x → closeR x c dmax → realLe (f x) (f c)) :
+    realLe L realZero :=
+  Classical.byContradiction (realLe L realZero)
+    (fun (hnot : ¬ realLe L realZero) =>
+      (fun (hLpos : realLt realZero L) =>
+        realSlope_pos_absurd f c L q (realHalfOf L hLpos) hc hq hlim dmax hdmax
+          hmaxp (realLt_zero_mul_half L hLpos)
+          (realHalfMul_add_self L hLpos))
+      (Or.elim
+        (fun (hL0 : realLe L realZero) => False.elim (hnot hL0))
+        (fun (h0L : realLe realZero L) =>
+          realLt_of_le_not_le realZero L h0L hnot)
+        (realLe_total_of_good L realZero
+          (realTendsToAt_good_value q c L hc hlim) good_zero)))
+
+-- `0 ≤ L`：反证 `¬ 0 ≤ L`，由序全性得 `L < 0`，于是 `0 < −L`。取
+-- `s := (−L)/2`（`s > 0`、`s + s = −L`），交给 `realSlope_neg_absurd`。
+theorem realSlope_nonneg_of_localMax (f : Real → Real) (c L : Real)
+    (q : Real → Real) (hc : Good c) (hq : RealIsSlope f c q)
+    (hlim : RealTendsToAt q c L)
+    (dmax : Real) (hdmax : realLt realZero dmax)
+    (hmaxp : ∀ (x : Real), Good x → closeR x c dmax → realLe (f x) (f c)) :
+    realLe realZero L :=
+  Classical.byContradiction (realLe realZero L)
+    (fun (hnot : ¬ realLe realZero L) =>
+      (fun (hLneg : realLt L realZero) =>
+        (fun (hpos : realLt realZero (Real.neg L)) =>
+          realSlope_neg_absurd f c L q (realHalfOf (Real.neg L) hpos)
+            (realTendsToAt_good_value q c L hc hlim)
+            hc hq hlim dmax hdmax hmaxp
+            (realLt_zero_mul_half (Real.neg L) hpos)
+            (realHalfMul_add_self (Real.neg L) hpos))
+        (realLt_neg_zero L hLneg))
+      (Or.elim
+        (fun (hL0 : realLe L realZero) =>
+          realLt_of_le_not_le L realZero hL0 hnot)
+        (fun (h0L : realLe realZero L) => False.elim (hnot h0L))
+        (realLe_total_of_good L realZero
+          (realTendsToAt_good_value q c L hc hlim) good_zero)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.10 局部极小 ⇒ 取负是局部极大
+-- ─────────────────────────────────────────────────────────────
+
+-- 局部极小 `f c ≤ f x` 取负翻向成 `−f x ≤ −f c`（`realLe_neg`），邻域与
+-- 半径原样搬。这是 `realFermat_min` 的化归件。
+theorem realIsLocalMax_neg_of_localMin (f : Real → Real) (c : Real)
+    (h : RealIsLocalMin f c) :
+    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=
+  And.intro (And.left h)
+    (Exists.elim (And.right h)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → closeR x c delta → realLe (f c) (f x)) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (hcl : closeR x c delta) =>
+              realLe_neg (f c) (f x) ((And.right hd) x hx hcl)))))
+
+-- 斜率函数取负：`q' := fun x => −(q x)` 是 `−f` 在 `c` 处的斜率函数。
+-- 乘积等式的输出从 `−(f x − f c)` 沿 `realSub_neg_neg`（`(−a) − (−b) = b − a`）
+-- 与 `realNeg_realSub`（`−(a − b) = b − a`）换成 `(−f x) − (−f c)`。
+theorem realIsSlope_neg_image (f : Real → Real) (c : Real) (q : Real → Real)
+    (hc : Good c) (hq : RealIsSlope f c q) :
+    RealIsSlope (fun (x : Real) => Real.neg (f x)) c
+      (fun (x : Real) => Real.neg (q x)) :=
+  And.intro
+    (fun (x : Real) (hx : Good x) =>
+      good_neg (f x) (realIsSlope_image f c q hq x hx))
+    (fun (x : Real) (hx : Good x) (hne : x ≠ c) =>
+      @Eq.subst.{1} Real
+        (fun (w : Real) => mulRel (Real.neg (q x)) (realSub x c) w)
+        (Real.neg (realSub (f x) (f c)))
+        (realSub (Real.neg (f x)) (Real.neg (f c)))
+        (Eq.trans
+          (realNeg_realSub (f x) (f c)
+            (realIsSlope_image f c q hq x hx)
+            (realIsSlope_image f c q hq c hc))
+          (Eq.symm
+            (realSub_neg_neg (f x) (f c)
+              (realIsSlope_image f c q hq x hx)
+              (realIsSlope_image f c q hq c hc))))
+        (mulRel_neg_left (q x) (realSub x c) (realSub (f x) (f c))
+          (realIsSlope_at f c q hq x hx hne)))
+
+-- 可导函数的取负仍可导，导数取负：斜率函数取负（上一条），极限用
+-- `realTendsToAt_neg`。
+theorem realHasDerivAt_neg_image (f : Real → Real) (c L : Real) (hc : Good c)
+    (hf : RealHasDerivAt f c L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=
+  Exists.elim hf
+    (fun (q : Real → Real) (hq : RealIsSlope f c q ∧ RealTendsToAt q c L) =>
+      Exists.intro (fun (x : Real) => Real.neg (q x))
+        (And.intro
+          (realIsSlope_neg_image f c q hc (And.left hq))
+          (realTendsToAt_neg q c L (And.right hq))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.11 费马定理
+-- ─────────────────────────────────────────────────────────────
+
+-- 局部极大 ⇒ `L = 0`：两条单侧不等式 `L ≤ 0`、`0 ≤ L` 由 `realLe_antisymm`
+-- 收成等式。
+theorem realFermat_max (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=
+  Exists.elim hf
+    (fun (q : Real → Real) (hq : RealIsSlope f c q ∧ RealTendsToAt q c L) =>
+      Exists.elim (And.right hmax)
+        (fun (dmax : Real)
+            (hd : realLt realZero dmax ∧
+              ∀ (x : Real), Good x → closeR x c dmax → realLe (f x) (f c)) =>
+          realLe_antisymm L realZero
+            (realSlope_le_zero_of_localMax f c L q (And.left hmax) (And.left hq)
+              (And.right hq) dmax (And.left hd) (And.right hd))
+            (realSlope_nonneg_of_localMax f c L q (And.left hmax) (And.left hq)
+              (And.right hq) dmax (And.left hd) (And.right hd))))
+
+-- 局部极小 ⇒ `L = 0`：化归到 `realFermat_max`（`g := fun x => −(f x)`，
+-- 导数 `−L`，局部极大由 `realIsLocalMax_neg_of_localMin` 给），再由
+-- `−L = 0 ⇒ L = 0`（`realNeg_neg` 与 `realSign_neg_zero`）。
+theorem realFermat_min (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=
+  (fun (h : Real.neg L = realZero) =>
+    Eq.trans (Eq.symm (realNeg_neg L))
+      (Eq.trans
+        (@congrArg.{1} Real Real (Real.neg L) realZero
+          (fun (z : Real) => Real.neg z) h)
+        realSign_neg_zero))
+    (realFermat_max (fun (x : Real) => Real.neg (f x)) c (Real.neg L)
+      (realHasDerivAt_neg_image f c L (And.left hmin) hf)
+      (realIsLocalMax_neg_of_localMin f c hmin))

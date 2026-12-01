@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:ae607eb231fdac90a152554b8419fdd6583fba5186268c3f2908aa1dcdb25e42",
+  "source_fingerprint": "sha256:b224ad19c7830211ac194b50e44a561f87c6f4a0ed13719a6aadd746a9454bfd",
   "counts": {
-    "units": 196,
-    "units_with_exercises": 196,
-    "exercises": 1150,
-    "hints": 3393,
-    "solutions": 1150,
-    "prompt": 851
+    "units": 197,
+    "units_with_exercises": 197,
+    "exercises": 1154,
+    "hints": 3405,
+    "solutions": 1154,
+    "prompt": 854
   },
   "units": [
     {
@@ -2168,6 +2168,17 @@
       "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
       "exercises": 3,
       "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 197,
+      "title": "单元197 费马定理：局部极值点处导数为零",
+      "title_en": "Unit 197 — Fermat's Theorem: Zero Derivative at Local Extrema",
+      "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+      "exercises": 4,
+      "hints": 12
     }
   ],
   "exercises": [
@@ -56137,6 +56148,210 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
         "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_max",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_max",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元197 费马定理：局部极值点处导数为零",
+      "prompt": "单元197 费马定理：局部极值点处导数为零\n\n曲线在局部极大点处不可能有一个非零的斜率（否则往「上坡」那一侧走一点， 函数值就超过极大值）。把这句话写成 ε-δ：\n\nRealIsLocalMax f c := Good c ∧ ∃ δ > 0, ∀ x, Good x → closeR x c δ → f x ≤ f c\n\n证明的骨架是**左右两侧的斜率符号**： · 右侧 `x = c + t`（`t > 0`）：`q(x)·t = f x − f c ≤ 0` 且 `t > 0` ⇒ `q(x) ≤ 0`； · 左侧 `x = c + (−t)`（`t > 0`）：`q(x)·(−t) = f x − f c ≤ 0` 且 `−t < 0` ⇒ `q(x) ≥ 0`。 再让 `x → c`：`q(x) → L`。右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，于是 `L = 0`。\n\n把「`∀ eps > 0` 的估计收成一个不等号」需要极限保号（本单元的引擎里： 反证 + 取两次半）。局部极小的情形把曲线整体取负化归到极大。\n\n边界：Rolle / 中值定理在 M7-B3（要 LUB 与 EVT）。不新增公理，也不碰 kernel/front。\n\n一、局部极大的费马定理",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "左右两侧的斜率符号（右侧 `q(x)·t ≤ 0`、`t>0` ⇒ `q(x) ≤ 0`；左侧 `q(x)·(−t) ≤ 0`、`−t<0` ⇒ `q(x) ≥ 0`），再用 `q(x) → L` 的极限保号：右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，反对称收 `L = 0`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealHasDerivAt f c L → RealIsLocalMax f c → L = realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realFermat_max。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_max (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=\n  sorry",
+      "solution": "theorem u197_max (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=\n  realFermat_max f c L hf hmax",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 40
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_min",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_min",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、局部极小的费马定理",
+      "prompt": "二、局部极小的费马定理",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把曲线整体取负化归到极大（`RealIsLocalMin f c → RealIsLocalMax (−f) c`，导数取负），再用上一条。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealHasDerivAt f c L → RealIsLocalMin f c → L = realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realFermat_min。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_min (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=\n  sorry",
+      "solution": "theorem u197_min (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=\n  realFermat_min f c L hf hmin",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_min_as_max_neg",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_min_as_max_neg",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、化归用的两条读数",
+      "prompt": "三、化归用的两条读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`f c ≤ f x` 两边取负（`realLe_neg`）翻成 `−f x ≤ −f c`，邻域与半径原样搬。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsLocalMin f c → RealIsLocalMax (fun x => −f x) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsLocalMax_neg_of_localMin。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_min_as_max_neg (f : Real → Real) (c : Real)\n    (h : RealIsLocalMin f c) :\n    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=\n  sorry",
+      "solution": "theorem u197_min_as_max_neg (f : Real → Real) (c : Real)\n    (h : RealIsLocalMin f c) :\n    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=\n  realIsLocalMax_neg_of_localMin f c h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_deriv_neg_image",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_deriv_neg_image",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u197_deriv_neg_image",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取负，再用极限的取负法则（`realTendsToAt_neg`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealHasDerivAt f c L → RealHasDerivAt (fun x => −f x) c (−L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_neg_image。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)\n    (hf : RealHasDerivAt f c L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=\n  sorry",
+      "solution": "theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)\n    (hf : RealHasDerivAt f c L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=\n  realHasDerivAt_neg_image f c L hc hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 35
       }
     }
   ]
