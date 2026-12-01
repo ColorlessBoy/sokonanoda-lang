@@ -1,0 +1,72 @@
+-- 单元196 导数代数（二）：和、积与「可导 ⇒ 连续」
+--
+-- 和与积的导数是最经典的两条：
+--
+--   (f + g)′ = f′ + g′，   (f·g)′ = f′·g + f·g′。
+--
+-- 积法则的斜率函数要**聪明地取**：`q(x) = q₁(x)·g(x) + f(a)·q₂(x)`
+-- （把 `f(a)` 而不是 `f(x)` 放进第二项——这样乘积等式的两边都能对上
+-- `(f x − f a)g x + f a(g x − g a) = f x g x − f a g a`）。积的极限用
+-- `lib/RealLimAlg` 的积法则，其中 `g` 在 `a` 处的极限用「可导 ⇒ 连续」。
+--
+-- 「可导 ⇒ 连续」也用乘积等式：`f(x) − f(a) = q(x)·(x − a)`，两边都趋于
+-- `L·0 = 0`，再把 `f(a)` 加回来。
+--
+-- 本单元读三条。边界：Fermat 在单元197；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealCont
+import lib.RealSlope
+import lib.RealLimAlg
+import lib.RealMulAssoc
+import lib.RealDerivAlg
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、可导 ⇒ 连续
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：乘积等式 `f x − f a = q(x)·(x−a)`；`q(x) → L`、`x−a → 0`，积的极限是 `L·0 = 0`，于是 `f x − f a → 0`，再把 `f a` 加回去（用极限的平移/局部一致）。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt f a L → RealContinuousAt f a`。
+-- soko:hint 关键件：realContinuousAt_of_hasDerivAt。
+theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、和的导数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：斜率函数取 `q₁ + q₂`，分配律展开，再用极限的和法则。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x + g x) a (L + M)`。
+-- soko:hint 关键件：realHasDerivAt_add。
+theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、积的导数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：斜率函数取 `q₁·g + f(a)·q₂`；乘积等式两边整理成 `f x g x − f a g a`；极限用积法则与常数倍（`g(a)` 的极限由「可导⇒连续」给）。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x·g x) a (L·g a + f a·M)`。
+-- soko:hint 关键件：realHasDerivAt_mul。
+theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- Fermat 在单元197；不新增公理，也不碰 kernel/front。

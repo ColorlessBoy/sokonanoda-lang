@@ -88,9 +88,27 @@ import lib.RatRing
 -- 而导数本来也只看 a 的邻域。乘法用三元关系 `mulRel`（`lib.RealMulRel`），
 -- 所以除 `x ≠ a` 之外还要 `Good x` 让关系有输出；这也是全课程「分析只在
 -- 真数上做」的口径（`lib.RealGoodBasic`）。
+-- f 把真数送到真数。商 `Real` 带杂点，「f 在杂点上的值」没有分析内容；
+-- 把这条与乘积等式一起放进 `RealIsSlope`，是因为全函数版运算
+-- （`lib.RealOps` 的 `realAdd`/`realSub`/`realMul`）在杂点上取任意值，
+-- 而导数代数（单元195/196）必须在 `Good (f x)`、`Good (f a)` 上做运算。
+def RealGoodImage (f : Real → Real) : Prop :=
+  ∀ (x : Real), Good x → Good (f x)
+
+-- `RealIsSlope` 的两个投影随后给出。
 def RealIsSlope (f : Real → Real) (a : Real) (q : Real → Real) : Prop :=
-  ∀ (x : Real), Good x → x ≠ a →
-    mulRel (q x) (realSub x a) (realSub (f x) (f a))
+  RealGoodImage f ∧
+    ∀ (x : Real), Good x → x ≠ a →
+      mulRel (q x) (realSub x a) (realSub (f x) (f a))
+
+theorem realIsSlope_image (f : Real → Real) (a : Real) (q : Real → Real)
+    (h : RealIsSlope f a q) : RealGoodImage f :=
+  And.left h
+
+theorem realIsSlope_at (f : Real → Real) (a : Real) (q : Real → Real)
+    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :
+    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=
+  (And.right h) x hx hne
 
 -- 导数是斜率函数的函数极限（`lib/RealLimAt` 的 `RealTendsToAt`，同样排掉
 -- a 本身），于是「斜率函数在 a 处取什么值」不影响导数。
@@ -303,11 +321,12 @@ theorem mulRel_right_cancel (p q d u : Real)
 -- 左边由 `mulRel_zero_left` 给（需要 `Good (x − a)`，即 `ha` 与 `hx`）。
 theorem realIsSlope_const (c a : Real) (hc : Good c) (ha : Good a) :
     RealIsSlope (fun (x : Real) => c) a (fun (x : Real) => realZero) :=
-  fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
-    @Eq.subst.{1} Real
-      (fun (w : Real) => mulRel realZero (realSub x a) w)
-      realZero (realSub c c) (Eq.symm (realSub_self c hc))
-      (mulRel_zero_left (realSub x a) (realSub_good x a hx ha))
+  And.intro (fun (x : Real) (_hx : Good x) => hc)
+    (fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
+      @Eq.subst.{1} Real
+        (fun (w : Real) => mulRel realZero (realSub x a) w)
+        realZero (realSub c c) (Eq.symm (realSub_self c hc))
+        (mulRel_zero_left (realSub x a) (realSub_good x a hx ha)))
 
 -- 常函数的导数：上面的斜率 + `realTendsToAt_const`。
 theorem realHasDerivAt_const (c a : Real) (hc : Good c) (ha : Good a) :
@@ -321,8 +340,9 @@ theorem realHasDerivAt_const (c a : Real) (hc : Good c) (ha : Good a) :
 -- `Good (x − a)`）。
 theorem realIsSlope_id (a : Real) (ha : Good a) :
     RealIsSlope (fun (x : Real) => x) a (fun (x : Real) => realOne) :=
-  fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
-    mulRel_one_left (realSub x a) (realSub_good x a hx ha)
+  And.intro (fun (x : Real) (hx : Good x) => hx)
+    (fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
+      mulRel_one_left (realSub x a) (realSub_good x a hx ha))
 
 -- 恒等函数的导数：上面的斜率 + `realTendsToAt_const realOne a good_one`。
 theorem realHasDerivAt_id (a : Real) (ha : Good a) :
@@ -350,7 +370,7 @@ theorem realIsSlope_agreeNear (f : Real → Real) (a : Real)
           (_hc : closeR x a realOne) =>
         mulRel_right_cancel (q x) (q' x) (realSub x a)
           (realSub (f x) (f a))
-          (hq x hx hne) (hq' x hx hne)
+          ((And.right hq) x hx hne) ((And.right hq') x hx hne)
           (realSub_good x a hx ha)
           (realSub_ne_zero_of_ne x a hx ha hne)))
 

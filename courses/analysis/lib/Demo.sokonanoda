@@ -59,6 +59,8 @@ import lib.RealSlope
 import lib.RealAbs
 import lib.RealArch
 import lib.RealLimAlg
+import lib.RealDerivAlg
+import lib.RealMulAssoc
 import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
@@ -886,3 +888,18 @@ theorem demo_lib_realTendsToAt_mul (f g : Real → Real) (a L M : Real)
     (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
     RealTendsToAt (fun (x : Real) => realMul (f x) (g x)) a (realMul L M) :=
   realTendsToAt_mul f g a L M hf hg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：导数代数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realHasDerivAt_add (f g : Real → Real) (a L M : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  realHasDerivAt_add f g a L M ha hf hg
+
+theorem demo_lib_realHasDerivAt_mul (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)) :=
+  realHasDerivAt_mul f g a L M ha hf hg

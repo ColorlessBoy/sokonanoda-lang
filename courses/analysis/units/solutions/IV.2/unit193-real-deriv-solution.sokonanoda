@@ -18,7 +18,7 @@ import lib.RealSlope
 theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)
     (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :
     mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=
-  h x hx hne
+  realIsSlope_at f a q h x hx hne
 
 -- 常函数的导数为零。
 theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :

@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 44
+            "exercises": 50
           },
           "units": [
             {
@@ -1478,6 +1478,18 @@
               "title": "单元194 导数的唯一性：约掉非零因子",
               "title_en": "Unit 194 — Uniqueness of the Derivative: Cancelling a Nonzero Factor",
               "unit": 194
+            },
+            {
+              "file": "units/IV.2/unit195-real-deriv-alg.sokonanoda",
+              "title": "单元195 导数代数（一）：平移、取负、常数倍",
+              "title_en": "Unit 195 — Derivative Algebra I: Shifts, Negation, and Scalar Multiples",
+              "unit": 195
+            },
+            {
+              "file": "units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+              "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+              "title_en": "Unit 196 — Derivative Algebra II: Sums, Products, and Differentiability Implies Continuity",
+              "unit": 196
             }
           ]
         }

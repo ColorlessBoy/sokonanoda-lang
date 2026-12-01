@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:d7c14714ea1f3f587eac83680707e2428c2b016396d3d0654dcfce43c9d6a030",
+  "source_fingerprint": "sha256:ae607eb231fdac90a152554b8419fdd6583fba5186268c3f2908aa1dcdb25e42",
   "counts": {
-    "units": 194,
-    "units_with_exercises": 194,
-    "exercises": 1144,
-    "hints": 3375,
-    "solutions": 1144,
-    "prompt": 845
+    "units": 196,
+    "units_with_exercises": 196,
+    "exercises": 1150,
+    "hints": 3393,
+    "solutions": 1150,
+    "prompt": 851
   },
   "units": [
     {
@@ -2146,6 +2146,28 @@
       "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
       "exercises": 2,
       "hints": 6
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 195,
+      "title": "单元195 导数代数（一）：平移、取负、常数倍",
+      "title_en": "Unit 195 — Derivative Algebra I: Shifts, Negation, and Scalar Multiples",
+      "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 196,
+      "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "title_en": "Unit 196 — Derivative Algebra II: Sums, Products, and Differentiability Implies Continuity",
+      "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+      "exercises": 3,
+      "hints": 9
     }
   ],
   "exercises": [
@@ -55585,7 +55607,7 @@
         "import lib.RealSlope"
       ],
       "template": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  sorry",
-      "solution": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  h x hx hne",
+      "solution": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  realIsSlope_at f a q h x hx hne",
       "source": {
         "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
         "line": 38
@@ -55797,6 +55819,324 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit194-real-deriv-unique-solution.sokonanoda",
         "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_shift",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_shift",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元195 导数代数（一）：平移、取负、常数倍",
+      "prompt": "单元195 导数代数（一）：平移、取负、常数倍\n\n有了极限的代数（单元191/192 的引擎 `RealLimAlg`：和/取负/常数倍/积）与 斜率函数，导数代数的证明就是**斜率函数的重组**：\n\n· 垂直平移不改变斜率：`(f + c)(x) − (f + c)(a) = f(x) − f(a)`， 同一条斜率函数直接复用； · 取负把斜率函数也取负：`(−f)′ = −f′`； · 常数倍把斜率函数乘常数：`(c·f)′ = c·f′`（乘法结合律 `RealMulAssoc`）。\n\n本单元读这三条（每条都是「构造新斜率函数 + 两个分量」的形状）。\n\n边界：和与积法则、可导⇒连续在单元196；Fermat 在单元197。 不新增公理，也不碰 kernel/front。\n\n一、垂直平移",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数不变（平移前后差相同），极限照旧。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good c → RealHasDerivAt f a L → RealHasDerivAt (fun x => f x + c) a L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_shift。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=\n  sorry",
+      "solution": "theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=\n  realHasDerivAt_shift f a L c ha hc hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_neg",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_neg",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、取负",
+      "prompt": "二、取负",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取负，极限取负（`realTendsToAt_neg`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => -f x) a (-L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=\n  sorry",
+      "solution": "theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=\n  realHasDerivAt_neg f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_const_mul",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_const_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、常数倍",
+      "prompt": "三、常数倍",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数乘常数 `c`（乘法结合律把 `c·q·(x−a)` 收成 `c·(q·(x−a))`），极限乘常数。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => c·f x) a (c·L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_const_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)\n    (ha : Good a) (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=\n  sorry",
+      "solution": "theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)\n    (ha : Good a) (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=\n  realHasDerivAt_const_mul c hc f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_deriv_continuous",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_deriv_continuous",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "prompt": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」\n\n和与积的导数是最经典的两条：\n\n(f + g)′ = f′ + g′， (f·g)′ = f′·g + f·g′。\n\n积法则的斜率函数要**聪明地取**：`q(x) = q₁(x)·g(x) + f(a)·q₂(x)` （把 `f(a)` 而不是 `f(x)` 放进第二项——这样乘积等式的两边都能对上 `(f x − f a)g x + f a(g x − g a) = f x g x − f a g a`）。积的极限用 `lib/RealLimAlg` 的积法则，其中 `g` 在 `a` 处的极限用「可导 ⇒ 连续」。\n\n「可导 ⇒ 连续」也用乘积等式：`f(x) − f(a) = q(x)·(x − a)`，两边都趋于 `L·0 = 0`，再把 `f(a)` 加回来。\n\n本单元读三条。边界：Fermat 在单元197；不新增公理，也不碰 kernel/front。\n\n一、可导 ⇒ 连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "乘积等式 `f x − f a = q(x)·(x−a)`；`q(x) → L`、`x−a → 0`，积的极限是 `L·0 = 0`，于是 `f x − f a → 0`，再把 `f a` 加回去（用极限的平移/局部一致）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealContinuousAt f a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_of_hasDerivAt。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=\n  sorry",
+      "solution": "theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=\n  realContinuousAt_of_hasDerivAt f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_add",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_add",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、和的导数",
+      "prompt": "二、和的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取 `q₁ + q₂`，分配律展开，再用极限的和法则。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x + g x) a (L + M)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=\n  sorry",
+      "solution": "theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=\n  realHasDerivAt_add f g a L M ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_mul",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、积的导数",
+      "prompt": "三、积的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取 `q₁·g + f(a)·q₂`；乘积等式两边整理成 `f x g x − f a g a`；极限用积法则与常数倍（`g(a)` 的极限由「可导⇒连续」给）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x·g x) a (L·g a + f a·M)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a\n      (realAdd (realMul L (g a)) (realMul (f a) M)) :=\n  sorry",
+      "solution": "theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a\n      (realAdd (realMul L (g a)) (realMul (f a) M)) :=\n  realHasDerivAt_mul f g a L M ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 33
       }
     }
   ]
