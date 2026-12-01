@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:e0d4307662b67ca33c8072a8bc661ba8bc8a0a98ce0175540c9afcfaeec81b23",
+  "source_fingerprint": "sha256:72672218195a3214c6ef998bedf78ddec0daa8c9c2924d6390ee6de07ec543c6",
   "counts": {
-    "units": 188,
-    "units_with_exercises": 188,
-    "exercises": 1122,
-    "hints": 3309,
-    "solutions": 1122,
-    "prompt": 826
+    "units": 189,
+    "units_with_exercises": 189,
+    "exercises": 1126,
+    "hints": 3321,
+    "solutions": 1126,
+    "prompt": 830
   },
   "units": [
     {
@@ -2080,6 +2080,17 @@
       "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
       "exercises": 3,
       "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 189,
+      "title": "单元189 极限的唯一性：取两次半",
+      "title_en": "Unit 189 — Uniqueness of Limits: Halving Twice",
+      "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+      "exercises": 4,
+      "hints": 12
     }
   ],
   "exercises": [
@@ -54628,6 +54639,210 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
         "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_near_point",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_near_point",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元189 极限的唯一性：取两次半",
+      "prompt": "单元189 极限的唯一性：取两次半\n\n同一个函数在同一点不可能有两个极限。证明的骨架是「三角不等式 + 把误差压到比差本身还小」：\n\n设 `L < M`，差 `s = M − L > 0`。要矛盾，就取 ε 使 `ε + ε < s`： 由 `s/2` 再取一次半得到 `s2`，并使 `s2 + s2 = s/2`，于是 `s2 + s2 < s`。 对这个 `ε = s2` 取两条极限的 δ（再取小），在公共邻域里取一个**Good 点** `x ≠ a`；三角把 `closeR L M (s2+s2)` 压出来，即 `L ≤ M + s/2 < M + s = L`， 矛盾。\n\n两件前置都在本单元的引擎里： · **a 附近一定有 Good 点**（取 `x = a + δ`；`x ≠ a` 由 `0 < δ` 推）； · **极限值一定是 Good 的**（极限对任意正 ε 给接近性，接近性的加法关系带 Cauchy 守卫 ⇒ 把 `L` 逼成代表元）。\n\n注意 `RealTendsToAt` 的定义带 `x ≠ a`，所以「取 x」这一步必须真的能取到 不等于 a 的点——这就是第一条前置存在的理由。\n\n边界：序列判据在后续单元；不新增公理，也不碰 kernel/front。\n\n一、a 附近有 Good 点",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `x := a + δ`（见证由 `addRel_exists_of_good` 给）；`x ≠ a` 由 `realLt_add_of_pos` 给 `a < x`、再用反证与 `realLt_irrefl`；`closeR x a δ` 的两条合取分别取 `x` 与 `x+δ` 为见证。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → 0 < δ → ∃ x, Good x ∧ x ≠ a ∧ closeR x a δ`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_near_point。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_near_point (a delta : Real) (ha : Good a)\n    (hd : realLt realZero delta) :\n    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=\n  sorry",
+      "solution": "theorem u189_near_point (a delta : Real) (ha : Good a)\n    (hd : realLt realZero delta) :\n    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=\n  realTendsToAt_near_point a delta ha hd",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_good_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_good_value",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、极限值一定是 Good 的",
+      "prompt": "二、极限值一定是 Good 的",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `eps := 1`（`0 < 1` 在引擎里）；由极限取 δ 与逐点性质，再由上一条取近点 `x`，`closeR (f x) L 1` 的加法关系把 `L` 逼成代表元。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealTendsToAt f a L → Good L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_good_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)\n    (h : RealTendsToAt f a L) : Good L :=\n  sorry",
+      "solution": "theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)\n    (h : RealTendsToAt f a L) : Good L :=\n  realTendsToAt_good_value f a L ha h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_le_two_limits",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_le_two_limits",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、两条极限值可比较（唯一性的强形式）",
+      "prompt": "三、两条极限值可比较（唯一性的强形式）",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "反证 `¬ L ≤ M`，序全性给 `M < L`；差 `s := L − M > 0`，取两次半得 `s2` 使 `s2+s2 < s`；对 `ε := s2` 取两条极限的 δ 并取小，在公共邻域取近点 `x`；`closeR_trans` + `closeR_left` 压出 `L ≤ M+s2`，另一方面 `M+s2 < M+s = L`，撞 `realLt_irrefl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealTendsToAt f a L → RealTendsToAt f a M → realLe L M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_le_of_two_limits。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=\n  sorry",
+      "solution": "theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=\n  realTendsToAt_le_of_two_limits f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 64
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 31
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_unique",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "四、唯一性",
+      "prompt": "四、唯一性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个方向各用上一条得 `L ≤ M` 与 `M ≤ L`，`realLe_antisymm` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`L = M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=\n  sorry",
+      "solution": "theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=\n  realTendsToAt_unique f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 75
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 36
       }
     }
   ]

@@ -1,0 +1,84 @@
+-- 单元189 极限的唯一性：取两次半
+--
+-- 同一个函数在同一点不可能有两个极限。证明的骨架是「三角不等式 +
+-- 把误差压到比差本身还小」：
+--
+--   设 `L < M`，差 `s = M − L > 0`。要矛盾，就取 ε 使 `ε + ε < s`：
+--   由 `s/2` 再取一次半得到 `s2`，并使 `s2 + s2 = s/2`，于是 `s2 + s2 < s`。
+--   对这个 `ε = s2` 取两条极限的 δ（再取小），在公共邻域里取一个**Good 点**
+--   `x ≠ a`；三角把 `closeR L M (s2+s2)` 压出来，即 `L ≤ M + s/2 < M + s = L`，
+--   矛盾。
+--
+-- 两件前置都在本单元的引擎里：
+--   · **a 附近一定有 Good 点**（取 `x = a + δ`；`x ≠ a` 由 `0 < δ` 推）；
+--   · **极限值一定是 Good 的**（极限对任意正 ε 给接近性，接近性的加法关系带
+--     Cauchy 守卫 ⇒ 把 `L` 逼成代表元）。
+--
+-- 注意 `RealTendsToAt` 的定义带 `x ≠ a`，所以「取 x」这一步必须真的能取到
+-- 不等于 a 的点——这就是第一条前置存在的理由。
+--
+-- 边界：序列判据在后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealHalf
+import lib.RealNegAdd
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、a 附近有 Good 点
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：取 `x := a + δ`（见证由 `addRel_exists_of_good` 给）；`x ≠ a` 由 `realLt_add_of_pos` 给 `a < x`、再用反证与 `realLt_irrefl`；`closeR x a δ` 的两条合取分别取 `x` 与 `x+δ` 为见证。
+-- soko:hint 目标形态：`Good a → 0 < δ → ∃ x, Good x ∧ x ≠ a ∧ closeR x a δ`。
+-- soko:hint 关键件：realTendsToAt_near_point。
+theorem u189_near_point (a delta : Real) (ha : Good a)
+    (hd : realLt realZero delta) :
+    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、极限值一定是 Good 的
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：取 `eps := 1`（`0 < 1` 在引擎里）；由极限取 δ 与逐点性质，再由上一条取近点 `x`，`closeR (f x) L 1` 的加法关系把 `L` 逼成代表元。
+-- soko:hint 目标形态：`Good a → RealTendsToAt f a L → Good L`。
+-- soko:hint 关键件：realTendsToAt_good_value。
+theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)
+    (h : RealTendsToAt f a L) : Good L :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、两条极限值可比较（唯一性的强形式）
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：反证 `¬ L ≤ M`，序全性给 `M < L`；差 `s := L − M > 0`，取两次半得 `s2` 使 `s2+s2 < s`；对 `ε := s2` 取两条极限的 δ 并取小，在公共邻域取近点 `x`；`closeR_trans` + `closeR_left` 压出 `L ≤ M+s2`，另一方面 `M+s2 < M+s = L`，撞 `realLt_irrefl`。
+-- soko:hint 目标形态：`Good a → RealTendsToAt f a L → RealTendsToAt f a M → realLe L M`。
+-- soko:hint 关键件：realTendsToAt_le_of_two_limits。
+theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、唯一性
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两个方向各用上一条得 `L ≤ M` 与 `M ≤ L`，`realLe_antisymm` 收口。
+-- soko:hint 目标形态：`L = M`。
+-- soko:hint 关键件：realTendsToAt_unique。
+theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 唯一性用到「取两次半」与「近点探针」；序列判据留后续批次。
+-- 不新增公理，也不碰 kernel/front。

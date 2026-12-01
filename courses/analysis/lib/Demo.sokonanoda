@@ -51,6 +51,7 @@ import lib.RealMulAlg
 import lib.RealPos
 import lib.RealHalf
 import lib.RealNegAdd
+import lib.RealLimBasic
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -771,3 +772,15 @@ theorem demo_lib_subRel_add (a b d : Real) (h : subRel a b d) : addRel b d a :=
 theorem demo_lib_realLt_pos_of_add (a s b : Real) (h : addRel a s b)
     (hl : realLt a b) : realLt realZero s :=
   realLt_pos_of_add a s b h hl
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：极限的基本性质（Good 值、近点、唯一性）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_good_value (f : Real → Real) (a L : Real)
+    (ha : Good a) (h : RealTendsToAt f a L) : Good L :=
+  realTendsToAt_good_value f a L ha h
+
+theorem demo_lib_realTendsToAt_unique (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=
+  realTendsToAt_unique f a L M ha hL hM

@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 22
+            "exercises": 26
           },
           "units": [
             {
@@ -1442,6 +1442,12 @@
               "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
               "title_en": "Unit 188 — Locality of Limits: RealAgreeNear and Swapping Functions",
               "unit": 188
+            },
+            {
+              "file": "units/IV.2/unit189-real-lim-unique.sokonanoda",
+              "title": "单元189 极限的唯一性：取两次半",
+              "title_en": "Unit 189 — Uniqueness of Limits: Halving Twice",
+              "unit": 189
             }
           ]
         }
