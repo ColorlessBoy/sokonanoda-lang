@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 39
+            "exercises": 44
           },
           "units": [
             {
@@ -1466,6 +1466,18 @@
               "title": "单元192 闭区间上的连续性：ContinuousOn",
               "title_en": "Unit 192 — Continuity on a Closed Interval: ContinuousOn",
               "unit": 192
+            },
+            {
+              "file": "units/IV.2/unit193-real-deriv.sokonanoda",
+              "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+              "title_en": "Unit 193 — Derivatives on ℝ: RealIsSlope and RealHasDerivAt",
+              "unit": 193
+            },
+            {
+              "file": "units/IV.2/unit194-real-deriv-unique.sokonanoda",
+              "title": "单元194 导数的唯一性：约掉非零因子",
+              "title_en": "Unit 194 — Uniqueness of the Derivative: Cancelling a Nonzero Factor",
+              "unit": 194
             }
           ]
         }

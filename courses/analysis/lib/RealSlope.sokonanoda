@@ -1,0 +1,376 @@
+-- 课程库：ℝ 上的导数 RealIsSlope/RealHasDerivAt（M7-A3）
+--
+-- 本模块把 M5（III.7）在有理代表元层做的导数定义抬到 ℝ 层：与
+-- `lib/Deriv` 的 `IsSlope` / `HasDerivAt` **逐字同形**，只把系数类型从
+-- `ratRep` 换成 `Real`、把乘积从全函数 `ratMulRep` 换成诚实的部分关系
+-- `mulRel`：
+--
+--   · `RealIsSlope f a q` —— 斜率函数：在 a 之外逐点满足
+--     `q x · (x − a) = f x − f a`（`·` 是 `mulRel`，`x − a` 是 `RealOps.realSub`）；
+--   · `RealHasDerivAt f a L` —— 导数是斜率函数在 a 处的函数极限
+--     `RealTendsToAt q a L`（`lib/RealLimAt`）；
+--   · `realHasDerivAt_const` / `realHasDerivAt_id` —— 常函数导数为零、恒等函数
+--     导数为一；
+--   · `realIsSlope_agreeNear` —— 同一个 f 的两条斜率函数在 a 附近一致
+--     （靠把非零因子 `x − a` 从乘法等式里约掉）；
+--   · `realHasDerivAt_unique` —— 导数值唯一。
+--
+-- **为什么名字带 `Real` 前缀（而不是照抄 `IsSlope` / `HasDerivAt`）**：课程的
+-- 名字空间是**平的**，M5 的 `lib/Deriv` 已经声明过同名的 ratRep 版
+-- `IsSlope` / `HasDerivAt`，而它一定在实层引擎的 import 闭包里
+-- （`lib.RealMulAlg` 为 ℚ 层分配律 import `lib.DerivAlgebra`，后者 import
+-- `lib.Deriv`），两个模块同时在场时同名会 `import-name-collision` 判红。
+-- 这与 `lib/RealLimAt` 把 `TendsToAt` 改叫 `RealTendsToAt`、
+-- `lib/RealCont` 把连续性叫 `RealContinuousAt` 是同一条命名规矩；定理名
+-- `realHasDerivAt_*` / `realIsSlope_agreeNear` 仍沿用课程既有前缀。
+--
+-- **与 M5 的差别（两条样本为什么多带 `ha : Good a`）**：`ratRep` 层没有杂点，
+-- `ratMulRep` / `ratSubRep` 都是全函数；ℝ 层 `Real := Quot realRel` 带杂点，
+-- `mulRel` / `addRel` 是**部分关系**，`realSub` 虽然被 `lib.RealOps` 用
+-- `Exists.choose` 全化成了全函数，但 `realSub_good` 仍要两个输入都 Good。
+-- `RealIsSlope` 的义务里第二个因子正是 `realSub x a`，于是
+-- `mulRel (q x) (realSub x a) …` 的 Cauchy 守卫要求 `Good (realSub x a)`；
+-- 当 `a` 落在杂点上、`x` 是 Good 且 `x ≠ a` 时这条**推不出来**（choose 是公理，
+-- 不可归约），所以 `realHasDerivAt_const` / `realHasDerivAt_id` 显式带上
+-- `ha : Good a` —— 与 `lib/RealCont` 的 `ha` 惯例同口径（后续 `ContinuousOn`、
+-- 导数唯一性本来就都在分析域里工作）。
+--
+-- **思路**：把「约掉非零因子」拆成三层——
+--   · `addRel_right_cancel` —— 加法右消去：`p + c = u` 与 `q + c = u` 用
+--     `subRel_add` 读成 `(−c) + u = p`、`(−c) + u = q`，同一组输入的两个输出由
+--     `addRel_unique` 收成 `p = q`；
+--   · `mulRel_right_cancel` —— 乘法右消去：两条 `q·d = u`、`r·d = u` 相减得
+--     `(p − q)·d = 0`（分配律 `mulRel_add_left` + 取负 `mulRel_neg_left`），
+--     再由 `lib/RealSign` 的 `realMul_ne_zero`（非零 × 非零 ≠ 0）挤出
+--     `p − q = 0`，最后用加法右消去把差读成相等；
+--   · 两条斜率函数于是逐点相等，`RealAgreeNear` 的见证取 `δ := 1`。
+-- 导数唯一性再把「同一个 `qL` 的两条极限」交给 `realTendsToAt_unique`：M 的
+-- 极限沿 `RealAgreeNear` 的对称与 `realTendsToAt_locality` 搬到 `qL` 上。
+--
+-- **边界**：不新增公理（只用已批准的 `lib.Choice` 的 `Exists.choose` 与
+-- prelude 的 `Classical.em`，都已在既有模块里用过）；不做导数的和 / 差 / 积 /
+-- 商，也不做 Fermat 极值判别与链式法则——它们接着本模块的 `RealIsSlope` 与
+-- `mulRel_right_cancel` 走；不碰 kernel/front，0 `sorry`。
+
+import lib.Rat
+import lib.Cauchy
+import lib.Limit
+import lib.RealEq
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealAddLaws
+import lib.RealAddAssoc
+import lib.RealSubRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealTotal
+import lib.RealOps
+import lib.RealLt
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealCloseR
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealSign
+import lib.RatRing
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 斜率函数、导数
+-- ─────────────────────────────────────────────────────────────
+
+-- 斜率函数只在 a 之外有义务：a 本身让 `x − a` 变成零，乘积等式就没有信息，
+-- 而导数本来也只看 a 的邻域。乘法用三元关系 `mulRel`（`lib.RealMulRel`），
+-- 所以除 `x ≠ a` 之外还要 `Good x` 让关系有输出；这也是全课程「分析只在
+-- 真数上做」的口径（`lib.RealGoodBasic`）。
+def RealIsSlope (f : Real → Real) (a : Real) (q : Real → Real) : Prop :=
+  ∀ (x : Real), Good x → x ≠ a →
+    mulRel (q x) (realSub x a) (realSub (f x) (f a))
+
+-- 导数是斜率函数的函数极限（`lib/RealLimAt` 的 `RealTendsToAt`，同样排掉
+-- a 本身），于是「斜率函数在 a 处取什么值」不影响导数。
+def RealHasDerivAt (f : Real → Real) (a L : Real) : Prop :=
+  ∃ (q : Real → Real), RealIsSlope f a q ∧ RealTendsToAt q a L
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 乘法关系还原 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- `mulRel a b c` 的第一个输入是 Good 的：对 a、b 各做一次 `Quot.ind`，
+-- `mulRel_mk` 的 ι 归约把关系读成代表元形状 `Cauchy x ∧ Cauchy y ∧ …`，
+-- 第一个分量就是见证。写法与 `lib/RealCloseR` 的 `addRel_good_fst/snd` 同形。
+theorem mulRel_good_fst (a b c : Real) (h : mulRel a b c) : Good a :=
+  @Quot.ind.{1} Seq realRel (fun (a : Real) => mulRel a b c → Good a)
+    (fun (x : Seq) (hx : mulRel (Real.mk x) b c) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (b : Real) => mulRel (Real.mk x) b c → Good (Real.mk x))
+        (fun (y : Seq) (hy : mulRel (Real.mk x) (Real.mk y) c) =>
+          good_mk x (And.left (Iff.mp (mulRel_mk x y c) hy)))
+        b hx)
+    a h
+
+-- 第二个输入同理，取第二个 Cauchy 分量。
+theorem mulRel_good_snd (a b c : Real) (h : mulRel a b c) : Good b :=
+  @Quot.ind.{1} Seq realRel (fun (b : Real) => mulRel a b c → Good b)
+    (fun (y : Seq) (hy : mulRel a (Real.mk y) c) =>
+      @Quot.ind.{1} Seq realRel
+        (fun (a : Real) => mulRel a (Real.mk y) c → Good (Real.mk y))
+        (fun (x : Seq) (hx : mulRel (Real.mk x) (Real.mk y) c) =>
+          good_mk y (And.left (And.right (Iff.mp (mulRel_mk x y c) hx))))
+        a hy)
+    b h
+
+-- 输出由乘法封闭律 `good_mul`（`lib/RealGoodClosure`）直接给：
+-- 两个输入都 Good，输出就落在分析域里。
+theorem mulRel_good_out (a b c : Real) (h : mulRel a b c) : Good c :=
+  good_mul a b c (mulRel_good_fst a b c h) (mulRel_good_snd a b c h) h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 零乘任意：`0 · b = 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层：`mulSeq zeroSeq y ~ zeroSeq`。两个 Cauchy 分量是 `cauchy_mul` 与
+-- `cauchy_zero`；第三分量取 `N := 0`，逐点用 `lib.RatRing` 的
+-- `ratMul_zero_left` 加 `lib.Limit` 的桥 `close_of_ratRel`。
+theorem realRel_mul_zero_left (y : Seq) (hy : Cauchy y) :
+    realRel (mulSeq zeroSeq y) zeroSeq :=
+  And.intro
+    (cauchy_mul zeroSeq y cauchy_zero hy)
+    (And.intro cauchy_zero
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq zeroSeq y n) (zeroSeq n)
+              (ratMul_zero_left (y n)) eps heps)))
+
+-- 商层：`Good b ⇒ mulRel realZero b realZero`。拆 `Good b` 得 `b = mk y`，
+-- 目标先沿这条等式换成 `mk` 形状；`realZero` 的定义性代表元正是 `zeroSeq`，
+-- 于是 `mulRel_mk` 的三个分量分别是 `cauchy_zero`、`Cauchy y`、以及上一条经
+-- `Real.sound` 调向。
+theorem mulRel_zero_left (b : Real) (hb : Good b) : mulRel realZero b realZero :=
+  Exists.elim hb
+    (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+      @Eq.subst.{1} Real (fun (u : Real) => mulRel realZero u realZero)
+        (Real.mk y) b (Eq.symm (And.right hy))
+        (Iff.mpr (mulRel_mk zeroSeq y realZero)
+          (And.intro cauchy_zero
+            (And.intro (And.left hy)
+              (Eq.symm (Real.sound (mulSeq zeroSeq y) zeroSeq
+                (realRel_mul_zero_left y (And.left hy))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 `c − c = 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- `realSub c c` 与 `realZero` 都是 `c + (−c)` 的输出：前者由
+-- `realSub_spec`（定义性就是 `addRel c (−c) (realSub c c)`），后者由
+-- `addRel_neg_right`；两个输出由 `addRel_unique` 收成相等。
+theorem realSub_self (c : Real) (hc : Good c) : realSub c c = realZero :=
+  addRel_unique c (Real.neg c) (realSub c c) realZero
+    (realSub_spec c c hc hc) (addRel_neg_right c hc)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 加法右消去：`p + c = u`、`q + c = u` ⇒ `p = q`
+-- ─────────────────────────────────────────────────────────────
+
+-- 把 `p + c = u` 看成减法关系 `subRel p (−c) u`（第二个因子写成
+-- `−(−c)`，用取负对合 `realNeg_neg` 换形），`subRel_add` 把它反向读成
+-- `(−c) + u = p`；`q` 同理。同一组输入 `(−c)`、`u` 的两个输出由
+-- `addRel_unique` 收成 `p = q`。
+theorem addRel_right_cancel (p q c u : Real)
+    (h1 : addRel p c u) (h2 : addRel q c u) : p = q :=
+  addRel_unique (Real.neg c) u p q
+    (subRel_add p (Real.neg c) u
+      (subRel_of_addRel p (Real.neg c) u
+        (@Eq.subst.{1} Real (fun (w : Real) => addRel p w u)
+          c (Real.neg (Real.neg c)) (Eq.symm (realNeg_neg c)) h1)))
+    (subRel_add q (Real.neg c) u
+      (subRel_of_addRel q (Real.neg c) u
+        (@Eq.subst.{1} Real (fun (w : Real) => addRel q w u)
+          c (Real.neg (Real.neg c)) (Eq.symm (realNeg_neg c)) h2)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.6 `x ≠ a ⇒ x − a ≠ 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- 若 `x − a = 0`，`realSub_spec`（即 `x + (−a) = x − a`）沿这条等式搬到
+-- `x + (−a) = 0`；与 `addRel_neg_right a`（`a + (−a) = 0`）一起交给加法右消去
+-- 得 `x = a`，撞 `x ≠ a`。
+theorem realSub_ne_zero_of_ne (x a : Real) (hx : Good x) (ha : Good a)
+    (h : x ≠ a) : realSub x a ≠ realZero :=
+  fun (hs : realSub x a = realZero) =>
+    h (addRel_right_cancel x a (Real.neg a) realZero
+      (@Eq.subst.{1} Real (fun (w : Real) => addRel x (Real.neg a) w)
+        (realSub x a) realZero hs (realSub_spec x a hx ha))
+      (addRel_neg_right a ha))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.7 差为零 ⇒ 两个数相等
+-- ─────────────────────────────────────────────────────────────
+
+-- 与上一条同一个引擎：`realSub p q = 0` 给出 `p + (−q) = 0`，与
+-- `q + (−q) = 0` 一起交给加法右消去。
+theorem eq_of_realSub_eq_zero (p q : Real) (hp : Good p) (hq : Good q)
+    (h : realSub p q = realZero) : p = q :=
+  addRel_right_cancel p q (Real.neg q) realZero
+    (@Eq.subst.{1} Real (fun (w : Real) => addRel p (Real.neg q) w)
+      (realSub p q) realZero h (realSub_spec p q hp hq))
+    (addRel_neg_right q hq)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.8 `RealAgreeNear` 的对称
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证 `δ` 与逐点条件都不动，只把等式 `f x = g x` 翻过来。
+theorem realAgreeNear_symm (f g : Real → Real) (a : Real)
+    (h : RealAgreeNear f g a) : RealAgreeNear g f a :=
+  Exists.elim h
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a delta → f x = g x) =>
+      Exists.intro delta
+        (And.intro (And.left hd)
+          (fun (x : Real) (hx : Good x) (hne : x ≠ a) (hc : closeR x a delta) =>
+            Eq.symm ((And.right hd) x hx hne hc))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.9 两条乘法等式相减：(p − q)·d = 0
+-- ─────────────────────────────────────────────────────────────
+
+-- 输出 `sc` 取 `mulRel (p − q) d sc` 的任一见证（`mulRel_exists_of_good`）。
+-- 分配律 `mulRel_add_left` 在 `p + (−q) = p − q`（`realSub_spec`）、
+-- `p·d = u`、`(−q)·d = −u`（`mulRel_neg_left`）、`(p−q)·d = sc` 上给出
+-- `u + (−u) = sc`；而 `u + (−u) = 0`（`addRel_neg_right`），两个输出唯一，
+-- 所以 `sc = 0`，目标沿它换形。
+theorem mulRel_sub_right_zero (p q d u : Real)
+    (hp : mulRel p d u) (hq : mulRel q d u)
+    (hpq : Good (realSub p q)) (hd : Good d) :
+    mulRel (realSub p q) d realZero :=
+  Exists.elim (mulRel_exists_of_good (realSub p q) d hpq hd)
+    (fun (sc : Real) (hsc : mulRel (realSub p q) d sc) =>
+      @Eq.subst.{1} Real (fun (w : Real) => mulRel (realSub p q) d w)
+        sc realZero
+        (addRel_unique u (Real.neg u) sc realZero
+          (mulRel_add_left p (Real.neg q) d (realSub p q) u (Real.neg u) sc
+            (realSub_spec p q (mulRel_good_fst p d u hp)
+              (mulRel_good_fst q d u hq))
+            hp
+            (mulRel_neg_left q d u hq)
+            hsc)
+          (addRel_neg_right u (mulRel_good_out p d u hp)))
+        hsc)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.10 乘法右消去：`q·d = u`、`r·d = u`、`d ≠ 0` ⇒ `q = r`
+-- ─────────────────────────────────────────────────────────────
+
+-- 反证 `p ≠ q`：先由 `mulRel_sub_right_zero` 得 `(p − q)·d = 0`；
+-- `p − q ≠ 0` 来自 `eq_of_realSub_eq_zero` 的逆否，`d ≠ 0` 是假设，
+-- 于是 `realMul_ne_zero` 说积 `≠ 0`，撞上一条。
+-- （`p − q = 0` 时直接由 `eq_of_realSub_eq_zero` 收口，两条分支用
+-- `Classical.em` 二分。）
+theorem mulRel_right_cancel (p q d u : Real)
+    (hp : mulRel p d u) (hq : mulRel q d u)
+    (hd : Good d) (hdne : d ≠ realZero) : p = q :=
+  Classical.byContradiction (p = q)
+    (fun (hne : p ≠ q) =>
+      Or.elim
+        (fun (hs0 : realSub p q = realZero) =>
+          hne (eq_of_realSub_eq_zero p q (mulRel_good_fst p d u hp)
+            (mulRel_good_fst q d u hq) hs0))
+        (fun (hsne : realSub p q ≠ realZero) =>
+          (realMul_ne_zero (realSub p q) d realZero
+            (mulRel_sub_right_zero p q d u hp hq
+              (realSub_good p q (mulRel_good_fst p d u hp)
+                (mulRel_good_fst q d u hq)) hd)
+            (realSub_good p q (mulRel_good_fst p d u hp)
+              (mulRel_good_fst q d u hq))
+            hd hsne hdne)
+            (Eq.refl realZero))
+        (Classical.em (realSub p q = realZero)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.11 常函数与恒等函数的导数
+-- ─────────────────────────────────────────────────────────────
+
+-- 常函数的斜率：见证 `q := fun _ => realZero`。`RealIsSlope` 的义务是
+-- `mulRel realZero (x − a) (c − c)`：右边由 `realSub_self` 换成 `realZero`，
+-- 左边由 `mulRel_zero_left` 给（需要 `Good (x − a)`，即 `ha` 与 `hx`）。
+theorem realIsSlope_const (c a : Real) (hc : Good c) (ha : Good a) :
+    RealIsSlope (fun (x : Real) => c) a (fun (x : Real) => realZero) :=
+  fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
+    @Eq.subst.{1} Real
+      (fun (w : Real) => mulRel realZero (realSub x a) w)
+      realZero (realSub c c) (Eq.symm (realSub_self c hc))
+      (mulRel_zero_left (realSub x a) (realSub_good x a hx ha))
+
+-- 常函数的导数：上面的斜率 + `realTendsToAt_const`。
+theorem realHasDerivAt_const (c a : Real) (hc : Good c) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => c) a realZero :=
+  Exists.intro (fun (x : Real) => realZero)
+    (And.intro (realIsSlope_const c a hc ha)
+      (realTendsToAt_const realZero a good_zero))
+
+-- 恒等函数的斜率：见证 `q := fun _ => realOne`。`RealIsSlope` 的义务是
+-- `mulRel realOne (x − a) (x − a)`，由 `mulRel_one_left` 给（同样要
+-- `Good (x − a)`）。
+theorem realIsSlope_id (a : Real) (ha : Good a) :
+    RealIsSlope (fun (x : Real) => x) a (fun (x : Real) => realOne) :=
+  fun (x : Real) (hx : Good x) (_hne : x ≠ a) =>
+    mulRel_one_left (realSub x a) (realSub_good x a hx ha)
+
+-- 恒等函数的导数：上面的斜率 + `realTendsToAt_const realOne a good_one`。
+theorem realHasDerivAt_id (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => x) a realOne :=
+  Exists.intro (fun (x : Real) => realOne)
+    (And.intro (realIsSlope_id a ha)
+      (realTendsToAt_const realOne a good_one))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.12 两条斜率函数在 a 附近一致
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证 `δ := realOne`（`0 < 1` 是 `lib.RealLimAt` 的 `realLt_zero_one`）。
+-- 对邻域里的 `x`：两条 `RealIsSlope` 给出同一个输出的乘法等式
+-- （第三参数 `realSub (f x) (f a)` 是**同一项**），第二个因子
+-- `d := realSub x a` 是 Good 的（`realSub_good`）且 `≠ 0`
+-- （`realSub_ne_zero_of_ne`），于是 `mulRel_right_cancel` 约掉 `d` 得
+-- `q x = q' x`。
+theorem realIsSlope_agreeNear (f : Real → Real) (a : Real)
+    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')
+    (ha : Good a) : RealAgreeNear q q' a :=
+  Exists.intro realOne
+    (And.intro realLt_zero_one
+      (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+          (_hc : closeR x a realOne) =>
+        mulRel_right_cancel (q x) (q' x) (realSub x a)
+          (realSub (f x) (f a))
+          (hq x hx hne) (hq' x hx hne)
+          (realSub_good x a hx ha)
+          (realSub_ne_zero_of_ne x a hx ha hne)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.13 导数值唯一
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆开两条 `RealHasDerivAt` 得 `qL`、`qM` 与各自的斜率性与极限。两条斜率函数在
+-- a 附近一致（上一条），于是 `qM` 的极限沿 `RealAgreeNear` 的对称与
+-- `realTendsToAt_locality` 搬到 `qL` 上，`qL` 就有了两条极限；同一个函数的
+-- 两条极限由 `realTendsToAt_unique` 收成 `L = M`。
+theorem realHasDerivAt_unique (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=
+  Exists.elim hL
+    (fun (qL : Real → Real) (hqL : RealIsSlope f a qL ∧ RealTendsToAt qL a L) =>
+      Exists.elim hM
+        (fun (qM : Real → Real) (hqM : RealIsSlope f a qM ∧ RealTendsToAt qM a M) =>
+          realTendsToAt_unique qL a L M ha
+            (And.right hqL)
+            (realTendsToAt_locality qM qL a M (And.right hqM)
+              (realAgreeNear_symm qL qM a
+                (realIsSlope_agreeNear f a qL qM
+                  (And.left hqL) (And.left hqM) ha)))))

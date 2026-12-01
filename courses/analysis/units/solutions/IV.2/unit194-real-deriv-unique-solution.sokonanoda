@@ -1,0 +1,28 @@
+-- 单元194 导数的唯一性：约掉非零因子（解答）
+--
+-- 引擎在 `lib/RealSlope`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealSign
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealSlope
+
+-- 两条斜率函数在 a 附近一致。
+theorem u194_slope_agree (f : Real → Real) (a : Real)
+    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')
+    (ha : Good a) : RealAgreeNear q q' a :=
+  realIsSlope_agreeNear f a q q' hq hq' ha
+
+-- 导数值唯一。
+theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=
+  realHasDerivAt_unique f a L M ha hL hM

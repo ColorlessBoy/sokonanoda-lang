@@ -55,6 +55,8 @@ import lib.RealLimBasic
 import lib.RealSeq
 import lib.RealOps
 import lib.RealCont
+import lib.RealSlope
+import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -823,3 +825,21 @@ theorem demo_lib_realContinuousOn_at (f : Real → Real) (a b x : Real)
     (h : RealContinuousOn f a b) (hx : Good x) (hax : realLe a x)
     (hxb : realLe x b) : RealContinuousAt f x :=
   realContinuousOn_at f a b x h hx hax hxb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：符号表与导数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realMul_ne_zero (a b p : Real) (hp : mulRel a b p)
+    (ha : Good a) (hb : Good b) (hna : a ≠ realZero) (hnb : b ≠ realZero) :
+    p ≠ realZero :=
+  realMul_ne_zero a b p hp ha hb hna hnb
+
+theorem demo_lib_realHasDerivAt_id (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => x) a realOne :=
+  realHasDerivAt_id a ha
+
+theorem demo_lib_realHasDerivAt_unique (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) :
+    L = M :=
+  realHasDerivAt_unique f a L M ha hL hM

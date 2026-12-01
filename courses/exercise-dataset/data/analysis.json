@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:3683b55902a1e24df45e6c335aab0c9e82f9b8f2cb60a6e33cdf27aabdd2a694",
+  "source_fingerprint": "sha256:d7c14714ea1f3f587eac83680707e2428c2b016396d3d0654dcfce43c9d6a030",
   "counts": {
-    "units": 192,
-    "units_with_exercises": 192,
-    "exercises": 1139,
-    "hints": 3360,
-    "solutions": 1139,
-    "prompt": 840
+    "units": 194,
+    "units_with_exercises": 194,
+    "exercises": 1144,
+    "hints": 3375,
+    "solutions": 1144,
+    "prompt": 845
   },
   "units": [
     {
@@ -2124,6 +2124,28 @@
       "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
       "exercises": 4,
       "hints": 12
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 193,
+      "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "title_en": "Unit 193 — Derivatives on ℝ: RealIsSlope and RealHasDerivAt",
+      "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 194,
+      "title": "单元194 导数的唯一性：约掉非零因子",
+      "title_en": "Unit 194 — Uniqueness of the Derivative: Cancelling a Nonzero Factor",
+      "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+      "exercises": 2,
+      "hints": 6
     }
   ],
   "exercises": [
@@ -55521,6 +55543,260 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
         "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_isSlope_at",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_isSlope_at",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "prompt": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt\n\nM5 在有理代表元层把「导数」写成斜率函数的极限；M7 把它抬到 ℝ 层，形状不变：\n\nRealIsSlope f a q := ∀ x, Good x → x ≠ a → q x · (x − a) = f x − f a\n\nRealHasDerivAt f a L := ∃ q, RealIsSlope f a q ∧ RealTendsToAt q a L\n\n乘积与减法都用**关系**或 `lib/RealOps` 的全函数写：`x − a` 用全函数 `realSub`（Good 点上与 `subRel` 一致），乘法则用 `mulRel` 三元关系。 不引入除法：斜率函数 `q` 只是「满足乘积等式的函数」，存在性由 `RealHasDerivAt` 的 ∃ 提供。\n\n本单元读三件最基础的事：乘积等式在 Good 点上的展开、常函数的导数为零、 恒等函数的导数为一。\n\n边界：导数的唯一性与代数是后续单元；不新增公理，也不碰 kernel/front。\n\n一、斜率函数的乘积等式",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`RealIsSlope` 是一个 ∀ 命题，直接把它作用到 `x`、Good 与 `x ≠ a` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsSlope f a q → Good x → x ≠ a → mulRel (q x) (realSub x a) (realSub (f x) (f a))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "定义展开（直接应用）。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  sorry",
+      "solution": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  h x hx hne",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数的导数",
+      "prompt": "二、常函数的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证斜率函数取常零（`fun _ => realZero`），乘积等式两边都是零；极限是常函数的极限。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → Good a → RealHasDerivAt (fun x => c) a realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => c) a realZero :=\n  sorry",
+      "solution": "theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => c) a realZero :=\n  realHasDerivAt_const c a hc ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、恒等函数的导数",
+      "prompt": "三、恒等函数的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证斜率函数取常一（`fun _ => realOne`），乘积等式是 `1·(x−a) = x−a`；极限是常函数的极限。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt (fun x => x) a realOne`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_id (a : Real) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => x) a realOne :=\n  sorry",
+      "solution": "theorem u193_id (a : Real) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => x) a realOne :=\n  realHasDerivAt_id a ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique/u194_slope_agree",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元194 导数的唯一性：约掉非零因子",
+      "unit_index": 194,
+      "kind": "theorem",
+      "name": "u194_slope_agree",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元194 导数的唯一性：约掉非零因子",
+      "prompt": "单元194 导数的唯一性：约掉非零因子\n\n同一个函数在同一点的导数唯一。证明的关键不在极限，而在**斜率函数在 a 附近一致**：两条斜率函数都满足乘积等式\n\nq₁(x)·(x − a) = f(x) − f(a) = q₂(x)·(x − a)，\n\n只要 `x ≠ a`（即 `x − a ≠ 0`），就能把 `x − a` 约掉，得到 `q₁(x) = q₂(x)`。 「约掉非零因子」在 ℝ 层要用符号表：两个非零数的积非零（`lib/RealSign`）。 得到「在 a 附近一致」之后，极限的唯一性（单元189）把两个导数值收成同一个。\n\n这个形状与 M5 在有理代表元层的单元144 同构：先证斜率函数一致，再交给 极限唯一性。\n\n边界：导数的和/积与 Fermat 在后续单元；不新增公理，也不碰 kernel/front。\n\n一、两条斜率函数在 a 附近一致",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证 δ 取 1；对 Good 的 `x ≠ a`，由两条乘积等式与「`x − a ≠ 0` 可约掉」得 `q₁ x = q₂ x`（约去非零因子要用符号表：两非零数之积非零）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsSlope f a q₁ → RealIsSlope f a q₂ → Good a → RealAgreeNear q₁ q₂ a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsSlope_agreeNear。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealSign",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u194_slope_agree (f : Real → Real) (a : Real)\n    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')\n    (ha : Good a) : RealAgreeNear q q' a :=\n  sorry",
+      "solution": "theorem u194_slope_agree (f : Real → Real) (a : Real)\n    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')\n    (ha : Good a) : RealAgreeNear q q' a :=\n  realIsSlope_agreeNear f a q q' hq hq' ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit194-real-deriv-unique-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique/u194_unique",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元194 导数的唯一性：约掉非零因子",
+      "unit_index": 194,
+      "kind": "theorem",
+      "name": "u194_unique",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、导数值唯一",
+      "prompt": "二、导数值唯一",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两条导数的斜率函数在 a 附近一致（上一条），用极限的局部性把其中一个极限搬到另一个函数上，再用极限唯一性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt f a M → L = M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealSign",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=\n  sorry",
+      "solution": "theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=\n  realHasDerivAt_unique f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit194-real-deriv-unique-solution.sokonanoda",
+        "line": 26
       }
     }
   ]
