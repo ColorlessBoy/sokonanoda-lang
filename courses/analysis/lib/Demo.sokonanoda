@@ -57,6 +57,7 @@ import lib.RealOps
 import lib.RealCont
 import lib.RealSlope
 import lib.RealAbs
+import lib.RealArch
 import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
@@ -858,3 +859,15 @@ theorem demo_lib_realLe_abs_mul (a b : Real) (ha : Good a) (hb : Good b) :
     realLe (realAbsTotal (realMul a b) (realMul_good a b ha hb))
       (realMul (realAbsTotal a ha) (realAbsTotal b hb)) :=
   realLe_abs_mul a b ha hb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：ℝ 的阿基米德性质
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realArch_le (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLe a (realNat n) :=
+  realArch_le a ha
+
+theorem demo_lib_realArch_lt (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLt a (realNat n) :=
+  realArch_lt a ha
