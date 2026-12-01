@@ -173,8 +173,26 @@ boundary 8 · integration 1。区间 109 个里另含 2 个既有 prep。
   （I.8/I.9 0 红）、`engine.py selftest` / `simulate`。
 - 每题 `source` 都逐条打开核过（36/36），4 道 `ch` 题、2 道 `product.ac` 题、
   1 道 `family.mono` 空族题的措辞已按课程原文的边界收紧。
-- 剩余红 99：I.4 17 · I.5 7 · I.6 16 · I.7 10 · I.10 16 · I.11 11 · I.12 8 · I.13 14。
-  下一批按 §2.1 的 B5（I.4 首波）或 B7（I.5 收口，32 题可一次清零）。
+- 剩余红 92：I.4 17 · I.6 16 · I.7 10 · I.10 16 · I.11 11 · I.12 8 · I.13 14。
+  I.5 已在 B7 清零，读数见 §0.3；下一批按 §2.1 的 B5（I.4 首波）或 B13（I.10 首波）。
+
+### 0.3 B7（I.5）已合入实测（2026-12-02）
+
+| 指标 | 合入前 | 合入后 |
+|---|---|---|
+| 题库（全库 / 可服务） | 409 / 400 | **441 / 432** |
+| 知识点 绿/黄/红 | 96 / 0 / 99 | **103 / 0 / 92** |
+| I.5 | 0 绿 / 7 红，0 题 | **7 绿 / 0 红，32 题（综合 4/4）** |
+| 新增（本批） | — | 32 题（choice 32；L1 8 / L2 11 / L3 13）、36 个 kps 引用 |
+| 知识卡 | 35 张 | **38 张**（I.5 三张：`order-basics` / `well-founded-order` / `order-embedding-subset`） |
+
+- 32 道题全部过 `verify_batch.py --chapter I.5`（结构/source/覆盖预测），I.5 红 7→0。
+- 7 个 KP 全部达到 `target`：order 6 · order.strict 5 · wellorder 7 · conseq 5 ·
+  boundary 4 · embedding 4 · subset 5（综合题重复计入各 KP）。
+- `validate.py` rc=0；`text_lint.py` 0 errors / 45 warnings（基线外新增 0）；
+  `card-lint.py` 0 违例；`lesson-preflight.py --all` 0 blocker；`engine.py selftest` /
+  `simulate --questions 50` rc=0。
+- 下一批：B5（I.4 首波，40 题，`--no-coverage`）或 B13（I.10 首波，40 题）。
 
 ## 1. 估算：需要开发多少题
 
@@ -222,7 +240,7 @@ KP 波次是**出题顺序**（注册已在 C9.1 一次完成）：同一波次�
 |---|---|---|---|---|
 | B5 | I.4 | 40 | u11–u57（10 KP） | `verify_batch --batch data/_staging-b5.json --chapter I.4 --sample 8 --no-coverage`（首波；结构/source/kps 逐条判）+ `coverage.py` 看 I.4 红 17→7（B6 收口） |
 | B6 | I.4 | 37 | u87–u95（7 KP） | 同上（`_staging-b6.json`）；合入后 **I.4 0 红** |
-| B7 | I.5 | 32 | 全章 7 KP | `--chapter I.5`；合入后 **I.5 0 红** |
+| **B7 ✅** | I.5 | 32 | 全章 7 KP | ✅ 已合入（2026-12-02）：I.5 7 绿 / 0 红，综合 4/4；详见 §0.3 |
 | B8 | I.6 | 40 | u15–u80（8 新 + 1 prep） | `--chapter I.6 --sample 8 --no-coverage`（首波）+ `coverage.py`；该波 8 新 KP 转绿，I.6 红 16→8（B9 收口） |
 | B9 | I.6 | 37 | u81–u111（8 KP） | 同上；合入后 **I.6 0 红** |
 | B10 | I.7 | 50 | 全章 10 新 + 1 prep | `--chapter I.7`；合入后 **I.7 0 红** |

@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-02",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -881,7 +881,7 @@
       ],
       "intuition": "偏序的定义是 `Reflexive ∧ Antisymmetric ∧ Transitive` 三条。全序再多一条可比（`∀ a b, r a b ∨ r b a`），严格序则切掉相等那一份：`strictOf r a b` 就是 `r a b ∧ a ≠ b`。拿一套性质逐条核对就能判类型：`strictOf` 非自反（`strictOf_irrefl`），而 `nonstrictOf` 自反（`nonstrictOf_refl`）。互推方向 `r a b → nonstrictOf r a b` 用 `Or.inl`，`a = b → nonstrictOf r a b` 用 `Or.inr`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.5/unit13-orders.sokonanoda:1",
         "units/I.5/unit13-orders.sokonanoda:35"
@@ -910,7 +910,7 @@
       ],
       "intuition": "良基的定义是：对每个非空谓词 `P`，都存在极小元 `m`。`P m` 成立，且没有 `P` 里的元素排在 `m` 前面（`HasMin α r P`）。极小元能直接干活：把它用在 `r a`（排在 `a` 前面的元素）上，就得到非自反（`wellFounded_irrefl`）。把它用在序列的像 `SeqImage α f` 上，就撞掉无穷下降链（`no_descending_chain`）。良基不管自反性：空关系 `EmptyRelation` 良基（`emptyRelation_wellFounded`），却不自反（`emptyRelation_not_reflexive`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 14,
       "sources": [
         "units/I.5/unit14-wellorder.sokonanoda:1",
         "units/I.5/unit14-wellorder.sokonanoda:31"
@@ -929,7 +929,7 @@
       ],
       "intuition": "序嵌入 `IsEmbedding r s f` 的定义是逐点 `↔`：`r a b ↔ s (f a) (f b)`，所以它比「保序」强，还能把 `s` 里的事实搬回 `r`。两条取用子分工明确：`embedding_mp : r a b → s (f a) (f b)` 搬出去，`embedding_mpr : s (f a) (f b) → r a b` 搬回来。反射性质的套路统一：正向用前者、反向用后者。反对称反射不了，那需要单射性，属于序同构，本单元不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.5/unit53-order-embedding.sokonanoda:1",
         "units/I.5/unit53-order-embedding.sokonanoda:36"
@@ -948,7 +948,7 @@
       ],
       "intuition": "`A ⊆ B` 的展开是 `∀ x, x ∈ A → x ∈ B`，所以自反只需 `fun a ha => ha`，传递是把两条包含显式复合：`fun x hx => h2 x (h1 x hx)`。反对称要用外延性：两条包含逐点给出 `↔`，用 `funext_spec` 与 `propext_spec` 打包成 `A = B`。反过来 `A = B ↔ A ⊆ B ∧ B ⊆ A` 是「证集合相等」的标准套路：两个方向各交一条包含。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.5/unit67-subset-order.sokonanoda:1",
         "units/I.5/unit67-subset-order.sokonanoda:34"
