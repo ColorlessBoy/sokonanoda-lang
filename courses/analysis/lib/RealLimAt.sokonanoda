@@ -6,7 +6,7 @@
 --
 --   RealTendsToAt f a L :=
 --     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
---       ∀ x, Good x → closeR x a delta → closeR (f x) L eps
+--       ∀ x, Good x → x ≠ a → closeR x a delta → closeR (f x) L eps
 --
 -- ⚠ **重名冲突**：有理代表元层已有一份 `TendsToAt`（`lib/LimAt`，函数取
 -- `ratRep → ratRep`）。本模块一律加 `Real` 前缀（`RealTendsToAt` /
@@ -112,16 +112,19 @@ theorem realLt_zero_one : realLt realZero realOne :=
 -- ─────────────────────────────────────────────────────────────
 
 -- 函数在一点的 ε-δ 极限（ε、δ 都是 `Real`）。`Good x` 是必需的前提：
--- 商 `Real` 带杂点，分析只在真实数上做（见 `lib/RealGoodBasic`）。
+-- 商 `Real` 带杂点，分析只在真实数上做（见 `lib/RealGoodBasic`）；
+-- `x ≠ a` 也是必需的（ROUTE §9.3 的探针定义逐字同形）：导数/连续性的论证
+-- 要能对「趋于 a 但还不等于 a」的点用条件。`a` 本身可以不是 Good。
 def RealTendsToAt (f : Real → Real) (a L : Real) : Prop :=
   ∀ (eps : Real), realLt realZero eps →
     ∃ (delta : Real), realLt realZero delta ∧
-      ∀ (x : Real), Good x → closeR x a delta → closeR (f x) L eps
+      ∀ (x : Real), Good x → x ≠ a → closeR x a delta → closeR (f x) L eps
 
--- 两个函数在 `a` 附近一致：存在 `a` 的一个正邻域，邻域里取值相等。
+-- 两个函数在 `a` 附近一致：存在 `a` 的一个正邻域，邻域里（除 a 自己以外）
+-- 取值相等。与 `RealTendsToAt` 同口径地带 `x ≠ a`。
 def RealAgreeNear (f g : Real → Real) (a : Real) : Prop :=
   ∃ (delta : Real), realLt realZero delta ∧
-    ∀ (x : Real), Good x → closeR x a delta → f x = g x
+    ∀ (x : Real), Good x → x ≠ a → closeR x a delta → f x = g x
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A2.3 常函数与恒等函数
@@ -134,7 +137,7 @@ theorem realTendsToAt_const (c a : Real) (hc : Good c) :
   fun (eps : Real) (hpos : realLt realZero eps) =>
     Exists.intro eps
       (And.intro hpos
-        (fun (x : Real) (_hx : Good x) (_hc : closeR x a eps) =>
+        (fun (x : Real) (_hx : Good x) (_hne : x ≠ a) (_hc : closeR x a eps) =>
           closeR_refl_of_good c eps hc (realLt_zero_good eps hpos)
             (realLt_le realZero eps hpos)))
 
@@ -144,7 +147,7 @@ theorem realTendsToAt_id (a : Real) :
   fun (eps : Real) (hpos : realLt realZero eps) =>
     Exists.intro eps
       (And.intro hpos
-        (fun (x : Real) (_hx : Good x) (hc : closeR x a eps) => hc))
+        (fun (x : Real) (_hx : Good x) (_hne : x ≠ a) (hc : closeR x a eps) => hc))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A2.4 局部一致的自反
@@ -154,7 +157,7 @@ theorem realTendsToAt_id (a : Real) :
 theorem realAgreeNear_refl (f : Real → Real) (a : Real) : RealAgreeNear f f a :=
   Exists.intro realOne
     (And.intro realLt_zero_one
-      (fun (x : Real) (_hx : Good x) (_hc : closeR x a realOne) =>
+      (fun (x : Real) (_hx : Good x) (_hne : x ≠ a) (_hc : closeR x a realOne) =>
         Eq.refl (f x)))
 
 -- ─────────────────────────────────────────────────────────────
@@ -170,29 +173,31 @@ theorem realTendsToAt_locality (f g : Real → Real) (a L : Real)
     Exists.elim (h eps hpos)
       (fun (delta1 : Real)
           (hd1 : realLt realZero delta1 ∧
-            ∀ (x : Real), Good x → closeR x a delta1 → closeR (f x) L eps) =>
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta1 → closeR (f x) L eps) =>
         Exists.elim hfg
           (fun (delta2 : Real)
               (hd2 : realLt realZero delta2 ∧
-                ∀ (x : Real), Good x → closeR x a delta2 → f x = g x) =>
+                ∀ (x : Real), Good x → x ≠ a → closeR x a delta2 → f x = g x) =>
             Or.elim
               (fun (hle : realLe delta1 delta2) =>
                 Exists.intro delta1
                   (And.intro (And.left hd1)
-                    (fun (x : Real) (hx : Good x) (hc1 : closeR x a delta1) =>
+                    (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+                        (hc1 : closeR x a delta1) =>
                       @Eq.subst.{1} Real (fun (z : Real) => closeR z L eps)
                         (f x) (g x)
-                        ((And.right hd2) x hx
+                        ((And.right hd2) x hx hne
                           (closeR_mono x a delta1 delta2 hle hc1))
-                        ((And.right hd1) x hx hc1))))
+                        ((And.right hd1) x hx hne hc1))))
               (fun (hle : realLe delta2 delta1) =>
                 Exists.intro delta2
                   (And.intro (And.left hd2)
-                    (fun (x : Real) (hx : Good x) (hc2 : closeR x a delta2) =>
+                    (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+                        (hc2 : closeR x a delta2) =>
                       @Eq.subst.{1} Real (fun (z : Real) => closeR z L eps)
                         (f x) (g x)
-                        ((And.right hd2) x hx hc2)
-                        ((And.right hd1) x hx
+                        ((And.right hd2) x hx hne hc2)
+                        ((And.right hd1) x hx hne
                           (closeR_mono x a delta2 delta1 hle hc2)))))
               (realLe_total_of_good delta1 delta2
                 (realLt_zero_good delta1 (And.left hd1))
@@ -209,9 +214,10 @@ theorem realTendsToAt_congr_value (f : Real → Real) (a L M : Real)
     Exists.elim (h eps hpos)
       (fun (delta : Real)
           (hd : realLt realZero delta ∧
-            ∀ (x : Real), Good x → closeR x a delta → closeR (f x) L eps) =>
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+              closeR (f x) L eps) =>
         Exists.intro delta
           (And.intro (And.left hd)
-            (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
+            (fun (x : Real) (hx : Good x) (hne : x ≠ a) (hc : closeR x a delta) =>
               @Eq.subst.{1} Real (fun (z : Real) => closeR (f x) z eps)
-                L M hLM ((And.right hd) x hx hc))))
+                L M hLM ((And.right hd) x hx hne hc))))

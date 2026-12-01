@@ -5,7 +5,10 @@
 --
 --   RealTendsToAt f a L :=
 --     ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧
---       ∀ x, Good x → closeR x a delta → closeR (f x) L eps
+--       ∀ x, Good x → x ≠ a → closeR x a delta → closeR (f x) L eps
+--
+-- （`x ≠ a` 是必需的：导数/连续性的论证要能对「趋于 a 但还不等于 a」的点用
+-- 条件；与 ROUTE §9.3 的 p6 探针定义逐字同形。）
 --
 -- 与 M5 在有理代表元层定义的 `TendsToAt`（`lib/LimAt`）同形；M7 这边加 `Real`
 -- 前缀是因为两个定义在「同时 import 时」会重名（`lib/Demo` 必须同时看见它们）。

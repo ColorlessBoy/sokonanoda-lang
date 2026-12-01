@@ -3,7 +3,7 @@
 -- 极限只看**该点附近**的值。把「附近」写成 `RealAgreeNear`：
 --
 --   RealAgreeNear f g a := ∃ delta, 0 < delta ∧
---     ∀ x, Good x → closeR x a delta → f x = g x
+--     ∀ x, Good x → x ≠ a → closeR x a delta → f x = g x
 --
 -- 于是局部性：若 `f` 在 `a` 处趋于 `L`，而 `g` 与 `f` 在 `a` 附近相同，
 -- 则 `g` 也在 `a` 处趋于 `L`。
