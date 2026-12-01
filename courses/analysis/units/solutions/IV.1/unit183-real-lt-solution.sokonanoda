@@ -1,0 +1,32 @@
+-- 单元183 实数的严格序：把「≤ 且不反向」立成 <（解答）
+--
+-- 引擎在 `lib.RealLt`；本解答全部是引擎调用。不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+
+-- 不自反。
+theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=
+  realLt_irrefl a
+
+-- 给出弱序。
+theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=
+  realLt_le a b h
+
+-- 传递。
+theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :
+    realLt a c :=
+  realLt_trans a b c h1 h2
+
+-- 反对称的否定形式。
+theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :
+    False :=
+  realLt_asymm a b h1 h2
+
+-- 沿相等改写右端点。
+theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :
+    realLt a b → realLt a b' :=
+  realLt_congr_snd a b b' h

@@ -1,0 +1,29 @@
+-- 单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」（解答）
+--
+-- 引擎在 `lib/RealLimAt`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+
+-- 同一个函数与自己「在附近相同」。
+theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :
+    RealAgreeNear f f a :=
+  realAgreeNear_refl f a
+
+-- 极限值沿相等改写。
+theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)
+    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=
+  realTendsToAt_congr_value f a L M h hLM
+
+-- 局部性。
+theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :
+    RealTendsToAt g a L :=
+  realTendsToAt_locality f g a L h hfg

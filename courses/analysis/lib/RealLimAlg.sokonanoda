@@ -1,0 +1,1381 @@
+-- 课程库：ℝ 上极限的代数（M7-A3 的引擎）
+--
+-- 为什么需要：M7-A3 要造**导数代数**——导数的和、常数倍与**积法则**
+--   (f·g)' = f'·g + f·g'
+-- 逐点展开都是函数极限的代数：`RealTendsToAt`（`lib/RealLimAt`）对逐点
+-- 相加、取负、加常数、乘常数、相乘封闭。这些法则此前只在画布上出现过，
+-- 这里按「引擎进库」惯例收进 L2，供导数代数与后续单元直接引用。
+--
+-- 五个法则（本模块的主定理）：
+--   · `realTendsToAt_add` —— 和的极限 = 极限的和；
+--   · `realTendsToAt_neg` —— 取负的极限 = 极限的取负；
+--   · `realTendsToAt_shift` —— 加常数（`realTendsToAt_add` 与常函数的直接组合）；
+--   · `realTendsToAt_const_mul` —— 常数倍的极限 = 极限的常数倍；
+--   · `realTendsToAt_mul` —— 积的极限 = 极限的积（M7-A3 的积法则底座）。
+--
+-- **为什么不是显然的**：`Real := Quot realRel` 带杂点（`lib/RealGoodBasic`），
+-- 逐点运算 `realAdd` / `realMul` 是 `lib/RealOps` 用 `Exists.choose` 造的
+-- **全函数**，只在 `Good` 点与三元关系 `addRel` / `mulRel` 一致；极限的 ε-δ
+-- 量词又只承诺「任意小 ε 的接近性」，没有三角不等式原语。于是：
+--   · 加法：ε 折半（`realHalfOf`）、两个 δ 取小者、`closeR_add` 合成、再用
+--     `addRel_unique` 把 `s + s` 认回 `eps`；
+--   · 取负：`closeR` 的两条不等式取负翻向（`realLe_neg`），两侧各用一条
+--     加法关系搬一次（`lib/RealAbs` 的 `addRel_neg` 与本模块的
+--     `addRel_sub_self`）；
+--   · 常数倍：先用阿基米德性质（`lib/RealArch` 的 `realArch_le`）把 `|c|`
+--     压到某个 `realNat n` 下，再用 `Nat.rec` 归纳造「正 `s` 使 `n·s ≤ ε`」
+--     （`realNatHalfBound`：零情形取 `ε`，步把 `ε` 折半交给归纳假设、
+--     `s` 原样保留 —— 这样不需要 ℝ 层还没有的乘法结合律），最后把
+--     `|c·y| = |c|·|y|`（`lib/RealAbs` 的 `realAbs_mul_abs`）与乘法保序
+--     （本模块 `realLe_mul_nonneg_right` / `realLe_mul_nonneg_left`）收成
+--     `closeR` 的两条不等式；
+--   · 积：两个因子都动。先折一次半 `ε/2`，用 `realNatHalfBound` 给两个
+--     半径 `s₁`、`s₂`；有界性 `|g x| ≤ |M| + 1`（`closeR_abs_bound`，
+--     引擎是 `realLe_abs_add`）让 `|g x|` 被自然数 `n₁` 压住；差的分解
+--     `f x·g x − L·M = (f x − L)·g x + L·(g x − M)`（`realMul_realSub_right`
+--     / `realAdd_realSub_sub`）把绝对值界拆成两项，各自压到 `ε/2`，
+--     三角不等式（`realLe_abs_add`）与 `ε/2 + ε/2 = ε` 收口。
+--
+-- 辅助引理（本模块新增，按用途分组）：
+--   · `addRel_sub_self` / `realNeg_realSub` / `realMul_neg_right` —— 取负与
+--     差、乘法的交换；
+--   · `closeR_neg` —— 接近性在取负下不变（两条不等式交叉着搬）；
+--   · `realAdd_comm` / `realAdd_zero_*` / `realMul_comm` / `realMul_one_*` ——
+--     全函数 `realAdd` / `realMul` 在 Good 点上的等式；
+--   · `realLe_add_add` / `realLe_mul_nonneg_right` / `realLe_mul_nonneg_left`
+--     / `realLe_zero_realSub` —— 保序（含 `a ≤ b ⇒ 0 ≤ b − a`）；
+--   · `closeR_abs_le` / `closeR_of_abs_le_realSub` / `closeR_abs_bound` /
+--     `realMul_abs_le_mul_bound` / `realLe_abs_of_abs_le` —— 接近性与绝对值
+--     界的互译（都显式接收 `Good` 证明，避免证明项不可换名）；
+--   · `realNat_succ_add` / `realNat_succ_eq` / `realNat_zero_eq` /
+--     `realLe_zero_realNat` —— 自然数像与加法；
+--   · `realMul_realSub_right` / `realAdd_realSub_sub` / `realMul_realSub` ——
+--     差与乘法的分配 / 结合（积法则的代数骨架）。
+--
+-- **边界**：只做逐点的极限代数，不做复合 / 序列判据（后者见 `lib/RealSeq`
+-- 与后续批次）；不新增公理（只复用已批准公理与既有引理）、不碰
+-- kernel/front，0 `sorry`。
+
+import lib.Cauchy
+import lib.Limit
+import lib.Rat
+import lib.RatArch
+import lib.RealAbs
+import lib.RealAddAssoc
+import lib.RealAddLaws
+import lib.RealAddRel
+import lib.RealArch
+import lib.RealCloseR
+import lib.RealGoodBasic
+import lib.RealHalf
+import lib.RealLeAdd
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealLt
+import lib.RealMulAlg
+import lib.RealMulRel
+import lib.RealNegAdd
+import lib.RealOps
+import lib.RealOrderLaws
+import lib.RealOrderLift
+import lib.RealOrderTotal
+import lib.RealSeq
+import lib.RealSign
+import lib.RealSlope
+import lib.RealTotal
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 加法：引擎（两条接近性 + `s + s = eps` 合成一条）
+-- ─────────────────────────────────────────────────────────────
+
+-- 与 `lib/RealCont` 的 `realContinuousAt_add_close` 同款：`closeR_add` 把
+-- 两段接近性拼成 `closeR (f x + g x) (L + M) s`（`s` 是两条 `s` 的和），
+-- 题设 `addRel s s eps` 再用 `addRel_unique` 把输出认成 `eps`，最后沿等式
+-- 把 `closeR` 的 ε 搬回 `eps`。四个 `Good` 全部由 `closeR_good_fst/snd`
+-- 从两条接近性里读出来（`closeR` 两端必 Good，见 `lib/RealSeq`）。
+theorem realTendsToAt_add_close (f g : Real → Real) (x L M s eps : Real)
+    (hs : addRel s s eps)
+    (h1 : closeR (f x) L s) (h2 : closeR (g x) M s) :
+    closeR (realAdd (f x) (g x)) (realAdd L M) eps :=
+  Exists.elim
+    (closeR_add (f x) L (g x) M
+      (realAdd (f x) (g x)) (realAdd L M) s s
+      (realAdd_spec (f x) (g x)
+        (closeR_good_fst (f x) L s h1)
+        (closeR_good_fst (g x) M s h2))
+      (realAdd_spec L M
+        (closeR_good_snd (f x) L s h1)
+        (closeR_good_snd (g x) M s h2))
+      h1 h2)
+    (fun (t : Real)
+        (ht : addRel s s t ∧
+          closeR (realAdd (f x) (g x)) (realAdd L M) t) =>
+      @Eq.subst.{1} Real
+        (fun (z : Real) =>
+          closeR (realAdd (f x) (g x)) (realAdd L M) z)
+        t eps
+        (addRel_unique s s t eps (And.left ht) hs)
+        (And.right ht))
+
+-- 给定 `eps > 0`：取 `s := eps/2`（`realHalfOf`，`realHalfMul_add_self` 给
+-- `s + s = eps`）。两个函数各在 `s` 处给 δ；由序全性分两支取较小的 δ，
+-- 再用 `closeR_mono` 把接近性放大到另一个 δ。两支都归到加法引擎上。
+theorem realTendsToAt_add (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim
+      (hf (realHalfOf eps hpos) (realLt_zero_mul_half eps hpos))
+      (fun (deltaf : Real)
+          (hdf : realLt realZero deltaf ∧
+            ∀ (x : Real), Good x → x ≠ a →
+              closeR x a deltaf → closeR (f x) L (realHalfOf eps hpos)) =>
+        Exists.elim
+          (hg (realHalfOf eps hpos) (realLt_zero_mul_half eps hpos))
+          (fun (deltag : Real)
+              (hdg : realLt realZero deltag ∧
+                ∀ (x : Real), Good x → x ≠ a →
+                  closeR x a deltag → closeR (g x) M (realHalfOf eps hpos)) =>
+            Or.elim
+              (fun (hle : realLe deltaf deltag) =>
+                Exists.intro deltaf
+                  (And.intro (And.left hdf)
+                    (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+                        (hc : closeR x a deltaf) =>
+                      realTendsToAt_add_close f g x L M (realHalfOf eps hpos) eps
+                        (realHalfMul_add_self eps hpos)
+                        ((And.right hdf) x hx hne hc)
+                        ((And.right hdg) x hx hne
+                          (closeR_mono x a deltaf deltag hle hc)))))
+              (fun (hle : realLe deltag deltaf) =>
+                Exists.intro deltag
+                  (And.intro (And.left hdg)
+                    (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+                        (hc : closeR x a deltag) =>
+                      realTendsToAt_add_close f g x L M (realHalfOf eps hpos) eps
+                        (realHalfMul_add_self eps hpos)
+                        ((And.right hdf) x hx hne
+                          (closeR_mono x a deltag deltaf hle hc))
+                        ((And.right hdg) x hx hne hc))))
+              (realLe_total_of_good deltaf deltag
+                (realLt_zero_good deltaf (And.left hdf))
+                (realLt_zero_good deltag (And.left hdg)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 取负：从和里减掉已知的加数
+-- ─────────────────────────────────────────────────────────────
+
+-- `a + s = v ⇒ v + (−s) = a`。取负一侧的 `closeR` 要「把同一条接近性的
+-- 两条不等式交叉着搬到对面」，于是需要在线性组合里把「已知的加数减掉」。
+-- 路线：`addRel_sub_fst` 给 `v + (−a) = s`，再与 `s + (−s) = 0` 用结合律
+-- 拼成 `(−a) + (v + (−s)) = 0`；它和 `(−a) + a = 0` 的输出唯一性收成
+-- `v + (−s) = a`。
+theorem addRel_sub_self (a s v : Real) (h : addRel a s v) :
+    addRel v (Real.neg s) a :=
+  Exists.elim
+    (addRel_assoc (Real.neg a) v (Real.neg s) s realZero
+      (addRel_comm v (Real.neg a) s (addRel_sub_fst a s v h))
+      (addRel_neg_right s (addRel_good_snd a s v h)))
+    (fun (u : Real)
+        (hu : addRel v (Real.neg s) u ∧ addRel (Real.neg a) u realZero) =>
+      @Eq.subst.{1} Real (fun (z : Real) => addRel v (Real.neg s) z)
+        u a
+        (addRel_right_cancel u a (Real.neg a) realZero
+          (addRel_comm (Real.neg a) u realZero (And.right hu))
+          (addRel_neg_right a (addRel_good_fst a s v h)))
+        (And.left hu))
+
+-- `closeR` 在取负下不变。两条合取正好**交叉**：目标的第一条
+-- `−a ≤ −b + ε` 来自前提的第二条 `b ≤ a + ε`，目标的第二条来自前提的
+-- 第一条（它们互为取负翻向）。每条都走同一套流水线：
+--   · 由前提的一条关系（如 `a + ε = v`）验出 `v + (−ε) = a`（`addRel_sub_self`）；
+--   · 取 `q` 为 `b + (−ε)` 的一个输出（`addRel_exists_of_good`），用
+--     `realLe_add_right` 把 `b ≤ v` 搬到 `q ≤ a`；
+--   · 取负翻向得 `−a ≤ −q`；
+--   · `addRel_neg` 把 `b + (−ε) = q` 翻成 `(−b) + ε = −q`（`realNeg_neg`
+--     把 `−(−ε)` 认回 `ε`），与目标关系的输出唯一性收成 `−q = u'`，
+--     最后沿等式搬不等式。
+theorem closeR_neg (a b eps : Real) (h : closeR a b eps) :
+    closeR (Real.neg a) (Real.neg b) eps :=
+  And.intro
+    (Exists.elim (closeR_right a b eps h)
+      (fun (v : Real) (hv : addRel a eps v ∧ realLe b v) =>
+        Exists.elim
+          (addRel_exists_of_good b (Real.neg eps)
+            (closeR_good_snd a b eps h)
+            (good_neg eps (addRel_good_snd a eps v (And.left hv))))
+          (fun (q : Real) (hq : addRel b (Real.neg eps) q) =>
+            Exists.elim
+              (addRel_exists_of_good (Real.neg b) eps
+                (good_neg b (closeR_good_snd a b eps h))
+                (addRel_good_snd a eps v (And.left hv)))
+              (fun (u : Real) (hu : addRel (Real.neg b) eps u) =>
+                Exists.intro u
+                  (And.intro hu
+                    (@Eq.subst.{1} Real
+                      (fun (z : Real) => realLe (Real.neg a) z)
+                      (Real.neg q) u
+                      (addRel_unique (Real.neg b) eps (Real.neg q) u
+                        (@Eq.subst.{1} Real
+                          (fun (z : Real) => addRel (Real.neg b) z (Real.neg q))
+                          (Real.neg (Real.neg eps)) eps (realNeg_neg eps)
+                          (addRel_neg b (Real.neg eps) q hq))
+                        hu)
+                      (realLe_neg q a
+                        (realLe_add_right b v (Real.neg eps) q a
+                          (And.right hv) hq
+                          (addRel_sub_self a eps v (And.left hv))))))))))
+    (Exists.elim (closeR_left a b eps h)
+      (fun (u : Real) (hu : addRel b eps u ∧ realLe a u) =>
+        Exists.elim
+          (addRel_exists_of_good a (Real.neg eps)
+            (closeR_good_fst a b eps h)
+            (good_neg eps (addRel_good_snd b eps u (And.left hu))))
+          (fun (p : Real) (hp : addRel a (Real.neg eps) p) =>
+            Exists.elim
+              (addRel_exists_of_good (Real.neg a) eps
+                (good_neg a (closeR_good_fst a b eps h))
+                (addRel_good_snd b eps u (And.left hu)))
+              (fun (v : Real) (hv : addRel (Real.neg a) eps v) =>
+                Exists.intro v
+                  (And.intro hv
+                    (@Eq.subst.{1} Real
+                      (fun (z : Real) => realLe (Real.neg b) z)
+                      (Real.neg p) v
+                      (addRel_unique (Real.neg a) eps (Real.neg p) v
+                        (@Eq.subst.{1} Real
+                          (fun (z : Real) => addRel (Real.neg a) z (Real.neg p))
+                          (Real.neg (Real.neg eps)) eps (realNeg_neg eps)
+                          (addRel_neg a (Real.neg eps) p hp))
+                        hv)
+                      (realLe_neg p b
+                        (realLe_add_right a u (Real.neg eps) p b
+                          (And.right hu) hp
+                          (addRel_sub_self b eps u (And.left hu))))))))))
+
+-- 取负不改变 δ：`closeR (f x) L eps` 经 `closeR_neg` 变成
+-- `closeR (−(f x)) (−L) eps`，其余量词原样搬。
+theorem realTendsToAt_neg (f : Real → Real) (a L : Real)
+    (hf : RealTendsToAt f a L) :
+    RealTendsToAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    Exists.elim (hf eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+              closeR (f x) L eps) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+                (hc : closeR x a delta) =>
+              closeR_neg (f x) L eps ((And.right hd) x hx hne hc))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 平移：加一个常数
+-- ─────────────────────────────────────────────────────────────
+
+-- `shift` 就是「和常函数相加」，直接由加法与 `realTendsToAt_const` 组合。
+-- 常函数的极限要求常数是 `Good` 的（`hc`）。
+theorem realTendsToAt_shift (f : Real → Real) (a L c : Real) (hc : Good c)
+    (hf : RealTendsToAt f a L) :
+    RealTendsToAt (fun (x : Real) => realAdd (f x) c) a (realAdd L c) :=
+  realTendsToAt_add f (fun (_x : Real) => c) a L c hf
+    (realTendsToAt_const c a hc)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 加法与乘法的等式（交换 / 单位 / 与关系一致）
+-- ─────────────────────────────────────────────────────────────
+
+-- `realAdd` 在 Good 点上可交换：两条 `realAdd_spec` 的输出都是同一组输入的
+-- 加法关系输出，`addRel_comm` 换一次操作数，`addRel_unique` 收成相等。
+theorem realAdd_comm (a b : Real) (ha : Good a) (hb : Good b) :
+    realAdd a b = realAdd b a :=
+  addRel_unique a b (realAdd a b) (realAdd b a)
+    (realAdd_spec a b ha hb)
+    (addRel_comm b a (realAdd b a) (realAdd_spec b a hb ha))
+
+-- `realAdd` 的右零元：`realAdd a 0` 与 `a` 都是 `a + 0` 的输出。
+theorem realAdd_zero_right (a : Real) (ha : Good a) :
+    realAdd a realZero = a :=
+  addRel_unique a realZero (realAdd a realZero) a
+    (realAdd_spec a realZero ha good_zero)
+    (addRel_zero_right_good a ha)
+
+-- 左零元由上一条交换得到。
+theorem realAdd_zero_left (a : Real) (ha : Good a) :
+    realAdd realZero a = a :=
+  Eq.trans (realAdd_comm realZero a good_zero ha)
+    (realAdd_zero_right a ha)
+
+-- `realMul` 在 Good 点上可交换。
+theorem realMul_comm (a b : Real) (ha : Good a) (hb : Good b) :
+    realMul a b = realMul b a :=
+  mulRel_unique a b (realMul a b) (realMul b a)
+    (realMul_spec a b ha hb)
+    (mulRel_comm b a (realMul b a) (realMul_spec b a hb ha))
+
+-- `realMul` 的左单位元：`1·a` 与 `a` 都是 `1·a` 的关系输出。
+theorem realMul_one_left (a : Real) (ha : Good a) :
+    realMul realOne a = a :=
+  mulRel_unique realOne a (realMul realOne a) a
+    (realMul_spec realOne a good_one ha)
+    (mulRel_one_left a ha)
+
+-- 右单位元。
+theorem realMul_one_right (a : Real) (ha : Good a) :
+    realMul a realOne = a :=
+  mulRel_unique a realOne (realMul a realOne) a
+    (realMul_spec a realOne ha good_one)
+    (mulRel_one_right a ha)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.5 加法的保序（两个加数同时放大）
+-- ─────────────────────────────────────────────────────────────
+
+-- 先右加同余把第一个加数放大，再左加同余放大第二个：
+-- `a + b ≤ c + b ≤ c + d`。
+theorem realLe_add_add (a b c d : Real) (hac : realLe a c) (hbd : realLe b d) :
+    realLe (realAdd a b) (realAdd c d) :=
+  realLe_trans (realAdd a b) (realAdd c b) (realAdd c d)
+    (realLe_add_right a c b (realAdd a b) (realAdd c b) hac
+      (realAdd_spec a b (realLe_good_fst a c hac) (realLe_good_fst b d hbd))
+      (realAdd_spec c b (realLe_good_snd a c hac) (realLe_good_fst b d hbd)))
+    (realLe_add_left b d c (realAdd c b) (realAdd c d) hbd
+      (realAdd_spec c b (realLe_good_snd a c hac) (realLe_good_fst b d hbd))
+      (realAdd_spec c d (realLe_good_snd a c hac) (realLe_good_snd b d hbd)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.6 `a ≤ b ⇒ 0 ≤ b − a` 与乘法的保序
+-- ─────────────────────────────────────────────────────────────
+
+-- `realLe_add_right` 直接把 `a ≤ b` 搬到「同加 `−a`」上：
+-- 左端是 `a + (−a) = 0`，右端是 `b + (−a) = b − a`。
+theorem realLe_zero_realSub (a b : Real) (h : realLe a b) :
+    realLe realZero (realSub b a) :=
+  realLe_add_right a b (Real.neg a) realZero (realSub b a) h
+    (addRel_neg_right a (realLe_good_fst a b h))
+    (realSub_spec b a (realLe_good_snd a b h) (realLe_good_fst a b h))
+
+-- 乘法对**非负**因子保序：`a ≤ b`、`0 ≤ c` ⇒ `a·c ≤ b·c`。
+-- 令 `d = b − a`（`d ≥ 0`），则 `b·c = a·c + d·c`（分配律），而
+-- `d·c ≥ 0`（`realLe_zero_mul_of_nonneg`），所以 `a·c = a·c + 0 ≤ a·c + d·c`。
+theorem realLe_mul_nonneg_right (a b c : Real) (hab : realLe a b)
+    (hc0 : realLe realZero c) :
+    realLe (realMul a c) (realMul b c) :=
+  realLe_congr_snd (realMul a c)
+    (realAdd (realMul a c) (realMul (realSub b a) c)) (realMul b c)
+    (addRel_unique (realMul a c) (realMul (realSub b a) c)
+      (realAdd (realMul a c) (realMul (realSub b a) c)) (realMul b c)
+      (realAdd_spec (realMul a c) (realMul (realSub b a) c)
+        (realMul_good a c (realLe_good_fst a b hab)
+          (realLe_good_snd realZero c hc0))
+        (realMul_good (realSub b a) c
+          (realSub_good b a (realLe_good_snd a b hab)
+            (realLe_good_fst a b hab))
+          (realLe_good_snd realZero c hc0)))
+      (mulRel_add_left a (realSub b a) c b
+        (realMul a c) (realMul (realSub b a) c) (realMul b c)
+        (subRel_add b a (realSub b a)
+          (realSub_spec b a (realLe_good_snd a b hab)
+            (realLe_good_fst a b hab)))
+        (realMul_spec a c (realLe_good_fst a b hab)
+          (realLe_good_snd realZero c hc0))
+        (realMul_spec (realSub b a) c
+          (realSub_good b a (realLe_good_snd a b hab)
+            (realLe_good_fst a b hab))
+          (realLe_good_snd realZero c hc0))
+        (realMul_spec b c (realLe_good_snd a b hab)
+          (realLe_good_snd realZero c hc0))))
+    (realLe_congr_fst (realAdd (realMul a c) realZero) (realMul a c)
+      (realAdd (realMul a c) (realMul (realSub b a) c))
+      (realAdd_zero_right (realMul a c) (realMul_good a c
+        (realLe_good_fst a b hab) (realLe_good_snd realZero c hc0)))
+      (realLe_add_left realZero (realMul (realSub b a) c) (realMul a c)
+        (realAdd (realMul a c) realZero)
+        (realAdd (realMul a c) (realMul (realSub b a) c))
+        (realLe_zero_mul_of_nonneg (realSub b a) c
+          (realSub_good b a (realLe_good_snd a b hab)
+            (realLe_good_fst a b hab))
+          (realLe_good_snd realZero c hc0)
+          (realLe_zero_realSub a b hab) hc0)
+        (realAdd_spec (realMul a c) realZero
+          (realMul_good a c (realLe_good_fst a b hab)
+            (realLe_good_snd realZero c hc0)) good_zero)
+        (realAdd_spec (realMul a c) (realMul (realSub b a) c)
+          (realMul_good a c (realLe_good_fst a b hab)
+            (realLe_good_snd realZero c hc0))
+          (realMul_good (realSub b a) c
+            (realSub_good b a (realLe_good_snd a b hab)
+              (realLe_good_fst a b hab))
+            (realLe_good_snd realZero c hc0)))))
+
+-- 乘法对非负的左因子保序：交换两次乘法，用上一条。
+theorem realLe_mul_nonneg_left (a b c : Real) (hab : realLe a b)
+    (hc0 : realLe realZero c) :
+    realLe (realMul c a) (realMul c b) :=
+  realLe_congr_fst (realMul a c) (realMul c a) (realMul c b)
+    (realMul_comm a c (realLe_good_fst a b hab)
+      (realLe_good_snd realZero c hc0))
+    (realLe_congr_snd (realMul a c) (realMul b c) (realMul c b)
+      (realMul_comm b c (realLe_good_snd a b hab)
+        (realLe_good_snd realZero c hc0))
+      (realLe_mul_nonneg_right a b c hab hc0))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.7 取负与乘法对「差」的作用
+-- ─────────────────────────────────────────────────────────────
+
+-- 取负翻向的差值：`−(a − b) = b − a`。两条 `realSub_spec` 的输出都是
+-- `b + (−a)` 的加法关系输出（其中一条先取负、再交换操作数），
+-- `subRel_unique` 收成相等。
+theorem realNeg_realSub (a b : Real) (ha : Good a) (hb : Good b) :
+    Real.neg (realSub a b) = realSub b a :=
+  subRel_unique b a (Real.neg (realSub a b)) (realSub b a)
+    (subRel_of_addRel b a (Real.neg (realSub a b))
+      (addRel_comm (Real.neg a) b (Real.neg (realSub a b))
+        (@Eq.subst.{1} Real
+          (fun (z : Real) => addRel (Real.neg a) z (Real.neg (realSub a b)))
+          (Real.neg (Real.neg b)) b (realNeg_neg b)
+          (addRel_neg a (Real.neg b) (realSub a b)
+            (realSub_spec a b ha hb)))))
+    (realSub_spec b a hb ha)
+
+-- `c·(−z) = −(c·z)`：`mulRel_neg_left` 把取负搬进乘法，交换一次后与
+-- `realMul_spec c (−z)` 的输出唯一性收口。
+theorem realMul_neg_right (c z : Real) (hc : Good c) (hz : Good z) :
+    realMul c (Real.neg z) = Real.neg (realMul c z) :=
+  mulRel_unique c (Real.neg z) (realMul c (Real.neg z))
+    (Real.neg (realMul c z))
+    (realMul_spec c (Real.neg z) hc (good_neg z hz))
+    (mulRel_comm (Real.neg z) c (Real.neg (realMul c z))
+      (mulRel_neg_left z c (realMul c z)
+        (mulRel_comm c z (realMul c z) (realMul_spec c z hc hz))))
+
+-- 乘法对差分配：`c·(y − z) = c·y − c·z`。`mulRel_add_right` 在
+-- `y + (−z) = y − z` 上给出 `c·y + c·(−z) = c·(y−z)`；中间一项沿上一条换成
+-- `−(c·z)`，于是两条 `subRel` 的输出由 `subRel_unique` 收成相等。
+theorem realMul_realSub (c y z : Real) (hc : Good c) (hy : Good y) (hz : Good z) :
+    realMul c (realSub y z) = realSub (realMul c y) (realMul c z) :=
+  subRel_unique (realMul c y) (realMul c z) (realMul c (realSub y z))
+    (realSub (realMul c y) (realMul c z))
+    (subRel_of_addRel (realMul c y) (realMul c z) (realMul c (realSub y z))
+      (@Eq.subst.{1} Real
+        (fun (w : Real) =>
+          addRel (realMul c y) w (realMul c (realSub y z)))
+        (realMul c (Real.neg z)) (Real.neg (realMul c z))
+        (realMul_neg_right c z hc hz)
+        (mulRel_add_right y (Real.neg z) c (realSub y z)
+          (realMul c y) (realMul c (Real.neg z)) (realMul c (realSub y z))
+          (realSub_spec y z hy hz)
+          (realMul_spec c y hc hy)
+          (realMul_spec c (Real.neg z) hc (good_neg z hz))
+          (realMul_spec c (realSub y z) hc (realSub_good y z hy hz)))))
+    (realSub_spec (realMul c y) (realMul c z)
+      (realMul_good c y hc hy) (realMul_good c z hc hz))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.8 接近性 ⇒ 差的绝对值界，以及它的反向
+-- ─────────────────────────────────────────────────────────────
+
+-- `closeR y L s` 的两条不等式正好是 `y − L ≤ s` 与 `−(y − L) ≤ s`：
+-- 第一条取自前提的第一条（右加 `−L`、再把 `L + s = u` 减掉 `L` 得 `s`），
+-- 第二条取第二条（同款，取负一侧用 `realNeg_realSub` 换形），
+-- 于是 `realLe_abs_of_bounds` 给出 `|y − L| ≤ s`。
+theorem closeR_abs_le (y L s : Real) (hy : Good y) (hL : Good L)
+    (h : closeR y L s) :
+    realLe (realAbsTotal (realSub y L) (realSub_good y L hy hL)) s :=
+  realLe_abs_of_bounds (realSub y L) s
+    (realSub_good y L hy hL)
+    (Exists.elim (closeR_left y L s h)
+      (fun (u : Real) (hu : addRel L s u ∧ realLe y u) =>
+        addRel_good_snd L s u (And.left hu)))
+    (Exists.elim (closeR_left y L s h)
+      (fun (u : Real) (hu : addRel L s u ∧ realLe y u) =>
+        realLe_add_right y u (Real.neg L) (realSub y L) s
+          (And.right hu) (realSub_spec y L hy hL)
+          (addRel_sub_fst L s u (And.left hu))))
+    (Exists.elim (closeR_right y L s h)
+      (fun (v : Real) (hv : addRel y s v ∧ realLe L v) =>
+        realLe_congr_fst (realSub L y) (Real.neg (realSub y L)) s
+          (Eq.symm (realNeg_realSub y L hy hL))
+          (realLe_add_right L v (Real.neg y) (realSub L y) s
+            (And.right hv) (realSub_spec L y hL hy)
+            (addRel_sub_fst y s v (And.left hv)))))
+
+-- 反向：`|d| ≤ eps`、`d = e − f` ⇒ `closeR e f eps`。两条分量分别由
+-- `e = f + (e−f)`、`f = e + (f−e)`（`subRel_add`）把 `d`、`−d` 的界搬到
+-- 「同加」的一侧；`realLe_add_right` 再把它收到 `f + eps`、`e + eps` 上。
+theorem closeR_of_abs_le_realSub (e f d eps : Real)
+    (he : Good e) (hf : Good f) (hd : Good d) (heps : Good eps)
+    (hde : d = realSub e f)
+    (hbound : realLe (realAbsTotal d hd) eps) :
+    closeR e f eps :=
+  And.intro
+    (Exists.intro (realAdd f eps)
+      (And.intro (realAdd_spec f eps hf heps)
+        (realLe_congr_snd e (realAdd eps f) (realAdd f eps)
+          (realAdd_comm eps f heps hf)
+          (realLe_congr_fst (realAdd (realSub e f) f) e (realAdd eps f)
+            (addRel_unique (realSub e f) f (realAdd (realSub e f) f) e
+              (realAdd_spec (realSub e f) f (realSub_good e f he hf) hf)
+              (addRel_comm f (realSub e f) e
+                (subRel_add e f (realSub e f) (realSub_spec e f he hf))))
+            (realLe_add_right (realSub e f) eps f
+              (realAdd (realSub e f) f) (realAdd eps f)
+              (realLe_congr_fst d (realSub e f) eps hde
+                (And.right (realLe_neg_abs_of_le d eps hd heps hbound)))
+              (realAdd_spec (realSub e f) f (realSub_good e f he hf) hf)
+              (realAdd_spec eps f heps hf))))))
+    (Exists.intro (realAdd e eps)
+      (And.intro (realAdd_spec e eps he heps)
+        (realLe_congr_snd f (realAdd eps e) (realAdd e eps)
+          (realAdd_comm eps e heps he)
+          (realLe_congr_fst (realAdd (realSub f e) e) f (realAdd eps e)
+            (addRel_unique (realSub f e) e (realAdd (realSub f e) e) f
+              (realAdd_spec (realSub f e) e (realSub_good f e hf he) he)
+              (addRel_comm e (realSub f e) f
+                (subRel_add f e (realSub f e) (realSub_spec f e hf he))))
+            (realLe_add_right (realSub f e) eps e
+              (realAdd (realSub f e) e) (realAdd eps e)
+              (realLe_congr_fst (Real.neg (realSub e f)) (realSub f e) eps
+                (realNeg_realSub e f he hf)
+                (realLe_congr_fst (Real.neg d) (Real.neg (realSub e f)) eps
+                  (@congrArg.{1} Real Real d (realSub e f)
+                    (fun (z : Real) => Real.neg z) hde)
+                  (And.left (realLe_neg_abs_of_le d eps hd heps hbound))))
+              (realAdd_spec (realSub f e) e (realSub_good f e hf he) he)
+              (realAdd_spec eps e heps he))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.9 取半与自然数像：常数倍需要的两条工具
+-- ─────────────────────────────────────────────────────────────
+
+-- `realHalfOf` 就是「乘 `1/2`」：`realMulTotal` 与 `realMul` 在 Good 点上都
+-- 是 `mulRel` 的输出，`mulRel_unique` 把两个输出收成相等。
+theorem realHalfOf_eq (s : Real) (h : realLt realZero s) :
+    realHalfOf s h = realMul s realHalf :=
+  mulRel_unique s realHalf
+    (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+    (realMul s realHalf)
+    (realMulTotal_spec s realHalf (realLt_zero_good s h) realHalf_good)
+    (realMul_spec s realHalf (realLt_zero_good s h) realHalf_good)
+
+-- `s/2 ≤ s`（`s > 0`）：`1/2 ≤ 1` 由 `1/2 + 1/2 = 1` 的严格化给出，
+-- 再用乘法对非负左因子保序、右单位元收口。
+theorem realHalf_le_self (s : Real) (h : realLt realZero s) :
+    realLe (realHalfOf s h) s :=
+  realLe_congr_fst (realMul s realHalf) (realHalfOf s h) s
+    (Eq.symm (realHalfOf_eq s h))
+    (realLe_congr_snd (realMul s realHalf) (realMul s realOne) s
+      (realMul_one_right s (realLt_zero_good s h))
+      (realLe_mul_nonneg_left realHalf realOne s
+        (realLt_le realHalf realOne
+          (realLt_add_of_pos realHalf realHalf realOne realLt_zero_half
+            realHalf_add_self))
+        (realLt_le realZero s h)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.10 自然数像与加法 / 取半
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层：`(n+1)/1 = n/1 + 1/1` 是**定义性**相等（两个 `myMul` 的右因子
+-- 都是 `1`，`myMul a 1` 定义性归约成 `a`），所以直接 `Eq.refl`。
+theorem ratNatToRat_succ (n : Nat) :
+    natToRat (Nat.succ n) = ratAddRep (natToRat n) ratOneRep :=
+  @Eq.refl.{1} ratRep (qrep (Nat.succ n) Nat.zero Nat.zero)
+
+-- `realNat (n+1) = realNat n + 1`：`addRel_mk` 要的代表元层事实就是上一条
+-- 逐点读成 `close`（`close_of_ratRel`），再经 `Real.sound` 收成商上的等式。
+theorem realNat_succ_add (n : Nat) :
+    addRel (realNat n) realOne (realNat (Nat.succ n)) :=
+  Iff.mpr (addRel_mk (constSeq (natToRat n)) (constSeq ratOneRep)
+    (realNat (Nat.succ n)))
+    (And.intro (cauchy_const (natToRat n))
+      (And.intro (cauchy_const ratOneRep)
+        (Eq.symm (Real.sound
+          (addSeq (constSeq (natToRat n)) (constSeq ratOneRep))
+          (constSeq (natToRat (Nat.succ n)))
+          (And.intro
+            (cauchy_add (constSeq (natToRat n)) (constSeq ratOneRep)
+              (cauchy_const (natToRat n)) (cauchy_const ratOneRep))
+            (And.intro (cauchy_const (natToRat (Nat.succ n)))
+              (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+                Exists.intro Nat.zero
+                  (fun (k : Nat) (_hk : LeNat Nat.zero k) =>
+                    close_of_ratRel
+                      (addSeq (constSeq (natToRat n)) (constSeq ratOneRep) k)
+                      (constSeq (natToRat (Nat.succ n)) k)
+                      (@Eq.subst.{1} ratRep
+                        (fun (z : ratRep) =>
+                          ratRel (ratAddRep (natToRat n) ratOneRep) z)
+                        (natToRat (Nat.succ n))
+                        (ratAddRep (natToRat n) ratOneRep)
+                        (ratNatToRat_succ n)
+                        (ratRel_refl (ratAddRep (natToRat n) ratOneRep)))
+                      eps heps))))))))
+
+-- 函数版：`realNat (n+1) = realAdd (realNat n) realOne`。
+theorem realNat_succ_eq (n : Nat) :
+    realNat (Nat.succ n) = realAdd (realNat n) realOne :=
+  addRel_unique (realNat n) realOne (realNat (Nat.succ n))
+    (realAdd (realNat n) realOne)
+    (realNat_succ_add n)
+    (realAdd_spec (realNat n) realOne (realNat_good n) good_one)
+
+-- `realNat 0 = 0` 是定义性相等（`natToRat 0` 就是 `ratZeroRep`，
+-- `constSeq ratZeroRep` 就是 `zeroSeq`）。
+theorem realNat_zero_eq : realNat Nat.zero = realZero :=
+  @Eq.refl.{1} Real realZero
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.11 阿基米德 gadget：`n·s ≤ ε` 且 `s ≤ ε`
+-- ─────────────────────────────────────────────────────────────
+
+-- 归纳的零情形：`s := ε`。`realNat 0 = 0`（定义性相等），
+-- `0·ε = 0 ≤ ε`，而 `ε ≤ ε` 是 Good 点自反。
+theorem realNatHalfBoundZero (u : Real) (hu : realLt realZero u) :
+    ∃ (s : Real), realLt realZero s ∧ realLe s u ∧
+      realLe (realMul (realNat Nat.zero) s) u :=
+  Exists.intro u
+    (And.intro hu
+      (And.intro (realLe_refl_of_good u (realLt_zero_good u hu))
+        (realLe_congr_fst (realMul (realNat Nat.zero) u)
+          (realMul realZero u) u
+          (@congrArg.{1} Real Real (realNat Nat.zero) realZero
+            (fun (z : Real) => realMul z u) realNat_zero_eq)
+          (realLe_congr_fst realZero (realMul realZero u) u
+            (Eq.symm (realMul_eq_of_mulRel realZero u realZero good_zero
+              (realLt_zero_good u hu)
+              (mulRel_zero_left_abs u (realLt_zero_good u hu))))
+            (realLt_le realZero u hu)))))
+
+-- `(n+1)·t = n·t + 1·t`：`realNat (n+1) = realNat n + 1` 换掉左因子，
+-- 分配律 `mulRel_add_left` 给三条乘法的加法关系，`1·t = t` 再把中间项收掉。
+theorem realNat_succ_mul_rel (m : Nat) (t : Real) (ht : realLt realZero t) :
+    addRel (realMul (realNat m) t) t (realMul (realNat (Nat.succ m)) t) :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) =>
+      addRel (realMul (realNat m) t) t z)
+    (realMul (realAdd (realNat m) realOne) t)
+    (realMul (realNat (Nat.succ m)) t)
+    (mulRel_unique (realAdd (realNat m) realOne) t
+      (realMul (realAdd (realNat m) realOne) t)
+      (realMul (realNat (Nat.succ m)) t)
+      (realMul_spec (realAdd (realNat m) realOne) t
+        (realAdd_good (realNat m) realOne (realNat_good m) good_one)
+        (realLt_zero_good t ht))
+      (@Eq.subst.{1} Real
+        (fun (z : Real) => mulRel z t (realMul (realNat (Nat.succ m)) t))
+        (realNat (Nat.succ m))
+        (realAdd (realNat m) realOne)
+        (realNat_succ_eq m)
+        (realMul_spec (realNat (Nat.succ m)) t
+          (realNat_good (Nat.succ m)) (realLt_zero_good t ht))))
+    (@Eq.subst.{1} Real
+      (fun (z : Real) =>
+        addRel (realMul (realNat m) t) z
+          (realMul (realAdd (realNat m) realOne) t))
+      (realMul realOne t) t
+      (realMul_one_left t (realLt_zero_good t ht))
+      (mulRel_add_left (realNat m) realOne t
+        (realAdd (realNat m) realOne)
+        (realMul (realNat m) t) (realMul realOne t)
+        (realMul (realAdd (realNat m) realOne) t)
+        (realAdd_spec (realNat m) realOne (realNat_good m) good_one)
+        (realMul_spec (realNat m) t (realNat_good m) (realLt_zero_good t ht))
+        (realMul_spec realOne t good_one (realLt_zero_good t ht))
+        (realMul_spec (realAdd (realNat m) realOne) t
+          (realAdd_good (realNat m) realOne (realNat_good m) good_one)
+          (realLt_zero_good t ht))))
+
+-- `(n+1)·t = n·t + t`（函数版等式）。
+theorem realNat_succ_mul_eq (m : Nat) (t : Real) (ht : realLt realZero t) :
+    realAdd (realMul (realNat m) t) t
+      = realMul (realNat (Nat.succ m)) t :=
+  addRel_unique (realMul (realNat m) t) t
+    (realAdd (realMul (realNat m) t) t)
+    (realMul (realNat (Nat.succ m)) t)
+    (realAdd_spec (realMul (realNat m) t) t
+      (realMul_good (realNat m) t (realNat_good m) (realLt_zero_good t ht))
+      (realLt_zero_good t ht))
+    (realNat_succ_mul_rel m t ht)
+
+-- 归纳的步的核心估计：`(m+1)·t = m·t + t ≤ ε/2 + ε/2 = ε`。
+theorem realNat_succ_mul_bound (m : Nat) (u t : Real) (hu : realLt realZero u)
+    (ht : realLt realZero t)
+    (hle : realLe t (realHalfOf u hu))
+    (hmt : realLe (realMul (realNat m) t) (realHalfOf u hu)) :
+    realLe (realMul (realNat (Nat.succ m)) t) u :=
+  realLe_congr_fst (realAdd (realMul (realNat m) t) t)
+    (realMul (realNat (Nat.succ m)) t) u
+    (realNat_succ_mul_eq m t ht)
+    (realLe_congr_snd (realAdd (realMul (realNat m) t) t)
+      (realAdd (realHalfOf u hu) (realHalfOf u hu)) u
+      (addRel_unique (realHalfOf u hu) (realHalfOf u hu)
+        (realAdd (realHalfOf u hu) (realHalfOf u hu)) u
+        (realAdd_spec (realHalfOf u hu) (realHalfOf u hu)
+          (realLt_zero_good (realHalfOf u hu) (realLt_zero_mul_half u hu))
+          (realLt_zero_good (realHalfOf u hu) (realLt_zero_mul_half u hu)))
+        (realHalfMul_add_self u hu))
+      (realLe_add_add (realMul (realNat m) t) t
+        (realHalfOf u hu) (realHalfOf u hu) hmt hle))
+
+-- 归纳的步：归纳假设在 `ε/2` 处给 `t`（`m·t ≤ ε/2`、`t ≤ ε/2`），
+-- 取 `s := t`（于是 `s ≤ ε/2 ≤ ε` 保留），上一条给 `(m+1)·t ≤ ε`。
+theorem realNatHalfBoundStep (m : Nat)
+    (ih : ∀ (u : Real), realLt realZero u →
+      ∃ (s : Real), realLt realZero s ∧ realLe s u ∧
+        realLe (realMul (realNat m) s) u)
+    (u : Real) (hu : realLt realZero u) :
+    ∃ (s : Real), realLt realZero s ∧ realLe s u ∧
+      realLe (realMul (realNat (Nat.succ m)) s) u :=
+  Exists.elim (ih (realHalfOf u hu) (realLt_zero_mul_half u hu))
+    (fun (t : Real)
+        (ht : realLt realZero t ∧ realLe t (realHalfOf u hu) ∧
+          realLe (realMul (realNat m) t) (realHalfOf u hu)) =>
+      Exists.intro t
+        (And.intro (And.left ht)
+          (And.intro
+            (realLe_trans t (realHalfOf u hu) u
+              (And.left (And.right ht)) (realHalf_le_self u hu))
+            (realNat_succ_mul_bound m u t hu (And.left ht)
+              (And.left (And.right ht)) (And.right (And.right ht))))))
+
+-- 对任意自然数 `n` 与正 `ε`，存在正 `s`，使 `n·s ≤ ε` 且 `s ≤ ε`。
+-- 对 `n` 用 `Nat.rec`：零情形 `s := ε`，步把 `ε` 折半交给归纳假设、
+-- 再原样取 `s := t`（见上两条的注释：这样不需要乘法结合律）。
+theorem realNatHalfBound (n : Nat) (u : Real) (hu : realLt realZero u) :
+    ∃ (s : Real), realLt realZero s ∧ realLe s u ∧
+      realLe (realMul (realNat n) s) u :=
+  Nat.rec
+    (fun (n : Nat) => ∀ (u : Real), realLt realZero u →
+      ∃ (s : Real), realLt realZero s ∧ realLe s u ∧
+        realLe (realMul (realNat n) s) u)
+    realNatHalfBoundZero
+    realNatHalfBoundStep
+    n u hu
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.12 常数倍的逐点引擎
+-- ─────────────────────────────────────────────────────────────
+
+-- `|c·(y−L)| = |c|·|y−L| ≤ |c|·s ≤ n·s ≤ ε`；再经
+-- `closeR_of_abs_le_realSub` 把「差的绝对值 ≤ ε」还原成 `closeR`。
+theorem realTendsToAt_const_mul_close (c : Real) (hc : Good c)
+    (y L s eps : Real) (n : Nat) (heps : Good eps)
+    (hn : realLe (realAbsTotal c hc) (realNat n))
+    (hs0 : realLe realZero s)
+    (hns : realLe (realMul (realNat n) s) eps)
+    (h : closeR y L s) :
+    closeR (realMul c y) (realMul c L) eps :=
+  closeR_of_abs_le_realSub (realMul c y) (realMul c L)
+    (realMul c (realSub y L)) eps
+    (realMul_good c y hc (closeR_good_fst y L s h))
+    (realMul_good c L hc (closeR_good_snd y L s h))
+    (realMul_good c (realSub y L) hc
+      (realSub_good y L (closeR_good_fst y L s h) (closeR_good_snd y L s h)))
+    heps
+    (realMul_realSub c y L hc (closeR_good_fst y L s h)
+      (closeR_good_snd y L s h))
+    (realLe_trans
+      (realAbsTotal (realMul c (realSub y L))
+        (realMul_good c (realSub y L) hc
+          (realSub_good y L (closeR_good_fst y L s h)
+            (closeR_good_snd y L s h))))
+      (realMul (realAbsTotal c hc) s) eps
+      (realLe_congr_fst
+        (realMul (realAbsTotal c hc)
+          (realAbsTotal (realSub y L)
+            (realSub_good y L (closeR_good_fst y L s h)
+              (closeR_good_snd y L s h))))
+        (realAbsTotal (realMul c (realSub y L))
+          (realMul_good c (realSub y L) hc
+            (realSub_good y L (closeR_good_fst y L s h)
+              (closeR_good_snd y L s h))))
+        (realMul (realAbsTotal c hc) s)
+        (Eq.symm
+          (realAbs_mul_abs c (realSub y L) hc
+            (realSub_good y L (closeR_good_fst y L s h)
+              (closeR_good_snd y L s h))))
+        (realLe_mul_nonneg_left
+          (realAbsTotal (realSub y L)
+            (realSub_good y L (closeR_good_fst y L s h)
+              (closeR_good_snd y L s h)))
+          s (realAbsTotal c hc)
+          (closeR_abs_le y L s (closeR_good_fst y L s h)
+            (closeR_good_snd y L s h) h)
+          (realLe_zero_absTotal c hc)))
+      (realLe_trans (realMul (realAbsTotal c hc) s)
+        (realMul (realNat n) s) eps
+        (realLe_mul_nonneg_right (realAbsTotal c hc) (realNat n) s hn hs0)
+        hns))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.13 常数倍
+-- ─────────────────────────────────────────────────────────────
+
+-- 给定 `s > 0`、`n·s ≤ ε`，用 `hf` 在 `ε := s` 处取 δ；对 `x` 走逐点引擎。
+-- 单独命名是为了让嵌套的 `Exists.elim` 有明确的返回类型（内核靠期望类型
+-- 反解它的隐式 `Q`）。
+theorem realTendsToAt_const_mul_delta (c : Real) (hc : Good c) (f : Real → Real)
+    (a L eps s : Real) (n : Nat) (heps : Good eps)
+    (hn : realLe (realAbsTotal c hc) (realNat n))
+    (hs0 : realLt realZero s) (hse : realLe s eps)
+    (hns : realLe (realMul (realNat n) s) eps)
+    (hf : RealTendsToAt f a L) :
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+        closeR (realMul c (f x)) (realMul c L) eps :=
+  Exists.elim (hf s hs0)
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+            closeR (f x) L s) =>
+      Exists.intro delta
+        (And.intro (And.left hd)
+          (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+              (hcxa : closeR x a delta) =>
+            realTendsToAt_const_mul_close c hc (f x) L s eps n heps hn
+              (realLt_le realZero s hs0) hns
+              ((And.right hd) x hx hne hcxa))))
+
+-- 给定 `ε > 0`：`realArch_le` 把 `|c|` 压到某个 `realNat n` 下，
+-- `realNatHalfBound` 给出 `n·s ≤ ε`、`s ≤ ε`（于是 `s > 0`），
+-- 再用上一条取 δ。
+theorem realTendsToAt_const_mul (c : Real) (hc : Good c) (f : Real → Real)
+    (a L : Real) (hf : RealTendsToAt f a L) :
+    RealTendsToAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    @Exists.elim Nat
+      (fun (n : Nat) => realLe (realAbsTotal c hc) (realNat n))
+      (∃ (delta : Real), realLt realZero delta ∧
+        ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+          closeR (realMul c (f x)) (realMul c L) eps)
+      (realArch_le (realAbsTotal c hc) (realAbsTotal_good c hc))
+      (fun (n : Nat) (hn : realLe (realAbsTotal c hc) (realNat n)) =>
+        @Exists.elim Real
+          (fun (s : Real) => realLt realZero s ∧ realLe s eps ∧
+            realLe (realMul (realNat n) s) eps)
+          (∃ (delta : Real), realLt realZero delta ∧
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+              closeR (realMul c (f x)) (realMul c L) eps)
+          (realNatHalfBound n eps hpos)
+          (fun (s : Real)
+              (hs : realLt realZero s ∧ realLe s eps ∧
+                realLe (realMul (realNat n) s) eps) =>
+            realTendsToAt_const_mul_delta c hc f a L eps s n
+              (realLt_zero_good eps hpos) hn (And.left hs)
+              (And.left (And.right hs)) (And.right (And.right hs)) hf))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.14 积法则的代数准备
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个参数的等式同余（`congrArg` 两次）：加法 / 减法 / 乘法在下面反复要
+-- 「两端各自换一次」。
+theorem realAdd_congr (a a' b b' : Real) (h1 : a = a') (h2 : b = b') :
+    realAdd a b = realAdd a' b' :=
+  Eq.trans
+    (@congrArg.{1} Real Real a a' (fun (z : Real) => realAdd z b) h1)
+    (@congrArg.{1} Real Real b b' (fun (z : Real) => realAdd a' z) h2)
+
+theorem realSub_congr (a a' b b' : Real) (h1 : a = a') (h2 : b = b') :
+    realSub a b = realSub a' b' :=
+  Eq.trans
+    (@congrArg.{1} Real Real a a' (fun (z : Real) => realSub z b) h1)
+    (@congrArg.{1} Real Real b b' (fun (z : Real) => realSub a' z) h2)
+
+-- `realNat n` 非负：归纳，`n = 0` 用定义性相等，`n+1` 用 `realNat_succ_eq`
+-- 与「两个非负数之和非负」。
+theorem realLe_zero_realNat (n : Nat) : realLe realZero (realNat n) :=
+  Nat.rec
+    (fun (n : Nat) => realLe realZero (realNat n))
+    (realLe_congr_snd realZero realZero (realNat Nat.zero)
+      (Eq.symm realNat_zero_eq) (realLe_refl_of_good realZero good_zero))
+    (fun (m : Nat) (ih : realLe realZero (realNat m)) =>
+      realLe_congr_snd realZero (realAdd (realNat m) realOne)
+        (realNat (Nat.succ m)) (Eq.symm (realNat_succ_eq m))
+        (realLe_congr_fst (realAdd realZero realZero) realZero
+          (realAdd (realNat m) realOne)
+          (realAdd_zero_right realZero good_zero)
+          (realLe_add_add realZero realZero (realNat m) realOne
+            ih
+            (realLt_le realZero realOne realLt_zero_one))))
+    n
+
+-- 乘法对差分配（右因子固定）：`(y − z)·c = y·c − z·c`。先交换成左因子
+-- 固定的 `realMul_realSub`，再把两处乘法交换回来。
+theorem realMul_realSub_right (y z c : Real) (hy : Good y) (hz : Good z)
+    (hc : Good c) :
+    realMul (realSub y z) c = realSub (realMul y c) (realMul z c) :=
+  Eq.trans
+    (Eq.symm (realMul_comm c (realSub y z) hc (realSub_good y z hy hz)))
+    (Eq.trans
+      (realMul_realSub c y z hc hy hz)
+      (realSub_congr (realMul c y) (realMul y c) (realMul c z) (realMul z c)
+        (realMul_comm c y hc hy) (realMul_comm c z hc hz)))
+
+-- `(X − Y) + (Y − Z) = X − Z`：先用 `subRel_add` 把 `(X−Y) + Y = X` 立起来，
+-- 再与 `X + (−Z) = X − Z` 交给结合律；中间输出用唯一性认回 `Y − Z`。
+theorem realAdd_realSub_sub (X Y Z : Real) (hX : Good X) (hY : Good Y)
+    (hZ : Good Z) :
+    realAdd (realSub X Y) (realSub Y Z) = realSub X Z :=
+  addRel_unique (realSub X Y) (realSub Y Z)
+    (realAdd (realSub X Y) (realSub Y Z)) (realSub X Z)
+    (realAdd_spec (realSub X Y) (realSub Y Z)
+      (realSub_good X Y hX hY) (realSub_good Y Z hY hZ))
+    (Exists.elim
+      (addRel_assoc (realSub X Y) Y (Real.neg Z) X (realSub X Z)
+        (addRel_comm Y (realSub X Y) X
+          (subRel_add X Y (realSub X Y) (realSub_spec X Y hX hY)))
+        (realSub_spec X Z hX hZ))
+      (fun (u : Real)
+          (hu : addRel Y (Real.neg Z) u ∧
+            addRel (realSub X Y) u (realSub X Z)) =>
+        @Eq.subst.{1} Real
+          (fun (w : Real) => addRel (realSub X Y) w (realSub X Z))
+          u (realSub Y Z)
+          (addRel_unique Y (Real.neg Z) u (realSub Y Z)
+            (And.left hu) (realSub_spec Y Z hY hZ))
+          (And.right hu)))
+
+-- 乘积的绝对值估计：`|a| ≤ s`、`|b| ≤ t`（`s, t ≥ 0`）⇒ `|a·b| ≤ s·t`。
+-- 先 `|a·b| = |a|·|b|`（`realAbs_mul_abs`），再对两个因子各用一次
+-- 乘法保序。
+theorem realMul_abs_le_mul_bound (a b s t : Real) (ha : Good a) (hb : Good b)
+    (hs0 : realLe realZero s) (ht0 : realLe realZero t)
+    (h1 : realLe (realAbsTotal a ha) s)
+    (h2 : realLe (realAbsTotal b hb) t) :
+    realLe (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+      (realMul s t) :=
+  realLe_congr_fst (realMul (realAbsTotal a ha) (realAbsTotal b hb))
+    (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+    (realMul s t)
+    (Eq.symm (realAbs_mul_abs a b ha hb))
+    (realLe_trans (realMul (realAbsTotal a ha) (realAbsTotal b hb))
+      (realMul s (realAbsTotal b hb)) (realMul s t)
+      (realLe_mul_nonneg_right (realAbsTotal a ha) s (realAbsTotal b hb)
+        h1 (realLe_zero_absTotal b hb))
+      (realLe_mul_nonneg_left (realAbsTotal b hb) t s h2 hs0))
+
+-- 有界性的闸门：`closeR y M 1 ⇒ |y| ≤ |M| + 1`。两条不等式分别从
+-- `closeR` 的两条合取来：
+--   · `y ≤ |M| + 1`：`y ≤ u = M + 1 ≤ |M| + 1`；
+--   · `−y ≤ |M| + 1`：`M ≤ y + 1` 右减 `1` 得 `M − 1 ≤ y`，取负翻向、
+--     再用 `−(M − 1) = 1 − M ≤ 1 + |M|`。
+theorem closeR_abs_bound_left (y M : Real) (hM : Good M) (h : closeR y M realOne) :
+    realLe y (realAdd (realAbsTotal M hM) realOne) :=
+  realLe_trans y (realAdd M realOne) (realAdd (realAbsTotal M hM) realOne)
+    (Exists.elim (closeR_left y M realOne h)
+      (fun (u : Real) (hu : addRel M realOne u ∧ realLe y u) =>
+        realLe_congr_snd y u (realAdd M realOne)
+          (Eq.symm (addRel_unique M realOne (realAdd M realOne) u
+            (realAdd_spec M realOne hM good_one) (And.left hu)))
+          (And.right hu)))
+    (realLe_add_add M realOne (realAbsTotal M hM) realOne
+      (realLe_self_absTotal M hM)
+      (realLe_refl_of_good realOne good_one))
+
+theorem closeR_abs_bound_right (y M : Real) (hM : Good M)
+    (h : closeR y M realOne) :
+    realLe (Real.neg y) (realAdd (realAbsTotal M hM) realOne) :=
+  realLe_trans (Real.neg y) (realSub realOne M)
+    (realAdd (realAbsTotal M hM) realOne)
+    (Exists.elim (closeR_right y M realOne h)
+      (fun (v : Real) (hv : addRel y realOne v ∧ realLe M v) =>
+        realLe_congr_snd (Real.neg y) (Real.neg (realSub M realOne))
+          (realSub realOne M) (realNeg_realSub M realOne hM good_one)
+          (realLe_neg (realSub M realOne) y
+            (realLe_add_right M v (Real.neg realOne) (realSub M realOne) y
+              (And.right hv)
+              (realSub_spec M realOne hM good_one)
+              (@Eq.subst.{1} Real
+                (fun (w : Real) => addRel w (Real.neg realOne) y)
+                (realAdd y realOne) v
+                (addRel_unique y realOne (realAdd y realOne) v
+                  (realAdd_spec y realOne
+                    (closeR_good_fst y M realOne h) good_one)
+                  (And.left hv))
+                (addRel_sub_self y realOne (realAdd y realOne)
+                  (realAdd_spec y realOne
+                    (closeR_good_fst y M realOne h) good_one)))))))
+    (realLe_congr_fst (realAdd realOne (Real.neg M)) (realSub realOne M)
+      (realAdd (realAbsTotal M hM) realOne)
+      (addRel_unique realOne (Real.neg M)
+        (realAdd realOne (Real.neg M)) (realSub realOne M)
+        (realAdd_spec realOne (Real.neg M) good_one (good_neg M hM))
+        (realSub_spec realOne M good_one hM))
+      (realLe_congr_snd (realAdd realOne (Real.neg M))
+        (realAdd realOne (realAbsTotal M hM))
+        (realAdd (realAbsTotal M hM) realOne)
+        (realAdd_comm realOne (realAbsTotal M hM) good_one
+          (realAbsTotal_good M hM))
+        (realLe_add_add realOne (Real.neg M) realOne (realAbsTotal M hM)
+          (realLe_refl_of_good realOne good_one)
+          (realLe_neg_self_absTotal M hM))))
+
+-- 有界性的闸门：`closeR y M 1 ⇒ |y| ≤ |M| + 1`。两条不等式分别从
+-- `closeR` 的两条合取来：
+--   · `y ≤ |M| + 1`：`y ≤ u = M + 1 ≤ |M| + 1`；
+--   · `−y ≤ |M| + 1`：`M ≤ y + 1` 右减 `1` 得 `M − 1 ≤ y`，取负翻向、
+--     再用 `−(M − 1) = 1 − M ≤ 1 + |M|`。
+theorem closeR_abs_bound (y M : Real) (hM : Good M) (hy : Good y)
+    (h : closeR y M realOne) :
+    realLe (realAbsTotal y hy)
+      (realAdd (realAbsTotal M hM) realOne) :=
+  realLe_abs_of_bounds y (realAdd (realAbsTotal M hM) realOne)
+    hy
+    (realAdd_good (realAbsTotal M hM) realOne (realAbsTotal_good M hM)
+      good_one)
+    (closeR_abs_bound_left y M hM h)
+    (closeR_abs_bound_right y M hM h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.15 积法则：有界性上界与逐点引擎
+-- ─────────────────────────────────────────────────────────────
+
+-- 积法则要用的「`|M| + 1`」收成顶层 def（`let` 在这个核里不展开）。
+def realMulBound (M : Real) (hM : Good M) : Real :=
+  realAdd (realAbsTotal M hM) realOne
+
+theorem realMulBound_good (M : Real) (hM : Good M) :
+    Good (realMulBound M hM) :=
+  realAdd_good (realAbsTotal M hM) realOne (realAbsTotal_good M hM) good_one
+
+theorem realLe_zero_mulBound (M : Real) (hM : Good M) :
+    realLe realZero (realMulBound M hM) :=
+  realLe_congr_fst (realAdd realZero realZero) realZero (realMulBound M hM)
+    (realAdd_zero_right realZero good_zero)
+    (realLe_add_add realZero realZero (realAbsTotal M hM) realOne
+      (realLe_zero_absTotal M hM)
+      (realLt_le realZero realOne realLt_zero_one))
+
+-- 绝对值界的换名：`a = b`、`|a| ≤ c ⇒ |b| ≤ c`。证明项里带 `Good` 参数，
+-- 不能直接 `congrArg`，于是走「两侧界」：`|a| ≤ c` 给 `±a ≤ c`，沿 `a = b`
+-- 换成 `±b ≤ c`，再由 `realLe_abs_of_bounds` 收成 `|b| ≤ c`。
+theorem realLe_abs_of_abs_le (a b c : Real) (ha : Good a) (hb : Good b)
+    (hc : Good c) (hab : a = b) (h : realLe (realAbsTotal a ha) c) :
+    realLe (realAbsTotal b hb) c :=
+  realLe_abs_of_bounds b c hb hc
+    (realLe_congr_fst a b c hab (And.right (realLe_neg_abs_of_le a c ha hc h)))
+    (realLe_congr_fst (Real.neg a) (Real.neg b) c
+      (@congrArg.{1} Real Real a b (fun (z : Real) => Real.neg z) hab)
+      (And.left (realLe_neg_abs_of_le a c ha hc h)))
+
+-- 积的逐点引擎。记 `T := |M|+1`，`s`、`s'` 是给两个因子用的半径：
+--   `|f x − L| ≤ s`、`|g x − M| ≤ s'`、还有有界性 `|g x| ≤ T ≤ n₁`。
+-- 差的分解
+--   `f x·g x − L·M = (f x − L)·g x + L·(g x − M)`
+-- 把绝对值界拆到两项上（三角不等式），两项分别压到 `ε/2`：
+--   · `|f x − L|·|g x| ≤ s·T ≤ s·n₁ = n₁·s ≤ ε/2`；
+--   · `|L|·|g x − M| ≤ n₂·s' ≤ ε/2`（`|L| ≤ n₂` 来自阿基米德性质）。
+-- 两项相加 = `ε/2 + ε/2 = ε`，最后经 `closeR_of_abs_le_realSub` 收口。
+theorem realTendsToAt_mul_close (f g : Real → Real) (x L M eps eps1 s1 s2 : Real)
+    (n1 n2 : Nat) (hL : Good L) (hM : Good M) (heps : Good eps)
+    (hpos1 : realLt realZero eps1) (hadd : addRel eps1 eps1 eps)
+    (hs1 : realLt realZero s1) (hs2 : realLt realZero s2)
+    (hn1 : realLe (realMulBound M hM) (realNat n1))
+    (hn2 : realLe (realAbsTotal L hL) (realNat n2))
+    (hns1 : realLe (realMul (realNat n1) s1) eps1)
+    (hns2 : realLe (realMul (realNat n2) s2) eps1)
+    (hfx : closeR (f x) L s1) (hgx : closeR (g x) M s2)
+    (hgx1 : closeR (g x) M realOne) :
+    closeR (realMul (f x) (g x)) (realMul L M) eps :=
+  (fun (hfxg : Good (f x)) =>
+   (fun (hgxg : Good (g x)) =>
+    (fun (hF : Good (realMul (f x) (g x))) =>
+     (fun (hLMG : Good (realMul L M)) =>
+      (fun (hSubFL : Good (realSub (f x) L)) =>
+       (fun (hSubGM : Good (realSub (g x) M)) =>
+        (fun (hA : Good (realMul (realSub (f x) L) (g x))) =>
+         (fun (hB : Good (realMul L (realSub (g x) M))) =>
+          (fun (hD : Good (realSub (realMul (f x) (g x)) (realMul L M))) =>
+            closeR_of_abs_le_realSub (realMul (f x) (g x)) (realMul L M)
+              (realSub (realMul (f x) (g x)) (realMul L M)) eps
+              hF hLMG hD heps
+              (Eq.refl
+                (realSub (realMul (f x) (g x)) (realMul L M)))
+              (realLe_trans
+                (realAbsTotal (realSub (realMul (f x) (g x)) (realMul L M)) hD)
+                (realAdd eps1 eps1) eps
+                (realLe_trans
+                  (realAbsTotal (realSub (realMul (f x) (g x))
+                    (realMul L M)) hD)
+                  (realAdd (realAbsTotal (realMul (realSub (f x) L) (g x))
+                    hA) (realAbsTotal (realMul L (realSub (g x) M)) hB))
+                  (realAdd eps1 eps1)
+                  (realLe_abs_of_abs_le
+                    (realAdd (realMul (realSub (f x) L) (g x))
+                      (realMul L (realSub (g x) M)))
+                    (realSub (realMul (f x) (g x)) (realMul L M))
+                    (realAdd (realAbsTotal (realMul (realSub (f x) L) (g x))
+                      hA) (realAbsTotal (realMul L (realSub (g x) M)) hB))
+                    (realAdd_good (realMul (realSub (f x) L) (g x))
+                      (realMul L (realSub (g x) M)) hA hB)
+                    hD
+                    (realAdd_good (realAbsTotal (realMul (realSub (f x) L) (g x))
+                        hA) (realAbsTotal (realMul L (realSub (g x) M)) hB)
+                      (realAbsTotal_good (realMul (realSub (f x) L) (g x)) hA)
+                      (realAbsTotal_good (realMul L (realSub (g x) M)) hB))
+                    (Eq.trans
+                        (realAdd_congr (realMul (realSub (f x) L) (g x))
+                          (realSub (realMul (f x) (g x)) (realMul L (g x)))
+                          (realMul L (realSub (g x) M))
+                          (realSub (realMul L (g x)) (realMul L M))
+                          (realMul_realSub_right (f x) L (g x)
+                            hfxg hL hgxg)
+                          (realMul_realSub L (g x) M hL hgxg hM))
+                        (realAdd_realSub_sub (realMul (f x) (g x))
+                          (realMul L (g x)) (realMul L M)
+                          (realMul_good (f x) (g x) hfxg hgxg)
+                          (realMul_good L (g x) hL hgxg)
+                          (realMul_good L M hL hM)))
+                    (realLe_abs_add (realMul (realSub (f x) L) (g x))
+                      (realMul L (realSub (g x) M)) hA hB))
+                  (realLe_add_add
+                    (realAbsTotal (realMul (realSub (f x) L) (g x)) hA)
+                    (realAbsTotal (realMul L (realSub (g x) M)) hB)
+                    eps1 eps1
+                    (realLe_trans
+                      (realAbsTotal (realMul (realSub (f x) L) (g x)) hA)
+                      (realMul s1 (realNat n1)) eps1
+                      (realMul_abs_le_mul_bound (realSub (f x) L) (g x)
+                        s1 (realNat n1) hSubFL hgxg
+                        (realLt_le realZero s1 hs1) (realLe_zero_realNat n1)
+                        (closeR_abs_le (f x) L s1 hfxg hL hfx)
+                        (realLe_trans
+                          (realAbsTotal (g x) hgxg) (realMulBound M hM)
+                          (realNat n1)
+                          (closeR_abs_bound (g x) M hM hgxg hgx1)
+                          hn1))
+                      (realLe_congr_fst (realMul (realNat n1) s1)
+                        (realMul s1 (realNat n1)) eps1
+                        (realMul_comm (realNat n1) s1 (realNat_good n1)
+                          (realLt_zero_good s1 hs1))
+                        hns1))
+                    (realLe_trans
+                      (realAbsTotal (realMul L (realSub (g x) M)) hB)
+                      (realMul (realNat n2) s2) eps1
+                      (realMul_abs_le_mul_bound L (realSub (g x) M)
+                        (realNat n2) s2 hL hSubGM
+                        (realLe_zero_realNat n2) (realLt_le realZero s2 hs2)
+                        hn2 (closeR_abs_le (g x) M s2 hgxg hM hgx))
+                      hns2)))
+                (realLe_congr_fst eps (realAdd eps1 eps1) eps
+                  (Eq.symm (addRel_unique eps1 eps1 (realAdd eps1 eps1) eps
+                    (realAdd_spec eps1 eps1 (realLt_zero_good eps1 hpos1)
+                      (realLt_zero_good eps1 hpos1))
+                    hadd))
+                  (realLe_refl_of_good eps heps))))
+          (realSub_good (realMul (f x) (g x)) (realMul L M) hF hLMG))
+         (realMul_good L (realSub (g x) M) hL hSubGM))
+        (realMul_good (realSub (f x) L) (g x) hSubFL hgxg))
+       (realSub_good (g x) M hgxg hM))
+      (realSub_good (f x) L hfxg hL))
+     (realMul_good L M hL hM))
+    (realMul_good (f x) (g x) hfxg hgxg))
+   (closeR_good_fst (g x) M s2 hgx))
+  (closeR_good_fst (f x) L s1 hfx)
+
+-- 积法则的结论形状（`∃ δ, 0<δ ∧ ∀x, …`）收成顶层 def：好让嵌套的
+-- `Exists.elim` 有名字可写的隐式 `Q`（本子集的推断不穿透两层 lambda），
+-- 也让「公共 δ」的四个分支共用同一个收口。
+def RealMulClose (f g : Real → Real) (a L M eps : Real) : Prop :=
+  ∃ (delta : Real), realLt realZero delta ∧
+    ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+      closeR (realMul (f x) (g x)) (realMul L M) eps
+
+-- 给定公共 δ（同时 ≤ 三个半径）与三条逐点性质，逐点交给引擎。
+theorem realMulClose_of_delta (f g : Real → Real) (a L M eps eps1 s1 s2 : Real)
+    (n1 n2 : Nat) (hL : Good L) (hM : Good M) (heps : Good eps)
+    (hpos1 : realLt realZero eps1) (hadd : addRel eps1 eps1 eps)
+    (hs1 : realLt realZero s1) (hs2 : realLt realZero s2)
+    (hn1 : realLe (realMulBound M hM) (realNat n1))
+    (hn2 : realLe (realAbsTotal L hL) (realNat n2))
+    (hns1 : realLe (realMul (realNat n1) s1) eps1)
+    (hns2 : realLe (realMul (realNat n2) s2) eps1)
+    (delta dF dG1 dG2 : Real)
+    (hd : realLt realZero delta)
+    (hleF : realLe delta dF) (hleG1 : realLe delta dG1)
+    (hleG2 : realLe delta dG2)
+    (hF : realLt realZero dF ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a dF → closeR (f x) L s1)
+    (hG1 : realLt realZero dG1 ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a dG1 →
+        closeR (g x) M realOne)
+    (hG2 : realLt realZero dG2 ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a dG2 →
+        closeR (g x) M s2) :
+    RealMulClose f g a L M eps :=
+  Exists.intro delta
+    (And.intro hd
+      (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+          (hc : closeR x a delta) =>
+        realTendsToAt_mul_close f g x L M eps eps1 s1 s2 n1 n2 hL hM heps
+          hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
+          ((And.right hF) x hx hne (closeR_mono x a delta dF hleF hc))
+          ((And.right hG2) x hx hne (closeR_mono x a delta dG2 hleG2 hc))
+          ((And.right hG1) x hx hne (closeR_mono x a delta dG1 hleG1 hc))))
+
+-- 取三个 δ（有界性的 `δg₁`、两个半径的 `δf`、`δg`）的较小者。三支两两
+-- 分小（序全性），把公共 δ 交给上一条。
+theorem realTendsToAt_mul_delta (f g : Real → Real) (a L M eps eps1 s1 s2 : Real)
+    (n1 n2 : Nat) (hL : Good L) (hM : Good M) (heps : Good eps)
+    (hpos1 : realLt realZero eps1) (hadd : addRel eps1 eps1 eps)
+    (hs1 : realLt realZero s1) (hs2 : realLt realZero s2)
+    (hn1 : realLe (realMulBound M hM) (realNat n1))
+    (hn2 : realLe (realAbsTotal L hL) (realNat n2))
+    (hns1 : realLe (realMul (realNat n1) s1) eps1)
+    (hns2 : realLe (realMul (realNat n2) s2) eps1)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealMulClose f g a L M eps :=
+  @Exists.elim Real
+    (fun (dG1 : Real) => realLt realZero dG1 ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a dG1 →
+        closeR (g x) M realOne)
+    (RealMulClose f g a L M eps)
+    (hg realOne realLt_zero_one)
+    (fun (dG1 : Real)
+        (hdG1 : realLt realZero dG1 ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a dG1 →
+            closeR (g x) M realOne) =>
+      @Exists.elim Real
+        (fun (dG2 : Real) => realLt realZero dG2 ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a dG2 →
+            closeR (g x) M s2)
+        (RealMulClose f g a L M eps)
+        (hg s2 hs2)
+        (fun (dG2 : Real)
+            (hdG2 : realLt realZero dG2 ∧
+              ∀ (x : Real), Good x → x ≠ a → closeR x a dG2 →
+                closeR (g x) M s2) =>
+          @Exists.elim Real
+            (fun (dF : Real) => realLt realZero dF ∧
+              ∀ (x : Real), Good x → x ≠ a → closeR x a dF →
+                closeR (f x) L s1)
+            (RealMulClose f g a L M eps)
+            (hf s1 hs1)
+            (fun (dF : Real)
+                (hdF : realLt realZero dF ∧
+                  ∀ (x : Real), Good x → x ≠ a → closeR x a dF →
+                    closeR (f x) L s1) =>
+              Or.elim
+                (fun (hleFG1 : realLe dF dG1) =>
+                  Or.elim
+                    (fun (hleFG2 : realLe dF dG2) =>
+                      realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
+                        hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
+                        dF dF dG1 dG2 (And.left hdF)
+                        (realLe_refl_of_good dF
+                          (realLt_zero_good dF (And.left hdF)))
+                        hleFG1 hleFG2 hdF hdG1 hdG2)
+                    (fun (hleG2F : realLe dG2 dF) =>
+                      realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
+                        hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
+                        dG2 dF dG1 dG2 (And.left hdG2) hleG2F
+                        (realLe_trans dG2 dF dG1 hleG2F hleFG1)
+                        (realLe_refl_of_good dG2
+                          (realLt_zero_good dG2 (And.left hdG2)))
+                        hdF hdG1 hdG2)
+                    (realLe_total_of_good dF dG2
+                      (realLt_zero_good dF (And.left hdF))
+                      (realLt_zero_good dG2 (And.left hdG2))))
+                (fun (hleG1F : realLe dG1 dF) =>
+                  Or.elim
+                    (fun (hleG1G2 : realLe dG1 dG2) =>
+                      realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
+                        hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
+                        dG1 dF dG1 dG2 (And.left hdG1) hleG1F
+                        (realLe_refl_of_good dG1
+                          (realLt_zero_good dG1 (And.left hdG1)))
+                        hleG1G2 hdF hdG1 hdG2)
+                    (fun (hleG2G1 : realLe dG2 dG1) =>
+                      realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
+                        hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
+                        dG2 dF dG1 dG2 (And.left hdG2)
+                        (realLe_trans dG2 dG1 dF hleG2G1 hleG1F)
+                        hleG2G1
+                        (realLe_refl_of_good dG2
+                          (realLt_zero_good dG2 (And.left hdG2)))
+                        hdF hdG1 hdG2)
+                    (realLe_total_of_good dG1 dG2
+                      (realLt_zero_good dG1 (And.left hdG1))
+                      (realLt_zero_good dG2 (And.left hdG2))))
+                (realLe_total_of_good dF dG1
+                  (realLt_zero_good dF (And.left hdF))
+                  (realLt_zero_good dG1 (And.left hdG1))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.16 积法则
+-- ─────────────────────────────────────────────────────────────
+
+-- 分「`a` 是 Good」与「`a` 不是 Good」两支：
+--   · 前者：`realTendsToAt_good_value` 读出 `Good L`、`Good M`；给定
+--     `ε > 0`，取 `ε/2`，`realArch_le` 把 `|M|+1` 与 `|L|` 压到自然数
+--     `n₁`、`n₂` 下，`realNatHalfBound` 给出两个半径 `s₁`、`s₂`（各满足
+--     `nᵢ·sᵢ ≤ ε/2`），`hf`、`hg` 在 `s₁`、`s₂`、`1` 处各给 δ，取三个 δ
+--     的较小者交给 `realTendsToAt_mul_delta`；
+--   · 后者：前提空转（`closeR x a δ` 会给出 `Good a`），于是目标对任何
+--     函数、任何极限值都成立，δ 取 `1` 即可。
+theorem realTendsToAt_mul (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realMul (f x) (g x)) a (realMul L M) :=
+  Or.elim
+    (fun (ha : Good a) =>
+      (fun (hL : Good L) (hM : Good M) =>
+        fun (eps : Real) (hpos : realLt realZero eps) =>
+          @Exists.elim Nat
+            (fun (n1 : Nat) => realLe (realMulBound M hM) (realNat n1))
+            (RealMulClose f g a L M eps)
+            (realArch_le (realMulBound M hM) (realMulBound_good M hM))
+            (fun (n1 : Nat)
+                (hn1 : realLe (realMulBound M hM) (realNat n1)) =>
+              @Exists.elim Nat
+                (fun (n2 : Nat) => realLe (realAbsTotal L hL) (realNat n2))
+                (RealMulClose f g a L M eps)
+                (realArch_le (realAbsTotal L hL) (realAbsTotal_good L hL))
+                (fun (n2 : Nat)
+                    (hn2 : realLe (realAbsTotal L hL) (realNat n2)) =>
+                  @Exists.elim Real
+                    (fun (s1 : Real) => realLt realZero s1 ∧
+                      realLe s1 (realHalfOf eps hpos) ∧
+                      realLe (realMul (realNat n1) s1) (realHalfOf eps hpos))
+                    (RealMulClose f g a L M eps)
+                    (realNatHalfBound n1 (realHalfOf eps hpos)
+                      (realLt_zero_mul_half eps hpos))
+                    (fun (s1 : Real)
+                        (hs1 : realLt realZero s1 ∧
+                          realLe s1 (realHalfOf eps hpos) ∧
+                          realLe (realMul (realNat n1) s1)
+                            (realHalfOf eps hpos)) =>
+                      @Exists.elim Real
+                        (fun (s2 : Real) => realLt realZero s2 ∧
+                          realLe s2 (realHalfOf eps hpos) ∧
+                          realLe (realMul (realNat n2) s2)
+                            (realHalfOf eps hpos))
+                        (RealMulClose f g a L M eps)
+                        (realNatHalfBound n2 (realHalfOf eps hpos)
+                          (realLt_zero_mul_half eps hpos))
+                        (fun (s2 : Real)
+                            (hs2 : realLt realZero s2 ∧
+                              realLe s2 (realHalfOf eps hpos) ∧
+                              realLe (realMul (realNat n2) s2)
+                                (realHalfOf eps hpos)) =>
+                          realTendsToAt_mul_delta f g a L M eps
+                            (realHalfOf eps hpos) s1 s2 n1 n2 hL hM
+                            (realLt_zero_good eps hpos)
+                            (realLt_zero_mul_half eps hpos)
+                            (realHalfMul_add_self eps hpos)
+                            (And.left hs1) (And.left hs2) hn1 hn2
+                            (And.right (And.right hs1))
+                            (And.right (And.right hs2)) hf hg)))))
+      (realTendsToAt_good_value f a L ha hf)
+      (realTendsToAt_good_value g a M ha hg))
+    (fun (hna : ¬ Good a) =>
+      fun (eps : Real) (hpos : realLt realZero eps) =>
+        Exists.intro realOne
+          (And.intro realLt_zero_one
+            (fun (x : Real) (_hx : Good x) (_hne : x ≠ a)
+                (hc : closeR x a realOne) =>
+              False.elim (hna (closeR_good_snd x a realOne hc)))))
+    (Classical.em (Good a))

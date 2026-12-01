@@ -409,9 +409,9 @@ L0 的正确形态是一个**能被任何调用方（CLI、LSP、agent、测试�
 
 ### 10.2 未收口（**验收口径在这里**；顺序与入口见 `docs/ONBOARDING.md` §0.2）
 
-#### C8 —— 分析课（卷 II/III）的 QA、文档、站点与发布（M6 ✅ 已完成）
+#### C8 —— 分析课（卷 II/III）的 QA、文档、站点与发布（M6，进行中）
 
-卷 II/III《从集合论到实分析》M5 的 21 个单元在 2026-11-19 落盘，M5b/M5c 补到 177 个单元，全部在 `main`；全量课程门禁 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0。M6 的 QA、文档与站点入口已收口：站点入口指向 `main`，零 cargo 启动器实测可判卷，发版预检覆盖分析课。LKA 门禁已解除，0.99.0（master@9867c5929）与 0.100.0（master@30e64c1b2）均通过。书页媒介与双语范围待用户拍板，尚未开工。路线、单元表与风险见 `courses/analysis/ROUTE.md`，逐单元记录见 `courses/analysis/README.md`。
+卷 II/III《从集合论到实分析》M5 的 21 个单元在 2026-11-19 落盘，分析课 171/171 单元；全量课程门禁 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0。M6 的 QA 工作已完成：文档与站点入口对齐 171/171，零 cargo 启动器实测通过，发版预检覆盖分析课。站点入口当前指向 `agent/real-analysis-integration` 分支，分析课合并到 `main` 后要改回 `main`。发版节点仍被 Lean Kernel Arena 门禁挡住：`python3 scripts/arena-gate.py` 在构建 `b60796a9` 上报两条递归规则伪造被接受（`bugs/rec-rule-proof-irrel`、`bugs/rec-rule-proof-irrel-nested`）与一条性能用例超时（`perf/ite-taken-branch`），内核修复前版本号不写。书页媒介与双语范围待用户拍板，尚未开工。路线、单元表与风险见 `courses/analysis/ROUTE.md`，逐单元记录见 `courses/analysis/README.md`。
 
 #### I14 —— DeepSeek Harness 适配（**H0–H4 ✅ 已落地；H6-E = backlog**）
 

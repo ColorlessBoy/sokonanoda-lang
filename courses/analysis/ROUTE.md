@@ -1,7 +1,7 @@
 # 设计：从集合论到实分析——路线、M0 探针与 M7 设计（2026-11-07；M7 2026-11-30）
 
-> **状态**：M1–M5 已完成，分析课 **177/177** 单元（M5 的 21 个单元在 2026-11-19 落盘，PR #62 于 2026-11-20 合并；M5b 的 172–175 在 2026-11-24/25 落盘：分割拼接与 FTC 第一部分（#107）、区间切分引擎与卷 III capstone（#97）；M5c 的 176–177 在 2026-11-30 落盘：完整区间可加性与面积函数连续性（#189））；M6 只做 QA、文档、站点与发布，不新增单元。**M7（实数层微积分）设计与探针已完成**（2026-11-30，#185，见 §9；实现由子单 #186–#188 推进）。独立课程根 `courses/analysis/`；提案与追踪见 issue #13。
-> **靶子**：Tao《Analysis I》第 4–11 章；177 个课程单元（原估 161，M1 实际 28 比计划多 10，M5b 实际 4 个，M5c 再补 2 个）。
+> **状态**：M1–M5 已完成，分析课 **197/197** 单元（M5 的 21 个单元在 2026-11-19 落盘，PR #62 于 2026-11-20 合并；M5b 的 172–175 在 2026-11-24/25 落盘：分割拼接与 FTC 第一部分（#107）、区间切分引擎与卷 III capstone（#97）；M5c 的 176–177 在 2026-11-30 落盘：完整区间可加性与面积函数连续性（#189）；**M7-A1 的 178–184 在 2026-12-01 落盘：实数层基础（乘法、减法关系、严格序与 Good）**（#186，见 §9.10）；M7-A2 的 185–190（接近性 closeR、Good 上全化、RealTendsToAt/局部性、极限唯一性、轻量序列判据）同日落盘，M7-A3 的 191–197（连续性、导数定义/唯一性/代数、可导⇒连续、费马定理）同日落盘）；M6 只做 QA、文档、站点与发布，不新增单元。**M7（实数层微积分）设计与探针已完成**（2026-11-30，#185，见 §9；A1 已落库，A2/A3 仍由子单 #186 推进，B/C 由 #187/#188 推进）。独立课程根 `courses/analysis/`；提案与追踪见 issue #13。
+> **靶子**：Tao《Analysis I》第 4–11 章；185 个课程单元（原估 161，M1 实际 28 比计划多 10，M5b 实际 4 个，M5c 2 个，M7-A1 7 个，M7-A2 6 个，M7-A3 7 个）。
 > 本文记录探针结论、路线、前置与风险；单元正文在 `units/`，逐单元记录在 `README.md`。
 
 ## 1. 决策（D1–D3，2026-11-06 用户「都听你的」）
@@ -12,7 +12,7 @@
 | D2 ℝ 路线 | Cauchy 序列商；P2 完整探针红且无安全绕法时再评估 Dedekind |
 | D3 落点 | 新建独立课程 `courses/analysis/`；先过 scale gate（2026-11-07 用户改口径） |
 
-分支模型（M1–M5 期间）：`main`（发布口，人 merge）← `agent/real-analysis-integration`（集成口，agent 可 push）← 子分支。M6 收口后分析课已在 `main`，不再使用集成分支。
+分支模型：`main`（发布口，人 merge）← `agent/real-analysis-integration`（集成口，agent 可 push）← 子分支。`main` 只在 milestone 收口接收 integration → main。
 
 ## 2. C0 探针结果（P1–P6）
 
@@ -41,14 +41,14 @@ done
 | 卷 | 章 | 内容 | 推荐单元 |
 |---|---|---|---:|
 | II | II.1–II.2 | ℤ / ℚ 的序对商 | 28 |
-| II | II.3–II.6 | 有理数性质、Cauchy、ℝ、完备性 | 40 |
-| II | II.7 | 数系综合 | 4 |
-| III | III.1–III.3 | 序列、扩展实数、limsup / liminf | 27 |
-| III | III.4–III.5 | 子序列、Cauchy、级数 | 24 |
+| II | II.3–II.6 | 有理数性质、Cauchy、ℝ、完备性 | 39 |
+| II | II.7 | 数系综合 | 5 |
+| III | III.1–III.3 | 序列、扩展实数、limsup / liminf | 29 |
+| III | III.4–III.5 | 子序列、Cauchy、级数 | 22 |
 | III | III.6–III.7 | 连续、微分 | 27 |
-| III | III.8–III.9 | Riemann 积分、综合 | 27（含 M5c 的 176–177） |
+| III | III.8–III.9 | Riemann 积分、综合 | 23（含 M5c 的 176–177） |
 
-合计 **177 单元**；按卷 I 密度约 **1,150–1,500 道练习**、**16 章**（可合并为 12–14 个教学章）。
+合计 **171 单元**；按卷 I 密度约 **1,150–1,500 道练习**、**16 章**（可合并为 12–14 个教学章）。
 
 ## 4. 前置与增量
 
@@ -264,3 +264,18 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
 - 不实现 M7 的乘法/ε-δ/LUB/积分（子单 #186–#188 做）；探针里的 axiom 是**形状占位**，不是新公理；
 - 不做 Analysis II / 多元 / 测度。
 
+### 9.10 落库状态：M7-A1（2026-12-01，#186）
+
+- **单元 178–184（卷 IV / 章 IV.1）**：178 Good 与杂点（`good_mk/good_zero/good_one/good_neg/good_add`、Good 点上的
+  `realLe_refl_of_good` 与 `realLe_total_of_good`）；179 开场读数（收编 `Real.neg` 的 ι 规则、`cauchy_neg`、
+  `cauchy_bounded` 与平移/常序列读数）；180 实数乘法（`mulSeq`、`cauchy_mul`、`realRel_mul` + 估计引擎的三条读数）；
+  181 乘法关系 `mulRel`（两次 lift、ι、引入/声音/唯一/存在唯一）；182 减法关系 `subRel`（= `addRel` + `Real.neg`，
+  不需要另证良定义）；183 严格序 `realLt := realLe a b ∧ ¬ realLe b a` 与传递/反对称/改写；184 Good 的乘法与减法
+  封闭律（`good_mul` / `good_sub`）与零乘零读数。正文合计 37 题；解答 0 open、0 rejected（逐单元复验）。
+- **引擎进库**：`lib.RealMulBound`（非负因子保序、`ratAbsRel_mul_bound`、`ratSubRep_mul_sub_rearrange`、
+  `ratQuot_pos`、`exists_delta_double_mul_lt`）、`lib.RealMul`（`mulSeq`/`cauchy_mul`/`realRel_mul`）、
+  `lib.RealMulRel`（`mulRel` 及五条义务）、`lib.RealSubRel`（`subRel` 及五条义务）、`lib.RealLt`（`realLt` 与
+  基本律）、`lib.RealGoodBasic`（`Good`、常数/取负/加法封闭、Good 点上的序）、`lib.RealGoodClosure`
+  （`good_mul`/`good_sub`）；`lib.RealNeg` 补 `Real.neg`/`Real.neg_mk`，`lib.CauchyBounded` 收编单元101 的
+  有界性，`lib.Demo` 补 import 与自检。
+- **边界**：M7-A2 已收口（185–190）；M7-A3 已收口（191–197）；本节不新增 axiom / Choice，不碰 kernel/front，不改 124–175。

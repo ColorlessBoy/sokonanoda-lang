@@ -1,0 +1,45 @@
+-- 单元191 ℝ 上的连续性：定义、常数、恒等与代数（解答）
+--
+-- 引擎在 `lib/RealCont`（和用 `lib/RealOps` 的全函数加法）；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealSeq
+import lib.RealHalf
+import lib.RealOps
+import lib.RealCont
+
+-- 连续点的函数值必 Good。
+theorem u191_good_value (f : Real → Real) (a : Real)
+    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=
+  realContinuousAt_good_value f a h ha
+
+-- 常函数连续。
+theorem u191_const (c a : Real) (hc : Good c) :
+    RealContinuousAt (fun (x : Real) => c) a :=
+  realContinuousAt_const c a hc
+
+-- 恒等函数连续。
+theorem u191_id (a : Real) :
+    RealContinuousAt (fun (x : Real) => x) a :=
+  realContinuousAt_id a
+
+-- 和连续。
+theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
+  realContinuousAt_add f g a ha hf hg
+
+-- 复合连续。
+theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)
+    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => f (g x)) a :=
+  realContinuousAt_comp f g a ha hf hg

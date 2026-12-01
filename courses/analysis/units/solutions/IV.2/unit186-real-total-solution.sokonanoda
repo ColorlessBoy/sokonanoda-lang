@@ -1,0 +1,65 @@
+-- 单元186 Good 上的局部全化：把关系写成函数（解答）
+--
+-- 引擎在 `lib.RealTotal`；本解答是引擎调用与三条 `_exists` 的见证构造。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealTotal
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.Choice
+
+-- Good 输入上乘法关系有输出。
+theorem u186_mulRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), mulRel a b c :=
+  mulRel_exists_of_good a b ha hb
+
+-- Good 输入上减法关系有输出。
+theorem u186_subRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), subRel a b c :=
+  subRel_exists_of_good a b ha hb
+
+-- 乘法的全化读数。
+theorem u186_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMulTotal a b ha hb) :=
+  realMulTotal_spec a b ha hb
+
+theorem u186_realMulTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realMulTotal a b ha hb) :=
+  realMulTotal_good a b ha hb
+
+-- 减法的全化读数。
+theorem u186_realSubTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    subRel a b (realSubTotal a b ha hb) :=
+  realSubTotal_spec a b ha hb
+
+theorem u186_realSubTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realSubTotal a b ha hb) :=
+  realSubTotal_good a b ha hb
+
+-- 绝对值的两支。
+theorem u186_realAbsTotal_of_nonneg (a : Real) (ha : Good a)
+    (h : realLe realZero a) : realAbsTotal a ha = a :=
+  realAbsTotal_of_nonneg a ha h
+
+theorem u186_realAbsTotal_of_nonpos (a : Real) (ha : Good a)
+    (h : ¬ realLe realZero a) : realAbsTotal a ha = Real.neg a :=
+  realAbsTotal_of_nonpos a ha h
+
+-- 绝对值的三条序律。
+theorem u186_realLe_zero_absTotal (a : Real) (ha : Good a) :
+    realLe realZero (realAbsTotal a ha) :=
+  realLe_zero_absTotal a ha
+
+theorem u186_realLe_self_absTotal (a : Real) (ha : Good a) :
+    realLe a (realAbsTotal a ha) :=
+  realLe_self_absTotal a ha
+
+theorem u186_realLe_neg_self_absTotal (a : Real) (ha : Good a) :
+    realLe (Real.neg a) (realAbsTotal a ha) :=
+  realLe_neg_self_absTotal a ha

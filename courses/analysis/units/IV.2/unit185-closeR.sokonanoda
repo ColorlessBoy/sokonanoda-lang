@@ -1,0 +1,87 @@
+-- 单元185 实数层的接近性 closeR：对称、单调、传递与加法
+--
+-- 有理代表元层的 `close x y eps` 是「`|x − y| < eps`」；到了 ℝ 层 ε 本身
+-- 也是实数，于是接近性只能用**双边不等式**写，不把 `abs`/距离当原语：
+--
+--   closeR a b eps := (∃ u, b + eps = u ∧ a ≤ u) ∧ (∃ v, a + eps = v ∧ b ≤ v)
+--
+-- 也就是 `a ≤ b + eps` 且 `b ≤ a + eps`。这一写法与探针 p6 的定义逐字同形
+-- （ROUTE §9.3）：ε、δ 都用 `Real`，加法用三元关系 `addRel`。
+--
+-- 本单元读 `lib.RealCloseR` 的三条代数律与两条还原引理：
+--
+--   · 对称（把两条合取互换）；
+--   · 对 ε 单调（ε 变大，接近性只可能更容易成立）；
+--   · 自反（a 与 a 本身在正的 eps 内：`a ≤ a + eps` 来自 `0 ≤ eps`）；
+--   · 以及两条「还原 Good」的工具：成立的序/加法关系的输入输出都带 Cauchy
+--     代表元，于是都是 Good 的。
+--
+-- 边界：接近性只在「真数」上有内容（`addRel` 带 Cauchy 守卫）；不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealAddRel
+import lib.RealAddAssoc
+import lib.RealAddLaws
+import lib.RealLeAdd
+import lib.RealCloseR
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、定义与对称
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`closeR a b eps` 是两条合取，互换即可。
+-- soko:hint 目标形态：`closeR a b eps → closeR b a eps`。
+-- soko:hint 关键件：closeR_symm。
+theorem u185_closeR_symm (a b eps : Real) (h : closeR a b eps) :
+    closeR b a eps :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、对 ε 单调
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两条 ∃ 里把「b+eps」换成「b+eps'」用 `realLe_add_right`（两侧同加 b）；`a ≤ u ≤ u'` 由传递收口。
+-- soko:hint 目标形态：`realLe eps eps' → closeR a b eps → closeR a b eps'`。
+-- soko:hint 关键件：closeR_mono。
+theorem u185_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')
+    (h : closeR a b eps) : closeR a b eps' :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、Good 点上的自反
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：取 `u := a + eps`（存在性由 `addRel_exists_of_good` 给）；`a ≤ a + eps` 由 `realLe_add_right` 从 `0 ≤ eps` 搬过来。
+-- soko:hint 目标形态：`Good a → Good eps → realLe 0 eps → closeR a a eps`。
+-- soko:hint 关键件：closeR_refl_of_good。
+theorem u185_closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)
+    (h0 : realLe realZero eps) : closeR a a eps :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、两条「还原 Good」的读数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`realLe` 在代表元层的定义带 Cauchy 守卫，所以成立的序把左端逼成 Good（`Quot.ind` 两端，`realLe_mk` 读出 Cauchy）。
+-- soko:hint 目标形态：`realLe a b → Good a`。
+-- soko:hint 关键件：realLe_good_fst。
+theorem u185_realLe_good_fst (a b : Real) (h : realLe a b) : Good a :=
+  sorry
+
+-- soko:hint 思路：`addRel` 的输出是 `mk (addSeq x y)`，输入是 `mk x`、`mk y`；由 `good_add` 与两个输入的可还原性直接给。
+-- soko:hint 目标形态：`addRel a b c → Good c`。
+-- soko:hint 关键件：addRel_good_out。
+theorem u185_addRel_good_out (a b c : Real) (h : addRel a b c) : Good c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 接近性只在 Good 输入上有内容；`closeR` 的定义不引入 `abs`/距离原语。
+-- 不新增公理，也不碰 kernel/front。

@@ -1,0 +1,70 @@
+-- 单元195 导数代数（一）：平移、取负、常数倍
+--
+-- 有了极限的代数（单元191/192 的引擎 `RealLimAlg`：和/取负/常数倍/积）与
+-- 斜率函数，导数代数的证明就是**斜率函数的重组**：
+--
+--   · 垂直平移不改变斜率：`(f + c)(x) − (f + c)(a) = f(x) − f(a)`，
+--     同一条斜率函数直接复用；
+--   · 取负把斜率函数也取负：`(−f)′ = −f′`；
+--   · 常数倍把斜率函数乘常数：`(c·f)′ = c·f′`（乘法结合律 `RealMulAssoc`）。
+--
+-- 本单元读这三条（每条都是「构造新斜率函数 + 两个分量」的形状）。
+--
+-- 边界：和与积法则、可导⇒连续在单元196；Fermat 在单元197。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+import lib.RealMulAssoc
+import lib.RealDerivAlg
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、垂直平移
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：斜率函数不变（平移前后差相同），极限照旧。
+-- soko:hint 目标形态：`Good a → Good c → RealHasDerivAt f a L → RealHasDerivAt (fun x => f x + c) a L`。
+-- soko:hint 关键件：realHasDerivAt_shift。
+theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)
+    (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、取负
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：斜率函数取负，极限取负（`realTendsToAt_neg`）。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => -f x) a (-L)`。
+-- soko:hint 关键件：realHasDerivAt_neg。
+theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、常数倍
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：斜率函数乘常数 `c`（乘法结合律把 `c·q·(x−a)` 收成 `c·(q·(x−a))`），极限乘常数。
+-- soko:hint 目标形态：`Good c → Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => c·f x) a (c·L)`。
+-- soko:hint 关键件：realHasDerivAt_const_mul。
+theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 和/积法则与可导⇒连续在单元196；Fermat 在单元197。
+-- 不新增公理，也不碰 kernel/front。

@@ -1,0 +1,62 @@
+-- 单元183 实数的严格序：把「≤ 且不反向」立成 <
+--
+-- 实数的弱序 `realLe` 是沿 `realRel` 下降的代表元层的序；它在 Good 点上有
+-- 自反、传递、全性（单元178、lib.RealOrderLaws），但没有严格的部分。严格序
+-- 是**纯定义**：
+--
+--   realLt a b := realLe a b ∧ ¬ realLe b a
+--
+-- 不需要新的代表元层工作：反对称性（`realLe_antisymm`）把「两个方向都 ≤」
+-- 收成相等，于是第二分量自然把「相等」排除掉。本单元读基本律：
+-- 不自反、给出弱序、传递、反对称的否定形式，以及沿相等改写右端点。
+--
+-- 边界：`realLt` 在杂点上同样是空关系；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、基本律
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`realLt a a` 的两个分量直接矛盾（`realLe a a` 与它的否定）。
+-- soko:hint 目标形态：`¬ realLt a a`。
+-- soko:hint 关键件：realLt_irrefl。
+theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=
+  sorry
+
+-- soko:hint 思路：取定义的第一分量。
+-- soko:hint 目标形态：`realLt a b → realLe a b`。
+-- soko:hint 关键件：realLt_le。
+theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=
+  sorry
+
+-- soko:hint 思路：第一分量用 `realLe_trans`；第二分量反证：若 `realLe c a`，与 `realLe b c` 合成 `realLe b a`，撞 `h1` 的第二分量。
+-- soko:hint 目标形态：`realLt a b → realLt b c → realLt a c`。
+-- soko:hint 关键件：realLt_trans。
+theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :
+    realLt a c :=
+  sorry
+
+-- soko:hint 思路：`realLt_trans` 合成 `realLt a a`，再撞 `realLt_irrefl`。
+-- soko:hint 目标形态：`realLt a b → realLt b a → False`。
+-- soko:hint 关键件：realLt_asymm。
+theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :
+    False :=
+  sorry
+
+-- soko:hint 思路：沿 `b = b'` 把两个分量同时改写。
+-- soko:hint 目标形态：`b = b' → realLt a b → realLt a b'`。
+-- soko:hint 关键件：realLt_congr_snd。
+theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :
+    realLt a b → realLt a b' :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- `realLt` 是纯定义；在杂点上它与 `realLe` 一样是空关系。不新增公理，
+-- 也不碰 kernel/front。

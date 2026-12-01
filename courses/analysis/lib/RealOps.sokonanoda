@@ -1,0 +1,156 @@
+-- 课程库：ℝ 运算的全函数版（M7-A3 的引擎）
+--
+-- 为什么需要：M7-A3 要造 `Real → Real` 这种函数的代数（逐点相加、相乘、相减）。
+-- 函数值是 `Real`，而 `Real := Quot realRel` 的商里有**杂点**：非 Cauchy 序列
+-- 所在的孤立等价类。函数 `f : Real → Real` 完全可能把某个点映到杂点上（它只是
+-- 一个函数，没人能禁止），所以逐点运算里 `addRel (f x) (g x) c` 这种**三元关系**
+-- 不够用 —— 关系在杂点上没有输出，`f x` 落在杂点时 `f x + g x` 根本不存在。
+-- 需要的是**处处有定义**的二元运算 `Real → Real → Real`。
+--
+-- 本模块就用 `lib.Choice` 的 `Exists.choose` 把三条关系在全 `Real` 上全化成函数：
+--
+--   · `addRel_total_exists` / `mulRel_total_exists` / `subRel_total_exists` ——
+--     全化要用的存在命题 `∃ c, Good a → Good b → 关系 a b c`；
+--   · `realAdd` / `realMul` / `realSub` —— 三条运算的全函数版（对**任意**两个
+--     `Real` 都有值，包括杂点）；
+--   · `realAdd_spec` / `realMul_spec` / `realSub_spec` —— Good 输入上与关系一致；
+--   · `realAdd_good` / `realMul_good` / `realSub_good` —— Good 输入上输出仍是 Good。
+--
+-- 存在命题里带 `Good a → Good b →` 这两个前提，正是「关系只在 Good 上有输出」
+-- 的诚实转写：`Exists.choose` 需要一条**无条件**的存在性，于是用 `Classical.em`
+-- 对 `Good a ∧ Good b` 经典二分 —— 两个都在场时让关系给见证；否则取 `realZero`
+-- 当任意值，函数体在 `ha`、`hb` 给出的矛盾下消去（这一段永远走不到，因为
+-- 调用方只会在 Good 点上用 `_spec`）。
+--
+-- 与 `lib.RealTotal` 的 `realMulTotal` / `realSubTotal` 的区别：那些定义的签名里
+-- **带着** `ha : Good a`、`hb : Good b`，只在 Good 点上存在；函数代数要求运算本身
+-- 是全函数、把 Good 前提留给定理，所以这里不带 `Good` 参数、处处有定义。
+--
+-- 为什么只能这样全化：杂点上三条关系都是空的（`Cauchy` 守卫），
+-- `Exists.choose` 需要存在性，而存在性只在 Good 输入上成立。全化值在杂点上的
+-- 取值**不进任何定理** —— 本模块每条 `_spec` / `_good` 都带 `Good` 前提。
+--
+-- 边界：只复用既有已批准公理 `lib.Choice` 的 `Exists.choose` /
+-- `Exists.choose_spec`（A0，2026-11-24）与 prelude 的 `Classical.em`（B10，
+-- 2026-10-02），不新增 axiom，不碰 kernel/front；杂点上的取值不唯一、不可比较，
+-- 也不引入任何新判定规则。
+
+import lib.Choice
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealAddRel
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealLeAdd
+import lib.RealTotal
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.1 全化要用的存在命题
+-- ─────────────────────────────────────────────────────────────
+
+-- 加法版：存在一个 `c`，它**只要**两个输入是 Good 就是 `a`、`b` 的和。
+-- 用 `Classical.em` 对 `Good a ∧ Good b` 二分：成立时 `addRel_exists_of_good`
+-- 给见证，函数体返回那条关系；不成立时取任意值 `realZero`，函数体在两个
+-- `Good` 前提同时到场时用 `hnot (And.intro ha hb)` 造矛盾，`False.elim` 消去。
+theorem addRel_total_exists (a b : Real) :
+    ∃ (c : Real), Good a → Good b → addRel a b c :=
+  Or.elim
+    (fun (h : Good a ∧ Good b) =>
+      Exists.elim (addRel_exists_of_good a b (And.left h) (And.right h))
+        (fun (c : Real) (hc : addRel a b c) =>
+          Exists.intro c
+            (fun (_ha : Good a) (_hb : Good b) => hc)))
+    (fun (hn : ¬ (Good a ∧ Good b)) =>
+      Exists.intro realZero
+        (fun (ha : Good a) (hb : Good b) =>
+          False.elim (hn (And.intro ha hb))))
+    (Classical.em (Good a ∧ Good b))
+
+-- 乘法版：同形，见证来自 `lib.RealTotal` 的 `mulRel_exists_of_good`。
+theorem mulRel_total_exists (a b : Real) :
+    ∃ (c : Real), Good a → Good b → mulRel a b c :=
+  Or.elim
+    (fun (h : Good a ∧ Good b) =>
+      Exists.elim (mulRel_exists_of_good a b (And.left h) (And.right h))
+        (fun (c : Real) (hc : mulRel a b c) =>
+          Exists.intro c
+            (fun (_ha : Good a) (_hb : Good b) => hc)))
+    (fun (hn : ¬ (Good a ∧ Good b)) =>
+      Exists.intro realZero
+        (fun (ha : Good a) (hb : Good b) =>
+          False.elim (hn (And.intro ha hb))))
+    (Classical.em (Good a ∧ Good b))
+
+-- 减法版：同形，见证来自 `lib.RealTotal` 的 `subRel_exists_of_good`。
+theorem subRel_total_exists (a b : Real) :
+    ∃ (c : Real), Good a → Good b → subRel a b c :=
+  Or.elim
+    (fun (h : Good a ∧ Good b) =>
+      Exists.elim (subRel_exists_of_good a b (And.left h) (And.right h))
+        (fun (c : Real) (hc : subRel a b c) =>
+          Exists.intro c
+            (fun (_ha : Good a) (_hb : Good b) => hc)))
+    (fun (hn : ¬ (Good a ∧ Good b)) =>
+      Exists.intro realZero
+        (fun (ha : Good a) (hb : Good b) =>
+          False.elim (hn (And.intro ha hb))))
+    (Classical.em (Good a ∧ Good b))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.2 三条全函数运算
+-- ─────────────────────────────────────────────────────────────
+
+-- 加法（全函数版）：取上面存在命题的见证。杂点上取什么值不进任何定理。
+def realAdd (a b : Real) : Real :=
+  Exists.choose Real (fun (c : Real) => Good a → Good b → addRel a b c)
+    (addRel_total_exists a b)
+
+-- 乘法（全函数版）。
+def realMul (a b : Real) : Real :=
+  Exists.choose Real (fun (c : Real) => Good a → Good b → mulRel a b c)
+    (mulRel_total_exists a b)
+
+-- 减法（全函数版）。
+def realSub (a b : Real) : Real :=
+  Exists.choose Real (fun (c : Real) => Good a → Good b → subRel a b c)
+    (subRel_total_exists a b)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.3 与关系一致（Good 输入上）
+-- ─────────────────────────────────────────────────────────────
+
+-- `Exists.choose_spec` 的返回正是 `Good a → Good b → addRel a b c`，直接作用。
+theorem realAdd_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    addRel a b (realAdd a b) :=
+  Exists.choose_spec Real (fun (c : Real) => Good a → Good b → addRel a b c)
+    (addRel_total_exists a b) ha hb
+
+theorem realMul_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMul a b) :=
+  Exists.choose_spec Real (fun (c : Real) => Good a → Good b → mulRel a b c)
+    (mulRel_total_exists a b) ha hb
+
+theorem realSub_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    subRel a b (realSub a b) :=
+  Exists.choose_spec Real (fun (c : Real) => Good a → Good b → subRel a b c)
+    (subRel_total_exists a b) ha hb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3.4 输出仍是 Good（Good 输入上）
+-- ─────────────────────────────────────────────────────────────
+
+-- 加法：关系的输出 Good 由 `lib.RealGoodBasic` 的 `good_add` 给。
+theorem realAdd_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realAdd a b) :=
+  good_add a b (realAdd a b) ha hb (realAdd_spec a b ha hb)
+
+-- 乘法：`lib.RealGoodClosure` 的 `good_mul`。
+theorem realMul_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realMul a b) :=
+  good_mul a b (realMul a b) ha hb (realMul_spec a b ha hb)
+
+-- 减法：`lib.RealGoodClosure` 的 `good_sub`（`subRel` 就是
+-- `addRel a (Real.neg b)`，它的输出 Good 已有现成引理）。
+theorem realSub_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realSub a b) :=
+  good_sub a b (realSub a b) ha hb (realSub_spec a b ha hb)

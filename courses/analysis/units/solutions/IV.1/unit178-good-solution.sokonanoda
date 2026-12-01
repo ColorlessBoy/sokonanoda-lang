@@ -1,0 +1,42 @@
+-- 单元178 实数层的分析域：Good 与商里的杂点（解答）
+--
+-- 引擎在 `lib.RealGoodBasic`；本解答全部是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+
+-- `mk` 的像是 Good 的。
+theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=
+  good_mk x hx
+
+-- 零是 Good 的。
+theorem u178_good_zero : Good realZero :=
+  good_zero
+
+-- 一是 Good 的。
+theorem u178_good_one : Good realOne :=
+  good_one
+
+-- 取负保持 Good。
+theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=
+  good_neg a h
+
+-- 加法的输出是 Good 的。
+theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : addRel a b c) : Good c :=
+  good_add a b c ha hb h
+
+-- Good 点上序自反。
+theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  realLe_refl_of_good a h
+
+-- 两个 Good 点之间序全。
+theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
+  realLe_total_of_good a b ha hb

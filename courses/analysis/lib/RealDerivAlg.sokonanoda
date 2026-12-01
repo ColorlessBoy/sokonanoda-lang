@@ -1,0 +1,969 @@
+-- 课程库：ℝ 上的导数代数（M7-A3 的引擎）
+--
+-- M5（III.7）在有理代表元层做过导数的平移 / 取负 / 和 / 差；抬到 ℝ 层之后，
+-- 难点不再是「斜率函数怎么重组」，而是**商 `Real` 带杂点**：
+--   · `realAdd` / `realSub` / `realMul` 是 `lib.RealOps` 用 `Exists.choose`
+--     造的全函数，只在 `Good` 点与三元关系一致（`_spec`），代数等式要显式
+--     喂 `Good`；
+--   · 斜率函数的乘积等式 `q(x)·(x−a) = f(x) − f(a)` 里，`f(x) − f(a)` 是
+--     **全函数** `realSub (f x) (f a)`；把两条乘积等式「搬成」目标形状时，
+--     每次都要 `realSub (f x) (f a) = …` 这类全函数等式，于是本模块先把
+--     它们收成一组成套的辅助引理（见下）。
+--
+-- 本模块交付（M7-A3 的后半）：
+--   · `realContinuousAt_of_hasDerivAt` —— 可导 ⇒ 连续；
+--   · `realHasDerivAt_shift` —— 垂直平移不改变导数；
+--   · `realHasDerivAt_neg` —— `(−f)′ = −f′`；
+--   · `realHasDerivAt_const_mul` —— `(c·f)′ = c·f′`；
+--   · `realHasDerivAt_add` —— `(f + g)′ = f′ + g′`；
+--   · `realHasDerivAt_mul` —— 积法则 `(f·g)′ = f′·g + f·g′`。
+--
+-- 辅助引理（按用途分组）：
+--   · `realSub_eq_add_neg` —— 减法化成「加取负」（`realSub` 与 `realAdd` 的关系）；
+--   · `realAdd_assoc` / `realAdd_swap` —— 全函数加法的结合律与四项交换；
+--   · `realMul_add_right` —— 全函数乘法对加法分配（右因子固定）；
+--   · `realSub_add_cancel` / `realAdd_shift_neg` / `realSub_shift` ——
+--     减去同一个加数、以及「加常数再相减」的两条整理；
+--   · `realNeg_sub` —— 取负过减法：`(−x) − (−y) = −(x − y)`；
+--   · `realSub_add_add` —— 差的相加：`(x+y) − (x'+y') = (x−x') + (y−y')`。
+--
+-- 证明思路（每条导数定理都是「构造新斜率函数 + 两个分量」）：
+--   · 平移：斜率函数原样复用，逐点用 `realSub_shift` 把目标输出换回
+--     `f(x) − f(a)`；极限不动。
+--   · 取负：斜率函数取负；乘积等式走 `mulRel_neg_left`，输出沿
+--     `realNeg_sub` 换形；极限用 `realTendsToAt_neg`。
+--   · 常数倍：斜率函数乘 `c`；乘积等式走 `RealMulAssoc.mulRel_assoc`，
+--     输出沿 `RealLimAlg.realMul_realSub` 换形；极限用
+--     `realTendsToAt_const_mul`。
+--   · 和：斜率函数相加；乘积等式走 `mulRel_add_left`，输出沿
+--     `realSub_add_add` 换形；极限用 `realTendsToAt_add`。
+--   · 积：斜率函数取 `q₁(x)·g(x) + f(a)·q₂(x)`；乘积等式先把两项各自的
+--     乘积搬成 `(f x−f a)·g x` 与 `f a·(g x−g a)`（结合 / 交换 / 分配），
+--     再沿 `realAdd_realSub_sub` 收成 `f x·g x − f a·g a`；极限由
+--     `realTendsToAt_add` + `realTendsToAt_mul` + `realTendsToAt_const_mul`
+--     拼成，其中 `g` 在 `a` 处的收敛用「可导 ⇒ 连续」。
+--   · 可导 ⇒ 连续：`q(x)·(x−a) → L·0 = 0`（`realTendsToAt_mul`，其中
+--     `x ↦ x−a` 的极限由 `realTendsToAt_add` 与常函数拼成），再用
+--     `realTendsToAt_locality` 换成 `f(x) − f(a) → 0`，最后用
+--     `closeR_abs_le` / `closeR_of_abs_le_realSub` 转成 `closeR (f x) (f a) eps`。
+--
+-- **关于 `Good` 保持**：本模块的六条定理都额外接收
+-- `himg : ∀ x, Good x → Good (f x)`（积法则各收一条）。理由是上面的
+-- 「取负过减法 / 乘法分配 / 减法换形」都要求 `f x`、`f a` 落在分析域里；
+-- 而 `RealIsSlope` 的乘积等式只承诺输出 `f(x) − f(a)` 是 Good，**推不出**
+-- `f x` 本身 Good（杂点上 `realSub` 走 `Exists.choose` 的负分支，不可归约）。
+-- 一旦 `RealIsSlope` 的定义里带上这条保持律（或调用方单独提供），六条即可
+-- 直接引用本模块的 `_good` 版本；本模块只用显式的 `himg`，不假定定义形状。
+--
+-- 边界：不新增公理（只复用已批准的 `lib.Choice` / `Classical.em` 与既有
+-- 引理）、不碰 kernel/front、0 `sorry`。不做 Fermat 极值判别与链式法则。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealEq
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealMulAssoc
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealAddLaws
+import lib.RealAddAssoc
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealSign
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealSubRel
+import lib.RealTotal
+import lib.RealOps
+import lib.RealAbs
+import lib.RealLt
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealSeq
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealLimAlg
+import lib.RealSlope
+import lib.RealCont
+
+-- ─────────────────────────────────────────────────────────────
+-- 1. 全函数等式的工具：减法化成「加取负」、加法的结合与交换
+-- ─────────────────────────────────────────────────────────────
+
+-- `a − b = a + (−b)`：`realSub` 与 `realAdd` 在 Good 点上的等式版。
+-- 两条 `_spec` 是同一组输入 `a`、`−b` 的两个输出，`addRel_unique` 收口。
+theorem realSub_eq_add_neg (A B : Real) (hA : Good A) (hB : Good B) :
+    realSub A B = realAdd A (Real.neg B) :=
+  addRel_unique A (Real.neg B) (realSub A B) (realAdd A (Real.neg B))
+    (realSub_spec A B hA hB)
+    (realAdd_spec A (Real.neg B) hA (good_neg B hB))
+
+-- 全函数加法的结合律。`addRel_assoc` 给出中间输出 `u = b + c`，再用
+-- `addRel_unique` 认回 `realAdd b c`，最后同一组输入的两个输出收成等式。
+theorem realAdd_assoc (A B C : Real) (hA : Good A) (hB : Good B)
+    (hC : Good C) :
+    realAdd (realAdd A B) C = realAdd A (realAdd B C) :=
+  @Exists.elim Real
+    (fun (u : Real) =>
+      addRel B C u ∧ addRel A u (realAdd (realAdd A B) C))
+    (realAdd (realAdd A B) C = realAdd A (realAdd B C))
+    (addRel_assoc A B C (realAdd A B) (realAdd (realAdd A B) C)
+      (realAdd_spec A B hA hB)
+      (realAdd_spec (realAdd A B) C (realAdd_good A B hA hB) hC))
+    (fun (u : Real)
+        (hu : addRel B C u ∧
+          addRel A u (realAdd (realAdd A B) C)) =>
+      addRel_unique A (realAdd B C)
+        (realAdd (realAdd A B) C) (realAdd A (realAdd B C))
+        (@Eq.subst.{1} Real
+          (fun (w : Real) => addRel A w (realAdd (realAdd A B) C))
+          u (realAdd B C)
+          (addRel_unique B C u (realAdd B C) (And.left hu)
+            (realAdd_spec B C hB hC))
+          (And.right hu))
+        (realAdd_spec A (realAdd B C) hA (realAdd_good B C hB hC)))
+
+-- 四项交换：`(A + B) + (C + D) = (A + C) + (B + D)`。沿结合律把括号摊成
+-- `((A+B)+C)+D`，中间一项用交换律换成 `((A+C)+B)`，再沿结合律收回去。
+theorem realAdd_swap (A B C D : Real) (hA : Good A) (hB : Good B)
+    (hC : Good C) (hD : Good D) :
+    realAdd (realAdd A B) (realAdd C D) =
+      realAdd (realAdd A C) (realAdd B D) :=
+  Eq.trans
+    (Eq.symm (realAdd_assoc (realAdd A B) C D
+      (realAdd_good A B hA hB) hC hD))
+    (Eq.trans
+      (realAdd_congr (realAdd (realAdd A B) C) (realAdd (realAdd A C) B)
+        D D
+        (Eq.trans
+          (realAdd_assoc A B C hA hB hC)
+          (Eq.trans
+            (realAdd_congr A A (realAdd B C) (realAdd C B)
+              (Eq.refl A) (realAdd_comm B C hB hC))
+            (Eq.symm (realAdd_assoc A C B hA hC hB))))
+        (Eq.refl D))
+      (realAdd_assoc (realAdd A C) B D (realAdd_good A C hA hC) hB hD))
+
+-- ─────────────────────────────────────────────────────────────
+-- 2. 乘法对加法的分配（右因子固定，全函数版）
+-- ─────────────────────────────────────────────────────────────
+
+-- `(a + b)·c = a·c + b·c`。取 `sc` 为 `(a+b)·c` 的任一乘法关系输出；
+-- `mulRel_add_right`（交换成左因子固定后）给出 `a·c + b·c = sc`，而
+-- `realAdd_spec` 给出 `a·c + b·c` 本身也是输出，两个输出由 `addRel_unique`
+-- 收成等式；`sc` 与 `realMul (a+b) c` 的关系输出唯一性再把它接回左边。
+theorem realMul_add_right (A B C : Real) (hA : Good A) (hB : Good B)
+    (hC : Good C) :
+    realMul (realAdd A B) C = realAdd (realMul A C) (realMul B C) :=
+  Exists.elim
+    (mulRel_exists_of_good (realAdd A B) C (realAdd_good A B hA hB) hC)
+    (fun (sc : Real) (hsc : mulRel (realAdd A B) C sc) =>
+      Eq.trans
+        (mulRel_unique (realAdd A B) C
+          (realMul (realAdd A B) C) sc
+          (realMul_spec (realAdd A B) C (realAdd_good A B hA hB) hC)
+          hsc)
+        (addRel_unique (realMul A C) (realMul B C) sc
+          (realAdd (realMul A C) (realMul B C))
+          (mulRel_add_right A B C (realAdd A B)
+            (realMul A C) (realMul B C) sc
+            (realAdd_spec A B hA hB)
+            (mulRel_comm A C (realMul A C) (realMul_spec A C hA hC))
+            (mulRel_comm B C (realMul B C) (realMul_spec B C hB hC))
+            (mulRel_comm (realAdd A B) C sc hsc))
+          (realAdd_spec (realMul A C) (realMul B C)
+            (realMul_good A C hA hC) (realMul_good B C hB hC))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 3. 减去同一个加数、加常数再相减
+-- ─────────────────────────────────────────────────────────────
+
+-- `(X + c) − c = X`。`addRel_assoc` 在 `X + c = X+c` 与 `(X+c) + (−c) = S`
+-- 上给出中间输出 `u`（`c + (−c) = u`）；`u = 0` 由 `addRel_neg_right` 的
+-- 唯一性给出，于是 `X + 0 = S`，与 `X + 0 = X` 交给 `addRel_unique`。
+theorem realSub_add_cancel (X c : Real) (hX : Good X) (hc : Good c) :
+    realSub (realAdd X c) c = X :=
+  Exists.elim
+    (addRel_assoc X c (Real.neg c)
+      (realAdd X c) (realSub (realAdd X c) c)
+      (realAdd_spec X c hX hc)
+      (realSub_spec (realAdd X c) c (realAdd_good X c hX hc) hc))
+    (fun (u : Real)
+        (hu : addRel c (Real.neg c) u ∧
+          addRel X u (realSub (realAdd X c) c)) =>
+      addRel_unique X u (realSub (realAdd X c) c) X
+        (And.right hu)
+        (@Eq.subst.{1} Real (fun (w : Real) => addRel X w X)
+          realZero u
+          (Eq.symm
+            (addRel_unique c (Real.neg c) u realZero
+              (And.left hu) (addRel_neg_right c hc)))
+          (addRel_zero_right_good X hX)))
+
+-- `(X + c) + (−Y) = (X − Y) + c`：把 `(X−Y) + c` 与 `X + (−Y) + c` 都
+-- 写成「同一个中间输出」的形状。对 `X + c + (−Y)` 与 `X + (−Y) + c` 各用
+-- 一次 `addRel_assoc`，中间输出分别是 `c + (−Y)` 与 `(−Y) + c`（交换后相等），
+-- 于是同一组输入 `X`、`(c + −Y)` 的两个输出由 `addRel_unique` 收成等式。
+theorem realAdd_shift_neg (X Y c : Real) (hX : Good X) (hY : Good Y)
+    (hc : Good c) :
+    realAdd (realAdd X c) (Real.neg Y) = realAdd (realSub X Y) c :=
+  Exists.elim
+    (addRel_assoc X c (Real.neg Y) (realAdd X c)
+      (realAdd (realAdd X c) (Real.neg Y))
+      (realAdd_spec X c hX hc)
+      (realAdd_spec (realAdd X c) (Real.neg Y)
+        (realAdd_good X c hX hc) (good_neg Y hY)))
+    (fun (u : Real)
+        (hu : addRel c (Real.neg Y) u ∧
+          addRel X u (realAdd (realAdd X c) (Real.neg Y))) =>
+      Exists.elim
+        (addRel_assoc X (Real.neg Y) c (realSub X Y)
+          (realAdd (realSub X Y) c)
+          (realSub_spec X Y hX hY)
+          (realAdd_spec (realSub X Y) c (realSub_good X Y hX hY) hc))
+        (fun (v : Real)
+            (hv : addRel (Real.neg Y) c v ∧
+              addRel X v (realAdd (realSub X Y) c)) =>
+          addRel_unique X u (realAdd (realAdd X c) (Real.neg Y))
+            (realAdd (realSub X Y) c)
+            (And.right hu)
+            (@Eq.subst.{1} Real
+              (fun (w : Real) => addRel X w (realAdd (realSub X Y) c))
+              v u
+              (addRel_unique (Real.neg Y) c v u (And.left hv)
+                (addRel_comm c (Real.neg Y) u (And.left hu)))
+              (And.right hv))))
+
+-- `(X + c) − (Y + c) = X − Y`：减去同一个加数不改变差。先把减法换成
+-- 「加取负」（`realSub_eq_add_neg`），把 `−(Y+c)` 摊成 `(−Y) + (−c)`
+-- （`realNeg_add`），沿结合律收成 `((X+c) + (−Y)) + (−c)`，用上一条换成
+-- `((X−Y) + c) + (−c)`，最后用 `realSub_add_cancel` 得到 `X − Y`。
+theorem realSub_shift (X Y c : Real) (hX : Good X) (hY : Good Y)
+    (hc : Good c) :
+    realSub (realAdd X c) (realAdd Y c) = realSub X Y :=
+  Eq.trans
+    (realSub_eq_add_neg (realAdd X c) (realAdd Y c)
+      (realAdd_good X c hX hc) (realAdd_good Y c hY hc))
+    (Eq.trans
+      (realAdd_congr (realAdd X c) (realAdd X c)
+        (Real.neg (realAdd Y c))
+        (realAdd (Real.neg Y) (Real.neg c))
+        (Eq.refl (realAdd X c)) (realNeg_add Y c hY hc))
+      (Eq.trans
+        (Eq.symm
+          (realAdd_assoc (realAdd X c) (Real.neg Y) (Real.neg c)
+            (realAdd_good X c hX hc) (good_neg Y hY) (good_neg c hc)))
+        (Eq.trans
+          (realAdd_congr (realAdd (realAdd X c) (Real.neg Y))
+            (realAdd (realSub X Y) c)
+            (Real.neg c) (Real.neg c)
+            (realAdd_shift_neg X Y c hX hY hc) (Eq.refl (Real.neg c)))
+          (Eq.trans
+            (Eq.symm
+              (realSub_eq_add_neg (realAdd (realSub X Y) c) c
+                (realAdd_good (realSub X Y) c (realSub_good X Y hX hY) hc)
+                hc))
+            (realSub_add_cancel (realSub X Y) c
+              (realSub_good X Y hX hY) hc)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 4. 取负过减法、两个差相加
+-- ─────────────────────────────────────────────────────────────
+
+-- `(−X) − (−Y) = −(X − Y)`。`realSub (neg X) (neg Y)` 是
+-- `(−X) + (−(−Y))` 的输出，沿 `realNeg_neg Y` 换成 `(−X) + Y` 的输出；
+-- `−(X−Y)` 由 `addRel_neg` 作用在 `X + (−Y) = X − Y` 上也给出
+-- `(−X) + (−(−Y))` 的输出，同样换形。同一组输入的两个输出由
+-- `addRel_unique` 收成等式。
+theorem realNeg_sub (X Y : Real) (hX : Good X) (hY : Good Y) :
+    realSub (Real.neg X) (Real.neg Y) = Real.neg (realSub X Y) :=
+  addRel_unique (Real.neg X) Y
+    (realSub (Real.neg X) (Real.neg Y))
+    (Real.neg (realSub X Y))
+    (@Eq.subst.{1} Real
+      (fun (w : Real) =>
+        addRel (Real.neg X) w (realSub (Real.neg X) (Real.neg Y)))
+      (Real.neg (Real.neg Y)) Y (realNeg_neg Y)
+      (realSub_spec (Real.neg X) (Real.neg Y)
+        (good_neg X hX) (good_neg Y hY)))
+    (@Eq.subst.{1} Real
+      (fun (w : Real) =>
+        addRel (Real.neg X) w (Real.neg (realSub X Y)))
+      (Real.neg (Real.neg Y)) Y (realNeg_neg Y)
+      (addRel_neg X (Real.neg Y) (realSub X Y) (realSub_spec X Y hX hY)))
+
+-- `(X + Y) − (X' + Y') = (X − X') + (Y − Y')`。左端换成
+-- `(X+Y) + ((−X') + (−Y'))`，右端换成 `(X + (−X')) + (Y + (−Y'))`，
+-- 两者由四项交换 `realAdd_swap` 相等。
+theorem realSub_add_add (X Y X' Y' : Real)
+    (hX : Good X) (hY : Good Y) (hX' : Good X') (hY' : Good Y') :
+    realSub (realAdd X Y) (realAdd X' Y') =
+      realAdd (realSub X X') (realSub Y Y') :=
+  Eq.trans
+    (realSub_eq_add_neg (realAdd X Y) (realAdd X' Y')
+      (realAdd_good X Y hX hY) (realAdd_good X' Y' hX' hY'))
+    (Eq.trans
+      (realAdd_congr (realAdd X Y) (realAdd X Y)
+        (Real.neg (realAdd X' Y'))
+        (realAdd (Real.neg X') (Real.neg Y'))
+        (Eq.refl (realAdd X Y)) (realNeg_add X' Y' hX' hY'))
+      (Eq.trans
+        (realAdd_swap X Y (Real.neg X') (Real.neg Y')
+          hX hY (good_neg X' hX') (good_neg Y' hY'))
+        (realAdd_congr (realAdd X (Real.neg X'))
+          (realSub X X')
+          (realAdd Y (Real.neg Y')) (realSub Y Y')
+          (Eq.symm (realSub_eq_add_neg X X' hX hX'))
+          (Eq.symm (realSub_eq_add_neg Y Y' hY hY')))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 5. 连续性的两个极限小件
+-- ─────────────────────────────────────────────────────────────
+
+-- `x ↦ x − a` 在 `a` 处趋于零。拆成 `x + (−a)`：恒等函数趋于 `a`、
+-- 常函数 `−a` 趋于 `−a`，和的极限是 `a + (−a)`；再用
+-- `addRel_unique`（`realAdd a (−a)` 与 `realZero` 都是 `a + (−a)` 的输出）
+-- 把极限值换到 `realZero`，最后沿 `realSub_eq_add_neg` 的逐点等式
+-- （`RealAgreeNear`，见证取 `1`）把函数换成 `realSub x a`。
+theorem realTendsToAt_realSub_const (a : Real) (ha : Good a) :
+    RealTendsToAt (fun (x : Real) => realSub x a) a realZero :=
+  realTendsToAt_locality
+    (fun (x : Real) => realAdd x (Real.neg a))
+    (fun (x : Real) => realSub x a) a realZero
+    (realTendsToAt_congr_value
+      (fun (x : Real) => realAdd x (Real.neg a)) a
+      (realAdd a (Real.neg a)) realZero
+      (realTendsToAt_add (fun (x : Real) => x) (fun (_x : Real) => Real.neg a)
+        a a (Real.neg a)
+        (realTendsToAt_id a)
+        (realTendsToAt_const (Real.neg a) a (good_neg a ha)))
+      (addRel_unique a (Real.neg a)
+        (realAdd a (Real.neg a)) realZero
+        (realAdd_spec a (Real.neg a) ha (good_neg a ha))
+        (addRel_neg_right a ha)))
+    (Exists.intro realOne
+      (And.intro realLt_zero_one
+        (fun (x : Real) (hx : Good x) (_hne : x ≠ a)
+            (_hc : closeR x a realOne) =>
+          Eq.symm (realSub_eq_add_neg x a hx ha))))
+
+-- 连续 ⇒ 极限：连续的逐点条件多一个 `x ≠ a` 前提，去掉即可。
+theorem realContinuousAt_tendsToAt (f : Real → Real) (a : Real)
+    (h : RealContinuousAt f a) : RealTendsToAt f a (f a) :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    @Exists.elim Real
+      (fun (delta : Real) => realLt realZero delta ∧
+        ∀ (x : Real), Good x → closeR x a delta →
+          closeR (f x) (f a) eps)
+      (∃ (delta : Real), realLt realZero delta ∧
+        ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+          closeR (f x) (f a) eps)
+      (h eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → closeR x a delta →
+              closeR (f x) (f a) eps) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (_hne : x ≠ a)
+                (hc : closeR x a delta) =>
+              (And.right hd) x hx hc)))
+
+-- 斜率等式把 `q(x)·(x−a)` 接到 `f(x) − f(a)` 上，于是 `f(x) − f(a)` 与
+-- `q(x)·(x−a)` 在 `a` 附近逐点相同（`mulRel` 的输出唯一性）；乘积在 `a` 处
+-- 趋于 `L·0 = 0`（`realTendsToAt_mul`），局部性便把极限搬给 `f(x) − f(a)`。
+theorem realTendsToAt_realSub_deriv (f : Real → Real) (a L : Real)
+    (q : Real → Real) (ha : Good a) (hs : RealIsSlope f a q)
+    (hlim : RealTendsToAt q a L) :
+    RealTendsToAt (fun (x : Real) => realSub (f x) (f a)) a realZero :=
+  realTendsToAt_locality
+    (fun (x : Real) => realMul (q x) (realSub x a))
+    (fun (x : Real) => realSub (f x) (f a)) a realZero
+    (realTendsToAt_congr_value
+      (fun (x : Real) => realMul (q x) (realSub x a)) a
+      (realMul L realZero) realZero
+      (realTendsToAt_mul q (fun (x : Real) => realSub x a) a L realZero
+        hlim (realTendsToAt_realSub_const a ha))
+      (mulRel_unique L realZero (realMul L realZero) realZero
+        (realMul_spec L realZero
+          (realTendsToAt_good_value q a L ha hlim) good_zero)
+        (mulRel_comm realZero L realZero
+          (mulRel_zero_left L
+            (realTendsToAt_good_value q a L ha hlim)))))
+    (Exists.intro realOne
+      (And.intro realLt_zero_one
+        (fun (x : Real) (hx : Good x) (hne : x ≠ a)
+            (_hc : closeR x a realOne) =>
+          mulRel_unique (q x) (realSub x a)
+            (realMul (q x) (realSub x a))
+            (realSub (f x) (f a))
+            (realMul_spec (q x) (realSub x a)
+              (mulRel_good_fst (q x) (realSub x a)
+                (realSub (f x) (f a)) (realIsSlope_at f a q hs x hx hne))
+              (realSub_good x a hx ha))
+            (realIsSlope_at f a q hs x hx hne))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 6. 可导 ⇒ 连续
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆开 `hf` 得 `q`、斜率性与极限。`realTendsToAt_realSub_deriv` 把
+-- `f(x) − f(a)` 的极限压到 `0`；给定 `eps > 0` 取它的 `δ`：
+--   · `x = a`：`closeR (f a) (f a) eps` 由 `Good (f a)` 上的自反给出；
+--   · `x ≠ a`：极限给 `closeR (f(x)−f(a)) 0 eps`，`closeR_abs_le` 把它读成
+--     `|f(x)−f(a) − 0| ≤ eps`，再用 `realSub_add_cancel`（`D − 0 = D`）
+--     搬成 `|f(x)−f(a)| ≤ eps`；`closeR_of_abs_le_realSub` 收成
+--     `closeR (f x) (f a) eps`。
+theorem realContinuousAt_of_hasDerivAt (f : Real → Real) (a L : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealContinuousAt f a)
+    hf
+    (fun (q : Real → Real) (hp : RealIsSlope f a q ∧ RealTendsToAt q a L) =>
+      fun (eps : Real) (hpos : realLt realZero eps) =>
+        @Exists.elim Real
+          (fun (delta : Real) => realLt realZero delta ∧
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+              closeR (realSub (f x) (f a)) realZero eps)
+          (∃ (delta : Real), realLt realZero delta ∧
+            ∀ (x : Real), Good x → closeR x a delta →
+              closeR (f x) (f a) eps)
+          (realTendsToAt_realSub_deriv f a L q ha
+            (And.left hp) (And.right hp) eps hpos)
+          (fun (delta : Real)
+              (hd : realLt realZero delta ∧
+                ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+                  closeR (realSub (f x) (f a)) realZero eps) =>
+            Exists.intro delta
+              (And.intro (And.left hd)
+                (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
+                  Or.elim
+                    (fun (hxa : x = a) =>
+                      @Eq.subst.{1} Real
+                        (fun (w : Real) => closeR (f w) (f a) eps)
+                        a x (Eq.symm hxa)
+                        (closeR_refl_of_good (f a) eps
+                          (realIsSlope_image f a q (And.left hp) a ha)
+                          (realLt_zero_good eps hpos)
+                          (realLt_le realZero eps hpos)))
+                    (fun (hne : x ≠ a) =>
+                      closeR_of_abs_le_realSub (f x) (f a)
+                        (realSub (f x) (f a)) eps
+                        (realIsSlope_image f a q (And.left hp) x hx)
+                        (realIsSlope_image f a q (And.left hp) a ha)
+                        (closeR_good_fst (realSub (f x) (f a)) realZero eps
+                          ((And.right hd) x hx hne hc))
+                        (realLt_zero_good eps hpos)
+                        (Eq.refl (realSub (f x) (f a)))
+                        (realLe_abs_of_abs_le
+                          (realSub (realSub (f x) (f a)) realZero)
+                          (realSub (f x) (f a)) eps
+                          (realSub_good (realSub (f x) (f a)) realZero
+                            (closeR_good_fst (realSub (f x) (f a))
+                              realZero eps ((And.right hd) x hx hne hc))
+                            good_zero)
+                          (closeR_good_fst (realSub (f x) (f a))
+                            realZero eps ((And.right hd) x hx hne hc))
+                          (realLt_zero_good eps hpos)
+                          (Eq.trans
+                            (realSub_eq_add_neg
+                              (realSub (f x) (f a)) realZero
+                              (closeR_good_fst (realSub (f x) (f a))
+                                realZero eps ((And.right hd) x hx hne hc))
+                              good_zero)
+                            (Eq.trans
+                              (realAdd_congr
+                                (realSub (f x) (f a))
+                                (realSub (f x) (f a))
+                                (Real.neg realZero) realZero
+                                (Eq.refl (realSub (f x) (f a)))
+                                realSign_neg_zero)
+                              (realAdd_zero_right
+                                (realSub (f x) (f a))
+                                (closeR_good_fst (realSub (f x) (f a))
+                                  realZero eps
+                                  ((And.right hd) x hx hne hc)))))
+                          (closeR_abs_le (realSub (f x) (f a)) realZero
+                            eps
+                            (closeR_good_fst (realSub (f x) (f a))
+                              realZero eps ((And.right hd) x hx hne hc))
+                            good_zero
+                            ((And.right hd) x hx hne hc))))
+                    (Classical.em (x = a))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 7. 垂直平移：斜率函数原样复用
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆开 `hf` 得 `q`。新斜率函数仍取 `q`：平移后函数的差
+-- `(f x + c) − (f a + c)` 沿 `realSub_shift` 换回 `f x − f a`，
+-- 图像保持律 `∀ x, Good x → Good (f x + c)` 由 `realAdd_good` 给；
+-- 极限 `q → L` 原样搬用。
+theorem realHasDerivAt_shift (f : Real → Real) (a L c : Real)
+    (ha : Good a) (hc : Good c) (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L)
+    hf
+    (fun (q : Real → Real) (hp : RealIsSlope f a q ∧ RealTendsToAt q a L) =>
+      Exists.intro q
+        (And.intro
+          (And.intro
+            (fun (x : Real) (hx : Good x) =>
+              realAdd_good (f x) c
+                (realIsSlope_image f a q (And.left hp) x hx) hc)
+            (fun (x : Real) (hx : Good x) (hne : x ≠ a) =>
+              @Eq.subst.{1} Real
+                (fun (w : Real) => mulRel (q x) (realSub x a) w)
+                (realSub (f x) (f a))
+                (realSub (realAdd (f x) c) (realAdd (f a) c))
+                (Eq.symm
+                  (realSub_shift (f x) (f a) c
+                    (realIsSlope_image f a q (And.left hp) x hx)
+                    (realIsSlope_image f a q (And.left hp) a ha) hc))
+                (realIsSlope_at f a q (And.left hp) x hx hne)))
+          (And.right hp)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 8. 取负：斜率函数取负
+-- ─────────────────────────────────────────────────────────────
+
+-- 新斜率函数 `q' := fun x => −(q x)`。乘积等式给 `(−q(x))·(x−a) = −(q(x)(x−a))`
+-- （`mulRel_neg_left`），输出沿 `realNeg_sub` 换成
+-- `(−f x) − (−f a)`；图像保持律由 `good_neg` 给；极限用
+-- `realTendsToAt_neg`。
+theorem realHasDerivAt_neg (f : Real → Real) (a L : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L))
+    hf
+    (fun (q : Real → Real) (hp : RealIsSlope f a q ∧ RealTendsToAt q a L) =>
+      Exists.intro (fun (x : Real) => Real.neg (q x))
+        (And.intro
+          (And.intro
+            (fun (x : Real) (hx : Good x) =>
+              good_neg (f x) (realIsSlope_image f a q (And.left hp) x hx))
+            (fun (x : Real) (hx : Good x) (hne : x ≠ a) =>
+              @Eq.subst.{1} Real
+                (fun (w : Real) =>
+                  mulRel (Real.neg (q x)) (realSub x a) w)
+                (Real.neg (realSub (f x) (f a)))
+                (realSub (Real.neg (f x)) (Real.neg (f a)))
+                (Eq.symm
+                  (realNeg_sub (f x) (f a)
+                    (realIsSlope_image f a q (And.left hp) x hx)
+                    (realIsSlope_image f a q (And.left hp) a ha)))
+                (mulRel_neg_left (q x) (realSub x a)
+                  (realSub (f x) (f a))
+                  (realIsSlope_at f a q (And.left hp) x hx hne))))
+          (realTendsToAt_neg q a L (And.right hp))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 9. 常数倍：斜率函数乘常数
+-- ─────────────────────────────────────────────────────────────
+
+-- 新斜率函数 `q' := fun x => c·q(x)`。乘积等式的输出是
+-- `(c·q(x))·(x−a)`；`RealMulAssoc.mulRel_assoc` 把它读成 `c·(q(x)(x−a))`，
+-- 再沿 `RealLimAlg.realMul_realSub` 换成 `c·f(x) − c·f(a)`。
+-- 图像保持律由 `realMul_good` 给；极限用 `realTendsToAt_const_mul`。
+theorem realHasDerivAt_const_mul (c : Real) (hc : Good c)
+    (f : Real → Real) (a L : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L))
+    hf
+    (fun (q : Real → Real) (hp : RealIsSlope f a q ∧ RealTendsToAt q a L) =>
+      Exists.intro (fun (x : Real) => realMul c (q x))
+        (And.intro
+          (And.intro
+            (fun (x : Real) (hx : Good x) =>
+              realMul_good c (f x) hc
+                (realIsSlope_image f a q (And.left hp) x hx))
+            (fun (x : Real) (hx : Good x) (hne : x ≠ a) =>
+              @Exists.elim Real
+                (fun (sc : Real) =>
+                  mulRel (realMul c (q x)) (realSub x a) sc)
+                (mulRel (realMul c (q x)) (realSub x a)
+                  (realSub (realMul c (f x)) (realMul c (f a))))
+                (mulRel_exists_of_good (realMul c (q x)) (realSub x a)
+                  (realMul_good c (q x) hc
+                    (mulRel_good_fst (q x) (realSub x a)
+                      (realSub (f x) (f a))
+                      (realIsSlope_at f a q (And.left hp) x hx hne)))
+                  (realSub_good x a hx ha))
+                (fun (sc : Real)
+                    (hsc : mulRel (realMul c (q x)) (realSub x a) sc) =>
+                  @Eq.subst.{1} Real
+                    (fun (w : Real) =>
+                      mulRel (realMul c (q x)) (realSub x a) w)
+                    sc (realSub (realMul c (f x)) (realMul c (f a)))
+                    (Eq.trans
+                      (Eq.symm
+                        (mulRel_unique c (realSub (f x) (f a))
+                          (realMul c (realSub (f x) (f a))) sc
+                          (realMul_spec c (realSub (f x) (f a)) hc
+                            (realSub_good (f x) (f a)
+                              (realIsSlope_image f a q (And.left hp) x hx)
+                              (realIsSlope_image f a q (And.left hp) a ha)))
+                          (mulRel_assoc c (q x) (realSub x a)
+                            (realMul c (q x)) (realSub (f x) (f a)) sc
+                            (realMul_spec c (q x) hc
+                              (mulRel_good_fst (q x) (realSub x a)
+                                (realSub (f x) (f a))
+                                (realIsSlope_at f a q (And.left hp) x hx
+                                  hne)))
+                            (realIsSlope_at f a q (And.left hp) x hx hne)
+                            hsc)))
+                      (realMul_realSub c (f x) (f a) hc
+                        (realIsSlope_image f a q (And.left hp) x hx)
+                        (realIsSlope_image f a q (And.left hp) a ha)))
+                    hsc)))
+          (realTendsToAt_const_mul c hc q a L (And.right hp))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 10. 和：斜率函数相加
+-- ─────────────────────────────────────────────────────────────
+
+-- 新斜率函数 `q' := fun x => q₁(x) + q₂(x)`。乘积等式先由分配律
+-- `mulRel_add_left` 拆成两条斜率等式，输出
+-- `(f x − f a) + (g x − g a)`；再沿 `realSub_add_add` 收成
+-- `(f+g)(x) − (f+g)(a)`。图像保持律由 `realAdd_good` 给；
+-- 极限用 `realTendsToAt_add`。
+theorem realHasDerivAt_add (f g : Real → Real) (a L M : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L)
+    (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a
+      (realAdd L M) :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a
+      (realAdd L M))
+    hf
+    (fun (q1 : Real → Real)
+        (hp1 : RealIsSlope f a q1 ∧ RealTendsToAt q1 a L) =>
+      @Exists.elim (Real → Real)
+        (fun (q : Real → Real) => RealIsSlope g a q ∧ RealTendsToAt q a M)
+        (RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a
+          (realAdd L M))
+        hg
+        (fun (q2 : Real → Real)
+            (hp2 : RealIsSlope g a q2 ∧ RealTendsToAt q2 a M) =>
+          Exists.intro (fun (x : Real) => realAdd (q1 x) (q2 x))
+            (And.intro
+              (And.intro
+                (fun (x : Real) (hx : Good x) =>
+                  realAdd_good (f x) (g x)
+                    (realIsSlope_image f a q1 (And.left hp1) x hx)
+                    (realIsSlope_image g a q2 (And.left hp2) x hx))
+                (fun (x : Real) (hx : Good x) (hne : x ≠ a) =>
+                  @Exists.elim Real
+                    (fun (sc : Real) =>
+                      mulRel (realAdd (q1 x) (q2 x)) (realSub x a) sc)
+                    (mulRel (realAdd (q1 x) (q2 x)) (realSub x a)
+                      (realSub (realAdd (f x) (g x))
+                        (realAdd (f a) (g a))))
+                    (mulRel_exists_of_good (realAdd (q1 x) (q2 x))
+                      (realSub x a)
+                      (realAdd_good (q1 x) (q2 x)
+                        (mulRel_good_fst (q1 x) (realSub x a)
+                          (realSub (f x) (f a))
+                          (realIsSlope_at f a q1 (And.left hp1) x hx hne))
+                        (mulRel_good_fst (q2 x) (realSub x a)
+                          (realSub (g x) (g a))
+                          (realIsSlope_at g a q2 (And.left hp2) x hx hne)))
+                      (realSub_good x a hx ha))
+                    (fun (sc : Real)
+                        (hsc : mulRel (realAdd (q1 x) (q2 x))
+                          (realSub x a) sc) =>
+                      @Eq.subst.{1} Real
+                        (fun (w : Real) =>
+                          mulRel (realAdd (q1 x) (q2 x))
+                            (realSub x a) w)
+                        sc
+                        (realSub (realAdd (f x) (g x))
+                          (realAdd (f a) (g a)))
+                        (Eq.trans
+                          (addRel_unique (realSub (f x) (f a))
+                            (realSub (g x) (g a)) sc
+                            (realAdd (realSub (f x) (f a))
+                              (realSub (g x) (g a)))
+                            (mulRel_add_left (q1 x) (q2 x) (realSub x a)
+                              (realAdd (q1 x) (q2 x))
+                              (realSub (f x) (f a))
+                              (realSub (g x) (g a)) sc
+                              (realAdd_spec (q1 x) (q2 x)
+                                (mulRel_good_fst (q1 x) (realSub x a)
+                                  (realSub (f x) (f a))
+                                  (realIsSlope_at f a q1 (And.left hp1) x hx
+                                    hne))
+                                (mulRel_good_fst (q2 x) (realSub x a)
+                                  (realSub (g x) (g a))
+                                  (realIsSlope_at g a q2 (And.left hp2) x hx
+                                    hne)))
+                              (realIsSlope_at f a q1 (And.left hp1) x hx hne)
+                              (realIsSlope_at g a q2 (And.left hp2) x hx hne)
+                              hsc)
+                            (realAdd_spec (realSub (f x) (f a))
+                              (realSub (g x) (g a))
+                              (realSub_good (f x) (f a)
+                                (realIsSlope_image f a q1 (And.left hp1) x hx)
+                                (realIsSlope_image f a q1 (And.left hp1) a ha))
+                              (realSub_good (g x) (g a)
+                                (realIsSlope_image g a q2 (And.left hp2) x hx)
+                                (realIsSlope_image g a q2 (And.left hp2) a
+                                  ha))))
+                          (Eq.symm
+                            (realSub_add_add (f x) (g x) (f a) (g a)
+                              (realIsSlope_image f a q1 (And.left hp1) x hx)
+                              (realIsSlope_image g a q2 (And.left hp2) x hx)
+                              (realIsSlope_image f a q1 (And.left hp1) a ha)
+                              (realIsSlope_image g a q2 (And.left hp2) a
+                                ha))))
+                        hsc)))
+              (realTendsToAt_add q1 q2 a L M
+                (And.right hp1) (And.right hp2)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 11. 积法则的代数骨架
+-- ─────────────────────────────────────────────────────────────
+
+-- `(P·R)·d = D·R`，其中 `P·d = D`。先把括号搬到右边
+-- （`realMul_assoc`），把 `R·d` 换成 `d·R`（交换律沿 `congrArg`），再搬回
+-- 左边，最后把 `P·d` 换成 `D`。
+theorem realMul_assoc_swap (P R d D : Real) (hP : Good P) (hR : Good R)
+    (hd : Good d) (hD : Good D) (h : mulRel P d D) :
+    realMul (realMul P R) d = realMul D R :=
+  Eq.trans
+    (realMul_assoc P R d hP hR hd)
+    (Eq.trans
+      (@congrArg.{1} Real Real (realMul R d) (realMul d R)
+        (fun (z : Real) => realMul P z) (realMul_comm R d hR hd))
+      (Eq.trans
+        (Eq.symm (realMul_assoc P d R hP hd hR))
+        (@congrArg.{1} Real Real (realMul P d) D
+          (fun (z : Real) => realMul z R)
+          (mulRel_unique P d (realMul P d) D
+            (realMul_spec P d hP hd) h))))
+
+-- `(P·Q)·d = P·D`，其中 `Q·d = D`。沿结合律把括号搬到右边，再把
+-- `Q·d` 换成 `D`。
+theorem realMul_assoc_fst (P Q d D : Real) (hP : Good P) (hQ : Good Q)
+    (hd : Good d) (hD : Good D) (h : mulRel Q d D) :
+    realMul (realMul P Q) d = realMul P D :=
+  Eq.trans
+    (realMul_assoc P Q d hP hQ hd)
+    (@congrArg.{1} Real Real (realMul Q d) D
+      (fun (z : Real) => realMul P z)
+      (mulRel_unique Q d (realMul Q d) D (realMul_spec Q d hQ hd) h))
+
+-- 积法则的斜率等式：把
+-- `q'(x)·(x−a)`（`q'(x) = q₁(x)·g(x) + f(a)·q₂(x)`）整理成
+-- `f x·g x − f a·g a`。
+--   · 分配律 `realMul_add_right` 拆成两项；
+--   · 第一项 `(q₁(x)·g(x))·(x−a)` 由 `realMul_assoc_swap` 换成
+--     `(f x−f a)·g(x)`；
+--   · 第二项 `(f(a)·q₂(x))·(x−a)` 由 `realMul_assoc_fst` 换成
+--     `f(a)·(g x−g a)`；
+--   · 两项分别沿 `realMul_realSub_right` / `realMul_realSub` 拆成差，
+--     再用 `realAdd_realSub_sub` 收成 `f x·g x − f a·g a`。
+theorem realMul_deriv_slope_eq (f g : Real → Real) (a x : Real)
+    (q1 q2 : Real → Real) (ha : Good a) (hx : Good x)
+    (himgf : RealGoodImage f) (himgg : RealGoodImage g)
+    (h1 : mulRel (q1 x) (realSub x a) (realSub (f x) (f a)))
+    (h2 : mulRel (q2 x) (realSub x a) (realSub (g x) (g a))) :
+    realMul
+      (realAdd (realMul (q1 x) (g x)) (realMul (f a) (q2 x)))
+      (realSub x a) =
+      realSub (realMul (f x) (g x)) (realMul (f a) (g a)) :=
+  Eq.trans
+    (realMul_add_right (realMul (q1 x) (g x)) (realMul (f a) (q2 x))
+      (realSub x a)
+      (realMul_good (q1 x) (g x)
+        (mulRel_good_fst (q1 x) (realSub x a)
+          (realSub (f x) (f a)) h1) (himgg x hx))
+      (realMul_good (f a) (q2 x) (himgf a ha)
+        (mulRel_good_fst (q2 x) (realSub x a)
+          (realSub (g x) (g a)) h2))
+      (realSub_good x a hx ha))
+    (Eq.trans
+      (realAdd_congr
+        (realMul (realMul (q1 x) (g x)) (realSub x a))
+        (realMul (realSub (f x) (f a)) (g x))
+        (realMul (realMul (f a) (q2 x)) (realSub x a))
+        (realMul (f a) (realSub (g x) (g a)))
+        (realMul_assoc_swap (q1 x) (g x) (realSub x a)
+          (realSub (f x) (f a))
+          (mulRel_good_fst (q1 x) (realSub x a)
+            (realSub (f x) (f a)) h1)
+          (himgg x hx) (realSub_good x a hx ha)
+          (mulRel_good_out (q1 x) (realSub x a)
+            (realSub (f x) (f a)) h1) h1)
+        (realMul_assoc_fst (f a) (q2 x) (realSub x a)
+          (realSub (g x) (g a))
+          (himgf a ha)
+          (mulRel_good_fst (q2 x) (realSub x a)
+            (realSub (g x) (g a)) h2)
+          (realSub_good x a hx ha)
+          (mulRel_good_out (q2 x) (realSub x a)
+            (realSub (g x) (g a)) h2) h2))
+      (Eq.trans
+        (realAdd_congr
+          (realMul (realSub (f x) (f a)) (g x))
+          (realSub (realMul (f x) (g x)) (realMul (f a) (g x)))
+          (realMul (f a) (realSub (g x) (g a)))
+          (realSub (realMul (f a) (g x)) (realMul (f a) (g a)))
+          (realMul_realSub_right (f x) (f a) (g x)
+            (himgf x hx) (himgf a ha) (himgg x hx))
+          (realMul_realSub (f a) (g x) (g a)
+            (himgf a ha) (himgg x hx) (himgg a ha)))
+        (realAdd_realSub_sub (realMul (f x) (g x))
+          (realMul (f a) (g x)) (realMul (f a) (g a))
+          (realMul_good (f x) (g x) (himgf x hx) (himgg x hx))
+          (realMul_good (f a) (g x) (himgf a ha) (himgg x hx))
+          (realMul_good (f a) (g a) (himgf a ha) (himgg a ha)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 12. 积法则
+-- ─────────────────────────────────────────────────────────────
+
+-- 新斜率函数取
+-- `q'(x) := q₁(x)·g(x) + f(a)·q₂(x)`
+-- （第二项用 `f(a)` 而不是 `f(x)`，这样乘积展开后的两个交叉项正好抵消）。
+-- 乘积等式由 `realMul_deriv_slope_eq` 收成 `f x·g x − f a·g a`。
+-- 极限拆成两块（`realTendsToAt_add`）：
+--   · `q₁(x)·g(x) → L·g(a)`（`realTendsToAt_mul`，其中 `g → g(a)` 由
+--     「可导 ⇒ 连续」给）；
+--   · `f(a)·q₂(x) → f(a)·M`（`realTendsToAt_const_mul`）。
+-- 图像保持律由 `realMul_good` 给。
+theorem realHasDerivAt_mul (f g : Real → Real) (a L M : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L)
+    (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)) :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)))
+    hf
+    (fun (q1 : Real → Real)
+        (hp1 : RealIsSlope f a q1 ∧ RealTendsToAt q1 a L) =>
+      @Exists.elim (Real → Real)
+        (fun (q : Real → Real) => RealIsSlope g a q ∧ RealTendsToAt q a M)
+        (RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+          (realAdd (realMul L (g a)) (realMul (f a) M)))
+        hg
+        (fun (q2 : Real → Real)
+            (hp2 : RealIsSlope g a q2 ∧ RealTendsToAt q2 a M) =>
+          Exists.intro
+            (fun (x : Real) =>
+              realAdd (realMul (q1 x) (g x)) (realMul (f a) (q2 x)))
+            (And.intro
+              (And.intro
+                (fun (x : Real) (hx : Good x) =>
+                  realMul_good (f x) (g x)
+                    (realIsSlope_image f a q1 (And.left hp1) x hx)
+                    (realIsSlope_image g a q2 (And.left hp2) x hx))
+                (fun (x : Real) (hx : Good x) (hne : x ≠ a) =>
+                  @Exists.elim Real
+                    (fun (sc : Real) =>
+                      mulRel
+                        (realAdd (realMul (q1 x) (g x))
+                          (realMul (f a) (q2 x)))
+                        (realSub x a) sc)
+                    (mulRel
+                      (realAdd (realMul (q1 x) (g x))
+                        (realMul (f a) (q2 x)))
+                      (realSub x a)
+                      (realSub (realMul (f x) (g x))
+                        (realMul (f a) (g a))))
+                    (mulRel_exists_of_good
+                      (realAdd (realMul (q1 x) (g x))
+                        (realMul (f a) (q2 x)))
+                      (realSub x a)
+                      (realAdd_good (realMul (q1 x) (g x))
+                        (realMul (f a) (q2 x))
+                        (realMul_good (q1 x) (g x)
+                          (mulRel_good_fst (q1 x) (realSub x a)
+                            (realSub (f x) (f a))
+                            (realIsSlope_at f a q1 (And.left hp1) x hx hne))
+                          (realIsSlope_image g a q2 (And.left hp2) x hx))
+                        (realMul_good (f a) (q2 x)
+                          (realIsSlope_image f a q1 (And.left hp1) a ha)
+                          (mulRel_good_fst (q2 x) (realSub x a)
+                            (realSub (g x) (g a))
+                            (realIsSlope_at g a q2 (And.left hp2) x hx hne))))
+                      (realSub_good x a hx ha))
+                    (fun (sc : Real)
+                        (hsc : mulRel
+                          (realAdd (realMul (q1 x) (g x))
+                            (realMul (f a) (q2 x)))
+                          (realSub x a) sc) =>
+                      @Eq.subst.{1} Real
+                        (fun (w : Real) =>
+                          mulRel
+                            (realAdd (realMul (q1 x) (g x))
+                              (realMul (f a) (q2 x)))
+                            (realSub x a) w)
+                        sc
+                        (realSub (realMul (f x) (g x))
+                          (realMul (f a) (g a)))
+                        (Eq.trans
+                          (Eq.symm
+                            (mulRel_unique
+                              (realAdd (realMul (q1 x) (g x))
+                                (realMul (f a) (q2 x)))
+                              (realSub x a)
+                              (realMul
+                                (realAdd (realMul (q1 x) (g x))
+                                  (realMul (f a) (q2 x)))
+                                (realSub x a))
+                              sc
+                              (realMul_spec
+                                (realAdd (realMul (q1 x) (g x))
+                                  (realMul (f a) (q2 x)))
+                                (realSub x a)
+                                (realAdd_good (realMul (q1 x) (g x))
+                                  (realMul (f a) (q2 x))
+                                  (realMul_good (q1 x) (g x)
+                                    (mulRel_good_fst (q1 x) (realSub x a)
+                                      (realSub (f x) (f a))
+                                      (realIsSlope_at f a q1 (And.left hp1) x
+                                        hx hne))
+                                    (realIsSlope_image g a q2 (And.left hp2)
+                                      x hx))
+                                  (realMul_good (f a) (q2 x)
+                                    (realIsSlope_image f a q1 (And.left hp1) a
+                                      ha)
+                                    (mulRel_good_fst (q2 x) (realSub x a)
+                                      (realSub (g x) (g a))
+                                      (realIsSlope_at g a q2 (And.left hp2) x
+                                        hx hne))))
+                                (realSub_good x a hx ha))
+                              hsc))
+                          (realMul_deriv_slope_eq f g a x q1 q2 ha hx
+                            (realIsSlope_image f a q1 (And.left hp1))
+                            (realIsSlope_image g a q2 (And.left hp2))
+                            (realIsSlope_at f a q1 (And.left hp1) x hx hne)
+                            (realIsSlope_at g a q2 (And.left hp2) x hx hne)))
+                        hsc)))
+              (realTendsToAt_add
+                (fun (x : Real) => realMul (q1 x) (g x))
+                (fun (x : Real) => realMul (f a) (q2 x))
+                a (realMul L (g a)) (realMul (f a) M)
+                (realTendsToAt_mul q1 g a L (g a) (And.right hp1)
+                  (realContinuousAt_tendsToAt g a
+                    (realContinuousAt_of_hasDerivAt g a M ha hg)))
+                (realTendsToAt_const_mul (f a)
+                  (realIsSlope_image f a q1 (And.left hp1) a ha)
+                  q2 a M (And.right hp2))))))

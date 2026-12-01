@@ -1,0 +1,58 @@
+-- 单元194 导数的唯一性：约掉非零因子
+--
+-- 同一个函数在同一点的导数唯一。证明的关键不在极限，而在**斜率函数在 a
+-- 附近一致**：两条斜率函数都满足乘积等式
+--
+--   q₁(x)·(x − a) = f(x) − f(a) = q₂(x)·(x − a)，
+--
+-- 只要 `x ≠ a`（即 `x − a ≠ 0`），就能把 `x − a` 约掉，得到 `q₁(x) = q₂(x)`。
+-- 「约掉非零因子」在 ℝ 层要用符号表：两个非零数的积非零（`lib/RealSign`）。
+-- 得到「在 a 附近一致」之后，极限的唯一性（单元189）把两个导数值收成同一个。
+--
+-- 这个形状与 M5 在有理代表元层的单元144 同构：先证斜率函数一致，再交给
+-- 极限唯一性。
+--
+-- 边界：导数的和/积与 Fermat 在后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealSign
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealSlope
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、两条斜率函数在 a 附近一致
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：见证 δ 取 1；对 Good 的 `x ≠ a`，由两条乘积等式与「`x − a ≠ 0` 可约掉」得 `q₁ x = q₂ x`（约去非零因子要用符号表：两非零数之积非零）。
+-- soko:hint 目标形态：`RealIsSlope f a q₁ → RealIsSlope f a q₂ → Good a → RealAgreeNear q₁ q₂ a`。
+-- soko:hint 关键件：realIsSlope_agreeNear。
+theorem u194_slope_agree (f : Real → Real) (a : Real)
+    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')
+    (ha : Good a) : RealAgreeNear q q' a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、导数值唯一
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两条导数的斜率函数在 a 附近一致（上一条），用极限的局部性把其中一个极限搬到另一个函数上，再用极限唯一性。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt f a L → RealHasDerivAt f a M → L = M`。
+-- soko:hint 关键件：realHasDerivAt_unique。
+theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 导数的和/积与 Fermat 在后续单元。
+-- 不新增公理，也不碰 kernel/front。

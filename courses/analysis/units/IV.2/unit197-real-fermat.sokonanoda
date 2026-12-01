@@ -1,0 +1,80 @@
+-- 单元197 费马定理：局部极值点处导数为零
+--
+-- 曲线在局部极大点处不可能有一个非零的斜率（否则往「上坡」那一侧走一点，
+-- 函数值就超过极大值）。把这句话写成 ε-δ：
+--
+--   RealIsLocalMax f c := Good c ∧ ∃ δ > 0, ∀ x, Good x → closeR x c δ → f x ≤ f c
+--
+-- 证明的骨架是**左右两侧的斜率符号**：
+--   · 右侧 `x = c + t`（`t > 0`）：`q(x)·t = f x − f c ≤ 0` 且 `t > 0`
+--     ⇒ `q(x) ≤ 0`；
+--   · 左侧 `x = c + (−t)`（`t > 0`）：`q(x)·(−t) = f x − f c ≤ 0` 且 `−t < 0`
+--     ⇒ `q(x) ≥ 0`。
+-- 再让 `x → c`：`q(x) → L`。右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，于是 `L = 0`。
+--
+-- 把「`∀ eps > 0` 的估计收成一个不等号」需要极限保号（本单元的引擎里：
+-- 反证 + 取两次半）。局部极小的情形把曲线整体取负化归到极大。
+--
+-- 边界：Rolle / 中值定理在 M7-B3（要 LUB 与 EVT）。不新增公理，也不碰
+-- kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+import lib.RealFermat
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、局部极大的费马定理
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：左右两侧的斜率符号（右侧 `q(x)·t ≤ 0`、`t>0` ⇒ `q(x) ≤ 0`；左侧 `q(x)·(−t) ≤ 0`、`−t<0` ⇒ `q(x) ≥ 0`），再用 `q(x) → L` 的极限保号：右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，反对称收 `L = 0`。
+-- soko:hint 目标形态：`RealHasDerivAt f c L → RealIsLocalMax f c → L = realZero`。
+-- soko:hint 关键件：realFermat_max。
+theorem u197_max (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、局部极小的费马定理
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：把曲线整体取负化归到极大（`RealIsLocalMin f c → RealIsLocalMax (−f) c`，导数取负），再用上一条。
+-- soko:hint 目标形态：`RealHasDerivAt f c L → RealIsLocalMin f c → L = realZero`。
+-- soko:hint 关键件：realFermat_min。
+theorem u197_min (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、化归用的两条读数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`f c ≤ f x` 两边取负（`realLe_neg`）翻成 `−f x ≤ −f c`，邻域与半径原样搬。
+-- soko:hint 目标形态：`RealIsLocalMin f c → RealIsLocalMax (fun x => −f x) c`。
+-- soko:hint 关键件：realIsLocalMax_neg_of_localMin。
+theorem u197_min_as_max_neg (f : Real → Real) (c : Real)
+    (h : RealIsLocalMin f c) :
+    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=
+  sorry
+
+-- soko:hint 思路：斜率函数取负，再用极限的取负法则（`realTendsToAt_neg`）。
+-- soko:hint 目标形态：`Good c → RealHasDerivAt f c L → RealHasDerivAt (fun x => −f x) c (−L)`。
+-- soko:hint 关键件：realHasDerivAt_neg_image。
+theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)
+    (hf : RealHasDerivAt f c L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- Rolle / 中值定理在 M7-B3（要 LUB 与 EVT）。
+-- 不新增公理，也不碰 kernel/front。

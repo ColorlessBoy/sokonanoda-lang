@@ -1,0 +1,249 @@
+-- 课程库：Good 上的局部全化（M7-A2 的引擎）
+--
+-- 二元算术在商上是**关系**（`mulRel` / `subRel`），不是函数：`Cauchy` 守卫让
+-- 杂点上关系为空，所以不存在全函数 `Real.mul`（ROUTE §9.2）。需要函数的地方
+-- （绝对值、MVT 的辅助函数、`x²` 这类例子）只能用 `lib/Choice` 的
+-- `Exists.choose` 做**局部**全化：
+--
+--   · `mulRel_exists_of_good` / `subRel_exists_of_good` —— Good 输入上关系有输出；
+--   · `realMulTotal` / `realSubTotal` —— 在 Good 上把关系提升成函数（代表元取
+--     `mk (mulSeq x y)` / `mk (addSeq x (negSeq y))`）；
+--   · `realMulTotal_spec` / `realSubTotal_spec` —— 全化值与关系一致；
+--   · `realMulTotal_good` / `realSubTotal_good` —— 全化值仍是 Good；
+--   · `realAbsTotal` —— 非负时取 `a`、为负时取 `-a`；同样用 `Exists.choose`
+--     把「按条件分两段的取值」全化成函数（本语言的 `Or.elim` 只能消去到 Prop，
+--     不能直接给 Real 值，故走选择公理这条既定路线）；
+--   · `realAbsTotal_of_nonneg` / `realAbsTotal_of_nonpos` —— 两个分支的取值；
+--   · `realLe_zero_absTotal` / `realLe_self_absTotal` /
+--     `realLe_neg_self_absTotal` —— `0 ≤ |a|`、`a ≤ |a|`、`-a ≤ |a|`。
+--
+-- 为什么只能在 Good 上全化：杂点（非 Cauchy 序列的类）上 `mulRel` / `subRel`
+-- 没有输出；`Exists.choose` 需要存在性，而存在性只在 Good 输入上成立。全化值
+-- 在杂点上的取值不进任何定理 —— 本模块的每条定理都带 `Good` 前提。
+--
+-- 边界：只复用既有已批准公理 `lib/Choice` 的 `Exists.choose` /
+-- `Exists.choose_spec`（A0，2026-11-24）与 prelude 的 `Classical.em`（B10，
+-- 2026-10-02），不新增 axiom，不碰 kernel/front。
+
+import lib.Choice
+import lib.Cauchy
+import lib.RealEq
+import lib.RealNeg
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLeAdd
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 Good 输入上乘法 / 减法关系有输出
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆开两个 `Good` 见证，得到 `a = mk x`、`b = mk y`；先沿这两条等式把
+-- `mulRel a b c` 的**两个输入**搬成 `mk` 形状（内层换 `b`、外层换 `a`），
+-- 再用 `mulRel_intro` 给见证 `mk (mulSeq x y)`。
+theorem mulRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), mulRel a b c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (Real.mk (mulSeq x y))
+            (@Eq.subst.{1} Real
+              (fun (z : Real) => mulRel z b (Real.mk (mulSeq x y)))
+              (Real.mk x) a (Eq.symm (And.right hx))
+              (@Eq.subst.{1} Real
+                (fun (z : Real) => mulRel (Real.mk x) z (Real.mk (mulSeq x y)))
+                (Real.mk y) b (Eq.symm (And.right hy))
+                (mulRel_intro x y (And.left hx) (And.left hy))))))
+
+-- 减法同形：见证取 `mk (addSeq x (negSeq y))`，关系用 `subRel_intro`。
+theorem subRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), subRel a b c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (Real.mk (addSeq x (negSeq y)))
+            (@Eq.subst.{1} Real
+              (fun (z : Real) => subRel z b (Real.mk (addSeq x (negSeq y))))
+              (Real.mk x) a (Eq.symm (And.right hx))
+              (@Eq.subst.{1} Real
+                (fun (z : Real) =>
+                  subRel (Real.mk x) z (Real.mk (addSeq x (negSeq y))))
+                (Real.mk y) b (Eq.symm (And.right hy))
+                (subRel_intro x y (And.left hx) (And.left hy))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 局部全化：乘法与减法
+-- ─────────────────────────────────────────────────────────────
+
+-- 在 Good 输入上把 `mulRel` 全化成函数：取 `∃ c, mulRel a b c` 的见证。
+-- 杂点上没有输出，所以这个 def 只在 `ha`、`hb` 在场时可写。
+def realMulTotal (a b : Real) (ha : Good a) (hb : Good b) : Real :=
+  Exists.choose Real (fun (c : Real) => mulRel a b c)
+    (mulRel_exists_of_good a b ha hb)
+
+-- 全化值与关系一致：`Exists.choose_spec` 直接给。
+theorem realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMulTotal a b ha hb) :=
+  Exists.choose_spec Real (fun (c : Real) => mulRel a b c)
+    (mulRel_exists_of_good a b ha hb)
+
+-- 全化值仍是 Good：封闭律作用在 spec 上。
+theorem realMulTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realMulTotal a b ha hb) :=
+  good_mul a b (realMulTotal a b ha hb) ha hb
+    (realMulTotal_spec a b ha hb)
+
+-- 减法同款：Good 输入上把 `subRel` 全化成函数。
+def realSubTotal (a b : Real) (ha : Good a) (hb : Good b) : Real :=
+  Exists.choose Real (fun (c : Real) => subRel a b c)
+    (subRel_exists_of_good a b ha hb)
+
+theorem realSubTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    subRel a b (realSubTotal a b ha hb) :=
+  Exists.choose_spec Real (fun (c : Real) => subRel a b c)
+    (subRel_exists_of_good a b ha hb)
+
+theorem realSubTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realSubTotal a b ha hb) :=
+  good_sub a b (realSubTotal a b ha hb) ha hb
+    (realSubTotal_spec a b ha hb)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 局部全化：绝对值
+-- ─────────────────────────────────────────────────────────────
+
+-- 绝对值分两段的取值可以写成一条**存在命题**：存在 `c`，非负分支里
+-- `c = a`、为负分支里 `c = -a`。它落在 Prop 上，所以用 `Classical.em`
+-- 做经典二分（`Or.elim` 的消去结果只要求 Prop）即可。
+theorem realAbsTotal_exists (a : Real) (ha : Good a) :
+    ∃ (c : Real),
+      (realLe realZero a → c = a) ∧
+        (¬ realLe realZero a → c = Real.neg a) :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      Exists.intro a
+        (And.intro
+          (fun (_h : realLe realZero a) => Eq.refl a)
+          (fun (hn : ¬ realLe realZero a) => False.elim (hn h))))
+    (fun (hn : ¬ realLe realZero a) =>
+      Exists.intro (Real.neg a)
+        (And.intro
+          (fun (h : realLe realZero a) => False.elim (hn h))
+          (fun (_hn : ¬ realLe realZero a) => Eq.refl (Real.neg a))))
+    (Classical.em (realLe realZero a))
+
+-- 绝对值（局部全化）：取上面那条存在命题的见证。杂点上的取值不进任何定理。
+def realAbsTotal (a : Real) (ha : Good a) : Real :=
+  Exists.choose Real
+    (fun (c : Real) =>
+      (realLe realZero a → c = a) ∧
+        (¬ realLe realZero a → c = Real.neg a))
+    (realAbsTotal_exists a ha)
+
+-- 非负分支：`choose_spec` 的第一分量作用在 `h` 上。
+theorem realAbsTotal_of_nonneg (a : Real) (ha : Good a)
+    (h : realLe realZero a) : realAbsTotal a ha = a :=
+  (And.left
+    (Exists.choose_spec Real
+      (fun (c : Real) =>
+        (realLe realZero a → c = a) ∧
+          (¬ realLe realZero a → c = Real.neg a))
+      (realAbsTotal_exists a ha))) h
+
+-- 为负分支：`choose_spec` 的第二分量作用在 `hn` 上。
+theorem realAbsTotal_of_nonpos (a : Real) (ha : Good a)
+    (h : ¬ realLe realZero a) : realAbsTotal a ha = Real.neg a :=
+  (And.right
+    (Exists.choose_spec Real
+      (fun (c : Real) =>
+        (realLe realZero a → c = a) ∧
+          (¬ realLe realZero a → c = Real.neg a))
+      (realAbsTotal_exists a ha))) h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 序的小工具：取负与零的关系
+-- ─────────────────────────────────────────────────────────────
+
+-- `-0 = 0`：`negSeq zeroSeq` 与 `zeroSeq` 定义性相同，两段分别是
+-- `Real.neg_mk` 与 `Real.sound`。
+theorem realNeg_zero : Real.neg realZero = realZero :=
+  @Eq.trans.{1} Real
+    (Real.neg realZero)
+    (Real.mk (negSeq zeroSeq))
+    realZero
+    (Real.neg_mk zeroSeq)
+    (Real.sound (negSeq zeroSeq) zeroSeq
+      (realRel_refl zeroSeq cauchy_zero))
+
+-- 非负不成立时序反着来：`a ≤ 0`。由 Good 点上的序全性二分。
+theorem realLe_a_zero_of_not_nonneg (a : Real) (ha : Good a)
+    (hn : ¬ realLe realZero a) : realLe a realZero :=
+  Or.elim
+    (fun (h : realLe a realZero) => h)
+    (fun (h : realLe realZero a) => False.elim (hn h))
+    (realLe_total_of_good a realZero ha good_zero)
+
+-- 非负不成立时 `0 ≤ -a`：先得 `a ≤ 0`，再用取负翻向。
+theorem realLe_zero_neg_of_not_nonneg (a : Real) (ha : Good a)
+    (hn : ¬ realLe realZero a) : realLe realZero (Real.neg a) :=
+  realLe_congr_fst (Real.neg realZero) realZero (Real.neg a) realNeg_zero
+    (realLe_neg a realZero (realLe_a_zero_of_not_nonneg a ha hn))
+
+-- 非负时 `-a ≤ 0`：取负翻向 `0 ≤ a` 得 `-a ≤ -0`，再把 `-0` 换回 `0`。
+theorem realLe_neg_zero_of_nonneg (a : Real) (h : realLe realZero a) :
+    realLe (Real.neg a) realZero :=
+  realLe_congr_snd (Real.neg a) (Real.neg realZero) realZero realNeg_zero
+    (realLe_neg realZero a h)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.5 绝对值的三条序律
+-- ─────────────────────────────────────────────────────────────
+
+-- `0 ≤ |a|`：两个分支分别用 `0 ≤ a` 与 `0 ≤ -a`，再把 abs 沿取值等式换掉。
+theorem realLe_zero_absTotal (a : Real) (ha : Good a) :
+    realLe realZero (realAbsTotal a ha) :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      realLe_congr_snd realZero a (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonneg a ha h)) h)
+    (fun (hn : ¬ realLe realZero a) =>
+      realLe_congr_snd realZero (Real.neg a) (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn))
+        (realLe_zero_neg_of_not_nonneg a ha hn))
+    (Classical.em (realLe realZero a))
+
+-- `a ≤ |a|`：非负分支自反；为负分支走 `a ≤ 0 ≤ -a`。
+theorem realLe_self_absTotal (a : Real) (ha : Good a) :
+    realLe a (realAbsTotal a ha) :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      realLe_congr_snd a a (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonneg a ha h))
+        (realLe_refl_of_good a ha))
+    (fun (hn : ¬ realLe realZero a) =>
+      realLe_congr_snd a (Real.neg a) (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn))
+        (realLe_trans a realZero (Real.neg a)
+          (realLe_a_zero_of_not_nonneg a ha hn)
+          (realLe_zero_neg_of_not_nonneg a ha hn)))
+    (Classical.em (realLe realZero a))
+
+-- `-a ≤ |a|`：非负分支走 `-a ≤ 0 ≤ a`；为负分支自反（`-a` 是 abs 的取值）。
+theorem realLe_neg_self_absTotal (a : Real) (ha : Good a) :
+    realLe (Real.neg a) (realAbsTotal a ha) :=
+  Or.elim
+    (fun (h : realLe realZero a) =>
+      realLe_congr_snd (Real.neg a) a (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonneg a ha h))
+        (realLe_trans (Real.neg a) realZero a
+          (realLe_neg_zero_of_nonneg a h) h))
+    (fun (hn : ¬ realLe realZero a) =>
+      realLe_congr_snd (Real.neg a) (Real.neg a) (realAbsTotal a ha)
+        (Eq.symm (realAbsTotal_of_nonpos a ha hn))
+        (realLe_refl_of_good (Real.neg a) (good_neg a ha)))
+    (Classical.em (realLe realZero a))

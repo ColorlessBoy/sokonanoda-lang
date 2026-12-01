@@ -1,0 +1,36 @@
+-- 单元182 实数减法关系：把「减 b」写成「加 b 的取负」（解答）
+--
+-- 引擎在 `lib.RealSubRel`；本解答全部是引擎调用。减法不引入新的良定义
+-- 义务，只是 `addRel` + `Real.neg`。不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealSubRel
+
+-- 展开。
+theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :
+    subRel a b c :=
+  subRel_of_addRel a b c h
+
+-- ι 规则。
+theorem u182_subRel_mk (x y : Seq) (c : Real) :
+    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=
+  subRel_mk x y c
+
+-- 引入。
+theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=
+  subRel_intro x y hx hy
+
+-- 唯一性。
+theorem u182_subRel_unique (a b c c' : Real)
+    (h : subRel a b c) (h' : subRel a b c') : c = c' :=
+  subRel_unique a b c c' h h'
+
+-- 存在且唯一。
+theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧
+      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=
+  subRel_exists_unique x y hx hy
