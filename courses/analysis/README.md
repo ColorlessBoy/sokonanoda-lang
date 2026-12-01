@@ -24,7 +24,7 @@ python3 engine.py simulate --questions 50
 
 ## 状态
 
-课程共 177 个单元（卷 II 72、卷 III 105；单元172/173 是 2026-11-24 补的 FTC 前置与 FTC-1，单元174/175 是 2026-11-25 补的切分引擎与卷 III capstone，单元176/177 是 2026-11-30 补的完整区间可加性与面积函数连续性），M1–M5 已在 2026-11-19 全部落盘，`course.json` 与 `units/` 一致。M6 的 QA、文档与站点入口已收口：全量课程门禁复跑为 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0；发版节点仍被 Lean Kernel Arena 门禁挡住（两条递归规则伪造被接受、一条性能用例超时），内核修复前版本号不写。书页媒介与双语范围待用户拍板，尚未开工。下面按时间倒序保留各单元的写作记录。
+课程共 177 个单元（卷 II 72、卷 III 105；单元172/173 是 2026-11-24 补的 FTC 前置与 FTC-1，单元174/175 是 2026-11-25 补的切分引擎与卷 III capstone，单元176/177 是 2026-11-30 补的完整区间可加性与面积函数连续性），M1–M5 已在 2026-11-19 全部落盘，`course.json` 与 `units/` 一致。M6 的 QA、文档与站点入口已收口：全量课程门禁复跑为 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0；LKA 门禁已由 PR #92 修复，0.99.0 与 0.100.0 均已通过并发版。书页媒介与双语范围待用户拍板，尚未开工。下面按时间倒序保留各单元的写作记录。
 
 - **单元177（2026-11-30，面积函数连续性）**：**面积函数 `F x = ∫a..x f` 在区间内部连续**。做法不靠导数：把任意 `[c,x]` 上的面积差夹在两条常数台阶 `f c ± eta` 之间，得差界 `|(F x-F c) - f c·(x-c)| ≤ eta·|x-c|`（单元173 的 `interval_abs_bound` 已证这一形状）；再把 `delta` 取得比 `min(deltaU, eps/(B+eta), b-c, c-a)` 还小，其中 `B` 是 `|f c|` 的上界（`exists_two_sided_bound`）。补两件小工具：任意小正数 `exists_small_mul`（阿基米德 + `ratDiv`）、`close` 沿区间搬到中间点；以及端点只差代表元时的面积值不变（`area_value_right_representative`，把最后一个切点换成等价的点）。主定理 `integral_continuous`。正文 6 题，0 rejected；解答 6 checked、0 open。**引擎进库**：新建 `lib/IntegralAreaCont`（任意小正数、`close` 搬运、两个方向的差界、端点替换、连续性，约 20 条 checked）。边界：停在 `ratRep` 层；Heine–Cantor（逐点连续 ⇒ 一致连续）仍是边界，不新增公理，也不碰 kernel/front。
 
