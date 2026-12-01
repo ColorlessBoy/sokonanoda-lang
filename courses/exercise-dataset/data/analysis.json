@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:f88de103f1995b8cda7c676e6edcd48965ca902595c0998ae17302e08c6653fc",
+  "source_fingerprint": "sha256:93f4631685cb06f4f8e96db7c1906ae7b9c4d3508bdae7690f197b5cffec6121",
   "counts": {
-    "units": 177,
-    "units_with_exercises": 177,
-    "exercises": 1063,
-    "hints": 3132,
-    "solutions": 1063,
-    "prompt": 797
+    "units": 184,
+    "units_with_exercises": 184,
+    "exercises": 1099,
+    "hints": 3240,
+    "solutions": 1099,
+    "prompt": 813
   },
   "units": [
     {
@@ -1959,6 +1959,83 @@
       "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
       "exercises": 6,
       "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit178-good",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 178,
+      "title": "单元178 实数层的分析域：Good 与商里的杂点",
+      "title_en": "Unit 178 — The Analysis Domain: Good Reals and the Junk Points of the Quotient",
+      "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+      "exercises": 6,
+      "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 179,
+      "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "title_en": "Unit 179 — Opening Readings for M7: Negation Descent and Cauchy Boundedness",
+      "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+      "exercises": 6,
+      "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 180,
+      "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "title_en": "Unit 180 — Real Multiplication: Pointwise Products, Cauchy Closure, and the Estimate Engine",
+      "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+      "exercises": 6,
+      "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 181,
+      "title": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "title_en": "Unit 181 — The Multiplication Relation mulRel: Binary Operations as Relations",
+      "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 182,
+      "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "title_en": "Unit 182 — The Subtraction Relation: Subtraction as Adding a Negation",
+      "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 183,
+      "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "title_en": "Unit 183 — Strict Order on Reals: \"≤ and Not the Reverse\" as <",
+      "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 184,
+      "title": "单元184 Good 的封闭律：乘法与减法的输出",
+      "title_en": "Unit 184 — Closure Laws for Good: Outputs of Multiplication and Subtraction",
+      "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+      "exercises": 3,
+      "hints": 9
     }
   ],
   "exercises": [
@@ -51746,6 +51823,1629 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
         "line": 77
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元178 实数层的分析域：Good 与商里的杂点",
+      "prompt": "单元178 实数层的分析域：Good 与商里的杂点\n\n卷 II 把实数造成 ℚ 的 Cauchy 序列商 `Real := Quot realRel`。`realRel` 的 **每个分量都带 `Cauchy` 守卫**（两个序列都得是 Cauchy 的），于是商里有 「杂点」：`Real.mk x`（x 不是 Cauchy 序列）是孤立的等价类。对杂点，任何 关系型算术与序都没有输出——加法、乘法、`realLe` 都是空关系；只有一元 全函数 `Real.neg` 例外。\n\n分析（极限、连续、导数）只应该在「真正的实数」上做。本单元把这句话写成 谓词：\n\nGood a := ∃ x, Cauchy x ∧ a = Real.mk x\n\n并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。 序的一条基本性质也在这里：Good 点上 `realLe` 自反（全性要更长的论证， 留给后续批次）。\n\n边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理， 也不碰 kernel/front。\n\n一、分析域的定义与基本成员",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 x 本身，`Cauchy x` 与 `mk x = mk x` 都是假设/自反。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.mk x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  sorry",
+      "solution": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  good_mk x hx",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 35
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 14
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_zero",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_zero",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u178_good_zero",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常零序列是 Cauchy 的。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_zero。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_good_zero : Good realZero :=\n  sorry",
+      "solution": "theorem u178_good_zero : Good realZero :=\n  good_zero",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_one",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_one",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u178_good_one",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常一序列是 Cauchy 的。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good realOne`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_one。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_good_one : Good realOne :=\n  sorry",
+      "solution": "theorem u178_good_one : Good realOne :=\n  good_one",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_neg",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_neg",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u178_good_neg",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出见证 x 与 a = mk x；取负的见证是 negSeq x，Cauchy 由 `cauchy_neg` 给，等式由 `Real.neg_mk` 收。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.neg a)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  sorry",
+      "solution": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  good_neg a h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_add",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_add",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u178_good_add",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出两个见证，把关系沿等式换成 `mulRel`/`addRel` 的 `mk` 形状，ι 规则读出输出代表元。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `addRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  good_add a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_realLe_refl_of_good",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_realLe_refl_of_good",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "二、Good 点上的序",
+      "prompt": "二、Good 点上的序",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出见证 x、a = mk x，`realLe_mk` 把目标化成 `realLeRep x x`，交给 `realLeRep_refl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_refl_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic"
+      ],
+      "template": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  sorry",
+      "solution": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  realLe_refl_of_good a h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 35
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_real_neg_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_real_neg_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "prompt": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性\n\n卷 II 把 ℝ 造成 ℚ 的 Cauchy 序列商（`Real := Quot realRel`）；124–150 的 极限、连续、导数却停在有理代表元层。要把微积分抬到 ℝ 层，先把两件**已经 判卷**的证明按「前序证明进库」收进 L2，后面的单元直接引用、不再重抄：\n\n· 单元59 的 `Real.neg : Real → Real`——一元运算可以沿 `Quot.lift` 下降 成**全函数**：良定义性只要「`realRel` 相容」，不需要对第二个因子再取 一次任意代表元，所以杂点上也有输出； · 单元101 的 `cauchy_bounded`——Cauchy 序列有界。乘积的估计要把一个 因子压在一个不随下标变化的界下面，这条是前置。\n\n本单元只读不新证：五条读数把两件引擎的作用演示一遍。\n\n边界：收编不新增数学内容；不新增公理，也不碰 kernel/front。\n\n一、取负是 ℝ 上的全函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`Real.neg (Real.mk x)` 展开成 `Quot.lift f … (Quot.mk x)`，ι 归约直接给出 `Real.mk (negSeq x)`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Real.neg (Real.mk x) = Real.mk (negSeq x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "Real.neg_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_real_neg_mk (x : Seq) :\n    Real.neg (Real.mk x) = Real.mk (negSeq x) :=\n  sorry",
+      "solution": "theorem u179_real_neg_mk (x : Seq) :\n    Real.neg (Real.mk x) = Real.mk (negSeq x) :=\n  Real.neg_mk x",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 30
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 14
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_neg",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_neg",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u179_cauchy_neg",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点取负保持 Cauchy，库里 59.3 已经证过。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy x → Cauchy (negSeq x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=\n  sorry",
+      "solution": "theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=\n  cauchy_neg x h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_bounded",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_bounded",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、Cauchy 序列有界",
+      "prompt": "二、Cauchy 序列有界",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "尾巴用 ε=1 给界、前缀用归纳给界，两个界合成同一个 B。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded x`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=\n  sorry",
+      "solution": "theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=\n  cauchy_bounded x h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_bounded_shift",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_bounded_shift",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u179_cauchy_bounded_shift",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "平移后的序列仍是 Cauchy 的（`cauchy_shift`），再有界。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded (fun (n : Nat) => x (Nat.add n k))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded_shift。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Bounded (fun (n : Nat) => x (Nat.add n k)) :=\n  sorry",
+      "solution": "theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Bounded (fun (n : Nat) => x (Nat.add n k)) :=\n  cauchy_bounded_shift x k h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/demo_u179_bounded_const",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "demo_u179_bounded_const",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "三、两条可算读数",
+      "prompt": "三、两条可算读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常序列是 Cauchy 的（`cauchy_const`），交给有界性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded (constSeq q)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "demo_cauchy_bounded_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=\n  sorry",
+      "solution": "theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=\n  demo_cauchy_bounded_const q",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 64
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/demo_u179_neg_zero",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "demo_u179_neg_zero",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "demo_u179_neg_zero",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取负的 ι 规则把左边换成 `mk (negSeq zeroSeq)`；`negSeq zeroSeq` 与 `zeroSeq` 定义性相同，`Real.sound` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq`。"
+        },
+        {
+          "label": "关键件",
+          "body": "demo_real_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=\n  sorry",
+      "solution": "theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=\n  demo_real_neg",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_mul_nonneg_right",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_mul_nonneg_right",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "prompt": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎\n\n实数层缺的第一块算术是**乘法**。它和加法一样从代表元层做起：\n\nmulSeq x y := fun n => x n · y n\n\n要把它留在商上，先证两条义务：Cauchy 序列的逐点乘积仍是 Cauchy 序列 （`cauchy_mul`），以及乘积沿 `realRel` 同余（`realRel_mul`）。\n\n乘积的估计是整条链的技术核心：把乘积之差拆成 `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`，再用「因子有界」把一个因子从 差里提出来——`M·(|Δy| + |Δx|)`。只要两个差都小于取好的 δ，它就小于 ε。 这一整套代数工具收在 `lib/RealMulBound`：\n\n· `ratLeRep_mul_nonneg_right` / `ratLeRep_mul_nonneg_left` —— 非负因子保序； · `ratAbsRel_mul_bound` —— 受界数乘有绝对值见证的数，积仍受界； · `ratSubRep_mul_sub_rearrange` —— 乘积之差的分拆； · `ratQuot_pos` / `exists_delta_double_mul_lt` —— 「任给正 ε 都有正 δ 使 `(M+M)·δ < ε`」的取 δ 引理。\n\n本单元只读引擎并演示读数；`lib.RealMul` 里有 `mulSeq`、`cauchy_mul`、 `realRel_mul` 的完整证明。\n\n边界：`mulSeq` 只是代表元层的构造；把乘法写成分数关系 `mulRel` 留给下一个 单元。不新增公理，也不碰 kernel/front。\n\n一、估计引擎的三条读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非负因子乘在右边，弱序不变（严格版在 RatMulOrder，`z ~ 0` 的一支在引擎里补上）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`a ≤ b → 0 ≤ z → a·z ≤ b·z`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratLeRep_mul_nonneg_right。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)\n    (hz : ratLeRep ratZeroRep z) :\n    ratLeRep (ratMulRep a z) (ratMulRep b z) :=\n  sorry",
+      "solution": "theorem u180_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)\n    (hz : ratLeRep ratZeroRep z) :\n    ratLeRep (ratMulRep a z) (ratMulRep b z) :=\n  ratLeRep_mul_nonneg_right a b z h hz",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 40
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 14
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_abs_mul_bound",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_abs_mul_bound",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u180_abs_mul_bound",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "一个被 M 从两侧压住的数乘一个有绝对值见证 db 的数，积的两侧都被 M·db 压住；按 db 的符号分两支，各用两次非负因子保序。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(a·b ≤ M·db) ∧ (-(a·b) ≤ M·db)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratAbsRel_mul_bound。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_abs_mul_bound (a b db M : ratRep)\n    (hM : ratLeRep ratZeroRep M)\n    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)\n    (hb : ratAbsRel b db) :\n    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧\n      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=\n  sorry",
+      "solution": "theorem u180_abs_mul_bound (a b db M : ratRep)\n    (hM : ratLeRep ratZeroRep M)\n    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)\n    (hb : ratAbsRel b db) :\n    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧\n      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=\n  ratAbsRel_mul_bound a b db M hM ha1 ha2 hb",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_exists_delta",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_exists_delta",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u180_exists_delta",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 δ = (ε/4)/(M+M)；两边同乘 M+M 后是 ε/4 < ε。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ δ, 0 < δ ∧ (M+M)·δ < ε`。"
+        },
+        {
+          "label": "关键件",
+          "body": "exists_delta_double_mul_lt。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_exists_delta (M eps : ratRep) (hMpos : ratLtRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=\n  sorry",
+      "solution": "theorem u180_exists_delta (M eps : ratRep) (hMpos : ratLtRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=\n  exists_delta_double_mul_lt M eps hMpos heps",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_cauchy_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_cauchy_mul",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "二、乘法留在商上的两条义务",
+      "prompt": "二、乘法留在商上的两条义务",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两条序列各取有界性；公共界 M = C+1；取 δ 使 (M+M)δ < ε；两个差都小于 δ 时，乘积之差被 M·(|Δy|+|Δx|) 压住，再用 `close_mul_pair` 收成 `close`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy (mulSeq x y)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded · exists_upper_of_two · exists_delta_double_mul_lt · close_mul_pair。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    Cauchy (mulSeq x y) :=\n  sorry",
+      "solution": "theorem u180_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    Cauchy (mulSeq x y) :=\n  cauchy_mul x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 72
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_realRel_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_realRel_mul",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u180_realRel_mul",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个 Cauchy 分量由 `cauchy_mul` 给；第三分量对每个 ε 取 δ，逐点用 `close_mul_rel_pair`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realRel (mulSeq x y) (mulSeq x' y')`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_mul · realRel_close · close_mul_rel_pair。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_realRel_mul (x x' y y' : Seq)\n    (hx : realRel x x') (hy : realRel y y') :\n    realRel (mulSeq x y) (mulSeq x' y') :=\n  sorry",
+      "solution": "theorem u180_realRel_mul (x x' y y' : Seq)\n    (hx : realRel x x') (hy : realRel y y') :\n    realRel (mulSeq x y) (mulSeq x' y') :=\n  realRel_mul x x' y y' hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 79
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 41
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/demo_u180_mul_const",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "demo_u180_mul_const",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "三、可算读数：常序列的乘积",
+      "prompt": "三、可算读数：常序列的乘积",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常序列是 Cauchy 的，交给 `cauchy_mul`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy (mulSeq (constSeq q) (constSeq r))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_mul · cauchy_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem demo_u180_mul_const (q r : ratRep) :\n    Cauchy (mulSeq (constSeq q) (constSeq r)) :=\n  sorry",
+      "solution": "theorem demo_u180_mul_const (q r : ratRep) :\n    Cauchy (mulSeq (constSeq q) (constSeq r)) :=\n  cauchy_mul (constSeq q) (constSeq r) (cauchy_const q) (cauchy_const r)",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 91
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 47
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元61 把实数加法写成了**三元关系** `addRel a b c`，而不是全函数 `Real → Real → Real`。乘法的处境与加法相同，理由值得再说一遍：",
+      "prompt": "单元61 把实数加法写成了**三元关系** `addRel a b c`，而不是全函数 `Real → Real → Real`。乘法的处境与加法相同，理由值得再说一遍：\n\n`realRel` 的每个分量都带 `Cauchy` 守卫，所以商 `Real` 里有「杂点」 （非 Cauchy 序列所在的孤立类）。一元运算 `Real.neg` 能沿一次 `Quot.lift` 降成全函数；二元运算却要**两次** lift，而第二次 lift 要求固定第一个因子时 对第二因子的任意代表元都成立——杂点上的第一次 lift 还没有输出。于是二元 运算只能写成「存在代表元 x、y 使 c = mk (x·y)」这样的关系：\n\nmulRelRep x y c := Cauchy x ∧ Cauchy y ∧ c = Real.mk (mulSeq x y)\n\n本单元读 `lib.RealMulRel` 的五条义务：两次 lift 的定义、ι 规则、引入、 声音方向、唯一性，以及合起来的「存在且唯一」。它们与加法的 `lib/RealAddRel` 逐条同形——差别只在代表元层的乘法换成了 `mulSeq`、 同余义务换成了 `realRel_mul`。\n\n边界：只在 `Good` 输入上才有输出（杂点上关系为空）；不新增公理， 也不碰 kernel/front。\n\n一、两次 lift 的 ι 规则",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两次 `Quot.lift` 都按 ι 归约，两边是定义性相等的命题，`Iff.intro` 的两个人射取恒等函数。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(mulRel (Real.mk x) (Real.mk y) c) ↔ mulRelRep x y c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_mk (x y : Seq) (c : Real) :\n    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=\n  sorry",
+      "solution": "theorem u181_mulRel_mk (x y : Seq) (c : Real) :\n    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=\n  mulRel_mk x y c",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 33
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 11
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_intro",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_intro",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、引入与声音方向",
+      "prompt": "二、引入与声音方向",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个 Cauchy 守卫由假设给，等式是定义性相等。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_intro。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=\n  sorry",
+      "solution": "theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=\n  mulRel_intro x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 44
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_sound",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_sound",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u181_mulRel_sound",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realRel z (mulSeq x y)` 换成等式，再套引入。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel (Real.mk x) (Real.mk y) (Real.mk z)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_sound · Real.sound。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : realRel z (mulSeq x y)) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=\n  sorry",
+      "solution": "theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : realRel z (mulSeq x y)) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=\n  mulRel_sound x y z hx hy hz",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、唯一性与「存在且唯一」",
+      "prompt": "三、唯一性与「存在且唯一」",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对 a、b 各做一次 `Quot.ind`，把两个假设都烧成 `c`、`c'` 与同一个 `mk (mulSeq x y)` 相等，再传递。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel a b c → mulRel a b c' → c = c'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_unique (a b c c' : Real)\n    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=\n  sorry",
+      "solution": "theorem u181_mulRel_unique (a b c c' : Real)\n    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=\n  mulRel_unique a b c c' h h'",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 63
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_exists_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_exists_unique",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u181_mulRel_exists_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 `mk (mulSeq x y)`；存在方向用引入，唯一方向用 `mulRel_unique`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ c, mulRel (Real.mk x) (Real.mk y) c ∧ ∀ c', mulRel (Real.mk x) (Real.mk y) c' → c' = c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_intro · mulRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  sorry",
+      "solution": "theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  mulRel_exists_unique x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_of_addRel",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_of_addRel",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "prompt": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」\n\n实数的加法已经是三元关系 `addRel a b c`（`c` 是 `a + b`），取负是全函数 `Real.neg`（单元179 收编）。减法**不需要**新的良定义义务：\n\nsubRel a b c := addRel a (Real.neg b) c\n\n因为 `Real.neg` 对任意 `Real`（含杂点）都有输出，`subRel` 只是把 `addRel` 的第二个因子换成 `Real.neg b`。于是加法的五条义务可以原样搬过来：ι 规则 （`subRel_mk`，见证是 `negSeq y`）、引入（`subRel_intro`，输出 `mk (addSeq x (negSeq y))`）、声音方向、唯一性与「存在且唯一」。\n\n边界：与加法一样，关系只在两个 Cauchy 代表元上有输出；杂点上是空关系。 不新增公理，也不碰 kernel/front。\n\n一、展开与 ι 规则",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`subRel` 就是 `addRel` 的展开，直接返回假设。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`addRel a (Real.neg b) c → subRel a b c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_of_addRel。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :\n    subRel a b c :=\n  sorry",
+      "solution": "theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :\n    subRel a b c :=\n  subRel_of_addRel a b c h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 29
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 13
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_mk",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u182_subRel_mk",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `Real.neg (mk y)` 换成 `mk (negSeq y)`，再套 `addRel_mk`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(subRel (Real.mk x) (Real.mk y) c) ↔ addRelRep x (negSeq y) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_mk (x y : Seq) (c : Real) :\n    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=\n  sorry",
+      "solution": "theorem u182_subRel_mk (x y : Seq) (c : Real) :\n    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=\n  subRel_mk x y c",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_intro",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_intro",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、引入与唯一性",
+      "prompt": "二、引入与唯一性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`Real.neg (mk y) = mk (negSeq y)`，于是 `addRel` 的引入规则作用在 `x` 与 `negSeq y` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y)))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_intro · cauchy_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=\n  sorry",
+      "solution": "theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=\n  subRel_intro x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u182_subRel_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "直接调用 `addRel_unique`（第二个因子是 `Real.neg b`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`subRel a b c → subRel a b c' → c = c'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_unique (a b c c' : Real)\n    (h : subRel a b c) (h' : subRel a b c') : c = c' :=\n  sorry",
+      "solution": "theorem u182_subRel_unique (a b c c' : Real)\n    (h : subRel a b c) (h' : subRel a b c') : c = c' :=\n  subRel_unique a b c c' h h'",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 54
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_exists_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_exists_unique",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u182_subRel_exists_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 `mk (addSeq x (negSeq y))`；存在方向用引入，唯一方向用 `subRel_unique`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ c, subRel (mk x) (mk y) c ∧ ∀ c', subRel (mk x) (mk y) c' → c' = c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_exists_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  sorry",
+      "solution": "theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  subRel_exists_unique x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_irrefl",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_irrefl",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "prompt": "单元183 实数的严格序：把「≤ 且不反向」立成 <\n\n实数的弱序 `realLe` 是沿 `realRel` 下降的代表元层的序；它在 Good 点上有 自反、传递、全性（单元178、lib.RealOrderLaws），但没有严格的部分。严格序 是**纯定义**：\n\nrealLt a b := realLe a b ∧ ¬ realLe b a\n\n不需要新的代表元层工作：反对称性（`realLe_antisymm`）把「两个方向都 ≤」 收成相等，于是第二分量自然把「相等」排除掉。本单元读基本律： 不自反、给出弱序、传递、反对称的否定形式，以及沿相等改写右端点。\n\n边界：`realLt` 在杂点上同样是空关系；不新增公理，也不碰 kernel/front。\n\n一、基本律",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt a a` 的两个分量直接矛盾（`realLe a a` 与它的否定）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`¬ realLt a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_irrefl。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=\n  sorry",
+      "solution": "theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=\n  realLt_irrefl a",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 27
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 12
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_le",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_le",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u183_realLt_le",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取定义的第一分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLe a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_le。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=\n  sorry",
+      "solution": "theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=\n  realLt_le a b h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 33
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_trans",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_trans",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u183_realLt_trans",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第一分量用 `realLe_trans`；第二分量反证：若 `realLe c a`，与 `realLe b c` 合成 `realLe b a`，撞 `h1` 的第二分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLt b c → realLt a c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_trans。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :\n    realLt a c :=\n  sorry",
+      "solution": "theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :\n    realLt a c :=\n  realLt_trans a b c h1 h2",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_asymm",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_asymm",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u183_realLt_asymm",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt_trans` 合成 `realLt a a`，再撞 `realLt_irrefl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLt b a → False`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_asymm。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :\n    False :=\n  sorry",
+      "solution": "theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :\n    False :=\n  realLt_asymm a b h1 h2",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 25
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_congr_snd",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_congr_snd",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u183_realLt_congr_snd",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "沿 `b = b'` 把两个分量同时改写。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`b = b' → realLt a b → realLt a b'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_congr_snd。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :\n    realLt a b → realLt a b' :=\n  sorry",
+      "solution": "theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :\n    realLt a b → realLt a b' :=\n  realLt_congr_snd a b b' h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/u184_good_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "u184_good_mul",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元178 立起了分析域 `Good`，并证明常数、取负、加法的输出都在域里。 这一节补上**乘法与减法**两条封闭律：只要两个输入是 Good 的，关系 `mulRel` / `subRel` 的输出也一定是 Good 的。",
+      "prompt": "单元178 立起了分析域 `Good`，并证明常数、取负、加法的输出都在域里。 这一节补上**乘法与减法**两条封闭律：只要两个输入是 Good 的，关系 `mulRel` / `subRel` 的输出也一定是 Good 的。\n\n用处：M7 的每条定理（极限、连续、导数、后面的 LUB / EVT）都要先保证 「算出来的实数还是真正的实数」；把封闭律备好，定理里就可以就地消掉 `Good` 前提，而不必在每个证明里重复拆代表元。\n\n证明形状：把关系沿 `Good` 给出的等式换成代表元的 `mk`，再用 `mulRel_mk` / `subRel_mk` 的 ι 规则读出输出的代表元；Cauchy 性分别由 `cauchy_mul` 与 `cauchy_add` + `cauchy_neg` 给。\n\n边界：杂点上关系为空，所以「输入 Good 才输出 Good」不是可以省的前提。 不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆两个见证，把 `mulRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (mulSeq x y)`；见证取 `mulSeq x y`，Cauchy 由 `cauchy_mul`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `mulRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : mulRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : mulRel a b c) : Good c :=\n  good_mul a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 31
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 17
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/u184_good_sub",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "u184_good_sub",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u184_good_sub",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆两个见证，把 `subRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (addSeq x (negSeq y))`；Cauchy 由 `cauchy_add` 与 `cauchy_neg`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `subRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_sub。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : subRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : subRel a b c) : Good c :=\n  good_sub a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/demo_u184_good_zero_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "demo_u184_good_zero_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "可算读数：零乘零",
+      "prompt": "可算读数：零乘零",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`mulRel (mk zero) (mk zero) (mk (mulSeq zero zero))` 是引入规则；喂给封闭律即得。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.mk (mulSeq zeroSeq zeroSeq))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mul · mulRel_intro · cauchy_zero。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem demo_u184_good_zero_mul :\n    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=\n  sorry",
+      "solution": "theorem demo_u184_good_zero_mul :\n    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=\n  good_mul realZero realZero (Real.mk (mulSeq zeroSeq zeroSeq))\n    good_zero good_zero (mulRel_intro zeroSeq zeroSeq cauchy_zero cauchy_zero)",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 27
       }
     }
   ]

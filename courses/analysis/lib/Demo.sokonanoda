@@ -18,6 +18,7 @@ import lib.Equiv
 import lib.Order
 import lib.RatOrder
 import lib.Cauchy
+import lib.RealNeg
 import lib.RealOrderLaws
 import lib.Sup
 import lib.ExtReal
@@ -33,6 +34,14 @@ import lib.CauchyTail
 import lib.CauchyShapes
 import lib.RealDiff
 import lib.Bounded
+import lib.CauchyBounded
+import lib.RealMulBound
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -604,3 +613,70 @@ theorem demo_lib_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
       HasIntegral a x f (F x)) :
     ContinuousAt F c :=
   integral_continuous a c b f F hac hcb huc hF
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 收编进 L2 的两块引擎（单元59 的 `Real.neg`、单元101 的有界性）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_real_neg_mk (x : Seq) :
+    Real.neg (Real.mk x) = Real.mk (negSeq x) :=
+  Real.neg_mk x
+
+theorem demo_lib_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
+  cauchy_bounded x h
+
+theorem demo_lib_cauchy_bounded_const (q : ratRep) : Bounded (constSeq q) :=
+  demo_cauchy_bounded_const q
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 引擎：实数乘法、减法关系与严格序
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    Cauchy (mulSeq x y) :=
+  cauchy_mul x y hx hy
+
+theorem demo_lib_realRel_mul (x x' y y' : Seq)
+    (hx : realRel x x') (hy : realRel y y') :
+    realRel (mulSeq x y) (mulSeq x' y') :=
+  realRel_mul x x' y y' hx hy
+
+theorem demo_lib_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=
+  mulRel_intro x y hx hy
+
+theorem demo_lib_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=
+  subRel_intro x y hx hy
+
+theorem demo_lib_realLt_trans (a b c : Real) (h1 : realLt a b)
+    (h2 : realLt b c) : realLt a c :=
+  realLt_trans a b c h1 h2
+
+theorem demo_lib_realLt_irrefl (a : Real) : ¬ realLt a a :=
+  realLt_irrefl a
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 引擎：分析域 Good
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_good_zero : Good realZero :=
+  good_zero
+
+theorem demo_lib_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=
+  good_neg a h
+
+theorem demo_lib_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  realLe_refl_of_good a h
+
+theorem demo_lib_good_add (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : addRel a b c) : Good c :=
+  good_add a b c ha hb h
+
+theorem demo_lib_good_mul (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : Good c :=
+  good_mul a b c ha hb h
+
+theorem demo_lib_good_sub (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : subRel a b c) : Good c :=
+  good_sub a b c ha hb h

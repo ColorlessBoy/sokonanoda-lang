@@ -1340,6 +1340,71 @@
           ]
         }
       ]
+    },
+    {
+      "id": "IV",
+      "title": "卷 IV 实数层微积分",
+      "chapters": [
+        {
+          "id": "IV.1",
+          "title": "M7-A 实数层基础：乘法、减法与严格序",
+          "prereqs": [
+            "III.9"
+          ],
+          "tags": [
+            "real-layer",
+            "real-mul",
+            "good"
+          ],
+          "quota": {
+            "exercises": 36
+          },
+          "units": [
+            {
+              "file": "units/IV.1/unit178-good.sokonanoda",
+              "title": "单元178 实数层的分析域：Good 与商里的杂点",
+              "title_en": "Unit 178 — The Analysis Domain: Good Reals and the Junk Points of the Quotient",
+              "unit": 178
+            },
+            {
+              "file": "units/IV.1/unit179-collect-engine.sokonanoda",
+              "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+              "title_en": "Unit 179 — Opening Readings for M7: Negation Descent and Cauchy Boundedness",
+              "unit": 179
+            },
+            {
+              "file": "units/IV.1/unit180-real-mul.sokonanoda",
+              "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+              "title_en": "Unit 180 — Real Multiplication: Pointwise Products, Cauchy Closure, and the Estimate Engine",
+              "unit": 180
+            },
+            {
+              "file": "units/IV.1/unit181-real-mul-rel.sokonanoda",
+              "title": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+              "title_en": "Unit 181 — The Multiplication Relation mulRel: Binary Operations as Relations",
+              "unit": 181
+            },
+            {
+              "file": "units/IV.1/unit182-sub-rel.sokonanoda",
+              "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+              "title_en": "Unit 182 — The Subtraction Relation: Subtraction as Adding a Negation",
+              "unit": 182
+            },
+            {
+              "file": "units/IV.1/unit183-real-lt.sokonanoda",
+              "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+              "title_en": "Unit 183 — Strict Order on Reals: \"≤ and Not the Reverse\" as <",
+              "unit": 183
+            },
+            {
+              "file": "units/IV.1/unit184-good-closure.sokonanoda",
+              "title": "单元184 Good 的封闭律：乘法与减法的输出",
+              "title_en": "Unit 184 — Closure Laws for Good: Outputs of Multiplication and Subtraction",
+              "unit": 184
+            }
+          ]
+        }
+      ]
     }
   ]
 }

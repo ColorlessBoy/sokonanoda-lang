@@ -1,3 +1,12 @@
+## 当前快照（2026-12-01 · 分析课 M7-A1：实数层基础 · #186）
+
+#186 落 M7 第一批（A1）：单元 178–184（卷 IV / 章 IV.1）——Good 与杂点、收编 `Real.neg`
+与 `cauchy_bounded`、实数乘法 `mulSeq`/`cauchy_mul`/`realRel_mul` 与乘法关系 `mulRel`、
+减法关系 `subRel`、严格序 `realLt`、Good 的乘/减封闭。引擎见 `lib/RealMul*` / `RealSubRel` /
+`RealLt` / `RealGood*`。判据：`check.py --json` 0 判负、`notation-lint` rc=0、
+`exercise-dataset` clean；CI 复跑。M7-A2/A3 待续（`realLe_total_of_good` 留补），
+B/C 由 #187/#188 推进；不新增公理、不碰 kernel/front。
+
 ## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
 
 #189 补齐 #97 余下的两条 `ratRep` 层内容缺口：**完整区间可加性**（切点定位
@@ -15,13 +24,4 @@
 token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
 （真 DSH Web + CDP，Before/After light/dark/mobile）见
 `reports/2026-11-29-card-id-display/README.md`。
-
-## 当前快照（2026-11-29 · 课堂笔记结构化导航（方案 A）· #159）
-
-#159：owner 分支 `plw/solution` @ `bc505ab5` 收敛进 main：右栏笔记页顶部 sticky 导航
-（章节 chips / 搜索 / 只看有错题 / 今天更新 / 目录抽屉 / 显示 N/M）、按章分组折叠、
-「上次复习」小字、Markdown 导出两级目录。评审补修：`未分章` 的 `data-chapter` 与分组
-同源、「今天更新」改本地日、目录跳转避开 sticky 条；过滤判据导出后由 `toString()`
-嵌进 page script（host 49 · client smoke 47 全绿）。证据见
-`reports/2026-11-29-class-notes-nav/README.md`。
 

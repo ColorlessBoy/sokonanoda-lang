@@ -1,0 +1,98 @@
+-- 课程库：实数的严格序（M7-A1 的引擎）
+--
+-- M7-A1 在画布上把已判卷的弱序 `realLe` 收成严格序
+--
+--   realLt a b := realLe a b ∧ ¬ realLe b a
+--
+-- 并判卷；这里按「引擎进库」惯例收进 L2，M7 的 ε-δ、导数与 LUB 直接引用，
+-- 不再重抄。
+--
+--   · `realLt` —— 严格序（纯定义，不改载体）；
+--   · `realLt_irrefl` / `realLt_le` / `realLt_not_le` —— 拆开定义的三条投影；
+--   · `realLt_of_le_not_le` / `realLt_iff` —— 与 `realLe` 的双向换形；
+--   · `realLt_trans` —— 传递（两条分量分别过 `realLe_trans`）；
+--   · `realLt_congr_fst` / `realLt_congr_snd` —— 沿 `Eq` 换两端；
+--   · `realLt_asymm` —— 反对称的否定形式（传递 + 不自反）。
+--
+-- **边界**：证明只展开 `realLt` 的定义 + 复用 `lib/RealOrderLaws` 的序律，
+-- 不新增公理、不碰 `funext`、不碰 kernel/front。
+
+import lib.RealOrderLaws
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.1 严格序的定义
+-- ─────────────────────────────────────────────────────────────
+
+-- 严格序就是「弱序 + 反方向不弱序」；不引入新的载体或商构造，
+-- 后面所有严格性都从这个定义展开出来。
+def realLt (a b : Real) : Prop := realLe a b ∧ ¬ realLe b a
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.2 定义的投影
+-- ─────────────────────────────────────────────────────────────
+
+-- 严格序不是自反的：两条分量一条给 `realLe a a`，另一条正好否定它。
+theorem realLt_irrefl (a : Real) : ¬ realLt a a :=
+  fun (h : realLt a a) =>
+    (fun (hnot : ¬ realLe a a) => hnot (And.left h)) (And.right h)
+
+-- 严格序蕴含弱序：取第一条分量。
+theorem realLt_le (a b : Real) (h : realLt a b) : realLe a b :=
+  And.left h
+
+-- 严格序的右边是严格的：取第二条分量。
+theorem realLt_not_le (a b : Real) (h : realLt a b) : ¬ realLe b a :=
+  And.right h
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.3 与弱序的双向换形
+-- ─────────────────────────────────────────────────────────────
+
+-- 两条分量拼回严格序（定义的引入规则）。
+theorem realLt_of_le_not_le (a b : Real) (h1 : realLe a b) (h2 : ¬ realLe b a) :
+    realLt a b :=
+  And.intro h1 h2
+
+-- 定义的双向读法：严格序 ↔ 「弱序且反方向不弱序」。
+-- 两边是定义性相等的命题，人射都取恒等函数。
+theorem realLt_iff (a b : Real) :
+    realLt a b ↔ realLe a b ∧ ¬ realLe b a :=
+  @Iff.intro (realLt a b) (realLe a b ∧ ¬ realLe b a)
+    (fun (h : realLt a b) => h)
+    (fun (h : realLe a b ∧ ¬ realLe b a) => h)
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.4 传递
+-- ─────────────────────────────────────────────────────────────
+
+-- 第一条分量由 `realLe_trans` 直接串起；第二条分量若 `realLe c a`，
+-- 与 `realLe b c` 合成 `realLe b a`，正好撞 `h1` 的第二分量。
+theorem realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :
+    realLt a c :=
+  And.intro
+    (realLe_trans a b c (And.left h1) (And.left h2))
+    (fun (hca : realLe c a) =>
+      (fun (hnot : ¬ realLe b a) =>
+        hnot (realLe_trans b c a (And.left h2) hca)) (And.right h1))
+
+-- 严格序是反对称的（否定形式）：双向严格会合成 `realLt a a`。
+theorem realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) : False :=
+  realLt_irrefl a (realLt_trans a b a h1 h2)
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.5 沿 `Eq` 换两端
+-- ─────────────────────────────────────────────────────────────
+
+-- 左端点沿等式搬运：把 `realLt · b` 看成 `a` 的谓词，用 `Eq.subst` 一次。
+theorem realLt_congr_fst (a a' b : Real) (h : a = a') :
+    realLt a b → realLt a' b :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLt z b)
+    a a' h
+
+-- 右端点同理：谓词改成 `realLt a ·`。
+theorem realLt_congr_snd (a b b' : Real) (h : b = b') :
+    realLt a b → realLt a b' :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLt a z)
+    b b' h

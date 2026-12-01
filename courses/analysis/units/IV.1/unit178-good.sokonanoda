@@ -1,0 +1,78 @@
+-- 单元178 实数层的分析域：Good 与商里的杂点
+--
+-- 卷 II 把实数造成 ℚ 的 Cauchy 序列商 `Real := Quot realRel`。`realRel` 的
+-- **每个分量都带 `Cauchy` 守卫**（两个序列都得是 Cauchy 的），于是商里有
+-- 「杂点」：`Real.mk x`（x 不是 Cauchy 序列）是孤立的等价类。对杂点，任何
+-- 关系型算术与序都没有输出——加法、乘法、`realLe` 都是空关系；只有一元
+-- 全函数 `Real.neg` 例外。
+--
+-- 分析（极限、连续、导数）只应该在「真正的实数」上做。本单元把这句话写成
+-- 谓词：
+--
+--   Good a := ∃ x, Cauchy x ∧ a = Real.mk x
+--
+-- 并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。
+-- 序的一条基本性质也在这里：Good 点上 `realLe` 自反（全性要更长的论证，
+-- 留给后续批次）。
+--
+-- 边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealGoodBasic
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、分析域的定义与基本成员
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：见证取 x 本身，`Cauchy x` 与 `mk x = mk x` 都是假设/自反。
+-- soko:hint 目标形态：`Good (Real.mk x)`。
+-- soko:hint 关键件：good_mk。
+theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=
+  sorry
+
+-- soko:hint 思路：常零序列是 Cauchy 的。
+-- soko:hint 目标形态：`Good realZero`。
+-- soko:hint 关键件：good_zero。
+theorem u178_good_zero : Good realZero :=
+  sorry
+
+-- soko:hint 思路：常一序列是 Cauchy 的。
+-- soko:hint 目标形态：`Good realOne`。
+-- soko:hint 关键件：good_one。
+theorem u178_good_one : Good realOne :=
+  sorry
+
+-- soko:hint 思路：拆出见证 x 与 a = mk x；取负的见证是 negSeq x，Cauchy 由 `cauchy_neg` 给，等式由 `Real.neg_mk` 收。
+-- soko:hint 目标形态：`Good (Real.neg a)`。
+-- soko:hint 关键件：good_neg。
+theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=
+  sorry
+
+-- soko:hint 思路：拆出两个见证，把关系沿等式换成 `mulRel`/`addRel` 的 `mk` 形状，ι 规则读出输出代表元。
+-- soko:hint 目标形态：`Good c`（给定 `addRel a b c`）。
+-- soko:hint 关键件：good_add。
+theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : addRel a b c) : Good c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、Good 点上的序
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：拆出见证 x、a = mk x，`realLe_mk` 把目标化成 `realLeRep x x`，交给 `realLeRep_refl`。
+-- soko:hint 目标形态：`realLe a a`。
+-- soko:hint 关键件：realLe_refl_of_good。
+theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- `Good` 只用来把杂点挡在分析之外；`realLe` 在杂点上没有全性，这正是 M7 的
+-- 每条定理都要带 `Good` 前提的原因。不新增公理，也不碰 kernel/front。

@@ -1,0 +1,95 @@
+-- 课程库：实数层的分析域 `Good`（M7-A1 的引擎）
+--
+-- `Real := Quot realRel` 的每个分量都带 `Cauchy` 守卫，所以商里有「杂点」：
+-- 非 Cauchy 序列所在的孤立等价类。分析只在「真正的实数」上做，本模块把
+-- 这句话写成谓词与基本封闭律：
+--
+--   · `Good a := ∃ x, Cauchy x ∧ a = Real.mk x`；
+--   · `realZero` / `realOne` —— 两个基本常数；
+--   · `good_mk` / `good_zero` / `good_one` / `good_neg` / `good_add` ——
+--     基本成员与封闭律；
+--   · `realLe_refl_of_good` —— Good 点上序的自反（全性留给后续批次）。
+--
+-- 边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTrans
+import lib.RealComplete
+import lib.RatAbs
+import lib.Bounded
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1.1 分析域与两个常数
+-- ─────────────────────────────────────────────────────────────
+
+def Good (a : Real) : Prop := ∃ (x : Seq), Cauchy x ∧ a = Real.mk x
+
+def realZero : Real := Real.mk zeroSeq
+
+def realOne : Real := Real.mk (constSeq ratOneRep)
+
+-- `mk` 的像是 Good 的：见证取 `x` 本身。
+theorem good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=
+  Exists.intro x (And.intro hx (Eq.refl (Real.mk x)))
+
+-- 零是 Good 的。
+theorem good_zero : Good realZero :=
+  good_mk zeroSeq cauchy_zero
+
+-- 一是 Good 的。
+theorem good_one : Good realOne :=
+  good_mk (constSeq ratOneRep) (cauchy_const ratOneRep)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1.2 取负与加法的封闭律
+-- ─────────────────────────────────────────────────────────────
+
+-- 取负保持 Good：见证是 `negSeq x`，等式由 `Real.neg_mk` 收。
+theorem good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=
+  Exists.elim h
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.intro (negSeq x)
+        (And.intro (cauchy_neg x (And.left hx))
+          (@Eq.trans.{1} Real (Real.neg a) (Real.neg (Real.mk x))
+            (Real.mk (negSeq x))
+            (@congrArg.{1} Real Real a (Real.mk x)
+              (fun (z : Real) => Real.neg z) (And.right hx))
+            (Real.neg_mk x))))
+
+-- 加法的输出是 Good 的：把关系沿两个 `Good` 等式换成 `mk` 形状，再用
+-- `addRel_mk` 的 ι 规则读出输出的代表元。
+theorem good_add (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : addRel a b c) : Good c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (addSeq x y)
+            (And.intro (cauchy_add x y (And.left hx) (And.left hy))
+              (And.right (And.right
+                (Iff.mp (addRel_mk x y c)
+                  (@Eq.subst.{1} Real
+                    (fun (z : Real) => addRel (Real.mk x) z c)
+                    b (Real.mk y) (And.right hy)
+                    (@Eq.subst.{1} Real
+                      (fun (z : Real) => addRel z b c)
+                      a (Real.mk x) (And.right hx) h))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1.3 Good 点上的序
+-- ─────────────────────────────────────────────────────────────
+
+-- Good 点上序自反：`realLe a a` 沿 `a = mk x` 倒着搬运 `realLe (mk x) (mk x)`。
+theorem realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  Exists.elim h
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      @Eq.subst.{1} Real (fun (z : Real) => realLe z z)
+        (Real.mk x) a (Eq.symm (And.right hx))
+        (Iff.mpr (realLe_mk x x) (realLeRep_refl x (And.left hx))))

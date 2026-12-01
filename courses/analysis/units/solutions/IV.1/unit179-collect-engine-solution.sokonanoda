@@ -1,0 +1,37 @@
+-- 单元179 M7 的开场读物：取负的下降与 Cauchy 有界性（解答）
+--
+-- 引擎在 `lib.RealNeg`（`Real.neg`、`cauchy_neg`）与 `lib.CauchyBounded`
+-- （`cauchy_bounded`）；本解答全部是引擎的调用，不新证任何数学。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealNeg
+import lib.Bounded
+import lib.CauchyBounded
+
+-- 取负的 ι 规则。
+theorem u179_real_neg_mk (x : Seq) :
+    Real.neg (Real.mk x) = Real.mk (negSeq x) :=
+  Real.neg_mk x
+
+-- 逐点取负保持 Cauchy。
+theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=
+  cauchy_neg x h
+
+-- Cauchy 序列有界。
+theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
+  cauchy_bounded x h
+
+-- 平移后仍有界。
+theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :
+    Bounded (fun (n : Nat) => x (Nat.add n k)) :=
+  cauchy_bounded_shift x k h
+
+-- 常序列的读数。
+theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=
+  demo_cauchy_bounded_const q
+
+-- 零的取负还是零。
+theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=
+  demo_real_neg

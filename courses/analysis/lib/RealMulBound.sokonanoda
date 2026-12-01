@@ -1,0 +1,410 @@
+-- 课程库：实数乘法的估计（M7-A1 的引擎）
+--
+-- 实数的乘法要从代表元层做起，而 `Cauchy` 对乘积封闭的关键是一个估计：
+-- 两个 Cauchy 序列的乘积仍在尾巴上互相靠近。整条论证只需要这几条工具：
+--
+--   · `ratLeRep_mul_nonneg_right` / `ratLeRep_mul_nonneg_left`
+--     —— 非负因子乘在等式两边，弱序不变（严格版已在 `lib.RatMulOrder`）；
+--   · `ratAbsRel_mul_bound` —— 一个被 `M` 从两侧压住的数，乘一个有绝对值
+--     见证 `db` 的数，积的绝对值仍被 `M·db` 压住；
+--   · `ratSubRep_mul_sub_rearrange` —— 乘积之差的分拆：
+--     `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`；
+--   · `ratQuot_pos` 与 `exists_delta_double_mul_lt` —— 「任给正 ε，都能取
+--     正 δ 使 `(M+M)·δ < ε`」的取 δ 引理。
+--
+-- 最后一条的用处：乘积之差的界是 `M·(|Δy| + |Δx|)`，只要两个差都小于 δ，
+-- 它就小于 `M·(δ+δ) ~ (M+M)·δ < ε`。
+--
+-- 边界：全部停在 ℚ 代表元层；不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatRing
+import lib.RatAssoc
+import lib.RatDivExist
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatAbs
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.LimitOrder
+import lib.LimitAbs
+import lib.RatSub
+import lib.DerivAlgebra
+import lib.DerivShift
+import lib.IntegralCatPart
+import lib.LocalSign
+import lib.Bounded
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.0 弱序的乘法工具与「界非负」
+-- ─────────────────────────────────────────────────────────────
+
+-- 乘积对左因子同余：右边同余的工具 `ratMulRep_wd_snd_gen` 已在
+-- `lib.IntegralCatPart`，这里交换两次乘积把它搬到左边。
+theorem ratMulRep_wd_gen (x x' z : ratRep) (h : ratRel x x') :
+    ratRel (ratMulRep x z) (ratMulRep x' z) :=
+  ratRel_trans_gen (ratMulRep x z) (ratMulRep z x) (ratMulRep x' z)
+    (ratMul_comm x z)
+    (ratRel_trans_gen (ratMulRep z x) (ratMulRep z x') (ratMulRep x' z)
+      (ratMulRep_wd_snd_gen z x x' h)
+      (ratMul_comm z x'))
+
+-- `x ≤ x + 1`：把 `0 ≤ 1` 加在 `x` 右边。`x + 0 ~ x` 收掉左端。
+theorem ratLeRep_self_add_one (x : ratRep) :
+    ratLeRep x (ratAddRep x ratOneRep) :=
+  ratLeRep_congr_gen (ratAddRep x ratZeroRep) x
+    (ratAddRep x ratOneRep) (ratAddRep x ratOneRep)
+    (ratAdd_zero x)
+    (ratRel_refl (ratAddRep x ratOneRep))
+    (ratLeRep_add_left ratZeroRep ratOneRep x
+      (ratLtRep_le ratZeroRep ratOneRep ratLtRep_zero_one))
+
+-- `x < x + 1`：把 `0 < 1` 加在 `x` 右边，再交换右边。
+theorem ratLtRep_self_add_one (x : ratRep) :
+    ratLtRep x (ratAddRep x ratOneRep) :=
+  ratLtRep_congr_fst x (ratAddRep ratZeroRep x) (ratAddRep x ratOneRep)
+    (ratLtRep_congr_snd (ratAddRep ratZeroRep x) (ratAddRep ratOneRep x)
+      (ratAddRep x ratOneRep)
+      (ratLtRep_add_right ratZeroRep ratOneRep x ratLtRep_zero_one)
+      (ratAdd_comm ratOneRep x))
+    (ratRel_symm (ratAddRep ratZeroRep x) x (ratAdd_zero_left x))
+
+-- `0 < x + 1`：由 `0 ≤ x` 与 `x < x + 1` 夹出来。
+theorem ratLtRep_zero_add_one (x : ratRep) (hx : ratLeRep ratZeroRep x) :
+    ratLtRep ratZeroRep (ratAddRep x ratOneRep) :=
+  ratLtRep_of_le_lt ratZeroRep x (ratAddRep x ratOneRep) hx
+    (ratLtRep_self_add_one x)
+
+-- 单侧有界序列给出的界可以取成非负的：对第 0 项用全性分两支，
+-- 两支都把 `0` 送到 `B` 上面。
+theorem ratLeRep_zero_of_bound (x : Seq) (B : ratRep)
+    (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) :
+    ratLeRep ratZeroRep B :=
+  Or.elim
+    (fun (h0 : ratLeRep ratZeroRep (x Nat.zero)) =>
+      ratLeRep_trans ratZeroRep (x Nat.zero) B h0 (And.left (hB Nat.zero)))
+    (fun (hx0 : ratLeRep (x Nat.zero) ratZeroRep) =>
+      ratLeRep_trans ratZeroRep (ratNegRep (x Nat.zero)) B
+        (ratLeRep_congr_gen (ratNegRep ratZeroRep) ratZeroRep
+          (ratNegRep (x Nat.zero)) (ratNegRep (x Nat.zero))
+          (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep (x Nat.zero)))
+          (ratLeRep_neg_gen (x Nat.zero) ratZeroRep hx0))
+        (And.right (hB Nat.zero)))
+    (ratLeRep_total ratZeroRep (x Nat.zero))
+
+-- `0 ~ x·z`（当 `0 ~ z`）：先 `0·z ~ 0`，再沿第二个因子把 `0` 换成 `z`。
+theorem ratRel_zero_mul (x z : ratRep) (hz : ratRel ratZeroRep z) :
+    ratRel ratZeroRep (ratMulRep x z) :=
+  ratRel_trans_gen ratZeroRep (ratMulRep x ratZeroRep) (ratMulRep x z)
+    (ratRel_symm (ratMulRep x ratZeroRep) ratZeroRep (ratMul_zero_right x))
+    (ratRel_symm (ratMulRep x z) (ratMulRep x ratZeroRep)
+      (ratMulRep_wd_snd_gen x z ratZeroRep
+        (ratRel_symm ratZeroRep z hz)))
+
+-- 非负因子乘在右边：`a ≤ b` 与 `0 ≤ z` 给出 `a·z ≤ b·z`。
+-- 严格版是 `lib.RatMulOrder` 的 `ratLeRep_mul_pos_right`；这里把 `z ~ 0`
+-- 的一支补上：两边都是 `0·z ~ 0` 的同余，用自反性收口。
+theorem ratLeRep_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)
+    (hz : ratLeRep ratZeroRep z) :
+    ratLeRep (ratMulRep a z) (ratMulRep b z) :=
+  Or.elim
+    (fun (hz0 : ratRel ratZeroRep z) =>
+      ratLeRep_congr_gen ratZeroRep (ratMulRep a z) ratZeroRep
+        (ratMulRep b z)
+        (ratRel_zero_mul a z hz0) (ratRel_zero_mul b z hz0)
+        (ratLeRep_refl ratZeroRep))
+    (fun (hlt : ratLtRep ratZeroRep z) =>
+      ratLeRep_mul_pos_right a b z h hlt)
+    (ratLeRep_eq_or_lt ratZeroRep z hz)
+
+-- 非负因子乘在左边：交换两次乘积，交给上一条。
+theorem ratLeRep_mul_nonneg_left (a b z : ratRep) (h : ratLeRep a b)
+    (hz : ratLeRep ratZeroRep z) :
+    ratLeRep (ratMulRep z a) (ratMulRep z b) :=
+  ratLeRep_congr_gen (ratMulRep a z) (ratMulRep z a)
+    (ratMulRep b z) (ratMulRep z b)
+    (ratMul_comm a z) (ratMul_comm b z)
+    (ratLeRep_mul_nonneg_right a b z h hz)
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.1 乘积的绝对值界
+-- ─────────────────────────────────────────────────────────────
+
+-- `b ≤ 0` 给出 `0 ≤ -b`（`-0` 与 `0` 定义性相同，用自反性收左侧）。
+theorem ratLeRep_zero_neg_of_nonpos (b : ratRep) (h : ratLeRep b ratZeroRep) :
+    ratLeRep ratZeroRep (ratNegRep b) :=
+  ratLeRep_congr_gen (ratNegRep ratZeroRep) ratZeroRep
+    (ratNegRep b) (ratNegRep b)
+    (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep b))
+    (ratLeRep_neg_gen b ratZeroRep h)
+
+-- `a·b ~ (-a)·(-b)`：连翻两次负号。
+theorem ratMul_neg_neg_rel (a b : ratRep) :
+    ratRel (ratMulRep a b) (ratMulRep (ratNegRep a) (ratNegRep b)) :=
+  ratRel_trans_gen (ratMulRep a b)
+    (ratNegRep (ratNegRep (ratMulRep a b)))
+    (ratMulRep (ratNegRep a) (ratNegRep b))
+    (ratRel_symm (ratNegRep (ratNegRep (ratMulRep a b)))
+      (ratMulRep a b) (ratNegRep_invol (ratMulRep a b)))
+    (ratRel_trans_gen (ratNegRep (ratNegRep (ratMulRep a b)))
+      (ratNegRep (ratMulRep (ratNegRep a) b))
+      (ratMulRep (ratNegRep a) (ratNegRep b))
+      (ratNegRep_wd (ratNegRep (ratMulRep a b))
+        (ratMulRep (ratNegRep a) b)
+        (ratRel_symm (ratMulRep (ratNegRep a) b)
+          (ratNegRep (ratMulRep a b)) (ratMul_neg_left a b)))
+      (ratRel_symm (ratMulRep (ratNegRep a) (ratNegRep b))
+        (ratNegRep (ratMulRep (ratNegRep a) b))
+        (ratMul_neg (ratNegRep a) b)))
+
+-- `a` 被 `M` 从两侧压住、`b` 有绝对值见证 `db`，则 `a·b` 与 `-(a·b)`
+-- 都被 `M·db` 压住。按 `b` 的符号分两支；每一支里把积写成熟知的形状，
+-- 再用两次「非负因子保序」。
+theorem ratAbsRel_mul_bound (a b db M : ratRep)
+    (hM : ratLeRep ratZeroRep M)
+    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)
+    (hb : ratAbsRel b db) :
+    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧
+      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=
+  Or.elim
+    (fun (hp : ratLeRep ratZeroRep b ∧ ratRel db b) =>
+      And.intro
+        (ratLeRep_trans (ratMulRep a b) (ratMulRep M b) (ratMulRep M db)
+          (ratLeRep_mul_nonneg_right a M b ha1 (And.left hp))
+          (ratLeRep_mul_nonneg_left b db M
+            (ratLeRep_of_ratRel b db (ratRel_symm db b (And.right hp))) hM))
+        (ratLeRep_congr_gen (ratMulRep (ratNegRep a) b)
+          (ratNegRep (ratMulRep a b))
+          (ratMulRep M db) (ratMulRep M db)
+          (ratMul_neg_left a b) (ratRel_refl (ratMulRep M db))
+          (ratLeRep_trans (ratMulRep (ratNegRep a) b) (ratMulRep M b)
+            (ratMulRep M db)
+            (ratLeRep_mul_nonneg_right (ratNegRep a) M b ha2 (And.left hp))
+            (ratLeRep_mul_nonneg_left b db M
+              (ratLeRep_of_ratRel b db
+                (ratRel_symm db b (And.right hp))) hM))))
+    (fun (hp : ratLeRep b ratZeroRep ∧ ratRel db (ratNegRep b)) =>
+      And.intro
+        (ratLeRep_congr_gen (ratMulRep (ratNegRep a) (ratNegRep b))
+          (ratMulRep a b) (ratMulRep M db) (ratMulRep M db)
+          (ratRel_symm (ratMulRep a b)
+            (ratMulRep (ratNegRep a) (ratNegRep b))
+            (ratMul_neg_neg_rel a b))
+          (ratRel_refl (ratMulRep M db))
+          (ratLeRep_trans (ratMulRep (ratNegRep a) (ratNegRep b))
+            (ratMulRep M (ratNegRep b)) (ratMulRep M db)
+            (ratLeRep_mul_nonneg_right (ratNegRep a) M (ratNegRep b) ha2
+              (ratLeRep_zero_neg_of_nonpos b (And.left hp)))
+            (ratLeRep_mul_nonneg_left (ratNegRep b) db M
+              (ratLeRep_of_ratRel (ratNegRep b) db
+                (ratRel_symm db (ratNegRep b) (And.right hp))) hM)))
+        (ratLeRep_congr_gen (ratMulRep a (ratNegRep b))
+          (ratNegRep (ratMulRep a b)) (ratMulRep M db) (ratMulRep M db)
+          (ratMul_neg a b) (ratRel_refl (ratMulRep M db))
+          (ratLeRep_trans (ratMulRep a (ratNegRep b))
+            (ratMulRep M (ratNegRep b)) (ratMulRep M db)
+            (ratLeRep_mul_nonneg_right a M (ratNegRep b) ha1
+              (ratLeRep_zero_neg_of_nonpos b (And.left hp)))
+            (ratLeRep_mul_nonneg_left (ratNegRep b) db M
+              (ratLeRep_of_ratRel (ratNegRep b) db
+                (ratRel_symm db (ratNegRep b) (And.right hp))) hM))))
+    hb
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.2 乘积之差的分拆
+-- ─────────────────────────────────────────────────────────────
+
+-- `(x−x')·y ~ x·y − x'·y`：分配律后把 `(-x')·y` 认成 `-(x'·y)`。
+theorem ratMulSubRep_left (x x' y : ratRep) :
+    ratRel (ratMulRep (ratSubRep x x') y)
+      (ratSubRep (ratMulRep x y) (ratMulRep x' y)) :=
+  ratRel_trans_gen (ratMulRep (ratSubRep x x') y)
+    (ratAddRep (ratMulRep y x) (ratMulRep y (ratNegRep x')))
+    (ratSubRep (ratMulRep x y) (ratMulRep x' y))
+    (ratRel_trans_gen (ratMulRep (ratSubRep x x') y)
+      (ratMulRep y (ratSubRep x x'))
+      (ratAddRep (ratMulRep y x) (ratMulRep y (ratNegRep x')))
+      (ratMul_comm (ratSubRep x x') y)
+      (ratMul_add y x (ratNegRep x')))
+    (ratRel_trans_gen
+      (ratAddRep (ratMulRep y x) (ratMulRep y (ratNegRep x')))
+      (ratAddRep (ratMulRep x y) (ratMulRep (ratNegRep x') y))
+      (ratSubRep (ratMulRep x y) (ratMulRep x' y))
+      (ratRel_trans_gen
+        (ratAddRep (ratMulRep y x) (ratMulRep y (ratNegRep x')))
+        (ratAddRep (ratMulRep x y) (ratMulRep y (ratNegRep x')))
+        (ratAddRep (ratMulRep x y) (ratMulRep (ratNegRep x') y))
+        (ratAddRep_wd_gen (ratMulRep y x) (ratMulRep x y)
+          (ratMulRep y (ratNegRep x')) (ratMul_comm y x))
+        (ratAddRep_wd_snd_gen (ratMulRep x y)
+          (ratMulRep y (ratNegRep x')) (ratMulRep (ratNegRep x') y)
+          (ratMul_comm y (ratNegRep x'))))
+      (ratAddRep_wd_snd_gen (ratMulRep x y)
+        (ratMulRep (ratNegRep x') y) (ratNegRep (ratMulRep x' y))
+        (ratMul_neg_left x' y)))
+
+-- `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`。第一块用分配律的减法版，
+-- 第二块用上一条，最后用 `(u−v)+(v−w) ~ u−w` 把中间项消掉。
+theorem ratSubRep_mul_sub_rearrange (x y x' y' : ratRep) :
+    ratRel
+      (ratAddRep (ratMulRep x (ratSubRep y y'))
+        (ratMulRep (ratSubRep x x') y'))
+      (ratSubRep (ratMulRep x y) (ratMulRep x' y')) :=
+  ratRel_trans_gen
+    (ratAddRep (ratMulRep x (ratSubRep y y'))
+      (ratMulRep (ratSubRep x x') y'))
+    (ratAddRep (ratSubRep (ratMulRep x y) (ratMulRep x y'))
+      (ratMulRep (ratSubRep x x') y'))
+    (ratSubRep (ratMulRep x y) (ratMulRep x' y'))
+    (ratAddRep_wd_gen (ratMulRep x (ratSubRep y y'))
+      (ratSubRep (ratMulRep x y) (ratMulRep x y'))
+      (ratMulRep (ratSubRep x x') y')
+      (ratMul_sub x y y'))
+    (ratRel_trans_gen
+      (ratAddRep (ratSubRep (ratMulRep x y) (ratMulRep x y'))
+        (ratMulRep (ratSubRep x x') y'))
+      (ratAddRep (ratSubRep (ratMulRep x y) (ratMulRep x y'))
+        (ratSubRep (ratMulRep x y') (ratMulRep x' y')))
+      (ratSubRep (ratMulRep x y) (ratMulRep x' y'))
+      (ratAddRep_wd_snd_gen
+        (ratSubRep (ratMulRep x y) (ratMulRep x y'))
+        (ratMulRep (ratSubRep x x') y')
+        (ratSubRep (ratMulRep x y') (ratMulRep x' y'))
+        (ratMulSubRep_left x x' y'))
+      (ratSubRep_add (ratMulRep x y) (ratMulRep x y') (ratMulRep x' y')))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.3 正的商
+-- ─────────────────────────────────────────────────────────────
+
+-- `ratLtRep 0 n` 的第二分量就是「`0 ~ n` 不成立」。
+theorem ratLtRep_not_ratRel (a b : ratRep) (h : ratLtRep a b) :
+    ¬ ratRel a b :=
+  And.right h
+
+-- 反向的「不相等」：`a ≠ b` 给出 `b ≠ a`。
+theorem ratLtRep_not_ratRel_symm (a b : ratRep) (h : ratLtRep a b) :
+    ¬ ratRel b a :=
+  fun (hba : ratRel b a) =>
+    (ratLtRep_not_ratRel a b h) (ratRel_symm b a hba)
+
+-- `q` 若满足 `q·d ~ n` 且 `q ≤ 0`、`0 < d`、`0 < n`，就矛盾：
+-- 两边同乘 `d`（正）得 `q·d ≤ 0`，于是 `n ≤ 0`。
+theorem ratQuot_le_zero_absurd (n d q : ratRep) (hdpos : ratLtRep ratZeroRep d)
+    (hn : ratLtRep ratZeroRep n) (hq : ratRel (ratMulRep q d) n)
+    (hq0 : ratLeRep q ratZeroRep) : False :=
+  (ratLtRep_not_ratRel ratZeroRep n hn)
+    (ratLeRep_antisymm ratZeroRep n (And.left hn)
+      (ratLeRep_trans n (ratMulRep q d) ratZeroRep
+        (ratLeRep_of_ratRel n (ratMulRep q d)
+          (ratRel_symm (ratMulRep q d) n hq))
+        (ratLeRep_congr_gen (ratMulRep q d) (ratMulRep q d)
+          (ratMulRep ratZeroRep d) ratZeroRep
+          (ratRel_refl (ratMulRep q d)) (ratMul_zero_left d)
+          (ratLeRep_mul_pos_right q ratZeroRep d hq0 hdpos))))
+
+-- 两个正数的商为正：先由全性拿到 `0 ≤ q`；`q ≤ 0` 的一支交给上一条矛盾。
+theorem ratQuot_pos (n d : ratRep) (hdnz : ¬ ratRel d ratZeroRep)
+    (hn : ratLtRep ratZeroRep n) (hdpos : ratLtRep ratZeroRep d) :
+    ratLtRep ratZeroRep (ratQuot n d hdnz) :=
+  And.intro
+    (Or.elim
+      (fun (h0q : ratLeRep ratZeroRep (ratQuot n d hdnz)) => h0q)
+      (fun (hq0 : ratLeRep (ratQuot n d hdnz) ratZeroRep) =>
+        False.elim (ratQuot_le_zero_absurd n d (ratQuot n d hdnz) hdpos hn
+          (ratQuot_mul n d hdnz) hq0))
+      (ratLeRep_total ratZeroRep (ratQuot n d hdnz)))
+    (fun (h0q : ratRel ratZeroRep (ratQuot n d hdnz)) =>
+      (ratLtRep_not_ratRel ratZeroRep n hn)
+        (ratRel_trans_gen ratZeroRep (ratMulRep (ratQuot n d hdnz) d) n
+          (ratRel_trans_gen ratZeroRep (ratMulRep ratZeroRep d)
+            (ratMulRep (ratQuot n d hdnz) d)
+            (ratRel_symm (ratMulRep ratZeroRep d) ratZeroRep
+              (ratMul_zero_left d))
+            (ratMulRep_wd_gen ratZeroRep (ratQuot n d hdnz) d h0q))
+          (ratQuot_mul n d hdnz)))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.4 取 δ：`(M+M)·δ < ε`
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个 `M` 之和的严格正性来自 `0+0 < M+M`。
+theorem ratLtRep_zero_add_self (M : ratRep) (hMpos : ratLtRep ratZeroRep M) :
+    ratLtRep ratZeroRep (ratAddRep M M) :=
+  ratLtRep_congr_fst ratZeroRep (ratAddRep ratZeroRep ratZeroRep)
+    (ratAddRep M M)
+    (ratLtRep_add ratZeroRep M ratZeroRep M hMpos hMpos)
+    (ratRel_symm (ratAddRep ratZeroRep ratZeroRep) ratZeroRep
+      (ratAdd_zero_left ratZeroRep))
+
+-- `M·(δ+δ) ~ (M+M)·δ`。
+theorem ratMul_add_self_swap (M delta : ratRep) :
+    ratRel (ratMulRep M (ratAddRep delta delta))
+      (ratMulRep (ratAddRep M M) delta) :=
+  ratRel_trans_gen (ratMulRep M (ratAddRep delta delta))
+    (ratAddRep (ratMulRep M delta) (ratMulRep M delta))
+    (ratMulRep (ratAddRep M M) delta)
+    (ratMul_add M delta delta)
+    (ratRel_symm (ratMulRep (ratAddRep M M) delta)
+      (ratAddRep (ratMulRep M delta) (ratMulRep M delta))
+      (ratRel_trans_gen (ratMulRep (ratAddRep M M) delta)
+        (ratMulRep delta (ratAddRep M M))
+        (ratAddRep (ratMulRep M delta) (ratMulRep M delta))
+        (ratMul_comm (ratAddRep M M) delta)
+        (ratRel_trans_gen (ratMulRep delta (ratAddRep M M))
+          (ratAddRep (ratMulRep delta M) (ratMulRep delta M))
+          (ratAddRep (ratMulRep M delta) (ratMulRep M delta))
+          (ratMul_add delta M M)
+          (ratRel_trans_gen
+            (ratAddRep (ratMulRep delta M) (ratMulRep delta M))
+            (ratAddRep (ratMulRep M delta) (ratMulRep delta M))
+            (ratAddRep (ratMulRep M delta) (ratMulRep M delta))
+            (ratAddRep_wd_gen (ratMulRep delta M) (ratMulRep M delta)
+              (ratMulRep delta M) (ratMul_comm delta M))
+            (ratAddRep_wd_snd_gen (ratMulRep M delta)
+              (ratMulRep delta M) (ratMulRep M delta)
+              (ratMul_comm delta M))))))
+
+-- 主取 δ 引理：`0 < M`、`0 < ε` 时存在 `δ > 0` 使 `(M+M)·δ < ε`。
+-- 取 `δ = (ε/4)/(M+M)`：两边同乘 `M+M` 后是 `ε/4 < ε`。
+theorem exists_delta_double_mul_lt (M eps : ratRep)
+    (hMpos : ratLtRep ratZeroRep M) (heps : ratLtRep ratZeroRep eps) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=
+  Exists.intro
+    (ratQuot (ratHalf (ratHalf eps)) (ratAddRep M M)
+      (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+        (ratLtRep_zero_add_self M hMpos)))
+    (And.intro
+      (ratQuot_pos (ratHalf (ratHalf eps)) (ratAddRep M M)
+        (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+          (ratLtRep_zero_add_self M hMpos))
+        (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))
+        (ratLtRep_zero_add_self M hMpos))
+      (ratLtRep_congr_fst
+        (ratMulRep (ratAddRep M M)
+          (ratQuot (ratHalf (ratHalf eps)) (ratAddRep M M)
+            (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+              (ratLtRep_zero_add_self M hMpos))))
+        (ratHalf (ratHalf eps)) eps
+        (ratLtRep_trans (ratHalf (ratHalf eps)) (ratHalf eps) eps
+          (ratHalf_lt_self (ratHalf eps) (ratLtRep_half eps heps))
+          (ratHalf_lt_self eps heps))
+        (ratRel_trans_gen
+          (ratMulRep (ratAddRep M M)
+            (ratQuot (ratHalf (ratHalf eps)) (ratAddRep M M)
+              (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+                (ratLtRep_zero_add_self M hMpos))))
+          (ratMulRep
+            (ratQuot (ratHalf (ratHalf eps)) (ratAddRep M M)
+              (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+                (ratLtRep_zero_add_self M hMpos)))
+            (ratAddRep M M))
+          (ratHalf (ratHalf eps))
+          (ratMul_comm (ratAddRep M M)
+            (ratQuot (ratHalf (ratHalf eps)) (ratAddRep M M)
+              (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+                (ratLtRep_zero_add_self M hMpos))))
+          (ratQuot_mul (ratHalf (ratHalf eps)) (ratAddRep M M)
+            (ratLtRep_not_ratRel_symm ratZeroRep (ratAddRep M M)
+              (ratLtRep_zero_add_self M hMpos))))))
