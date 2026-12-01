@@ -1416,7 +1416,7 @@
             "tends-to"
           ],
           "quota": {
-            "exercises": 26
+            "exercises": 30
           },
           "units": [
             {
@@ -1448,6 +1448,12 @@
               "title": "单元189 极限的唯一性：取两次半",
               "title_en": "Unit 189 — Uniqueness of Limits: Halving Twice",
               "unit": 189
+            },
+            {
+              "file": "units/IV.2/unit190-real-seq.sokonanoda",
+              "title": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+              "title_en": "Unit 190 — A Lightweight Sequence Criterion: Function Limits Imply Sequence Limits",
+              "unit": 190
             }
           ]
         }

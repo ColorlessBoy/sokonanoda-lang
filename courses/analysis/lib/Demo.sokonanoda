@@ -52,6 +52,7 @@ import lib.RealPos
 import lib.RealHalf
 import lib.RealNegAdd
 import lib.RealLimBasic
+import lib.RealSeq
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -784,3 +785,17 @@ theorem demo_lib_realTendsToAt_good_value (f : Real → Real) (a L : Real)
 theorem demo_lib_realTendsToAt_unique (f : Real → Real) (a L M : Real)
     (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=
   realTendsToAt_unique f a L M ha hL hM
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：序列极限与轻量序列判据
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realSeqTendsTo_const (c : Real) (hc : Good c) :
+    RealSeqTendsTo (fun (n : Nat) => c) c :=
+  realSeqTendsTo_const c hc
+
+theorem demo_lib_realTendsToAt_imp_seqTendsTo (f : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (x : Nat → Real)
+    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
+    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
+  realTendsToAt_imp_seqTendsTo f a L h x hx hlim
