@@ -2315,7 +2315,7 @@
         {
           "heading": "它是什么",
           "kind": "paragraph",
-          "text": "`intRel p q` 展开是 `a+d = c+b`。两条这样的等式要接起来，必须先把中间项对齐。"
+          "text": "`intRel p q` 展开是 `a+d = c+b`。两条这样的等式要连起来，必须先把中间项对齐。"
         },
         {
           "heading": "三步",
