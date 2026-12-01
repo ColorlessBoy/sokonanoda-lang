@@ -1,0 +1,340 @@
+-- 课程库：Real 层乘法代数（M7-A2/A3 的引擎）
+--
+-- M7-A2 与 M7-A3 都要在 ℝ 层做乘法：A2 的「唯一性要实数取半」用到乘法与
+-- 加法、单位元、取负的相容律，A3 的积法则（导数的乘法）要分配律。这些律在
+-- 代表元层都不是定义性相等，要在 `mulSeq` / `addSeq` 上用 ℚ 的代数律逐点
+-- 证出来，再沿 `Quot` 收口。本模块一次收齐：
+--
+--   · `mulRel_comm` —— 交换律（输出不变）；
+--   · `mulRel_one_right` / `mulRel_one_left` —— 单位元 `realOne`（只在 Good 上）；
+--   · `mulRel_add_left` / `mulRel_add_right` —— 分配律（左 / 右因子固定）；
+--   · `mulRel_neg_left` —— 取负搬进乘法（`(-a)·b = -(a·b)`）。
+--
+-- 证明走「代表元层 + 逐次 `Quot.ind`」的既定范式：`mulRel (mk x) (mk y) c`
+-- 按 `lib.RealMulRel` 的 `mulRel_mk` ι 归约直接给出 `Cauchy x`、`Cauchy y` 与
+-- `c = mk (x·y)`（`mulRel_mk` 是按定义相等的命题写成的 `Iff.intro` 恒等，所以
+-- 这里可以直接用 `And.left` 投影，不必绕 `Iff.mp`）。分配律的 ℚ 层引擎是
+-- `lib.DerivAlgebra` 的 `ratMul_add`（先交换成「因子在右」的形状），负因子的
+-- ℚ 层引擎是 `lib.RatMulSign` 的 `ratMul_neg_left`。
+--
+-- 边界：不新增公理、不碰 kernel/front；不做结合律、不做符号律，也不构造全函数
+-- 乘法（那是 `lib.RealTotal` 的局部全化，需要 `Good` 前提）。本模块只做
+-- 「关系在原输出上保持不变」的代数律。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealEq
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealGoodBasic
+import lib.RealComplete
+import lib.Bounded
+import lib.RatSub
+import lib.RatRing
+import lib.RatMulSign
+import lib.Limit
+import lib.DerivAlgebra
+
+-- ─────────────────────────────────────────────────────────────
+-- 辅助：代表元层的乘法律（本模块内部用）
+-- ─────────────────────────────────────────────────────────────
+
+-- 序列版的交换律：两个 `Cauchy` 由 `cauchy_mul` 给出，第三分量取 `N := 0`，
+-- 逐点用 `lib.RatRing` 的 `ratMul_comm` 加 73.4 的桥 `close_of_ratRel`。
+
+theorem realRel_mul_comm (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    realRel (mulSeq x y) (mulSeq y x) :=
+  And.intro
+    (cauchy_mul x y hx hy)
+    (And.intro
+      (cauchy_mul y x hy hx)
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq x y n) (mulSeq y x n)
+              (ratMul_comm (x n) (y n)) eps heps)))
+
+-- 序列版的右单位元：逐点 `ratMul_one_right`。`realOne` 的代表元就是
+-- `constSeq ratOneRep`，所以第三分量直接对得上。
+
+theorem realRel_mul_one (x : Seq) (hx : Cauchy x) :
+    realRel (mulSeq x (constSeq ratOneRep)) x :=
+  And.intro
+    (cauchy_mul x (constSeq ratOneRep) hx (cauchy_const ratOneRep))
+    (And.intro hx
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq x (constSeq ratOneRep) n) (x n)
+              (ratMul_one_right (x n)) eps heps)))
+
+-- ℚ 层的分配律（因子在**右**）：先交换成「因子在右」的 `ratMul_add` 形状，
+-- 再把两个因子各自的交换律沿加法的同余搬回来。这就是 `lib.IntegralFTC` 的
+-- `ratMul_add_left` 的本地版本（不 import 整个积分模块，省一层闭包）。
+
+theorem ratMul_add_left_gen (x y z : ratRep) :
+    ratRel (ratMulRep (ratAddRep x y) z)
+      (ratAddRep (ratMulRep x z) (ratMulRep y z)) :=
+  ratRel_trans_gen
+    (ratMulRep (ratAddRep x y) z)
+    (ratMulRep z (ratAddRep x y))
+    (ratAddRep (ratMulRep x z) (ratMulRep y z))
+    (ratMul_comm (ratAddRep x y) z)
+    (ratRel_trans_gen
+      (ratMulRep z (ratAddRep x y))
+      (ratAddRep (ratMulRep z x) (ratMulRep z y))
+      (ratAddRep (ratMulRep x z) (ratMulRep y z))
+      (ratMul_add z x y)
+      (ratRel_trans_gen
+        (ratAddRep (ratMulRep z x) (ratMulRep z y))
+        (ratAddRep (ratMulRep x z) (ratMulRep z y))
+        (ratAddRep (ratMulRep x z) (ratMulRep y z))
+        (ratAddRep_wd_gen (ratMulRep z x) (ratMulRep x z) (ratMulRep z y)
+          (ratMul_comm z x))
+        (ratAddRep_wd_snd_gen (ratMulRep x z) (ratMulRep z y) (ratMulRep y z)
+          (ratMul_comm z y))))
+
+-- 序列版的分配律：`(x + y)·z ~ x·z + y·z`。两个 `Cauchy` 分别由 `cauchy_mul`
+-- 与 `cauchy_add` 给出，第三分量逐点用上面的 ℚ 层引理。
+
+theorem realRel_mul_add (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : Cauchy z) :
+    realRel (mulSeq (addSeq x y) z) (addSeq (mulSeq x z) (mulSeq y z)) :=
+  And.intro
+    (cauchy_mul (addSeq x y) z (cauchy_add x y hx hy) hz)
+    (And.intro
+      (cauchy_add (mulSeq x z) (mulSeq y z)
+        (cauchy_mul x z hx hz) (cauchy_mul y z hy hz))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq (addSeq x y) z n)
+              (addSeq (mulSeq x z) (mulSeq y z) n)
+              (ratMul_add_left_gen (x n) (y n) (z n)) eps heps)))
+
+-- 序列版的「负因子乘在左边」：`(-x)·y ~ -(x·y)`，逐点用
+-- `lib.RatMulSign` 的 `ratMul_neg_left`。
+
+theorem realRel_mul_neg (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    realRel (mulSeq (negSeq x) y) (negSeq (mulSeq x y)) :=
+  And.intro
+    (cauchy_mul (negSeq x) y (cauchy_neg x hx) hy)
+    (And.intro
+      (cauchy_neg (mulSeq x y) (cauchy_mul x y hx hy))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq (negSeq x) y n) (negSeq (mulSeq x y) n)
+              (ratMul_neg_left (x n) (y n)) eps heps)))
+
+-- 代表元层的分配律：`mk (x·z) + mk (y·z) = mk ((x+y)·z)`。第三分量是
+-- `realRel_mul_add` 经 `Real.sound` 的反向（`addRelRep` 要的是
+-- `c = mk (addSeq …)`）。
+
+theorem addRel_mul_mk (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : Cauchy z) :
+    addRel (Real.mk (mulSeq x z)) (Real.mk (mulSeq y z))
+      (Real.mk (mulSeq (addSeq x y) z)) :=
+  And.intro
+    (cauchy_mul x z hx hz)
+    (And.intro
+      (cauchy_mul y z hy hz)
+      (Real.sound (mulSeq (addSeq x y) z)
+        (addSeq (mulSeq x z) (mulSeq y z))
+        (realRel_mul_add x y z hx hy hz)))
+
+-- 代表元层的取负律：`-(mk x)·mk y = -(mk (x·y))`。先把输出换到
+-- `mk (negSeq (mulSeq x y))`（`Real.sound` + `realRel_mul_neg`），再用
+-- `Real.neg_mk` 把左边与输出都换成 `Real.neg` 的形状。
+
+theorem mulRel_neg_mk (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    mulRel (Real.neg (Real.mk x)) (Real.mk y)
+      (Real.neg (Real.mk (mulSeq x y))) :=
+  @Eq.subst.{1} Real
+    (fun (u : Real) => mulRel u (Real.mk y) (Real.neg (Real.mk (mulSeq x y))))
+    (Real.mk (negSeq x)) (Real.neg (Real.mk x))
+    (Eq.symm (Real.neg_mk x))
+    (@Eq.subst.{1} Real
+      (fun (u : Real) => mulRel (Real.mk (negSeq x)) (Real.mk y) u)
+      (Real.mk (negSeq (mulSeq x y))) (Real.neg (Real.mk (mulSeq x y)))
+      (Eq.symm (Real.neg_mk (mulSeq x y)))
+      (@Eq.subst.{1} Real
+        (fun (u : Real) => mulRel (Real.mk (negSeq x)) (Real.mk y) u)
+        (Real.mk (mulSeq (negSeq x) y)) (Real.mk (negSeq (mulSeq x y)))
+        (Real.sound (mulSeq (negSeq x) y) (negSeq (mulSeq x y))
+          (realRel_mul_neg x y hx hy))
+        (mulRel_intro (negSeq x) y (cauchy_neg x hx) hy)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2/A3.1 交换律
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `a`、`b` 各做一次 `Quot.ind`。进入 `mk x`、`mk y` 后，`h` 按 ι 归约给出
+-- `Cauchy x`、`Cauchy y` 与 `c = mk (x·y)`。目标 `mulRel (mk y)(mk x) c` 的
+-- 见证是 `mk (y·x)`，它先经 `realRel_mul_comm` 换成 `mk (x·y)`，再沿
+-- `c = mk (x·y)` 换到 `c`。
+
+theorem mulRel_comm (a b c : Real) (h : mulRel a b c) : mulRel b a c :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) => ∀ (b c : Real), mulRel a b c → mulRel b a c)
+    (fun (x : Seq) =>
+      fun (b c : Real) (hxbc : mulRel (Real.mk x) b c) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) =>
+            ∀ (c : Real), mulRel (Real.mk x) b c → mulRel b (Real.mk x) c)
+          (fun (y : Seq) =>
+            fun (c : Real) (hxy : mulRel (Real.mk x) (Real.mk y) c) =>
+              @Eq.subst.{1} Real
+                (fun (u : Real) => mulRel (Real.mk y) (Real.mk x) u)
+                (Real.mk (mulSeq x y)) c
+                (Eq.symm (And.right (And.right hxy)))
+                (@Eq.subst.{1} Real
+                  (fun (u : Real) => mulRel (Real.mk y) (Real.mk x) u)
+                  (Real.mk (mulSeq y x)) (Real.mk (mulSeq x y))
+                  (Real.sound (mulSeq y x) (mulSeq x y)
+                    (realRel_mul_comm y x
+                      (And.left (And.right hxy)) (And.left hxy)))
+                  (mulRel_intro y x
+                    (And.left (And.right hxy)) (And.left hxy))))
+          b c hxbc)
+    a b c h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2/A3.2 单位元
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证取 `a` 自己：`Good` 拆出 `a = mk x`，`mulRel (mk x) realOne (mk x)` 的
+-- 第三分量是 `mk (x·1) = mk x`（`realRel_mul_one` 经 `Real.sound` 的反向），
+-- 最后沿 `a = mk x` 把两个 `a` 一起换掉（`Eq.subst` 的 motive 同时含两处）。
+
+theorem mulRel_one_right (a : Real) (ha : Good a) : mulRel a realOne a :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      @Eq.subst.{1} Real (fun (u : Real) => mulRel u realOne u)
+        (Real.mk x) a (Eq.symm (And.right hx))
+        (@Eq.subst.{1} Real
+          (fun (u : Real) => mulRel (Real.mk x) realOne u)
+          (Real.mk (mulSeq x (constSeq ratOneRep))) (Real.mk x)
+          (Real.sound (mulSeq x (constSeq ratOneRep)) x
+            (realRel_mul_one x (And.left hx)))
+          (mulRel_intro x (constSeq ratOneRep) (And.left hx)
+            (cauchy_const ratOneRep))))
+
+-- 左单位元：交换律的直接推论。
+
+theorem mulRel_one_left (a : Real) (ha : Good a) : mulRel realOne a a :=
+  mulRel_comm a realOne a (mulRel_one_right a ha)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2/A3.3 分配律（左因子固定）
+-- ─────────────────────────────────────────────────────────────
+
+-- 目标 `addRel ac bc sc`。对 `a`、`b`、`c` 各做一次 `Quot.ind`，把 `hs`、`hac`、
+-- `hbc` 按 ι 归约拆成代表元等式，`hsc` 再沿 `s = mk (x+y)` 搬成 `mk` 形状。
+-- 于是 `ac = mk (x·z)`、`bc = mk (y·z)`、`sc = mk ((x+y)·z)`，三处都用
+-- `Eq.subst` 换成 `mk` 形状后，代表元层的 `addRel_mul_mk` 直接收口。
+
+theorem mulRel_add_left (a b c s ac bc sc : Real)
+    (hs : addRel a b s) (hac : mulRel a c ac) (hbc : mulRel b c bc)
+    (hsc : mulRel s c sc) : addRel ac bc sc :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) => ∀ (b c s ac bc sc : Real),
+      addRel a b s → mulRel a c ac → mulRel b c bc → mulRel s c sc →
+        addRel ac bc sc)
+    (fun (x : Seq) =>
+      fun (b c s ac bc sc : Real)
+          (hs : addRel (Real.mk x) b s)
+          (hac : mulRel (Real.mk x) c ac)
+          (hbc : mulRel b c bc)
+          (hsc : mulRel s c sc) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) => ∀ (c s ac bc sc : Real),
+            addRel (Real.mk x) b s → mulRel (Real.mk x) c ac →
+              mulRel b c bc → mulRel s c sc → addRel ac bc sc)
+          (fun (y : Seq) =>
+            fun (c s ac bc sc : Real)
+                (hs : addRel (Real.mk x) (Real.mk y) s)
+                (hac : mulRel (Real.mk x) c ac)
+                (hbc : mulRel (Real.mk y) c bc)
+                (hsc : mulRel s c sc) =>
+              @Quot.ind.{1} Seq realRel
+                (fun (c : Real) => ∀ (s ac bc sc : Real),
+                  addRel (Real.mk x) (Real.mk y) s → mulRel (Real.mk x) c ac →
+                    mulRel (Real.mk y) c bc → mulRel s c sc → addRel ac bc sc)
+                (fun (z : Seq) =>
+                  fun (s ac bc sc : Real)
+                      (hs : addRel (Real.mk x) (Real.mk y) s)
+                      (hac : mulRel (Real.mk x) (Real.mk z) ac)
+                      (hbc : mulRel (Real.mk y) (Real.mk z) bc)
+                      (hsc : mulRel s (Real.mk z) sc) =>
+                    @Eq.subst.{1} Real
+                      (fun (u : Real) => addRel ac bc u)
+                      (Real.mk (mulSeq (addSeq x y) z)) sc
+                      (Eq.symm
+                        (And.right (And.right
+                          (@Eq.subst.{1} Real
+                            (fun (u : Real) => mulRel u (Real.mk z) sc)
+                            s (Real.mk (addSeq x y))
+                            (And.right (And.right hs)) hsc))))
+                      (@Eq.subst.{1} Real
+                        (fun (u : Real) =>
+                          addRel ac u (Real.mk (mulSeq (addSeq x y) z)))
+                        (Real.mk (mulSeq y z)) bc
+                        (Eq.symm (And.right (And.right hbc)))
+                        (@Eq.subst.{1} Real
+                          (fun (u : Real) =>
+                            addRel u (Real.mk (mulSeq y z))
+                              (Real.mk (mulSeq (addSeq x y) z)))
+                          (Real.mk (mulSeq x z)) ac
+                          (Eq.symm (And.right (And.right hac)))
+                          (addRel_mul_mk x y z
+                            (And.left hs) (And.left (And.right hs))
+                            (And.left (And.right hac))))))
+                c s ac bc sc hs hac hbc hsc)
+          b c s ac bc sc hs hac hbc hsc)
+    a b c s ac bc sc hs hac hbc hsc
+
+-- 分配律（右因子固定）：先把三个乘法用 `mulRel_comm` 翻成左因子固定的形状，
+-- 再交给 `mulRel_add_left`。
+
+theorem mulRel_add_right (a b c s ca cb cs : Real)
+    (hs : addRel a b s) (hca : mulRel c a ca) (hcb : mulRel c b cb)
+    (hcs : mulRel c s cs) : addRel ca cb cs :=
+  mulRel_add_left a b c s ca cb cs hs
+    (mulRel_comm c a ca hca)
+    (mulRel_comm c b cb hcb)
+    (mulRel_comm c s cs hcs)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2/A3.4 取负搬进乘法
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `a`、`b` 各做一次 `Quot.ind`；`h` 给出 `c = mk (x·y)`。目标
+-- `mulRel (-mk x) (mk y) (-c)` 先交给代表元层的 `mulRel_neg_mk`，输出是
+-- `-(mk (x·y))`；最后沿 `c = mk (x·y)` 用 `congrArg` 把 `-c` 换回来。
+
+theorem mulRel_neg_left (a b c : Real) (h : mulRel a b c) :
+    mulRel (Real.neg a) b (Real.neg c) :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) =>
+      ∀ (b c : Real), mulRel a b c → mulRel (Real.neg a) b (Real.neg c))
+    (fun (x : Seq) =>
+      fun (b c : Real) (hxbc : mulRel (Real.mk x) b c) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) => ∀ (c : Real),
+            mulRel (Real.mk x) b c → mulRel (Real.neg (Real.mk x)) b (Real.neg c))
+          (fun (y : Seq) =>
+            fun (c : Real) (hxy : mulRel (Real.mk x) (Real.mk y) c) =>
+              @Eq.subst.{1} Real
+                (fun (u : Real) => mulRel (Real.neg (Real.mk x)) (Real.mk y) u)
+                (Real.neg (Real.mk (mulSeq x y))) (Real.neg c)
+                (Eq.symm
+                  (@congrArg.{1} Real Real c (Real.mk (mulSeq x y))
+                    (fun (z : Real) => Real.neg z)
+                    (And.right (And.right hxy))))
+                (mulRel_neg_mk x y (And.left hxy) (And.left (And.right hxy))))
+          b c hxbc)
+    a b c h
