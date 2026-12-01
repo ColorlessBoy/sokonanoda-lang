@@ -1,0 +1,1064 @@
+-- 课程库：ℝ 序列极限的保序与「取半走到任意小」（M7-B1 的引擎）
+--
+-- M7-B1 的上确界走「有理端点二分」：每一步把区间取半，端点构成有理 Cauchy
+-- 序列，由代表元层的 Cauchy 完备性（`lib.LimitClassComplete`）取极限。要用
+-- 到两样东西，本模块交付：
+--
+--   · **取半走到任意小**：`d(n+1) ~ d(n)/2` ⇒ 对任何正 ε 都有 n 使
+--     `d(n) < ε`。证明只用阿基米德性质（`lib/RatArch`）：取 n 使
+--     `d(0) < n·ε`，再证 `(n+1)·d(n) ≤ d(0)`；两条夹出 `d(n) < ε`。
+--   · **极限保序**：序列的每一项 ≤ 常数 ⇒ 极限 ≤ 常数；常数 ≤ 每一项 ⇒
+--     常数 ≤ 极限。两条都只需 `TendsTo` 的 ε 定义与代表元层的减法界。
+--
+-- 边界：只做 M7-B1 需要的两件；不建 ℝ 值序列的完备性、不建子序列 /
+-- Bolzano–Weierstrass。不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatHalf
+import lib.RatRing
+import lib.RatSub
+import lib.RatGroup
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatCancel
+import lib.RatDivExist
+import lib.RatArch
+import lib.IntegralCatPart
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealComplete
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealMulBound
+import lib.RealMulAlg
+import lib.RealLt
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、代表元层的减法与序
+-- ─────────────────────────────────────────────────────────────
+
+-- `(b + e) − b ~ e`：加法交换后与 `b + (−b) ~ 0` 结合。
+theorem ratSubRep_add_self_gen (b e : ratRep) :
+    ratRel (ratSubRep (ratAddRep b e) b) e :=
+  ratRel_trans_gen (ratSubRep (ratAddRep b e) b)
+    (ratAddRep (ratAddRep b e) (ratNegRep b))
+    e
+    (ratRel_refl (ratSubRep (ratAddRep b e) b))
+    (ratRel_trans_gen (ratAddRep (ratAddRep b e) (ratNegRep b))
+      (ratAddRep (ratAddRep e b) (ratNegRep b))
+      e
+      (ratAddRep_wd_gen (ratAddRep b e) (ratAddRep e b) (ratNegRep b)
+        (ratAdd_comm b e))
+      (ratRel_trans_gen (ratAddRep (ratAddRep e b) (ratNegRep b))
+        (ratAddRep e (ratAddRep b (ratNegRep b)))
+        e
+        (ratAdd_assoc e b (ratNegRep b))
+        (ratRel_trans_gen (ratAddRep e (ratAddRep b (ratNegRep b)))
+          (ratAddRep e ratZeroRep)
+          e
+          (ratAddRep_wd_snd_gen e (ratAddRep b (ratNegRep b)) ratZeroRep
+            (ratAdd_neg_gen b))
+          (ratRel_trans_gen (ratAddRep e ratZeroRep) e e
+            (ratAdd_zero e)
+            (ratRel_refl e)))))
+
+-- `a ≤ b ⇒ 0 ≤ b − a`。把 `0` 认成 `(−a) + a`，左加 `−a` 保持序，
+-- 再把 `(−a) + b` 交换成 `b − a`。
+theorem ratLeRep_zero_sub (a b : ratRep) (h : ratLeRep a b) :
+    ratLeRep ratZeroRep (ratSubRep b a) :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratNegRep a) a) ratZeroRep
+    (ratAddRep (ratNegRep a) b) (ratSubRep b a)
+    (ratRel_trans_gen (ratAddRep (ratNegRep a) a)
+      (ratAddRep a (ratNegRep a)) ratZeroRep
+      (ratAdd_comm (ratNegRep a) a)
+      (ratAdd_neg_gen a))
+    (ratRel_symm (ratAddRep b (ratNegRep a)) (ratAddRep (ratNegRep a) b)
+      (ratAdd_comm b (ratNegRep a)))
+    (ratLeRep_add_left a b (ratNegRep a) h)
+
+-- `a ≤ b ⇒ a − b ≤ 0`。
+theorem ratLeRep_sub_zero (a b : ratRep) (h : ratLeRep a b) :
+    ratLeRep (ratSubRep a b) ratZeroRep :=
+  ratLeRep_trans (ratSubRep a b) (ratAddRep a (ratNegRep b)) ratZeroRep
+    (ratLeRep_of_ratRel (ratSubRep a b) (ratAddRep a (ratNegRep b))
+      (ratRel_refl (ratSubRep a b)))
+    (ratLeRep_trans (ratAddRep a (ratNegRep b))
+      (ratAddRep b (ratNegRep b)) ratZeroRep
+      (ratLeRep_add_right a b (ratNegRep b) h)
+      (ratLeRep_of_ratRel (ratAddRep b (ratNegRep b)) ratZeroRep
+        (ratAdd_neg_gen b)))
+
+-- `a − b ≤ e`、`0 ≤ f` ⇒ `a − (b + e) ≤ f`。
+theorem ratLeRep_sub_add_eps (a b e f : ratRep)
+    (h : ratLeRep (ratSubRep a b) e) (hf : ratLeRep ratZeroRep f) :
+    ratLeRep (ratSubRep a (ratAddRep b e)) f :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratSubRep a b) (ratNegRep e))
+    (ratSubRep a (ratAddRep b e))
+    f f
+    (ratRel_symm (ratSubRep a (ratAddRep b e))
+      (ratAddRep (ratSubRep a b) (ratNegRep e))
+      (ratRel_trans_gen
+        (ratSubRep a (ratAddRep b e))
+        (ratAddRep a (ratAddRep (ratNegRep b) (ratNegRep e)))
+        (ratAddRep (ratSubRep a b) (ratNegRep e))
+        (ratAddRep_wd_snd_gen a (ratNegRep (ratAddRep b e))
+          (ratAddRep (ratNegRep b) (ratNegRep e)) (ratNegRep_add b e))
+        (ratRel_symm
+          (ratAddRep (ratAddRep a (ratNegRep b)) (ratNegRep e))
+          (ratAddRep a (ratAddRep (ratNegRep b) (ratNegRep e)))
+          (ratAdd_assoc a (ratNegRep b) (ratNegRep e)))))
+    (ratRel_refl f)
+    (ratLeRep_trans (ratAddRep (ratSubRep a b) (ratNegRep e)) ratZeroRep f
+      (ratLeRep_trans (ratAddRep (ratSubRep a b) (ratNegRep e))
+        (ratAddRep e (ratNegRep e)) ratZeroRep
+        (ratLeRep_add_right (ratSubRep a b) e (ratNegRep e) h)
+        (ratLeRep_of_ratRel (ratAddRep e (ratNegRep e)) ratZeroRep
+          (ratAdd_neg_gen e)))
+      hf)
+
+-- `a − (b + e) ≤ f`、`0 ≤ e` ⇒ `a − b ≤ f + e`。
+theorem ratLeRep_sub_rem_eps (a b e f : ratRep)
+    (h : ratLeRep (ratSubRep a (ratAddRep b e)) f)
+    (he : ratLeRep ratZeroRep e) :
+    ratLeRep (ratSubRep a b) (ratAddRep f e) :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratSubRep a (ratAddRep b e)) e)
+    (ratSubRep a b)
+    (ratAddRep f e) (ratAddRep f e)
+    (ratRel_symm (ratSubRep a b)
+      (ratAddRep (ratSubRep a (ratAddRep b e)) e)
+      (ratRel_trans_gen (ratSubRep a b)
+        (ratAddRep (ratSubRep a (ratAddRep b e)) (ratSubRep (ratAddRep b e) b))
+        (ratAddRep (ratSubRep a (ratAddRep b e)) e)
+        (ratRel_symm
+          (ratAddRep (ratSubRep a (ratAddRep b e))
+            (ratSubRep (ratAddRep b e) b))
+          (ratSubRep a b)
+          (ratSubRep_add a (ratAddRep b e) b))
+        (ratAddRep_wd_snd_gen (ratSubRep a (ratAddRep b e))
+          (ratSubRep (ratAddRep b e) b) e
+          (ratSubRep_add_self_gen b e))))
+    (ratRel_refl (ratAddRep f e))
+    (ratLeRep_add_right (ratSubRep a (ratAddRep b e)) f e h)
+
+-- `x ≤ x + y`（当 `0 ≤ y`）。
+theorem ratLeRep_self_add_nonneg (x y : ratRep) (hy : ratLeRep ratZeroRep y) :
+    ratLeRep x (ratAddRep x y) :=
+  ratLeRep_trans x (ratAddRep x ratZeroRep) (ratAddRep x y)
+    (ratLeRep_of_ratRel x (ratAddRep x ratZeroRep)
+      (ratRel_symm (ratAddRep x ratZeroRep) x (ratAdd_zero x)))
+    (ratLeRep_add_left ratZeroRep y x hy)
+
+-- `0 < ε/4`（`ε > 0`）。
+theorem ratLtRep_half2 (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
+    ratLtRep ratZeroRep (ratHalf (ratHalf eps)) :=
+  ratLtRep_half (ratHalf eps) (ratLtRep_half eps h)
+
+-- `ε/4 ≤ ε/2`（`ε > 0`）：`ε/4 ≤ ε/4 + ε/4 ~ ε/2`。
+theorem ratLeRep_half2_half (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
+    ratLeRep (ratHalf (ratHalf eps)) (ratHalf eps) :=
+  ratLeRep_congr_gen
+    (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps))
+    (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps)))
+    (ratHalf eps)
+    (ratRel_refl (ratHalf (ratHalf eps)))
+    (ratHalf_add_self (ratHalf eps))
+    (ratLeRep_self_add_nonneg (ratHalf (ratHalf eps))
+      (ratHalf (ratHalf eps))
+      (ratLtRep_le ratZeroRep (ratHalf (ratHalf eps))
+        (ratLtRep_half2 eps h)))
+
+-- `ε/2 + ε/4 ≤ ε`（`ε > 0`）。
+theorem ratLeRep_half_half2 (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
+    ratLeRep (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))) eps :=
+  ratLeRep_trans
+    (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+    (ratAddRep (ratHalf eps) (ratHalf eps))
+    eps
+    (ratLeRep_add (ratHalf eps) (ratHalf eps)
+      (ratHalf (ratHalf eps)) (ratHalf eps)
+      (ratLeRep_of_ratRel (ratHalf eps) (ratHalf eps)
+        (ratRel_refl (ratHalf eps)))
+      (ratLeRep_half2_half eps h))
+    (ratLeRep_of_ratRel (ratAddRep (ratHalf eps) (ratHalf eps)) eps
+      (ratHalf_add_self eps))
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、乘法的同余与分配律（本模块自用的薄包装）
+-- ─────────────────────────────────────────────────────────────
+
+-- 左因子换形：先交换成「右因子换形」再交换回来。
+theorem ratMulRep_wd_left_gen (x x' z : ratRep) (h : ratRel x x') :
+    ratRel (ratMulRep x z) (ratMulRep x' z) :=
+  ratRel_trans_gen (ratMulRep x z) (ratMulRep z x) (ratMulRep x' z)
+    (ratMul_comm x z)
+    (ratRel_trans_gen (ratMulRep z x) (ratMulRep z x') (ratMulRep x' z)
+      (ratMulRep_wd_snd_gen z x x' h)
+      (ratMul_comm z x'))
+
+-- 两个因子同时换形。
+theorem ratMulRep_congr_gen (x x' y y' : ratRep)
+    (hx : ratRel x x') (hy : ratRel y y') :
+    ratRel (ratMulRep x y) (ratMulRep x' y') :=
+  ratRel_trans_gen (ratMulRep x y) (ratMulRep x y') (ratMulRep x' y')
+    (ratMulRep_wd_snd_gen x y y' hy)
+    (ratMulRep_wd_left_gen x x' y' hx)
+
+-- 右分配律：`x·(y+z) ~ x·y + x·z`。交换成左分配律，再把两个因子换回。
+theorem ratMul_distrib_right (x y z : ratRep) :
+    ratRel (ratMulRep x (ratAddRep y z))
+      (ratAddRep (ratMulRep x y) (ratMulRep x z)) :=
+  ratRel_trans_gen (ratMulRep x (ratAddRep y z))
+    (ratMulRep (ratAddRep y z) x)
+    (ratAddRep (ratMulRep x y) (ratMulRep x z))
+    (ratMul_comm x (ratAddRep y z))
+    (ratRel_trans_gen (ratMulRep (ratAddRep y z) x)
+      (ratAddRep (ratMulRep y x) (ratMulRep z x))
+      (ratAddRep (ratMulRep x y) (ratMulRep x z))
+      (ratMul_add_left_gen y z x)
+      (ratRel_trans_gen (ratAddRep (ratMulRep y x) (ratMulRep z x))
+        (ratAddRep (ratMulRep x y) (ratMulRep z x))
+        (ratAddRep (ratMulRep x y) (ratMulRep x z))
+        (ratAddRep_wd_gen (ratMulRep y x) (ratMulRep x y)
+          (ratMulRep z x) (ratMul_comm y x))
+        (ratAddRep_wd_snd_gen (ratMulRep x y) (ratMulRep z x)
+          (ratMulRep x z) (ratMul_comm z x))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、自然数在有理数里的像
+-- ─────────────────────────────────────────────────────────────
+
+-- `a ≤ b`（ℕ）⇒ `natToRat a ≤ natToRat b`（ℚ）。把 `natToRat` 展开成
+-- `qrep a 0 0`，比较律交给 `ratLeRep_lit`，再把两个零项消掉。
+theorem natToRat_le (a b : Nat) (h : LeNat a b) :
+    ratLeRep (natToRat a) (natToRat b) :=
+  Iff.mpr (ratLeRep_lit a Nat.zero Nat.zero b Nat.zero Nat.zero)
+    (leNat_congr
+      (Nat.add (myMul a (Nat.succ Nat.zero))
+        (myMul Nat.zero (Nat.succ Nat.zero)))
+      (Nat.add (myMul b (Nat.succ Nat.zero))
+        (myMul Nat.zero (Nat.succ Nat.zero)))
+      a b
+      (add_zero a) (add_zero b)
+      h)
+
+-- `1 ≤ n+1`。
+theorem leNat_one_succ (n : Nat) : LeNat (Nat.succ Nat.zero) (Nat.succ n) :=
+  Nat.rec
+      (fun (k : Nat) => LeNat (Nat.succ Nat.zero) (Nat.succ k))
+      (le_refl (Nat.succ Nat.zero))
+      (fun (k : Nat) (ih : LeNat (Nat.succ Nat.zero) (Nat.succ k)) =>
+        le_succ (Nat.succ Nat.zero) (Nat.succ k) ih)
+    n
+
+-- `0 < natToRat (n+1)`：`natToRat 1 ≤ natToRat (n+1)`，而 `0 < 1`。
+theorem natToRat_pos_succ (n : Nat) : ratLtRep ratZeroRep (natToRat (Nat.succ n)) :=
+  ratLtRep_of_lt_le ratZeroRep ratOneRep (natToRat (Nat.succ n))
+    ratLtRep_zero_one
+    (natToRat_le (Nat.succ Nat.zero) (Nat.succ n) (leNat_one_succ n))
+
+-- `(n+1) + (n+1)` 压住 `n+2`：`leNat_succ_succ` 两次归到 `n ≤ n + n`。
+theorem leNat_succ_succ_add_self (n : Nat) :
+    LeNat (Nat.succ (Nat.succ n))
+      (Nat.add (Nat.succ n) (Nat.succ n)) :=
+  @Eq.subst.{1} Nat
+    (fun (z : Nat) => LeNat (Nat.succ (Nat.succ n)) z)
+    (Nat.succ (Nat.succ (Nat.add n n)))
+    (Nat.add (Nat.succ n) (Nat.succ n))
+    (Eq.symm
+      (@Eq.trans.{1} Nat
+        (Nat.add (Nat.succ n) (Nat.succ n))
+        (Nat.succ (Nat.add n (Nat.succ n)))
+        (Nat.succ (Nat.succ (Nat.add n n)))
+        (succ_add n (Nat.succ n))
+        (congrArg.{1} Nat.succ (add_succ n n))))
+    (leNat_succ_succ (Nat.succ n) (Nat.succ (Nat.add n n))
+      (leNat_succ_succ n (Nat.add n n) (leNat_self_add n n)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、取半迭代：`ratHalfIter n d = d / 2^n`
+-- ─────────────────────────────────────────────────────────────
+
+def ratHalfIter (n : Nat) (d : ratRep) : ratRep :=
+  Nat.rec (fun (_ : Nat) => ratRep) d
+    (fun (_ : Nat) (y : ratRep) => ratHalf y) n
+
+-- 取半保持严格正。
+theorem ratHalfIter_pos (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ∀ (n : Nat), ratLtRep ratZeroRep (ratHalfIter n d) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => ratLtRep ratZeroRep (ratHalfIter m d))
+      hd
+      (fun (m : Nat) (ih : ratLtRep ratZeroRep (ratHalfIter m d)) =>
+        ratLtRep_half (ratHalfIter m d) ih)
+      n
+
+-- 取半迭代不增：`d/2^(n+1) ≤ d/2^n`。
+theorem ratHalfIter_step_le (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ∀ (n : Nat), ratLeRep (ratHalfIter (Nat.succ n) d) (ratHalfIter n d) :=
+  fun (n : Nat) =>
+    ratLeRep_congr_gen
+      (ratHalfIter (Nat.succ n) d) (ratHalf (ratHalfIter n d))
+      (ratAddRep (ratHalf (ratHalfIter n d)) (ratHalf (ratHalfIter n d)))
+      (ratHalfIter n d)
+      (ratRel_refl (ratHalfIter (Nat.succ n) d))
+      (ratHalf_add_self (ratHalfIter n d))
+      (ratLeRep_self_add_nonneg (ratHalf (ratHalfIter n d))
+        (ratHalf (ratHalfIter n d))
+        (ratLtRep_le ratZeroRep (ratHalf (ratHalfIter n d))
+          (ratLtRep_half (ratHalfIter n d) (ratHalfIter_pos d hd n))))
+
+-- 取半迭代沿「多加 k 步」不增。
+theorem ratHalfIter_le_add (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ∀ (n k : Nat),
+      ratLeRep (ratHalfIter (Nat.add n k) d) (ratHalfIter n d) :=
+  fun (n k : Nat) =>
+    Nat.rec
+      (fun (j : Nat) =>
+        ratLeRep (ratHalfIter (Nat.add n j) d) (ratHalfIter n d))
+      (ratLeRep_of_ratRel (ratHalfIter (Nat.add n Nat.zero) d)
+        (ratHalfIter n d)
+        (ratRel_refl (ratHalfIter (Nat.add n Nat.zero) d)))
+      (fun (j : Nat)
+          (ih : ratLeRep (ratHalfIter (Nat.add n j) d) (ratHalfIter n d)) =>
+        ratLeRep_trans (ratHalfIter (Nat.add n (Nat.succ j)) d)
+          (ratHalfIter (Nat.add n j) d) (ratHalfIter n d)
+          (ratHalfIter_step_le d hd (Nat.add n j))
+          ih)
+      k
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、直径界与「取半走到任意小」
+-- ─────────────────────────────────────────────────────────────
+
+-- `ε/4 + (ε/2 + ε/4) ~ ε`：把两个四分之一合成一半。
+theorem ratRel_eps4_mix (eps : ratRep) :
+    ratRel
+      (ratAddRep (ratHalf (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+      eps :=
+  ratRel_trans_gen
+    (ratAddRep (ratHalf (ratHalf eps))
+      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+    (ratAddRep (ratHalf eps) (ratHalf eps))
+    eps
+    (ratRel_trans_gen
+      (ratAddRep (ratHalf (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+      (ratAddRep
+        (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+        (ratHalf (ratHalf eps)))
+      (ratAddRep (ratHalf eps) (ratHalf eps))
+      (ratRel_symm
+        (ratAddRep
+          (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+          (ratHalf (ratHalf eps)))
+        (ratAddRep (ratHalf (ratHalf eps))
+          (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+        (ratAdd_assoc (ratHalf (ratHalf eps)) (ratHalf eps)
+          (ratHalf (ratHalf eps))))
+      (ratRel_trans_gen
+        (ratAddRep
+          (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+          (ratHalf (ratHalf eps)))
+        (ratAddRep
+          (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+          (ratHalf (ratHalf eps)))
+        (ratAddRep (ratHalf eps) (ratHalf eps))
+        (ratAddRep_wd_gen
+          (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+          (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+          (ratHalf (ratHalf eps))
+          (ratAdd_comm (ratHalf (ratHalf eps)) (ratHalf eps)))
+        (ratRel_trans_gen
+          (ratAddRep
+            (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+            (ratHalf (ratHalf eps)))
+          (ratAddRep (ratHalf eps)
+            (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps))))
+          (ratAddRep (ratHalf eps) (ratHalf eps))
+          (ratAdd_assoc (ratHalf eps) (ratHalf (ratHalf eps))
+            (ratHalf (ratHalf eps)))
+          (ratAddRep_wd_snd_gen (ratHalf eps)
+            (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps)))
+            (ratHalf eps) (ratHalf_add_self (ratHalf eps))))))
+    (ratHalf_add_self eps)
+
+-- 自然数的和在有理数里的像：`natToRat (a+b) ~ natToRat a + natToRat b`。
+theorem natToRat_add (a b : Nat) :
+    ratRel (natToRat (Nat.add a b))
+      (ratAddRep (natToRat a) (natToRat b)) :=
+  ratRel_refl (natToRat (Nat.add a b))
+
+-- 直径的因子一步：把 `n+2` 放宽成 `2(n+1)`。
+theorem ratHalfIter_diam_factor (d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (m : Nat) :
+    ratLeRep
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.succ (Nat.succ m))))
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.add (Nat.succ m) (Nat.succ m)))) :=
+  ratLeRep_mul_nonneg_left
+    (natToRat (Nat.succ (Nat.succ m)))
+    (natToRat (Nat.add (Nat.succ m) (Nat.succ m)))
+    (ratHalfIter (Nat.succ m) d)
+    (natToRat_le (Nat.succ (Nat.succ m))
+      (Nat.add (Nat.succ m) (Nat.succ m))
+      (leNat_succ_succ_add_self m))
+    (ratLtRep_le ratZeroRep (ratHalfIter (Nat.succ m) d)
+      (ratHalfIter_pos d hd (Nat.succ m)))
+
+-- 直径的取半一步：`2(n+1)·d(n+1) ~ (n+1)·d(n)`。
+theorem ratHalfIter_diam_double (d : ratRep) (m : Nat) :
+    ratRel
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.add (Nat.succ m) (Nat.succ m))))
+      (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m))) :=
+  ratRel_trans_gen
+    (ratMulRep (ratHalfIter (Nat.succ m) d)
+      (natToRat (Nat.add (Nat.succ m) (Nat.succ m))))
+    (ratAddRep
+      (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m)))
+      (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m))))
+    (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m)))
+    (ratRel_trans_gen
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.add (Nat.succ m) (Nat.succ m))))
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (ratAddRep (natToRat (Nat.succ m)) (natToRat (Nat.succ m))))
+      (ratAddRep
+        (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m)))
+        (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m))))
+      (ratMulRep_wd_snd_gen (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.add (Nat.succ m) (Nat.succ m)))
+        (ratAddRep (natToRat (Nat.succ m)) (natToRat (Nat.succ m)))
+        (natToRat_add (Nat.succ m) (Nat.succ m)))
+      (ratMul_distrib_right (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.succ m)) (natToRat (Nat.succ m))))
+    (ratRel_trans_gen
+      (ratAddRep
+        (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m)))
+        (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m))))
+      (ratMulRep
+        (ratAddRep (ratHalfIter (Nat.succ m) d)
+          (ratHalfIter (Nat.succ m) d))
+        (natToRat (Nat.succ m)))
+      (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m)))
+      (ratRel_symm
+        (ratMulRep
+          (ratAddRep (ratHalfIter (Nat.succ m) d)
+            (ratHalfIter (Nat.succ m) d))
+          (natToRat (Nat.succ m)))
+        (ratAddRep
+          (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m)))
+          (ratMulRep (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m))))
+        (ratMul_add_left_gen (ratHalfIter (Nat.succ m) d)
+          (ratHalfIter (Nat.succ m) d) (natToRat (Nat.succ m))))
+      (ratMulRep_wd_left_gen
+        (ratAddRep (ratHalfIter (Nat.succ m) d)
+          (ratHalfIter (Nat.succ m) d))
+        (ratHalfIter m d) (natToRat (Nat.succ m))
+        (ratHalf_add_self (ratHalfIter m d))))
+
+-- 直径一步：`(n+2)·d(n+1) ≤ (n+1)·d(n)`。
+theorem ratHalfIter_diam_step (d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (m : Nat) :
+    ratLeRep
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.succ (Nat.succ m))))
+      (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m))) :=
+  ratLeRep_trans
+    (ratMulRep (ratHalfIter (Nat.succ m) d)
+      (natToRat (Nat.succ (Nat.succ m))))
+    (ratMulRep (ratHalfIter (Nat.succ m) d)
+      (natToRat (Nat.add (Nat.succ m) (Nat.succ m))))
+    (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m)))
+    (ratHalfIter_diam_factor d hd m)
+    (ratLeRep_of_ratRel
+      (ratMulRep (ratHalfIter (Nat.succ m) d)
+        (natToRat (Nat.add (Nat.succ m) (Nat.succ m))))
+      (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m)))
+      (ratHalfIter_diam_double d m))
+
+-- 直径界：`(n+1)·d(n) ≤ d(0)`。
+theorem ratHalfIter_diam (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ∀ (n : Nat),
+      ratLeRep (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n))) d :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) =>
+        ratLeRep (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m))) d)
+      (ratLeRep_of_ratRel (ratMulRep (ratHalfIter Nat.zero d)
+          (natToRat (Nat.succ Nat.zero)))
+        d (ratMul_one_right d))
+      (fun (m : Nat)
+          (ih : ratLeRep (ratMulRep (ratHalfIter m d)
+            (natToRat (Nat.succ m))) d) =>
+        ratLeRep_trans
+          (ratMulRep (ratHalfIter (Nat.succ m) d)
+            (natToRat (Nat.succ (Nat.succ m))))
+          (ratMulRep (ratHalfIter m d) (natToRat (Nat.succ m)))
+          d
+          (ratHalfIter_diam_step d hd m)
+          ih)
+      n
+
+-- 严格界与反向弱界不能同时成立。
+theorem ratLtRep_absurd_of_le_rev (a b : ratRep) (hlt : ratLtRep a b)
+    (hle : ratLeRep b a) : False :=
+  ratLtRep_right a b hlt (ratLeRep_antisymm a b (ratLtRep_le a b hlt) hle)
+
+-- 取半走到任意小：`∃ n, d/2^n < ε`（`d > 0`、`ε > 0`）。
+theorem ratHalfIter_contra (d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps) (n : Nat)
+    (hn : ratLtRep d (ratMulRep (natToRat n) eps))
+    (hge : ratLeRep eps (ratHalfIter n d)) : False :=
+  ratLtRep_absurd_of_le_rev
+    (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n)))
+    (ratMulRep (natToRat (Nat.succ n)) eps)
+    (ratLtRep_of_le_lt
+      (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n)))
+      d (ratMulRep (natToRat (Nat.succ n)) eps)
+      (ratHalfIter_diam d hd n)
+      (ratLtRep_of_lt_le d (ratMulRep (natToRat n) eps)
+        (ratMulRep (natToRat (Nat.succ n)) eps) hn
+        (ratLeRep_mul_pos_right (natToRat n) (natToRat (Nat.succ n)) eps
+          (natToRat_le n (Nat.succ n) (le_succ n n (le_refl n))) heps)))
+    (ratLeRep_congr_gen
+      (ratMulRep eps (natToRat (Nat.succ n)))
+      (ratMulRep (natToRat (Nat.succ n)) eps)
+      (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n)))
+      (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n)))
+      (ratMul_comm eps (natToRat (Nat.succ n)))
+      (ratRel_refl
+        (ratMulRep (ratHalfIter n d) (natToRat (Nat.succ n))))
+      (ratLeRep_mul_pos_right eps (ratHalfIter n d)
+        (natToRat (Nat.succ n)) hge (natToRat_pos_succ n)))
+
+-- 取半走到任意小（主定理）。
+theorem ratHalfIter_lt (d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps) :
+    ∃ (N : Nat), ratLtRep (ratHalfIter N d) eps :=
+  Exists.elim
+    (arch_lt_of_nonneg eps d heps (ratLtRep_le ratZeroRep d hd))
+    (fun (n : Nat) (hn : ratLtRep d (ratMulRep (natToRat n) eps)) =>
+      Exists.intro n
+        (And.intro
+          (Or.elim
+            (fun (hle : ratLeRep (ratHalfIter n d) eps) => hle)
+            (fun (hge : ratLeRep eps (ratHalfIter n d)) =>
+              False.elim (ratHalfIter_contra d hd eps heps n hn hge))
+            (ratLeRep_total (ratHalfIter n d) eps))
+          (fun (hrel : ratRel (ratHalfIter n d) eps) =>
+            False.elim
+              (ratHalfIter_contra d hd eps heps n hn
+                (ratLeRep_of_ratRel eps (ratHalfIter n d)
+                  (ratRel_symm (ratHalfIter n d) eps hrel))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 六、极限保序
+-- ─────────────────────────────────────────────────────────────
+
+-- 两条减法界相加（阈值可以不同）：`(x−y) ≤ e1`、`(y−z) ≤ e2` ⇒
+-- `(x−z) ≤ e1+e2`。用 `(x−y)+(y−z) ~ x−z` 与加法的保序。
+theorem ratLeRep_sub_add_gen (x y z e1 e2 : ratRep)
+    (h1 : ratLeRep (ratSubRep x y) e1)
+    (h2 : ratLeRep (ratSubRep y z) e2) :
+    ratLeRep (ratSubRep x z) (ratAddRep e1 e2) :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratSubRep x y) (ratSubRep y z))
+    (ratSubRep x z)
+    (ratAddRep e1 e2) (ratAddRep e1 e2)
+    (ratSubRep_add x y z)
+    (ratRel_refl (ratAddRep e1 e2))
+    (ratLeRep_add (ratSubRep x y) e1 (ratSubRep y z) e2 h1 h2)
+
+-- `(ε/2 + ε/4) + ε/4 ~ ε`：先结合，再把两个四分之一合成一半。
+theorem ratRel_half_e4_mix (eps : ratRep) :
+    ratRel
+      (ratAddRep (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+        (ratHalf (ratHalf eps)))
+      eps :=
+  ratRel_trans_gen
+    (ratAddRep (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+      (ratHalf (ratHalf eps)))
+    (ratAddRep (ratHalf eps)
+      (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps))))
+    eps
+    (ratAdd_assoc (ratHalf eps) (ratHalf (ratHalf eps))
+      (ratHalf (ratHalf eps)))
+    (ratRel_trans_gen
+      (ratAddRep (ratHalf eps)
+        (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps))))
+      (ratAddRep (ratHalf eps) (ratHalf eps))
+      eps
+      (ratAddRep_wd_snd_gen (ratHalf eps)
+        (ratAddRep (ratHalf (ratHalf eps)) (ratHalf (ratHalf eps)))
+        (ratHalf eps) (ratHalf_add_self (ratHalf eps)))
+      (ratHalf_add_self eps))
+
+-- 合成第一步：`(L−u) ≤ ε/2+ε/4`、`(u−W) ≤ ε/4` ⇒ `(L−W) ≤ ε`。
+theorem realLeRep_le_of_bounds_left (Lk uN Wk eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps)
+    (h1 : ratLeRep (ratSubRep Lk (ratAddRep uN (ratHalf eps)))
+      (ratHalf (ratHalf eps)))
+    (h2 : ratLeRep (ratSubRep uN Wk) (ratHalf (ratHalf eps))) :
+    ratLeRep (ratSubRep Lk Wk) eps :=
+  ratLeRep_trans
+    (ratSubRep Lk Wk)
+    (ratAddRep
+      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+      (ratHalf (ratHalf eps)))
+    eps
+    (ratLeRep_sub_add_gen Lk uN Wk
+      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+      (ratHalf (ratHalf eps))
+      (ratLeRep_congr_gen (ratSubRep Lk uN) (ratSubRep Lk uN)
+        (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+        (ratRel_refl (ratSubRep Lk uN))
+        (ratAdd_comm (ratHalf (ratHalf eps)) (ratHalf eps))
+        (ratLeRep_sub_rem_eps Lk uN (ratHalf eps) (ratHalf (ratHalf eps)) h1
+          (ratLtRep_le ratZeroRep (ratHalf eps) (ratLtRep_half eps heps))))
+      h2)
+    (ratLeRep_of_ratRel
+      (ratAddRep (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+        (ratHalf (ratHalf eps)))
+      eps (ratRel_half_e4_mix eps))
+
+-- 合成第二步：`(s−u) ≤ ε/4`、`(u−L) ≤ ε/2+ε/4` ⇒ `(s−L) ≤ ε`。
+theorem realLeRep_le_of_bounds_right (sk uN Lk eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps)
+    (h1 : ratLeRep (ratSubRep sk uN) (ratHalf (ratHalf eps)))
+    (h2 : ratLeRep (ratSubRep uN (ratAddRep Lk (ratHalf eps)))
+      (ratHalf (ratHalf eps))) :
+    ratLeRep (ratSubRep sk Lk) eps :=
+  ratLeRep_trans
+    (ratSubRep sk Lk)
+    (ratAddRep (ratHalf (ratHalf eps))
+      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+    eps
+    (ratLeRep_sub_add_gen sk uN Lk
+      (ratHalf (ratHalf eps))
+      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+      h1
+      (ratLeRep_congr_gen (ratSubRep uN Lk) (ratSubRep uN Lk)
+        (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+        (ratRel_refl (ratSubRep uN Lk))
+        (ratAdd_comm (ratHalf (ratHalf eps)) (ratHalf eps))
+        (ratLeRep_sub_rem_eps uN Lk (ratHalf eps) (ratHalf (ratHalf eps)) h2
+          (ratLtRep_le ratZeroRep (ratHalf eps) (ratLtRep_half eps heps)))))
+    (ratLeRep_of_ratRel
+      (ratAddRep (ratHalf (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+      eps (ratRel_eps4_mix eps))
+
+-- 从 `TendsTo` 里取阈值：用选择公理把「∃ N」提成函数，避免十几层
+-- `Exists.elim` 嵌套（课程子集的 elaborator 对深嵌套很贵）。
+def TendsToBody (x L : Seq) (eps : ratRep) : Nat → Prop :=
+  fun (N : Nat) =>
+    ∀ (n : Nat), LeNat N n →
+      realLe (Real.mk (constSeq (x n))) (Real.mk (addConst L eps)) ∧
+        realLe (Real.mk L) (Real.mk (addConst (constSeq (x n)) eps))
+
+def tendsToN (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) : Nat :=
+  Exists.choose Nat (TendsToBody x L eps) (h eps heps)
+
+theorem tendsToN_spec (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    TendsToBody x L eps (tendsToN x L h eps heps) :=
+  Exists.choose_spec Nat (TendsToBody x L eps) (h eps heps)
+
+-- `TendsTo` 的左半（`x n ≤ L+eps`）。
+theorem tendsToN_first (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    realLeRep (constSeq (x (tendsToN x L h eps heps)))
+      (addConst L eps) :=
+  Iff.mp
+    (realLe_mk (constSeq (x (tendsToN x L h eps heps)))
+      (addConst L eps))
+    (And.left
+      (tendsToN_spec x L h eps heps (tendsToN x L h eps heps)
+        (le_refl (tendsToN x L h eps heps))))
+
+-- `TendsTo` 的右半（`L ≤ x n+eps`）。
+theorem tendsToN_second (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    realLeRep L (addConst (constSeq (x (tendsToN x L h eps heps))) eps) :=
+  Iff.mp
+    (realLe_mk L
+      (addConst (constSeq (x (tendsToN x L h eps heps))) eps))
+    (And.right
+      (tendsToN_spec x L h eps heps (tendsToN x L h eps heps)
+        (le_refl (tendsToN x L h eps heps))))
+
+-- 从 `realLeRep` 里取阈值（同样用选择公理提成函数）。
+def leRepN (x y : Seq) (h : realLeRep x y) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) : Nat :=
+  Exists.choose Nat
+    (fun (N : Nat) => ∀ (k : Nat), LeNat N k →
+      ratLeRep (ratSubRep (x k) (y k)) eps)
+    (realLeRep_close x y h eps heps)
+
+theorem leRepN_spec (x y : Seq) (h : realLeRep x y) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∀ (k : Nat), LeNat (leRepN x y h eps heps) k →
+      ratLeRep (ratSubRep (x k) (y k)) eps :=
+  Exists.choose_spec Nat
+    (fun (N : Nat) => ∀ (k : Nat), LeNat N k →
+      ratLeRep (ratSubRep (x k) (y k)) eps)
+    (realLeRep_close x y h eps heps)
+
+-- 两个自然数阈值取大。
+def natMax (m n : Nat) : Nat :=
+  Exists.choose Nat (fun (K : Nat) => LeNat m K ∧ LeNat n K) (leNat_max m n)
+
+theorem natMax_fst (m n : Nat) : LeNat m (natMax m n) :=
+  And.left (Exists.choose_spec Nat (fun (K : Nat) => LeNat m K ∧ LeNat n K)
+    (leNat_max m n))
+
+theorem natMax_snd (m n : Nat) : LeNat n (natMax m n) :=
+  And.right (Exists.choose_spec Nat (fun (K : Nat) => LeNat m K ∧ LeNat n K)
+    (leNat_max m n))
+
+-- 上界侧：若每条 `u n ≤ W`（`W` 是固定代表元），而 `u → L`，则 `L ≤ W`。
+theorem realLeRep_tendsTo_le_const (u L W : Seq) (hL : Cauchy L)
+    (hW : Cauchy W) (hT : TendsTo u L)
+    (h : ∀ (n : Nat), realLeRep (constSeq (u n)) W) :
+    realLeRep L W :=
+  And.intro hL
+    (And.intro hW
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro
+          (natMax
+            (leRepN L
+              (addConst (constSeq (u (tendsToN u L hT (ratHalf eps)
+                (ratLtRep_half eps heps)))) (ratHalf eps))
+              (tendsToN_second u L hT (ratHalf eps)
+                (ratLtRep_half eps heps))
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps)))
+            (leRepN
+              (constSeq (u (tendsToN u L hT (ratHalf eps)
+                (ratLtRep_half eps heps))))
+              W
+              (h (tendsToN u L hT (ratHalf eps) (ratLtRep_half eps heps)))
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))))
+          (fun (k : Nat)
+              (hk : LeNat
+                (natMax
+                  (leRepN L
+                    (addConst
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))) (ratHalf eps))
+                    (tendsToN_second u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (leRepN
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    W
+                    (h (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                k) =>
+            realLeRep_le_of_bounds_left
+              (L k)
+              (u (tendsToN u L hT (ratHalf eps) (ratLtRep_half eps heps)))
+              (W k) eps heps
+              (leRepN_spec L
+                (addConst
+                  (constSeq (u (tendsToN u L hT (ratHalf eps)
+                    (ratLtRep_half eps heps)))) (ratHalf eps))
+                (tendsToN_second u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps))
+                (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))
+                k
+                (leNat_trans
+                  (leRepN L
+                    (addConst
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))) (ratHalf eps))
+                    (tendsToN_second u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (natMax
+                    (leRepN L
+                      (addConst
+                        (constSeq (u (tendsToN u L hT (ratHalf eps)
+                          (ratLtRep_half eps heps)))) (ratHalf eps))
+                      (tendsToN_second u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      W
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  k
+                  (natMax_fst
+                    (leRepN L
+                      (addConst
+                        (constSeq (u (tendsToN u L hT (ratHalf eps)
+                          (ratLtRep_half eps heps)))) (ratHalf eps))
+                      (tendsToN_second u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      W
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  hk))
+              (leRepN_spec
+                (constSeq (u (tendsToN u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps))))
+                W
+                (h (tendsToN u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps)))
+                (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))
+                k
+                (leNat_trans
+                  (leRepN
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    W
+                    (h (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (natMax
+                    (leRepN L
+                      (addConst
+                        (constSeq (u (tendsToN u L hT (ratHalf eps)
+                          (ratLtRep_half eps heps)))) (ratHalf eps))
+                      (tendsToN_second u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      W
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  k
+                  (natMax_snd
+                    (leRepN L
+                      (addConst
+                        (constSeq (u (tendsToN u L hT (ratHalf eps)
+                          (ratLtRep_half eps heps)))) (ratHalf eps))
+                      (tendsToN_second u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      W
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  hk)))))
+
+-- 下界侧：若每条 `s ≤ u n`（`s` 是固定代表元），而 `u → L`，则 `s ≤ L`。
+theorem realLeRep_const_le_tendsTo (s u L : Seq) (hs : Cauchy s)
+    (hL : Cauchy L) (hT : TendsTo u L)
+    (h : ∀ (n : Nat), realLeRep s (constSeq (u n))) :
+    realLeRep s L :=
+  And.intro hs
+    (And.intro hL
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro
+          (natMax
+            (leRepN
+              (constSeq (u (tendsToN u L hT (ratHalf eps)
+                (ratLtRep_half eps heps))))
+              (addConst L (ratHalf eps))
+              (tendsToN_first u L hT (ratHalf eps)
+                (ratLtRep_half eps heps))
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps)))
+            (leRepN s
+              (constSeq (u (tendsToN u L hT (ratHalf eps)
+                (ratLtRep_half eps heps))))
+              (h (tendsToN u L hT (ratHalf eps) (ratLtRep_half eps heps)))
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))))
+          (fun (k : Nat)
+              (hk : LeNat
+                (natMax
+                  (leRepN
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    (addConst L (ratHalf eps))
+                    (tendsToN_first u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (leRepN s
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    (h (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                k) =>
+            realLeRep_le_of_bounds_right
+              (s k)
+              (u (tendsToN u L hT (ratHalf eps) (ratLtRep_half eps heps)))
+              (L k) eps heps
+              (leRepN_spec s
+                (constSeq (u (tendsToN u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps))))
+                (h (tendsToN u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps)))
+                (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))
+                k
+                (leNat_trans
+                  (leRepN s
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    (h (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (natMax
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (addConst L (ratHalf eps))
+                      (tendsToN_first u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN s
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  k
+                  (natMax_snd
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (addConst L (ratHalf eps))
+                      (tendsToN_first u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN s
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  hk))
+              (leRepN_spec
+                (constSeq (u (tendsToN u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps))))
+                (addConst L (ratHalf eps))
+                (tendsToN_first u L hT (ratHalf eps)
+                  (ratLtRep_half eps heps))
+                (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))
+                k
+                (leNat_trans
+                  (leRepN
+                    (constSeq (u (tendsToN u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))))
+                    (addConst L (ratHalf eps))
+                    (tendsToN_first u L hT (ratHalf eps)
+                      (ratLtRep_half eps heps))
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  (natMax
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (addConst L (ratHalf eps))
+                      (tendsToN_first u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN s
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  k
+                  (natMax_fst
+                    (leRepN
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (addConst L (ratHalf eps))
+                      (tendsToN_first u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                    (leRepN s
+                      (constSeq (u (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                      (h (tendsToN u L hT (ratHalf eps)
+                        (ratLtRep_half eps heps)))
+                      (ratHalf (ratHalf eps))
+                      (ratLtRep_half (ratHalf eps)
+                        (ratLtRep_half eps heps))))
+                  hk)))))
