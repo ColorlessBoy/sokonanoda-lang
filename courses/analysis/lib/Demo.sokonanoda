@@ -56,6 +56,7 @@ import lib.RealSeq
 import lib.RealOps
 import lib.RealCont
 import lib.RealSlope
+import lib.RealAbs
 import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
@@ -843,3 +844,17 @@ theorem demo_lib_realHasDerivAt_unique (f : Real → Real) (a L M : Real)
     (ha : Good a) (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) :
     L = M :=
   realHasDerivAt_unique f a L M ha hL hM
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：绝对值代数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realLe_abs_add (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realAdd a b) (realAdd_good a b ha hb))
+      (realAdd (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_abs_add a b ha hb
+
+theorem demo_lib_realLe_abs_mul (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+      (realMul (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_abs_mul a b ha hb
