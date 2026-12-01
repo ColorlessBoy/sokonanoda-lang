@@ -1,0 +1,288 @@
+-- 课程库：取负/减法与序（M7-A2 唯一性的引擎）
+--
+-- M7-A2 证极限唯一性时要做两步换形：先把「两个候选极限的差 `< ε`」翻成
+-- 「`0 < ε − 差`」，再把差「加回去」得到矛盾。这两步要的正是取负、减法与
+-- 序的相容律，它们此前只散在单元画布与「取负 / 加法」两个引擎里。本模块按
+-- 「引擎进库」惯例收进 L2：
+--
+--   · `addRel_neg_right` / `addRel_neg_left` —— `a + (−a) = 0 = (−a) + a`
+--     （只在 `Good` 点上，因为 `addRel` 是诚实的部分关系）；
+--   · `ratAbsRel_neg_inv` / `close_neg_inv` / `cauchy_neg_inv` —— 取负在
+--     「绝对值 / 接近性 / Cauchy」上不丢信息（正向的 `close_neg` 已在
+--     `lib/RealNeg`，这里补反向的一刀）；
+--   · `good_of_addRel_neg` —— 关系 `a + (−b) = d` 拆得出 `Good b`（逆用一次
+--     上面的 `cauchy_neg_inv`）；
+--   · `addRel_sub_fst` —— `a + s = b ⇒ b + (−a) = s`（「把差加回去」的引擎）；
+--   · `subRel_add` —— `a − b = d ⇒ b + d = a`（减法关系反向读成加法关系）；
+--   · `realLt_add_of_pos` / `realLt_pos_of_add` —— 严格序与加法的相容：
+--     加正数严格增大，且严格增大蕴含「增量是正的」。
+--
+-- **思路**：`addRel_neg_right` 停在代表元层——`addRel_intro` 给
+-- `mk (x + (−x))`，再沿 `ratAdd_neg_gen`（`x + (−x) ~ 0`）用 `Real.sound`
+-- 把输出换成 `realZero`。序上的两条不碰代表元：`realLt` 是「弱序 ∧ 反方向
+-- 不弱序」，两条分量分别用 `realLe_add_left` / `realLe_add_right` 加同一个
+-- `a`，再把 `addRel` 的三元关系沿 `addRel_assoc` / `addRel_comm` /
+-- `addRel_unique` 重新组合（`addRel_sub_fst` 与 `subRel_add` 都是这样得来的）。
+--
+-- **边界**：`addRel` 只在 `Good` 点上有输出（M7 的诚实部分关系，不是被绕过
+-- 的洞），所以零元 / 取负律都带 `Good` 前提；`subRel_add` 不加前提，`Good`
+-- 从关系本身拆出来。不新增公理、不碰 `funext`/`propext` 之外的东西，也不碰
+-- kernel/front；0 `sorry`。
+
+import lib.Cauchy
+import lib.RatClose
+import lib.RatGroup
+import lib.RealEq
+import lib.RealNeg
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealAddLaws
+import lib.RealAddAssoc
+import lib.RealSubRel
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealLeAdd
+import lib.RealCloseR
+import lib.Limit
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.7 代表元层：`x + (−x) ~ 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个 `Cauchy` 分量是 60 的 `cauchy_add` 与 59.3 的 `cauchy_neg`；第三分量
+-- 取 `N := 0`，逐点用 55 的逆元律 `ratAdd_neg_gen` 加 62.3 的桥
+-- `close_of_ratRel`（`zeroSeq n` 就是 `ratZeroRep`，所以两端形状直接对上）。
+theorem realRel_add_neg (x : Seq) (hx : Cauchy x) :
+    realRel (addSeq x (negSeq x)) zeroSeq :=
+  And.intro
+    (cauchy_add x (negSeq x) hx (cauchy_neg x hx))
+    (And.intro cauchy_zero
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (addSeq x (negSeq x) n) (zeroSeq n)
+              (ratAdd_neg_gen (x n)) eps heps)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.8 `mk` 层：`mk x + (−(mk x)) = 0`
+-- ─────────────────────────────────────────────────────────────
+
+-- 61.2 的 `addRel_intro` 先把输出给成 `mk (x + (−x))`，沿上一条的
+-- `Real.sound` 换成 `mk 0`（定义性就是 `realZero`）；再把第二个因子沿
+-- `Real.neg_mk`（调向）从 `mk (−x)` 换成 `Real.neg (mk x)`。
+theorem addRel_neg_right_mk (x : Seq) (hx : Cauchy x) :
+    addRel (Real.mk x) (Real.neg (Real.mk x)) realZero :=
+  @Eq.subst.{1} Real
+    (fun (q : Real) => addRel (Real.mk x) q realZero)
+    (Real.mk (negSeq x)) (Real.neg (Real.mk x))
+    (Eq.symm (Real.neg_mk x))
+    (@Eq.subst.{1} Real
+      (fun (c : Real) => addRel (Real.mk x) (Real.mk (negSeq x)) c)
+      (Real.mk (addSeq x (negSeq x))) realZero
+      (Real.sound (addSeq x (negSeq x)) zeroSeq (realRel_add_neg x hx))
+      (addRel_intro x (negSeq x) hx (cauchy_neg x hx)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.9 取负律（`Good` 点）
+-- ─────────────────────────────────────────────────────────────
+
+-- 拆 `Good` 得 `a = mk x`；沿这条等式把 `mk` 层的结论搬回 `a`
+-- （谓词 `fun z => addRel z (Real.neg z) realZero` 把两处 `a` 一起换）。
+theorem addRel_neg_right (a : Real) (ha : Good a) :
+    addRel a (Real.neg a) realZero :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      @Eq.subst.{1} Real
+        (fun (z : Real) => addRel z (Real.neg z) realZero)
+        (Real.mk x) a (Eq.symm (And.right hx))
+        (addRel_neg_right_mk x (And.left hx)))
+
+-- 左取负是右取负的一次交换。
+theorem addRel_neg_left (a : Real) (ha : Good a) :
+    addRel (Real.neg a) a realZero :=
+  addRel_comm a (Real.neg a) realZero (addRel_neg_right a ha)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.10 取负不丢 Cauchy：绝对值 / 接近性 / Cauchy 的反向一刀
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层：`|(−x) − (−y)| ~ d ⇒ |x − y| ~ d`。先把绝对值搬到
+-- `−((−x) − (−y))`（㊶.3 的 `ratAbsRel_neg_gen`），再沿 59.1 的
+-- `ratSubRep_neg_neg` 换成 `−(−(x − y))` 的绝对值，最后 `−(−(x − y)) ~ x − y`
+-- （㉛ 的对合 `ratNegRep_invol`）把绝对值搬回 `x − y`。
+theorem ratAbsRel_neg_inv (x y d : ratRep)
+    (h : ratAbsRel (ratSubRep (ratNegRep x) (ratNegRep y)) d) :
+    ratAbsRel (ratSubRep x y) d :=
+  ratAbsRel_wd_left
+    (ratNegRep (ratNegRep (ratSubRep x y)))
+    (ratSubRep x y) d
+    (ratNegRep_invol (ratSubRep x y))
+    (ratAbsRel_wd_left
+      (ratNegRep (ratSubRep (ratNegRep x) (ratNegRep y)))
+      (ratNegRep (ratNegRep (ratSubRep x y))) d
+      (ratNegRep_wd (ratSubRep (ratNegRep x) (ratNegRep y))
+        (ratNegRep (ratSubRep x y)) (ratSubRep_neg_neg x y))
+      (ratAbsRel_neg_gen (ratSubRep (ratNegRep x) (ratNegRep y)) d h))
+
+-- `close` 的反向：`close (−x) (−y) ε ⇒ close x y ε`。见证 `d` 原样搬过来，
+-- 绝对值那一刀交给上一条。
+theorem close_neg_inv (x y eps : ratRep)
+    (h : close (ratNegRep x) (ratNegRep y) eps) : close x y eps :=
+  Exists.elim h
+    (fun (d : ratRep)
+        (hd : ratAbsRel (ratSubRep (ratNegRep x) (ratNegRep y)) d ∧
+              ratLtRep d eps) =>
+      Exists.intro d
+        (And.intro (ratAbsRel_neg_inv x y d (And.left hd)) (And.right hd)))
+
+-- `Cauchy` 的反向：量词结构与 59.3 的 `cauchy_neg` 相同，逐点用上一条。
+theorem cauchy_neg_inv (x : Seq) (h : Cauchy (negSeq x)) : Cauchy x :=
+  fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+    Exists.elim (h eps heps)
+      (fun (N : Nat)
+           (hN : ∀ (n m : Nat), LeNat N n → LeNat N m →
+             close (negSeq x n) (negSeq x m) eps) =>
+        Exists.intro N
+          (fun (n m : Nat) (hn : LeNat N n) (hm : LeNat N m) =>
+            close_neg_inv (x n) (x m) eps (hN n m hn hm)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.11 `a + (−b) = d` 拆得出 `Good b`
+-- ─────────────────────────────────────────────────────────────
+
+-- 对 `b` 做 `Quot.ind`（`b = mk y`），把关系里的 `Real.neg (mk y)` 沿
+-- `Real.neg_mk` 换成 `mk (negSeq y)`；再对 `a`、`d` 各做一次 `Quot.ind`，
+-- `addRel_mk` 的 ι 规则给出 `Cauchy (negSeq y)`，经 `cauchy_neg_inv` 收回
+-- `Cauchy y`，就是 `Good (mk y)` 的见证。
+theorem good_of_addRel_neg (a b d : Real) (h : addRel a (Real.neg b) d) :
+    Good b :=
+  @Quot.ind.{1} Seq realRel
+    (fun (b : Real) => ∀ (a d : Real), addRel a (Real.neg b) d → Good b)
+    (fun (y : Seq) =>
+      fun (a d : Real) (hy : addRel a (Real.neg (Real.mk y)) d) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (a : Real) =>
+            ∀ (d : Real), addRel a (Real.neg (Real.mk y)) d → Good (Real.mk y))
+          (fun (x : Seq) =>
+            fun (d : Real) (hx : addRel (Real.mk x) (Real.neg (Real.mk y)) d) =>
+              @Quot.ind.{1} Seq realRel
+                (fun (d : Real) =>
+                  addRel (Real.mk x) (Real.neg (Real.mk y)) d →
+                    Good (Real.mk y))
+                (fun (z : Seq) =>
+                  fun (hxyz : addRel (Real.mk x) (Real.neg (Real.mk y))
+                    (Real.mk z)) =>
+                    good_mk y
+                      (cauchy_neg_inv y
+                        (And.left (And.right
+                          (Iff.mp (addRel_mk x (negSeq y) (Real.mk z))
+                            (@Eq.subst.{1} Real
+                              (fun (q : Real) =>
+                                addRel (Real.mk x) q (Real.mk z))
+                              (Real.neg (Real.mk y)) (Real.mk (negSeq y))
+                              (Real.neg_mk y) hxyz))))))
+                d hx)
+          a d hy)
+    b a d h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.12 把「差」加回去：`a + s = b ⇒ b + (−a) = s`
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证取 `(−a) + a`：63.3 的 `addRel_assoc` 在 `(−a) + a = 0`（上文的
+-- `addRel_neg_left`）与 `0 + s = s`（`addRel_zero_right_good` 交换一次）上
+-- 给出 `∃ u, a + s = u ∧ (−a) + u = s`；`u = b` 由 `addRel_unique` 换上，
+-- 最后把 `(−a) + b = s` 交换成 `b + (−a) = s`。
+theorem addRel_sub_fst (a s b : Real) (h : addRel a s b) :
+    addRel b (Real.neg a) s :=
+  Exists.elim
+    (addRel_assoc (Real.neg a) a s realZero s
+      (addRel_neg_left a (addRel_good_fst a s b h))
+      (addRel_comm s realZero s
+        (addRel_zero_right_good s (addRel_good_snd a s b h))))
+    (fun (u : Real) (hu : addRel a s u ∧ addRel (Real.neg a) u s) =>
+      addRel_comm (Real.neg a) b s
+        (@Eq.subst.{1} Real
+          (fun (w : Real) => addRel (Real.neg a) w s)
+          u b
+          (addRel_unique a s u b (And.left hu) h)
+          (And.right hu)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.13 减法关系反向读成加法关系：`a − b = d ⇒ b + d = a`
+-- ─────────────────────────────────────────────────────────────
+
+-- `a − b = d` 就是 `a + (−b) = d`。同样用 63.3 的 `addRel_assoc`，这次在
+-- `b + (−b) = 0`（本模块的 `addRel_neg_right`）与 `0 + a = a` 上：
+-- 它给出 `∃ u, (−b) + a = u ∧ b + u = a`；`u = d` 由 `addRel_unique` 换上
+-- （`(−b) + a = d` 是假设的一次交换）。`Good b` 不能白拿，由
+-- `good_of_addRel_neg` 从关系本身拆出来。
+theorem subRel_add (a b d : Real) (h : subRel a b d) : addRel b d a :=
+  Exists.elim
+    (addRel_assoc b (Real.neg b) a realZero a
+      (addRel_neg_right b (good_of_addRel_neg a b d h))
+      (addRel_comm a realZero a
+        (addRel_zero_right_good a (addRel_good_fst a (Real.neg b) d h))))
+    (fun (u : Real) (hu : addRel (Real.neg b) a u ∧ addRel b u a) =>
+      @Eq.subst.{1} Real
+        (fun (w : Real) => addRel b w a)
+        u d
+        (addRel_unique (Real.neg b) a u d (And.left hu)
+          (addRel_comm a (Real.neg b) d h))
+        (And.right hu))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.14 序：两边同加一个数可以消去
+-- ─────────────────────────────────────────────────────────────
+
+-- `s ≤ 0` 与 `a + s = b`、`a + 0 = a` 两条加法一起，交给
+-- M7-A2.4 的 `realLe_add_left`（左加同余）就得到 `b ≤ a`。这是
+-- `realLt_pos_of_add` 的「反证」引擎，单独命名以免两处重复长项。
+theorem realLe_add_cancel (a s b : Real) (ha : Good a) (h : addRel a s b) :
+    realLe s realZero → realLe b a :=
+  fun (hs0 : realLe s realZero) =>
+    realLe_add_left s realZero a b a hs0 h (addRel_zero_right_good a ha)
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.15 加正数严格增大：`0 < s`、`a + s = b ⇒ a < b`
+-- ─────────────────────────────────────────────────────────────
+
+-- 第一分量：`a ≤ a + s`（左加同余，右端点从 `0 ≤ s` 来），沿 `a + s = b`
+-- 换成 `a ≤ b`。第二分量反证 `b ≤ a`：由 `addRel_sub_fst` 得
+-- `b + (−a) = s`，与 `a + (−a) = 0` 一起交给 M7-A2.3 的 `realLe_add_right`
+-- 得 `s ≤ 0`，撞 `realLt 0 s` 的第二分量。
+theorem realLt_add_of_pos (a s b : Real) (hs : realLt realZero s)
+    (h : addRel a s b) : realLt a b :=
+  let ha : Good a := addRel_good_fst a s b h;
+  And.intro
+    (realLe_add_left realZero s a a b (realLt_le realZero s hs)
+      (addRel_zero_right_good a ha) h)
+    (fun (hba : realLe b a) =>
+      (fun (hnot : ¬ realLe s realZero) =>
+        hnot (realLe_add_right b a (Real.neg a) s realZero hba
+          (addRel_sub_fst a s b h) (addRel_neg_right a ha)))
+      (And.right hs))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.16 严格增大蕴含增量是正的：`a < b`、`a + s = b ⇒ 0 < s`
+-- ─────────────────────────────────────────────────────────────
+
+-- 第一分量 `0 ≤ s`：Good 点上的序全性（`realLt_zero_good` 的同类事实，
+-- 这里用 `realLe_total_of_good` 与 `good_zero`）给出 `0 ≤ s ∨ s ≤ 0`；
+-- 后一支由 `realLe_add_cancel` 得 `b ≤ a`，撞 `a < b` 的第二分量。
+-- 第二分量 `¬ s ≤ 0` 是同一个反证，只是不经过析取。
+theorem realLt_pos_of_add (a s b : Real) (h : addRel a s b)
+    (hl : realLt a b) : realLt realZero s :=
+  let ha : Good a := addRel_good_fst a s b h;
+  And.intro
+    (Or.elim
+      (fun (h0s : realLe realZero s) => h0s)
+      (fun (hs0 : realLe s realZero) =>
+        False.elim
+          ((fun (hnot : ¬ realLe b a) =>
+            hnot (realLe_add_cancel a s b ha h hs0)) (And.right hl)))
+      (realLe_total_of_good realZero s good_zero (addRel_good_snd a s b h)))
+    (fun (hs0 : realLe s realZero) =>
+      (fun (hnot : ¬ realLe b a) =>
+        hnot (realLe_add_cancel a s b ha h hs0)) (And.right hl))

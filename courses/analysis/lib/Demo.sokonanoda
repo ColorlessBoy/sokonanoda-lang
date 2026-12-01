@@ -50,6 +50,7 @@ import lib.RealLimAt
 import lib.RealMulAlg
 import lib.RealPos
 import lib.RealHalf
+import lib.RealNegAdd
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -759,3 +760,14 @@ theorem demo_lib_realHalfMul_add_self (s : Real) (h : realLt realZero s) :
       (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
       (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good) s :=
   realHalfMul_add_self s h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：取负/减法与序
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_subRel_add (a b d : Real) (h : subRel a b d) : addRel b d a :=
+  subRel_add a b d h
+
+theorem demo_lib_realLt_pos_of_add (a s b : Real) (h : addRel a s b)
+    (hl : realLt a b) : realLt realZero s :=
+  realLt_pos_of_add a s b h hl
