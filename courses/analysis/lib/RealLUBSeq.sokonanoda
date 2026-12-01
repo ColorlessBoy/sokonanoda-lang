@@ -150,7 +150,7 @@ theorem ratLeRep_sub_rem_eps (a b e f : ratRep)
     (ratLeRep_add_right (ratSubRep a (ratAddRep b e)) f e h)
 
 -- `x ≤ x + y`（当 `0 ≤ y`）。
-theorem ratLeRep_self_add_nonneg (x y : ratRep) (hy : ratLeRep ratZeroRep y) :
+theorem ratLeRep_self_le_add (x y : ratRep) (hy : ratLeRep ratZeroRep y) :
     ratLeRep x (ratAddRep x y) :=
   ratLeRep_trans x (ratAddRep x ratZeroRep) (ratAddRep x y)
     (ratLeRep_of_ratRel x (ratAddRep x ratZeroRep)
@@ -171,7 +171,7 @@ theorem ratLeRep_half2_half (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
     (ratHalf eps)
     (ratRel_refl (ratHalf (ratHalf eps)))
     (ratHalf_add_self (ratHalf eps))
-    (ratLeRep_self_add_nonneg (ratHalf (ratHalf eps))
+    (ratLeRep_self_le_add (ratHalf (ratHalf eps))
       (ratHalf (ratHalf eps))
       (ratLtRep_le ratZeroRep (ratHalf (ratHalf eps))
         (ratLtRep_half2 eps h)))
@@ -312,7 +312,7 @@ theorem ratHalfIter_step_le (d : ratRep) (hd : ratLtRep ratZeroRep d) :
       (ratHalfIter n d)
       (ratRel_refl (ratHalfIter (Nat.succ n) d))
       (ratHalf_add_self (ratHalfIter n d))
-      (ratLeRep_self_add_nonneg (ratHalf (ratHalfIter n d))
+      (ratLeRep_self_le_add (ratHalf (ratHalfIter n d))
         (ratHalf (ratHalfIter n d))
         (ratLtRep_le ratZeroRep (ratHalf (ratHalfIter n d))
           (ratLtRep_half (ratHalfIter n d) (ratHalfIter_pos d hd n))))

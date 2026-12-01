@@ -1498,6 +1498,29 @@
               "unit": 197
             }
           ]
+        },
+        {
+          "id": "IV.3",
+          "title": "M7-B 完备性：实数层的上确界",
+          "prereqs": [
+            "IV.2"
+          ],
+          "tags": [
+            "real-layer",
+            "lub",
+            "completeness"
+          ],
+          "quota": {
+            "exercises": 5
+          },
+          "units": [
+            {
+              "file": "units/IV.3/unit198-real-lub.sokonanoda",
+              "title": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+              "title_en": "Unit 198 — Suprema on the Reals: Rational-Endpoint Bisection and Cauchy Completeness",
+              "unit": 198
+            }
+          ]
         }
       ]
     }

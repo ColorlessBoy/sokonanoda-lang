@@ -101,6 +101,9 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
 ## 9. M7：实数层微积分（设计 + 探针，2026-11-30）
 
 > 入口单 #185；子单 #186（实数层基础）/ #187（EVT + Rolle/MVT）/ #188（通用 FTC）。
+> **落地进度（2026-12-02）**：M7-A1–A3 已完成（单元178–197，见 README 记录）；
+> **M7-B1（上确界）已完成**：引擎 `lib/RealLUBSeq` + `lib/RealLUB`、单元198，
+> 读数 0 open / 0 diagnostic；B2（EVT）/ B3（Rolle·MVT）待做。
 > 本单只交设计与探针，**不写课程单元**。设计文档按 #185 的 fallback 并入本文件：`docs/design/`
 > 的 design 类字节预算实测只剩 34 B（`584966/585000`，`scripts/docs-lint.py --json`），
 > 新开 `docs/design/real-calculus.md` 会判红，故写进本文件（`courses/` 不在 docs-lint 预算内）。
@@ -279,3 +282,17 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
   （`good_mul`/`good_sub`）；`lib.RealNeg` 补 `Real.neg`/`Real.neg_mk`，`lib.CauchyBounded` 收编单元101 的
   有界性，`lib.Demo` 补 import 与自检。
 - **边界**：M7-A2 已收口（185–190）；M7-A3 已收口（191–197）；本节不新增 axiom / Choice，不碰 kernel/front，不改 124–175。
+
+### 9.11 M7-B1 落地记录（2026-12-02，#187）
+
+- **交付**：`lib.RealLUBSeq`（取半迭代 `ratHalfIter` 与 `ratHalfIter_lt`；
+  直径界 `(n+1)·d(n) ≤ d(0)`；极限保序 `realLeRep_tendsTo_le_const` /
+  `realLeRep_const_le_tendsTo`）、`lib.RealLUB`（有理端点、中点二分的
+  (左端点, 直径) 迭代、端点 Cauchy、Cauchy 完备性取极限、上界与最小性、
+  命题 `RealLUBStatement`）、单元198 与解答、`lib.Demo` 自检；
+  课程 `README.md` / `ROUTE.md` 同步。
+- **口径**：上确界存在性由 Cauchy 完备性 + ℝ 的阿基米德性质 + `Classical.em`
+  （二分判定）与既有 `lib.Choice` 见证提取得到；不新增公理、不构造
+  `Real.sup` 全函数、不做 Dedekind 切割。
+- **剩余**：M7-B2（EVT：闭区间上连续函数取到最值）与 M7-B3（Rolle / 中值定理）
+  仍待实现；本片的极限保序与取半定理即它们的地基。
