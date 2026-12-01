@@ -1,0 +1,1197 @@
+-- 课程库：ℝ 的最小上界（M7-B1 的引擎）
+--
+-- 设计路线（`courses/analysis/ROUTE.md` §9.4）：非空有上界的实数集有上确界，
+-- 由 **Cauchy 完备性 + ℝ 的阿基米德性质 + 经典逻辑** 证出，不新增公理。
+--
+-- 构造：取有理端点 `l₀ < s₀ ≤ B < u₀`（`l₀` 不是上界、`u₀` 是上界），
+-- 每一步在有理性中点处二分（判定「中点仍是上界」），保持
+--   ① `lₙ` 不是上界、② `uₙ` 是上界、③ `lₙ ≤ uₙ`、④ 直径逐次减半。
+-- 端点是有理 Cauchy 序列（`lib.RealLUBSeq` 的取半定理给 `dₙ → 0`），
+-- 由 `lib.LimitClassComplete` 的 Cauchy 完备性取极限 `M`；再证 `M` 是上确界：
+-- 上界用 `lib.RealLUBSeq` 的极限保序；最小性用「`lₙ` 不是上界 ⇒ `lₙ < 某元素 ≤ 任何上界`」
+-- 与极限保序。
+--
+-- 边界：只证一般集合的上确界存在；不构造 `Real.sup` 全函数、不碰 kernel/front，
+-- 0 `sorry`、不新增 axiom。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatHalf
+import lib.RatRing
+import lib.RatSub
+import lib.RatGroup
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatCancel
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealAdd
+import lib.RealLt
+import lib.RealSign
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.LimitLe
+import lib.RealCloseR
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、常序列上的序与取负
+-- ─────────────────────────────────────────────────────────────
+
+theorem realRel_neg_const (q : ratRep) :
+    realRel (negSeq (constSeq q)) (constSeq (ratNegRep q)) :=
+  And.intro (cauchy_neg (constSeq q) (cauchy_const q))
+    (And.intro (cauchy_const (ratNegRep q))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (ratNegRep q) (ratNegRep q)
+              (ratRel_refl (ratNegRep q)) eps heps)))
+
+theorem realNeg_const (q : ratRep) :
+    Real.neg (Real.mk (constSeq q)) = Real.mk (constSeq (ratNegRep q)) :=
+  Eq.trans (Real.neg_mk (constSeq q))
+    (Real.sound (negSeq (constSeq q)) (constSeq (ratNegRep q))
+      (realRel_neg_const q))
+
+-- 常序列上的弱序 ↔ 有理数的弱序。
+theorem realLeRep_const_iff (a b : ratRep) :
+    realLeRep (constSeq a) (constSeq b) ↔ ratLeRep a b :=
+  Iff.intro
+    (fun (h : realLeRep (constSeq a) (constSeq b)) =>
+      ratLeRep_of_sub_le_all a b
+        (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+          Exists.elim
+            (realLeRep_close (constSeq a) (constSeq b) h eps heps)
+            (fun (N : Nat)
+                (hN : ∀ (n : Nat), LeNat N n →
+                  ratLeRep (ratSubRep ((constSeq a) n) ((constSeq b) n))
+                    eps) =>
+              hN N (le_refl N))))
+    (fun (h : ratLeRep a b) =>
+      And.intro (cauchy_const a)
+        (And.intro (cauchy_const b)
+          (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+            Exists.intro Nat.zero
+              (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+                ratLeRep_trans (ratSubRep a b) ratZeroRep eps
+                  (ratLeRep_sub_zero a b h)
+                  (ratLtRep_le ratZeroRep eps heps)))))
+
+-- 常序列上的严格序 ↔ 有理数的严格序。
+theorem realLt_const_iff (a b : ratRep) :
+    realLt (Real.mk (constSeq a)) (Real.mk (constSeq b)) ↔ ratLtRep a b :=
+  Iff.intro
+    (fun (h : realLt (Real.mk (constSeq a)) (Real.mk (constSeq b))) =>
+      And.intro
+        (Iff.mp (realLeRep_const_iff a b)
+          (Iff.mp (realLe_mk (constSeq a) (constSeq b)) (And.left h)))
+        (fun (hrel : ratRel a b) =>
+          (And.right h)
+            (Iff.mpr (realLe_mk (constSeq b) (constSeq a))
+              (Iff.mpr (realLeRep_const_iff b a)
+                (ratLeRep_of_ratRel b a (ratRel_symm a b hrel))))))
+    (fun (h : ratLtRep a b) =>
+      And.intro
+        (Iff.mpr (realLe_mk (constSeq a) (constSeq b))
+          (Iff.mpr (realLeRep_const_iff a b) (ratLtRep_le a b h)))
+        (fun (hba : realLe (Real.mk (constSeq b)) (Real.mk (constSeq a))) =>
+          (And.right h)
+            (ratLeRep_antisymm a b (ratLtRep_le a b h)
+              (Iff.mp (realLeRep_const_iff b a)
+                (Iff.mp (realLe_mk (constSeq b) (constSeq a)) hba)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、端点：`l₀ 不是上界、u₀ 是上界`
+-- ─────────────────────────────────────────────────────────────
+
+theorem upperBound_good_elem (S : Real → Prop) (B : Real)
+    (hB : UpperBound Real realLe S B) (s : Real) (hs : S s) : Good s :=
+  realLe_good_fst s B (hB s hs)
+
+theorem upperBound_good_bound (S : Real → Prop) (B : Real)
+    (hB : UpperBound Real realLe S B) (hne : ∃ (s : Real), S s) : Good B :=
+  Exists.elim hne
+    (fun (s : Real) (hs : S s) => realLe_good_snd s B (hB s hs))
+
+-- 低于 `s` 的有理端点（`s` 是真正的实数）：用 `−s` 的阿基米德界再取负。
+theorem lubLower (s : Real) (hs : Good s) :
+    ∃ (l : ratRep), realLt (Real.mk (constSeq l)) s :=
+  Exists.elim (realArch_lt (Real.neg s) (good_neg s hs))
+    (fun (m : Nat) (hm : realLt (Real.neg s) (realNat m)) =>
+      Exists.intro (ratNegRep (natToRat m))
+        (@Eq.subst.{1} Real (fun (z : Real) => realLt z s)
+          (Real.neg (Real.mk (constSeq (natToRat m))))
+          (Real.mk (constSeq (ratNegRep (natToRat m))))
+          (realNeg_const (natToRat m))
+          (realLt_congr_snd (Real.neg (realNat m))
+            (Real.neg (Real.neg s)) s (realNeg_neg s)
+            (realLt_neg_neg (Real.neg s) (realNat m) hm))))
+
+-- 高于 `B` 的有理端点。
+theorem lubUpper (B : Real) (hB : Good B) :
+    ∃ (u : ratRep), realLt B (Real.mk (constSeq u)) :=
+  Exists.elim (realArch_lt B hB)
+    (fun (n : Nat) (hn : realLt B (realNat n)) =>
+      Exists.intro (natToRat n) hn)
+
+-- 端点的严格序：`l < u`。先证 `s0 < mk u`（`u` 比上界还高），再串起来。
+theorem lubEndpoints_lt (S : Real → Prop) (B : Real)
+    (hBound : UpperBound Real realLe S B) (s0 : Real) (hs0 : S s0)
+    (l u : ratRep) (hl : realLt (Real.mk (constSeq l)) s0)
+    (hu : realLt B (Real.mk (constSeq u))) : ratLtRep l u :=
+  Iff.mp (realLt_const_iff l u)
+    (realLt_trans (Real.mk (constSeq l)) s0 (Real.mk (constSeq u)) hl
+      (realLt_of_le_not_le s0 (Real.mk (constSeq u))
+        (realLe_trans s0 B (Real.mk (constSeq u)) (hBound s0 hs0)
+          (realLt_le B (Real.mk (constSeq u)) hu))
+        (fun (hback : realLe (Real.mk (constSeq u)) s0) =>
+          (realLt_not_le B (Real.mk (constSeq u)) hu)
+            (realLe_trans (Real.mk (constSeq u)) s0 B
+              hback (hBound s0 hs0)))))
+
+-- 端点存在：存在有理端点 `l < u`，`u` 是上界、`l` 严格小于某个集合元素。
+theorem lubEndpoints (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (l : ratRep), ∃ (u : ratRep), ratLtRep l u ∧
+      UpperBound Real realLe S (Real.mk (constSeq u)) ∧
+      (∃ (s : Real), S s ∧ realLt (Real.mk (constSeq l)) s) :=
+  Exists.elim hne
+    (fun (s0 : Real) (hs0 : S s0) =>
+      Exists.elim hB
+        (fun (B : Real) (hBound : UpperBound Real realLe S B) =>
+          Exists.elim
+            (lubLower s0 (upperBound_good_elem S B hBound s0 hs0))
+            (fun (l : ratRep) (hl : realLt (Real.mk (constSeq l)) s0) =>
+              Exists.elim
+                (lubUpper B (upperBound_good_bound S B hBound
+                  (Exists.intro s0 hs0)))
+                (fun (u : ratRep) (hu : realLt B (Real.mk (constSeq u))) =>
+                  Exists.intro l
+                    (Exists.intro u
+                      (And.intro
+                        (lubEndpoints_lt S B hBound s0 hs0 l u hl hu)
+                        (And.intro
+                          (upperBound_of_le S B (Real.mk (constSeq u)) hBound
+                            (realLt_le B (Real.mk (constSeq u)) hu))
+                          (Exists.intro s0 (And.intro hs0 hl)))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、二分：用 (左端点 l, 直径 d) 存区间 [l, l+d]
+-- ─────────────────────────────────────────────────────────────
+
+def lubMid (l d : ratRep) : ratRep := ratAddRep l (ratHalf d)
+
+def lubUpperEnd (l d : ratRep) : ratRep := ratAddRep l d
+
+def lubIsMidUpper (S : Real → Prop) (l d : ratRep) : Prop :=
+  UpperBound Real realLe S (Real.mk (constSeq (lubMid l d)))
+
+def LubStepPred (S : Real → Prop) (l d : ratRep)
+    (p : Prod ratRep ratRep) : Prop :=
+  (lubIsMidUpper S l d → p = prod_mk l (ratHalf d)) ∧
+    (¬ lubIsMidUpper S l d → p = prod_mk (lubMid l d) (ratHalf d))
+
+theorem lubStep_exists (S : Real → Prop) (l d : ratRep) :
+    ∃ (p : Prod ratRep ratRep), LubStepPred S l d p :=
+  Or.elim
+    (fun (hP : lubIsMidUpper S l d) =>
+      Exists.intro (prod_mk l (ratHalf d))
+        (And.intro
+          (fun (_ : lubIsMidUpper S l d) => Eq.refl (prod_mk l (ratHalf d)))
+          (fun (hn : ¬ lubIsMidUpper S l d) => False.elim (hn hP))))
+    (fun (hn : ¬ lubIsMidUpper S l d) =>
+      Exists.intro (prod_mk (lubMid l d) (ratHalf d))
+        (And.intro
+          (fun (hP : lubIsMidUpper S l d) => False.elim (hn hP))
+          (fun (_ : ¬ lubIsMidUpper S l d) =>
+            Eq.refl (prod_mk (lubMid l d) (ratHalf d)))))
+    (Classical.em (lubIsMidUpper S l d))
+
+def lubStep (S : Real → Prop) (l d : ratRep) : Prod ratRep ratRep :=
+  Exists.choose (Prod ratRep ratRep) (LubStepPred S l d) (lubStep_exists S l d)
+
+theorem lubStep_upper (S : Real → Prop) (l d : ratRep)
+    (hP : lubIsMidUpper S l d) : lubStep S l d = prod_mk l (ratHalf d) :=
+  And.left (Exists.choose_spec (Prod ratRep ratRep) (LubStepPred S l d)
+    (lubStep_exists S l d)) hP
+
+theorem lubStep_not (S : Real → Prop) (l d : ratRep)
+    (hn : ¬ lubIsMidUpper S l d) :
+    lubStep S l d = prod_mk (lubMid l d) (ratHalf d) :=
+  And.right (Exists.choose_spec (Prod ratRep ratRep) (LubStepPred S l d)
+    (lubStep_exists S l d)) hn
+
+def lubPair (S : Real → Prop) (l0 d0 : ratRep) : Nat → Prod ratRep ratRep :=
+  Nat.rec (fun (_ : Nat) => Prod ratRep ratRep) (prod_mk l0 d0)
+    (fun (_ : Nat) (p : Prod ratRep ratRep) =>
+      lubStep S (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+
+def lubL (S : Real → Prop) (l0 d0 : ratRep) (n : Nat) : ratRep :=
+  Prod.fst ratRep ratRep (lubPair S l0 d0 n)
+
+def lubD (S : Real → Prop) (l0 d0 : ratRep) (n : Nat) : ratRep :=
+  Prod.snd ratRep ratRep (lubPair S l0 d0 n)
+
+def lubU (S : Real → Prop) (l0 d0 : ratRep) (n : Nat) : ratRep :=
+  ratAddRep (lubL S l0 d0 n) (lubD S l0 d0 n)
+
+theorem lubL_zero (S : Real → Prop) (l0 d0 : ratRep) :
+    lubL S l0 d0 Nat.zero = l0 :=
+  Eq.refl l0
+
+theorem lubD_zero (S : Real → Prop) (l0 d0 : ratRep) :
+    lubD S l0 d0 Nat.zero = d0 :=
+  Eq.refl d0
+
+theorem lubL_succ_of_upper (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubL S l0 d0 (Nat.succ n) = lubL S l0 d0 n :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.fst ratRep ratRep p)
+    (lubStep_upper S (lubL S l0 d0 n) (lubD S l0 d0 n) hP)
+
+theorem lubD_succ_of_upper (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubD S l0 d0 (Nat.succ n) = ratHalf (lubD S l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.snd ratRep ratRep p)
+    (lubStep_upper S (lubL S l0 d0 n) (lubD S l0 d0 n) hP)
+
+theorem lubL_succ_of_not (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubL S l0 d0 (Nat.succ n) = lubMid (lubL S l0 d0 n) (lubD S l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.fst ratRep ratRep p)
+    (lubStep_not S (lubL S l0 d0 n) (lubD S l0 d0 n) hn)
+
+theorem lubD_succ_of_not (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubD S l0 d0 (Nat.succ n) = ratHalf (lubD S l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.snd ratRep ratRep p)
+    (lubStep_not S (lubL S l0 d0 n) (lubD S l0 d0 n) hn)
+
+theorem lubD_succ (S : Real → Prop) (l0 d0 : ratRep) (n : Nat) :
+    lubD S l0 d0 (Nat.succ n) = ratHalf (lubD S l0 d0 n) :=
+  Or.elim
+    (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      lubD_succ_of_upper S l0 d0 n hP)
+    (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      lubD_succ_of_not S l0 d0 n hn)
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
+
+theorem lubU_succ_of_upper (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubU S l0 d0 (Nat.succ n) =
+      lubMid (lubL S l0 d0 n) (lubD S l0 d0 n) :=
+  congrArg
+    (fun (p : Prod ratRep ratRep) =>
+      ratAddRep (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+    (lubStep_upper S (lubL S l0 d0 n) (lubD S l0 d0 n) hP)
+
+theorem lubU_succ_of_not (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
+    lubU S l0 d0 (Nat.succ n) =
+      ratAddRep (lubMid (lubL S l0 d0 n) (lubD S l0 d0 n))
+        (ratHalf (lubD S l0 d0 n)) :=
+  congrArg
+    (fun (p : Prod ratRep ratRep) =>
+      ratAddRep (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+    (lubStep_not S (lubL S l0 d0 n) (lubD S l0 d0 n) hn)
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、不变量：上界、非上界、直径、单调性
+-- ─────────────────────────────────────────────────────────────
+
+theorem ratHalf_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ratLeRep (ratHalf d) d :=
+  ratLeRep_congr_gen (ratHalf d) (ratHalf d)
+    (ratAddRep (ratHalf d) (ratHalf d)) d
+    (ratRel_refl (ratHalf d)) (ratHalf_add_self d)
+    (ratLeRep_self_add_nonneg (ratHalf d) (ratHalf d)
+      (ratLtRep_le ratZeroRep (ratHalf d) (ratLtRep_half d hd)))
+
+theorem ratRel_upperEnd_step (l d : ratRep) :
+    ratRel (ratAddRep (lubMid l d) (ratHalf d)) (lubUpperEnd l d) :=
+  ratRel_trans_gen (ratAddRep (lubMid l d) (ratHalf d))
+    (ratAddRep l (ratAddRep (ratHalf d) (ratHalf d)))
+    (lubUpperEnd l d)
+    (ratAdd_assoc l (ratHalf d) (ratHalf d))
+    (ratAddRep_wd_snd_gen l (ratAddRep (ratHalf d) (ratHalf d)) d
+      (ratHalf_add_self d))
+
+theorem ratRel_sub_upper (l d : ratRep) :
+    ratRel (ratSubRep (ratAddRep l d) l) d :=
+  ratSubRep_add_self_gen l d
+
+theorem realRel_const_of_ratRel (a b : ratRep) (h : ratRel a b) :
+    realRel (constSeq a) (constSeq b) :=
+  And.intro (cauchy_const a)
+    (And.intro (cauchy_const b)
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel a b h eps heps)))
+
+theorem const_real_eq (a b : ratRep) (h : ratRel a b) :
+    Real.mk (constSeq a) = Real.mk (constSeq b) :=
+  Real.sound (constSeq a) (constSeq b) (realRel_const_of_ratRel a b h)
+
+-- 「中点不是上界」给出一个严格大于中点的集合元素。
+theorem lubMid_not_upper_witness (S : Real → Prop) (U : Real)
+    (hU : UpperBound Real realLe S U) (mid : ratRep)
+    (hn : ¬ UpperBound Real realLe S (Real.mk (constSeq mid))) :
+    ∃ (s : Real), S s ∧ realLt (Real.mk (constSeq mid)) s :=
+  Exists.elim
+    (Classical.byContradiction
+      (∃ (s : Real), S s ∧ ¬ realLe s (Real.mk (constSeq mid)))
+      (fun (hnot : ¬ (∃ (s : Real),
+          S s ∧ ¬ realLe s (Real.mk (constSeq mid)))) =>
+        hn (fun (s : Real) (hs : S s) =>
+          Classical.byContradiction (realLe s (Real.mk (constSeq mid)))
+            (fun (hle : ¬ realLe s (Real.mk (constSeq mid))) =>
+              hnot (Exists.intro s (And.intro hs hle))))))
+    (fun (s : Real) (h : S s ∧ ¬ realLe s (Real.mk (constSeq mid))) =>
+      Exists.intro s
+        (And.intro (And.left h)
+          (And.intro
+            (Or.elim
+              (fun (hle : realLe (Real.mk (constSeq mid)) s) => hle)
+              (fun (hle : realLe s (Real.mk (constSeq mid))) =>
+                False.elim ((And.right h) hle))
+              (realLe_total_of_good (Real.mk (constSeq mid)) s
+                (good_mk (constSeq mid) (cauchy_const mid))
+                (realLe_good_fst s U (hU s (And.left h)))))
+            (And.right h))))
+
+-- 不变量一：右端点是上界。
+theorem lub_upper (S : Real → Prop) (l0 d0 : ratRep)
+    (hU0 : UpperBound Real realLe S
+      (Real.mk (constSeq (lubUpperEnd l0 d0)))) :
+    ∀ (n : Nat), UpperBound Real realLe S
+      (Real.mk (constSeq (lubU S l0 d0 n))) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => UpperBound Real realLe S
+        (Real.mk (constSeq (lubU S l0 d0 m))))
+      hU0
+      (fun (m : Nat)
+          (ih : UpperBound Real realLe S
+            (Real.mk (constSeq (lubU S l0 d0 m)))) =>
+        Or.elim
+          (fun (hP : lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
+            @Eq.subst.{1} Real
+              (fun (z : Real) => UpperBound Real realLe S z)
+              (Real.mk (constSeq
+                (lubMid (lubL S l0 d0 m) (lubD S l0 d0 m))))
+              (Real.mk (constSeq (lubU S l0 d0 (Nat.succ m))))
+              (Eq.symm (congrArg
+                (fun (q : ratRep) => Real.mk (constSeq q))
+                (lubU_succ_of_upper S l0 d0 m hP)))
+              hP)
+          (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
+            @Eq.subst.{1} Real
+              (fun (z : Real) => UpperBound Real realLe S z)
+              (Real.mk (constSeq
+                (lubUpperEnd (lubL S l0 d0 m) (lubD S l0 d0 m))))
+              (Real.mk (constSeq (lubU S l0 d0 (Nat.succ m))))
+              (Eq.symm (Eq.trans
+                (congrArg (fun (q : ratRep) => Real.mk (constSeq q))
+                  (lubU_succ_of_not S l0 d0 m hn))
+                (const_real_eq
+                  (ratAddRep (lubMid (lubL S l0 d0 m) (lubD S l0 d0 m))
+                    (ratHalf (lubD S l0 d0 m)))
+                  (lubUpperEnd (lubL S l0 d0 m) (lubD S l0 d0 m))
+                  (ratRel_upperEnd_step (lubL S l0 d0 m)
+                    (lubD S l0 d0 m)))))
+              ih)
+          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
+            (lubD S l0 d0 m))))
+      n
+
+-- 不变量二（保持分支）：中点仍是上界时左端点不变。
+theorem lub_notUpper_keep (S : Real → Prop) (l0 d0 : ratRep) (m : Nat)
+    (s : Real)
+    (hs : S s ∧ realLt (Real.mk (constSeq (lubL S l0 d0 m))) s)
+    (hP : lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) :
+    ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq (lubL S l0 d0 (Nat.succ m)))) s :=
+  Exists.intro s
+    (And.intro (And.left hs)
+      (@Eq.subst.{1} Real
+        (fun (z : Real) => realLt z s)
+        (Real.mk (constSeq (lubL S l0 d0 m)))
+        (Real.mk (constSeq (lubL S l0 d0 (Nat.succ m))))
+        (Eq.symm (congrArg (fun (q : ratRep) => Real.mk (constSeq q))
+          (lubL_succ_of_upper S l0 d0 m hP)))
+        (And.right hs)))
+
+-- 不变量二（换半分支）：中点不是上界时中点就是新的非上界。
+theorem lub_notUpper_new (S : Real → Prop) (l0 d0 : ratRep)
+    (hU0 : UpperBound Real realLe S
+      (Real.mk (constSeq (lubUpperEnd l0 d0))))
+    (m : Nat)
+    (hn : ¬ lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) :
+    ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq (lubL S l0 d0 (Nat.succ m)))) s :=
+  Exists.elim
+    (lubMid_not_upper_witness S
+      (Real.mk (constSeq (lubUpperEnd l0 d0))) hU0
+      (lubMid (lubL S l0 d0 m) (lubD S l0 d0 m)) hn)
+    (fun (s : Real)
+        (hs : S s ∧ realLt (Real.mk (constSeq
+          (lubMid (lubL S l0 d0 m) (lubD S l0 d0 m)))) s) =>
+      Exists.intro s
+        (And.intro (And.left hs)
+          (@Eq.subst.{1} Real
+            (fun (z : Real) => realLt z s)
+            (Real.mk (constSeq
+              (lubMid (lubL S l0 d0 m) (lubD S l0 d0 m))))
+            (Real.mk (constSeq (lubL S l0 d0 (Nat.succ m))))
+            (Eq.symm (congrArg (fun (q : ratRep) => Real.mk (constSeq q))
+              (lubL_succ_of_not S l0 d0 m hn)))
+            (And.right hs))))
+
+-- 不变量二：左端点不是上界（有严格大于它的集合元素）。
+theorem lub_notUpper (S : Real → Prop) (l0 d0 : ratRep)
+    (hU0 : UpperBound Real realLe S
+      (Real.mk (constSeq (lubUpperEnd l0 d0))))
+    (hNU0 : ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq l0)) s) :
+    ∀ (n : Nat), ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq (lubL S l0 d0 n))) s :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => ∃ (s : Real), S s ∧
+        realLt (Real.mk (constSeq (lubL S l0 d0 m))) s)
+      hNU0
+      (fun (m : Nat)
+          (ih : ∃ (s : Real), S s ∧
+            realLt (Real.mk (constSeq (lubL S l0 d0 m))) s) =>
+        Or.elim
+          (fun (hP : lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
+            lub_notUpper_keep S l0 d0 m
+              (Exists.choose Real
+                (fun (s : Real) => S s ∧
+                  realLt (Real.mk (constSeq (lubL S l0 d0 m))) s) ih)
+              (Exists.choose_spec Real
+                (fun (s : Real) => S s ∧
+                  realLt (Real.mk (constSeq (lubL S l0 d0 m))) s) ih)
+              hP)
+          (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
+            lub_notUpper_new S l0 d0 hU0 m hn)
+          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
+            (lubD S l0 d0 m))))
+      n
+
+-- 不变量三：直径保持严格正。
+theorem lub_d_pos (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    ∀ (n : Nat), ratLtRep ratZeroRep (lubD S l0 d0 n) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => ratLtRep ratZeroRep (lubD S l0 d0 m))
+      hd0
+      (fun (m : Nat) (ih : ratLtRep ratZeroRep (lubD S l0 d0 m)) =>
+        @Eq.subst.{1} ratRep
+          (fun (z : ratRep) => ratLtRep ratZeroRep z)
+          (ratHalf (lubD S l0 d0 m))
+          (lubD S l0 d0 (Nat.succ m))
+          (Eq.symm (lubD_succ S l0 d0 m))
+          (ratLtRep_half (lubD S l0 d0 m) ih))
+      n
+
+theorem lub_d_nonneg (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    ∀ (n : Nat), ratLeRep ratZeroRep (lubD S l0 d0 n) :=
+  fun (n : Nat) =>
+    ratLtRep_le ratZeroRep (lubD S l0 d0 n) (lub_d_pos S l0 d0 hd0 n)
+
+-- 不变量四：左端点不超过右端点。
+theorem lub_l_le_u (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (lubL S l0 d0 n) (lubU S l0 d0 n) :=
+  ratLeRep_self_add_nonneg (lubL S l0 d0 n) (lubD S l0 d0 n)
+    (lub_d_nonneg S l0 d0 hd0 n)
+
+-- 不变量五：左端点单调不减。
+theorem lub_l_step_le (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 (Nat.succ n)) :=
+  Or.elim
+    (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      @Eq.subst.{1} ratRep
+        (fun (z : ratRep) => ratLeRep (lubL S l0 d0 n) z)
+        (lubL S l0 d0 n) (lubL S l0 d0 (Nat.succ n))
+        (Eq.symm (lubL_succ_of_upper S l0 d0 n hP))
+        (ratLeRep_of_ratRel (lubL S l0 d0 n) (lubL S l0 d0 n)
+          (ratRel_refl (lubL S l0 d0 n))))
+    (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      @Eq.subst.{1} ratRep
+        (fun (z : ratRep) => ratLeRep (lubL S l0 d0 n) z)
+        (ratAddRep (lubL S l0 d0 n) (ratHalf (lubD S l0 d0 n)))
+        (lubL S l0 d0 (Nat.succ n))
+        (Eq.symm (lubL_succ_of_not S l0 d0 n hn))
+        (ratLeRep_self_add_nonneg (lubL S l0 d0 n)
+          (ratHalf (lubD S l0 d0 n))
+          (ratLtRep_le ratZeroRep (ratHalf (lubD S l0 d0 n))
+            (ratLtRep_half (lubD S l0 d0 n) (lub_d_pos S l0 d0 hd0 n)))))
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
+
+-- 不变量六：右端点单调不增。
+theorem lub_u_step_le (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (lubU S l0 d0 (Nat.succ n)) (lubU S l0 d0 n) :=
+  Or.elim
+    (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      @Eq.subst.{1} ratRep
+        (fun (z : ratRep) => ratLeRep z (lubU S l0 d0 n))
+        (ratAddRep (lubL S l0 d0 n) (ratHalf (lubD S l0 d0 n)))
+        (lubU S l0 d0 (Nat.succ n))
+        (Eq.symm (lubU_succ_of_upper S l0 d0 n hP))
+        (ratLeRep_add_left (ratHalf (lubD S l0 d0 n))
+          (lubD S l0 d0 n) (lubL S l0 d0 n)
+          (ratHalf_le_self (lubD S l0 d0 n) (lub_d_pos S l0 d0 hd0 n))))
+    (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
+      @Eq.subst.{1} ratRep
+        (fun (z : ratRep) => ratLeRep z (lubU S l0 d0 n))
+        (ratAddRep (lubMid (lubL S l0 d0 n) (lubD S l0 d0 n))
+          (ratHalf (lubD S l0 d0 n)))
+        (lubU S l0 d0 (Nat.succ n))
+        (Eq.symm (lubU_succ_of_not S l0 d0 n hn))
+        (ratLeRep_of_ratRel
+          (ratAddRep (lubMid (lubL S l0 d0 n) (lubD S l0 d0 n))
+            (ratHalf (lubD S l0 d0 n)))
+          (lubU S l0 d0 n)
+          (ratRel_upperEnd_step (lubL S l0 d0 n) (lubD S l0 d0 n))))
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
+
+-- 右端点沿「多走 k 步」不增。
+theorem lubU_le_add (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    ∀ (n k : Nat),
+      ratLeRep (lubU S l0 d0 (Nat.add n k)) (lubU S l0 d0 n) :=
+  fun (n k : Nat) =>
+    Nat.rec
+      (fun (j : Nat) =>
+        ratLeRep (lubU S l0 d0 (Nat.add n j)) (lubU S l0 d0 n))
+      (ratLeRep_of_ratRel (lubU S l0 d0 (Nat.add n Nat.zero))
+        (lubU S l0 d0 n)
+        (ratRel_refl (lubU S l0 d0 (Nat.add n Nat.zero))))
+      (fun (j : Nat)
+          (ih : ratLeRep (lubU S l0 d0 (Nat.add n j))
+            (lubU S l0 d0 n)) =>
+        ratLeRep_trans (lubU S l0 d0 (Nat.add n (Nat.succ j)))
+          (lubU S l0 d0 (Nat.add n j)) (lubU S l0 d0 n)
+          (lub_u_step_le S l0 d0 hd0 (Nat.add n j))
+          ih)
+      k
+
+-- 左端点沿「多走 k 步」不减。
+theorem lubL_le_add (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    ∀ (n k : Nat),
+      ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 (Nat.add n k)) :=
+  fun (n k : Nat) =>
+    Nat.rec
+      (fun (j : Nat) =>
+        ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 (Nat.add n j)))
+      (ratLeRep_of_ratRel (lubL S l0 d0 n)
+        (lubL S l0 d0 (Nat.add n Nat.zero))
+        (ratRel_refl (lubL S l0 d0 n)))
+      (fun (j : Nat)
+          (ih : ratLeRep (lubL S l0 d0 n)
+            (lubL S l0 d0 (Nat.add n j))) =>
+        ratLeRep_trans (lubL S l0 d0 n)
+          (lubL S l0 d0 (Nat.add n j))
+          (lubL S l0 d0 (Nat.add n (Nat.succ j)))
+          ih
+          (lub_l_step_le S l0 d0 hd0 (Nat.add n j)))
+      k
+
+-- 直径就是取半迭代。
+theorem lub_d_iter (S : Real → Prop) (l0 d0 : ratRep) :
+    ∀ (n : Nat), lubD S l0 d0 n = ratHalfIter n d0 :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => lubD S l0 d0 m = ratHalfIter m d0)
+      (Eq.refl d0)
+      (fun (m : Nat) (ih : lubD S l0 d0 m = ratHalfIter m d0) =>
+        Eq.trans (lubD_succ S l0 d0 m) (congrArg ratHalf ih))
+      n
+
+-- 直径最终小于任何正 ε。
+theorem lub_d_lt (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+      ratLtRep (lubD S l0 d0 n) eps :=
+  Exists.elim (ratHalfIter_lt d0 hd0 eps heps)
+    (fun (N : Nat) (hN : ratLtRep (ratHalfIter N d0) eps) =>
+      Exists.intro N
+        (fun (n : Nat) (hn : LeNat N n) =>
+          Exists.elim (leNat_exists_add N n hn)
+            (fun (k : Nat) (hk : n = Nat.add N k) =>
+              ratLtRep_of_le_lt (lubD S l0 d0 n) (ratHalfIter N d0) eps
+                (@Eq.subst.{1} ratRep
+                  (fun (z : ratRep) => ratLeRep z (ratHalfIter N d0))
+                  (ratHalfIter n d0) (lubD S l0 d0 n)
+                  (Eq.symm (lub_d_iter S l0 d0 n))
+                  (@Eq.subst.{1} ratRep
+                    (fun (z : ratRep) => ratLeRep z (ratHalfIter N d0))
+                    (ratHalfIter (Nat.add N k) d0) (ratHalfIter n d0)
+                    (Eq.symm (congrArg (fun (q : Nat) => ratHalfIter q d0) hk))
+                    (ratHalfIter_le_add d0 hd0 N k)))
+                hN)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、左端点序列是 Cauchy 序列
+-- ─────────────────────────────────────────────────────────────
+
+theorem tendsToN_first_at (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) (n : Nat)
+    (hn : LeNat (tendsToN x L h eps heps) n) :
+    realLeRep (constSeq (x n)) (addConst L eps) :=
+  Iff.mp (realLe_mk (constSeq (x n)) (addConst L eps))
+    (And.left (tendsToN_spec x L h eps heps n hn))
+
+theorem tendsToN_second_at (x L : Seq) (h : TendsTo x L) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) (n : Nat)
+    (hn : LeNat (tendsToN x L h eps heps) n) :
+    realLeRep L (addConst (constSeq (x n)) eps) :=
+  Iff.mp (realLe_mk L (addConst (constSeq (x n)) eps))
+    (And.right (tendsToN_spec x L h eps heps n hn))
+
+theorem lubL_le (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m) :
+    ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 m) :=
+  Exists.elim (leNat_exists_add n m h)
+    (fun (k : Nat) (hk : m = Nat.add n k) =>
+      @Eq.subst.{1} Nat
+        (fun (z : Nat) => ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 z))
+        (Nat.add n k) m (Eq.symm hk)
+        (lubL_le_add S l0 d0 hd0 n k))
+
+theorem lubL_le_upper (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m) :
+    ratLeRep (lubL S l0 d0 m) (lubU S l0 d0 n) :=
+  Exists.elim (leNat_exists_add n m h)
+    (fun (k : Nat) (hk : m = Nat.add n k) =>
+      @Eq.subst.{1} Nat
+        (fun (z : Nat) => ratLeRep (lubL S l0 d0 z) (lubU S l0 d0 n))
+        (Nat.add n k) m (Eq.symm hk)
+        (ratLeRep_trans (lubL S l0 d0 (Nat.add n k))
+          (lubU S l0 d0 (Nat.add n k)) (lubU S l0 d0 n)
+          (lub_l_le_u S l0 d0 hd0 (Nat.add n k))
+          (lubU_le_add S l0 d0 hd0 n k)))
+
+theorem lubL_sub_le_diam (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m) :
+    ratLeRep (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+      (lubD S l0 d0 n) :=
+  ratLeRep_congr_gen
+    (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+    (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+    (ratSubRep (lubU S l0 d0 n) (lubL S l0 d0 n))
+    (lubD S l0 d0 n)
+    (ratRel_refl (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n)))
+    (ratRel_sub_upper (lubL S l0 d0 n) (lubD S l0 d0 n))
+    (ratLeRep_add_right (lubL S l0 d0 m) (lubU S l0 d0 n)
+      (ratNegRep (lubL S l0 d0 n))
+      (lubL_le_upper S l0 d0 hd0 n m h))
+
+theorem lubL_close_of_le (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m)
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps)
+    (hd : ratLtRep (lubD S l0 d0 n) eps) :
+    close (lubL S l0 d0 n) (lubL S l0 d0 m) eps :=
+  Exists.intro (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+    (And.intro
+      (ratAbsRel_wd_left
+        (ratNegRep (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n)))
+        (ratSubRep (lubL S l0 d0 n) (lubL S l0 d0 m))
+        (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+        (ratRel_symm (ratSubRep (lubL S l0 d0 n) (lubL S l0 d0 m))
+          (ratNegRep (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n)))
+          (ratSubRep_neg (lubL S l0 d0 m) (lubL S l0 d0 n)))
+        (ratAbsRel_neg_gen (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+          (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+          (Or.inl (And.intro
+            (ratLeRep_zero_sub (lubL S l0 d0 n) (lubL S l0 d0 m)
+              (lubL_le S l0 d0 hd0 n m h))
+            (ratRel_refl (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n)))))))
+      (ratLtRep_of_le_lt (ratSubRep (lubL S l0 d0 m) (lubL S l0 d0 n))
+        (lubD S l0 d0 n) eps
+        (lubL_sub_le_diam S l0 d0 hd0 n m h) hd))
+
+theorem lubL_cauchy (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    Cauchy (fun (n : Nat) => lubL S l0 d0 n) :=
+  fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+    Exists.elim (lub_d_lt S l0 d0 hd0 eps heps)
+      (fun (N : Nat) (hN : ∀ (n : Nat), LeNat N n →
+          ratLtRep (lubD S l0 d0 n) eps) =>
+        Exists.intro N
+          (fun (n m : Nat) (hn : LeNat N n) (hm : LeNat N m) =>
+            Or.elim
+              (fun (hmn : LeNat m n) =>
+                close_symm (lubL S l0 d0 m) (lubL S l0 d0 n) eps
+                  (lubL_close_of_le S l0 d0 hd0 m n hmn eps heps
+                    (hN m hm)))
+              (fun (hnm : LeNat n m) =>
+                lubL_close_of_le S l0 d0 hd0 n m hnm eps heps (hN n hn))
+              (leNat_total m n)))
+
+theorem lubL_limit (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    ∃ (L : Seq), Cauchy L ∧
+      TendsTo (fun (n : Nat) => lubL S l0 d0 n) L :=
+  Exists.elim
+    (cauchy_limitClass (fun (n : Nat) => lubL S l0 d0 n)
+      (lubL_cauchy S l0 d0 hd0))
+    (fun (a : Real) (ha : LimitClass (fun (n : Nat) => lubL S l0 d0 n) a) =>
+      Exists.elim ha
+        (fun (L : Seq)
+            (hL : Cauchy L ∧
+              TendsTo (fun (n : Nat) => lubL S l0 d0 n) L ∧
+                a = Real.mk L) =>
+          Exists.intro L (And.intro (And.left hL) (And.left (And.right hL)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 六、右端点序列的极限：左右端点同一个极限
+-- ─────────────────────────────────────────────────────────────
+
+def lubDN (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) : Nat :=
+  Exists.choose Nat
+    (fun (N : Nat) => ∀ (n : Nat), LeNat N n →
+      ratLtRep (lubD S l0 d0 n) eps)
+    (lub_d_lt S l0 d0 hd0 eps heps)
+
+theorem lubDN_spec (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∀ (n : Nat), LeNat (lubDN S l0 d0 hd0 eps heps) n →
+      ratLtRep (lubD S l0 d0 n) eps :=
+  Exists.choose_spec Nat
+    (fun (N : Nat) => ∀ (n : Nat), LeNat N n →
+      ratLtRep (lubD S l0 d0 n) eps)
+    (lub_d_lt S l0 d0 hd0 eps heps)
+
+theorem lubU_tends_first (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (L : Seq) (hL : Cauchy L)
+    (hT : TendsTo (fun (n : Nat) => lubL S l0 d0 n) L)
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps) (n : Nat)
+    (hn : LeNat (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+      (ratHalf eps) (ratLtRep_half eps heps)) n)
+    (hnd : LeNat (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+      (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))) n) :
+    realLe (Real.mk (constSeq (lubU S l0 d0 n)))
+      (Real.mk (addConst L eps)) :=
+  Iff.mpr (realLe_mk (constSeq (lubU S l0 d0 n)) (addConst L eps))
+    (And.intro (cauchy_const (lubU S l0 d0 n))
+      (And.intro (cauchy_add_const L eps hL)
+        (fun (delta : ratRep) (hdelta : ratLtRep ratZeroRep delta) =>
+          Exists.intro
+            (leRepN (constSeq (lubL S l0 d0 n))
+              (addConst L (ratHalf eps))
+              (tendsToN_first_at (fun (k : Nat) => lubL S l0 d0 k) L hT
+                (ratHalf eps) (ratLtRep_half eps heps) n hn)
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps)))
+            (fun (k : Nat)
+                (hk : LeNat
+                  (leRepN (constSeq (lubL S l0 d0 n))
+                    (addConst L (ratHalf eps))
+                    (tendsToN_first_at (fun (j : Nat) => lubL S l0 d0 j) L hT
+                      (ratHalf eps) (ratLtRep_half eps heps) n hn)
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  k) =>
+              ratLeRep_sub_add_eps (lubU S l0 d0 n) (L k) eps delta
+                (ratLeRep_trans
+                  (ratSubRep (lubU S l0 d0 n) (L k))
+                  (ratAddRep (ratHalf (ratHalf eps))
+                    (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+                  eps
+                  (ratLeRep_sub_add_gen (lubU S l0 d0 n)
+                    (lubL S l0 d0 n) (L k)
+                    (ratHalf (ratHalf eps))
+                    (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+                    (ratLeRep_trans
+                      (ratSubRep (lubU S l0 d0 n) (lubL S l0 d0 n))
+                      (lubD S l0 d0 n)
+                      (ratHalf (ratHalf eps))
+                      (ratLeRep_congr_gen
+                        (ratSubRep (lubU S l0 d0 n) (lubL S l0 d0 n))
+                        (ratSubRep (lubU S l0 d0 n) (lubL S l0 d0 n))
+                        (lubD S l0 d0 n) (lubD S l0 d0 n)
+                        (ratRel_refl (ratSubRep (lubU S l0 d0 n)
+                          (lubL S l0 d0 n)))
+                        (ratRel_refl (lubD S l0 d0 n))
+                        (ratLeRep_of_ratRel
+                          (ratSubRep (lubU S l0 d0 n) (lubL S l0 d0 n))
+                          (lubD S l0 d0 n)
+                          (ratRel_sub_upper (lubL S l0 d0 n)
+                            (lubD S l0 d0 n))))
+                      (ratLtRep_le (lubD S l0 d0 n) (ratHalf (ratHalf eps))
+                        (lubDN_spec S l0 d0 hd0 (ratHalf (ratHalf eps))
+                          (ratLtRep_half (ratHalf eps)
+                            (ratLtRep_half eps heps)) n hnd)))
+                    (ratLeRep_congr_gen
+                      (ratSubRep (lubL S l0 d0 n) (L k))
+                      (ratSubRep (lubL S l0 d0 n) (L k))
+                      (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+                      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+                      (ratRel_refl (ratSubRep (lubL S l0 d0 n) (L k)))
+                      (ratAdd_comm (ratHalf (ratHalf eps)) (ratHalf eps))
+                      (ratLeRep_sub_rem_eps (lubL S l0 d0 n) (L k)
+                        (ratHalf eps) (ratHalf (ratHalf eps))
+                        (leRepN_spec (constSeq (lubL S l0 d0 n))
+                          (addConst L (ratHalf eps))
+                          (tendsToN_first_at (fun (j : Nat) => lubL S l0 d0 j)
+                            L hT (ratHalf eps) (ratLtRep_half eps heps) n hn)
+                          (ratHalf (ratHalf eps))
+                          (ratLtRep_half (ratHalf eps)
+                            (ratLtRep_half eps heps)) k hk)
+                        (ratLtRep_le ratZeroRep (ratHalf eps)
+                          (ratLtRep_half eps heps)))))
+                  (ratLeRep_of_ratRel
+                    (ratAddRep (ratHalf (ratHalf eps))
+                      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps))))
+                    eps (ratRel_eps4_mix eps)))
+                (ratLtRep_le ratZeroRep delta hdelta)))))
+
+theorem lubU_tends_second (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (L : Seq) (hL : Cauchy L)
+    (hT : TendsTo (fun (n : Nat) => lubL S l0 d0 n) L)
+    (eps : ratRep) (heps : ratLtRep ratZeroRep eps) (n : Nat)
+    (hn : LeNat (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+      (ratHalf eps) (ratLtRep_half eps heps)) n) :
+    realLe (Real.mk L)
+      (Real.mk (addConst (constSeq (lubU S l0 d0 n)) eps)) :=
+  Iff.mpr (realLe_mk L (addConst (constSeq (lubU S l0 d0 n)) eps))
+    (And.intro hL
+      (And.intro
+        (cauchy_add_const (constSeq (lubU S l0 d0 n)) eps
+          (cauchy_const (lubU S l0 d0 n)))
+        (fun (delta : ratRep) (hdelta : ratLtRep ratZeroRep delta) =>
+          Exists.intro
+            (leRepN L (addConst (constSeq (lubL S l0 d0 n)) (ratHalf eps))
+              (tendsToN_second_at (fun (k : Nat) => lubL S l0 d0 k) L hT
+                (ratHalf eps) (ratLtRep_half eps heps) n hn)
+              (ratHalf (ratHalf eps))
+              (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps)))
+            (fun (k : Nat)
+                (hk : LeNat
+                  (leRepN L (addConst (constSeq (lubL S l0 d0 n))
+                    (ratHalf eps))
+                    (tendsToN_second_at (fun (j : Nat) => lubL S l0 d0 j)
+                      L hT (ratHalf eps) (ratLtRep_half eps heps) n hn)
+                    (ratHalf (ratHalf eps))
+                    (ratLtRep_half (ratHalf eps)
+                      (ratLtRep_half eps heps)))
+                  k) =>
+              ratLeRep_sub_add_eps (L k) (lubU S l0 d0 n) eps delta
+                (ratLeRep_trans
+                  (ratSubRep (L k) (lubU S l0 d0 n))
+                  (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+                  eps
+                  (ratLeRep_trans
+                    (ratSubRep (L k) (lubU S l0 d0 n))
+                    (ratSubRep (L k) (lubL S l0 d0 n))
+                    (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+                    (ratLeRep_add_left
+                      (ratNegRep (lubU S l0 d0 n))
+                      (ratNegRep (lubL S l0 d0 n)) (L k)
+                      (ratLeRep_neg_gen (lubL S l0 d0 n) (lubU S l0 d0 n)
+                        (lub_l_le_u S l0 d0 hd0 n)))
+                    (ratLeRep_congr_gen
+                      (ratSubRep (L k) (lubL S l0 d0 n))
+                      (ratSubRep (L k) (lubL S l0 d0 n))
+                      (ratAddRep (ratHalf (ratHalf eps)) (ratHalf eps))
+                      (ratAddRep (ratHalf eps) (ratHalf (ratHalf eps)))
+                      (ratRel_refl (ratSubRep (L k) (lubL S l0 d0 n)))
+                      (ratAdd_comm (ratHalf (ratHalf eps)) (ratHalf eps))
+                      (ratLeRep_sub_rem_eps (L k) (lubL S l0 d0 n)
+                        (ratHalf eps) (ratHalf (ratHalf eps))
+                        (leRepN_spec L
+                          (addConst (constSeq (lubL S l0 d0 n))
+                            (ratHalf eps))
+                          (tendsToN_second_at (fun (j : Nat) => lubL S l0 d0 j)
+                            L hT (ratHalf eps) (ratLtRep_half eps heps) n hn)
+                          (ratHalf (ratHalf eps))
+                          (ratLtRep_half (ratHalf eps)
+                            (ratLtRep_half eps heps)) k hk)
+                        (ratLtRep_le ratZeroRep (ratHalf eps)
+                          (ratLtRep_half eps heps)))))
+                  (ratLeRep_half_half2 eps heps))
+                (ratLtRep_le ratZeroRep delta hdelta)))))
+
+theorem lubU_tends (S : Real → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (L : Seq) (hL : Cauchy L)
+    (hT : TendsTo (fun (n : Nat) => lubL S l0 d0 n) L) :
+    TendsTo (fun (n : Nat) => lubU S l0 d0 n) L :=
+  fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+    @Exists.intro Nat
+      (fun (N : Nat) => ∀ (n : Nat), LeNat N n →
+        (realLe (Real.mk (constSeq (lubU S l0 d0 n)))
+            (Real.mk (addConst L eps)) ∧
+          realLe (Real.mk L)
+            (Real.mk (addConst (constSeq (lubU S l0 d0 n)) eps))))
+      (natMax
+        (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+          (ratHalf eps) (ratLtRep_half eps heps))
+        (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+          (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps))))
+      (fun (n : Nat)
+          (hn : LeNat
+            (natMax
+              (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                (ratHalf eps) (ratLtRep_half eps heps))
+              (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps)
+                  (ratLtRep_half eps heps))))
+            n) =>
+        And.intro
+          (lubU_tends_first S l0 d0 hd0 L hL hT eps heps n
+            (leNat_trans
+              (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                (ratHalf eps) (ratLtRep_half eps heps))
+              (natMax
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              n
+              (natMax_fst
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              hn)
+            (leNat_trans
+              (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                (ratLtRep_half (ratHalf eps) (ratLtRep_half eps heps)))
+              (natMax
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              n
+              (natMax_snd
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              hn))
+          (lubU_tends_second S l0 d0 hd0 L hL hT eps heps n
+            (leNat_trans
+              (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                (ratHalf eps) (ratLtRep_half eps heps))
+              (natMax
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              n
+              (natMax_fst
+                (tendsToN (fun (k : Nat) => lubL S l0 d0 k) L hT
+                  (ratHalf eps) (ratLtRep_half eps heps))
+                (lubDN S l0 d0 hd0 (ratHalf (ratHalf eps))
+                  (ratLtRep_half (ratHalf eps)
+                    (ratLtRep_half eps heps))))
+              hn)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 七、上确界的存在性与证书
+-- ─────────────────────────────────────────────────────────────
+
+-- 端点给出的上界（写成二分用的 `lubUpperEnd` 形状）。
+theorem lub_hU0 (S : Real → Prop) (l0 u0 : ratRep)
+    (hUp : UpperBound Real realLe S (Real.mk (constSeq u0))) :
+    UpperBound Real realLe S
+      (Real.mk (constSeq (lubUpperEnd l0 (ratSubRep u0 l0)))) :=
+  @Eq.subst.{1} Real
+    (fun (z : Real) => UpperBound Real realLe S z)
+    (Real.mk (constSeq u0))
+    (Real.mk (constSeq (lubUpperEnd l0 (ratSubRep u0 l0))))
+    (Eq.symm (const_real_eq (lubUpperEnd l0 (ratSubRep u0 l0)) u0
+      (ratRel_trans_gen
+        (ratAddRep l0 (ratSubRep u0 l0))
+        (ratAddRep (ratSubRep u0 l0) l0) u0
+        (ratAdd_comm l0 (ratSubRep u0 l0))
+        (ratSubRep_add_self u0 l0))))
+    hUp
+
+-- 极限 `M = [L]` 是上界。
+theorem lubM_upper (S : Real → Prop) (l0 u0 : ratRep)
+    (hlt : ratLtRep l0 u0)
+    (hUp : UpperBound Real realLe S (Real.mk (constSeq u0)))
+    (L : Seq) (hLc : Cauchy L)
+    (hT : TendsTo (fun (n : Nat) => lubL S l0 (ratSubRep u0 l0) n) L) :
+    UpperBound Real realLe S (Real.mk L) :=
+  fun (s : Real) (hs : S s) =>
+    Exists.elim
+      (upperBound_good_elem S (Real.mk (constSeq u0)) hUp s hs)
+      (fun (x : Seq) (hx : Cauchy x ∧ s = Real.mk x) =>
+        @Eq.subst.{1} Real
+          (fun (z : Real) => realLe z (Real.mk L))
+          (Real.mk x) s (Eq.symm (And.right hx))
+          (Iff.mpr (realLe_mk x L)
+            (realLeRep_const_le_tendsTo x
+              (fun (n : Nat) => lubU S l0 (ratSubRep u0 l0) n)
+              L (And.left hx) hLc
+              (lubU_tends S l0 (ratSubRep u0 l0)
+                (ratLtRep_sub_pos u0 l0 hlt) L hLc hT)
+              (fun (n : Nat) =>
+                Iff.mp (realLe_mk x (constSeq
+                    (lubU S l0 (ratSubRep u0 l0) n)))
+                  (@Eq.subst.{1} Real
+                    (fun (z : Real) => realLe z
+                      (Real.mk (constSeq (lubU S l0 (ratSubRep u0 l0) n))))
+                    s (Real.mk x) (And.right hx)
+                    (lub_upper S l0 (ratSubRep u0 l0)
+                      (lub_hU0 S l0 u0 hUp) n s hs))))))
+
+-- 取存在命题的见证（本模块自用，避免深嵌套的 `Exists.elim`）。
+def existsRealWit (p : Real → Prop) (h : ∃ (s : Real), p s) : Real :=
+  Exists.choose Real p h
+
+theorem existsRealWit_spec (p : Real → Prop) (h : ∃ (s : Real), p s) :
+    p (existsRealWit p h) :=
+  Exists.choose_spec Real p h
+
+-- 左端点序列逐项压在任一固定上界代表元之下。
+theorem lubM_least_seq_le (S : Real → Prop) (l0 u0 : ratRep)
+    (hUp : UpperBound Real realLe S (Real.mk (constSeq u0)))
+    (hNU : ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq l0)) s)
+    (w : Seq)
+    (hWrep : ∀ (s : Real), S s → realLe s (Real.mk w)) :
+    ∀ (n : Nat),
+      realLeRep (constSeq (lubL S l0 (ratSubRep u0 l0) n)) w :=
+  fun (n : Nat) =>
+    Iff.mp (realLe_mk (constSeq (lubL S l0 (ratSubRep u0 l0) n)) w)
+      (realLe_trans
+        (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n)))
+        (existsRealWit
+          (fun (s : Real) => S s ∧ realLt
+            (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n))) s)
+          (lub_notUpper S l0 (ratSubRep u0 l0) (lub_hU0 S l0 u0 hUp) hNU n))
+        (Real.mk w)
+        (realLt_le
+          (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n)))
+          (existsRealWit
+            (fun (s : Real) => S s ∧ realLt
+              (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n))) s)
+            (lub_notUpper S l0 (ratSubRep u0 l0) (lub_hU0 S l0 u0 hUp) hNU n))
+          (And.right
+            (existsRealWit_spec
+              (fun (s : Real) => S s ∧ realLt
+                (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n))) s)
+              (lub_notUpper S l0 (ratSubRep u0 l0) (lub_hU0 S l0 u0 hUp) hNU n))))
+        (hWrep
+          (existsRealWit
+            (fun (s : Real) => S s ∧ realLt
+              (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n))) s)
+            (lub_notUpper S l0 (ratSubRep u0 l0) (lub_hU0 S l0 u0 hUp) hNU n))
+          (And.left
+            (existsRealWit_spec
+              (fun (s : Real) => S s ∧ realLt
+                (Real.mk (constSeq (lubL S l0 (ratSubRep u0 l0) n))) s)
+              (lub_notUpper S l0 (ratSubRep u0 l0) (lub_hU0 S l0 u0 hUp) hNU n)))))
+
+-- 极限 `M = [L]` 不超过任何上界。
+theorem lubM_least (S : Real → Prop) (l0 u0 : ratRep)
+    (hlt : ratLtRep l0 u0)
+    (hUp : UpperBound Real realLe S (Real.mk (constSeq u0)))
+    (hNU : ∃ (s : Real), S s ∧
+      realLt (Real.mk (constSeq l0)) s)
+    (hne : ∃ (s : Real), S s)
+    (L : Seq) (hLc : Cauchy L)
+    (hT : TendsTo (fun (n : Nat) => lubL S l0 (ratSubRep u0 l0) n) L)
+    (hTu : TendsTo (fun (n : Nat) => lubU S l0 (ratSubRep u0 l0) n) L) :
+    ∀ (W : Real), UpperBound Real realLe S W → realLe (Real.mk L) W :=
+  fun (W : Real) (hW : UpperBound Real realLe S W) =>
+    Exists.elim (upperBound_good_bound S W hW hne)
+      (fun (w : Seq) (hw : Cauchy w ∧ W = Real.mk w) =>
+        realLe_congr_snd (Real.mk L) (Real.mk w) W (Eq.symm (And.right hw))
+          (Iff.mpr (realLe_mk L w)
+            (realLeRep_tendsTo_le_const
+              (fun (n : Nat) => lubL S l0 (ratSubRep u0 l0) n)
+              L w hLc (And.left hw) hT
+              (lubM_least_seq_le S l0 u0 hUp hNU w
+                (fun (s : Real) (hs : S s) =>
+                  realLe_congr_snd s W (Real.mk w) (And.right hw)
+                    (hW s hs))))))
+
+theorem realLUB_of_endpoints (S : Real → Prop) (l0 u0 : ratRep)
+    (hlt : ratLtRep l0 u0)
+    (hUp : UpperBound Real realLe S (Real.mk (constSeq u0)))
+    (hNU : ∃ (s : Real), S s ∧ realLt (Real.mk (constSeq l0)) s)
+    (hne : ∃ (s : Real), S s) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  Exists.elim
+    (lubL_limit S l0 (ratSubRep u0 l0) (ratLtRep_sub_pos u0 l0 hlt))
+    (fun (L : Seq)
+        (hL : Cauchy L ∧
+          TendsTo
+            (fun (n : Nat) => lubL S l0 (ratSubRep u0 l0) n) L) =>
+      Exists.intro (Real.mk L)
+        (And.intro (good_mk L (And.left hL))
+          (And.intro
+            (lubM_upper S l0 u0 hlt hUp L (And.left hL) (And.right hL))
+            (lubM_least S l0 u0 hlt hUp hNU hne L (And.left hL)
+              (And.right hL)
+              (lubU_tends S l0 (ratSubRep u0 l0)
+                (ratLtRep_sub_pos u0 l0 hlt) L (And.left hL)
+                (And.right hL))))))
+
+theorem realLUB (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  Exists.elim (lubEndpoints S hne hB)
+    (fun (l0 : ratRep)
+        (h : ∃ (u0 : ratRep), ratLtRep l0 u0 ∧
+          UpperBound Real realLe S (Real.mk (constSeq u0)) ∧
+          (∃ (s : Real), S s ∧ realLt (Real.mk (constSeq l0)) s)) =>
+      Exists.elim h
+        (fun (u0 : ratRep)
+            (h2 : ratLtRep l0 u0 ∧
+              UpperBound Real realLe S (Real.mk (constSeq u0)) ∧
+              (∃ (s : Real), S s ∧
+                realLt (Real.mk (constSeq l0)) s)) =>
+          realLUB_of_endpoints S l0 u0
+            (And.left h2)
+            (And.left (And.right h2))
+            (And.right (And.right h2))
+            hne))
+
+def RealLUBStatement : Prop :=
+  ∀ (S : Real → Prop), (∃ (x : Real), S x) →
+    (∃ (M : Real), UpperBound Real realLe S M) →
+      ∃ (M : Real), Good M ∧ IsSup Real realLe S M
+
+theorem realLUB_statement : RealLUBStatement :=
+  realLUB
