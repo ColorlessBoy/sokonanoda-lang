@@ -58,6 +58,7 @@ import lib.RealCont
 import lib.RealSlope
 import lib.RealAbs
 import lib.RealArch
+import lib.RealLimAlg
 import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
@@ -871,3 +872,17 @@ theorem demo_lib_realArch_le (a : Real) (ha : Good a) :
 theorem demo_lib_realArch_lt (a : Real) (ha : Good a) :
     ∃ (n : Nat), realLt a (realNat n) :=
   realArch_lt a ha
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：极限的代数（和/取负/常数倍/平移/积）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_add (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  realTendsToAt_add f g a L M hf hg
+
+theorem demo_lib_realTendsToAt_mul (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realMul (f x) (g x)) a (realMul L M) :=
+  realTendsToAt_mul f g a L M hf hg
