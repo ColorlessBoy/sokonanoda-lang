@@ -1,3 +1,14 @@
+## 当前快照（2026-12-02 · M6 文档与站点现状对齐 · #206）
+
+分析课已在 `main` 并扩到 3 卷 18 章 / 197 个单元（卷 II 72、卷 III 105、卷 IV 20）。
+站点分析课入口从 `agent/real-analysis-integration` 改回 `main`，单元数从 171 改到 197；
+README、ROADMAP §10.2、`courses/analysis/README.md`、`ROUTE.md`、`docs/RELEASE.md`、
+`docs/design/arena-gate.md`、教师技能与 exercise-dataset 基数同步到当前事实，清掉
+「LKA 挡住发版」与集成分支的旧结论。
+判据：分析课门禁 rc=0（197 单元 / 552 目标 / 5541 checked / 0 rejected / 0 solutions_open /
+0 lib_open）；`notation-lint` rc=0（566 文件）；`docs-lint` rc=0（248 文档 / 4.46 MB）；
+`check-site` 10/10；`doctor` ready 且 `grade playground` rc=0；exercise-dataset clean。
+
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
 #186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
@@ -15,13 +26,3 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
-
-## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
-
-#161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
-`state.issued_qid`），client `questionCard` 渲染题号、`knowledgeCard` 渲染「知识卡 <id>」
-（手工 `learn-card` 围栏的 `payload.code` / `payload.id` 同样生效）；等宽 12px tertiary
-token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
-（真 DSH Web + CDP，Before/After light/dark/mobile）见
-`reports/2026-11-29-card-id-display/README.md`。
-
