@@ -1,0 +1,117 @@
+-- 课程库：实数的减法关系（M7-A1 的引擎）
+--
+-- 实数层不另造减法载体：`a - b` 就是 `a + (-b)`，所以把 61 的加法三元
+-- 关系 `addRel` 的第二个因子换成 `Real.neg b`，就得到减法三元关系
+-- `subRel`。这里把它的构造与四条基本律收进 L2，M7-A1 的 ε-δ 估计直接引用：
+--
+--   · `subRel` —— 三元关系 `subRel a b c :⟺ addRel a (Real.neg b) c`；
+--   · `subRel_mk` —— `mk` 层展开成 `addRelRep x (negSeq y) c`；
+--   · `subRel_intro` / `subRel_sound` —— 存在与声音方向；
+--   · `subRel_unique` / `subRel_exists_unique` —— 唯一与「存在且唯一」。
+--
+-- 减法只是加法的一次换元，关键在 `Real.neg` 的全函数性：一元运算沿
+-- `Quot.lift` 直接下降，杂点上也有像，所以 `Real.neg b` 对任意 `Real`
+-- 都能写。**边界**：不新增公理、不碰 `funext`、不碰 kernel/front；
+-- `Cauchy` 守卫与 61 一致，减法仍是诚实的部分关系。
+
+import lib.RealAddRel
+import lib.RealNeg
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.1 减法三元关系的定义
+-- ─────────────────────────────────────────────────────────────
+
+-- 减法就是加法的第二个因子取负。`Real.neg` 是 `Real` 上的全函数，
+-- 所以对任意（包括非 Cauchy 的杂点）`b` 都能写下 `Real.neg b`；
+-- 关系本身仍只在两个 Cauchy 代表元上有输出。
+def subRel (a b c : Real) : Prop := addRel a (Real.neg b) c
+
+-- 定义就是「加法关系 + 取负」，这条单向换形让下游不必反复手动展开
+-- `subRel`；反向由定义性相等直接给出，不另写引理。
+theorem subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :
+    subRel a b c := h
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.2 `mk` 层：换掉第二个因子后的代表元形状
+-- ─────────────────────────────────────────────────────────────
+
+-- `subRel (mk x) (mk y) c` 展开成 `addRel (mk x) (Real.neg (mk y)) c`；
+-- 先用 59.5 的 `Real.neg_mk` 把第二个因子换成 `mk (negSeq y)`，再用
+-- 61.1 的 `addRel_mk`。两个方向各做一次 `Eq.subst`。
+theorem subRel_mk (x y : Seq) (c : Real) :
+    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=
+  Iff.intro
+    (fun (h : subRel (Real.mk x) (Real.mk y) c) =>
+      Iff.mp (addRel_mk x (negSeq y) c)
+        (@Eq.subst.{1} Real
+          (fun (b : Real) => addRel (Real.mk x) b c)
+          (Real.neg (Real.mk y))
+          (Real.mk (negSeq y))
+          (Real.neg_mk y)
+          h))
+    (fun (h : addRelRep x (negSeq y) c) =>
+      @Eq.subst.{1} Real
+        (fun (b : Real) => addRel (Real.mk x) b c)
+        (Real.mk (negSeq y))
+        (Real.neg (Real.mk y))
+        (Eq.symm (Real.neg_mk y))
+        (Iff.mpr (addRel_mk x (negSeq y) c) h))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.3 引入：Cauchy 代表元的差是关系的一个输出
+-- ─────────────────────────────────────────────────────────────
+
+-- 先把目标里的 `Real.neg (mk y)` 沿 `Real.neg_mk` 反向换成
+-- `mk (negSeq y)`（`Eq.subst`），再用 61.2 的 `addRel_intro`；
+-- `Cauchy (negSeq y)` 由 59.3 的 `cauchy_neg` 给出。
+theorem subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=
+  @Eq.subst.{1} Real
+    (fun (b : Real) => addRel (Real.mk x) b (Real.mk (addSeq x (negSeq y))))
+    (Real.mk (negSeq y))
+    (Real.neg (Real.mk y))
+    (Eq.symm (Real.neg_mk y))
+    (addRel_intro x (negSeq y) hx (cauchy_neg y hy))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.4 声音方向：与 `addSeq x (negSeq y)` 相关的实数就是那个输出
+-- ─────────────────────────────────────────────────────────────
+
+-- 同样先换形，再用 61.3 的 `addRel_sound`；`z` 与
+-- `addSeq x (negSeq y)` 的 `realRel` 正是假设 `hz`。
+theorem subRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : realRel z (addSeq x (negSeq y))) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk z) :=
+  @Eq.subst.{1} Real
+    (fun (b : Real) => addRel (Real.mk x) b (Real.mk z))
+    (Real.mk (negSeq y))
+    (Real.neg (Real.mk y))
+    (Eq.symm (Real.neg_mk y))
+    (addRel_sound x (negSeq y) z hx (cauchy_neg y hy) hz)
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.5 唯一性：关系的两个输出相等
+-- ─────────────────────────────────────────────────────────────
+
+-- `subRel` 展开就是 `addRel a (Real.neg b) c`，直接调 61.4 的
+-- `addRel_unique`，两个假设按定义性相等即已是它要的形状。
+theorem subRel_unique (a b c c' : Real)
+    (h : subRel a b c) (h' : subRel a b c') : c = c' :=
+  addRel_unique a (Real.neg b) c c' h h'
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.6 存在且唯一
+-- ─────────────────────────────────────────────────────────────
+
+-- 输出取 `mk (addSeq x (negSeq y))`：存在性是 A1.3，唯一性是 A1.5，
+-- 与 61.5 的 `addRel_exists_unique` 同形。
+theorem subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧
+      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=
+  Exists.intro (Real.mk (addSeq x (negSeq y)))
+    (And.intro
+      (subRel_intro x y hx hy)
+      (fun (c' : Real) (hc' : subRel (Real.mk x) (Real.mk y) c') =>
+        subRel_unique (Real.mk x) (Real.mk y) c'
+          (Real.mk (addSeq x (negSeq y)))
+          hc' (subRel_intro x y hx hy)))

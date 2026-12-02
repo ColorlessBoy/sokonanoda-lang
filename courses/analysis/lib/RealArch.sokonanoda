@@ -1,0 +1,197 @@
+-- 课程库：ℝ 的阿基米德性质（M7-A3/B1 的引擎）
+--
+-- 自然数在 ℝ 里没有上界：任何真正的实数（`Good a`）都被某个 `realNat n`
+-- 压住，严格版本再多抬一格。M7-A3 的极限代数与 M7-B1 的「有理端点二分」
+-- 都要用这条「正数被自然数压住」，所以按「引擎进库」惯例收进 L2。
+--
+-- 路线（ROUTE §9.4）：只消费 A1 收编的 `cauchy_bounded` 与 ℚ 层的
+-- `RatArch`，**不新增公理**。证明分两层：
+--
+--   · 代表元层：`cauchy_bounded x hx` 给出有理界 `B`（`x n ≤ B` 且
+--     `-x n ≤ B`），界可以取成非负的（`realArch_zero_of_bound`，同
+--     `lib.RealMulBound` 的 `ratLeRep_zero_of_bound` 的技术在本地重证一遍，
+--     以免把 M7-A1 的乘法闭包整个拖进来）；`RatArch.arch_le` 在 `x = 1`
+--     上给出 `∃ n, B ≤ n`，严格版 `arch_lt_of_nonneg` 给出 `B < n`；
+--   · 商层：`x k ≤ B ≤ n` 把每个 `x k − n` 压到 `0` 以下，于是
+--     `realLeRep x (constSeq n)`，经 `realLe_mk` 落回 `realLe`。严格版补上
+--     反方向不行：若 `constSeq n ≤ x`，取 `eps := (n − B)/2 > 0`，逐点既
+--     有 `n − x k ≥ n − B` 又有 `n − x k ≤ eps`，夹出 `n − B < n − B`。
+--
+--   · `realNat` / `realNat_good` —— 自然数的实数像，以及它是 `Good` 的；
+--   · `realArch_le` —— 任何 `Good` 实数被某个 `realNat n` 压住；
+--   · `realArch_lt` —— 严格版本（再多一格，`realNat (n+1)` 的形状由同一
+--     条严格 n 见证给出）。
+--
+-- 边界：只证「被自然数压住」，不证下界、不构造倒数、不建 `Nat → Real`
+-- 的代数同态；全部停在 `Real.mk` 与 ℚ 代表元层，不碰 kernel/front，
+-- 0 `sorry`。
+
+import lib.Cauchy
+import lib.Bounded
+import lib.CauchyBounded
+import lib.RealComplete
+import lib.RatArch
+import lib.RatRing
+import lib.RatAbs
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.RatGroup
+import lib.LimitOrder
+import lib.RealOrder
+import lib.RealOrderLift
+import lib.RealGoodBasic
+import lib.RealLt
+
+-- ─────────────────────────────────────────────────────────────
+-- ℚ 层的四条小桥
+-- ─────────────────────────────────────────────────────────────
+
+-- 有界序列给出的界可以取成非负的：对第 0 项用全性分两支，两支都把 `0`
+-- 送到 `B` 上面。与 `lib/RealMulBound` 的同名定理同一份证明。
+theorem realArch_zero_of_bound (x : Seq) (B : ratRep)
+    (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) :
+    ratLeRep ratZeroRep B :=
+  Or.elim
+    (fun (h0 : ratLeRep ratZeroRep (x Nat.zero)) =>
+      ratLeRep_trans ratZeroRep (x Nat.zero) B h0 (And.left (hB Nat.zero)))
+    (fun (hx0 : ratLeRep (x Nat.zero) ratZeroRep) =>
+      ratLeRep_trans ratZeroRep (ratNegRep (x Nat.zero)) B
+        (ratLeRep_congr_gen (ratNegRep ratZeroRep) ratZeroRep
+          (ratNegRep (x Nat.zero)) (ratNegRep (x Nat.zero))
+          (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep (x Nat.zero)))
+          (ratLeRep_neg_gen (x Nat.zero) ratZeroRep hx0))
+        (And.right (hB Nat.zero)))
+    (ratLeRep_total ratZeroRep (x Nat.zero))
+
+-- `t ≤ c` ⇒ `t − c ≤ 0`：两边同加 `-c`，右边用 `c + (-c) ~ 0` 收回。
+theorem realArch_sub_nonpos (t c : ratRep) (h : ratLeRep t c) :
+    ratLeRep (ratSubRep t c) ratZeroRep :=
+  ratLeRep_congr_gen
+    (ratAddRep t (ratNegRep c)) (ratSubRep t c)
+    (ratAddRep c (ratNegRep c)) ratZeroRep
+    (ratRel_refl (ratSubRep t c))
+    (ratAdd_neg_gen c)
+    (ratLeRep_add_right t c (ratNegRep c) h)
+
+-- 两边同时减去同一个数不改变弱序：`p ≤ q`、`s ≤ r` 给出 `p − r ≤ q − s`。
+theorem realArch_sub_le_sub (p q r s : ratRep)
+    (h1 : ratLeRep p q) (h2 : ratLeRep s r) :
+    ratLeRep (ratSubRep p r) (ratSubRep q s) :=
+  ratLeRep_congr_gen
+    (ratAddRep p (ratNegRep r)) (ratSubRep p r)
+    (ratAddRep q (ratNegRep s)) (ratSubRep q s)
+    (ratRel_refl (ratSubRep p r))
+    (ratRel_refl (ratSubRep q s))
+    (ratLeRep_add p q (ratNegRep r) (ratNegRep s) h1
+      (ratLeRep_neg_gen s r h2))
+
+-- ─────────────────────────────────────────────────────────────
+-- 商层的两条主引理
+-- ─────────────────────────────────────────────────────────────
+
+-- 若 `x` 逐点被非负的 `B` 压住、且 `B ≤ c`，则 `mk x ≤ mk (constSeq c)`。
+-- 第三分量取 `N = 0`：每个 `x k − c ≤ 0 ≤ eps`。
+theorem realArch_le_mk (x : Seq) (hx : Cauchy x) (B : ratRep)
+    (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B)
+    (c : ratRep) (hBc : ratLeRep B c) :
+    realLe (Real.mk x) (Real.mk (constSeq c)) :=
+  Iff.mpr (realLe_mk x (constSeq c))
+    (And.intro hx
+      (And.intro (cauchy_const c)
+        (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+          Exists.intro Nat.zero
+            (fun (k : Nat) (_hk : LeNat Nat.zero k) =>
+              ratLeRep_trans
+                (ratSubRep (x k) ((constSeq c) k)) ratZeroRep eps
+                (realArch_sub_nonpos (x k) c
+                  (ratLeRep_trans (x k) B c (And.left (hB k)) hBc))
+                (ratLtRep_le ratZeroRep eps heps)))))
+
+-- 严格版：若 `B < c`，则反方向 `mk (constSeq c) ≤ mk x` 不成立。
+-- 取 `eps := (c − B)/2`；它把 `c − x k` 既压到 `(c − B)/2` 以下，又由
+-- `x k ≤ B` 压到 `c − B` 以上，夹出 `c − B < c − B`。
+theorem realArch_lt_mk (x : Seq) (hx : Cauchy x) (B : ratRep)
+    (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B)
+    (c : ratRep) (hBc : ratLtRep B c) :
+    realLt (Real.mk x) (Real.mk (constSeq c)) :=
+  And.intro
+    (realArch_le_mk x hx B hB c (ratLtRep_le B c hBc))
+    (fun (hge : realLe (Real.mk (constSeq c)) (Real.mk x)) =>
+      Exists.elim
+        (realLeRep_close (constSeq c) x
+          (Iff.mp (realLe_mk (constSeq c) x) hge)
+          (ratHalf (ratSubRep c B))
+          (ratLtRep_half (ratSubRep c B) (ratLtRep_sub_pos c B hBc)))
+        (fun (N : Nat)
+            (hN : ∀ (k : Nat), LeNat N k →
+              ratLeRep (ratSubRep ((constSeq c) k) (x k))
+                (ratHalf (ratSubRep c B))) =>
+          (fun (hbad : ratLtRep (ratSubRep c B) (ratSubRep c B)) =>
+            (fun (hnot : ¬ ratRel (ratSubRep c B) (ratSubRep c B)) =>
+              hnot (ratRel_refl (ratSubRep c B))) (And.right hbad))
+            (ratLtRep_of_le_lt
+              (ratSubRep c B) (ratHalf (ratSubRep c B)) (ratSubRep c B)
+              (ratLeRep_trans (ratSubRep c B) (ratSubRep c (x N))
+                (ratHalf (ratSubRep c B))
+                (realArch_sub_le_sub c c B (x N)
+                  (ratLeRep_refl c) (And.left (hB N)))
+                (hN N (le_refl N)))
+              (ratHalf_lt_self (ratSubRep c B) (ratLtRep_sub_pos c B hBc)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 主定理：自然数压住实数
+-- ─────────────────────────────────────────────────────────────
+
+-- 自然数的实数像：常序列 `n/1`。
+def realNat (n : Nat) : Real := Real.mk (constSeq (natToRat n))
+
+-- 常序列是 Cauchy 的，所以 `realNat n` 是 `Good` 的。
+theorem realNat_good (n : Nat) : Good (realNat n) :=
+  good_mk (constSeq (natToRat n)) (cauchy_const (natToRat n))
+
+-- 弱版本：任何 `Good` 实数都被某个 `realNat n` 压住。
+theorem realArch_le (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLe a (realNat n) :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim (cauchy_bounded x (And.left hx))
+        (fun (B : ratRep)
+            (hB : ∀ (n : Nat),
+              ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) =>
+          Exists.elim
+            (arch_le ratOneRep B ratLtRep_zero_one
+              (realArch_zero_of_bound x B hB))
+            (fun (n : Nat)
+                (hn : ratLeRep B (ratMulRep (natToRat n) ratOneRep)) =>
+              Exists.intro n
+                (@Eq.subst.{1} Real
+                  (fun (z : Real) => realLe z (realNat n))
+                  (Real.mk x) a (Eq.symm (And.right hx))
+                  (realArch_le_mk x (And.left hx) B hB (natToRat n)
+                    (ratLeRep_congr_gen B B
+                      (ratMulRep (natToRat n) ratOneRep) (natToRat n)
+                      (ratRel_refl B) (ratMul_one_right (natToRat n))
+                      hn))))))
+
+-- 严格版本：`a < realNat n`（把弱版本的界再收紧一格）。
+theorem realArch_lt (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLt a (realNat n) :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim (cauchy_bounded x (And.left hx))
+        (fun (B : ratRep)
+            (hB : ∀ (n : Nat),
+              ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) =>
+          Exists.elim
+            (arch_lt_of_nonneg ratOneRep B ratLtRep_zero_one
+              (realArch_zero_of_bound x B hB))
+            (fun (n : Nat)
+                (hn : ratLtRep B (ratMulRep (natToRat n) ratOneRep)) =>
+              Exists.intro n
+                (@Eq.subst.{1} Real
+                  (fun (z : Real) => realLt z (realNat n))
+                  (Real.mk x) a (Eq.symm (And.right hx))
+                  (realArch_lt_mk x (And.left hx) B hB (natToRat n)
+                    (ratLtRep_congr_snd B
+                      (ratMulRep (natToRat n) ratOneRep) (natToRat n)
+                      hn (ratMul_one_right (natToRat n))))))))

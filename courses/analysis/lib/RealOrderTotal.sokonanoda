@@ -1,0 +1,339 @@
+-- 课程库：Good 点上的序全性（M7-A1 的引擎）
+--
+-- `lib/RealGoodBasic` 立起了分析域 `Good a := ∃ x, Cauchy x ∧ a = Real.mk x`
+-- 与 Good 点上的序自反；本模块补上 M7-A1 欠的最后一条：
+--
+--   · `realLe_total_of_good` —— 两个 Good 实数之间序必可比：
+--       `realLe a b ∨ realLe b a`；
+--   · `realLe_total_mk` —— 它的代表元形状（`mk x` 与 `mk y`）。
+--
+-- 思路概要（对 `realLeRep x y` 做经典二分）：
+--   ① 若 `realLeRep x y`，直接 `Or.inl`；
+--   ② 否则取反例。`realLeRep x y` 的第三分量被否定，用经典逻辑把
+--      「∀ ε > 0，终究 xₙ − yₙ ≤ ε」翻成「∃ ε₀ > 0，xₙ − yₙ ≤ ε₀ 不终究成立」；
+--   ③ 在该 ε₀ 上取 Cauchy 阈值 `N₀ = max Nx Ny`，由「不终究」取 `n₀ ≥ N₀`
+--      使 `¬ (xₙ₀ − yₙ₀ ≤ ε₀)`，于是（ℚ 序全性）`ε₀ < xₙ₀ − yₙ₀`；
+--   ④ 对任意 `m ≥ N₀`，Cauchy 接近性把 `y_m − x_m` 夹到
+--      `(y_m − yₙ₀) + (yₙ₀ − xₙ₀) + (xₙ₀ − x_m) ≤ ε₀/2 + (−ε₀) + ε₀/2 ~ 0`，
+--      故 `y_m − x_m ≤ 0 ≤ ε`，即 `realLeRep y x` 的第三分量成立。
+--   ⑤ 最后沿 `Good` 的两个等式把 `realLe (mk x)(mk y) ∨ …` 搬回 `a, b`。
+--
+-- 边界：经典推理只用已批准公理 `Classical.em`（prelude B10）；不新增 axiom，
+-- 不碰 kernel/front，也不碰商构造本身。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealEq
+import lib.RatAbs
+import lib.RatAssoc
+import lib.RatGroup
+import lib.RatSub
+import lib.RatHalf
+import lib.RatClose
+import lib.RatCloseTrans
+import lib.LimitOrder
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTrans
+import lib.RealGoodBasic
+
+-- ─────────────────────────────────────────────────────────────
+-- 0. 经典逻辑小工具（只用 `Classical.em`，不新增信任）
+-- ─────────────────────────────────────────────────────────────
+
+-- 反证法：`¬¬P → P`。就是 `Classical.em` 的直接消去。
+theorem prop_complete (P : Prop) : ¬¬P → P :=
+  fun (h : ¬¬P) =>
+    @Or.elim P (¬ P) P
+      (fun (hp : P) => hp)
+      (fun (hnp : ¬ P) => False.elim (h hnp))
+      (Classical.em P)
+
+-- `¬∀` 给出反例。反证：若「没有反例」，则每个 `n` 都满足 `P n`。
+theorem not_forall_imp_exists (P : Nat → Prop) (h : ¬ (∀ (n : Nat), P n)) :
+    ∃ (n : Nat), ¬ P n :=
+  prop_complete (∃ (n : Nat), ¬ P n)
+    (fun (hne : ¬ (∃ (n : Nat), ¬ P n)) =>
+      h (fun (n : Nat) =>
+        prop_complete (P n)
+          (fun (hnp : ¬ P n) => hne (Exists.intro n hnp))))
+
+-- `¬∃` 的逐点读法：每个 `n` 都不满足 `P n`。
+theorem not_exists_imp_forall (P : Nat → Prop) (h : ¬ (∃ (n : Nat), P n)) :
+    ∀ (n : Nat), ¬ P n :=
+  fun (n : Nat) (hp : P n) => h (Exists.intro n hp)
+
+-- `ratRep` 上的 `¬∀` 反例（ε 量词用；`not_forall_imp_exists` 只覆盖 `Nat`）。
+theorem not_forall_rat_imp_exists (P : ratRep → Prop) (h : ¬ (∀ (eps : ratRep), P eps)) :
+    ∃ (eps : ratRep), ¬ P eps :=
+  prop_complete (∃ (eps : ratRep), ¬ P eps)
+    (fun (hne : ¬ (∃ (eps : ratRep), ¬ P eps)) =>
+      h (fun (eps : ratRep) =>
+        prop_complete (P eps)
+          (fun (hnp : ¬ P eps) => hne (Exists.intro eps hnp))))
+
+-- `¬(P → Q)` 的经典拆法：`P` 且 `¬Q`。
+-- `P` 要经典（反证）；`¬Q` 是构造性的。
+theorem not_imp_imp_and (P Q : Prop) (h : ¬ (P → Q)) : P ∧ ¬ Q :=
+  And.intro
+    (prop_complete P
+      (fun (hnp : ¬ P) => h (fun (hp : P) => False.elim (hnp hp))))
+    (fun (hq : Q) => h (fun (_hp : P) => hq))
+
+-- `¬∀ ε > 0, Q ε` ⇒ `∃ ε > 0, ¬ Q ε`：先用 `not_forall_rat_imp_exists`
+-- 取 `¬(ε > 0 → Q ε)`，再用 `not_imp_imp_and` 拆成正性与否定。
+theorem not_forall_pos_imp_exists (Q : ratRep → Prop)
+    (h : ¬ (∀ (eps : ratRep), ratLtRep ratZeroRep eps → Q eps)) :
+    ∃ (eps : ratRep), ratLtRep ratZeroRep eps ∧ ¬ Q eps :=
+  Exists.elim
+    (not_forall_rat_imp_exists
+      (fun (eps : ratRep) => ratLtRep ratZeroRep eps → Q eps) h)
+    (fun (eps : ratRep)
+        (himp : ¬ (ratLtRep ratZeroRep eps → Q eps)) =>
+      Exists.intro eps
+        (not_imp_imp_and (ratLtRep ratZeroRep eps) (Q eps) himp))
+
+-- 「不终究」⇒ 任意阈值之后都有反例：`¬∃N ∀n≥N, P n` ⇒ `∀N, ∃n≥N, ¬P n`。
+theorem not_eventually_imp_exists_ge (P : Nat → Prop)
+    (h : ¬ (∃ (N : Nat), ∀ (n : Nat), LeNat N n → P n)) :
+    ∀ (N : Nat), ∃ (n : Nat), LeNat N n ∧ ¬ P n :=
+  fun (N : Nat) =>
+    Exists.elim
+      (not_forall_imp_exists (fun (n : Nat) => LeNat N n → P n)
+        (not_exists_imp_forall
+          (fun (N' : Nat) => ∀ (n : Nat), LeNat N' n → P n) h N))
+      (fun (n : Nat) (hn : ¬ (LeNat N n → P n)) =>
+        Exists.intro n (not_imp_imp_and (LeNat N n) (P n) hn))
+
+-- ─────────────────────────────────────────────────────────────
+-- 1. 代表元层的辅助代数
+-- ─────────────────────────────────────────────────────────────
+
+-- 三段减法相加收成一段：`(a−b) + (b−c) + (c−d) ~ a−d`。
+-- 内层一次 `ratSubRep_add`，外层再套一次（中间项先换形）。
+theorem ratSubRep_add4 (a b c d : ratRep) :
+    ratRel
+      (ratAddRep (ratAddRep (ratSubRep a b) (ratSubRep b c))
+        (ratSubRep c d))
+      (ratSubRep a d) :=
+  ratRel_trans_gen
+    (ratAddRep (ratAddRep (ratSubRep a b) (ratSubRep b c))
+      (ratSubRep c d))
+    (ratAddRep (ratSubRep a c) (ratSubRep c d))
+    (ratSubRep a d)
+    (ratAddRep_wd_gen
+      (ratAddRep (ratSubRep a b) (ratSubRep b c))
+      (ratSubRep a c)
+      (ratSubRep c d)
+      (ratSubRep_add a b c))
+    (ratSubRep_add a c d)
+
+-- `(ε/2 + (−ε)) + ε/2 ~ 0`：结合、交换把两个半数拼回 `ε`，再与 `−ε` 相消。
+theorem ratAddRep_half_neg_zero (eps : ratRep) :
+    ratRel
+      (ratAddRep (ratAddRep (ratHalf eps) (ratNegRep eps)) (ratHalf eps))
+      ratZeroRep :=
+  ratRel_trans_gen
+    (ratAddRep (ratAddRep (ratHalf eps) (ratNegRep eps)) (ratHalf eps))
+    (ratAddRep (ratHalf eps) (ratAddRep (ratNegRep eps) (ratHalf eps)))
+    ratZeroRep
+    (ratAdd_assoc (ratHalf eps) (ratNegRep eps) (ratHalf eps))
+    (ratRel_trans_gen
+      (ratAddRep (ratHalf eps) (ratAddRep (ratNegRep eps) (ratHalf eps)))
+      (ratAddRep (ratHalf eps) (ratAddRep (ratHalf eps) (ratNegRep eps)))
+      ratZeroRep
+      (ratAddRep_wd_snd_gen (ratHalf eps)
+        (ratAddRep (ratNegRep eps) (ratHalf eps))
+        (ratAddRep (ratHalf eps) (ratNegRep eps))
+        (ratAdd_comm (ratNegRep eps) (ratHalf eps)))
+      (ratRel_trans_gen
+        (ratAddRep (ratHalf eps) (ratAddRep (ratHalf eps) (ratNegRep eps)))
+        (ratAddRep (ratAddRep (ratHalf eps) (ratHalf eps)) (ratNegRep eps))
+        ratZeroRep
+        (ratRel_symm
+          (ratAddRep (ratAddRep (ratHalf eps) (ratHalf eps))
+            (ratNegRep eps))
+          (ratAddRep (ratHalf eps)
+            (ratAddRep (ratHalf eps) (ratNegRep eps)))
+          (ratAdd_assoc (ratHalf eps) (ratHalf eps) (ratNegRep eps)))
+        (ratRel_trans_gen
+          (ratAddRep (ratAddRep (ratHalf eps) (ratHalf eps))
+            (ratNegRep eps))
+          (ratAddRep eps (ratNegRep eps))
+          ratZeroRep
+          (ratAddRep_wd_gen
+            (ratAddRep (ratHalf eps) (ratHalf eps))
+            eps (ratNegRep eps)
+            (ratHalf_add_self eps))
+          (ratAdd_neg_gen eps))))
+
+-- `¬ (a ≤ b)` 与 ℚ 序全性给 `b ≤ a`。
+theorem ratLeRep_lt_of_not (a b : ratRep) (h : ¬ ratLeRep a b) :
+    ratLeRep b a :=
+  Or.elim
+    (fun (h1 : ratLeRep a b) => False.elim (h h1))
+    (fun (h2 : ratLeRep b a) => h2)
+    (ratLeRep_total a b)
+
+-- `¬ (a ≤ b)` 时 `b` 与 `a` 不相等：否则 `ratRel b a` 经对称与
+-- `ratLeRep_of_ratRel` 反推出 `a ≤ b`。
+theorem not_ratRel_of_not_ratLeRep (a b : ratRep) (h : ¬ ratLeRep a b) :
+    ¬ ratRel b a :=
+  fun (hrel : ratRel b a) =>
+    h (ratLeRep_of_ratRel a b (ratRel_symm b a hrel))
+
+-- ─────────────────────────────────────────────────────────────
+-- 2. 反例 ε₀ 给出代表元层的序全性
+-- ─────────────────────────────────────────────────────────────
+
+-- `¬ realLeRep x y ⇒ realLeRep y x`。
+-- 第三分量用反例 ε₀：`x − y` 不终究 ≤ ε₀，于是在某个 n₀ 上 `xₙ₀ − yₙ₀ > ε₀`；
+-- Cauchy 阈值之后所有 `y_m − x_m` 都被夹到 `(ε₀/2) + (−ε₀) + (ε₀/2) ~ 0`
+-- 以下，故对任意 `ε > 0` 有 `y_m − x_m ≤ ε`。
+theorem realLeRep_swap_of_not (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hnot : ¬ realLeRep x y) : realLeRep y x :=
+  And.intro hy
+    (And.intro hx
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.elim
+          (not_forall_pos_imp_exists
+            (fun (eps0 : ratRep) =>
+              ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                ratLeRep (ratSubRep (x n) (y n)) eps0)
+            (fun (hA : ∀ (eps0 : ratRep), ratLtRep ratZeroRep eps0 →
+                ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                  ratLeRep (ratSubRep (x n) (y n)) eps0) =>
+              hnot (And.intro hx (And.intro hy hA))))
+          (fun (eps0 : ratRep)
+              (heps0 : ratLtRep ratZeroRep eps0 ∧
+                ¬ (∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                  ratLeRep (ratSubRep (x n) (y n)) eps0)) =>
+            Exists.elim
+              (hx (ratHalf eps0)
+                (ratLtRep_half eps0 (And.left heps0)))
+              (fun (Nx : Nat)
+                  (hNx : ∀ (n m : Nat), LeNat Nx n → LeNat Nx m →
+                    close (x n) (x m) (ratHalf eps0)) =>
+                Exists.elim
+                  (hy (ratHalf eps0)
+                    (ratLtRep_half eps0 (And.left heps0)))
+                  (fun (Ny : Nat)
+                      (hNy : ∀ (n m : Nat), LeNat Ny n → LeNat Ny m →
+                        close (y n) (y m) (ratHalf eps0)) =>
+                    Exists.elim (leNat_max Nx Ny)
+                      (fun (N0 : Nat)
+                          (hN0 : LeNat Nx N0 ∧ LeNat Ny N0) =>
+                        Exists.elim
+                          (not_eventually_imp_exists_ge
+                            (fun (n : Nat) =>
+                              ratLeRep (ratSubRep (x n) (y n)) eps0)
+                            (And.right heps0) N0)
+                          (fun (n0 : Nat)
+                              (hn0 : LeNat N0 n0 ∧
+                                ¬ ratLeRep (ratSubRep (x n0) (y n0)) eps0) =>
+                            Exists.intro N0
+                              (fun (m : Nat) (hm : LeNat N0 m) =>
+                                ratLeRep_trans
+                                  (ratSubRep (y m) (x m))
+                                  ratZeroRep eps
+                                  (ratLeRep_congr_gen
+                                    (ratAddRep
+                                      (ratAddRep
+                                        (ratSubRep (y m) (y n0))
+                                        (ratSubRep (y n0) (x n0)))
+                                      (ratSubRep (x n0) (x m)))
+                                    (ratSubRep (y m) (x m))
+                                    (ratAddRep
+                                      (ratAddRep
+                                        (ratHalf eps0) (ratNegRep eps0))
+                                      (ratHalf eps0))
+                                    ratZeroRep
+                                    (ratSubRep_add4 (y m) (y n0)
+                                      (x n0) (x m))
+                                    (ratAddRep_half_neg_zero eps0)
+                                    (ratLeRep_add
+                                      (ratAddRep
+                                        (ratSubRep (y m) (y n0))
+                                        (ratSubRep (y n0) (x n0)))
+                                      (ratAddRep
+                                        (ratHalf eps0) (ratNegRep eps0))
+                                      (ratSubRep (x n0) (x m))
+                                      (ratHalf eps0)
+                                      (ratLeRep_add
+                                        (ratSubRep (y m) (y n0))
+                                        (ratHalf eps0)
+                                        (ratSubRep (y n0) (x n0))
+                                        (ratNegRep eps0)
+                                        (close_sub_le (y m) (y n0)
+                                          (ratHalf eps0)
+                                          (hNy m n0
+                                            (leNat_trans Ny N0 m
+                                              (And.right hN0) hm)
+                                            (leNat_trans Ny N0 n0
+                                              (And.right hN0)
+                                              (And.left hn0))))
+                                        (ratLeRep_congr_gen
+                                          (ratNegRep
+                                            (ratSubRep (x n0) (y n0)))
+                                          (ratSubRep (y n0) (x n0))
+                                          (ratNegRep eps0)
+                                          (ratNegRep eps0)
+                                          (ratRel_symm
+                                            (ratSubRep (y n0) (x n0))
+                                            (ratNegRep
+                                              (ratSubRep (x n0) (y n0)))
+                                            (ratSubRep_neg (x n0) (y n0)))
+                                          (ratRel_refl (ratNegRep eps0))
+                                          (ratLeRep_neg_gen eps0
+                                            (ratSubRep (x n0) (y n0))
+                                            (ratLtRep_le eps0
+                                              (ratSubRep (x n0) (y n0))
+                                              (And.intro
+                                                (ratLeRep_lt_of_not
+                                                  (ratSubRep (x n0) (y n0))
+                                                  eps0
+                                                  (And.right hn0))
+                                                (not_ratRel_of_not_ratLeRep
+                                                  (ratSubRep (x n0) (y n0))
+                                                  eps0
+                                                  (And.right hn0)))))))
+                                      (close_sub_le (x n0) (x m)
+                                        (ratHalf eps0)
+                                        (hNx n0 m
+                                          (leNat_trans Nx N0 n0
+                                            (And.left hN0) (And.left hn0))
+                                          (leNat_trans Nx N0 m
+                                            (And.left hN0) hm)))))
+                                  (ratLtRep_le ratZeroRep eps heps)))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 3. 商层：Good 点上的序全性
+-- ─────────────────────────────────────────────────────────────
+
+-- `mk` 形状的序全性：对 `realLeRep x y` 做经典二分。
+theorem realLe_total_mk (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    realLe (Real.mk x) (Real.mk y) ∨ realLe (Real.mk y) (Real.mk x) :=
+  Or.elim
+    (fun (h : realLeRep x y) =>
+      Or.inl (Iff.mpr (realLe_mk x y) h))
+    (fun (hnot : ¬ realLeRep x y) =>
+      Or.inr
+        (Iff.mpr (realLe_mk y x) (realLeRep_swap_of_not x y hx hy hnot)))
+    (Classical.em (realLeRep x y))
+
+-- 主定理：两个 Good 实数之间序必可比。
+-- 沿 `Good` 的两个等式把目标倒着搬成 `mk` 形状，再交给 `realLe_total_mk`。
+theorem realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          @Eq.subst.{1} Real
+            (fun (z : Real) => realLe z b ∨ realLe b z)
+            (Real.mk x) a (Eq.symm (And.right hx))
+            (@Eq.subst.{1} Real
+              (fun (z : Real) =>
+                realLe (Real.mk x) z ∨ realLe z (Real.mk x))
+              (Real.mk y) b (Eq.symm (And.right hy))
+              (realLe_total_mk x y (And.left hx) (And.left hy)))))

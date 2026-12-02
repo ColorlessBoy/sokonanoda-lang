@@ -278,10 +278,10 @@
       "tier": "spec"
     },
     "docs/design/set-theory-unlocked.md": {
-      "expires": "2026-12-01",
-      "renewed": "2026-11-02",
+      "expires": "2027-01-15",
+      "renewed": "2026-12-02",
       "tier": "spec",
-      "reason": "卷 I 解锁清单仍是下一批单元的依据：S7 翻默认后新增的已知限制（记法前导隐式 + 零元糖）要不要开墙，正要用这份清单判"
+      "reason": "卷 I/集合论后续批次仍以这份解锁清单为依据；S7 翻默认后新增的已知限制（记法前导隐式、零元糖）是否开墙仍未拍板，清单要继续作为取舍依据"
     },
     "docs/design/site-single-page.md": {
       "expires": "2027-09-30",

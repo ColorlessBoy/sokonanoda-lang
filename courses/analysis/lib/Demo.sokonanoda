@@ -18,6 +18,7 @@ import lib.Equiv
 import lib.Order
 import lib.RatOrder
 import lib.Cauchy
+import lib.RealNeg
 import lib.RealOrderLaws
 import lib.Sup
 import lib.ExtReal
@@ -33,6 +34,35 @@ import lib.CauchyTail
 import lib.CauchyShapes
 import lib.RealDiff
 import lib.Bounded
+import lib.CauchyBounded
+import lib.RealMulBound
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealLeAdd
+import lib.RealOrderTotal
+import lib.RealCloseR
+import lib.RealTotal
+import lib.RealLimAt
+import lib.RealMulAlg
+import lib.RealPos
+import lib.RealHalf
+import lib.RealNegAdd
+import lib.RealLimBasic
+import lib.RealSeq
+import lib.RealOps
+import lib.RealCont
+import lib.RealSlope
+import lib.RealAbs
+import lib.RealArch
+import lib.RealLimAlg
+import lib.RealDerivAlg
+import lib.RealFermat
+import lib.RealMulAssoc
+import lib.RealSign
 import lib.LimitClass
 import lib.CauchyAddBounds
 import lib.LimitClassAdd
@@ -604,3 +634,285 @@ theorem demo_lib_integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)
       HasIntegral a x f (F x)) :
     ContinuousAt F c :=
   integral_continuous a c b f F hac hcb huc hF
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 收编进 L2 的两块引擎（单元59 的 `Real.neg`、单元101 的有界性）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_real_neg_mk (x : Seq) :
+    Real.neg (Real.mk x) = Real.mk (negSeq x) :=
+  Real.neg_mk x
+
+theorem demo_lib_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
+  cauchy_bounded x h
+
+theorem demo_lib_cauchy_bounded_const (q : ratRep) : Bounded (constSeq q) :=
+  demo_cauchy_bounded_const q
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 引擎：实数乘法、减法关系与严格序
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    Cauchy (mulSeq x y) :=
+  cauchy_mul x y hx hy
+
+theorem demo_lib_realRel_mul (x x' y y' : Seq)
+    (hx : realRel x x') (hy : realRel y y') :
+    realRel (mulSeq x y) (mulSeq x' y') :=
+  realRel_mul x x' y y' hx hy
+
+theorem demo_lib_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=
+  mulRel_intro x y hx hy
+
+theorem demo_lib_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=
+  subRel_intro x y hx hy
+
+theorem demo_lib_realLt_trans (a b c : Real) (h1 : realLt a b)
+    (h2 : realLt b c) : realLt a c :=
+  realLt_trans a b c h1 h2
+
+theorem demo_lib_realLt_irrefl (a : Real) : ¬ realLt a a :=
+  realLt_irrefl a
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A1 引擎：分析域 Good
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_good_zero : Good realZero :=
+  good_zero
+
+theorem demo_lib_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=
+  good_neg a h
+
+theorem demo_lib_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=
+  realLe_refl_of_good a h
+
+theorem demo_lib_good_add (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : addRel a b c) : Good c :=
+  good_add a b c ha hb h
+
+theorem demo_lib_good_mul (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : Good c :=
+  good_mul a b c ha hb h
+
+theorem demo_lib_good_sub (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : subRel a b c) : Good c :=
+  good_sub a b c ha hb h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 前置引擎：序与加法相容、Good 点上的序全性
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realLe_add_right (a b c d e : Real) (h : realLe a b)
+    (hac : addRel a c d) (hbc : addRel b c e) : realLe d e :=
+  realLe_add_right a b c d e h hac hbc
+
+theorem demo_lib_realLe_neg (a b : Real) (h : realLe a b) :
+    realLe (Real.neg b) (Real.neg a) :=
+  realLe_neg a b h
+
+theorem demo_lib_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe a b ∨ realLe b a :=
+  realLe_total_of_good a b ha hb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：接近性 closeR
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_closeR_symm (a b eps : Real) (h : closeR a b eps) :
+    closeR b a eps :=
+  closeR_symm a b eps h
+
+theorem demo_lib_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')
+    (h : closeR a b eps) : closeR a b eps' :=
+  closeR_mono a b eps eps' hle h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：Good 上的局部全化
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMulTotal a b ha hb) :=
+  realMulTotal_spec a b ha hb
+
+theorem demo_lib_realAbsTotal_nonneg (a : Real) (ha : Good a)
+    (h : realLe realZero a) : realAbsTotal a ha = a :=
+  realAbsTotal_of_nonneg a ha h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：ℝ 上的函数极限
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_id (a : Real) :
+    RealTendsToAt (fun (x : Real) => x) a a :=
+  realTendsToAt_id a
+
+theorem demo_lib_realTendsToAt_locality (f g : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :
+    RealTendsToAt g a L :=
+  realTendsToAt_locality f g a L h hfg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：乘法代数、正性、实数取半
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_mulRel_comm (a b c : Real) (h : mulRel a b c) :
+    mulRel b a c :=
+  mulRel_comm a b c h
+
+theorem demo_lib_realLt_mul_pos (a b p : Real) (hp : mulRel a b p)
+    (ha : realLt realZero a) (hb : realLt realZero b) : realLt realZero p :=
+  realLt_mul_pos a b p hp ha hb
+
+theorem demo_lib_realHalfMul_add_self (s : Real) (h : realLt realZero s) :
+    addRel
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good) s :=
+  realHalfMul_add_self s h
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：取负/减法与序
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_subRel_add (a b d : Real) (h : subRel a b d) : addRel b d a :=
+  subRel_add a b d h
+
+theorem demo_lib_realLt_pos_of_add (a s b : Real) (h : addRel a s b)
+    (hl : realLt a b) : realLt realZero s :=
+  realLt_pos_of_add a s b h hl
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：极限的基本性质（Good 值、近点、唯一性）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_good_value (f : Real → Real) (a L : Real)
+    (ha : Good a) (h : RealTendsToAt f a L) : Good L :=
+  realTendsToAt_good_value f a L ha h
+
+theorem demo_lib_realTendsToAt_unique (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=
+  realTendsToAt_unique f a L M ha hL hM
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2 引擎：序列极限与轻量序列判据
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realSeqTendsTo_const (c : Real) (hc : Good c) :
+    RealSeqTendsTo (fun (n : Nat) => c) c :=
+  realSeqTendsTo_const c hc
+
+theorem demo_lib_realTendsToAt_imp_seqTendsTo (f : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (x : Nat → Real)
+    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
+    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
+  realTendsToAt_imp_seqTendsTo f a L h x hx hlim
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：连续性与全函数运算
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realContinuousAt_const (c a : Real) (hc : Good c) :
+    RealContinuousAt (fun (x : Real) => c) a :=
+  realContinuousAt_const c a hc
+
+theorem demo_lib_realContinuousAt_add (f g : Real → Real) (a : Real)
+    (ha : Good a) (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :
+    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=
+  realContinuousAt_add f g a ha hf hg
+
+theorem demo_lib_realContinuousOn_const (c a b : Real) (hc : Good c) :
+    RealContinuousOn (fun (x : Real) => c) a b :=
+  realContinuousOn_const c hc a b
+
+theorem demo_lib_realContinuousOn_at (f : Real → Real) (a b x : Real)
+    (h : RealContinuousOn f a b) (hx : Good x) (hax : realLe a x)
+    (hxb : realLe x b) : RealContinuousAt f x :=
+  realContinuousOn_at f a b x h hx hax hxb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：符号表与导数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realMul_ne_zero (a b p : Real) (hp : mulRel a b p)
+    (ha : Good a) (hb : Good b) (hna : a ≠ realZero) (hnb : b ≠ realZero) :
+    p ≠ realZero :=
+  realMul_ne_zero a b p hp ha hb hna hnb
+
+theorem demo_lib_realHasDerivAt_id (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => x) a realOne :=
+  realHasDerivAt_id a ha
+
+theorem demo_lib_realHasDerivAt_unique (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) :
+    L = M :=
+  realHasDerivAt_unique f a L M ha hL hM
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：绝对值代数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realLe_abs_add (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realAdd a b) (realAdd_good a b ha hb))
+      (realAdd (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_abs_add a b ha hb
+
+theorem demo_lib_realLe_abs_mul (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe (realAbsTotal (realMul a b) (realMul_good a b ha hb))
+      (realMul (realAbsTotal a ha) (realAbsTotal b hb)) :=
+  realLe_abs_mul a b ha hb
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：ℝ 的阿基米德性质
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realArch_le (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLe a (realNat n) :=
+  realArch_le a ha
+
+theorem demo_lib_realArch_lt (a : Real) (ha : Good a) :
+    ∃ (n : Nat), realLt a (realNat n) :=
+  realArch_lt a ha
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：极限的代数（和/取负/常数倍/平移/积）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realTendsToAt_add (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  realTendsToAt_add f g a L M hf hg
+
+theorem demo_lib_realTendsToAt_mul (f g : Real → Real) (a L M : Real)
+    (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
+    RealTendsToAt (fun (x : Real) => realMul (f x) (g x)) a (realMul L M) :=
+  realTendsToAt_mul f g a L M hf hg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：导数代数
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realHasDerivAt_add (f g : Real → Real) (a L M : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=
+  realHasDerivAt_add f g a L M ha hf hg
+
+theorem demo_lib_realHasDerivAt_mul (f g : Real → Real) (a L M : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :
+    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a
+      (realAdd (realMul L (g a)) (realMul (f a) M)) :=
+  realHasDerivAt_mul f g a L M ha hf hg
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A3 引擎：费马定理
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realFermat_max (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=
+  realFermat_max f c L hf hmax
+
+theorem demo_lib_realFermat_min (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=
+  realFermat_min f c L hf hmin

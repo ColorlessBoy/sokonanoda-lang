@@ -1,0 +1,251 @@
+-- 课程库：ℝ 层乘法的结合律与「乘法对减法分配」（M7-A3 导数代数的引擎）
+--
+-- 为什么需要：M7-A3 的常数倍法则与积法则要在 ℝ 层做
+--   (c·f)' = c·f'、  (f·g)' = f'·g + f·g'
+-- 的代数整理。`lib/RealMulAlg` 已收齐交换律、单位元、分配律与「取负搬进
+-- 乘法」，唯独缺**结合律**与**乘法对减法分配**（分配律只给了加法版本）：
+-- 常数倍的斜率要 `(c·q(x))·d = c·(q(x)·d)`，积法则的差要
+-- `f x·g x − f a·g a = (f x − f a)·g x + f a·(g x − g a)`，都要这两条。
+--
+-- 本模块交付：
+--   · `realRel_mul_assoc` —— 代表元层 `x·(y·z) ~ (x·y)·z`（逐点 `ratMul_assoc`）；
+--   · `mulRel_assoc` —— 乘法三元关系的结合律（输出不变）；
+--   · `mulRel_sub_left` / `mulRel_sub_right` —— 乘法对减法分配
+--     `(a−b)·c = a·c − b·c` 与 `c·(a−b) = c·a − c·b`；
+--   · `realMul_assoc` / `realMul_sub_right` —— 上面的全函数等式版
+--     （`realMul` / `realSub` 是 `lib.RealOps` 用 `Exists.choose` 造的全函数，
+--     等式由 `_spec` + `mulRel_unique` / `subRel_unique` 收成）。
+--
+-- 证明走「代表元层 + 逐次 `Quot.ind`」的既定范式（同 `lib/RealMulAlg`）：
+-- `mulRel_mk` 的 ι 归约把关系读成 `Cauchy x ∧ Cauchy y ∧ c = mk (x·y)`，
+-- 于是结合律就是 `ratMul_assoc` 的逐点搬用；分配律的骨架是
+--   `(a − b)·c = a·c + (−b)·c = ac + (−(bc)) = ac − bc`，
+-- 即 `mulRel_add_left` + `mulRel_neg_left` + `realSub`/`realAdd`/`Real.neg`
+-- 的全函数等式（这些等式由 `_spec` 与 `addRel_unique` / `subRel_unique`
+-- 唯一性收口）。右因子固定的版本由交换律 `mulRel_comm` 从左边版本推出。
+--
+-- 边界：不新增公理（只复用既有引理与已批准公理）、不碰 kernel/front、
+-- 0 `sorry`；`mulRel_*` 仍是只在 `Good` 输入上有输出的诚实部分关系，
+-- 本模块不把任何关系变成全函数（全函数化在 `lib.RealOps`，本模块只给出
+-- 它的代数值等式）。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealEq
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealSubRel
+import lib.RealTotal
+import lib.RealOps
+import lib.RatDivExist
+import lib.Limit
+import lib.RatRing
+
+-- ─────────────────────────────────────────────────────────────
+-- 1. 代表元层：逐点乘法结合
+-- ─────────────────────────────────────────────────────────────
+
+-- 三个 `Cauchy` 守卫让 `mulSeq` 两边都是 Cauchy；第三分量取 `N := 0`，
+-- 逐点用 `lib.RatDivExist` 的 `ratMul_assoc`（它的方向是
+-- `(x·y)·z ~ x·(y·z)`，这里要反过来，所以过一道 `ratRel_symm`）加
+-- `lib.Limit` 的桥 `close_of_ratRel`。
+theorem realRel_mul_assoc (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : Cauchy z) :
+    realRel (mulSeq x (mulSeq y z)) (mulSeq (mulSeq x y) z) :=
+  And.intro
+    (cauchy_mul x (mulSeq y z) hx (cauchy_mul y z hy hz))
+    (And.intro
+      (cauchy_mul (mulSeq x y) z (cauchy_mul x y hx hy) hz)
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.intro Nat.zero
+          (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+            close_of_ratRel (mulSeq x (mulSeq y z) n)
+              (mulSeq (mulSeq x y) z n)
+              (ratRel_symm (ratMulRep (ratMulRep (x n) (y n)) (z n))
+                (ratMulRep (x n) (ratMulRep (y n) (z n)))
+                (ratMul_assoc (x n) (y n) (z n)))
+              eps heps)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 2. 乘法关系的结合律
+-- ─────────────────────────────────────────────────────────────
+
+-- `mk` 层的结合律：见证取 `mulRel_intro x (y·z)`（输出 `mk (x·(y·z))`），
+-- 再用 `realRel_mul_assoc` 经 `Real.sound` 把输出换到 `mk ((x·y)·z)`。
+theorem mulRel_assoc_mk (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : Cauchy z) :
+    mulRel (Real.mk x) (Real.mk (mulSeq y z))
+      (Real.mk (mulSeq (mulSeq x y) z)) :=
+  @Eq.subst.{1} Real
+    (fun (w : Real) => mulRel (Real.mk x) (Real.mk (mulSeq y z)) w)
+    (Real.mk (mulSeq x (mulSeq y z)))
+    (Real.mk (mulSeq (mulSeq x y) z))
+    (Real.sound (mulSeq x (mulSeq y z)) (mulSeq (mulSeq x y) z)
+      (realRel_mul_assoc x y z hx hy hz))
+    (mulRel_intro x (mulSeq y z) hx (cauchy_mul y z hy hz))
+
+-- 把 `mulRel_assoc_mk` 的三个 `mk` 形状沿 `ab`、`bc`、`abc` 三条等式搬回去：
+-- 先换输出 `abc`，再换第二输入 `bc`，最后调用 `mk` 层引理。
+theorem mulRel_assoc_eq (x y z : Seq) (ab bc abc : Real)
+    (hx : Cauchy x) (hy : Cauchy y) (hz : Cauchy z)
+    (hab_eq : ab = Real.mk (mulSeq x y))
+    (hbc_eq : bc = Real.mk (mulSeq y z))
+    (habc_eq : abc = Real.mk (mulSeq (mulSeq x y) z)) :
+    mulRel (Real.mk x) bc abc :=
+  @Eq.subst.{1} Real
+    (fun (w : Real) => mulRel (Real.mk x) bc w)
+    (Real.mk (mulSeq (mulSeq x y) z)) abc (Eq.symm habc_eq)
+    (@Eq.subst.{1} Real
+      (fun (w : Real) =>
+        mulRel (Real.mk x) w (Real.mk (mulSeq (mulSeq x y) z)))
+      (Real.mk (mulSeq y z)) bc (Eq.symm hbc_eq)
+      (mulRel_assoc_mk x y z hx hy hz))
+
+-- 对 `a`、`b`、`c` 各做一次 `Quot.ind`。进入 `mk x`、`mk y`、`mk z` 后：
+--   · `hab` 给出 `Cauchy x`、`Cauchy y`、`ab = mk (x·y)`；
+--   · `hbc` 给出 `Cauchy y`、`Cauchy z`、`bc = mk (y·z)`；
+--   · `habc` 的第二个输入 `mk z` 已经是 `mk`，先把第一个输入 `ab` 沿
+--     `ab = mk (x·y)` 换成 `mk` 形状，再读成
+--     `Cauchy (x·y)`、`Cauchy z`、`abc = mk ((x·y)·z)`。
+-- 三条等式与三个 `Cauchy` 喂给 `mulRel_assoc_eq`。
+theorem mulRel_assoc (a b c ab bc abc : Real)
+    (hab : mulRel a b ab) (hbc : mulRel b c bc) (habc : mulRel ab c abc) :
+    mulRel a bc abc :=
+  @Quot.ind.{1} Seq realRel
+    (fun (a : Real) =>
+      ∀ (b c ab bc abc : Real), mulRel a b ab → mulRel b c bc →
+        mulRel ab c abc → mulRel a bc abc)
+    (fun (x : Seq) =>
+      fun (b c ab bc abc : Real)
+          (hab : mulRel (Real.mk x) b ab)
+          (hbc : mulRel b c bc)
+          (habc : mulRel ab c abc) =>
+        @Quot.ind.{1} Seq realRel
+          (fun (b : Real) =>
+            ∀ (c ab bc abc : Real), mulRel (Real.mk x) b ab →
+              mulRel b c bc → mulRel ab c abc → mulRel (Real.mk x) bc abc)
+          (fun (y : Seq) =>
+            fun (c ab bc abc : Real)
+                (hab : mulRel (Real.mk x) (Real.mk y) ab)
+                (hbc : mulRel (Real.mk y) c bc)
+                (habc : mulRel ab c abc) =>
+              @Quot.ind.{1} Seq realRel
+                (fun (c : Real) =>
+                  ∀ (ab bc abc : Real), mulRel (Real.mk x) (Real.mk y) ab →
+                    mulRel (Real.mk y) c bc → mulRel ab c abc →
+                    mulRel (Real.mk x) bc abc)
+                (fun (z : Seq) =>
+                  fun (ab bc abc : Real)
+                      (hab : mulRel (Real.mk x) (Real.mk y) ab)
+                      (hbc : mulRel (Real.mk y) (Real.mk z) bc)
+                      (habc : mulRel ab (Real.mk z) abc) =>
+                    mulRel_assoc_eq x y z ab bc abc
+                      (And.left (Iff.mp (mulRel_mk x y ab) hab))
+                      (And.left (And.right (Iff.mp (mulRel_mk x y ab) hab)))
+                      (And.left (And.right (Iff.mp (mulRel_mk y z bc) hbc)))
+                      (And.right (And.right (Iff.mp (mulRel_mk x y ab) hab)))
+                      (And.right (And.right (Iff.mp (mulRel_mk y z bc) hbc)))
+                      (And.right (And.right
+                        (Iff.mp (mulRel_mk (mulSeq x y) z abc)
+                          (@Eq.subst.{1} Real
+                            (fun (u : Real) => mulRel u (Real.mk z) abc)
+                            ab (Real.mk (mulSeq x y))
+                            (And.right (And.right
+                              (Iff.mp (mulRel_mk x y ab) hab)))
+                            habc)))))
+                c ab bc abc hab hbc habc)
+          b c ab bc abc hab hbc habc)
+    a b c ab bc abc hab hbc habc
+
+-- ─────────────────────────────────────────────────────────────
+-- 3. 乘法对减法分配（左因子版本）
+-- ─────────────────────────────────────────────────────────────
+
+-- 先把 `realSub a b` 的关系读成 `a + (−b) = a − b`（`realSub_spec`）。
+-- 取 `sc` 为 `(a−b)·c` 的任一输出（`mulRel_exists_of_good`，`Good (a−b)`
+-- 由 `realSub_good` 给）。分配律 `mulRel_add_left` 在三条乘法
+--   `a·c = ac`、`(−b)·c = −(bc)`（`mulRel_neg_left`）、`(a−b)·c = sc`
+-- 上给出 `ac + (−bc) = sc`，即 `subRel ac bc sc`；而 `realSub_spec ac bc`
+-- 给 `subRel ac bc (ac − bc)`。同一组输入的两个输出由 `subRel_unique`
+-- 收成 `sc = ac − bc`，最后沿等式把目标输出换回来。
+--
+-- `d` 是签名里保留的哑参数（与题面一致），不参与证明。
+theorem mulRel_sub_left (a b c ac bc d : Real)
+    (ha : Good a) (hb : Good b) (hc : Good c)
+    (hac : mulRel a c ac) (hbc : mulRel b c bc) :
+    mulRel (realSub a b) c (realSub ac bc) :=
+  Exists.elim
+    (mulRel_exists_of_good (realSub a b) c (realSub_good a b ha hb) hc)
+    (fun (sc : Real) (hsc : mulRel (realSub a b) c sc) =>
+      @Eq.subst.{1} Real
+        (fun (w : Real) => mulRel (realSub a b) c w)
+        sc (realSub ac bc)
+        (subRel_unique ac bc sc (realSub ac bc)
+          (mulRel_add_left a (Real.neg b) c (realSub a b)
+            ac (Real.neg bc) sc
+            (realSub_spec a b ha hb)
+            hac
+            (mulRel_neg_left b c bc hbc)
+            hsc)
+          (realSub_spec ac bc
+            (good_mul a c ac ha hc hac)
+            (good_mul b c bc hb hc hbc)))
+        hsc)
+
+-- ─────────────────────────────────────────────────────────────
+-- 4. 乘法对减法分配（右因子版本）
+-- ─────────────────────────────────────────────────────────────
+
+-- 交换律把 `c·(a−b)` 翻成 `(a−b)·c`、把 `c·a`、`c·b` 翻成 `a·c`、`b·c`，
+-- 直接交给上一条；输出 `realSub ca cb` 不变（`realSub` 不交换操作数）。
+theorem mulRel_sub_right (a b c ca cb d : Real)
+    (ha : Good a) (hb : Good b) (hc : Good c)
+    (hca : mulRel c a ca) (hcb : mulRel c b cb) :
+    mulRel c (realSub a b) (realSub ca cb) :=
+  mulRel_comm (realSub a b) c (realSub ca cb)
+    (mulRel_sub_left a b c ca cb d ha hb hc
+      (mulRel_comm c a ca hca) (mulRel_comm c b cb hcb))
+
+-- ─────────────────────────────────────────────────────────────
+-- 5. 全函数等式：结合律与「乘对减分配」
+-- ─────────────────────────────────────────────────────────────
+
+-- 两组输出对齐即可：`realMul (realMul a b) c` 是
+-- `(a·b)·c` 的关系输出（`realMul_spec`），`realMul a (realMul b c)` 是
+-- `a·(b·c)` 的输出；`mulRel_assoc` 把后者送到前者的输入上，于是同一组
+-- 输入 `a`、`b·c` 有两个输出，`mulRel_unique` 收成等式。
+theorem realMul_assoc (a b c : Real) (ha : Good a) (hb : Good b)
+    (hc : Good c) :
+    realMul (realMul a b) c = realMul a (realMul b c) :=
+  mulRel_unique a (realMul b c)
+    (realMul (realMul a b) c)
+    (realMul a (realMul b c))
+    (mulRel_assoc a b c (realMul a b) (realMul b c)
+      (realMul (realMul a b) c)
+      (realMul_spec a b ha hb)
+      (realMul_spec b c hb hc)
+      (realMul_spec (realMul a b) c
+        (realMul_good a b ha hb) hc))
+    (realMul_spec a (realMul b c) ha (realMul_good b c hb hc))
+
+-- 目标输出 `realSub (realMul a b) (realMul a c)` 由 `mulRel_sub_right`
+-- （`c := a`、`a := b`、`b := c`）给出；另一个输出
+-- `realMul a (realSub b c)` 由 `realMul_spec` 给出。同一组输入
+-- `a`、`realSub b c` 的两个输出由 `mulRel_unique` 收成等式。
+theorem realMul_sub_right (a b c : Real) (ha : Good a) (hb : Good b)
+    (hc : Good c) :
+    realMul a (realSub b c) = realSub (realMul a b) (realMul a c) :=
+  mulRel_unique a (realSub b c)
+    (realMul a (realSub b c))
+    (realSub (realMul a b) (realMul a c))
+    (realMul_spec a (realSub b c) ha (realSub_good b c hb hc))
+    (mulRel_sub_right b c a (realMul a b) (realMul a c) realZero
+      hb hc ha
+      (realMul_spec a b ha hb)
+      (realMul_spec a c ha hc))

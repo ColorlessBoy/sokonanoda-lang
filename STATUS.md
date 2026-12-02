@@ -7,21 +7,20 @@ C9.2 的 I.4–I.13 预期欠账）。门禁：`validate.py` rc=0、`coverage.py
 `engine.py selftest` / `simulate` rc=0、`text_lint.py` 0 errors / 45 warnings、
 `card-lint.py` 0 违例、`lesson-preflight.py --all` 0 blocker。下一批 B5（I.4 首波）。
 
+## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
+
+#186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
+`Real.neg`/`cauchy_bounded`、`mulSeq`/`cauchy_mul`/`realRel_mul`/`mulRel`、`subRel`、
+`realLt`、Good 乘/减封闭，含 `realLe_total_of_good`）；A2 单元 185–186（章 IV.2：接近性
+`closeR` 的对称/单调/自反，`Good` 上 `Exists.choose` 局部全化
+`realMulTotal`/`realSubTotal`/`realAbsTotal` + 绝对值序律）。引擎 `lib.RealOrderTotal` /
+`RealLeAdd` / `RealCloseR` / `RealTotal` / `RealLimAt`（`RealAddLaws` 的 `close_of_ratRel` 与 `Limit` 去重）；
+A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` 局部性、唯一性（取两次半）、轻量序列判据（单向）；M7-A3 收口：191–197（连续、导数定义/唯一性/代数、可导⇒连续、费马定理）。
+判据：逐单元 `grade` 0 open/0 rejected、`check.py --json` 0 判负、`notation-lint` rc=0、
+`exercise-dataset` clean；CI 复跑。剩余：极限唯一性/序列判据（A2）、连续/导数（A3）；
+不新增公理、不碰 kernel/front。
+
 ## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
 
-#189 补齐 #97 余下的两条 `ratRep` 层内容缺口：**完整区间可加性**（切点定位
-`exists_segment` + 端点替换 `replaceLast` + 弱接缝 `cutTail_*_rel` + `hasIntegral_cat`）
-与**面积函数连续性**（任意小正数、`close` 搬运、两个方向的差界、端点替换 +
-`integral_continuous`）。分析课 175→**177** 单元（III.9 新增 176/177），新增
-`IntegralCatLocate` / `IntegralCatReplace` / `IntegralCatTailRel` / `IntegralCatFull` /
-`IntegralAreaCont`。判据：`check.py --only`（新单元与
-解答）0 判负、`notation-lint` rc=0、`exercise-dataset build --check` clean；全量门禁交由 CI 复跑。Rolle / 中值定理 / 通用 Newton–Leibniz 仍是 `ratRep` 层数学边界，走 M7。
-## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
-
-#161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
-`state.issued_qid`），client `questionCard` 渲染题号、`knowledgeCard` 渲染「知识卡 <id>」
-（手工 `learn-card` 围栏的 `payload.code` / `payload.id` 同样生效）；等宽 12px tertiary
-token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
-（真 DSH Web + CDP，Before/After light/dark/mobile）见
-`reports/2026-11-29-card-id-display/README.md`。
-
+#189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
+175→177 单元。

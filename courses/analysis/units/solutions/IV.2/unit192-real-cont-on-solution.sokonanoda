@@ -1,0 +1,33 @@
+-- 单元192 闭区间上的连续性：ContinuousOn（解答）
+--
+-- 引擎在 `lib/RealCont`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealCont
+
+-- 常函数在闭区间上连续。
+theorem u192_const_on (c a b : Real) (hc : Good c) :
+    RealContinuousOn (fun (x : Real) => c) a b :=
+  realContinuousOn_const c hc a b
+
+-- 恒等函数在闭区间上连续。
+theorem u192_id_on (a b : Real) :
+    RealContinuousOn (fun (x : Real) => x) a b :=
+  realContinuousOn_id a b
+
+-- 处处连续 ⇒ 区间上连续。
+theorem u192_of_pointwise (f : Real → Real) (a b : Real)
+    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=
+  realContinuousOn_of_pointwise f a b h
+
+-- 读回内部点。
+theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)
+    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :
+    RealContinuousAt f x :=
+  realContinuousOn_at f a b x h hx hax hxb

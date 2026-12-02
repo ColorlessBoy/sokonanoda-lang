@@ -1,0 +1,26 @@
+-- 单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等（解答）
+--
+-- 引擎在 `lib.RealLimAt`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+
+-- `0 < eps` 逼出 Good eps。
+theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=
+  realLt_zero_good eps h
+
+-- 常函数的极限。
+theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :
+    RealTendsToAt (fun (x : Real) => c) a c :=
+  realTendsToAt_const c a hc
+
+-- 恒等函数的极限。
+theorem u187_realTendsToAt_id (a : Real) :
+    RealTendsToAt (fun (x : Real) => x) a a :=
+  realTendsToAt_id a

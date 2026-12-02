@@ -1,0 +1,35 @@
+-- 单元181 实数乘法关系 mulRel：二元运算只能写成关系（解答）
+--
+-- 引擎在 `lib.RealMulRel`；本解答全部是引擎调用，与加法的
+-- `lib.RealAddRel` 逐条同形。不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealMul
+import lib.RealMulRel
+
+-- ι 规则。
+theorem u181_mulRel_mk (x y : Seq) (c : Real) :
+    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=
+  mulRel_mk x y c
+
+-- 引入。
+theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=
+  mulRel_intro x y hx hy
+
+-- 声音方向。
+theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hz : realRel z (mulSeq x y)) :
+    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=
+  mulRel_sound x y z hx hy hz
+
+-- 唯一性。
+theorem u181_mulRel_unique (a b c c' : Real)
+    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=
+  mulRel_unique a b c c' h h'
+
+-- 存在且唯一。
+theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧
+      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=
+  mulRel_exists_unique x y hx hy

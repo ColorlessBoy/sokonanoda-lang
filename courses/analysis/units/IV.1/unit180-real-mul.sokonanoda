@@ -1,0 +1,100 @@
+-- 单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎
+--
+-- 实数层缺的第一块算术是**乘法**。它和加法一样从代表元层做起：
+--
+--   mulSeq x y := fun n => x n · y n
+--
+-- 要把它留在商上，先证两条义务：Cauchy 序列的逐点乘积仍是 Cauchy 序列
+-- （`cauchy_mul`），以及乘积沿 `realRel` 同余（`realRel_mul`）。
+--
+-- 乘积的估计是整条链的技术核心：把乘积之差拆成
+-- `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`，再用「因子有界」把一个因子从
+-- 差里提出来——`M·(|Δy| + |Δx|)`。只要两个差都小于取好的 δ，它就小于 ε。
+-- 这一整套代数工具收在 `lib/RealMulBound`：
+--
+--   · `ratLeRep_mul_nonneg_right` / `ratLeRep_mul_nonneg_left` —— 非负因子保序；
+--   · `ratAbsRel_mul_bound` —— 受界数乘有绝对值见证的数，积仍受界；
+--   · `ratSubRep_mul_sub_rearrange` —— 乘积之差的分拆；
+--   · `ratQuot_pos` / `exists_delta_double_mul_lt` —— 「任给正 ε 都有正 δ
+--     使 `(M+M)·δ < ε`」的取 δ 引理。
+--
+-- 本单元只读引擎并演示读数；`lib.RealMul` 里有 `mulSeq`、`cauchy_mul`、
+-- `realRel_mul` 的完整证明。
+--
+-- 边界：`mulSeq` 只是代表元层的构造；把乘法写成分数关系 `mulRel` 留给下一个
+-- 单元。不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.Cauchy
+import lib.Bounded
+import lib.RealMulBound
+import lib.RealMul
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、估计引擎的三条读数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：非负因子乘在右边，弱序不变（严格版在 RatMulOrder，`z ~ 0` 的一支在引擎里补上）。
+-- soko:hint 目标形态：`a ≤ b → 0 ≤ z → a·z ≤ b·z`。
+-- soko:hint 关键件：ratLeRep_mul_nonneg_right。
+theorem u180_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)
+    (hz : ratLeRep ratZeroRep z) :
+    ratLeRep (ratMulRep a z) (ratMulRep b z) :=
+  sorry
+
+-- soko:hint 思路：一个被 M 从两侧压住的数乘一个有绝对值见证 db 的数，积的两侧都被 M·db 压住；按 db 的符号分两支，各用两次非负因子保序。
+-- soko:hint 目标形态：`(a·b ≤ M·db) ∧ (-(a·b) ≤ M·db)`。
+-- soko:hint 关键件：ratAbsRel_mul_bound。
+theorem u180_abs_mul_bound (a b db M : ratRep)
+    (hM : ratLeRep ratZeroRep M)
+    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)
+    (hb : ratAbsRel b db) :
+    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧
+      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=
+  sorry
+
+-- soko:hint 思路：取 δ = (ε/4)/(M+M)；两边同乘 M+M 后是 ε/4 < ε。
+-- soko:hint 目标形态：`∃ δ, 0 < δ ∧ (M+M)·δ < ε`。
+-- soko:hint 关键件：exists_delta_double_mul_lt。
+theorem u180_exists_delta (M eps : ratRep) (hMpos : ratLtRep ratZeroRep M)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
+      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、乘法留在商上的两条义务
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：两条序列各取有界性；公共界 M = C+1；取 δ 使 (M+M)δ < ε；两个差都小于 δ 时，乘积之差被 M·(|Δy|+|Δx|) 压住，再用 `close_mul_pair` 收成 `close`。
+-- soko:hint 目标形态：`Cauchy (mulSeq x y)`。
+-- soko:hint 关键件：cauchy_bounded · exists_upper_of_two · exists_delta_double_mul_lt · close_mul_pair。
+theorem u180_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    Cauchy (mulSeq x y) :=
+  sorry
+
+-- soko:hint 思路：两个 Cauchy 分量由 `cauchy_mul` 给；第三分量对每个 ε 取 δ，逐点用 `close_mul_rel_pair`。
+-- soko:hint 目标形态：`realRel (mulSeq x y) (mulSeq x' y')`。
+-- soko:hint 关键件：cauchy_mul · realRel_close · close_mul_rel_pair。
+theorem u180_realRel_mul (x x' y y' : Seq)
+    (hx : realRel x x') (hy : realRel y y') :
+    realRel (mulSeq x y) (mulSeq x' y') :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、可算读数：常序列的乘积
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：常序列是 Cauchy 的，交给 `cauchy_mul`。
+-- soko:hint 目标形态：`Cauchy (mulSeq (constSeq q) (constSeq r))`。
+-- soko:hint 关键件：cauchy_mul · cauchy_const。
+theorem demo_u180_mul_const (q r : ratRep) :
+    Cauchy (mulSeq (constSeq q) (constSeq r)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- `mulSeq` 只是代表元层的构造；把它写成分数关系 `mulRel` 是下一单元的内容。
+-- 不新增公理，也不碰 kernel/front。

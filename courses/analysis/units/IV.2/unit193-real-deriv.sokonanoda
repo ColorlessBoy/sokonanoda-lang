@@ -1,0 +1,70 @@
+-- 单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt
+--
+-- M5 在有理代表元层把「导数」写成斜率函数的极限；M7 把它抬到 ℝ 层，形状不变：
+--
+--   RealIsSlope f a q := ∀ x, Good x → x ≠ a →
+--     q x · (x − a) = f x − f a
+--
+--   RealHasDerivAt f a L := ∃ q, RealIsSlope f a q ∧ RealTendsToAt q a L
+--
+-- 乘积与减法都用**关系**或 `lib/RealOps` 的全函数写：`x − a` 用全函数
+-- `realSub`（Good 点上与 `subRel` 一致），乘法则用 `mulRel` 三元关系。
+-- 不引入除法：斜率函数 `q` 只是「满足乘积等式的函数」，存在性由 `RealHasDerivAt`
+-- 的 ∃ 提供。
+--
+-- 本单元读三件最基础的事：乘积等式在 Good 点上的展开、常函数的导数为零、
+-- 恒等函数的导数为一。
+--
+-- 边界：导数的唯一性与代数是后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、斜率函数的乘积等式
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`RealIsSlope` 是一个 ∀ 命题，直接把它作用到 `x`、Good 与 `x ≠ a` 上。
+-- soko:hint 目标形态：`RealIsSlope f a q → Good x → x ≠ a → mulRel (q x) (realSub x a) (realSub (f x) (f a))`。
+-- soko:hint 关键件：定义展开（直接应用）。
+theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)
+    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :
+    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、常函数的导数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：见证斜率函数取常零（`fun _ => realZero`），乘积等式两边都是零；极限是常函数的极限。
+-- soko:hint 目标形态：`Good c → Good a → RealHasDerivAt (fun x => c) a realZero`。
+-- soko:hint 关键件：realHasDerivAt_const。
+theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => c) a realZero :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、恒等函数的导数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：见证斜率函数取常一（`fun _ => realOne`），乘积等式是 `1·(x−a) = x−a`；极限是常函数的极限。
+-- soko:hint 目标形态：`Good a → RealHasDerivAt (fun x => x) a realOne`。
+-- soko:hint 关键件：realHasDerivAt_id。
+theorem u193_id (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (x : Real) => x) a realOne :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 导数唯一性（要约掉非零因子 x−a）与和/积/Fermat 在后续单元。
+-- 不新增公理，也不碰 kernel/front。

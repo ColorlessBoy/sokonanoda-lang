@@ -1,0 +1,56 @@
+-- 课程库：分析域 `Good` 的封闭律（M7-A1 的引擎）
+--
+-- `lib/RealGoodBasic` 立起了谓词 `Good a := ∃ x, Cauchy x ∧ a = Real.mk x`
+-- 与常数、取负、加法的封闭；这里补上**乘积与减法**两条：
+--
+--   · `good_mul` —— 两个 Good 数的乘法关系输出仍是 Good；
+--   · `good_sub` —— 两个 Good 数的减法关系输出仍是 Good。
+--
+-- 两条证明同一个形状：把关系的两个输入沿 `Good` 的等式换成代表元的 `mk`，
+-- 再用 `mulRel_mk` / `subRel_mk` 的 ι 规则读出输出的代表元。
+--
+-- 边界：只在 `Good` 输入上成立（杂点上关系为空）；不新增公理，
+-- 也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealSubRel
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealGoodBasic
+
+-- 乘积关系的输出是 Good 的。
+theorem good_mul (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : Good c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (mulSeq x y)
+            (And.intro (cauchy_mul x y (And.left hx) (And.left hy))
+              (And.right (And.right
+                (Iff.mp (mulRel_mk x y c)
+                  (@Eq.subst.{1} Real (fun (z : Real) => mulRel (Real.mk x) z c)
+                    b (Real.mk y) (And.right hy)
+                    (@Eq.subst.{1} Real (fun (z : Real) => mulRel z b c)
+                      a (Real.mk x) (And.right hx) h))))))))
+
+-- 减法关系的输出是 Good 的。
+theorem good_sub (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : subRel a b c) : Good c :=
+  Exists.elim ha
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim hb
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          Exists.intro (addSeq x (negSeq y))
+            (And.intro
+              (cauchy_add x (negSeq y) (And.left hx)
+                (cauchy_neg y (And.left hy)))
+              (And.right (And.right
+                (Iff.mp (subRel_mk x y c)
+                  (@Eq.subst.{1} Real (fun (z : Real) => subRel (Real.mk x) z c)
+                    b (Real.mk y) (And.right hy)
+                    (@Eq.subst.{1} Real (fun (z : Real) => subRel z b c)
+                      a (Real.mk x) (And.right hx) h))))))))

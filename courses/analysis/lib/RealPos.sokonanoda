@@ -1,0 +1,372 @@
+-- 课程库：正实数的最终正下界与乘法保正（M7-A2 的引擎）
+--
+-- M7-A2 的「实数取半」要先把一个**正实数**从代表元层读出来：`0 < a` 且
+-- `a = mk x` 时，存在一个**严格正的常数** `d` 与一个阈值 `N`，使得代表元
+-- `x` 在 `N` 之后逐点大于 `d`（「最终正下界」）。有了这条，乘法保正就不再
+-- 需要任何 ε 论证：两个正实数的代表元各自在某个阈值之后大于某个 `dᵢ > 0`，
+-- 于是它们的逐点乘积在合并阈值之后大于 `d₁·d₂ > 0`，正性沿 `mk` 落回 ℝ。
+--
+--   · `realLt_zero_mk_eventually_pos` —— `0 < mk x` ⇒ `∃ d > 0, ∃ N, ∀ n ≥ N,
+--     d < x n`；
+--   · `realLt_mul_pos` —— `0 < a`、`0 < b`、`c` 是 `a·b` 的输出 ⇒ `0 < c`。
+--
+-- 证明概要（第一条）：`0 < mk x` 展开是 `0 ≤ mk x` 且 `¬ mk x ≤ 0`；后者的
+-- 代表元读法（`realLe_mk`）否定「`x − 0` 终究 ≤ ε」，经典逻辑把「¬∀ ε > 0」
+-- 翻成「∃ ε₀ > 0 不终究」，在 ε₀ 上取一个反例下标 `n₀`（同时越过 Cauchy 阈值），
+-- 由 ℚ 序全性得 `ε₀ < x n₀`。取 `d := ε₀/2`：Cauchy 接近性把任意
+-- `n ≥ N₁` 的 `x n` 夹在 `x n₀ − d > d` 之上，故 `d < x n` 终究成立。
+-- 第二条：`Good` 拆出代表元，`mulRel_mk` 的 ι 规则把输出写成 `mk (x·y)`；
+-- 正性两条分量分别「乘数是正的最终成立」与「在 `ε₀ = (d₁d₂)/2` 处反证」。
+--
+-- 边界：经典推理只用已批准公理 `Classical.em`（prelude B10）；不新增 axiom，
+-- 不碰 kernel/front，0 `sorry`。
+
+import lib.Cauchy
+import lib.RealEq
+import lib.RealOrder
+import lib.RealOrderLift
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.Bounded
+import lib.LimitOrder
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatAssoc
+import lib.RatGroup
+import lib.RatSub
+import lib.RatClose
+import lib.RatHalf
+import lib.RatMulOrder
+import lib.RatRing
+import lib.RealMul
+import lib.RealMulRel
+
+-- ─────────────────────────────────────────────────────────────
+-- 0. 代表元层的五条小桥
+-- ─────────────────────────────────────────────────────────────
+
+-- `x - 0 ~ x`：`ratSubRep` 是 `x + (-y)`，`-0` 定义性等于 `0`，
+-- 于是 `ratAdd_zero` 直接可用。
+theorem ratSubRep_zero_right (a : ratRep) :
+    ratRel (ratSubRep a ratZeroRep) a :=
+  ratAdd_zero a
+
+-- `x - y ≤ d` ⇒ `x ≤ y + d`：两边同加 `y`，左边用
+-- `(x - y) + y ~ x` 收回，右边把 `d + y` 交换成 `y + d`。
+theorem ratLeRep_le_add_of_sub_le (x y d : ratRep)
+    (h : ratLeRep (ratSubRep x y) d) : ratLeRep x (ratAddRep y d) :=
+  ratLeRep_trans x (ratAddRep (ratSubRep x y) y) (ratAddRep y d)
+    (ratLeRep_of_ratRel x (ratAddRep (ratSubRep x y) y)
+      (ratRel_symm (ratAddRep (ratSubRep x y) y) x
+        (ratSubRep_add_self x y)))
+    (ratLeRep_trans (ratAddRep (ratSubRep x y) y) (ratAddRep d y)
+      (ratAddRep y d)
+      (ratLeRep_add_right (ratSubRep x y) d y h)
+      (ratLeRep_of_ratRel (ratAddRep d y) (ratAddRep y d)
+        (ratAdd_comm d y)))
+
+-- `d + d < v` 且 `w` 落在 `v` 的 `d` 邻域内 ⇒ `d < w`。
+-- 由 `close_two_bounds` 的负侧得 `v - w ≤ d`，`(x - y) + y ~ x` 把
+-- `v ≤ w + d` 立起来；与 `d + d < v` 传递成 `d + d < w + d`。
+-- 右加消去给 `d ≤ w`；严格性反证：若 `d ~ w`，右加同余得 `d + d ~ w + d`，
+-- 撞 `(d + d) < (w + d)` 的 `¬ ~` 分量。
+theorem ratLtRep_of_close_of_lt (v d : ratRep)
+    (hv : ratLtRep (ratAddRep d d) v) :
+    ∀ (w : ratRep), close w v d → ratLtRep d w :=
+  fun (w : ratRep) (hclose : close w v d) =>
+    let hb : ratLeRep (ratAddRep (ratNegRep w) v) d :=
+      And.right (close_two_bounds w v d hclose);
+    let hb' : ratLeRep (ratSubRep v w) d :=
+      ratLeRep_congr_gen (ratAddRep (ratNegRep w) v) (ratSubRep v w) d d
+        (ratAdd_comm (ratNegRep w) v) (ratRel_refl d) hb;
+    let h1 : ratLeRep v (ratAddRep w d) :=
+      ratLeRep_le_add_of_sub_le v w d hb';
+    let w3 : ratLtRep (ratAddRep d d) (ratAddRep w d) :=
+      ratLtRep_of_lt_le (ratAddRep d d) v (ratAddRep w d) hv h1;
+    let hlew : ratLeRep d w :=
+      ratLeRep_add_cancel_gen d w d (And.left w3);
+    let hnew : ¬ ratRel d w :=
+      fun (hrel : ratRel d w) =>
+        (And.right w3) (ratAddRep_wd_gen d w d hrel);
+    And.intro hlew hnew
+
+-- `0 − (p·q) ≤ 0`：`0 − (p·q) ~ −(p·q)`，而 `p·q > 0`（`ratMul_pos`），
+-- 取负反序得 `−(p·q) ≤ 0`。
+theorem ratLeRep_zero_sub_mulRep (p q : ratRep)
+    (hp : ratLtRep ratZeroRep p) (hq : ratLtRep ratZeroRep q) :
+    ratLeRep (ratSubRep ratZeroRep (ratMulRep p q)) ratZeroRep :=
+  ratLeRep_congr_gen (ratNegRep (ratMulRep p q))
+    (ratSubRep ratZeroRep (ratMulRep p q)) ratZeroRep ratZeroRep
+    (ratRel_symm (ratSubRep ratZeroRep (ratMulRep p q))
+      (ratNegRep (ratMulRep p q))
+      (ratAdd_zero_left (ratNegRep (ratMulRep p q))))
+    (ratRel_refl ratZeroRep)
+    (ratLeRep_neg_gen ratZeroRep (ratMulRep p q)
+      (ratLtRep_le ratZeroRep (ratMulRep p q) (ratMul_pos p q hp hq)))
+
+-- 上一条的逐点终点版：`d₁ < p`、`d₂ < q` 且 `eps > 0` 时
+-- `0 − (p·q) ≤ eps`。
+theorem ratLeRep_zero_sub_mulRep_of_bounds (d1 d2 p q eps : ratRep)
+    (hd1 : ratLtRep ratZeroRep d1) (hd2 : ratLtRep ratZeroRep d2)
+    (hp : ratLtRep d1 p) (hq : ratLtRep d2 q)
+    (heps : ratLtRep ratZeroRep eps) :
+    ratLeRep (ratSubRep ratZeroRep (ratMulRep p q)) eps :=
+  ratLeRep_trans (ratSubRep ratZeroRep (ratMulRep p q)) ratZeroRep eps
+    (ratLeRep_zero_sub_mulRep p q
+      (ratLtRep_trans ratZeroRep d1 p hd1 hp)
+      (ratLtRep_trans ratZeroRep d2 q hd2 hq))
+    (ratLtRep_le ratZeroRep eps heps)
+
+-- 反证件：`d₁ ≤ p`、`d₂ ≤ q`、`q > 0` 逐次乘出 `d₁d₂ ≤ p·q`；若再知道
+-- `p·q ≤ ε` 与 `ε < d₁d₂`，就夹出 `ε ~ d₁d₂`，撞严格分量。
+theorem ratMulRep_eps_absurd (d1 d2 p q eps : ratRep)
+    (hd1 : ratLtRep ratZeroRep d1) (hd2 : ratLtRep ratZeroRep d2)
+    (hxn : ratLtRep d1 p) (hyn : ratLtRep d2 q)
+    (hepsD : ratLtRep eps (ratMulRep d1 d2))
+    (hpne : ratLeRep (ratMulRep p q) eps) : False :=
+  let hpnpos : ratLtRep ratZeroRep p :=
+    ratLtRep_trans ratZeroRep d1 p hd1 hxn;
+  let hDle : ratLeRep (ratMulRep d1 d2) (ratMulRep p q) :=
+    ratLeRep_trans (ratMulRep d1 d2) (ratMulRep p d2) (ratMulRep p q)
+      (ratLeRep_mul_pos_right d1 p d2 (ratLtRep_le d1 p hxn) hd2)
+      (ratLeRep_mul_pos_left d2 q p (ratLtRep_le d2 q hyn) hpnpos);
+  let hDeps : ratLeRep (ratMulRep d1 d2) eps :=
+    ratLeRep_trans (ratMulRep d1 d2) (ratMulRep p q) eps hDle hpne;
+  (And.right hepsD)
+    (ratRel_symm (ratMulRep d1 d2) eps
+      (ratLeRep_antisymm (ratMulRep d1 d2) eps hDeps
+        (ratLtRep_le eps (ratMulRep d1 d2) hepsD)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 1. 正实数的最终正下界
+-- ─────────────────────────────────────────────────────────────
+
+-- 第 1 节的核心：`d > 0`、`d + d ~ ε₀`，而「`x − 0 ≤ ε₀` 不终究」时，
+-- `d` 是 `x` 的最终正下界。
+--   ① 在 `d` 的 Cauchy 阈值 `N₁` 之后取一个反例 `n₀`；
+--   ② 由 ℚ 序全性得 `ε₀ ≤ x n₀`；再由「`¬ x n₀ ~ ε₀`」加强成 `ε₀ < x n₀`；
+--   ③ `d + d ~ ε₀ < x n₀` 给 `(d + d) < x n₀`；
+--   ④ 对任意 `n ≥ N₁`，`x n₀` 与 `x n` 在 `d` 内接近，交给
+--      `ratLtRep_of_close_of_lt` 得 `d < x n`。
+theorem eventually_pos_of_not_eventually_le (x : Seq) (hx : Cauchy x)
+    (eps0 d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (hhalf : ratRel (ratAddRep d d) eps0)
+    (hne : ¬ (∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+      ratLeRep (ratSubRep (x n) (zeroSeq n)) eps0)) :
+    ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ratLtRep d (x n) :=
+  Exists.elim (hx d hd)
+    (fun (N1 : Nat)
+        (hN1 : ∀ (n m : Nat), LeNat N1 n → LeNat N1 m →
+          close (x n) (x m) d) =>
+      Exists.elim
+        (not_eventually_imp_exists_ge
+          (fun (n : Nat) => ratLeRep (ratSubRep (x n) (zeroSeq n)) eps0)
+          hne N1)
+        (fun (n0 : Nat)
+            (hn0 : LeNat N1 n0 ∧
+              ¬ ratLeRep (ratSubRep (x n0) (zeroSeq n0)) eps0) =>
+          let hnotLe0 : ¬ ratLeRep (x n0) eps0 :=
+            fun (hle : ratLeRep (x n0) eps0) =>
+              (And.right hn0)
+                (ratLeRep_congr_gen (x n0)
+                  (ratSubRep (x n0) (zeroSeq n0)) eps0 eps0
+                  (ratRel_symm (ratSubRep (x n0) (zeroSeq n0)) (x n0)
+                    (ratSubRep_zero_right (x n0)))
+                  (ratRel_refl eps0) hle);
+          let hge : ratLeRep eps0 (x n0) :=
+            ratLeRep_lt_of_not (x n0) eps0 hnotLe0;
+          let hstrict : ratLtRep eps0 (x n0) :=
+            And.intro hge
+              (fun (hrel : ratRel eps0 (x n0)) =>
+                hnotLe0 (ratLeRep_of_ratRel (x n0) eps0
+                  (ratRel_symm eps0 (x n0) hrel)));
+          let hddlt : ratLtRep (ratAddRep d d) (x n0) :=
+            ratLtRep_of_le_lt (ratAddRep d d) eps0 (x n0)
+              (ratLeRep_of_ratRel (ratAddRep d d) eps0 hhalf)
+              hstrict;
+          Exists.intro N1
+            (fun (n : Nat) (hn : LeNat N1 n) =>
+              ratLtRep_of_close_of_lt (x n0) d hddlt (x n)
+                (hN1 n n0 hn (And.left hn0)))))
+
+-- `0 < mk x` 的最终正下界：`¬ realLe (mk x) 0` 经 `realLe_mk` 变成否定
+-- 「`x − 0` 终究 ≤ ε」，经典逻辑取出 ε₀，再交给上一条。
+theorem realLt_zero_mk_eventually_pos (x : Seq) (hx : Cauchy x)
+    (h : realLt realZero (Real.mk x)) :
+    ∃ (d : ratRep), ratLtRep ratZeroRep d ∧
+      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ratLtRep d (x n) :=
+  let hnotLe : ¬ realLeRep x zeroSeq :=
+    fun (hle : realLeRep x zeroSeq) =>
+      (And.right h) (Iff.mpr (realLe_mk x zeroSeq) hle);
+  let hQ : ¬ (∀ (eps : ratRep), ratLtRep ratZeroRep eps →
+      ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+        ratLeRep (ratSubRep (x n) (zeroSeq n)) eps) :=
+    fun (hq : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →
+        ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+          ratLeRep (ratSubRep (x n) (zeroSeq n)) eps) =>
+      hnotLe (And.intro hx (And.intro cauchy_zero hq));
+  Exists.elim
+    (not_forall_pos_imp_exists
+      (fun (eps : ratRep) =>
+        ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+          ratLeRep (ratSubRep (x n) (zeroSeq n)) eps)
+      hQ)
+    (fun (eps0 : ratRep)
+        (h0 : ratLtRep ratZeroRep eps0 ∧
+          ¬ (∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+            ratLeRep (ratSubRep (x n) (zeroSeq n)) eps0)) =>
+      Exists.intro (ratHalf eps0)
+        (And.intro (ratLtRep_half eps0 (And.left h0))
+          (eventually_pos_of_not_eventually_le x hx eps0 (ratHalf eps0)
+            (ratLtRep_half eps0 (And.left h0))
+            (ratHalf_add_self eps0) (And.right h0))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 2. 两个正实数的积仍是正的
+-- ─────────────────────────────────────────────────────────────
+
+-- 强反证：若 `mk (x·y) ≤ 0`，在 `ε₀ := (d₁d₂)/2` 处它给出
+-- `xₙ₀·yₙ₀ − 0 ≤ ε₀`（沿 `0 − z ~ z` 搬回），而 `d₁ < xₙ₀`、`d₂ < yₙ₀`
+-- 乘出 `d₁d₂ ≤ xₙ₀·yₙ₀`，与 `ε₀ < d₁d₂` 矛盾。
+theorem mulSeq_zero_absurd (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (d1 d2 : ratRep) (hd1 : ratLtRep ratZeroRep d1)
+    (hd2 : ratLtRep ratZeroRep d2)
+    (N1 : Nat) (hN1 : ∀ (n : Nat), LeNat N1 n → ratLtRep d1 (x n))
+    (N2 : Nat) (hN2 : ∀ (n : Nat), LeNat N2 n → ratLtRep d2 (y n))
+    (hle : realLeRep (mulSeq x y) zeroSeq) : False :=
+  Exists.elim
+    (realLeRep_close (mulSeq x y) zeroSeq hle
+      (ratHalf (ratMulRep d1 d2))
+      (ratLtRep_half (ratMulRep d1 d2) (ratMul_pos d1 d2 hd1 hd2)))
+    (fun (N0 : Nat)
+        (hN0 : ∀ (n : Nat), LeNat N0 n →
+          ratLeRep (ratSubRep ((mulSeq x y) n) (zeroSeq n))
+            (ratHalf (ratMulRep d1 d2))) =>
+      Exists.elim (leNat_max N1 N2)
+        (fun (N : Nat) (hN : LeNat N1 N ∧ LeNat N2 N) =>
+          Exists.elim (leNat_max N N0)
+            (fun (Nn : Nat) (hNn : LeNat N Nn ∧ LeNat N0 Nn) =>
+              ratMulRep_eps_absurd d1 d2 (x Nn) (y Nn)
+                (ratHalf (ratMulRep d1 d2)) hd1 hd2
+                (hN1 Nn (leNat_trans N1 N Nn (And.left hN)
+                  (And.left hNn)))
+                (hN2 Nn (leNat_trans N2 N Nn (And.right hN)
+                  (And.left hNn)))
+                (ratHalf_lt_self (ratMulRep d1 d2)
+                  (ratMul_pos d1 d2 hd1 hd2))
+                (ratLeRep_congr_gen
+                  (ratSubRep ((mulSeq x y) Nn) (zeroSeq Nn))
+                  (ratMulRep (x Nn) (y Nn))
+                  (ratHalf (ratMulRep d1 d2))
+                  (ratHalf (ratMulRep d1 d2))
+                  (ratSubRep_zero_right (ratMulRep (x Nn) (y Nn)))
+                  (ratRel_refl (ratHalf (ratMulRep d1 d2)))
+                  (hN0 Nn (And.right hNn))))))
+
+-- 代表元层的弱序分量：`0 ≤ mk (x·y)`。对任意 `eps > 0` 取阈值
+-- `N := max N₁ N₂`，逐点 `0 − (xₙ·yₙ) ≤ 0 ≤ eps`。
+theorem realLeRep_zero_mulSeq (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hax : realLt realZero (Real.mk x)) (hay : realLt realZero (Real.mk y)) :
+    realLeRep zeroSeq (mulSeq x y) :=
+  Exists.elim (realLt_zero_mk_eventually_pos x hx hax)
+    (fun (d1 : ratRep)
+        (hd1 : ratLtRep ratZeroRep d1 ∧
+          ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ratLtRep d1 (x n)) =>
+      Exists.elim (And.right hd1)
+        (fun (N1 : Nat)
+            (hN1 : ∀ (n : Nat), LeNat N1 n → ratLtRep d1 (x n)) =>
+          Exists.elim (realLt_zero_mk_eventually_pos y hy hay)
+            (fun (d2 : ratRep)
+                (hd2 : ratLtRep ratZeroRep d2 ∧
+                  ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                    ratLtRep d2 (y n)) =>
+              Exists.elim (And.right hd2)
+                (fun (N2 : Nat)
+                    (hN2 : ∀ (n : Nat), LeNat N2 n →
+                      ratLtRep d2 (y n)) =>
+                  And.intro cauchy_zero
+                    (And.intro (cauchy_mul x y hx hy)
+                      (fun (eps : ratRep)
+                          (heps : ratLtRep ratZeroRep eps) =>
+                        Exists.elim (leNat_max N1 N2)
+                          (fun (N : Nat)
+                              (hN : LeNat N1 N ∧ LeNat N2 N) =>
+                            Exists.intro N
+                              (fun (n : Nat) (hn : LeNat N n) =>
+                                ratLeRep_zero_sub_mulRep_of_bounds d1 d2
+                                  (x n) (y n) eps
+                                  (And.left hd1) (And.left hd2)
+                                  (hN1 n (leNat_trans N1 N n
+                                    (And.left hN) hn))
+                                  (hN2 n (leNat_trans N2 N n
+                                    (And.right hN) hn))
+                                  heps))))))))
+
+-- 代表元层的严格分量：`¬ mk (x·y) ≤ 0`。
+theorem not_realLeRep_mulSeq_zero (x y : Seq) (hx : Cauchy x)
+    (hy : Cauchy y) (hax : realLt realZero (Real.mk x))
+    (hay : realLt realZero (Real.mk y)) :
+    ¬ realLeRep (mulSeq x y) zeroSeq :=
+  fun (hle : realLeRep (mulSeq x y) zeroSeq) =>
+    Exists.elim (realLt_zero_mk_eventually_pos x hx hax)
+      (fun (d1 : ratRep)
+          (hd1 : ratLtRep ratZeroRep d1 ∧
+            ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ratLtRep d1 (x n)) =>
+        Exists.elim (And.right hd1)
+          (fun (N1 : Nat)
+              (hN1 : ∀ (n : Nat), LeNat N1 n → ratLtRep d1 (x n)) =>
+            Exists.elim (realLt_zero_mk_eventually_pos y hy hay)
+              (fun (d2 : ratRep)
+                  (hd2 : ratLtRep ratZeroRep d2 ∧
+                    ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                      ratLtRep d2 (y n)) =>
+                Exists.elim (And.right hd2)
+                  (fun (N2 : Nat)
+                      (hN2 : ∀ (n : Nat), LeNat N2 n →
+                        ratLtRep d2 (y n)) =>
+                    mulSeq_zero_absurd x y hx hy d1 d2
+                      (And.left hd1) (And.left hd2)
+                      N1 hN1 N2 hN2 hle))))
+
+-- 核心引理：`mk (x·y)` 是正的。两条分量分别由上面两条给出。
+theorem realLt_zero_mk_mulSeq (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
+    (hax : realLt realZero (Real.mk x)) (hay : realLt realZero (Real.mk y)) :
+    realLt realZero (Real.mk (mulSeq x y)) :=
+  And.intro
+    (Iff.mpr (realLe_mk zeroSeq (mulSeq x y))
+      (realLeRep_zero_mulSeq x y hx hy hax hay))
+    (fun (hle : realLe (Real.mk (mulSeq x y)) realZero) =>
+      not_realLeRep_mulSeq_zero x y hx hy hax hay
+        (Iff.mp (realLe_mk (mulSeq x y) zeroSeq) hle))
+
+-- `Good` 拆出代表元后，把关系搬成 `mk` 形状，再把核心引理沿输出的等式
+-- 搬回 `p`。
+theorem realLt_mul_pos (a b p : Real) (hp : mulRel a b p)
+    (ha : realLt realZero a) (hb : realLt realZero b) : realLt realZero p :=
+  Exists.elim (realLe_good_snd realZero a (realLt_le realZero a ha))
+    (fun (x : Seq) (hx : Cauchy x ∧ a = Real.mk x) =>
+      Exists.elim (realLe_good_snd realZero b (realLt_le realZero b hb))
+        (fun (y : Seq) (hy : Cauchy y ∧ b = Real.mk y) =>
+          let hmul : mulRel (Real.mk x) (Real.mk y) p :=
+            @Eq.subst.{1} Real
+              (fun (z : Real) => mulRel (Real.mk x) z p)
+              b (Real.mk y) (And.right hy)
+              (@Eq.subst.{1} Real
+                (fun (z : Real) => mulRel z b p)
+                a (Real.mk x) (And.right hx) hp);
+          let hrep : mulRelRep x y p :=
+            Iff.mp (mulRel_mk x y p) hmul;
+          let hpeq : p = Real.mk (mulSeq x y) :=
+            And.right (And.right hrep);
+          let hax : realLt realZero (Real.mk x) :=
+            @Eq.subst.{1} Real (fun (z : Real) => realLt realZero z)
+              a (Real.mk x) (And.right hx) ha;
+          let hay : realLt realZero (Real.mk y) :=
+            @Eq.subst.{1} Real (fun (z : Real) => realLt realZero z)
+              b (Real.mk y) (And.right hy) hb;
+          @Eq.subst.{1} Real (fun (u : Real) => realLt realZero u)
+            (Real.mk (mulSeq x y)) p (Eq.symm hpeq)
+            (realLt_zero_mk_mulSeq x y (And.left hrep)
+              (And.left (And.right hrep)) hax hay)))
