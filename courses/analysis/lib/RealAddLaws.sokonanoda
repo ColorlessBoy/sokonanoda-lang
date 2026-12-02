@@ -15,6 +15,7 @@
 
 import lib.RealAddRel
 import lib.RatAbs
+import lib.Limit
 
 -- ─────────────────────────────────────────────────────────────
 -- 62.1 代表元层：`x ~ y ⇒ x - y ~ 0`
@@ -67,13 +68,9 @@ theorem ratAbsRel_zero_of_ratRel (x y : ratRep) (h : ratRel x y) :
 -- 62.3 桥：代表元相等 ⇒ 逐点 `close`
 -- ─────────────────────────────────────────────────────────────
 
--- `close x y ε` 是 `∃ d, ratAbsRel (x - y) d ∧ d < ε`；见证取 `d := 0`，
--- 第一分量是 62.2，第二分量就是假设 `0 < ε`。
-
-theorem close_of_ratRel (x y : ratRep) (h : ratRel x y) (eps : ratRep)
-    (heps : ratLtRep ratZeroRep eps) : close x y eps :=
-  Exists.intro ratZeroRep
-    (And.intro (ratAbsRel_zero_of_ratRel x y h) heps)
+-- `close_of_ratRel` 只在 `lib.Limit` 里有一份（2026-12-01 去重：两个模块同时
+-- 声明同名定理会让任何同时 import 两者的文件 `import-name-collision` 判红）。
+-- 本模块 import `lib.Limit` 取那一份，不再重复声明。
 
 -- ─────────────────────────────────────────────────────────────
 -- 62.4 代表元层：`(x + y) ~ (y + x)`

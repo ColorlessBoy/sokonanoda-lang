@@ -1,0 +1,58 @@
+-- 单元184 Good 的封闭律：乘法与减法的输出
+--
+-- 单元178 立起了分析域 `Good`，并证明常数、取负、加法的输出都在域里。
+-- 这一节补上**乘法与减法**两条封闭律：只要两个输入是 Good 的，关系
+-- `mulRel` / `subRel` 的输出也一定是 Good 的。
+--
+-- 用处：M7 的每条定理（极限、连续、导数、后面的 LUB / EVT）都要先保证
+-- 「算出来的实数还是真正的实数」；把封闭律备好，定理里就可以就地消掉
+-- `Good` 前提，而不必在每个证明里重复拆代表元。
+--
+-- 证明形状：把关系沿 `Good` 给出的等式换成代表元的 `mk`，再用
+-- `mulRel_mk` / `subRel_mk` 的 ι 规则读出输出的代表元；Cauchy 性分别由
+-- `cauchy_mul` 与 `cauchy_add` + `cauchy_neg` 给。
+--
+-- 边界：杂点上关系为空，所以「输入 Good 才输出 Good」不是可以省的前提。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealSubRel
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+
+-- soko:hint 思路：拆两个见证，把 `mulRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (mulSeq x y)`；见证取 `mulSeq x y`，Cauchy 由 `cauchy_mul`。
+-- soko:hint 目标形态：`Good c`（给定 `mulRel a b c`）。
+-- soko:hint 关键件：good_mul。
+theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : mulRel a b c) : Good c :=
+  sorry
+
+-- soko:hint 思路：拆两个见证，把 `subRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (addSeq x (negSeq y))`；Cauchy 由 `cauchy_add` 与 `cauchy_neg`。
+-- soko:hint 目标形态：`Good c`（给定 `subRel a b c`）。
+-- soko:hint 关键件：good_sub。
+theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)
+    (h : subRel a b c) : Good c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 可算读数：零乘零
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`mulRel (mk zero) (mk zero) (mk (mulSeq zero zero))` 是引入规则；喂给封闭律即得。
+-- soko:hint 目标形态：`Good (Real.mk (mulSeq zeroSeq zeroSeq))`。
+-- soko:hint 关键件：good_mul · mulRel_intro · cauchy_zero。
+theorem demo_u184_good_zero_mul :
+    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 封闭律只对 Good 输入成立；杂点上 `mulRel` / `subRel` 是空关系。
+-- 不新增公理，也不碰 kernel/front。

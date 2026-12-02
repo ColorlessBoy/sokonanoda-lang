@@ -101,3 +101,41 @@ theorem realRel_neg (x y : Seq) (h : realRel x y) :
             Exists.intro N
               (fun (n : Nat) (hn : LeNat N n) =>
                 close_neg (x n) (y n) eps (hN n hn)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 59.0 取负下降成全函数 `Real → Real`
+-- ─────────────────────────────────────────────────────────────
+
+-- 一元运算可以沿 `Quot.lift` 直接下降成**全函数**：`Quot.lift` 只要求
+-- 良定义性（`realRel x y ⇒ 两边的像相等`），而这正是上面的 59.4 加
+-- `Real.sound`；不像二元运算，一元运算不需要对第二个因子再取一次
+-- 任意代表元，所以杂点上也有输出（杂点在 `Real.neg` 下的像只是另一个杂点）。
+def Real.neg : Real → Real :=
+  @Quot.lift.{1, 1} Seq realRel Real
+    (fun (x : Seq) => Real.mk (negSeq x))
+    (fun (x y : Seq) (h : realRel x y) =>
+      Real.sound (negSeq x) (negSeq y) (realRel_neg x y h))
+
+-- ─────────────────────────────────────────────────────────────
+-- 59.5 `Quot.lift` 的 ι 规则
+-- ─────────────────────────────────────────────────────────────
+
+-- `Real.neg (Real.mk x)` 展开成 `Quot.lift f … (Quot.mk x)`，ι 归约直接给出
+-- `f x = Real.mk (negSeq x)`，所以是 `Eq.refl`。
+theorem Real.neg_mk (x : Seq) :
+    Real.neg (Real.mk x) = Real.mk (negSeq x) :=
+  @Eq.refl.{1} Real (Real.mk (negSeq x))
+
+-- ─────────────────────────────────────────────────────────────
+-- 59.6 具体：零的取负还是零
+-- ─────────────────────────────────────────────────────────────
+
+-- `negSeq zeroSeq` 与 `zeroSeq` 定义性相同（`-(0/1) = 0/1`），所以
+-- `realRel_refl` 就够；两段分别是 59.5 与 `Real.sound`。
+theorem demo_real_neg : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=
+  @Eq.trans.{1} Real
+    (Real.neg (Real.mk zeroSeq))
+    (Real.mk (negSeq zeroSeq))
+    (Real.mk zeroSeq)
+    (Real.neg_mk zeroSeq)
+    (Real.sound (negSeq zeroSeq) zeroSeq (realRel_refl zeroSeq cauchy_zero))

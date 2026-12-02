@@ -1,0 +1,35 @@
+-- 单元195 导数代数（一）：平移、取负、常数倍（解答）
+--
+-- 引擎在 `lib/RealDerivAlg`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+import lib.RealMulAssoc
+import lib.RealDerivAlg
+
+-- 垂直平移不改变导数。
+theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)
+    (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=
+  realHasDerivAt_shift f a L c ha hc hf
+
+-- 取负把导数取负。
+theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)
+    (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=
+  realHasDerivAt_neg f a L ha hf
+
+-- 常数倍把导数乘常数。
+theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)
+    (ha : Good a) (hf : RealHasDerivAt f a L) :
+    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=
+  realHasDerivAt_const_mul c hc f a L ha hf

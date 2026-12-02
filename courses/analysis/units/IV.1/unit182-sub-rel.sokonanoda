@@ -1,0 +1,71 @@
+-- 单元182 实数减法关系：把「减 b」写成「加 b 的取负」
+--
+-- 实数的加法已经是三元关系 `addRel a b c`（`c` 是 `a + b`），取负是全函数
+-- `Real.neg`（单元179 收编）。减法**不需要**新的良定义义务：
+--
+--   subRel a b c := addRel a (Real.neg b) c
+--
+-- 因为 `Real.neg` 对任意 `Real`（含杂点）都有输出，`subRel` 只是把 `addRel`
+-- 的第二个因子换成 `Real.neg b`。于是加法的五条义务可以原样搬过来：ι 规则
+-- （`subRel_mk`，见证是 `negSeq y`）、引入（`subRel_intro`，输出
+-- `mk (addSeq x (negSeq y))`）、声音方向、唯一性与「存在且唯一」。
+--
+-- 边界：与加法一样，关系只在两个 Cauchy 代表元上有输出；杂点上是空关系。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealNeg
+import lib.RealAddRel
+import lib.RealAdd
+import lib.RealSubRel
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、展开与 ι 规则
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`subRel` 就是 `addRel` 的展开，直接返回假设。
+-- soko:hint 目标形态：`addRel a (Real.neg b) c → subRel a b c`。
+-- soko:hint 关键件：subRel_of_addRel。
+theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :
+    subRel a b c :=
+  sorry
+
+-- soko:hint 思路：把 `Real.neg (mk y)` 换成 `mk (negSeq y)`，再套 `addRel_mk`。
+-- soko:hint 目标形态：`(subRel (Real.mk x) (Real.mk y) c) ↔ addRelRep x (negSeq y) c`。
+-- soko:hint 关键件：subRel_mk。
+theorem u182_subRel_mk (x y : Seq) (c : Real) :
+    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、引入与唯一性
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`Real.neg (mk y) = mk (negSeq y)`，于是 `addRel` 的引入规则作用在 `x` 与 `negSeq y` 上。
+-- soko:hint 目标形态：`subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y)))`。
+-- soko:hint 关键件：subRel_intro · cauchy_neg。
+theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=
+  sorry
+
+-- soko:hint 思路：直接调用 `addRel_unique`（第二个因子是 `Real.neg b`）。
+-- soko:hint 目标形态：`subRel a b c → subRel a b c' → c = c'`。
+-- soko:hint 关键件：subRel_unique。
+theorem u182_subRel_unique (a b c c' : Real)
+    (h : subRel a b c) (h' : subRel a b c') : c = c' :=
+  sorry
+
+-- soko:hint 思路：见证取 `mk (addSeq x (negSeq y))`；存在方向用引入，唯一方向用 `subRel_unique`。
+-- soko:hint 目标形态：`∃ c, subRel (mk x) (mk y) c ∧ ∀ c', subRel (mk x) (mk y) c' → c' = c`。
+-- soko:hint 关键件：subRel_exists_unique。
+theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧
+      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 与加法一样，关系只在两个 Cauchy 代表元上有输出；减法不引入新的良定义
+-- 义务。不新增公理，也不碰 kernel/front。

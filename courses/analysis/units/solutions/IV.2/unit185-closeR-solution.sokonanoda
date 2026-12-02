@@ -1,0 +1,38 @@
+-- 单元185 实数层的接近性 closeR：对称、单调、传递与加法（解答）
+--
+-- 引擎在 `lib.RealCloseR`；本解答全部是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealAddRel
+import lib.RealAddAssoc
+import lib.RealAddLaws
+import lib.RealLeAdd
+import lib.RealCloseR
+
+-- 对称。
+theorem u185_closeR_symm (a b eps : Real) (h : closeR a b eps) :
+    closeR b a eps :=
+  closeR_symm a b eps h
+
+-- 对 ε 单调。
+theorem u185_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')
+    (h : closeR a b eps) : closeR a b eps' :=
+  closeR_mono a b eps eps' hle h
+
+-- Good 点上的自反。
+theorem u185_closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)
+    (h0 : realLe realZero eps) : closeR a a eps :=
+  closeR_refl_of_good a eps ha he h0
+
+-- 序成立时左端是 Good 的。
+theorem u185_realLe_good_fst (a b : Real) (h : realLe a b) : Good a :=
+  realLe_good_fst a b h
+
+-- 加法的输出是 Good 的。
+theorem u185_addRel_good_out (a b c : Real) (h : addRel a b c) : Good c :=
+  addRel_good_out a b c h

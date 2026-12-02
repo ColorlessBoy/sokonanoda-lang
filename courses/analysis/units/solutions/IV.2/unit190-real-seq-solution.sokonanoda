@@ -1,0 +1,33 @@
+-- 单元190 轻量序列判据：函数极限 ⇒ 序列极限（解答）
+--
+-- 引擎在 `lib/RealSeq`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealSeq
+
+-- 接近性的左端是 Good。
+theorem u190_closeR_good_fst (a b eps : Real) (h : closeR a b eps) : Good a :=
+  closeR_good_fst a b eps h
+
+-- 接近性的右端是 Good。
+theorem u190_closeR_good_snd (a b eps : Real) (h : closeR a b eps) : Good b :=
+  closeR_good_snd a b eps h
+
+-- 常序列收敛到它自己。
+theorem u190_seq_const (c : Real) (hc : Good c) :
+    RealSeqTendsTo (fun (n : Nat) => c) c :=
+  realSeqTendsTo_const c hc
+
+-- 轻量序列判据（函数极限 ⇒ 序列极限）。
+theorem u190_limit_imp_seq (f : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (x : Nat → Real)
+    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
+    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
+  realTendsToAt_imp_seqTendsTo f a L h x hx hlim

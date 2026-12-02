@@ -1,0 +1,38 @@
+-- 单元189 极限的唯一性：取两次半（解答）
+--
+-- 引擎在 `lib/RealLimBasic`（含 RealHalf / RealNegAdd 的算术）；
+-- 本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimBasic
+import lib.RealHalf
+import lib.RealNegAdd
+
+-- a 附近有 Good 点。
+theorem u189_near_point (a delta : Real) (ha : Good a)
+    (hd : realLt realZero delta) :
+    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=
+  realTendsToAt_near_point a delta ha hd
+
+-- 极限值一定是 Good 的。
+theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)
+    (h : RealTendsToAt f a L) : Good L :=
+  realTendsToAt_good_value f a L ha h
+
+-- 两条极限值可比较。
+theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=
+  realTendsToAt_le_of_two_limits f a L M ha hL hM
+
+-- 唯一性。
+theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)
+    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=
+  realTendsToAt_unique f a L M ha hL hM
