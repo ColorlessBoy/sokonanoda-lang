@@ -1,3 +1,12 @@
+## 当前快照（2026-12-02 · C9.3 II.2 有理数章收口：B2 单元㉕–㉘ · #101）
+
+PR #208 续做 II.2：B1 已落单元⑳–㉔（7 KP / 28 题），本批补单元㉕–㉘
+（`ratRel_trans`、加法 `ratDenRep`/`ratAddRep`/两条良定义、乘法 `ratMulRep`/两条良定义），
+新增 7 KP / 28 题（L1 3 / L2 18 / L3 7）、4 个 lesson、3 张卡、7 条术语。II.2 现
+14 绿 / 0 红、综合题 4（目标 4）；全库 465 题 / 209 KP（110 绿 / 99 红，红属 C9.2）。
+本地判据全过（validate、verify_batch、text/card/preflight、notation、docs-lint 均 rc=0，
+coverage 的 II.2 为 0 红）；不改课程源与 kernel/front。
+
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
 #186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
@@ -15,13 +24,3 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
-
-## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
-
-#161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
-`state.issued_qid`），client `questionCard` 渲染题号、`knowledgeCard` 渲染「知识卡 <id>」
-（手工 `learn-card` 围栏的 `payload.code` / `payload.id` 同样生效）；等宽 12px tertiary
-token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
-（真 DSH Web + CDP，Before/After light/dark/mobile）见
-`reports/2026-11-29-card-id-display/README.md`。
-

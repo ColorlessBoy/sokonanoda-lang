@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 37,
-  "updated": "2026-12-01",
+  "version": 38,
+  "updated": "2026-12-02",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -12847,7 +12847,7 @@
         "associativity",
         "boundary"
       ],
-      "prompt": "`mulRep_assoc` 只证 `intRel`，不直接证 `Int` 上的乘法结合律。缺少的那条公理是哪一个？",
+      "prompt": "`mulRep_assoc` 只证 `intRel`，不直接证 `Int` 上的乘法结合律。缺少的那条引理是哪一个？",
       "options": [
         "`propext`",
         "`Classical.em`",
@@ -12855,7 +12855,7 @@
         "`funext`"
       ],
       "answer": 4,
-      "why": "`Quot.lift` 对一元函数只需一条良定义性证据，对二元函数则要证明两个函数相等。那需要函数外延性 `funext`，本课不加这条公理。`propext` 管命题相等，`Classical.em` 管排中律，`Quot.sound` 只把关系变成商内相等。",
+      "why": "`Quot.lift` 对一元函数只需一条良定义性证据，对二元函数则要证明两个函数相等。那需要函数外延性 `funext`；它在 `lib.Extensionality` 里是定理，本单元没有 import。`propext` 管命题相等，`Classical.em` 管排中律，`Quot.sound` 只把关系变成商内相等。",
       "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:8",
       "difficulty": 1.5,
       "variants": [],
@@ -12967,6 +12967,738 @@
       "prereq": [],
       "kps": [
         "kp.ii2.nat.mul.cancel"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-trans-1",
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "transitivity"
+      ],
+      "prompt": "`ratRel_trans` 的两条假设是 `h1 : ratRel x y` 与 `h2 : ratRel y z`。它的结论是哪一条？",
+      "options": [
+        "`ratRel y x`",
+        "`ratRel x z`",
+        "`ratRel z x`",
+        "`ratRel x y`"
+      ],
+      "answer": 2,
+      "why": "`ratRel_trans` 把两条相邻的等价关系接成一条，结论是 `ratRel x z`。其余三项要么把首尾写反，要么只重复了一条假设。",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-trans-2",
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "transitivity"
+      ],
+      "prompt": "链到 `(p·dk)·dn` 与 `(r·dm)·dn` 后，`ratRel_trans` 用哪条引理消去多出来的正分母？",
+      "options": [
+        "`intRel_trans`",
+        "`mulRep_wd`",
+        "`mulRep_den_swap`",
+        "`mulRep_den_cancel`"
+      ],
+      "answer": 4,
+      "why": "`mulRep_den_cancel` 从两边同乘 `dn` 的 `intRel` 推出原来的 `intRel`。`mulRep_den_swap` 只交换两个分母，`mulRep_wd` 只把等价搬到乘积上。",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:988",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-trans-3",
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "level": 2,
+      "tags": [
+        "ratRel",
+        "transitivity"
+      ],
+      "prompt": "把 `h1` 与 `h2` 乘上对方分母后，哪条引理对齐 `(p·dn)·dk` 与 `(p·dk)·dn`？",
+      "options": [
+        "`mulRep_den_swap`",
+        "`mulRep_den_cancel`",
+        "`intRel_refl`",
+        "`ratRel_symm`"
+      ],
+      "answer": 1,
+      "why": "两个分母的乘法顺序不同，`mulRep_den_swap` 把这两项换成同一项。`mulRep_den_cancel` 是最后消去分母，不在这一步。",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1006",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.ratrel-trans-4",
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "level": 3,
+      "tags": [
+        "ratRel",
+        "transitivity"
+      ],
+      "prompt": "`h1 : ratRel x y` 的右分母是 `n`。要接到 `h2 : ratRel y z` 的中间项上，先给 `h1` 乘哪个正分母？",
+      "options": [
+        "`den m`",
+        "`den n`",
+        "`den k`",
+        "`den (ratDenRep m n)`"
+      ],
+      "answer": 3,
+      "why": "`h1` 的右分母是 `n`，乘 `den k` 后中间项变成 `n·k`。`h2` 相应乘 `den m`，两边才对齐。最后消去的是公共的 `den n`。",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1035",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.ratrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-den-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 1,
+      "tags": [
+        "rat-add",
+        "denominator"
+      ],
+      "prompt": "`ratDenRep m n` 的定义展开后是哪一个 `Nat` 表达式？",
+      "options": [
+        "`Nat.mul (Nat.succ m) (Nat.succ n)`",
+        "`Nat.add m n`",
+        "`Nat.add (Nat.add (Nat.mul m n) m) n`",
+        "`Nat.mul m n`"
+      ],
+      "answer": 3,
+      "why": "`ratDenRep m n` 存的是分母字段，它的后继才是真正的公分母。定义把 `m·n`、`m`、`n` 依次相加，得到 `(m·n + m) + n`。第一项是真正的公分母，不是字段。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-den-2",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "denominator"
+      ],
+      "prompt": "`ratDenRep_succ m n` 的结论是哪条等式？",
+      "options": [
+        "`Nat.succ (ratDenRep m n) = Nat.mul (Nat.succ m) (Nat.succ n)`",
+        "`ratDenRep m n = Nat.mul (Nat.succ m) (Nat.succ n)`",
+        "`Nat.succ (ratDenRep m n) = Nat.add (Nat.mul m n) n`",
+        "`ratDenRep (Nat.succ m) n = Nat.succ (ratDenRep m n)`"
+      ],
+      "answer": 1,
+      "why": "`ratDenRep` 的后继就是真正的公分母 `(m+1)(n+1)`，这正是 `ratDenRep_succ` 的结论。第二项少了 `Nat.succ`，第三项漏了 `m`。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:636",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-den-3",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "denominator"
+      ],
+      "prompt": "当 `m = 1`、`n = 2` 时，`ratDenRep m n` 等于哪个数？",
+      "options": [
+        "`Nat.zero`",
+        "`2`",
+        "`6`",
+        "`5`"
+      ],
+      "answer": 4,
+      "why": "`ratDenRep 1 2` 展开是 `1·2 + 1 + 2`，等于 5。它的后继 6 才是真正的公分母 `(1+1)(2+1)`。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-den-4",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 3,
+      "tags": [
+        "rat-add",
+        "denominator"
+      ],
+      "prompt": "若把分母字段从 `ratDenRep m n` 换成 `Nat.mul m n`，会丢掉哪两项的和？",
+      "options": [
+        "`Nat.add (Nat.succ m) (Nat.succ n)`",
+        "`Nat.add m n`",
+        "`Nat.mul m n`",
+        "`Nat.succ m`"
+      ],
+      "answer": 2,
+      "why": "`ratDenRep m n` 等于 `m·n + m + n`，比 `m·n` 多出的两项合起来是 `m + n`。加一后这份差额正好补成 `(m+1)(n+1)`。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-rep-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 1,
+      "tags": [
+        "rat-add",
+        "representative"
+      ],
+      "prompt": "`ratAddRep_mk` 的结果分子第一个分量是哪一个？",
+      "options": [
+        "`Nat.add (Nat.mul a (Nat.succ n)) (Nat.mul c (Nat.succ m))`",
+        "`Nat.add (Nat.mul a (Nat.succ m)) (Nat.mul c (Nat.succ n))`",
+        "`Nat.add (Nat.mul a c) (Nat.mul m n)`",
+        "`Nat.add a c`"
+      ],
+      "answer": 1,
+      "why": "通分后第一个分量是 `a·(n+1) + c·(m+1)`。第二个选项把两个分母配反了，第三项把分子与分母直接相乘，第四项只把分子相加。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:673",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-rep-2",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "representative"
+      ],
+      "prompt": "`ratAddRep_mk` 的结果分子第二个分量是哪一个？",
+      "options": [
+        "`Nat.add (Nat.mul b (Nat.succ m)) (Nat.mul d (Nat.succ n))`",
+        "`Nat.add (Nat.mul b d) (Nat.mul m n)`",
+        "`Nat.add (Nat.mul b (Nat.succ n)) (Nat.mul d (Nat.succ m))`",
+        "`Nat.add b d`"
+      ],
+      "answer": 3,
+      "why": "通分后第二个分量是 `b·(n+1) + d·(m+1)`。第一个选项把两个分母配反了，第三项把分子与分母直接相乘，第四项只把分子相加。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:673",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-rep-3",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "representative"
+      ],
+      "prompt": "`1/2 + 1/3` 按 `ratAddRep` 算出的代表元是哪一个？",
+      "options": [
+        "`qrep 5 0 6`",
+        "`qrep 5 0 5`",
+        "`qrep 6 0 5`",
+        "`qrep 1 0 5`"
+      ],
+      "answer": 2,
+      "why": "分子是 `1·3 + 1·2 = 5`，分母字段是 `1·2 + 1 + 2 = 5`，所以结果是 `qrep 5 0 5`。它表示 `5/6`，与 `qrep 10 0 11` 表示同一个有理数。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-rep-4",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 3,
+      "tags": [
+        "rat-add",
+        "representative"
+      ],
+      "prompt": "`ratAddRep` 的结果 `qrep 5 0 5` 与 `qrep 10 0 11` 之间成立哪种关系？",
+      "options": [
+        "`qrep 5 0 5 = qrep 10 0 11`",
+        "`intRel (qrep 5 0 5) (qrep 10 0 11)`",
+        "`Quot.mk (qrep 5 0 5) = qrep 10 0 11`",
+        "`ratRel (qrep 5 0 5) (qrep 10 0 11)`"
+      ],
+      "answer": 4,
+      "why": "两个代表元交叉相乘都等于 60，所以它们由 `ratRel` 相关。`ratRel` 不是定义性相等，`qrep` 也不是商类型，不能写成 `=` 或 `intRel`。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness"
+      ],
+      "prompt": "已知 `h : ratRel (qrep a b m) (qrep a' b' m)`。`ratAddRep_wd` 的结论是哪一条？",
+      "options": [
+        "`ratRel (qrep a b m) (qrep a' b' m)`",
+        "`ratRel (ratAddRep (qrep a b m) (qrep c d n)) (ratAddRep (qrep a' b' m) (qrep c d n))`",
+        "`ratRel (ratAddRep (qrep a b m) (qrep c d n)) (ratAddRep (qrep a b m) (qrep c' d' n))`",
+        "`ratAddRep (qrep a b m) (qrep c d n) = ratAddRep (qrep a' b' m) (qrep c d n)`"
+      ],
+      "answer": 2,
+      "why": "`ratAddRep_wd` 保持第二个加数不变，只把第一个加数换成与它 `ratRel` 相关的代表元。第三项换的是第二个加数，那是 `ratAddRep_wd_snd` 的结论；第四项把结论写成了定义性相等。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:742",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-2",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness"
+      ],
+      "prompt": "`ratAddRep_wd` 先用哪条引理把假设 `h : x ~ x'` 化成 `a + b' = a' + b`？",
+      "options": [
+        "`ratAdd_num_wd`",
+        "`ratAdd_cross`",
+        "`mul_shift_c`",
+        "`intRel_trans`"
+      ],
+      "answer": 2,
+      "why": "`ratAdd_cross` 专门从同分母的 `ratRel` 假设里取出整数代表元的相等。`ratAdd_num_wd` 是下一步把这条等式送进分子，`mul_shift_c` 最后乘回公分母。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:692",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-3",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness"
+      ],
+      "prompt": "`ratAdd_cross` 得到 `a + b' = a' + b` 后，`ratAddRep_wd` 用哪条引理把这条等式送进分子？",
+      "options": [
+        "`ratAdd_cross`",
+        "`mulRep_den`",
+        "`ratAdd_num_wd`",
+        "`intRel_symm`"
+      ],
+      "answer": 3,
+      "why": "`ratAdd_num_wd` 把 `a + b' = a' + b` 变成两个和式之间的等式，正好是两个分子的交叉和。`mulRep_den` 只把 `mulRep` 化成规范形，不搬这条等式。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:706",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-4",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 3,
+      "tags": [
+        "rat-add",
+        "well-definedness"
+      ],
+      "prompt": "两端分母字段都是 `ratDenRep m n`，哪条引理把分子等式变成同分母下的 `intRel`？",
+      "options": [
+        "`mul_shift_c`",
+        "`ratAdd_cross`",
+        "`mulRep_den`",
+        "`intRel_refl`"
+      ],
+      "answer": 1,
+      "why": "`mul_shift_c` 把 `A + B' = A' + B` 变成 `A·D + B'·D = A'·D + B·D`，其中 `D` 是公分母。它就是 `intRel` 展开后的交叉和。`mulRep_den` 只负责把 `mulRep` 变成规范形。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:738",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-snd-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "second-factor"
+      ],
+      "prompt": "已知 `h : ratRel (qrep c d n) (qrep c' d' n)`。`ratAddRep_wd_snd` 的结论是哪一条？",
+      "options": [
+        "`ratRel (ratAddRep (qrep a b m) (qrep c d n)) (ratAddRep (qrep a' b' m) (qrep c d n))`",
+        "`ratRel (ratAddRep (qrep a b m) (qrep c d n)) (ratAddRep (qrep a b m) (qrep c' d' n))`",
+        "`ratRel (qrep c d n) (qrep c' d' n)`",
+        "`ratAddRep (qrep a b m) (qrep c d n) = ratAddRep (qrep a b m) (qrep c' d' n)`"
+      ],
+      "answer": 2,
+      "why": "`ratAddRep_wd_snd` 保持第一个加数不变，只换第二个加数。第一项换的是第一个加数，那是 `ratAddRep_wd` 的结论；第四项把 `ratRel` 写成了定义性相等。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:756",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd.snd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-snd-2",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "second-factor"
+      ],
+      "prompt": "`ratAdd_cross` 这次作用在 `h : y ~ y'` 上，得到哪条等式？",
+      "options": [
+        "`Nat.add a b' = Nat.add a' b`",
+        "`Nat.add c d' = Nat.add c' d`",
+        "`Nat.add c d = Nat.add c' d'`",
+        "`Nat.add a d = Nat.add a' d'`"
+      ],
+      "answer": 2,
+      "why": "`h` 的两个代表元是 `(c,d)` 与 `(c',d')`，交叉相消后得到 `c + d' = c' + d`。第一项是 `ratAddRep_wd` 用的等式，第三项少了交叉。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:752",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd.snd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-snd-3",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "second-factor"
+      ],
+      "prompt": "`ratAddRep_wd_snd` 用哪条引理把 `c + d' = c' + d` 送进分子？",
+      "options": [
+        "`ratAdd_num_wd_snd`",
+        "`ratAdd_num_wd`",
+        "`ratAdd_cross`",
+        "`mulRep_den`"
+      ],
+      "answer": 1,
+      "why": "`ratAdd_num_wd_snd` 是第二因子版本，正好吃 `c + d' = c' + d`。`ratAdd_num_wd` 处理的是第一因子，`ratAdd_cross` 只负责取出等式。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:724",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd.snd"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-wd-snd-4",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 3,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "second-factor"
+      ],
+      "prompt": "在 `ratAddRep_wd_snd` 中，`ratAdd_cross` 的最后一个实参取哪一个？",
+      "options": [
+        "`m`",
+        "`Nat.succ n`",
+        "`n`",
+        "`ratDenRep m n`"
+      ],
+      "answer": 3,
+      "why": "`h` 比较的是 `y` 与 `y'`，它们的公共分母字段是 `n`，所以 `ratAdd_cross` 的最后一个参数取 `n`。取 `m` 会作用到第一个加数上，取 `Nat.succ n` 则不是假设里的字段。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:752",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd.snd"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-rep-1",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 1,
+      "tags": [
+        "rat-mul",
+        "representative"
+      ],
+      "prompt": "`ratMulRep_mk a b c d m n` 的结果分子是哪一个 `mulRep`？",
+      "options": [
+        "`mulRep (a, b) (c, d)`",
+        "`mulRep (a, c) (b, d)`",
+        "`mulRep (a, d) (b, c)`",
+        "`mulRep (c, d) (a, b)`"
+      ],
+      "answer": 1,
+      "why": "乘法的分子就是整数代表元的乘法 `mulRep (a,b) (c,d)`。它展开成 `(a·c + b·d, a·d + b·c)`。其余选项把两个代表元的分量配错了。",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1032",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-rep-2",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 2,
+      "tags": [
+        "rat-mul",
+        "representative"
+      ],
+      "prompt": "`ratMulRep_mk` 展开后的第一个分量是哪一项？",
+      "options": [
+        "`Nat.add (Nat.mul a c) (Nat.mul b d)`",
+        "`Nat.add (Nat.mul a d) (Nat.mul b c)`",
+        "`Nat.add (Nat.mul a b) (Nat.mul c d)`",
+        "`Nat.add a c`"
+      ],
+      "answer": 1,
+      "why": "`mulRep (a,b) (c,d)` 的第一个分量是 `a·c + b·d`。第二个分量才是 `a·d + b·c`。其余选项把分量配错或只相加了分子。",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1032",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-rep-3",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 2,
+      "tags": [
+        "rat-mul",
+        "denominator"
+      ],
+      "prompt": "`ratMul_den x y` 的结论是哪条等式？",
+      "options": [
+        "`denOf (ratMulRep x y) = Nat.mul (denOf x) (denOf y)`",
+        "`denOf (ratMulRep x y) = Nat.add (denOf x) (denOf y)`",
+        "`denOf x = ratDenRep (denOf x) (denOf y)`",
+        "`denOf (ratMulRep x y) = ratDenRep (denOf x) (denOf y)`"
+      ],
+      "answer": 4,
+      "why": "`ratMulRep` 的分母字段直接复用 `ratDenRep`，所以 `denOf` 的结论就是这条等式。它的后继才是 `(m+1)(n+1)`，不是 `m·n` 或 `m+n`。",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1046",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-rep-4",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 3,
+      "tags": [
+        "rat-mul",
+        "representative"
+      ],
+      "prompt": "`2/3 * 3/4` 按 `ratMulRep` 算出的代表元是哪一个？",
+      "options": [
+        "`qrep 6 0 12`",
+        "`qrep 6 0 11`",
+        "`qrep 12 0 11`",
+        "`qrep 1 0 1`"
+      ],
+      "answer": 2,
+      "why": "`(2,0)` 与 `(3,0)` 的 `mulRep` 是 `(6,0)`，分母字段是 `2·3 + 2 + 3 = 11`。所以结果是 `qrep 6 0 11`，它与 `1/2` 由 `ratRel` 相关。",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1074",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-wd-1",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 2,
+      "tags": [
+        "rat-mul",
+        "well-definedness"
+      ],
+      "prompt": "已知 `h : ratRel (qrep a b m) (qrep a' b' m)`。`ratMulRep_wd` 的结论是哪一条？",
+      "options": [
+        "`ratRel (ratMulRep (qrep a b m) (qrep c d n)) (ratMulRep (qrep a' b' m) (qrep c d n))`",
+        "`ratRel (ratMulRep (qrep a b m) (qrep c d n)) (ratMulRep (qrep a b m) (qrep c' d' n))`",
+        "`ratRel (qrep a b m) (qrep a' b' m)`",
+        "`ratMulRep (qrep a b m) (qrep c d n) = ratMulRep (qrep a' b' m) (qrep c d n)`"
+      ],
+      "answer": 1,
+      "why": "`ratMulRep_wd` 固定第二个因子，只把第一个因子换成 `ratRel` 相关的代表元。第二项换的是第二个因子，那是 `ratMulRep_wd_snd` 的结论；第四项写成了定义性相等。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1133",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-wd-2",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 2,
+      "tags": [
+        "rat-mul",
+        "well-definedness"
+      ],
+      "prompt": "`ratMulRep_wd` 先用哪条引理从同分母的 `ratRel` 假设里取出 `a + b' = a' + b`？",
+      "options": [
+        "`rat_cross`",
+        "`mulRep_wd`",
+        "`mul_cancel_pos`",
+        "`mulRep_den_mid`"
+      ],
+      "answer": 1,
+      "why": "`rat_cross` 从同分母的 `ratRel` 假设里取出 `a + b' = a' + b`。`mulRep_wd` 是下一步搬乘积，`mul_cancel_pos` 在 `rat_cross` 内部消去分母。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1106",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-wd-3",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 2,
+      "tags": [
+        "rat-mul",
+        "well-definedness"
+      ],
+      "prompt": "`ratMulRep_wd` 用哪条整数引理把 `a + b' = a' + b` 搬到乘积分子上？",
+      "options": [
+        "`rat_cross`",
+        "`mulRep_wd`",
+        "`mulRep_wd_snd`",
+        "`mul_shift_c`"
+      ],
+      "answer": 2,
+      "why": "`mulRep_wd` 把第一个因子的相等搬到两个乘积上，正好对应 `x ~ x'` 的情形。`mulRep_wd_snd` 处理第二个因子，`rat_cross` 只负责取出等式。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:906",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-wd-4",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 3,
+      "tags": [
+        "rat-mul",
+        "well-definedness"
+      ],
+      "prompt": "`ratMulRep_wd_snd` 的假设 `h` 比较的是哪一对代表元？",
+      "options": [
+        "`qrep a b m` 与 `qrep a' b' m`",
+        "`qrep a b m` 与 `qrep c d n`",
+        "`qrep c d n` 与 `qrep c' d' m`",
+        "`qrep c d n` 与 `qrep c' d' n`"
+      ],
+      "answer": 4,
+      "why": "`ratMulRep_wd_snd` 固定第一个因子，只换第二个因子，所以 `h` 比较 `c,d` 与 `c',d'`，且分母字段同为 `n`。第一项是 `ratMulRep_wd` 的假设，第三项把分母写错了。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1146",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd"
       ]
     }
   ]

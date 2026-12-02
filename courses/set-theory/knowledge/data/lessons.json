@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 21,
-  "updated": "2026-12-01",
+  "version": 22,
+  "updated": "2026-12-02",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2859,6 +2859,97 @@
         "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
       ],
       "intuition": "ℕ 没有减法，消去正因子只能靠归纳。先证三条小工具。`succ_ne_zero` 说后继不等于零。`add_eq_zero_right` 说和为 0 时右加数为 0。`mul_eq_zero_right` 说正因子乘出 0 时另一因子为 0。主定理对 `a` 归纳。零情形用 `mul_eq_zero_right` 逼出 `b=0`。后继情形再对 `b` 归纳，`b=0` 同样由零因子收尾。`b=succ b'` 时用 `mul_succ_cancel` 两边各展开一层，再用 `nat_add_cancel_right` 剥掉公共的 `(n+1)`，剩下的交给归纳假设。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "goal": "学完这一单元，你能够处理：把两条 `ratRel` 假设各乘一个正分母；用 `mulRep_den_swap` 对齐两个分母的顺序；用 `mulRep_den_cancel` 消去公共分母，得到 `ratRel_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.ratrel.trans",
+          "title": "有理数相等的传递性 ratRel_trans",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1",
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+      ],
+      "intuition": "`ratRel` 要成为等价关系，只剩传递性。`h1` 从 `x` 到 `y`，`h2` 从 `y` 到 `z`。两条假设的中间代表元相同，但两边乘的正分母不同，交叉乘积还没有对齐。给 `h1` 乘 `den k`，给 `h2` 乘 `den m`，中间项就都变成两个分母的乘积。再用 `mulRep_den_swap` 把乘法顺序对齐。最后 `mulRep_den_cancel` 消去公共的 `den n`，剩下 `x` 到 `z` 的 `ratRel`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "goal": "学完这一单元，你能够处理：用 `ratDenRep` 把两个分母编号变成公分母字段；写出 `ratAddRep_mk` 的两个分子分量；用 `ratAdd_cross` 从等价假设取出整数代表元等式；用 `ratAddRep_wd` 与 `ratAddRep_wd_snd` 证加法对两个因子良定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.add.den",
+          "title": "有理数加法的公分母字段 ratDenRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.rep",
+          "title": "有理数加法的代表元公式 ratAddRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd",
+          "title": "有理数加法对第一个因子的良定义性 ratAddRep_wd",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd.snd",
+          "title": "有理数加法对第二个因子的良定义性 ratAddRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 16,
+      "sources": [
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:1",
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775"
+      ],
+      "intuition": "有理数加法先在代表元层算。分母字段取 `m·n + m + n`，它的后继正好是 `(m+1)(n+1)`。分子按通分写成 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`。这样两个分数都换到公分母上，分子直接相加。良定义性要证两条：换第一个加数不改变结果，换第二个加数也不改变结果。两条都先把 `ratRel` 化成整数代表元的相等，再把这份相等送进分子。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "goal": "学完这一单元，你能够处理：写出 `ratMulRep_mk` 的分子 `(a·c + b·d, a·d + b·c)`；说清分母字段仍用 `ratDenRep`；用 `ratMul_den` 与 `ratMul_num_comm` 处理分母与交换性；在具体数字上算出 `2/3 * 3/4` 的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.rep",
+          "title": "有理数乘法的代表元公式 ratMulRep",
+          "kind": "definition"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1",
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1074"
+      ],
+      "intuition": "有理数乘法也停在代表元层。两个整数代表元先做 `mulRep`，它的两个分量是 `a·c + b·d` 与 `a·d + b·c`。分母字段复用加法的 `ratDenRep`，因为两个分母仍要相乘。`ratMul_den` 说明 `denOf` 的结果就是 `ratDenRep`。具体数字可以直接归约：`2/3 * 3/4` 的分子是 6，分母字段是 11。它与 `1/2` 由 `ratRel` 相关，不是定义性相等。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "goal": "学完这一单元，你能够处理：用 `rat_cross` 把同分母的 `ratRel` 化成整数代表元等式；用 `mulRep_wd` 与 `mulRep_wd_snd` 把等式送到乘积分子；证 `ratMulRep_wd` 与 `ratMulRep_wd_snd` 两条良定义义务。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.wd",
+          "title": "有理数乘法的良定义性 ratMulRep_wd / ratMulRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1",
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1146"
+      ],
+      "intuition": "乘法的良定义性与加法同形。固定一个因子，换另一个因子时，乘积仍应等价。`rat_cross` 先从假设里取出 `a + b' = a' + b`。整数层的 `mulRep_wd` 把这份相等搬到两个乘积分子上。最后再乘一次公分母，让两边正好落回 `ratRel` 的定义。第二个因子用 `mulRep_wd_snd`，结构完全对称。"
     }
   ]
 }

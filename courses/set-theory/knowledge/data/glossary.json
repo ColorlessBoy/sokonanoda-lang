@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 13,
-  "updated": "2026-12-01",
+  "version": 14,
+  "updated": "2026-12-02",
   "entries": [
     {
       "id": "type",
@@ -458,6 +458,62 @@
       "oneLiner": "两边同乘一个正因子后相等，就能消去这个正因子：`a·(n+1) = b·(n+1) → a = b`。",
       "code": "-- theorem mul_cancel_pos (n a b : Nat) …",
       "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
+    },
+    {
+      "id": "ratrel-trans",
+      "term": "ratRel_trans",
+      "kind": "lemma",
+      "oneLiner": "有理数相等关系可以传递：`ratRel x y` 与 `ratRel y z` 给出 `ratRel x z`。",
+      "code": "-- theorem ratRel_trans (a b c d e f : Nat) (m n k : Nat) …",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+    },
+    {
+      "id": "rat-den-rep",
+      "term": "ratDenRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的公分母字段：`ratDenRep m n = m·n + m + n`，加一后等于 `(m+1)(n+1)`。",
+      "code": "-- def ratDenRep (m n : Nat) : Nat",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624"
+    },
+    {
+      "id": "rat-add-rep",
+      "term": "ratAddRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的代表元公式：分子是 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`，分母字段用 `ratDenRep m n`。",
+      "code": "-- def ratAddRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:654"
+    },
+    {
+      "id": "rat-add-cross",
+      "term": "ratAdd_cross",
+      "kind": "lemma",
+      "oneLiner": "从同分母的 `ratRel` 假设取出整数代表元等式：`a + b' = a' + b`。",
+      "code": "-- theorem ratAdd_cross (a b a' b' : Nat) (m : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:692"
+    },
+    {
+      "id": "rat-add-wd",
+      "term": "ratAddRep_wd",
+      "kind": "lemma",
+      "oneLiner": "加法对第一个因子良定义：`x ~ x'` 推出 `x + y ~ x' + y`。",
+      "code": "-- theorem ratAddRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:742"
+    },
+    {
+      "id": "rat-mul-rep",
+      "term": "ratMulRep",
+      "kind": "definition",
+      "oneLiner": "有理数乘法的代表元公式：分子是 `mulRep (numOf x) (numOf y)`，分母字段仍用 `ratDenRep`。",
+      "code": "-- def ratMulRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1027"
+    },
+    {
+      "id": "rat-mul-wd",
+      "term": "ratMulRep_wd",
+      "kind": "lemma",
+      "oneLiner": "乘法对第一个因子良定义：`x ~ x'` 推出 `x*y ~ x'*y`；第二因子用 `ratMulRep_wd_snd`。",
+      "code": "-- theorem ratMulRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1133"
     }
   ]
 }
