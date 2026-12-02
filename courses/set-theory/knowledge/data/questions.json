@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 36,
-  "updated": "2026-11-30",
+  "version": 37,
+  "updated": "2026-12-02",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -12232,6 +12232,1136 @@
       "kps": [
         "kp.ii1.int.neg.lift",
         "kp.ii1.quot.sound"
+      ]
+    },
+    {
+      "id": "I.4.univ-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 1,
+      "tags": [
+        "univ",
+        "membership",
+        "definition"
+      ],
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`@Set.univ α` 定义成恒真谓词 `fun _ => True`，`a ∈ @Set.univ α` 展开后是哪个命题？",
+      "options": [
+        "`True`",
+        "`False`",
+        "`a = a`",
+        "`¬ (a = a)`"
+      ],
+      "answer": 1,
+      "why": "`@Set.univ α` 把每个元素都送进 `True`，所以成员判定直接就是 `True`。`False` 是空集那一侧，后两项是等式命题，不是成员展开。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:74",
+      "kps": [
+        "kp.i4.univ"
+      ]
+    },
+    {
+      "id": "I.4.univ-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 2,
+      "tags": [
+        "univ",
+        "subset",
+        "proof-term"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `A ⊆ @Set.univ α`，下面哪一个证明项把每个 `x ∈ A` 送到 `x ∈ @Set.univ α`？",
+      "options": [
+        "`fun (x : α) (_ : x ∈ A) => Set.mem_univ x`",
+        "`fun (x : α) (h : x ∈ A) => h`",
+        "`fun (x : α) (_ : x ∈ A) => Set.notMem_empty x`",
+        "`fun (x : α) (_ : x ∈ A) => Set.mem_univ A`"
+      ],
+      "answer": 1,
+      "why": "`A ⊆ @Set.univ α` 展开后，对每个 `x` 与 `h : x ∈ A` 都要交 `x ∈ @Set.univ α`。`Set.mem_univ x` 正是这一项。后三项分别交回 `x ∈ A`、空集成员或把一个集合当成 `α` 的元素。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:83",
+      "kps": [
+        "kp.i4.univ"
+      ]
+    },
+    {
+      "id": "I.4.univ-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 2,
+      "tags": [
+        "univ",
+        "extensionality",
+        "top"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `(@Set.univ α ⊆ A) ↔ (A = @Set.univ α)`，从左到右第一步用哪一件？",
+      "options": [
+        "`subset_univ` 直接给出等式",
+        "`Set.ext` 把等式化成逐元素 `↔`",
+        "`Set.mem_powerset_iff` 把包含化成幂集成员",
+        "`exists_univ` 拆出一个包含一切集合的见证"
+      ],
+      "answer": 2,
+      "why": "左到右要证的是集合等式 `A = @Set.univ α`，只有 `Set.ext` 能把它化成逐元素 `↔`。`subset_univ` 给的是反方向的包含，另外两项换到幂集与存在命题，都不通向这个等式。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:93",
+      "kps": [
+        "kp.i4.univ"
+      ]
+    },
+    {
+      "id": "I.4.univ-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 3,
+      "tags": [
+        "univ",
+        "strict",
+        "contradiction"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`no_univ_strictly_larger` 的证明把 `hU` 用在哪里造出矛盾？",
+      "options": [
+        "把 `hU` 用在 `U` 自己上",
+        "把 `hU` 用在 `@Set.univ α` 上",
+        "把 `hU` 用在 `∅` 上",
+        "把 `hU` 用在 `𝒫 (@Set.univ α)` 上"
+      ],
+      "answer": 1,
+      "why": "`hU` 对每个集合都宣布它严格小于 `U`，把候选者 `U` 自己代进去就得到 `U ≠ U`。这个矛盾只需要自反的 `Eq.refl`，不需要别的集合。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:136",
+      "kps": [
+        "kp.i4.univ"
+      ]
+    },
+    {
+      "id": "I.4.univ-5",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 3,
+      "tags": [
+        "univ",
+        "russell",
+        "types"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "Russell 集 `{x | x ∉ x}` 在本语言里写不出来，卡在哪一处类型？",
+      "options": [
+        "`¬ (x ∈ x)` 缺少 `Classical.em` 来判断真假",
+        "`Set α` 不是类型，不能当集合的元素",
+        "`x ∈ x` 要求同一个 `x` 同时是 `α` 与 `Set α`",
+        "`x ∉ x` 的否定需要 `propext` 才能展开"
+      ],
+      "answer": 3,
+      "why": "`∈` 的两个参数必须同属一个 `Set` 层，`x ∈ x` 会让 `x` 同时占 `α` 与 `Set α` 两个类型。Russell 论证还没开始判断真假，就已经写不出这个表达式。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:63",
+      "kps": [
+        "kp.i4.univ",
+        "kp.i4.russell"
+      ]
+    },
+    {
+      "id": "I.4.russell-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 2,
+      "tags": [
+        "russell",
+        "universe",
+        "quantifier"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "把「存在一个包含本类型一切集合的集合」限制在一个类型内，正确的公式是哪一个？",
+      "options": [
+        "`∃ (U : Set α), ∀ (A : Set α), A ⊆ U`",
+        "`∃ (U : Set α), ∀ (A : Set α), A ∈ U`",
+        "`∀ (U : Set α), ∃ (A : Set α), A ⊆ U`",
+        "`∃ (U : Type), ∀ (A : Set α), A ⊆ U`"
+      ],
+      "answer": 1,
+      "why": "限制在一个类型内时，全集就是 `@Set.univ α`，所以存在量化写成 `∃ (U : Set α), ∀ (A : Set α), A ⊆ U`。把 `U` 写成 `Type`，或把包含写成 `∈`，都会让类型对不上。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:112",
+      "kps": [
+        "kp.i4.russell"
+      ]
+    },
+    {
+      "id": "I.4.russell-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑪ 论域与 Russell 悖论",
+      "level": 3,
+      "tags": [
+        "russell",
+        "zf",
+        "layers"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "ZF 里 `V = {x | x = x}` 是 proper class；本语言用什么办法避免它成为集合？",
+      "options": [
+        "把所有集合装进一个 `Set Type`，再用类型宇宙 `Type` 收口",
+        "加一条公理断言 `V` 不属于任何 `Set α`",
+        "把 `x = x` 换成 `Set.mem x x`，让谓词有类型",
+        "每一层有自己的 `Set.univ`，`Set.univ (Set α)` 是上一层的元素"
+      ],
+      "answer": 4,
+      "why": "本语言让每一层各有一个全集，`Set.univ (Set α)` 只住上一层。ZF 的 proper class 问题在这里由类型分层替代，不需要额外公理。",
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:166",
+      "kps": [
+        "kp.i4.russell"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 1,
+      "tags": [
+        "synthesis",
+        "composition",
+        "relation"
+      ],
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`(r • s) • t` 在 `a` 与 `d` 处的展开是哪一个？",
+      "options": [
+        "`∃ (b : B), r a b ∧ (∃ (c : C), s b c ∧ t c d)`",
+        "`∃ (c : C), (∃ (b : B), r a b ∧ s b c) ∧ t c d`",
+        "`∃ (b : B), ∃ (c : C), r a b ∧ t c d`",
+        "`∃ (a : A), r a b ∧ s b c ∧ t c d`"
+      ],
+      "answer": 2,
+      "why": "`(r • s) • t` 先把 `a` 经 `r • s` 送到某个 `c`，再要求 `t c d`。`r • s` 自己先取 `c` 再取 `b`，所以最外层绑定 `c`，`b` 在内层。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:126",
+      "kps": [
+        "kp.i4.synthesis"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 2,
+      "tags": [
+        "synthesis",
+        "injective",
+        "unpack"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `hf : Function.Injective α β f` 与 `h : f x = f y`，要得到 `x = y`，正确的应用是哪一个？",
+      "options": [
+        "`hf x y h`",
+        "`hf (f x) (f y) h`",
+        "`h`",
+        "`congrArg f h`"
+      ],
+      "answer": 1,
+      "why": "`Function.Injective α β f` 展开是 `∀ x y, f x = f y → x = y`，所以它吃两个点与一条等式。`congrArg f` 吃的是 `x = y`，会送出 `f x = f y`；这里 `h` 已经是后者，再套一次只会得到 `f (f x) = f (f y)`。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:162",
+      "kps": [
+        "kp.i4.synthesis"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 2,
+      "tags": [
+        "synthesis",
+        "composition",
+        "reduction"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`(g ∘ f) x` 与下面哪一个表达式定义上相等？",
+      "options": [
+        "`f (g x)`",
+        "`g ∘ f`",
+        "`g (f x)`",
+        "`fun (x : α) => g (f x)`"
+      ],
+      "answer": 3,
+      "why": "`g ∘ f` 展开是 `fun x => g (f x)`，作用到 `x` 上就是 `g (f x)`。这是 `Function.comp_apply` 的 rfl 级事实，不需要额外证明。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:173",
+      "kps": [
+        "kp.i4.synthesis"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 3,
+      "tags": [
+        "synthesis",
+        "preimage",
+        "composition"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `f ⁻¹' (g ⁻¹' C) = (g ∘ f) ⁻¹' C`，两边展开后逐元素的关键一步是什么？",
+      "options": [
+        "两边都展开成 `C (g (f x))`，交 `Iff.rfl`",
+        "先证两个方向，各用一次 `Exists.elim` 取出原像",
+        "先用 `Set.ext` 证两个包含，再用单射降一层",
+        "用 `Rel.ext` 把函数等式化成逐点 `Iff`"
+      ],
+      "answer": 1,
+      "why": "原像与函数复合都是 λ，`x ∈ f ⁻¹' (g ⁻¹' C)` 与 `x ∈ (g ∘ f) ⁻¹' C` 展开后是同一个命题。`Set.ext` 之后逐点交 `Iff.rfl` 就够，不需要取出存在量词，也不需要单射。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:229",
+      "kps": [
+        "kp.i4.synthesis"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-5",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 3,
+      "tags": [
+        "synthesis",
+        "proofread",
+        "image"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "错证明 A 的「←」方向缺了哪个前提？",
+      "options": [
+        "`Function.Injective α β f`",
+        "`C ⊆ f '' @Set.univ α`",
+        "`C = @Set.univ β`",
+        "`∀ (x : α), f x ∈ C`"
+      ],
+      "answer": 2,
+      "why": "「←」方向从 `y ∈ C` 出发要取一个原像，而这一步只对落在 `f` 的像里的 `C` 成立。单射管的是两个原像相等，管不了原像是否存在。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:247",
+      "kps": [
+        "kp.i4.synthesis"
+      ]
+    },
+    {
+      "id": "I.4.synthesis-6",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 3,
+      "tags": [
+        "synthesis",
+        "proofread",
+        "injective",
+        "image"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "错证明 B 的「←」方向把 `f x1 = y` 与 `f x2 = y` 化成 `x1 = x2`；补哪个前提后这一步成立？",
+      "options": [
+        "`hs : Function.Surjective α β f`",
+        "`hAB : A ⊆ B`",
+        "`hf : Function.Injective α β f`",
+        "`himg : f '' A ⊆ f '' B`"
+      ],
+      "answer": 3,
+      "why": "两条等式合起来是 `f x1 = f x2`，要从它得到 `x1 = x2` 正好需要单射。满射给的是每个点的原像存在，`A ⊆ B` 与像的包含都管不了原像唯一。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:263",
+      "kps": [
+        "kp.i4.synthesis",
+        "kp.i4.proofread"
+      ]
+    },
+    {
+      "id": "I.4.proofread-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 2,
+      "tags": [
+        "proofread",
+        "method",
+        "truth"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "拿到一个待评的证明项，评阅的第一步要做什么？",
+      "options": [
+        "先改成项风格，再逐条对照 `by` 块",
+        "先跑判卷器，把第一条 diagnostic 当成唯一错因",
+        "先找反例；找不到就说明证明正确",
+        "先判命题真假，再找用了没有的前提的那一步"
+      ],
+      "answer": 4,
+      "why": "评阅规矩是先判真假：假命题的推理再顺也没有用。判假之后才指出哪一步用了没有的前提，最后给改正版或反例。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:241",
+      "kps": [
+        "kp.i4.proofread"
+      ]
+    },
+    {
+      "id": "I.4.proofread-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 2,
+      "tags": [
+        "proofread",
+        "image",
+        "preimage"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "错证明 A 的结论 `f '' (f ⁻¹' C) = C` 在一般情况下为什么不成立？",
+      "options": [
+        "`f` 可能不是满射，所以 `f '' A` 一定为空",
+        "`C` 里可能有不在 `f` 的像里的点，它没有原像",
+        "`Set.image` 只对单射有定义",
+        "像与原像的复合顺序会反过来"
+      ],
+      "answer": 2,
+      "why": "「←」方向要证 `C ⊆ f '' (f ⁻¹' C)`，这要求每个 `y ∈ C` 都在 `f` 的像里。常函数把一切送到 `∅` 时，`C = Set.univ` 里的 `Set.univ Nat` 就没有原像。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:247",
+      "kps": [
+        "kp.i4.proofread"
+      ]
+    },
+    {
+      "id": "I.4.proofread-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 3,
+      "tags": [
+        "proofread",
+        "counterexample",
+        "image"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "固定 `f := fun (_ : Set Nat) => ∅` 与 `C := @Set.univ (Set Nat)`；`f '' (f ⁻¹' C)` 等于哪一个集合？",
+      "options": [
+        "`{∅}`",
+        "`∅`",
+        "`@Set.univ (Set Nat)`",
+        "`{Set.univ Nat}`"
+      ],
+      "answer": 1,
+      "why": "`f` 把每个 `x : Set Nat` 都送到 `∅`，所以 `f ⁻¹' C` 就是整个定义域。它的像只有 `∅`，因此左边是 `{∅}`。右边 `C` 还含 `Set.univ Nat`，两边不相等。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:271",
+      "kps": [
+        "kp.i4.proofread"
+      ]
+    },
+    {
+      "id": "I.4.proofread-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "⑫ 综合与读证明",
+      "level": 3,
+      "tags": [
+        "proofread",
+        "counterexample",
+        "intersection"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "把错证明 B 的反例 `A = {∅}`、`B = {Set.univ Nat}` 代进去，`A ∩ B` 与两个像分别是什么？",
+      "options": [
+        "`A ∩ B = {∅}`，`f '' A = {∅}`，`f '' B = {∅}`",
+        "`A ∩ B = ∅`，`f '' A = ∅`，`f '' B = {∅}`",
+        "`A ∩ B = ∅`，`f '' A = {∅}`，`f '' B = {∅}`",
+        "`A ∩ B = {Set.univ Nat}`，`f '' A = {∅}`，`f '' B = ∅`"
+      ],
+      "answer": 3,
+      "why": "两个单点集合没有公共成员，所以交为空；常函数把两个单点都送到 `∅`，于是两个像都等于 `{∅}`。这正说明 `f '' (A ∩ B) = ∅` 而右边是 `{∅}`。",
+      "source": "units/I.4/unit12-synthesis.sokonanoda:272",
+      "kps": [
+        "kp.i4.proofread"
+      ]
+    },
+    {
+      "id": "I.4.refute-all-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "forall",
+        "counterexample"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `hna : ¬ (P a)`，要证 `¬ (∀ x, P x)`，正确的项是哪一个？",
+      "options": [
+        "`fun (h : ∀ (x : α), P x) => hna (h a)`",
+        "`fun (h : ¬ (∀ (x : α), P x)) => hna h`",
+        "`fun (h : P a) => hna h`",
+        "`fun (x : α) => hna x`"
+      ],
+      "answer": 1,
+      "why": "`¬ (∀ x, P x)` 是 `(∀ x, P x) → False`，先 intro 全称假设 `h`，再把它按点用在 `a` 上得到 `P a`。`hna` 吃掉 `P a` 就得到 `False`。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:55",
+      "kps": [
+        "kp.i4.refute.forall"
+      ]
+    },
+    {
+      "id": "I.4.refute-all-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "forall",
+        "empty-set"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`not_all_mem_empty` 的证明里，`¬ (a ∈ ∅)` 由哪一条直接给出？",
+      "options": [
+        "`Set.mem_univ a`",
+        "`Set.notMem_empty a`",
+        "`Set.mem_empty_iff_false a`",
+        "`Set.subset_def`"
+      ],
+      "answer": 2,
+      "why": "`Set.notMem_empty a` 的类型正是 `¬ (a ∈ ∅)`，可以直接交给反例总纲。`Set.mem_empty_iff_false` 给的是 `↔`，还要再配一次 `Iff.mp` 才得到否定。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:79",
+      "kps": [
+        "kp.i4.refute.forall"
+      ]
+    },
+    {
+      "id": "I.4.refute-all-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "forall",
+        "witness"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要驳倒 `∀ x, x ∈ ∅`，为什么见证 `a` 可以任取？",
+      "options": [
+        "因为 `univ ⊆ ∅` 在某个 `a` 上成立",
+        "因为空集是唯一的集合，所有点都相等",
+        "空集没有成员这一事实对所有 `a` 都成立，不必挑点",
+        "因为 `∀ x, x ∈ ∅` 是空真命题，否定它不要见证"
+      ],
+      "answer": 3,
+      "why": "`¬ (∀ x, x ∈ ∅)` 只需要一个点 `a` 与 `¬ (a ∈ ∅)`，而空集没有成员这一点对任意 `a` 都成立。`univ ⊆ ∅` 本身是假的，也不是这里的见证。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:75",
+      "kps": [
+        "kp.i4.refute.forall"
+      ]
+    },
+    {
+      "id": "I.4.refute-subset-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "subset",
+        "witness"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `ha : a ∈ A` 与 `hna : ¬ (a ∈ B)`，要证 `¬ (A ⊆ B)`，正确的项是哪一个？",
+      "options": [
+        "`fun (h : B ⊆ A) => hna (h a ha)`",
+        "`fun (h : A ⊆ B) => hna (h a ha)`",
+        "`fun (h : A ⊆ B) => h a`",
+        "`fun (h : A = B) => hna (mem_of_eq_of_mem α A B a h ha)`"
+      ],
+      "answer": 2,
+      "why": "`A ⊆ B` 展开后吃一个点与 `a ∈ A`，于是 `h a ha : a ∈ B`。把它交给 `hna` 就得到 `False`。反方向的包含给不出 `a ∈ B`。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:66",
+      "kps": [
+        "kp.i4.refute.subset"
+      ]
+    },
+    {
+      "id": "I.4.refute-subset-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "subset",
+        "univ"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`not_univ_subset_empty` 要用的见证是哪一对？",
+      "options": [
+        "`a ∈ ∅` 与 `¬ (a ∈ @Set.univ α)`",
+        "`∅ ⊆ @Set.univ α` 与 `¬ (∅ = @Set.univ α)`",
+        "`a ∈ @Set.univ α` 与 `¬ (a ∈ ∅)`",
+        "`@Set.univ α = ∅` 与其否定"
+      ],
+      "answer": 3,
+      "why": "要驳倒 `univ ⊆ ∅`，见证必须先在 `univ` 里、再不在 `∅` 里。`Set.mem_univ a` 给第一半，`Set.notMem_empty a` 给第二半。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:89",
+      "kps": [
+        "kp.i4.refute.subset"
+      ]
+    },
+    {
+      "id": "I.4.refute-subset-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "subset",
+        "classical"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`¬ (A ⊆ B)` 与「存在 `a` 使 `a ∈ A` 且 `a ∉ B`」在课程里是什么关系？",
+      "options": [
+        "两者在构造逻辑里也等价，可以互推",
+        "从否定包含到见证不需要额外逻辑，直接展开就行",
+        "见证形式是否定包含的否定，所以两者不能同时成立",
+        "课程只用见证推出否定包含，反向需要经典逻辑"
+      ],
+      "answer": 4,
+      "why": "课程收的是「有见证 ⇒ 不是包含」这一方向，写成 `not_subset_of_witness`。反向从 `¬ (A ⊆ B)` 取见证要经典逻辑，课程不把它当构造性工具。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:12",
+      "kps": [
+        "kp.i4.refute.subset"
+      ]
+    },
+    {
+      "id": "I.4.refute-subset-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "55 反例与不可证（一）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "subset",
+        "forall"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "把 `not_subset_of_witness` 用在见证 `a` 上时，它驳倒的是哪一条全称断言？",
+      "options": [
+        "`∀ (x : α), x ∈ B → x ∈ A`",
+        "`∀ (x : α), x ∈ A → x ∈ B`",
+        "`∀ (x : α), x ∈ A ∨ x ∈ B`",
+        "`∃ (x : α), x ∈ A ∧ x ∈ B`"
+      ],
+      "answer": 2,
+      "why": "`A ⊆ B` 按 `Set.subset_def` 展开就是 `∀ x, x ∈ A → x ∈ B`，而 `not_subset_of_witness` 交的是这条断言在 `a` 处的否定。方向反过来是 `B ⊆ A`，与本题的见证无关。",
+      "source": "units/I.4/unit55-refutation.sokonanoda:41 · units/I.4/unit55-refutation.sokonanoda:66",
+      "kps": [
+        "kp.i4.refute.forall",
+        "kp.i4.refute.subset"
+      ]
+    },
+    {
+      "id": "I.4.refute-exists-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "exists",
+        "elim"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : ∀ x, ¬ (P x)`，要证 `¬ (∃ x, P x)`，正确的项是哪一个？",
+      "options": [
+        "`fun (hex : ∃ (x : α), P x) => Exists.elim hex (fun (x : α) (hx : P x) => h x hx)`",
+        "`fun (hex : ∃ (x : α), P x) => Exists.elim hex (fun (x : α) (_ : P x) => hex)`",
+        "`fun (hx : ∀ (x : α), ¬ (P x)) => hx`",
+        "`fun (hex : ∃ (x : α), P x) => And.left hex`"
+      ],
+      "answer": 1,
+      "why": "`¬ (∃ x, P x)` 先 intro 存在假设，再用 `Exists.elim` 取出见证 `x` 与 `P x`。把 `h x` 用在 `P x` 上得到 `False`，所以动机位写 `False` 是合法的。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:58",
+      "kps": [
+        "kp.i4.refute.exists"
+      ]
+    },
+    {
+      "id": "I.4.refute-exists-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "exists",
+        "empty-set"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`not_exists_mem_empty` 的证明用哪一项给出「每个 `x` 都不在 `∅` 里」？",
+      "options": [
+        "`fun (x : α) => Set.mem_univ x`",
+        "`fun (x : α) => Set.mem_empty_iff_false x`",
+        "`fun (x : α) => Iff.mpr (Set.mem_empty_iff_false x) False.elim`",
+        "`fun (x : α) => Set.notMem_empty x`"
+      ],
+      "answer": 4,
+      "why": "`not_exists_of_all_not` 要一条 `∀ x, ¬ (x ∈ ∅)`，`Set.notMem_empty x` 正好提供每个点的否定。`Set.mem_empty_iff_false` 给的是 `↔`，还要再取一次 `Iff.mp`。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:65",
+      "kps": [
+        "kp.i4.refute.exists"
+      ]
+    },
+    {
+      "id": "I.4.refute-exists-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "exists",
+        "elim",
+        "motivation"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `¬ (∃ x, P x)` 时，`Exists.elim` 的动机位写 `False`，为什么可以？",
+      "options": [
+        "`Exists.elim` 的动机位不受 `Or.elim` 那条「只放肯定命题」的限制",
+        "因为 `False` 也是肯定命题，所以两条消去规则都允许",
+        "因为 `False` 可以作为任何消去规则的动机位",
+        "因为目标已经由 `Exists.intro` 给出"
+      ],
+      "answer": 1,
+      "why": "「动机位只放肯定命题」是 `Or.elim` 专有的限制，`Exists.elim` 不受它约束。这里的目标就是 `False`，所以把动机位写成 `False` 没有问题。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:54 · units/I.4/unit56-refutation2.sokonanoda:56",
+      "kps": [
+        "kp.i4.refute.exists"
+      ]
+    },
+    {
+      "id": "I.4.refute-exists-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "exists",
+        "elim",
+        "witness"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`Exists.elim` 拆 `hex : ∃ x, P x` 时，交给后续函数的两项分别是什么？",
+      "options": [
+        "见证 `x : α` 与 `hx : ¬ (P x)`",
+        "`h : ∀ x, ¬ (P x)` 与 `hex : ∃ x, P x`",
+        "两个见证 `x y : α` 与 `hx : P x`",
+        "见证 `x : α` 与 `hx : P x`"
+      ],
+      "answer": 4,
+      "why": "`∃ x, P x` 的证明项取出后是一个见证 `x` 与它满足谓词的证据 `hx : P x`。否定那半由 `h x hx` 现场得到，不是取出来的。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:48",
+      "kps": [
+        "kp.i4.refute.exists"
+      ]
+    },
+    {
+      "id": "I.4.refute-eq-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "equality",
+        "membership"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `heq : A = B` 与 `ha : a ∈ A`，要得到 `a ∈ B`，正确的项是哪一个？",
+      "options": [
+        "`mem_of_eq_of_mem α A B a heq ha`",
+        "`mem_of_eq_of_mem α A B a (Eq.symm heq) ha`",
+        "`ne_of_mem_not_mem α A B a ha`",
+        "`Set.ext α A B heq ha`"
+      ],
+      "answer": 1,
+      "why": "`mem_of_eq_of_mem` 的签名是 `A = B → a ∈ A → a ∈ B`，正好按 `heq` 与 `ha` 的顺序吃。`Eq.symm` 会把方向反过来，`ne_of_mem_not_mem` 要的是不在 `B` 里的证据。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:81",
+      "kps": [
+        "kp.i4.refute.eq"
+      ]
+    },
+    {
+      "id": "I.4.refute-eq-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "equality",
+        "witness"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `ha : a ∈ A` 与 `hna : ¬ (a ∈ B)`，要证 `¬ (A = B)`，正确的项是哪一个？",
+      "options": [
+        "`not_eq_empty_of_mem α A a ha`",
+        "`fun (h : A = B) => hna (mem_of_eq_of_mem α A B a (Eq.symm h) ha)`",
+        "`fun (h : A = B) => ha (mem_of_eq_of_mem α A B a h hna)`",
+        "`ne_of_mem_not_mem α A B a ha hna`"
+      ],
+      "answer": 4,
+      "why": "`ne_of_mem_not_mem` 直接把 `ha` 与 `hna` 变成 `¬ (A = B)`：假设等式后用 `mem_of_eq_of_mem` 把 `ha` 送到 `B`，与 `hna` 冲突。`not_eq_empty_of_mem` 否的是 `A = ∅`，不是 `A = B`。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:92",
+      "kps": [
+        "kp.i4.refute.eq"
+      ]
+    },
+    {
+      "id": "I.4.refute-eq-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "equality",
+        "empty-set"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`not_eq_empty_of_mem` 的证明把总纲四里的 `B` 取成什么？",
+      "options": [
+        "`@Set.univ α`",
+        "`∅`",
+        "`A`",
+        "`𝒫 A`"
+      ],
+      "answer": 2,
+      "why": "要证 `¬ (A = ∅)`，把 `ne_of_mem_not_mem` 的 `B` 取成 `∅`，再用 `Set.notMem_empty a` 提供 `¬ (a ∈ ∅)`。其他取值都得不到 `¬ (a ∈ B)`。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:99",
+      "kps": [
+        "kp.i4.refute.eq"
+      ]
+    },
+    {
+      "id": "I.4.refute-eq-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "56 反例与不可证（二）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "equality",
+        "proof-term"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`ne_of_mem_not_mem` 的证明为什么不能直接 `exact hna`？",
+      "options": [
+        "因为 `hna` 是函数，必须先用 `Set.ext` 展开目标",
+        "因为 `A = B` 不是命题，不能交给 `hna`",
+        "目标是否定等式，`hna` 否定的是成员关系，形状不同",
+        "因为 `hna` 只能用于空集，不能用于任意 `B`"
+      ],
+      "answer": 3,
+      "why": "`hna : ¬ (a ∈ B)` 的类型是 `a ∈ B → False`，而目标 `¬ (A = B)` 的类型是 `A = B → False`。要接上还得先用等式把 `ha` 变成 `a ∈ B`，所以不能直接交 `hna`。",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:86",
+      "kps": [
+        "kp.i4.refute.eq"
+      ]
+    },
+    {
+      "id": "I.4.refute-sdiff-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 2,
+      "tags": [
+        "refutation",
+        "sdiff",
+        "membership"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `ha : a ∈ A` 与 `hna : ¬ (a ∈ B)`，要得到 `a ∈ A \\ B`，正确的项是哪一个？",
+      "options": [
+        "`mem_sdiff_of_mem_not_mem α A B a ha hna`",
+        "`mem_of_mem_sdiff α A B a ha`",
+        "`not_mem_of_mem_sdiff α A B a ha`",
+        "`Iff.mp (Set.mem_sdiff a A B) (And.intro ha hna)`"
+      ],
+      "answer": 1,
+      "why": "`mem_sdiff_of_mem_not_mem` 的签名是 `a ∈ A → ¬ (a ∈ B) → a ∈ A \\ B`，与手里的两项正好对上。`Iff.mp` 方向反了，另外两条取用子要的输入是已经在差集里的证据。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:50",
+      "kps": [
+        "kp.i4.refute.sdiff"
+      ]
+    },
+    {
+      "id": "I.4.refute-sdiff-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "sdiff",
+        "projection"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : a ∈ A \\ B`，要取出 `¬ (a ∈ B)`，正确的项是哪一个？",
+      "options": [
+        "`mem_of_mem_sdiff α A B a h`",
+        "`not_mem_of_mem_sdiff α A B a h`",
+        "`And.right (Iff.mpr (Set.mem_sdiff a A B) h)`",
+        "`Iff.mp (Set.mem_sdiff a A B) h`"
+      ],
+      "answer": 2,
+      "why": "`not_mem_of_mem_sdiff` 直接把 `a ∈ A \\ B` 变成 `¬ (a ∈ B)`。`mem_of_mem_sdiff` 取的是左半，`Iff.mp` 给的是整个合取，还要再取 `And.right`。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:63",
+      "kps": [
+        "kp.i4.refute.sdiff"
+      ]
+    },
+    {
+      "id": "I.4.refute-sdiff-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "sdiff",
+        "subset"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`not_subset_of_mem_sdiff` 的证明里，把包含假设用在见证上得到什么？",
+      "options": [
+        "`a ∈ A`，与 `mem_of_mem_sdiff` 冲突",
+        "`A ⊆ B`，与差集非空冲突",
+        "`a ∈ B`，与 `not_mem_of_mem_sdiff` 的否定冲突",
+        "`a ∈ A \\ B`，与空集没有成员冲突"
+      ],
+      "answer": 3,
+      "why": "把包含假设用在 `a` 与差集的左取用子上得到 `a ∈ B`；差集的右取用子同时给出 `¬ (a ∈ B)`。两者直接撞出 `False`。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:78",
+      "kps": [
+        "kp.i4.refute.sdiff"
+      ]
+    },
+    {
+      "id": "I.4.sdiff-nonempty-1",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 2,
+      "tags": [
+        "sdiff",
+        "nonempty",
+        "contradiction"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : a ∈ A \\ B`，要证 `(A \\ B) ≠ ∅`，最后一步与哪一条冲突？",
+      "options": [
+        "沿 `A \\ B = ∅` 把 `h` 换成 `a ∈ ∅`，与空集没有成员冲突",
+        "把 `h` 换成 `a ∈ A`，与 `h` 的右半冲突",
+        "把 `h` 换成 `a ∈ B`，与 `Set.mem_univ a` 冲突",
+        "把 `A \\ B = ∅` 直接交给 `Set.ext`"
+      ],
+      "answer": 1,
+      "why": "要证差集不等于空集，假设它等于 `∅`，再沿等式把 `h` 换成 `a ∈ ∅`。`Set.notMem_empty a` 直接给出矛盾。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:93",
+      "kps": [
+        "kp.i4.sdiff.nonempty"
+      ]
+    },
+    {
+      "id": "I.4.sdiff-nonempty-2",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 3,
+      "tags": [
+        "sdiff",
+        "nonempty",
+        "classical"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "「`A \\ B = ∅` ⇒ `A ⊆ B`」在本课程里为什么没有收进库？",
+      "options": [
+        "它是假的，取 `A = B = ∅` 就有反例",
+        "它是经典真、构造性地证不出来，需要双重否定消去",
+        "它需要 `Classical.choice`，而课程不提供选择",
+        "它只是单元55 的重复，所以被合并了"
+      ],
+      "answer": 2,
+      "why": "从 `A \\ B = ∅` 与 `a ∈ A` 出发只能先得到 `¬ (a ∉ B)`，要变成 `a ∈ B` 需要经典逻辑。课程把这条写成逆否形态，只收构造性可证的 `a ∈ A \\ B → A \\ B ≠ ∅`。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:13",
+      "kps": [
+        "kp.i4.sdiff.nonempty"
+      ]
+    },
+    {
+      "id": "I.4.sdiff-nonempty-3",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 3,
+      "tags": [
+        "sdiff",
+        "nonempty",
+        "subset",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`A \\ B ≠ ∅` 与 `¬ (A ⊆ B)` 的差别，哪一句说得对？",
+      "options": [
+        "两者完全等价，课程两条方向都证了",
+        "后者更强，因为它否定整条包含",
+        "前者是存在差集成员，后者是否定包含；课程只证一个方向",
+        "前者只谈空集，后者只谈成员"
+      ],
+      "answer": 3,
+      "why": "差集非空是存在命题，驳倒包含是它的下游结论：有成员就能驳倒包含。例如 `h : a ∈ A \\ B` 同时给出 `a ∈ A` 与 `¬ (a ∈ B)`，于是 `A ⊆ B` 不成立。反过来从否定包含取成员要经典逻辑。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:8 · units/I.4/unit57-refutation3.sokonanoda:78",
+      "kps": [
+        "kp.i4.sdiff.nonempty"
+      ]
+    },
+    {
+      "id": "I.4.refute-sdiff-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 3,
+      "tags": [
+        "refutation",
+        "equality",
+        "sdiff",
+        "witness"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : a ∈ A \\ B`，要证 `A ≠ B`，证明里最先取出哪一对事实？",
+      "options": [
+        "`a ∈ A` 与 `a ∈ B`",
+        "`a ∈ A` 与 `¬ (a ∈ B)`",
+        "`A \\ B = ∅` 与 `A = B`",
+        "`a ∈ B` 与 `¬ (a ∈ A)`"
+      ],
+      "answer": 2,
+      "why": "`a ∈ A \\ B` 展开是 `a ∈ A ∧ ¬ (a ∈ B)`，正好是驳倒 `A = B` 需要的「只在一边」的见证。`ne_of_mem_not_mem` 直接吃这两项。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit56-refutation2.sokonanoda:92",
+      "kps": [
+        "kp.i4.refute.eq",
+        "kp.i4.refute.sdiff"
+      ]
+    },
+    {
+      "id": "I.4.sdiff-nonempty-4",
+      "kind": "choice",
+      "chapter": "I.4",
+      "unit": "57 反例与不可证（三）",
+      "level": 2,
+      "tags": [
+        "sdiff",
+        "nonempty",
+        "membership"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : a ∈ A \\ B`，下面哪一个结论不能直接由 `h` 得到？",
+      "options": [
+        "`A ⊆ B`",
+        "`a ∈ A`",
+        "`¬ (a ∈ B)`",
+        "`A \\ B ≠ ∅`"
+      ],
+      "answer": 1,
+      "why": "`h` 给出 `a ∈ A`、`¬ (a ∈ B)` 与差集非空，恰好三条都能直接取。`A ⊆ B` 与 `h` 相反，反而由 `h` 可以驳倒。",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit57-refutation3.sokonanoda:78 · units/I.4/unit57-refutation3.sokonanoda:93",
+      "kps": [
+        "kp.i4.refute.sdiff",
+        "kp.i4.sdiff.nonempty"
       ]
     }
   ]
