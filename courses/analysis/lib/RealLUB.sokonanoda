@@ -321,7 +321,7 @@ theorem ratHalf_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :
   ratLeRep_congr_gen (ratHalf d) (ratHalf d)
     (ratAddRep (ratHalf d) (ratHalf d)) d
     (ratRel_refl (ratHalf d)) (ratHalf_add_self d)
-    (ratLeRep_self_add_nonneg (ratHalf d) (ratHalf d)
+    (ratLeRep_self_le_add (ratHalf d) (ratHalf d)
       (ratLtRep_le ratZeroRep (ratHalf d) (ratLtRep_half d hd)))
 
 theorem ratRel_upperEnd_step (l d : ratRep) :
@@ -524,7 +524,7 @@ theorem lub_d_nonneg (S : Real → Prop) (l0 d0 : ratRep)
 theorem lub_l_le_u (S : Real → Prop) (l0 d0 : ratRep)
     (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
     ratLeRep (lubL S l0 d0 n) (lubU S l0 d0 n) :=
-  ratLeRep_self_add_nonneg (lubL S l0 d0 n) (lubD S l0 d0 n)
+  ratLeRep_self_le_add (lubL S l0 d0 n) (lubD S l0 d0 n)
     (lub_d_nonneg S l0 d0 hd0 n)
 
 -- 不变量五：左端点单调不减。
@@ -545,7 +545,7 @@ theorem lub_l_step_le (S : Real → Prop) (l0 d0 : ratRep)
         (ratAddRep (lubL S l0 d0 n) (ratHalf (lubD S l0 d0 n)))
         (lubL S l0 d0 (Nat.succ n))
         (Eq.symm (lubL_succ_of_not S l0 d0 n hn))
-        (ratLeRep_self_add_nonneg (lubL S l0 d0 n)
+        (ratLeRep_self_le_add (lubL S l0 d0 n)
           (ratHalf (lubD S l0 d0 n))
           (ratLtRep_le ratZeroRep (ratHalf (lubD S l0 d0 n))
             (ratLtRep_half (lubD S l0 d0 n) (lub_d_pos S l0 d0 hd0 n)))))
