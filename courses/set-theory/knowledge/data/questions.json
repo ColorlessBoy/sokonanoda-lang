@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 36,
-  "updated": "2026-11-30",
+  "version": 37,
+  "updated": "2026-12-03",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -12232,6 +12232,1007 @@
       "kps": [
         "kp.ii1.int.neg.lift",
         "kp.ii1.quot.sound"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-reading-1",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 1,
+      "tags": [
+        "ordinal-reading"
+      ],
+      "prompt": "本单元把 `E : α → α → Prop` 用在 `E y x` 上时，这个式子表示什么？",
+      "options": [
+        "`y` 是集合 `x` 的元素",
+        "`x` 是集合 `y` 的元素",
+        "`y` 与 `x` 是同一个集合",
+        "`y` 是集合 `x` 的子集"
+      ],
+      "answer": 1,
+      "why": "本单元把成员关系内化成一个二元谓词。`E y x` 读作 `y ∈ x`，也就是 `y` 是 `x` 的元素。其余三项把方向或关系读错了。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:14",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.prep.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-reading-2",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 2,
+      "tags": [
+        "ordinal-reading"
+      ],
+      "prompt": "本单元为什么把序数写成谓词 `α → Prop`，而不是写成一个集合？",
+      "options": [
+        "谓词比集合更容易判卷，内核只支持谓词",
+        "全体序数不构成集合，会触发 Burali-Forti 悖论",
+        "序数必须是有限的，集合无法表示有限",
+        "本课还没有定义集合，只能用谓词"
+      ],
+      "answer": 2,
+      "why": "把全体序数收成一个集合会得到 Burali-Forti 悖论。本单元因此把序数写成谓词 `IsOrdinal α E x`，只谈某个 `x` 是不是序数。这样就不必构造全体序数的集合。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:15",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.prep.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.transitive-1",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 1,
+      "tags": [
+        "ordinal-transitive"
+      ],
+      "prompt": "`IsTransitive α E x` 展开成逐点的 `∀` 形式是哪个？",
+      "options": [
+        "`∀ y, E x y → ∀ z, E y z → E x z`",
+        "`∀ y, E y x → ∀ z, E z x → E z y`",
+        "`∀ y, E y x → ∀ z, E z y → E z x`",
+        "`∀ y, E y x → E x y`"
+      ],
+      "answer": 3,
+      "why": "传递集说的是 `x` 的元素还是 `x` 的元素。展开时先取 `y ∈ x`，再取 `z ∈ y`，结论是 `z ∈ x`。其余三项把方向写反或漏掉一层。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.transitive"
+      ]
+    },
+    {
+      "id": "I.6.transitive-2",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 2,
+      "tags": [
+        "ordinal-transitive"
+      ],
+      "prompt": "已知 `h : IsTransitive α E x`、`hy : E y x` 与 `hz : E z y`，要得到 `E z x`，先展开 `h` 的哪条引理？",
+      "options": [
+        "`isOrdinal_def α E x`",
+        "`extensional_def α E`",
+        "`isZero_def α E x`",
+        "`isTransitive_def α E x`"
+      ],
+      "answer": 4,
+      "why": "`isTransitive_def` 把 `IsTransitive` 换成逐点的 `∀` 形式。展开后把 `y`、`z` 与两条成员证据依次交给它。`isOrdinal_def` 展开的是更强的序数谓词。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:37",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.transitive"
+      ]
+    },
+    {
+      "id": "I.6.transitive-3",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 2,
+      "tags": [
+        "ordinal-transitive"
+      ],
+      "prompt": "证 `ordinal_elem` 时，`x` 的传递性直接来自哪条证据？",
+      "options": [
+        "`y` 的元素传递性作用在 `E x y` 上",
+        "`x` 自己的元素传递性作用在 `E x y` 上",
+        "环境的良基性直接给出 `x` 传递",
+        "外延性把 `x` 与 `y` 变成同一个集合"
+      ],
+      "answer": 1,
+      "why": "`y` 是序数，所以 `y` 的元素都传递。把 `E x y` 交给这条性质，就得到 `x` 传递。`x` 自己的元素传递性在这里用不上。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:89",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.transitive",
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.transitive-4",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 3,
+      "tags": [
+        "ordinal-transitive"
+      ],
+      "prompt": "如果把「传递」写成全局 `Transitive α E`，`IsTransitive α E x` 会变成什么？",
+      "options": [
+        "只对空集成立，其他集合都判假",
+        "对每个 `x` 都成立，这个概念失去区分力",
+        "只对良基的 `x` 成立，与全局传递无关",
+        "与原来的定义等价，只是写法更短"
+      ],
+      "answer": 2,
+      "why": "全局传递把两条 `E` 证据对任意元素都接得上。于是每个 `x` 都自动满足 `IsTransitive α E x`。这个谓词不再依赖 `x`，也就失去了区分作用。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:142",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.transitive"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-1",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 1,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "`IsOrdinal α E x` 的三条合取是什么？",
+      "options": [
+        "`IsTransitive α E x ∧ Extensional α E ∧ IsWellFounded α E`",
+        "`IsTransitive α E x ∧ (∀ y, E y x → IsOrdinal α E y) ∧ IsWellFounded α E`",
+        "`IsTransitive α E x ∧ (∀ y, E y x → IsTransitive α E y) ∧ IsWellFounded α E`",
+        "`IsTransitive α E x ∧ IsZero α E x ∧ IsWellFounded α E`"
+      ],
+      "answer": 3,
+      "why": "序数的三条是 `x` 传递、`x` 的每个元素都传递、环境 `E` 良基。第二条只说元素传递，并没有要求元素也是序数。另两项把外延性或零序数塞进了定义。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-2",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 1,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "`IsOrdinal` 的定义里，哪一条让「序数的元素仍是序数」变短？",
+      "options": [
+        "第一条：`x` 自己是传递集",
+        "第三条：环境 `E` 是良基的",
+        "外延性：元素相同就相等",
+        "第二条：每个元素的传递性已经写在定义里"
+      ],
+      "answer": 4,
+      "why": "第二条直接给出 `y ∈ x` 时 `y` 的元素都传递。这样组装元素序数时只差传递性与良基。第一条只说明 `x` 自己的元素关系。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:31",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-3",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 2,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x` 与 `hy : E y x`，要证 `IsOrdinal α E y`，用哪个构造子按三条组装？",
+      "options": [
+        "`isOrdinal_intro α E y`",
+        "`isTransitive_def α E y`",
+        "`isZero_def α E y`",
+        "`extensional_apply α E`"
+      ],
+      "answer": 1,
+      "why": "`isOrdinal_intro` 正好吃三条证据：`y` 传递、`y` 的元素传递、环境良基。前两条从 `x` 的序数性与 `E y x` 取。展开引理和构造子不能混用。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:94",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-4",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 2,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "从 `hx : IsOrdinal α E x` 取出「环境良基」，用哪条引理？",
+      "options": [
+        "`ordinal_isTransitive α E x hx`",
+        "`ordinal_wellFounded α E x hx`",
+        "`ordinal_elems_isTransitive α E x hx`",
+        "`isOrdinal_intro α E x`"
+      ],
+      "answer": 2,
+      "why": "`ordinal_wellFounded` 从序数证据里取出第三条。`ordinal_isTransitive` 取第一条，`ordinal_elems_isTransitive` 取第二条。`isOrdinal_intro` 是构造子，方向相反。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-5",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 3,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "为什么 `IsOrdinal` 不能只写「`x` 传递 ∧ 环境良基」两条？",
+      "options": [
+        "环境良基会丢，`ordinal_elem` 就证不出来",
+        "两条已经够用，多写一条只是重复",
+        "元素传递会丢，`ordinal_elem` 就证不出来",
+        "外延性会丢，零序数就不唯一"
+      ],
+      "answer": 3,
+      "why": "证 `ordinal_elem` 时要用 `y` 的元素传递性得到 `x` 传递。砍掉这一条，`x ∈ y` 就给不出 `x` 的传递性。良基仍需保留，所以不能拿它替换第二条。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:32",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ordinal-6",
+      "chapter": "I.6",
+      "unit": "⑮ 传递集与序数",
+      "level": 3,
+      "tags": [
+        "ordinal-definition"
+      ],
+      "prompt": "若把全局 `Transitive α E` 也写进序数谓词，`IsOrdinal α E x` 会退化成什么？",
+      "options": [
+        "只等价于 `IsTransitive α E x`，与良基无关",
+        "仍然等价于原来的三条定义",
+        "只对零序数成立，别的元素都判假",
+        "只等价于 `IsWellFounded α E`，与 `x` 无关"
+      ],
+      "answer": 4,
+      "why": "全局传递让前两条对每个 `x` 都真空成立。于是 `IsOrdinal α E x` 只剩第三条 `IsWellFounded α E`。这个谓词不再随 `x` 变化。",
+      "source": "courses/set-theory/units/I.6/unit15-ordinals.sokonanoda:158",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ordinal"
+      ]
+    },
+    {
+      "id": "I.6.ext-1",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 1,
+      "tags": [
+        "ordinal-extensional"
+      ],
+      "prompt": "`Extensional α E` 展开成什么？",
+      "options": [
+        "`∀ x y, (∀ z, E z x ↔ E z y) → x = y`",
+        "`∀ x y, x = y → (∀ z, E z x ↔ E z y)`",
+        "`∀ x, E x x`",
+        "`∀ x y, E x y → E y x`"
+      ],
+      "answer": 1,
+      "why": "外延性说的是元素相同就相等。展开后先假设对每个 `z` 两边成员关系等价，再推出 `x = y`。另三项分别是它的反向、自反性与对称性。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ext"
+      ]
+    },
+    {
+      "id": "I.6.ext-2",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-extensional"
+      ],
+      "prompt": "已知 `he : Extensional α E` 与 `h : ∀ z, E z x ↔ E z y`，要得到 `x = y`，用哪条引理？",
+      "options": [
+        "`extensional_def α E`",
+        "`extensional_apply α E he x y h`",
+        "`subset_extensional α`",
+        "`isTransitive_def α E x`"
+      ],
+      "answer": 2,
+      "why": "`extensional_apply` 吃论域、关系、外延性证据、两个元素与逐点等价。把 `he`、`x`、`y`、`h` 依次交给它就得到 `x = y`。`extensional_def` 只给双向命题，还要再消去。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:54",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ext"
+      ]
+    },
+    {
+      "id": "I.6.ext-3",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-extensional"
+      ],
+      "prompt": "`subset_extensional` 证明里，把 `h : ∀ C, C ⊆ A ↔ C ⊆ B` 用在 `C := A` 上能得到什么？",
+      "options": [
+        "`A ⊆ B → A ⊆ A`",
+        "`B ⊆ B → B ⊆ A`",
+        "`A ⊆ A → A ⊆ B`",
+        "`A = B`"
+      ],
+      "answer": 3,
+      "why": "把 `C` 取成 `A` 后，`h A` 的左支是 `A ⊆ A`，右支是 `A ⊆ B`。用 `Iff.mp` 就能从自反的 `A ⊆ A` 得到 `A ⊆ B`。要另一条包含再用 `C := B`。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:62",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ext"
+      ]
+    },
+    {
+      "id": "I.6.ext-4",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 3,
+      "tags": [
+        "ordinal-extensional"
+      ],
+      "prompt": "为什么 `Extensional α E` 只能当假设，不能对任意 `E` 当公理？",
+      "options": [
+        "外延性只在良基关系上成立",
+        "外延性只在空关系上成立",
+        "外延性会推出选择公理",
+        "任意二元关系不必外延，两个不同点可以有相同元素"
+      ],
+      "answer": 4,
+      "why": "`E` 是任意二元谓词，元素相同推不出点相同。取两个点让所有 `E` 成员关系都相同，它们仍可不同。单元④的 `Set.ext` 是另一层：它只对集合的 `∈` 成立。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:29",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ext"
+      ]
+    },
+    {
+      "id": "I.6.antisymm-1",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 1,
+      "tags": [
+        "ordinal-antisymmetry"
+      ],
+      "prompt": "良基关系 `E` 上，下面哪个断言是「反对称」的严格版？",
+      "options": [
+        "`E a b → E b a → False`",
+        "`E a b → E b a → a = b`",
+        "`E a a`",
+        "`E a b ∨ E b a`"
+      ],
+      "answer": 1,
+      "why": "严格序上反对称表现为没有 2-循环：互属会推出矛盾。`E a b → E b a → a = b` 是偏序的非严格版。自反与全序是另外两条性质。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:84",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.antisymm"
+      ]
+    },
+    {
+      "id": "I.6.antisymm-2",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-antisymmetry"
+      ],
+      "prompt": "`asymmetric_of_wellFounded` 的证明里，极小元用的谓词是哪个？",
+      "options": [
+        "`fun z => E z a ∨ E z b`",
+        "`fun z => E a z ∨ E b z`",
+        "`fun z => E a z ∧ E b z`",
+        "`fun z => ¬ (E a z)`"
+      ],
+      "answer": 2,
+      "why": "反证假设 `E a b` 与 `E b a`，谓词把 `a`、`b` 一起放进「排在谁前面」。`E a z` 与 `E b z` 正是这个方向。极小元落在任一支都会撞上自己的极小性。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.antisymm"
+      ]
+    },
+    {
+      "id": "I.6.antisymm-3",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-antisymmetry"
+      ],
+      "prompt": "要证 `¬ E x x`，`ordinal_no_self_mem` 从序数证据先取出哪条？",
+      "options": [
+        "用 `ordinal_isTransitive` 取出 `x` 传递",
+        "用 `extensional_apply` 取出外延性",
+        "用 `ordinal_wellFounded` 取出环境良基",
+        "用 `zero_no_elem` 取出零序数无元素"
+      ],
+      "answer": 3,
+      "why": "自属会给出一个非空的 `E x ·` 族，需要用良基性取极小元。序数证据的第三条正好是环境良基。传递性在这里不给矛盾，零序数也不一定成立。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:93",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.antisymm"
+      ]
+    },
+    {
+      "id": "I.6.antisymm-4",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 3,
+      "tags": [
+        "ordinal-antisymmetry"
+      ],
+      "prompt": "为什么序数上互属 `E x y` 与 `E y x` 能直接推出矛盾？",
+      "options": [
+        "传递性把两条互属立即变成同一个点",
+        "外延性把互属的两个点判成相等",
+        "零序数的定义排除了所有元素",
+        "良基性给出极小元，它自己的成员证据与极小性冲突"
+      ],
+      "answer": 4,
+      "why": "把 `x`、`y` 一起放进「排在谁前面」的非空族。良基性取到极小元后，它自己满足一条成员关系。这条关系与「没有族中元素排在它前面」直接冲突。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:71",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.antisymm"
+      ]
+    },
+    {
+      "id": "I.6.zero-1",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 1,
+      "tags": [
+        "ordinal-zero"
+      ],
+      "prompt": "`IsZero α E x` 的定义是哪一条？",
+      "options": [
+        "`IsOrdinal α E x ∧ ∀ y, ¬ (E y x)`",
+        "`IsOrdinal α E x ∧ ∀ y, ¬ (E x y)`",
+        "`IsTransitive α E x ∧ ∀ y, ¬ (E y x)`",
+        "`∀ y, ¬ (E y x)`"
+      ],
+      "answer": 1,
+      "why": "零序数是序数，并且没有任何元素。右支的方向是 `E y x`：`y` 属于 `x`。只有左支写成 `E x y` 或漏掉序数条件都不对。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.zero"
+      ]
+    },
+    {
+      "id": "I.6.zero-2",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-zero"
+      ],
+      "prompt": "已知 `h : IsZero α E x` 与元素 `y`，哪条应用给出 `¬ E y x`？",
+      "options": [
+        "`zero_isOrdinal α E x h`",
+        "`zero_no_elem α E x h y`",
+        "`zero_no_elem α E x y h`",
+        "`isZero_def α E x`"
+      ],
+      "answer": 2,
+      "why": "`zero_no_elem` 先吃零序数证据，再吃要问的元素。它的结论正是 `¬ E y x`。`zero_isOrdinal` 给的是序数证据，参数顺序也不对。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:122",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.zero"
+      ]
+    },
+    {
+      "id": "I.6.zero-3",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 2,
+      "tags": [
+        "ordinal-zero"
+      ],
+      "prompt": "`zero_unique` 证明两个零序数相等时，最后用哪条性质收口？",
+      "options": [
+        "良基性 `ordinal_wellFounded`",
+        "传递性 `ordinal_isTransitive`",
+        "外延性 `extensional_apply`",
+        "全序性 `linearOrder_total`"
+      ],
+      "answer": 3,
+      "why": "两个零序数都没有元素，逐点等价是真空的。把这条真空等价交给外延性，就得到两者相等。良基与传递性在这里都用不上。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:130",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.zero"
+      ]
+    },
+    {
+      "id": "I.6.zero-4",
+      "chapter": "I.6",
+      "unit": "⑯ 序数的序：外延性、反对称与零序数",
+      "level": 3,
+      "tags": [
+        "ordinal-zero"
+      ],
+      "prompt": "为什么 `zero_unique` 需要显式假设 `Extensional α E`？",
+      "options": [
+        "没有外延性时，零序数就不是序数",
+        "外延性负责证明零序数没有元素",
+        "外延性负责给出环境良基",
+        "没有外延性时，两个都没有元素的点仍可能不同"
+      ],
+      "answer": 4,
+      "why": "零序数只保证两边都没有元素，逐点等价因此真空成立。要从真空等价得到相等，必须假设关系外延。没有这条假设，两个不同的空点可以并存。",
+      "source": "courses/set-theory/units/I.6/unit16-ordering.sokonanoda:128",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.zero"
+      ]
+    },
+    {
+      "id": "I.6.least-1",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "`HasLeast α r P` 展开成什么？",
+      "options": [
+        "`∃ m, P m ∧ ∀ y, P y → r m y`",
+        "`∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`∀ m, P m → ∃ y, P y ∧ r m y`",
+        "`∃ m, ¬ (P m) ∧ ∀ y, P y → r m y`"
+      ],
+      "answer": 1,
+      "why": "最小元是「比 `P` 里谁都小」，所以结论是 `r m y`。第二项是极小元的定义，方向是 `¬ r y m`。另两项把量词或成员条件写反了。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:70",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-2",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "要构造 `HasLeast α r P`，给出见证 `m`、`P m` 与「比谁都小」，用哪个构造子？",
+      "options": [
+        "`hasLeast_witness α r P`",
+        "`hasLeast_intro α r P m`",
+        "`hasLeast_def α r P`",
+        "`wellOrder_hasLeast α r`"
+      ],
+      "answer": 2,
+      "why": "`hasLeast_intro` 吃论域、关系、族、见证、成员证据与最小性。`hasLeast_witness` 方向相反，是从 `HasLeast` 取见证。`hasLeast_def` 只给双向命题。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-3",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "已知 `h : HasLeast α r P`，要取出 `P` 的成员见证，用哪条引理？",
+      "options": [
+        "`hasLeast_intro α r P`",
+        "`hasLeast_def α r P`",
+        "`hasLeast_witness α r P h`",
+        "`wellOrder_hasLeast α r h`"
+      ],
+      "answer": 3,
+      "why": "`hasLeast_witness` 把 `HasLeast` 折成 `∃ m, P m`。它只交成员见证，不交最小性。要同时拿到最小性就展开 `hasLeast_def`。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-4",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "`hasLeast_unique` 的结论由哪两条关系交给反对称得到？",
+      "options": [
+        "`r m m` 与 `r m1 m1`",
+        "`¬ r m m1` 与 `¬ r m1 m`",
+        "`m = m1` 与 `r m m1`",
+        "`r m m1` 与 `r m1 m`"
+      ],
+      "answer": 4,
+      "why": "两个最小元各自的最小性分别给出 `r m m1` 与 `r m1 m`。反对称正好吃这两条，推出 `m = m1`。自反的两条给不出反对称所需的方向。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:104",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-5",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 3,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "全序里为什么「极小元」可以直接当「最小元」用？",
+      "options": [
+        "任意两点可比，右支与极小性矛盾后只剩左支",
+        "全序自带反对称，所以两个定义逐字相同",
+        "极小元在全序里一定唯一，因此等于最小元",
+        "全序的传递性把 `¬ r y m` 变成 `r m y`"
+      ],
+      "answer": 1,
+      "why": "给定 `y ∈ P`，全序给出 `r m y ∨ r y m`。右支与极小性 `¬ r y m` 矛盾，所以只剩左支。反对称与传递性都不直接给出这个析取。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:109",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-6",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 3,
+      "tags": [
+        "least-element"
+      ],
+      "prompt": "严格序里从「最小」推「极小」时，矛盾由哪两条关系合成？",
+      "options": [
+        "`r m y` 与 `r y m` 直接交给反对称",
+        "`r m y` 与 `r y m` 传递出 `r m m`，再撞非自反",
+        "`¬ r m m` 与自反性直接矛盾",
+        "`r m m` 与传递性直接矛盾"
+      ],
+      "answer": 2,
+      "why": "最小性给出 `r m y`，假设又给 `r y m`。传递性把两条合成 `r m m`，非自反否定它。严格序没有反对称前提，所以不能走第二条。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:121",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least"
+      ]
+    },
+    {
+      "id": "I.6.least-equiv-1",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 1,
+      "tags": [
+        "least-min-equivalence"
+      ],
+      "prompt": "`HasLeast` 与 `HasMin` 的读法，哪一组配对正确？",
+      "options": [
+        "`HasLeast` 是没人排在它前面，`HasMin` 是比谁都小",
+        "两者都要求存在唯一的最小元",
+        "`HasLeast` 是比谁都小，`HasMin` 是没人排在它前面",
+        "两者都只对严格序有定义"
+      ],
+      "answer": 3,
+      "why": "`HasLeast` 用 `r m y` 说 `m` 比族中每个点都小。`HasMin` 用 `¬ r y m` 说没有族中点排在 `m` 前面。两者的方向不同，不能对调。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:17",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least.equiv"
+      ]
+    },
+    {
+      "id": "I.6.least-equiv-2",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-min-equivalence"
+      ],
+      "prompt": "全序里从 `HasMin` 的极小性推出 `r m y`，关键一步是什么？",
+      "options": [
+        "用反对称把 `r y m` 翻成 `r m y`",
+        "用传递性把 `r y m` 与 `r m y` 合成",
+        "用外延性把 `m` 与 `y` 判成相等",
+        "用全序得到 `r m y ∨ r y m`，排掉右支"
+      ],
+      "answer": 4,
+      "why": "全序对 `m`、`y` 给出两个方向之一。极小性排掉 `r y m`，剩下 `r m y`。反对称需要两条关系，单条 `r y m` 不够。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:109",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least.equiv"
+      ]
+    },
+    {
+      "id": "I.6.least-equiv-3",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 2,
+      "tags": [
+        "least-min-equivalence"
+      ],
+      "prompt": "严格序里从 `HasLeast` 推出 `HasMin`，为什么必须用传递性？",
+      "options": [
+        "要把 `r m y` 与 `r y m` 合成 `r m m` 才能撞非自反",
+        "要把 `r m y` 直接翻成 `r y m`",
+        "要用传递性证明 `m` 是唯一的",
+        "要用传递性把 `P m` 变成 `P y`"
+      ],
+      "answer": 1,
+      "why": "假设给 `r y m`，最小性给 `r m y`。只有传递性能把两者合成 `r m m`。非自反再否定 `r m m`，得到矛盾。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:121",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least.equiv"
+      ]
+    },
+    {
+      "id": "I.6.least-equiv-4",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 3,
+      "tags": [
+        "least-min-equivalence"
+      ],
+      "prompt": "非严格序（含自反）配「极小元」定义会出什么问题？",
+      "options": [
+        "自反给出 `¬ r m m`，与极小性冲突",
+        "自反给出 `r m m`，与极小性的 `¬ r m m` 冲突",
+        "非严格序没有传递性，极小元不存在",
+        "非严格序不能有最小元"
+      ],
+      "answer": 2,
+      "why": "非严格序对每个点都有 `r m m`。极小性要求族中点都不排在 `m` 前面，取 `y := m` 就得到 `¬ r m m`。两者冲突，所以非严格序要用 `HasLeast` 这一版。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:20",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least.equiv"
+      ]
+    },
+    {
+      "id": "I.6.least-equiv-5",
+      "chapter": "I.6",
+      "unit": "㊷ 良序集的「最小元」",
+      "level": 3,
+      "tags": [
+        "least-min-equivalence"
+      ],
+      "prompt": "为什么最小元唯一性只需要反对称，不需要全序？",
+      "options": [
+        "全序可以由反对称推出",
+        "唯一性只要求族非空",
+        "两条方向相反的 `r` 关系已足够交给反对称",
+        "唯一性由良基性直接给出"
+      ],
+      "answer": 3,
+      "why": "唯一性只比较两个候选 `m` 与 `m1`。两个最小性给出两条相反关系，反对称就推出相等。全序提供的是任意两点可比，这里不需要。",
+      "source": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda:97",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.least.equiv"
+      ]
+    },
+    {
+      "id": "I.6.elem-1",
+      "chapter": "I.6",
+      "unit": "80 序数的元素仍是序数",
+      "level": 1,
+      "tags": [
+        "ordinal-element"
+      ],
+      "prompt": "`elem_isOrdinal` 的结论是什么？",
+      "options": [
+        "`IsOrdinal α E y` 与 `E y x` 推出 `IsOrdinal α E x`",
+        "`IsTransitive α E x` 推出 `IsOrdinal α E x`",
+        "`IsZero α E x` 推出 `IsOrdinal α E x`",
+        "`IsOrdinal α E x` 与 `E y x` 推出 `IsOrdinal α E y`"
+      ],
+      "answer": 4,
+      "why": "这条定理说序数被 `∈` 继承。前提是 `x` 是序数且 `y` 属于 `x`，结论是 `y` 也是序数。另外三项把方向或前提换了。",
+      "source": "courses/set-theory/units/I.6/unit80-ordinal-elems.sokonanoda:78",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.elem"
+      ]
+    },
+    {
+      "id": "I.6.elem-2",
+      "chapter": "I.6",
+      "unit": "80 序数的元素仍是序数",
+      "level": 2,
+      "tags": [
+        "ordinal-element"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x` 与 `hy : E y x`，要直接得到 `IsTransitive α E y`，用哪条引理？",
+      "options": [
+        "`ordinal_elems_isTransitive α E x hx y hy`",
+        "`ordinal_isTransitive α E x hx`",
+        "`ordinal_wellFounded α E x hx`",
+        "`isOrdinal_def α E x`"
+      ],
+      "answer": 1,
+      "why": "`ordinal_elems_isTransitive` 吃的正是序数证据、元素与成员证据。它直接给出 `y` 的传递性。`ordinal_isTransitive` 只给 `x` 自己的传递性。",
+      "source": "courses/set-theory/units/I.6/unit80-ordinal-elems.sokonanoda:61",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.elem"
+      ]
+    },
+    {
+      "id": "I.6.elem-3",
+      "chapter": "I.6",
+      "unit": "80 序数的元素仍是序数",
+      "level": 2,
+      "tags": [
+        "ordinal-element"
+      ],
+      "prompt": "已知 `hx`、`hy : E y x`、`hz : E z y`，要得到 `E z x`，先用哪条引理取出 `x` 的传递性？",
+      "options": [
+        "`ordinal_elems_isTransitive α E x hx y hy`",
+        "`ordinal_isTransitive α E x hx`",
+        "`ordinal_wellFounded α E x hx`",
+        "`isOrdinal_def α E x`"
+      ],
+      "answer": 2,
+      "why": "`ordinal_isTransitive` 取出 `x` 自己的传递性。把它与 `hy`、`hz` 依次应用，就得到 `E z x`。`ordinal_elems_isTransitive` 给的是 `y` 的传递性。",
+      "source": "courses/set-theory/units/I.6/unit80-ordinal-elems.sokonanoda:54",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.elem"
+      ]
+    },
+    {
+      "id": "I.6.elem-4",
+      "chapter": "I.6",
+      "unit": "80 序数的元素仍是序数",
+      "level": 3,
+      "tags": [
+        "ordinal-element"
+      ],
+      "prompt": "证 `elem_isOrdinal` 时，`y` 的元素传递性为什么要先用 `x` 的传递性？",
+      "options": [
+        "要先用 `y` 的元素传递把 `z` 送进 `x`",
+        "外延性要求两边的元素范围相同",
+        "先用 `x` 的传递性得到 `E z x`，再交给 `y` 的元素传递",
+        "良基性要求所有元素都在同一个集合里"
+      ],
+      "answer": 3,
+      "why": "目标是 `y` 的每个元素都传递。给定 `z ∈ y`，先由 `x` 的传递性得到 `z ∈ x`。再把 `z ∈ x` 交给 `y` 的元素传递性。",
+      "source": "courses/set-theory/units/I.6/unit80-ordinal-elems.sokonanoda:70",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.elem"
+      ]
+    },
+    {
+      "id": "I.6.elem-5",
+      "chapter": "I.6",
+      "unit": "80 序数的元素仍是序数",
+      "level": 3,
+      "tags": [
+        "ordinal-element"
+      ],
+      "prompt": "为什么 `elem_isOrdinal` 能直接复用 `x` 的良基证据？",
+      "options": [
+        "`y` 自己带了一份良基性",
+        "良基性由 `y` 的传递性推出",
+        "外延性把 `x` 与 `y` 的良基性等同",
+        "良基性是环境 `E` 的性质，与具体元素无关"
+      ],
+      "answer": 4,
+      "why": "`IsWellFounded α E` 描述整个环境 `E`。它不依赖正在讨论的 `x` 或 `y`。所以组装 `y` 的序数证据时直接取用即可。",
+      "source": "courses/set-theory/units/I.6/unit80-ordinal-elems.sokonanoda:72",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.elem"
       ]
     }
   ]
