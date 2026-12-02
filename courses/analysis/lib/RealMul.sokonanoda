@@ -1,0 +1,468 @@
+-- 课程库：实数的乘法（M7-A1 的引擎）
+--
+-- 代表元层的逐点乘法与两条下降义务：
+--
+--   · `mulSeq` —— 逐点乘 `fun n => x n · y n`；
+--   · `cauchy_mul` —— Cauchy 对逐点乘法封闭；
+--   · `realRel_mul` —— `realRel` 对逐点乘法同余。
+--
+-- 两条证明共用同一个估计：把乘积之差拆成
+-- `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`，再用有界性 `M` 把两块各自压到
+-- `M·|Δ|` 以下。估计的代数工具（绝对值界、分拆、取 δ）在
+-- `lib.RealMulBound`，Cauchy 有界性收编在 `lib.CauchyBounded`。
+--
+-- 为了让证明项小到内核能快速判完，界值的搬运收成三条「一次到位」的
+-- 小引理（`bound_of_bound` / `bound_of_bound3`），主定理再分两层写：
+-- 先证「一次给定两个逼近见证」的估计，再套 Cauchy / `realRel` 的量词。
+--
+-- 边界：`mulSeq` 只是代表元层的构造；把它写成分数关系 `mulRel` 是后续单元。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealEq
+import lib.Bounded
+import lib.CauchyBounded
+import lib.RealMulBound
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.0 逐点乘法与界值搬运
+-- ─────────────────────────────────────────────────────────────
+
+def mulSeq (x y : Seq) : Seq := fun (n : Nat) => ratMulRep (x n) (y n)
+
+-- `v ≤ B ≤ C` 给出 `v ≤ C + 1`（预估的公共界 `M = C+1`）。
+theorem bound_of_bound (v B C : ratRep) (h : ratLeRep v B)
+    (hBC : ratLeRep B C) : ratLeRep v (ratAddRep C ratOneRep) :=
+  ratLeRep_trans v C (ratAddRep C ratOneRep)
+    (ratLeRep_trans v B C h hBC) (ratLeRep_self_add_one C)
+
+-- `v ≤ B1 ≤ B2 ≤ C` 给出 `v ≤ C + 1`。
+theorem bound_of_bound3 (v B1 B2 C : ratRep) (h : ratLeRep v B1)
+    (h12 : ratLeRep B1 B2) (h2C : ratLeRep B2 C) :
+    ratLeRep v (ratAddRep C ratOneRep) :=
+  ratLeRep_trans v C (ratAddRep C ratOneRep)
+    (ratLeRep_trans v B2 C (ratLeRep_trans v B1 B2 h h12) h2C)
+    (ratLeRep_self_add_one C)
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.1 一块估计：乘积之差的两侧界
+-- ─────────────────────────────────────────────────────────────
+
+-- 四张「被 `M` 从两侧压住」的票（`a`、`a'`、`b`、`b'`）加上两个绝对值
+-- 见证 `dx`（给 `a−a'`）与 `dy`（给 `b−b'`），把乘积之差压到
+-- `M·dy + M·dx` 以下。
+theorem mul_diff_le (a a' b b' M dx dy : ratRep)
+    (hM : ratLeRep ratZeroRep M)
+    (ha : ratLeRep a M) (hna : ratLeRep (ratNegRep a) M)
+    (hap : ratLeRep a' M) (hnap : ratLeRep (ratNegRep a') M)
+    (hb : ratLeRep b M) (hnb : ratLeRep (ratNegRep b) M)
+    (hbp : ratLeRep b' M) (hnbp : ratLeRep (ratNegRep b') M)
+    (hdx : ratAbsRel (ratSubRep a a') dx)
+    (hdy : ratAbsRel (ratSubRep b b') dy) :
+    ratLeRep (ratSubRep (ratMulRep a b) (ratMulRep a' b'))
+      (ratAddRep (ratMulRep M dy) (ratMulRep M dx)) :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratMulRep a (ratSubRep b b'))
+      (ratMulRep (ratSubRep a a') b'))
+    (ratSubRep (ratMulRep a b) (ratMulRep a' b'))
+    (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+    (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+    (ratSubRep_mul_sub_rearrange a b a' b')
+    (ratRel_refl (ratAddRep (ratMulRep M dy) (ratMulRep M dx)))
+    (ratLeRep_add (ratMulRep a (ratSubRep b b')) (ratMulRep M dy)
+      (ratMulRep (ratSubRep a a') b') (ratMulRep M dx)
+      (And.left (ratAbsRel_mul_bound a (ratSubRep b b') dy M hM ha hna hdy))
+      (ratLeRep_congr_gen (ratMulRep b' (ratSubRep a a'))
+        (ratMulRep (ratSubRep a a') b')
+        (ratMulRep M dx) (ratMulRep M dx)
+        (ratMul_comm b' (ratSubRep a a'))
+        (ratRel_refl (ratMulRep M dx))
+        (And.left (ratAbsRel_mul_bound b' (ratSubRep a a') dx M hM hbp hnbp
+          hdx))))
+
+-- 同一块估计的取负版本：`-(x·y − x'·y')` 也被 `M·dy + M·dx` 压住。
+theorem mul_diff_neg_le (a a' b b' M dx dy : ratRep)
+    (hM : ratLeRep ratZeroRep M)
+    (ha : ratLeRep a M) (hna : ratLeRep (ratNegRep a) M)
+    (hap : ratLeRep a' M) (hnap : ratLeRep (ratNegRep a') M)
+    (hb : ratLeRep b M) (hnb : ratLeRep (ratNegRep b) M)
+    (hbp : ratLeRep b' M) (hnbp : ratLeRep (ratNegRep b') M)
+    (hdx : ratAbsRel (ratSubRep a a') dx)
+    (hdy : ratAbsRel (ratSubRep b b') dy) :
+    ratLeRep (ratNegRep (ratSubRep (ratMulRep a b) (ratMulRep a' b')))
+      (ratAddRep (ratMulRep M dy) (ratMulRep M dx)) :=
+  ratLeRep_congr_gen
+    (ratAddRep (ratNegRep (ratMulRep a (ratSubRep b b')))
+      (ratNegRep (ratMulRep (ratSubRep a a') b')))
+    (ratNegRep (ratSubRep (ratMulRep a b) (ratMulRep a' b')))
+    (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+    (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+    (ratRel_trans_gen
+      (ratAddRep (ratNegRep (ratMulRep a (ratSubRep b b')))
+        (ratNegRep (ratMulRep (ratSubRep a a') b')))
+      (ratNegRep (ratAddRep (ratMulRep a (ratSubRep b b'))
+        (ratMulRep (ratSubRep a a') b')))
+      (ratNegRep (ratSubRep (ratMulRep a b) (ratMulRep a' b')))
+      (ratRel_symm
+        (ratNegRep (ratAddRep (ratMulRep a (ratSubRep b b'))
+          (ratMulRep (ratSubRep a a') b')))
+        (ratAddRep (ratNegRep (ratMulRep a (ratSubRep b b')))
+          (ratNegRep (ratMulRep (ratSubRep a a') b')))
+        (ratNegRep_add (ratMulRep a (ratSubRep b b'))
+          (ratMulRep (ratSubRep a a') b')))
+      (ratNegRep_wd
+        (ratAddRep (ratMulRep a (ratSubRep b b'))
+          (ratMulRep (ratSubRep a a') b'))
+        (ratSubRep (ratMulRep a b) (ratMulRep a' b'))
+        (ratSubRep_mul_sub_rearrange a b a' b')))
+    (ratRel_refl (ratAddRep (ratMulRep M dy) (ratMulRep M dx)))
+    (ratLeRep_add (ratNegRep (ratMulRep a (ratSubRep b b'))) (ratMulRep M dy)
+      (ratNegRep (ratMulRep (ratSubRep a a') b')) (ratMulRep M dx)
+      (And.right (ratAbsRel_mul_bound a (ratSubRep b b') dy M hM ha hna hdy))
+      (ratLeRep_congr_gen (ratNegRep (ratMulRep b' (ratSubRep a a')))
+        (ratNegRep (ratMulRep (ratSubRep a a') b'))
+        (ratMulRep M dx) (ratMulRep M dx)
+        (ratNegRep_wd (ratMulRep b' (ratSubRep a a'))
+          (ratMulRep (ratSubRep a a') b')
+          (ratMul_comm b' (ratSubRep a a')))
+        (ratRel_refl (ratMulRep M dx))
+        (And.right (ratAbsRel_mul_bound b' (ratSubRep a a') dx M hM hbp hnbp
+          hdx))))
+
+-- 界值本身小于 `ε`：`M·(δ+δ) ~ (M+M)·δ < ε`。
+theorem mul_diff_bound_lt (M delta eps dx dy : ratRep)
+    (hMpos : ratLtRep ratZeroRep M)
+    (hdelta : ratLtRep (ratMulRep (ratAddRep M M) delta) eps)
+    (hdxlt : ratLtRep dx delta) (hdylt : ratLtRep dy delta) :
+    ratLtRep (ratAddRep (ratMulRep M dy) (ratMulRep M dx)) eps :=
+  ratLtRep_trans (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+    (ratMulRep M (ratAddRep delta delta)) eps
+    (ratLtRep_congr_fst (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+      (ratMulRep M (ratAddRep dy dx))
+      (ratMulRep M (ratAddRep delta delta))
+      (ratLtRep_mul_pos_left (ratAddRep dy dx) (ratAddRep delta delta) M
+        (ratLtRep_add dy delta dx delta hdylt hdxlt) hMpos)
+      (ratRel_symm (ratMulRep M (ratAddRep dy dx))
+        (ratAddRep (ratMulRep M dy) (ratMulRep M dx))
+        (ratMul_add M dy dx)))
+    (ratLtRep_congr_fst (ratMulRep M (ratAddRep delta delta))
+      (ratMulRep (ratAddRep M M) delta) eps hdelta
+      (ratMul_add_self_swap M delta))
+
+-- 核心估计：两个差都小于 δ 时，乘积之差可以被绝对值见证压到 ε 以下。
+theorem close_mul_of_bounds (a a' b b' M delta eps dx dy : ratRep)
+    (hMpos : ratLtRep ratZeroRep M)
+    (ha : ratLeRep a M) (hna : ratLeRep (ratNegRep a) M)
+    (hap : ratLeRep a' M) (hnap : ratLeRep (ratNegRep a') M)
+    (hb : ratLeRep b M) (hnb : ratLeRep (ratNegRep b) M)
+    (hbp : ratLeRep b' M) (hnbp : ratLeRep (ratNegRep b') M)
+    (hdelta : ratLtRep (ratMulRep (ratAddRep M M) delta) eps)
+    (hdx : ratAbsRel (ratSubRep a a') dx)
+    (hdy : ratAbsRel (ratSubRep b b') dy)
+    (hdxlt : ratLtRep dx delta) (hdylt : ratLtRep dy delta) :
+    ∃ (d : ratRep),
+      ratAbsRel (ratSubRep (ratMulRep a b) (ratMulRep a' b')) d ∧
+        ratLtRep d eps :=
+  Exists.elim
+    (ratAbsRel_total (ratSubRep (ratMulRep a b) (ratMulRep a' b')))
+    (fun (d : ratRep)
+        (hd : ratAbsRel (ratSubRep (ratMulRep a b) (ratMulRep a' b')) d) =>
+      Exists.intro d
+        (And.intro hd
+          (ratLtRep_of_le_lt d
+            (ratAddRep (ratMulRep M dy) (ratMulRep M dx)) eps
+            (ratAbsRel_le_of_bounds
+              (ratSubRep (ratMulRep a b) (ratMulRep a' b'))
+              (ratAddRep (ratMulRep M dy) (ratMulRep M dx)) d hd
+              (mul_diff_le a a' b b' M dx dy (ratLtRep_le ratZeroRep M hMpos)
+                ha hna hap hnap hb hnb hbp hnbp hdx hdy)
+              (mul_diff_neg_le a a' b b' M dx dy
+                (ratLtRep_le ratZeroRep M hMpos)
+                ha hna hap hnap hb hnb hbp hnbp hdx hdy))
+            (mul_diff_bound_lt M delta eps dx dy hMpos hdelta hdxlt hdylt))))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.2 一对下标：给定两个逼近见证，乘积之差仍被 ε 压住
+-- ─────────────────────────────────────────────────────────────
+
+theorem close_mul_pair (x y : Seq) (n m : Nat) (M delta eps : ratRep)
+    (hMpos : ratLtRep ratZeroRep M)
+    (hxn : ratLeRep (x n) M) (hnxn : ratLeRep (ratNegRep (x n)) M)
+    (hxm : ratLeRep (x m) M) (hnxm : ratLeRep (ratNegRep (x m)) M)
+    (hyn : ratLeRep (y n) M) (hnyn : ratLeRep (ratNegRep (y n)) M)
+    (hym : ratLeRep (y m) M) (hnym : ratLeRep (ratNegRep (y m)) M)
+    (hdelta : ratLtRep (ratMulRep (ratAddRep M M) delta) eps)
+    (hxcl : close (x n) (x m) delta)
+    (hycl : close (y n) (y m) delta) :
+    close (mulSeq x y n) (mulSeq x y m) eps :=
+  Exists.elim hxcl
+    (fun (dx : ratRep)
+        (hdx : ratAbsRel (ratSubRep (x n) (x m)) dx ∧
+          ratLtRep dx delta) =>
+      Exists.elim hycl
+        (fun (dy : ratRep)
+            (hdy : ratAbsRel (ratSubRep (y n) (y m)) dy ∧
+              ratLtRep dy delta) =>
+          close_mul_of_bounds (x n) (x m) (y n) (y m) M delta eps dx dy
+            hMpos hxn hnxn hxm hnxm hyn hnyn hym hnym
+            hdelta (And.left hdx) (And.left hdy)
+            (And.right hdx) (And.right hdy)))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.3 Cauchy 对逐点乘法封闭
+-- ─────────────────────────────────────────────────────────────
+
+theorem cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
+    Cauchy (mulSeq x y) :=
+  fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+    Exists.elim (cauchy_bounded x hx)
+      (fun (Bx : ratRep)
+          (hBx : ∀ (n : Nat),
+            ratLeRep (x n) Bx ∧ ratLeRep (ratNegRep (x n)) Bx) =>
+        Exists.elim (cauchy_bounded y hy)
+          (fun (By : ratRep)
+              (hBy : ∀ (n : Nat),
+                ratLeRep (y n) By ∧ ratLeRep (ratNegRep (y n)) By) =>
+            Exists.elim (exists_upper_of_two Bx By)
+              (fun (C : ratRep)
+                  (hC : ratLeRep Bx C ∧ ratLeRep By C) =>
+                Exists.elim
+                  (exists_delta_double_mul_lt (ratAddRep C ratOneRep) eps
+                    (ratLtRep_zero_add_one C
+                      (ratLeRep_trans ratZeroRep Bx C
+                        (ratLeRep_zero_of_bound x Bx hBx) (And.left hC)))
+                    heps)
+                  (fun (delta : ratRep)
+                      (hdelta : ratLtRep ratZeroRep delta ∧
+                        ratLtRep
+                          (ratMulRep (ratAddRep (ratAddRep C ratOneRep)
+                            (ratAddRep C ratOneRep)) delta) eps) =>
+                    Exists.elim (hx delta (And.left hdelta))
+                      (fun (Nx : Nat)
+                          (hNx : ∀ (n m : Nat), LeNat Nx n → LeNat Nx m →
+                            close (x n) (x m) delta) =>
+                        Exists.elim (hy delta (And.left hdelta))
+                          (fun (Ny : Nat)
+                              (hNy : ∀ (n m : Nat), LeNat Ny n → LeNat Ny m →
+                                close (y n) (y m) delta) =>
+                            Exists.elim (leNat_max Nx Ny)
+                              (fun (N : Nat)
+                                  (hN : LeNat Nx N ∧ LeNat Ny N) =>
+                                Exists.intro N
+                                  (fun (n m : Nat) (hn : LeNat N n)
+                                      (hm : LeNat N m) =>
+                                    close_mul_pair x y n m
+                                      (ratAddRep C ratOneRep) delta eps
+                                      (ratLtRep_zero_add_one C
+                                        (ratLeRep_trans ratZeroRep Bx C
+                                          (ratLeRep_zero_of_bound x Bx hBx)
+                                          (And.left hC)))
+                                      (bound_of_bound (x n) Bx C
+                                        (And.left (hBx n)) (And.left hC))
+                                      (bound_of_bound (ratNegRep (x n)) Bx C
+                                        (And.right (hBx n)) (And.left hC))
+                                      (bound_of_bound (x m) Bx C
+                                        (And.left (hBx m)) (And.left hC))
+                                      (bound_of_bound (ratNegRep (x m)) Bx C
+                                        (And.right (hBx m)) (And.left hC))
+                                      (bound_of_bound (y n) By C
+                                        (And.left (hBy n)) (And.right hC))
+                                      (bound_of_bound (ratNegRep (y n)) By C
+                                        (And.right (hBy n)) (And.right hC))
+                                      (bound_of_bound (y m) By C
+                                        (And.left (hBy m)) (And.right hC))
+                                      (bound_of_bound (ratNegRep (y m)) By C
+                                        (And.right (hBy m)) (And.right hC))
+                                      (And.right hdelta)
+                                      (hNx n m
+                                        (leNat_trans Nx N n (And.left hN) hn)
+                                        (leNat_trans Nx N m (And.left hN) hm))
+                                      (hNy n m
+                                        (leNat_trans Ny N n (And.right hN) hn)
+                                        (leNat_trans Ny N m (And.right hN)
+                                          hm))))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.4 一对下标：`realRel` 的逐点接近性
+-- ─────────────────────────────────────────────────────────────
+
+theorem close_mul_rel_pair (x x' y y' : Seq) (n : Nat) (M delta eps : ratRep)
+    (hMpos : ratLtRep ratZeroRep M)
+    (hxn : ratLeRep (x n) M) (hnxn : ratLeRep (ratNegRep (x n)) M)
+    (hxpn : ratLeRep (x' n) M) (hnxpn : ratLeRep (ratNegRep (x' n)) M)
+    (hyn : ratLeRep (y n) M) (hnyn : ratLeRep (ratNegRep (y n)) M)
+    (hypn : ratLeRep (y' n) M) (hnypn : ratLeRep (ratNegRep (y' n)) M)
+    (hdelta : ratLtRep (ratMulRep (ratAddRep M M) delta) eps)
+    (hxcl : close (x n) (x' n) delta)
+    (hycl : close (y n) (y' n) delta) :
+    close (mulSeq x y n) (mulSeq x' y' n) eps :=
+  Exists.elim hxcl
+    (fun (dx : ratRep)
+        (hdx : ratAbsRel (ratSubRep (x n) (x' n)) dx ∧
+          ratLtRep dx delta) =>
+      Exists.elim hycl
+        (fun (dy : ratRep)
+            (hdy : ratAbsRel (ratSubRep (y n) (y' n)) dy ∧
+              ratLtRep dy delta) =>
+          close_mul_of_bounds (x n) (x' n) (y n) (y' n) M delta eps dx dy
+            hMpos hxn hnxn hxpn hnxpn hyn hnyn hypn hnypn
+            hdelta (And.left hdx) (And.left hdy)
+            (And.right hdx) (And.right hdy)))
+
+-- ─────────────────────────────────────────────────────────────
+-- A1.5 乘积与 `realRel` 相容
+-- ─────────────────────────────────────────────────────────────
+
+theorem realRel_mul (x x' y y' : Seq)
+    (hx : realRel x x') (hy : realRel y y') :
+    realRel (mulSeq x y) (mulSeq x' y') :=
+  And.intro
+    (cauchy_mul x y (And.left hx) (And.left hy))
+    (And.intro
+      (cauchy_mul x' y'
+        (And.left (And.right hx)) (And.left (And.right hy)))
+      (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+        Exists.elim
+          (cauchy_bounded x (And.left hx))
+          (fun (Bx : ratRep)
+              (hBx : ∀ (n : Nat),
+                ratLeRep (x n) Bx ∧ ratLeRep (ratNegRep (x n)) Bx) =>
+            Exists.elim
+              (cauchy_bounded x' (And.left (And.right hx)))
+              (fun (Bx' : ratRep)
+                  (hBx' : ∀ (n : Nat),
+                    ratLeRep (x' n) Bx' ∧
+                      ratLeRep (ratNegRep (x' n)) Bx') =>
+                Exists.elim (cauchy_bounded y (And.left hy))
+                  (fun (By : ratRep)
+                      (hBy : ∀ (n : Nat),
+                        ratLeRep (y n) By ∧
+                          ratLeRep (ratNegRep (y n)) By) =>
+                    Exists.elim
+                      (cauchy_bounded y' (And.left (And.right hy)))
+                      (fun (By' : ratRep)
+                          (hBy' : ∀ (n : Nat),
+                            ratLeRep (y' n) By' ∧
+                              ratLeRep (ratNegRep (y' n)) By') =>
+                        Exists.elim (exists_upper_of_two Bx Bx')
+                          (fun (C1 : ratRep)
+                              (hC1 : ratLeRep Bx C1 ∧
+                                ratLeRep Bx' C1) =>
+                            Exists.elim (exists_upper_of_two By By')
+                              (fun (C2 : ratRep)
+                                  (hC2 : ratLeRep By C2 ∧
+                                    ratLeRep By' C2) =>
+                                Exists.elim (exists_upper_of_two C1 C2)
+                                  (fun (C : ratRep)
+                                      (hC : ratLeRep C1 C ∧
+                                        ratLeRep C2 C) =>
+                                    Exists.elim
+                                      (exists_delta_double_mul_lt
+                                        (ratAddRep C ratOneRep) eps
+                                        (ratLtRep_zero_add_one C
+                                          (ratLeRep_trans ratZeroRep Bx C
+                                            (ratLeRep_zero_of_bound x Bx hBx)
+                                            (ratLeRep_trans Bx C1 C
+                                              (And.left hC1)
+                                              (And.left hC))))
+                                        heps)
+                                      (fun (delta : ratRep)
+                                          (hdelta : ratLtRep ratZeroRep delta ∧
+                                            ratLtRep
+                                              (ratMulRep
+                                                (ratAddRep
+                                                  (ratAddRep C ratOneRep)
+                                                  (ratAddRep C ratOneRep))
+                                                delta) eps) =>
+                                        Exists.elim
+                                          (realRel_close x x' hx delta
+                                            (And.left hdelta))
+                                          (fun (N1 : Nat)
+                                              (hN1 : ∀ (n : Nat), LeNat N1 n →
+                                                close (x n) (x' n) delta) =>
+                                            Exists.elim
+                                              (realRel_close y y' hy delta
+                                                (And.left hdelta))
+                                              (fun (N2 : Nat)
+                                                  (hN2 : ∀ (n : Nat),
+                                                    LeNat N2 n →
+                                                    close (y n) (y' n) delta) =>
+                                                Exists.elim (leNat_max N1 N2)
+                                                  (fun (N : Nat)
+                                                      (hN : LeNat N1 N ∧
+                                                        LeNat N2 N) =>
+                                                    Exists.intro N
+                                                      (fun (n : Nat)
+                                                          (hn : LeNat N n) =>
+                                                        close_mul_rel_pair
+                                                          x x' y y' n
+                                                          (ratAddRep C
+                                                            ratOneRep)
+                                                          delta eps
+                                                          (ratLtRep_zero_add_one
+                                                            C
+                                                            (ratLeRep_trans
+                                                              ratZeroRep Bx C
+                                                              (ratLeRep_zero_of_bound
+                                                                x Bx hBx)
+                                                              (ratLeRep_trans
+                                                                Bx C1 C
+                                                                (And.left hC1)
+                                                                (And.left hC))))
+                                                          (bound_of_bound3
+                                                            (x n) Bx C1 C
+                                                            (And.left (hBx n))
+                                                            (And.left hC1)
+                                                            (And.left hC))
+                                                          (bound_of_bound3
+                                                            (ratNegRep (x n))
+                                                            Bx C1 C
+                                                            (And.right
+                                                              (hBx n))
+                                                            (And.left hC1)
+                                                            (And.left hC))
+                                                          (bound_of_bound3
+                                                            (x' n) Bx' C1 C
+                                                            (And.left (hBx' n))
+                                                            (And.right hC1)
+                                                            (And.left hC))
+                                                          (bound_of_bound3
+                                                            (ratNegRep (x' n))
+                                                            Bx' C1 C
+                                                            (And.right
+                                                              (hBx' n))
+                                                            (And.right hC1)
+                                                            (And.left hC))
+                                                          (bound_of_bound3
+                                                            (y n) By C2 C
+                                                            (And.left (hBy n))
+                                                            (And.left hC2)
+                                                            (And.right hC))
+                                                          (bound_of_bound3
+                                                            (ratNegRep (y n))
+                                                            By C2 C
+                                                            (And.right
+                                                              (hBy n))
+                                                            (And.left hC2)
+                                                            (And.right hC))
+                                                          (bound_of_bound3
+                                                            (y' n) By' C2 C
+                                                            (And.left (hBy' n))
+                                                            (And.right hC2)
+                                                            (And.right hC))
+                                                          (bound_of_bound3
+                                                            (ratNegRep (y' n))
+                                                            By' C2 C
+                                                            (And.right
+                                                              (hBy' n))
+                                                            (And.right hC2)
+                                                            (And.right hC))
+                                                          (And.right hdelta)
+                                                          (hN1 n
+                                                            (leNat_trans N1 N n
+                                                              (And.left hN) hn))
+                                                          (hN2 n
+                                                            (leNat_trans N2 N n
+                                                              (And.right hN)
+                                                              hn))))))))))))))))

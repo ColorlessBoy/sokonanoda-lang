@@ -1,0 +1,75 @@
+-- 单元190 轻量序列判据：函数极限 ⇒ 序列极限
+--
+-- 序列用 `Nat → Real`，收敛仍用 `closeR` 的 ε 语言：
+--
+--   RealSeqTendsTo x L := ∀ eps, 0 < eps → ∃ N, ∀ n ≥ N, closeR (x n) L eps
+--
+-- 本单元只做**一个方向**：若 `f` 在 `a` 处有极限 `L`，而序列 `x n` 趋于 `a`
+-- （且每项 `x n ≠ a`），则 `f (x n)` 趋于 `L`。证明是把两个 ε-δ 条件接起来：
+-- 函数极限给 δ，序列收敛给 N，N 之后每一项都落进 δ-邻域。
+--
+-- 另一方向（序列判据 ⇒ ε-δ）要**造测试序列** `a + 1/(n+1)`，那需要 ℝ 的
+-- 阿基米德性质——按 ROUTE §9 的排期那是 M7-B1 的内容，不在本单元造，也不
+-- 假装能造。
+--
+-- 一个小工具先把「接近性的两端都是 Good」立起来：接近性的加法关系带
+-- Cauchy 守卫，所以 `closeR x a δ` 已经把 `x` 逼成 Good——序列元素不需要
+-- 额外的 Good 前提（只要 `x n ≠ a`）。
+--
+-- 边界：不建子序列、不建 Bolzano–Weierstrass；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealSeq
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、接近性的两端都是 Good
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`closeR a b eps` 的第一条合取给 `realLe a u`，序的右端……不，左端 `a` 由 `realLe_good_fst` 逼成 Good。
+-- soko:hint 目标形态：`closeR a b eps → Good a`。
+-- soko:hint 关键件：closeR_good_fst。
+theorem u190_closeR_good_fst (a b eps : Real) (h : closeR a b eps) : Good a :=
+  sorry
+
+-- soko:hint 思路：第二条合取给 `realLe b v`，`realLe_good_fst` 逼出 `Good b`。
+-- soko:hint 目标形态：`closeR a b eps → Good b`。
+-- soko:hint 关键件：closeR_good_snd。
+theorem u190_closeR_good_snd (a b eps : Real) (h : closeR a b eps) : Good b :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、常序列收敛到它自己
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：N 取 0；每一项的 `closeR c c eps` 由自反律给（需要 Good c、Good eps、`0 ≤ eps`）。
+-- soko:hint 目标形态：`Good c → RealSeqTendsTo (fun n => c) c`。
+-- soko:hint 关键件：realSeqTendsTo_const。
+theorem u190_seq_const (c : Real) (hc : Good c) :
+    RealSeqTendsTo (fun (n : Nat) => c) c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、轻量序列判据（函数极限 ⇒ 序列极限）
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：给定 `0 < eps`，函数极限给 δ 与逐点性质；序列收敛在 δ 上给 N；N 之后每项落进 δ-邻域，再套逐点性质（元素 Good 由 `closeR_good_fst` 给）。
+-- soko:hint 目标形态：`RealTendsToAt f a L → (∀ n, x n ≠ a) → RealSeqTendsTo x a → RealSeqTendsTo (fun n => f (x n)) L`。
+-- soko:hint 关键件：realTendsToAt_imp_seqTendsTo。
+theorem u190_limit_imp_seq (f : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (x : Nat → Real)
+    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :
+    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 反方向要阿基米德性质（M7-B1）；本单元不建子序列、不建 BW。
+-- 不新增公理，也不碰 kernel/front。

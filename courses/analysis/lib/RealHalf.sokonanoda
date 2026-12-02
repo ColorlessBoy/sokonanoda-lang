@@ -1,0 +1,185 @@
+-- 课程库：实数取半（M7-A2 的引擎）
+--
+-- M7-A2 的极限唯一性要在 ℝ 层做「取半」：把误差 `ε` 换成 `ε/2`、再用三角
+-- 不等式把两条接近性拼起来。`ℝ` 上没有除法原语，`1/2` 只能作为**常数实数**
+-- 给出，并用乘法律把它与 `s` 结合：
+--
+--   · `realHalf` —— 常数实数 `1/2`（代表元取常序列 `ratHalf ratOneRep`）；
+--   · `realHalf_good` / `realLt_zero_half` —— 它是 Good 的、且是正的；
+--   · `realHalf_add_self` —— `1/2 + 1/2 = 1`（代表元层逐点用
+--     `ratHalf_add_self`）；
+--   · `realLt_zero_mul_half` —— 正数乘 `1/2` 仍为正（复用
+--     `lib/RealPos` 的 `realLt_mul_pos`）；
+--   · `realHalfMul_add_self` —— `s·(1/2) + s·(1/2) = s`：取半的乘法律，
+--     唯一性证明里把两条 `ε/2` 的界加回一个 `ε` 就靠它。
+--
+-- 证明全部停在商 + 已判卷的库引理上：`realHalf` 的代数律在代表元层逐点
+-- 成立（`ratHalf_add_self`），再经 `close_of_ratRel` 升成 `close`、由
+-- `Real.sound` 收成商上的等式；加法关系的引入用 `addRel_mk` 的 ι 规则。
+-- 最后一条是 `lib/RealMulAlg` 的 `mulRel_add_right` 的直接特化
+-- （左因子固定为 `s`，两个加数都是 `s·(1/2)`）。
+--
+-- 边界：不新增公理、不碰 kernel/front，0 `sorry`；不引入除法或取半的函数
+-- （`Real` 上的除法在本课程里没有定义），只给这一个常数与它的乘法律。
+
+import lib.Cauchy
+import lib.RealEq
+import lib.RealOrder
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealComplete
+import lib.RealAdd
+import lib.RealAddRel
+import lib.RealMulRel
+import lib.RealMulAlg
+import lib.RealTotal
+import lib.RealLimAt
+import lib.RealPos
+import lib.Limit
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.RatClose
+import lib.LimitOrder
+import lib.Bounded
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.0 常数实数 1/2
+-- ─────────────────────────────────────────────────────────────
+
+-- `1/2` 的代表元是常序列 `ratHalf ratOneRep`；`Real.mk` 把它送进商。
+def realHalf : Real := Real.mk (constSeq (ratHalf ratOneRep))
+
+-- 它是 Good 的：常序列 `Cauchy`（`cauchy_const`）。
+theorem realHalf_good : Good realHalf :=
+  good_mk (constSeq (ratHalf ratOneRep)) (cauchy_const (ratHalf ratOneRep))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 `1/2 + 1/2 = 1`
+-- ─────────────────────────────────────────────────────────────
+
+-- 代表元层逐点：两常序列的逐点和就是 `ratHalf ratOneRep + ratHalf ratOneRep`，
+-- 由 `ratHalf_add_self` 它与 `ratOneRep` 相等；`close_of_ratRel` 把它升成
+-- 任意 ε 内的 `close`，`Real.sound` 再把 `mk` 下的接近收成等式。
+-- 第三分量要的是 `realOne = mk (addSeq …)`，所以取 `Real.sound` 的对称。
+theorem realHalf_add_self : addRel realHalf realHalf realOne :=
+  Iff.mpr
+    (addRel_mk (constSeq (ratHalf ratOneRep))
+      (constSeq (ratHalf ratOneRep)) realOne)
+    (And.intro
+      (cauchy_const (ratHalf ratOneRep))
+      (And.intro (cauchy_const (ratHalf ratOneRep))
+        (Eq.symm
+          (Real.sound
+            (addSeq (constSeq (ratHalf ratOneRep))
+              (constSeq (ratHalf ratOneRep)))
+            (constSeq ratOneRep)
+            (And.intro
+              (cauchy_add (constSeq (ratHalf ratOneRep))
+                (constSeq (ratHalf ratOneRep))
+                (cauchy_const (ratHalf ratOneRep))
+                (cauchy_const (ratHalf ratOneRep)))
+              (And.intro (cauchy_const ratOneRep)
+                (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+                  Exists.intro Nat.zero
+                    (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+                      close_of_ratRel
+                        (addSeq (constSeq (ratHalf ratOneRep))
+                          (constSeq (ratHalf ratOneRep)) n)
+                        ((constSeq ratOneRep) n)
+                        (ratHalf_add_self ratOneRep) eps heps))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 `0 < 1/2`
+-- ─────────────────────────────────────────────────────────────
+
+-- 弱序：`0 − 1/2 ~ −(1/2)`，而 `0 < 1/2`（`ratLtRep_half` 于 `1 > 0`）
+-- 取负得 `−(1/2) ≤ 0 ≤ ε`。
+-- 严格性：反证 `1/2 ≤ 0`。在 `ε := (1/2)/2` 处假设给出
+-- `1/2 − 0 ≤ ε`，即 `1/2 ≤ (1/2)/2`；而 `ratHalf_lt_self` 给
+-- `(1/2)/2 ≤ 1/2`。反对称夹出 `(1/2)/2 ~ 1/2`，撞它的 `¬ ~` 分量。
+theorem realLt_zero_half : realLt realZero realHalf :=
+  And.intro
+    (Iff.mpr (realLe_mk zeroSeq (constSeq (ratHalf ratOneRep)))
+      (And.intro cauchy_zero
+        (And.intro (cauchy_const (ratHalf ratOneRep))
+          (fun (eps : ratRep) (heps : ratLtRep ratZeroRep eps) =>
+            Exists.intro Nat.zero
+              (fun (n : Nat) (_hn : LeNat Nat.zero n) =>
+                ratLeRep_congr_gen
+                  (ratSubRep ratZeroRep (ratHalf ratOneRep))
+                  (ratNegRep (ratHalf ratOneRep)) eps eps
+                  (ratAdd_zero_left (ratNegRep (ratHalf ratOneRep)))
+                  (ratRel_refl eps)
+                  (ratLeRep_trans (ratNegRep (ratHalf ratOneRep))
+                    ratZeroRep eps
+                    (ratLeRep_neg_gen ratZeroRep (ratHalf ratOneRep)
+                      (ratLtRep_le ratZeroRep (ratHalf ratOneRep)
+                        (ratLtRep_half ratOneRep ratLtRep_zero_one)))
+                    (ratLtRep_le ratZeroRep eps heps)))))))
+    (fun (hle : realLe (Real.mk (constSeq (ratHalf ratOneRep)))
+        realZero) =>
+      Exists.elim
+        (realLeRep_close (constSeq (ratHalf ratOneRep)) zeroSeq
+          (Iff.mp (realLe_mk (constSeq (ratHalf ratOneRep)) zeroSeq) hle)
+          (ratHalf (ratHalf ratOneRep))
+          (ratLtRep_half (ratHalf ratOneRep)
+            (ratLtRep_half ratOneRep ratLtRep_zero_one)))
+        (fun (N : Nat)
+            (hN : ∀ (n : Nat), LeNat N n →
+              ratLeRep
+                (ratSubRep ((constSeq (ratHalf ratOneRep)) n) (zeroSeq n))
+                (ratHalf (ratHalf ratOneRep))) =>
+          (And.right (ratHalf_lt_self (ratHalf ratOneRep)
+            (ratLtRep_half ratOneRep ratLtRep_zero_one)))
+            (ratRel_symm (ratHalf ratOneRep)
+              (ratHalf (ratHalf ratOneRep))
+              (ratLeRep_antisymm (ratHalf ratOneRep)
+                (ratHalf (ratHalf ratOneRep))
+                (ratLeRep_congr_gen
+                  (ratSubRep (ratHalf ratOneRep) ratZeroRep)
+                  (ratHalf ratOneRep) (ratHalf (ratHalf ratOneRep))
+                  (ratHalf (ratHalf ratOneRep))
+                  (ratSubRep_zero_right (ratHalf ratOneRep))
+                  (ratRel_refl (ratHalf (ratHalf ratOneRep)))
+                  (hN N (LeNat.le_refl N)))
+                (ratLtRep_le (ratHalf (ratHalf ratOneRep))
+                  (ratHalf ratOneRep)
+                  (ratHalf_lt_self (ratHalf ratOneRep)
+                    (ratLtRep_half ratOneRep ratLtRep_zero_one)))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 乘 1/2 保正
+-- ─────────────────────────────────────────────────────────────
+
+-- 直接特化 `lib/RealPos` 的 `realLt_mul_pos`：`s` 与 `realHalf` 都正。
+theorem realLt_zero_mul_half (s : Real) (h : realLt realZero s) :
+    realLt realZero
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good) :=
+  realLt_mul_pos s realHalf
+    (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+    (realMulTotal_spec s realHalf (realLt_zero_good s h) realHalf_good)
+    h realLt_zero_half
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 取半的乘法律：`s·(1/2) + s·(1/2) = s`
+-- ─────────────────────────────────────────────────────────────
+
+-- `lib/RealMulAlg` 的 `mulRel_add_right` 的特化：左因子固定为 `s`，
+-- 加法 `1/2 + 1/2 = 1` 由 `realHalf_add_self` 给，两个乘法都是
+-- `realMulTotal_spec`，`s·1 = s` 由单位元律交换得到。
+theorem realHalfMul_add_self (s : Real) (h : realLt realZero s) :
+    addRel
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+      (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+      s :=
+  mulRel_add_right realHalf realHalf s realOne
+    (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+    (realMulTotal s realHalf (realLt_zero_good s h) realHalf_good)
+    s
+    realHalf_add_self
+    (realMulTotal_spec s realHalf (realLt_zero_good s h) realHalf_good)
+    (realMulTotal_spec s realHalf (realLt_zero_good s h) realHalf_good)
+    (mulRel_comm realOne s s (mulRel_one_left s (realLt_zero_good s h)))

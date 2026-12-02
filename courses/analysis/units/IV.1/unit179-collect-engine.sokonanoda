@@ -1,0 +1,78 @@
+-- 单元179 M7 的开场读物：取负的下降与 Cauchy 有界性
+--
+-- 卷 II 把 ℝ 造成 ℚ 的 Cauchy 序列商（`Real := Quot realRel`）；124–150 的
+-- 极限、连续、导数却停在有理代表元层。要把微积分抬到 ℝ 层，先把两件**已经
+-- 判卷**的证明按「前序证明进库」收进 L2，后面的单元直接引用、不再重抄：
+--
+--   · 单元59 的 `Real.neg : Real → Real`——一元运算可以沿 `Quot.lift` 下降
+--     成**全函数**：良定义性只要「`realRel` 相容」，不需要对第二个因子再取
+--     一次任意代表元，所以杂点上也有输出；
+--   · 单元101 的 `cauchy_bounded`——Cauchy 序列有界。乘积的估计要把一个
+--     因子压在一个不随下标变化的界下面，这条是前置。
+--
+-- 本单元只读不新证：五条读数把两件引擎的作用演示一遍。
+--
+-- 边界：收编不新增数学内容；不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.Cauchy
+import lib.RealNeg
+import lib.Bounded
+import lib.CauchyBounded
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、取负是 ℝ 上的全函数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`Real.neg (Real.mk x)` 展开成 `Quot.lift f … (Quot.mk x)`，ι 归约直接给出 `Real.mk (negSeq x)`。
+-- soko:hint 目标形态：`Real.neg (Real.mk x) = Real.mk (negSeq x)`。
+-- soko:hint 关键件：Real.neg_mk。
+theorem u179_real_neg_mk (x : Seq) :
+    Real.neg (Real.mk x) = Real.mk (negSeq x) :=
+  sorry
+
+-- soko:hint 思路：逐点取负保持 Cauchy，库里 59.3 已经证过。
+-- soko:hint 目标形态：`Cauchy x → Cauchy (negSeq x)`。
+-- soko:hint 关键件：cauchy_neg。
+theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、Cauchy 序列有界
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：尾巴用 ε=1 给界、前缀用归纳给界，两个界合成同一个 B。
+-- soko:hint 目标形态：`Bounded x`。
+-- soko:hint 关键件：cauchy_bounded。
+theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
+  sorry
+
+-- soko:hint 思路：平移后的序列仍是 Cauchy 的（`cauchy_shift`），再有界。
+-- soko:hint 目标形态：`Bounded (fun (n : Nat) => x (Nat.add n k))`。
+-- soko:hint 关键件：cauchy_bounded_shift。
+theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :
+    Bounded (fun (n : Nat) => x (Nat.add n k)) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、两条可算读数
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：常序列是 Cauchy 的（`cauchy_const`），交给有界性。
+-- soko:hint 目标形态：`Bounded (constSeq q)`。
+-- soko:hint 关键件：demo_cauchy_bounded_const。
+theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=
+  sorry
+
+-- soko:hint 思路：取负的 ι 规则把左边换成 `mk (negSeq zeroSeq)`；`negSeq zeroSeq` 与 `zeroSeq` 定义性相同，`Real.sound` 收口。
+-- soko:hint 目标形态：`Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq`。
+-- soko:hint 关键件：demo_real_neg。
+theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 本单元只是把已有证明搬进 L2 并演示读数：不新增定理内容、不新增公理，
+-- 也不碰 kernel/front。

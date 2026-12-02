@@ -1,0 +1,38 @@
+-- 单元197 费马定理：局部极值点处导数为零（解答）
+--
+-- 引擎在 `lib/RealFermat`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealMulRel
+import lib.RealLimAt
+import lib.RealSlope
+import lib.RealFermat
+
+-- 局部极大处的导数为零。
+theorem u197_max (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=
+  realFermat_max f c L hf hmax
+
+-- 局部极小处的导数为零。
+theorem u197_min (f : Real → Real) (c L : Real)
+    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=
+  realFermat_min f c L hf hmin
+
+-- 局部极小取负化归到局部极大。
+theorem u197_min_as_max_neg (f : Real → Real) (c : Real)
+    (h : RealIsLocalMin f c) :
+    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=
+  realIsLocalMax_neg_of_localMin f c h
+
+-- 取负后的导数。
+theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)
+    (hf : RealHasDerivAt f c L) :
+    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=
+  realHasDerivAt_neg_image f c L hc hf

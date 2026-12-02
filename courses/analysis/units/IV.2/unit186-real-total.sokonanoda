@@ -1,0 +1,128 @@
+-- 单元186 Good 上的局部全化：把关系写成函数
+--
+-- 实数层的乘法/减法只能在「有输出」时写成关系 `mulRel`/`subRel`；微积分里
+-- 需要**函数**（例：`x ↦ x²`、导数的斜率函数），这时用 A0 批准的
+-- `Exists.choose` 做**局部**全化：
+--
+--   realMulTotal a b ha hb := choose c, mulRel a b c
+--
+-- 其中 `ha : Good a`、`hb : Good b` 是「两项都是真数」的凭据。副作用是：
+-- 全化函数只在 Good 上有定理（`_spec` 给出它在 Good 上与关系一致；杂点上的
+-- 取值不进任何定理）。这与 ROUTE §9.2 的约定一致：**局部**全化，不进 L2 通用 API。
+--
+-- 本单元读 `lib.RealTotal`：
+--   · 两个关系在 Good 输入上的存在性（`mulRel_exists_of_good` /
+--     `subRel_exists_of_good`）；
+--   · 乘/减/绝对值的全化函数与它们的 `_spec`/`_good` 读数；
+--   · 绝对值的三条序律：`0 ≤ a` 与 `¬(0 ≤ a)` 两支分别读出 `|a| = a` 与
+--     `|a| = -a`，于是 `0 ≤ |a|`、`a ≤ |a|`、`-a ≤ |a|`。
+--
+-- 边界：绝对值在「`0 ≤ a` 与否」上的二分用经典逻辑（prelude `Classical.em`），
+-- 与全化一样都是已批准公理；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealMulRel
+import lib.RealSubRel
+import lib.RealTotal
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.Choice
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、存在性：Good 输入上关系有输出
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：拆两个 Good 见证成 `mk x`、`mk y`，见证取 `mk (mulSeq x y)`，`mulRel_intro` 给关系、`cauchy_mul` 给 Cauchy。
+-- soko:hint 目标形态：`Good a → Good b → ∃ c, mulRel a b c`。
+-- soko:hint 关键件：mulRel_exists_of_good。
+theorem u186_mulRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), mulRel a b c :=
+  sorry
+
+-- soko:hint 思路：见证取 `mk (addSeq x (negSeq y))`，`subRel_intro` 与 `cauchy_add`/`cauchy_neg` 收口。
+-- soko:hint 目标形态：`Good a → Good b → ∃ c, subRel a b c`。
+-- soko:hint 关键件：subRel_exists_of_good。
+theorem u186_subRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :
+    ∃ (c : Real), subRel a b c :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、全化函数与它们的规格
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`realMulTotal` 是 `Exists.choose` 取出来的函数值；`Exists.choose_spec` 直接给关系成立。
+-- soko:hint 目标形态：`mulRel a b (realMulTotal a b ha hb)`。
+-- soko:hint 关键件：realMulTotal_spec。
+theorem u186_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    mulRel a b (realMulTotal a b ha hb) :=
+  sorry
+
+-- soko:hint 思路：`good_mul` 作用在 `realMulTotal_spec` 上。
+-- soko:hint 目标形态：`Good (realMulTotal a b ha hb)`。
+-- soko:hint 关键件：realMulTotal_good。
+theorem u186_realMulTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realMulTotal a b ha hb) :=
+  sorry
+
+-- soko:hint 思路：与乘法同形（`subRel` 版）。
+-- soko:hint 目标形态：`subRel a b (realSubTotal a b ha hb)`。
+-- soko:hint 关键件：realSubTotal_spec。
+theorem u186_realSubTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :
+    subRel a b (realSubTotal a b ha hb) :=
+  sorry
+
+-- soko:hint 思路：`good_sub` 作用在 `realSubTotal_spec` 上。
+-- soko:hint 目标形态：`Good (realSubTotal a b ha hb)`。
+-- soko:hint 关键件：realSubTotal_good。
+theorem u186_realSubTotal_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (realSubTotal a b ha hb) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、绝对值的两支与三条序律
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`realAbsTotal` 用 `Exists.choose` 取「`0 ≤ a` 时取 a、否则取 -a」的见证；非负支由 `choose_spec` 的第一分量。
+-- soko:hint 目标形态：`realLe 0 a → realAbsTotal a ha = a`。
+-- soko:hint 关键件：realAbsTotal_of_nonneg。
+theorem u186_realAbsTotal_of_nonneg (a : Real) (ha : Good a)
+    (h : realLe realZero a) : realAbsTotal a ha = a :=
+  sorry
+
+-- soko:hint 思路：非正支对称：`¬(0 ≤ a)` 时 `|a| = -a`。
+-- soko:hint 目标形态：`¬ realLe 0 a → realAbsTotal a ha = Real.neg a`。
+-- soko:hint 关键件：realAbsTotal_of_nonpos。
+theorem u186_realAbsTotal_of_nonpos (a : Real) (ha : Good a)
+    (h : ¬ realLe realZero a) : realAbsTotal a ha = Real.neg a :=
+  sorry
+
+-- soko:hint 思路：两支分别：非负时 `|a| = a` 且 `0 ≤ a`；负时 `|a| = -a` 且 `0 ≤ -a`（由 `realLe_neg` 翻向）。
+-- soko:hint 目标形态：`realLe 0 (realAbsTotal a ha)`。
+-- soko:hint 关键件：realLe_zero_absTotal。
+theorem u186_realLe_zero_absTotal (a : Real) (ha : Good a) :
+    realLe realZero (realAbsTotal a ha) :=
+  sorry
+
+-- soko:hint 思路：非负支 `a ≤ a`；负支 `a ≤ 0 ≤ -a`。
+-- soko:hint 目标形态：`realLe a (realAbsTotal a ha)`。
+-- soko:hint 关键件：realLe_self_absTotal。
+theorem u186_realLe_self_absTotal (a : Real) (ha : Good a) :
+    realLe a (realAbsTotal a ha) :=
+  sorry
+
+-- soko:hint 思路：非负支 `-a ≤ 0 ≤ a`；负支 `-a ≤ -a`。
+-- soko:hint 目标形态：`realLe (Real.neg a) (realAbsTotal a ha)`。
+-- soko:hint 关键件：realLe_neg_self_absTotal。
+theorem u186_realLe_neg_self_absTotal (a : Real) (ha : Good a) :
+    realLe (Real.neg a) (realAbsTotal a ha) :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 全化函数只在 Good 上有定理（`_spec`）；杂点上的取值不进任何定理。
+-- 不新增公理，也不碰 kernel/front。

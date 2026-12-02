@@ -1,0 +1,69 @@
+-- 单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」
+--
+-- 极限只看**该点附近**的值。把「附近」写成 `RealAgreeNear`：
+--
+--   RealAgreeNear f g a := ∃ delta, 0 < delta ∧
+--     ∀ x, Good x → x ≠ a → closeR x a delta → f x = g x
+--
+-- 于是局部性：若 `f` 在 `a` 处趋于 `L`，而 `g` 与 `f` 在 `a` 附近相同，
+-- 则 `g` 也在 `a` 处趋于 `L`。
+--
+-- 证明的关键是**两个 δ 取小的那个**：两个正数 δ1、δ2 在 Good 点上由序全性
+-- 必有一个 ≤ 另一个，取较小的那个就让两条「附近」同时成立（`closeR_mono`
+-- 把较小的接近性放大到较大 δ）。
+--
+-- 本单元读 `lib/RealLimAt` 的局部性三条：
+--   · `realAgreeNear_refl` —— 同一个函数与自己「在附近相同」（δ 取 1）；
+--   · `realTendsToAt_congr_value` —— 极限值沿相等改写；
+--   · `realTendsToAt_locality` —— 局部性本身。
+--
+-- 边界：唯一性与序列判据在后续单元；不新增公理，也不碰 kernel/front。
+
+import lib.Cauchy
+import lib.RealGoodBasic
+import lib.RealCloseR
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealOrderTotal
+import lib.RealLt
+import lib.RealLimAt
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、自反：同一函数在附近相同
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：见证 δ 取 `realOne`（`0 < 1` 由引擎的 `realLt_zero_one`）；同一个函数取值为 `Eq.refl`。
+-- soko:hint 目标形态：`RealAgreeNear f f a`。
+-- soko:hint 关键件：realAgreeNear_refl。
+theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :
+    RealAgreeNear f f a :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、极限值沿相等改写
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：把 `L = M` 代进目标（`Eq.subst` 在极限谓词的值位上）。
+-- soko:hint 目标形态：`RealTendsToAt f a L → L = M → RealTendsToAt f a M`。
+-- soko:hint 关键件：realTendsToAt_congr_value。
+theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)
+    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、局部性
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：给定 `0 < eps`，取 f 的 δ1 与「附近相同」的 δ2；两个正数由 `realLe_total_of_good` 必有一个 ≤ 另一个，δ 取较小的；再用 `closeR_mono` 同时满足两条，最后把 `f x` 换成 `g x`（`Eq.subst`）。
+-- soko:hint 目标形态：`RealTendsToAt f a L → RealAgreeNear f g a → RealTendsToAt g a L`。
+-- soko:hint 关键件：realTendsToAt_locality。
+theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)
+    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :
+    RealTendsToAt g a L :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- 局部性只用到「两个正数取小」与 `closeR_mono`；不新增公理，也不碰 kernel/front。

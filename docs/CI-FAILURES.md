@@ -90,4 +90,24 @@
 **修 ✓**：先 `sys.modules[name]=module` 再 exec、失败回滚；3.12/3.15 实测 rc=0。**预防**：按路径加载模块的脚本用 CI 同版本复跑。
 
 ## 2026-11-29 · main `docs-lint`/`guard-bite` 红 = docs 预算「其它」类超 16 字节（#154 合入后只差 4 B，e2e 台账回写 +20 B 顶爆；run 结论被标 `cancelled` 掩盖）｜真日志（run `46173877132` · `f362402`）：`docs-lint` `①[other] 3.78 MB > 该类上限`；`guard-bite` `C2`：`scripts/docs-lint.py` 的 `pass` rc=1（连带 `docs-lint --selftest` **22/24** —— ①b 臂「只撑一类」在 other 类已红时结构性失败）。**真因**：`b430221a`（PR #154 合入后的 main）「其它」类读数 **3,779,996 B**（离上限 3,780,000 只差 **4 B**），同轮 CI 的 e2e 台账回写 commit `c8831794` 给 `docs/e2e/latest.json` + `ledger.jsonl` 共 **+20 B** ⇒ 超 **16 B**；该 run 整体结论是 **`cancelled`**（不是 `failure`）⇒ 两条红 job 被掩盖 7.5 小时。**修 ✓**：归档 `docs/CI-FAILURES.md` 的 2026-09-25…2026-10-13 过程记录到 `docs/archive/ci-failures-removed-2026-09-25-10-13.md.gz`（判据 ①/④ 回收 ⇒「其它」类腾出约 46 KB），并补记本条。**预防 ⭐**：① 合入后 docs 预算**别用到只差个位数字节** —— e2e 台账每轮回写会再涨（同族第二次：2026-10-21 条）；② CI run 整体 **`cancelled` ≠ 绿** ⇒ 必须看 job 级（`gh run view <id> --json jobs`）确认没有 failure。
+## 2026-12-01 · PR #205 `gates-course` 红 = exercise-dataset 过期（改了画布正文却忘重跑 build.py）
+**事实**：run 46640057441（`4cc4ba1f`）`gates-course` 的 dataset 步骤红：`generated data is stale`
+（`data/manifest.json`、`data/analysis.json`）。
+**真因**：上一批把单元187/188 画布的正文注释（公式补 `x ≠ a`）改了，但没重跑
+`courses/exercise-dataset/build.py`——数据集吃画布正文，正文改动即产物过期（"只改注释"的误判）。
+**修 ✓**：重跑 `build.py`，`--check` clean（`2cc36268`）。
+**预防**：任何动 `courses/**/units/**` 画布或 `course.json` 的批次，收尾必须跑
+`python3 courses/exercise-dataset/build.py` + `--check`；注释也算正文。
+
+## 2026-12-01 · PR #205 `test (sokonanoda-front, lib)` 偶发红（`probe_pass_off_pays_unsolved_miss`）
+**事实**：run 46696459521（`f1c7db1c`，本 PR 只改课程/文档/数据集，零 Rust 改动）`test (sokonanoda-front, lib)`
+红：`compile::kernel_app_tests::probe_pass_off_pays_unsolved_miss`（`crates/front/src/compile/tests/kernel_app.rs:464`）
+断言 `misses > 0 && fallback > 0` 失败；同 run 其余 job（含 `gates-course`、`editor`）全绿。
+**定性**：该用例读 thread-local 计数器（`TEST_SOLVED`/`TEST_FALLBACK`/`TEST_UNSOLVED_MISSES`），并行测试下对顺序
+敏感；本机 `cargo test -p sokonanoda-front --lib probe_pass_off_pays_unsolved_miss` 0.04s 通过 ⇒ 偶发。
+**修复**：`gh run rerun <run> --failed` 复跑该 job；若复跑仍红/卡，按「同一处连红 3 次才当回归」的规则换查
+（本 PR 无 Rust 改动，可排除课程内容影响）。
+**预防**：这类计数器型 front 单测只在本机全量 `cargo test -p sokonanoda-front --lib` 下才覆盖并行路径；
+只改课程的批次遇到它先复跑、不急着改 Rust。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）

@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:7ef9cca999761add8a136112b946d143945f1451c142468b107f031d21a38656",
+  "source_fingerprint": "sha256:b224ad19c7830211ac194b50e44a561f87c6f4a0ed13719a6aadd746a9454bfd",
   "counts": {
-    "units": 177,
-    "units_with_exercises": 177,
-    "exercises": 1063,
-    "hints": 3132,
-    "solutions": 1063,
-    "prompt": 797
+    "units": 197,
+    "units_with_exercises": 197,
+    "exercises": 1154,
+    "hints": 3405,
+    "solutions": 1154,
+    "prompt": 854
   },
   "units": [
     {
@@ -1959,6 +1959,226 @@
       "file": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda",
       "exercises": 6,
       "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit178-good",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 178,
+      "title": "单元178 实数层的分析域：Good 与商里的杂点",
+      "title_en": "Unit 178 — The Analysis Domain: Good Reals and the Junk Points of the Quotient",
+      "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+      "exercises": 7,
+      "hints": 21
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 179,
+      "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "title_en": "Unit 179 — Opening Readings for M7: Negation Descent and Cauchy Boundedness",
+      "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+      "exercises": 6,
+      "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 180,
+      "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "title_en": "Unit 180 — Real Multiplication: Pointwise Products, Cauchy Closure, and the Estimate Engine",
+      "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+      "exercises": 6,
+      "hints": 18
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 181,
+      "title": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "title_en": "Unit 181 — The Multiplication Relation mulRel: Binary Operations as Relations",
+      "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 182,
+      "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "title_en": "Unit 182 — The Subtraction Relation: Subtraction as Adding a Negation",
+      "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 183,
+      "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "title_en": "Unit 183 — Strict Order on Reals: \"≤ and Not the Reverse\" as <",
+      "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": 184,
+      "title": "单元184 Good 的封闭律：乘法与减法的输出",
+      "title_en": "Unit 184 — Closure Laws for Good: Outputs of Multiplication and Subtraction",
+      "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 185,
+      "title": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "title_en": "Unit 185 — Epsilon-Closeness closeR on ℝ: Symmetry, Monotonicity, Reflexivity",
+      "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 186,
+      "title": "单元186 Good 上的局部全化：把关系写成函数",
+      "title_en": "Unit 186 — Local Totalization on the Good Reals: Turning Relations into Functions",
+      "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+      "exercises": 11,
+      "hints": 33
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 187,
+      "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "title_en": "Unit 187 — Function Limits on ℝ: RealTendsToAt, Constants, and the Identity",
+      "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 188,
+      "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "title_en": "Unit 188 — Locality of Limits: RealAgreeNear and Swapping Functions",
+      "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 189,
+      "title": "单元189 极限的唯一性：取两次半",
+      "title_en": "Unit 189 — Uniqueness of Limits: Halving Twice",
+      "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+      "exercises": 4,
+      "hints": 12
+    },
+    {
+      "id": "analysis/IV.2/unit190-real-seq",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 190,
+      "title": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "title_en": "Unit 190 — A Lightweight Sequence Criterion: Function Limits Imply Sequence Limits",
+      "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
+      "exercises": 4,
+      "hints": 12
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 191,
+      "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "title_en": "Unit 191 — Continuity on ℝ: Definition, Constants, Identity, and Algebra",
+      "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+      "exercises": 5,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 192,
+      "title": "单元192 闭区间上的连续性：ContinuousOn",
+      "title_en": "Unit 192 — Continuity on a Closed Interval: ContinuousOn",
+      "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+      "exercises": 4,
+      "hints": 12
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 193,
+      "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "title_en": "Unit 193 — Derivatives on ℝ: RealIsSlope and RealHasDerivAt",
+      "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 194,
+      "title": "单元194 导数的唯一性：约掉非零因子",
+      "title_en": "Unit 194 — Uniqueness of the Derivative: Cancelling a Nonzero Factor",
+      "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+      "exercises": 2,
+      "hints": 6
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 195,
+      "title": "单元195 导数代数（一）：平移、取负、常数倍",
+      "title_en": "Unit 195 — Derivative Algebra I: Shifts, Negation, and Scalar Multiples",
+      "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 196,
+      "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "title_en": "Unit 196 — Derivative Algebra II: Sums, Products, and Differentiability Implies Continuity",
+      "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+      "exercises": 3,
+      "hints": 9
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": 197,
+      "title": "单元197 费马定理：局部极值点处导数为零",
+      "title_en": "Unit 197 — Fermat's Theorem: Zero Derivative at Local Extrema",
+      "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+      "exercises": 4,
+      "hints": 12
     }
   ],
   "exercises": [
@@ -2165,7 +2385,7 @@
       "solution": "theorem quot_lift_eq (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a b : α) (hab : r a b) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a)\n      = @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r b) :=\n  h a b hab",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 65
+        "line": 67
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2207,7 +2427,7 @@
       "solution": "theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α) :\n    @Quot.lift.{1, 1} α r β (fun (_ : α) => b)\n      (fun (a1 : α) (a2 : α) (h : r a1 a2) => @Eq.refl.{1} β b) (@Quot.mk.{1} α r a)\n      = b :=\n  @Eq.refl.{1} β b",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 75
+        "line": 77
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2249,7 +2469,7 @@
       "solution": "theorem quot_lift_comp (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    (fun (q : @Quot.{1} α r) => @Quot.lift.{1, 1} α r β f h q) (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 86
+        "line": 88
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2291,7 +2511,7 @@
       "solution": "theorem quot_eq_rel_id (α : Type) (a b : α) (h : a = b) : a = b :=\n  h",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 95
+        "line": 97
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2333,7 +2553,7 @@
       "solution": "theorem quot_lift_id (α : Type) (a : α) :\n    @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n      (fun (x y : α) (hxy : x = y) => hxy)\n      (@Quot.mk.{1} α (fun (x y : α) => x = y) a) = a :=\n  @Eq.refl.{1} α a",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 103
+        "line": 105
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2364,7 +2584,7 @@
         },
         {
           "label": "关键件",
-          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· 本单元走 `rel_subst_right`（教学路线；`congrArg` 也能过，但要把宇宙层级写全）✓"
+          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· **别用 `congrArg`**（大类型上解不出宇宙层级，实测）✓"
         }
       ],
       "imports": [
@@ -2375,7 +2595,7 @@
       "solution": "theorem quot_mk_injective (α : Type) (a b : α)\n    (h : @Quot.mk.{1} α (fun (x y : α) => x = y) a =\n      @Quot.mk.{1} α (fun (x y : α) => x = y) b) : a = b :=\n  rel_subst_right (@Quot.{1} α (fun (x y : α) => x = y))\n    (fun (u : @Quot.{1} α (fun (x y : α) => x = y))\n      (v : @Quot.{1} α (fun (x y : α) => x = y)) =>\n      @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) u =\n        @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) v)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) b) h\n    (@Eq.refl.{1} α\n      (@Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n        (fun (x y : α) (hxy : x = y) => hxy)\n        (@Quot.mk.{1} α (fun (x y : α) => x = y) a)))",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 122
+        "line": 124
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2417,7 +2637,7 @@
       "solution": "theorem quot_all_eq (α : Type) (a b : α) :\n    @Quot.mk.{1} α (fun (_ _ : α) => True) a =\n      @Quot.mk.{1} α (fun (_ _ : α) => True) b :=\n  @Quot.sound.{1} α (fun (_ _ : α) => True) a b True.intro",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 135
+        "line": 137
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2459,7 +2679,7 @@
       "solution": "theorem quot_lift_unique (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (g : @Quot.{1} α r → β)\n    (hg : ∀ (a : α), g (@Quot.mk.{1} α r a) = f a) (q : @Quot.{1} α r) :\n    g q = @Quot.lift.{1, 1} α r β f h q :=\n  @Quot.ind.{1} α r (fun (q' : @Quot.{1} α r) => g q' = @Quot.lift.{1, 1} α r β f h q')\n    (fun (a : α) => hg a) q",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 150
+        "line": 152
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2501,7 +2721,7 @@
       "solution": "theorem quot_lift_const_all (α β : Type) (f : α → β)\n    (h : ∀ (a b : α), (fun (_ _ : α) => True) a b → f a = f b)\n    (q1 q2 : @Quot.{1} α (fun (_ _ : α) => True)) :\n    @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1\n      = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2 :=\n  @Quot.ind.{1} α (fun (_ _ : α) => True)\n    (fun (q1' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n      @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1'\n        = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2)\n    (fun (a : α) =>\n      @Quot.ind.{1} α (fun (_ _ : α) => True)\n        (fun (q2' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n          @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h\n            (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n            = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2')\n        (fun (b : α) => h a b True.intro)\n        q2)\n    q1",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 162
+        "line": 164
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -51746,6 +51966,4392 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/III.9/unit177-area-continuity-solution.sokonanoda",
         "line": 77
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元178 实数层的分析域：Good 与商里的杂点",
+      "prompt": "单元178 实数层的分析域：Good 与商里的杂点\n\n卷 II 把实数造成 ℚ 的 Cauchy 序列商 `Real := Quot realRel`。`realRel` 的 **每个分量都带 `Cauchy` 守卫**（两个序列都得是 Cauchy 的），于是商里有 「杂点」：`Real.mk x`（x 不是 Cauchy 序列）是孤立的等价类。对杂点，任何 关系型算术与序都没有输出——加法、乘法、`realLe` 都是空关系；只有一元 全函数 `Real.neg` 例外。\n\n分析（极限、连续、导数）只应该在「真正的实数」上做。本单元把这句话写成 谓词：\n\nGood a := ∃ x, Cauchy x ∧ a = Real.mk x\n\n并立起基本封闭律：`mk` 的像、常数零与一、取负、加法的输出都是 Good 的。 序的两条基本性质也在这里：Good 点上 `realLe` 自反，两个 Good 点之间 `realLe` **全**（全性要经典逻辑取反例 ε，引擎收在 `lib/RealOrderTotal`）。\n\n边界：`Good` 是商构造的技术补丁，不是新的数学对象；不新增公理， 也不碰 kernel/front。\n\n一、分析域的定义与基本成员",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 x 本身，`Cauchy x` 与 `mk x = mk x` 都是假设/自反。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.mk x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  sorry",
+      "solution": "theorem u178_good_mk (x : Seq) (hx : Cauchy x) : Good (Real.mk x) :=\n  good_mk x hx",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_zero",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_zero",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u178_good_zero",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常零序列是 Cauchy 的。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_zero。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_good_zero : Good realZero :=\n  sorry",
+      "solution": "theorem u178_good_zero : Good realZero :=\n  good_zero",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 42
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_one",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_one",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u178_good_one",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常一序列是 Cauchy 的。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good realOne`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_one。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_good_one : Good realOne :=\n  sorry",
+      "solution": "theorem u178_good_one : Good realOne :=\n  good_one",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_neg",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_neg",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u178_good_neg",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出见证 x 与 a = mk x；取负的见证是 negSeq x，Cauchy 由 `cauchy_neg` 给，等式由 `Real.neg_mk` 收。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.neg a)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  sorry",
+      "solution": "theorem u178_good_neg (a : Real) (h : Good a) : Good (Real.neg a) :=\n  good_neg a h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 54
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_good_add",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_good_add",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u178_good_add",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出两个见证，把关系沿等式换成 `mulRel`/`addRel` 的 `mk` 形状，ι 规则读出输出代表元。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `addRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u178_good_add (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : addRel a b c) : Good c :=\n  good_add a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 31
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_realLe_refl_of_good",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_realLe_refl_of_good",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "二、Good 点上的序",
+      "prompt": "二、Good 点上的序",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆出见证 x、a = mk x，`realLe_mk` 把目标化成 `realLeRep x x`，交给 `realLeRep_refl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_refl_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  sorry",
+      "solution": "theorem u178_realLe_refl_of_good (a : Real) (h : Good a) : realLe a a :=\n  realLe_refl_of_good a h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 71
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit178-good/u178_realLe_total_of_good",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元178 实数层的分析域：Good 与商里的杂点",
+      "unit_index": 178,
+      "kind": "theorem",
+      "name": "u178_realLe_total_of_good",
+      "anonymous": false,
+      "exercise_no": 7,
+      "title": "u178_realLe_total_of_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个见证都换成 `mk`，`realLe_mk` 把目标化成代表元层；`realLeRep` 的全性用经典逻辑（`Classical.em` + 取反例 ε）证明，收在 `lib/RealOrderTotal` 的 `realLe_total_of_good`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a b ∨ realLe b a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_total_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal"
+      ],
+      "template": "theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    realLe a b ∨ realLe b a :=\n  sorry",
+      "solution": "theorem u178_realLe_total_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    realLe a b ∨ realLe b a :=\n  realLe_total_of_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit178-good.sokonanoda",
+        "line": 77
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit178-good-solution.sokonanoda",
+        "line": 40
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_real_neg_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_real_neg_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "prompt": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性\n\n卷 II 把 ℝ 造成 ℚ 的 Cauchy 序列商（`Real := Quot realRel`）；124–150 的 极限、连续、导数却停在有理代表元层。要把微积分抬到 ℝ 层，先把两件**已经 判卷**的证明按「前序证明进库」收进 L2，后面的单元直接引用、不再重抄：\n\n· 单元59 的 `Real.neg : Real → Real`——一元运算可以沿 `Quot.lift` 下降 成**全函数**：良定义性只要「`realRel` 相容」，不需要对第二个因子再取 一次任意代表元，所以杂点上也有输出； · 单元101 的 `cauchy_bounded`——Cauchy 序列有界。乘积的估计要把一个 因子压在一个不随下标变化的界下面，这条是前置。\n\n本单元只读不新证：五条读数把两件引擎的作用演示一遍。\n\n边界：收编不新增数学内容；不新增公理，也不碰 kernel/front。\n\n一、取负是 ℝ 上的全函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`Real.neg (Real.mk x)` 展开成 `Quot.lift f … (Quot.mk x)`，ι 归约直接给出 `Real.mk (negSeq x)`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Real.neg (Real.mk x) = Real.mk (negSeq x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "Real.neg_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_real_neg_mk (x : Seq) :\n    Real.neg (Real.mk x) = Real.mk (negSeq x) :=\n  sorry",
+      "solution": "theorem u179_real_neg_mk (x : Seq) :\n    Real.neg (Real.mk x) = Real.mk (negSeq x) :=\n  Real.neg_mk x",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 30
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 14
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_neg",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_neg",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u179_cauchy_neg",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点取负保持 Cauchy，库里 59.3 已经证过。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy x → Cauchy (negSeq x)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=\n  sorry",
+      "solution": "theorem u179_cauchy_neg (x : Seq) (h : Cauchy x) : Cauchy (negSeq x) :=\n  cauchy_neg x h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_bounded",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_bounded",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、Cauchy 序列有界",
+      "prompt": "二、Cauchy 序列有界",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "尾巴用 ε=1 给界、前缀用归纳给界，两个界合成同一个 B。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded x`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=\n  sorry",
+      "solution": "theorem u179_cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=\n  cauchy_bounded x h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/u179_cauchy_bounded_shift",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "u179_cauchy_bounded_shift",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u179_cauchy_bounded_shift",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "平移后的序列仍是 Cauchy 的（`cauchy_shift`），再有界。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded (fun (n : Nat) => x (Nat.add n k))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded_shift。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Bounded (fun (n : Nat) => x (Nat.add n k)) :=\n  sorry",
+      "solution": "theorem u179_cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Bounded (fun (n : Nat) => x (Nat.add n k)) :=\n  cauchy_bounded_shift x k h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/demo_u179_bounded_const",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "demo_u179_bounded_const",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "三、两条可算读数",
+      "prompt": "三、两条可算读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常序列是 Cauchy 的（`cauchy_const`），交给有界性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Bounded (constSeq q)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "demo_cauchy_bounded_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=\n  sorry",
+      "solution": "theorem demo_u179_bounded_const (q : ratRep) : Bounded (constSeq q) :=\n  demo_cauchy_bounded_const q",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 64
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit179-collect-engine/demo_u179_neg_zero",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+      "unit_index": 179,
+      "kind": "theorem",
+      "name": "demo_u179_neg_zero",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "demo_u179_neg_zero",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取负的 ι 规则把左边换成 `mk (negSeq zeroSeq)`；`negSeq zeroSeq` 与 `zeroSeq` 定义性相同，`Real.sound` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq`。"
+        },
+        {
+          "label": "关键件",
+          "body": "demo_real_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.Bounded",
+        "import lib.CauchyBounded"
+      ],
+      "template": "theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=\n  sorry",
+      "solution": "theorem demo_u179_neg_zero : Real.neg (Real.mk zeroSeq) = Real.mk zeroSeq :=\n  demo_real_neg",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit179-collect-engine.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit179-collect-engine-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_mul_nonneg_right",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_mul_nonneg_right",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "prompt": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎\n\n实数层缺的第一块算术是**乘法**。它和加法一样从代表元层做起：\n\nmulSeq x y := fun n => x n · y n\n\n要把它留在商上，先证两条义务：Cauchy 序列的逐点乘积仍是 Cauchy 序列 （`cauchy_mul`），以及乘积沿 `realRel` 同余（`realRel_mul`）。\n\n乘积的估计是整条链的技术核心：把乘积之差拆成 `x·y − x'·y' ~ x·(y−y') + (x−x')·y'`，再用「因子有界」把一个因子从 差里提出来——`M·(|Δy| + |Δx|)`。只要两个差都小于取好的 δ，它就小于 ε。 这一整套代数工具收在 `lib/RealMulBound`：\n\n· `ratLeRep_mul_nonneg_right` / `ratLeRep_mul_nonneg_left` —— 非负因子保序； · `ratAbsRel_mul_bound` —— 受界数乘有绝对值见证的数，积仍受界； · `ratSubRep_mul_sub_rearrange` —— 乘积之差的分拆； · `ratQuot_pos` / `exists_delta_double_mul_lt` —— 「任给正 ε 都有正 δ 使 `(M+M)·δ < ε`」的取 δ 引理。\n\n本单元只读引擎并演示读数；`lib.RealMul` 里有 `mulSeq`、`cauchy_mul`、 `realRel_mul` 的完整证明。\n\n边界：`mulSeq` 只是代表元层的构造；把乘法写成分数关系 `mulRel` 留给下一个 单元。不新增公理，也不碰 kernel/front。\n\n一、估计引擎的三条读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非负因子乘在右边，弱序不变（严格版在 RatMulOrder，`z ~ 0` 的一支在引擎里补上）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`a ≤ b → 0 ≤ z → a·z ≤ b·z`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratLeRep_mul_nonneg_right。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)\n    (hz : ratLeRep ratZeroRep z) :\n    ratLeRep (ratMulRep a z) (ratMulRep b z) :=\n  sorry",
+      "solution": "theorem u180_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)\n    (hz : ratLeRep ratZeroRep z) :\n    ratLeRep (ratMulRep a z) (ratMulRep b z) :=\n  ratLeRep_mul_nonneg_right a b z h hz",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 40
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 14
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_abs_mul_bound",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_abs_mul_bound",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u180_abs_mul_bound",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "一个被 M 从两侧压住的数乘一个有绝对值见证 db 的数，积的两侧都被 M·db 压住；按 db 的符号分两支，各用两次非负因子保序。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(a·b ≤ M·db) ∧ (-(a·b) ≤ M·db)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratAbsRel_mul_bound。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_abs_mul_bound (a b db M : ratRep)\n    (hM : ratLeRep ratZeroRep M)\n    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)\n    (hb : ratAbsRel b db) :\n    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧\n      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=\n  sorry",
+      "solution": "theorem u180_abs_mul_bound (a b db M : ratRep)\n    (hM : ratLeRep ratZeroRep M)\n    (ha1 : ratLeRep a M) (ha2 : ratLeRep (ratNegRep a) M)\n    (hb : ratAbsRel b db) :\n    ratLeRep (ratMulRep a b) (ratMulRep M db) ∧\n      ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=\n  ratAbsRel_mul_bound a b db M hM ha1 ha2 hb",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_exists_delta",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_exists_delta",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u180_exists_delta",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 δ = (ε/4)/(M+M)；两边同乘 M+M 后是 ε/4 < ε。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ δ, 0 < δ ∧ (M+M)·δ < ε`。"
+        },
+        {
+          "label": "关键件",
+          "body": "exists_delta_double_mul_lt。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_exists_delta (M eps : ratRep) (hMpos : ratLtRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=\n  sorry",
+      "solution": "theorem u180_exists_delta (M eps : ratRep) (hMpos : ratLtRep ratZeroRep M)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ratLtRep (ratMulRep (ratAddRep M M) delta) eps :=\n  exists_delta_double_mul_lt M eps hMpos heps",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_cauchy_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_cauchy_mul",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "二、乘法留在商上的两条义务",
+      "prompt": "二、乘法留在商上的两条义务",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两条序列各取有界性；公共界 M = C+1；取 δ 使 (M+M)δ < ε；两个差都小于 δ 时，乘积之差被 M·(|Δy|+|Δx|) 压住，再用 `close_mul_pair` 收成 `close`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy (mulSeq x y)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_bounded · exists_upper_of_two · exists_delta_double_mul_lt · close_mul_pair。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    Cauchy (mulSeq x y) :=\n  sorry",
+      "solution": "theorem u180_cauchy_mul (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    Cauchy (mulSeq x y) :=\n  cauchy_mul x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 72
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/u180_realRel_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "u180_realRel_mul",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u180_realRel_mul",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个 Cauchy 分量由 `cauchy_mul` 给；第三分量对每个 ε 取 δ，逐点用 `close_mul_rel_pair`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realRel (mulSeq x y) (mulSeq x' y')`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_mul · realRel_close · close_mul_rel_pair。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem u180_realRel_mul (x x' y y' : Seq)\n    (hx : realRel x x') (hy : realRel y y') :\n    realRel (mulSeq x y) (mulSeq x' y') :=\n  sorry",
+      "solution": "theorem u180_realRel_mul (x x' y y' : Seq)\n    (hx : realRel x x') (hy : realRel y y') :\n    realRel (mulSeq x y) (mulSeq x' y') :=\n  realRel_mul x x' y y' hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 79
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 41
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit180-real-mul/demo_u180_mul_const",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+      "unit_index": 180,
+      "kind": "theorem",
+      "name": "demo_u180_mul_const",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "三、可算读数：常序列的乘积",
+      "prompt": "三、可算读数：常序列的乘积",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "常序列是 Cauchy 的，交给 `cauchy_mul`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Cauchy (mulSeq (constSeq q) (constSeq r))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "cauchy_mul · cauchy_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.Cauchy",
+        "import lib.Bounded",
+        "import lib.RealMulBound",
+        "import lib.RealMul"
+      ],
+      "template": "theorem demo_u180_mul_const (q r : ratRep) :\n    Cauchy (mulSeq (constSeq q) (constSeq r)) :=\n  sorry",
+      "solution": "theorem demo_u180_mul_const (q r : ratRep) :\n    Cauchy (mulSeq (constSeq q) (constSeq r)) :=\n  cauchy_mul (constSeq q) (constSeq r) (cauchy_const q) (cauchy_const r)",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit180-real-mul.sokonanoda",
+        "line": 91
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit180-real-mul-solution.sokonanoda",
+        "line": 47
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_mk",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元61 把实数加法写成了**三元关系** `addRel a b c`，而不是全函数 `Real → Real → Real`。乘法的处境与加法相同，理由值得再说一遍：",
+      "prompt": "单元61 把实数加法写成了**三元关系** `addRel a b c`，而不是全函数 `Real → Real → Real`。乘法的处境与加法相同，理由值得再说一遍：\n\n`realRel` 的每个分量都带 `Cauchy` 守卫，所以商 `Real` 里有「杂点」 （非 Cauchy 序列所在的孤立类）。一元运算 `Real.neg` 能沿一次 `Quot.lift` 降成全函数；二元运算却要**两次** lift，而第二次 lift 要求固定第一个因子时 对第二因子的任意代表元都成立——杂点上的第一次 lift 还没有输出。于是二元 运算只能写成「存在代表元 x、y 使 c = mk (x·y)」这样的关系：\n\nmulRelRep x y c := Cauchy x ∧ Cauchy y ∧ c = Real.mk (mulSeq x y)\n\n本单元读 `lib.RealMulRel` 的五条义务：两次 lift 的定义、ι 规则、引入、 声音方向、唯一性，以及合起来的「存在且唯一」。它们与加法的 `lib/RealAddRel` 逐条同形——差别只在代表元层的乘法换成了 `mulSeq`、 同余义务换成了 `realRel_mul`。\n\n边界：只在 `Good` 输入上才有输出（杂点上关系为空）；不新增公理， 也不碰 kernel/front。\n\n一、两次 lift 的 ι 规则",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两次 `Quot.lift` 都按 ι 归约，两边是定义性相等的命题，`Iff.intro` 的两个人射取恒等函数。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(mulRel (Real.mk x) (Real.mk y) c) ↔ mulRelRep x y c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_mk (x y : Seq) (c : Real) :\n    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=\n  sorry",
+      "solution": "theorem u181_mulRel_mk (x y : Seq) (c : Real) :\n    (mulRel (Real.mk x) (Real.mk y) c) ↔ (mulRelRep x y c) :=\n  mulRel_mk x y c",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 33
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 11
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_intro",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_intro",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、引入与声音方向",
+      "prompt": "二、引入与声音方向",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个 Cauchy 守卫由假设给，等式是定义性相等。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_intro。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=\n  sorry",
+      "solution": "theorem u181_mulRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk (mulSeq x y)) :=\n  mulRel_intro x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 44
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_sound",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_sound",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u181_mulRel_sound",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realRel z (mulSeq x y)` 换成等式，再套引入。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel (Real.mk x) (Real.mk y) (Real.mk z)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_sound · Real.sound。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : realRel z (mulSeq x y)) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=\n  sorry",
+      "solution": "theorem u181_mulRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : realRel z (mulSeq x y)) :\n    mulRel (Real.mk x) (Real.mk y) (Real.mk z) :=\n  mulRel_sound x y z hx hy hz",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、唯一性与「存在且唯一」",
+      "prompt": "三、唯一性与「存在且唯一」",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对 a、b 各做一次 `Quot.ind`，把两个假设都烧成 `c`、`c'` 与同一个 `mk (mulSeq x y)` 相等，再传递。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel a b c → mulRel a b c' → c = c'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_unique (a b c c' : Real)\n    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=\n  sorry",
+      "solution": "theorem u181_mulRel_unique (a b c c' : Real)\n    (h : mulRel a b c) (h' : mulRel a b c') : c = c' :=\n  mulRel_unique a b c c' h h'",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 63
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit181-real-mul-rel/u181_mulRel_exists_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+      "unit_index": 181,
+      "kind": "theorem",
+      "name": "u181_mulRel_exists_unique",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u181_mulRel_exists_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 `mk (mulSeq x y)`；存在方向用引入，唯一方向用 `mulRel_unique`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ c, mulRel (Real.mk x) (Real.mk y) c ∧ ∀ c', mulRel (Real.mk x) (Real.mk y) c' → c' = c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_intro · mulRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealMul",
+        "import lib.RealMulRel"
+      ],
+      "template": "theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  sorry",
+      "solution": "theorem u181_mulRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), mulRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), mulRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  mulRel_exists_unique x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit181-real-mul-rel.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit181-real-mul-rel-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_of_addRel",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_of_addRel",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "prompt": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」\n\n实数的加法已经是三元关系 `addRel a b c`（`c` 是 `a + b`），取负是全函数 `Real.neg`（单元179 收编）。减法**不需要**新的良定义义务：\n\nsubRel a b c := addRel a (Real.neg b) c\n\n因为 `Real.neg` 对任意 `Real`（含杂点）都有输出，`subRel` 只是把 `addRel` 的第二个因子换成 `Real.neg b`。于是加法的五条义务可以原样搬过来：ι 规则 （`subRel_mk`，见证是 `negSeq y`）、引入（`subRel_intro`，输出 `mk (addSeq x (negSeq y))`）、声音方向、唯一性与「存在且唯一」。\n\n边界：与加法一样，关系只在两个 Cauchy 代表元上有输出；杂点上是空关系。 不新增公理，也不碰 kernel/front。\n\n一、展开与 ι 规则",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`subRel` 就是 `addRel` 的展开，直接返回假设。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`addRel a (Real.neg b) c → subRel a b c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_of_addRel。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :\n    subRel a b c :=\n  sorry",
+      "solution": "theorem u182_subRel_of_addRel (a b c : Real) (h : addRel a (Real.neg b) c) :\n    subRel a b c :=\n  subRel_of_addRel a b c h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 29
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 13
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_mk",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_mk",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u182_subRel_mk",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `Real.neg (mk y)` 换成 `mk (negSeq y)`，再套 `addRel_mk`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(subRel (Real.mk x) (Real.mk y) c) ↔ addRelRep x (negSeq y) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_mk。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_mk (x y : Seq) (c : Real) :\n    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=\n  sorry",
+      "solution": "theorem u182_subRel_mk (x y : Seq) (c : Real) :\n    (subRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x (negSeq y) c) :=\n  subRel_mk x y c",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_intro",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_intro",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、引入与唯一性",
+      "prompt": "二、引入与唯一性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`Real.neg (mk y) = mk (negSeq y)`，于是 `addRel` 的引入规则作用在 `x` 与 `negSeq y` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y)))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_intro · cauchy_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=\n  sorry",
+      "solution": "theorem u182_subRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    subRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x (negSeq y))) :=\n  subRel_intro x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u182_subRel_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "直接调用 `addRel_unique`（第二个因子是 `Real.neg b`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`subRel a b c → subRel a b c' → c = c'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_unique (a b c c' : Real)\n    (h : subRel a b c) (h' : subRel a b c') : c = c' :=\n  sorry",
+      "solution": "theorem u182_subRel_unique (a b c c' : Real)\n    (h : subRel a b c) (h' : subRel a b c') : c = c' :=\n  subRel_unique a b c c' h h'",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 54
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit182-sub-rel/u182_subRel_exists_unique",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+      "unit_index": 182,
+      "kind": "theorem",
+      "name": "u182_subRel_exists_unique",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u182_subRel_exists_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 `mk (addSeq x (negSeq y))`；存在方向用引入，唯一方向用 `subRel_unique`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃ c, subRel (mk x) (mk y) c ∧ ∀ c', subRel (mk x) (mk y) c' → c' = c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_exists_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel"
+      ],
+      "template": "theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  sorry",
+      "solution": "theorem u182_subRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real), subRel (Real.mk x) (Real.mk y) c ∧\n      ∀ (c' : Real), subRel (Real.mk x) (Real.mk y) c' → c' = c :=\n  subRel_exists_unique x y hx hy",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit182-sub-rel.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit182-sub-rel-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_irrefl",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_irrefl",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "prompt": "单元183 实数的严格序：把「≤ 且不反向」立成 <\n\n实数的弱序 `realLe` 是沿 `realRel` 下降的代表元层的序；它在 Good 点上有 自反、传递、全性（单元178、lib.RealOrderLaws），但没有严格的部分。严格序 是**纯定义**：\n\nrealLt a b := realLe a b ∧ ¬ realLe b a\n\n不需要新的代表元层工作：反对称性（`realLe_antisymm`）把「两个方向都 ≤」 收成相等，于是第二分量自然把「相等」排除掉。本单元读基本律： 不自反、给出弱序、传递、反对称的否定形式，以及沿相等改写右端点。\n\n边界：`realLt` 在杂点上同样是空关系；不新增公理，也不碰 kernel/front。\n\n一、基本律",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt a a` 的两个分量直接矛盾（`realLe a a` 与它的否定）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`¬ realLt a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_irrefl。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=\n  sorry",
+      "solution": "theorem u183_realLt_irrefl (a : Real) : ¬ realLt a a :=\n  realLt_irrefl a",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 27
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 12
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_le",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_le",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u183_realLt_le",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取定义的第一分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLe a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_le。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=\n  sorry",
+      "solution": "theorem u183_realLt_le (a b : Real) (h : realLt a b) : realLe a b :=\n  realLt_le a b h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 33
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_trans",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_trans",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u183_realLt_trans",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第一分量用 `realLe_trans`；第二分量反证：若 `realLe c a`，与 `realLe b c` 合成 `realLe b a`，撞 `h1` 的第二分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLt b c → realLt a c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_trans。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :\n    realLt a c :=\n  sorry",
+      "solution": "theorem u183_realLt_trans (a b c : Real) (h1 : realLt a b) (h2 : realLt b c) :\n    realLt a c :=\n  realLt_trans a b c h1 h2",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_asymm",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_asymm",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u183_realLt_asymm",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt_trans` 合成 `realLt a a`，再撞 `realLt_irrefl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLt b a → False`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_asymm。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :\n    False :=\n  sorry",
+      "solution": "theorem u183_realLt_asymm (a b : Real) (h1 : realLt a b) (h2 : realLt b a) :\n    False :=\n  realLt_asymm a b h1 h2",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 25
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit183-real-lt/u183_realLt_congr_snd",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+      "unit_index": 183,
+      "kind": "theorem",
+      "name": "u183_realLt_congr_snd",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u183_realLt_congr_snd",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "沿 `b = b'` 把两个分量同时改写。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`b = b' → realLt a b → realLt a b'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_congr_snd。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt"
+      ],
+      "template": "theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :\n    realLt a b → realLt a b' :=\n  sorry",
+      "solution": "theorem u183_realLt_congr_snd (a b b' : Real) (h : b = b') :\n    realLt a b → realLt a b' :=\n  realLt_congr_snd a b b' h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit183-real-lt.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit183-real-lt-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/u184_good_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "u184_good_mul",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元178 立起了分析域 `Good`，并证明常数、取负、加法的输出都在域里。 这一节补上**乘法与减法**两条封闭律：只要两个输入是 Good 的，关系 `mulRel` / `subRel` 的输出也一定是 Good 的。",
+      "prompt": "单元178 立起了分析域 `Good`，并证明常数、取负、加法的输出都在域里。 这一节补上**乘法与减法**两条封闭律：只要两个输入是 Good 的，关系 `mulRel` / `subRel` 的输出也一定是 Good 的。\n\n用处：M7 的每条定理（极限、连续、导数、后面的 LUB / EVT）都要先保证 「算出来的实数还是真正的实数」；把封闭律备好，定理里就可以就地消掉 `Good` 前提，而不必在每个证明里重复拆代表元。\n\n证明形状：把关系沿 `Good` 给出的等式换成代表元的 `mk`，再用 `mulRel_mk` / `subRel_mk` 的 ι 规则读出输出的代表元；Cauchy 性分别由 `cauchy_mul` 与 `cauchy_add` + `cauchy_neg` 给。\n\n边界：杂点上关系为空，所以「输入 Good 才输出 Good」不是可以省的前提。 不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆两个见证，把 `mulRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (mulSeq x y)`；见证取 `mulSeq x y`，Cauchy 由 `cauchy_mul`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `mulRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : mulRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u184_good_mul (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : mulRel a b c) : Good c :=\n  good_mul a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 31
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 17
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/u184_good_sub",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "u184_good_sub",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u184_good_sub",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆两个见证，把 `subRel` 沿等式换成 `mk` 形状；ι 规则给出输出是 `mk (addSeq x (negSeq y))`；Cauchy 由 `cauchy_add` 与 `cauchy_neg`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c`（给定 `subRel a b c`）。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_sub。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : subRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u184_good_sub (a b c : Real) (ha : Good a) (hb : Good b)\n    (h : subRel a b c) : Good c :=\n  good_sub a b c ha hb h",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.1/unit184-good-closure/demo_u184_good_zero_mul",
+      "course": "analysis",
+      "chapter": "IV.1",
+      "chapter_title": "M7-A 实数层基础：乘法、减法与严格序",
+      "unit": "单元184 Good 的封闭律：乘法与减法的输出",
+      "unit_index": 184,
+      "kind": "theorem",
+      "name": "demo_u184_good_zero_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "可算读数：零乘零",
+      "prompt": "可算读数：零乘零",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`mulRel (mk zero) (mk zero) (mk (mulSeq zero zero))` 是引入规则；喂给封闭律即得。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (Real.mk (mulSeq zeroSeq zeroSeq))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "good_mul · mulRel_intro · cauchy_zero。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealNeg",
+        "import lib.RealAddRel",
+        "import lib.RealAdd",
+        "import lib.RealSubRel",
+        "import lib.RealMul",
+        "import lib.RealMulRel",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure"
+      ],
+      "template": "theorem demo_u184_good_zero_mul :\n    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=\n  sorry",
+      "solution": "theorem demo_u184_good_zero_mul :\n    Good (Real.mk (mulSeq zeroSeq zeroSeq)) :=\n  good_mul realZero realZero (Real.mk (mulSeq zeroSeq zeroSeq))\n    good_zero good_zero (mulRel_intro zeroSeq zeroSeq cauchy_zero cauchy_zero)",
+      "source": {
+        "file": "courses/analysis/units/IV.1/unit184-good-closure.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.1/unit184-good-closure-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR/u185_closeR_symm",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "unit_index": 185,
+      "kind": "theorem",
+      "name": "u185_closeR_symm",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元185 实数层的接近性 closeR：对称、单调、传递与加法",
+      "prompt": "单元185 实数层的接近性 closeR：对称、单调、传递与加法\n\n有理代表元层的 `close x y eps` 是「`|x − y| < eps`」；到了 ℝ 层 ε 本身 也是实数，于是接近性只能用**双边不等式**写，不把 `abs`/距离当原语：\n\ncloseR a b eps := (∃ u, b + eps = u ∧ a ≤ u) ∧ (∃ v, a + eps = v ∧ b ≤ v)\n\n也就是 `a ≤ b + eps` 且 `b ≤ a + eps`。这一写法与探针 p6 的定义逐字同形 （ROUTE §9.3）：ε、δ 都用 `Real`，加法用三元关系 `addRel`。\n\n本单元读 `lib.RealCloseR` 的三条代数律与两条还原引理：\n\n· 对称（把两条合取互换）； · 对 ε 单调（ε 变大，接近性只可能更容易成立）； · 自反（a 与 a 本身在正的 eps 内：`a ≤ a + eps` 来自 `0 ≤ eps`）； · 以及两条「还原 Good」的工具：成立的序/加法关系的输入输出都带 Cauchy 代表元，于是都是 Good 的。\n\n边界：接近性只在「真数」上有内容（`addRel` 带 Cauchy 守卫）；不新增公理， 也不碰 kernel/front。\n\n一、定义与对称",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`closeR a b eps` 是两条合取，互换即可。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`closeR a b eps → closeR b a eps`。"
+        },
+        {
+          "label": "关键件",
+          "body": "closeR_symm。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealAddRel",
+        "import lib.RealAddAssoc",
+        "import lib.RealAddLaws",
+        "import lib.RealLeAdd",
+        "import lib.RealCloseR"
+      ],
+      "template": "theorem u185_closeR_symm (a b eps : Real) (h : closeR a b eps) :\n    closeR b a eps :=\n  sorry",
+      "solution": "theorem u185_closeR_symm (a b eps : Real) (h : closeR a b eps) :\n    closeR b a eps :=\n  closeR_symm a b eps h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+        "line": 40
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit185-closeR-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR/u185_closeR_mono",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "unit_index": 185,
+      "kind": "theorem",
+      "name": "u185_closeR_mono",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、对 ε 单调",
+      "prompt": "二、对 ε 单调",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两条 ∃ 里把「b+eps」换成「b+eps'」用 `realLe_add_right`（两侧同加 b）；`a ≤ u ≤ u'` 由传递收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe eps eps' → closeR a b eps → closeR a b eps'`。"
+        },
+        {
+          "label": "关键件",
+          "body": "closeR_mono。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealAddRel",
+        "import lib.RealAddAssoc",
+        "import lib.RealAddLaws",
+        "import lib.RealLeAdd",
+        "import lib.RealCloseR"
+      ],
+      "template": "theorem u185_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')\n    (h : closeR a b eps) : closeR a b eps' :=\n  sorry",
+      "solution": "theorem u185_closeR_mono (a b eps eps' : Real) (hle : realLe eps eps')\n    (h : closeR a b eps) : closeR a b eps' :=\n  closeR_mono a b eps eps' hle h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit185-closeR-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR/u185_closeR_refl_of_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "unit_index": 185,
+      "kind": "theorem",
+      "name": "u185_closeR_refl_of_good",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、Good 点上的自反",
+      "prompt": "三、Good 点上的自反",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `u := a + eps`（存在性由 `addRel_exists_of_good` 给）；`a ≤ a + eps` 由 `realLe_add_right` 从 `0 ≤ eps` 搬过来。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good eps → realLe 0 eps → closeR a a eps`。"
+        },
+        {
+          "label": "关键件",
+          "body": "closeR_refl_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealAddRel",
+        "import lib.RealAddAssoc",
+        "import lib.RealAddLaws",
+        "import lib.RealLeAdd",
+        "import lib.RealCloseR"
+      ],
+      "template": "theorem u185_closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)\n    (h0 : realLe realZero eps) : closeR a a eps :=\n  sorry",
+      "solution": "theorem u185_closeR_refl_of_good (a eps : Real) (ha : Good a) (he : Good eps)\n    (h0 : realLe realZero eps) : closeR a a eps :=\n  closeR_refl_of_good a eps ha he h0",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit185-closeR-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR/u185_realLe_good_fst",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "unit_index": 185,
+      "kind": "theorem",
+      "name": "u185_realLe_good_fst",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "四、两条「还原 Good」的读数",
+      "prompt": "四、两条「还原 Good」的读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLe` 在代表元层的定义带 Cauchy 守卫，所以成立的序把左端逼成 Good（`Quot.ind` 两端，`realLe_mk` 读出 Cauchy）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a b → Good a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_good_fst。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealAddRel",
+        "import lib.RealAddAssoc",
+        "import lib.RealAddLaws",
+        "import lib.RealLeAdd",
+        "import lib.RealCloseR"
+      ],
+      "template": "theorem u185_realLe_good_fst (a b : Real) (h : realLe a b) : Good a :=\n  sorry",
+      "solution": "theorem u185_realLe_good_fst (a b : Real) (h : realLe a b) : Good a :=\n  realLe_good_fst a b h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+        "line": 73
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit185-closeR-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit185-closeR/u185_addRel_good_out",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元185 实数层的接近性 closeR：对称、单调与自反",
+      "unit_index": 185,
+      "kind": "theorem",
+      "name": "u185_addRel_good_out",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u185_addRel_good_out",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`addRel` 的输出是 `mk (addSeq x y)`，输入是 `mk x`、`mk y`；由 `good_add` 与两个输入的可还原性直接给。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`addRel a b c → Good c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "addRel_good_out。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealAddRel",
+        "import lib.RealAddAssoc",
+        "import lib.RealAddLaws",
+        "import lib.RealLeAdd",
+        "import lib.RealCloseR"
+      ],
+      "template": "theorem u185_addRel_good_out (a b c : Real) (h : addRel a b c) : Good c :=\n  sorry",
+      "solution": "theorem u185_addRel_good_out (a b c : Real) (h : addRel a b c) : Good c :=\n  addRel_good_out a b c h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit185-closeR.sokonanoda",
+        "line": 79
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit185-closeR-solution.sokonanoda",
+        "line": 37
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_mulRel_exists_of_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_mulRel_exists_of_good",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元186 Good 上的局部全化：把关系写成函数",
+      "prompt": "单元186 Good 上的局部全化：把关系写成函数\n\n实数层的乘法/减法只能在「有输出」时写成关系 `mulRel`/`subRel`；微积分里 需要**函数**（例：`x ↦ x²`、导数的斜率函数），这时用 A0 批准的 `Exists.choose` 做**局部**全化：\n\nrealMulTotal a b ha hb := choose c, mulRel a b c\n\n其中 `ha : Good a`、`hb : Good b` 是「两项都是真数」的凭据。副作用是： 全化函数只在 Good 上有定理（`_spec` 给出它在 Good 上与关系一致；杂点上的 取值不进任何定理）。这与 ROUTE §9.2 的约定一致：**局部**全化，不进 L2 通用 API。\n\n本单元读 `lib.RealTotal`： · 两个关系在 Good 输入上的存在性（`mulRel_exists_of_good` / `subRel_exists_of_good`）； · 乘/减/绝对值的全化函数与它们的 `_spec`/`_good` 读数； · 绝对值的三条序律：`0 ≤ a` 与 `¬(0 ≤ a)` 两支分别读出 `|a| = a` 与 `|a| = -a`，于是 `0 ≤ |a|`、`a ≤ |a|`、`-a ≤ |a|`。\n\n边界：绝对值在「`0 ≤ a` 与否」上的二分用经典逻辑（prelude `Classical.em`）， 与全化一样都是已批准公理；不新增公理，也不碰 kernel/front。\n\n一、存在性：Good 输入上关系有输出",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "拆两个 Good 见证成 `mk x`、`mk y`，见证取 `mk (mulSeq x y)`，`mulRel_intro` 给关系、`cauchy_mul` 给 Cauchy。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good b → ∃ c, mulRel a b c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mulRel_exists_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_mulRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    ∃ (c : Real), mulRel a b c :=\n  sorry",
+      "solution": "theorem u186_mulRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    ∃ (c : Real), mulRel a b c :=\n  mulRel_exists_of_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_subRel_exists_of_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_subRel_exists_of_good",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u186_subRel_exists_of_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证取 `mk (addSeq x (negSeq y))`，`subRel_intro` 与 `cauchy_add`/`cauchy_neg` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good b → ∃ c, subRel a b c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "subRel_exists_of_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_subRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    ∃ (c : Real), subRel a b c :=\n  sorry",
+      "solution": "theorem u186_subRel_exists_of_good (a b : Real) (ha : Good a) (hb : Good b) :\n    ∃ (c : Real), subRel a b c :=\n  subRel_exists_of_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realMulTotal_spec",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realMulTotal_spec",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、全化函数与它们的规格",
+      "prompt": "二、全化函数与它们的规格",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realMulTotal` 是 `Exists.choose` 取出来的函数值；`Exists.choose_spec` 直接给关系成立。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`mulRel a b (realMulTotal a b ha hb)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realMulTotal_spec。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :\n    mulRel a b (realMulTotal a b ha hb) :=\n  sorry",
+      "solution": "theorem u186_realMulTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :\n    mulRel a b (realMulTotal a b ha hb) :=\n  realMulTotal_spec a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realMulTotal_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realMulTotal_good",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u186_realMulTotal_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`good_mul` 作用在 `realMulTotal_spec` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (realMulTotal a b ha hb)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realMulTotal_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realMulTotal_good (a b : Real) (ha : Good a) (hb : Good b) :\n    Good (realMulTotal a b ha hb) :=\n  sorry",
+      "solution": "theorem u186_realMulTotal_good (a b : Real) (ha : Good a) (hb : Good b) :\n    Good (realMulTotal a b ha hb) :=\n  realMulTotal_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 66
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realSubTotal_spec",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realSubTotal_spec",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u186_realSubTotal_spec",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "与乘法同形（`subRel` 版）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`subRel a b (realSubTotal a b ha hb)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSubTotal_spec。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realSubTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :\n    subRel a b (realSubTotal a b ha hb) :=\n  sorry",
+      "solution": "theorem u186_realSubTotal_spec (a b : Real) (ha : Good a) (hb : Good b) :\n    subRel a b (realSubTotal a b ha hb) :=\n  realSubTotal_spec a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 73
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 37
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realSubTotal_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realSubTotal_good",
+      "anonymous": false,
+      "exercise_no": 6,
+      "title": "u186_realSubTotal_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`good_sub` 作用在 `realSubTotal_spec` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (realSubTotal a b ha hb)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSubTotal_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realSubTotal_good (a b : Real) (ha : Good a) (hb : Good b) :\n    Good (realSubTotal a b ha hb) :=\n  sorry",
+      "solution": "theorem u186_realSubTotal_good (a b : Real) (ha : Good a) (hb : Good b) :\n    Good (realSubTotal a b ha hb) :=\n  realSubTotal_good a b ha hb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 80
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 41
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realAbsTotal_of_nonneg",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realAbsTotal_of_nonneg",
+      "anonymous": false,
+      "exercise_no": 7,
+      "title": "三、绝对值的两支与三条序律",
+      "prompt": "三、绝对值的两支与三条序律",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realAbsTotal` 用 `Exists.choose` 取「`0 ≤ a` 时取 a、否则取 -a」的见证；非负支由 `choose_spec` 的第一分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe 0 a → realAbsTotal a ha = a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realAbsTotal_of_nonneg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realAbsTotal_of_nonneg (a : Real) (ha : Good a)\n    (h : realLe realZero a) : realAbsTotal a ha = a :=\n  sorry",
+      "solution": "theorem u186_realAbsTotal_of_nonneg (a : Real) (ha : Good a)\n    (h : realLe realZero a) : realAbsTotal a ha = a :=\n  realAbsTotal_of_nonneg a ha h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 91
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 46
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realAbsTotal_of_nonpos",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realAbsTotal_of_nonpos",
+      "anonymous": false,
+      "exercise_no": 8,
+      "title": "u186_realAbsTotal_of_nonpos",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非正支对称：`¬(0 ≤ a)` 时 `|a| = -a`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`¬ realLe 0 a → realAbsTotal a ha = Real.neg a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realAbsTotal_of_nonpos。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realAbsTotal_of_nonpos (a : Real) (ha : Good a)\n    (h : ¬ realLe realZero a) : realAbsTotal a ha = Real.neg a :=\n  sorry",
+      "solution": "theorem u186_realAbsTotal_of_nonpos (a : Real) (ha : Good a)\n    (h : ¬ realLe realZero a) : realAbsTotal a ha = Real.neg a :=\n  realAbsTotal_of_nonpos a ha h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 98
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 50
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realLe_zero_absTotal",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realLe_zero_absTotal",
+      "anonymous": false,
+      "exercise_no": 9,
+      "title": "u186_realLe_zero_absTotal",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两支分别：非负时 `|a| = a` 且 `0 ≤ a`；负时 `|a| = -a` 且 `0 ≤ -a`（由 `realLe_neg` 翻向）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe 0 (realAbsTotal a ha)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_zero_absTotal。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realLe_zero_absTotal (a : Real) (ha : Good a) :\n    realLe realZero (realAbsTotal a ha) :=\n  sorry",
+      "solution": "theorem u186_realLe_zero_absTotal (a : Real) (ha : Good a) :\n    realLe realZero (realAbsTotal a ha) :=\n  realLe_zero_absTotal a ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 105
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 55
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realLe_self_absTotal",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realLe_self_absTotal",
+      "anonymous": false,
+      "exercise_no": 10,
+      "title": "u186_realLe_self_absTotal",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非负支 `a ≤ a`；负支 `a ≤ 0 ≤ -a`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe a (realAbsTotal a ha)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_self_absTotal。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realLe_self_absTotal (a : Real) (ha : Good a) :\n    realLe a (realAbsTotal a ha) :=\n  sorry",
+      "solution": "theorem u186_realLe_self_absTotal (a : Real) (ha : Good a) :\n    realLe a (realAbsTotal a ha) :=\n  realLe_self_absTotal a ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 112
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 59
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit186-real-total/u186_realLe_neg_self_absTotal",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元186 Good 上的局部全化：把关系写成函数",
+      "unit_index": 186,
+      "kind": "theorem",
+      "name": "u186_realLe_neg_self_absTotal",
+      "anonymous": false,
+      "exercise_no": 11,
+      "title": "u186_realLe_neg_self_absTotal",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非负支 `-a ≤ 0 ≤ a`；负支 `-a ≤ -a`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe (Real.neg a) (realAbsTotal a ha)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLe_neg_self_absTotal。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealMulRel",
+        "import lib.RealSubRel",
+        "import lib.RealTotal",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.Choice"
+      ],
+      "template": "theorem u186_realLe_neg_self_absTotal (a : Real) (ha : Good a) :\n    realLe (Real.neg a) (realAbsTotal a ha) :=\n  sorry",
+      "solution": "theorem u186_realLe_neg_self_absTotal (a : Real) (ha : Good a) :\n    realLe (Real.neg a) (realAbsTotal a ha) :=\n  realLe_neg_self_absTotal a ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit186-real-total.sokonanoda",
+        "line": 119
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit186-real-total-solution.sokonanoda",
+        "line": 63
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realLt_zero_good",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realLt_zero_good",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "prompt": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等\n\nM7 不把「距离」当原语：ε、δ 都是 ℝ，接近性用 `closeR`（双边不等式）。 于是函数极限写成\n\nRealTendsToAt f a L := ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧ ∀ x, Good x → x ≠ a → closeR x a delta → closeR (f x) L eps\n\n（`x ≠ a` 是必需的：导数/连续性的论证要能对「趋于 a 但还不等于 a」的点用 条件；与 ROUTE §9.3 的 p6 探针定义逐字同形。）\n\n与 M5 在有理代表元层定义的 `TendsToAt`（`lib/LimAt`）同形；M7 这边加 `Real` 前缀是因为两个定义在「同时 import 时」会重名（`lib/Demo` 必须同时看见它们）。\n\n本单元读 `lib/RealLimAt` 的开头： · `0 < eps` 逼出 `Good eps`（代表元层的序带 Cauchy 守卫）——这是后面 所有「ε 也是真数」的台阶； · 常函数在 Good 点处趋于自身（δ 取 ε 即可：`closeR c c eps` 由自反律）； · 恒等函数趋于该点（δ 取 ε 即可：目标与假设同一项）。\n\n边界：局部性与唯一性在后续单元；不新增公理，也不碰 kernel/front。\n\n一、`0 < eps` 逼出 Good",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`realLt 0 eps` 展开取第一分量 `realLe 0 eps`；有序的右端是 Good（代表元层的序带 Cauchy 守卫）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt realZero eps → Good eps`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLt_zero_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=\n  sorry",
+      "solution": "theorem u187_realLt_zero_good (eps : Real) (h : realLt realZero eps) : Good eps :=\n  realLt_zero_good eps h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realTendsToAt_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realTendsToAt_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数的极限",
+      "prompt": "二、常函数的极限",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给定 `0 < eps`，δ 取 `eps`；对任意 x，`closeR c c eps` 由 `closeR_refl_of_good`（Good c、Good eps、`0 ≤ eps`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealTendsToAt (fun x => c) a c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :\n    RealTendsToAt (fun (x : Real) => c) a c :=\n  sorry",
+      "solution": "theorem u187_realTendsToAt_const (c a : Real) (hc : Good c) :\n    RealTendsToAt (fun (x : Real) => c) a c :=\n  realTendsToAt_const c a hc",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit187-real-lim-at/u187_realTendsToAt_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+      "unit_index": 187,
+      "kind": "theorem",
+      "name": "u187_realTendsToAt_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、恒等函数的极限",
+      "prompt": "三、恒等函数的极限",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；假设 `closeR x a eps` 与目标 `closeR x a eps` 是同一项。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt (fun x => x) a a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u187_realTendsToAt_id (a : Real) :\n    RealTendsToAt (fun (x : Real) => x) a a :=\n  sorry",
+      "solution": "theorem u187_realTendsToAt_id (a : Real) :\n    RealTendsToAt (fun (x : Real) => x) a a :=\n  realTendsToAt_id a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit187-real-lim-at.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit187-real-lim-at-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realAgreeNear_refl",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realAgreeNear_refl",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "prompt": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」\n\n极限只看**该点附近**的值。把「附近」写成 `RealAgreeNear`：\n\nRealAgreeNear f g a := ∃ delta, 0 < delta ∧ ∀ x, Good x → x ≠ a → closeR x a delta → f x = g x\n\n于是局部性：若 `f` 在 `a` 处趋于 `L`，而 `g` 与 `f` 在 `a` 附近相同， 则 `g` 也在 `a` 处趋于 `L`。\n\n证明的关键是**两个 δ 取小的那个**：两个正数 δ1、δ2 在 Good 点上由序全性 必有一个 ≤ 另一个，取较小的那个就让两条「附近」同时成立（`closeR_mono` 把较小的接近性放大到较大 δ）。\n\n本单元读 `lib/RealLimAt` 的局部性三条： · `realAgreeNear_refl` —— 同一个函数与自己「在附近相同」（δ 取 1）； · `realTendsToAt_congr_value` —— 极限值沿相等改写； · `realTendsToAt_locality` —— 局部性本身。\n\n边界：唯一性与序列判据在后续单元；不新增公理，也不碰 kernel/front。\n\n一、自反：同一函数在附近相同",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证 δ 取 `realOne`（`0 < 1` 由引擎的 `realLt_zero_one`）；同一个函数取值为 `Eq.refl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealAgreeNear f f a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realAgreeNear_refl。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :\n    RealAgreeNear f f a :=\n  sorry",
+      "solution": "theorem u188_realAgreeNear_refl (f : Real → Real) (a : Real) :\n    RealAgreeNear f f a :=\n  realAgreeNear_refl f a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realTendsToAt_congr_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realTendsToAt_congr_value",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、极限值沿相等改写",
+      "prompt": "二、极限值沿相等改写",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `L = M` 代进目标（`Eq.subst` 在极限谓词的值位上）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt f a L → L = M → RealTendsToAt f a M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_congr_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)\n    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=\n  sorry",
+      "solution": "theorem u188_realTendsToAt_congr_value (f : Real → Real) (a L M : Real)\n    (h : RealTendsToAt f a L) (hLM : L = M) : RealTendsToAt f a M :=\n  realTendsToAt_congr_value f a L M h hLM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit188-real-lim-local/u188_realTendsToAt_locality",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+      "unit_index": 188,
+      "kind": "theorem",
+      "name": "u188_realTendsToAt_locality",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、局部性",
+      "prompt": "三、局部性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给定 `0 < eps`，取 f 的 δ1 与「附近相同」的 δ2；两个正数由 `realLe_total_of_good` 必有一个 ≤ 另一个，δ 取较小的；再用 `closeR_mono` 同时满足两条，最后把 `f x` 换成 `g x`（`Eq.subst`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt f a L → RealAgreeNear f g a → RealTendsToAt g a L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_locality。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt"
+      ],
+      "template": "theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :\n    RealTendsToAt g a L :=\n  sorry",
+      "solution": "theorem u188_realTendsToAt_locality (f g : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (hfg : RealAgreeNear f g a) :\n    RealTendsToAt g a L :=\n  realTendsToAt_locality f g a L h hfg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit188-real-lim-local.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit188-real-lim-local-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_near_point",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_near_point",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元189 极限的唯一性：取两次半",
+      "prompt": "单元189 极限的唯一性：取两次半\n\n同一个函数在同一点不可能有两个极限。证明的骨架是「三角不等式 + 把误差压到比差本身还小」：\n\n设 `L < M`，差 `s = M − L > 0`。要矛盾，就取 ε 使 `ε + ε < s`： 由 `s/2` 再取一次半得到 `s2`，并使 `s2 + s2 = s/2`，于是 `s2 + s2 < s`。 对这个 `ε = s2` 取两条极限的 δ（再取小），在公共邻域里取一个**Good 点** `x ≠ a`；三角把 `closeR L M (s2+s2)` 压出来，即 `L ≤ M + s/2 < M + s = L`， 矛盾。\n\n两件前置都在本单元的引擎里： · **a 附近一定有 Good 点**（取 `x = a + δ`；`x ≠ a` 由 `0 < δ` 推）； · **极限值一定是 Good 的**（极限对任意正 ε 给接近性，接近性的加法关系带 Cauchy 守卫 ⇒ 把 `L` 逼成代表元）。\n\n注意 `RealTendsToAt` 的定义带 `x ≠ a`，所以「取 x」这一步必须真的能取到 不等于 a 的点——这就是第一条前置存在的理由。\n\n边界：序列判据在后续单元；不新增公理，也不碰 kernel/front。\n\n一、a 附近有 Good 点",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `x := a + δ`（见证由 `addRel_exists_of_good` 给）；`x ≠ a` 由 `realLt_add_of_pos` 给 `a < x`、再用反证与 `realLt_irrefl`；`closeR x a δ` 的两条合取分别取 `x` 与 `x+δ` 为见证。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → 0 < δ → ∃ x, Good x ∧ x ≠ a ∧ closeR x a δ`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_near_point。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_near_point (a delta : Real) (ha : Good a)\n    (hd : realLt realZero delta) :\n    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=\n  sorry",
+      "solution": "theorem u189_near_point (a delta : Real) (ha : Good a)\n    (hd : realLt realZero delta) :\n    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=\n  realTendsToAt_near_point a delta ha hd",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_good_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_good_value",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、极限值一定是 Good 的",
+      "prompt": "二、极限值一定是 Good 的",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `eps := 1`（`0 < 1` 在引擎里）；由极限取 δ 与逐点性质，再由上一条取近点 `x`，`closeR (f x) L 1` 的加法关系把 `L` 逼成代表元。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealTendsToAt f a L → Good L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_good_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)\n    (h : RealTendsToAt f a L) : Good L :=\n  sorry",
+      "solution": "theorem u189_good_value (f : Real → Real) (a L : Real) (ha : Good a)\n    (h : RealTendsToAt f a L) : Good L :=\n  realTendsToAt_good_value f a L ha h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_le_two_limits",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_le_two_limits",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、两条极限值可比较（唯一性的强形式）",
+      "prompt": "三、两条极限值可比较（唯一性的强形式）",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "反证 `¬ L ≤ M`，序全性给 `M < L`；差 `s := L − M > 0`，取两次半得 `s2` 使 `s2+s2 < s`；对 `ε := s2` 取两条极限的 δ 并取小，在公共邻域取近点 `x`；`closeR_trans` + `closeR_left` 压出 `L ≤ M+s2`，另一方面 `M+s2 < M+s = L`，撞 `realLt_irrefl`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealTendsToAt f a L → RealTendsToAt f a M → realLe L M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_le_of_two_limits。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=\n  sorry",
+      "solution": "theorem u189_le_two_limits (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : realLe L M :=\n  realTendsToAt_le_of_two_limits f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 64
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 31
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit189-real-lim-unique/u189_unique",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元189 极限的唯一性：取两次半",
+      "unit_index": 189,
+      "kind": "theorem",
+      "name": "u189_unique",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "四、唯一性",
+      "prompt": "四、唯一性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个方向各用上一条得 `L ≤ M` 与 `M ≤ L`，`realLe_antisymm` 收口。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`L = M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealHalf",
+        "import lib.RealNegAdd"
+      ],
+      "template": "theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=\n  sorry",
+      "solution": "theorem u189_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) : L = M :=\n  realTendsToAt_unique f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit189-real-lim-unique.sokonanoda",
+        "line": 75
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit189-real-lim-unique-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit190-real-seq/u190_closeR_good_fst",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "unit_index": 190,
+      "kind": "theorem",
+      "name": "u190_closeR_good_fst",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "prompt": "单元190 轻量序列判据：函数极限 ⇒ 序列极限\n\n序列用 `Nat → Real`，收敛仍用 `closeR` 的 ε 语言：\n\nRealSeqTendsTo x L := ∀ eps, 0 < eps → ∃ N, ∀ n ≥ N, closeR (x n) L eps\n\n本单元只做**一个方向**：若 `f` 在 `a` 处有极限 `L`，而序列 `x n` 趋于 `a` （且每项 `x n ≠ a`），则 `f (x n)` 趋于 `L`。证明是把两个 ε-δ 条件接起来： 函数极限给 δ，序列收敛给 N，N 之后每一项都落进 δ-邻域。\n\n另一方向（序列判据 ⇒ ε-δ）要**造测试序列** `a + 1/(n+1)`，那需要 ℝ 的 阿基米德性质——按 ROUTE §9 的排期那是 M7-B1 的内容，不在本单元造，也不 假装能造。\n\n一个小工具先把「接近性的两端都是 Good」立起来：接近性的加法关系带 Cauchy 守卫，所以 `closeR x a δ` 已经把 `x` 逼成 Good——序列元素不需要 额外的 Good 前提（只要 `x n ≠ a`）。\n\n边界：不建子序列、不建 Bolzano–Weierstrass；不新增公理，也不碰 kernel/front。\n\n一、接近性的两端都是 Good",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`closeR a b eps` 的第一条合取给 `realLe a u`，序的右端……不，左端 `a` 由 `realLe_good_fst` 逼成 Good。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`closeR a b eps → Good a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "closeR_good_fst。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealSeq"
+      ],
+      "template": "theorem u190_closeR_good_fst (a b eps : Real) (h : closeR a b eps) : Good a :=\n  sorry",
+      "solution": "theorem u190_closeR_good_fst (a b eps : Real) (h : closeR a b eps) : Good a :=\n  closeR_good_fst a b eps h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit190-real-seq-solution.sokonanoda",
+        "line": 16
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit190-real-seq/u190_closeR_good_snd",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "unit_index": 190,
+      "kind": "theorem",
+      "name": "u190_closeR_good_snd",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u190_closeR_good_snd",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第二条合取给 `realLe b v`，`realLe_good_fst` 逼出 `Good b`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`closeR a b eps → Good b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "closeR_good_snd。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealSeq"
+      ],
+      "template": "theorem u190_closeR_good_snd (a b eps : Real) (h : closeR a b eps) : Good b :=\n  sorry",
+      "solution": "theorem u190_closeR_good_snd (a b eps : Real) (h : closeR a b eps) : Good b :=\n  closeR_good_snd a b eps h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
+        "line": 43
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit190-real-seq-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit190-real-seq/u190_seq_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "unit_index": 190,
+      "kind": "theorem",
+      "name": "u190_seq_const",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、常序列收敛到它自己",
+      "prompt": "二、常序列收敛到它自己",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "N 取 0；每一项的 `closeR c c eps` 由自反律给（需要 Good c、Good eps、`0 ≤ eps`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealSeqTendsTo (fun n => c) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSeqTendsTo_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealSeq"
+      ],
+      "template": "theorem u190_seq_const (c : Real) (hc : Good c) :\n    RealSeqTendsTo (fun (n : Nat) => c) c :=\n  sorry",
+      "solution": "theorem u190_seq_const (c : Real) (hc : Good c) :\n    RealSeqTendsTo (fun (n : Nat) => c) c :=\n  realSeqTendsTo_const c hc",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit190-real-seq-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit190-real-seq/u190_limit_imp_seq",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+      "unit_index": 190,
+      "kind": "theorem",
+      "name": "u190_limit_imp_seq",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、轻量序列判据（函数极限 ⇒ 序列极限）",
+      "prompt": "三、轻量序列判据（函数极限 ⇒ 序列极限）",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "给定 `0 < eps`，函数极限给 δ 与逐点性质；序列收敛在 δ 上给 N；N 之后每项落进 δ-邻域，再套逐点性质（元素 Good 由 `closeR_good_fst` 给）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealTendsToAt f a L → (∀ n, x n ≠ a) → RealSeqTendsTo x a → RealSeqTendsTo (fun n => f (x n)) L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realTendsToAt_imp_seqTendsTo。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealSeq"
+      ],
+      "template": "theorem u190_limit_imp_seq (f : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (x : Nat → Real)\n    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :\n    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=\n  sorry",
+      "solution": "theorem u190_limit_imp_seq (f : Real → Real) (a L : Real)\n    (h : RealTendsToAt f a L) (x : Nat → Real)\n    (hx : ∀ (n : Nat), x n ≠ a) (hlim : RealSeqTendsTo x a) :\n    RealSeqTendsTo (fun (n : Nat) => f (x n)) L :=\n  realTendsToAt_imp_seqTendsTo f a L h x hx hlim",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit190-real-seq.sokonanoda",
+        "line": 64
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit190-real-seq-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_good_value",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_good_value",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "prompt": "单元191 ℝ 上的连续性：定义、常数、恒等与代数\n\n与函数极限同形，但**去掉 `x ≠ a`**、把极限值换成函数值：\n\nRealContinuousAt f a := ∀ eps, 0 < eps → ∃ delta, 0 < delta ∧ ∀ x, Good x → closeR x a delta → closeR (f x) (f a) eps\n\n本单元先证一条把「连续」接回「Good」的推论：在 Good 点连续的函数，函数值 一定是 Good 的（连续对任意正 ε 给接近性，接近性的右端由 Cauchy 守卫逼成 代表元）。然后读四件基本事实：常函数连续、恒等连续、连续函数之和连续 （和用 `lib/RealOps` 的全函数加法 `realAdd`，因为 `f x` 在杂点上没有 保证），以及在 Good 点处的**复合**连续。\n\n和的证明与「取两次半」同款：两条连续性各在 `ε/2` 上取 δ，再取较小的 δ； 复合则直接把两个 ε-δ 条件接起来。\n\n边界：`ContinuousOn` 与导数在后续单元；不新增公理，也不碰 kernel/front。\n\n一、连续点的函数值必 Good",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "取 `eps := 1`；由连续取 δ，再由「a 附近有 Good 点」取近点 `x`；`closeR (f x) (f a) 1` 的右端由 `closeR_good_snd` 逼成 Good。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousAt f a → Good a → Good (f a)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_good_value。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_good_value (f : Real → Real) (a : Real)\n    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=\n  sorry",
+      "solution": "theorem u191_good_value (f : Real → Real) (a : Real)\n    (h : RealContinuousAt f a) (ha : Good a) : Good (f a) :=\n  realContinuousAt_good_value f a h ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 21
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数与恒等函数",
+      "prompt": "二、常函数与恒等函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；`closeR c c eps` 由自反律（Good c、Good eps、`0 ≤ eps`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealContinuousAt (fun x => c) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_const (c a : Real) (hc : Good c) :\n    RealContinuousAt (fun (x : Real) => c) a :=\n  sorry",
+      "solution": "theorem u191_const (c a : Real) (hc : Good c) :\n    RealContinuousAt (fun (x : Real) => c) a :=\n  realContinuousAt_const c a hc",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 52
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u191_id",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "δ 取 eps；假设与目标同一项。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousAt (fun x => x) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_id (a : Real) :\n    RealContinuousAt (fun (x : Real) => x) a :=\n  sorry",
+      "solution": "theorem u191_id (a : Real) :\n    RealContinuousAt (fun (x : Real) => x) a :=\n  realContinuousAt_id a",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 31
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_add",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_add",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、和连续",
+      "prompt": "三、和连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "各在 ε/2 上取 δ（`realHalf` 引擎），取较小的 δ；`closeR_add` 把两条接近性相加，再用 `addRel_unique` 把 `ε/2 + ε/2` 认成 ε。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealContinuousAt f a → RealContinuousAt g a → RealContinuousAt (fun x => realAdd (f x) (g x)) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=\n  sorry",
+      "solution": "theorem u191_add (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f a) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => realAdd (f x) (g x)) a :=\n  realContinuousAt_add f g a ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit191-real-cont/u191_comp",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+      "unit_index": 191,
+      "kind": "theorem",
+      "name": "u191_comp",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "四、复合连续",
+      "prompt": "四、复合连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "ε-δ 两条直接接起来：`g` 在 `a` 连续给 δg，`f` 在 `g a` 连续给 δf；`x` 落在 δg 内后 `g x` 落在 δf 内，套 `f` 的连续性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealContinuousAt f (g a) → RealContinuousAt g a → RealContinuousAt (fun x => f (g x)) a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_comp。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealCloseR",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealOrderTotal",
+        "import lib.RealLt",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSeq",
+        "import lib.RealHalf",
+        "import lib.RealOps",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => f (g x)) a :=\n  sorry",
+      "solution": "theorem u191_comp (f g : Real → Real) (a : Real) (ha : Good a)\n    (hf : RealContinuousAt f (g a)) (hg : RealContinuousAt g a) :\n    RealContinuousAt (fun (x : Real) => f (g x)) a :=\n  realContinuousAt_comp f g a ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit191-real-cont.sokonanoda",
+        "line": 82
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit191-real-cont-solution.sokonanoda",
+        "line": 42
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_const_on",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_const_on",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元192 闭区间上的连续性：ContinuousOn",
+      "prompt": "单元192 闭区间上的连续性：ContinuousOn\n\n一点连续到位后，「在 [a, b] 上连续」就是逐点陈述：\n\nRealContinuousOn f a b := ∀ x, Good x → a ≤ x → x ≤ b → RealContinuousAt f x\n\n区间里的「点」仍要求 Good：杂点上 `realLe` 根本没有内容（`realLe` 的代表元 定义带 Cauchy 守卫），分析只在真数上做。区间端点用弱序 `realLe` 说， 于是闭区间自然包含端点（端点本身也可以不是 Good——那样它不进量化）。\n\n本单元读四件基本事实：常函数与恒等函数在任意闭区间上连续、处处连续 蕴含区间上连续、以及从「区间上连续」读回内部点的连续。\n\n边界：区间上的最值/介值要 LUB（M7-B）；导数在后续单元。不新增公理，也不碰 kernel/front。\n\n一、常函数与恒等函数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点用点的常函数连续（Good c 前提照抄）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealContinuousOn (fun x => c) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_const_on (c a b : Real) (hc : Good c) :\n    RealContinuousOn (fun (x : Real) => c) a b :=\n  sorry",
+      "solution": "theorem u192_const_on (c a b : Real) (hc : Good c) :\n    RealContinuousOn (fun (x : Real) => c) a b :=\n  realContinuousOn_const c hc a b",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 32
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_id_on",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_id_on",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u192_id_on",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "逐点用恒等函数连续。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousOn (fun x => x) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_id_on (a b : Real) :\n    RealContinuousOn (fun (x : Real) => x) a b :=\n  sorry",
+      "solution": "theorem u192_id_on (a b : Real) :\n    RealContinuousOn (fun (x : Real) => x) a b :=\n  realContinuousOn_id a b",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_of_pointwise",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_of_pointwise",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "二、处处连续 ⇒ 区间上连续",
+      "prompt": "二、处处连续 ⇒ 区间上连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 `∀ x, RealContinuousAt f x` 在区间里的 `x` 上直接取用。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(∀ x, RealContinuousAt f x) → RealContinuousOn f a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_of_pointwise。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_of_pointwise (f : Real → Real) (a b : Real)\n    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=\n  sorry",
+      "solution": "theorem u192_of_pointwise (f : Real → Real) (a b : Real)\n    (h : ∀ (x : Real), RealContinuousAt f x) : RealContinuousOn f a b :=\n  realContinuousOn_of_pointwise f a b h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 25
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit192-real-cont-on/u192_at",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元192 闭区间上的连续性：ContinuousOn",
+      "unit_index": 192,
+      "kind": "theorem",
+      "name": "u192_at",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "三、读回内部点",
+      "prompt": "三、读回内部点",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "定义展开，把区间的三条前提喂进去。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousOn f a b → Good x → a ≤ x → x ≤ b → RealContinuousAt f x`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousOn_at。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealCont"
+      ],
+      "template": "theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)\n    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :\n    RealContinuousAt f x :=\n  sorry",
+      "solution": "theorem u192_at (f : Real → Real) (a b x : Real) (h : RealContinuousOn f a b)\n    (hx : Good x) (hax : realLe a x) (hxb : realLe x b) :\n    RealContinuousAt f x :=\n  realContinuousOn_at f a b x h hx hax hxb",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit192-real-cont-on.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit192-real-cont-on-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_isSlope_at",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_isSlope_at",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "prompt": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt\n\nM5 在有理代表元层把「导数」写成斜率函数的极限；M7 把它抬到 ℝ 层，形状不变：\n\nRealIsSlope f a q := ∀ x, Good x → x ≠ a → q x · (x − a) = f x − f a\n\nRealHasDerivAt f a L := ∃ q, RealIsSlope f a q ∧ RealTendsToAt q a L\n\n乘积与减法都用**关系**或 `lib/RealOps` 的全函数写：`x − a` 用全函数 `realSub`（Good 点上与 `subRel` 一致），乘法则用 `mulRel` 三元关系。 不引入除法：斜率函数 `q` 只是「满足乘积等式的函数」，存在性由 `RealHasDerivAt` 的 ∃ 提供。\n\n本单元读三件最基础的事：乘积等式在 Good 点上的展开、常函数的导数为零、 恒等函数的导数为一。\n\n边界：导数的唯一性与代数是后续单元；不新增公理，也不碰 kernel/front。\n\n一、斜率函数的乘积等式",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`RealIsSlope` 是一个 ∀ 命题，直接把它作用到 `x`、Good 与 `x ≠ a` 上。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsSlope f a q → Good x → x ≠ a → mulRel (q x) (realSub x a) (realSub (f x) (f a))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "定义展开（直接应用）。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  sorry",
+      "solution": "theorem u193_isSlope_at (f : Real → Real) (a : Real) (q : Real → Real)\n    (h : RealIsSlope f a q) (x : Real) (hx : Good x) (hne : x ≠ a) :\n    mulRel (q x) (realSub x a) (realSub (f x) (f a)) :=\n  realIsSlope_at f a q h x hx hne",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 38
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 18
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_const",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_const",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、常函数的导数",
+      "prompt": "二、常函数的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证斜率函数取常零（`fun _ => realZero`），乘积等式两边都是零；极限是常函数的极限。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → Good a → RealHasDerivAt (fun x => c) a realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_const。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => c) a realZero :=\n  sorry",
+      "solution": "theorem u193_const (c a : Real) (hc : Good c) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => c) a realZero :=\n  realHasDerivAt_const c a hc ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit193-real-deriv/u193_id",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+      "unit_index": 193,
+      "kind": "theorem",
+      "name": "u193_id",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、恒等函数的导数",
+      "prompt": "三、恒等函数的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证斜率函数取常一（`fun _ => realOne`），乘积等式是 `1·(x−a) = x−a`；极限是常函数的极限。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt (fun x => x) a realOne`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_id。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u193_id (a : Real) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => x) a realOne :=\n  sorry",
+      "solution": "theorem u193_id (a : Real) (ha : Good a) :\n    RealHasDerivAt (fun (x : Real) => x) a realOne :=\n  realHasDerivAt_id a ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit193-real-deriv.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit193-real-deriv-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique/u194_slope_agree",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元194 导数的唯一性：约掉非零因子",
+      "unit_index": 194,
+      "kind": "theorem",
+      "name": "u194_slope_agree",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元194 导数的唯一性：约掉非零因子",
+      "prompt": "单元194 导数的唯一性：约掉非零因子\n\n同一个函数在同一点的导数唯一。证明的关键不在极限，而在**斜率函数在 a 附近一致**：两条斜率函数都满足乘积等式\n\nq₁(x)·(x − a) = f(x) − f(a) = q₂(x)·(x − a)，\n\n只要 `x ≠ a`（即 `x − a ≠ 0`），就能把 `x − a` 约掉，得到 `q₁(x) = q₂(x)`。 「约掉非零因子」在 ℝ 层要用符号表：两个非零数的积非零（`lib/RealSign`）。 得到「在 a 附近一致」之后，极限的唯一性（单元189）把两个导数值收成同一个。\n\n这个形状与 M5 在有理代表元层的单元144 同构：先证斜率函数一致，再交给 极限唯一性。\n\n边界：导数的和/积与 Fermat 在后续单元；不新增公理，也不碰 kernel/front。\n\n一、两条斜率函数在 a 附近一致",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "见证 δ 取 1；对 Good 的 `x ≠ a`，由两条乘积等式与「`x − a ≠ 0` 可约掉」得 `q₁ x = q₂ x`（约去非零因子要用符号表：两非零数之积非零）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsSlope f a q₁ → RealIsSlope f a q₂ → Good a → RealAgreeNear q₁ q₂ a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsSlope_agreeNear。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealSign",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u194_slope_agree (f : Real → Real) (a : Real)\n    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')\n    (ha : Good a) : RealAgreeNear q q' a :=\n  sorry",
+      "solution": "theorem u194_slope_agree (f : Real → Real) (a : Real)\n    (q q' : Real → Real) (hq : RealIsSlope f a q) (hq' : RealIsSlope f a q')\n    (ha : Good a) : RealAgreeNear q q' a :=\n  realIsSlope_agreeNear f a q q' hq hq' ha",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit194-real-deriv-unique-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit194-real-deriv-unique/u194_unique",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元194 导数的唯一性：约掉非零因子",
+      "unit_index": 194,
+      "kind": "theorem",
+      "name": "u194_unique",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、导数值唯一",
+      "prompt": "二、导数值唯一",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两条导数的斜率函数在 a 附近一致（上一条），用极限的局部性把其中一个极限搬到另一个函数上，再用极限唯一性。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt f a M → L = M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealSign",
+        "import lib.RealLimAt",
+        "import lib.RealLimBasic",
+        "import lib.RealSlope"
+      ],
+      "template": "theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=\n  sorry",
+      "solution": "theorem u194_unique (f : Real → Real) (a L M : Real) (ha : Good a)\n    (hL : RealHasDerivAt f a L) (hM : RealHasDerivAt f a M) : L = M :=\n  realHasDerivAt_unique f a L M ha hL hM",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit194-real-deriv-unique.sokonanoda",
+        "line": 49
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit194-real-deriv-unique-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_shift",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_shift",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元195 导数代数（一）：平移、取负、常数倍",
+      "prompt": "单元195 导数代数（一）：平移、取负、常数倍\n\n有了极限的代数（单元191/192 的引擎 `RealLimAlg`：和/取负/常数倍/积）与 斜率函数，导数代数的证明就是**斜率函数的重组**：\n\n· 垂直平移不改变斜率：`(f + c)(x) − (f + c)(a) = f(x) − f(a)`， 同一条斜率函数直接复用； · 取负把斜率函数也取负：`(−f)′ = −f′`； · 常数倍把斜率函数乘常数：`(c·f)′ = c·f′`（乘法结合律 `RealMulAssoc`）。\n\n本单元读这三条（每条都是「构造新斜率函数 + 两个分量」的形状）。\n\n边界：和与积法则、可导⇒连续在单元196；Fermat 在单元197。 不新增公理，也不碰 kernel/front。\n\n一、垂直平移",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数不变（平移前后差相同），极限照旧。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good c → RealHasDerivAt f a L → RealHasDerivAt (fun x => f x + c) a L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_shift。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=\n  sorry",
+      "solution": "theorem u195_shift (f : Real → Real) (a L c : Real) (ha : Good a) (hc : Good c)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) c) a L :=\n  realHasDerivAt_shift f a L c ha hc hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_neg",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_neg",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、取负",
+      "prompt": "二、取负",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取负，极限取负（`realTendsToAt_neg`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => -f x) a (-L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_neg。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=\n  sorry",
+      "solution": "theorem u195_neg (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) a (Real.neg L) :=\n  realHasDerivAt_neg f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit195-real-deriv-alg/u195_const_mul",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元195 导数代数（一）：平移、取负、常数倍",
+      "unit_index": 195,
+      "kind": "theorem",
+      "name": "u195_const_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、常数倍",
+      "prompt": "三、常数倍",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数乘常数 `c`（乘法结合律把 `c·q·(x−a)` 收成 `c·(q·(x−a))`），极限乘常数。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → Good a → RealHasDerivAt f a L → RealHasDerivAt (fun x => c·f x) a (c·L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_const_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)\n    (ha : Good a) (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=\n  sorry",
+      "solution": "theorem u195_const_mul (c : Real) (hc : Good c) (f : Real → Real) (a L : Real)\n    (ha : Good a) (hf : RealHasDerivAt f a L) :\n    RealHasDerivAt (fun (x : Real) => realMul c (f x)) a (realMul c L) :=\n  realHasDerivAt_const_mul c hc f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit195-real-deriv-alg.sokonanoda",
+        "line": 60
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit195-real-deriv-alg-solution.sokonanoda",
+        "line": 32
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_deriv_continuous",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_deriv_continuous",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "prompt": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」\n\n和与积的导数是最经典的两条：\n\n(f + g)′ = f′ + g′， (f·g)′ = f′·g + f·g′。\n\n积法则的斜率函数要**聪明地取**：`q(x) = q₁(x)·g(x) + f(a)·q₂(x)` （把 `f(a)` 而不是 `f(x)` 放进第二项——这样乘积等式的两边都能对上 `(f x − f a)g x + f a(g x − g a) = f x g x − f a g a`）。积的极限用 `lib/RealLimAlg` 的积法则，其中 `g` 在 `a` 处的极限用「可导 ⇒ 连续」。\n\n「可导 ⇒ 连续」也用乘积等式：`f(x) − f(a) = q(x)·(x − a)`，两边都趋于 `L·0 = 0`，再把 `f(a)` 加回来。\n\n本单元读三条。边界：Fermat 在单元197；不新增公理，也不碰 kernel/front。\n\n一、可导 ⇒ 连续",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "乘积等式 `f x − f a = q(x)·(x−a)`；`q(x) → L`、`x−a → 0`，积的极限是 `L·0 = 0`，于是 `f x − f a → 0`，再把 `f a` 加回去（用极限的平移/局部一致）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealContinuousAt f a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realContinuousAt_of_hasDerivAt。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=\n  sorry",
+      "solution": "theorem u196_deriv_continuous (f : Real → Real) (a L : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) : RealContinuousAt f a :=\n  realContinuousAt_of_hasDerivAt f a L ha hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_add",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_add",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、和的导数",
+      "prompt": "二、和的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取 `q₁ + q₂`，分配律展开，再用极限的和法则。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x + g x) a (L + M)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_add。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=\n  sorry",
+      "solution": "theorem u196_add (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realAdd (f x) (g x)) a (realAdd L M) :=\n  realHasDerivAt_add f g a L M ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 50
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit196-real-deriv-sum-prod/u196_mul",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+      "unit_index": 196,
+      "kind": "theorem",
+      "name": "u196_mul",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、积的导数",
+      "prompt": "三、积的导数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取 `q₁·g + f(a)·q₂`；乘积等式两边整理成 `f x g x − f a g a`；极限用积法则与常数倍（`g(a)` 的极限由「可导⇒连续」给）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → RealHasDerivAt f a L → RealHasDerivAt g a M → RealHasDerivAt (fun x => f x·g x) a (L·g a + f a·M)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_mul。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealLimAlg",
+        "import lib.RealMulAssoc",
+        "import lib.RealDerivAlg"
+      ],
+      "template": "theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a\n      (realAdd (realMul L (g a)) (realMul (f a) M)) :=\n  sorry",
+      "solution": "theorem u196_mul (f g : Real → Real) (a L M : Real) (ha : Good a)\n    (hf : RealHasDerivAt f a L) (hg : RealHasDerivAt g a M) :\n    RealHasDerivAt (fun (x : Real) => realMul (f x) (g x)) a\n      (realAdd (realMul L (g a)) (realMul (f a) M)) :=\n  realHasDerivAt_mul f g a L M ha hf hg",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit196-real-deriv-sum-prod-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_max",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_max",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元197 费马定理：局部极值点处导数为零",
+      "prompt": "单元197 费马定理：局部极值点处导数为零\n\n曲线在局部极大点处不可能有一个非零的斜率（否则往「上坡」那一侧走一点， 函数值就超过极大值）。把这句话写成 ε-δ：\n\nRealIsLocalMax f c := Good c ∧ ∃ δ > 0, ∀ x, Good x → closeR x c δ → f x ≤ f c\n\n证明的骨架是**左右两侧的斜率符号**： · 右侧 `x = c + t`（`t > 0`）：`q(x)·t = f x − f c ≤ 0` 且 `t > 0` ⇒ `q(x) ≤ 0`； · 左侧 `x = c + (−t)`（`t > 0`）：`q(x)·(−t) = f x − f c ≤ 0` 且 `−t < 0` ⇒ `q(x) ≥ 0`。 再让 `x → c`：`q(x) → L`。右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，于是 `L = 0`。\n\n把「`∀ eps > 0` 的估计收成一个不等号」需要极限保号（本单元的引擎里： 反证 + 取两次半）。局部极小的情形把曲线整体取负化归到极大。\n\n边界：Rolle / 中值定理在 M7-B3（要 LUB 与 EVT）。不新增公理，也不碰 kernel/front。\n\n一、局部极大的费马定理",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "左右两侧的斜率符号（右侧 `q(x)·t ≤ 0`、`t>0` ⇒ `q(x) ≤ 0`；左侧 `q(x)·(−t) ≤ 0`、`−t<0` ⇒ `q(x) ≥ 0`），再用 `q(x) → L` 的极限保号：右侧给 `L ≤ 0`、左侧给 `0 ≤ L`，反对称收 `L = 0`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealHasDerivAt f c L → RealIsLocalMax f c → L = realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realFermat_max。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_max (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=\n  sorry",
+      "solution": "theorem u197_max (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmax : RealIsLocalMax f c) : L = realZero :=\n  realFermat_max f c L hf hmax",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 40
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_min",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_min",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "二、局部极小的费马定理",
+      "prompt": "二、局部极小的费马定理",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把曲线整体取负化归到极大（`RealIsLocalMin f c → RealIsLocalMax (−f) c`，导数取负），再用上一条。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealHasDerivAt f c L → RealIsLocalMin f c → L = realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realFermat_min。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_min (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=\n  sorry",
+      "solution": "theorem u197_min (f : Real → Real) (c L : Real)\n    (hf : RealHasDerivAt f c L) (hmin : RealIsLocalMin f c) : L = realZero :=\n  realFermat_min f c L hf hmin",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_min_as_max_neg",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_min_as_max_neg",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "三、化归用的两条读数",
+      "prompt": "三、化归用的两条读数",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`f c ≤ f x` 两边取负（`realLe_neg`）翻成 `−f x ≤ −f c`，邻域与半径原样搬。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIsLocalMin f c → RealIsLocalMax (fun x => −f x) c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsLocalMax_neg_of_localMin。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_min_as_max_neg (f : Real → Real) (c : Real)\n    (h : RealIsLocalMin f c) :\n    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=\n  sorry",
+      "solution": "theorem u197_min_as_max_neg (f : Real → Real) (c : Real)\n    (h : RealIsLocalMin f c) :\n    RealIsLocalMax (fun (x : Real) => Real.neg (f x)) c :=\n  realIsLocalMax_neg_of_localMin f c h",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.2/unit197-real-fermat/u197_deriv_neg_image",
+      "course": "analysis",
+      "chapter": "IV.2",
+      "chapter_title": "M7-A2 实数层的接近性与极限",
+      "unit": "单元197 费马定理：局部极值点处导数为零",
+      "unit_index": 197,
+      "kind": "theorem",
+      "name": "u197_deriv_neg_image",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u197_deriv_neg_image",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "斜率函数取负，再用极限的取负法则（`realTendsToAt_neg`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good c → RealHasDerivAt f c L → RealHasDerivAt (fun x => −f x) c (−L)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasDerivAt_neg_image。"
+        }
+      ],
+      "imports": [
+        "import lib.Cauchy",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealLt",
+        "import lib.RealCloseR",
+        "import lib.RealOps",
+        "import lib.RealMulRel",
+        "import lib.RealLimAt",
+        "import lib.RealSlope",
+        "import lib.RealFermat"
+      ],
+      "template": "theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)\n    (hf : RealHasDerivAt f c L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=\n  sorry",
+      "solution": "theorem u197_deriv_neg_image (f : Real → Real) (c L : Real) (hc : Good c)\n    (hf : RealHasDerivAt f c L) :\n    RealHasDerivAt (fun (x : Real) => Real.neg (f x)) c (Real.neg L) :=\n  realHasDerivAt_neg_image f c L hc hf",
+      "source": {
+        "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
+        "line": 70
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
+        "line": 35
       }
     }
   ]

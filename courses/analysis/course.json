@@ -1340,6 +1340,166 @@
           ]
         }
       ]
+    },
+    {
+      "id": "IV",
+      "title": "卷 IV 实数层微积分",
+      "chapters": [
+        {
+          "id": "IV.1",
+          "title": "M7-A 实数层基础：乘法、减法与严格序",
+          "prereqs": [
+            "III.9"
+          ],
+          "tags": [
+            "real-layer",
+            "real-mul",
+            "good"
+          ],
+          "quota": {
+            "exercises": 37
+          },
+          "units": [
+            {
+              "file": "units/IV.1/unit178-good.sokonanoda",
+              "title": "单元178 实数层的分析域：Good 与商里的杂点",
+              "title_en": "Unit 178 — The Analysis Domain: Good Reals and the Junk Points of the Quotient",
+              "unit": 178
+            },
+            {
+              "file": "units/IV.1/unit179-collect-engine.sokonanoda",
+              "title": "单元179 M7 的开场读物：取负的下降与 Cauchy 有界性",
+              "title_en": "Unit 179 — Opening Readings for M7: Negation Descent and Cauchy Boundedness",
+              "unit": 179
+            },
+            {
+              "file": "units/IV.1/unit180-real-mul.sokonanoda",
+              "title": "单元180 实数乘法：逐点乘、Cauchy 封闭与估计引擎",
+              "title_en": "Unit 180 — Real Multiplication: Pointwise Products, Cauchy Closure, and the Estimate Engine",
+              "unit": 180
+            },
+            {
+              "file": "units/IV.1/unit181-real-mul-rel.sokonanoda",
+              "title": "单元181 实数乘法关系 mulRel：二元运算只能写成关系",
+              "title_en": "Unit 181 — The Multiplication Relation mulRel: Binary Operations as Relations",
+              "unit": 181
+            },
+            {
+              "file": "units/IV.1/unit182-sub-rel.sokonanoda",
+              "title": "单元182 实数减法关系：把「减 b」写成「加 b 的取负」",
+              "title_en": "Unit 182 — The Subtraction Relation: Subtraction as Adding a Negation",
+              "unit": 182
+            },
+            {
+              "file": "units/IV.1/unit183-real-lt.sokonanoda",
+              "title": "单元183 实数的严格序：把「≤ 且不反向」立成 <",
+              "title_en": "Unit 183 — Strict Order on Reals: \"≤ and Not the Reverse\" as <",
+              "unit": 183
+            },
+            {
+              "file": "units/IV.1/unit184-good-closure.sokonanoda",
+              "title": "单元184 Good 的封闭律：乘法与减法的输出",
+              "title_en": "Unit 184 — Closure Laws for Good: Outputs of Multiplication and Subtraction",
+              "unit": 184
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "M7-A2 实数层的接近性与极限",
+          "prereqs": [
+            "IV.1"
+          ],
+          "tags": [
+            "real-layer",
+            "close-r",
+            "tends-to"
+          ],
+          "quota": {
+            "exercises": 54
+          },
+          "units": [
+            {
+              "file": "units/IV.2/unit185-closeR.sokonanoda",
+              "title": "单元185 实数层的接近性 closeR：对称、单调与自反",
+              "title_en": "Unit 185 — Epsilon-Closeness closeR on ℝ: Symmetry, Monotonicity, Reflexivity",
+              "unit": 185
+            },
+            {
+              "file": "units/IV.2/unit186-real-total.sokonanoda",
+              "title": "单元186 Good 上的局部全化：把关系写成函数",
+              "title_en": "Unit 186 — Local Totalization on the Good Reals: Turning Relations into Functions",
+              "unit": 186
+            },
+            {
+              "file": "units/IV.2/unit187-real-lim-at.sokonanoda",
+              "title": "单元187 ℝ 上的函数极限：RealTendsToAt 的定义、常数与恒等",
+              "title_en": "Unit 187 — Function Limits on ℝ: RealTendsToAt, Constants, and the Identity",
+              "unit": 187
+            },
+            {
+              "file": "units/IV.2/unit188-real-lim-local.sokonanoda",
+              "title": "单元188 极限的局部性：RealAgreeNear 与「换函数不换极限」",
+              "title_en": "Unit 188 — Locality of Limits: RealAgreeNear and Swapping Functions",
+              "unit": 188
+            },
+            {
+              "file": "units/IV.2/unit189-real-lim-unique.sokonanoda",
+              "title": "单元189 极限的唯一性：取两次半",
+              "title_en": "Unit 189 — Uniqueness of Limits: Halving Twice",
+              "unit": 189
+            },
+            {
+              "file": "units/IV.2/unit190-real-seq.sokonanoda",
+              "title": "单元190 轻量序列判据：函数极限 ⇒ 序列极限",
+              "title_en": "Unit 190 — A Lightweight Sequence Criterion: Function Limits Imply Sequence Limits",
+              "unit": 190
+            },
+            {
+              "file": "units/IV.2/unit191-real-cont.sokonanoda",
+              "title": "单元191 ℝ 上的连续性：定义、常数、恒等与代数",
+              "title_en": "Unit 191 — Continuity on ℝ: Definition, Constants, Identity, and Algebra",
+              "unit": 191
+            },
+            {
+              "file": "units/IV.2/unit192-real-cont-on.sokonanoda",
+              "title": "单元192 闭区间上的连续性：ContinuousOn",
+              "title_en": "Unit 192 — Continuity on a Closed Interval: ContinuousOn",
+              "unit": 192
+            },
+            {
+              "file": "units/IV.2/unit193-real-deriv.sokonanoda",
+              "title": "单元193 实数层的导数：RealIsSlope 与 RealHasDerivAt",
+              "title_en": "Unit 193 — Derivatives on ℝ: RealIsSlope and RealHasDerivAt",
+              "unit": 193
+            },
+            {
+              "file": "units/IV.2/unit194-real-deriv-unique.sokonanoda",
+              "title": "单元194 导数的唯一性：约掉非零因子",
+              "title_en": "Unit 194 — Uniqueness of the Derivative: Cancelling a Nonzero Factor",
+              "unit": 194
+            },
+            {
+              "file": "units/IV.2/unit195-real-deriv-alg.sokonanoda",
+              "title": "单元195 导数代数（一）：平移、取负、常数倍",
+              "title_en": "Unit 195 — Derivative Algebra I: Shifts, Negation, and Scalar Multiples",
+              "unit": 195
+            },
+            {
+              "file": "units/IV.2/unit196-real-deriv-sum-prod.sokonanoda",
+              "title": "单元196 导数代数（二）：和、积与「可导 ⇒ 连续」",
+              "title_en": "Unit 196 — Derivative Algebra II: Sums, Products, and Differentiability Implies Continuity",
+              "unit": 196
+            },
+            {
+              "file": "units/IV.2/unit197-real-fermat.sokonanoda",
+              "title": "单元197 费马定理：局部极值点处导数为零",
+              "title_en": "Unit 197 — Fermat's Theorem: Zero Derivative at Local Extrema",
+              "unit": 197
+            }
+          ]
+        }
+      ]
     }
   ]
 }

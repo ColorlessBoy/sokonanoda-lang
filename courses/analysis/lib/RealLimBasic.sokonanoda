@@ -1,0 +1,303 @@
+-- 课程库：极限的基本性质 RealLimBasic（M7-A2）
+--
+-- M7-A2 的函数极限 `RealTendsToAt`（`lib/RealLimAt`）是 ε-δ 定义：ε、δ 都是
+-- `Real`，接近性是双边不等式 `closeR`（`lib/RealCloseR`）。本模块收口它的三条
+-- 基本性质（也是后续四则运算 / 复合 / 序列判据的公共底座）：
+--
+--   · `realTendsToAt_near_point` —— `a` 的每个正邻域里都有**异于 a 的 Good 点**。
+--     极限的 ε-δ 量词要求「对邻域里的每个 Good 点」，所以先把探针造出来；
+--   · `realTendsToAt_good_value` —— 极限值 `L` 是 Good 的。`closeR` 只在真数上
+--     有内容（两个分量都是带 Cauchy 守卫的 `realLe` / `addRel`），`L` 不可能
+--     落在分析域外；
+--   · `realTendsToAt_unique` —— 极限唯一。
+--
+-- **唯一性的思路（取两次半）**：两个候选极限 `L`、`M` 若要不同，差 `s = L − M`
+-- 就是正的（`subRel_exists_of_good` 给 `L + (−M) = s`）。ε-δ 定义只承诺「ε
+-- 任意小的接近性」，没有三角不等式原语：于是把 `s` **连取两次半**，
+-- `s1 = s/2`、`s2 = s1/2 = s/4`，两条极限都在 `ε := s2` 处取 δ，再取两条 δ
+-- 的较小者，用 `realTendsToAt_near_point` 拿到同一个探针 `x`，
+-- `closeR_trans` 把 `L` 与 `M` 接到 `s1` 内：
+--
+--     L ≈ x（s2）且 x ≈ M（s2）⇒ L ≈ M（s2 + s2 = s1）
+--
+-- 而 `s1` 严格小于 `s`（`s1 + s1 = s` 且 `0 < s1`，`realLt_add_of_pos` 给
+-- `s1 < s`），于是
+--
+--     L ≤ M + s1 < M + s = L
+--
+-- 第一条来自 `closeR L M s1` 的左合取，第二条是 `realLt_add_of_pos` 在
+-- `addRel (M + s1) s1 L` 上的特化。两刀各自有用：第一刀 `s1 = s/2` 使
+-- `s1 + s1 = s`，于是 `s1` **严格**落在 `s` 内部（`realLt_add_of_pos` 给
+-- `s1 < s`）；第二刀 `s2 = s1/2` 使两条接近性相加只到 `s1`（而不是 `s`），
+-- 正好用上第一条的严格余量。最后把 `L ≤ M + s1` 与 `M + s1 < L` 交给
+-- `realLe_antisymm` 得到 `L = M + s1`，再代回严格序撞 `realLt_irrefl`。
+--
+-- **边界**：不新增公理、不碰 kernel/front，0 `sorry`；不引入除法（`ℝ` 上没有
+-- 除法原语，`1/2` 是常数实数 `realHalf`）；极限的序列判据、四则运算与复合的
+-- 相容性留后续批次。
+
+import lib.RealLimAt
+import lib.RealCloseR
+import lib.RealNegAdd
+import lib.RealHalf
+import lib.RealTotal
+import lib.RealSubRel
+import lib.RealAddRel
+import lib.RealAddAssoc
+import lib.RealAddLaws
+import lib.RealLeAdd
+import lib.RealOrderTotal
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealGoodBasic
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.1 记号：把「s 的一半」收成顶层 def
+-- ─────────────────────────────────────────────────────────────
+
+-- 内核不给局部 `let` 做定义性展开，所以「`s` 的一半」不写成 `let`，而是一条
+-- 顶层 `def`（`def` 在定义性相等里会展开，定理不会）。证明里每次要用到
+-- 「`s/2`」这个实数时，直接写 `realHalfOf s h`。
+def realHalfOf (s : Real) (h : realLt realZero s) : Real :=
+  realMulTotal s realHalf (realLt_zero_good s h) realHalf_good
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.2 a 的邻域里有异于 a 的 Good 点
+-- ─────────────────────────────────────────────────────────────
+
+-- 见证不用「猜」：直接取加法关系的输出。`addRel_exists_of_good a δ ha hδ`
+-- 给 `x` 使 `a + δ = x`。
+--   · `Good x`：`good_add`（`a`、`δ` 都 Good，输出与它们同域）；
+--   · `x ≠ a`：若 `x = a`，则 `realLt_add_of_pos` 给 `a < x`，沿 `x = a` 搬到
+--     `a < a`，撞 `realLt_irrefl`；
+--   · `closeR x a δ`：第一条合取取 `u := x`（`a + δ = x` 正是 `addRel a δ x`，
+--     `x ≤ x` 由 Good 自反）；第二条取 `v` 为 `x + δ = v` 的见证，`a ≤ v` 由
+--     `a < x < v` 两条严格序传递（`realLt_trans` + `realLt_le`）。
+theorem realTendsToAt_near_point (a delta : Real) (ha : Good a)
+    (hd : realLt realZero delta) :
+    ∃ (x : Real), Good x ∧ x ≠ a ∧ closeR x a delta :=
+  Exists.elim
+    (addRel_exists_of_good a delta ha (realLt_zero_good delta hd))
+    (fun (x : Real) (hadd : addRel a delta x) =>
+      Exists.intro x
+        (And.intro
+          (good_add a delta x ha (realLt_zero_good delta hd) hadd)
+          (And.intro
+            (fun (heq : x = a) =>
+              realLt_irrefl a
+                (realLt_congr_snd a x a heq
+                  (realLt_add_of_pos a delta x hd hadd)))
+            (And.intro
+              (Exists.intro x
+                (And.intro hadd
+                  (realLe_refl_of_good x
+                    (good_add a delta x ha (realLt_zero_good delta hd) hadd))))
+              (Exists.elim
+                (addRel_exists_of_good x delta
+                  (good_add a delta x ha (realLt_zero_good delta hd) hadd)
+                  (realLt_zero_good delta hd))
+                (fun (v : Real) (hxd : addRel x delta v) =>
+                  Exists.intro v
+                    (And.intro hxd
+                      (realLt_le a v
+                        (realLt_trans a x v
+                          (realLt_add_of_pos a delta x hd hadd)
+                          (realLt_add_of_pos x delta v hd hxd))))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.3 极限值是 Good 的
+-- ─────────────────────────────────────────────────────────────
+
+-- `ε := 1`（`0 < 1` 是 `realLt_zero_one`）。极限给 `δ > 0`，近点引理给探针 `x`，
+-- 逐点条件给 `closeR (f x) L 1`；它的左合取是 `L + 1 = u` 且 `f x ≤ u`，
+-- 于是 `addRel_good_fst` 读出 `Good L`。
+theorem realTendsToAt_good_value (f : Real → Real) (a L : Real)
+    (ha : Good a) (h : RealTendsToAt f a L) : Good L :=
+  Exists.elim
+    (h realOne realLt_zero_one)
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+            closeR (f x) L realOne) =>
+      Exists.elim
+        (realTendsToAt_near_point a delta ha (And.left hd))
+        (fun (x : Real) (hx : Good x ∧ x ≠ a ∧ closeR x a delta) =>
+          Exists.elim
+            (closeR_left (f x) L realOne
+              ((And.right hd) x (And.left hx) (And.left (And.right hx))
+                (And.right (And.right hx))))
+            (fun (u : Real) (hu : addRel L realOne u ∧ realLe (f x) u) =>
+              addRel_good_fst L realOne u (And.left hu))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.4 唯一性的算术：M + s1 严格小于 M + s
+-- ─────────────────────────────────────────────────────────────
+
+-- 由 `M + s1 = w`、`M + s = L`、`s1 + s1 = s`、`0 < s1` 得 `w < L`。
+-- 取 `t` 使 `w + s1 = t`；`addRel_assoc` 在 `M + s1 = w` 与 `w + s1 = t` 上给
+-- `z` 使 `s1 + s1 = z` 且 `M + z = t`；`s1 + s1` 的输出唯一，故 `z = s`，
+-- 于是 `M + s = t`；再与 `M + s = L` 的输出唯一性得 `t = L`。两条等式一换，
+-- 就是 `addRel (w + s1) L` 的见证，`realLt_add_of_pos` 收成 `w < L`。
+theorem realLt_add_of_half (M s s1 w L : Real)
+    (h1add : addRel s1 s1 s) (h1pos : realLt realZero s1)
+    (haddM : addRel M s L) (haddw : addRel M s1 w) : realLt w L :=
+  Exists.elim
+    (addRel_exists_of_good w s1
+      (addRel_good_out M s1 w haddw)
+      (realLt_zero_good s1 h1pos))
+    (fun (t : Real) (ht : addRel w s1 t) =>
+      Exists.elim
+        (addRel_assoc M s1 s1 w t haddw ht)
+        (fun (z : Real) (hz : addRel s1 s1 z ∧ addRel M z t) =>
+          realLt_add_of_pos w s1 L h1pos
+            (@Eq.subst.{1} Real (fun (q : Real) => addRel w s1 q) t L
+              (addRel_unique M s t L
+                (@Eq.subst.{1} Real (fun (q : Real) => addRel M q t) z s
+                  (addRel_unique s1 s1 z s (And.left hz) h1add)
+                  (And.right hz))
+                haddM)
+              ht)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.5 唯一性的三角：L ≈ M（s1）与 L < M 的冲突
+-- ─────────────────────────────────────────────────────────────
+
+-- `L ≈ x`、`x ≈ M` 各在 `s2` 内，`closeR_trans` 拼成 `L ≈ M`，其 ε 是
+-- `s2 + s2 = s1`。左合取给 `w`：`M + s1 = w` 且 `L ≤ w`。
+-- `w < L` 是上一条的特化；与 `L ≤ w` 反对称得 `L = w`，代回 `w < L` 得
+-- `w < w`，撞 `realLt_irrefl`。
+theorem realLt_of_close_half (L M s s1 s2 u : Real)
+    (h1add : addRel s1 s1 s) (h1pos : realLt realZero s1)
+    (h2add : addRel s2 s2 s1) (haddM : addRel M s L)
+    (hcloseL : closeR u L s2) (hcloseM : closeR u M s2) : False :=
+  Exists.elim
+    (closeR_left L M s1
+      (closeR_trans L u M s2 s2 s1 h2add
+        (closeR_symm u L s2 hcloseL) hcloseM))
+    (fun (w : Real) (hw : addRel M s1 w ∧ realLe L w) =>
+      realLt_irrefl w
+        (realLt_congr_snd w L w
+          (realLe_antisymm L w (And.right hw)
+            (realLt_le w L
+              (realLt_add_of_half M s s1 w L h1add h1pos haddM (And.left hw))))
+          (realLt_add_of_half M s s1 w L h1add h1pos haddM (And.left hw))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.6 唯一性的「同一个探针」：取小 δ 后接上
+-- ─────────────────────────────────────────────────────────────
+
+-- 两份极限各在 `ε := s2` 处给 `δL`、`δM` 与逐点条件（`hdL`、`hdM`）。
+-- 取小者 `deltaSmall`（由 `hdSmall` 是正的、`hleL` / `hleM` 把它放大到两个
+-- 半径）；近点引理给它一个探针 `x`，逐点条件各用一次 `closeR_mono` 落到
+-- `deltaSmall` 上，最后交给三角引理。
+theorem realTendsToAt_unique_at_point (f : Real → Real) (a L M s s1 s2 : Real)
+    (deltaSmall deltaL deltaM : Real)
+    (ha : Good a)
+    (h1add : addRel s1 s1 s) (h1pos : realLt realZero s1)
+    (h2add : addRel s2 s2 s1) (haddM : addRel M s L)
+    (hdSmall : realLt realZero deltaSmall)
+    (hdL : realLt realZero deltaL ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a deltaL → closeR (f x) L s2)
+    (hdM : realLt realZero deltaM ∧
+      ∀ (x : Real), Good x → x ≠ a → closeR x a deltaM → closeR (f x) M s2)
+    (hleL : realLe deltaSmall deltaL) (hleM : realLe deltaSmall deltaM) : False :=
+  Exists.elim
+    (realTendsToAt_near_point a deltaSmall ha hdSmall)
+    (fun (x : Real) (hx : Good x ∧ x ≠ a ∧ closeR x a deltaSmall) =>
+      realLt_of_close_half L M s s1 s2 (f x) h1add h1pos h2add haddM
+        ((And.right hdL) x (And.left hx) (And.left (And.right hx))
+          (closeR_mono x a deltaSmall deltaL hleL (And.right (And.right hx))))
+        ((And.right hdM) x (And.left hx) (And.left (And.right hx))
+          (closeR_mono x a deltaSmall deltaM hleM (And.right (And.right hx)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.7 取两次半：造 s2、取小 δ、引出矛盾
+-- ─────────────────────────────────────────────────────────────
+
+-- 给定 `s1 = s/2`（`h1pos`、`h1add`），先造第二刀 `s2 = s1/2`
+-- （`realLt_zero_mul_half` 保正，`realHalfMul_add_self` 给 `s2 + s2 = s1`），
+-- 两条极限都在 `ε := s2` 处取 δ，再由序全性在两支里把 `deltaSmall` 取小者，
+-- 套上一条。
+theorem realTendsToAt_unique_half (f : Real → Real) (a L M s s1 : Real)
+    (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M)
+    (haddM : addRel M s L)
+    (h1pos : realLt realZero s1) (h1add : addRel s1 s1 s) : False :=
+  Exists.elim
+    (hL (realHalfOf s1 h1pos) (realLt_zero_mul_half s1 h1pos))
+    (fun (deltaL : Real)
+        (hLd : realLt realZero deltaL ∧
+          ∀ (x : Real), Good x → x ≠ a → closeR x a deltaL →
+            closeR (f x) L (realHalfOf s1 h1pos)) =>
+      Exists.elim
+        (hM (realHalfOf s1 h1pos) (realLt_zero_mul_half s1 h1pos))
+        (fun (deltaM : Real)
+            (hMd : realLt realZero deltaM ∧
+              ∀ (x : Real), Good x → x ≠ a → closeR x a deltaM →
+                closeR (f x) M (realHalfOf s1 h1pos)) =>
+          Or.elim
+            (fun (hleLM : realLe deltaL deltaM) =>
+              realTendsToAt_unique_at_point f a L M s s1 (realHalfOf s1 h1pos)
+                deltaL deltaL deltaM ha h1add h1pos
+                (realHalfMul_add_self s1 h1pos) haddM (And.left hLd) hLd hMd
+                (realLe_refl_of_good deltaL
+                  (realLt_zero_good deltaL (And.left hLd)))
+                hleLM)
+            (fun (hleML : realLe deltaM deltaL) =>
+              realTendsToAt_unique_at_point f a L M s s1 (realHalfOf s1 h1pos)
+                deltaM deltaL deltaM ha h1add h1pos
+                (realHalfMul_add_self s1 h1pos) haddM (And.left hMd) hLd hMd
+                hleML
+                (realLe_refl_of_good deltaM
+                  (realLt_zero_good deltaM (And.left hMd))))
+            (realLe_total_of_good deltaL deltaM
+              (realLt_zero_good deltaL (And.left hLd))
+              (realLt_zero_good deltaM (And.left hMd)))))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.8 L ≤ M：反证
+-- ─────────────────────────────────────────────────────────────
+
+-- 假设 `¬ L ≤ M`。序全性只剩 `M ≤ L`，于是 `M < L`（`realLt` 的定义）。
+-- 差 `s` 由 `subRel_exists_of_good` 给出（`L + (−M) = s`），
+-- `subRel_add` 把它读成 `M + s = L`，`realLt_pos_of_add` 给出 `0 < s`。
+-- 第一刀 `s1 = s/2` 由 `realLt_zero_mul_half` / `realHalfMul_add_self` 立起，
+-- 交给上一条。
+theorem realTendsToAt_le_of_two_limits (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) :
+    realLe L M :=
+  Classical.byContradiction (realLe L M)
+    (fun (hnot : ¬ realLe L M) =>
+      Or.elim
+        (fun (hLM : realLe L M) => hnot hLM)
+        (fun (hML : realLe M L) =>
+          Exists.elim
+            (subRel_exists_of_good L M
+              (realTendsToAt_good_value f a L ha hL)
+              (realTendsToAt_good_value f a M ha hM))
+            (fun (s : Real) (hsub : subRel L M s) =>
+              realTendsToAt_unique_half f a L M s
+                (realHalfOf s
+                  (realLt_pos_of_add M s L (subRel_add L M s hsub)
+                    (And.intro hML hnot)))
+                ha hL hM (subRel_add L M s hsub)
+                (realLt_zero_mul_half s
+                  (realLt_pos_of_add M s L (subRel_add L M s hsub)
+                    (And.intro hML hnot)))
+                (realHalfMul_add_self s
+                  (realLt_pos_of_add M s L (subRel_add L M s hsub)
+                    (And.intro hML hnot)))))
+        (realLe_total_of_good L M
+          (realTendsToAt_good_value f a L ha hL)
+          (realTendsToAt_good_value f a M ha hM)))
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-A2.9 极限唯一
+-- ─────────────────────────────────────────────────────────────
+
+-- 两个方向各用一次上一条（`L ≤ M` 与 `M ≤ L`），`realLe_antisymm` 收口。
+theorem realTendsToAt_unique (f : Real → Real) (a L M : Real)
+    (ha : Good a) (hL : RealTendsToAt f a L) (hM : RealTendsToAt f a M) :
+    L = M :=
+  realLe_antisymm L M
+    (realTendsToAt_le_of_two_limits f a L M ha hL hM)
+    (realTendsToAt_le_of_two_limits f a M L ha hM hL)

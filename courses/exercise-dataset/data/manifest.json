@@ -18,7 +18,7 @@
       "id": "set-theory",
       "title": "卷 I《集合论》",
       "file": "data/set-theory.json",
-      "source_fingerprint": "sha256:76e8e86fc5767eced15a505a49f9d1596719e2945e18db3e2f962fadb86fec29",
+      "source_fingerprint": "sha256:d4fa7723027c362d9aad349879e6473df63ea97d73bf2c2c4c6c5b50c7d30dd9",
       "units": 112,
       "units_with_exercises": 112,
       "exercises": 910,
@@ -30,21 +30,21 @@
       "id": "analysis",
       "title": "从集合论到实分析",
       "file": "data/analysis.json",
-      "source_fingerprint": "sha256:7ef9cca999761add8a136112b946d143945f1451c142468b107f031d21a38656",
-      "units": 177,
-      "units_with_exercises": 177,
-      "exercises": 1063,
-      "hints": 3132,
-      "solutions": 1063,
-      "prompt": 797
+      "source_fingerprint": "sha256:b224ad19c7830211ac194b50e44a561f87c6f4a0ed13719a6aadd746a9454bfd",
+      "units": 197,
+      "units_with_exercises": 197,
+      "exercises": 1154,
+      "hints": 3405,
+      "solutions": 1154,
+      "prompt": 854
     }
   ],
   "totals": {
-    "units": 300,
-    "units_with_exercises": 300,
-    "exercises": 2039,
-    "hints": 5081,
-    "solutions": 2039,
-    "prompt": 1751
+    "units": 320,
+    "units_with_exercises": 320,
+    "exercises": 2130,
+    "hints": 5354,
+    "solutions": 2130,
+    "prompt": 1808
   }
 }
