@@ -1,31 +1,27 @@
--- ==========================================================================
--- unit34-function-algebra.sokonanoda —— 卷 I 单元㉞ **函数代数：合成与单满射**
+-- 单元㉞ 函数代数：合成与单满射
 --
--- 靶子（教材，逐条查过目录页）：Enderton《Elements of Set Theory》**§3.3 Functions**
--- 的 composition/inverses 一段；Halmos《Naive Set Theory》**§10 Inverses and Composites**。
--- 大纲：`set-theory-syllabus.md` §4.1（I.12 章第二个单元）。
+-- 靶子（教材，逐条查过目录页）：Enderton《Elements of Set Theory》§3.3 Functions
+-- 的 composition/inverses 一段；Halmos《Naive Set Theory》§10 Inverses and Composites。
+-- 大纲：set-theory-syllabus.md §4.1（I.12 章第二个单元）。
 --
--- 本单元的"该学的定理"：**合成的基本律**（结合律 · 恒等律）· **单射/满射/双射的合成** ·
---   **两条消去律**（`g ∘ f` 单射 ⇒ `f` 单射；`g ∘ f` 满射 ⇒ `g` 满射）· 双射的两条取用子 ✓
+-- 本单元要学合成的基本律（结合律、恒等律）、单射、满射、双射的合成，两条消去律
+-- （g ∘ f 单射 ⇒ f 单射；g ∘ f 满射 ⇒ g 满射），以及双射的两条取用子。
 --
--- ⚠ **本单元的"读法"（也是选型理由）**：**结合律与恒等律只能写成"逐点"形态** ——
---   `(h ∘ g) ∘ f = h ∘ (g ∘ f)` 这种**函数相等**的陈述要**函数外延**（本语言**有**，
---   见 `lib.Extensionality` ✓）—— 本单元**刻意先写逐点形态**，等式形态见**单元㊹** ✓
---   ⇒ 本单元一律写成 `∀ x, … x = … x` ✓ 与单元㉜ 同一口径 ✓
---   **另一件做不到的事**：**满射 ⇒ 有右逆**（`Surjective f → ∃ g, RightInverse g f`）——
---   见证是**函数**，而本语言的 `∃` **构造不出函数见证**（`lib/Cardinal` 文件头已记 L-06）✗
+-- 结合律与恒等律在本单元只写逐点形态。函数相等要函数外延；本语言有 funext，
+-- 见 lib.Extensionality，但本单元刻意先写逐点形态，等式形态留到单元㊹。另一件
+-- 做不到的事是满射 ⇒ 有右逆（Surjective f → ∃ g, RightInverse g f）：这条要选择
+-- 公理；而且 Exists 的大消去只到 Prop，函数见证就算造出来也取不出来。本单元
+-- 如实不排。
 --
--- **写法约定**：`Injective` / `Surjective` / `Bijective` 都是**定义头** ⇒ 用之前先 **λ 绑定**
---   （G-73 形状 ①）；**"把 `g` 作用在等式两边"要用搬运引理 `rel_subst_right`**
---   （关系取"`g` 两边相等"），**别用 `congrArg`**（大/嵌套位置上解不出宇宙层级，实测）✓
---   `Exists.elim` / `Exists.intro` 的**前导实参一律写全**（G-73 形状 ②）✓
+-- 写法上，Injective、Surjective、Bijective 都是定义头，用之前先做 λ 绑定
+-- （G-73 形状 ①）。把 g 作用在等式两边可以用搬运引理 rel_subst_right（关系取
+-- g 两边相等），也可以直接用 congrArg；本单元走搬运引理，把宇宙层级写全即可。
+-- Exists.elim 与 Exists.intro 的前导实参一律写全（G-73 形状 ②）。
 --
--- **本单元只允许用**：`intro` / `exact` / `apply` / `constructor` / `cases` / `have`，
---   加 `import` 进来的库引理。**解答一律项风格**。
--- **本单元 `import` 三样**：`lib.Fun`（复合与单满射）· `lib.Set` · `lib.Rel`。
+-- 本单元只允许用 intro、exact、apply、constructor、cases、have，加 import 进来的
+-- 库引理。解答一律项风格。本单元 import lib.Fun（复合与单满射）、lib.Set、lib.Rel。
 --
--- 依赖：单元⑥⑦（函数与单满射）—— 本单元把函数的"代数"补全。
--- ==========================================================================
+-- 依赖：单元⑥⑦（函数与单满射）。本单元把函数的代数补全。
 import lib.Rel
 import lib.Set
 import lib.Fun
@@ -99,8 +95,9 @@ theorem injective_comp (α β γ : Type) (f : α → β) (g : β → γ)
 --   `f a = b` ⇒ 见证取 `a`，要证 `g (f a) = c`：把 `g` 作用在 `f a = b` 两边，再与 `g b = c` 接起来。
 -- soko:hint 目标形态：`Surjective f → Surjective g → Surjective (fun a => g (f a))`。
 -- soko:hint 关键件：`Exists.elim`/`Exists.intro`（**前导实参写全**）· `Eq.trans` ·
---   **"把 `g` 作用在等式两边"要用搬运引理 `rel_subst_right`**（关系取"`g` 两边相等"、
---   沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b`）—— **别用 `congrArg`**（实测解不出）✓
+--   把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`（关系取"`g` 两边相等"、
+--   沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b`），也可以直接用 `congrArg`，
+--   但要把宇宙层级写全 ✓
 theorem surjective_comp (α β γ : Type) (f : α → β) (g : β → γ)
     (hf : Function.Surjective α β f) (hg : Function.Surjective β γ g) :
     Function.Surjective α γ (fun (a : α) => g (f a)) := by

@@ -1,32 +1,26 @@
--- ==========================================================================
--- unit35-inverses.sokonanoda —— 卷 I 单元㉟ **逆函数：左逆、右逆与双边逆**
+-- 单元㉟ 逆函数：左逆、右逆与双边逆
 --
--- 靶子（教材，逐条查过目录页）：Enderton《Elements of Set Theory》**§3.3 Functions**
--- 的 inverses 一段；Halmos《Naive Set Theory》**§10 Inverses and Composites**。
--- 大纲：`set-theory-syllabus.md` §4.1（I.12 章第三个单元，**本章收口**）。
+-- 靶子（教材，逐条查过目录页）：Enderton《Elements of Set Theory》§3.3 Functions
+-- 的 inverses 一段；Halmos《Naive Set Theory》§10 Inverses and Composites。
+-- 大纲：set-theory-syllabus.md §4.1（I.12 章第三个单元，本章收口）。
 --
--- 本单元的"该学的定理"（**"数据版"的逆** —— 逆函数由调用者**交进来**，而不是"存在"出来）：
---   · **左逆 ⇒ 单射** · **右逆 ⇒ 满射** · **双边逆 ⇒ 双射**（本单元旗舰）；
---   · **左逆/右逆在合成下保持**；
---   · **左逆与右逆逐点相等**（同一个 `f` 的左逆与右逆其实是同一个函数 —— 本单元写
---     **逐点形态**；函数相等的形态要外延，本语言**有**（`lib.Extensionality`）⇒ 见单元㊹）；
---   · **逆的对称性**（`f` 与 `g` 互为逆 ⇔ `g` 与 `f` 互为逆）✓
+-- 本单元讲数据版的逆：逆函数由调用者交进来，而不是从满射的存在性里取出来。要学
+-- 左逆 ⇒ 单射、右逆 ⇒ 满射、双边逆 ⇒ 双射，左逆与右逆在合成下保持，以及同一个
+-- f 的左逆与右逆逐点相等。逐点相等在本单元只写逐点形态；函数相等的形态要外延，
+-- 本语言有 funext，见 lib.Extensionality，留到单元㊹。
 --
--- ⚠ **为什么叫"数据版"**：`Function.Inverse α β f g` 里 `g` 是**参数**（调用者交进来的具体函数）✓
---   而"**满射 ⇒ 存在右逆**"这条**做不了** —— 见证是**函数**，本语言的 `∃` **构造不出函数见证**
---   （`lib/Cardinal` 文件头早已记为 L-06；单元㉞ 也撞过一次）✗ 本单元**如实不排** ✓
+-- 为什么叫数据版：Function.Inverse α β f g 里的 g 是参数，由调用者给出具体函数。
+-- 满射 ⇒ 存在右逆做不了，这条要选择公理；而且 Exists 的大消去只到 Prop，函数
+-- 见证就算造出来也取不出来。本单元如实不排。
 --
--- **写法约定**：「把 `g` 作用在等式两边」用**搬运引理** `rel_subst_left`/`rel_subst_right`
---   （关系取"`g` 两边相等"）—— **别用 `congrArg`**（这些位置解不出宇宙层级，实测）✓
---   搬运的**方向**要按引理的两条形状挑：`rel_subst_right` 把第二个坐标**向前**换，
---   `rel_subst_left` 把它**向后**换 ✓（本单元为此改了一次）
+-- 写法上，把 g 作用在等式两边用搬运引理 rel_subst_left 或 rel_subst_right（关系取
+-- g 两边相等）；congrArg 也能过，但要把宇宙层级写全。搬运的方向按引理的两条形状挑：
+-- rel_subst_right 把第二个坐标向前换，rel_subst_left 把它向后换。本单元为此改过一次。
 --
--- **本单元只允许用**：`intro` / `exact` / `apply` / `constructor` / `cases` / `have`，
---   加 `import` 进来的库引理。**解答一律项风格**。
--- **本单元 `import` 三样**：`lib.Fun`（逆与单满射）· `lib.Set` · `lib.Rel`。
+-- 本单元只允许用 intro、exact、apply、constructor、cases、have，加 import 进来的
+-- 库引理。解答一律项风格。本单元 import lib.Fun（逆与单满射）、lib.Set、lib.Rel。
 --
--- 依赖：单元㉞（函数代数）—— 本单元把"逆"这一侧补完，I.12 章收口。
--- ==========================================================================
+-- 依赖：单元㉞（函数代数）。本单元把逆这一侧补完，I.12 章收口。
 import lib.Rel
 import lib.Set
 import lib.Fun
