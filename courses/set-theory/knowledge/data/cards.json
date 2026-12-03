@@ -4460,6 +4460,350 @@
         "kp.ii5.rat.add.assoc"
       ],
       "prereq": []
+    },
+    {
+      "id": "ii6-rat-add-rep",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "有理数加法的逆元与同余",
+      "oneLiner": "在代表元层把 `x + (-x)` 收成 `0`，再把两个加数的替换写成同余。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem zero_mul (a : Nat) : myMul Nat.zero a = Nat.zero\n\ntheorem ratAdd_neg (x : ratRep) :\n    ratRel (ratAddRep x (ratNegRep x)) ratZeroRep\n\ntheorem ratSubRep_self (x : ratRep) :\n    ratRel (ratSubRep x x) ratZeroRep\n\ntheorem ratAddRep_wd_gen (x x' z : ratRep) (h : ratRel x x') :\n    ratRel (ratAddRep x z) (ratAddRep x' z)\n\ntheorem ratAddRep_wd_snd_gen (x z z' : ratRep) (h : ratRel z z') :\n    ratRel (ratAddRep x z) (ratAddRep x z')\n\ntheorem ratNegRep_add_self (y : ratRep) :\n    ratRel (ratAddRep (ratNegRep y) y) ratZeroRep\n\ntheorem ratSubRep_add (x y z : ratRep) :\n    ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x z)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "逆元律说的是一个数加上它的负元回到零。`ratRel` 只比较代表元，结论里的 `ratZeroRep` 仍是代表元层的零。"
+        },
+        {
+          "heading": "为什么需要三层",
+          "kind": "list",
+          "items": [
+            "`ratNegRep` 只交换分子序对，分母字段不动。",
+            "相加后的交叉乘积带出 `myMul 0 (Nat.succ D)`，要用 `zero_mul` 收掉。",
+            "两个分子坐标只差 `add_comm`，零尾巴用 `zero_add` 与 `add_zero` 收掉。"
+          ]
+        },
+        {
+          "heading": "同余怎么证",
+          "kind": "list",
+          "items": [
+            "`ratRel x x'` 先拆成两个方向的弱序。",
+            "两边各加同一个 `z`，用右加或左加单调律。",
+            "两条弱序由 `ratLeRep_antisymm` 夹成 `ratRel`。"
+          ]
+        },
+        {
+          "heading": "中间项消去",
+          "kind": "list",
+          "items": [
+            "把 `(x - y) + (y - z)` 按结合律整理成 `x + (-y + (y + -z))`。",
+            "中间的 `-y + y` 用逆元律换成零。",
+            "最后用 `ratAdd_zero_left` 收掉零。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:30 / unit56-sub-add.sokonanoda:32 / unit56-sub-add.sokonanoda:65",
+      "tags": [
+        "rat-add-neg",
+        "ratAddRep",
+        "well-defined",
+        "sub-add"
+      ],
+      "kps": [
+        "kp.ii6.rat.add.neg",
+        "kp.ii6.add.wd",
+        "kp.ii6.sub.add"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii6-close-trans",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "严格序替换与 close 传递",
+      "oneLiner": "严格序沿代表元相等替换，两个 ε/2 的界相加后得到 `close` 的传递性。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratLtRep_congr_snd (a b c : ratRep)\n    (h : ratLtRep a b) (hbc : ratRel b c) : ratLtRep a c\n\ntheorem ratAdd_lt_half (dx dy eps : ratRep)\n    (hx : ratLtRep dx (ratHalf eps)) (hy : ratLtRep dy (ratHalf eps)) :\n    ratLtRep (ratAddRep dx dy) eps\n\ntheorem close_trans (x y z eps : ratRep) (heps : ratLtRep ratZeroRep eps)\n    (hxy : close x y (ratHalf eps)) (hyz : close y z (ratHalf eps)) :\n    close x z eps"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`close x y ε` 说存在一个绝对值见证 `d`，满足 `d < ε`。传递性把两段 `ε/2` 的接近性接成一段 `ε`。"
+        },
+        {
+          "heading": "严格序怎么换",
+          "kind": "list",
+          "items": [
+            "`ratLtRep a b` 拆成弱序 `a ≤ b` 与不相等 `¬ a ~ b`。",
+            "弱序沿 `b ~ c` 用 `ratLeRep_congr_gen` 替换。",
+            "不相等分量假设 `a ~ c`，与 `c ~ b` 串成 `a ~ b`，撞上第二分量。"
+          ]
+        },
+        {
+          "heading": "两个半数界相加",
+          "kind": "list",
+          "items": [
+            "`ratLtRep_add` 给出 `dx + dy < ε/2 + ε/2`。",
+            "`ratHalf_add_self` 把右端收成 `ε`。",
+            "最后用 `ratLtRep_congr_snd` 把严格序落到目标右端。"
+          ]
+        },
+        {
+          "heading": "传递性",
+          "kind": "list",
+          "items": [
+            "用 `ratAbsRel_total` 给 `(x - y) + (y - z)` 取见证 `d`。",
+            "三角不等式给出 `d ≤ dx + dy`，两个半数界相加给出 `dx + dy < ε`。",
+            "`ratSubRep_add` 把绝对值见证换成 `x - z` 的见证。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:33 / :44 / :56",
+      "tags": [
+        "close",
+        "triangle-inequality",
+        "strict-order",
+        "epsilon"
+      ],
+      "kps": [
+        "kp.ii6.lt.congr",
+        "kp.ii6.close.trans"
+      ],
+      "prereq": [
+        "ii6-rat-add-rep"
+      ]
+    },
+    {
+      "id": "ii6-real-trans",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "阈值合并与实数相等的传递",
+      "oneLiner": "两个 ℕ 阈值先合并成一个，再把逐点 `close` 的传递性抬到序列层。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem leNat_max (m n : Nat) : ∃ (N : Nat), LeNat m N ∧ LeNat n N\n\ntheorem realRel_close_trans (x y z : Seq)\n    (hxy : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (y n) eps)\n    (hyz : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (y n) (z n) eps) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (z n) eps\n\ntheorem realRel_trans (x y z : Seq) (hxy : realRel x y) (hyz : realRel y z) :\n    realRel x z"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`realRel x z` 是三个分量的合取：`Cauchy x`、`Cauchy z` 与逐点 `close`。前两个分量直接取假设，第三个分量要做阈值合并。"
+        },
+        {
+          "heading": "合并阈值",
+          "kind": "list",
+          "items": [
+            "`leNat_total` 把 `m ≤ n` 与 `n ≤ m` 分成两支。",
+            "第一支取 `N = n`，第二支取 `N = m`。",
+            "两支都用 `LeNat.le_refl` 补另一个方向。"
+          ]
+        },
+        {
+          "heading": "逐点部分",
+          "kind": "list",
+          "items": [
+            "先对 `ε/2` 取两个阈值，再用 `leNat_max` 合并。",
+            "对 `n ≥ N`，用 `leNat_trans` 把界落到同一对下标。",
+            "最后交给 `close_trans`。"
+          ]
+        },
+        {
+          "heading": "拼出三分量",
+          "kind": "list",
+          "items": [
+            "第一个分量是 `And.left hxy`。",
+            "第二个分量是 `And.left (And.right hyz)`。",
+            "第三个分量是 `realRel_close_trans`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:34 / :44 / :60",
+      "tags": [
+        "realRel",
+        "transitivity",
+        "threshold",
+        "cauchy"
+      ],
+      "kps": [
+        "kp.ii6.real.rel.trans"
+      ],
+      "prereq": [
+        "ii6-close-trans"
+      ]
+    },
+    {
+      "id": "ii6-real-neg",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "实数的取负与商上的下降",
+      "oneLiner": "取负保持 Cauchy 并对 `realRel` 同余，因此可以用 `Quot.lift` 下降成 `Real.neg`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def negSeq (x : Seq) : Seq := fun (n : Nat) => ratNegRep (x n)\n\ntheorem close_neg (x y eps : ratRep) (h : close x y eps) :\n    close (ratNegRep x) (ratNegRep y) eps\n\ntheorem cauchy_neg (x : Seq) (hx : Cauchy x) : Cauchy (negSeq x)\n\ntheorem realRel_neg (x y : Seq) (h : realRel x y) :\n    realRel (negSeq x) (negSeq y)\n\ntheorem Real.neg_mk (x : Seq) :\n    Real.neg (Real.mk x) = Real.mk (negSeq x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`negSeq x` 是逐点取负的序列。`Real.neg` 用 `Quot.lift` 把这个代表元函数下降成 `Real → Real`。"
+        },
+        {
+          "heading": "两条义务",
+          "kind": "list",
+          "items": [
+            "`cauchy_neg` 说取负保持 Cauchy。",
+            "`realRel_neg` 说取负对 `realRel` 同余。",
+            "两条合起来才是 `Quot.lift` 需要的材料。"
+          ]
+        },
+        {
+          "heading": "绝对值不变",
+          "kind": "list",
+          "items": [
+            "`ratSubRep_neg_neg` 把 `(-x) - (-y)` 换成 `-(x - y)`。",
+            "`ratAbsRel_neg_gen` 把绝对值改到 `|-(x - y)|`。",
+            "再用 `ratAbsRel_wd_left` 换回 `|(-x) - (-y)|`。"
+          ]
+        },
+        {
+          "heading": "ι 规则",
+          "kind": "list",
+          "items": [
+            "`Real.neg (Real.mk x)` 按 ι 归约成 `Real.mk (negSeq x)`。",
+            "两边定义性相等，所以 `Real.neg_mk` 用 `Eq.refl`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:35 / :56 / :88 / :101",
+      "tags": [
+        "real-neg",
+        "quot-lift",
+        "cauchy",
+        "iota"
+      ],
+      "kps": [
+        "kp.ii6.real.neg",
+        "kp.ii6.quot.lift"
+      ],
+      "prereq": [
+        "ii6-real-trans"
+      ]
+    },
+    {
+      "id": "ii6-real-add",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "实数的加法与差的重排",
+      "oneLiner": "把 `(x + y) - (x' + y')` 整理成两段差之和，再交 `cauchy_add` 与 `realRel_add` 两条义务。",
+      "definition": {
+        "lang": "lean",
+        "code": "def addSeq (x y : Seq) : Seq := fun (n : Nat) => ratAddRep (x n) (y n)\n\ntheorem ratSubRep_add_sub (x x' y y' : ratRep) :\n    ratRel (ratSubRep (ratAddRep x y) (ratAddRep x' y'))\n           (ratAddRep (ratSubRep x x') (ratSubRep y y'))\n\ntheorem close_add (x x' y y' eps : ratRep)\n    (hx : close x x' (ratHalf eps)) (hy : close y y' (ratHalf eps)) :\n    close (ratAddRep x y) (ratAddRep x' y') eps\n\ntheorem cauchy_add (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    Cauchy (addSeq x y)\n\ntheorem realRel_add (x x' y y' : Seq)\n    (hx : realRel x x') (hy : realRel y y') :\n    realRel (addSeq x y) (addSeq x' y')"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`addSeq x y` 是逐点相加的序列。加法不直接下降成函数，先交两条代表元层的义务。"
+        },
+        {
+          "heading": "重排差",
+          "kind": "list",
+          "items": [
+            "`ratNegRep_add` 把 `-(x' + y')` 换成 `-x' + -y'`。",
+            "结合律把四项收成 `(x + -x') + (y + -y')`。",
+            "交换律把 `y + -x'` 换成 `-x' + y`。"
+          ]
+        },
+        {
+          "heading": "逐点接近",
+          "kind": "list",
+          "items": [
+            "两个 `ε/2` 的界各取见证 `dx`、`dy`。",
+            "三角不等式给 `d ≤ dx + dy`，`ratAdd_lt_half` 给 `dx + dy < ε`。",
+            "`ratLtRep_of_le_lt` 把弱序与严格序接起来。"
+          ]
+        },
+        {
+          "heading": "两条义务",
+          "kind": "list",
+          "items": [
+            "`cauchy_add` 合并两个阈值后逐点用 `close_add`。",
+            "`realRel_add` 的三个分量分别由 `cauchy_add` 与逐点 `close_add` 给出。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:30 / :39 / :51 / :63 / :74",
+      "tags": [
+        "real-add",
+        "addSeq",
+        "cauchy",
+        "difference"
+      ],
+      "kps": [
+        "kp.ii6.real.add"
+      ],
+      "prereq": [
+        "ii6-rat-add-rep",
+        "ii6-real-neg"
+      ]
+    },
+    {
+      "id": "ii6-add-rel",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "实数的加法关系与边界",
+      "oneLiner": "`addRel` 用两次 `Quot.lift` 把加法写成三元关系，只给存在、唯一与声音方向。",
+      "definition": {
+        "lang": "lean",
+        "code": "def addRelRep (x y : Seq) (c : Real) : Prop :=\n  Cauchy x ∧ Cauchy y ∧ c = Real.mk (addSeq x y)\n\ndef addRel (a : Real) : Real → Real → Prop :=\n  @Quot.lift.{1, 1} Seq realRel (Real → Real → Prop)\n    (fun (x : Seq) => addRelY x) (fun (x x' : Seq) (hx : realRel x x') => ...) a\n\ntheorem addRel_mk (x y : Seq) (c : Real) :\n    (addRel (Real.mk x) (Real.mk y) c) ↔ (addRelRep x y c)\n\ntheorem addRel_intro (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    addRel (Real.mk x) (Real.mk y) (Real.mk (addSeq x y))\n\ntheorem addRel_sound (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : realRel z (addSeq x y)) :\n    addRel (Real.mk x) (Real.mk y) (Real.mk z)\n\ntheorem addRel_unique (a b c c' : Real)\n    (h : addRel a b c) (h' : addRel a b c') : c = c'\n\ntheorem addRel_exists_unique (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    ∃ (c : Real),\n      addRel (Real.mk x) (Real.mk y) c ∧\n        ∀ (c' : Real), addRel (Real.mk x) (Real.mk y) c' → c' = c"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`addRel a b c` 说 `a`、`b` 有 Cauchy 代表元 `x`、`y`，且 `c = Real.mk (addSeq x y)`。"
+        },
+        {
+          "heading": "两次下降",
+          "kind": "list",
+          "items": [
+            "先把第二个因子下降到 `Real → Prop`，良定义性要 `funext` 与 `propext`。",
+            "再把第一个因子下降，得到 `Real → Real → Prop`。"
+          ]
+        },
+        {
+          "heading": "存在与唯一",
+          "kind": "list",
+          "items": [
+            "`addRel_intro` 用 `Eq.refl` 给出 Cauchy 代表元的输出。",
+            "`addRel_unique` 两次用 `Quot.ind`，把两个输出都归约成同一个 `mk`。",
+            "`addRel_exists_unique` 把两者合成存在唯一。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "`realRel` 只在 Cauchy 序列上自反，非 Cauchy 的杂点拿不出 `Cauchy x`。",
+            "反推需要 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反，本载体没有这条。",
+            "所以 `addRel` 只给声音方向，在杂点上没有输出。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:35 / :75 / :115 / :137 / :149 / :161",
+      "tags": [
+        "addRel",
+        "quot-lift",
+        "existence",
+        "uniqueness",
+        "boundary"
+      ],
+      "kps": [
+        "kp.ii6.add.rel",
+        "kp.ii6.add.rel.boundary"
+      ],
+      "prereq": [
+        "ii6-real-add"
+      ]
     }
   ]
 }
