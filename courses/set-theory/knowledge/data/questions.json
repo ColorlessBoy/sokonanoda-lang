@@ -13655,7 +13655,7 @@
         "Or.elim",
         "composite"
       ],
-      "prompt": "已知 `h : ratAbsRel x y`，要得到 `ratAbsRel (-x) y`，第一步应当做什么？",
+      "prompt": "已知 `h : ratAbsRel x y`，要得到 `ratAbsRel (-x) y`，第一步要做什么？",
       "options": [
         "对 `h` 做 `Or.elim`，两个分支各造目标分支。",
         "先对 `h` 用 `ratLeRep_neg`。",
