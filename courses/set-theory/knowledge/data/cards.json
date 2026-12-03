@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 16,
-  "updated": "2026-11-30",
+  "version": 17,
+  "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2225,6 +2225,429 @@
       ],
       "prereq": [
         "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "rat-order",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 序 ratLeRep",
+      "oneLiner": "`ratLeRep x y` 比较两个交叉乘积的 `LeNat`；`ratLeRep_refl` 由 `leRep_refl` 给出，`ratLeRep_of_ratRel` 用 `leRep_wd_pair` 换代表元。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratLeRep (x y : ratRep) : Prop :=\n  leRep (mulRep (numOf x) (den (denOf y)))\n        (mulRep (numOf y) (den (denOf x)))\n\ntheorem le_refl (n : Nat) : LeNat n n\ntheorem leRep_refl (p : Prod Nat Nat) : leRep p p\ntheorem leRep_wd_pair (p p' q q' : Prod Nat Nat)\n    (hpp : intRel p p') (hqq : intRel q q') :\n    leRep p q → leRep p' q'\ntheorem ratLeRep_refl (x : ratRep) : ratLeRep x x\ntheorem ratLeRep_of_ratRel (x y : ratRep) (h : ratRel x y) :\n    ratLeRep x y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数的序是交叉相乘后比较两个整数代表元。`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿它与 `y` 的分子乘 `x` 的分母比较，两边都是 `mulRep` 的结果。"
+        },
+        {
+          "heading": "交叉相乘",
+          "kind": "table",
+          "columns": [
+            "写法",
+            "展开",
+            "读法"
+          ],
+          "rows": [
+            [
+              "`ratLeRep x y`",
+              "`leRep (mulRep (numOf x) (den (denOf y))) (mulRep (numOf y) (den (denOf x)))`",
+              "两个交叉乘积的非严格序"
+            ],
+            [
+              "`qrep a b m`",
+              "`((a,b), m)`",
+              "分母是 `m+1`，不是 `m`"
+            ],
+            [
+              "`ratLeRep (qrep 1 0 1) (qrep 3 0 3)`",
+              "`LeNat 4 6`",
+              "`1/2 ≤ 3/4`"
+            ]
+          ]
+        },
+        {
+          "heading": "自反与相等蕴含序",
+          "kind": "list",
+          "items": [
+            "`ratLeRep_refl x : ratLeRep x x`，两边是同一个 `mulRep`，交给 `leRep_refl`。",
+            "`ratLeRep_of_ratRel x y h : ratLeRep x y`，用 `leRep_wd_pair p p p q (intRel_refl p) h (leRep_refl p)`。",
+            "`leRep_wd_pair p p' q q'` 要两条 `intRel` 才能把 `leRep p q` 换成 `leRep p' q'`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratLeRep` 写成比较两个分子，会漏掉分母。",
+            "把 `qrep a b m` 的分母当成 `m`，交叉相乘会整体算错。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23 / :38 / :48",
+      "tags": [
+        "ratLeRep",
+        "rat-order",
+        "cross-multiply"
+      ],
+      "kps": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratle.refl"
+      ],
+      "prereq": [
+        "int-rep-formulas",
+        "nat-order-lemmas"
+      ]
+    },
+    {
+      "id": "rat-strict-order",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 严格序 ratLtRep",
+      "oneLiner": "`ratLtRep x y` 就是 `ratLeRep x y ∧ ¬ ratRel x y`；不⊂自反由 `ratRel_refl` 撞第二分量，具体 `0 < 1` 再交给 `succ_ne_zero`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratLtRep (x y : ratRep) : Prop :=\n  ratLeRep x y ∧ ¬ ratRel x y\n\ntheorem ratLtRep_irrefl (x : ratRep) : ¬ ratLtRep x x\ntheorem ratLtRep_implies_le (x y : ratRep) (h : ratLtRep x y) :\n    ratLeRep x y\ntheorem ratLtRep_of_le_ne (x y : ratRep)\n    (hle : ratLeRep x y) (hne : ¬ ratRel x y) : ratLtRep x y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "严格序就是小于等于且不相等。商上的不相等写成 `¬ ratRel x y`，所以 `ratLtRep` 是合取，不是另造一个不等式。"
+        },
+        {
+          "heading": "三条展开事实",
+          "kind": "table",
+          "columns": [
+            "定理",
+            "结论",
+            "用哪一件"
+          ],
+          "rows": [
+            [
+              "`ratLtRep_irrefl x`",
+              "`¬ ratLtRep x x`",
+              "`And.right` 与 `ratRel_refl`"
+            ],
+            [
+              "`ratLtRep_implies_le x y h`",
+              "`ratLeRep x y`",
+              "`And.left`"
+            ],
+            [
+              "`ratLtRep_of_le_ne x y hle hne`",
+              "`ratLtRep x y`",
+              "`And.intro`"
+            ]
+          ]
+        },
+        {
+          "heading": "具体计算 0 < 1",
+          "kind": "list",
+          "items": [
+            "序的部分是 `LeNat 0 1`，由 `le_succ 0 0 (le_refl 0)` 给出。",
+            "不等的部分把 `ratRel 0 1` 化成 `0 = 1`，取对称后与 `succ_ne_zero 0` 冲突。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "只证 `ratLeRep` 就宣布 `<`，漏掉不相等。",
+            "把 `¬ ratRel x y` 换成 `x = y` 的否定，两者类型不同。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:25 / :35 / :55 / :66",
+      "tags": [
+        "ratLtRep",
+        "strict-order",
+        "irreflexivity"
+      ],
+      "kps": [
+        "kp.ii3.ratlt"
+      ],
+      "prereq": [
+        "rat-order"
+      ]
+    },
+    {
+      "id": "rat-neg",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 负元 ratNegRep",
+      "oneLiner": "`ratNegRep` 交换分子序对的两个坐标，分母字段不动；良定义性用 `negRep_wd` 与 `negRep_mulRep_den`，对合展开后交给 `intRel_refl`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratNegRep (x : ratRep) : ratRep :=\n  @prod_mk (Prod Nat Nat) Nat (negRep (numOf x)) (denOf x)\n\ntheorem zero_add (b : Nat) : Nat.add Nat.zero b = b\ntheorem add_comm (a b : Nat) : Nat.add a b = Nat.add b a\ntheorem negRep_mulRep_den (p : Prod Nat Nat) (n : Nat) :\n    negRep (mulRep p (den n)) = mulRep (negRep p) (den n)\ntheorem ratNegRep_wd (x y : ratRep) (h : ratRel x y) :\n    ratRel (ratNegRep x) (ratNegRep y)\ntheorem ratNegRep_invol (x : ratRep) :\n    ratRel (ratNegRep (ratNegRep x)) x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数的负元只交换分子序对的两个坐标。`(a-b)/(m+1)` 的负元是 `(b-a)/(m+1)`，所以 `ratNegRep (qrep a b m)` 定义性等于 `qrep b a m`。"
+        },
+        {
+          "heading": "交叉乘积上的形状",
+          "kind": "table",
+          "columns": [
+            "写法",
+            "展开",
+            "读法"
+          ],
+          "rows": [
+            [
+              "`ratNegRep (qrep a b m)`",
+              "`qrep b a m`",
+              "交换坐标，分母不变"
+            ],
+            [
+              "`negRep (mulRep p (den n))`",
+              "`mulRep (negRep p) (den n)`",
+              "`negRep` 换到第一个因子上"
+            ]
+          ]
+        },
+        {
+          "heading": "良定义性与对合",
+          "kind": "list",
+          "items": [
+            "`ratNegRep_wd x y h : ratRel x y → ratRel (ratNegRep x) (ratNegRep y)`。",
+            "先用 `negRep_wd` 把 `h` 送到两个 `negRep`，再用 `negRep_mulRep_den` 对齐乘积形状。",
+            "`ratNegRep_invol x : ratRel (ratNegRep (ratNegRep x)) x`，展开后两个乘积是同一个项，交给 `intRel_refl`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把分母也加一，取负不改变分母字段。",
+            "把 `ratNegRep_wd` 的方向写成从取负后的相等到原来的相等。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:22 / :32 / :43 / :54",
+      "tags": [
+        "ratNegRep",
+        "negRep",
+        "well-definedness"
+      ],
+      "kps": [
+        "kp.ii3.ratneg",
+        "kp.ii3.ratneg.wd"
+      ],
+      "prereq": [
+        "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "rat-sub",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 减法 ratSubRep",
+      "oneLiner": "`ratSubRep x y` 就是 `ratAddRep x (ratNegRep y)`；`ratSubRep_mk` 的分子是 `a(n+1)+d(m+1)` 与 `b(n+1)+c(m+1)`，分母字段仍是 `ratDenRep m n`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratSubRep (x y : ratRep) : ratRep :=\n  ratAddRep x (ratNegRep y)\n\ntheorem ratSubRep_mk (a b c d m n : Nat) :\n    ratSubRep (qrep a b m) (qrep c d n) =\n      qrep\n        (Nat.add (myMul a (Nat.succ n)) (myMul d (Nat.succ m)))\n        (Nat.add (myMul b (Nat.succ n)) (myMul c (Nat.succ m)))\n        (ratDenRep m n)\ntheorem ratSubRep_wd (a b a' b' c d m n : Nat)\n    (h : ratRel (qrep a b m) (qrep a' b' m)) :\n    ratRel (ratSubRep (qrep a b m) (qrep c d n))\n           (ratSubRep (qrep a' b' m) (qrep c d n))\ntheorem ratSubRep_wd_snd (a b c d c' d' m n : Nat)\n    (h : ratRel (qrep c d n) (qrep c' d' n)) :\n    ratRel (ratSubRep (qrep a b m) (qrep c d n))\n           (ratSubRep (qrep a b m) (qrep c' d' n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "减法就是加法套一个负元：`ratSubRep x y := ratAddRep x (ratNegRep y)`。减数的分子取负后两个坐标交换，所以公式与加法只差第二个分子的位置。"
+        },
+        {
+          "heading": "计算规则",
+          "kind": "table",
+          "columns": [
+            "位置",
+            "表达式",
+            "说明"
+          ],
+          "rows": [
+            [
+              "分子第一坐标",
+              "`a*(n+1) + d*(m+1)`",
+              "`d` 来自取负后的减数分子"
+            ],
+            [
+              "分子第二坐标",
+              "`b*(n+1) + c*(m+1)`",
+              "`c` 也在取负后的分子里"
+            ],
+            [
+              "分母字段",
+              "`ratDenRep m n`",
+              "沿用加法的公分母"
+            ]
+          ]
+        },
+        {
+          "heading": "两个因子的良定义性",
+          "kind": "list",
+          "items": [
+            "换第一个因子：`ratSubRep_wd` 直接交给 `ratAddRep_wd`。",
+            "换第二个因子：先用 `ratNegRep_wd` 得到 `-y ~ -y'`，再交给 `ratAddRep_wd_snd`。",
+            "具体计算 `1 - 1/2` 展开成 `qrep 2 1 1`，按 `ratRel` 等于 `1/2`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratSubRep` 写成 `ratAddRep (ratNegRep x) y`，减数与被减数对调。",
+            "把分子里的 `d` 又写成 `c`，等于忘了取负。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106 / :116 / :131 / :144",
+      "tags": [
+        "ratSubRep",
+        "ratAddRep",
+        "ratNegRep",
+        "well-definedness"
+      ],
+      "kps": [
+        "kp.ii3.ratsub",
+        "kp.ii3.ratsub.wd"
+      ],
+      "prereq": [
+        "rat-neg",
+        "rat-order"
+      ]
+    },
+    {
+      "id": "rat-abs",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 绝对值 ratAbsRel",
+      "oneLiner": "`ratAbsRel x y` 用两个分支定义绝对值：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`；非负与非正各给一条引入规则。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratAbsRel (x y : ratRep) : Prop :=\n  (ratLeRep ratZeroRep x ∧ ratRel y x) ∨\n    (ratLeRep x ratZeroRep ∧ ratRel y (ratNegRep x))\n\ntheorem ratAbsRel_zero : ratAbsRel ratZeroRep ratZeroRep\ntheorem ratAbsRel_of_nonneg (x : ratRep)\n    (h : ratLeRep ratZeroRep x) : ratAbsRel x x\ntheorem ratAbsRel_of_nonpos (x : ratRep)\n    (h : ratLeRep x ratZeroRep) : ratAbsRel x (ratNegRep x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "绝对值写成关系而不是函数，因为本语言没有可判定的序也就没有 `if`。`ratAbsRel x y` 读作「`y` 是 `x` 的绝对值」，它按 `x` 的符号分两个分支。"
+        },
+        {
+          "heading": "两个分支",
+          "kind": "table",
+          "columns": [
+            "前提",
+            "相等对象",
+            "结论"
+          ],
+          "rows": [
+            [
+              "`0 ≤ x`",
+              "`y ~ x`",
+              "`ratAbsRel x x`"
+            ],
+            [
+              "`x ≤ 0`",
+              "`y ~ -x`",
+              "`ratAbsRel x (ratNegRep x)`"
+            ]
+          ]
+        },
+        {
+          "heading": "两条引入规则",
+          "kind": "list",
+          "items": [
+            "`ratAbsRel_of_nonneg x h` 走左分支，`y` 取 `x`，相等用 `ratRel_refl`。",
+            "`ratAbsRel_of_nonpos x h` 走右分支，`y` 取 `ratNegRep x`，相等用 `ratRel_refl`。",
+            "`|-1/2| = 1/2` 走右分支，序前提 `-1/2 ≤ 0` 交叉相乘后是 `0 ≤ 1`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把两个分支的相等对象对调：非负分支应取 `y ~ x`。",
+            "用左分支处理负数，前提 `0 ≤ x` 不成立。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:27 / :38 / :46 / :55",
+      "tags": [
+        "ratAbsRel",
+        "rat-order",
+        "relation-definition"
+      ],
+      "kps": [
+        "kp.ii3.ratabs"
+      ],
+      "prereq": [
+        "rat-order",
+        "rat-neg"
+      ]
+    },
+    {
+      "id": "rat-pow",
+      "kicker": "卷 II · II.3 有理数",
+      "title": "有理数 · 幂 ratPowRep",
+      "oneLiner": "`ratPowRep x n` 在指数上做 `Nat.rec`：零次返回 `ratOneRep`，后继返回 `ratMulRep x (ratPowRep x n)`，两条规则都是定义性归约。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratOneRep : ratRep := qrep 1 Nat.zero Nat.zero\n\ndef ratPowRep (x : ratRep) (n : Nat) : ratRep :=\n  Nat.rec (fun (_ : Nat) => ratRep) ratOneRep\n    (fun (k : Nat) (ih : ratRep) => ratMulRep x ih) n\n\ntheorem ratPow_zero (x : ratRep) : ratPowRep x Nat.zero = ratOneRep\ntheorem ratPow_succ (x : ratRep) (n : Nat) :\n    ratPowRep x (Nat.succ n) = ratMulRep x (ratPowRep x n)\ntheorem ratPow_two (x : ratRep) :\n    ratPowRep x 2 = ratMulRep x (ratMulRep x ratOneRep)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "幂在代表元上就是对乘法做 `Nat.rec`。指数放在第二个参数上，所以零次与后继两条规则都直接归约，不需要额外的良定义性。"
+        },
+        {
+          "heading": "两条计算规则",
+          "kind": "table",
+          "columns": [
+            "表达式",
+            "归约成",
+            "用哪一件"
+          ],
+          "rows": [
+            [
+              "`ratPowRep x 0`",
+              "`ratOneRep`",
+              "`Eq.refl`（基例）"
+            ],
+            [
+              "`ratPowRep x (Nat.succ n)`",
+              "`ratMulRep x (ratPowRep x n)`",
+              "`Eq.refl`（递归步）"
+            ]
+          ]
+        },
+        {
+          "heading": "具体计算",
+          "kind": "list",
+          "items": [
+            "`ratPow_two x : ratPowRep x 2 = ratMulRep x (ratMulRep x ratOneRep)`，连续展开两次。",
+            "`(1/2)^2` 的分子是 `(1,0)`，分母字段是 `ratDenRep 1 1 = 3`，结果是 `qrep 1 0 3`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把零次幂写成 `x`，基例返回的是 `ratOneRep`。",
+            "展开后继时把乘法的两个因子交换，那不是定义性相等。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:21 / :32 / :40 / :49",
+      "tags": [
+        "ratPowRep",
+        "Nat.rec",
+        "computation"
+      ],
+      "kps": [
+        "kp.ii3.ratpow"
+      ],
+      "prereq": [
+        "nat-mul-lemmas",
+        "nat-order-lemmas"
       ]
     }
   ]

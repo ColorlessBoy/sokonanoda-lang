@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,147 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "goal": "学完这一单元，你能够处理：把 `ratLeRep x y` 展开成两个交叉乘积的 `LeNat`；用 `leRep_refl` 证自反；用 `leRep_wd_pair` 把 `ratRel x y` 换成序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratle",
+          "title": "有理数的非严格序 ratLeRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratle.refl",
+          "title": "ratLeRep 的自反性与相等蕴含序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序沿用整数序的想法：交叉相乘后比自然数。`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿 `y` 的分子乘 `x` 的分母，两者之间用 `leRep`。`qrep a b m` 的分母是 `m+1`，所以交叉相乘要写成 `myMul a (Nat.succ n)`。自反性把两个乘积变成同一个项，交给 `leRep_refl`。从相等推序要换代表元：`ratRel x y` 给两个交叉乘积的整数相等，`leRep_wd_pair` 把 `leRep p p` 换成 `leRep p q`。注意方向：相等能推序，序不能推回相等。",
+      "cards": [
+        "rat-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:1",
+        "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:48"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "goal": "学完这一单元，你能够处理：把 `ratLtRep x y` 展开成 `ratLeRep x y ∧ ¬ ratRel x y`；用第二分量证不⊂自反；在序与不相等之间双向转换。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratlt",
+          "title": "有理数的严格序 ratLtRep",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "严格序在数学上是小于等于且不相等，在商上不相等仍用 `¬ ratRel x y` 表达。这个定义的三条展开事实都很短。不⊂自反直接用第二分量与 `ratRel_refl`。小于等于取 `And.left`。两条前提装回去用 `And.intro`。具体计算 `0 < 1` 分两半。序的部分用 `le_succ` 与 `le_refl`。不等部分把 `ratRel 0 1` 化成 `0 = 1`，取对称后交给 `succ_ne_zero`。要区分严格序与代表元相等：前者是命题 `ratLtRep`，后者是 `ratRel`。",
+      "cards": [
+        "rat-strict-order"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:1",
+        "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:55"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "goal": "学完这一单元，你能够处理：把 `ratNegRep` 展开成 `qrep b a m`；用 `negRep_mulRep_den` 把 `negRep` 移到乘积上；用 `negRep_wd` 证良定义性；用两次交换证对合。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratneg",
+          "title": "有理数负元的代表元定义 ratNegRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratneg.wd",
+          "title": "负元的良定义性与对合",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的负元只在分子序对上交换两个坐标，分母字段不动。`-(a-b)/(m+1)` 就是 `(b-a)/(m+1)`，所以 `ratNegRep (qrep a b m)` 定义性等于 `qrep b a m`。良定义性要把 `ratRel x y` 换成取负后的 `ratRel`。先用 `negRep_wd` 把整数相等送到 `negRep`。再用 `negRep_mulRep_den` 对齐 `negRep (mulRep ...)` 与 `mulRep (negRep ...) ...`。对合是两次交换坐标，展开后两个交叉乘积是同一个项，交给 `intRel_refl`。",
+      "cards": [
+        "rat-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:1",
+        "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:54"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "goal": "学完这一单元，你能够处理：把 `ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`；写出 `ratSubRep_mk` 的两个分子坐标；用 `ratNegRep_wd` 与加法义务证两个因子的良定义性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratsub",
+          "title": "有理数减法 ratSubRep 与计算规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratsub.wd",
+          "title": "减法对两个因子的良定义性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "减法就是加法套一个负元：`ratSubRep x y := ratAddRep x (ratNegRep y)`。代表元上 `-(c-d)/(n+1) = (d-c)/(n+1)`，所以结果分子的第一个坐标是 `a*(n+1) + d*(m+1)`，第二个是 `b*(n+1) + c*(m+1)`。分母字段仍取 `ratDenRep m n`。良定义性分两个因子。换第一个因子直接交给 `ratAddRep_wd`。换第二个因子先用 `ratNegRep_wd` 把 `y ~ y'` 送到负元，再交给 `ratAddRep_wd_snd`。具体计算 `1 - 1/2` 展开成 `qrep 2 1 1`，按 `ratRel` 等于 `1/2`。",
+      "cards": [
+        "rat-sub"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:1",
+        "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:144"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "goal": "学完这一单元，你能够处理：把 `ratAbsRel x y` 展开成两个分支；按 `x` 的符号选分支；说清为什么绝对值用关系而不是函数来定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratabs",
+          "title": "有理数绝对值的关系定义 ratAbsRel",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "有理数没有可判定的序，也就没有 `if`，所以绝对值写成关系而不是函数。`ratAbsRel x y` 读作「`y` 是 `x` 的绝对值」，它有两个分支：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`。两条引入规则正好对应两个分支：非负时 `y` 取 `x`，非正时 `y` 取 `ratNegRep x`。具体计算 `|-1/2| = 1/2` 走右分支，序前提是 `-1/2 ≤ 0`，交叉相乘后为 `0 ≤ 1`。唯一性要等序的三歧性，本单元先不证。",
+      "cards": [
+        "rat-abs"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:1",
+        "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:55"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "goal": "学完这一单元，你能够处理：把 `ratPowRep` 看成在指数上的 `Nat.rec`；用基例与递归步做定义性归约；算出 `(1/2)^2 = 1/4` 的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratpow",
+          "title": "有理数幂 ratPowRep 与计算规则",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "幂在代表元上就是对乘法做 `Nat.rec`。基例 `ratPowRep x 0` 返回 `ratOneRep`，递归步 `ratPowRep x (n+1)` 返回 `ratMulRep x (ratPowRep x n)`。指数在第二个参数上，所以两条计算规则都是定义性归约，用 `Eq.refl` 就能证。`ratPow_two` 连续展开两次，得到 `x * (x * 1)`。具体计算 `(1/2)^2` 时，分子相乘得 `(1,0)`，分母字段是 `ratDenRep 1 1 = 3`，结果是 `qrep 1 0 3`，也就是 `1/4`。",
+      "cards": [
+        "rat-pow"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:1",
+        "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:49"
+      ]
     }
   ]
 }

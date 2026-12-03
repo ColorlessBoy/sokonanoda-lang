@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-03",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,78 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "rat-le",
+      "term": "有理数的序",
+      "kind": "definition",
+      "oneLiner": "`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿它与 `y` 的分子乘 `x` 的分母比较，两边都是整数代表元。",
+      "code": "-- def ratLeRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23"
+    },
+    {
+      "id": "rat-lt",
+      "term": "有理数的严格序",
+      "kind": "definition",
+      "oneLiner": "`ratLtRep x y` 就是 `ratLeRep x y` 且 `¬ ratRel x y`，商上的不相等仍用 `ratRel` 的否定表达。",
+      "code": "-- def ratLtRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:25"
+    },
+    {
+      "id": "rat-neg-rep",
+      "term": "有理数的负元",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep` 交换分子序对的两个坐标、分母字段不动，所以 `qrep a b m` 的负元是 `qrep b a m`。",
+      "code": "-- def ratNegRep (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:22"
+    },
+    {
+      "id": "rat-neg-wd",
+      "term": "负元的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep_wd` 说 `ratRel x y` 能推出 `ratRel (ratNegRep x) (ratNegRep y)`，证明先把整数相等送到 `negRep`。",
+      "code": "-- theorem ratNegRep_wd (x y : ratRep) (h : ratRel x y)",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:43"
+    },
+    {
+      "id": "rat-sub-rep",
+      "term": "有理数的减法",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep x y` 就是 `ratAddRep x (ratNegRep y)`，减数的分子取负后两个坐标交换。",
+      "code": "-- def ratSubRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106"
+    },
+    {
+      "id": "rat-sub-wd",
+      "term": "减法的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep_wd` 与 `ratSubRep_wd_snd` 分别处理两个因子，第二个因子要先用 `ratNegRep_wd` 把相等送到负元。",
+      "code": "-- theorem ratSubRep_wd / ratSubRep_wd_snd",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:131"
+    },
+    {
+      "id": "rat-abs-rel",
+      "term": "有理数绝对值",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 用关系定义绝对值：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`。",
+      "code": "-- def ratAbsRel (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:27"
+    },
+    {
+      "id": "rat-pow-rep",
+      "term": "有理数的幂",
+      "kind": "definition",
+      "oneLiner": "`ratPowRep x n` 在指数上做 `Nat.rec`，零次返回 `ratOneRep`，后继返回 `ratMulRep x (ratPowRep x n)`。",
+      "code": "-- def ratPowRep (x : ratRep) (n : Nat) : ratRep",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:21"
+    },
+    {
+      "id": "rat-one-rep",
+      "term": "有理数的单位元",
+      "kind": "definition",
+      "oneLiner": "`ratOneRep` 是 `qrep 1 0 0`，也就是 `1/1`；幂的基例直接返回它。",
+      "code": "-- def ratOneRep : ratRep := qrep 1 Nat.zero Nat.zero",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:19"
     }
   ]
 }

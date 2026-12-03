@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-03",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,175 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii3.ratle",
+      "chapter": "II.3",
+      "title": "有理数的非严格序 ratLeRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLeRep x y` 展开成两个交叉乘积的 `LeNat`，并代入 `qrep a b m` 算出具体不等式。"
+    },
+    {
+      "id": "kp.ii3.ratle.refl",
+      "chapter": "II.3",
+      "title": "ratLeRep 的自反性与相等蕴含序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `leRep_refl` 证自反，用 `leRep_wd_pair` 把 `ratRel x y` 换成 `ratLeRep x y`。"
+    },
+    {
+      "id": "kp.ii3.ratlt",
+      "chapter": "II.3",
+      "title": "有理数的严格序 ratLtRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLtRep x y` 展开成「`ratLeRep x y` 且 `¬ ratRel x y`」，并用两个分量证不⊂自反与互相转换。"
+    },
+    {
+      "id": "kp.ii3.ratneg",
+      "chapter": "II.3",
+      "title": "有理数负元的代表元定义 ratNegRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratNegRep` 展开成交换分子坐标、分母字段不变的 `qrep b a m`，并推出 `negRep_mulRep_den` 的乘积形状。"
+    },
+    {
+      "id": "kp.ii3.ratneg.wd",
+      "chapter": "II.3",
+      "title": "负元的良定义性与对合",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.neg.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `negRep_wd` 与 `negRep_mulRep_den` 证 `ratNegRep_wd`，再用两次坐标交换证对合。"
+    },
+    {
+      "id": "kp.ii3.ratsub",
+      "chapter": "II.3",
+      "title": "有理数减法 ratSubRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`，并写出 `ratSubRep_mk` 的两个分子坐标与分母字段。"
+    },
+    {
+      "id": "kp.ii3.ratsub.wd",
+      "chapter": "II.3",
+      "title": "减法对两个因子的良定义性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratsub",
+        "kp.ii1.int.sub.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先用 `ratNegRep_wd` 处理减数，再把两个因子分别交给 `ratAddRep_wd` 与 `ratAddRep_wd_snd`。"
+    },
+    {
+      "id": "kp.ii3.ratabs",
+      "chapter": "II.3",
+      "title": "有理数绝对值的关系定义 ratAbsRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratAbsRel x y` 展开成「`0 ≤ x` 且 `y ~ x`」或「`x ≤ 0` 且 `y ~ -x`」，并选对分支。"
+    },
+    {
+      "id": "kp.ii3.ratpow",
+      "chapter": "II.3",
+      "title": "有理数幂 ratPowRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.nat.rec",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratPowRep x n` 看成在 `n` 上的 `Nat.rec`，用基例与递归步做定义性归约。"
     }
   ]
 }

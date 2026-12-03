@@ -1,3 +1,12 @@
+## 当前快照（2026-12-03 · C9.3 II.3：有理数的性质 · #101）
+
+II.3 落 9 个 KP / 36 道 choice（L1 6 / L2 19 / L3 11，综合题 9）、6 个 lesson、6 张卡、
+9 条术语；source 落在 `courses/analysis/units/II.3/` 的真实行。判据：`validate.py`、
+`verify_batch.py --chapter II.3`、`text_lint.py`、`card-lint.py`、
+`lesson-preflight.py --all` 全 rc=0，`coverage.py` 的 II.3 9 绿 / 0 红。全库 204 KP
+（105 绿 / 99 红，红为 C9.2 待做章）、445 题。不改课程画布/解答/lib、`engine.py`
+与 kernel/front。
+
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
 #186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
@@ -15,13 +24,3 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
-
-## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
-
-#161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
-`state.issued_qid`），client `questionCard` 渲染题号、`knowledgeCard` 渲染「知识卡 <id>」
-（手工 `learn-card` 围栏的 `payload.code` / `payload.id` 同样生效）；等宽 12px tertiary
-token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
-（真 DSH Web + CDP，Before/After light/dark/mobile）见
-`reports/2026-11-29-card-id-display/README.md`。
-
