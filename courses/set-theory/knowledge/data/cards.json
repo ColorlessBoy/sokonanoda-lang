@@ -2,7 +2,7 @@
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
   "version": 18,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2841,6 +2841,178 @@
       "kps": [
         "kp.i4.synthesis",
         "kp.i4.proofread"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-core",
+      "kicker": "卷 I · I.6 序数",
+      "title": "传递集与序数 · 三条定义与取用子",
+      "oneLiner": "`IsTransitive α E x` 说 `x` 的元素还是 `x` 的元素；`IsOrdinal α E x` 再加上「元素都传递」与「环境良基」。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isTransitive_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsTransitive α E x ↔ ∀ (y : α), E y x → ∀ (z : α), E z y → E z x\n\ntheorem isOrdinal_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsOrdinal α E x ↔\n      IsTransitive α E x ∧ (∀ (y : α), E y x → IsTransitive α E y) ∧ IsWellFounded α E\n\ntheorem ordinal_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsTransitive α E x\n\ntheorem ordinal_elems_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) (y : α) : E y x → IsTransitive α E y\n\ntheorem ordinal_wellFounded (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsWellFounded α E\n\ntheorem isOrdinal_intro (α : Type) (E : α → α → Prop) (x : α)\n    (htrans : IsTransitive α E x)\n    (helems : ∀ (y : α), E y x → IsTransitive α E y)\n    (hwf : IsWellFounded α E) : IsOrdinal α E x\n\ntheorem extensional_def (α : Type) (E : α → α → Prop) :\n    Extensional α E ↔ ∀ (x y : α), (∀ (z : α), E z x ↔ E z y) → x = y\n\ntheorem extensional_apply (α : Type) (E : α → α → Prop) (h : Extensional α E)\n    (x y : α) : (∀ (z : α), E z x ↔ E z y) → x = y\n\ntheorem isZero_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsZero α E x ↔ IsOrdinal α E x ∧ ∀ (y : α), ¬ (E y x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "传递集说的是：`x` 的元素的元素仍属于 `x`。序数再加两条，一条说每个元素都传递，另一条说整个环境良基。"
+        },
+        {
+          "heading": "三条取用子",
+          "kind": "list",
+          "items": [
+            "`ordinal_isTransitive` 取出第一条，它只说明 `x` 自己传递。",
+            "`ordinal_elems_isTransitive` 取出第二条，它针对 `x` 的一个元素。",
+            "`ordinal_wellFounded` 取出第三条，它描述的是整个环境。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把元素的传递性当成元素也是序数，这多要求了一步。",
+            "把全局传递写进定义，会让前两条对每个点都真空成立。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit15-ordinals.sokonanoda:36",
+      "tags": [
+        "ordinal-core"
+      ],
+      "kps": [
+        "kp.prep.ordinal",
+        "kp.i6.transitive",
+        "kp.i6.ordinal"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-order",
+      "kicker": "卷 I · I.6 序数",
+      "title": "序数的序 · 外延性、反对称与零序数",
+      "oneLiner": "外延性说元素相同就相等，良基关系没有 2-循环，零序数是没有任何元素的序数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem extensional_def (α : Type) (E : α → α → Prop) :\n    Extensional α E ↔ ∀ (x y : α), (∀ (z : α), E z x ↔ E z y) → x = y\n\ntheorem extensional_apply (α : Type) (E : α → α → Prop) (h : Extensional α E)\n    (x y : α) : (∀ (z : α), E z x ↔ E z y) → x = y\n\ntheorem subset_extensional (α : Type) :\n    Extensional (Set α) (fun (A B : Set α) => A ⊆ B)\n\ntheorem isZero_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsZero α E x ↔ IsOrdinal α E x ∧ ∀ (y : α), ¬ (E y x)\n\ntheorem zero_isOrdinal (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsZero α E x) : IsOrdinal α E x\n\ntheorem zero_no_elem (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsZero α E x) (y : α) : ¬ (E y x)\n\ntheorem ordinal_wellFounded (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsWellFounded α E\n\ntheorem ordinal_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsTransitive α E x\n\ntheorem isTransitive_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsTransitive α E x ↔ ∀ (y : α), E y x → ∀ (z : α), E z y → E z x\n\ntheorem linearOrder_total (α : Type) (r : Rel α α) (h : IsLinearOrder α r)\n    (a b : α) : r a b ∨ r b a"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "外延性是一个假设：只要两个点的成员完全相同，它们就相等。零序数是序数里的空点，它没有任何元素。"
+        },
+        {
+          "heading": "反对称怎么来",
+          "kind": "list",
+          "items": [
+            "良基关系先取一个极小元，再让它的成员证据撞上自己的极小性。",
+            "序数给出环境良基，所以序数之间也没有 2-循环。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把外延性当成任意关系都有的公理；它只对具体关系成立。",
+            "以为零序数唯一不需要外延性；没有外延性时两个空点可以不同。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit16-ordering.sokonanoda:34",
+      "tags": [
+        "ordinal-order"
+      ],
+      "kps": [
+        "kp.i6.ext",
+        "kp.i6.antisymm",
+        "kp.i6.zero"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "least-element",
+      "kicker": "卷 I · I.6 序数",
+      "title": "最小元四件套与极小元对译",
+      "oneLiner": "`HasLeast` 说 `m` 比族中每个点都小，`HasMin` 说没有族中点排在 `m` 前面。",
+      "definition": {
+        "lang": "lean",
+        "code": "def HasLeast (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → r m y\n\ndef HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ntheorem hasLeast_def (α : Type) (r : α → α → Prop) (P : α → Prop) :\n    HasLeast α r P ↔ ∃ (m : α), P m ∧ ∀ (y : α), P y → r m y\n\ntheorem hasLeast_intro (α : Type) (r : α → α → Prop) (P : α → Prop) (m : α)\n    (hm : P m) (hleast : ∀ (y : α), P y → r m y) : HasLeast α r P\n\ntheorem hasLeast_witness (α : Type) (r : α → α → Prop) (P : α → Prop)\n    (h : HasLeast α r P) : ∃ (m : α), P m\n\ntheorem hasLeast_unique (α : Type) (r : Rel α α) (hanti : Antisymmetric α r)\n    (P : α → Prop) (m m1 : α) (hm : P m) (hl : ∀ (y : α), P y → r m y)\n    (hm1 : P m1) (hl1 : ∀ (y : α), P y → r m1 y) : m = m1\n\ntheorem wellOrder_hasLeast (α : Type) (r : Rel α α) (h : IsWellOrder α r)\n    (P : α → Prop) : (∃ (x : α), P x) → HasLeast α r P\n\ntheorem hasLeast_of_hasMin_total (α : Type) (r : Rel α α) (htotal : Total α r)\n    (P : α → Prop) (m : α) (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m))\n    (y : α) (hy : P y) : r m y\n\ntheorem hasMin_of_hasLeast_strict (α : Type) (r : Rel α α)\n    (hirr : Irreflexive α r) (htrans : Transitive α r)\n    (P : α → Prop) (m : α) (hm : P m) (hl : ∀ (y : α), P y → r m y) :\n    ∀ (y : α), P y → ¬ (r y m)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`HasLeast α r P` 读作「比 `P` 里谁都小」，结论用 `r m y`。`HasMin` 读作「没有 `P` 里的点排在它前面」，结论用 `¬ r y m`。"
+        },
+        {
+          "heading": "怎么选版本",
+          "kind": "list",
+          "items": [
+            "非严格序含自反，要配 `HasLeast`；配 `HasMin` 会与 `r m m` 冲突。",
+            "严格序不含自反，可以用 `HasMin`；从 `HasLeast` 过来要补传递性。",
+            "全序两边都有，极小元可以直接翻成最小元。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把两个定义的右支方向对调，命题就变成另一条。",
+            "唯一性只需要反对称，不要额外假设全序。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit42-least-element.sokonanoda:66",
+      "tags": [
+        "least-card"
+      ],
+      "kps": [
+        "kp.i6.least",
+        "kp.i6.least.equiv"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-element",
+      "kicker": "卷 I · I.6 序数",
+      "title": "序数的元素仍是序数",
+      "oneLiner": "序数被 `∈` 继承：`x` 是序数且 `y ∈ x` 时，`y` 也是序数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem elem_isOrdinal (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : E y x) : IsOrdinal α E y\n\ntheorem ordinal_elems_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) (y : α) : E y x → IsTransitive α E y\n\ntheorem ordinal_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsTransitive α E x\n\ntheorem ordinal_wellFounded (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsWellFounded α E\n\ndef IsZero (α : Type) (E : α → α → Prop) (x : α) : Prop :=\n  IsOrdinal α E x ∧ ∀ (y : α), ¬ (E y x)\n\ntheorem isOrdinal_def (α : Type) (E : α → α → Prop) (x : α) :\n    IsOrdinal α E x ↔\n      IsTransitive α E x ∧ (∀ (y : α), E y x → IsTransitive α E y) ∧ IsWellFounded α E"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "这条定理说序数对 `∈` 封闭。`x` 是序数且 `y` 属于 `x` 时，`y` 也满足序数的三条。"
+        },
+        {
+          "heading": "三条怎么来",
+          "kind": "list",
+          "items": [
+            "`y` 的传递性由 `ordinal_elems_isTransitive` 直接给出。",
+            "`y` 的元素传递性要先用 `x` 的传递性把元素送进 `x`。",
+            "良基性是环境 `E` 的性质，直接从 `x` 的证据取用。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把良基性当成 `y` 自己的性质；它描述的是整个环境。",
+            "忘记先用 `x` 的传递性，就直接对 `y` 的元素用 `y` 的传递性。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit80-ordinal-elems.sokonanoda:78",
+      "tags": [
+        "ordinal-element-card"
+      ],
+      "kps": [
+        "kp.i6.elem"
       ],
       "prereq": []
     }

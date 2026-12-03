@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
   "version": 22,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -976,8 +976,10 @@
         }
       ],
       "intuition": "`IsTransitive α E x` 的意思是：`x` 的元素还是 `x` 的元素。展开就是 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。`IsOrdinal α E x` 是三条合取：`x` 传递、`x` 的每个元素都传递、环境 `E` 良基（`isOrdinal_def`）。拆序数时用 `ordinal_isTransitive`、`ordinal_elems_isTransitive` 与 `ordinal_wellFounded`。证 `ordinal_elem` 按三条组装。`x` 的传递性由 `y` 的元素传递性用在 `E x y` 上。`x` 的元素传递性要先用 `y` 的传递性把 `z ∈ x ∈ y` 接成 `z ∈ y`。良基与 `y` 共用同一环境。把传递写成全局 `Transitive α E` 会让序数谓词退化：`global_transitive_ordinal_trivial` 证出它只剩良基那一半。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-core"
+      ],
+      "questionTotal": 12,
       "sources": [
         "units/I.6/unit15-ordinals.sokonanoda:1",
         "units/I.6/unit15-ordinals.sokonanoda:36"
@@ -1005,8 +1007,10 @@
         }
       ],
       "intuition": "`Extensional α E` 的意思是：元素相同就相等。展开成 `∀ x y, (∀ z, E z x ↔ E z y) → x = y`（`extensional_def`），取用子是 `extensional_apply`。`subset_extensional` 说明单元④的 `Set.ext` 正好是这条性质在 `Set α` 上的实例。把假设分别用在 `C := A` 与 `C := B` 上得到两条包含。良基关系反对称的证明把谓词取成 `fun z => E a z ∨ E b z`。极小元落在哪一支都撞上自己的极小性（`asymmetric_of_wellFounded`）。零序数由 `IsZero α E x ↔ IsOrdinal α E x ∧ ∀ y, ¬ E y x` 给出。取左支得序数（`zero_isOrdinal`），取右支得没有元素（`zero_no_elem`）。两个零序数用外延性相等（`zero_unique`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-order"
+      ],
+      "questionTotal": 12,
       "sources": [
         "units/I.6/unit16-ordering.sokonanoda:1",
         "units/I.6/unit16-ordering.sokonanoda:34"
@@ -1029,8 +1033,10 @@
         }
       ],
       "intuition": "`HasLeast α r P` 读作「比 `P` 里谁都小」。展开是 `∃ m, P m ∧ ∀ y, P y → r m y`（`hasLeast_def`）。`HasMin α r P` 读作「没有 `P` 里的点排在它前面」。展开是 `∃ m, P m ∧ ∀ y, P y → ¬ r y m`。两个定义不能乱配：非严格序含自反，配极小版会直接矛盾。最小元唯一靠反对称。`r m m'` 与 `r m' m` 逼出 `m = m'`（`hasLeast_unique`）。全序里给定 `y ∈ P`，把 `r m y ∨ r y m` 拆开。右支与「`m` 极小」冲突（`hasLeast_of_hasMin_total`）。严格序里由最小性得 `r m y`。它与 `r y m` 传递出 `r m m`，再与非自反冲突（`hasMin_of_hasLeast_strict`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "least-element"
+      ],
+      "questionTotal": 11,
       "sources": [
         "units/I.6/unit42-least-element.sokonanoda:1",
         "units/I.6/unit42-least-element.sokonanoda:38"
@@ -1048,8 +1054,10 @@
         }
       ],
       "intuition": "传递性展开成 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。于是 `E y x` 与 `E z y` 可以直接接成 `E z x`（`mem_trans_of_trans`）。序数的元素也传递：`E y x` 时用 `ordinal_elems_isTransitive` 取到 `IsTransitive α E y`（`ord_elems_trans`）。证 `elem_isOrdinal` 时按三条给证据。`y` 传递由上面那条取用子。`y` 的元素传递先用 `x` 的传递性把 `z ∈ y ∈ x` 接成 `z ∈ x`。良基从 `x` 直接取（`ordinal_wellFounded`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-element"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit80-ordinal-elems.sokonanoda:1",
         "units/I.6/unit80-ordinal-elems.sokonanoda:35"
