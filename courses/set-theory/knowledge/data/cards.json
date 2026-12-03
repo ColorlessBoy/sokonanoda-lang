@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 16,
-  "updated": "2026-11-30",
+  "version": 17,
+  "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2225,6 +2225,233 @@
       ],
       "prereq": [
         "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "ii7-number-chain",
+      "kicker": "卷 II · II.7 数系综合",
+      "title": "数系链：四层嵌入与保序",
+      "oneLiner": "数系链把 `ℕ`、`ℤ`、`ℚ`、`ℝ` 排成四层：换代表元、交良定义性、取常序列。",
+      "definition": {
+        "lang": "lean",
+        "code": "def natToIntRep (n : Nat) : Prod Nat Nat := prod_mk n 0\n\ndef intToRatRep (p : Prod Nat Nat) : ratRep := prod_mk p 0\n\ndef intToRat : Int → Rat := Quot.lift (fun p => ratOf p 0) ...\n\ndef natToReal (n : Nat) : Real := Real.mk (constSeq (intToRatRep (natToIntRep n)))\n\ntheorem intToRat_mk (a b : Nat) :\n    intToRat (Quot.mk (prod_mk a b)) = ratOf (prod_mk a b) 0\n\ntheorem natToInt_le (n m : Nat) (h : LeNat n m) :\n    leRep (natToIntRep n) (natToIntRep m)\n\ntheorem intToRat_le (p q : Prod Nat Nat) (h : leRep p q) :\n    ratLeRep (intToRatRep p) (intToRatRep q)\n\ntheorem ratToReal_le (x y : ratRep) (h : ratLeRep x y) :\n    realLe (Real.mk (constSeq x)) (Real.mk (constSeq y))\n\ntheorem natToReal_le (n m : Nat) (h : LeNat n m) :\n    realLe (natToReal n) (natToReal m)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`natToIntRep n` 是 `(n,0)`，也就是 `intOfNat n` 的代表元。`intToRatRep p` 把整数代表元 `p` 放进有理代表的第一个坐标，分母字段取 0。`intToRat` 是这条代表元函数沿 `intRel` 的下降。`natToReal n` 把有理代表元取成常序列，再送进 `Real.mk`。"
+        },
+        {
+          "heading": "三段代价",
+          "kind": "table",
+          "columns": [
+            "段",
+            "代表元",
+            "代价"
+          ],
+          "rows": [
+            [
+              "`ℕ → ℤ`",
+              "`(n,0)`",
+              "只是换代表元"
+            ],
+            [
+              "`ℤ → ℚ`",
+              "`(p,0)`",
+              "交 `intToRatRep_wd`，过一次 `Quot.lift`"
+            ],
+            [
+              "`ℚ → ℝ`",
+              "`constSeq q`",
+              "`cauchy_const` 付 Cauchy 性"
+            ]
+          ]
+        },
+        {
+          "heading": "序怎么走",
+          "kind": "list",
+          "items": [
+            "`natToInt_le` 把 `LeNat` 送到 `leRep`，停在整数代表元层。",
+            "`intToRat_le` 把 `leRep` 送到 `ratLeRep`，仍停在代表元层。",
+            "`ratToReal_le` 把 `ratLeRep` 送到 `realLe`，这时才进入 `Real`。",
+            "`natToReal_le` 把三段合成一条从 `ℕ` 到 `ℝ` 的保序结论。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `ℤ → ℚ` 只是换个名字；它要交一条良定义性。",
+            "以为 `ratToReal_le` 不需要 Cauchy；`realLeRep` 的前两个分量就是 Cauchy。",
+            "以为三段顺序可以交换；后一条的假设形状由前一条给出。"
+          ]
+        }
+      ],
+      "tags": [
+        "number-chain",
+        "embedding",
+        "order",
+        "quot-lift"
+      ],
+      "kps": [
+        "kp.ii7.chain.embed",
+        "kp.ii7.chain.order"
+      ],
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:47 / :55 / :76 / :90 / :102 / :113 / :135 / :146 / :156",
+      "prereq": [
+        "int-as-quotient"
+      ]
+    },
+    {
+      "id": "ii7-chain-add",
+      "kicker": "卷 II · II.7 数系综合",
+      "title": "加法沿数系链：`addRel` 的三元写法",
+      "oneLiner": "加法沿数系链保持：`ℕ`、`ℤ`、`ℚ` 用代表元运算，`ℝ` 用三元关系 `addRel`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem natToInt_add (n m : Nat) :\n    intRel (addRep (natToIntRep n) (natToIntRep m)) (natToIntRep (n + m))\n\ntheorem intToRat_add (p q : Prod Nat Nat) :\n    ratRel (ratAddRep (intToRatRep p) (intToRatRep q)) (intToRatRep (addRep p q))\n\ntheorem ratToReal_add (x y : ratRep) :\n    addRel (Real.mk (constSeq x)) (Real.mk (constSeq y))\n      (Real.mk (constSeq (ratAddRep x y)))\n\ntheorem natToReal_add (n m : Nat) :\n    addRel (natToReal n) (natToReal m) (natToReal (Nat.add n m))\n\ntheorem addRel_unique (a b c c' : Real)\n    (h : addRel a b c) (h' : addRel a b c') : c = c'"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`addRel a b c` 读作「`a` 加 `b` 得到 `c`」。它是一个三元关系，不是 `Real → Real → Real` 的函数。`natToReal_add` 把 `Nat.add` 的和写成这个关系。"
+        },
+        {
+          "heading": "为什么是关系",
+          "kind": "paragraph",
+          "text": "`Real` 把全部序列按 `realRel` 作商，其中有非 Cauchy 的杂点类。`addSeq` 在这些类上没有唯一输出，外层 `Quot.lift` 就拿不到函数相等。`addRel` 只对带 Cauchy 代表元的输入断言输出，这个限制写在关系里。"
+        },
+        {
+          "heading": "唯一性",
+          "kind": "list",
+          "items": [
+            "`addRel_unique` 的两个假设是同一对输入的两个输出。",
+            "它的结论是两个输出相等。",
+            "`demo_add_unique` 用它把 `addRel (natToReal 1) (natToReal 2) c` 收成 `c = natToReal 3`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `ℝ` 上有函数加法；课程只给三元关系。",
+            "以为 `addRel` 是新增公理；它由 61 的两次 `Quot.lift` 定义。",
+            "忘记两个 `Cauchy` 守卫；`cauchy_const` 正好补常序列的两条。"
+          ]
+        }
+      ],
+      "tags": [
+        "number-chain",
+        "addRel",
+        "well-defined"
+      ],
+      "kps": [
+        "kp.ii7.chain.add"
+      ],
+      "source": "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:55 / :66 / :85 / :97 / :119",
+      "prereq": [
+        "ii7-number-chain"
+      ]
+    },
+    {
+      "id": "ii7-quot-cost",
+      "kicker": "卷 II · II.7 数系综合",
+      "title": "商的代价：一次与两次 `Quot.lift`",
+      "oneLiner": "`Quot.lift` 的代价由返回类型决定：返回元素交一次良定义性，返回函数还要 `funext` 与 `propext`。",
+      "definition": {
+        "lang": "lean",
+        "code": "Quot.lift : (f : α → β) → (∀ a b, r a b → f a = f b) → Quot r → β\n\ntheorem quot_lift_mk (α β : Type) (r : α → α → Prop)\n    (f : α → β) (h : ∀ a b, r a b → f a = f b) (a : α) :\n    Quot.lift f h (Quot.mk a) = f a\n\ntheorem quot_lift_unique (α β : Type) (r : α → α → Prop)\n    (f g : α → β) ... :\n    Quot.lift f hf = Quot.lift g hg\n\ntheorem intToRat_sound (p q : Prod Nat Nat) (h : intRel p q) :\n    intToRat (Quot.mk p) = intToRat (Quot.mk q)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Quot.lift` 把一个尊重代表元关系的函数送到商上。第一条参数是代表元函数，第二条是换代表元后像相等的证明。"
+        },
+        {
+          "heading": "一次与两次",
+          "kind": "paragraph",
+          "text": "返回类型是 `Rat` 这样的元素时，像相等就是商里的相等，一条义务够用。返回类型是 `Real → Prop` 这样的函数时，像相等是函数相等。函数相等要用 `funext` 化成逐点相等，逐点上的命题相等再用 `propext`。"
+        },
+        {
+          "heading": "ι 规则",
+          "kind": "list",
+          "items": [
+            "`Quot.lift f h (Quot.mk a)` 按定义归约成 `f a`。",
+            "`quot_lift_mk` 把这条计算规则写成定理。",
+            "`quot_lift_unique` 把两个 lift 相等的充分条件写成 `funext` 加 `Quot.ind`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `funext` 是本课新增的公理；它从 `Quot.sound` 证出。",
+            "以为 `propext` 能当定理用；它是 L2 既有公理。",
+            "以为两次 lift 是笔误；外层返回函数时就是两条外延义务。"
+          ]
+        }
+      ],
+      "tags": [
+        "quot-lift",
+        "funext",
+        "propext",
+        "well-defined"
+      ],
+      "kps": [
+        "kp.ii7.quot.cost"
+      ],
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:3 / :40 / :55 / :71 / :76 / :86",
+      "prereq": [
+        "ii7-number-chain"
+      ]
+    },
+    {
+      "id": "ii7-lub",
+      "kicker": "卷 II · II.7 数系综合",
+      "title": "集合层 LUB：具体实例与选择边界",
+      "oneLiner": "集合层的上界与 LUB 只用 `realLe` 陈述；具体集合 `{x | x ≤ zeroReal}` 有显式 LUB，一般情形需要选择原则。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UpperBound (S : Real → Prop) (b : Real) : Prop :=\n  ∀ (x : Real), S x → realLe x b\n\ndef IsLUB (S : Real → Prop) (b : Real) : Prop :=\n  UpperBound S b ∧ ∀ (b' : Real), UpperBound S b' → realLe b b'\n\ndef HasLUB (S : Real → Prop) : Prop := ∃ (b : Real), IsLUB S b\n\ntheorem upperBound_nonpos :\n    UpperBound (fun x => realLe x zeroReal) zeroReal\n\ntheorem least_nonpos (b : Real)\n    (hb : UpperBound (fun x => realLe x zeroReal) b) :\n    realLe zeroReal b\n\ntheorem hasLUB_nonpos :\n    HasLUB (fun x => realLe x zeroReal)\n\ntheorem const_tends_to_class (q : ratRep) :\n    TendsTo (constSeq q) (constSeq q)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`UpperBound S b` 说 `b` 是 `S` 的上界。`IsLUB S b` 再说 `b` 是最小的上界。`HasLUB S` 是存在这样的 `b`。"
+        },
+        {
+          "heading": "具体实例",
+          "kind": "paragraph",
+          "text": "取 `S := fun x => realLe x zeroReal`，`zeroReal` 就是它的最小上界。`upperBound_nonpos` 给上界，`least_nonpos` 给最小性。`hasLUB_nonpos` 用 `Exists.intro zeroReal` 与 `And.intro` 把见证写出来，不用选择。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "一般定理要对任意非空有上界的 `S` 产生见证。这需要 `Classical.choice` 或 Dedekind 切割，L2 没有。单元72 只证具体集合，差额记在 issue #18。"
+        },
+        {
+          "heading": "完备性",
+          "kind": "paragraph",
+          "text": "`const_tends_to_class` 是 68.7 的常序列版，结论是常序列收敛到自己的类。它不给任意集合的上界见证，不能替代集合层 LUB。"
+        }
+      ],
+      "tags": [
+        "lub",
+        "realLe",
+        "choice",
+        "boundary"
+      ],
+      "kps": [
+        "kp.ii7.lub.def",
+        "kp.ii7.lub.boundary"
+      ],
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:34 / :37 / :40 / :53 / :67 / :79 / :92",
+      "prereq": [
+        "ii7-number-chain"
       ]
     }
   ]

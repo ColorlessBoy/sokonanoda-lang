@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,120 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii7.chain.embed",
+      "chapter": "II.7",
+      "title": "数系链的四层嵌入与各层代价",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.intofnat",
+        "kp.ii1.quot.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℕ → ℤ → ℚ → ℝ` 每一步换了什么代表元、交了什么义务，而不是把四层当成同一种构造。"
+    },
+    {
+      "id": "kp.ii7.chain.order",
+      "chapter": "II.7",
+      "title": "序沿数系链的保持与分层",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `LeNat n m` 沿 `natToInt_le`、`intToRat_le`、`ratToReal_le` 合成 `realLe (natToReal n) (natToReal m)`，并知道前两段停在代表元层。"
+    },
+    {
+      "id": "kp.ii7.chain.add",
+      "chapter": "II.7",
+      "title": "加法沿链保持与 `addRel` 的关系写法",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℝ` 的加法为什么写成三元关系 `addRel`，并用 `natToReal_add` 与 `addRel_unique` 把具体和搬到 `ℝ`。"
+    },
+    {
+      "id": "kp.ii7.quot.cost",
+      "chapter": "II.7",
+      "title": "一次与两次 `Quot.lift` 的代价",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.quot.lift",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能按 `Quot.lift` 的返回类型判断义务条数：返回元素一条，返回函数还要 `funext` 与 `propext`，且两者都不是新公理。"
+    },
+    {
+      "id": "kp.ii7.lub.def",
+      "chapter": "II.7",
+      "title": "集合层的上界、最小上界与具体 LUB",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii7.chain.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `UpperBound`、`IsLUB`、`HasLUB` 展开成 `realLe` 语句，并用显式见证证明 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`。"
+    },
+    {
+      "id": "kp.ii7.lub.boundary",
+      "chapter": "II.7",
+      "title": "一般 LUB 的选择边界与代表元层完备性",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii7.lub.def",
+        "kp.ii7.chain.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "keyPoint": "能指出一般 LUB 定理需要 `Classical.choice` 或 Dedekind 切割，且代表元层的 `const_tends_to_class` 不能替代集合层 LUB。"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,100 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "goal": "学完这一单元，你能够处理：说清 `ℕ → ℤ → ℚ → ℝ` 每一步换了什么代表元；用 `intToRat_mk` 算一次下降的结果；把 `LeNat n m` 沿三段序引理送到 `realLe (natToReal n) (natToReal m)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.chain.embed",
+          "title": "数系链的四层嵌入与各层代价",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii7.chain.order",
+          "title": "序沿数系链的保持与分层",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "数系链有四层。`ℕ` 换成 `ℤ` 只是把 `n` 写成 `(n,0)`。`ℤ → ℚ` 要把代表元函数下降到商上，所以要交 `intToRatRep_wd`。`ℚ → ℝ` 取常序列，Cauchy 性由 `cauchy_const` 补。序的迁移也分三段：前两段停在 `leRep` 与 `ratLeRep`，最后一段才到 `realLe`。例如 `1 ≤ 3` 经 `natToReal_le` 在 `ℝ` 里仍成立。",
+      "cards": [
+        "ii7-number-chain"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:1",
+        "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:169"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "goal": "学完这一单元，你能够处理：说清 `Nat.add` 在 `ℤ`、`ℚ` 代表元上的形状；用 `addRel` 写出 `ℝ` 层的和；用 `addRel_unique` 证明具体和唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.chain.add",
+          "title": "加法沿链保持与 `addRel` 的关系写法",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "加法在 `ℕ → ℤ` 上只是代表元坐标相加，`0 + 0` 按定义归约成 0。`ℤ → ℚ` 在分母 1 上同样归约。`ℚ → ℝ` 这一步不能写成函数等式，因为 `Real` 是序列的商，杂点类上没有唯一的和。课程把 `ℝ` 的加法写成三元关系 `addRel a b c`。`natToReal_add` 把 `Nat.add` 送到这个关系里。`addRel_unique` 再保证输出唯一。",
+      "cards": [
+        "ii7-chain-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:1",
+        "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:122"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "goal": "学完这一单元，你能够处理：按 `Quot.lift` 的返回类型判断要交几条义务；用 ι 规则算 `lift f h (mk a)`；说清 `funext` 是定理而 `propext` 是既有公理；用 `quot_lift_unique` 证明两个 lift 相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.quot.cost",
+          "title": "一次与两次 `Quot.lift` 的代价",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`Quot.lift` 的良定义性只要求换代表元后像相等。返回类型是 `Rat` 这样的元素时，这条义务一次就够。返回类型是 `Real → Prop` 这样的函数时，像相等变成函数相等，要先 `funext` 化成逐点相等。逐点上的命题相等再用 `propext`。这两件都不是新公理：`funext` 在 `lib/Extensionality` 里从 `Quot.sound` 证出，`propext` 是 L2 已有的公理。例如 66 的 `realLe` 就交了两条 lift 义务。",
+      "cards": [
+        "ii7-quot-cost"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:1",
+        "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:130"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "goal": "学完这一单元，你能够处理：把 `UpperBound`、`IsLUB`、`HasLUB` 展开成 `realLe` 语句；证明 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`；指出一般 LUB 需要选择原则；用 `const_tends_to_class` 说清代表元层完备性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.lub.def",
+          "title": "集合层的上界、最小上界与具体 LUB",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii7.lub.boundary",
+          "title": "一般 LUB 的选择边界与代表元层完备性",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "集合层的词汇只用 `realLe`。`UpperBound S b` 说每个 `x ∈ S` 都满足 `x ≤ b`。`IsLUB S b` 再加上 `b` 是最小的上界。具体集合 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`，见证由 `Exists.intro` 与 `And.intro` 显式写出，不用选择。一般定理要对任意非空有上界的集合产生见证，单元72 明说它需要 `Classical.choice` 或 Dedekind 切割。代表元层的 `const_tends_to_class` 只说常序列收敛到自己的类，不能替代集合层 LUB。",
+      "cards": [
+        "ii7-lub"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:1",
+        "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:106"
+      ]
     }
   ]
 }

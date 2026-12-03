@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-04",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,54 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "ii7-nat-to-real",
+      "term": "natToReal",
+      "kind": "definition",
+      "oneLiner": "把自然数沿 `ℕ → ℤ → ℚ → ℝ` 送到实数，像是常序列。",
+      "code": "-- def natToReal (n : Nat) : Real := Real.mk (constSeq (intToRatRep (natToIntRep n)))",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:146"
+    },
+    {
+      "id": "ii7-int-to-rat",
+      "term": "intToRat",
+      "kind": "definition",
+      "oneLiner": "整数到有理数的嵌入，由代表元函数 `intToRatRep` 经 `Quot.lift` 下降得到。",
+      "code": "-- def intToRat : Int → Rat := Quot.lift (fun p => ratOf p 0) ...",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:76"
+    },
+    {
+      "id": "ii7-lift-cost",
+      "term": "两次 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "返回函数的商下降要把函数相等化成逐点命题相等，因此比返回元素多一层外延义务。例如 `realLe` 的下降就交了两次。",
+      "code": "-- Quot.lift f h : Quot r → (Real → Prop)",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:3"
+    },
+    {
+      "id": "ii7-upper-bound",
+      "term": "UpperBound",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 的上界 `b`：每个 `x ∈ S` 都满足 `realLe x b`。",
+      "code": "-- def UpperBound (S : Real → Prop) (b : Real) : Prop := ∀ x, S x → realLe x b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:34"
+    },
+    {
+      "id": "ii7-is-lub",
+      "term": "IsLUB",
+      "kind": "definition",
+      "oneLiner": "`b` 是 `S` 的最小上界：它先是上界，再小于等于其他每个上界。",
+      "code": "-- def IsLUB (S : Real → Prop) (b : Real) : Prop := UpperBound S b ∧ ∀ b', UpperBound S b' → realLe b b'",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:37"
+    },
+    {
+      "id": "ii7-has-lub",
+      "term": "HasLUB",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 有最小上界：存在一个 `b`，使 `IsLUB S b` 成立。",
+      "code": "-- def HasLUB (S : Real → Prop) : Prop := ∃ b, IsLUB S b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:40"
     }
   ]
 }
