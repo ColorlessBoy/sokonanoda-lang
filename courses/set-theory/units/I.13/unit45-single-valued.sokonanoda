@@ -1,30 +1,25 @@
--- ==========================================================================
--- unit45-single-valued.sokonanoda —— 卷 I 单元㊺ **关系的单值性与函数的图**
+-- 单元㊺ 关系的单值性与函数的图
 --
--- 靶子（教材，逐条查过目录页）：Halmos《Naive Set Theory》**§8–10**
+-- 靶子（教材，逐条查过目录页）：Halmos《Naive Set Theory》§8–10
 -- （functions as relations / inverses and composites）；Enderton《Elements of Set Theory》
--- **§3.3** 的 "functions as relations" 一段。
--- 大纲：`set-theory-syllabus.md` §4.1（I.13 章收尾 —— 用单元㊱㊲ 的**代数语言**
--- 把「函数 = 单值 + 全的关系」这句话**证出来** ✓）。
+-- §3.3 的 "functions as relations" 一段。
+-- 大纲：set-theory-syllabus.md §4.1（I.13 章收尾，用单元㊱㊲ 的代数语言把
+-- 「函数 = 单值 + 全的关系」这句话证出来）。
 --
--- 本单元的"该学的定理"：
---   · **单值**与**全**两条定义 + 取用子；**函数的图**单值且全；
---   · **旗舰一：单值 ⟺ `r ⁻¹ • r ⊆ idRel`** —— "同一个点的两个像相等" ✓
---   · **旗舰二（对偶）：`r ⁻¹` 单值 ⟺ `r • r ⁻¹ ⊆ idRel`** —— "有共同像的两点相等"
---     = 图**单射** ✓（**注意这两条容易写反**：`⁻¹` 放左边管"单值"、放右边管"单射"✓）
---   · **单值/全 在复合下保持**；**恒等关系单值**；**函数图的复合 = 复合函数的图** ✓
+-- 本单元要学单值与全两条定义和取用子，函数的图单值且全，旗舰一是单值
+-- ⟺ r ⁻¹ • r ⊆ idRel（同一个点的两个像相等），旗舰二是对偶：r ⁻¹ 单值
+-- ⟺ r • r ⁻¹ ⊆ idRel（有共同像的两点相等，也就是图单射）。注意这两条容易写反：
+-- ⁻¹ 放左边管单值，放右边管单射。单值与全在复合下保持，恒等关系单值，函数图
+-- 的复合等于复合函数的图。
 --
--- ⚠ **本单元的一处命名教训**（写进 hint）：**`Total` 这个名字已经被 `lib/Order` 用了**
---   （序的全性：`∀ a b, r a b ∨ r b a`）✗ ⇒ 本单元的关系层全性叫 **`TotalRel`** ✓
---   （判卷器当场报「`Total` 在 `lib.Order` 与 …里各声明了一次」——正是 **L-09** 那条纪律
---   在起作用 ✓）
+-- 本单元有一处命名教训：Total 这个名字已经被 lib.Order 用了（序的全性：
+-- ∀ a b, r a b ∨ r b a），所以关系层的全性叫 TotalRel。判卷器会报同名冲突，
+-- 这正是 L-09 那条纪律在起作用。
 --
--- **本单元只允许用**：`intro` / `exact` / `apply` / `constructor` / `cases` / `have`，
---   加 `import` 进来的库引理。**解答一律项风格**。
--- **本单元 `import` 四样**：`lib.Rel`（`•`/`⁻¹`）· `lib.Order` · `lib.Fun` · `lib.Set`。
+-- 本单元只允许用 intro、exact、apply、constructor、cases、have，加 import 进来的
+-- 库引理。解答一律项风格。本单元 import lib.Rel（•/⁻¹）、lib.Order、lib.Fun、lib.Set。
 --
--- 依赖：单元㊱㊲（关系的代数与刻画）· 单元㊾…不对，是单元⑦⑧（函数）—— 本单元把两者接上。
--- ==========================================================================
+-- 依赖：单元㊱㊲（关系的代数与刻画）与单元⑦⑧（函数）。本单元把两者接上。
 import lib.Rel
 import lib.Set
 import lib.Order
@@ -166,7 +161,7 @@ theorem singleValued_idRel (α : Type) : SingleValued α α (idRel α) := by
 -- soko:hint 目标形态：`(graph f • graph g) a c ↔ g (f a) = c`。
 -- soko:hint 关键件：`Iff.intro` · `Exists.elim`/`Exists.intro` · `rel_subst_right`
 --   （关系取 `fun u v => g u = g v`、沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b` ✓
---   —— **别用 `congrArg`**，那个位置解不出宇宙层级 ✗）· `Eq.refl`/`Eq.trans` ✓
+--   —— 本课走 `rel_subst_right`；`congrArg` 也能过，但要把宇宙层级写全）· `Eq.refl`/`Eq.trans` ✓
 theorem graph_comp (α β γ : Type) (f : α → β) (g : β → γ) (a : α) (c : γ) :
     (graph α β f • graph β γ g) a c ↔ (g (f a)) = c := by
   sorry

@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 15,
+  "updated": "2026-12-04",
   "entries": [
     {
       "id": "type",
@@ -141,11 +141,11 @@
     },
     {
       "id": "notation-f-",
-      "term": "`f '' A`",
+      "term": "`f ⁻¹' B`",
       "kind": "notation",
-      "oneLiner": "像：`f '' A = { y | ∃ x, x ∈ A ∧ f x = y }`（把 A 里的点都送过去，收集落点）。",
+      "oneLiner": "原像：`f ⁻¹' B = { x | f x ∈ B }`（谁被送到 B 里）。",
       "code": "",
-      "source": "lib/Image.sokonanoda:32"
+      "source": "lib/Image.sokonanoda:37"
     },
     {
       "id": "notation-f-",
@@ -181,11 +181,11 @@
     },
     {
       "id": "notation--",
-      "term": "`A ⊆ B`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "子集：`∀ x, x ∈ A → x ∈ B`（一条箭头）。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:159"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation-a-",
@@ -197,35 +197,35 @@
     },
     {
       "id": "notation--",
-      "term": "`A \\ B`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "差集：`x ∈ A \\ B ↔ A x ∧ ¬ (B x)`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:95"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`Aᶜ`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "补集：`x ∈ Aᶜ ↔ ¬ (A x)`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:97"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`𝒫 A`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "幂集：`B ∈ 𝒫 A ↔ B ⊆ A`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:99"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`∅`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "空集：`x ∈ ∅ ↔ False`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:67"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
@@ -402,6 +402,606 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "rat-quotient",
+      "term": "有理数",
+      "kind": "definition",
+      "oneLiner": "有理数是代表元 `ratRep` 按交叉相乘关系 `ratRel` 作成的商 `Quot ratRel`。",
+      "code": "-- def Rat : Type := @Quot ratRep ratRel",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:57"
+    },
+    {
+      "id": "rat-rel",
+      "term": "ratRel",
+      "kind": "definition",
+      "oneLiner": "两个有理数代表元交叉相乘后整数代表元相等，就是 `ratRel`。",
+      "code": "-- def ratRel (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:49"
+    },
+    {
+      "id": "rat-of",
+      "term": "ratOf",
+      "kind": "definition",
+      "oneLiner": "把分子 `a` 与分母编号 `n` 装成代表元 `(a, n)` 再送进商，得到 `ratOf a n`。",
+      "code": "-- def ratOf (a : Prod Nat Nat) (n : Nat) : Rat",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:60"
+    },
+    {
+      "id": "intrel-trans",
+      "term": "intRel_trans",
+      "kind": "lemma",
+      "oneLiner": "整数相等关系可以传递：`intRel p q` 与 `intRel q r` 给出 `intRel p r`。",
+      "code": "-- theorem intRel_trans (p q r : Prod Nat Nat) …",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:128"
+    },
+    {
+      "id": "nat-mul-distrib",
+      "term": "mul_add",
+      "kind": "lemma",
+      "oneLiner": "ℕ 乘法的左分配律：`a·(b+c) = a·b + a·c`。",
+      "code": "-- theorem mul_add (a b c : Nat) …",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:239"
+    },
+    {
+      "id": "mul-rep-assoc",
+      "term": "mulRep_assoc",
+      "kind": "lemma",
+      "oneLiner": "整数乘法的结合律在代表元层成立：`mulRep (mulRep p q) r` 与 `mulRep p (mulRep q r)` 相关。",
+      "code": "-- theorem mulRep_assoc … : intRel …",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:467"
+    },
+    {
+      "id": "mul-cancel-pos",
+      "term": "正因子消去",
+      "kind": "lemma",
+      "oneLiner": "两边同乘一个正因子后相等，就能消去这个正因子：`a·(n+1) = b·(n+1) → a = b`。",
+      "code": "-- theorem mul_cancel_pos (n a b : Nat) …",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
+    },
+    {
+      "id": "ratrel-trans",
+      "term": "ratRel_trans",
+      "kind": "lemma",
+      "oneLiner": "有理数相等关系可以传递：`ratRel x y` 与 `ratRel y z` 给出 `ratRel x z`。",
+      "code": "-- theorem ratRel_trans (a b c d e f : Nat) (m n k : Nat) …",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+    },
+    {
+      "id": "rat-den-rep",
+      "term": "ratDenRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的公分母字段：`ratDenRep m n = m·n + m + n`，加一后等于 `(m+1)(n+1)`。",
+      "code": "-- def ratDenRep (m n : Nat) : Nat",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624"
+    },
+    {
+      "id": "rat-add-rep",
+      "term": "ratAddRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的代表元公式：分子是 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`，分母字段用 `ratDenRep m n`。",
+      "code": "-- def ratAddRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:654"
+    },
+    {
+      "id": "rat-add-cross",
+      "term": "ratAdd_cross",
+      "kind": "lemma",
+      "oneLiner": "从同分母的 `ratRel` 假设取出整数代表元等式：`a + b' = a' + b`。",
+      "code": "-- theorem ratAdd_cross (a b a' b' : Nat) (m : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:692"
+    },
+    {
+      "id": "rat-add-wd",
+      "term": "ratAddRep_wd",
+      "kind": "lemma",
+      "oneLiner": "加法对第一个因子良定义：`x ~ x'` 推出 `x + y ~ x' + y`。",
+      "code": "-- theorem ratAddRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:742"
+    },
+    {
+      "id": "rat-mul-rep",
+      "term": "ratMulRep",
+      "kind": "definition",
+      "oneLiner": "有理数乘法的代表元公式：分子是 `mulRep (numOf x) (numOf y)`，分母字段仍用 `ratDenRep`。",
+      "code": "-- def ratMulRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1027"
+    },
+    {
+      "id": "rat-mul-wd",
+      "term": "ratMulRep_wd",
+      "kind": "lemma",
+      "oneLiner": "乘法对第一个因子良定义：`x ~ x'` 推出 `x*y ~ x'*y`；第二因子用 `ratMulRep_wd_snd`。",
+      "code": "-- theorem ratMulRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1133"
+    },
+    {
+      "id": "rat-le",
+      "term": "有理数的序",
+      "kind": "definition",
+      "oneLiner": "`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿它与 `y` 的分子乘 `x` 的分母比较，两边都是整数代表元。",
+      "code": "-- def ratLeRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23"
+    },
+    {
+      "id": "rat-lt",
+      "term": "有理数的严格序",
+      "kind": "definition",
+      "oneLiner": "`ratLtRep x y` 就是 `ratLeRep x y` 且 `¬ ratRel x y`，商上的不相等仍用 `ratRel` 的否定表达。",
+      "code": "-- def ratLtRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:25"
+    },
+    {
+      "id": "rat-neg-rep",
+      "term": "有理数的负元",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep` 交换分子序对的两个坐标、分母字段不动，所以 `qrep a b m` 的负元是 `qrep b a m`。",
+      "code": "-- def ratNegRep (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:22"
+    },
+    {
+      "id": "rat-neg-wd",
+      "term": "负元的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep_wd` 说 `ratRel x y` 能推出 `ratRel (ratNegRep x) (ratNegRep y)`，证明先把整数相等送到 `negRep`。",
+      "code": "-- theorem ratNegRep_wd (x y : ratRep) (h : ratRel x y)",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:43"
+    },
+    {
+      "id": "rat-sub-rep",
+      "term": "有理数的减法",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep x y` 就是 `ratAddRep x (ratNegRep y)`，减数的分子取负后两个坐标交换。",
+      "code": "-- def ratSubRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106"
+    },
+    {
+      "id": "rat-sub-wd",
+      "term": "减法的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep_wd` 与 `ratSubRep_wd_snd` 分别处理两个因子，第二个因子要先用 `ratNegRep_wd` 把相等送到负元。",
+      "code": "-- theorem ratSubRep_wd / ratSubRep_wd_snd",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:131"
+    },
+    {
+      "id": "rat-abs-rel",
+      "term": "有理数绝对值",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 用关系定义绝对值：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`。",
+      "code": "-- def ratAbsRel (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:27"
+    },
+    {
+      "id": "rat-pow-rep",
+      "term": "有理数的幂",
+      "kind": "definition",
+      "oneLiner": "`ratPowRep x n` 在指数上做 `Nat.rec`，零次返回 `ratOneRep`，后继返回 `ratMulRep x (ratPowRep x n)`。",
+      "code": "-- def ratPowRep (x : ratRep) (n : Nat) : ratRep",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:21"
+    },
+    {
+      "id": "rat-one-rep",
+      "term": "有理数的单位元",
+      "kind": "definition",
+      "oneLiner": "`ratOneRep` 是 `qrep 1 0 0`，也就是 `1/1`；幂的基例直接返回它。",
+      "code": "-- def ratOneRep : ratRep := qrep 1 Nat.zero Nat.zero",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:19"
+    },
+    {
+      "id": "close",
+      "term": "close",
+      "kind": "definition",
+      "oneLiner": "`close x y eps` 说 x-y 的绝对值小于 eps：存在 d，使 `ratAbsRel (ratSubRep x y) d` 且 `ratLtRep d eps`。",
+      "code": "-- def close (x y : ratRep) (eps : ratRep) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47"
+    },
+    {
+      "id": "cauchy-seq",
+      "term": "Cauchy 序列",
+      "kind": "definition",
+      "oneLiner": "对每个正 eps，存在 N，使任意两项 n,m ≥ N 都 close 在 eps 内。",
+      "code": "-- def Cauchy (x : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+    },
+    {
+      "id": "realrel",
+      "term": "realRel",
+      "kind": "definition",
+      "oneLiner": "两个 Cauchy 序列等价：两个序列都 Cauchy，且逐项最终任意接近。",
+      "code": "-- def realRel (x y : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53"
+    },
+    {
+      "id": "real-quot",
+      "term": "Real",
+      "kind": "definition",
+      "oneLiner": "实数类型是 `Seq` 按 `realRel` 的商，`Real.mk` 把序列送进商。",
+      "code": "-- def Real : Type := @Quot.{1} Seq realRel",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+    },
+    {
+      "id": "positive-den",
+      "term": "正分母",
+      "kind": "concept",
+      "oneLiner": "`den k` 是 `(k+1, 0)`，乘上或消去它不改变整数序。",
+      "code": "-- def den (n : Nat) : Prod Nat Nat",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32"
+    },
+    {
+      "id": "order-wd",
+      "term": "序的良定义性",
+      "kind": "concept",
+      "oneLiner": "两个因子的代表元各自换成相关的代表元后，`ratLeRep` 的真假不变。",
+      "code": "-- theorem ratLeRep_wd / ratLeRep_wd_snd",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+    },
+    {
+      "id": "real-rel-refl",
+      "term": "实数的自反性",
+      "kind": "concept",
+      "oneLiner": "`realRel x x` 要求两个 `Cauchy x` 与一条逐点 close。逐点 close 由 `Cauchy` 取对角线得到。",
+      "code": "-- theorem realRel_refl (x : Seq) (hx : Cauchy x) : realRel x x",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:42"
+    },
+    {
+      "id": "neg-order",
+      "term": "取负反转序",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `-y ≤ -x`。取负交换交叉乘积两边，并用两次 `add_comm` 交换加数。",
+      "code": "-- theorem ratLeRep_neg (x y : ratRep) (h : ratLeRep x y) : ratLeRep (ratNegRep y) (ratNegRep x)",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:44"
+    },
+    {
+      "id": "abs-neg",
+      "term": "绝对值的取负不变",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 推出 `ratAbsRel (-x) y`。取负把两个符号分支互换，再靠双重取负归回 `x`。",
+      "code": "-- theorem ratAbsRel_neg (x y : ratRep) (h : ratAbsRel x y) : ratAbsRel (ratNegRep x) y",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:55"
+    },
+    {
+      "id": "close-symm",
+      "term": "close 的对称性",
+      "kind": "concept",
+      "oneLiner": "`close x y eps` 可以换成 `close y x eps`。关键是 `y-x ~ -(x-y)` 与 `ratAbsRel_neg`。",
+      "code": "-- theorem close_symm (x y eps : ratRep) (h : close x y eps) : close y x eps",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:61"
+    },
+    {
+      "id": "rat-add-comm",
+      "term": "有理加法的交换律",
+      "kind": "concept",
+      "oneLiner": "`x + y ~ y + x`。分子靠两次 `add_comm`，分母字段靠 `ratDenRep_comm`。",
+      "code": "-- theorem ratAdd_comm (x y : ratRep) : ratRel (ratAddRep x y) (ratAddRep y x)",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:69"
+    },
+    {
+      "id": "rat-add-right",
+      "term": "序与右加相容",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `x + z ≤ y + z`。换到公分母后用 `leRep_add_right` 消去公共的 `z`。",
+      "code": "-- theorem ratLeRep_add_right (x y z : ratRep) (h : ratLeRep x y) : ratLeRep (ratAddRep x z) (ratAddRep y z)",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:71"
+    },
+    {
+      "id": "ii5-total-order",
+      "term": "全性",
+      "kind": "concept",
+      "oneLiner": "任意两个数至少有一个方向满足弱序，即 `x ≤ y` 或 `y ≤ x`。",
+      "code": "-- theorem ratLeRep_total (x y : ratRep) : ratLeRep x y ∨ ratLeRep y x",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:51"
+    },
+    {
+      "id": "ii5-abs-witness",
+      "term": "绝对值见证",
+      "kind": "concept",
+      "oneLiner": "满足 `ratAbsRel x d` 的 `d`；同一个 `x` 的两个见证在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAbsRel_unique (x d d' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49"
+    },
+    {
+      "id": "ii5-antisymmetry",
+      "term": "序的反对称性",
+      "kind": "concept",
+      "oneLiner": "两个方向的弱序同时成立时，两个数在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratLeRep_antisymm (x y : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63"
+    },
+    {
+      "id": "ii5-triangle",
+      "term": "三角不等式",
+      "kind": "concept",
+      "oneLiner": "`x+y` 的绝对值见证不超过 `x` 与 `y` 的见证之和。",
+      "code": "-- theorem ratLeRep_abs_add (x y dx dy d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85"
+    },
+    {
+      "id": "ii5-strict-order",
+      "term": "严格序 ratLtRep",
+      "kind": "definition",
+      "oneLiner": "弱序成立且代表元不相等；写作 `x < y`。",
+      "code": "def ratLtRep (x y : ratRep) : Prop := ratLeRep x y ∧ ¬ ratRel x y",
+      "source": "courses/analysis/lib/Cauchy.sokonanoda:21"
+    },
+    {
+      "id": "ii5-close-mono",
+      "term": "close 的 ε 单调性",
+      "kind": "concept",
+      "oneLiner": "把误差 `ε` 放大到 `ε'` 后，原来的 `close` 仍然成立。",
+      "code": "-- theorem close_mono_eps (x y eps eps' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+    },
+    {
+      "id": "ii5-add-cancel",
+      "term": "加法消去",
+      "kind": "technique",
+      "oneLiner": "从 `x+z ≤ y+z` 或 `x+z ~ y+z` 去掉公共加数，得到 `x ≤ y` 或 `x ~ y`。",
+      "code": "-- theorem ratLeRep_add_cancel (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51"
+    },
+    {
+      "id": "ii5-lt-add",
+      "term": "严格序的加法相容",
+      "kind": "technique",
+      "oneLiner": "把 `x < y` 延拓到 `x+z < y+z` 或 `z+x < z+y`，弱序与不相等分别处理。",
+      "code": "-- theorem ratLtRep_add_right (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
+    },
+    {
+      "id": "ii5-lt-mix",
+      "term": "混合传递",
+      "kind": "technique",
+      "oneLiner": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，两条方向都要。",
+      "code": "-- theorem ratLtRep_of_le_lt (a b c : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38"
+    },
+    {
+      "id": "ii5-lt-add-add",
+      "term": "两个严格序相加",
+      "kind": "technique",
+      "oneLiner": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`，弱序分两段加。",
+      "code": "-- theorem ratLtRep_add (a b c d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60"
+    },
+    {
+      "id": "ii5-half",
+      "term": "半数",
+      "kind": "definition",
+      "oneLiner": "把分母 `m+1` 换成 `2m+2` 得到的有理数，满足 `x/2 + x/2 ~ x`。",
+      "code": "-- def ratHalf (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38"
+    },
+    {
+      "id": "ii5-half-pos",
+      "term": "半数的正性",
+      "kind": "technique",
+      "oneLiner": "从 `0 < ε` 推出 `0 < ε/2`，弱序用全性排除反方向。",
+      "code": "-- theorem ratLtRep_half (eps : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53"
+    },
+    {
+      "id": "ii5-add-assoc",
+      "term": "有理数加法的结合律",
+      "kind": "technique",
+      "oneLiner": "`(x+y)+z` 与 `x+(y+z)` 在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAdd_assoc (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82"
+    },
+    {
+      "id": "ii6-rat-add-neg",
+      "term": "有理数加法逆元",
+      "kind": "lemma",
+      "oneLiner": "代表元层的 `x + (-x) ~ 0`，由 `zero_mul`、`zero_add` 与 `add_comm` 收尾。",
+      "code": "-- theorem ratAdd_neg (x : ratRep) : ratRel (ratAddRep x (ratNegRep x)) ratZeroRep",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50"
+    },
+    {
+      "id": "ii6-add-wd",
+      "term": "ratAddRep 同余",
+      "kind": "lemma",
+      "oneLiner": "代表元加法在两个变元上都保持 `ratRel`，由弱序单调与反对称得到。",
+      "code": "-- theorem ratAddRep_wd_gen (x x' z : ratRep) (h : ratRel x x') :\n--   ratRel (ratAddRep x z) (ratAddRep x' z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:32"
+    },
+    {
+      "id": "ii6-sub-add",
+      "term": "两次减法相加",
+      "kind": "lemma",
+      "oneLiner": "`(x - y) + (y - z)` 与 `x - z` 相关，中间项由逆元律消去。",
+      "code": "-- theorem ratSubRep_add (x y z : ratRep) :\n--   ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65"
+    },
+    {
+      "id": "ii6-close-trans",
+      "term": "close 传递性",
+      "kind": "lemma",
+      "oneLiner": "两段 `ε/2` 的接近性可以合成一段 `ε` 的接近性。",
+      "code": "-- theorem close_trans (x y z eps : ratRep) : close x y (ratHalf eps) →\n--   close y z (ratHalf eps) → close x z eps",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56"
+    },
+    {
+      "id": "ii6-real-trans",
+      "term": "realRel 传递性",
+      "kind": "lemma",
+      "oneLiner": "实数相等关系可传递，先把两个自然数阈值合并，再逐点用 `close_trans`。",
+      "code": "-- theorem realRel_trans (x y z : Seq) : realRel x y → realRel y z → realRel x z",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60"
+    },
+    {
+      "id": "ii6-real-neg",
+      "term": "实数取负",
+      "kind": "definition",
+      "oneLiner": "`negSeq x` 逐点取负；`Real.neg` 用 `Quot.lift` 把它下降到商上。",
+      "code": "-- def negSeq (x : Seq) : Seq := fun n => ratNegRep (x n)\n-- def Real.neg : Real → Real := Quot.lift (fun x => Real.mk (negSeq x)) ...",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:35"
+    },
+    {
+      "id": "ii6-quot-lift",
+      "term": "一元运算的 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "下降一元运算要代表元函数与良定义性，作用到 `mk` 上按 ι 归约。",
+      "code": "-- theorem Real.neg_mk (x : Seq) : Real.neg (Real.mk x) = Real.mk (negSeq x)",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:101"
+    },
+    {
+      "id": "ii6-real-add",
+      "term": "实数加法关系",
+      "kind": "definition",
+      "oneLiner": "加法先写成逐点 `addSeq`，再把商上的和写成三元关系 `addRel`；这样避免二元函数下降，代价是要交两条义务。",
+      "code": "-- def addSeq (x y : Seq) : Seq := fun n => ratAddRep (x n) (y n)\n-- theorem realRel_add : realRel x x' → realRel y y' → realRel (addSeq x y) (addSeq x' y')",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:30"
+    },
+    {
+      "id": "ii6-add-rel",
+      "term": "addRel",
+      "kind": "definition",
+      "oneLiner": "`addRel a b c` 说两个实数有 Cauchy 代表元，且 `c` 是逐点相加的结果。",
+      "code": "-- def addRel (a : Real) : Real → Real → Prop :=\n--   Quot.lift (fun x => Quot.lift (fun y c => addRelRep x y c) ...) ... a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:75"
+    },
+    {
+      "id": "ii6-quot-exact-boundary",
+      "term": "Quot.exact 边界",
+      "kind": "concept",
+      "oneLiner": "从商内相等回到代表元相关需要 `Quot.exact`，而 `realRel` 在杂点上不自反，本课不给这条。",
+      "code": "-- Quot.exact : Quot r = Quot r → 需要 ∀ a, r a a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:15"
+    },
+    {
+      "id": "ii6-close-bridge",
+      "term": "代表元相等转 close",
+      "kind": "lemma",
+      "oneLiner": "代表元相等可以化成任意正 `eps` 的接近性，见证取绝对值零。",
+      "code": "-- theorem close_of_ratRel (x y : ratRep) : ratRel x y → ratLtRep ratZeroRep eps → close x y eps",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:59"
+    },
+    {
+      "id": "ii6-add-rel-comm",
+      "term": "addRel 交换律",
+      "kind": "lemma",
+      "oneLiner": "三元加法的前两个参数可以对调，输出 `c` 不变。",
+      "code": "-- theorem addRel_comm (a b c : Real) : addRel a b c → addRel b a c",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:81"
+    },
+    {
+      "id": "ii6-add-rel-zero",
+      "term": "addRel 零元律",
+      "kind": "lemma",
+      "oneLiner": "在 Cauchy 代表元上，加上常零序列的类不改变输出。",
+      "code": "-- theorem addRel_zero_right (x : Seq) (hx : Cauchy x) : addRel (Real.mk x) (Real.mk zeroSeq) (Real.mk x)",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:102"
+    },
+    {
+      "id": "ii6-add-rel-assoc",
+      "term": "addRel 结合律",
+      "kind": "lemma",
+      "oneLiner": "`(a + b) + c` 与 `a + (b + c)` 落在同一个 `t`，中间输出存在且唯一。",
+      "code": "-- theorem addRel_assoc (a b c s t : Real) : addRel a b s → addRel s c t → ∃ u, addRel b c u ∧ addRel a u t",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:62"
+    },
+    {
+      "id": "ii6-real-le-rep",
+      "term": "realLeRep",
+      "kind": "definition",
+      "oneLiner": "代表元层的序：两个 Cauchy 守卫与「最终差不超过 `eps`」。",
+      "code": "-- def realLeRep (x y : Seq) : Prop := Cauchy x ∧ Cauchy y ∧ ∀ eps > 0, ∃ N, ∀ n ≥ N, ratLeRep (ratSubRep (x n) (y n)) eps",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:39"
+    },
+    {
+      "id": "ii6-real-le-trans",
+      "term": "代表元层序传递",
+      "kind": "lemma",
+      "oneLiner": "两段代表元层的序可以接成一段，两个 `eps/2` 的界相加正好是 `eps`。",
+      "code": "-- theorem realLeRep_trans (x y z : Seq) : realLeRep x y → realLeRep y z → realLeRep x z",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:50"
+    },
+    {
+      "id": "ii6-real-le",
+      "term": "realLe",
+      "kind": "definition",
+      "oneLiner": "实数上的序，由代表元层的 `realLeRep` 经两次 `Quot.lift` 下降得到。",
+      "code": "-- def realLe (a : Real) : Real → Prop := Quot.lift (fun x => realLeY x) ... a",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:75"
+    },
+    {
+      "id": "ii6-real-le-mk",
+      "term": "realLe 的 ι 规则",
+      "kind": "lemma",
+      "oneLiner": "`realLe` 作用到两个 `mk` 上，按两次 ι 归约回到 `realLeRep`。",
+      "code": "-- theorem realLe_mk (x y : Seq) : realLe (Real.mk x) (Real.mk y) ↔ realLeRep x y",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:97"
+    },
+    {
+      "id": "ii6-half-lt-self",
+      "term": "半数严格小于自身",
+      "kind": "lemma",
+      "oneLiner": "正的 `eps` 减去一半之后严格变小，由加法消去与逆元律得到。",
+      "code": "-- theorem ratHalf_lt_self (eps : ratRep) : ratLtRep ratZeroRep eps → ratLtRep (ratHalf eps) eps",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:47"
+    },
+    {
+      "id": "ii6-tends-to",
+      "term": "TendsTo",
+      "kind": "definition",
+      "oneLiner": "代表元层的收敛，用两条非严格界夹住常序列的类。",
+      "code": "-- def TendsTo (x L : Seq) : Prop := ∀ eps > 0, ∃ N, ∀ n ≥ N, realLe (mk (constSeq (x n))) (mk (addConst L eps)) ∧ realLe (mk L) (mk (addConst (constSeq (x n)) eps))",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:101"
+    },
+    {
+      "id": "ii6-complete-boundary",
+      "term": "完备性的选择边界",
+      "kind": "concept",
+      "oneLiner": "集合版最小上界要从存在取出见证，这需要选择公理，本课只做代表元序列完备性。",
+      "code": "-- 边界：L2 没有 Classical.choice，集合版 LUB 不在本课",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:19"
+    },
+    {
+      "id": "ii7-nat-to-real",
+      "term": "natToReal",
+      "kind": "definition",
+      "oneLiner": "把自然数沿 `ℕ → ℤ → ℚ → ℝ` 送到实数，像是常序列。",
+      "code": "-- def natToReal (n : Nat) : Real := Real.mk (constSeq (intToRatRep (natToIntRep n)))",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:146"
+    },
+    {
+      "id": "ii7-int-to-rat",
+      "term": "intToRat",
+      "kind": "definition",
+      "oneLiner": "整数到有理数的嵌入，由代表元函数 `intToRatRep` 经 `Quot.lift` 下降得到。",
+      "code": "-- def intToRat : Int → Rat := Quot.lift (fun p => ratOf p 0) ...",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:76"
+    },
+    {
+      "id": "ii7-lift-cost",
+      "term": "两次 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "返回函数的商下降要把函数相等化成逐点命题相等，因此比返回元素多一层外延义务。例如 `realLe` 的下降就交了两次。",
+      "code": "-- Quot.lift f h : Quot r → (Real → Prop)",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:3"
+    },
+    {
+      "id": "ii7-upper-bound",
+      "term": "UpperBound",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 的上界 `b`：每个 `x ∈ S` 都满足 `realLe x b`。",
+      "code": "-- def UpperBound (S : Real → Prop) (b : Real) : Prop := ∀ x, S x → realLe x b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:34"
+    },
+    {
+      "id": "ii7-is-lub",
+      "term": "IsLUB",
+      "kind": "definition",
+      "oneLiner": "`b` 是 `S` 的最小上界：它先是上界，再小于等于其他每个上界。",
+      "code": "-- def IsLUB (S : Real → Prop) (b : Real) : Prop := UpperBound S b ∧ ∀ b', UpperBound S b' → realLe b b'",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:37"
+    },
+    {
+      "id": "ii7-has-lub",
+      "term": "HasLUB",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 有最小上界：存在一个 `b`，使 `IsLUB S b` 成立。",
+      "code": "-- def HasLUB (S : Real → Prop) : Prop := ∃ b, IsLUB S b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:40"
     }
   ]
 }
