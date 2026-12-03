@@ -17,7 +17,7 @@
   远大目标 · 当前进度）
 - [Quickstart](editor/vscode/README.md) — 装上 VS Code 扩展即可用，零工具链
 - [Course](courses/quick-start/README.md) — 逻辑与证明课（单元数与顺序见同目录 `course.json`），判卷由真内核完成
-- [Analysis](courses/analysis/README.md) — 卷 II/III《从集合论到实分析》，171/171 单元；M5 的 21 个单元已在 2026-11-19 落盘，M6 的 QA 已完成，发版待内核修复
+- [Analysis](courses/analysis/README.md) — 卷 II–IV《从集合论到实分析》，197/197 单元；M6 已收口，0.99.0/0.100.0 已发布
 - [Documentation](docs/README.md) — 架构 / 协议 / 测试地图 / 发布手册
 - [Agent Skills](skills/README.md) — 给 code agent 的教学与开发技能
 - [DSH plugin](dsh/plugins/sokonanoda-dsh/README.md) — 本地做题卡 + 2022 道代码题真内核判卷
