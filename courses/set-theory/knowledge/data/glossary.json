@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 13,
+  "version": 14,
   "updated": "2026-12-03",
   "entries": [
     {
@@ -450,6 +450,62 @@
       "oneLiner": "把误差 `ε` 放大到 `ε'` 后，原来的 `close` 仍然成立。",
       "code": "-- theorem close_mono_eps (x y eps eps' : ratRep) …",
       "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+    },
+    {
+      "id": "ii5-add-cancel",
+      "term": "加法消去",
+      "kind": "technique",
+      "oneLiner": "从 `x+z ≤ y+z` 或 `x+z ~ y+z` 去掉公共加数，得到 `x ≤ y` 或 `x ~ y`。",
+      "code": "-- theorem ratLeRep_add_cancel (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51"
+    },
+    {
+      "id": "ii5-lt-add",
+      "term": "严格序的加法相容",
+      "kind": "technique",
+      "oneLiner": "把 `x < y` 搬到 `x+z < y+z` 或 `z+x < z+y`，弱序与不相等分别处理。",
+      "code": "-- theorem ratLtRep_add_right (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
+    },
+    {
+      "id": "ii5-lt-mix",
+      "term": "混合传递",
+      "kind": "technique",
+      "oneLiner": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，两条方向都要。",
+      "code": "-- theorem ratLtRep_of_le_lt (a b c : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38"
+    },
+    {
+      "id": "ii5-lt-add-add",
+      "term": "两个严格序相加",
+      "kind": "technique",
+      "oneLiner": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`，弱序分两段加。",
+      "code": "-- theorem ratLtRep_add (a b c d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60"
+    },
+    {
+      "id": "ii5-half",
+      "term": "半数",
+      "kind": "definition",
+      "oneLiner": "把分母 `m+1` 换成 `2m+2` 得到的有理数，满足 `x/2 + x/2 ~ x`。",
+      "code": "-- def ratHalf (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38"
+    },
+    {
+      "id": "ii5-half-pos",
+      "term": "半数的正性",
+      "kind": "technique",
+      "oneLiner": "从 `0 < ε` 推出 `0 < ε/2`，弱序用全性排除反方向。",
+      "code": "-- theorem ratLtRep_half (eps : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53"
+    },
+    {
+      "id": "ii5-add-assoc",
+      "term": "有理数加法的结合律",
+      "kind": "technique",
+      "oneLiner": "`(x+y)+z` 与 `x+(y+z)` 在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAdd_assoc (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82"
     }
   ]
 }

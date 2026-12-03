@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 11,
+  "version": 12,
   "updated": "2026-12-03",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -3863,6 +3863,148 @@
       },
       "keyPoint": "串起 `a < b < c`，并把 `close x y ε` 沿 `ε ≤ ε'` 放大；两处都用反对称性排除中间相等。",
       "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.add.cancel",
+      "chapter": "II.5",
+      "title": "严格序的加法消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep (x+z) (y+z)` 与 `ratRel (x+z) (y+z)` 分别消去公共加数，得到 `x ≤ y` 与 `x ~ y`。",
+      "note": "先经 `ratLeRep_add_addends` 把两侧换成同一加数，再用 `leRep_add_cancel_right` 与两次 `leRep_cancel_den`。"
+    },
+    {
+      "id": "kp.ii5.lt.add",
+      "chapter": "II.5",
+      "title": "严格序与加法的相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add.cancel",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `x < y` 搬到 `x+z < y+z` 与 `z+x < z+y`：弱序用单调律，不相等用加法消去。",
+      "note": "左加先借 `ratAdd_comm` 换边，再用 `ratLeRep_congr_gen` 换回指定形状。"
+    },
+    {
+      "id": "kp.ii5.lt.mix",
+      "chapter": "II.5",
+      "title": "弱序与严格序的混合传递",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，不相等部分用反对称性把中间项夹成相等。",
+      "note": "两条方向不能互换：弱序与严格序的位置不同，缺哪条都接不上另一条。"
+    },
+    {
+      "id": "kp.ii5.lt.add.add",
+      "chapter": "II.5",
+      "title": "两个严格序相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.lt.mix"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`：弱序分两段相加，不相等用加法消去。",
+      "note": "第二段 `b+c ≤ b+d` 是左加，靠 `ratLeRep_add_left` 补。"
+    },
+    {
+      "id": "kp.ii5.half",
+      "chapter": "II.5",
+      "title": "有理数的半数与加倍",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "构造分母字段为 `2m+1` 的 `ratHalf`，并证明 `x/2 + x/2 ~ x`。",
+      "note": "代表元层不做除法：分子序对不动，分母 `m+1` 换成 `2m+2`。"
+    },
+    {
+      "id": "kp.ii5.half.pos",
+      "chapter": "II.5",
+      "title": "半数的正性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.half",
+        "kp.ii5.le.total",
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `0 < ε` 推出 `0 < ε/2`：弱序用全性排除反方向，不相等用加倍律与反对称性。",
+      "note": "先证 `0 ≤ ε/2`，再证 `ε/2 ~ 0 → ε ~ 0`。"
+    },
+    {
+      "id": "kp.ii5.rat.add.assoc",
+      "chapter": "II.5",
+      "title": "有理数加法的结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证明 `(x+y)+z ~ x+(y+z)`：分母用 `den_assoc`、分子用 `assoc_num1` 对齐后交给 `qrep_congr`。",
+      "note": "先在字面三元组上展开，再对展开类型 `match`。"
     }
   ]
 }

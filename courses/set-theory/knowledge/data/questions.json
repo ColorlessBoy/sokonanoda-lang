@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 37,
+  "version": 38,
   "updated": "2026-12-03",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -19,7 +19,7 @@
     "I.12": "幂集与函数空间（单元㉝–㉟）",
     "I.13": "关系的代数（单元㊱–㊳）",
     "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
-    "II.5": "ℝ 的商、代数与序（单元㊺–㊿）"
+    "II.5": "ℝ 的商、代数与序（单元㊺–54）"
   },
   "questions": [
     {
@@ -13103,6 +13103,772 @@
       "kps": [
         "kp.ii5.lt.close",
         "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.addcancel-1",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 1,
+      "tags": [
+        "lt-add",
+        "cancel",
+        "ratLeRep",
+        "order"
+      ],
+      "prompt": "`ratLeRep_add_cancel x y z` 的结论是什么？",
+      "options": [
+        "`ratLeRep x y → ratLeRep (x + z) (y + z)`",
+        "`ratLeRep (x + z) (y + z) → ratLeRep x y`",
+        "`ratRel (x + z) (y + z) → ratRel x y`",
+        "`ratLtRep x y → ratLtRep (x + z) (y + z)`"
+      ],
+      "answer": 2,
+      "why": "消去把公共加数 `z` 去掉，前提是加了 `z` 之后的弱序。第一条是单调律，方向相反；第三条是相等版本；第四条是严格序。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.cancel"
+      ]
+    },
+    {
+      "id": "II.5.addcancel-2",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 2,
+      "tags": [
+        "lt-add",
+        "cancel",
+        "leRep",
+        "den"
+      ],
+      "prompt": "`ratLeRep_add_cancel` 的证明在消掉公共加数后，还要对 `den z` 做什么？",
+      "options": [
+        "还需要再消去一次",
+        "需要乘以 `den z`",
+        "还需要再消去两次",
+        "不需要再做任何处理"
+      ],
+      "answer": 3,
+      "why": "换形后的中间形状里 `dz` 出现两次，剩下 `leRep (A·dz·dz) (B·dz·dz)`。`leRep_cancel_den` 一次消一层，所以要走两次才回到 `ratLeRep x y`。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.cancel"
+      ]
+    },
+    {
+      "id": "II.5.addcancel-3",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 2,
+      "tags": [
+        "lt-add",
+        "cancel",
+        "antisymmetry",
+        "ratRel"
+      ],
+      "prompt": "`ratRel_add_cancel` 证明最后用哪两条弱序夹出 `x ~ y`？",
+      "options": [
+        "`ratLeRep (x + z) (y + z)` 与 `ratLeRep (y + z) (x + z)`",
+        "`ratLtRep x y` 与 `ratLtRep y x`",
+        "`ratRel x y` 与 `ratRel y x`",
+        "`ratLeRep x y` 与 `ratLeRep y x`"
+      ],
+      "answer": 4,
+      "why": "相等是双向的弱序。先把 `h` 拆成两个方向，各自消去 `z`，得到 `x ≤ y` 与 `y ≤ x`，再交给反对称性。`ratRel` 本身是结论，不是反对称性的输入。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:62",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.cancel"
+      ]
+    },
+    {
+      "id": "II.5.addcancel-4",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 3,
+      "tags": [
+        "lt-add",
+        "strict-order",
+        "cancel",
+        "ratLtRep"
+      ],
+      "prompt": "`ratLtRep_add_right` 的第二分量为什么必须用加法消去？",
+      "options": [
+        "消去 `z` 才能从 `x + z ~ y + z` 回到 `x ~ y`。",
+        "因为弱序单调律对严格序不成立，必须换成消去。",
+        "因为 `ratRel` 的传递性要求先消去 `z`。",
+        "因为严格序的第二分量就是 `x + z ~ y + z`。"
+      ],
+      "answer": 1,
+      "why": "严格序是弱序与不相等的合取。弱序由单调律给出；不相等部分假设 `x+z ~ y+z`，消去后得到 `x ~ y`，正好撞上 `x < y` 的第二分量。其余选项把消去的作用说反或夸大。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.cancel",
+        "kp.ii5.lt.add"
+      ]
+    },
+    {
+      "id": "II.5.ltadd-1",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 1,
+      "tags": [
+        "lt-add",
+        "strict-order",
+        "right-add"
+      ],
+      "prompt": "`ratLtRep_add_right x y z` 的结论是什么？",
+      "options": [
+        "`ratLtRep (x + z) (y + z) → ratLtRep x y`",
+        "`ratLeRep x y → ratLeRep (x + z) (y + z)`",
+        "`ratLtRep x y → ratLtRep (x + z) (y + z)`",
+        "`ratLtRep (z + x) (z + y) → ratLtRep x y`"
+      ],
+      "answer": 3,
+      "why": "右加把 `z` 加到 `x` 与 `y` 的同一边。第二条是消去，方向相反；第三条丢掉了严格序的第二分量；第四条是左加的反向。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add"
+      ]
+    },
+    {
+      "id": "II.5.ltadd-2",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 2,
+      "tags": [
+        "lt-add",
+        "left-add",
+        "ratAdd_comm"
+      ],
+      "prompt": "`ratLeRep_add_left` 的证明先做哪一步换形？",
+      "options": [
+        "把 `x` 与 `y` 互换，再用自反性。",
+        "把 `z + x` 与 `z + y` 换成 `x + z` 与 `y + z`。",
+        "先对 `z` 归纳，再用右加。",
+        "先把 `z + x` 与 `z + y` 相减，再用传递性。"
+      ],
+      "answer": 2,
+      "why": "已有的弱序单调律只给了右加。左加先用 `ratAdd_comm` 把两个和式换成右加的形状，再用 `ratLeRep_congr_gen` 把弱序换回 `z+x` 与 `z+y`。对 `z` 归纳接不上这条换形。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:27",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add"
+      ]
+    },
+    {
+      "id": "II.5.ltadd-3",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 2,
+      "tags": [
+        "lt-add",
+        "strict-order",
+        "conjunction"
+      ],
+      "prompt": "`ratLtRep_add_right` 的结论由哪两个分量组成？",
+      "options": [
+        "`ratRel (x + z) (y + z)` 与 `¬ ratRel x y`",
+        "`ratLeRep x y` 与 `ratRel x y`",
+        "`ratLtRep x y` 与 `¬ ratRel (x + z) (y + z)`",
+        "`ratLeRep (x + z) (y + z)` 与 `¬ ratRel (x + z) (y + z)`"
+      ],
+      "answer": 4,
+      "why": "严格序是弱序与不相等的合取，两项都针对加完 `z` 之后的一对数。第二条把第一分量写成相等；第三条的合取太强；第四条把第一分量留成了原来的严格序。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add",
+        "kp.ii5.lt.add.cancel"
+      ]
+    },
+    {
+      "id": "II.5.ltadd-4",
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "level": 3,
+      "tags": [
+        "lt-add",
+        "monotonicity",
+        "cancel",
+        "direction"
+      ],
+      "prompt": "为什么 `ratLtRep_add_right` 的弱序部分不需要用加法消去？",
+      "options": [
+        "弱序方向是 `x ≤ y → x+z ≤ y+z`，正好是已有的右加单调律。",
+        "弱序在两个方向都成立，所以消去与单调是同一件事。",
+        "弱序可以用 `ratRel` 的自反性直接得到。",
+        "弱序部分只需要 `x + z = y + z`，这由单调律给出。"
+      ],
+      "answer": 1,
+      "why": "消去处理的是反方向：从 `x+z ≤ y+z` 回到 `x ≤ y`。右加的弱序正是正向的单调律，可以直接用。把两个方向混为一谈会多证一步，也会把 `ratRel` 当成弱序。",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:70",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add"
+      ]
+    },
+    {
+      "id": "II.5.ltmix-1",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 1,
+      "tags": [
+        "lt-mix",
+        "transitivity",
+        "weak-order",
+        "strict-order"
+      ],
+      "prompt": "`ratLtRep_of_le_lt` 的结论是哪一条？",
+      "options": [
+        "`a < b → b ≤ c → a < c`",
+        "`a ≤ b → b < c → a < c`",
+        "`a ≤ b → c < d → a < d`",
+        "`a < b → c < d → a + c < b + d`"
+      ],
+      "answer": 2,
+      "why": "名字里的 `le_lt` 按前提顺序读：左边弱序，右边严格序。第二条把两个前提交换了；第三条换了字母；第四条是两个严格序相加。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.mix"
+      ]
+    },
+    {
+      "id": "II.5.ltmix-2",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 2,
+      "tags": [
+        "lt-mix",
+        "antisymmetry",
+        "proof-state"
+      ],
+      "prompt": "证 `a ≤ b < c` 时，不相等部分假设 `a ~ c` 后先推出什么？",
+      "options": [
+        "由 `a ~ c` 得 `a = c`，直接与 `b < c` 矛盾。",
+        "由 `a ~ c` 得 `b ≤ a`，与 `a ≤ b` 夹出 `a ~ b`。",
+        "由 `a ~ c` 得 `c < a`，与 `a ≤ c` 矛盾。",
+        "由 `a ~ c` 得 `c ≤ a`，与 `a ≤ b ≤ c` 夹出 `b ~ c`。"
+      ],
+      "answer": 4,
+      "why": "`a ~ c` 先取对称得到 `c ≤ a`。把它与 `b ≤ c` 串成 `b ≤ c ≤ a`，再与 `a ≤ b` 用反对称性夹出 `b ~ c`，撞上 `b < c`。`ratRel` 只给弱序，不直接给字面相等或严格序。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.mix"
+      ]
+    },
+    {
+      "id": "II.5.ltmix-3",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 2,
+      "tags": [
+        "lt-mix",
+        "premises",
+        "direction"
+      ],
+      "prompt": "`ratLtRep_of_lt_le` 与 `ratLtRep_of_le_lt` 的前提有什么差别？",
+      "options": [
+        "前者的严格前提在左、弱前提在右；后者相反。",
+        "前者要求两个严格前提，后者只要求一个。",
+        "前者要求 `a ~ b`，后者要求 `b ~ c`。",
+        "前者结论是 `a ≤ c`，后者结论是 `a < c`。"
+      ],
+      "answer": 1,
+      "why": "两条结论都是 `a < c`，差别只在前提的顺序。`lt_le` 是 `a < b` 与 `b ≤ c`；`le_lt` 是 `a ≤ b` 与 `b < c`。把顺序说反就换成了另一条引理。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.mix"
+      ]
+    },
+    {
+      "id": "II.5.ltmix-4",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 3,
+      "tags": [
+        "lt-mix",
+        "direction",
+        "premises"
+      ],
+      "prompt": "为什么混合传递的两条方向不能只保留一条？",
+      "options": [
+        "因为两条的结论不同，一条是 `a ≤ c`，另一条是 `a < c`。",
+        "因为第一条需要两个严格前提，第二条只需要一个。",
+        "弱序与严格序的位置不同，一条不能推出另一条。",
+        "因为 `ratLtRep_of_le_lt` 只对 `a = b` 成立。"
+      ],
+      "answer": 3,
+      "why": "`le_lt` 要求右边严格，`lt_le` 要求左边严格。把 `a < b ≤ c` 硬套 `le_lt` 会缺 `b < c`，反过来也一样。两条的结论都是 `a < c`，所以差别不能靠结论补。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:6",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.mix"
+      ]
+    },
+    {
+      "id": "II.5.ltaddadd-1",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 1,
+      "tags": [
+        "lt-add-add",
+        "strict-order",
+        "addition"
+      ],
+      "prompt": "`ratLtRep_add` 的结论是什么？",
+      "options": [
+        "`a ≤ b → c ≤ d → a + c ≤ b + d`",
+        "`a < b → a + c < b + c`",
+        "`a < b → c < d → a + d < b + c`",
+        "`a < b → c < d → a + c < b + d`"
+      ],
+      "answer": 4,
+      "why": "两个严格序分别给两个加数定上界。第二条是弱序版本；第三条只加一边；第四条把 `c` 与 `d` 交叉相加。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.add"
+      ]
+    },
+    {
+      "id": "II.5.ltaddadd-2",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 2,
+      "tags": [
+        "lt-add-add",
+        "weak-order",
+        "transitivity"
+      ],
+      "prompt": "`ratLtRep_add` 的弱序部分由哪两段相加？",
+      "options": [
+        "`a + c ≤ a + d` 与 `a + d ≤ b + d`",
+        "`a + c ≤ b + c` 与 `b + c ≤ b + d`",
+        "`a + c ≤ b + d` 直接由一次右加给出",
+        "`a + c ≤ b + c` 与 `a + c ≤ a + d`"
+      ],
+      "answer": 2,
+      "why": "先把第一个严格序的弱序加到右边，得到 `a+c ≤ b+c`。再把第二个加到左边，得到 `b+c ≤ b+d`。两段用传递性串起来，正好是 `a+c ≤ b+d`。另外两种拆法会换成另一对中间项。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.add"
+      ]
+    },
+    {
+      "id": "II.5.ltaddadd-3",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 2,
+      "tags": [
+        "lt-add-add",
+        "left-add",
+        "monotonicity"
+      ],
+      "prompt": "为什么 `ratLtRep_add` 的第二段弱序要用左加单调律？",
+      "options": [
+        "因为右加单调律只对严格序成立。",
+        "因为左加比右加强，右加推不出左加。",
+        "`b + c ≤ b + d` 的 `b` 在两边不变，属于左加。",
+        "因为第二段需要先证明 `c ~ d`。"
+      ],
+      "answer": 3,
+      "why": "已有的单调律只把 `z` 加在右边。第二段是 `b` 固定、`c` 与 `d` 在加数位置，所以要先借交换律换边，再用右加。两条单调律没有强弱之分，只是加的位置不同。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.add"
+      ]
+    },
+    {
+      "id": "II.5.ltaddadd-4",
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "level": 3,
+      "tags": [
+        "lt-add-add",
+        "cancel",
+        "proof-state"
+      ],
+      "prompt": "若 `a + c ~ b + d`，`ratLtRep_add` 先要证哪条弱序才能消去 `c`？",
+      "options": [
+        "由 `b + c ≤ b + d` 把 `b + d ~ a + c` 化成 `b + c ≤ a + c`。",
+        "`a + c ≤ a + d`，用来把 `a + c` 换成 `a + d`，再消去。",
+        "`a ≤ b`，用来把 `a + c` 换成 `b + c`。",
+        "`c ≤ d`，用来把 `b + d` 换成 `b + c`。"
+      ],
+      "answer": 1,
+      "why": "不相等部分要把 `a+c` 与 `b+c` 夹成相等。已知 `b+c ≤ b+d`，再借假设 `a+c ~ b+d` 得到 `b+c ≤ a+c`。与 `a+c ≤ b+c` 用反对称性夹出相等，才能消去 `c`。",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:57",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.add.add",
+        "kp.ii5.lt.add.cancel"
+      ]
+    },
+    {
+      "id": "II.5.half-1",
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "level": 1,
+      "tags": [
+        "half",
+        "denominator",
+        "ratHalf"
+      ],
+      "prompt": "`ratHalf (qrep a b m)` 的分母字段是什么？",
+      "options": [
+        "`2 * m + 2`",
+        "`2 * m + 1`",
+        "`m + 1`",
+        "`m * m`"
+      ],
+      "answer": 2,
+      "why": "`halfDen m` 定义为 `succ (m + m)`，也就是 `2m+1`。实际分母是 `twoDen m`，等于 `2m+2`。`m+1` 是原分母，`m·m` 没有出现在半数里。",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:32",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half"
+      ]
+    },
+    {
+      "id": "II.5.half-2",
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "level": 2,
+      "tags": [
+        "half",
+        "doubling",
+        "ratRel"
+      ],
+      "prompt": "`ratHalf_add_self` 的结论是什么？",
+      "options": [
+        "`ratRel (half x + x) (half x)`",
+        "`ratRel (half (x + x)) x`",
+        "`ratRel (half x + half x) (half x)`",
+        "`ratRel (half x + half x) x`"
+      ],
+      "answer": 4,
+      "why": "加倍律说的是两个半数相加回到原数。第二条把 `x` 与半数混在一起；第三条把加法放进了半数；第四条右边仍取半数，少了一次加倍。",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:102",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half"
+      ]
+    },
+    {
+      "id": "II.5.half-3",
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "level": 2,
+      "tags": [
+        "half",
+        "numerator",
+        "ratRel"
+      ],
+      "prompt": "`ratHalf_add_self` 的证明里，分子等式 `(x·D + x·D)·(m+1) = x·(D·D)` 用在哪一步？",
+      "options": [
+        "把两个半数的分子对齐到 `x` 的分子，再化成 `ratRel`。",
+        "证明新的分母字段 `2m+1` 是正数。",
+        "把分母字段从 `2m+1` 换成 `2m+2`。",
+        "对代表元 `x` 做归纳。"
+      ],
+      "answer": 1,
+      "why": "这条等式是加倍后分子坐标的交叉相乘结果。左边是 `half x + half x` 的分子，右边是 `x` 的分子乘公共分母。两边对上后，`ratRel` 就只剩分母那一步。",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half"
+      ]
+    },
+    {
+      "id": "II.5.half-4",
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "level": 3,
+      "tags": [
+        "half",
+        "representation",
+        "denominator"
+      ],
+      "prompt": "为什么 `ratHalf` 只改分母字段，分子序对不动？",
+      "options": [
+        "因为 `ratRep` 的分子是整数，不能做除法。",
+        "因为分子序对相等时 `ratRel` 自动成立。",
+        "`(a-b)/(m+1)` 的一半是 `(a-b)/(2m+2)`，分子不变。",
+        "因为 `halfDen` 只对分母递归。"
+      ],
+      "answer": 3,
+      "why": "代表元层的半数靠分母加倍实现，分子差值不变。把分母字段从 `m` 换成 `2m+1`，实际分母正好变成 `2m+2`。在分子上做除法会引入 `ratRep` 没有的运算。",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:6",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half"
+      ]
+    },
+    {
+      "id": "II.5.halfpos-1",
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "level": 1,
+      "tags": [
+        "half-pos",
+        "strict-order",
+        "epsilon"
+      ],
+      "prompt": "`ratLtRep_half` 的结论是什么？",
+      "options": [
+        "`0 ≤ ε → 0 ≤ ε/2`",
+        "`0 < ε/2 → 0 < ε`",
+        "`ε/2 < ε → 0 < ε`",
+        "`0 < ε → 0 < ε/2`"
+      ],
+      "answer": 4,
+      "why": "正性把严格序从 `ε` 传到半数。第二条是弱序版本；第三条方向相反；第四条需要额外前提 `0 < ε`，而且结论不是半数正性。",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half.pos"
+      ]
+    },
+    {
+      "id": "II.5.halfpos-2",
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "level": 2,
+      "tags": [
+        "half-pos",
+        "totality",
+        "proof-state"
+      ],
+      "prompt": "证 `0 ≤ half ε` 时，为什么要用 `ratLeRep_total` 分两支？",
+      "options": [
+        "因为全性直接给出 `0 ≤ half ε` 的证明项。",
+        "排除 `half ε ≤ 0`，再用加倍律导出矛盾。",
+        "因为分两支后才能用 `ratLeRep_add_right`。",
+        "因为 `half ε` 的符号无法判定。"
+      ],
+      "answer": 2,
+      "why": "全性把 `0 ≤ half ε` 与 `half ε ≤ 0` 两支都摆出来。目标要第一支，反方向要推出矛盾。由 `half ε ≤ 0` 与 `0 ≤ half ε` 得 `half ε ~ 0`，加倍后与 `0 < ε` 冲突。",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:26",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half.pos"
+      ]
+    },
+    {
+      "id": "II.5.halfpos-3",
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "level": 2,
+      "tags": [
+        "half-pos",
+        "weak-order",
+        "ratRel"
+      ],
+      "prompt": "`ratRel_half_zero` 把 `half ε ~ 0` 读成哪两条弱序？",
+      "options": [
+        "`half ε < 0` 与 `0 ≤ half ε`",
+        "`ε ≤ 0` 与 `0 ≤ ε`",
+        "`half ε ≤ 0` 与 `0 ≤ half ε`",
+        "`half ε + half ε ≤ 0` 与 `0 ≤ half ε + half ε`"
+      ],
+      "answer": 3,
+      "why": "相等按定义是双向的弱序。严格序 `half ε < 0` 多了不相等分量；后两条把 `half ε` 换成了 `ε` 或它的加倍，都不能直接当作假设。",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:37",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half.pos"
+      ]
+    },
+    {
+      "id": "II.5.halfpos-4",
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "level": 3,
+      "tags": [
+        "half-pos",
+        "strict-order",
+        "proof-state"
+      ],
+      "prompt": "`ratLtRep_half` 的不相等分量为什么不能直接从 `ratLeRep_half_of_lt` 得到？",
+      "options": [
+        "因为 `ratLeRep_half_of_lt` 的结论已经包含不相等。",
+        "弱序不给不相等，还要从 `ε/2 ~ 0` 推出 `ε ~ 0`。",
+        "因为不相等分量要用 `ratLtRep_right` 从 `0 < ε` 直接取出。",
+        "因为 `ratRel_half_zero` 只对 `ε = 0` 成立。"
+      ],
+      "answer": 2,
+      "why": "弱序与不相等是严格序的两个分量。`ratLeRep_half_of_lt` 只给第一个；第二个要假设 `half ε ~ 0`，经加倍律得到 `ε ~ 0`，再与 `0 < ε` 的第二分量矛盾。把弱序结论当成严格序会漏掉这一步。",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.half.pos",
+        "kp.ii5.half"
+      ]
+    },
+    {
+      "id": "II.5.addassoc-1",
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "level": 1,
+      "tags": [
+        "add-assoc",
+        "ratRel",
+        "addition"
+      ],
+      "prompt": "`ratAdd_assoc` 的结论是什么？",
+      "options": [
+        "`ratRel ((x + y) + z) ((x + z) + y)`",
+        "`ratRel (x + y) (y + x)`",
+        "`ratRel ((x + y) + z) (x + (y + z))`",
+        "`(x + y) + z = x + (y + z)`"
+      ],
+      "answer": 3,
+      "why": "结合律只改变括号的位置，两边加数的顺序不变。第二条交换了后两个加数；第三条是交换律；第四条把 `ratRel` 写成了字面相等。",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.rat.add.assoc"
+      ]
+    },
+    {
+      "id": "II.5.addassoc-2",
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "level": 2,
+      "tags": [
+        "add-assoc",
+        "denominator",
+        "associativity"
+      ],
+      "prompt": "`den_assoc` 的两边各用 `ratDenRep_succ` 化成什么形状？",
+      "options": [
+        "`A·B` 与 `B·A`。",
+        "`succ (A·B)` 与 `succ (A·C)`。",
+        "`A+(B+C)` 与 `(A+B)+C`。",
+        "`(A·B)·C` 与 `A·(B·C)`，三个因子都是后继。"
+      ],
+      "answer": 4,
+      "why": "`ratDenRep_succ` 把两边的 `succ` 各提一层，露出三个后继因子的乘积。中间的括号不同，正好交给 `myMul_assoc` 对齐。交换律、加法结合律与只提一层的形状都对不上。",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.rat.add.assoc"
+      ]
+    },
+    {
+      "id": "II.5.addassoc-3",
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "level": 2,
+      "tags": [
+        "add-assoc",
+        "numerator",
+        "denominator"
+      ],
+      "prompt": "`ratAdd_assoc_mk` 用哪两条等式把两边对齐？",
+      "options": [
+        "分母用 `den_assoc`，分子用 `assoc_num1`。",
+        "分母用 `assoc_num1`，分子用 `den_assoc`。",
+        "分母用 `ratDenRep_succ`，分子用 `ratAddRep_mk`。",
+        "分母用 `myMul_assoc`，分子用 `add_assoc`。"
+      ],
+      "answer": 1,
+      "why": "嵌套加法的分母是 `ratDenRep (ratDenRep m n) k`，它的结合律正是 `den_assoc`。分子是三个加数交叉相乘的结果，对齐要靠 `assoc_num1`。另外两条只是更小的算术零件，不能一次对齐整条等式。",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:69",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.rat.add.assoc"
+      ]
+    },
+    {
+      "id": "II.5.addassoc-4",
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "level": 3,
+      "tags": [
+        "add-assoc",
+        "match",
+        "representation"
+      ],
+      "prompt": "为什么 `ratAdd_assoc` 要先把 `ratRep` 展开成 `Prod (Prod Nat Nat) Nat` 再 `match`？",
+      "options": [
+        "因为 `ratRel` 只在字面三元组上定义。",
+        "因为 `ratAddRep` 对任意代表元没有定义。",
+        "因为两层 `match` 只能拆到分子，拆不到分母。",
+        "`ratRep` 是定义别名，`match` 只认展开后的归纳类型。"
+      ],
+      "answer": 4,
+      "why": "`ratRep` 是 `Prod` 的类型别名，展开后才能对 `prod_mk` 做模式匹配。`ratRel` 与 `ratAddRep` 都对任意代表元有定义，所以另外几条理由不成立。三层 `match` 分别拆出两个分子与分母。",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.rat.add.assoc"
       ]
     }
   ]

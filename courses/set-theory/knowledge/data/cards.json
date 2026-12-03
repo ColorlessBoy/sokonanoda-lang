@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 17,
+  "version": 18,
   "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -2445,6 +2445,187 @@
       ],
       "kps": [
         "kp.ii5.lt.close"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-lt-add",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "严格序与加法的相容",
+      "oneLiner": "把弱序或严格序加到同一边，再消去公共加数。左加与混合传递都靠这一组引理。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratLeRep_add_cancel (x y z : ratRep)\n    (h : ratLeRep (ratAddRep x z) (ratAddRep y z)) : ratLeRep x y\n\ntheorem ratRel_add_cancel (x y z : ratRep)\n    (h : ratRel (ratAddRep x z) (ratAddRep y z)) : ratRel x y\n\ntheorem ratLtRep_add_right (x y z : ratRep)\n    (h : ratLtRep x y) : ratLtRep (ratAddRep x z) (ratAddRep y z)\n\ntheorem ratLeRep_add_left (x y z : ratRep)\n    (h : ratLeRep x y) : ratLeRep (ratAddRep z x) (ratAddRep z y)\n\ntheorem ratLtRep_of_le_lt (a b c : ratRep)\n    (h1 : ratLeRep a b) (h2 : ratLtRep b c) : ratLtRep a c\n\ntheorem ratLtRep_of_lt_le (a b c : ratRep)\n    (h1 : ratLtRep a b) (h2 : ratLeRep b c) : ratLtRep a c\n\ntheorem ratLtRep_add (a b c d : ratRep)\n    (h1 : ratLtRep a b) (h2 : ratLtRep c d) :\n    ratLtRep (ratAddRep a c) (ratAddRep b d)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "加法消去从 `x+z ≤ y+z` 或 `x+z ~ y+z` 回到 `x ≤ y` 或 `x ~ y`。严格序的加法相容再把 `<` 搬到 `x+z < y+z`。"
+        },
+        {
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "先把 `x+z ≤ y+z` 的两个 `leNum` 换成同一加数，消去公共项。",
+            "剩下的 `leRep (A·dz·dz) (B·dz·dz)` 用两次 `leRep_cancel_den` 去掉 `den z`。",
+            "严格序的弱序用单调律；不相等假设 `x+z ~ y+z`，消去后与 `x < y` 冲突。",
+            "左加借 `ratAdd_comm` 换边，再用 `ratLeRep_congr_gen` 换回指定形状。"
+          ]
+        },
+        {
+          "heading": "混合传递",
+          "kind": "list",
+          "items": [
+            "`a ≤ b < c`：弱序串成 `a ≤ c`；假设 `a ~ c`，用反对称性夹出 `b ~ c`。",
+            "`a < b ≤ c`：同样串弱序；假设 `a ~ c`，夹出 `a ~ b`。",
+            "两条方向不能互换，因为弱序与严格序的位置不同。"
+          ]
+        },
+        {
+          "heading": "两个严格序相加",
+          "kind": "list",
+          "items": [
+            "`a+c ≤ b+c` 用右加单调律，`b+c ≤ b+d` 用左加单调律。",
+            "不相等假设 `a+c ~ b+d`，夹出 `b+c ~ a+c` 后消去 `c`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把消去写成 `x+z ~ y+z → x+z = y+z`，会把 `ratRel` 当成字面相等。",
+            "只证弱序就宣布严格序，会漏掉第二分量。",
+            "左加直接套右加，方向会反过来。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:33 / :51 / :62 / :73 · unit51-lt-trans-add.sokonanoda:27 / :38 / :49 / :60",
+      "tags": [
+        "strict-order",
+        "addition",
+        "cancellation",
+        "transitivity",
+        "order"
+      ],
+      "kps": [
+        "kp.ii5.lt.add.cancel",
+        "kp.ii5.lt.add",
+        "kp.ii5.lt.mix",
+        "kp.ii5.lt.add.add"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-half",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "ε 折半与半数的正性",
+      "oneLiner": "半数把分母 `m+1` 换成 `2m+2`。加倍律与正性一起支撑 `close` 的传递证明。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratHalf (x : ratRep) : ratRep :=\n  @prod_mk (Prod Nat Nat) Nat (numOf x) (halfDen (denOf x))\n\ntheorem ratHalf_add_self (x : ratRep) :\n    ratRel (ratAddRep (ratHalf x) (ratHalf x)) x\n\ntheorem ratLeRep_half_of_lt (eps : ratRep) (h : ratLtRep ratZeroRep eps) :\n    ratLeRep ratZeroRep (ratHalf eps)\n\ntheorem ratRel_half_zero (eps : ratRep)\n    (h0 : ratRel (ratHalf eps) ratZeroRep) : ratRel eps ratZeroRep\n\ntheorem ratLtRep_half (eps : ratRep) (h : ratLtRep ratZeroRep eps) :\n    ratLtRep ratZeroRep (ratHalf eps)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ratHalf x` 是把 `x` 的分母字段 `m` 换成 `2m+1` 得到的有理数。它的实际分母是 `2m+2`，所以 `ratHalf x + ratHalf x ~ x`。"
+        },
+        {
+          "heading": "加倍律",
+          "kind": "list",
+          "items": [
+            "分母的加倍：`2m+2 = (m+1)+(m+1)`，用 `succ_add` 与 `add_succ` 证。",
+            "分子的乘开：`(x·D + x·D)·(m+1) = x·(D·D)`，用分配律与结合律证。",
+            "两边化成序对后交给 `qrep_congr`，得到 `ratRel (half x + half x) x`。"
+          ]
+        },
+        {
+          "heading": "正性",
+          "kind": "list",
+          "items": [
+            "先证 `0 ≤ ε/2`：用全性分开两支，反方向与 `0 < ε` 夹出矛盾。",
+            "再证 `ε/2 ~ 0 → ε ~ 0`：加倍后与 `0 + 0 ~ 0` 串起来。",
+            "弱序与不相等合起来给出 `0 < ε/2`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把半数当成分子除以二，会在 `ratRep` 上引入不存在的除法。",
+            "忘记实际分母是 `2m+2`，会把分母字段写成 `2m+2`。",
+            "只证弱序就宣布 `0 < ε/2`，会漏掉不相等分量。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38 / :48 / :73 / :102 · unit53-half-pos.sokonanoda:26 / :37 / :53",
+      "tags": [
+        "epsilon",
+        "half",
+        "rational",
+        "positivity",
+        "order"
+      ],
+      "kps": [
+        "kp.ii5.half",
+        "kp.ii5.half.pos"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-rat-add-assoc",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "有理数加法的结合律",
+      "oneLiner": "`(x+y)+z` 与 `x+(y+z)` 的分母嵌套不同。先把分母与分子各自对齐，再收成同一个 `qrep`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem den_assoc (m n k : Nat) :\n    ratDenRep (ratDenRep m n) k = ratDenRep m (ratDenRep n k)\n\ntheorem assoc_num1 (a b c d e f m n k : Nat) :\n    Nat.add\n      (myMul (Nat.add (myMul a (Nat.succ n)) (myMul c (Nat.succ m))) (Nat.succ k))\n      (myMul e (myMul (Nat.succ m) (Nat.succ n))) =\n    Nat.add\n      (myMul a (myMul (Nat.succ n) (Nat.succ k)))\n      (Nat.add\n        (myMul c (myMul (Nat.succ m) (Nat.succ k)))\n        (myMul e (myMul (Nat.succ m) (Nat.succ n))))\n\ntheorem ratAdd_assoc (x y z : ratRep) :\n    ratRel (ratAddRep (ratAddRep x y) z) (ratAddRep x (ratAddRep y z))\n\ntheorem ratAddRep_mk (a b c d m n : Nat) :\n    ratAddRep (qrep a b m) (qrep c d n) =\n      qrep\n        (Nat.add (myMul a (Nat.succ n)) (myMul c (Nat.succ m)))\n        (Nat.add (myMul b (Nat.succ n)) (myMul d (Nat.succ m)))\n        (ratDenRep m n)\n\ntheorem ratDenRep_succ (m n : Nat) :\n    Nat.succ (ratDenRep m n) = myMul (Nat.succ m) (Nat.succ n)\n\ntheorem qrep_congr (a a' b b' m m' : Nat)\n    (ha : a = a') (hb : b = b') (hm : m = m') :\n    qrep a b m = qrep a' b' m'\n\ntheorem myMul_assoc (a b c : Nat) :\n    myMul (myMul a b) c = myMul a (myMul b c)\n\ntheorem mul_add_right (a b c : Nat) :\n    myMul (Nat.add a b) c = Nat.add (myMul a c) (myMul b c)\n\ntheorem add_assoc (a b c : Nat) :\n    Nat.add (Nat.add a b) c = Nat.add a (Nat.add b c)\n\ntheorem succ_add (a b : Nat) :\n    Nat.add (Nat.succ a) b = Nat.succ (Nat.add a b)\n\ntheorem add_succ (a b : Nat) :\n    Nat.add a (Nat.succ b) = Nat.succ (Nat.add a b)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "结合律改的是括号，不是加数的顺序。嵌套加法的分母是 `ratDenRep (ratDenRep m n) k`，分子是三个加数交叉相乘。"
+        },
+        {
+          "heading": "三步路线",
+          "kind": "list",
+          "items": [
+            "`den_assoc`：两边各提一层 `succ`，再用 `myMul_assoc` 对齐括号。",
+            "`assoc_num1`：展开 `(aB+cA)C`，归一两项后调整加法括号。",
+            "`ratAdd_assoc_mk`：两边化成显式 `qrep`，再用 `qrep_congr` 收成同一个。"
+          ]
+        },
+        {
+          "heading": "任意代表元",
+          "kind": "list",
+          "items": [
+            "`ratRep` 是 `Prod (Prod Nat Nat) Nat` 的类型别名。",
+            "`match` 只认展开后的归纳类型，所以先展开再拆三层。",
+            "字面三元组证完后，转发展开类型上的证明即可。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratDenRep` 的结合律与 `myMul_assoc` 混为一谈：前者还带一层 `succ`。",
+            "只对齐分子，分母仍不同，`qrep_congr` 就接不上。",
+            "直接对 `ratRep` 做 `match`，会因为它是定义别名而失败。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:38 / :50 / :69 / :82",
+      "tags": [
+        "add-assoc",
+        "denominator",
+        "numerator",
+        "qrep",
+        "addition"
+      ],
+      "kps": [
+        "kp.ii5.rat.add.assoc"
       ],
       "prereq": []
     }

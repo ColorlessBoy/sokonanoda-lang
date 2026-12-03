@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 21,
+  "version": 22,
   "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -2875,6 +2875,135 @@
       "sources": [
         "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47",
         "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "goal": "学完这一单元，你能够处理：从 `x+z ≤ y+z` 消去 `z`；从 `x+z ~ y+z` 消去 `z`；把 `x < y` 搬到 `x+z < y+z`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.add.cancel",
+          "title": "严格序的加法消去",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.add",
+          "title": "严格序与加法的相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "加法消去把两侧的公共加数去掉。先把两个 `leNum` 换成同一加数，再用 `leRep_add_cancel_right` 与两次 `leRep_cancel_den` 收口。严格序的弱序用单调律；不相等则假设 `x+z ~ y+z`，消去后与 `x < y` 的第二分量矛盾。",
+      "cards": [
+        "ii5-lt-add"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:33",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:62",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "goal": "学完这一单元，你能够处理：把弱序加到左边；由 `a ≤ b < c` 推出 `a < c`；由 `a < b ≤ c` 推出 `a < c`；由两个严格序推出 `a+c < b+d`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.add",
+          "title": "严格序与加法的相容",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.mix",
+          "title": "弱序与严格序的混合传递",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.add.add",
+          "title": "两个严格序相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "左加先借交换律换边，再套右加的单调律。混合传递的弱序部分用传递性串起来；不相等部分用反对称性把中间项夹成相等。两个严格序相加先把两段弱序相加，再用加法消去处理不相等。",
+      "cards": [
+        "ii5-lt-add"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:27",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:49",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "goal": "学完这一单元，你能够处理：构造 `ratHalf` 的分母字段；证明 `x/2 + x/2 ~ x`；说明为什么分子序对不动。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.half",
+          "title": "有理数的半数与加倍",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "半数把分母 `m+1` 换成 `2m+2`，所以新的分母字段是 `2m+1`。分子序对不变，加倍律只需要两条自然数等式：分母的加法律与分子的乘开律。字面三元组证完后，再对展开类型 `match` 转发到任意代表元。",
+      "cards": [
+        "ii5-half"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:48",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:73",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "goal": "学完这一单元，你能够处理：由 `0 < ε` 推出 `0 ≤ ε/2`；由 `ε/2 ~ 0` 推出 `ε ~ 0`；由 `0 < ε` 推出 `0 < ε/2`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.half.pos",
+          "title": "半数的正性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "先证弱序。用全性把 `0 ≤ ε/2` 与 `ε/2 ≤ 0` 分开；反方向经加法相容与加倍律得到 `ε ≤ 0`，再与 `0 ≤ ε` 夹出矛盾。不相等部分假设 `ε/2 ~ 0`，加倍后得到 `ε ~ 0`，与严格序的第二分量冲突。",
+      "cards": [
+        "ii5-half"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:26",
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:37",
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "goal": "学完这一单元，你能够处理：证明分母的结合律；证明分子的结合律；把嵌套加法化成显式 `qrep` 后证明 `(x+y)+z ~ x+(y+z)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.rat.add.assoc",
+          "title": "有理数加法的结合律",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分母的结合律先把两层 `succ` 提到 `(m+1)(n+1)`，再用乘法的结合律对齐。分子的结合律先展开 `(aB+cA)C`，再归一两个乘积并调整括号。两边对齐后用 `qrep_congr` 收成同一个 `qrep`。",
+      "cards": [
+        "ii5-rat-add-assoc"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:38",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:50",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:69",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82"
       ]
     }
   ]
