@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 36,
-  "updated": "2026-11-30",
+  "version": 37,
+  "updated": "2026-12-03",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -18,7 +18,8 @@
     "I.11": "集合代数（单元㉘–㉜）",
     "I.12": "幂集与函数空间（单元㉝–㉟）",
     "I.13": "关系的代数（单元㊱–㊳）",
-    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）"
+    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
+    "II.6": "实数的商与完备性（单元55–68）"
   },
   "questions": [
     {
@@ -12232,6 +12233,1203 @@
       "kps": [
         "kp.ii1.int.neg.lift",
         "kp.ii1.quot.sound"
+      ]
+    },
+    {
+      "id": "II.6.addneg-1",
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "level": 1,
+      "tags": [
+        "rat-add-neg",
+        "ratAdd_neg",
+        "representative"
+      ],
+      "prompt": "`ratAdd_neg` 这条定理的结论是什么？",
+      "options": [
+        "`ratRel (ratAddRep x (ratNegRep x)) ratZeroRep`",
+        "`ratRel (ratAddRep x (ratNegRep x)) x`",
+        "`ratRel x ratZeroRep`",
+        "`ratRel (ratNegRep x) ratZeroRep`"
+      ],
+      "answer": 1,
+      "why": "`ratAdd_neg` 说任意代表元加上它的负元都与 `ratZeroRep` 相关。`ratRel` 比较的是代表元，不是把 `x` 本身换成零。",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.rat.add.neg"
+      ]
+    },
+    {
+      "id": "II.6.addneg-2",
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "level": 2,
+      "tags": [
+        "rat-add-neg",
+        "zero_mul",
+        "cross-product"
+      ],
+      "prompt": "`ratAdd_neg_mk` 的证明里为什么必须显式使用 `zero_mul`？",
+      "options": [
+        "`ratNegRep` 把分母字段改成 `myMul 0 (Nat.succ D)`，不归约就无法相加。",
+        "交叉乘积里出现了 `myMul 0 (Nat.succ D)`，内核不会把它自动归约成 `0`。",
+        "`ratRel` 要求两边分母相等，`zero_mul` 正好给出这条相等。",
+        "`ratAddRep` 只在第二个加数为零时才归约，必须先证明它是零。"
+      ],
+      "answer": 2,
+      "why": "相加后的交叉乘积真的带出 `myMul 0 (Nat.succ D)`，内核不做算术归约。`ratNegRep` 只交换分子序对，分母字段不变，另外三项都把位置说错了。",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:27",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.rat.add.neg"
+      ]
+    },
+    {
+      "id": "II.6.addneg-3",
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "level": 2,
+      "tags": [
+        "rat-add-neg",
+        "ratSubRep",
+        "definition"
+      ],
+      "prompt": "要从 `ratAdd_neg` 得到 `ratSubRep x x ~ ratZeroRep`，还需要哪一步？",
+      "options": [
+        "先用 `ratAdd_comm` 交换两个加数。",
+        "先用 `ratNegRep_invol` 把 `-(-x)` 换成 `x`。",
+        "直接展开 `ratSubRep` 的定义，它把 `x - x` 读成 `x + -x`。",
+        "先对 `x` 做一次 `match`，再调用 `ratAdd_neg_aux`。"
+      ],
+      "answer": 3,
+      "why": "`ratSubRep x x` 的定义就是 `x + (-x)`，展开后目标与 `ratAdd_neg` 的结论相同。交换律与对合律都用不上，因为这里没有第二个负号要消。",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.rat.add.neg"
+      ]
+    },
+    {
+      "id": "II.6.addneg-4",
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "level": 3,
+      "tags": [
+        "rat-add-neg",
+        "match",
+        "ratRep"
+      ],
+      "prompt": "`ratAdd_neg_mk` 先对字面三元组证明，`ratAdd_neg` 再对任意代表元证明，这个顺序解决的是什么问题？",
+      "options": [
+        "`ratRel` 只在字面三元组上有定义，任意代表元要重新定义。",
+        "`ratZeroRep` 只在字面三元组上定义，任意代表元上这个常数会变。",
+        "`ratAddRep` 只对字面三元组求值，任意代表元上它不会归约。",
+        "`ratRep` 是定义别名，`match` 只认展开后的 `Prod`。"
+      ],
+      "answer": 4,
+      "why": "`ratRep` 是 `Prod (Prod Nat Nat) Nat` 的别名，而 `match` 只认归纳类型本身。先证字面形状，再用 `match` 把任意代表元化到同一个形状。",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:38",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.rat.add.neg"
+      ]
+    },
+    {
+      "id": "II.6.addwd-1",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 1,
+      "tags": [
+        "add-congruence",
+        "ratAddRep",
+        "well-defined"
+      ],
+      "prompt": "`ratAddRep_wd_gen` 的结论是什么？",
+      "options": [
+        "`ratRel x x' → ratRel (ratAddRep x z) (ratAddRep x' z)`",
+        "`ratRel x x' → ratRel (ratAddRep z x) (ratAddRep z x')`",
+        "`ratRel x x' → ratRel x x'`",
+        "`ratRel (ratAddRep x z) (ratAddRep x' z) → ratRel x x'`"
+      ],
+      "answer": 1,
+      "why": "`ratAddRep_wd_gen` 只替换第一个加数，第二个加数 `z` 在两边保持不变。`wd_snd_gen` 才是替换第二个加数的版本。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:32",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.wd"
+      ]
+    },
+    {
+      "id": "II.6.addwd-2",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 2,
+      "tags": [
+        "add-congruence",
+        "weak-order",
+        "antisymmetry"
+      ],
+      "prompt": "证 `ratAddRep_wd_gen` 时，为什么先把 `h : ratRel x x'` 拆成两个方向的弱序？",
+      "options": [
+        "因为弱序比 `ratRel` 强，取出来就能直接得到目标。",
+        "因为 `ratRel` 是两条弱序的合取，取出后能用加法单调与反对称。",
+        "因为 `ratLeRep_of_ratRel` 会消去加法，这一步只是顺手。",
+        "因为 `ratRel` 的传递性要求先有弱序，否则 `ratRel_trans_gen` 不能用。"
+      ],
+      "answer": 2,
+      "why": "目标 `ratRel (x + z) (x' + z)` 正是要证的同余，不能在证明里直接改写。先取两个方向的弱序，各加同一个 `z`，再用反对称夹出相等。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:29",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.wd"
+      ]
+    },
+    {
+      "id": "II.6.addwd-3",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 2,
+      "tags": [
+        "add-congruence",
+        "left-add",
+        "right-add"
+      ],
+      "prompt": "`ratAddRep_wd_snd_gen` 与 `ratAddRep_wd_gen` 的差别是什么？",
+      "options": [
+        "前者用左加单调，后者用右加单调，结论的方向相反。",
+        "前者对 `ratNegRep` 成立，后者对 `ratAddRep` 成立。",
+        "前者替换第二个加数，后者替换第一个加数。",
+        "前者要求两个加数都相等，后者只要求一个加数相等。"
+      ],
+      "answer": 3,
+      "why": "`wd_gen` 的假设是 `ratRel x x'`，结论只改第一个加数。`wd_snd_gen` 的假设是 `ratRel z z'`，结论只改第二个加数，两者分别对应右加与左加的弱序单调。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:43",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.wd"
+      ]
+    },
+    {
+      "id": "II.6.addwd-4",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 3,
+      "tags": [
+        "add-congruence",
+        "ratNegRep_add_self",
+        "commutativity"
+      ],
+      "prompt": "要从 `ratAdd_neg` 得到 `-y + y ~ 0`，需要组合哪两条结论？",
+      "options": [
+        "`ratAdd_neg` 给出 `-y + y ~ 0`，直接就是目标。",
+        "`ratNegRep_invol` 给出 `-(-y) ~ y`，再代入 `ratAdd_neg`。",
+        "`ratAdd_assoc` 把 `-y + y` 结合成 `-(y + y)`，再用逆元律。",
+        "`ratAdd_neg` 给出 `y + -y ~ 0`，再用 `ratAdd_comm` 交换两个加数。"
+      ],
+      "answer": 4,
+      "why": "55 的结论是 `y + (-y) ~ 0`，而目标是 `-y + y ~ 0`，两个加数交换了位置。`ratAdd_comm` 正好给出这次交换，`ratRel_trans_gen` 再把两段串起来。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:51",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.wd",
+        "kp.ii6.rat.add.neg"
+      ]
+    },
+    {
+      "id": "II.6.subadd-1",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 1,
+      "tags": [
+        "sub-add",
+        "ratSubRep_add",
+        "cancellation"
+      ],
+      "prompt": "`ratSubRep_add` 的结论是什么？",
+      "options": [
+        "`ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x z)`",
+        "`ratRel (ratAddRep (ratSubRep x y) (ratSubRep z y)) (ratSubRep x z)`",
+        "`ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x y)`",
+        "`ratRel (ratAddRep (ratSubRep x y) (ratSubRep x z)) (ratSubRep y z)`"
+      ],
+      "answer": 1,
+      "why": "`ratSubRep_add` 说两段相邻的差相加等于首尾的差，中间项 `y` 被消掉。把 `y - z` 写成 `z - y` 的选项交换了第二段差的方向，另外两项把右端换成了别的差。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.sub.add"
+      ]
+    },
+    {
+      "id": "II.6.subadd-2",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 2,
+      "tags": [
+        "sub-add",
+        "associativity",
+        "rewrite"
+      ],
+      "prompt": "`ratSubRep_add` 的四步链里，第二步为什么把结合律反向用？",
+      "options": [
+        "反向用结合律可以把 `x` 与 `z` 直接消掉，省掉逆元律这一步。",
+        "把 `-y + (y + -z)` 改成 `(-y + y) + -z`，露出中间的逆元对。",
+        "正向结合律在这里不成立，只有反向方向对代表元有效。",
+        "反向用结合律是为了把分母对齐，分子不需要改。"
+      ],
+      "answer": 2,
+      "why": "第一步先把外层整理成 `x + (-y + (y + -z))`。第二步把内层改成 `(-y + y) + -z`，下一步才能对 `-y + y` 用逆元律。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:62",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.sub.add"
+      ]
+    },
+    {
+      "id": "II.6.subadd-3",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 2,
+      "tags": [
+        "sub-add",
+        "zero",
+        "ratAdd_zero_left"
+      ],
+      "prompt": "`ratSubRep_add` 的最后一步用 `ratAdd_zero_left` 收掉什么？",
+      "options": [
+        "把 `x + 0` 收成 `x`，因为 `x` 在链的末端。",
+        "把 `-y + y` 收成 `0`，这一步就是逆元律。",
+        "把 `0 + -z` 收成 `-z`，得到右端的第二个加数。",
+        "把 `ratZeroRep` 的分母字段收成 `1`，好让 `ratRel` 成立。"
+      ],
+      "answer": 3,
+      "why": "链的最后剩下 `0 + -z`，`ratAdd_zero_left` 把它收成 `-z`。`-y + y ~ 0` 是第三步的逆元律，不是最后一步。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:62",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.sub.add"
+      ]
+    },
+    {
+      "id": "II.6.subadd-4",
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "level": 3,
+      "tags": [
+        "sub-add",
+        "add-congruence",
+        "substitution"
+      ],
+      "prompt": "把 `(x + -y) + (y + -z)` 整理成 `x + (-y + (y + -z))` 后，替换里面的 `-y + y` 为什么还需要同余引理？",
+      "options": [
+        "因为结合律只在字面三元组上成立，任意代表元要重新证。",
+        "因为 `ratNegRep` 不是函数，替换后分母字段会变。",
+        "因为 `ratAdd_zero_left` 只能用在最外层，不能进入子项。",
+        "替换子项前必须先知道 `ratAddRep` 保持 `ratRel`，否则改写的只是外层形状。"
+      ],
+      "answer": 4,
+      "why": "`-y + y` 是外层和的第二个加数的子项，要把它换成 `0` 必须用 `ratAddRep` 的同余。没有同余引理，`ratRel_trans_gen` 串不起改写前后的代表元。",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:62",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.sub.add",
+        "kp.ii6.add.wd"
+      ]
+    },
+    {
+      "id": "II.6.ltcongr-1",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 1,
+      "tags": [
+        "strict-order",
+        "ratLtRep",
+        "congruence"
+      ],
+      "prompt": "`ratLtRep_congr_snd` 的结论是什么？",
+      "options": [
+        "`ratLtRep a b → ratRel b c → ratLtRep a c`",
+        "`ratLtRep a b → ratRel a c → ratLtRep c b`",
+        "`ratRel a b → ratLtRep b c → ratLtRep a c`",
+        "`ratLtRep a b → ratLtRep b c → ratRel a c`"
+      ],
+      "answer": 1,
+      "why": "这条定理只把右端 `b` 换成与它相关的 `c`，左端 `a` 不动。另外三项分别换了左端或把结论写成了弱序。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.lt.congr"
+      ]
+    },
+    {
+      "id": "II.6.ltcongr-2",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "definition",
+        "ratLeRep"
+      ],
+      "prompt": "`ratLtRep a b` 展开后由哪两部分组成？",
+      "options": [
+        "`ratLeRep a b` 与 `ratRel a b`",
+        "`ratLeRep a b` 与 `¬ ratRel a b`",
+        "`ratRel a b` 与 `¬ ratLeRep a b`",
+        "`ratLeRep a b` 与 `ratLeRep b a`"
+      ],
+      "answer": 2,
+      "why": "严格序是弱序加不相等：先有 `a ≤ b`，再排除 `a ~ b`。把不相等写成 `ratRel` 或把弱序写成相等，都不是严格序。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:30",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.lt.congr"
+      ]
+    },
+    {
+      "id": "II.6.ltcongr-3",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "contradiction",
+        "antisymmetry"
+      ],
+      "prompt": "证 `ratLtRep_congr_snd` 的不相等分量时，假设 `a ~ c` 之后要推出什么？",
+      "options": [
+        "由 `a ~ c` 得到 `c < b`，再用严格序的传递性。",
+        "由 `a ~ c` 得到 `b ~ c`，直接改写目标。",
+        "由 `a ~ c` 与 `c ~ b` 得到 `a ~ b`，撞上 `ratLtRep a b` 的第二分量。",
+        "由 `a ~ c` 得到 `a < c`，与 `ratLtRep a b` 矛盾。"
+      ],
+      "answer": 3,
+      "why": "假设 `a ~ c` 后，用对称把 `b ~ c` 翻成 `c ~ b`，再串成 `a ~ b`。这与已知的 `¬ ratRel a b` 矛盾，所以 `¬ ratRel a c` 成立。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:30",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.lt.congr"
+      ]
+    },
+    {
+      "id": "II.6.ltcongr-4",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 3,
+      "tags": [
+        "strict-order",
+        "direction",
+        "ratLeRep_congr_gen"
+      ],
+      "prompt": "为什么 `ratLtRep_congr_snd` 的两个分量需要相反方向的相等？",
+      "options": [
+        "两个分量都用 `b ~ c`，因为 `ratRel` 是对称关系，方向无关。",
+        "弱序分量用 `c ~ b`，不相等分量用 `b ~ c`，两者正好相反。",
+        "不相等分量不需要相等，只靠 `ratLeRep` 的传递性就能收口。",
+        "弱序分量用 `b ~ c` 换右端；不相等分量假设 `a ~ c`，再用对称得到 `c ~ b`。"
+      ],
+      "answer": 4,
+      "why": "`ratLeRep_congr_gen` 的第二个因子要的是 `b ~ c`，把右端换过去。不相等分量从假设 `a ~ c` 出发，要把它和 `c ~ b` 串成 `a ~ b`，所以需要反向的 `c ~ b`。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:30",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.lt.congr"
+      ]
+    },
+    {
+      "id": "II.6.closetrans-1",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 1,
+      "tags": [
+        "close",
+        "transitivity",
+        "epsilon"
+      ],
+      "prompt": "`close_trans` 的结论是什么？",
+      "options": [
+        "`0 < ε → close x y (ε/2) → close y z (ε/2) → close x z ε`",
+        "`0 < ε → close x y ε → close y z ε → close x z ε`",
+        "`0 < ε → close x y (ε/2) → close y z (ε/2) → close x z (ε/2)`",
+        "`0 < ε → close x z ε → close x y (ε/2)`"
+      ],
+      "answer": 1,
+      "why": "传递性把两段 `ε/2` 的接近性合成一段 `ε` 的接近性。前提不折半或结论不放大，都不是这条定理的形状。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.trans"
+      ]
+    },
+    {
+      "id": "II.6.closetrans-2",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 2,
+      "tags": [
+        "close",
+        "half",
+        "strict-order"
+      ],
+      "prompt": "`ratAdd_lt_half` 为什么要把右端从 `ε/2 + ε/2` 改写成 `ε`？",
+      "options": [
+        "`ratLtRep_add` 只能相加弱序，严格序要先折半再逐个相加。",
+        "`ratLtRep_add` 只给 `dx + dy < ε/2 + ε/2`，目标要 `ε`。",
+        "两个 `ε/2` 不是同一个数，必须先证 `ε/2 ~ ε`。",
+        "半数加倍律给出 `ε/2 < ε`，再用传递性。"
+      ],
+      "answer": 2,
+      "why": "`ratLtRep_add` 把两个严格界相加后，右端仍是 `ε/2 + ε/2`。`ratHalf_add_self` 给出 `ε/2 + ε/2 ~ ε`，再用严格序同余把右端换成目标。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:41",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.trans"
+      ]
+    },
+    {
+      "id": "II.6.closetrans-3",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 2,
+      "tags": [
+        "close",
+        "triangle-inequality",
+        "witness"
+      ],
+      "prompt": "`close_trans` 里为什么要给 `(x - y) + (y - z)` 取绝对值见证，而不是直接给 `x - z` 取？",
+      "options": [
+        "`x - z` 没有绝对值，只有两段差的和才有绝对值。",
+        "见证必须取两次，两个见证相等才能用三角不等式。",
+        "先对两段差的和取见证，再用 `ratSubRep_add` 换成 `x - z` 的见证。",
+        "`ratAbsRel_total` 只能作用于和，不能作用于单个差。"
+      ],
+      "answer": 3,
+      "why": "两个前提各给 `|x - y| < ε/2` 与 `|y - z| < ε/2`，三角不等式要先作用在这两段差的和上。`ratSubRep_add` 再把这个和的见证换成 `x - z` 的见证。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:53",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.trans"
+      ]
+    },
+    {
+      "id": "II.6.closetrans-4",
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "level": 3,
+      "tags": [
+        "close",
+        "triangle-inequality",
+        "sub-add"
+      ],
+      "prompt": "`close_trans` 的证明里，`ratSubRep_add` 与 `ratLeRep_abs_add` 各负责哪一段？",
+      "options": [
+        "前者给出三角不等式，后者把 `x - z` 换成两段差的和。",
+        "两者都只负责分母的改写，分子由 `ratAbsRel_total` 处理。",
+        "前者证明 `ε/2` 的正性，后者证明两个半数界相加。",
+        "前者把 `(x - y) + (y - z)` 换成 `x - z`，后者给出两段差之和的三角不等式。"
+      ],
+      "answer": 4,
+      "why": "三角不等式先给出 `d ≤ dx + dy`，其中 `d` 是两段差之和的见证。`ratSubRep_add` 把 `x - z` 与这个和认成同一个代表元，于是 `d` 也能当 `x - z` 的见证。",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:53",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.trans",
+        "kp.ii6.sub.add"
+      ]
+    },
+    {
+      "id": "II.6.realtrans-1",
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "level": 1,
+      "tags": [
+        "realRel",
+        "transitivity",
+        "cauchy"
+      ],
+      "prompt": "`realRel_trans` 的结论是什么？",
+      "options": [
+        "`realRel x y → realRel y z → realRel x z`",
+        "`realRel x y → realRel x z → realRel y z`",
+        "`close x y ε → close y z ε → close x z ε`",
+        "`Cauchy x → Cauchy y → Cauchy z`"
+      ],
+      "answer": 1,
+      "why": "`realRel_trans` 是实数相等关系的传递性，两个前提都是 `realRel`。`close` 的传递性是它的逐点版本，`Cauchy` 的合取不是相等关系。",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.rel.trans"
+      ]
+    },
+    {
+      "id": "II.6.realtrans-2",
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "level": 2,
+      "tags": [
+        "threshold",
+        "leNat_max",
+        "totality"
+      ],
+      "prompt": "`leNat_max` 为什么需要 `leNat_total`？",
+      "options": [
+        "要用全性证明 `m ≤ n` 与 `n ≤ m` 同时成立。",
+        "要把 `m ≤ n` 与 `n ≤ m` 分成两支，每支各取一个较大的阈值。",
+        "要用全性把两个阈值相乘，得到新的阈值。",
+        "要用全性证明 `LeNat` 是自反关系。"
+      ],
+      "answer": 2,
+      "why": "全性给出 `m ≤ n` 或 `n ≤ m` 两支。第一支取 `N = n`，第二支取 `N = m`，两支再补上自反分量，就得到公共阈值。",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:31",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.rel.trans"
+      ]
+    },
+    {
+      "id": "II.6.realtrans-3",
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "level": 2,
+      "tags": [
+        "realRel",
+        "close",
+        "epsilon"
+      ],
+      "prompt": "`realRel_close_trans` 为什么先对 `ε/2` 取阈值？",
+      "options": [
+        "因为 `ε/2` 总是比 `ε` 小，可以省掉一次全性讨论。",
+        "因为 `close_trans` 只接受 `ε/2`，不接受一般的 `ε`。",
+        "它要把两个 `ε/2` 的逐点界交给 `close_trans`，才能得到 `ε` 的界。",
+        "因为 Cauchy 序列的定义只对 `ε/2` 成立。"
+      ],
+      "answer": 3,
+      "why": "逐点部分要用 `close_trans`，它的前提正是两个 `ε/2` 的界。先在序列层对 `ε/2` 取阈值，合并后再由 `close_trans` 给出 `ε` 的界。",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:41",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.rel.trans"
+      ]
+    },
+    {
+      "id": "II.6.realtrans-4",
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "level": 3,
+      "tags": [
+        "realRel",
+        "components",
+        "close"
+      ],
+      "prompt": "`realRel_trans` 的三个分量里，哪一个需要 `realRel_close_trans`？",
+      "options": [
+        "第一个分量 `Cauchy x`，它只能由传递性得到。",
+        "第二个分量 `Cauchy z`，它需要逐点 `close` 才能得到。",
+        "三个分量都要，因为 `Cauchy` 也是逐点定义的。",
+        "第三个分量：逐点 `close (x n) (z n) ε` 的 `∀ ∃ ∀` 结构。"
+      ],
+      "answer": 4,
+      "why": "`Cauchy x` 直接取 `hxy` 的第一分量，`Cauchy z` 直接取 `hyz` 的第二分量。只有逐点 `close` 需要把两个前提的阈值与界合起来。",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:57",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.rel.trans",
+        "kp.ii6.close.trans"
+      ]
+    },
+    {
+      "id": "II.6.realneg-1",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 1,
+      "tags": [
+        "real-neg",
+        "negSeq",
+        "realRel"
+      ],
+      "prompt": "`realRel_neg` 的结论是什么？",
+      "options": [
+        "`realRel x y → realRel (negSeq x) (negSeq y)`",
+        "`Cauchy x → realRel (negSeq x) x`",
+        "`realRel (negSeq x) (negSeq y) → realRel x y`",
+        "`realRel x y → realRel (addSeq x y) (addSeq x y)`"
+      ],
+      "answer": 1,
+      "why": "取负对 `realRel` 同余：两个相关的序列取负后仍然相关。反向消去需要 `Quot.exact`，本课没有这条。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:77",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.neg"
+      ]
+    },
+    {
+      "id": "II.6.realneg-2",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 2,
+      "tags": [
+        "real-neg",
+        "absolute-value",
+        "substitution"
+      ],
+      "prompt": "`close_neg` 的证明里，`ratSubRep_neg_neg` 提供哪一步？",
+      "options": [
+        "把 `-(x - y)` 换成 `-x - y`，让两个负号分开。",
+        "把 `(-x) - (-y)` 换成 `-(x - y)`，让绝对值可以改到 `|x - y|`。",
+        "把 `|x - y|` 换成 `|x| + |y|`，再用三角不等式。",
+        "把 `x - y` 的分母字段换成 `1`，好让 `close` 成立。"
+      ],
+      "answer": 2,
+      "why": "`ratSubRep_neg_neg` 把取负后的差与原来的差联系起来。`ratAbsRel_neg_gen` 再把绝对值搬到 `|-(x - y)|`，于是 `close x y ε` 的见证也能用于取负后的序列。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:53",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.neg"
+      ]
+    },
+    {
+      "id": "II.6.realneg-3",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 2,
+      "tags": [
+        "real-neg",
+        "cauchy",
+        "components"
+      ],
+      "prompt": "`realRel_neg` 的两个 `Cauchy` 分量分别来自哪里？",
+      "options": [
+        "`Cauchy x` 与 `Cauchy y`，直接取 `h` 的两个分量，不需要取负。",
+        "`cauchy_neg (negSeq x)` 与 `cauchy_neg (negSeq y)`，再取一次负。",
+        "`cauchy_neg x` 与 `cauchy_neg y`，其中 `Cauchy y` 是 `h` 的第二分量。",
+        "`cauchy_zero` 与 `cauchy_neg y`，因为取负后序列变成零。"
+      ],
+      "answer": 3,
+      "why": "取负后的 `realRel` 要以 `Cauchy (negSeq x)` 与 `Cauchy (negSeq y)` 作前两个分量。`cauchy_neg` 分别作用于 `Cauchy x` 与 `Cauchy y`，后者来自 `h` 的第二分量。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:74",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.neg"
+      ]
+    },
+    {
+      "id": "II.6.realneg-4",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 3,
+      "tags": [
+        "real-neg",
+        "quot-lift",
+        "binary-operation"
+      ],
+      "prompt": "为什么取负可以下降成函数，而加法不能照同一个模板直接下降？",
+      "options": [
+        "取负的良定义性不用证，加法的良定义性要单独证一次。",
+        "取负的结果唯一，加法的结果不唯一。",
+        "取负不改变代表元，加法会改变代表元。",
+        "取负是一元运算，只需函数与良定义性。"
+      ],
+      "answer": 4,
+      "why": "一元运算的 `Quot.lift` 只交代表元函数与良定义性两条材料。二元运算的 `Quot.lift` 外层还要证两个函数相等，这需要 `funext`，所以本课把加法写成三元关系。",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.neg",
+        "kp.ii6.quot.lift"
+      ]
+    },
+    {
+      "id": "II.6.quotlift-1",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 1,
+      "tags": [
+        "quot-lift",
+        "iota",
+        "Real.neg"
+      ],
+      "prompt": "`Real.neg_mk` 的结论是什么？",
+      "options": [
+        "`Real.neg (Real.mk x) = Real.mk (negSeq x)`",
+        "`Real.neg (Real.mk x) = Real.mk x`",
+        "`Real.neg (Real.mk (negSeq x)) = Real.mk x`",
+        "`Real.mk (negSeq x) = Real.mk (addSeq x x)`"
+      ],
+      "answer": 1,
+      "why": "`Real.neg_mk` 是 `Quot.lift` 的 ι 规则：作用到 `mk x` 上回到代表元函数 `negSeq`。另外三项把取负写成了恒等或别的序列。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:101",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.quot.lift"
+      ]
+    },
+    {
+      "id": "II.6.quotlift-2",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 2,
+      "tags": [
+        "quot-lift",
+        "well-defined",
+        "function"
+      ],
+      "prompt": "`Quot.lift` 把一元运算下降到商时，需要交哪两样材料？",
+      "options": [
+        "代表元上的函数，以及这个函数是单射。",
+        "代表元上的函数，以及换代表元时像相等（良定义性）。",
+        "商上的相等证明，以及 `Quot.ind` 的动机。",
+        "`funext` 与 `propext` 两条公理。"
+      ],
+      "answer": 2,
+      "why": "`Quot.lift` 的第一个参数是代表元函数，第二个参数是换代表元时像相等的证明。单射、`Quot.ind` 与两条公理都不是一元下降的材料。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:85",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.quot.lift"
+      ]
+    },
+    {
+      "id": "II.6.quotlift-3",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 2,
+      "tags": [
+        "quot-lift",
+        "iota",
+        "Eq.refl"
+      ],
+      "prompt": "`Real.neg_mk` 为什么可以用 `Eq.refl` 证明？",
+      "options": [
+        "因为 `Real.neg` 是恒等函数，作用在 `mk x` 上不变。",
+        "因为 `Real.mk` 是单射，可以先把两边的 `mk` 消掉。",
+        "ι 归约后两边是同一个 `mk (negSeq x)`，所以用 `Eq.refl` 就够了。",
+        "因为 `negSeq x` 与 `x` 只差一个 `ratRel`。"
+      ],
+      "answer": 3,
+      "why": "ι 归约把 `Quot.lift` 作用在 `mk` 上的结果直接烧成代表元函数。两边因此是同一个表达式，`Eq.refl` 就够了。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:98",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.quot.lift"
+      ]
+    },
+    {
+      "id": "II.6.quotlift-4",
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "level": 3,
+      "tags": [
+        "quot-lift",
+        "real-neg",
+        "obligation"
+      ],
+      "prompt": "如果 `realRel_neg` 没有证出来，`Real.neg` 的定义会缺哪一条义务？",
+      "options": [
+        "`Quot.lift` 要求 `negSeq` 是单射，缺了它 `Real.neg` 就不是函数。",
+        "`Quot.lift` 要求 `realRel` 自反，缺了它连 `Real.mk x` 都构造不出来。",
+        "`Quot.lift` 要求 `negSeq` 保持 Cauchy，缺了它商类型不成立。",
+        "`Quot.lift` 需要两个像相等，缺了它只能定义关系。"
+      ],
+      "answer": 4,
+      "why": "`Real.neg` 的良定义性要证 `realRel x y` 时 `mk (negSeq x) = mk (negSeq y)`。这一步由 `Real.sound` 加 `realRel_neg` 给出，缺了它 `Quot.lift` 没有第二个参数。",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:86",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.quot.lift",
+        "kp.ii6.real.neg"
+      ]
+    },
+    {
+      "id": "II.6.realadd-1",
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "level": 1,
+      "tags": [
+        "real-add",
+        "addSeq",
+        "realRel"
+      ],
+      "prompt": "`realRel_add` 的结论是什么？",
+      "options": [
+        "`realRel x x' → realRel y y' → realRel (addSeq x y) (addSeq x' y')`",
+        "`Cauchy x → Cauchy y → Cauchy (addSeq x y)`",
+        "`realRel (addSeq x y) (addSeq x' y') → realRel x x'`",
+        "`realRel x y → addSeq x y = addSeq y x`"
+      ],
+      "answer": 1,
+      "why": "`realRel_add` 说的是加法对 `realRel` 同余：两个因子分别相关，和也相关。保持 Cauchy 是另一条义务 `cauchy_add`，反向消去本课不做。",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:74",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.add"
+      ]
+    },
+    {
+      "id": "II.6.realadd-2",
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "difference",
+        "negRep_add"
+      ],
+      "prompt": "`ratSubRep_add_sub` 用 `ratNegRep_add` 处理哪一部分？",
+      "options": [
+        "把 `(x + y) - (x' + y')` 直接换成 `x - x'`。",
+        "把 `-(x' + y')` 换成 `-x' + -y'`，好让结合律把四项重新整理。",
+        "把 `-x' + -y'` 换成 `-(x' + y')`，与目标方向相反。",
+        "把两个差 `(x - x')` 与 `(y - y')` 相加，省掉结合律。"
+      ],
+      "answer": 2,
+      "why": "取负对加法分配：`-(x' + y')` 先换成 `-x' + -y'`，四项才能按结合律与交换律收成两段差。直接把整个差消成 `x - x'` 会丢掉 `y` 那一半。",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:36",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.add"
+      ]
+    },
+    {
+      "id": "II.6.realadd-3",
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "obligation",
+        "cauchy"
+      ],
+      "prompt": "加法下降前要交的两条义务是哪两条？",
+      "options": [
+        "`close_add` 与 `ratSubRep_add_sub`：两者都在代表元层完成。",
+        "`cauchy_neg` 与 `realRel_neg`：取负的两条义务直接搬到加法。",
+        "`cauchy_add` 保持 Cauchy，`realRel_add` 对 `realRel` 同余。",
+        "`addRel_intro` 与 `addRel_unique`：先有存在再有唯一。"
+      ],
+      "answer": 3,
+      "why": "`cauchy_add` 保证两个 Cauchy 序列的和仍是 Cauchy，`realRel_add` 保证换代表元后和仍相关。`close_add` 与 `ratSubRep_add_sub` 是证明里的中间步骤，不是下降义务。",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:9",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.add"
+      ]
+    },
+    {
+      "id": "II.6.realadd-4",
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "level": 3,
+      "tags": [
+        "real-add",
+        "difference",
+        "triangle-inequality"
+      ],
+      "prompt": "`close_add` 的证明里，`ratSubRep_add_sub` 把三角不等式作用的对象换成什么？",
+      "options": [
+        "把 `(x - x') + (y - y')` 换成 `(x + y) - (x' + y')`，方向与目标相反。",
+        "把 `ε/2` 换成 `ε`，省掉半数相加那一步。",
+        "把 `addSeq` 换成 `ratAddRep`，让逐点加法不再需要 Cauchy。",
+        "把 `(x + y) - (x' + y')` 换成 `(x - x') + (y - y')`，两段距离就能相加。"
+      ],
+      "answer": 4,
+      "why": "两个前提给出的是 `(x - x')` 与 `(y - y')` 的界。`ratSubRep_add_sub` 把 `(x + y) - (x' + y')` 改写成这两段之和，三角不等式才能直接作用。",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:48",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.real.add",
+        "kp.ii6.sub.add"
+      ]
+    },
+    {
+      "id": "II.6.addrel-1",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 1,
+      "tags": [
+        "addRel",
+        "definition",
+        "Cauchy"
+      ],
+      "prompt": "`addRelRep x y c` 的定义是哪一条？",
+      "options": [
+        "`Cauchy x ∧ Cauchy y ∧ c = Real.mk (addSeq x y)`",
+        "`Cauchy x ∧ Cauchy y ∧ c = Real.mk x`",
+        "`realRel x y ∧ c = Real.mk (addSeq x y)`",
+        "`Cauchy x ∧ c = Real.mk (addSeq x y)`"
+      ],
+      "answer": 1,
+      "why": "`addRelRep` 要两个 Cauchy 守卫和一个输出等式。少一个 Cauchy 守卫，第二次 `Quot.lift` 就没有 `realRel y y` 可用。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:35",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel"
+      ]
+    },
+    {
+      "id": "II.6.addrel-2",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 2,
+      "tags": [
+        "addRel",
+        "quot-lift",
+        "funext"
+      ],
+      "prompt": "`addRel` 为什么要做两次 `Quot.lift`？",
+      "options": [
+        "第一次下降第二个因子，第二次下降结果 `c`，因为 `c` 也是商。",
+        "两个参数都是商，先下降第二个因子，再下降第一个因子。",
+        "两次都是对第一个因子下降，只是第二次换一个动机。",
+        "第一次证明存在，第二次证明唯一，合起来才是关系。"
+      ],
+      "answer": 2,
+      "why": "`addRel` 的两个参数都是商，不能一次下降。先固定第一个序列、对第二个参数下降，再对第一个参数下降，才得到两个参数的函数。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:75",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel"
+      ]
+    },
+    {
+      "id": "II.6.addrel-3",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 2,
+      "tags": [
+        "addRel",
+        "soundness",
+        "Real.sound"
+      ],
+      "prompt": "`addRel_sound` 的方向是哪一条？",
+      "options": [
+        "`addRel (mk x) (mk y) (mk z) → realRel z (addSeq x y)`",
+        "`Cauchy x → Cauchy y → addRel (mk x) (mk y) (mk x)`",
+        "`realRel z (addSeq x y) → addRel (mk x) (mk y) (mk z)`",
+        "`realRel x y → addRel (mk x) (mk y) (mk y)`"
+      ],
+      "answer": 3,
+      "why": "声音方向从「`z` 与和相关系」推出「`mk z` 是这个关系的输出」。反推方向需要 `Quot.exact`，本课拿不到，所以 `addRel_sound` 只给这一边。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:137",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel"
+      ]
+    },
+    {
+      "id": "II.6.addrel-4",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 3,
+      "tags": [
+        "addRel",
+        "uniqueness",
+        "exists"
+      ],
+      "prompt": "`addRel_exists_unique` 的唯一分量为什么能直接用 `addRel_unique`？",
+      "options": [
+        "因为 `addRel_unique` 直接给出存在量词，唯一分量只是它的投影。",
+        "因为 `addRel_intro` 已经给出两个输出，唯一性由 `Eq.refl` 得到。",
+        "因为 `addRel` 是函数，函数的输出天然唯一。",
+        "因为 `addRel_unique` 对任意两个输出给出 `c = c'`，把其中一个换成见证即可。"
+      ],
+      "answer": 4,
+      "why": "存在分量由 `addRel_intro` 给出见证，唯一分量要对任意输出 `c'` 证 `c' = c`。`addRel_unique` 正好给出两个输出的相等，方向还要按它的结论摆好。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:158",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel",
+        "kp.ii6.real.add"
+      ]
+    },
+    {
+      "id": "II.6.addrelb-1",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 2,
+      "tags": [
+        "boundary",
+        "Quot.exact",
+        "reflexivity"
+      ],
+      "prompt": "本课为什么不能把 `addRel` 反推成 `realRel z (addSeq x y)`？",
+      "options": [
+        "反推需要 `Quot.exact`，而 `realRel` 只在 Cauchy 序列上自反，杂点不满足前提。",
+        "反推需要 `funext`，而本课没有函数外延性。",
+        "反推需要 `propext`，而 `propext` 不是公理。",
+        "反推需要 `Quot.sound`，而 `Quot.sound` 只对取负成立。"
+      ],
+      "answer": 1,
+      "why": "`Quot.exact` 要求 `realRel` 在整个 `Seq` 上自反，`realRel x x` 却要 `Cauchy x`。非 Cauchy 的杂点交不出这条，所以反推方向在本载体上不可用。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:19",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel.boundary"
+      ]
+    },
+    {
+      "id": "II.6.addrelb-2",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 2,
+      "tags": [
+        "boundary",
+        "Quot.exact",
+        "quotient"
+      ],
+      "prompt": "`Quot.exact` 会给出什么？",
+      "options": [
+        "`r a b → mk a = mk b`，即从代表元相关得到商内相等。",
+        "`mk a = mk b → r a b`，即从商内相等回到代表元相关。",
+        "`r a a`，即每个代表元都自反。",
+        "`mk a = mk b → a = b`，即商构造是单射。"
+      ],
+      "answer": 2,
+      "why": "`Quot.exact` 是 `Quot.sound` 的反方向：从商内相等回到代表元相关。`r a b → mk a = mk b` 是 `Quot.sound`，不是 `Quot.exact`。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:18",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel.boundary"
+      ]
+    },
+    {
+      "id": "II.6.addrelb-3",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 2,
+      "tags": [
+        "boundary",
+        "Cauchy",
+        "reflexivity"
+      ],
+      "prompt": "为什么 `realRel` 不能在全部 `Seq` 上自反？",
+      "options": [
+        "`realRel` 的自反性要求序列逐点相等，而实数序列不逐点相等。",
+        "`realRel` 的自反性要求 `x` 是零序列，其他序列不行。",
+        "`realRel x x` 的第一分量是 `Cauchy x`，非 Cauchy 的序列拿不出这个证明。",
+        "`realRel` 的自反性由 `Quot.exact` 给出，而 `Quot.exact` 不存在。"
+      ],
+      "answer": 3,
+      "why": "`realRel x x` 展开后第一分量就是 `Cauchy x`。对任意 `Seq` 的 `x` 没有这条证明，所以自反性只在 Cauchy 序列上成立。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:19",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel.boundary"
+      ]
+    },
+    {
+      "id": "II.6.addrelb-4",
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "level": 3,
+      "tags": [
+        "boundary",
+        "addRel",
+        "partial-relation"
+      ],
+      "prompt": "只给声音方向、不给反推，为什么这仍然是诚实的部分关系？",
+      "options": [
+        "因为反推方向不成立，所以部分关系比函数更强。",
+        "因为 `addRel` 的定义里已经用 `Quot.exact` 补上了反推。",
+        "因为只要声音方向成立，反推方向可以由对称性自动得到。",
+        "`addRel` 在 Cauchy 代表元上有输出，在杂点上没有输出。"
+      ],
+      "answer": 4,
+      "why": "`addRel` 只在两个参数都有 Cauchy 代表元时给出输出，杂点上没有输出。把这条边界写成已知限制，比偷偷加一条反推公理更诚实。",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.rel.boundary",
+        "kp.ii6.add.rel"
       ]
     }
   ]

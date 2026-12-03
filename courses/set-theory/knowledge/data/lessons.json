@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 22,
+  "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,173 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "goal": "学完这一单元，你能够处理：在字面三元组与任意代表元上证明 `x + (-x) ~ 0`；由定义读出 `x - x ~ 0`；说出交叉乘积里的零因子为什么要用 `zero_mul` 收掉。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.rat.add.neg",
+          "title": "有理数加法的逆元：代表元层的收尾",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-rat-add-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:1",
+        "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50"
+      ],
+      "intuition": "逆元律看着显然，难点在代表元的三层收尾。`ratNegRep` 只交换分子序对，分母字段不动。交叉乘积会带出 `myMul 0 (succ D)`，内核不做算术归约，要用 `zero_mul` 换成零。两个分子坐标只差 `add_comm`，零尾巴用 `zero_add` 与 `add_zero` 收掉。字面三元组证完后，任意代表元要先展开 `ratRep` 才能 `match`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "goal": "学完这一单元，你能够处理：证明 `ratAddRep` 对两个变元的同余；把 `(x - y) + (y - z)` 整理成 `x - z`；说清 `-y + y ~ 0` 怎么由逆元律与交换律得到。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.wd",
+          "title": "`ratAddRep` 对两个变元的同余",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.sub.add",
+          "title": "两次减法的相加：中间项消去",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-rat-add-rep"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:1",
+        "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65"
+      ],
+      "intuition": "同余的两条证明形状相同。先把 `ratRel` 分成两个方向的弱序，再各加同一个加数，最后用反对称夹出相等。第一条替换第一个加数，用右加单调；第二条替换第二个加数，用左加单调。有了同余，才能把 `(x - y) + (y - z)` 里的 `-y + y` 换成零，再收成 `x - z`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "goal": "学完这一单元，你能够处理：把严格序沿 `ratRel` 在右端替换；把两个 `ε/2` 的严格界相加得到 `ε` 的界；用三角不等式与逆元律证明 `close` 的传递性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.lt.congr",
+          "title": "严格序沿代表元相等替换",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.close.trans",
+          "title": "`close` 的传递性：两个 ε/2 的界相加",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-close-trans"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56"
+      ],
+      "intuition": "严格序是弱序加不相等，所以替换时两个分量要用不同的方向。两个 `ε/2` 的界相加是 `close` 传递性的核心。三角不等式先给 `d ≤ dx + dy`，半数相加再给 `dx + dy < ε`；最后用弱序与严格序的混合传递收口。绝对值见证沿 `ratSubRep_add` 换成 `x - z` 的见证。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "goal": "学完这一单元，你能够处理：用 `leNat_total` 合并两个自然数阈值；把逐点 `close` 的传递性抬到序列层；拼出 `realRel` 的传递性并说清三个分量各来自哪里。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.rel.trans",
+          "title": "`realRel` 的传递性：阈值合并与逐点 `close`",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-trans"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60"
+      ],
+      "intuition": "两个前提各给一个阈值，而且只保证 `ε/2` 的界。先用全性把 `m ≤ n` 与 `n ≤ m` 分成两支，各取较大的阈值。合并后对 `n ≥ N` 用传递性把两个界落到同一个下标，再交给 `close_trans`。`realRel` 的两个 Cauchy 分量都是直接投影，只有逐点部分要重新拼。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "goal": "学完这一单元，你能够处理：证明取负保持 Cauchy、对 `realRel` 同余；用 `Quot.lift` 把取负下降成 `Real.neg`；用 ι 归约证明 `Real.neg_mk`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.neg",
+          "title": "实数的取负：两条下降义务",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.quot.lift",
+          "title": "一元运算下降到商：`Quot.lift` 与 ι 规则",
+          "kind": "definition"
+        }
+      ],
+      "cards": [
+        "ii6-real-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:1",
+        "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:88"
+      ],
+      "intuition": "取负的下降分两步。先在代表元层证明 `cauchy_neg` 与 `realRel_neg`，两条义务分别对应 `Quot.lift` 的两个参数。关键引理是绝对值在取负下不变：`(-x) - (-y)` 与 `-(x - y)` 只差一次取负对合与交换律。下降之后，`Real.neg (mk x)` 按 ι 归约成 `mk (negSeq x)`，所以 `Real.neg_mk` 只是 `Eq.refl`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "goal": "学完这一单元，你能够处理：把 `(x + y) - (x' + y')` 整理成 `(x - x') + (y - y')`；证明 `close_add`、`cauchy_add` 与 `realRel_add`；说清二元运算为什么不能直接下降成函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.add",
+          "title": "实数的加法：重排差与两条下降义务",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit60-real-add.sokonanoda:1",
+        "courses/analysis/units/II.6/unit60-real-add.sokonanoda:74"
+      ],
+      "intuition": "二元运算不能照一元模板下降：`Quot.lift` 的外层还要证两个函数相等，而 `realRel` 只在 Cauchy 序列上自反。本课先把逐点加法定义好，再交 `cauchy_add` 与 `realRel_add` 两条义务。技术核心是差的重排：用 `ratNegRep_add` 分配负号，再用结合律与交换律把四项收成两段差。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "goal": "学完这一单元，你能够处理：用两次 `Quot.lift` 定义 `addRel`；证明 `addRel_intro`、`addRel_sound`、`addRel_unique` 与 `addRel_exists_unique`；说清为什么只能给声音方向。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.rel",
+          "title": "实数的加法写成三元关系：存在与唯一",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.add.rel.boundary",
+          "title": "加法关系的边界：只有声音方向",
+          "kind": "boundary"
+        }
+      ],
+      "cards": [
+        "ii6-add-rel"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:1",
+        "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:161"
+      ],
+      "intuition": "加法写成三元关系：`addRel a b c` 说两个参数有 Cauchy 代表元，且 `c` 是它们的逐点和。两次 `Quot.lift` 的良定义性要 `funext` 与 `propext`。存在与唯一分别由 `addRel_intro` 与 `addRel_unique` 给出。反推方向需要 `Quot.exact`，而 `realRel` 只在 Cauchy 序列上自反，所以本课只给声音方向。"
     }
   ]
 }

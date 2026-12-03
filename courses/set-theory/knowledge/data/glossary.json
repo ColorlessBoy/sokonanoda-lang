@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-03",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,86 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "ii6-rat-add-neg",
+      "term": "有理数加法逆元",
+      "kind": "lemma",
+      "oneLiner": "代表元层的 `x + (-x) ~ 0`，由 `zero_mul`、`zero_add` 与 `add_comm` 收尾。",
+      "code": "-- theorem ratAdd_neg (x : ratRep) : ratRel (ratAddRep x (ratNegRep x)) ratZeroRep",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50"
+    },
+    {
+      "id": "ii6-add-wd",
+      "term": "ratAddRep 同余",
+      "kind": "lemma",
+      "oneLiner": "代表元加法在两个变元上都保持 `ratRel`，由弱序单调与反对称得到。",
+      "code": "-- theorem ratAddRep_wd_gen (x x' z : ratRep) (h : ratRel x x') :\n--   ratRel (ratAddRep x z) (ratAddRep x' z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:32"
+    },
+    {
+      "id": "ii6-sub-add",
+      "term": "两次减法相加",
+      "kind": "lemma",
+      "oneLiner": "`(x - y) + (y - z)` 与 `x - z` 相关，中间项由逆元律消去。",
+      "code": "-- theorem ratSubRep_add (x y z : ratRep) :\n--   ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65"
+    },
+    {
+      "id": "ii6-close-trans",
+      "term": "close 传递性",
+      "kind": "lemma",
+      "oneLiner": "两段 `ε/2` 的接近性可以合成一段 `ε` 的接近性。",
+      "code": "-- theorem close_trans (x y z eps : ratRep) : close x y (ratHalf eps) →\n--   close y z (ratHalf eps) → close x z eps",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56"
+    },
+    {
+      "id": "ii6-real-trans",
+      "term": "realRel 传递性",
+      "kind": "lemma",
+      "oneLiner": "实数相等关系可传递，先把两个自然数阈值合并，再逐点用 `close_trans`。",
+      "code": "-- theorem realRel_trans (x y z : Seq) : realRel x y → realRel y z → realRel x z",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60"
+    },
+    {
+      "id": "ii6-real-neg",
+      "term": "实数取负",
+      "kind": "definition",
+      "oneLiner": "`negSeq x` 逐点取负；`Real.neg` 用 `Quot.lift` 把它下降到商上。",
+      "code": "-- def negSeq (x : Seq) : Seq := fun n => ratNegRep (x n)\n-- def Real.neg : Real → Real := Quot.lift (fun x => Real.mk (negSeq x)) ...",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:35"
+    },
+    {
+      "id": "ii6-quot-lift",
+      "term": "一元运算的 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "下降一元运算要代表元函数与良定义性，作用到 `mk` 上按 ι 归约。",
+      "code": "-- theorem Real.neg_mk (x : Seq) : Real.neg (Real.mk x) = Real.mk (negSeq x)",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:101"
+    },
+    {
+      "id": "ii6-real-add",
+      "term": "实数加法关系",
+      "kind": "definition",
+      "oneLiner": "加法先写成逐点 `addSeq`，再把商上的和写成三元关系 `addRel`；这样避免二元函数下降，代价是要交两条义务。",
+      "code": "-- def addSeq (x y : Seq) : Seq := fun n => ratAddRep (x n) (y n)\n-- theorem realRel_add : realRel x x' → realRel y y' → realRel (addSeq x y) (addSeq x' y')",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:30"
+    },
+    {
+      "id": "ii6-add-rel",
+      "term": "addRel",
+      "kind": "definition",
+      "oneLiner": "`addRel a b c` 说两个实数有 Cauchy 代表元，且 `c` 是逐点相加的结果。",
+      "code": "-- def addRel (a : Real) : Real → Real → Prop :=\n--   Quot.lift (fun x => Quot.lift (fun y c => addRelRep x y c) ...) ... a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:75"
+    },
+    {
+      "id": "ii6-quot-exact-boundary",
+      "term": "Quot.exact 边界",
+      "kind": "concept",
+      "oneLiner": "从商内相等回到代表元相关需要 `Quot.exact`，而 `realRel` 在杂点上不自反，本课不给这条。",
+      "code": "-- Quot.exact : Quot r = Quot r → 需要 ∀ a, r a a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:15"
     }
   ]
 }
