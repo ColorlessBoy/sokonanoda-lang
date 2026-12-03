@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 17,
+  "version": 18,
   "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -2575,6 +2575,276 @@
       "prereq": [
         "ii4-ratle-trans",
         "ii4-order-den"
+      ]
+    },
+    {
+      "id": "ii4-real-refl",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "实数的相等 · 自反性",
+      "oneLiner": "`realRel x x` 要求两个 `Cauchy x` 与一条逐点 close。逐点 close 由 `Cauchy` 取对角线得到。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_close_self (x : Seq) (hx : Cauchy x) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (x n) eps\n\ntheorem realRel_refl (x : Seq) (hx : Cauchy x) : realRel x x\ntheorem demo_realRel_refl : realRel zeroSeq zeroSeq"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`realRel x x` 要求两个 `Cauchy x` 与一条逐点 close。逐点 close 由 `Cauchy x` 取对角线得到。"
+        },
+        {
+          "heading": "对角线",
+          "kind": "list",
+          "items": [
+            "`realRel` 的第三分量是 `∀ eps > 0, ∃ N, ∀ n ≥ N, close (x n) (x n) eps`。",
+            "`Cauchy x` 的第三层允许 `n` 与 `m` 取同一个值，所以 `m = n` 直接给出对角线。",
+            "`realRel_refl` 用两次 `And.intro` 把两个 `Cauchy x` 与对角线组起来。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把第二个 `Cauchy` 分量漏掉，只留一个。",
+            "把 `N` 当对角线见证，得到的是另一对项。",
+            "在 `realRel x x` 上直接写 `ratRel_refl`，层级不对。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:30 / :42 / :52",
+      "tags": [
+        "realRel",
+        "Cauchy",
+        "reflexivity",
+        "diagonal"
+      ],
+      "kps": [
+        "kp.ii4.realrefl"
+      ],
+      "prereq": [
+        "ii4-real-carrier"
+      ]
+    },
+    {
+      "id": "ii4-neg-order",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "取负与序 · 绝对值对取负不变",
+      "oneLiner": "`ratLeRep_neg` 把 `x ≤ y` 变成 `-y ≤ -x`。`ratAbsRel_neg` 说明 `|-x|` 仍与同一个 `y` 相关。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratLeRep_neg_lit (a b c d m n : Nat)\n    (h : ratLeRep (qrep a b m) (qrep c d n)) :\n    ratLeRep (qrep d c n) (qrep b a m)\n\ntheorem ratLeRep_neg (x y : ratRep) (h : ratLeRep x y) :\n    ratLeRep (ratNegRep y) (ratNegRep x)\n\ntheorem ratAbsRel_neg (x y : ratRep) (h : ratAbsRel x y) :\n    ratAbsRel (ratNegRep x) y\n\ntheorem add_comm (a b : Nat) :\n    Nat.add a b = Nat.add b a"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ratLeRep` 在代表元上比较交叉乘积。取负交换分子序对，所以序的方向反转。"
+        },
+        {
+          "heading": "两条结论",
+          "kind": "list",
+          "items": [
+            "`ratLeRep_neg`：`x ≤ y` 推出 `-y ≤ -x`。",
+            "`ratAbsRel_neg`：`ratAbsRel x y` 推出 `ratAbsRel (-x) y`。",
+            "字面形式 `ratLeRep_neg_lit` 只需两次 `add_comm` 对齐加数。"
+          ]
+        },
+        {
+          "heading": "分支互换",
+          "kind": "list",
+          "items": [
+            "`ratAbsRel` 的第一分支是 `0 ≤ x` 与 `y ~ x`。",
+            "第二分支是 `x ≤ 0` 与 `y ~ -x`。",
+            "取负把两个分支互换，双重取负再把 `x` 还回来。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把结论写成 `-x ≤ -y`，方向反了。",
+            "只处理 `Or.inl`，漏掉 `Or.inr`。",
+            "把 `ratNegRep_invol` 用在序上，类型不对。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:32 / :44 / :55",
+      "tags": [
+        "ratNegRep",
+        "ratLeRep",
+        "ratAbsRel",
+        "order"
+      ],
+      "kps": [
+        "kp.ii4.negorder",
+        "kp.ii4.absneg"
+      ],
+      "prereq": [
+        "ii4-ratle-wd"
+      ]
+    },
+    {
+      "id": "ii4-close-symm",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "接近关系的对称性 · close 与 realRel",
+      "oneLiner": "`close_symm` 把 `close x y eps` 换成 `close y x eps`。关键是 `y-x ~ -(x-y)` 与 `ratAbsRel_neg`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratSubRep_neg (x y : ratRep) :\n    ratRel (ratSubRep y x) (ratNegRep (ratSubRep x y))\n\ntheorem ratAbsRel_wd_left (u v : ratRep) (d : ratRep)\n    (h : ratRel u v) (hab : ratAbsRel u d) : ratAbsRel v d\n\ntheorem close_symm (x y eps : ratRep) (h : close x y eps) :\n    close y x eps\n\ntheorem realRel_symm (x y : Seq) (h : realRel x y) : realRel y x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`close x y eps` 说 `x - y` 的绝对值小于 `eps`。对称性要把它换成 `y - x` 的绝对值。"
+        },
+        {
+          "heading": "三步",
+          "kind": "list",
+          "items": [
+            "`ratSubRep_neg`：`y - x ~ -(x - y)`，分母字段靠 `ratDenRep_comm` 对齐。",
+            "`ratAbsRel_neg` 把 `|-(x-y)| ~ d` 接回 `d`。",
+            "`ratAbsRel_wd_left` 沿代表元相关换成 `|y-x| ~ d`。"
+          ]
+        },
+        {
+          "heading": "到 realRel",
+          "kind": "list",
+          "items": [
+            "`close_symm` 逐点交换 `close` 的两个参数。",
+            "`realRel_symm` 交换两个 `Cauchy` 分量，再逐点用 `close_symm`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `y - x` 与 `x - y` 当成定义相等。",
+            "把 `close_symm` 直接用在整个序列上。",
+            "漏掉第三分量，只交换两个 `Cauchy`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:39 / :61 / :72",
+      "tags": [
+        "close",
+        "realRel",
+        "ratSubRep",
+        "symmetry"
+      ],
+      "kps": [
+        "kp.ii4.closesymm"
+      ],
+      "prereq": [
+        "ii4-real-refl",
+        "ii4-neg-order"
+      ]
+    },
+    {
+      "id": "ii4-add-laws",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "有理数加法 · 交换律与零元",
+      "oneLiner": "`ratAdd_comm` 与 `ratAdd_zero` 都在代表元层证。分子靠 `add_comm`，分母靠 `ratDenRep_comm`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratAdd_zero_num (a m : Nat) :\n    Nat.add (myMul a (Nat.succ Nat.zero)) (myMul Nat.zero (Nat.succ m)) = a\n\ntheorem ratAdd_zero_den (m : Nat) : ratDenRep m Nat.zero = m\n\ntheorem ratAdd_comm (x y : ratRep) :\n    ratRel (ratAddRep x y) (ratAddRep y x)\n\ntheorem ratAdd_zero (x : ratRep) : ratRel (ratAddRep x ratZeroRep) x\ntheorem ratAdd_zero_left (x : ratRep) : ratRel (ratAddRep ratZeroRep x) x\n\ntheorem add_comm (a b : Nat) :\n    Nat.add a b = Nat.add b a"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数加法在代表元上定义。交换律与零元都要在代表元层证，不能直接套整数律。"
+        },
+        {
+          "heading": "交换律",
+          "kind": "list",
+          "items": [
+            "`x + y ~ y + x` 的分子只差两次 `add_comm`。",
+            "分母字段 `ratDenRep m n` 与 `ratDenRep n m` 由 `ratDenRep_comm` 对齐。",
+            "两边先化成 `mulRep_den_form` 的规范形，再用 `intRel_of_eq` 收口。"
+          ]
+        },
+        {
+          "heading": "加零",
+          "kind": "list",
+          "items": [
+            "`ratAdd_zero_num` 把 `a·1 + 0·(m+1)` 化成 `a`。",
+            "`ratAdd_zero_den` 把 `ratDenRep m 0` 化成 `m`。",
+            "右加零用 `ratRel_refl`，左加零由交换律串起来。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratAdd_zero` 与 `ratAdd_zero_left` 当成同一条。",
+            "把结论写成三元组相等，而不是 `ratRel`。",
+            "忘了分母字段的交换，直接比较分子。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:48 / :69 / :80",
+      "tags": [
+        "ratAddRep",
+        "ratAdd_comm",
+        "ratAdd_zero",
+        "ratDenRep"
+      ],
+      "kps": [
+        "kp.ii4.addlaws"
+      ],
+      "prereq": [
+        "ii4-order-den"
+      ]
+    },
+    {
+      "id": "ii4-order-add",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "序与加法相容 · 右加",
+      "oneLiner": "`ratLeRep_add_right` 把 `x ≤ y` 放大成 `x+z ≤ y+z`。先对齐 z 的贡献，再消去公共加数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mulRep_add (p q r : Prod Nat Nat) :\n    mulRep (addRep p q) r = addRep (mulRep p r) (mulRep q r)\n\ntheorem mulRep_den_den_gen (m n : Nat) :\n    intRel (mulRep (den m) (den n)) (den (ratDenRep m n))\n\ntheorem intRel_add (p p' q q' : Prod Nat Nat) :\n    intRel p p' → intRel q q' → intRel (addRep p q) (addRep p' q')\n\ntheorem ratLeRep_add_right (x y z : ratRep)\n    (h : ratLeRep x y) : ratLeRep (ratAddRep x z) (ratAddRep y z)\n\ntheorem add4 (a d e f : Nat) :\n    Nat.add (Nat.add a d) (Nat.add e f) = Nat.add (Nat.add a e) (Nat.add d f)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ratLeRep_add_right` 把 `x ≤ y` 放大成 `x + z ≤ y + z`。证明先把两边换到同一个公分母。"
+        },
+        {
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "`mulRep_add` 把 `mulRep` 对 `addRep` 分配成两组乘积。",
+            "`mulRep_den_den_gen` 把 `den (ratDenRep m n)` 换成 `mulRep (den m) (den n)`。",
+            "`intRel_add` 把两条整数相关相加。",
+            "`leRep_add_right` 消去公共的 `z`，`leRep_mul_den_right` 把前提放大。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "先放大再对齐，中间项对不上。",
+            "把 `intRel_add` 当成序的传递。",
+            "用 `den k = k`，少算一个 `+1`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:38 / :60 / :71",
+      "tags": [
+        "ratLeRep_add_right",
+        "mulRep_add",
+        "order",
+        "addition"
+      ],
+      "kps": [
+        "kp.ii4.orderadd"
+      ],
+      "prereq": [
+        "ii4-add-laws",
+        "ii4-ratle-trans"
       ]
     }
   ]

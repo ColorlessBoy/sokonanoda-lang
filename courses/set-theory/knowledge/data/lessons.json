@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 21,
+  "version": 22,
   "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -2878,6 +2878,116 @@
       "sources": [
         "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:1",
         "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "goal": "学完这一单元，你能够处理：把 `Cauchy x` 的任意两项条件取 `m = n`；用两个 `Cauchy` 分量与对角线组成 `realRel x x`；用 `cauchy_zero` 证常零序列与自身等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrefl",
+          "title": "实数相等的自反性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`realRel x x` 的第三分量要求任意两项最终接近。`Cauchy x` 的第三层允许两项取相同值。把两个位置都填 `n`，就得到对角线的 close。自反性不需要新的算术。`realRel_refl` 用两次 `And.intro` 把三件组起来。",
+      "cards": [
+        "ii4-real-refl"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:1",
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:53"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "goal": "学完这一单元，你能够处理：在字面三元组上证取负反转序；把字面形式 match 到任意代表元；分两个符号分支证绝对值对取负不变；计算 `-1/2 ≤ 0` 与 `|-1/2| ~ 1/2`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.negorder",
+          "title": "取负反转有理数的序",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.absneg",
+          "title": "绝对值对取负不变",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "取负交换分子序对，所以 `x ≤ y` 变成 `-y ≤ -x`。字面形式上两边只差两次加法交换。通用形式再 match 到任意代表元。`ratAbsRel` 是两个符号分支的析取。取负把两个分支互换。",
+      "cards": [
+        "ii4-neg-order"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:1",
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:79"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "goal": "学完这一单元，你能够处理：证 `y - x ~ -(x - y)`；证 `ratAbsRel` 只依赖第一个因子；用这两条证 `close_symm` 与 `realRel_symm`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.closesymm",
+          "title": "接近关系与实数相等的对称性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close x y eps` 说 `x - y` 的绝对值小于 `eps`。换成 `close y x eps` 要先处理负号。`y - x` 与 `-(x - y)` 的分母字段不同。`ratDenRep_comm` 负责对齐分母。绝对值对取负不变给出 `|-(x-y)| ~ d`。",
+      "cards": [
+        "ii4-close-symm"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:1",
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "goal": "学完这一单元，你能够处理：证加零的分子与分母形状；证加法交换律；证右加零与左加零；计算 `1/2 + 1/3 = 5/6`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.addlaws",
+          "title": "有理数加法的交换律与零元",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数加法在代表元上定义。运算律要在代表元层证。交换律的分子只差两次 `add_comm`。分母字段只差 `ratDenRep_comm`。加零先用坐标形状引理消掉零项。左加零再由交换律串起来。",
+      "cards": [
+        "ii4-add-laws"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "goal": "学完这一单元，你能够处理：证 `mulRep` 对 `addRep` 的分配律；换掉 `den (ratDenRep m n)`；证 `addRep` 保 `intRel`；证序与右加相容。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.orderadd",
+          "title": "有理数的序与右加相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 `x ≤ y` 推出 `x + z ≤ y + z`，先把两边换到同一公分母。`mulRep_add` 展开 `z` 的贡献。`mulRep_den_den_gen` 把分母搬到最外层。`intRel_add` 把两个加数的等价相加。最后用 `leRep_add_right` 消去公共的 `z`。",
+      "cards": [
+        "ii4-order-add"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:1",
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:85"
       ]
     }
   ]

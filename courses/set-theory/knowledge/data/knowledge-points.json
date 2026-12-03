@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 11,
+  "version": 12,
   "updated": "2026-12-03",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -3875,6 +3875,120 @@
         "target": 4
       },
       "keyPoint": "分别用 `ratLeRep_wd` 与 `ratLeRep_wd_snd` 换掉序的两个因子，并用 `scale_den` 对齐公分母。"
+    },
+    {
+      "id": "kp.ii4.realrefl",
+      "chapter": "II.4",
+      "title": "实数相等的自反性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii4.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `Cauchy x` 的任意两项条件取 `m = n` 得到对角线，再用两个 `Cauchy` 分量和这条对角线组成 `realRel x x`。"
+    },
+    {
+      "id": "kp.ii4.negorder",
+      "chapter": "II.4",
+      "title": "取负反转有理数的序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratlewd",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "在字面三元组上把交叉乘积两边换位，用两次 `add_comm` 得到 `-y ≤ -x`，再 `match` 到任意代表元。"
+    },
+    {
+      "id": "kp.ii4.absneg",
+      "chapter": "II.4",
+      "title": "绝对值对取负不变",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.negorder"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分 `ratAbsRel x y` 的两个符号分支，说明取负把两个分支互换，再用 `ratNegRep_invol` 把 `-(-x)` 归回 `x`。"
+    },
+    {
+      "id": "kp.ii4.closesymm",
+      "chapter": "II.4",
+      "title": "接近关系与实数相等的对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrefl",
+        "kp.ii4.absneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "先用 `ratSubRep_neg` 把 `y - x` 换成 `-(x - y)`，再用 `ratAbsRel_neg` 与 `ratAbsRel_wd_left` 证 `close_symm`，最后逐点作用到 `realRel`。"
+    },
+    {
+      "id": "kp.ii4.addlaws",
+      "chapter": "II.4",
+      "title": "有理数加法的交换律与零元",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把加法的两边换到公分母，分子用两次 `add_comm`、分母用 `ratDenRep_comm` 对齐；加零先用坐标形状引理消掉零项。"
+    },
+    {
+      "id": "kp.ii4.orderadd",
+      "chapter": "II.4",
+      "title": "有理数的序与右加相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii4.addlaws",
+        "kp.ii4.orderden"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `x+z ≤ y+z` 的两边换到公分母，用 `mulRep_add` 与 `mulRep_den_den_gen` 对齐 `z` 的贡献，再用 `leRep_add_right` 与两次放大收口。"
     }
   ]
 }

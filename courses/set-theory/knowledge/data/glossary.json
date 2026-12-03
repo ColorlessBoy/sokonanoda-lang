@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 13,
+  "version": 14,
   "updated": "2026-12-03",
   "entries": [
     {
@@ -450,6 +450,54 @@
       "oneLiner": "两个因子的代表元各自换成相关的代表元后，`ratLeRep` 的真假不变。",
       "code": "-- theorem ratLeRep_wd / ratLeRep_wd_snd",
       "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+    },
+    {
+      "id": "real-rel-refl",
+      "term": "实数的自反性",
+      "kind": "concept",
+      "oneLiner": "`realRel x x` 要求两个 `Cauchy x` 与一条逐点 close。逐点 close 由 `Cauchy` 取对角线得到。",
+      "code": "-- theorem realRel_refl (x : Seq) (hx : Cauchy x) : realRel x x",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:42"
+    },
+    {
+      "id": "neg-order",
+      "term": "取负反转序",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `-y ≤ -x`。取负交换交叉乘积两边，并用两次 `add_comm` 交换加数。",
+      "code": "-- theorem ratLeRep_neg (x y : ratRep) (h : ratLeRep x y) : ratLeRep (ratNegRep y) (ratNegRep x)",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:44"
+    },
+    {
+      "id": "abs-neg",
+      "term": "绝对值的取负不变",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 推出 `ratAbsRel (-x) y`。取负把两个符号分支互换，再靠双重取负归回 `x`。",
+      "code": "-- theorem ratAbsRel_neg (x y : ratRep) (h : ratAbsRel x y) : ratAbsRel (ratNegRep x) y",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:55"
+    },
+    {
+      "id": "close-symm",
+      "term": "close 的对称性",
+      "kind": "concept",
+      "oneLiner": "`close x y eps` 可以换成 `close y x eps`。关键是 `y-x ~ -(x-y)` 与 `ratAbsRel_neg`。",
+      "code": "-- theorem close_symm (x y eps : ratRep) (h : close x y eps) : close y x eps",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:61"
+    },
+    {
+      "id": "rat-add-comm",
+      "term": "有理加法的交换律",
+      "kind": "concept",
+      "oneLiner": "`x + y ~ y + x`。分子靠两次 `add_comm`，分母字段靠 `ratDenRep_comm`。",
+      "code": "-- theorem ratAdd_comm (x y : ratRep) : ratRel (ratAddRep x y) (ratAddRep y x)",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:69"
+    },
+    {
+      "id": "rat-add-right",
+      "term": "序与右加相容",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `x + z ≤ y + z`。换到公分母后用 `leRep_add_right` 消去公共的 `z`。",
+      "code": "-- theorem ratLeRep_add_right (x y z : ratRep) (h : ratLeRep x y) : ratLeRep (ratAddRep x z) (ratAddRep y z)",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:71"
     }
   ]
 }
