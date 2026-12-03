@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 16,
-  "updated": "2026-11-30",
+  "version": 17,
+  "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2225,6 +2225,356 @@
       ],
       "prereq": [
         "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "ii4-close-cauchy",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "有理 Cauchy 序列 · close 与 Cauchy",
+      "oneLiner": "`close x y eps` 用存在 d 的绝对值关系表示 x-y 小于 eps。`Cauchy` 按 eps→N→n,m 顺序要求任意两项最终 close。",
+      "definition": {
+        "lang": "lean",
+        "code": "def close (x y : ratRep) (eps : ratRep) : Prop :=\n  ∃ (d : ratRep), ratAbsRel (ratSubRep x y) d ∧ ratLtRep d eps\n\ndef Cauchy (x : Seq) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (N : Nat), ∀ (n m : Nat), LeNat N n → LeNat N m → close (x n) (x m) eps\n\ntheorem ratAbsRel_zero : ratAbsRel ratZeroRep ratZeroRep\ntheorem close_zero_zero (eps : ratRep) (h : ratLtRep ratZeroRep eps) :\n    close ratZeroRep ratZeroRep eps\ntheorem cauchy_zero : Cauchy zeroSeq"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`close x y eps` 是一个存在命题：找一个 d；先说明 d 是 x-y 的绝对值，再说明 d 小于 eps。绝对值写成关系，是因为有理数没有可判定的序，写不出按符号分支的函数。"
+        },
+        {
+          "heading": "Cauchy 的量词顺序",
+          "kind": "table",
+          "columns": [
+            "层",
+            "量词",
+            "依赖"
+          ],
+          "rows": [
+            [
+              "第一层",
+              "`∀ eps > 0`",
+              "先给正误差"
+            ],
+            [
+              "第二层",
+              "`∃ N`",
+              "N 可以依赖 eps"
+            ],
+            [
+              "第三层",
+              "`∀ n m ≥ N`",
+              "两项都从 N 之后取"
+            ]
+          ]
+        },
+        {
+          "heading": "常零序列",
+          "kind": "list",
+          "items": [
+            "`cauchy_zero` 对任意 eps 取 N=0，两项都归约成 `ratZeroRep`。",
+            "`close ratZeroRep ratZeroRep eps` 的证人取零，第一分量交给 `ratAbsRel_zero`。",
+            "第二分量 `ratLtRep ratZeroRep eps` 就是传入的假设。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 N 提到 eps 前面，会让 N 无法依赖误差。",
+            "把 Cauchy 读成只要求相邻两项接近，条件就变弱了。",
+            "把常零序列的证人取成 eps，类型对不上。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47 / :50 / :71 / :80",
+      "tags": [
+        "close",
+        "Cauchy",
+        "cauchy-sequence",
+        "ratAbsRel",
+        "zeroSeq"
+      ],
+      "kps": [
+        "kp.ii4.close",
+        "kp.ii4.cauchy",
+        "kp.ii4.cauchyzero"
+      ],
+      "prereq": [
+        "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "ii4-real-carrier",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "实数载体 · Real = Quot realRel",
+      "oneLiner": "`realRel` 要求两个序列都 Cauchy 且逐项最终接近。`Real` 是 `Seq` 按 `realRel` 的商，`Real.mk` 与 `Real.sound` 就是构造子与 sound。",
+      "definition": {
+        "lang": "lean",
+        "code": "def realRel (x y : Seq) : Prop :=\n  Cauchy x ∧ Cauchy y ∧\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (y n) eps\n\ndef Real : Type := @Quot.{1} Seq realRel\ndef Real.mk (x : Seq) : Real := @Quot.mk.{1} Seq realRel x\n\ntheorem realRel_zero : realRel zeroSeq zeroSeq\ntheorem Real.sound (x y : Seq) (h : realRel x y) : Real.mk x = Real.mk y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`realRel` 是 Cauchy 序列之间的等价关系。它先要求两个序列各自 Cauchy，再要求逐项距离最终小于任意正误差。实数就是这个关系下的等价类，所以 `Real` 写成 `Quot realRel`。"
+        },
+        {
+          "heading": "三个分量",
+          "kind": "table",
+          "columns": [
+            "分量",
+            "内容",
+            "用途"
+          ],
+          "rows": [
+            [
+              "第一",
+              "`Cauchy x`",
+              "左序列自身收敛"
+            ],
+            [
+              "第二",
+              "`Cauchy y`",
+              "右序列自身收敛"
+            ],
+            [
+              "第三",
+              "逐项最终 close",
+              "两个序列互相接近"
+            ]
+          ]
+        },
+        {
+          "heading": "构造子与 sound",
+          "kind": "list",
+          "items": [
+            "`Real.mk x` 是 `Quot.mk` 的特化，把序列放进商。",
+            "`Real.sound x y h` 从 `realRel x y` 得到 `Real.mk x = Real.mk y`。",
+            "反方向需要 `Quot.exact`，本课不提供这条工具，所以 sound 不能倒过来用。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `Real` 写成 `Quot ratRel`，商错了层级。",
+            "只取一次 `And.right` 就想拿第三分量。",
+            "把 `Real.sound` 当成双向的商公理。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53 / :58 / :60 / :101",
+      "tags": [
+        "realRel",
+        "Real",
+        "Quot",
+        "real-number"
+      ],
+      "kps": [
+        "kp.ii4.realrel",
+        "kp.ii4.realcarrier"
+      ],
+      "prereq": [
+        "quot-lift-well-defined",
+        "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "ii4-order-den",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "序与正分母 · 放大、消去与交换",
+      "oneLiner": "`mulRep p (den k)` 的两个坐标各乘 `k+1`；`leRep_mul_den_right` 放大、`leRep_cancel_den` 消去同一个正分母。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mulRep_den_form (p : Prod Nat Nat) (k : Nat) :\n    mulRep p (den k) =\n      @prod_mk Nat Nat\n        (myMul (Prod.fst Nat Nat p) (Nat.succ k))\n        (myMul (Prod.snd Nat Nat p) (Nat.succ k))\n\ntheorem mul_den_swap_nat (a m k : Nat) :\n    myMul (myMul a (Nat.succ m)) (Nat.succ k) =\n      myMul (myMul a (Nat.succ k)) (Nat.succ m)\n\ntheorem prod_mk_congr (a a' b b' : Nat) (ha : a = a') (hb : b = b') :\n    @prod_mk Nat Nat a b = @prod_mk Nat Nat a' b'\n\ntheorem leRep_mul_den_right (p q : Prod Nat Nat) (k : Nat)\n    (h : leRep p q) : leRep (mulRep p (den k)) (mulRep q (den k))\ntheorem leRep_cancel_den (p q : Prod Nat Nat) (k : Nat)\n    (h : leRep (mulRep p (den k)) (mulRep q (den k))) : leRep p q\ntheorem add_zero (a : Nat) : Nat.add a Nat.zero = a\ntheorem zero_add (b : Nat) : Nat.add Nat.zero b = b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数的序要比较交叉乘积，而交叉乘积的分母不同。这一单元准备三件工具：把乘正分母后的序对化成规范形；交换两个正分母；最后把正分母消去。"
+        },
+        {
+          "heading": "规范形与两个方向",
+          "kind": "table",
+          "columns": [
+            "定理",
+            "结论",
+            "用途"
+          ],
+          "rows": [
+            [
+              "`mulRep_den_form`",
+              "两个坐标各乘 `k+1`",
+              "把乘积打开"
+            ],
+            [
+              "`leRep_mul_den_right`",
+              "`p ≤ q → p·den k ≤ q·den k`",
+              "放大到公分母"
+            ],
+            [
+              "`leRep_cancel_den`",
+              "`p·den k ≤ q·den k → p ≤ q`",
+              "消去公分母"
+            ]
+          ]
+        },
+        {
+          "heading": "为什么因子必须正",
+          "kind": "list",
+          "items": [
+            "整数序只对正因子有消去律，`den k = k+1` 保证大于零。",
+            "因子为零时消去会丢掉一边的信息。",
+            "`mul_den_swap_nat` 只交换次序，不改变乘积的值。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `den k` 当成 `k`，规范形会少算一。",
+            "把放大与消去的方向写反。",
+            "用 `Eq.refl` 代替 `prod_mk_congr`，两个序对字面量不同。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32 / :44 / :54 / :63 / :73",
+      "tags": [
+        "mulRep",
+        "den",
+        "leRep",
+        "order",
+        "positive-denominator"
+      ],
+      "kps": [
+        "kp.ii4.denform",
+        "kp.ii4.orderden"
+      ],
+      "prereq": [
+        "int-rep-formulas",
+        "nat-order-lemmas"
+      ]
+    },
+    {
+      "id": "ii4-ratle-trans",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "有理数的序 · 传递性",
+      "oneLiner": "传递性把两条不等式换到同一公分母，用 `mulRep_den_perm` 对齐中间项，再用 `leRep_trans` 与 `leRep_cancel_den` 收口。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mulRep_den_perm (p : Prod Nat Nat) (m k : Nat) :\n    intRel (mulRep (mulRep p (den m)) (den k))\n           (mulRep (mulRep p (den k)) (den m))\n\ntheorem ratLeRep_trans (x y z : ratRep)\n    (h1 : ratLeRep x y) (h2 : ratLeRep y z) : ratLeRep x z"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数的序在代表元上定义，传递性不能直接从整数序抄过来，因为两个不等式的分母不同。证明先把两条不等式放成同一个公分母，再在整数层串起来。"
+        },
+        {
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "h1 两边乘 z 的分母，h2 两边乘 x 的分母。",
+            "中间项用 `mulRep_den_perm` 交换两个正分母，得到同一个形状。",
+            "用 `leRep_trans` 串成 `x·dy·dz ≤ z·dy·dx`。",
+            "两边再用 `mulRep_den_perm`，最后 `leRep_cancel_den` 消去 `den y`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "不换位就硬用 `leRep_trans`，中间项对不上。",
+            "把 `h1` 与 `h2` 乘的分母对调，中间项仍然不同。",
+            "以为 `leRep_trans` 会自动消去公共分母。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:29 / :41",
+      "tags": [
+        "ratLeRep",
+        "transitivity",
+        "order",
+        "mulRep_den_perm",
+        "leRep_trans"
+      ],
+      "kps": [
+        "kp.ii4.ratletrans"
+      ],
+      "prereq": [
+        "ii4-order-den"
+      ]
+    },
+    {
+      "id": "ii4-ratle-wd",
+      "kicker": "卷 II · II.4 实数构造",
+      "title": "有理数的序 · 与代表元相等相容",
+      "oneLiner": "`ratLeRep_wd` 换第一个因子，`ratLeRep_wd_snd` 换第二个因子，两条都用 `scale_den` 把整数相关乘上正分母。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem scale_den (p q : Prod Nat Nat) (n : Nat) (h : intRel p q) :\n    intRel (mulRep p (den n)) (mulRep q (den n))\n\ntheorem ratLeRep_wd (a b a' b' c d m m' n : Nat)\n    (hxx' : ratRel (qrep a b m) (qrep a' b' m'))\n    (h : ratLeRep (qrep a b m) (qrep c d n)) :\n    ratLeRep (qrep a' b' m') (qrep c d n)\n\ntheorem ratLeRep_wd_snd (a b c d c' d' m n n' : Nat)\n    (hyy' : ratRel (qrep c d n) (qrep c' d' n'))\n    (h : ratLeRep (qrep a b m) (qrep c d n)) :\n    ratLeRep (qrep a b m) (qrep c' d' n')"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数的序读两个代表元，所以它与代表元的选取无关这件事要分两个槽证。第一个槽换 x，第二个槽换 y，两个合起来才说明序是商上的关系。"
+        },
+        {
+          "heading": "两个槽的工具",
+          "kind": "table",
+          "columns": [
+            "定理",
+            "换哪个因子",
+            "输入"
+          ],
+          "rows": [
+            [
+              "`ratLeRep_wd`",
+              "第一个",
+              "`x ~ x'` 与 `x ≤ y`"
+            ],
+            [
+              "`ratLeRep_wd_snd`",
+              "第二个",
+              "`y ~ y'` 与 `x ≤ y`"
+            ]
+          ]
+        },
+        {
+          "heading": "证明的共同件",
+          "kind": "list",
+          "items": [
+            "`scale_den` 把一条整数相关两边同乘正分母。",
+            "`leRep_cancel_den` 最后消去多出来的公共分母。",
+            "`mulRep_den_swap` 在中间对齐两个正分母的次序。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "只证一个槽就宣布序与代表元无关。",
+            "把 `ratLeRep_wd` 与 `ratLeRep_wd_snd` 的槽对调。",
+            "用 `scale_den` 时忘了分母必须是正因子。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:36 / :47 / :60",
+      "tags": [
+        "ratLeRep",
+        "well-definedness",
+        "representative",
+        "scale_den"
+      ],
+      "kps": [
+        "kp.ii4.ratlewd"
+      ],
+      "prereq": [
+        "ii4-ratle-trans",
+        "ii4-order-den"
       ]
     }
   ]

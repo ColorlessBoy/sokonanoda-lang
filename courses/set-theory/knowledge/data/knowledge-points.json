@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-03",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,177 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii4.close",
+      "chapter": "II.4",
+      "title": "有理数的接近关系 close",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `close x y eps` 展开成「存在 d，d 是 x-y 的绝对值且 d < eps」，并说清为什么绝对值只能写成关系。"
+    },
+    {
+      "id": "kp.ii4.cauchy",
+      "chapter": "II.4",
+      "title": "有理 Cauchy 序列的量词结构",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "写出 `Cauchy x` 的 eps→N→n,m 量词顺序，并按顺序交证人、拆前提。"
+    },
+    {
+      "id": "kp.ii4.cauchyzero",
+      "chapter": "II.4",
+      "title": "常零序列是 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 eps 取 N=0，用 `ratAbsRel_zero` 与 `close_zero_zero` 证常零序列的每一项都 close。"
+    },
+    {
+      "id": "kp.ii4.realrel",
+      "chapter": "II.4",
+      "title": "Cauchy 序列的等价关系 realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `realRel x y` 展开成三件：Cauchy x、Cauchy y 与逐项最终 close，并用投影取出第三分量。"
+    },
+    {
+      "id": "kp.ii4.realcarrier",
+      "chapter": "II.4",
+      "title": "实数载体 Real := Quot realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `Real` 是 `Seq` 按 `realRel` 的商，`Real.mk` 是构造子，`Real.sound` 是 `Quot.sound` 的特化。"
+    },
+    {
+      "id": "kp.ii4.denform",
+      "chapter": "II.4",
+      "title": "乘正分母后的规范形",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形，并用 `mul_den_swap_nat` 交换两个正分母。"
+    },
+    {
+      "id": "kp.ii4.orderden",
+      "chapter": "II.4",
+      "title": "乘与消去正分母保持整数序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.denform",
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去同一个正分母，并说清为什么因子必须正。"
+    },
+    {
+      "id": "kp.ii4.ratletrans",
+      "chapter": "II.4",
+      "title": "有理数序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.orderden",
+        "kp.ii1.int.order.axioms"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把两条不等式换到同一个公分母，用 `mulRep_den_perm` 对齐中间项，再用 `leRep_trans` 与 `leRep_cancel_den` 收口。"
+    },
+    {
+      "id": "kp.ii4.ratlewd",
+      "chapter": "II.4",
+      "title": "有理数的序与代表元相等相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分别用 `ratLeRep_wd` 与 `ratLeRep_wd_snd` 换掉序的两个因子，并用 `scale_den` 对齐公分母。"
     }
   ]
 }

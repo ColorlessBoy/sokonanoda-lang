@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,131 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "goal": "学完这一单元，你能够处理：把 `close x y eps` 展开成存在绝对值关系的命题；按 eps→N→n,m 的顺序写出 `Cauchy x`；用 N=0 证常零序列是 Cauchy 序列。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.close",
+          "title": "有理数的接近关系 close",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchy",
+          "title": "有理 Cauchy 序列的量词结构",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchyzero",
+          "title": "常零序列是 Cauchy 序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close` 不写绝对值函数，因为它要按 x-y 的符号分支，而有理数没有可判定的序。写法是存在一个 d，先断言 d 等于 x-y 的绝对值，再要求 d 小于 eps。`Cauchy` 在这个关系上叠三层量词：先给正 eps；再找 N；最后要求所有 n,m ≥ N 的两项 close。量词顺序不能换，因为 N 要依赖 eps。常零序列的证明只需取 N=0，两项都归约成零，再交给 `close_zero_zero`。",
+      "cards": [
+        "ii4-close-cauchy"
+      ],
+      "questionTotal": 13,
+      "sources": [
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:1",
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "goal": "学完这一单元，你能够处理：把 `realRel x y` 展开成 Cauchy 与逐项最终 close 的合取；用 `Quot` 写出 `Real` 与 `Real.mk`；用 `Real.sound` 把代表元的关系送到商内相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrel",
+          "title": "Cauchy 序列的等价关系 realRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.realcarrier",
+          "title": "实数载体 Real := Quot realRel",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "两个 Cauchy 序列等价，意思是它们逐项最终任意接近，并且两者本身都是 Cauchy。`realRel` 是三个分量的合取，第三分量要先把 eps 与 N 摆对。实数就是这些序列的商：`Real` 是 `Seq` 按 `realRel` 作商，`Real.mk` 是商构造子。`Real.sound` 只是 `Quot.sound` 的特化，给的是从代表元关系到商内相等的正方向。反方向需要 `Quot.exact`，本课没有这条工具。",
+      "cards": [
+        "ii4-real-carrier"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:1",
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "goal": "学完这一单元，你能够处理：把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形；交换两个正分母；用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去正分母。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.denform",
+          "title": "乘正分母后的规范形",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.orderden",
+          "title": "乘与消去正分母保持整数序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "把两个有理数换到公分母，是后面所有序证明的引擎。`mulRep p (den k)` 的两个坐标各是 p 的坐标乘 `k+1`，因为 den 是 `(k+1, 0)`，交叉项都带零。乘上这个正分母不改变整数序，所以可以先放大再比较。同一个正分母也可以消去，但因子必须正，`den k = k+1` 正好保证这一点。`mul_den_swap_nat` 负责交换两个正分母的次序，让两段的中间项对齐。",
+      "cards": [
+        "ii4-order-den"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:1",
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:63"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "goal": "学完这一单元，你能够处理：把两条有理数不等式换到同一个公分母；用 `mulRep_den_perm` 对齐中间项；用 `leRep_trans` 与 `leRep_cancel_den` 证 `ratLeRep_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratletrans",
+          "title": "有理数序的传递性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 x ≤ y 与 y ≤ z 推出 x ≤ z，先把两条不等式换到同一个公分母。h1 两边乘 z 的分母，h2 两边乘 x 的分母，两条的中间项才出现。中间项还差一次分母交换，用 `mulRep_den_perm` 把顺序对齐。对齐后用 `leRep_trans` 串成一条不等式，最后用 `leRep_cancel_den` 消去公共的 y 分母。消去之所以合法，还是因为 y 的分母是正的自然数。",
+      "cards": [
+        "ii4-ratle-trans"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:1",
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:41"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "goal": "学完这一单元，你能够处理：用 `scale_den` 把整数相关乘上正分母；用 `ratLeRep_wd` 换第一个因子；用 `ratLeRep_wd_snd` 换第二个因子；说清为什么两个槽都要证。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratlewd",
+          "title": "有理数的序与代表元相等相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序定义在代表元上，所以必须证明它与代表元的选取无关。两个因子各有一条替换律：`ratLeRep_wd` 换第一个因子，`ratLeRep_wd_snd` 换第二个因子。证明的共同工具是 `scale_den`：把一条整数相关两边同乘正分母，才够得着公分母。只证一个槽不够，因为序同时读两个代表元，另一个槽换了代表元仍可能改变真假。",
+      "cards": [
+        "ii4-ratle-wd"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:1",
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+      ]
     }
   ]
 }

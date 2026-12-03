@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-03",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,54 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "close",
+      "term": "close",
+      "kind": "definition",
+      "oneLiner": "`close x y eps` 说 x-y 的绝对值小于 eps：存在 d，使 `ratAbsRel (ratSubRep x y) d` 且 `ratLtRep d eps`。",
+      "code": "-- def close (x y : ratRep) (eps : ratRep) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47"
+    },
+    {
+      "id": "cauchy-seq",
+      "term": "Cauchy 序列",
+      "kind": "definition",
+      "oneLiner": "对每个正 eps，存在 N，使任意两项 n,m ≥ N 都 close 在 eps 内。",
+      "code": "-- def Cauchy (x : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+    },
+    {
+      "id": "realrel",
+      "term": "realRel",
+      "kind": "definition",
+      "oneLiner": "两个 Cauchy 序列等价：两个序列都 Cauchy，且逐项最终任意接近。",
+      "code": "-- def realRel (x y : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53"
+    },
+    {
+      "id": "real-quot",
+      "term": "Real",
+      "kind": "definition",
+      "oneLiner": "实数类型是 `Seq` 按 `realRel` 的商，`Real.mk` 把序列送进商。",
+      "code": "-- def Real : Type := @Quot.{1} Seq realRel",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+    },
+    {
+      "id": "positive-den",
+      "term": "正分母",
+      "kind": "concept",
+      "oneLiner": "`den k` 是 `(k+1, 0)`，乘上或消去它不改变整数序。",
+      "code": "-- def den (n : Nat) : Prod Nat Nat",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32"
+    },
+    {
+      "id": "order-wd",
+      "term": "序的良定义性",
+      "kind": "concept",
+      "oneLiner": "两个因子的代表元各自换成相关的代表元后，`ratLeRep` 的真假不变。",
+      "code": "-- theorem ratLeRep_wd / ratLeRep_wd_snd",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
     }
   ]
 }
