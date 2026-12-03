@@ -15831,6 +15831,987 @@
       "kps": [
         "kp.i6.elem"
       ]
+    },
+    {
+      "id": "II.3.ratle-1",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 1,
+      "tags": [
+        "ratLeRep",
+        "rat-order",
+        "cross-multiply"
+      ],
+      "prompt": "`ratLeRep x y` 展开后比较的是哪两个乘积？",
+      "options": [
+        "`leRep (mulRep (numOf x) (den (denOf y))) (mulRep (numOf y) (den (denOf x)))`",
+        "`leRep (mulRep (numOf x) (den (denOf x))) (mulRep (numOf y) (den (denOf y)))`",
+        "`leRep (mulRep (numOf x) (numOf y)) (den (denOf x))`",
+        "`ratRel (numOf x) (numOf y)`"
+      ],
+      "answer": 1,
+      "why": "`ratLeRep` 把 `x` 的分子乘 `y` 的分母，再与 `y` 的分子乘 `x` 的分母比较。`leRep` 接的是两个整数代表元，所以两边都是 `mulRep` 的结果。把每个分数的分子乘自己分母的选项，两边一般不等。把整数关系 `ratRel` 套在分子上的选项，类型也不对。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-2",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "cross-multiply",
+        "LeNat"
+      ],
+      "prompt": "设 `x = qrep a b m`、`y = qrep c d n`。展开 `ratLeRep x y` 后要证的 `LeNat` 命题是哪一个？",
+      "options": [
+        "`LeNat (Nat.add (myMul a (Nat.succ m)) (myMul d (Nat.succ n))) (Nat.add (myMul c (Nat.succ n)) (myMul b (Nat.succ m)))`",
+        "`LeNat (Nat.add (myMul a (Nat.succ n)) (myMul d (Nat.succ m))) (Nat.add (myMul c (Nat.succ m)) (myMul b (Nat.succ n)))`",
+        "`LeNat (myMul a (Nat.succ n)) (myMul c (Nat.succ m))`",
+        "`LeNat (Nat.add (myMul a (Nat.succ n)) (myMul b (Nat.succ m))) (Nat.add (myMul c (Nat.succ m)) (myMul d (Nat.succ n)))`"
+      ],
+      "answer": 2,
+      "why": "`qrep a b m` 的分子是 `(a,b)`，分母是 `m+1`；`qrep c d n` 的分子是 `(c,d)`，分母是 `n+1`。`mulRep` 的负部按对角线相加，所以左边加 `d*(m+1)`、右边加 `b*(n+1)`。把对角线写反的选项，负部会落到错误的一侧。漏掉两个负部的选项只比较 `a*(n+1)` 与 `c*(m+1)`。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-3",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "cross-multiply",
+        "computation"
+      ],
+      "prompt": "`demo_half_le_three_quarters` 要证 `1/2 ≤ 3/4`。展开后等价的 `LeNat` 是哪一个？",
+      "options": [
+        "`LeNat 4 3`",
+        "`LeNat 6 4`",
+        "`LeNat 4 6`",
+        "`LeNat 3 4`"
+      ],
+      "answer": 3,
+      "why": "`1/2` 的分子是 `(1,0)`，分母是 `2`；`3/4` 的分子是 `(3,0)`，分母是 `4`。交叉相乘得 `1*4` 与 `3*2`，也就是 `4 ≤ 6`。把方向写反的选项给出 `6 ≤ 4`。其余选项把某一侧的乘积算错。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:69",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-4",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 3,
+      "tags": [
+        "ratLeRep",
+        "le_succ",
+        "computation"
+      ],
+      "prompt": "`demo_zero_le_one` 证 `0 ≤ 1`，展开后是 `LeNat 0 1`。下面哪个项能直接完成它？",
+      "options": [
+        "`le_refl 1`",
+        "`le_refl 0`",
+        "`le_succ 1 0 (le_refl 1)`",
+        "`le_succ 0 0 (le_refl 0)`"
+      ],
+      "answer": 4,
+      "why": "`le_succ a b h` 把 `LeNat a b` 送到 `LeNat a (Nat.succ b)`。要证的是 `LeNat 0 1`，取 `a = 0`、`b = 0`，基例由 `le_refl 0` 提供。`le_refl 0` 只给 `LeNat 0 0`，`le_refl 1` 给的是 `LeNat 1 1`，起点都不对。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:58",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-refl-1",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "reflexivity",
+        "leRep"
+      ],
+      "prompt": "`ratLeRep_refl x` 展开后两边变成同一个 `mulRep`。最后交给哪条引理？",
+      "options": [
+        "`leRep_refl`",
+        "`leRep_wd_pair`",
+        "`intRel_refl`",
+        "`ratRel_refl`"
+      ],
+      "answer": 1,
+      "why": "`ratLeRep x x` 的两个交叉乘积完全相同，`leRep_refl p` 正好给 `leRep p p`。`leRep_wd_pair` 要两条整数相等才能换代表元；`intRel_refl` 与 `ratRel_refl` 证的是相等，不是序。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle.refl"
+      ]
+    },
+    {
+      "id": "II.3.ratle-refl-2",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "leRep_wd_pair",
+        "intRel"
+      ],
+      "prompt": "记 `p = mulRep (numOf x) (den (denOf y))`、`q = mulRep (numOf y) (den (denOf x))`。`ratLeRep_of_ratRel` 交给 `leRep_wd_pair` 的两个 `intRel` 实参是什么？",
+      "options": [
+        "`h` 与 `intRel_refl p`",
+        "`intRel_refl p` 与 `h`",
+        "`ratRel_refl x` 与 `h`",
+        "`h` 与 `leRep_refl p`"
+      ],
+      "answer": 2,
+      "why": "`leRep_wd_pair` 把 `leRep p p` 换成 `leRep p q`。第二个乘积从 `p` 到 `q` 需要 `h`，第一个乘积原地不动，由 `intRel_refl p` 提供。`ratRel_refl` 与 `leRep_refl` 的类型分别是 `ratRel` 与 `leRep`，不是 `intRel`。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle.refl",
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-refl-3",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 3,
+      "tags": [
+        "ratLeRep",
+        "leRep_wd_pair",
+        "proof-term"
+      ],
+      "prompt": "记 `p = mulRep (numOf x) (den (denOf y))`、`q = mulRep (numOf y) (den (denOf x))`。哪个项能证 `ratLeRep_of_ratRel x y h` 的结论？",
+      "options": [
+        "`leRep_refl p`",
+        "`leRep_wd_pair p q p q h (intRel_refl p) (leRep_refl q)`",
+        "`leRep_wd_pair p p p q (intRel_refl p) h (leRep_refl p)`",
+        "`leRep_wd_pair p p p q h (intRel_refl p) (leRep_refl p)`"
+      ],
+      "answer": 3,
+      "why": "目标 `leRep p q` 由 `leRep p p` 换到 `leRep p q`：第一个乘积不动，第二个乘积从 `p` 到 `q` 用 `h`。`leRep_wd_pair` 的实参顺序是 `p p' q q'`，所以四个代表元是 `p p p q`。把要证的 `q` 放在 `p'` 位置的项不对。只给自反的项不够，把两条 `intRel` 对调的项也不对。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:45",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle.refl",
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratle-refl-4",
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "ratRel",
+        "concept"
+      ],
+      "prompt": "关于 `ratLeRep_refl` 与 `ratLeRep_of_ratRel`，下面哪一句成立？",
+      "options": [
+        "两者都由 `leRep_wd_pair` 单独给出",
+        "序与相等互相蕴含",
+        "序蕴含相等，但相等不蕴含序",
+        "相等蕴含序，但序不蕴含相等"
+      ],
+      "answer": 4,
+      "why": "`ratLeRep_of_ratRel` 只把 `ratRel x y` 变成 `ratLeRep x y`。反过来不成立：取 `x = 0`、`y = 1`，有 `0 ≤ 1` 而没有 `0 ~ 1`。`leRep_wd_pair` 只负责换代表元，两个方向都要另给假设。",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratle.refl",
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratlt-1",
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "level": 1,
+      "tags": [
+        "ratLtRep",
+        "strict-order",
+        "definition"
+      ],
+      "prompt": "`ratLtRep x y` 的定义展开成哪一个命题？",
+      "options": [
+        "`ratLeRep x y ∧ ¬ ratRel x y`",
+        "`ratLeRep x y ∧ ratRel x y`",
+        "`ratLeRep x y ∨ ¬ ratRel x y`",
+        "`¬ ratLeRep x y ∧ ratRel x y`"
+      ],
+      "answer": 1,
+      "why": "严格序就是小于等于且不相等。商上的不相等写成 `¬ ratRel x y`，不需要另造一个不等式。把不相等写反的选项要求 `ratRel x y`。把合取换成析取的选项太弱；否定序那一半的选项方向相反。",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:25",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratlt"
+      ]
+    },
+    {
+      "id": "II.3.ratlt-2",
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "level": 2,
+      "tags": [
+        "ratLtRep",
+        "irreflexivity",
+        "And.right"
+      ],
+      "prompt": "`ratLtRep_irrefl x` 的证明里，哪一个分量与 `ratRel_refl x` 冲突？",
+      "options": [
+        "`And.left h`",
+        "`And.right h`",
+        "`Or.inl h`",
+        "`h`"
+      ],
+      "answer": 2,
+      "why": "`h : ratLtRep x x` 展开后第二分量是 `¬ ratRel x x`。把它用在 `ratRel_refl x` 上就得到 `False`。`And.left h` 是序那一半，不能直接与自反相等冲突。",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:35",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratlt"
+      ]
+    },
+    {
+      "id": "II.3.ratlt-3",
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "level": 2,
+      "tags": [
+        "ratLtRep",
+        "And.intro",
+        "definition"
+      ],
+      "prompt": "`ratLtRep_of_le_ne` 收到 `hle : ratLeRep x y` 与 `hne : ¬ ratRel x y`。哪个项能装出结论？",
+      "options": [
+        "`Or.inl hle`",
+        "`And.intro hne hle`",
+        "`And.intro hle hne`",
+        "`Or.inr hne`"
+      ],
+      "answer": 3,
+      "why": "`ratLtRep` 是 `ratLeRep x y ∧ ¬ ratRel x y`，两个分量顺序与假设一致。`And.intro hne hle` 会把 `¬ ratRel` 放进序的位置。`Or.inl` 与 `Or.inr` 构造的是析取，不是这里的合取。",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:55",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratlt"
+      ]
+    },
+    {
+      "id": "II.3.ratlt-4",
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "level": 3,
+      "tags": [
+        "ratLtRep",
+        "succ_ne_zero",
+        "computation"
+      ],
+      "prompt": "`demo_zero_lt_one` 证 `0 < 1` 时，`succ_ne_zero 0` 直接否定哪一条等式？",
+      "options": [
+        "`Nat.succ 0 = Nat.succ 0`",
+        "`Nat.zero = Nat.succ 0`",
+        "`Nat.zero = Nat.zero`",
+        "`Nat.succ 0 = Nat.zero`"
+      ],
+      "answer": 4,
+      "why": "`ratRel 0 1` 展开是两个交叉乘积的 `intRel`，化简后是 `Nat.zero = Nat.succ Nat.zero`。取对称得到 `Nat.succ 0 = Nat.zero`，正是 `succ_ne_zero 0` 否定的形状。不取对称时，等式两边与引理的结论方向相反。",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratlt",
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-1",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 1,
+      "tags": [
+        "ratNegRep",
+        "negRep",
+        "definition"
+      ],
+      "prompt": "`ratNegRep (qrep a b m)` 定义性等于哪个代表元？",
+      "options": [
+        "`qrep b a m`",
+        "`qrep a b m`",
+        "`qrep b a (Nat.succ m)`",
+        "`qrep a b (Nat.succ m)`"
+      ],
+      "answer": 1,
+      "why": "`ratNegRep` 只交换分子序对的两个坐标，分母字段不动。`(a-b)/(m+1)` 的负元是 `(b-a)/(m+1)`，所以是 `qrep b a m`。把分母加一的两项都不对，取负不改变分母。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:22",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-2",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 2,
+      "tags": [
+        "ratNegRep",
+        "negRep_mulRep_den",
+        "cross-product"
+      ],
+      "prompt": "`negRep_mulRep_den p n` 的结论是哪一条等式？",
+      "options": [
+        "`negRep (mulRep p (den n)) = mulRep p (negRep (den n))`",
+        "`negRep (mulRep p (den n)) = mulRep (negRep p) (den n)`",
+        "`negRep (mulRep p (den n)) = mulRep (negRep p) (negRep (den n))`",
+        "`negRep (mulRep (negRep p) (den n)) = mulRep (negRep p) (den n)`"
+      ],
+      "answer": 2,
+      "why": "这条引理把 `negRep` 从 `mulRep` 外面换到第一个因子上。右边的分母仍是不取负的 `den n`，因为 `negRep` 只作用在分子序对上。其余三项把 `negRep` 放到分母或第二个因子上，两边一般不等。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-3",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 2,
+      "tags": [
+        "ratNegRep",
+        "zero_add",
+        "rewrite"
+      ],
+      "prompt": "`negRep_mulRep_den` 的证明里，两处 `Nat.add Nat.zero` 用哪条引理消掉？",
+      "options": [
+        "`Eq.refl`",
+        "`add_comm`",
+        "`zero_add`",
+        "`succ_ne_zero`"
+      ],
+      "answer": 3,
+      "why": "`zero_add b` 的结论是 `Nat.add Nat.zero b = b`，正好把两处零头化简掉。`add_comm` 交换加数但不删除零；`Eq.refl` 只在两边已经相同的时候能用。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-4",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 3,
+      "tags": [
+        "ratNegRep",
+        "negRep_mulRep_den",
+        "well-definedness"
+      ],
+      "prompt": "`ratNegRep_wd` 把 `negRep (mulRep ...)` 改写成 `mulRep (negRep ...) ...`。承担这一步的是哪条引理？",
+      "options": [
+        "`ratNegRep_invol`",
+        "`negRep_wd`",
+        "`intRel_trans`",
+        "`negRep_mulRep_den`"
+      ],
+      "answer": 4,
+      "why": "`negRep_mulRep_den` 给的是代表元等式，把 `negRep` 移到乘积的第一个因子外。`negRep_wd` 负责把 `intRel` 从 `p q` 送到 `negRep p` 与 `negRep q`，不负责这个形状。`intRel_trans` 只串两条整数相等。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:32",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg",
+        "kp.ii3.ratneg.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-wd-1",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 2,
+      "tags": [
+        "ratNegRep",
+        "well-definedness",
+        "ratRel"
+      ],
+      "prompt": "`ratNegRep_wd` 的假设与结论是哪一对？",
+      "options": [
+        "`ratRel x y → ratRel (ratNegRep x) (ratNegRep y)`",
+        "`ratRel (ratNegRep x) (ratNegRep y) → ratRel x y`",
+        "`x = y → ratNegRep x = ratNegRep y`",
+        "`ratRel x y → ratNegRep x = ratNegRep y`"
+      ],
+      "answer": 1,
+      "why": "良定义性说的是：代表元按 `ratRel` 相等时，取负后的代表元也按 `ratRel` 相等。结论仍是 `ratRel`，不是代表元的 `=`。把方向反过来的是另一个命题。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:43",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-wd-2",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 2,
+      "tags": [
+        "ratNegRep",
+        "negRep_wd",
+        "well-definedness"
+      ],
+      "prompt": "`ratNegRep_wd` 里把 `h : ratRel x y` 送到两个 `negRep` 上的是哪条引理？",
+      "options": [
+        "`intRel_trans`",
+        "`negRep_wd`",
+        "`negRep_mulRep_den`",
+        "`ratRel_refl`"
+      ],
+      "answer": 2,
+      "why": "`h` 展开就是两个交叉乘积的 `intRel`，`negRep_wd` 正好把它送到 `negRep` 作用之后。`negRep_mulRep_den` 只改写乘积的形状；`intRel_trans` 用来串接前后两段。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:43",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-wd-3",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 3,
+      "tags": [
+        "ratNegRep",
+        "involution",
+        "intRel"
+      ],
+      "prompt": "`ratNegRep_invol` 展开后，两个交叉乘积之间是什么关系？",
+      "options": [
+        "`intRel (negRep p) p`",
+        "`intRel p (negRep p)`",
+        "`intRel p p`",
+        "`intRel p (mulRep p p)`"
+      ],
+      "answer": 3,
+      "why": "`negRep` 作用两次把坐标换回原位，两个乘积是同一个项。`intRel p p` 由 `intRel_refl p` 提供。另外三项要求两个乘积不同，与对合的结果不符。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:54",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratneg-wd-4",
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "level": 3,
+      "tags": [
+        "ratNegRep",
+        "computation",
+        "ratRel"
+      ],
+      "prompt": "`demo_neg_half` 里 `ratNegRep (qrep 1 0 1)` 定义性等于哪个代表元？",
+      "options": [
+        "`qrep 0 0 1`",
+        "`qrep 1 0 1`",
+        "`qrep 1 1 1`",
+        "`qrep 0 1 1`"
+      ],
+      "answer": 4,
+      "why": "`qrep 1 0 1` 的分子序对是 `(1,0)`，`negRep` 把它换成 `(0,1)`。分母字段 `1` 保持不变，所以是 `qrep 0 1 1`。`qrep 0 0 1` 把负部也写成了零。",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:65",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratneg.wd",
+        "kp.ii3.ratneg"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-1",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 1,
+      "tags": [
+        "ratSubRep",
+        "ratAddRep",
+        "ratNegRep"
+      ],
+      "prompt": "`ratSubRep x y` 展开成哪一个表达式？",
+      "options": [
+        "`ratAddRep x (ratNegRep y)`",
+        "`ratAddRep (ratNegRep x) y`",
+        "`ratNegRep (ratAddRep x y)`",
+        "`ratMulRep x (ratNegRep y)`"
+      ],
+      "answer": 1,
+      "why": "减法按 `x + (-y)` 定义，所以先取 `y` 的负元再相加。`ratNegRep x` 会把减数与被减数对调。另外两项换成了乘法或把负元放到外面。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-2",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 2,
+      "tags": [
+        "ratSubRep",
+        "ratSubRep_mk",
+        "computation"
+      ],
+      "prompt": "`ratSubRep_mk` 的结论里，结果分子的第一个坐标是哪一个表达式？",
+      "options": [
+        "`Nat.add (myMul a (Nat.succ n)) (myMul c (Nat.succ m))`",
+        "`Nat.add (myMul a (Nat.succ n)) (myMul d (Nat.succ m))`",
+        "`Nat.add (myMul b (Nat.succ n)) (myMul d (Nat.succ m))`",
+        "`Nat.add (myMul a (Nat.succ m)) (myMul d (Nat.succ n))`"
+      ],
+      "answer": 2,
+      "why": "`ratSubRep_mk` 把 `ratAddRep` 与 `ratNegRep` 依次展开。`y` 的分子 `(c,d)` 取负后变成 `(d,c)`，所以加法的第二项用 `d` 乘 `x` 的分母。把 `c` 留在分子里的选项，那是加法公式。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:116",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-3",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 2,
+      "tags": [
+        "ratSubRep",
+        "ratSubRep_mk",
+        "ratDenRep"
+      ],
+      "prompt": "`ratSubRep_mk` 的结果分母字段是哪一个？",
+      "options": [
+        "`Nat.add m n`",
+        "`Nat.succ (myMul m n)`",
+        "`ratDenRep m n`",
+        "`myMul m n`"
+      ],
+      "answer": 3,
+      "why": "公分母字段是 `ratDenRep m n`，因为减法沿用加法的公分母。它等于 `Nat.succ (myMul m n)` 只在 `m + n = 1` 时成立；只含 `Nat.add` 与只含 `myMul` 的选项都缺一个运算。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:121",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-4",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 3,
+      "tags": [
+        "ratSubRep",
+        "computation",
+        "ratDenRep"
+      ],
+      "prompt": "`demo_one_sub_half` 里 `1 - 1/2` 展开后的代表元是哪一个？",
+      "options": [
+        "`qrep 3 1 1`",
+        "`qrep 2 0 1`",
+        "`qrep 1 1 1`",
+        "`qrep 2 1 1`"
+      ],
+      "answer": 4,
+      "why": "`1/1` 的分子是 `(1,0)`，`1/2` 的分子是 `(1,0)`，取负后变成 `(0,1)`。按加法公式得分子 `(2,1)`，分母字段是 `ratDenRep 0 1 = 1`。所以结果是 `qrep 2 1 1`，它按 `ratRel` 等于 `1/2`。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:157",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub",
+        "kp.ii3.ratneg"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-wd-1",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 2,
+      "tags": [
+        "ratSubRep",
+        "ratAddRep_wd",
+        "well-definedness"
+      ],
+      "prompt": "`ratSubRep_wd` 把第一个因子的变化交给哪条加法义务？",
+      "options": [
+        "`ratAddRep_wd`",
+        "`ratAddRep_wd_snd`",
+        "`ratNegRep_wd`",
+        "`ratMulRep_wd`"
+      ],
+      "answer": 1,
+      "why": "只换第一个因子时，第二个因子 `ratNegRep y` 原地不动，对应 `ratAddRep_wd`。`ratAddRep_wd_snd` 管第二个因子；`ratNegRep_wd` 只在 `y` 变化时才会用到。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:131",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-wd-2",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 2,
+      "tags": [
+        "ratSubRep",
+        "ratNegRep_wd",
+        "well-definedness"
+      ],
+      "prompt": "`ratSubRep_wd_snd` 要把 `h : y ~ y'` 变成负元之间的相等，先用哪条引理？",
+      "options": [
+        "`ratAddRep_wd_snd`",
+        "`ratNegRep_wd`",
+        "`ratSubRep_wd`",
+        "`intRel_refl`"
+      ],
+      "answer": 2,
+      "why": "第二个因子是 `ratNegRep y`，所以先把 `h` 送到两个负元上。`ratAddRep_wd_snd` 是下一步的加法义务；`ratSubRep_wd` 处理第一个因子。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:144",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-wd-3",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 3,
+      "tags": [
+        "ratSubRep",
+        "ratNegRep_wd",
+        "direction"
+      ],
+      "prompt": "`ratSubRep_wd_snd` 里 `ratNegRep_wd` 得到的中间结论是哪一条？",
+      "options": [
+        "`ratRel (qrep c d n) (qrep c' d' n)`",
+        "`ratRel (ratNegRep (qrep c' d' n)) (ratNegRep (qrep c d n))`",
+        "`ratRel (ratNegRep (qrep c d n)) (ratNegRep (qrep c' d' n))`",
+        "`ratRel (ratAddRep x y) (ratAddRep x y')`"
+      ],
+      "answer": 3,
+      "why": "`ratNegRep_wd` 保持方向：从 `y ~ y'` 得到 `-y ~ -y'`。它不会把两个代表元交换，也不会直接给加法后的相等。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:144",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratsub-wd-4",
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "level": 3,
+      "tags": [
+        "ratSubRep",
+        "ratAddRep_wd_snd",
+        "definition"
+      ],
+      "prompt": "`ratSubRep_wd_snd` 能直接用 `ratAddRep_wd_snd`，靠的是哪一个定义展开？",
+      "options": [
+        "`ratAddRep x y` 展开成 `ratSubRep x y`",
+        "`ratSubRep x y` 展开成 `ratAddRep (ratNegRep x) y`",
+        "`ratNegRep (qrep c d n)` 展开成 `qrep c d n`",
+        "`ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`"
+      ],
+      "answer": 4,
+      "why": "减法就是加法套一个负元，第二个因子因此是 `ratNegRep y`。把 `y` 换成 `y'` 后，正好是加法对第二因子的义务。把 `ratNegRep (qrep c d n)` 写成 `qrep c d n` 的选项漏掉了坐标交换。",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratsub.wd",
+        "kp.ii3.ratneg.wd"
+      ]
+    },
+    {
+      "id": "II.3.ratabs-1",
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "level": 1,
+      "tags": [
+        "ratAbsRel",
+        "definition",
+        "disjunction"
+      ],
+      "prompt": "`ratAbsRel x y` 展开成哪个命题？",
+      "options": [
+        "`(ratLeRep ratZeroRep x ∧ ratRel y x) ∨ (ratLeRep x ratZeroRep ∧ ratRel y (ratNegRep x))`",
+        "`(ratLeRep ratZeroRep x ∧ ratRel y (ratNegRep x)) ∨ (ratLeRep x ratZeroRep ∧ ratRel y x)`",
+        "`(ratLeRep ratZeroRep x ∨ ratRel y x) ∧ (ratLeRep x ratZeroRep ∨ ratRel y (ratNegRep x))`",
+        "`(ratLeRep ratZeroRep x ∧ ratRel y x) ∧ (ratLeRep x ratZeroRep ∧ ratRel y (ratNegRep x))`"
+      ],
+      "answer": 1,
+      "why": "两个分支按 `x` 的符号分开：`0 ≤ x` 时取 `y ~ x`，`x ≤ 0` 时取 `y ~ -x`。两支之间是析取，一支之内才是合取。把两个分支的相等对象对调的选项正好相反。",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratabs"
+      ]
+    },
+    {
+      "id": "II.3.ratabs-2",
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "nonneg",
+        "intro-rule"
+      ],
+      "prompt": "`ratAbsRel_of_nonneg x h` 的结论里，`y` 取哪一个代表元？",
+      "options": [
+        "`ratNegRep x`",
+        "`x`",
+        "`ratZeroRep`",
+        "`ratNegRep ratZeroRep`"
+      ],
+      "answer": 2,
+      "why": "左分支要求 `0 ≤ x` 且 `y ~ x`，所以 `y` 取 `x` 本身。`ratNegRep x` 是右分支的写法；另外两项与假设 `x` 无关。",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:46",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratabs"
+      ]
+    },
+    {
+      "id": "II.3.ratabs-3",
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "nonpos",
+        "intro-rule"
+      ],
+      "prompt": "`ratAbsRel_of_nonpos x h` 的结论里，`y` 取哪一个代表元？",
+      "options": [
+        "`ratZeroRep`",
+        "`x`",
+        "`ratNegRep x`",
+        "`ratNegRep ratZeroRep`"
+      ],
+      "answer": 3,
+      "why": "右分支要求 `x ≤ 0` 且 `y ~ -x`，所以 `y` 取 `ratNegRep x`。左分支才是 `y ~ x` 的写法，但它的前提 `0 ≤ x` 与 `x ≤ 0` 方向相反。",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:55",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratabs"
+      ]
+    },
+    {
+      "id": "II.3.ratabs-4",
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "computation",
+        "nonpos"
+      ],
+      "prompt": "`demo_abs_neg_half` 证 `|-1/2| = 1/2`，走哪个分支、需要哪条序事实？",
+      "options": [
+        "左分支，需要 `-1/2 ≤ 1/2`",
+        "左分支，需要 `0 ≤ -1/2`",
+        "右分支，需要 `0 ≤ 1/2`",
+        "右分支，需要 `-1/2 ≤ 0`"
+      ],
+      "answer": 4,
+      "why": "`-1/2` 是非正的，所以取右分支，`y` 取它的负元 `1/2`。序前提是 `x ≤ 0`，交叉相乘后为 `0 ≤ 1`。左分支要求 `0 ≤ x`，对负数不成立。",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:64",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratabs",
+        "kp.ii3.ratle"
+      ]
+    },
+    {
+      "id": "II.3.ratpow-1",
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "level": 1,
+      "tags": [
+        "ratPowRep",
+        "Nat.rec",
+        "computation"
+      ],
+      "prompt": "`ratPowRep x 0` 定义性等于哪个代表元？",
+      "options": [
+        "`ratOneRep`",
+        "`x`",
+        "`ratZeroRep`",
+        "`ratMulRep x x`"
+      ],
+      "answer": 1,
+      "why": "`ratPowRep` 在第二个参数上做 `Nat.rec`，基例直接返回 `ratOneRep`。后继步才乘 `x`，所以零次幂不是 `x` 本身。",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:21",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratpow"
+      ]
+    },
+    {
+      "id": "II.3.ratpow-2",
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "level": 2,
+      "tags": [
+        "ratPowRep",
+        "Nat.rec",
+        "computation"
+      ],
+      "prompt": "`ratPowRep x (Nat.succ n)` 定义性归约成什么？",
+      "options": [
+        "`ratMulRep (ratPowRep x n) x`",
+        "`ratMulRep x (ratPowRep x n)`",
+        "`ratPowRep (ratMulRep x x) n`",
+        "`ratMulRep x x`"
+      ],
+      "answer": 2,
+      "why": "递归步把当前因子放在 `ratMulRep` 的第一个位置，后面的幂放在第二个位置。交换两项不是定义性相等；把 `x` 乘进底数也不对。",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratpow"
+      ]
+    },
+    {
+      "id": "II.3.ratpow-3",
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "level": 2,
+      "tags": [
+        "ratPowRep",
+        "ratPow_two",
+        "computation"
+      ],
+      "prompt": "`ratPow_two x` 的结论是哪一条？",
+      "options": [
+        "`ratPowRep x 2 = ratMulRep x x`",
+        "`ratPowRep x 2 = ratMulRep (ratMulRep x x) ratOneRep`",
+        "`ratPowRep x 2 = ratMulRep x (ratMulRep x ratOneRep)`",
+        "`ratPowRep x 2 = ratMulRep ratOneRep (ratMulRep x x)`"
+      ],
+      "answer": 3,
+      "why": "两次展开后继规则得到 `x * (x * 1)`：第一次剩下 `x^1`，第二次才把它展开成 `x * 1`。少了末尾 `ratOneRep` 的选项只展开了部分。其余选项把括号位置写错。",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratpow"
+      ]
+    },
+    {
+      "id": "II.3.ratpow-4",
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "level": 3,
+      "tags": [
+        "ratPowRep",
+        "computation",
+        "ratDenRep"
+      ],
+      "prompt": "`demo_pow_two_half` 里 `(1/2)^2` 的结果代表元是哪一个？",
+      "options": [
+        "`qrep 3 0 1`",
+        "`qrep 1 0 1`",
+        "`qrep 1 0 2`",
+        "`qrep 1 0 3`"
+      ],
+      "answer": 4,
+      "why": "`(1/2)^2` 展开为 `(1/2) * ((1/2) * 1)`。两个分子相乘得 `(1,0)`，分母字段是 `ratDenRep 1 1 = 3`。所以结果是 `qrep 1 0 3`，即 `1/4`。",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:58",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii3.ratpow"
+      ]
     }
   ]
 }

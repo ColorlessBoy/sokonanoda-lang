@@ -1,12 +1,11 @@
-## 当前快照（2026-12-03 · 卷 I 序数题 B8 · C9.2 #100）
+## 当前快照（2026-12-03 · C9.3 II.3：有理数的性质 · #101）
 
-C9.2 B8 落 I.6 序数第一批：单元⑮⑯㊷80 的 9 个知识点，新增 40 道 choice
-（L1 9 / L2 19 / L3 12；41 个 kps 引用、1 道综合题），4 张知识卡，
-`lessons` 的 `questionTotal` 同步成 12 / 12 / 11 / 5。
-判据：`validate.py` rc=0（449 题 / 195 KP / 111 lesson）；`coverage.py` 的 I.6
-红 16→8（9 绿 / 8 红），全库红 99→91；`text_lint.py` 与 `card-lint.py` 0 违例；
-`lesson-preflight.py --all` 0 blocker；`engine.py selftest` 与 `simulate` rc=0。
-边界：不改课程画布/解答/lib，不碰 engine/kernel/front；B9 收 I.6 余下 8 个 KP。
+II.3 落 9 个 KP / 36 道 choice（L1 6 / L2 19 / L3 11，综合题 9）、6 个 lesson、6 张卡、
+9 条术语；source 落在 `courses/analysis/units/II.3/` 的真实行。判据：`validate.py`、
+`verify_batch.py --chapter II.3`、`text_lint.py`、`card-lint.py`、
+`lesson-preflight.py --all` 全 rc=0，`coverage.py` 的 II.3 9 绿 / 0 红。全库 204 KP
+（105 绿 / 99 红，红为 C9.2 待做章）、445 题。不改课程画布/解答/lib、`engine.py`
+与 kernel/front。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
@@ -25,4 +24,3 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
-
