@@ -22688,6 +22688,643 @@
         "kp.ii6.complete.boundary",
         "kp.ii6.complete"
       ]
+    },
+    {
+      "id": "II.7.chain-1",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 1,
+      "tags": [
+        "number-chain",
+        "quot-lift"
+      ],
+      "prompt": "在数系链 `ℕ → ℤ → ℚ → ℝ` 中，下列哪一步需要先用 `Quot.lift` 把一个代表元函数下降到商上？",
+      "options": [
+        "从 `ℤ` 到 `ℚ`，因为整数本身是差相等的商。",
+        "从 `ℕ` 到 `ℤ`，因为每个自然数要换成序对。",
+        "从 `ℚ` 到 `ℝ`，因为每个有理数要换成常序列。",
+        "三段都不需要 `Quot.lift`，因为三段都是函数。"
+      ],
+      "answer": 1,
+      "why": "`ℤ` 是 `Quot intRel`，所以把代表元上的 `(a,b) ↦ (a-b)/1` 变成 `Int → Rat` 必须交良定义性。`ℕ → ℤ` 只是取 `intOfNat`，`ℚ → ℝ` 取常序列，都不做商上的下降。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:11",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.chain-2",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "representative"
+      ],
+      "prompt": "`intToRatRep (natToIntRep n)` 展开成哪个代表元？",
+      "options": [
+        "`prod_mk n 0`，因为 `intToRatRep` 不改变序对。",
+        "`prod_mk 0 n`，因为分母字段要放在第一个坐标。",
+        "`prod_mk (prod_mk n 0) 0`，即整数代表元外面再套分母字段。",
+        "`n`，因为两层嵌入会互相抵消。"
+      ],
+      "answer": 3,
+      "why": "`natToIntRep n` 是 `(n,0)`。`intToRatRep p` 把 `p` 原样放进第一个坐标，分母字段取 0。先展开内层，再展开外层，得到 `((n,0),0)`。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:55",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.chain-3",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "real"
+      ],
+      "prompt": "`ℚ → ℝ` 的嵌入为什么写成 `Real.mk (constSeq q)`，而不是对 `Rat` 再做一次商下降？",
+      "options": [
+        "因为 `Rat` 不是商类型，没有代表元可以下降。",
+        "`Real` 的代表元是序列，有理数嵌入后取常序列。",
+        "因为 `constSeq` 是唯一满足 Cauchy 性的序列。",
+        "因为 `Real.mk` 要求先对序列做一次 `Quot.lift`。"
+      ],
+      "answer": 2,
+      "why": "`Real` 是序列的商 `Quot realRel`，代表元是 `Seq = Nat → ratRep`。有理数没有现成的序列结构，所以取常序列 `constSeq q` 作为代表元。它的 Cauchy 性由 `cauchy_const` 单独给出。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:13",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.chain-4",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 3,
+      "tags": [
+        "number-chain",
+        "quot-lift"
+      ],
+      "prompt": "关于 `intToRat : Int → Rat`，下面哪条说法正确？",
+      "options": [
+        "它由 `Quot.ind` 定义，逐个代表元返回商元素。",
+        "它把 `Rat` 映回 `Int`，所以不需要良定义性。",
+        "它直接在代表元上计算，跳过了 `Int` 的商结构。",
+        "它由 `Quot.lift` 定义，良定义性交给 `intToRatRep_wd`。"
+      ],
+      "answer": 4,
+      "why": "`intToRat` 的定义是 `Quot.lift (fun p => ratOf p 0) ...`，第二条义务是换代表元后像相等。`intToRatRep_wd` 正是这条义务，用 `mulRep_wd` 证明。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.order-1",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 1,
+      "tags": [
+        "number-chain",
+        "order"
+      ],
+      "prompt": "`natToInt_le n m h` 的结论是下面哪一条？",
+      "options": [
+        "`realLe (natToReal n) (natToReal m)`，已经到 `Real`。",
+        "`leRep (natToIntRep n) (natToIntRep m)`，停在代表元层。",
+        "`LeNat n m`，只是把假设重抄一遍。",
+        "`intRel (natToIntRep n) (natToIntRep m)`，用交叉和表示序。"
+      ],
+      "answer": 2,
+      "why": "`natToInt_le` 把 `LeNat n m` 送到 `leRep (n,0) (m,0)`。它没有经过 `Quot.lift`，所以结论仍在 `Prod Nat Nat` 的代表元层。要到 `realLe` 还要接上 `intToRat_le` 与 `ratToReal_le`。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:102",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.order"
+      ]
+    },
+    {
+      "id": "II.7.order-2",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "order",
+        "composition"
+      ],
+      "prompt": "要从 `h : LeNat n m` 得到 `realLe (natToReal n) (natToReal m)`，应该按什么顺序接上三条引理？",
+      "options": [
+        "`ratToReal_le`，再 `intToRat_le`，最后 `natToInt_le`。",
+        "只接 `natToInt_le`，后两段会自动归约。",
+        "先 `intToRat_le`，再 `natToInt_le`，最后 `ratToReal_le`。",
+        "`natToInt_le`，再 `intToRat_le`，最后 `ratToReal_le`。"
+      ],
+      "answer": 4,
+      "why": "三段分别把序从 `ℕ` 送到 `ℤ`、从 `ℤ` 送到 `ℚ`、从 `ℚ` 送到 `ℝ`。前两段的结论是代表元关系，最后一段才把常序列送进 `realLe`。顺序反了，后一条的假设形状就对不上。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:153",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.order",
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.order-3",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "order",
+        "representative"
+      ],
+      "prompt": "`intToRat_le p q h` 的假设是什么，结论又停在哪一层？",
+      "options": [
+        "假设 `leRep p q`，结论是 `ratLeRep` 作用于两个嵌入像。",
+        "假设 `ratLeRep p q`，结论是 `leRep` 作用于两个嵌入像。",
+        "假设 `intRel p q`，结论是 `ratRel` 作用于两个嵌入像。",
+        "假设 `LeNat p q`，结论是 `realLe` 作用于两个嵌入像。"
+      ],
+      "answer": 1,
+      "why": "`intToRat_le` 的假设是整数代表元层的 `leRep p q`，结论是有理代表元层的 `ratLeRep`。它用 `leRep_mul_den_right` 把两边乘上分母 1，所以还没有碰 `Rat` 的商。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:113",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.order"
+      ]
+    },
+    {
+      "id": "II.7.order-4",
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "level": 3,
+      "tags": [
+        "number-chain",
+        "order",
+        "cauchy"
+      ],
+      "prompt": "`ratToReal_le` 在接上 `realLe_mk` 之后，为什么还需要 `cauchy_const`？",
+      "options": [
+        "因为 `realLe_mk` 只对常序列成立，别的序列要先证 Cauchy。",
+        "因为 `cauchy_const` 把 `ratLeRep` 直接变成 `realLe`，省掉逐点界。",
+        "`realLeRep` 先要求两条 Cauchy，常序列的 Cauchy 性由 `cauchy_const` 给出。",
+        "因为 `Real.mk` 只接受带 Cauchy 证明的序列。"
+      ],
+      "answer": 3,
+      "why": "`realLeRep x y` 展开后首先是 `Cauchy x` 与 `Cauchy y`，然后才是逐点减法界。`realLe_mk` 把商上的 `realLe` 化成 `realLeRep`，这两个分量就落到 `constSeq x` 与 `constSeq y` 上。`cauchy_const` 正好补上它们。",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:132",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.order",
+        "kp.ii7.chain.embed"
+      ]
+    },
+    {
+      "id": "II.7.add-1",
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "level": 1,
+      "tags": [
+        "number-chain",
+        "addRel"
+      ],
+      "prompt": "`natToReal_add n m` 的结论是下面哪一条？",
+      "options": [
+        "`Nat.add (natToReal n) (natToReal m) = natToReal (Nat.add n m)`。",
+        "`ratAddRep (natToReal n) (natToReal m) = natToReal (Nat.add n m)`。",
+        "`addRel (natToReal n) (natToReal m) (natToReal (Nat.add n m))`。",
+        "`addRel (natToReal (Nat.add n m)) (natToReal n) (natToReal m)`。"
+      ],
+      "answer": 3,
+      "why": "`addRel` 是三元关系，第三个参数才是和。`natToReal_add` 把 `Nat.add` 的和放在第三个位置，前两个位置是两个加数。它没有写成 `Real` 上的函数等式。",
+      "source": "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:97",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.add"
+      ]
+    },
+    {
+      "id": "II.7.add-2",
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "addRel",
+        "quot-lift"
+      ],
+      "prompt": "为什么 `ratToReal_add` 用 `addRel` 陈述，而不写成 `Real` 上的函数等式？",
+      "options": [
+        "`Real` 是序列的商，杂点类没有唯一的和，所以只能断言 `addRel`。",
+        "因为 `Real` 上的加法不满足交换律，只能写成关系。",
+        "因为 `addRel` 是公理，函数等式无法定义。",
+        "因为 `constSeq` 不是 Cauchy 序列，函数等式不成立。"
+      ],
+      "answer": 1,
+      "why": "`Real` 把全部 `Seq` 按 `realRel` 作商，其中有些类没有 Cauchy 代表元。`addSeq` 在这些类上没有可用的唯一输出，所以外层 `Quot.lift` 拿不到函数相等。`addRel` 把「有输出」写成存在条件，正好避开这一点。",
+      "source": "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:7",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.add"
+      ]
+    },
+    {
+      "id": "II.7.add-3",
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "level": 2,
+      "tags": [
+        "number-chain",
+        "addRel",
+        "uniqueness"
+      ],
+      "prompt": "已知 `h : addRel (natToReal 1) (natToReal 2) c`，要证 `c = natToReal 3`，应该用哪条引理？",
+      "options": [
+        "`addRel_intro`，直接构造和 `natToReal 3`。",
+        "`natToInt_add`，把等式拉回整数层。",
+        "`Quot.sound`，把代表元关系升级成相等。",
+        "`addRel_unique`，两个输出分别取 `c` 与 `natToReal 3`。"
+      ],
+      "answer": 4,
+      "why": "`addRel_unique a b c c' h h'` 的两个假设是同一个三元关系的两个输出。这里 `h` 给 `c`，`demo_natToReal_add` 给 `natToReal 3`，结论就是 `c = natToReal 3`。",
+      "source": "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:116",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.add"
+      ]
+    },
+    {
+      "id": "II.7.add-4",
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "level": 3,
+      "tags": [
+        "number-chain",
+        "addRel",
+        "cauchy"
+      ],
+      "prompt": "`ratToReal_add x y` 的两个 `Cauchy` 守卫由哪条引理付清？",
+      "options": [
+        "`cauchy_zero`，因为加法从零开始。",
+        "`cauchy_const`，因为两个输入都是常序列。",
+        "`cauchy_add`，因为两个序列要先相加。",
+        "`cauchy_tends_to_class`，因为极限存在。"
+      ],
+      "answer": 2,
+      "why": "`ratToReal_add` 的输入是 `Real.mk (constSeq x)` 与 `Real.mk (constSeq y)`。`addRel_intro` 要求两个代表元都是 Cauchy 序列，而 `cauchy_const x` 与 `cauchy_const y` 正好给出这两条。",
+      "source": "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:82",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.chain.add"
+      ]
+    },
+    {
+      "id": "II.7.lift-1",
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "level": 1,
+      "tags": [
+        "quot-lift",
+        "iota"
+      ],
+      "prompt": "`Quot.lift f h (Quot.mk a)` 按 ι 规则归约后的结果是什么？",
+      "options": [
+        "`f a`，前提是 `h` 付清了良定义性。",
+        "`Quot.mk (f a)`，结果仍在商里。",
+        "`a`，因为 lift 会消去商构造子。",
+        "`h a`，因为 lift 返回的是证明。"
+      ],
+      "answer": 1,
+      "why": "`Quot.lift` 在商构造子上按定义归约成原函数作用在代表元上，所以结果是 `f a`。`h` 只证明换代表元时像相等，不参与计算。",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.quot.cost"
+      ]
+    },
+    {
+      "id": "II.7.lift-2",
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "level": 2,
+      "tags": [
+        "quot-lift",
+        "function-extensionality"
+      ],
+      "prompt": "当 `Quot.lift` 的返回类型是 `Real → Prop` 时，为什么义务会变多？",
+      "options": [
+        "因为 `Real → Prop` 不是类型，`Quot.lift` 只能下降一次。",
+        "返回的是函数，函数相等要先化成逐点相等，命题相等再用 `propext`。",
+        "因为返回类型是 `Prop`，所以要用 `funext` 消去商。",
+        "因为 `Real` 的元素都是序列，lift 不能作用在函数上。"
+      ],
+      "answer": 2,
+      "why": "`Quot.lift` 的良定义性要求换代表元后像相等。返回类型是 `Real → Prop` 时，像是一个函数，函数相等要用 `funext` 化成逐点相等。逐点上的两个命题相等再用 `propext`。",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:8",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.quot.cost"
+      ]
+    },
+    {
+      "id": "II.7.lift-3",
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "level": 2,
+      "tags": [
+        "quot-lift",
+        "funext",
+        "propext"
+      ],
+      "prompt": "在课程里 `funext` 与 `propext` 分别是什么身份？",
+      "options": [
+        "两条都是本课新增的公理，需要单独声明。",
+        "两条都是从 `Quot.sound` 证出的定理，不算公理。",
+        "`funext` 是从 `Quot.sound` 证的定理，`propext` 是既有公理。",
+        "`funext` 是公理，`propext` 是从 `Quot.sound` 证的定理。"
+      ],
+      "answer": 3,
+      "why": "`lib/Extensionality` 把 `funext` 从 `Quot.sound` 证出来，所以它是定理。`propext` 是 L2 已声明的既有公理，只在 `Prop` 层使用。两者都不是本单元新增的信任。",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:16",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.quot.cost"
+      ]
+    },
+    {
+      "id": "II.7.lift-4",
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "level": 3,
+      "tags": [
+        "quot-lift",
+        "uniqueness"
+      ],
+      "prompt": "`quot_lift_unique` 的证明路线是下面哪一条？",
+      "options": [
+        "先用 `funext` 化成逐点相等，再 `Quot.ind` 取代表元，ι 归约后交给逐点假设。",
+        "先用 `Quot.ind` 取代表元，再用 `propext` 把函数相等变成命题相等。",
+        "直接用 `Eq.refl`，因为两个 lift 的返回类型相同。",
+        "先用 `Quot.sound` 把两个 lift 的像粘起来，再 `Quot.lift` 一次。"
+      ],
+      "answer": 1,
+      "why": "外层 lift 的返回类型是函数，所以第一步是 `funext`。逐点目标是两个 lift 在同一个商点上的值，用 `Quot.ind` 把商点写成 `mk a`。两次 ι 归约把目标变成 `f a = g a`，正好是逐点假设。",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:49",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.quot.cost"
+      ]
+    },
+    {
+      "id": "II.7.lub-1",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 1,
+      "tags": [
+        "lub",
+        "upper-bound"
+      ],
+      "prompt": "`UpperBound S b` 展开成下面哪一条？",
+      "options": [
+        "`∀ x, S x → realLe x b`。",
+        "`∀ x, realLe x b → S x`。",
+        "`∃ x, S x ∧ realLe x b`。",
+        "`S b ∧ ∀ x, S x → realLe b x`。"
+      ],
+      "answer": 1,
+      "why": "`UpperBound` 的定义是 `fun S b => ∀ x, S x → realLe x b`。它说的是集合里的每个元素都不超过 `b`。方向上不能把 `S x` 与 `realLe x b` 对调。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.def"
+      ]
+    },
+    {
+      "id": "II.7.lub-2",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 2,
+      "tags": [
+        "lub",
+        "upper-bound"
+      ],
+      "prompt": "下列哪一条是 `IsLUB S b` 的完整定义？",
+      "options": [
+        "`UpperBound S b`，以及每个上界 `b'` 都满足 `realLe b b'`。",
+        "`UpperBound S b`，以及 `S b` 本身成立。",
+        "`HasLUB S`，以及 `b` 是集合 `S` 的唯一上界。",
+        "`∀ x, S x`，以及 `realLe b b` 对所有元素成立。"
+      ],
+      "answer": 1,
+      "why": "`IsLUB S b` 的定义是 `UpperBound S b ∧ ∀ b', UpperBound S b' → realLe b b'`。第一条说 `b` 是上界，第二条说 `b` 最小。第二条不是「`b` 唯一」，而是所有上界都不小于 `b`。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:37",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.def"
+      ]
+    },
+    {
+      "id": "II.7.lub-3",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 2,
+      "tags": [
+        "lub",
+        "least-upper-bound"
+      ],
+      "prompt": "要证 `least_nonpos b hb : realLe zeroReal b`，应该把 `hb` 作用在哪个元素上？",
+      "options": [
+        "作用在 `b` 上，直接得到 `realLe b b` 这条自反性。",
+        "作用在任意 `x` 上，不需要补 `realLe x x` 的自反性。",
+        "不作用，`hb` 本身就是 `realLe zeroReal b` 的结论。",
+        "作用在 `zeroReal` 上，再补 `realLe zeroReal zeroReal`。"
+      ],
+      "answer": 4,
+      "why": "`hb : UpperBound (fun x => realLe x zeroReal) b` 展开后对每个满足 `x ≤ zeroReal` 的 `x` 给 `x ≤ b`。取 `x := zeroReal` 时前提是 `realLe zeroReal zeroReal`，它由 `realLeRep_refl` 与 `realLe_mk` 给出。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:61",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.def"
+      ]
+    },
+    {
+      "id": "II.7.lub-4",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 3,
+      "tags": [
+        "lub",
+        "choice"
+      ],
+      "prompt": "`hasLUB_nonpos` 的见证是什么，为什么这里不需要 `Classical.choice`？",
+      "options": [
+        "见证由 `Classical.choice` 从非空性中选出。",
+        "见证取 `b`，由 `least_nonpos` 的假设直接得到最小性。",
+        "见证取 `zeroReal`，由 `Exists.intro` 与 `And.intro` 给出。",
+        "不需要见证，`HasLUB` 是一个函数。"
+      ],
+      "answer": 3,
+      "why": "`HasLUB S` 是 `∃ b, IsLUB S b`，`hasLUB_nonpos` 直接把 `zeroReal` 放进存在量词。`IsLUB` 再拆成 `upperBound_nonpos` 与 `least_nonpos` 两条。整个证明的见证是写出来的，没有调用选择。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.def"
+      ]
+    },
+    {
+      "id": "II.7.boundary-1",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 2,
+      "tags": [
+        "lub",
+        "choice",
+        "boundary"
+      ],
+      "prompt": "为什么本课不能证明「每个非空有上界的 `S` 都有 LUB」？",
+      "options": [
+        "因为 `realLe` 不是偏序，上界无法比较。",
+        "因为 `zeroReal` 不存在，集合层没有元素。",
+        "一般情形需要 `Classical.choice` 或 Dedekind 切割。",
+        "因为 `HasLUB` 被定义成公理，不能构造。"
+      ],
+      "answer": 3,
+      "why": "单元72 的边界写明：一般 LUB 定理需要 `Classical.choice`（或 Dedekind 切割），L2 没有。可证的只是具体集合 `{x | x ≤ zeroReal}`，它的见证是显式的 `zeroReal`。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:13",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.boundary"
+      ]
+    },
+    {
+      "id": "II.7.boundary-2",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 2,
+      "tags": [
+        "lub",
+        "completeness"
+      ],
+      "prompt": "`const_tends_to_class q` 的结论是下面哪一条？",
+      "options": [
+        "`realLe (Real.mk (constSeq q)) zeroReal`。",
+        "`TendsTo (constSeq q) (constSeq q)`。",
+        "`HasLUB (fun x => realLe x zeroReal)`。",
+        "`addRel (Real.mk (constSeq q)) zeroReal zeroReal`。"
+      ],
+      "answer": 2,
+      "why": "`const_tends_to_class` 把 68.7 的 `cauchy_tends_to_class` 用在常序列上，结论是常序列收敛到自己的类。它没有涉及集合层的上界，也没有给出 LUB 见证。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:92",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.boundary"
+      ]
+    },
+    {
+      "id": "II.7.boundary-3",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 3,
+      "tags": [
+        "lub",
+        "completeness",
+        "boundary"
+      ],
+      "prompt": "为什么 `const_tends_to_class` 不能直接推出「一般集合有 LUB」？",
+      "options": [
+        "它只说常序列收敛到自己的类，没给集合的上界见证。",
+        "因为 `constSeq` 不是 Cauchy 序列，结论不成立。",
+        "因为 `TendsTo` 就是 LUB 的定义，两者等价。",
+        "因为 `TendsTo` 需要 `propext`，而 LUB 不需要。"
+      ],
+      "answer": 1,
+      "why": "`const_tends_to_class` 的输入是一个有理代表元 `q`，输出是常序列的自收敛。一般 LUB 要从任意集合 `S` 的上界里选一个最小者，这需要额外的选择原则。两者不在同一个量词层上。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:87",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.boundary",
+        "kp.ii7.lub.def"
+      ]
+    },
+    {
+      "id": "II.7.boundary-4",
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "level": 3,
+      "tags": [
+        "lub",
+        "choice",
+        "boundary"
+      ],
+      "prompt": "`hasLUB_nonpos` 与一般 LUB 定理的差别是什么？",
+      "options": [
+        "前者对任意集合给出见证，后者只对空集成立。",
+        "前者只对具体集合 `{x | realLe x zeroReal}` 显式给出见证。",
+        "两者都需要 `Classical.choice`，只是写法不同。",
+        "前者是公理，后者是定理。"
+      ],
+      "answer": 2,
+      "why": "`hasLUB_nonpos` 的集合固定为 `fun x => realLe x zeroReal`，见证固定为 `zeroReal`。一般定理要对任意非空有上界的 `S` 产生见证，单元72 明说它需要 `Classical.choice` 或 Dedekind 切割。",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:9",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii7.lub.boundary"
+      ]
     }
   ]
 }

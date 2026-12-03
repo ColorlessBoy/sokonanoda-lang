@@ -1,12 +1,12 @@
-## 当前快照（2026-12-04 · II.6 收口：序与完备性 · #101）
+## 当前快照（2026-12-04 · 分析课 C9.3 II.7：数系综合与读证明 · #101）
 
-II.6 B2 落在单元62–68：加法的交换、零元与结合律，代表元层的序与传递，两次
-`Quot.lift` 得到 `realLe`，偏序三条公理，反对称的半数与绝对值两分支，以及
-完备性边界。题库新增 44 题与 11 个知识点；全库 453 题 / 444 可服务、
-206 个知识点 107 绿 99 红；II.6 11 绿 0 红、综合题 10 道。
-`validate.py`、`text_lint.py`、`card-lint.py`、`lesson-preflight.py --all`、
-`engine.py selftest` 与 `simulate`、课程与记法门禁均 rc=0；`coverage.py` 仍
-exit 1，只因卷 I 的 I.4–I.13 尚待补题。下一批 II.7。
+II.7 落 6 个 KP / 24 道 choice，覆盖单元69–72：数系链的嵌入与保序、加法在 ℝ
+层的三元关系、`Quot.lift` 一次与两次的代价、集合层 LUB 的具体实例与选择边界、
+代表元层完备性的常序列版。新增 4 个 lesson、4 张知识卡、6 条术语；II.7 覆盖
+6 绿 / 0 黄 / 0 红，综合题 3 / 目标 3。
+判据：`validate` OK · `coverage --json` II.7 零红 · `engine selftest`/`simulate`
+rc=0 · `text_lint` 0 errors / 45 warnings · `card-lint` 0 违例 ·
+`lesson-preflight --all` 0 blocker · `notation-lint` rc=0。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 

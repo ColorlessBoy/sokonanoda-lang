@@ -225,11 +225,11 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 | 题目类型 | 数据入口 | 当前基数（2026-12-04） |
 |---|---|---|
-| 选择题 / 问答题 | `courses/set-theory/knowledge/data/questions.json`（`engine.py` 调度） | 453 道（444 可服务；choice 436 / short 5 / explain 3） |
-| 知识点 | `courses/set-theory/knowledge/data/knowledge-points.json` | 206 个（107 绿 / 99 红；红 = 卷 I 的 I.4–I.13 待做章，见 `CONTENT-PLAN.md`） |
+| 选择题 / 问答题 | `courses/set-theory/knowledge/data/questions.json`（`engine.py` 调度） | 433 道（424 可服务；choice 416 / short 5 / explain 3） |
+| 知识点 | `courses/set-theory/knowledge/data/knowledge-points.json` | 201 个（102 绿 / 99 红；红 = 题量未补，见 `CONTENT-PLAN.md`） |
 | 代码题 | `courses/exercise-dataset/data/*.json`（`compose.py` 组装） | 2022 道 / 298 单元（三门课门禁判过的练习，解答 100%） |
 
-- 选择题库同时服务卷 I 与卷 II.1/II.6（分析课）；章节覆盖 I.1–I.3、I.8、I.9、II.1、II.6。
+- 选择题库同时服务卷 I 与卷 II.1、II.7（分析课）；章节覆盖 I.1–I.3、I.8、I.9、II.1、II.7。
 - **改题改课程源**：数据集/题库都是派生物。改完课程画布/解答后跑
   `python3 courses/exercise-dataset/build.py --check` 与
   `python3 courses/set-theory/knowledge/validate.py`；不要手改生成物。
