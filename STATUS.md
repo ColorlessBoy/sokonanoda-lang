@@ -1,11 +1,11 @@
-## 当前快照（2026-12-02 · C9.3 II.2 有理数章收口：B2 单元㉕–㉘ · #101）
+## 当前快照（2026-12-02 · 题库 C9.2 B5：I.4 首波 40 题）
 
-PR #208 续做 II.2：B1 已落单元⑳–㉔（7 KP / 28 题），本批补单元㉕–㉘
-（`ratRel_trans`、加法 `ratDenRep`/`ratAddRep`/两条良定义、乘法 `ratMulRep`/两条良定义），
-新增 7 KP / 28 题（L1 3 / L2 18 / L3 7）、4 个 lesson、3 张卡、7 条术语。II.2 现
-14 绿 / 0 红、综合题 4（目标 4）；全库 465 题 / 209 KP（110 绿 / 99 红，红属 C9.2）。
-本地判据全过（validate、verify_batch、text/card/preflight、notation、docs-lint 均 rc=0，
-coverage 的 II.2 为 0 红）；不改课程源与 kernel/front。
+B5 落 I.4 首波 40 题（choice 40；L1 2 / L2 17 / L3 21；45 个 kps 引用、综合 5），覆盖
+u11–u57 的 10 个 KP：I.4 红 17→7、绿 0→10、缺口 67→28；另加 3 张知识卡，同步 5 个
+lesson 的 `questionTotal`。判据：`verify_batch --no-coverage` rc=0；`validate` rc=0；
+`coverage` 余 7 红（B6 收口）；`text_lint` 0 errors/45 warnings（新增 0）；
+`card-lint` 0 违例；`lesson-preflight --all` 0 blocker；`engine selftest`/`simulate`、
+`notation-lint` rc=0。不动课程画布、解答与内核。下一批：B6 或 B13。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 

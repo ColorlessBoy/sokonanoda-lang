@@ -2616,6 +2616,233 @@
       "prereq": [
         "rat-add"
       ]
+    },
+    {
+      "id": "i4-universe-russell",
+      "kicker": "卷 I · I.4 论域",
+      "title": "论域分层与 Russell 悖论",
+      "oneLiner": "每个类型有自己的全集 `@Set.univ α`；Russell 集写不出来，因为 `x ∈ x` 要求 `x` 同时属于两个类型。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem subset_univ (α : Type) (A : Set α) : A ⊆ @Set.univ α\ntheorem univ_subset_iff (α : Type) (A : Set α) :\n    (@Set.univ α ⊆ A) ↔ (A = @Set.univ α)\ntheorem exists_univ (α : Type) :\n    ∃ (U : Set α), ∀ (A : Set α), A ⊆ U\ntheorem no_univ_strictly_larger (α : Type) :\n    ¬ (∃ (U : Set α), ∀ (A : Set α), A ⊆ U ∧ A ≠ U)\ntheorem mem_powerset_univ (α : Type) (A : Set α) : A ∈ 𝒫 (@Set.univ α)\ntheorem univ_mem_univ_of_sets (α : Type) :\n    @Set.univ (Set α) ∈ @Set.univ (Set (Set α))\ntheorem univ_top_iff (α : Type) (A : Set α) :\n    (A ⊆ @Set.univ α) ∧ ((@Set.univ α ⊆ A) ↔ (A = @Set.univ α))\ntheorem powerset_univ_eq_univ_of_sets (α : Type) :\n    𝒫 (@Set.univ α) = @Set.univ (Set α)"
+      },
+      "sections": [
+        {
+          "heading": "为什么写不出 Russell 集",
+          "kind": "paragraph",
+          "text": "`Set α` 就是 `α → Prop`，所以 `x ∈ A` 要求 `x : α` 与 `A : Set α` 的类型对上。`x ∈ x` 会让 `x` 同时是 `α` 与 `Set α`，这两个类型不同，表达式没有类型。"
+        },
+        {
+          "heading": "每一层的全集",
+          "kind": "table",
+          "columns": [
+            "层",
+            "全集",
+            "它住在哪一层"
+          ],
+          "rows": [
+            [
+              "`α` 这一层",
+              "`@Set.univ α`",
+              "它是 `Set (Set α)` 的元素，见 `univ_mem_univ_of_sets`。"
+            ],
+            [
+              "`Set α` 这一层",
+              "`Set.univ (Set α)`",
+              "它是 `Set (Set (Set α))` 的元素，上一层全集包含它。"
+            ],
+            [
+              "上一层",
+              "`Set.univ (Set (Set α))`",
+              "它只包含 `Set α` 的集合，不包含 `α` 的元素。"
+            ]
+          ]
+        },
+        {
+          "heading": "库里用到的展开",
+          "kind": "list",
+          "items": [
+            "`Set.mem a A`：展开就是谓词作用 `A a`。",
+            "`Set.mem_univ a`：`a ∈ @Set.univ α` 就是 `True`。",
+            "`Set.notMem_empty a`：`a ∈ ∅` 推出 `False`。",
+            "`Set.mem_powerset_iff`：`B ∈ 𝒫 A` 当且仅当 `B ⊆ A`。",
+            "`Set.ext`：两个集合相等当且仅当逐元素隶属相同。",
+            "`subset_univ`：`A ⊆ @Set.univ α`。",
+            "`univ_subset_iff`：`@Set.univ α ⊆ A` 当且仅当 `A = @Set.univ α`。",
+            "`exists_univ`：存在 `U`，使每个 `A` 都满足 `A ⊆ U`。",
+            "`no_univ_strictly_larger`：不存在严格大于每个集合的 `U`。",
+            "`powerset_univ_eq_univ_of_sets`：`𝒫 (@Set.univ α) = @Set.univ (Set α)`。"
+          ]
+        }
+      ],
+      "source": "units/I.4/unit11-universe-russell.sokonanoda:59 / :83 / :136",
+      "tags": [
+        "i4-univ",
+        "i4-russell"
+      ],
+      "kps": [
+        "kp.i4.univ",
+        "kp.i4.russell"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i4-refutation",
+      "kicker": "卷 I · I.4 反例",
+      "title": "反例：驳倒全称、包含、存在与等式",
+      "oneLiner": "反例是一个具体见证：驳倒 `∀` 要一个点，驳倒 `⊆` 要一个成员。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem not_all_of_counterexample (α : Type) (P : α → Prop) (a : α) (hna : ¬ (P a)) :\n    ¬ (∀ (x : α), P x)\ntheorem not_subset_of_witness (α : Type) (A B : Set α) (a : α) (ha : a ∈ A)\n    (hna : ¬ (a ∈ B)) : ¬ (A ⊆ B)\ntheorem not_all_mem_empty (α : Type) (a : α) : ¬ (∀ (x : α), x ∈ (∅))\ntheorem not_univ_subset_empty (α : Type) (a : α) : ¬ (@Set.univ α ⊆ (∅))\ntheorem not_exists_of_all_not (α : Type) (P : α → Prop) (h : ∀ (x : α), ¬ (P x)) :\n    ¬ (∃ (x : α), P x)\ntheorem not_exists_mem_empty (α : Type) : ¬ (∃ (x : α), x ∈ (∅))\ntheorem mem_of_eq_of_mem (α : Type) (A B : Set α) (a : α) (heq : A = B) (ha : a ∈ A) : a ∈ B\ntheorem ne_of_mem_not_mem (α : Type) (A B : Set α) (a : α) (ha : a ∈ A)\n    (hna : ¬ (a ∈ B)) : ¬ (A = B)\ntheorem not_eq_empty_of_mem (α : Type) (A : Set α) (a : α) (ha : a ∈ A) : ¬ (A = (∅))\ntheorem mem_sdiff_of_mem_not_mem (α : Type) (A B : Set α) (a : α) (ha : a ∈ A)\n    (hna : ¬ (a ∈ B)) : a ∈ (A \\ B)\ntheorem mem_of_mem_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ (A \\ B)) : a ∈ A\ntheorem not_mem_of_mem_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ (A \\ B)) :\n    ¬ (a ∈ B)\ntheorem not_subset_of_mem_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ (A \\ B)) :\n    ¬ (A ⊆ B)\ntheorem not_eq_empty_of_mem_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ (A \\ B)) :\n    ¬ ((A \\ B) = (∅))"
+      },
+      "sections": [
+        {
+          "heading": "四条总纲",
+          "kind": "table",
+          "columns": [
+            "要驳倒的命题",
+            "要交出的见证",
+            "引理"
+          ],
+          "rows": [
+            [
+              "`∀ x, P x`",
+              "一个 `a` 与 `¬ (P a)`",
+              "`not_all_of_counterexample`"
+            ],
+            [
+              "`A ⊆ B`",
+              "一个 `a ∈ A` 与 `¬ (a ∈ B)`",
+              "`not_subset_of_witness`"
+            ],
+            [
+              "`∃ x, P x`",
+              "对每个 `x` 证明 `¬ (P x)`",
+              "`not_exists_of_all_not`"
+            ],
+            [
+              "`A = B`",
+              "一个只在一边的成员",
+              "`ne_of_mem_not_mem`"
+            ]
+          ]
+        },
+        {
+          "heading": "差集的取用子",
+          "kind": "list",
+          "items": [
+            "`Set.mem_sdiff a A B`：`a ∈ A \\ B` 当且仅当 `a ∈ A ∧ ¬ (a ∈ B)`。",
+            "`mem_sdiff_of_mem_not_mem`：`a ∈ A` 与 `¬ (a ∈ B)` 给出 `a ∈ A \\ B`。",
+            "`mem_of_mem_sdiff`：`a ∈ A \\ B` 给出 `a ∈ A`。",
+            "`not_mem_of_mem_sdiff`：`a ∈ A \\ B` 给出 `¬ (a ∈ B)`。",
+            "`not_subset_of_mem_sdiff`：`a ∈ A \\ B` 给出 `¬ (A ⊆ B)`。",
+            "`not_eq_empty_of_mem_sdiff`：`a ∈ A \\ B` 给出 `A \\ B ≠ ∅`。"
+          ]
+        },
+        {
+          "heading": "为什么有些方向不收",
+          "kind": "paragraph",
+          "text": "从 `¬ (A ⊆ B)` 取见证、从 `A \\ B = ∅` 推出 `A ⊆ B` 都要经典逻辑。课程只收构造性可证的方向，例如 `a ∈ A \\ B` 直接给出 `A \\ B ≠ ∅`。"
+        },
+        {
+          "heading": "库里的展开",
+          "kind": "list",
+          "items": [
+            "`Set.subset_def`：`A ⊆ B` 当且仅当 `∀ x, x ∈ A → x ∈ B`。",
+            "`Set.mem_empty_iff_false`：`a ∈ ∅` 当且仅当 `False`。",
+            "`Set.notMem_empty`：`¬ (a ∈ ∅)`。",
+            "`Set.mem_univ`：`a ∈ @Set.univ α`。",
+            "`mem_of_eq_of_mem`：`A = B` 与 `a ∈ A` 给出 `a ∈ B`。",
+            "`not_eq_empty_of_mem`：`a ∈ A` 给出 `¬ (A = ∅)`。",
+            "`not_all_mem_empty`：`¬ (∀ x, x ∈ ∅)`。",
+            "`not_univ_subset_empty`：`¬ (@Set.univ α ⊆ ∅)`。",
+            "`not_exists_mem_empty`：`¬ (∃ x, x ∈ ∅)`。"
+          ]
+        }
+      ],
+      "source": "units/I.4/unit55-refutation.sokonanoda:47 / units/I.4/unit56-refutation2.sokonanoda:46 / units/I.4/unit57-refutation3.sokonanoda:44",
+      "tags": [
+        "i4-refutation",
+        "i4-sdiff"
+      ],
+      "kps": [
+        "kp.i4.refute.forall",
+        "kp.i4.refute.subset",
+        "kp.i4.refute.exists",
+        "kp.i4.refute.eq",
+        "kp.i4.refute.sdiff",
+        "kp.i4.sdiff.nonempty"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i4-synthesis-proofread",
+      "kicker": "卷 I · I.4 综合",
+      "title": "复合、像与原像 · 读证明",
+      "oneLiner": "复合与像的等式先判方向再取量词，例如 `Set.mem_image` 把像的成员展开成存在命题。读错证先判真假，再找用了没有的前提。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Function.Injective (α β : Type) (f : α → β) : Prop\ndef Function.Surjective (α β : Type) (f : α → β) : Prop\ntheorem Function.comp_apply {α β γ : Type} (g : β → γ) (f : α → β) (x : α) :\n    (g ∘ f) x = g (f x)\ntheorem Set.mem_image {α β : Type} (f : α → β) (A : Set α) (y : β) :\n    y ∈ f '' A ↔ ∃ (x : α), A x ∧ f x = y\ntheorem Set.mem_preimage {α β : Type} (f : α → β) (B : Set β) (x : α) :\n    x ∈ f ⁻¹' B ↔ f x ∈ B\ntheorem Set.image_subset_iff {α β : Type} (f : α → β) (A : Set α) (B : Set β) :\n    f '' A ⊆ B ↔ A ⊆ f ⁻¹' B"
+      },
+      "sections": [
+        {
+          "heading": "读错证三步",
+          "kind": "list",
+          "items": [
+            "第一步判命题真假：假命题的推理再顺也没有用。",
+            "第二步指出哪一步用了没有的前提。",
+            "第三步给改正版或反例，并写清补上的前提。"
+          ]
+        },
+        {
+          "heading": "像与原像",
+          "kind": "list",
+          "items": [
+            "`Function.Injective α β f`：`∀ a b, f a = f b → a = b`。",
+            "`Function.Surjective α β f`：`∀ b, ∃ a, f a = b`。",
+            "`Function.comp_apply`：`(g ∘ f) x = g (f x)`。",
+            "`Set.mem_image`：`y ∈ f '' A` 当且仅当存在 `x ∈ A` 使 `f x = y`。",
+            "`Set.mem_preimage`：`x ∈ f ⁻¹' B` 当且仅当 `f x ∈ B`。",
+            "`Set.image_subset_iff`：`f '' A ⊆ B` 当且仅当 `A ⊆ f ⁻¹' B`。"
+          ]
+        },
+        {
+          "heading": "两个反例",
+          "kind": "table",
+          "columns": [
+            "错等式",
+            "反例",
+            "为什么失败"
+          ],
+          "rows": [
+            [
+              "`f '' (f ⁻¹' C) = C`",
+              "`f := fun (_ : Set Nat) => ∅`，`C := @Set.univ (Set Nat)`",
+              "`Set.univ Nat` 在 `C` 里，却没有原像。"
+            ],
+            [
+              "`f '' (A ∩ B) = f '' A ∩ f '' B`",
+              "同一个 `f`，`A := {∅}`，`B := {Set.univ Nat}`",
+              "左边是 `∅`，右边是 `{∅}`。"
+            ]
+          ]
+        },
+        {
+          "heading": "补前提",
+          "kind": "paragraph",
+          "text": "两条错等式各缺一个前提：第一条要 `C ⊆ f '' @Set.univ α`，第二条要 `Function.Injective α β f`。补上后两边才都能证出来。"
+        }
+      ],
+      "source": "units/I.4/unit12-synthesis.sokonanoda:120 / :159 / :246",
+      "tags": [
+        "i4-synthesis",
+        "i4-proofread"
+      ],
+      "kps": [
+        "kp.i4.synthesis",
+        "kp.i4.proofread"
+      ],
+      "prereq": []
     }
   ]
 }

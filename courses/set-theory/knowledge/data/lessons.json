@@ -628,7 +628,7 @@
       ],
       "intuition": "`Set α` 的类型是 `α → Prop`，所以 `@Set.univ α` 就是恒真谓词 `fun _ => True`；任何 `A` 都满足 `A ⊆ @Set.univ α`（`subset_univ`）。`Set.univ (Set α)` 是上一层 `Set (Set α)` 的全集，它的元素是集合、不是 `α` 的元素。Russell 论证要写 `x ∈ x`，这要求同一个 `x` 同时是 `α` 与 `Set α`，两个类型对不上。因此自指在这里落不到类型上。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 7,
       "sources": [
         "units/I.4/unit11-universe-russell.sokonanoda:1",
         "units/I.4/unit11-universe-russell.sokonanoda:83"
@@ -652,7 +652,7 @@
       ],
       "intuition": "复合与像的等式按「拆开存在量词、再装回去」走：`f '' (A ∩ B) ⊆ f '' A ∩ f '' B` 的方向不需要单射，反方向才需要。读错证按三步：先判命题真假，再指出哪一步用了没有的前提，最后给改正版或反例。例如把 `C ⊆ f '' @Set.univ α` 提成前提，`f '' (f ⁻¹' C) = C` 才成立。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 10,
       "sources": [
         "units/I.4/unit12-synthesis.sokonanoda:1",
         "units/I.4/unit12-synthesis.sokonanoda:126"
@@ -676,7 +676,7 @@
       ],
       "intuition": "`¬ (∀ x, P x)` 的证明只做一件事：把全称假设按点应用 `h a`，与见证的否定 `¬ (P a)` 撞出 `False`。驳倒包含同理：`A ⊆ B` 展开是 `∀ x, x ∈ A → x ∈ B`。见证要给出 `a ∈ A` 与 `¬ (a ∈ B)`。把包含假设用在 `a` 上得到 `a ∈ B`，于是与后者冲突。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 7,
       "sources": [
         "units/I.4/unit55-refutation.sokonanoda:1",
         "units/I.4/unit55-refutation.sokonanoda:36"
@@ -700,7 +700,7 @@
       ],
       "intuition": "`¬ (∃ x, P x)` 要先 intro 那条存在假设。再用 `Exists.elim` 拆出见证 `x` 与 `P x`，把 `∀ x, ¬ (P x)` 用在 `x` 上得到 `False`。`A ≠ B` 不必逐点证不等：给一个 `a ∈ A` 与 `¬ (a ∈ B)`，假设 `A = B` 后沿等式把成员关系搬过去，于是与 `¬ (a ∈ B)` 冲突。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.4/unit56-refutation2.sokonanoda:1",
         "units/I.4/unit56-refutation2.sokonanoda:35"
@@ -724,7 +724,7 @@
       ],
       "intuition": "`a ∈ A \\ B` 展开就是 `a ∈ A ∧ ¬ (a ∈ B)`（`Set.mem_sdiff`）。所以差集里的一个成员就能驳倒 `A ⊆ B`：把包含假设用在 `a` 上得到 `a ∈ B`，与右半冲突（`not_subset_of_mem_sdiff`）。差集有成员还能推出 `A \\ B ≠ ∅`（`not_eq_empty_of_mem_sdiff`）。反过来「`A \\ B = ∅` ⇒ `A ⊆ B`」本单元不收，只写构造性可证的逆否形态。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.4/unit57-refutation3.sokonanoda:1",
         "units/I.4/unit57-refutation3.sokonanoda:33"
