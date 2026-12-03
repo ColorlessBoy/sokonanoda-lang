@@ -1,3 +1,11 @@
+## 当前快照（2026-12-03 · C9.3 II.5 B1：ℝ 的商、代数与序 · #101）
+
+C9.3（#101）II.5 B1：单元㊺–㊾ 共 8 KP / 32 题（L1 8 / L2 16 / L3 8；综合题 5），
+5 个 lesson、4 张卡、6 条术语。题库 409→441、KP 195→203；II.5 8 绿 / 0 红；
+全库红 99 仍是 C9.2 未落盘章。门禁：validate、verify_batch、text/card lint、
+preflight、engine、两门课程 check、dataset、docs/status/site/budgets 全 rc=0；
+coverage 全库 rc=1 仅因 C9.2。下一批：II.5 B2（加法消去、折半、半数正性、结合律）。
+
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
 #186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
@@ -15,13 +23,4 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
-
-## 当前快照（2026-11-29 · 做题/知识卡编号恢复 · #161）
-
-#161 恢复卡片首行编号：`buildLearnQuestionCard` 的 payload 首项加 `code`（= 引擎题号 =
-`state.issued_qid`），client `questionCard` 渲染题号、`knowledgeCard` 渲染「知识卡 <id>」
-（手工 `learn-card` 围栏的 `payload.code` / `payload.id` 同样生效）；等宽 12px tertiary
-token、长编号换行不撑破卡片。host 53 · client smoke 52 全绿（含反向验证有两层）；证据
-（真 DSH Web + CDP，Before/After light/dark/mobile）见
-`reports/2026-11-29-card-id-display/README.md`。
 

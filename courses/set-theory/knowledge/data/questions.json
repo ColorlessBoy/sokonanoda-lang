@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 36,
-  "updated": "2026-11-30",
+  "version": 37,
+  "updated": "2026-12-03",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -18,7 +18,8 @@
     "I.11": "集合代数（单元㉘–㉜）",
     "I.12": "幂集与函数空间（单元㉝–㉟）",
     "I.13": "关系的代数（单元㊱–㊳）",
-    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）"
+    "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
+    "II.5": "ℝ 的商、代数与序（单元㊺–㊿）"
   },
   "questions": [
     {
@@ -12232,6 +12233,876 @@
       "kps": [
         "kp.ii1.int.neg.lift",
         "kp.ii1.quot.sound"
+      ]
+    },
+    {
+      "id": "II.5.letotal-1",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 1,
+      "tags": [
+        "total-order",
+        "ratLeRep",
+        "order"
+      ],
+      "prompt": "`ratLeRep_total x y` 这条定理的结论是什么？",
+      "options": [
+        "`ratRel x y ∨ ratRel y x`",
+        "`ratLeRep x y ∨ ratLeRep y x`",
+        "`ratLeRep x y ∧ ratLeRep y x`",
+        "`∀ x, ratLeRep x x`"
+      ],
+      "answer": 2,
+      "why": "`ratLeRep_total` 给弱序的析取，两个方向至少一个成立。`ratRel` 是代表元相等，比弱序更强；合取与自反都不是全性。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:51",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.total"
+      ]
+    },
+    {
+      "id": "II.5.letotal-2",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 2,
+      "tags": [
+        "total-order",
+        "leNat",
+        "induction"
+      ],
+      "prompt": "`leNat_total` 为什么对第二个参数 `n` 归纳，而不对 `m` 归纳？",
+      "options": [
+        "`LeNat` 只允许 `m = 0`，对 `n` 归纳才能排除 `m > 0` 的情况。",
+        "对 `m` 归纳要先用 `leNat_trans`，对 `n` 归纳不需要任何引理。",
+        "`LeNat` 的构造子按第二个参数递归，归纳假设正好作用在 `n` 上。",
+        "`n = 0` 时 `LeNat m 0` 恒成立，可以直接用自反性。"
+      ],
+      "answer": 3,
+      "why": "`LeNat` 的 `le_succ` 把结论推进到第二个参数的后继，所以对 `n` 归纳时归纳假设与构造子的递归位置对齐。对 `m` 归纳对不上这个位置；`n = 0` 时还要单独用 `leNat_zero_le` 给出右支。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:41",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.total"
+      ]
+    },
+    {
+      "id": "II.5.letotal-3",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 2,
+      "tags": [
+        "total-order",
+        "ratLeRep",
+        "definition"
+      ],
+      "prompt": "`ratLeRep_total x y` 的证明为什么不需要先对代表元做 `match`？",
+      "options": [
+        "`ratLeRep` 展开后只是两个 `LeNat` 的加数互换，`leNat_total` 直接给出两支。",
+        "因为 `ratLeRep` 是归纳命题，必须先对 `x`、`y` 的代表元递归。",
+        "因为 `leNum` 展开后两边是同一个 `Nat`，目标退化成自反。",
+        "因为 `ratLeRep` 的定义里已经包含传递性，可以直接改写。"
+      ],
+      "answer": 1,
+      "why": "`ratLeRep x y` 展开成 `LeNat`，两个方向只把加数对调。`leNat_total` 对这两个具体的 `Nat` 表达式直接给出析取。继续展开 `leNum` 反而会让 `Prod.fst` 卡在定义上。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:51",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.total"
+      ]
+    },
+    {
+      "id": "II.5.letotal-4",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 3,
+      "tags": [
+        "total-order",
+        "ratAbsRel",
+        "witness"
+      ],
+      "prompt": "要证 `∃ d, ratAbsRel x d`，先对哪一对数用 `ratLeRep_total` 才直接得到有用的分支？",
+      "options": [
+        "对 `x` 与 `x`，得到 `x ≤ x` 后取 `d = x`。",
+        "对 `x` 与 `-x`，得到 `x ≤ -x ∨ -x ≤ x`。",
+        "对 `0` 与 `-x`，得到 `0 ≤ -x ∨ -x ≤ 0`。",
+        "对 `0` 与 `x`，得到 `0 ≤ x ∨ x ≤ 0`，再按两支选见证。"
+      ],
+      "answer": 4,
+      "why": "`ratAbsRel` 的两支分别要求 `0 ≤ x` 与 `x ≤ 0`，所以先要对 `0` 与 `x` 取全性。取 `x` 与 `x` 只有自反，区分不了正负。对 `0` 与 `-x` 取全性也接不上第一支。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:61",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.total",
+        "kp.ii5.abs.total"
+      ]
+    },
+    {
+      "id": "II.5.abstotal-1",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 1,
+      "tags": [
+        "ratAbsRel",
+        "absolute-value",
+        "definition"
+      ],
+      "prompt": "`ratAbsRel x d` 展开后是哪一条？",
+      "options": [
+        "`(0 ≤ x ∧ d ~ x) ∨ (x ≤ 0 ∧ d ~ -x)`",
+        "`(0 ≤ x ∧ x ~ d) ∨ (0 ≤ -x ∧ -x ~ d)`",
+        "`(0 ≤ x ∨ x ≤ 0) ∧ d ~ x`",
+        "`(0 ≤ d ∧ x ~ d) ∨ (d ≤ 0 ∧ x ~ -d)`"
+      ],
+      "answer": 1,
+      "why": "`ratAbsRel` 先看 `x` 与 0 的位置，再看 `d` 与 `x` 或 `-x` 是否相等。`d` 是见证，不是序的比较对象。把 `0 ≤ x` 写成 `0 ≤ -x` 会调换分支。",
+      "source": "courses/analysis/lib/Cauchy.sokonanoda:24",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.total"
+      ]
+    },
+    {
+      "id": "II.5.abstotal-2",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "Or.inl",
+        "construction"
+      ],
+      "prompt": "已知 `h : ratLeRep ratZeroRep x`，哪个证明项能直接构造 `ratAbsRel x x`？",
+      "options": [
+        "`Or.inr (And.intro h (ratRel_refl x))`",
+        "`And.intro (Or.inl h) (ratRel_refl x)`",
+        "`Or.inl (And.intro (ratRel_refl x) h)`",
+        "`Or.inl (And.intro h (ratRel_refl x))`"
+      ],
+      "answer": 4,
+      "why": "第一支的两个分量依次是 `0 ≤ x` 与 `x ~ x`，所以先 `Or.inl`，再按这个顺序 `And.intro`。把 `h` 放到第二分量类型不匹配。`Or.inr` 要求 `x ≤ 0`，与 h 方向相反。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.total"
+      ]
+    },
+    {
+      "id": "II.5.abstotal-3",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "Or.inr",
+        "construction"
+      ],
+      "prompt": "已知 `h : x ≤ 0`，要构造 `ratAbsRel x (-x)`，应选哪一支？",
+      "options": [
+        "`Or.inl`，因为 `-x` 一定非负。",
+        "`Or.inr`，第一分量是 `h`，第二分量是 `ratRel_refl (-x)`。",
+        "`Or.inr`，第一分量是 `h`，第二分量是 `ratRel_symm (ratRel_refl x)`。",
+        "`Or.inl`，第一分量由 `ratLeRep_neg_gen` 给出，第二分量是 `ratRel_refl x`。"
+      ],
+      "answer": 2,
+      "why": "第二支要求 `x ≤ 0` 与 `-x ~ -x`，正好由 h 与自反给出。第一支要求 `0 ≤ x`，与 h 方向相反。在 `x` 上取自反只能得到 `x ~ x`，得不到 `-x ~ -x`。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:61",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.total",
+        "kp.ii5.le.total"
+      ]
+    },
+    {
+      "id": "II.5.abstotal-4",
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "witness",
+        "order"
+      ],
+      "prompt": "`ratAbsRel_total` 的第二支为什么要取 `d = -x`？",
+      "options": [
+        "因为 `x ≤ 0` 能翻出 `0 ≤ -x`，取 `-x` 正好满足第一分量。",
+        "因为取 `x` 会让 `ratRel x (-x)` 成立，与反对称性冲突。",
+        "因为第二支要证 `d ~ -x`，取 `d = -x` 时这个分量化为自反。",
+        "因为 `-x` 是唯一满足 `0 ≤ d` 的见证，取 `x` 会得到负值。"
+      ],
+      "answer": 3,
+      "why": "第二支的前提是 `x ≤ 0`，并且要求见证 `d` 满足 `d ~ -x`。取 `d = -x` 让第二分量直接成为自反。`0 ≤ -x` 是另一条结论，不是选见证的理由；取 `x` 也不与反对称性冲突。",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:61",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.total"
+      ]
+    },
+    {
+      "id": "II.5.antisymm-1",
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "level": 1,
+      "tags": [
+        "leNat",
+        "strict-order",
+        "boundary"
+      ],
+      "prompt": "`leNat_succ_not_self n` 这条引理说的是什么？",
+      "options": [
+        "`LeNat n (Nat.succ n) → False`",
+        "`Nat.succ n = n → False`",
+        "`LeNat (Nat.succ n) n → False`",
+        "`LeNat n n → False`"
+      ],
+      "answer": 3,
+      "why": "`leNat_succ_not_self` 排除 `n + 1 ≤ n`：没有自然数严格大于自己。反方向的 `n ≤ n + 1` 是成立的，`le_succ` 一步就能给出。`n ~ n` 也成立，不是这条引理否定的。",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.antisymm"
+      ]
+    },
+    {
+      "id": "II.5.antisymm-2",
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "level": 2,
+      "tags": [
+        "leNat",
+        "antisymmetry",
+        "case-split"
+      ],
+      "prompt": "证 `leNat_antisymm a b` 时，`leNat_eq_or_succ` 把 `a ≤ b` 分成哪两支？",
+      "options": [
+        "`a = b` 或 `a + 1 ≤ b`",
+        "`a = b` 或 `b + 1 ≤ a`",
+        "`a = 0` 或 `a ≤ b`",
+        "`a < b` 或 `a = b`"
+      ],
+      "answer": 1,
+      "why": "`leNat_eq_or_succ` 把 `LeNat a b` 拆成相等或后继一步。第二支与 `b ≤ a` 串成 `a+1 ≤ a`，再交给 `leNat_succ_not_self` 得到矛盾。把方向写成 `b+1 ≤ a` 接不上这条链。",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:53",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.antisymm"
+      ]
+    },
+    {
+      "id": "II.5.antisymm-3",
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "antisymmetry",
+        "definition"
+      ],
+      "prompt": "证 `ratLeRep_antisymm` 时，为什么把两个弱序交给 `leRep_antisymm`，而不是展开 `leNum`？",
+      "options": [
+        "因为 `leNum` 是归纳类型，展开后必须再做一次 `match`。",
+        "因为 `leNum` 展开后两边不相等，要先证交换律。",
+        "因为 `leRep_antisymm` 需要 `ratRel` 前提，只有展开 `leNum` 才能得到。",
+        "`ratLeRep` 头部展开就是 `leRep`，继续展开 `leNum` 会卡在 `Prod.fst` 上。"
+      ],
+      "answer": 4,
+      "why": "`ratLeRep x y` 头部展开就是 `leRep (leNum x y) (leNum y x)`，两个方向正好凑成 `leRep_antisymm`。再展开 `leNum` 会让 `Prod.fst` 卡在定义上，所以证明停在头部。`leRep_antisymm` 的前提就是两条弱序。",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.antisymm"
+      ]
+    },
+    {
+      "id": "II.5.antisymm-4",
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "level": 3,
+      "tags": [
+        "ratLeRep",
+        "antisymmetry",
+        "zero"
+      ],
+      "prompt": "已知 `0 ≤ x` 与 `x ≤ 0`，要得到 `x ~ 0`，该用哪条引理？",
+      "options": [
+        "`leNat_succ_not_self`，它直接排除两个方向同时成立。",
+        "`ratLeRep_antisymm`，把两个方向的弱序夹成代表元相等。",
+        "`ratLeRep_total`，再取一次全性并选相等那支。",
+        "`ratRel_refl`，因为 `x` 与 `0` 是同一个代表元。"
+      ],
+      "answer": 2,
+      "why": "反对称性正是从 `x ≤ 0` 与 `0 ≤ x` 推出 `x ~ 0`。`leNat_succ_not_self` 只排除 `n+1 ≤ n`，不处理相等。全性只保证至少一个方向，不会给出相等；`x` 与 `0` 也不是同一个代表元。",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.le.antisymm"
+      ]
+    },
+    {
+      "id": "II.5.absunique-1",
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "level": 1,
+      "tags": [
+        "ratAbsRel",
+        "uniqueness",
+        "equality"
+      ],
+      "prompt": "绝对值唯一性的结论是什么？",
+      "options": [
+        "`ratAbsRel x d → ratAbsRel y d → ratRel x y`",
+        "`ratAbsRel x d → ratAbsRel x d' → ratRel d d'`",
+        "`ratAbsRel x d → ratAbsRel x d → ratRel d x`",
+        "`ratAbsRel x d → ∃ d', ratRel d d'`"
+      ],
+      "answer": 2,
+      "why": "唯一性说的是同一个 `x` 的任意两个见证相等。它不断言 `x` 与见证相等，也不只断言存在另一个见证。把两个前提的 `x` 换成 `x` 与 `y` 是另一条命题。",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.unique"
+      ]
+    },
+    {
+      "id": "II.5.absunique-2",
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "uniqueness",
+        "case-split"
+      ],
+      "prompt": "证 `ratAbsRel_unique` 时，为什么要对两个 `ratAbsRel` 各做一次 `Or.elim`？",
+      "options": [
+        "因为 `Or.elim` 会自动把两个析取化成合取，省掉一次 `And.intro`。",
+        "因为 `ratRel` 只有在两个分支都相同时才传递。",
+        "因为 `ratAbsRel` 是归纳类型，必须用 `Or.elim` 才能做 `match`。",
+        "两个析取配对后有四种情况，同号与异号分开处理。"
+      ],
+      "answer": 4,
+      "why": "`ratAbsRel` 是两支的析取，两个见证配对后共有四种情况。同号两支只需传递，异号两支要先由反对称性得到 `0 ~ x`。`Or.elim` 不会把析取变成合取，也不是 `ratAbsRel` 的递归器。",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.unique"
+      ]
+    },
+    {
+      "id": "II.5.absunique-3",
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "antisymmetry",
+        "sign"
+      ],
+      "prompt": "异号两支里已知 `0 ≤ x` 与 `x ≤ 0`，先得到哪条相等？",
+      "options": [
+        "`ratRel ratZeroRep x`",
+        "`ratRel x (ratNegRep x)`",
+        "`ratRel ratZeroRep d`",
+        "`ratRel d (ratNegRep d)`"
+      ],
+      "answer": 1,
+      "why": "两个方向的弱序用 `ratLeRep_antisymm` 夹出 `0 ~ x`。有了它再用 `ratNegRep_wd` 得到 `0 ~ -x`，才能接上异号的两个见证。直接写 `x ~ -x` 或 `0 ~ d` 都跳过了这一步。",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:36",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.unique",
+        "kp.ii5.le.antisymm"
+      ]
+    },
+    {
+      "id": "II.5.absunique-4",
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "decidability",
+        "function"
+      ],
+      "prompt": "为什么本课只能证明绝对值的见证相等，不能直接写成函数？",
+      "options": [
+        "因为函数必须是 `Nat → Nat`，而有理数是商类型。",
+        "因为见证不唯一，所以函数不存在。",
+        "选 `x` 还是 `-x` 要先判定 `0 ≤ x` 与 `x ≤ 0`，本课没有可判定的序。",
+        "因为定义函数需要 `funext`，而本课没有 `funext`。"
+      ],
+      "answer": 3,
+      "why": "定义绝对值函数要先按符号分支，而有理数的序在本课没有可判定的判定过程。唯一性只保证见证在 `ratRel` 意义下一致，不提供选择函数。`funext` 管的是函数外延，不是分支选择。",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.unique"
+      ]
+    },
+    {
+      "id": "II.5.orderadd-1",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 1,
+      "tags": [
+        "order",
+        "addition",
+        "monotonicity"
+      ],
+      "prompt": "`ratLeRep_add` 的结论是什么？",
+      "options": [
+        "`ratLeRep a b → ratLeRep (a+c) (b+c)`",
+        "`ratLeRep a c → ratLeRep b d → ratLeRep (a+b) (c+d)`",
+        "`ratLeRep a b → ratLeRep c d → ratLeRep (a+d) (b+c)`",
+        "`ratLeRep a b → ratLeRep c d → ratLeRep (a+c) (b+d)`"
+      ],
+      "answer": 4,
+      "why": "`ratLeRep_add` 把两个弱序逐项相加：第一项配第一项，第二项配第二项。只加右边一条的是 `ratLeRep_add_right`，不是这条定理。把 `d` 与 `c` 交叉相加也不在结论里。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.orderadd-2",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "order",
+        "addition",
+        "monotonicity"
+      ],
+      "prompt": "证 `ratLeRep_add` 时，为什么先把 `h2 : c ≤ d` 右加到 `b` 上？",
+      "options": [
+        "因为 `ratLeRep_add_right` 只能加在左边，不能加在右边。",
+        "目标要 `a+c ≤ b+d`，先造出中间项 `b+c`，才能把两段弱序串起来。",
+        "因为 `c ≤ d` 不能直接相加，必须先证明 `c = d`。",
+        "因为交换律可以把 `a+c` 变成 `c+a`，再对 `a` 用 `h2`。"
+      ],
+      "answer": 2,
+      "why": "两段链是 `a+c ≤ b+c` 与 `b+c ≤ b+d`，中间项必须是同一个 `b+c`。把 `h2` 右加到 `b` 上正是为了造出这个中间项。`ratLeRep_add_right` 加在右边，把 `c ≤ d` 变成相等也没有根据。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.orderadd-3",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "order",
+        "addition",
+        "transitivity"
+      ],
+      "prompt": "已知 `h1 : a ≤ b` 与 `h2 : c ≤ d`，证明 `a+c ≤ b+d` 所必需的中间项是哪一个？",
+      "options": [
+        "`a + d`",
+        "`c + d`",
+        "`b + c`",
+        "`a + b`"
+      ],
+      "answer": 3,
+      "why": "从 `a+c` 到 `b+c` 用 `h1`，从 `b+c` 到 `b+d` 用 `h2`。中间项必须是 `b+c`，两条链才接得上。用 `a+d` 或 `c+d` 都跨过了这两个前提的一端。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.orderadd-4",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 3,
+      "tags": [
+        "order",
+        "addition",
+        "rewrite"
+      ],
+      "prompt": "逐项相加的证明里，哪一步需要 `ratLeRep_of_ratRel`？",
+      "options": [
+        "把 `h2` 右加得到的 `c+b ≤ d+b` 与交换律给出的 `b+c ~ c+b` 对齐时。",
+        "把 `h1` 直接右加到 `c` 上时。",
+        "把 `b+c` 与 `b+d` 交给 `ratLeRep_trans` 时。",
+        "把结论写成 `ratLeRep (a+c) (b+d)` 时。"
+      ],
+      "answer": 1,
+      "why": "`ratLeRep_add_right` 给出的是 `c+b ≤ d+b`，交换律只给出 `c+b ~ b+c`。要把这条相等读回弱序，才得到 `b+c ≤ b+d`。其余三步都是 `ratLeRep` 的直接应用，不需要相等转序。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:37",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.absbounds-1",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 1,
+      "tags": [
+        "ratAbsRel",
+        "bound",
+        "order"
+      ],
+      "prompt": "`ratAbsRel_le x d` 的结论是什么？",
+      "options": [
+        "`ratAbsRel x d → ratLeRep x d`",
+        "`ratAbsRel x d → ratLeRep d x`",
+        "`ratAbsRel x d → ratLeRep (ratNegRep x) d`",
+        "`ratAbsRel x d → ratLeRep ratZeroRep x`"
+      ],
+      "answer": 1,
+      "why": "`ratAbsRel_le` 说的是 `x` 被它的绝对值见证压住：`x ≤ d`。`-x ≤ d` 是另一条 `ratAbsRel_neg_le`。把方向写成 `d ≤ x` 与定义相反。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:52",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.bounds"
+      ]
+    },
+    {
+      "id": "II.5.absbounds-2",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "neg",
+        "order"
+      ],
+      "prompt": "证 `ratAbsRel_le` 的非正支（`x ≤ 0` 且 `d ~ -x`）时，先要得到哪条弱序？",
+      "options": [
+        "`-x ≤ 0`，由 `ratLeRep_neg_gen 0 x` 从 `x ≤ 0` 翻转得到。",
+        "`x ≤ -x`，由 `ratLeRep_total x (-x)` 选出。",
+        "`0 ≤ -x`，由 `ratLeRep_neg_gen x 0` 从 `x ≤ 0` 翻转得到。",
+        "`d ≤ 0`，由 `ratLeRep_antisymm` 夹出。"
+      ],
+      "answer": 3,
+      "why": "`ratLeRep_neg_gen` 把 `x ≤ 0` 翻成 `-0 ≤ -x`，而 `-0` 定义性归约成 `0`。于是 `x ≤ 0 ≤ -x`，再把 `-x` 换成 `d`。两个参数写反会得到 `-x ≤ 0`，接不上这条链。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.bounds"
+      ]
+    },
+    {
+      "id": "II.5.absbounds-3",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "neg",
+        "order"
+      ],
+      "prompt": "`ratAbsRel_neg_le` 的非负支（`0 ≤ x` 且 `d ~ x`）里，`-x ≤ 0` 从哪来？",
+      "options": [
+        "由 `ratLeRep_total (-x) 0` 的右支直接取出。",
+        "对 `0 ≤ x` 用 `ratLeRep_neg_gen 0 x`，得到 `-x ≤ -0`，`-0` 即 `0`。",
+        "对 `0 ≤ x` 用 `ratLeRep_neg_gen x 0`，得到 `-0 ≤ -x`。",
+        "由 `ratRel_symm` 把 `x ~ d` 反向得到。"
+      ],
+      "answer": 2,
+      "why": "取负反转序：`0 ≤ x` 变成 `-x ≤ -0`，而 `-0` 就是 0。这条弱序再串上 `0 ≤ x` 与 `x ~ d`，得到 `-x ≤ d`。把两个参数写反会得到 `0 ≤ -x`，方向不对。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:62",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.bounds"
+      ]
+    },
+    {
+      "id": "II.5.absbounds-4",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "equality",
+        "rewrite"
+      ],
+      "prompt": "已知 `d ~ -x`，要把它读成 `-x ≤ d`，还缺哪一步？",
+      "options": [
+        "用 `And.left` 从相等里取出弱序，因为相等是两个方向的合取。",
+        "用 `ratLeRep_antisymm` 把相等换成两个方向的弱序，再取需要的方向。",
+        "用 `ratLeRep_total (-x) d` 选一个方向，再把它改写成相等。",
+        "先 `ratRel_symm` 得到 `-x ~ d`，再用 `ratLeRep_of_ratRel` 读成弱序。"
+      ],
+      "answer": 4,
+      "why": "`ratRel` 与 `ratLeRep` 是两层：前者是代表元相等，后者是序。要把相等转成所需方向的弱序，先摆正方向再交给 `ratLeRep_of_ratRel`。`And.left` 不适用于相等，反对称性也不做相等转序。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:52",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.abs.bounds"
+      ]
+    },
+    {
+      "id": "II.5.triangle-1",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 1,
+      "tags": [
+        "triangle-inequality",
+        "ratAbsRel",
+        "order"
+      ],
+      "prompt": "`ratLeRep_abs_add` 的结论是什么？",
+      "options": [
+        "`ratAbsRel x dx → ratAbsRel y dy → ratLeRep (x+y) (dx+dy)`",
+        "`ratAbsRel (x+y) d → ratLeRep d (x+y)`",
+        "`ratAbsRel x dx → ratAbsRel y dy → ratAbsRel (x+y) d → ratLeRep d (dx+dy)`",
+        "`ratAbsRel x dx → ratAbsRel y dy → ratAbsRel (x+y) d → ratRel d (dx+dy)`"
+      ],
+      "answer": 3,
+      "why": "`ratLeRep_abs_add` 是条件式的三角不等式：给定 `x`、`y`、`x+y` 的见证，结论是 `d ≤ dx+dy`。结论不是相等，也不能省掉 `x+y` 的见证。只写两个前提的版本少了一层。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.triangle"
+      ]
+    },
+    {
+      "id": "II.5.triangle-2",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "triangle-inequality",
+        "neg",
+        "rewrite"
+      ],
+      "prompt": "三角不等式的负支里，`ratNegRep_add` 提供哪一步？",
+      "options": [
+        "把 `-(x+y)` 换成 `(-x)+(-y)`，让两个已知的负项界能用上。",
+        "把 `x+y` 换成 `y+x`，让两项对齐。",
+        "把 `dx+dy` 换成 `d`，直接得到想要的界。",
+        "把 `-x` 换成 `x`，消掉负号。"
+      ],
+      "answer": 1,
+      "why": "负支给出 `d ~ -(x+y)`，而两个已知界是 `-x ≤ dx` 与 `-y ≤ dy`。`ratNegRep_add` 把 `-(x+y)` 改写成 `(-x)+(-y)`，才能逐项相加。它不交换 `x` 与 `y`，也不改 `d` 或消掉负号。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.triangle"
+      ]
+    },
+    {
+      "id": "II.5.triangle-3",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 2,
+      "tags": [
+        "triangle-inequality",
+        "witness",
+        "relation"
+      ],
+      "prompt": "为什么不能把两个见证 `dx`、`dy` 直接相加当成 `|x+y|` 的见证？",
+      "options": [
+        "因为 `dx+dy` 不是 `ratRep`，它只是两个见证的符号，不能参与代表元加法。",
+        "因为两个见证必须同号，否则 `dx+dy` 与 `x+y` 的绝对值没有关系。",
+        "因为 `ratAbsRel` 的见证唯一，两个见证必须相等，`dx+dy` 只能等于 `d`。",
+        "`ratAbsRel` 是关系不是函数，`dx+dy` 一般不满足 `ratAbsRel (x+y) (dx+dy)`。"
+      ],
+      "answer": 4,
+      "why": "绝对值的见证只在 `ratRel` 意义下唯一，`dx+dy` 与 `|x+y|` 的见证一般不等。结论只能是 `d ≤ dx+dy`，不是等式。`dx+dy` 当然是 `ratRep`，两个见证也不需要同号。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:10",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.triangle"
+      ]
+    },
+    {
+      "id": "II.5.triangle-4",
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "level": 3,
+      "tags": [
+        "triangle-inequality",
+        "neg",
+        "bound"
+      ],
+      "prompt": "负支的证明为什么要先用 `ratAbsRel_neg_le` 得到 `-x ≤ dx`？",
+      "options": [
+        "因为负支里 `x` 必须等于 `-x`，否则 `ratAbsRel` 不成立。",
+        "负支的链条是 `d ~ (-x)+(-y) ≤ dx+dy`，前一半正是两条负项的界。",
+        "为了把 `dy` 加到左边，得到 `dx ≤ dy`。",
+        "为了用 `ratLeRep_antisymm` 把 `x` 与 `-x` 夹成 0。"
+      ],
+      "answer": 2,
+      "why": "负支先把 `d` 落到 `-(x+y)`，再用 `ratNegRep_add` 变成 `(-x)+(-y)`。两条负项界 `-x ≤ dx` 与 `-y ≤ dy` 相加，正好给上界。它不需要把 `x` 与 `-x` 夹成 0，也不需要比较 `dx` 与 `dy`。",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.triangle",
+        "kp.ii5.abs.bounds",
+        "kp.ii5.order.add"
+      ]
+    },
+    {
+      "id": "II.5.ltclose-1",
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "level": 1,
+      "tags": [
+        "strict-order",
+        "transitivity",
+        "close"
+      ],
+      "prompt": "`ratLtRep_trans` 的结论是什么？",
+      "options": [
+        "`ratLeRep a b → ratLeRep b c → ratLtRep a c`",
+        "`ratLtRep a b → ratLtRep b c → ratLtRep a c`",
+        "`ratLtRep a b → ratLeRep b c → ratLeRep a c`",
+        "`ratLtRep a a → False`"
+      ],
+      "answer": 2,
+      "why": "严格序的传递性是三条都用严格序：`a < b` 与 `b < c` 得 `a < c`。把某一条换成弱序是另外两条混合引理，不是这条。`ratLtRep a a → False` 是非自反，不是传递。",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.close"
+      ]
+    },
+    {
+      "id": "II.5.ltclose-2",
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "antisymmetry",
+        "transitivity"
+      ],
+      "prompt": "证 `ratLtRep_trans` 的不相等部分时，为什么要用 `ratLeRep_antisymm b c`？",
+      "options": [
+        "为了把 `a ≤ b` 与 `b ≤ c` 直接串成 `a ≤ c`，这一步不需要任何额外假设。",
+        "为了把 `a ~ c` 改写成 `a = c`，再用 `Eq.subst` 把结论换掉。",
+        "为了让 `ratLtRep` 的第一分量变成 `ratRel`，才好直接取第二分量。",
+        "从 `a ~ c` 推出 `c ≤ b`，与 `b ≤ c` 夹成 `b ~ c`，撞上 `b < c` 的第二分量。"
+      ],
+      "answer": 4,
+      "why": "严格序的第二分量是 `¬ b ~ c`；要造这个矛盾，先由 `a ~ c` 得 `c ≤ a`，再串 `a ≤ b ≤ c` 得 `c ≤ b`。与 `b ≤ c` 用反对称性夹出 `b ~ c`。弱序部分的传递不需要反对称性。",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.close"
+      ]
+    },
+    {
+      "id": "II.5.ltclose-3",
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "level": 2,
+      "tags": [
+        "close",
+        "epsilon",
+        "monotonicity"
+      ],
+      "prompt": "`close_mono_eps` 的证明里，假设 `d ~ ε'` 之后要推出什么矛盾？",
+      "options": [
+        "由 `ε' ≤ d` 与 `d ≤ ε ≤ ε'` 夹出 `ε ~ ε'`，得 `d ~ ε`，撞上 `d < ε`。",
+        "由 `d ~ ε'` 直接得到 `ε' < d`，与 `d < ε'` 矛盾。",
+        "由 `d ~ ε'` 得到 `ε' = ε`，再用 `Eq.subst` 改写目标。",
+        "由 `d ~ ε'` 与 `d ≤ ε` 得到 `ε' ≤ ε`，再用反对称性得到 `ε' ~ d`。"
+      ],
+      "answer": 1,
+      "why": "假设 `d ~ ε'` 会给出反方向的 `ε' ≤ d`。加上 `d ≤ ε` 与 `ε ≤ ε'`，反对称性把 `ε` 与 `ε'` 夹成相等，于是 `d ~ ε`，与 `d < ε` 的第二分量矛盾。只得到 `ε' ≤ ε` 还不够，必须夹出相等。",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.close"
+      ]
+    },
+    {
+      "id": "II.5.ltclose-4",
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "level": 3,
+      "tags": [
+        "close",
+        "epsilon",
+        "monotonicity"
+      ],
+      "prompt": "`close_mono_eps` 把 `close x y ε` 放大到 `close x y ε'`，为什么只用 `ε ≤ ε'` 就够？",
+      "options": [
+        "因为 `close` 的定义里 `ε` 会被替换成 `ε'`，两个存在量词可以交换。",
+        "因为 `ratLtRep ε ε'` 已经由 `ratLeRep` 给出，不需要再证。",
+        "同一个证人 `d` 仍满足 `d < ε'`，弱序 `d ≤ ε ≤ ε'` 传递即可。",
+        "因为放大后证人 `d` 必须重新选，新的 `d` 正好是 `ε'`。"
+      ],
+      "answer": 3,
+      "why": "放大的证明保留原来的证人 `d`：`d ≤ ε ≤ ε'` 给出 `d ≤ ε'`，第二分量仍由 `d < ε` 提供。它不需要交换存在量词，也不需要把 `ε ≤ ε'` 升级成严格序。把证人换成 `ε'` 反而要重新证 `ratLtRep ε' ε'`。",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii5.lt.close",
+        "kp.ii5.order.add"
       ]
     }
   ]

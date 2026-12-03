@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-03",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,165 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii5.le.total",
+      "chapter": "II.5",
+      "title": "有理数序的全性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 `x y : ratRep`，能从 `ratLeRep x y` 与 `ratLeRep y x` 中取出至少一支，并用它给绝对值选见证。",
+      "note": "`leNat_total` 对第二个参数归纳；`ratLeRep_total` 把结论直接用到交叉相乘的 `LeNat` 上。"
+    },
+    {
+      "id": "kp.ii5.abs.total",
+      "chapter": "II.5",
+      "title": "有理数绝对值的存在",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.total",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "要证 `∃ d, ratAbsRel x d`，用全性把 `0 ≤ x` 与 `x ≤ 0` 分开，再分别取 `d = x` 与 `d = -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.le.antisymm",
+      "chapter": "II.5",
+      "title": "有理数序的反对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.order",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep x y` 与 `ratLeRep y x` 得到 `ratRel x y`，证明底层先走 `leNat_antisymm` 再交叉相乘。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.unique",
+      "chapter": "II.5",
+      "title": "绝对值见证的唯一性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.total",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "同一 `x` 的两个绝对值见证相等；异号两支先用反对称性把 `0 ≤ x` 与 `x ≤ 0` 夹成 `x ~ 0`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.order.add",
+      "chapter": "II.5",
+      "title": "序与加法的单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.addrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `a ≤ b` 与 `c ≤ d` 逐项加成 `a+c ≤ b+d`；右加用 `ratLeRep_add_right`，左加先交换。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.bounds",
+      "chapter": "II.5",
+      "title": "绝对值见证的双侧界",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.abs.unique",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratAbsRel x d` 同时读出 `x ≤ d` 与 `-x ≤ d`；负支借 `ratLeRep_neg_gen` 把 `x ≤ 0` 翻成 `0 ≤ -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.triangle",
+      "chapter": "II.5",
+      "title": "有理数的三角不等式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.bounds",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证 `|x+y| ≤ |x|+|y|`：对 `x+y` 的见证分非负与非正两支，再用 `x`、`y` 的双侧界和序的加法。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.close",
+      "chapter": "II.5",
+      "title": "严格序与 close 的 ε 单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.antisymm",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "串起 `a < b < c`，并把 `close x y ε` 沿 `ε ≤ ε'` 放大；两处都用反对称性排除中间相等。",
+      "note": ""
     }
   ]
 }

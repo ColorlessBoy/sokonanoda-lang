@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-03",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,128 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "goal": "学完这一单元，你能够处理：用 `leNat_total` 给任意两个自然数定向；用 `ratLeRep_total` 给任意两个有理数定向；用 `ratAbsRel_total` 给绝对值找见证；用 `ratAbsRel_nonneg` 说明见证非负。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.le.total",
+          "title": "有理数序的全性",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii5.abs.total",
+          "title": "有理数绝对值的存在",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "全性说的是两个方向至少有一个成立。`LeNat` 的构造子按第二个参数递归，所以 `leNat_total` 对第二个参数归纳。把这条结论用到交叉相乘的两个 `LeNat` 上，就得到有理数的全性。绝对值关系分正负两支，全性正好告诉我们该走哪一支。",
+      "cards": [
+        "ii5-order-total"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.5/unit45-order-total.sokonanoda:41",
+        "courses/analysis/units/II.5/unit45-order-total.sokonanoda:61"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "goal": "学完这一单元，你能够处理：用 `leNat_succ_not_self` 排除 `n+1 ≤ n`；用 `leNat_eq_or_succ` 把 `a ≤ b` 拆成相等或后继；用 `ratLeRep_antisymm` 把两个方向的弱序夹成相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.le.antisymm",
+          "title": "有理数序的反对称性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "反对称性把 `x ≤ y` 与 `y ≤ x` 合成 `x ~ y`。自然数版本先排除严格大于自己，再把 `a ≤ b` 拆成相等或 `a+1 ≤ b`。有理数版本只展开到 `leRep`，把两个方向交给 `leRep_antisymm`。继续展开 `leNum` 会让 `Prod.fst` 卡住，所以证明停在头部。",
+      "cards": [
+        "ii5-order-antisymm"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:43",
+        "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "goal": "学完这一单元，你能够处理：用 `ratAbsRel_left_right` 连接异号两支的见证；用 `ratAbsRel_unique` 证明任意两个见证相等；说明为什么绝对值在本课写成关系而不是函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.abs.unique",
+          "title": "绝对值见证的唯一性",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "同一个数的两个见证可能落在不同分支。同号两支只需传递，异号两支要靠反对称性把 `0 ≤ x` 与 `x ≤ 0` 夹成 `0 ~ x`。有了 `0 ~ x`，再用 `ratNegRep_wd` 得到 `0 ~ -x`，两个见证就接上了。唯一性只保证见证在相等意义下一致，它不给出选择函数。",
+      "cards": [
+        "ii5-abs-unique"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:36",
+        "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "goal": "学完这一单元，你能够处理：把两个弱序逐项相加；从绝对值见证读出 `x ≤ d` 与 `-x ≤ d`；证明三角不等式 `d ≤ dx+dy`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.order.add",
+          "title": "序与加法的单调性",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.abs.bounds",
+          "title": "绝对值见证的双侧界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.triangle",
+          "title": "有理数的三角不等式",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "三角不等式把 `x+y` 的见证压到 `dx+dy` 以下。证明先备好四个界：`x ≤ dx`、`-x ≤ dx`、`y ≤ dy`、`-y ≤ dy`。对 `x+y` 的见证分两支：非负支直接相加，非正支先用 `ratNegRep_add` 换成 `(-x)+(-y)`。两边都化成两项之和，再用序的加法收口。",
+      "cards": [
+        "ii5-triangle"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:40",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:52",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:73",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "goal": "学完这一单元，你能够处理：用 `ratLtRep_le` 取出严格序的弱序分量；用 `ratLtRep_trans` 把 `a < b < c` 串起来；用 `close_mono_eps` 把 `close x y ε` 沿 `ε ≤ ε'` 放大。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.close",
+          "title": "严格序与 close 的 ε 单调性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "严格序是弱序与不相等的合取。传递性的弱序部分直接串；不相等部分靠反对称性把中间项夹成相等，再撞上第二个分量。`close` 对误差的单调性用同一个证人：`d ≤ ε ≤ ε'` 给出新的上界，`d < ε` 仍提供严格性。两条证明都不需要新的算术。",
+      "cards": [
+        "ii5-lt-close"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47",
+        "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+      ]
     }
   ]
 }

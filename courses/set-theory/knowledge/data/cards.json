@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 16,
-  "updated": "2026-11-30",
+  "version": 17,
+  "updated": "2026-12-03",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2226,6 +2226,227 @@
       "prereq": [
         "int-rep-formulas"
       ]
+    },
+    {
+      "id": "ii5-order-total",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "序的全性与绝对值的存在",
+      "oneLiner": "有理数的序是全序：任意两个数至少有一个方向成立。绝对值关系靠这条全性选出正负分支。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem leNat_total (m n : Nat) : LeNat m n ∨ LeNat n m\n\ntheorem ratLeRep_total (x y : ratRep) : ratLeRep x y ∨ ratLeRep y x\n\ntheorem ratAbsRel_total (x : ratRep) : ∃ (d : ratRep), ratAbsRel x d"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "全性是一条析取：`ratLeRep x y` 与 `ratLeRep y x` 至少一个成立。`ratAbsRel` 的第一支要求 `0 ≤ x`，第二支要求 `x ≤ 0`，所以全性决定选哪个见证。"
+        },
+        {
+          "heading": "自然数这一层",
+          "kind": "list",
+          "items": [
+            "`leNat_total` 对第二个参数归纳，因为 `LeNat` 的构造子按第二个参数递归。",
+            "`n = 0` 时右支 `LeNat 0 m` 由 `leNat_zero_le` 给出。",
+            "后继情形分别用 `le_succ` 与 `leNat_eq_or_succ` 收口。"
+          ]
+        },
+        {
+          "heading": "有理数这一层",
+          "kind": "list",
+          "items": [
+            "`ratLeRep x y` 头部展开是两个 `LeNat` 的交叉相乘比较。",
+            "`ratLeRep_total` 把 `leNat_total` 直接用在两个具体的 `Nat` 表达式上。",
+            "`ratAbsRel_total` 用 `ratLeRep_total ratZeroRep x` 分支，再取 `d = x` 或 `d = -x`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratRel` 当成弱序，会误以为全性给的是代表元相等。",
+            "把 `ratAbsRel x d` 的第二分量写成 `x ~ d`，会漏掉负支的 `-x`。",
+            "对 `x` 与 `x` 取全性只能得到自反，区分不了正负。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:41 / :51 / :58 / :61",
+      "tags": [
+        "total-order",
+        "ratLeRep",
+        "ratAbsRel",
+        "absolute-value",
+        "order"
+      ],
+      "kps": [
+        "kp.ii5.le.total",
+        "kp.ii5.abs.total"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-order-antisymm",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "序的反对称性与绝对值的唯一性",
+      "oneLiner": "反对称性把两个方向的弱序变成代表元相等。绝对值的两个见证靠它夹成同一个数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem leNat_succ_not_self (n : Nat) (h : LeNat (Nat.succ n) n) : False\n\ntheorem leNat_antisymm (a b : Nat) (h1 : LeNat a b) (h2 : LeNat b a) : a = b\n\ntheorem ratLeRep_antisymm (x y : ratRep)\n    (h1 : ratLeRep x y) (h2 : ratLeRep y x) : ratRel x y\n\ntheorem ratAbsRel_unique (x d d' : ratRep)\n    (h1 : ratAbsRel x d) (h2 : ratAbsRel x d') : ratRel d d'"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "反对称性说的是：两个方向的弱序同时成立时，两个数在 `ratRel` 意义下相等。绝对值唯一性是它的直接用法：同一个数的两个见证都被夹在 `x` 与 `-x` 之间。"
+        },
+        {
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "先证 `leNat_succ_not_self`：把 `n+1 ≤ n` 化成 `n = n + (k+1)`，再对 `n` 归纳。",
+            "`leNat_antisymm` 用 `leNat_eq_or_succ` 把 `a ≤ b` 拆成相等或 `a+1 ≤ b`。",
+            "第二支与 `b ≤ a` 串成 `a+1 ≤ a`，交给 `leNat_succ_not_self`。",
+            "`ratLeRep_antisymm` 只展开到 `leRep`，再调用 `leRep_antisymm`。"
+          ]
+        },
+        {
+          "heading": "唯一性怎么用",
+          "kind": "list",
+          "items": [
+            "两个 `ratAbsRel` 各做一次 `Or.elim`，共有四种分支组合。",
+            "同号两支用 `ratRel_trans_gen` 与 `ratRel_symm` 传递。",
+            "异号两支先由反对称性得到 `0 ~ x`，再用 `ratNegRep_wd` 搬到 `-x`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把反对称性写成 `x = y`，会忘记有理数相等是 `ratRel` 而不是字面相等。",
+            "继续展开 `leNum` 会让 `Prod.fst` 卡住，证明应停在 `leRep`。",
+            "把 `ratLtRep` 的不相等分量当成弱序，会接不上 `b ≤ c`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:43 / :53 / :63",
+      "tags": [
+        "antisymmetry",
+        "ratLeRep",
+        "ratAbsRel",
+        "uniqueness",
+        "order"
+      ],
+      "kps": [
+        "kp.ii5.le.antisymm",
+        "kp.ii5.abs.unique"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-triangle",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "三角不等式 · |x+y| ≤ |x|+|y|",
+      "oneLiner": "三角不等式把 `x+y` 的绝对值见证压到 `dx+dy` 以下。它靠双侧界与序的加法。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratAbsRel_le (x d : ratRep) (h : ratAbsRel x d) : ratLeRep x d\n\ntheorem ratAbsRel_neg_le (x d : ratRep) (h : ratAbsRel x d) :\n    ratLeRep (ratNegRep x) d\n\ntheorem ratLeRep_add (a b c d : ratRep)\n    (h1 : ratLeRep a b) (h2 : ratLeRep c d) :\n    ratLeRep (ratAddRep a c) (ratAddRep b d)\n\ntheorem ratLeRep_abs_add (x y dx dy d : ratRep)\n    (hx : ratAbsRel x dx) (hy : ratAbsRel y dy)\n    (h : ratAbsRel (ratAddRep x y) d) :\n    ratLeRep d (ratAddRep dx dy)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ratLeRep_abs_add` 取 `x`、`y`、`x+y` 的三个绝对值见证，结论是 `x+y` 的见证不超过 `dx+dy`。它不是等式，因为 `dx+dy` 一般不是 `x+y` 的绝对值见证。"
+        },
+        {
+          "heading": "四个界",
+          "kind": "list",
+          "items": [
+            "`ratAbsRel_le` 给 `x ≤ dx` 与 `y ≤ dy`。",
+            "`ratAbsRel_neg_le` 给 `-x ≤ dx` 与 `-y ≤ dy`。",
+            "非负支直接用这四个界与 `ratLeRep_add` 相加。",
+            "非正支先用 `ratNegRep_add` 把 `-(x+y)` 换成 `(-x)+(-y)`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把见证相加当成 `x+y` 的绝对值见证：`ratAbsRel` 是关系，不是函数。",
+            "把 `ratLeRep_add` 的两个前提写反，会得到交叉相加的结论。",
+            "负支里忘记 `ratNegRep_add`，就接不上 `-x` 与 `-y` 的界。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:10 / :40 / :52 / :62 / :73 / :85",
+      "tags": [
+        "triangle-inequality",
+        "ratAbsRel",
+        "order",
+        "addition"
+      ],
+      "kps": [
+        "kp.ii5.order.add",
+        "kp.ii5.abs.bounds",
+        "kp.ii5.triangle"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ii5-lt-close",
+      "kicker": "卷 II · II.5 实数的序",
+      "title": "严格序与 close 的 ε 单调性",
+      "oneLiner": "严格序 `a < b` 是弱序加上不相等。`close` 沿更大的 `ε` 保持成立，证人不必换。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratLtRep (x y : ratRep) : Prop :=\n  ratLeRep x y ∧ ¬ ratRel x y\n\ndef close (x y : ratRep) (eps : ratRep) : Prop :=\n  ∃ (d : ratRep), ratAbsRel (ratSubRep x y) d ∧ ratLtRep d eps\n\ntheorem ratLtRep_trans (a b c : ratRep)\n    (h1 : ratLtRep a b) (h2 : ratLtRep b c) : ratLtRep a c\n\ntheorem close_mono_eps (x y eps eps' : ratRep)\n    (h : close x y eps) (hle : ratLeRep eps eps') :\n    close x y eps'"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "严格序是两个分量的合取：弱序成立，并且代表元不相等。`close x y ε` 要求存在一个绝对值见证 `d`，它严格小于 `ε`。"
+        },
+        {
+          "heading": "传递性",
+          "kind": "list",
+          "items": [
+            "弱序部分用 `ratLeRep_trans` 串起来。",
+            "不相等部分假设 `a ~ c`，要推出中间项 `b ~ c`。",
+            "由 `a ~ c` 得 `c ≤ a`，再串 `a ≤ b ≤ c` 得 `c ≤ b`。",
+            "与 `b ≤ c` 用 `ratLeRep_antisymm` 夹出 `b ~ c`，撞上 `b < c`。"
+          ]
+        },
+        {
+          "heading": "放大误差",
+          "kind": "list",
+          "items": [
+            "放大时保留原来的证人 `d`，因为 `d ≤ ε ≤ ε'` 已经给出新上界。",
+            "不相等部分假设 `d ~ ε'`，得到 `ε' ≤ d`。",
+            "与 `d ≤ ε`、`ε ≤ ε'` 一起夹出 `ε ~ ε'`，于是 `d ~ ε`，撞上 `d < ε`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ε ≤ ε'` 当成严格序，会多要求一条不相等。",
+            "放大后换一个证人，等于把已经证过的存在性丢掉。",
+            "把 `ratLtRep` 只读成弱序，会漏掉第二分量的矛盾。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47 / :58",
+      "tags": [
+        "strict-order",
+        "close",
+        "epsilon",
+        "monotonicity",
+        "transitivity"
+      ],
+      "kps": [
+        "kp.ii5.lt.close"
+      ],
+      "prereq": []
     }
   ]
 }

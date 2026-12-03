@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-03",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,54 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "ii5-total-order",
+      "term": "全性",
+      "kind": "concept",
+      "oneLiner": "任意两个数至少有一个方向满足弱序，即 `x ≤ y` 或 `y ≤ x`。",
+      "code": "-- theorem ratLeRep_total (x y : ratRep) : ratLeRep x y ∨ ratLeRep y x",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:51"
+    },
+    {
+      "id": "ii5-abs-witness",
+      "term": "绝对值见证",
+      "kind": "concept",
+      "oneLiner": "满足 `ratAbsRel x d` 的 `d`；同一个 `x` 的两个见证在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAbsRel_unique (x d d' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49"
+    },
+    {
+      "id": "ii5-antisymmetry",
+      "term": "序的反对称性",
+      "kind": "concept",
+      "oneLiner": "两个方向的弱序同时成立时，两个数在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratLeRep_antisymm (x y : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63"
+    },
+    {
+      "id": "ii5-triangle",
+      "term": "三角不等式",
+      "kind": "concept",
+      "oneLiner": "`x+y` 的绝对值见证不超过 `x` 与 `y` 的见证之和。",
+      "code": "-- theorem ratLeRep_abs_add (x y dx dy d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85"
+    },
+    {
+      "id": "ii5-strict-order",
+      "term": "严格序 ratLtRep",
+      "kind": "definition",
+      "oneLiner": "弱序成立且代表元不相等；写作 `x < y`。",
+      "code": "def ratLtRep (x y : ratRep) : Prop := ratLeRep x y ∧ ¬ ratRel x y",
+      "source": "courses/analysis/lib/Cauchy.sokonanoda:21"
+    },
+    {
+      "id": "ii5-close-mono",
+      "term": "close 的 ε 单调性",
+      "kind": "concept",
+      "oneLiner": "把误差 `ε` 放大到 `ε'` 后，原来的 `close` 仍然成立。",
+      "code": "-- theorem close_mono_eps (x y eps eps' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
     }
   ]
 }
