@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Page update notice",
+    "description": "When the Host's plugin graph has a newer revision than the page booted with, show a quiet \"update ready, reload\" notice above the composer; optionally auto-reload when the composer is empty, the page is visible, with a cooldown and a dismiss guard."
+  }
+}
