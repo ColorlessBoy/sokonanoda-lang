@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 11,
+  "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,218 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii6.close.bridge",
+      "chapter": "II.6",
+      "title": "代表元相等到 `close` 的桥",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "从 `ratRel x y` 取见证 0，用序的全性分两支把 `|x - y| ~ 0` 拼出来，得到任意正 `eps` 的 `close x y eps`。"
+    },
+    {
+      "id": "kp.ii6.add.comm",
+      "chapter": "II.6",
+      "title": "三元加法的交换律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.quot.lift",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "交换两个 Cauchy 分量并逐点用 `ratAdd_comm`，再经 `Real.sound` 把 `mk (x + y) = mk (y + x)` 落到商。"
+    },
+    {
+      "id": "kp.ii6.add.zero",
+      "chapter": "II.6",
+      "title": "三元加法的零元律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "右零元用逐点 `ratAdd_zero` 与桥；左零元由交换律从右零元得到。"
+    },
+    {
+      "id": "kp.ii6.add.assoc",
+      "chapter": "II.6",
+      "title": "三元加法的结合律：存在形式",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.zero"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(a + b) + c` 的内层括号折成 `a + (b + c)`，结论只能写成 `∃ u, addRel b c u ∧ addRel a u t`。"
+    },
+    {
+      "id": "kp.ii6.order.rep",
+      "chapter": "II.6",
+      "title": "代表元层的序：减法写法",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说出 `realLeRep x y` 的两个 Cauchy 守卫与最终界 `x n - y n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.trans",
+      "chapter": "II.6",
+      "title": "代表元层序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个 `eps/2` 的减法界相加，合并阈值，得到 `x n - z n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.lift",
+      "chapter": "II.6",
+      "title": "序的良定义性与两次 `Quot.lift`",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用「相等 ⇒ 序」与传递证明 `realLeRep` 对两边良定义，再经两次 `Quot.lift` 得到 `realLe`，ι 规则读回代表元。"
+    },
+    {
+      "id": "kp.ii6.order.partial",
+      "chapter": "II.6",
+      "title": "`realLe` 的偏序公理",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说清自反只在有 Cauchy 代表元时成立，传递对任意三项成立。"
+    },
+    {
+      "id": "kp.ii6.order.antisymm",
+      "chapter": "II.6",
+      "title": "反对称：半数与绝对值两分支",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.partial",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个方向的界各折半，用 `|z|` 的两分支夹出 `d < eps`，得到 `realRel x y`。"
+    },
+    {
+      "id": "kp.ii6.complete",
+      "chapter": "II.6",
+      "title": "完备性：Cauchy 序列收敛到自己的类",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift",
+        "kp.ii6.add.assoc"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用两条非严格界写出 `TendsTo`，把 Cauchy 性给出的两个减法界接成收敛。"
+    },
+    {
+      "id": "kp.ii6.complete.boundary",
+      "chapter": "II.6",
+      "title": "完备性的边界：没有选择公理的集合版",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii6.complete"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说明本课只做代表元序列完备性，集合版 LUB 需要 `Classical.choice`，因此不在本课。"
     }
   ]
 }

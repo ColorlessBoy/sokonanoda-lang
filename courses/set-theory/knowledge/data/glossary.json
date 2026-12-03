@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 13,
+  "updated": "2026-12-04",
   "entries": [
     {
       "id": "type",
@@ -402,6 +402,94 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "ii6-close-bridge",
+      "term": "代表元相等转 close",
+      "kind": "lemma",
+      "oneLiner": "代表元相等可以化成任意正 `eps` 的接近性，见证取绝对值零。",
+      "code": "-- theorem close_of_ratRel (x y : ratRep) : ratRel x y → ratLtRep ratZeroRep eps → close x y eps",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:59"
+    },
+    {
+      "id": "ii6-add-rel-comm",
+      "term": "addRel 交换律",
+      "kind": "lemma",
+      "oneLiner": "三元加法的前两个参数可以对调，输出 `c` 不变。",
+      "code": "-- theorem addRel_comm (a b c : Real) : addRel a b c → addRel b a c",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:81"
+    },
+    {
+      "id": "ii6-add-rel-zero",
+      "term": "addRel 零元律",
+      "kind": "lemma",
+      "oneLiner": "在 Cauchy 代表元上，加上常零序列的类不改变输出。",
+      "code": "-- theorem addRel_zero_right (x : Seq) (hx : Cauchy x) : addRel (Real.mk x) (Real.mk zeroSeq) (Real.mk x)",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:102"
+    },
+    {
+      "id": "ii6-add-rel-assoc",
+      "term": "addRel 结合律",
+      "kind": "lemma",
+      "oneLiner": "`(a + b) + c` 与 `a + (b + c)` 落在同一个 `t`，中间输出存在且唯一。",
+      "code": "-- theorem addRel_assoc (a b c s t : Real) : addRel a b s → addRel s c t → ∃ u, addRel b c u ∧ addRel a u t",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:62"
+    },
+    {
+      "id": "ii6-real-le-rep",
+      "term": "realLeRep",
+      "kind": "definition",
+      "oneLiner": "代表元层的序：两个 Cauchy 守卫与「最终差不超过 `eps`」。",
+      "code": "-- def realLeRep (x y : Seq) : Prop := Cauchy x ∧ Cauchy y ∧ ∀ eps > 0, ∃ N, ∀ n ≥ N, ratLeRep (ratSubRep (x n) (y n)) eps",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:39"
+    },
+    {
+      "id": "ii6-real-le-trans",
+      "term": "代表元层序传递",
+      "kind": "lemma",
+      "oneLiner": "两段代表元层的序可以接成一段，两个 `eps/2` 的界相加正好是 `eps`。",
+      "code": "-- theorem realLeRep_trans (x y z : Seq) : realLeRep x y → realLeRep y z → realLeRep x z",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:50"
+    },
+    {
+      "id": "ii6-real-le",
+      "term": "realLe",
+      "kind": "definition",
+      "oneLiner": "实数上的序，由代表元层的 `realLeRep` 经两次 `Quot.lift` 下降得到。",
+      "code": "-- def realLe (a : Real) : Real → Prop := Quot.lift (fun x => realLeY x) ... a",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:75"
+    },
+    {
+      "id": "ii6-real-le-mk",
+      "term": "realLe 的 ι 规则",
+      "kind": "lemma",
+      "oneLiner": "`realLe` 作用到两个 `mk` 上，按两次 ι 归约回到 `realLeRep`。",
+      "code": "-- theorem realLe_mk (x y : Seq) : realLe (Real.mk x) (Real.mk y) ↔ realLeRep x y",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:97"
+    },
+    {
+      "id": "ii6-half-lt-self",
+      "term": "半数严格小于自身",
+      "kind": "lemma",
+      "oneLiner": "正的 `eps` 减去一半之后严格变小，由加法消去与逆元律得到。",
+      "code": "-- theorem ratHalf_lt_self (eps : ratRep) : ratLtRep ratZeroRep eps → ratLtRep (ratHalf eps) eps",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:47"
+    },
+    {
+      "id": "ii6-tends-to",
+      "term": "TendsTo",
+      "kind": "definition",
+      "oneLiner": "代表元层的收敛，用两条非严格界夹住常序列的类。",
+      "code": "-- def TendsTo (x L : Seq) : Prop := ∀ eps > 0, ∃ N, ∀ n ≥ N, realLe (mk (constSeq (x n))) (mk (addConst L eps)) ∧ realLe (mk L) (mk (addConst (constSeq (x n)) eps))",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:101"
+    },
+    {
+      "id": "ii6-complete-boundary",
+      "term": "完备性的选择边界",
+      "kind": "concept",
+      "oneLiner": "集合版最小上界要从存在取出见证，这需要选择公理，本课只做代表元序列完备性。",
+      "code": "-- 边界：L2 没有 Classical.choice，集合版 LUB 不在本课",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:19"
     }
   ]
 }

@@ -61,8 +61,8 @@ python3 courses/set-theory/knowledge/engine.py simulate --questions 50
   `kps` 是否指向真实知识点。
 - **卡片/课**：`cards.json`、`lessons.json` 的 tags/prereq/source 与 KP 是否对齐。
 
-题库现状（2026-11-27，全库）：409 题、400 可服务（choice 392 / short 5 / explain 3），
-195 个 KP（96 绿 / 99 红；红 = C9.2/C9.3 的预期欠账）。优先补 short/explain/proof
+题库现状（2026-12-04，全库）：453 题、444 可服务（choice 436 / short 5 / explain 3），
+206 个 KP（107 绿 / 99 红；红 = 卷 I 的 I.4–I.13 待做章）。优先补 short/explain/proof
 与 red KP，而不是继续堆同构选择题。
 
 ## 2.5 代码题数据集（派生，勿手改）

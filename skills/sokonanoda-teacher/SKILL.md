@@ -293,9 +293,9 @@ question 卡渲染，判卷反馈与下一题也以卡片/文本返回。
   只有真内核 `passed` 才显示通过；服务不可用会明确报错。面板运行**不写**进度
   （`mark-code` 仍在聊天提交路径），需要记进度时让学习者把通过结果回在聊天里。
 - **题目集入口（只读）**：选择题库 `courses/set-theory/knowledge/data/questions.json`
-  （409 道 / 400 可服务；同时服务卷 I 与卷 II.1）、知识点
-  `courses/set-theory/knowledge/data/knowledge-points.json`（195 个；96 绿 / 99 红
-  是 C9.2/C9.3 的预期欠账）、代码题 `courses/exercise-dataset/data/*.json`（2022 道 /
+  （453 道 / 444 可服务；同时服务卷 I、卷 II.1 与 II.6）、知识点
+  `courses/set-theory/knowledge/data/knowledge-points.json`（206 个；107 绿 / 99 红
+  是卷 I 的 I.4–I.13 待做章）、代码题 `courses/exercise-dataset/data/*.json`（2022 道 /
   298 单元）。课程源是唯一真相，题库/数据集都是派生 —— **教学会话里不要改它们**；
   要扩题/补覆盖转 `sokonanoda-prep`（`validate.py` / `coverage.py` /
   `build.py --check`）。代码题判卷依赖 `python3` + `compose.py` + `scripts/soko`；

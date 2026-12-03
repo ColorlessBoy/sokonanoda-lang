@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 21,
+  "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,173 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "goal": "学完这一单元，你能够处理：从代表元相等得到 `close`；证明 `addRel` 的交换律；用交换律与逐点零元得到左零元与右零元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.close.bridge",
+          "title": "代表元相等到 `close` 的桥",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.add.comm",
+          "title": "三元加法的交换律",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.add.zero",
+          "title": "三元加法的零元律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-add-laws"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:126"
+      ],
+      "intuition": "代表元相等说的是两个序列的差趋于零。要换成 `close` 还差一步。取绝对值见证零，再用序的全性把差的两个方向分别认出零。任意正的 `eps` 就都有了。交换律把两个 Cauchy 分量对调，逐点用加法交换，经 `Real.sound` 落到商上。零元律多一个 `Cauchy` 假设。`addRel` 只对带 Cauchy 代表元的实数有输出。`zeroSeq` 的 Cauchy 性由库里已有的定理给出。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "goal": "学完这一单元，你能够处理：把代表元层的结合律抬成 `realRel`；在 `mk` 层取 `b + c` 的见证；写出并证明三元关系的存在形式结合律。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.assoc",
+          "title": "三元加法的结合律：存在形式",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-add-assoc"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:1",
+        "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:78"
+      ],
+      "intuition": "三元关系不能写 `a + (b + c)`，因为商上没有二元加法函数。结合律只能承诺「存在 `u`」：先有 `b + c` 的输出，再让 `a + u` 等于原来的 `t`。代表元层的等式由逐点结合律与桥给出。`mk` 层先取 `u = mk (y + z)`，然后用 `addRel_unique` 说明输出唯一。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "goal": "学完这一单元，你能够处理：说出 `realLeRep` 的三个分量；用逆元律证明自反；把 `realRel` 转成序并说明不必折半。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.rep",
+          "title": "代表元层的序：减法写法",
+          "kind": "definition"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit64-real-order.sokonanoda:1",
+        "courses/analysis/units/II.6/unit64-real-order.sokonanoda:73"
+      ],
+      "intuition": "序写成「对每个正 `eps`，最终差不超过 `eps`」。减法写法让传递性直接对上两段差相加的引理，不必每次把 `eps` 加到右边。两个 `Cauchy` 守卫不能省：商里的杂点之间没有可比性。自反性把 `x n - x n` 用逆元律收成零；相等转序时 `realRel` 给的见证已经严格小于 `eps`，一条界就够。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "goal": "学完这一单元，你能够处理：把两个 `eps/2` 的减法界相加；合并两个自然数阈值；证明代表元层序的传递性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.trans",
+          "title": "代表元层序的传递性",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:62"
+      ],
+      "intuition": "两段界各给 `eps/2`，相加正好回到 `eps`，这是折半的原因。`x - y` 与 `y - z` 的中间项由两段差相加的引理消掉。两个阈值用 `leNat_max` 合成一个，逐点结论再沿半数的等式落到目标界。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "goal": "学完这一单元，你能够处理：证明换左因子与换右因子都不改序；用两次 `Quot.lift` 定义 `realLe`；用 ι 规则把 `realLe` 读回代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.lift",
+          "title": "序的良定义性与两次 `Quot.lift`",
+          "kind": "concept"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-lift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:1",
+        "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:109"
+      ],
+      "intuition": "序要成为 `Real` 上的关系，必须与代表元的选取无关。两个方向的良定义性都是「相等转序」加传递。第一次 `Quot.lift` 固定左因子、下降右因子，命题相等靠 `propext`；第二次下降左因子，函数相等靠 `funext` 与 `Quot.ind`。作用到 `mk` 上按 ι 归约，两个方向都是定义性相等。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "goal": "学完这一单元，你能够处理：证明 `eps/2 < eps`；用两侧界夹出绝对值严格小于；证明自反、传递与反对称三条偏序公理。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.partial",
+          "title": "`realLe` 的偏序公理",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.order.antisymm",
+          "title": "反对称：半数与绝对值两分支",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-laws"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:1",
+        "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:116"
+      ],
+      "intuition": "自反只在有 Cauchy 代表元时成立，因为商里的杂点让序没有输出。传递把两个前提化到代表元层，守卫已经由前提给出。反对称是真正的数学内容。两个方向的界各折半，`ratHalf_lt_self` 把 `eps/2 < eps` 补出来。绝对值的两支把见证夹到 `eps` 以下，于是两个实数相等。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "goal": "学完这一单元，你能够处理：写出 `TendsTo` 的两条非严格界；证明常序列与加常数保持 Cauchy；把 Cauchy 性接成收敛；说明集合版 LUB 的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.complete",
+          "title": "完备性：Cauchy 序列收敛到自己的类",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.complete.boundary",
+          "title": "完备性的边界：没有选择公理的集合版",
+          "kind": "boundary"
+        }
+      ],
+      "cards": [
+        "ii6-complete"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit68-complete.sokonanoda:1",
+        "courses/analysis/units/II.6/unit68-complete.sokonanoda:137"
+      ],
+      "intuition": "`TendsTo` 不引入 `Real` 上的绝对值，而用两条非严格界夹住常序列的类。收敛到自己的类：Cauchy 性同时给出两个方向的减法界，`close` 转减法界后每条界都落到 `eps`。存在极限时见证取 `x` 自己，不需要选择公理。集合版最小上界要从存在取出见证，那一步需要 `Classical.choice`，所以不在本课。"
     }
   ]
 }
