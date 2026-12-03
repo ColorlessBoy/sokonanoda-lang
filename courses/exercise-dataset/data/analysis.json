@@ -3,7 +3,7 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:b224ad19c7830211ac194b50e44a561f87c6f4a0ed13719a6aadd746a9454bfd",
+  "source_fingerprint": "sha256:a4f1b4f8b801d0b85f7a28b04c55ca6523c369f2d0d1e869077c6b27a6725def",
   "counts": {
     "units": 197,
     "units_with_exercises": 197,
@@ -2385,7 +2385,7 @@
       "solution": "theorem quot_lift_eq (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a b : α) (hab : r a b) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a)\n      = @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r b) :=\n  h a b hab",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 67
+        "line": 65
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2427,7 +2427,7 @@
       "solution": "theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α) :\n    @Quot.lift.{1, 1} α r β (fun (_ : α) => b)\n      (fun (a1 : α) (a2 : α) (h : r a1 a2) => @Eq.refl.{1} β b) (@Quot.mk.{1} α r a)\n      = b :=\n  @Eq.refl.{1} β b",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 77
+        "line": 75
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2469,7 +2469,7 @@
       "solution": "theorem quot_lift_comp (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    (fun (q : @Quot.{1} α r) => @Quot.lift.{1, 1} α r β f h q) (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 88
+        "line": 86
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2511,7 +2511,7 @@
       "solution": "theorem quot_eq_rel_id (α : Type) (a b : α) (h : a = b) : a = b :=\n  h",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 97
+        "line": 95
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2553,7 +2553,7 @@
       "solution": "theorem quot_lift_id (α : Type) (a : α) :\n    @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n      (fun (x y : α) (hxy : x = y) => hxy)\n      (@Quot.mk.{1} α (fun (x y : α) => x = y) a) = a :=\n  @Eq.refl.{1} α a",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 105
+        "line": 103
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2584,7 +2584,7 @@
         },
         {
           "label": "关键件",
-          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· **别用 `congrArg`**（大类型上解不出宇宙层级，实测）✓"
+          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· 本单元走 `rel_subst_right`（教学路线；`congrArg` 也能过，但要把宇宙层级写全）✓"
         }
       ],
       "imports": [
@@ -2595,7 +2595,7 @@
       "solution": "theorem quot_mk_injective (α : Type) (a b : α)\n    (h : @Quot.mk.{1} α (fun (x y : α) => x = y) a =\n      @Quot.mk.{1} α (fun (x y : α) => x = y) b) : a = b :=\n  rel_subst_right (@Quot.{1} α (fun (x y : α) => x = y))\n    (fun (u : @Quot.{1} α (fun (x y : α) => x = y))\n      (v : @Quot.{1} α (fun (x y : α) => x = y)) =>\n      @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) u =\n        @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) v)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) b) h\n    (@Eq.refl.{1} α\n      (@Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n        (fun (x y : α) (hxy : x = y) => hxy)\n        (@Quot.mk.{1} α (fun (x y : α) => x = y) a)))",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 124
+        "line": 122
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2637,7 +2637,7 @@
       "solution": "theorem quot_all_eq (α : Type) (a b : α) :\n    @Quot.mk.{1} α (fun (_ _ : α) => True) a =\n      @Quot.mk.{1} α (fun (_ _ : α) => True) b :=\n  @Quot.sound.{1} α (fun (_ _ : α) => True) a b True.intro",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 137
+        "line": 135
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2679,7 +2679,7 @@
       "solution": "theorem quot_lift_unique (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (g : @Quot.{1} α r → β)\n    (hg : ∀ (a : α), g (@Quot.mk.{1} α r a) = f a) (q : @Quot.{1} α r) :\n    g q = @Quot.lift.{1, 1} α r β f h q :=\n  @Quot.ind.{1} α r (fun (q' : @Quot.{1} α r) => g q' = @Quot.lift.{1, 1} α r β f h q')\n    (fun (a : α) => hg a) q",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 152
+        "line": 150
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2721,7 +2721,7 @@
       "solution": "theorem quot_lift_const_all (α β : Type) (f : α → β)\n    (h : ∀ (a b : α), (fun (_ _ : α) => True) a b → f a = f b)\n    (q1 q2 : @Quot.{1} α (fun (_ _ : α) => True)) :\n    @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1\n      = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2 :=\n  @Quot.ind.{1} α (fun (_ _ : α) => True)\n    (fun (q1' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n      @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1'\n        = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2)\n    (fun (a : α) =>\n      @Quot.ind.{1} α (fun (_ _ : α) => True)\n        (fun (q2' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n          @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h\n            (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n            = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2')\n        (fun (b : α) => h a b True.intro)\n        q2)\n    q1",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 164
+        "line": 162
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",

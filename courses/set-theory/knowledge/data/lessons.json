@@ -1640,7 +1640,7 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，没有 `Quot.exact`：`mk a = mk b` 推不出 `r a b`。第二，见证是函数类型的存在量词构造不出来。唯一性只能写成逐点形态：`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧绕开缺失的 `exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
+      "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，`Quot.exact` 有 sound 版本。`r` 是等价关系时，交出自反、对称、传递三条证明，`mk a = mk b` 就能还原成 `r a b`。无条件的版本不可用。第二，函数类型的存在量词可以构造。真正的限制在于 `Exists` 的大消去只到 `Prop`：函数见证造得出，但取不出来。唯一性在本单元写成逐点形态，因为本单元没有 import `lib.Extensionality`；要函数相等可以在 import 后用 `funext`。`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧，不依赖 `Quot.exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -1683,7 +1683,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里不要用 `congrArg`，用 `rel_subst_right` 更稳。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
+      "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里可以用 `congrArg`，也可以走更顺的 `rel_subst_right`；用 `congrArg` 时把宇宙层级写全。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2013,7 +2013,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边要用搬运引理 `rel_subst_right`，别用 `congrArg`。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了：见证是函数，本语言的 `∃` 构造不出函数见证（L-06）。",
+      "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2032,7 +2032,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了：见证是函数，`∃` 构造不出函数见证（L-06）。",
+      "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2281,7 +2281,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换用 `rel_subst_right`，不要用 `congrArg`。",
+      "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换可以用 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2371,7 +2371,7 @@
         },
         {
           "id": "kp.ii1.quot.exact",
-          "title": "商的边界：没有 Quot.exact",
+          "title": "商的边界：Quot.exact 的适用条件",
           "kind": "boundary"
         }
       ],

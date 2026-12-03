@@ -2357,7 +2357,7 @@
         "target": 4
       },
       "note": "",
-      "keyPoint": "恒真关系粘成一点/无 `Quot.exact` 也能证单射。"
+      "keyPoint": "恒真关系把商粘成一点；`Quot.exact` 只在 `r` 是等价关系时可用，单射也可以走缩回技巧。"
     },
     {
       "id": "kp.i10.class.algebra",
@@ -3154,7 +3154,7 @@
         },
         "target": 4
       },
-      "keyPoint": "把代表元之间的关系转成商内相等，并分清它的反方向（Quot.exact）在本课不可用。"
+      "keyPoint": "把代表元之间的关系转成商内相等，并分清它的反方向：`Quot.exact` 只在 `r` 是等价关系时可用。"
     },
     {
       "id": "kp.ii1.quot.lift",
@@ -3213,7 +3213,7 @@
     {
       "id": "kp.ii1.quot.exact",
       "chapter": "II.1",
-      "title": "商的边界：没有 Quot.exact",
+      "title": "商的边界：Quot.exact 的适用条件",
       "kind": "boundary",
       "prereq": [
         "kp.ii1.quot.lift",
@@ -3227,7 +3227,7 @@
         },
         "target": 3
       },
-      "keyPoint": "说出没有 Quot.exact、函数见证构造不出、congrArg 越界这三条边界，并知道缩回与逐点形态的替代路线。"
+      "keyPoint": "说出 Quot.exact 只在 r 是等价关系时可用、函数见证造得出但取不出、congrArg 可用于大类型，并知道缩回与逐点形态的替代路线。"
     },
     {
       "id": "kp.ii1.nat.rec",

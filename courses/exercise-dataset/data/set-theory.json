@@ -3,7 +3,7 @@
   "course": "set-theory",
   "title": "卷 I《集合论》",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:d4fa7723027c362d9aad349879e6473df63ea97d73bf2c2c4c6c5b50c7d30dd9",
+  "source_fingerprint": "sha256:76e8e86fc5767eced15a505a49f9d1596719e2945e18db3e2f962fadb86fec29",
   "counts": {
     "units": 112,
     "units_with_exercises": 112,
@@ -24810,7 +24810,7 @@
       "solution": "theorem quot_lift_eq (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a b : α) (hab : r a b) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a)\n      = @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r b) :=\n  h a b hab",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 67
+        "line": 65
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -24852,7 +24852,7 @@
       "solution": "theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α) :\n    @Quot.lift.{1, 1} α r β (fun (_ : α) => b)\n      (fun (a1 : α) (a2 : α) (h : r a1 a2) => @Eq.refl.{1} β b) (@Quot.mk.{1} α r a)\n      = b :=\n  @Eq.refl.{1} β b",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 77
+        "line": 75
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -24894,7 +24894,7 @@
       "solution": "theorem quot_lift_comp (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    (fun (q : @Quot.{1} α r) => @Quot.lift.{1, 1} α r β f h q) (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 88
+        "line": 86
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -24936,7 +24936,7 @@
       "solution": "theorem quot_eq_rel_id (α : Type) (a b : α) (h : @Eq.{1} α a b) : @Eq.{1} α a b :=  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n  h",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 97
+        "line": 95
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -24978,7 +24978,7 @@
       "solution": "theorem quot_lift_id (α : Type) (a : α) :\n    @Quot.lift.{1, 1} α (fun (x y : α) => @Eq.{1} α x y) α (fun (x : α) => x)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (fun (x y : α) (hxy : @Eq.{1} α x y) => hxy)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) a) = a :=  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n  @Eq.refl.{1} α a",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 105
+        "line": 103
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -25009,7 +25009,7 @@
         },
         {
           "label": "关键件",
-          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· **别用 `congrArg`**（大类型上解不出宇宙层级，实测）✓"
+          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· 本单元走 `rel_subst_right`（教学路线；`congrArg` 也能过，但要把宇宙层级写全）✓"
         }
       ],
       "imports": [
@@ -25020,7 +25020,7 @@
       "solution": "theorem quot_mk_injective (α : Type) (a b : α)\n    (h : @Eq.{1} (@Quot.{1} α (fun (x y : α) => @Eq.{1} α x y))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) a)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) b)) : @Eq.{1} α a b :=  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n  rel_subst_right (@Quot.{1} α (fun (x y : α) => @Eq.{1} α x y))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n    (fun (u : @Quot.{1} α (fun (x y : α) => @Eq.{1} α x y))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (v : @Quot.{1} α (fun (x y : α) => @Eq.{1} α x y)) =>  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      @Eq.{1} α  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n        (@Quot.lift.{1, 1} α (fun (x y : α) => @Eq.{1} α x y) α (fun (x : α) => x)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n          (fun (x y : α) (hxy : @Eq.{1} α x y) => hxy) u)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n        (@Quot.lift.{1, 1} α (fun (x y : α) => @Eq.{1} α x y) α (fun (x : α) => x)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n          (fun (x y : α) (hxy : @Eq.{1} α x y) => hxy) v))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n    (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) a)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n    (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) a)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n    (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) b) h  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n    (@Eq.refl.{1} α\n      (@Quot.lift.{1, 1} α (fun (x y : α) => @Eq.{1} α x y) α (fun (x : α) => x)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n        (fun (x y : α) (hxy : @Eq.{1} α x y) => hxy)  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n        (@Quot.mk.{1} α (fun (x y : α) => @Eq.{1} α x y) a)))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 124
+        "line": 122
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -25062,7 +25062,7 @@
       "solution": "theorem quot_all_eq (α : Type) (a b : α) :\n    @Eq.{1} (@Quot.{1} α (fun (_ _ : α) => True))  -- soko:notation-ok: G-73 形状 ③：`Eq` 在 `Quot`/嵌套位置上解不出宇宙层级，必须点名声明星\n      (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n      (@Quot.mk.{1} α (fun (_ _ : α) => True) b) :=\n  @Quot.sound.{1} α (fun (_ _ : α) => True) a b True.intro",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 138
+        "line": 136
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -25104,7 +25104,7 @@
       "solution": "theorem quot_lift_unique (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (g : @Quot.{1} α r → β)\n    (hg : ∀ (a : α), g (@Quot.mk.{1} α r a) = f a) (q : @Quot.{1} α r) :\n    g q = @Quot.lift.{1, 1} α r β f h q :=\n  @Quot.ind.{1} α r (fun (q' : @Quot.{1} α r) => g q' = @Quot.lift.{1, 1} α r β f h q')\n    (fun (a : α) => hg a) q",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 154
+        "line": 152
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -25146,7 +25146,7 @@
       "solution": "theorem quot_lift_const_all (α β : Type) (f : α → β)\n    (h : ∀ (a b : α), (fun (_ _ : α) => True) a b → f a = f b)\n    (q1 q2 : @Quot.{1} α (fun (_ _ : α) => True)) :\n    @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1\n      = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2 :=\n  @Quot.ind.{1} α (fun (_ _ : α) => True)\n    (fun (q1' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n      @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1'\n        = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2)\n    (fun (a : α) =>\n      @Quot.ind.{1} α (fun (_ _ : α) => True)\n        (fun (q2' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n          @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h\n            (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n            = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2')\n        (fun (b : α) => h a b True.intro)\n        q2)\n    q1",
       "source": {
         "file": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda",
-        "line": 166
+        "line": 164
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.10/unit27-solution.sokonanoda",
@@ -31067,7 +31067,7 @@
       "solution": "theorem comp_apply_apply (α β γ : Type) (f : α → β) (g : β → γ) (x : α) :\n    @Eq.{1} γ ((fun (a : α) => g (f a)) x) (g (f x)) :=  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n  @Eq.refl.{1} γ (g (f x))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 62
+        "line": 58
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31111,7 +31111,7 @@
       "solution": "theorem comp_assoc_apply (α β γ δ : Type) (f : α → β) (g : β → γ) (h : γ → δ) (x : α) :\n    @Eq.{1} δ ((fun (a : α) => h (g (f a))) x) ((fun (b : α) => (fun (c : β) => h (g c)) (f b)) x) :=  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n  @Eq.refl.{1} δ (h (g (f x)))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 71
+        "line": 67
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31155,7 +31155,7 @@
       "solution": "theorem id_comp_apply (α β : Type) (f : α → β) (x : α) :\n    @Eq.{1} β ((fun (a : α) => f a) x) (f x) :=  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n  @Eq.refl.{1} β (f x)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 80
+        "line": 76
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31199,7 +31199,7 @@
       "solution": "theorem injective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Injective α β f) (hg : Function.Injective β γ g) :\n    Function.Injective α γ (fun (a : α) => g (f a)) :=\n  fun (a : α) => fun (b : α) => fun (h : @Eq.{1} γ (g (f a)) (g (f b))) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n    (fun (hu : ∀ (x : α) (y : α), @Eq.{1} β (f x) (f y) → @Eq.{1} α x y) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      hu a b ((fun (hv : ∀ (x : β) (y : β), @Eq.{1} γ (g x) (g y) → @Eq.{1} β x y) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        hv (f a) (f b) h) hg)) hf",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 92
+        "line": 88
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31230,7 +31230,7 @@
         },
         {
           "label": "关键件",
-          "body": "`Exists.elim`/`Exists.intro`（**前导实参写全**）· `Eq.trans` ·\n**\"把 `g` 作用在等式两边\"要用搬运引理 `rel_subst_right`**（关系取\"`g` 两边相等\"、\n沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b`）—— **别用 `congrArg`**（实测解不出）✓"
+          "body": "`Exists.elim`/`Exists.intro`（**前导实参写全**）· `Eq.trans` ·\n把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`（关系取\"`g` 两边相等\"、\n沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b`），也可以直接用 `congrArg`，\n但要把宇宙层级写全 ✓"
         }
       ],
       "imports": [
@@ -31243,7 +31243,7 @@
       "solution": "theorem surjective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Surjective α β f) (hg : Function.Surjective β γ g) :\n    Function.Surjective α γ (fun (a : α) => g (f a)) :=\n  fun (c : γ) =>\n    @Exists.elim β (fun (b : β) => @Eq.{1} γ (g b) c) (∃ (a : α), @Eq.{1} γ (g (f a)) c)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      ((fun (hu : ∀ (y : γ), ∃ (b : β), @Eq.{1} γ (g b) y) => hu c) hg)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      (fun (b : β) (hb : @Eq.{1} γ (g b) c) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        @Exists.elim α (fun (a : α) => @Eq.{1} β (f a) b)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n          (∃ (a : α), @Eq.{1} γ (g (f a)) c)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n          ((fun (hu : ∀ (y : β), ∃ (x : α), @Eq.{1} β (f x) y) => hu b) hf)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n          (fun (a : α) (ha : @Eq.{1} β (f a) b) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n            surjective_comp_core α β γ f g c a b ha hb))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 104
+        "line": 101
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31287,7 +31287,7 @@
       "solution": "theorem bijective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Bijective α β f) (hg : Function.Bijective β γ g) :\n    Function.Bijective α γ (fun (a : α) => g (f a)) :=\n  And.intro\n    (injective_comp α β γ f g\n      ((fun (hp : Function.Injective α β f ∧ Function.Surjective α β f) => And.left hp) hf)\n      ((fun (hp : Function.Injective β γ g ∧ Function.Surjective β γ g) => And.left hp) hg))\n    (surjective_comp α β γ f g\n      ((fun (hp : Function.Injective α β f ∧ Function.Surjective α β f) => And.right hp) hf)\n      ((fun (hp : Function.Injective β γ g ∧ Function.Surjective β γ g) => And.right hp) hg))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 114
+        "line": 111
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31331,7 +31331,7 @@
       "solution": "theorem injective_of_comp_injective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Injective α γ (fun (a : α) => g (f a))) :\n    Function.Injective α β f :=\n  fun (a : α) => fun (b : α) => fun (hab : @Eq.{1} β (f a) (f b)) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n    (fun (hu : ∀ (x : α) (y : α), @Eq.{1} γ (g (f x)) (g (f y)) → @Eq.{1} α x y) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      hu a b (rel_subst_right β (fun (u : β) (v : β) => @Eq.{1} γ (g u) (g v))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        (f a) (f a) (f b) hab (@Eq.refl.{1} γ (g (f a))))) h",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 129
+        "line": 126
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31375,7 +31375,7 @@
       "solution": "theorem surjective_of_comp_surjective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Surjective α γ (fun (a : α) => g (f a))) :\n    Function.Surjective β γ g :=\n  fun (c : γ) =>\n    @Exists.elim α (fun (a : α) => @Eq.{1} γ (g (f a)) c)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      (∃ (b : β), @Eq.{1} γ (g b) c)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      ((fun (hu : ∀ (y : γ), ∃ (a : α), @Eq.{1} γ (g (f a)) y) => hu) h c)  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      (fun (a : α) (ha : @Eq.{1} γ (g (f a)) c) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        Exists.intro (f a) ha)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 140
+        "line": 137
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31419,7 +31419,7 @@
       "solution": "theorem bijective_injective (α β : Type) (f : α → β) (h : Function.Bijective α β f) :\n    Function.Injective α β f :=\n  (fun (hp : Function.Injective α β f ∧ Function.Surjective α β f) => And.left hp) h",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 153
+        "line": 150
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31463,7 +31463,7 @@
       "solution": "theorem bijective_surjective (α β : Type) (f : α → β) (h : Function.Bijective α β f) :\n    Function.Surjective α β f :=\n  (fun (hp : Function.Injective α β f ∧ Function.Surjective α β f) => And.right hp) h",
       "source": {
         "file": "courses/set-theory/units/I.12/unit34-function-algebra.sokonanoda",
-        "line": 161
+        "line": 158
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit34-solution.sokonanoda",
@@ -31507,7 +31507,7 @@
       "solution": "theorem leftInverse_apply (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.LeftInverse α β g f) (x : α) : @Eq.{1} α (g (f x)) x :=  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n  (fun (hu : ∀ (x' : α), @Eq.{1} α (g (f x')) x') => hu x) h  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 63
+        "line": 57
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31551,7 +31551,7 @@
       "solution": "theorem inverse_left (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.Inverse α β f g) : Function.LeftInverse α β g f :=\n  (fun (hp : Function.LeftInverse α β g f ∧ Function.RightInverse α β g f) => And.left hp) h",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 71
+        "line": 65
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31595,7 +31595,7 @@
       "solution": "theorem inverse_right (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.Inverse α β f g) : Function.RightInverse α β g f :=\n  (fun (hp : Function.LeftInverse α β g f ∧ Function.RightInverse α β g f) => And.right hp) h",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 79
+        "line": 73
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31639,7 +31639,7 @@
       "solution": "theorem injective_of_leftInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.LeftInverse α β g f) : Function.Injective α β f :=\n  fun (a : α) => fun (b : α) => fun (hab : @Eq.{1} β (f a) (f b)) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n    @Eq.trans.{1} α a (g (f a)) b\n      (@Eq.symm.{1} α (g (f a)) a (leftInverse_apply α β g f h a))\n      (@Eq.trans.{1} α (g (f a)) (g (f b)) b\n        (rel_subst_right β (fun (u : β) (v : β) => @Eq.{1} α (g u) (g v))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n          (f a) (f a) (f b) hab (@Eq.refl.{1} α (g (f a))))\n        (leftInverse_apply α β g f h b))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 93
+        "line": 87
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31683,7 +31683,7 @@
       "solution": "theorem surjective_of_rightInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f :=\n  fun (y : β) =>\n    Exists.intro (g y)\n      (rightInverse_apply α β g f h y)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 101
+        "line": 95
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31727,7 +31727,7 @@
       "solution": "theorem bijective_of_inverse (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.Inverse α β f g) : Function.Bijective α β f :=\n  And.intro\n    (injective_of_leftInverse α β g f (inverse_left α β f g h))\n    (surjective_of_rightInverse α β g f (inverse_right α β f g h))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 109
+        "line": 103
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31771,7 +31771,7 @@
       "solution": "theorem leftInverse_comp (α β γ : Type) (f : α → β) (g : β → α) (f1 : β → γ) (g1 : γ → β)\n    (hf : Function.LeftInverse α β g f) (hf1 : Function.LeftInverse β γ g1 f1) :\n    Function.LeftInverse α γ (fun (c : γ) => g (g1 c)) (fun (a : α) => f1 (f a)) :=\n  fun (a : α) =>\n    @Eq.trans.{1} α (g (g1 (f1 (f a)))) (g (f a)) a\n      (rel_subst_right β (fun (u : β) (v : β) => @Eq.{1} α (g u) (g v))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        (g1 (f1 (f a))) (g1 (f1 (f a))) (f a)\n        (leftInverse_apply β γ g1 f1 hf1 (f a)) (@Eq.refl.{1} α (g (g1 (f1 (f a))))))\n      (leftInverse_apply α β g f hf a)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 123
+        "line": 117
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31815,7 +31815,7 @@
       "solution": "theorem rightInverse_comp (α β γ : Type) (f : α → β) (g : β → α) (f1 : β → γ) (g1 : γ → β)\n    (hf : Function.RightInverse α β g f) (hf1 : Function.RightInverse β γ g1 f1) :\n    Function.RightInverse α γ (fun (c : γ) => g (g1 c)) (fun (a : α) => f1 (f a)) :=\n  fun (c : γ) =>\n    @Eq.trans.{1} γ (f1 (f (g (g1 c)))) (f1 (g1 c)) c\n      (rel_subst_right β (fun (u : β) (v : β) => @Eq.{1} γ (f1 u) (f1 v))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n        (f (g (g1 c))) (f (g (g1 c))) (g1 c)\n        (rightInverse_apply α β g f hf (g1 c)) (@Eq.refl.{1} γ (f1 (f (g (g1 c))))))\n      (rightInverse_apply β γ g1 f1 hf1 c)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 133
+        "line": 127
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31859,7 +31859,7 @@
       "solution": "theorem inverse_unique_apply (α β : Type) (f : α → β) (g : β → α) (g1 : β → α)\n    (hl : Function.LeftInverse α β g f) (hr : Function.RightInverse α β g1 f) (y : β) :\n    @Eq.{1} α (g y) (g1 y) :=  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n  @Eq.trans.{1} α (g y) (g (f (g1 y))) (g1 y)\n    (rel_subst_left β (fun (u : β) (v : β) => @Eq.{1} α (g u) (g v))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq` 层级在这些位置补不出来\n      (f (g1 y)) y y (rightInverse_apply α β g1 f hr y) (@Eq.refl.{1} α (g y)))\n    (leftInverse_apply α β g f hl (g1 y))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 151
+        "line": 145
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -31903,7 +31903,7 @@
       "solution": "theorem inverse_swap (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.Inverse α β f g) : Function.Inverse β α g f :=\n  And.intro\n    (inverse_right α β f g h) (inverse_left α β f g h)",
       "source": {
         "file": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda",
-        "line": 161
+        "line": 155
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.12/unit35-solution.sokonanoda",
@@ -35937,7 +35937,7 @@
       "solution": "theorem singleValued_apply (α β : Type) (r : Rel α β) (h : SingleValued α β r)\n    (a : α) (b b1 : β) (h1 : r a b) (h2 : r a b1) : @Eq.{1} β b b1 :=  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n  (fun (hu : ∀ (a1 : α) (b2 : β) (b3 : β), r a1 b2 → r a1 b3 → @Eq.{1} β b2 b3) =>  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n    hu a b b1 h1 h2) h",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 76
+        "line": 71
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -35981,7 +35981,7 @@
       "solution": "theorem totalRel_apply (α β : Type) (r : Rel α β) (h : TotalRel α β r) (a : α) :\n    ∃ (b : β), r a b :=\n  (fun (hu : ∀ (a1 : α), ∃ (b : β), r a1 b) => hu a) h",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 84
+        "line": 79
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36025,7 +36025,7 @@
       "solution": "theorem graph_singleValued (α β : Type) (f : α → β) :\n    SingleValued α β (graph α β f) :=\n  fun (a : α) => fun (b : β) => fun (b1 : β) =>\n    fun (h1 : @Eq.{1} β (f a) b) => fun (h2 : @Eq.{1} β (f a) b1) =>  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n      @Eq.trans.{1} β b (f a) b1 (@Eq.symm.{1} β (f a) b h1) h2",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 92
+        "line": 87
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36069,7 +36069,7 @@
       "solution": "theorem graph_totalRel (α β : Type) (f : α → β) : TotalRel α β (graph α β f) :=\n  fun (a : α) =>\n    Exists.intro (f a) (@Eq.refl.{1} β (f a))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 100
+        "line": 95
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36113,7 +36113,7 @@
       "solution": "theorem singleValued_iff_inv_comp (α β : Type) (r : Rel α β) :\n    SingleValued α β r ↔ ∀ (b b1 : β), (r ⁻¹ • r) b b1 → (idRel β) b b1 :=\n  @Iff.intro (SingleValued α β r) (∀ (b b1 : β), (r ⁻¹ • r) b b1 → (idRel β) b b1)\n    (fun (h : SingleValued α β r) => fun (b : β) => fun (b1 : β) =>\n      fun (hbb : (r ⁻¹ • r) b b1) =>\n        @Exists.elim α (fun (a : α) => r a b ∧ r a b1) (@Eq.{1} β b b1) hbb  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n          (fun (a : α) (ha : r a b ∧ r a b1) =>\n            singleValued_apply α β r h a b b1 (And.left ha) (And.right ha)))\n    (fun (h : ∀ (b b1 : β), (r ⁻¹ • r) b b1 → (idRel β) b b1) =>\n      fun (a : α) => fun (b : β) => fun (b1 : β) =>\n        fun (h1 : r a b) => fun (h2 : r a b1) =>\n          h b b1 (Exists.intro a\n            (And.intro h1 h2)))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 116
+        "line": 111
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36157,7 +36157,7 @@
       "solution": "theorem inv_singleValued_iff_comp_inv (α β : Type) (r : Rel α β) :\n    SingleValued β α (r ⁻¹) ↔ ∀ (a a1 : α), (r • r ⁻¹) a a1 → (idRel α) a a1 :=\n  @Iff.intro (SingleValued β α (r ⁻¹)) (∀ (a a1 : α), (r • r ⁻¹) a a1 → (idRel α) a a1)\n    (fun (h : SingleValued β α (r ⁻¹)) => fun (a : α) => fun (a1 : α) =>\n      fun (haa : (r • r ⁻¹) a a1) =>\n        @Exists.elim β (fun (b : β) => r a b ∧ (r ⁻¹) b a1) (@Eq.{1} α a a1) haa  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n          (fun (b : β) (hb : r a b ∧ (r ⁻¹) b a1) =>\n            singleValued_apply β α (r ⁻¹) h b a a1 (And.left hb) (And.right hb)))\n    (fun (h : ∀ (a a1 : α), (r • r ⁻¹) a a1 → (idRel α) a a1) =>\n      fun (b : β) => fun (a : α) => fun (a1 : α) =>\n        fun (h1 : (r ⁻¹) b a) => fun (h2 : (r ⁻¹) b a1) =>\n          h a a1 (Exists.intro b\n            (And.intro h1 h2)))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 127
+        "line": 122
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36201,7 +36201,7 @@
       "solution": "theorem singleValued_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : SingleValued α β r) (hs : SingleValued β γ s) :\n    SingleValued α γ (r • s) :=\n  fun (a : α) => fun (c : γ) => fun (c1 : γ) =>\n    fun (h1 : (r • s) a c) => fun (h2 : (r • s) a c1) =>\n      @Exists.elim β (fun (b : β) => r a b ∧ s b c) (@Eq.{1} γ c c1) h1  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n        (fun (b : β) (hb : r a b ∧ s b c) =>\n          @Exists.elim β (fun (b1 : β) => r a b1 ∧ s b1 c1) (@Eq.{1} γ c c1) h2  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n            (fun (b1 : β) (hb1 : r a b1 ∧ s b1 c1) =>\n              hs b1 c c1\n                (rel_subst_right β (fun (u : β) (v : β) => s v c) b b b1\n                  (singleValued_apply α β r hr a b b1 (And.left hb) (And.left hb1))\n                  (And.right hb))\n                (And.right hb1)))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 142
+        "line": 137
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36245,7 +36245,7 @@
       "solution": "theorem totalRel_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : TotalRel α β r) (hs : TotalRel β γ s) : TotalRel α γ (r • s) :=\n  fun (a : α) =>\n    @Exists.elim β (fun (b : β) => r a b)\n      (∃ (c : γ), (r • s) a c) (totalRel_apply α β r hr a)\n      (fun (b : β) (hb : r a b) =>\n        @Exists.elim γ (fun (c : γ) => s b c)\n          (∃ (c : γ), (r • s) a c) (totalRel_apply β γ s hs b)\n          (fun (c : γ) (hc : s b c) =>\n            Exists.intro c\n              (Exists.intro b\n                (And.intro hb hc))))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 152
+        "line": 147
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36289,7 +36289,7 @@
       "solution": "theorem singleValued_idRel (α : Type) : SingleValued α α (idRel α) :=\n  fun (a : α) => fun (b : α) => fun (b1 : α) =>\n    fun (h1 : @Eq.{1} α a b) => fun (h2 : @Eq.{1} α a b1) =>  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n      @Eq.trans.{1} α b a b1 (@Eq.symm.{1} α a b h1) h2",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 160
+        "line": 155
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
@@ -36320,7 +36320,7 @@
         },
         {
           "label": "关键件",
-          "body": "`Iff.intro` · `Exists.elim`/`Exists.intro` · `rel_subst_right`\n（关系取 `fun u v => g u = g v`、沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b` ✓\n—— **别用 `congrArg`**，那个位置解不出宇宙层级 ✗）· `Eq.refl`/`Eq.trans` ✓"
+          "body": "`Iff.intro` · `Exists.elim`/`Exists.intro` · `rel_subst_right`\n（关系取 `fun u v => g u = g v`、沿 `f a = b` 把 `g (f a) = g (f a)` 搬成 `g (f a) = g b` ✓\n—— 本课走 `rel_subst_right`；`congrArg` 也能过，但要把宇宙层级写全）· `Eq.refl`/`Eq.trans` ✓"
         }
       ],
       "imports": [
@@ -36333,7 +36333,7 @@
       "solution": "theorem graph_comp (α β γ : Type) (f : α → β) (g : β → γ) (a : α) (c : γ) :\n    (graph α β f • graph β γ g) a c ↔ @Eq.{1} γ (g (f a)) c :=  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n  @Iff.intro ((graph α β f • graph β γ g) a c) (@Eq.{1} γ (g (f a)) c)  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n    (fun (h : (graph α β f • graph β γ g) a c) =>\n      @Exists.elim β (fun (b : β) => (graph α β f) a b ∧ (graph β γ g) b c)\n        (@Eq.{1} γ (g (f a)) c) h  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n        (fun (b : β) (hb : (graph α β f) a b ∧ (graph β γ g) b c) =>\n          @Eq.trans.{1} γ (g (f a)) (g b) c\n            (rel_subst_right β (fun (u : β) (v : β) => @Eq.{1} γ (g u) (g v))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n              (f a) (f a) b (And.left hb) (@Eq.refl.{1} γ (g (f a))))\n            (And.right hb)))\n    (fun (h : @Eq.{1} γ (g (f a)) c) =>  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n      Exists.intro (f a)\n        (And.intro\n          (@Eq.refl.{1} β (f a)) h))",
       "source": {
         "file": "courses/set-theory/units/I.13/unit45-single-valued.sokonanoda",
-        "line": 170
+        "line": 165
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.13/unit45-solution.sokonanoda",
