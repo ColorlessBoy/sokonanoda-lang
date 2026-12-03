@@ -1,27 +1,23 @@
-## 当前快照（2026-12-04 · 分析课 C9.3 II.7：数系综合与读证明 · #101）
+## 当前快照（2026-12-04 · 卷 I/II 题库 11 批一次合入：I.4–I.6 + II.2–II.7 · C9.2/C9.3）
 
-II.7 落 6 个 KP / 24 道 choice，覆盖单元69–72：数系链的嵌入与保序、加法在 ℝ
-层的三元关系、`Quot.lift` 一次与两次的代价、集合层 LUB 的具体实例与选择边界、
-代表元层完备性的常序列版。新增 4 个 lesson、4 张知识卡、6 条术语；II.7 覆盖
-6 绿 / 0 黄 / 0 红，综合题 3 / 目标 3。
-判据：`validate` OK · `coverage --json` II.7 零红 · `engine selftest`/`simulate`
-rc=0 · `text_lint` 0 errors / 45 warnings · `card-lint` 0 违例 ·
-`lesson-preflight --all` 0 blocker · `notation-lint` rc=0。
+自动线积压的 11 个草稿 PR（#207–#209、#211–#214、#216、#218–#220）按分支合 main、
+按条目三方合并后一次合入：题目/知识卡/lesson 按 id（lesson 按章+单元）并集，
+生成物 `courses/exercise-dataset` 用 `build.py` 重建，统计数字按实测重算。
+题库 **853 题 / 844 可服务**（choice 845 / short 5 / explain 3），**276 个 KP**
+（202 绿 / 74 红；红 = I.4 余量、I.6、I.7、I.10–I.13 的预期欠账）；I.1–I.3、I.5、
+I.8、I.9、II.1–II.7 全绿。判据：`validate.py` 0 问题、`exercise-dataset` clean、
+`status-lint`/`docs-lint`/`budgets` 见 CI。下一批：I.7 与 I.10–I.13 补齐。
+
+## 当前快照（2026-12-02 · M6 文档与站点现状对齐 · #206）
+
+分析课已在 `main` 并扩到 3 卷 18 章 / 197 个单元（卷 II 72、卷 III 105、卷 IV 20）。
+站点分析课入口从 `agent/real-analysis-integration` 改回 `main`，单元数从 171 改到 197；
+README、ROADMAP §10.2、`courses/analysis/README.md`、`ROUTE.md`、`docs/RELEASE.md`、
+`docs/design/arena-gate.md`、教师技能与 exercise-dataset 基数同步到当前事实，清掉
+「LKA 挡住发版」与集成分支的旧结论。
+判据：分析课门禁 rc=0（197 单元 / 552 目标 / 5541 checked / 0 rejected / 0 solutions_open /
+0 lib_open）；`notation-lint` rc=0（566 文件）；`docs-lint` rc=0（248 文档 / 4.46 MB）；
+`check-site` 10/10；`doctor` ready 且 `grade playground` rc=0；exercise-dataset clean。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
-
-#186 落 M7 第一、二批：A1 单元 178–184（卷 IV / 章 IV.1：Good 与杂点、收编
-`Real.neg`/`cauchy_bounded`、`mulSeq`/`cauchy_mul`/`realRel_mul`/`mulRel`、`subRel`、
-`realLt`、Good 乘/减封闭，含 `realLe_total_of_good`）；A2 单元 185–186（章 IV.2：接近性
-`closeR` 的对称/单调/自反，`Good` 上 `Exists.choose` 局部全化
-`realMulTotal`/`realSubTotal`/`realAbsTotal` + 绝对值序律）。引擎 `lib.RealOrderTotal` /
-`RealLeAdd` / `RealCloseR` / `RealTotal` / `RealLimAt`（`RealAddLaws` 的 `close_of_ratRel` 与 `Limit` 去重）；
-A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` 局部性、唯一性（取两次半）、轻量序列判据（单向）；M7-A3 收口：191–197（连续、导数定义/唯一性/代数、可导⇒连续、费马定理）。
-判据：逐单元 `grade` 0 open/0 rejected、`check.py --json` 0 判负、`notation-lint` rc=0、
-`exercise-dataset` clean；CI 复跑。剩余：极限唯一性/序列判据（A2）、连续/导数（A3）；
-不新增公理、不碰 kernel/front。
-
-## 当前快照（2026-11-30 · 分析课 M5c：完整区间可加性 + 面积函数连续性 · #189）
-
-#189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
-175→177 单元。
+#186 落 M7 A1–A3：A1 单元 178–184（Good 与杂点、`cauchy_bounded`、乘减关系）、A2 单元 185–190（`closeR` 对称/单调/自反、局部全化、ℝ 上函数极限）、A3 单元 191–197（连续、导数、可导⇒连续、费马定理）。引擎 `lib.RealOrderTotal`/`RealCloseR`/`RealTot`/`RealLimAt`。判据：逐单元 `grade` 0 open/0 rejected、`check.py --json` 0 判负、`notation-lint` rc=0、`exercise-dataset` clean。

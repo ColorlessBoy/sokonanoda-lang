@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 12,
-  "updated": "2026-12-02",
+  "version": 13,
+  "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3980,6 +3980,1307 @@
       },
       "keyPoint": "先用 rat_cross 取出代表元等式，再用 mulRep_wd 或 mulRep_wd_snd 把等式搬到乘积分子上。",
       "note": "两条义务分别换第一个因子与第二个因子。"
+    },
+    {
+      "id": "kp.ii3.ratle",
+      "chapter": "II.3",
+      "title": "有理数的非严格序 ratLeRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLeRep x y` 展开成两个交叉乘积的 `LeNat`，并代入 `qrep a b m` 算出具体不等式。"
+    },
+    {
+      "id": "kp.ii3.ratle.refl",
+      "chapter": "II.3",
+      "title": "ratLeRep 的自反性与相等蕴含序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `leRep_refl` 证自反，用 `leRep_wd_pair` 把 `ratRel x y` 换成 `ratLeRep x y`。"
+    },
+    {
+      "id": "kp.ii3.ratlt",
+      "chapter": "II.3",
+      "title": "有理数的严格序 ratLtRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLtRep x y` 展开成「`ratLeRep x y` 且 `¬ ratRel x y`」，并用两个分量证不⊂自反与互相转换。"
+    },
+    {
+      "id": "kp.ii3.ratneg",
+      "chapter": "II.3",
+      "title": "有理数负元的代表元定义 ratNegRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratNegRep` 展开成交换分子坐标、分母字段不变的 `qrep b a m`，并推出 `negRep_mulRep_den` 的乘积形状。"
+    },
+    {
+      "id": "kp.ii3.ratneg.wd",
+      "chapter": "II.3",
+      "title": "负元的良定义性与对合",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.neg.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `negRep_wd` 与 `negRep_mulRep_den` 证 `ratNegRep_wd`，再用两次坐标交换证对合。"
+    },
+    {
+      "id": "kp.ii3.ratsub",
+      "chapter": "II.3",
+      "title": "有理数减法 ratSubRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`，并写出 `ratSubRep_mk` 的两个分子坐标与分母字段。"
+    },
+    {
+      "id": "kp.ii3.ratsub.wd",
+      "chapter": "II.3",
+      "title": "减法对两个因子的良定义性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratsub",
+        "kp.ii1.int.sub.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先用 `ratNegRep_wd` 处理减数，再把两个因子分别交给 `ratAddRep_wd` 与 `ratAddRep_wd_snd`。"
+    },
+    {
+      "id": "kp.ii3.ratabs",
+      "chapter": "II.3",
+      "title": "有理数绝对值的关系定义 ratAbsRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratAbsRel x y` 展开成「`0 ≤ x` 且 `y ~ x`」或「`x ≤ 0` 且 `y ~ -x`」，并选对分支。"
+    },
+    {
+      "id": "kp.ii3.ratpow",
+      "chapter": "II.3",
+      "title": "有理数幂 ratPowRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.nat.rec",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratPowRep x n` 看成在 `n` 上的 `Nat.rec`，用基例与递归步做定义性归约。"
+    },
+    {
+      "id": "kp.ii4.close",
+      "chapter": "II.4",
+      "title": "有理数的接近关系 close",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `close x y eps` 展开成「存在 d，d 是 x-y 的绝对值且 d < eps」，并说清为什么绝对值只能写成关系。"
+    },
+    {
+      "id": "kp.ii4.cauchy",
+      "chapter": "II.4",
+      "title": "有理 Cauchy 序列的量词结构",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "写出 `Cauchy x` 的 eps→N→n,m 量词顺序，并按顺序交证人、拆前提。"
+    },
+    {
+      "id": "kp.ii4.cauchyzero",
+      "chapter": "II.4",
+      "title": "常零序列是 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 eps 取 N=0，用 `ratAbsRel_zero` 与 `close_zero_zero` 证常零序列的每一项都 close。"
+    },
+    {
+      "id": "kp.ii4.realrel",
+      "chapter": "II.4",
+      "title": "Cauchy 序列的等价关系 realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `realRel x y` 展开成三件：Cauchy x、Cauchy y 与逐项最终 close，并用投影取出第三分量。"
+    },
+    {
+      "id": "kp.ii4.realcarrier",
+      "chapter": "II.4",
+      "title": "实数载体 Real := Quot realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `Real` 是 `Seq` 按 `realRel` 的商，`Real.mk` 是构造子，`Real.sound` 是 `Quot.sound` 的特化。"
+    },
+    {
+      "id": "kp.ii4.denform",
+      "chapter": "II.4",
+      "title": "乘正分母后的规范形",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形，并用 `mul_den_swap_nat` 交换两个正分母。"
+    },
+    {
+      "id": "kp.ii4.orderden",
+      "chapter": "II.4",
+      "title": "乘与消去正分母保持整数序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.denform",
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去同一个正分母，并说清为什么因子必须正。"
+    },
+    {
+      "id": "kp.ii4.ratletrans",
+      "chapter": "II.4",
+      "title": "有理数序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.orderden",
+        "kp.ii1.int.order.axioms"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把两条不等式换到同一个公分母，用 `mulRep_den_perm` 对齐中间项，再用 `leRep_trans` 与 `leRep_cancel_den` 收口。"
+    },
+    {
+      "id": "kp.ii4.ratlewd",
+      "chapter": "II.4",
+      "title": "有理数的序与代表元相等相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分别用 `ratLeRep_wd` 与 `ratLeRep_wd_snd` 换掉序的两个因子，并用 `scale_den` 对齐公分母。"
+    },
+    {
+      "id": "kp.ii4.realrefl",
+      "chapter": "II.4",
+      "title": "实数相等的自反性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii4.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `Cauchy x` 的任意两项条件取 `m = n` 得到对角线，再用两个 `Cauchy` 分量和这条对角线组成 `realRel x x`。"
+    },
+    {
+      "id": "kp.ii4.negorder",
+      "chapter": "II.4",
+      "title": "取负反转有理数的序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratlewd",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "在字面三元组上把交叉乘积两边换位，用两次 `add_comm` 得到 `-y ≤ -x`，再 `match` 到任意代表元。"
+    },
+    {
+      "id": "kp.ii4.absneg",
+      "chapter": "II.4",
+      "title": "绝对值对取负不变",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.negorder"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分 `ratAbsRel x y` 的两个符号分支，说明取负把两个分支互换，再用 `ratNegRep_invol` 把 `-(-x)` 归回 `x`。"
+    },
+    {
+      "id": "kp.ii4.closesymm",
+      "chapter": "II.4",
+      "title": "接近关系与实数相等的对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrefl",
+        "kp.ii4.absneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "先用 `ratSubRep_neg` 把 `y - x` 换成 `-(x - y)`，再用 `ratAbsRel_neg` 与 `ratAbsRel_wd_left` 证 `close_symm`，最后逐点作用到 `realRel`。"
+    },
+    {
+      "id": "kp.ii4.addlaws",
+      "chapter": "II.4",
+      "title": "有理数加法的交换律与零元",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把加法的两边换到公分母，分子用两次 `add_comm`、分母用 `ratDenRep_comm` 对齐；加零先用坐标形状引理消掉零项。"
+    },
+    {
+      "id": "kp.ii4.orderadd",
+      "chapter": "II.4",
+      "title": "有理数的序与右加相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii4.addlaws",
+        "kp.ii4.orderden"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `x+z ≤ y+z` 的两边换到公分母，用 `mulRep_add` 与 `mulRep_den_den_gen` 对齐 `z` 的贡献，再用 `leRep_add_right` 与两次放大收口。"
+    },
+    {
+      "id": "kp.ii5.le.total",
+      "chapter": "II.5",
+      "title": "有理数序的全性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 `x y : ratRep`，能从 `ratLeRep x y` 与 `ratLeRep y x` 中取出至少一支，并用它给绝对值选见证。",
+      "note": "`leNat_total` 对第二个参数归纳；`ratLeRep_total` 把结论直接用到交叉相乘的 `LeNat` 上。"
+    },
+    {
+      "id": "kp.ii5.abs.total",
+      "chapter": "II.5",
+      "title": "有理数绝对值的存在",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.total",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "要证 `∃ d, ratAbsRel x d`，用全性把 `0 ≤ x` 与 `x ≤ 0` 分开，再分别取 `d = x` 与 `d = -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.le.antisymm",
+      "chapter": "II.5",
+      "title": "有理数序的反对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.order",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep x y` 与 `ratLeRep y x` 得到 `ratRel x y`，证明底层先走 `leNat_antisymm` 再交叉相乘。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.unique",
+      "chapter": "II.5",
+      "title": "绝对值见证的唯一性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.total",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "同一 `x` 的两个绝对值见证相等；异号两支先用反对称性把 `0 ≤ x` 与 `x ≤ 0` 夹成 `x ~ 0`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.order.add",
+      "chapter": "II.5",
+      "title": "序与加法的单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.addrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `a ≤ b` 与 `c ≤ d` 逐项加成 `a+c ≤ b+d`；右加用 `ratLeRep_add_right`，左加先交换。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.bounds",
+      "chapter": "II.5",
+      "title": "绝对值见证的双侧界",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.abs.unique",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratAbsRel x d` 同时读出 `x ≤ d` 与 `-x ≤ d`；负支借 `ratLeRep_neg_gen` 把 `x ≤ 0` 翻成 `0 ≤ -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.triangle",
+      "chapter": "II.5",
+      "title": "有理数的三角不等式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.bounds",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证 `|x+y| ≤ |x|+|y|`：对 `x+y` 的见证分非负与非正两支，再用 `x`、`y` 的双侧界和序的加法。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.close",
+      "chapter": "II.5",
+      "title": "严格序与 close 的 ε 单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.antisymm",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "串起 `a < b < c`，并把 `close x y ε` 沿 `ε ≤ ε'` 放大；两处都用反对称性排除中间相等。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.add.cancel",
+      "chapter": "II.5",
+      "title": "严格序的加法消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep (x+z) (y+z)` 与 `ratRel (x+z) (y+z)` 分别消去公共加数，得到 `x ≤ y` 与 `x ~ y`。",
+      "note": "先经 `ratLeRep_add_addends` 把两侧换成同一加数，再用 `leRep_add_cancel_right` 与两次 `leRep_cancel_den`。"
+    },
+    {
+      "id": "kp.ii5.lt.add",
+      "chapter": "II.5",
+      "title": "严格序与加法的相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add.cancel",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `x < y` 延拓到 `x+z < y+z` 与 `z+x < z+y`：弱序用单调律，不相等用加法消去。",
+      "note": "左加先借 `ratAdd_comm` 换边，再用 `ratLeRep_congr_gen` 换回指定形状。"
+    },
+    {
+      "id": "kp.ii5.lt.mix",
+      "chapter": "II.5",
+      "title": "弱序与严格序的混合传递",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，不相等部分用反对称性把中间项夹成相等。",
+      "note": "两条方向不能互换：弱序与严格序的位置不同，缺哪条都接不上另一条。"
+    },
+    {
+      "id": "kp.ii5.lt.add.add",
+      "chapter": "II.5",
+      "title": "两个严格序相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.lt.mix"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`：弱序分两段相加，不相等用加法消去。",
+      "note": "第二段 `b+c ≤ b+d` 是左加，靠 `ratLeRep_add_left` 补。"
+    },
+    {
+      "id": "kp.ii5.half",
+      "chapter": "II.5",
+      "title": "有理数的半数与加倍",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "构造分母字段为 `2m+1` 的 `ratHalf`，并证明 `x/2 + x/2 ~ x`。",
+      "note": "代表元层不做除法：分子序对不动，分母 `m+1` 换成 `2m+2`。"
+    },
+    {
+      "id": "kp.ii5.half.pos",
+      "chapter": "II.5",
+      "title": "半数的正性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.half",
+        "kp.ii5.le.total",
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `0 < ε` 推出 `0 < ε/2`：弱序用全性排除反方向，不相等用加倍律与反对称性。",
+      "note": "先证 `0 ≤ ε/2`，再证 `ε/2 ~ 0 → ε ~ 0`。"
+    },
+    {
+      "id": "kp.ii5.rat.add.assoc",
+      "chapter": "II.5",
+      "title": "有理数加法的结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证明 `(x+y)+z ~ x+(y+z)`：分母用 `den_assoc`、分子用 `assoc_num1` 对齐后交给 `qrep_congr`。",
+      "note": "先在字面三元组上展开，再对展开类型 `match`。"
+    },
+    {
+      "id": "kp.ii6.rat.add.neg",
+      "chapter": "II.6",
+      "title": "有理数加法的逆元：代表元层的收尾",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.addrep",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "在代表元层把 `x + (-x)` 收成 `0`，并由定义读出 `x - x ~ 0`。"
+    },
+    {
+      "id": "kp.ii6.add.wd",
+      "chapter": "II.6",
+      "title": "`ratAddRep` 对两个变元的同余",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.rat.add.neg",
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "分别对两个加数用弱序单调与反对称，证明代表元加法在两边都保持 `ratRel`。"
+    },
+    {
+      "id": "kp.ii6.sub.add",
+      "chapter": "II.6",
+      "title": "两次减法的相加：中间项消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.wd",
+        "kp.ii6.rat.add.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(x - y) + (y - z)` 逐步整理成 `x - z`，用逆元律与零元收掉中间项。"
+    },
+    {
+      "id": "kp.ii6.lt.congr",
+      "chapter": "II.6",
+      "title": "严格序沿代表元相等替换",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.order.axioms"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "在 `b ~ c` 时把 `a < b` 换成 `a < c`：弱序用同余，不相等分量用反向相等。"
+    },
+    {
+      "id": "kp.ii6.close.trans",
+      "chapter": "II.6",
+      "title": "`close` 的传递性：两个 ε/2 的界相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.sub.add",
+        "kp.ii6.lt.congr"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用三角不等式、ε/2 折半与逆元律，把两段 `close` 接成一段 `close x z ε`。"
+    },
+    {
+      "id": "kp.ii6.real.rel.trans",
+      "chapter": "II.6",
+      "title": "`realRel` 的传递性：阈值合并与逐点 `close`",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "合并两个自然数阈值，再把逐点 `close` 的传递性抬到序列层，拼出 `realRel` 的三个分量。"
+    },
+    {
+      "id": "kp.ii6.real.neg",
+      "chapter": "II.6",
+      "title": "实数的取负：两条下降义务",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.ii1.int.neg.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用绝对值在取负下不变来证明 `cauchy_neg` 与 `realRel_neg`，为 `Quot.lift` 交齐材料。"
+    },
+    {
+      "id": "kp.ii6.quot.lift",
+      "chapter": "II.6",
+      "title": "一元运算下降到商：`Quot.lift` 与 ι 规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.real.neg",
+        "kp.ii1.quot.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说出一元运算下降需要的代表元函数与良定义性，并用 ι 归约读出 `Real.neg (mk x)` 的计算规则。"
+    },
+    {
+      "id": "kp.ii6.real.add",
+      "chapter": "II.6",
+      "title": "实数的加法：重排差与两条下降义务",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.sub.add",
+        "kp.ii6.add.wd",
+        "kp.ii6.real.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(x + y) - (x' + y')` 重排成两段差之和，并证明加法保持 Cauchy、对 `realRel` 同余。"
+    },
+    {
+      "id": "kp.ii6.add.rel",
+      "chapter": "II.6",
+      "title": "实数的加法写成三元关系：存在与唯一",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.real.add",
+        "kp.ii1.quot.exact"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用两次 `Quot.lift` 定义 `addRel`，并证明 Cauchy 代表元上存在且唯一的输出。"
+    },
+    {
+      "id": "kp.ii6.add.rel.boundary",
+      "chapter": "II.6",
+      "title": "加法关系的边界：只有声音方向",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii6.add.rel",
+        "kp.ii1.quot.exact"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说明 `realRel` 只在 Cauchy 序列上自反，`Quot.exact` 因此不可用，所以 `addRel` 只能给声音方向。"
+    },
+    {
+      "id": "kp.ii6.close.bridge",
+      "chapter": "II.6",
+      "title": "代表元相等到 `close` 的桥",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "从 `ratRel x y` 取见证 0，用序的全性分两支把 `|x - y| ~ 0` 拼出来，得到任意正 `eps` 的 `close x y eps`。"
+    },
+    {
+      "id": "kp.ii6.add.comm",
+      "chapter": "II.6",
+      "title": "三元加法的交换律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.quot.lift",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "交换两个 Cauchy 分量并逐点用 `ratAdd_comm`，再经 `Real.sound` 把 `mk (x + y) = mk (y + x)` 落到商。"
+    },
+    {
+      "id": "kp.ii6.add.zero",
+      "chapter": "II.6",
+      "title": "三元加法的零元律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "右零元用逐点 `ratAdd_zero` 与桥；左零元由交换律从右零元得到。"
+    },
+    {
+      "id": "kp.ii6.add.assoc",
+      "chapter": "II.6",
+      "title": "三元加法的结合律：存在形式",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.zero"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(a + b) + c` 的内层括号折成 `a + (b + c)`，结论只能写成 `∃ u, addRel b c u ∧ addRel a u t`。"
+    },
+    {
+      "id": "kp.ii6.order.rep",
+      "chapter": "II.6",
+      "title": "代表元层的序：减法写法",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说出 `realLeRep x y` 的两个 Cauchy 守卫与最终界 `x n - y n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.trans",
+      "chapter": "II.6",
+      "title": "代表元层序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个 `eps/2` 的减法界相加，合并阈值，得到 `x n - z n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.lift",
+      "chapter": "II.6",
+      "title": "序的良定义性与两次 `Quot.lift`",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用「相等 ⇒ 序」与传递证明 `realLeRep` 对两边良定义，再经两次 `Quot.lift` 得到 `realLe`，ι 规则读回代表元。"
+    },
+    {
+      "id": "kp.ii6.order.partial",
+      "chapter": "II.6",
+      "title": "`realLe` 的偏序公理",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说清自反只在有 Cauchy 代表元时成立，传递对任意三项成立。"
+    },
+    {
+      "id": "kp.ii6.order.antisymm",
+      "chapter": "II.6",
+      "title": "反对称：半数与绝对值两分支",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.partial",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个方向的界各折半，用 `|z|` 的两分支夹出 `d < eps`，得到 `realRel x y`。"
+    },
+    {
+      "id": "kp.ii6.complete",
+      "chapter": "II.6",
+      "title": "完备性：Cauchy 序列收敛到自己的类",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift",
+        "kp.ii6.add.assoc"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用两条非严格界写出 `TendsTo`，把 Cauchy 性给出的两个减法界接成收敛。"
+    },
+    {
+      "id": "kp.ii6.complete.boundary",
+      "chapter": "II.6",
+      "title": "完备性的边界：没有选择公理的集合版",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii6.complete"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说明本课只做代表元序列完备性，集合版 LUB 需要 `Classical.choice`，因此不在本课。"
+    },
+    {
+      "id": "kp.ii7.chain.embed",
+      "chapter": "II.7",
+      "title": "数系链的四层嵌入与各层代价",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.intofnat",
+        "kp.ii1.quot.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℕ → ℤ → ℚ → ℝ` 每一步换了什么代表元、交了什么义务，而不是把四层当成同一种构造。"
+    },
+    {
+      "id": "kp.ii7.chain.order",
+      "chapter": "II.7",
+      "title": "序沿数系链的保持与分层",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `LeNat n m` 沿 `natToInt_le`、`intToRat_le`、`ratToReal_le` 合成 `realLe (natToReal n) (natToReal m)`，并知道前两段停在代表元层。"
+    },
+    {
+      "id": "kp.ii7.chain.add",
+      "chapter": "II.7",
+      "title": "加法沿链保持与 `addRel` 的关系写法",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℝ` 的加法为什么写成三元关系 `addRel`，并用 `natToReal_add` 与 `addRel_unique` 把具体和搬到 `ℝ`。"
+    },
+    {
+      "id": "kp.ii7.quot.cost",
+      "chapter": "II.7",
+      "title": "一次与两次 `Quot.lift` 的代价",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.quot.lift",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能按 `Quot.lift` 的返回类型判断义务条数：返回元素一条，返回函数还要 `funext` 与 `propext`，且两者都不是新公理。"
+    },
+    {
+      "id": "kp.ii7.lub.def",
+      "chapter": "II.7",
+      "title": "集合层的上界、最小上界与具体 LUB",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii7.chain.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `UpperBound`、`IsLUB`、`HasLUB` 展开成 `realLe` 语句，并用显式见证证明 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`。"
+    },
+    {
+      "id": "kp.ii7.lub.boundary",
+      "chapter": "II.7",
+      "title": "一般 LUB 的选择边界与代表元层完备性",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii7.lub.def",
+        "kp.ii7.chain.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "keyPoint": "能指出一般 LUB 定理需要 `Classical.choice` 或 Dedekind 切割，且代表元层的 `const_tends_to_class` 不能替代集合层 LUB。"
     }
   ]
 }

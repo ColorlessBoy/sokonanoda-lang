@@ -181,7 +181,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
   模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；学习者明确要求时可切换当前会话开关。
 
 **题目集与代码题（C9）**：插件不内置题目，只读仓库里的两份派生物——
-选择题库 `courses/set-theory/knowledge/data/questions.json`（433 道 / 424 可服务，
+选择题库 `courses/set-theory/knowledge/data/questions.json`（853 道 / 844 可服务，
 同时服务卷 I 与卷 II.1、II.7）与代码题数据集 `courses/exercise-dataset/data/*.json`
 （2022 道 / 298 单元，三门课程门禁判过的练习）。课程源是唯一真相：改题改课程源，
 再跑 `build.py --check` / `validate.py`；插件从不写回仓库。代码题提交只取**证明体**

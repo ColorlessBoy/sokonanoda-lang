@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 18,
+  "version": 19,
   "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -2615,6 +2615,228 @@
       ],
       "prereq": [
         "rat-add"
+      ]
+    },
+    {
+      "id": "order-basics",
+      "kicker": "卷 I · I.5 序关系",
+      "title": "偏序、全序与严格序 · IsPartialOrder / strictOf",
+      "oneLiner": "偏序是自反、反对称、传递三条的合取；严格部分切掉相等，非严格部分补回相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsPartialOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r\n\ndef IsLinearOrder (α : Type) (r : α → α → Prop) : Prop :=\n  IsPartialOrder α r ∧ Total α r\n\ndef IsStrictOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Irreflexive α r ∧ Transitive α r\n\ndef strictOf (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∧ a ≠ b\n\ndef nonstrictOf (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∨ a = b\n\npartialOrder_refl : IsPartialOrder α r → (a : α) → r a a\npartialOrder_antisymm : IsPartialOrder α r → r a b → r b a → a = b\npartialOrder_trans : IsPartialOrder α r → r a b → r b c → r a c\nstrictOf_apply : strictOf α r a b ↔ r a b ∧ a ≠ b\nnonstrictOf_apply : nonstrictOf α r a b ↔ r a b ∨ a = b\nstrictOf_irrefl : IsPartialOrder α r → Irreflexive α (strictOf α r)\nstrict_imp_nonstrict : r a b → nonstrictOf α r a b\neq_imp_nonstrict : a = b → nonstrictOf α r a b\nlinearOrder_total : IsLinearOrder α r → r a b ∨ r b a\nstrictOf_trans : IsPartialOrder α r → Transitive α (strictOf α r)"
+      },
+      "sections": [
+        {
+          "heading": "三条性质怎么读",
+          "kind": "table",
+          "columns": [
+            "条件",
+            "含义",
+            "典型例子"
+          ],
+          "rows": [
+            [
+              "自反",
+              "每个元素都与自己有关系",
+              "`a ≤ a` 恒成立"
+            ],
+            [
+              "反对称",
+              "互相排在前面的两个元素相等",
+              "`A ⊆ B` 与 `B ⊆ A` 推出 `A = B`"
+            ],
+            [
+              "传递",
+              "两段关系可以接成一段",
+              "`a ≤ b` 与 `b ≤ c` 推出 `a ≤ c`"
+            ],
+            [
+              "可比",
+              "任意两个元素至少一个排在前",
+              "全序比偏序多这一条"
+            ]
+          ]
+        },
+        {
+          "heading": "严格与非严格",
+          "kind": "list",
+          "items": [
+            "`strictOf α r a b` 展开为 `r a b ∧ a ≠ b`，它把非严格序里相等的那一份切掉。",
+            "`nonstrictOf α r a b` 展开为 `r a b ∨ a = b`，它把相等那一份补回严格序。",
+            "`strictOf α r` 非自反：若 `strictOf α r a a` 成立，右支会给出 `a ≠ a`，与 `Eq.refl a` 冲突。",
+            "`nonstrictOf α r` 自反：`a = a` 直接给右支。"
+          ]
+        },
+        {
+          "heading": "取用子的参数",
+          "kind": "list",
+          "items": [
+            "`partialOrder_refl α r h a` 的结论是 `r a a`，参数依次是论域、关系、偏序证据与元素。",
+            "`partialOrder_antisymm α r h a b` 收两条方向相反的关系，再给出 `a = b`。",
+            "`partialOrder_trans α r h a b c` 收 `r a b` 与 `r b c`，结论是 `r a c`。",
+            "`strict_imp_nonstrict α r a b` 收 `r a b` 并给 `nonstrictOf α r a b`，`eq_imp_nonstrict` 收 `a = b` 给同一个结论。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把 `Symmetric α r` 当成偏序的一条：对称属于等价关系，偏序要的是反对称。",
+            "把 `Total α r` 当成偏序的一条：可比性是全序在偏序上额外加的条件。",
+            "以为 `And.left h` 可以直接当函数用：它给的是 `Reflexive α r` 这个定义头，要再交给 `partialOrder_refl`。"
+          ]
+        }
+      ],
+      "source": "units/I.5/unit13-orders.sokonanoda:35 / :40 / :62 / :96 / :113 / :121 / lib/Order.sokonanoda:153 / :191 / :242 / :247",
+      "tags": [
+        "order",
+        "partial-order",
+        "linear-order",
+        "strict-order"
+      ],
+      "kps": [
+        "kp.i5.order",
+        "kp.i5.order.strict"
+      ],
+      "prereq": [
+        "is-strict-order"
+      ]
+    },
+    {
+      "id": "well-founded-order",
+      "kicker": "卷 I · I.5 良序",
+      "title": "良基、极小元与空关系 · HasMin / IsWellFounded",
+      "oneLiner": "良基是每个非空谓词都有极小元；极小元只排除更小的元素，不要求与所有元素可比。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsPartialOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r\n\ndef IsLinearOrder (α : Type) (r : α → α → Prop) : Prop :=\n  IsPartialOrder α r ∧ Total α r\n\ndef IsStrictOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Irreflexive α r ∧ Transitive α r\n\ndef HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ndef HasLeast (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → r m y\n\ndef IsWellFounded (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ndef IsStrictWellOrder (α : Type) (r : Rel α α) : Prop :=\n  IsStrictOrder α r ∧ IsWellFounded α r\n\ndef SeqImage (α : Type) (f : Nat → α) : α → Prop :=\n  fun (x : α) => ∃ (n : Nat), x = f n\n\ndef EmptyRelation (α β : Type) : α → β → Prop :=\n  fun (x : α) (y : β) => False\n\nhasMin_intro : P m → (∀ y, P y → ¬ r y m) → HasMin α r P\nhasMin_elim : HasMin α r P → ∃ m, P m ∧ ∀ y, P y → ¬ r y m\nwellFounded_hasMin : IsWellFounded α r → (∃ x, P x) → HasMin α r P\nstrictWellOrder_wellFounded : IsStrictWellOrder α r → IsWellFounded α r\nstrictWellOrder_least : IsStrictWellOrder α r → (∃ x, P x) → HasMin α r P\nwellFounded_irrefl : IsWellFounded α r → Irreflexive α r\nwellFounded_of_subrelation : (∀ a b, s a b → r a b) → IsWellFounded α r → IsWellFounded α s\nemptyRelation_wellFounded : IsWellFounded α (EmptyRelation α α)\nemptyRelation_not_reflexive : (a : α) → ¬ Reflexive α (EmptyRelation α α)\nisStrictOrder_intro : Irreflexive α r → Transitive α r → IsStrictOrder α r\nisWellFounded_intro : (∀ P, (∃ x, P x) → HasMin α r P) → IsWellFounded α r\nstrictWellOrder_irrefl : IsStrictWellOrder α r → Irreflexive α r"
+      },
+      "sections": [
+        {
+          "heading": "极小与最小",
+          "kind": "table",
+          "columns": [
+            "概念",
+            "要求",
+            "偏序里的强度"
+          ],
+          "rows": [
+            [
+              "`HasMin α r P`",
+              "`m` 在 `P` 里，且 `P` 中没有元素排在 `m` 前面",
+              "较弱，只排除更小的元素"
+            ],
+            [
+              "`HasLeast α r P`",
+              "`m` 在 `P` 里，且 `m` 排在所有 `P` 元素前面",
+              "较强，要求与每个元素可比"
+            ]
+          ]
+        },
+        {
+          "heading": "良基的三条后果",
+          "kind": "list",
+          "items": [
+            "良基推出非自反：`wellFounded_irrefl` 说没有元素排在自己前面。",
+            "子关系保持良基：若 `s` 蕴含在 `r` 里且 `r` 良基，则 `s` 也良基，见 `wellFounded_of_subrelation`。",
+            "没有无穷下降链：把良基性作用在 `SeqImage α f` 上，再让 `hstep` 与极小性冲突。"
+          ]
+        },
+        {
+          "heading": "空关系的边界",
+          "kind": "list",
+          "items": [
+            "`emptyRelation_wellFounded` 说空关系良基，因为 `r y m` 根本没有证据，极小性空真。",
+            "`emptyRelation_not_reflexive` 说空关系不自反，因为 `hall a` 会给出 `False`。",
+            "两者合起来说明良基不蕴含自反，这两个性质彼此独立。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "要从良基取极小元，交 `wellFounded_hasMin α r h P hex`，其中 `hex` 是 `P` 非空的见证。",
+            "要从严格良序取极小元，先用 `strictWellOrder_wellFounded` 取出良基，再交给 `wellFounded_hasMin`。",
+            "要造 `HasMin`，用 `hasMin_intro` 收见证、成员证据与极小性；要拆它，用 `hasMin_elim`。"
+          ]
+        }
+      ],
+      "source": "units/I.5/unit14-wellorder.sokonanoda:31 / :70 / :86 / :101 / :111 / :123 / :150 / :159 / lib/Order.sokonanoda:283 / :308",
+      "tags": [
+        "well-order",
+        "well-founded",
+        "minimal-element",
+        "empty-relation"
+      ],
+      "kps": [
+        "kp.i5.wellorder",
+        "kp.i5.wellorder.conseq",
+        "kp.i5.wellorder.boundary"
+      ],
+      "prereq": [
+        "order-basics"
+      ]
+    },
+    {
+      "id": "order-embedding-subset",
+      "kicker": "卷 I · I.5 嵌入与包含",
+      "title": "序嵌入与包含偏序 · IsEmbedding / ⊆",
+      "oneLiner": "序嵌入要求 `r a b ↔ s (f a) (f b)` 两个方向都成立；包含 `⊆` 是 `Set α` 上的偏序。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsEmbedding (α β : Type) (r : Rel α α) (s : Rel β β) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b ↔ s (f a) (f b)\n\nembedding_apply : IsEmbedding α β r s f → (r a b ↔ s (f a) (f b))\nembedding_mp : IsEmbedding α β r s f → r a b → s (f a) (f b)\nembedding_mpr : IsEmbedding α β r s f → s (f a) (f b) → r a b\nembedding_comp : IsEmbedding α β r s f → IsEmbedding β γ s t g → IsEmbedding α γ r t (fun a => g (f a))\nembedding_refl : (∀ b, s b b) → IsEmbedding α β r s f → ∀ a, r a a\nembedding_trans : (∀ b1 b2 b3, s b1 b2 → s b2 b3 → s b1 b3) → IsEmbedding α β r s f → ∀ a1 a2 a3, r a1 a2 → r a2 a3 → r a1 a3\nembedding_total : (∀ b1 b2, s b1 b2 ∨ s b2 b1) → IsEmbedding α β r s f → ∀ a1 a2, r a1 a2 ∨ r a2 a1\n\ndef Set.subset (α : Type) (A B : Set α) : Prop :=\n  ∀ (x : α), x ∈ A → x ∈ B\nsubset_refl : A ⊆ A\nsubset_trans : A ⊆ B → B ⊆ C → A ⊆ C\nsubset_antisymm : A ⊆ B → B ⊆ A → A = B\neq_iff_subset_both : A = B ↔ A ⊆ B ∧ B ⊆ A\nmem_of_subset : A ⊆ B → a ∈ A → a ∈ B\nsubset_inter_self : A ⊆ A ∩ A\nunion_self_eq : A ∪ A = A\neq_imp_subset : A = B → A ⊆ B"
+      },
+      "sections": [
+        {
+          "heading": "嵌入的两个方向",
+          "kind": "list",
+          "items": [
+            "`embedding_mp` 从 `r a b` 得到 `s (f a) (f b)`，`embedding_mpr` 从 `s (f a) (f b)` 回到 `r a b`。",
+            "只要求正方向的是保序映射，只要求反方向的是反射映射，两者都比嵌入弱。",
+            "`embedding_comp` 把两个嵌入接成复合嵌入，`embedding_apply` 只交出逐点的 `↔`。"
+          ]
+        },
+        {
+          "heading": "反射与不反射",
+          "kind": "list",
+          "items": [
+            "嵌入反射自反、对称、传递、非自反与全性，这五条都由逐点的 `↔` 两向搬运得到。",
+            "反对称不被反射：从 `r a1 a2` 与 `r a2 a1` 推 `a1 = a2` 需要 `f` 单射，而嵌入没有单射性。",
+            "单射性属于序同构，那条结论不在本单元的定义里。"
+          ]
+        },
+        {
+          "heading": "包含是偏序",
+          "kind": "list",
+          "items": [
+            "`subset_refl` 给自反，`subset_trans` 给传递，`subset_antisymm` 给反对称。",
+            "`eq_iff_subset_both` 把集合相等写成 `A ⊆ B ∧ B ⊆ A`，这是证明两个集合相等的标准套路。",
+            "`mem_of_subset` 把包含用在点上：`A ⊆ B`、`a ∈ A` 给出 `a ∈ B`。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "要证 `s (f a) (f b)`，交 `embedding_mp ... h a b hab`；要从像回到原关系，交 `embedding_mpr ... h a b hba`。",
+            "要证 `A = B`，先证 `A ⊆ B` 与 `B ⊆ A`，再交 `subset_antisymm α A B h1 h2`。",
+            "要装配 `IsPartialOrder (Set α) (fun A B => A ⊆ B)`，把 `subset_refl`、`subset_antisymm`、`subset_trans` 交给 `isPartialOrder_intro`。"
+          ]
+        }
+      ],
+      "source": "units/I.5/unit53-order-embedding.sokonanoda:36 / :70 / :79 / :143 / units/I.5/unit67-subset-order.sokonanoda:34 / :52 / :58 / :68 / :87",
+      "tags": [
+        "order-embedding",
+        "subset-order",
+        "partial-order"
+      ],
+      "kps": [
+        "kp.i5.embedding",
+        "kp.i5.order.subset"
+      ],
+      "prereq": [
+        "order-basics"
       ]
     },
     {

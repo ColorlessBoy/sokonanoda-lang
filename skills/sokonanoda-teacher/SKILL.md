@@ -293,8 +293,8 @@ question 卡渲染，判卷反馈与下一题也以卡片/文本返回。
   只有真内核 `passed` 才显示通过；服务不可用会明确报错。面板运行**不写**进度
   （`mark-code` 仍在聊天提交路径），需要记进度时让学习者把通过结果回在聊天里。
 - **题目集入口（只读）**：选择题库 `courses/set-theory/knowledge/data/questions.json`
-  （433 道 / 424 可服务；同时服务卷 I 与卷 II.1、II.7）、知识点
-  `courses/set-theory/knowledge/data/knowledge-points.json`（201 个；102 绿 / 99 红
+  （853 道 / 844 可服务；同时服务卷 I 与卷 II.1–II.7）、知识点
+  `courses/set-theory/knowledge/data/knowledge-points.json`（276 个；202 绿 / 74 红
   是 C9.2/C9.3 的预期欠账）、代码题 `courses/exercise-dataset/data/*.json`（2022 道 /
   298 单元）。课程源是唯一真相，题库/数据集都是派生 —— **教学会话里不要改它们**；
   要扩题/补覆盖转 `sokonanoda-prep`（`validate.py` / `coverage.py` /

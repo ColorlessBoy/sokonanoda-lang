@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 38,
+  "version": 39,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -19,7 +19,12 @@
     "I.12": "幂集与函数空间（单元㉝–㉟）",
     "I.13": "关系的代数（单元㊱–㊳）",
     "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
-    "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）"
+    "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）",
+    "II.3": "有理数的性质：序、绝对值、幂与间隙",
+    "II.4": "有理 Cauchy 序列与实数载体（单元㉟–㊹）",
+    "II.5": "ℝ 的商、代数与序（单元㊺–54）",
+    "II.6": "实数的商与完备性（单元55–68）",
+    "II.7": "数系综合与读证明（单元69–72）"
   },
   "questions": [
     {
@@ -13699,6 +13704,884 @@
       "prereq": [],
       "kps": [
         "kp.ii2.rat.mul.wd"
+      ]
+    },
+    {
+      "id": "I.5.order-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 1,
+      "tags": [
+        "partial-order",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`IsPartialOrder α r` 展开后是哪一条合取命题？",
+      "options": [
+        "`Reflexive α r ∧ Symmetric α r ∧ Transitive α r`",
+        "`Irreflexive α r ∧ Antisymmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Total α r ∧ Transitive α r`"
+      ],
+      "answer": 3,
+      "why": "偏序由自反、反对称、传递三条组成，`isPartialOrder_def` 给出的正是这个合取。`IsLinearOrder` 才多出 `Total α r`，而 `Symmetric` 是等价关系的性质。",
+      "source": "units/I.5/unit13-orders.sokonanoda:35 · lib/Order.sokonanoda:153",
+      "kps": [
+        "kp.i5.order"
+      ]
+    },
+    {
+      "id": "I.5.order-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 2,
+      "tags": [
+        "partial-order",
+        "projection"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsPartialOrder α r` 与 `a : α`，要证 `r a a`，下面哪个项类型正确？",
+      "options": [
+        "`partialOrder_refl α r h a`",
+        "`partialOrder_antisymm α r h a a`",
+        "`partialOrder_trans α r h a a a`",
+        "`And.left h a`"
+      ],
+      "answer": 1,
+      "why": "`partialOrder_refl` 的参数是论域、关系、偏序证据与元素，结果正好是 `r a a`。`partialOrder_antisymm` 与 `partialOrder_trans` 需要两条或三条关系证据；`And.left h` 只得到 `Reflexive α r` 这个定义头，不能直接当函数应用。",
+      "source": "lib/Order.sokonanoda:191 · units/I.5/unit13-orders.sokonanoda:62",
+      "kps": [
+        "kp.i5.order"
+      ]
+    },
+    {
+      "id": "I.5.order-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 1,
+      "tags": [
+        "strict-order",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`IsStrictOrder α r` 展开后是哪一条合取命题？",
+      "options": [
+        "`Irreflexive α r ∧ Symmetric α r`",
+        "`Irreflexive α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Transitive α r`",
+        "`Antisymmetric α r ∧ Total α r`"
+      ],
+      "answer": 2,
+      "why": "严格序只要求非自反与传递，`isStrictOrder_def` 给出这个合取。自反加传递是偏序的一半，对称属于等价关系，都不是严格序的定义。",
+      "source": "lib/Order.sokonanoda:158 · units/I.5/unit13-orders.sokonanoda:35",
+      "kps": [
+        "kp.i5.order"
+      ]
+    },
+    {
+      "id": "I.5.order-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 3,
+      "tags": [
+        "subset-order",
+        "linear-order",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "为什么 `⊆` 在 `Set α` 上是偏序，但当 `α` 至少有两个元素时不是全序？",
+      "options": [
+        "`⊆` 自反且传递，但两个不同的单点集可能互不包含。",
+        "`⊆` 是偏序，但反对称性只在有限集合上成立。",
+        "`⊆` 满足可比性，只是缺少自反性，所以不是全序。",
+        "`⊆` 只在空集上反对称，一般集合上无法证明。"
+      ],
+      "answer": 1,
+      "why": "偏序的三条性质由 `subset_refl`、`subset_antisymm` 与 `subset_trans` 提供。当 `α` 有两个不同元素 `a`、`b` 时，`{a}` 与 `{b}` 互不包含，所以 `Total` 不成立。反对称与集合大小无关，`⊆` 也确实自反。",
+      "source": "units/I.5/unit13-orders.sokonanoda:147 · units/I.5/unit67-subset-order.sokonanoda:68",
+      "kps": [
+        "kp.i5.order"
+      ]
+    },
+    {
+      "id": "I.5.strict-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 1,
+      "tags": [
+        "strict-order",
+        "strictOf"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`strictOf α r a b` 展开后是哪一个命题？",
+      "options": [
+        "`r a b ∨ a = b`",
+        "`r a b ∧ a ≠ b`",
+        "`r a b ∧ a = b`",
+        "`r a b ∨ a ≠ b`"
+      ],
+      "answer": 2,
+      "why": "`strictOf` 把非严格序里相等的那一份切掉，所以展开是 `r a b ∧ a ≠ b`。`r a b ∨ a = b` 是 `nonstrictOf` 的展开，方向正好相反。",
+      "source": "lib/Order.sokonanoda:242 · units/I.5/unit13-orders.sokonanoda:40",
+      "kps": [
+        "kp.i5.order.strict"
+      ]
+    },
+    {
+      "id": "I.5.strict-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 1,
+      "tags": [
+        "strict-order",
+        "nonstrictOf"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`nonstrictOf α r a b` 展开后是哪一个命题？",
+      "options": [
+        "`r a b ∧ a ≠ b`",
+        "`r a b ∧ a = b`",
+        "`r a b ∨ a = b`",
+        "`r a b ∨ a ≠ b`"
+      ],
+      "answer": 3,
+      "why": "`nonstrictOf` 把相等那一份补回非严格序，展开是 `r a b ∨ a = b`。`r a b ∧ a ≠ b` 是 `strictOf` 的展开，两者互为补回与切掉。",
+      "source": "lib/Order.sokonanoda:247",
+      "kps": [
+        "kp.i5.order.strict"
+      ]
+    },
+    {
+      "id": "I.5.strict-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "projection"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : strictOf α r a b`，要取出 `a ≠ b`，下面哪个项类型正确？",
+      "options": [
+        "`And.right h`",
+        "`And.left h`",
+        "`Or.inr h`",
+        "`Iff.mpr (strictOf_apply α r a b) h`"
+      ],
+      "answer": 1,
+      "why": "`strictOf` 的定义是合取，右支正好是 `a ≠ b`，所以 `And.right h` 类型正确。`And.left h` 给的是 `r a b`，`Or.inr h` 需要 `h` 已经是析取，而 `Iff.mpr` 那一项仍然是合取命题。",
+      "source": "units/I.5/unit13-orders.sokonanoda:96 · lib/Order.sokonanoda:242",
+      "kps": [
+        "kp.i5.order.strict"
+      ]
+    },
+    {
+      "id": "I.5.strict-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 3,
+      "tags": [
+        "strict-order",
+        "nonstrictOf",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "下面哪一条蕴含式在 `r` 是一般偏序时不成立？",
+      "options": [
+        "`strictOf α r a b → r a b`",
+        "`r a b → nonstrictOf α r a b`",
+        "`a = b → nonstrictOf α r a b`",
+        "`nonstrictOf α r a b → strictOf α r a b`"
+      ],
+      "answer": 4,
+      "why": "`nonstrictOf` 包含 `a = b` 这一支，此时 `a ≠ b` 不成立，所以不能推出 `strictOf`。前三条分别由 `And.left`、`Or.inl` 与 `Or.inr` 给出。",
+      "source": "units/I.5/unit13-orders.sokonanoda:113 · units/I.5/unit13-orders.sokonanoda:121",
+      "kps": [
+        "kp.i5.order.strict"
+      ]
+    },
+    {
+      "id": "I.5.wellorder-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 1,
+      "tags": [
+        "well-order",
+        "HasMin",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`HasMin α r P` 展开后是哪一个命题？",
+      "options": [
+        "`∃ m, P m ∧ ∀ y, P y → r m y`",
+        "`∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`∀ m, P m → ∃ y, P y ∧ r y m`",
+        "`∃ m, ∀ y, P y → r y m`"
+      ],
+      "answer": 2,
+      "why": "极小元要求 `m` 在 `P` 里，并且 `P` 中没有元素排在 `m` 前面。选项 1 写的是最小元 `HasLeast` 的形状，不是极小元。",
+      "source": "lib/Order.sokonanoda:283 · units/I.5/unit14-wellorder.sokonanoda:31",
+      "kps": [
+        "kp.i5.wellorder"
+      ]
+    },
+    {
+      "id": "I.5.wellorder-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 1,
+      "tags": [
+        "well-founded",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`IsWellFounded α r` 的定义是哪一个命题？",
+      "options": [
+        "`∀ P, (∃ x, P x) → HasMin α r P`",
+        "`∃ P, (∃ x, P x) ∧ HasMin α r P`",
+        "`∀ P, HasMin α r P → ∃ x, P x`",
+        "`∀ P, (∃ x, P x) → HasLeast α r P`"
+      ],
+      "answer": 1,
+      "why": "良基要求每个非空谓词都有极小元，所以是全称蕴含。选项 4 换成了最小元 `HasLeast`，那是非严格良序用的形状。",
+      "source": "lib/Order.sokonanoda:103 · units/I.5/unit14-wellorder.sokonanoda:31",
+      "kps": [
+        "kp.i5.wellorder"
+      ]
+    },
+    {
+      "id": "I.5.wellorder-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "projection"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsWellFounded α r` 与 `hex : ∃ x, P x`，要得到 `HasMin α r P`，下面哪个项正确？",
+      "options": [
+        "`hasMin_intro α r P`",
+        "`wellFounded_hasMin α r h P`",
+        "`wellFounded_hasMin α r h P hex`",
+        "`hasMin_elim α r P h`"
+      ],
+      "answer": 3,
+      "why": "`wellFounded_hasMin` 先收良基证据与谓词，再收非空见证，结果正是 `HasMin α r P`。`hasMin_intro` 还需要具体的极小元及其性质，`hasMin_elim` 的方向相反，是把 `HasMin` 展开成存在式。",
+      "source": "lib/Order.sokonanoda:236 · units/I.5/unit14-wellorder.sokonanoda:70",
+      "kps": [
+        "kp.i5.wellorder"
+      ]
+    },
+    {
+      "id": "I.5.wellorder-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 2,
+      "tags": [
+        "well-order",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`IsStrictWellOrder α r` 由哪两部分组成？",
+      "options": [
+        "`IsLinearOrder α r ∧ IsWellFounded α r`",
+        "`IsPartialOrder α r ∧ IsWellFounded α r`",
+        "`IsStrictOrder α r ∧ IsLinearOrder α r`",
+        "`IsStrictOrder α r ∧ IsWellFounded α r`"
+      ],
+      "answer": 4,
+      "why": "严格良序是严格序加良基，`isStrictWellOrder_def` 给出这个合取。`IsLinearOrder` 配 `HasLeast` 是非严格良序 `IsWellOrder` 的形状，两者的极小与最小口径不同。",
+      "source": "lib/Order.sokonanoda:180 · units/I.5/unit14-wellorder.sokonanoda:36",
+      "kps": [
+        "kp.i5.wellorder"
+      ]
+    },
+    {
+      "id": "I.5.wellorder-5",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-order",
+        "HasMin",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "在偏序里，`HasMin α r P` 与 `HasLeast α r P` 的差别是什么？",
+      "options": [
+        "`HasMin` 只排除 `P` 中更小的元素，`HasLeast` 要求 `m` 排在所有 `P` 元素前面。",
+        "`HasMin` 要求 `m` 排在所有 `P` 元素前面，`HasLeast` 只排除更小的元素。",
+        "两者只差一个存在量词，`HasMin` 不要求 `m` 属于 `P`。",
+        "两者在偏序里等价，全序里才分得开。"
+      ],
+      "answer": 1,
+      "why": "`HasMin` 的极小性只禁止 `P` 中有元素排在 `m` 前面，不保证 `m` 与每个元素可比。`HasLeast` 要求 `m` 排在所有 `P` 元素前面，偏序里这是更强的条件。",
+      "source": "lib/Order.sokonanoda:283 · lib/Order.sokonanoda:308",
+      "kps": [
+        "kp.i5.wellorder"
+      ]
+    },
+    {
+      "id": "I.5.wellconseq-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "consequence"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsWellFounded α r`，要证 `Irreflexive α r`，应使用哪条引理？",
+      "options": [
+        "`wellFounded_hasMin α r h`",
+        "`wellFounded_irrefl α r h`",
+        "`wellFounded_of_subrelation α r r`",
+        "`strictWellOrder_wellFounded α r h`"
+      ],
+      "answer": 2,
+      "why": "`wellFounded_irrefl` 的结论正好是 `Irreflexive α r`。`wellFounded_hasMin` 给的是极小元存在性，`wellFounded_of_subrelation` 需要额外的子关系前提，`strictWellOrder_wellFounded` 需要严格良序证据。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:101",
+      "kps": [
+        "kp.i5.wellorder.conseq"
+      ]
+    },
+    {
+      "id": "I.5.wellconseq-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "subrelation"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `hsub : ∀ a b, s a b → r a b` 与 `hr : IsWellFounded α r`，要证 `IsWellFounded α s`，哪个项正确？",
+      "options": [
+        "`wellFounded_of_subrelation α s r hsub hr`",
+        "`wellFounded_of_subrelation α r s hr hsub`",
+        "`wellFounded_of_subrelation α r s hsub hr`",
+        "`wellFounded_of_subrelation α s r hr hsub`"
+      ],
+      "answer": 3,
+      "why": "`s` 是 `r` 的子关系，所以第一个关系参数是 `r`，第二个是 `s`，证据顺序是先 `hsub` 后 `hr`。参数顺序反了会把子关系方向也反过来。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:111",
+      "kps": [
+        "kp.i5.wellorder.conseq"
+      ]
+    },
+    {
+      "id": "I.5.wellconseq-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "descending-chain"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证“良基关系没有无穷下降链”，要把 `IsWellFounded α r` 作用在哪个谓词上？",
+      "options": [
+        "`fun x => r x x`",
+        "`fun x => ∀ n, x = f n`",
+        "`fun x => ∃ n, r (f (Nat.succ n)) x`",
+        "`SeqImage α f`"
+      ],
+      "answer": 4,
+      "why": "下降链 `hstep : ∀ n, r (f (Nat.succ n)) (f n)` 的像由 `SeqImage α f` 描述。良基性给出像里的极小元，再用 `hstep` 造出排在它前面的元素，得到矛盾。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:123 · units/I.5/unit14-wellorder.sokonanoda:133",
+      "kps": [
+        "kp.i5.wellorder.conseq"
+      ]
+    },
+    {
+      "id": "I.5.wellconseq-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "descending-chain"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "在 `no_descending_chain` 的证明里，极小元 `m` 与 `n` 满足 `m = f n`，哪条前提与极小性直接冲突？",
+      "options": [
+        "`hstep n : r (f (Nat.succ n)) (f n)`",
+        "`hstep (Nat.succ n) : r (f (Nat.succ (Nat.succ n))) (f (Nat.succ n))`",
+        "`m = f n`",
+        "`h : IsWellFounded α r`"
+      ],
+      "answer": 1,
+      "why": "把 `hstep n` 沿 `m = f n` 改写成 `r (f (Nat.succ n)) m`，就得到像中一个元素排在 `m` 前面。极小性禁止这件事，所以矛盾。其余两项只是链的下一段或等式本身，不直接给出“排在 `m` 前面”。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:133",
+      "kps": [
+        "kp.i5.wellorder.conseq"
+      ]
+    },
+    {
+      "id": "I.5.wellboundary-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "empty-relation"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "为什么空关系 `EmptyRelation α α` 是良基的？",
+      "options": [
+        "因为空关系自反，每个元素都排在自己前面。",
+        "因为空关系是全序，全序都良基。",
+        "空关系里 `r y m` 没有证据，所以极小性对任意 `m` 都空真。",
+        "因为空关系只有空集一个子集，良基性只对空集成立。"
+      ],
+      "answer": 3,
+      "why": "良基要求每个非空谓词都有极小元。空关系里 `r y m` 永远没有居民，所以极小性这一条对任意 `m` 都成立，不需要额外证明。空关系并不自反，也不是全序。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:150",
+      "kps": [
+        "kp.i5.wellorder.boundary"
+      ]
+    },
+    {
+      "id": "I.5.wellboundary-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "reflexivity",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`emptyRelation_wellFounded` 与 `emptyRelation_not_reflexive` 一起说明了什么？",
+      "options": [
+        "良基性蕴含自反性，空关系是例外。",
+        "良基性不蕴含自反性，空关系就是反例。",
+        "自反性蕴含良基性，空关系是反例。",
+        "空关系既不良基也不自反，所以两个定理矛盾。"
+      ],
+      "answer": 2,
+      "why": "空关系是良基的，同时又不是自反的，所以从良基推不出自反。例如 `EmptyRelation α α` 就同时满足良基与不自反这两条，两个定理并不矛盾。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:150 · units/I.5/unit14-wellorder.sokonanoda:159",
+      "kps": [
+        "kp.i5.wellorder.boundary"
+      ]
+    },
+    {
+      "id": "I.5.wellboundary-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "empty-relation",
+        "reflexivity",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `¬ Reflexive α (EmptyRelation α α)`（已知 `a : α`），关键一步是什么？",
+      "options": [
+        "先证 `EmptyRelation α α a a`，再由自反性推出矛盾。",
+        "先证空关系传递，再用传递性否定自反性。",
+        "展开 `Reflexive`，把 `hall` 用在 `a` 上得到 `False`。",
+        "把 `EmptyRelation` 展开成 `∀ x y, False`，再取 `x = y = a`。"
+      ],
+      "answer": 3,
+      "why": "自反性是对每个元素的断言，否定它就要把一个具体的自反证据变成 `False`。把 `hall : ∀ x, EmptyRelation α α x x` 用在 `a` 上，得到 `EmptyRelation α α a a`，展开就是 `False`。空关系本身既不传递也不自反，不能用传递性来否定自反性。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:159",
+      "kps": [
+        "kp.i5.wellorder.boundary"
+      ]
+    },
+    {
+      "id": "I.5.embed-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "53 序嵌入",
+      "level": 1,
+      "tags": [
+        "order-embedding",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`IsEmbedding α β r s f` 展开后是哪一个命题？",
+      "options": [
+        "`∀ a b, r a b ↔ s (f a) (f b)`",
+        "`∀ a b, r a b → s (f a) (f b)`",
+        "`∀ a b, s (f a) (f b) → r a b`",
+        "`∀ a, r a a ↔ s (f a) (f a)`"
+      ],
+      "answer": 1,
+      "why": "嵌入要求两个方向都成立，所以是逐点的 `↔`。只要求正方向的是保序映射，只要求反方向的是反射映射，两者都比嵌入弱。",
+      "source": "units/I.5/unit53-order-embedding.sokonanoda:36",
+      "kps": [
+        "kp.i5.embedding"
+      ]
+    },
+    {
+      "id": "I.5.embed-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "53 序嵌入",
+      "level": 2,
+      "tags": [
+        "order-embedding",
+        "projection"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsEmbedding α β r s f` 与 `hab : r a b`，要得到 `s (f a) (f b)`，哪个项正确？",
+      "options": [
+        "`embedding_mpr α β r s f h a b hab`",
+        "`embedding_apply α β r s f h a b hab`",
+        "`embedding_mp α β r s f h a b hab`",
+        "`embedding_comp α β β r s s f f h h a b hab`"
+      ],
+      "answer": 3,
+      "why": "`embedding_mp` 取嵌入的双向等价的从左到右方向，把 `r a b` 变成 `s (f a) (f b)`。`embedding_mpr` 是反方向，`embedding_apply` 只给出 `↔` 本身，还差一次 `Iff.mp`。",
+      "source": "units/I.5/unit53-order-embedding.sokonanoda:70",
+      "kps": [
+        "kp.i5.embedding"
+      ]
+    },
+    {
+      "id": "I.5.embed-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "53 序嵌入",
+      "level": 2,
+      "tags": [
+        "order-embedding",
+        "projection"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsEmbedding α β r s f` 与 `hba : s (f a) (f b)`，要得到 `r a b`，哪个项正确？",
+      "options": [
+        "`embedding_mp α β r s f h a b hba`",
+        "`embedding_mpr α β r s f h a b hba`",
+        "`embedding_apply α β r s f h a b`",
+        "`embedding_total α β r s f h a b hba`"
+      ],
+      "answer": 2,
+      "why": "从像里的关系回到原关系，要用嵌入等价的从右到左方向，即 `embedding_mpr`。`embedding_mp` 方向相反，`embedding_apply` 只给等价命题，`embedding_total` 处理的是全性而不是单条关系。",
+      "source": "units/I.5/unit53-order-embedding.sokonanoda:79",
+      "kps": [
+        "kp.i5.embedding"
+      ]
+    },
+    {
+      "id": "I.5.embed-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "53 序嵌入",
+      "level": 3,
+      "tags": [
+        "order-embedding",
+        "boundary"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "本单元说嵌入会反射自反、对称、传递与非自反，为什么反对称性不在其中？",
+      "options": [
+        "因为反对称性只对严格序有定义，嵌入用不到它。",
+        "因为嵌入只保序，不反射任何性质，前面四条也只是特例。",
+        "因为反对称性需要 `s` 是全序，而嵌入不要求 `s` 全序。",
+        "需要 `f` 单射；嵌入只给等价，不保证单射。"
+      ],
+      "answer": 4,
+      "why": "嵌入只保证 `r a b ↔ s (f a) (f b)`，不保证 `f` 单射。两个不同的 `a1`、`a2` 可以映到同一个点；此时 `s` 的反对称性只能推出 `f a1 = f a2`，推不出 `a1 = a2`。单射性属于序同构，不在本单元的嵌入定义里。",
+      "source": "units/I.5/unit53-order-embedding.sokonanoda:36 · units/I.5/unit53-order-embedding.sokonanoda:143",
+      "kps": [
+        "kp.i5.embedding"
+      ]
+    },
+    {
+      "id": "I.5.subset-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "67 ⊆ 是一个偏序",
+      "level": 1,
+      "tags": [
+        "subset-order",
+        "definition"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`A ⊆ B` 展开后是哪一个命题？",
+      "options": [
+        "`∀ x, x ∈ B → x ∈ A`",
+        "`∀ x, x ∈ A → x ∈ B`",
+        "`∃ x, x ∈ A ∧ x ∈ B`",
+        "`∀ x, x ∈ A ∧ x ∈ B`"
+      ],
+      "answer": 2,
+      "why": "包含是逐点的蕴含：`A` 的每个元素都在 `B` 里。选项 1 把方向反了过来，选项 3 把全称换成了存在。",
+      "source": "units/I.5/unit67-subset-order.sokonanoda:34",
+      "kps": [
+        "kp.i5.order.subset"
+      ]
+    },
+    {
+      "id": "I.5.subset-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "67 ⊆ 是一个偏序",
+      "level": 2,
+      "tags": [
+        "subset-order",
+        "transitivity"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h1 : A ⊆ B` 与 `h2 : B ⊆ C`，要证 `A ⊆ C`，哪个项正确？",
+      "options": [
+        "`subset_trans α A B C h1 h2`",
+        "`subset_trans α A C B h1 h2`",
+        "`subset_antisymm α A C h1 h2`",
+        "`eq_iff_subset_both α A C`"
+      ],
+      "answer": 1,
+      "why": "包含传递的参数是三个集合与两段包含证据，顺序为 `A ⊆ B`、`B ⊆ C`。`subset_antisymm` 需要方向相反的两段包含，`eq_iff_subset_both` 给出的是集合相等的刻画。",
+      "source": "units/I.5/unit67-subset-order.sokonanoda:58",
+      "kps": [
+        "kp.i5.order.subset"
+      ]
+    },
+    {
+      "id": "I.5.subset-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "67 ⊆ 是一个偏序",
+      "level": 2,
+      "tags": [
+        "subset-order",
+        "equality"
+      ],
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "prompt": "`A = B ↔ A ⊆ B ∧ B ⊆ A` 对应本单元的哪条定理？",
+      "options": [
+        "`subset_refl`",
+        "`subset_inter_self`",
+        "`mem_of_subset`",
+        "`eq_iff_subset_both`"
+      ],
+      "answer": 4,
+      "why": "`eq_iff_subset_both` 正是集合相等的双向包含刻画。`subset_refl` 只给自反，`mem_of_subset` 把包含用在点上，`subset_inter_self` 证的是 `A ⊆ A ∩ A`。",
+      "source": "units/I.5/unit67-subset-order.sokonanoda:87",
+      "kps": [
+        "kp.i5.order.subset"
+      ]
+    },
+    {
+      "id": "I.5.subset-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "67 ⊆ 是一个偏序",
+      "level": 3,
+      "tags": [
+        "subset-order",
+        "antisymmetry"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证 `A = B`，已经得到 `h1 : A ⊆ B` 与 `h2 : B ⊆ A`，下一步应做什么？",
+      "options": [
+        "用 `subset_refl` 把 `A ⊆ A` 补上，再交给 `subset_trans`。",
+        "用 `mem_of_subset` 取一个元素，再逐点反证。",
+        "用 `subset_antisymm α A B h1 h2` 得到相等。",
+        "用 `eq_iff_subset_both` 的左到右方向直接得到相等。"
+      ],
+      "answer": 3,
+      "why": "互相包含推出相等，正是 `subset_antisymm` 的结论。`subset_refl` 与 `subset_trans` 只处理包含，`eq_iff_subset_both` 的左到右方向反而是从相等推出两条包含，方向不对。",
+      "source": "units/I.5/unit67-subset-order.sokonanoda:68 · units/I.5/unit67-subset-order.sokonanoda:87",
+      "kps": [
+        "kp.i5.order.subset"
+      ]
+    },
+    {
+      "id": "I.5.int-1",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑬ 偏序、全序与严格序",
+      "level": 3,
+      "tags": [
+        "partial-order",
+        "strict-order",
+        "integration"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要证偏序的严格部分非自反，即 `Irreflexive α (strictOf α r)`，下面哪组表达式给出了关键中间状态？",
+      "options": [
+        "`strictOf_apply α r a a` 与 `partialOrder_refl α r h a`",
+        "`partialOrder_antisymm α r h a a` 与 `strictOf_apply α r a a`",
+        "`strictOf_trans α r h a a a` 与 `partialOrder_refl α r h a`",
+        "`linearOrder_total α r h a a`"
+      ],
+      "answer": 1,
+      "why": "严格部分展开后含 `a ≠ a`，而偏序的自反性给出 `r a a`，把 `a ≠ a` 用在 `Eq.refl a` 上就得到矛盾。`strictOf_trans` 需要两条严格关系，`linearOrder_total` 要求全序，都不适用于一般偏序。",
+      "source": "units/I.5/unit13-orders.sokonanoda:96 · units/I.5/unit13-orders.sokonanoda:40",
+      "kps": [
+        "kp.i5.order",
+        "kp.i5.order.strict"
+      ]
+    },
+    {
+      "id": "I.5.int-2",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-order",
+        "well-founded",
+        "integration"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "已知 `h : IsStrictWellOrder α r` 与 `hex : ∃ x, P x`，要直接得到 `HasMin α r P`，哪条链正确？",
+      "options": [
+        "`isStrictOrder_intro` 给出严格序，再用 `wellFounded_irrefl` 取极小元。",
+        "`strictWellOrder_wellFounded` 先取良基，再用 `wellFounded_hasMin`。",
+        "`strictWellOrder_least` 先给最小元，再用 `hasMin_elim` 改成极小元。",
+        "`isWellFounded_intro` 先造良基，再用 `strictWellOrder_irrefl` 取极小元。"
+      ],
+      "answer": 2,
+      "why": "严格良序由严格序与良基组成，`strictWellOrder_wellFounded` 取出良基那一半。良基的取用子是 `wellFounded_hasMin`，它需要谓词 `P` 与非空见证 `hex`。`strictWellOrder_least` 本身已经直接给出 `HasMin`，不需要再经 `hasMin_elim` 绕一圈。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:86 · lib/Order.sokonanoda:232",
+      "kps": [
+        "kp.i5.wellorder",
+        "kp.i5.wellorder.conseq"
+      ]
+    },
+    {
+      "id": "I.5.int-3",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "⑭ 良序与良基",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "empty-relation",
+        "integration"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要说明“良基”与“自反”互不包含，用哪一对定理最直接？",
+      "options": [
+        "`wellFounded_irrefl` 与 `wellFounded_of_subrelation`。",
+        "`emptyRelation_wellFounded` 与 `emptyRelation_not_reflexive`。",
+        "`hasMin_intro` 与 `hasMin_elim`。",
+        "`strictWellOrder_wellFounded` 与 `strictWellOrder_least`。"
+      ],
+      "answer": 2,
+      "why": "空关系是良基的，同时不是自反的，这一对定理直接给出“良基推不出自反”。`wellFounded_irrefl` 说的是良基推出非自反，方向与“互不包含”不同；另外两项只处理极小元或良序的取用。",
+      "source": "units/I.5/unit14-wellorder.sokonanoda:150 · units/I.5/unit14-wellorder.sokonanoda:159",
+      "kps": [
+        "kp.i5.wellorder",
+        "kp.i5.wellorder.boundary"
+      ]
+    },
+    {
+      "id": "I.5.int-4",
+      "kind": "choice",
+      "chapter": "I.5",
+      "unit": "67 ⊆ 是一个偏序",
+      "level": 3,
+      "tags": [
+        "partial-order",
+        "subset-order",
+        "integration"
+      ],
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "prompt": "要用库里的构造子装配 `IsPartialOrder (Set α) (fun A B => A ⊆ B)`，需要哪三条证据？",
+      "options": [
+        "`subset_refl`、`subset_antisymm`、`subset_trans`。",
+        "`subset_refl`、`mem_of_subset`、`union_self_eq`。",
+        "`subset_trans`、`eq_imp_subset`、`subset_inter_self`。",
+        "`subset_antisymm`、`eq_iff_subset_both`、`union_self_eq`。"
+      ],
+      "answer": 1,
+      "why": "偏序需要自反、反对称、传递三条，分别由 `subset_refl`、`subset_antisymm`、`subset_trans` 提供。`mem_of_subset` 只是把包含用在点上，`union_self_eq` 证的是并的幂等，都不是偏序的三条性质。",
+      "source": "units/I.5/unit13-orders.sokonanoda:147 · units/I.5/unit67-subset-order.sokonanoda:52",
+      "kps": [
+        "kp.i5.order",
+        "kp.i5.order.subset"
       ]
     },
     {
