@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 22,
+  "updated": "2026-12-02",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2754,6 +2754,202 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "goal": "学完这一单元，你能够处理：把有理数载体 `ratRep` 写成 `Prod (Prod Nat Nat) Nat`，并说清分母为什么用 `Nat.succ n` 编码；把 `ratRel x y` 展开成两个交叉乘积的 `intRel`；用 `intRel_refl` 与 `Eq.symm` 证 `ratRel` 的自反与对称；用 `Quot.sound` 把 `ratRel` 变成 `ratOf` 相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.quot",
+          "title": "有理数类型 Rat = Quot ratRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.ratrel",
+          "title": "有理数相等的交叉相乘 ratRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.ratrel.reflsymm",
+          "title": "ratRel 的自反、对称与 Quot.sound",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:1",
+        "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:129"
+      ],
+      "intuition": "有理数是「比」的商，和整数是「差」的商是同一个构造。代表元写成 `(a, n)`，读作 `a/(n+1)`。分母存 `n` 而不是正整数，因为 `Nat.succ n` 一定非零。这样商里不会混进零分母。`ratRel` 用交叉相乘比较两个分数：`a/(m+1) = c/(n+1)` 当且仅当 `a·(n+1)` 与 `c·(m+1)` 的 `intRel` 成立。自反性把两个交叉乘积变成同一个项，交给 `intRel_refl`。对称性只是把 `h` 的两边交换，交给 `Eq.symm`。商里的相等仍然只有一个来源：`Quot.sound`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "goal": "学完这一单元，你能够处理：用 `add_rotate` 与 `congrArg` 把两条 `intRel` 假设接到同一条中间式；用 `nat_add_cancel_right` 消去公共加数，得到 `intRel_trans`；把传递性连用两次，得到 `intRel_chain4`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.intrel.trans",
+          "title": "整数相等的传递性 intRel_trans",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:1",
+        "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:139"
+      ],
+      "intuition": "`intRel p q` 展开是 `a+d = c+b`，`intRel q r` 展开是 `c+f = e+d`。两条假设各缺一个加数才能接上。给第一条加 `f`，给第二条加 `b`，中间再用 `add_rotate` 把 `(c+b)+f` 转成 `(c+f)+b`。接上后两边都含公共的 `d`，用 `nat_add_cancel_right` 消掉，剩下的就是 `a+f = e+b`。这条传递性是 `ratRel` 传递性的第一块地基；下一步才需要 ℤ 乘法结合律。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "goal": "学完这一单元，你能够处理：对 `c` 归纳证左分配律 `mul_add`；用 `myMul_comm` 从 `mul_add` 导出右分配律 `mul_add_right`；再用 `mul_add` 的对称证结合律 `myMul_assoc`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.nat.mul.laws",
+          "title": "ℕ 乘法的分配律与结合律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:1",
+        "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:261"
+      ],
+      "intuition": "`myMul` 对第二个参数递归，所以分配律对 `c` 归纳。基例 `c = 0` 时 `b+0` 与 `a·0` 都定义性归约，两边都是 `a·b`。后继情形左边展开成 `a + a·(b+n)`。用归纳假设换成 `a + (a·b + a·n)`，再用 `add_mid` 把 `a` 移进第二个括号。右分配律不另做归纳：把 `(a+b)·c` 用交换律翻成 `c·(a+b)`，交给 `mul_add`，最后把因子顺序摆回来。结合律的步例则用 `mul_add` 把右边展开，正好接上归纳假设。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "goal": "学完这一单元，你能够处理：把 `mulRep (mulRep p q) r` 与 `mulRep p (mulRep q r)` 的相等化归成两个分量的 `Nat` 等式；按 `fst_expand_left`、`fst_normalize`、`fst_shift`、`fst_expand_right` 四步证第一个分量；用 `add_congr` 把两个分量装成 `intRel`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.int.mul.assoc.rep",
+          "title": "ℤ 乘法结合律（代表元层）",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:1",
+        "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:467"
+      ],
+      "intuition": "`mulRep` 只在代表元层展开成四项的和，结合律的证明就是把这四项重新配对。第一个分量先把左右两边各自用分配律展开。再用 `myMul_assoc` 把每个乘积改成规范形 `a·(c·e)`。规范形上只需用 `add_shift` 换一次配对，最后取右边展开的对称接上。第二个分量把 `e` 与 `f` 的角色对调，结构完全相同。两个分量都证好后，`intRel` 还要把左分量的第一个和与右分量的第二个和相加。这一步交给 `add_congr`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "goal": "学完这一单元，你能够处理：用 `match` 与 `Eq.subst` 证 `succ_ne_zero`；从 `a+b=0` 推出 `b=0`，从 `b·(n+1)=0` 推出 `b=0`；用两层归纳与 `mul_succ_cancel` 证正因子消去 `mul_cancel_pos`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.nat.mul.cancel",
+          "title": "ℕ 正因子的消去律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:1",
+        "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
+      ],
+      "intuition": "ℕ 没有减法，消去正因子只能靠归纳。先证三条小工具。`succ_ne_zero` 说后继不等于零。`add_eq_zero_right` 说和为 0 时右加数为 0。`mul_eq_zero_right` 说正因子乘出 0 时另一因子为 0。主定理对 `a` 归纳。零情形用 `mul_eq_zero_right` 逼出 `b=0`。后继情形再对 `b` 归纳，`b=0` 同样由零因子收尾。`b=succ b'` 时用 `mul_succ_cancel` 两边各展开一层，再用 `nat_add_cancel_right` 剥掉公共的 `(n+1)`，剩下的交给归纳假设。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "goal": "学完这一单元，你能够处理：把两条 `ratRel` 假设各乘一个正分母；用 `mulRep_den_swap` 对齐两个分母的顺序；用 `mulRep_den_cancel` 消去公共分母，得到 `ratRel_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.ratrel.trans",
+          "title": "有理数相等的传递性 ratRel_trans",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1",
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+      ],
+      "intuition": "`ratRel` 要成为等价关系，只剩传递性。`h1` 从 `x` 到 `y`，`h2` 从 `y` 到 `z`。两条假设的中间代表元相同，但两边乘的正分母不同，交叉乘积还没有对齐。给 `h1` 乘 `den k`，给 `h2` 乘 `den m`，中间项就都变成两个分母的乘积。再用 `mulRep_den_swap` 把乘法顺序对齐。最后 `mulRep_den_cancel` 消去公共的 `den n`，剩下 `x` 到 `z` 的 `ratRel`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "goal": "学完这一单元，你能够处理：用 `ratDenRep` 把两个分母编号变成公分母字段；写出 `ratAddRep_mk` 的两个分子分量；用 `ratAdd_cross` 从等价假设取出整数代表元等式；用 `ratAddRep_wd` 与 `ratAddRep_wd_snd` 证加法对两个因子良定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.add.den",
+          "title": "有理数加法的公分母字段 ratDenRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.rep",
+          "title": "有理数加法的代表元公式 ratAddRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd",
+          "title": "有理数加法对第一个因子的良定义性 ratAddRep_wd",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd.snd",
+          "title": "有理数加法对第二个因子的良定义性 ratAddRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 16,
+      "sources": [
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:1",
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775"
+      ],
+      "intuition": "有理数加法先在代表元层算。分母字段取 `m·n + m + n`，它的后继正好是 `(m+1)(n+1)`。分子按通分写成 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`。这样两个分数都换到公分母上，分子直接相加。良定义性要证两条：换第一个加数不改变结果，换第二个加数也不改变结果。两条都先把 `ratRel` 化成整数代表元的相等，再把这份相等送进分子。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "goal": "学完这一单元，你能够处理：写出 `ratMulRep_mk` 的分子 `(a·c + b·d, a·d + b·c)`；说清分母字段仍用 `ratDenRep`；用 `ratMul_den` 与 `ratMul_num_comm` 处理分母与交换性；在具体数字上算出 `2/3 * 3/4` 的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.rep",
+          "title": "有理数乘法的代表元公式 ratMulRep",
+          "kind": "definition"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1",
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1074"
+      ],
+      "intuition": "有理数乘法也停在代表元层。两个整数代表元先做 `mulRep`，它的两个分量是 `a·c + b·d` 与 `a·d + b·c`。分母字段复用加法的 `ratDenRep`，因为两个分母仍要相乘。`ratMul_den` 说明 `denOf` 的结果就是 `ratDenRep`。具体数字可以直接归约：`2/3 * 3/4` 的分子是 6，分母字段是 11。它与 `1/2` 由 `ratRel` 相关，不是定义性相等。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "goal": "学完这一单元，你能够处理：用 `rat_cross` 把同分母的 `ratRel` 化成整数代表元等式；用 `mulRep_wd` 与 `mulRep_wd_snd` 把等式送到乘积分子；证 `ratMulRep_wd` 与 `ratMulRep_wd_snd` 两条良定义义务。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.wd",
+          "title": "有理数乘法的良定义性 ratMulRep_wd / ratMulRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1",
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1146"
+      ],
+      "intuition": "乘法的良定义性与加法同形。固定一个因子，换另一个因子时，乘积仍应等价。`rat_cross` 先从假设里取出 `a + b' = a' + b`。整数层的 `mulRep_wd` 把这份相等搬到两个乘积分子上。最后再乘一次公分母，让两边正好落回 `ratRel` 的定义。第二个因子用 `mulRep_wd_snd`，结构完全对称。"
     }
   ]
 }

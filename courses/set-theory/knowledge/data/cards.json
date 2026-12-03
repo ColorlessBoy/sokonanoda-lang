@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 16,
-  "updated": "2026-11-30",
+  "version": 18,
+  "updated": "2026-12-02",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2225,6 +2225,396 @@
       ],
       "prereq": [
         "int-rep-formulas"
+      ]
+    },
+    {
+      "id": "rat-quotient",
+      "kicker": "卷 II · II.2 有理数",
+      "title": "有理数 · Rat = Quot ratRel",
+      "oneLiner": "`Rat` 是 `Quot ratRel`：代表元 `(a, n)` 表示 `a/(n+1)`，`ratRel x y` 用交叉相乘比较两个分数。`ratOf a n` 是 `Quot.mk (a, n)`，`rat_sound h` 把 `ratRel x y` 变成 `Quot.mk x = Quot.mk y`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratRep : Type := Prod (Prod Nat Nat) Nat\n\ndef den (n : Nat) : Prod Nat Nat :=\n  @prod_mk Nat Nat (Nat.succ n) Nat.zero\n\ndef ratRel (x y : ratRep) : Prop :=\n  intRel\n    (mulRep (Prod.fst (Prod Nat Nat) Nat x)\n            (den (Prod.snd (Prod Nat Nat) Nat y)))\n    (mulRep (Prod.fst (Prod Nat Nat) Nat y)\n            (den (Prod.snd (Prod Nat Nat) Nat x)))\n\ndef Rat : Type := @Quot.{1} ratRep ratRel\n\ndef ratOf (a : Prod Nat Nat) (n : Nat) : Rat :=\n  @Quot.mk.{1} ratRep ratRel (@prod_mk (Prod Nat Nat) Nat a n)\n\ntheorem intRel_refl (p : Prod Nat Nat) : intRel p p\ntheorem ratRel_refl (x : ratRep) : ratRel x x\ntheorem ratRel_symm (x y : ratRep) (h : ratRel x y) : ratRel y x\ntheorem rat_sound (x y : ratRep) (h : ratRel x y) :\n    @Quot.mk.{1} ratRep ratRel x = @Quot.mk.{1} ratRep ratRel y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数是「比」的商。`ratRep` 存一个整数代表元 `a` 与一个自然数 `n`，实际分母是 `Nat.succ n`，所以分母永不为零。"
+        },
+        {
+          "heading": "交叉相乘",
+          "kind": "table",
+          "columns": [
+            "写法",
+            "展开",
+            "读法"
+          ],
+          "rows": [
+            [
+              "`ratRel x y`",
+              "`intRel (mulRep (fst x) (den (snd y))) (mulRep (fst y) (den (snd x)))`",
+              "两个分数交叉相乘后整数代表元相等"
+            ],
+            [
+              "`Rat`",
+              "`Quot ratRel`",
+              "代表元按 `ratRel` 粘成有理数"
+            ],
+            [
+              "`ratOf a n`",
+              "`Quot.mk (a, n)`",
+              "分子 `a` 与分母编号 `n` 进商"
+            ]
+          ]
+        },
+        {
+          "heading": "自反、对称与 Quot.sound",
+          "kind": "list",
+          "items": [
+            "`intRel_refl p : intRel p p`，两个交叉和相同，用 `Eq.refl` 即可。",
+            "`ratRel_refl x : ratRel x x`，展开后是两个相同的 `mulRep` 项，交给 `intRel_refl`。",
+            "`ratRel_symm x y h : ratRel y x`，把 `h` 的两边交换，用 `Eq.symm h`。",
+            "`rat_sound x y h : Quot.mk x = Quot.mk y`，把 `h` 交给 `Quot.sound`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratOf` 写成 `Quot.sound`：`ratOf` 是构造子 `Quot.mk` 的包装，`Quot.sound` 要一条 `ratRel` 证据。",
+            "忘记分母编号：`ratOf a n` 的分母是 `n+1`，不是 `n`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:42 / :49 / :57 / :60 / :94 / :104 / :114 / :124",
+      "tags": [
+        "rat-quotient",
+        "ratRel",
+        "Quot"
+      ],
+      "kps": [
+        "kp.ii2.rat.quot",
+        "kp.ii2.ratrel",
+        "kp.ii2.ratrel.reflsymm"
+      ],
+      "prereq": [
+        "int-as-quotient"
+      ]
+    },
+    {
+      "id": "intrel-transitivity",
+      "kicker": "卷 II · II.2 整数相等",
+      "title": "整数相等的传递性 · intRel_trans",
+      "oneLiner": "`intRel_trans` 从 `intRel p q` 与 `intRel q r` 得到 `intRel p r`。证明先把两条假设接到同一条中间式，再用 `nat_add_cancel_right` 消去公共加数。",
+      "definition": {
+        "lang": "lean",
+        "code": "def intRel (a b : Prod Nat Nat) : Prop :=\n  Nat.add (Prod.fst Nat Nat a) (Prod.snd Nat Nat b) =\n  Nat.add (Prod.fst Nat Nat b) (Prod.snd Nat Nat a)\n\ntheorem add_comm (a b : Nat) : Nat.add a b = Nat.add b a\ntheorem add_rotate (a k j : Nat) :\n    Nat.add (Nat.add a k) j = Nat.add (Nat.add a j) k\n\ntheorem nat_add_cancel_right (a b k : Nat) :\n    Nat.add a k = Nat.add b k → a = b\n\ntheorem intRel_trans_mid (a b c d e f : Nat)\n    (h1 : Nat.add a d = Nat.add c b)\n    (h2 : Nat.add c f = Nat.add e d) :\n    Nat.add (Nat.add a d) f = Nat.add (Nat.add e d) b\n\ntheorem intRel_trans (p q r : Prod Nat Nat)\n    (h1 : intRel p q) (h2 : intRel q r) : intRel p r\n\ntheorem intRel_chain4 (p q r s : Prod Nat Nat)\n    (h1 : intRel p q) (h2 : intRel q r) (h3 : intRel r s) : intRel p s"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`intRel p q` 展开是 `a+d = c+b`。两条这样的等式要连起来，必须先把中间项对齐。"
+        },
+        {
+          "heading": "三步",
+          "kind": "list",
+          "items": [
+            "`intRel_trans_mid` 给第一条假设两边加 `f`，给第二条两边加 `b`，再用 `add_rotate` 把 `(c+b)+f` 转成 `(c+f)+b`。",
+            "接上后得到 `(a+d)+f = (e+d)+b`；用 `add_rotate` 把两边的 `d` 转到最右边。",
+            "`nat_add_cancel_right` 消掉公共的 `d`，剩下 `a+f = e+b`，正是 `intRel p r`。"
+          ]
+        },
+        {
+          "heading": "连跳",
+          "kind": "list",
+          "items": [
+            "`intRel_chain4` 把 `intRel_trans` 用两次：先 `p~q~r` 得 `p~r`，再 `p~r~s` 得 `p~s`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "直接对三条假设做 `Eq.trans`：中间项的加数没有对齐，接不上。",
+            "用 `add_comm` 代替 `add_rotate`：只换两个加数，不能把 `d` 转到最右边。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:78 / :99 / :115 / :128 / :139",
+      "tags": [
+        "intRel",
+        "transitivity"
+      ],
+      "kps": [
+        "kp.ii2.intrel.trans"
+      ],
+      "prereq": [
+        "int-as-quotient"
+      ]
+    },
+    {
+      "id": "nat-int-mul-engine",
+      "kicker": "卷 II · II.2 ℕ/ℤ 乘法",
+      "title": "ℕ 乘法引擎 · 分配律、结合律与正因子消去",
+      "oneLiner": "`mul_add` 是左分配律 `a·(b+c) = a·b + a·c`，`myMul_assoc` 是结合律 `(a·b)·c = a·(b·c)`。`mulRep_assoc` 把它们用到整数代表元上，`mul_cancel_pos` 则从 `a·(n+1) = b·(n+1)` 推出 `a = b`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def intRel (a b : Prod Nat Nat) : Prop :=\n  Nat.add (Prod.fst Nat Nat a) (Prod.snd Nat Nat b) =\n  Nat.add (Prod.fst Nat Nat b) (Prod.snd Nat Nat a)\n\ndef mulRep (a b : Prod Nat Nat) : Prod Nat Nat :=\n  @prod_mk Nat Nat\n    (Nat.add (myMul (Prod.fst Nat Nat a) (Prod.fst Nat Nat b))\n             (myMul (Prod.snd Nat Nat a) (Prod.snd Nat Nat b)))\n    (Nat.add (myMul (Prod.fst Nat Nat a) (Prod.snd Nat Nat b))\n             (myMul (Prod.snd Nat Nat a) (Prod.fst Nat Nat b)))\n\ntheorem add_comm (a b : Nat) : Nat.add a b = Nat.add b a\ntheorem add_assoc (a b c : Nat) : Nat.add (Nat.add a b) c = Nat.add a (Nat.add b c)\ntheorem add_shift (a b c d : Nat) :\n    Nat.add (Nat.add a c) (Nat.add b d) = Nat.add (Nat.add a b) (Nat.add c d)\ntheorem add_mid (a x y : Nat) :\n    Nat.add a (Nat.add x y) = Nat.add x (Nat.add a y)\ntheorem myMul_comm (a b : Nat) : myMul a b = myMul b a\ntheorem succ_mul (a b : Nat) : myMul (Nat.succ a) b = Nat.add (myMul a b) b\ntheorem zero_mul (a : Nat) : myMul Nat.zero a = Nat.zero\ntheorem mul_add (a b c : Nat) :\n    myMul a (Nat.add b c) = Nat.add (myMul a b) (myMul a c)\ntheorem mul_add_right (a b c : Nat) :\n    myMul (Nat.add a b) c = Nat.add (myMul a c) (myMul b c)\ntheorem myMul_assoc (a b c : Nat) :\n    myMul (myMul a b) c = myMul a (myMul b c)\ntheorem add_congr {a a' b b' : Nat} (h1 : a = a') (h2 : b = b') :\n    Nat.add a b = Nat.add a' b'\n\n-- theorem fst_expand_left (a b c d e f : Nat) : ...\n-- theorem fst_normalize (a b c d e f : Nat) : ...\n-- theorem fst_shift (a b c d e f : Nat) : ...\n-- theorem fst_expand_right (a b c d e f : Nat) : ...\n\ntheorem mulRep_assoc (a b c d e f : Nat) :\n    intRel\n      (mulRep (mulRep (@prod_mk Nat Nat a b) (@prod_mk Nat Nat c d))\n              (@prod_mk Nat Nat e f))\n      (mulRep (@prod_mk Nat Nat a b)\n              (mulRep (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f)))\ntheorem nat_add_cancel_right (a b k : Nat) :\n    Nat.add a k = Nat.add b k → a = b\ntheorem succ_ne_zero (n : Nat) : Nat.succ n = Nat.zero → False\ntheorem add_eq_zero_right (a b : Nat) : Nat.add a b = Nat.zero → b = Nat.zero\ntheorem mul_eq_zero_right (b n : Nat) : myMul b (Nat.succ n) = Nat.zero → b = Nat.zero\n-- theorem mul_succ_cancel (n m d : Nat) : ...\n-- theorem mul_zero_eq (n c : Nat) : ...\ntheorem mul_cancel_pos (n a b : Nat) :\n    myMul a (Nat.succ n) = myMul b (Nat.succ n) → a = b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "ℕ 乘法对第二个参数递归。分配律与结合律都靠归纳证明，整数乘法的结合律再把它们逐分量用到 `mulRep` 上。"
+        },
+        {
+          "heading": "分配律",
+          "kind": "list",
+          "items": [
+            "`mul_add a b c : a·(b+c) = a·b + a·c`，对 `c` 归纳。",
+            "后继情形用 `add_mid` 把 `a` 移进第二个括号。",
+            "`mul_add_right a b c : (a+b)·c = a·c + b·c` 由 `myMul_comm` 与 `mul_add` 导出。"
+          ]
+        },
+        {
+          "heading": "整数乘法的四步",
+          "kind": "list",
+          "items": [
+            "第一个分量：`fst_expand_left` 展开，`fst_normalize` 改规范形，`fst_shift` 换配对，最后接 `fst_expand_right` 的对称。",
+            "第二个分量同形，把 `e` 与 `f` 对调。",
+            "`mulRep_assoc` 用 `add_congr` 把两个分量装成 `intRel`。"
+          ]
+        },
+        {
+          "heading": "正因子消去",
+          "kind": "list",
+          "items": [
+            "`succ_ne_zero n : Nat.succ n = Nat.zero → False`。",
+            "`add_eq_zero_right a b : a + b = Nat.zero → b = Nat.zero`。",
+            "`mul_eq_zero_right b n : b·(n+1) = Nat.zero → b = Nat.zero`。",
+            "`mul_succ_cancel` 用 `succ_mul` 与 `nat_add_cancel_right` 剥掉一层。",
+            "`mul_cancel_pos n a b : a·(n+1) = b·(n+1) → a = b`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "对 `a` 归纳证 `mul_add`：`myMul` 的递归在第二个参数上，对不上。",
+            "把 `mulRep_assoc` 写成 `Int` 上的等式：这一步停在代表元层，结论是 `intRel`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:239 / :261 ; courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:443 / :467 ; courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:319 / :388",
+      "tags": [
+        "nat-mul",
+        "int-mul-assoc",
+        "mul-cancel"
+      ],
+      "kps": [
+        "kp.ii2.nat.mul.laws",
+        "kp.ii2.int.mul.assoc.rep",
+        "kp.ii2.nat.mul.cancel"
+      ],
+      "prereq": [
+        "int-mul-comm"
+      ]
+    },
+    {
+      "id": "ratrel-transitivity",
+      "kicker": "卷 II · II.2 有理数",
+      "title": "有理数相等的传递性 · ratRel_trans",
+      "oneLiner": "`ratRel_trans` 从 `ratRel x y` 与 `ratRel y z` 得到 `ratRel x z`。证明给两条假设各乘一个正分母，再对齐中间项并消去公共分母。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratRel_trans (a b c d e f : Nat) (m n k : Nat)\n    (h1 : ratRel ((a,b),m) ((c,d),n))\n    (h2 : ratRel ((c,d),n) ((e,f),k)) :\n    ratRel ((a,b),m) ((e,f),k)\n\ntheorem mulRep_den_swap (p1 p2 a b : Nat) :\n    intRel (mulRep (mulRep ((p1,p2)) (den a)) (den b))\n           (mulRep (mulRep ((p1,p2)) (den b)) (den a))\n\ntheorem mulRep_den_cancel (u v : Prod Nat Nat) (n : Nat)\n    (h : intRel (mulRep u (den n)) (mulRep v (den n))) :\n    intRel u v"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ratRel` 是有理数代表元的等价关系。自反与对称已在单元⑳结清，这里补最后一条传递性。"
+        },
+        {
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "`h1` 的右分母是 `n`，先乘 `den k`；`h2` 的左分母也是 `n`，先乘 `den m`。",
+            "中间项变成 `(p·dm)·dk` 与 `(p·dk)·dm`，用 `mulRep_den_swap` 换成同一个项。",
+            "用 `intRel_trans` 把五步链接起来，最后交给 `mulRep_den_cancel` 消去公共的 `den n`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "只乘一条假设：两条假设的正分母不同，交叉乘积对不上。",
+            "先用 `mulRep_den_cancel`：它要等两条链接到同一个分母上才能用。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:988 / :1006 / :1035 / :1038",
+      "tags": [
+        "ratRel",
+        "transitivity"
+      ],
+      "kps": [
+        "kp.ii2.ratrel.trans"
+      ],
+      "prereq": [
+        "rat-quotient"
+      ]
+    },
+    {
+      "id": "rat-add",
+      "kicker": "卷 II · II.2 有理数",
+      "title": "有理数加法 · ratAddRep 与良定义性",
+      "oneLiner": "`ratAddRep` 把两个分数通分到 `ratDenRep m n`，分子是 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`。`ratAddRep_wd` 与 `ratAddRep_wd_snd` 说明换任一个加数都不改变结果。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratDenRep (m n : Nat) : Nat :=\n  Nat.add (Nat.add (myMul m n) m) n\n\ndef ratAddRep (x y : ratRep) : ratRep :=\n  @prod_mk (Prod Nat Nat) Nat\n    (@prod_mk Nat Nat\n      (Nat.add (myMul (Prod.fst Nat Nat (numOf x)) (Nat.succ (denOf y)))\n               (myMul (Prod.fst Nat Nat (numOf y)) (Nat.succ (denOf x))))\n      (Nat.add (myMul (Prod.snd Nat Nat (numOf x)) (Nat.succ (denOf y)))\n               (myMul (Prod.snd Nat Nat (numOf y)) (Nat.succ (denOf x)))))\n    (ratDenRep (denOf x) (denOf y))\n\ntheorem ratAddRep_mk (a b c d m n : Nat) :\n    ratAddRep (qrep a b m) (qrep c d n) =\n      qrep\n        (Nat.add (myMul a (Nat.succ n)) (myMul c (Nat.succ m)))\n        (Nat.add (myMul b (Nat.succ n)) (myMul d (Nat.succ m)))\n        (ratDenRep m n)\n\ntheorem ratAdd_cross (a b a' b' : Nat) (m : Nat)\n    (h : intRel (mulRep (a,b) (den m)) (mulRep (a',b') (den m))) :\n    Nat.add a b' = Nat.add a' b\n\ntheorem ratAddRep_wd (a b a' b' c d m n : Nat)\n    (h : ratRel (qrep a b m) (qrep a' b' m)) :\n    ratRel (ratAddRep (qrep a b m) (qrep c d n))\n           (ratAddRep (qrep a' b' m) (qrep c d n))\n\ntheorem ratAddRep_wd_snd (a b c d c' d' m n : Nat)\n    (h : ratRel (qrep c d n) (qrep c' d' n)) :\n    ratRel (ratAddRep (qrep a b m) (qrep c d n))\n           (ratAddRep (qrep a b m) (qrep c' d' n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数加法先在代表元层算：两个分数换到同一个分母，再把分子相加。"
+        },
+        {
+          "heading": "三个关键式子",
+          "kind": "table",
+          "columns": [
+            "对象",
+            "公式",
+            "读法"
+          ],
+          "rows": [
+            [
+              "分母字段",
+              "`ratDenRep m n = m·n + m + n`",
+              "加一后是 `(m+1)(n+1)`"
+            ],
+            [
+              "第一个分子",
+              "`a(n+1) + c(m+1)`",
+              "两个分数都换到公分母"
+            ],
+            [
+              "第二个分子",
+              "`b(n+1) + d(m+1)`",
+              "另一分量同样通分"
+            ]
+          ]
+        },
+        {
+          "heading": "良定义性怎么证",
+          "kind": "list",
+          "items": [
+            "两条义务：换第一个加数不改变结果，换第二个加数也不改变结果。",
+            "`ratAdd_cross` 先把 `ratRel` 假设化成 `a + b' = a' + b` 或 `c + d' = c' + d`。",
+            "`ratAdd_num_wd` 与 `ratAdd_num_wd_snd` 把等式送进两个分子。",
+            "`mul_shift_c` 乘回公分母，`intRel_trans` 串起 `mulRep_den` 的两端。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `ratDenRep m n` 当成 `m·n`：漏掉了 `m + n`。",
+            "把 `ratAdd_cross` 用在第二个加数上却仍取分母 `m`：第一因子要取 `m`，第二因子要取 `n`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624 / :636 / :654 / :673 / :692 / :706 / :724 / :742 / :756",
+      "tags": [
+        "rat-add",
+        "ratDenRep",
+        "well-definedness"
+      ],
+      "kps": [
+        "kp.ii2.rat.add.den",
+        "kp.ii2.rat.add.rep",
+        "kp.ii2.rat.add.wd",
+        "kp.ii2.rat.add.wd.snd"
+      ],
+      "prereq": [
+        "rat-quotient"
+      ]
+    },
+    {
+      "id": "rat-mul",
+      "kicker": "卷 II · II.2 有理数",
+      "title": "有理数乘法 · ratMulRep 与良定义性",
+      "oneLiner": "`ratMulRep` 的分子是 `mulRep (numOf x) (numOf y)`，展开成 `(a·c + b·d, a·d + b·c)`。`ratMulRep_wd` 与 `ratMulRep_wd_snd` 说明乘法对两个因子都良定义。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ratMulRep (x y : ratRep) : ratRep :=\n  @prod_mk (Prod Nat Nat) Nat\n    (mulRep (numOf x) (numOf y))\n    (ratDenRep (denOf x) (denOf y))\n\ntheorem ratMulRep_mk (a b c d m n : Nat) :\n    ratMulRep (qrep a b m) (qrep c d n) =\n      qrep\n        (Nat.add (myMul a c) (myMul b d))\n        (Nat.add (myMul a d) (myMul b c))\n        (ratDenRep m n)\n\ntheorem ratMul_den (x y : ratRep) :\n    denOf (ratMulRep x y) = ratDenRep (denOf x) (denOf y)\n\ntheorem rat_cross (a b a' b' : Nat) (m : Nat)\n    (h : intRel (mulRep (a,b) (den m)) (mulRep (a',b') (den m))) :\n    Nat.add a b' = Nat.add a' b\n\ntheorem mulRep_wd (a b a' b' c d : Nat)\n    (h : intRel (a,b) (a',b')) :\n    intRel (mulRep (a,b) (c,d)) (mulRep (a',b') (c,d))\n\ntheorem ratMulRep_wd (a b a' b' c d m n : Nat)\n    (h : ratRel (qrep a b m) (qrep a' b' m)) :\n    ratRel (ratMulRep (qrep a b m) (qrep c d n))\n           (ratMulRep (qrep a' b' m) (qrep c d n))\n\ntheorem ratMulRep_wd_snd (a b c d c' d' m n : Nat)\n    (h : ratRel (qrep c d n) (qrep c' d' n)) :\n    ratRel (ratMulRep (qrep a b m) (qrep c d n))\n           (ratMulRep (qrep a b m) (qrep c' d' n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "有理数乘法也停在代表元层：两个整数代表元先做 `mulRep`，再补上公分母字段。"
+        },
+        {
+          "heading": "分子与分母",
+          "kind": "table",
+          "columns": [
+            "对象",
+            "公式",
+            "说明"
+          ],
+          "rows": [
+            [
+              "分子",
+              "`mulRep (a,b) (c,d) = (a·c + b·d, a·d + b·c)`",
+              "整数代表元乘法"
+            ],
+            [
+              "分母字段",
+              "`ratDenRep (denOf x) (denOf y)`",
+              "与加法共用"
+            ],
+            [
+              "具体例子",
+              "`2/3 * 3/4` 得 `qrep 6 0 11`",
+              "与 `1/2` 由 `ratRel` 相关"
+            ]
+          ]
+        },
+        {
+          "heading": "良定义性怎么证",
+          "kind": "list",
+          "items": [
+            "`rat_cross` 先把同分母的 `ratRel` 假设化成 `a + b' = a' + b`。",
+            "`mulRep_wd` 把这份相等搬到两个乘积分子上。",
+            "再乘一次公分母，`mulRep_wd` 的第二次调用让两边落回 `ratRel` 的定义。",
+            "第二个因子用 `mulRep_wd_snd`，其余步骤与第一个因子相同。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把分子写成 `a·c + b·d` 就停：那只是第一个分量，第二个分量是 `a·d + b·c`。",
+            "把分母字段写成 `(m+1)(n+1)`：字段是 `ratDenRep`，加一后才是这个乘积。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1027 / :1032 / :1046 / :1074 / courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1106 / :1133 / :1146",
+      "tags": [
+        "rat-mul",
+        "ratMulRep",
+        "well-definedness"
+      ],
+      "kps": [
+        "kp.ii2.rat.mul.rep",
+        "kp.ii2.rat.mul.wd"
+      ],
+      "prereq": [
+        "rat-add"
       ]
     }
   ]

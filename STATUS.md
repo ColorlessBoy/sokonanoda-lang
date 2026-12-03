@@ -1,12 +1,11 @@
-## 当前快照（2026-12-02 · II.1 商单元旧表述收口 · #202）
+## 当前快照（2026-12-02 · C9.3 II.2 有理数章收口：B2 单元㉕–㉘ · #101）
 
-#202 把 II.1 unit② 与 I.10 unit㉗ 的三条边界改成事实：`Quot.exact` 有
-sound 版本（`r` 是等价关系时交三条证明）；函数见证可用 `Exists.intro` 加
-`Quot.lift` 构造，限制是 `Exists` 的大消去只到 `Prop`；`congrArg` 在 G-30
-修好后可用于大类型，本单元走 `rel_subst_right` 是教学路线。两个 keyPoint、
-相关 lesson 与题目行号同步。判据：分析课 197 / 552 / 5541 / 0，集合论
-112 / 258 / 2191 / 0；validate、text_lint、card-lint、lesson-preflight、
-notation-lint、docs-lint、check-site 与 dataset check 全 rc=0。
+PR #208 续做 II.2：B1 已落单元⑳–㉔（7 KP / 28 题），本批补单元㉕–㉘
+（`ratRel_trans`、加法 `ratDenRep`/`ratAddRep`/两条良定义、乘法 `ratMulRep`/两条良定义），
+新增 7 KP / 28 题（L1 3 / L2 18 / L3 7）、4 个 lesson、3 张卡、7 条术语。II.2 现
+14 绿 / 0 红、综合题 4（目标 4）；全库 465 题 / 209 KP（110 绿 / 99 红，红属 C9.2）。
+本地判据全过（validate、verify_batch、text/card/preflight、notation、docs-lint 均 rc=0，
+coverage 的 II.2 为 0 红）；不改课程源与 kernel/front。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 

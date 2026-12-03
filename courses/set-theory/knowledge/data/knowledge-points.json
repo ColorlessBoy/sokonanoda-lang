@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 12,
+  "updated": "2026-12-02",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -3704,6 +3704,282 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii2.rat.quot",
+      "chapter": "II.2",
+      "title": "有理数类型 Rat = Quot ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRep、ratRel、Rat 与 ratOf 串成同一个商构造，并说出分母为什么用 Nat.succ n 编码。",
+      "note": "分母永不为零；分子停在整数代表元层。"
+    },
+    {
+      "id": "kp.ii2.ratrel",
+      "chapter": "II.2",
+      "title": "有理数相等的交叉相乘 ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii2.rat.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRel x y 展开成 mulRep 与 den 的两个交叉乘积的 intRel 等式。",
+      "note": "ratRel 是 ℚ 的相等关系，不是整数相等。"
+    },
+    {
+      "id": "kp.ii2.ratrel.reflsymm",
+      "chapter": "II.2",
+      "title": "ratRel 的自反、对称与 Quot.sound",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.ratrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 intRel_refl 与 Eq.symm 证 ratRel 的两条腿，再用 Quot.sound 落到商内相等。",
+      "note": "传递性留给下一批的 ratRel_trans。"
+    },
+    {
+      "id": "kp.ii2.intrel.trans",
+      "chapter": "II.2",
+      "title": "整数相等的传递性 intRel_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.intrel",
+        "kp.ii1.nat.add.cancel"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 intRel 假设接到同一条中间式，再用 nat_add_cancel_right 消去公共加数。",
+      "note": "这是 ratRel 传递性的第一块地基。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.laws",
+      "chapter": "II.2",
+      "title": "ℕ 乘法的分配律与结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.int.mul.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 c 归纳证 mul_add，再用交换律导出右分配与结合律。",
+      "note": "三条律都停在 ℕ 上，不碰商。"
+    },
+    {
+      "id": "kp.ii2.int.mul.assoc.rep",
+      "chapter": "II.2",
+      "title": "ℤ 乘法结合律（代表元层）",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.intrel.trans",
+        "kp.ii2.nat.mul.laws",
+        "kp.ii1.int.mulrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 mulRep 的结合律化归成两个分量的 Nat 等式，再用 add_congr 装成 intRel。",
+      "note": "结论是 intRel，不是 Int 上的等式。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.cancel",
+      "chapter": "II.2",
+      "title": "ℕ 正因子的消去律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add.cancel",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用乘积为零则因子为零与加法消去，从 a·(n+1)=b·(n+1) 推出 a=b。",
+      "note": "n+1 是正因子，所以可以消去；0 不在消去范围。"
+    },
+    {
+      "id": "kp.ii2.ratrel.trans",
+      "chapter": "II.2",
+      "title": "有理数相等的传递性 ratRel_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.ratrel",
+        "kp.ii2.intrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 ratRel 假设各乘一个正分母，用 mulRep_den_swap 对齐中间项，再用 mulRep_den_cancel 消去公共分母。",
+      "note": "ratRel 的传递性补上后，等价关系的三条腿就齐了。"
+    },
+    {
+      "id": "kp.ii2.rat.add.den",
+      "chapter": "II.2",
+      "title": "有理数加法的公分母字段 ratDenRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.ratrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 ratDenRep m n = m·n + m + n 存分母字段，它的后继是 (m+1)(n+1)。",
+      "note": "分母字段是 succ 编码，真正的分母总比字段大 1。"
+    },
+    {
+      "id": "kp.ii2.rat.add.rep",
+      "chapter": "II.2",
+      "title": "有理数加法的代表元公式 ratAddRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.rat.add.den"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两个分数通分到 ratDenRep m n，分子写成 a(n+1)+c(m+1) 与 b(n+1)+d(m+1)。",
+      "note": "结论停在代表元层，不下降到 Rat 上的函数。"
+    },
+    {
+      "id": "kp.ii2.rat.add.wd",
+      "chapter": "II.2",
+      "title": "有理数加法对第一个因子的良定义性 ratAddRep_wd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.add.rep",
+        "kp.ii2.ratrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 x ~ x' 出发，用 ratAdd_cross 取出代表元等式，再用 ratAdd_num_wd 送进分子，最后乘回公分母。",
+      "note": "结论是 ratRel，不是 Rat 上的等式。"
+    },
+    {
+      "id": "kp.ii2.rat.add.wd.snd",
+      "chapter": "II.2",
+      "title": "有理数加法对第二个因子的良定义性 ratAddRep_wd_snd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 y ~ y' 出发，用 ratAdd_cross 取出 c + d' = c' + d，再用 ratAdd_num_wd_snd 送进分子。",
+      "note": "与第一因子版本同构，只是交叉等式换到第二个加数上。"
+    },
+    {
+      "id": "kp.ii2.rat.mul.rep",
+      "chapter": "II.2",
+      "title": "有理数乘法的代表元公式 ratMulRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.rat.add.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把分子交给 mulRep 得到 (a·c + b·d, a·d + b·c)，分母字段仍用 ratDenRep。",
+      "note": "具体计算可以直接由定义性归约完成。"
+    },
+    {
+      "id": "kp.ii2.rat.mul.wd",
+      "chapter": "II.2",
+      "title": "有理数乘法的良定义性 ratMulRep_wd / ratMulRep_wd_snd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.mul.rep",
+        "kp.ii2.rat.add.wd.snd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先用 rat_cross 取出代表元等式，再用 mulRep_wd 或 mulRep_wd_snd 把等式搬到乘积分子上。",
+      "note": "两条义务分别换第一个因子与第二个因子。"
     }
   ]
 }
