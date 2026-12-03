@@ -3147,7 +3147,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "两个 Cauchy 序列等价，意思是它们逐项最终任意接近，并且两者本身都是 Cauchy。`realRel` 是三个分量的合取，第三分量要先把 eps 与 N 摆对。实数就是这些序列的商：`Real` 是 `Seq` 按 `realRel` 作商，`Real.mk` 是商构造子。`Real.sound` 只是 `Quot.sound` 的特化，给的是从代表元关系到商内相等的正方向。反方向需要 `Quot.exact`，本课没有这条工具。",
+      "intuition": "两个 Cauchy 序列等价，意思是它们逐项最终任意接近，并且两者本身都是 Cauchy。`realRel` 是三个分量的合取，第三分量要先把 eps 与 N 摆对。实数就是这些序列的商：`Real` 是 `Seq` 按 `realRel` 作商，`Real.mk` 是商构造子。`Real.sound` 只是 `Quot.sound` 的特化，给的是从代表元关系到商内相等的正方向。反方向要用 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反。杂点给不出这条前提，所以 sound 不能倒过来用。",
       "cards": [
         "ii4-real-carrier"
       ],
