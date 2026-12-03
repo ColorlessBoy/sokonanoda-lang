@@ -1,11 +1,11 @@
-## 当前快照（2026-12-03 · C9.3 II.3：有理数的性质 · #101）
+## 当前快照（2026-12-03 · C9.3 II.4 收口：Cauchy 序列、实数载体与序 · #101）
 
-II.3 落 9 个 KP / 36 道 choice（L1 6 / L2 19 / L3 11，综合题 9）、6 个 lesson、6 张卡、
-9 条术语；source 落在 `courses/analysis/units/II.3/` 的真实行。判据：`validate.py`、
-`verify_batch.py --chapter II.3`、`text_lint.py`、`card-lint.py`、
-`lesson-preflight.py --all` 全 rc=0，`coverage.py` 的 II.3 9 绿 / 0 红。全库 204 KP
-（105 绿 / 99 红，红为 C9.2 待做章）、445 题。不改课程画布/解答/lib、`engine.py`
-与 kernel/front。
+C9.3（#101）II.4 收口：单元㉟–㊹ 共 15 KP / 68 题（L1 14 / L2 37 / L3 17；综合题 9），
+10 个 lesson、10 张卡。B1 首波 ㉟–㊴（9 KP / 40 题），B2 收口 ㊵–㊹（6 KP / 28 题）。
+题库 409→477、KP 195→210；II.4 15 绿 / 0 红；全库红 99 仍是 C9.2 未落盘章。
+门禁全绿：validate、verify_batch、text/card lint、preflight、engine、两门课程 check、
+dataset、docs/status/site/budgets；coverage 全库 rc=1 仅因 C9.2。
+下一批：II.5 B1（ℝ 的商、代数与序）。
 
 ## 当前快照（2026-12-01 · 分析课 M7 起步：A1 实数层基础 + A2 接近性与全化 · #186）
 
@@ -24,3 +24,6 @@ A2 续落单元187–190：ℝ 上函数极限 `RealTendsToAt`/`RealAgreeNear` �
 
 #189 补 #97 余下两条 `ratRep` 层缺口：完整区间可加性（`hasIntegral_cat`）与面积函数连续性；
 175→177 单元。
+
+
+

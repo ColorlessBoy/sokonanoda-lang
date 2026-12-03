@@ -16812,6 +16812,1851 @@
       "kps": [
         "kp.ii3.ratpow"
       ]
+    },
+    {
+      "id": "II.4.close-1",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 1,
+      "tags": [
+        "close",
+        "ratAbsRel",
+        "cauchy-sequence"
+      ],
+      "prompt": "`close x y eps` 展开后是哪一条命题？",
+      "options": [
+        "`ratAbsRel (ratSubRep x y) eps ∧ ratLtRep eps eps`",
+        "`∃ d, ratAbsRel (ratSubRep x y) d ∧ ratLtRep d eps`",
+        "`∃ d, ratAbsRel (ratSubRep x y) eps ∧ ratLtRep d eps`",
+        "`∀ d, ratAbsRel (ratSubRep x y) d → ratLtRep d eps`"
+      ],
+      "answer": 2,
+      "why": "`close x y eps` 展开成「存在 d，d 是 x-y 的绝对值，且 d < eps」。`ratAbsRel` 两边接的是 `ratSubRep x y` 与 d，不是 eps。把 eps 塞进 `ratAbsRel` 的选项混了两个参数。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.close"
+      ]
+    },
+    {
+      "id": "II.4.close-2",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 1,
+      "tags": [
+        "close",
+        "ratAbsRel",
+        "relation-definition"
+      ],
+      "prompt": "本课为什么把 `close` 写成存在一个绝对值关系，而不是直接写绝对值函数？",
+      "options": [
+        "绝对值函数要等实数层才定义，有理层不能用。",
+        "存在量词可以取 eps 的最小值，所以这样写更快。",
+        "绝对值在本语言里没有可判定的序，只能写成关系。",
+        "关系写法是为了避开除法，函数写法会引入除法。"
+      ],
+      "answer": 3,
+      "why": "有理数没有可判定的序，写不出按符号分支的 if。`close` 因此先断言存在 d 与 x-y 的绝对值相等，再要求 d < eps。说函数写法引入除法的选项没有抓住序的缺口。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.close"
+      ]
+    },
+    {
+      "id": "II.4.close-3",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "close",
+        "ratAbsRel_zero",
+        "witness"
+      ],
+      "prompt": "已知 `h : ratLtRep ratZeroRep eps`，要证 `close ratZeroRep ratZeroRep eps`，证人 d 应取哪一个？",
+      "options": [
+        "`ratZeroRep`",
+        "`ratSubRep ratZeroRep ratZeroRep`",
+        "`eps`",
+        "`ratNegRep ratZeroRep`"
+      ],
+      "answer": 1,
+      "why": "证人取零：`ratSubRep ratZeroRep ratZeroRep` 定义性等于零。第一分量由 `ratAbsRel_zero` 给出，第二分量正是 h。取 eps 当证人的选项类型不对，因为 d 必须是 `ratRep`。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:71",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.close"
+      ]
+    },
+    {
+      "id": "II.4.close-4",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 3,
+      "tags": [
+        "close",
+        "ratAbsRel",
+        "ratLtRep"
+      ],
+      "prompt": "`close x y eps` 的两个分量分别要求什么？",
+      "options": [
+        "`eps` 是 `x-y` 的绝对值，并且 `d < eps`。",
+        "`d` 是 `x-y` 的绝对值，并且 `eps < d`。",
+        "`x ~ y`，并且 `d < eps`。",
+        "`d` 是 `x-y` 的绝对值，并且 `d < eps`。"
+      ],
+      "answer": 4,
+      "why": "`close` 是两个条件的合取：d 等于 x-y 的绝对值，并且 d 小于 eps。第一个分量用 `ratAbsRel`，第二个分量用 `ratLtRep`。把方向写成 eps < d 的选项与定义相反。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.close"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-1",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 1,
+      "tags": [
+        "Cauchy",
+        "quantifier-order",
+        "cauchy-sequence"
+      ],
+      "prompt": "`Cauchy x` 展开后的量词顺序是什么？",
+      "options": [
+        "`∃ N, ∀ eps > 0, ∀ n m ≥ N, close (x n) (x m) eps`",
+        "`∀ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (x m) eps`",
+        "`∀ eps > 0, ∀ N, ∃ n m ≥ N, close (x n) (x m) eps`",
+        "`∃ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (x m) eps`"
+      ],
+      "answer": 2,
+      "why": "先给正 eps，再找 N，最后对任意 n,m ≥ N 要求 close。N 可以依赖 eps，所以 eps 的量词必须在 N 前面。把 N 提到 eps 前的选项颠倒了依赖。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchy"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-2",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 1,
+      "tags": [
+        "Cauchy",
+        "close",
+        "cauchy-sequence"
+      ],
+      "prompt": "`Cauchy` 定义里的 `close` 约束的是哪两项？",
+      "options": [
+        "相邻两项 `x n` 与 `x (n+1)` 在 eps 内接近。",
+        "序列 `x` 与常零序列在 eps 内接近。",
+        "任意两项 `x n` 与 `x m`，只要 `n, m ≥ N`。",
+        "只要求存在一对 `n, m ≥ N` 使两项接近。"
+      ],
+      "answer": 3,
+      "why": "`Cauchy` 要求任意两项最终接近，不是只要求相邻两项。两个下标都带 `LeNat N` 前提，说明 n 与 m 各自都不小于 N。只比较相邻两项的条件比 Cauchy 更弱。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:52",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchy"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-3",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "Cauchy",
+        "quantifier-order",
+        "dependency"
+      ],
+      "prompt": "`Cauchy x` 里的 `N` 可以依赖哪些参数？",
+      "options": [
+        "`N` 可以依赖 `eps`，不能依赖 `n` 或 `m`。",
+        "`N` 可以依赖 `n` 与 `m`，不能依赖 `eps`。",
+        "`N` 不能依赖 `eps`，只能依赖 `n`。",
+        "`N` 是固定常数，不依赖任何参数。"
+      ],
+      "answer": 1,
+      "why": "N 在 eps 之后才选，所以它可以依赖 eps。n 与 m 在 N 之后才引入，N 不能依赖它们。把 N 写成固定常数的选项忽略了 eps 到 N 的依赖。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchy"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-4",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "Cauchy",
+        "witness",
+        "quantifier-order"
+      ],
+      "prompt": "要证 `Cauchy x`，给定 `eps` 与 `h` 后下一步该交什么？",
+      "options": [
+        "交一个 `n`，再证 `LeNat N n`。",
+        "交一个 `d`，再证 `ratAbsRel (ratSubRep (x n) (x m)) d`。",
+        "先证 `ratLtRep eps ratZeroRep`。",
+        "交一个 `N`，再对任意 `n m ≥ N` 证 `close (x n) (x m) eps`。"
+      ],
+      "answer": 4,
+      "why": "要证存在 N 的命题，就交出具体的 N 作证人。之后对任意 n,m 与两条 `LeNat N` 前提证 close。先交 d 的选项把 `close` 的内部结构与 `Cauchy` 的外层量词混在一起。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchy"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-5",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 3,
+      "tags": [
+        "Cauchy",
+        "close",
+        "boundary"
+      ],
+      "prompt": "把 `Cauchy` 里的 `close (x n) (x m) eps` 换成等式 `x n = x m`，得到的条件与 `Cauchy` 相比如何？",
+      "options": [
+        "等价：eps 足够小时 close 就等于相等。",
+        "更强：只有最终常值的序列才满足。",
+        "更弱：等式不要求 eps 是正数。",
+        "无关：两者约束的量词不同。"
+      ],
+      "answer": 2,
+      "why": "换成等式后，同一个 N 之后的所有项都必须相等，序列最终常值。Cauchy 只要求它们彼此任意接近，不要求相等。说两者等价的选项忽略了 eps 可以任意小但不等于零。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-zero-1",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "cauchy_zero",
+        "zeroSeq",
+        "close"
+      ],
+      "prompt": "`cauchy_zero` 的证明里，`close (x n) (x m) eps` 的两项分别归约成什么？",
+      "options": [
+        "`ratZeroRep` 与 `ratOneRep`。",
+        "`n` 与 `m`。",
+        "`ratZeroRep` 与 `ratZeroRep`。",
+        "`ratNegRep ratZeroRep` 与 `ratZeroRep`。"
+      ],
+      "answer": 3,
+      "why": "常零序列在 n 与 m 处都归约成 `ratZeroRep`。所以要证的 close 两端都是零。把 n 或 m 当代表元的选项混淆了指标与序列值。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:80",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchyzero"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-zero-2",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "cauchy_zero",
+        "ratAbsRel_zero",
+        "close"
+      ],
+      "prompt": "证 `close ratZeroRep ratZeroRep eps` 时，`ratAbsRel (ratSubRep 0 0) ratZeroRep` 用哪条现成定理？",
+      "options": [
+        "`ratAbsRel_zero`",
+        "`ratLeRep_refl`",
+        "`ratRel_refl`",
+        "`leRep_refl`"
+      ],
+      "answer": 1,
+      "why": "`ratSubRep 0 0` 定义性等于零，绝对值关系用 `ratAbsRel_zero`。这条定理说零是零的绝对值。`leRep_refl` 证的是整数序自反，不是绝对值关系。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchyzero"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-zero-3",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 3,
+      "tags": [
+        "cauchy_zero",
+        "close",
+        "definitional-reduction"
+      ],
+      "prompt": "为什么 `close ratZeroRep ratZeroRep eps` 只需要假设 `h : ratLtRep ratZeroRep eps`？",
+      "options": [
+        "因为 `ratLtRep` 的定义已经包含 `0 ≤ eps`，不用再证。",
+        "因为 `ratAbsRel` 对任意 d 都成立。",
+        "因为 eps 是正数，存在量词自动成立。",
+        "`ratSubRep 0 0` 定义性等于 0，证人 d=0 后第二分量就是 h。"
+      ],
+      "answer": 4,
+      "why": "证人取 d=0 后，`ratSubRep 0 0` 归约成 0，第一分量正好是 `ratAbsRel_zero`。第二分量 `ratLtRep 0 eps` 就是假设 h。说 `ratAbsRel` 对任意 d 成立的选项过强。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:71",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchyzero"
+      ]
+    },
+    {
+      "id": "II.4.cauchy-zero-4",
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "level": 2,
+      "tags": [
+        "cauchy_zero",
+        "ratLtRep",
+        "le_succ"
+      ],
+      "prompt": "具体 `close ratZeroRep ratZeroRep (qrep 1 0 0)` 的第二分量 `ratLtRep 0 1` 用哪两件来证？",
+      "options": [
+        "序用自反性，不相等用相等关系的自反性。",
+        "`le_succ` 证序，`succ_ne_zero` 证不相等。",
+        "序用整数序的自反性，不相等用对称性。",
+        "序用加零律，不相等用加法律。"
+      ],
+      "answer": 2,
+      "why": "`ratLtRep 0 1` 是两个分量：`LeNat 0 1` 用 `le_succ`，`¬ ratRel 0 1` 化成 0≠1 后交给 `succ_ne_zero`。`le_refl` 只能给 `LeNat 0 0`，不够。",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:85",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.cauchyzero"
+      ]
+    },
+    {
+      "id": "II.4.realrel-1",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 1,
+      "tags": [
+        "realRel",
+        "real-number",
+        "cauchy-sequence"
+      ],
+      "prompt": "`realRel x y` 由哪三个分量组成？",
+      "options": [
+        "`Cauchy x ∧ Cauchy y ∧ (∃ N, ∀ n ≥ N, close (x n) (y n) eps)`",
+        "`Cauchy x ∧ (∀ eps > 0, ∃ N, ∀ n ≥ N, close (x n) (y n) eps)`",
+        "`Cauchy x ∧ Cauchy y ∧ (∀ eps > 0, ∃ N, ∀ n ≥ N, close (x n) (y n) eps)`",
+        "`Cauchy x ∧ Cauchy y ∧ (∀ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (y n) eps)`"
+      ],
+      "answer": 3,
+      "why": "`realRel` 是 Cauchy x、Cauchy y 与逐项最终接近三者的合取。第三分量先给 eps，再找 N，再对 n≥N 要求 close。漏掉 Cauchy y 或把 n,m 都写进第三分量的选项都不符合定义。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.realrel-2",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 1,
+      "tags": [
+        "realRel_zero",
+        "cauchy_zero",
+        "real-number"
+      ],
+      "prompt": "要证 `realRel zeroSeq zeroSeq`，两个 `Cauchy` 分量用哪条已证事实？",
+      "options": [
+        "`cauchy_zero`",
+        "`close_zero_zero`",
+        "`realRel_refl`",
+        "`ratAbsRel_zero`"
+      ],
+      "answer": 1,
+      "why": "`realRel_zero` 的两个 Cauchy 分量都用 `cauchy_zero`。第三分量对任意 eps 取 N=0，逐项用 `close_zero_zero`。`close_zero_zero` 只是第三分量的一步，不能单独给出整个 realRel。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:91",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.realrel-3",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 2,
+      "tags": [
+        "realRel",
+        "projection",
+        "conjunction"
+      ],
+      "prompt": "已知 `h : realRel x y`，要取第三分量（逐项最终 close），正确的投影是什么？",
+      "options": [
+        "`And.left (And.right h)`",
+        "`And.right h`",
+        "`And.left h`",
+        "`And.right (And.right h)`"
+      ],
+      "answer": 4,
+      "why": "`realRel x y` 解析成 `Cauchy x ∧ (Cauchy y ∧ P)`。第三分量 P 在右边嵌套的合取里，所以取两次 `And.right`。只取一次得到的是 `Cauchy y ∧ P`，不是 P。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.realrel-4",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 2,
+      "tags": [
+        "realRel",
+        "quantifier-order",
+        "real-number"
+      ],
+      "prompt": "`realRel x y` 的第三分量对 eps、N、n 的要求是什么？",
+      "options": [
+        "存在 N，使所有正 eps 与 n≥N 都有 `close (x n) (y n) eps`。",
+        "对每个正 eps，存在 N，使所有 n≥N 都有 `close (x n) (y n) eps`。",
+        "对每个正 eps 与每个 N，所有 n≥N 都有 `close (x n) (y n) eps`。",
+        "存在正 eps 与 N，使所有 n≥N 都有 `close (x n) (y n) eps`。"
+      ],
+      "answer": 2,
+      "why": "第三分量说对每个正 eps 都存在 N，使 n≥N 时两项 close。N 可以依赖 eps，n 不能反过来约束 eps。把量词改成存在 eps 或对每个 N 的选项都改变了强度。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:55",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.realrel-5",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 3,
+      "tags": [
+        "realRel",
+        "Cauchy",
+        "reflexivity"
+      ],
+      "prompt": "为什么 `Cauchy x` 足以给出 `realRel x x` 的第三分量？",
+      "options": [
+        "因为 `realRel` 是等价关系，自反性自动成立。",
+        "因为常零序列是 Cauchy，任意 x 都与它接近。",
+        "`Cauchy` 对任意 n,m 都给 close，取 m=n 即得。",
+        "因为 `close x x eps` 对任何 x 都定义性成立。"
+      ],
+      "answer": 3,
+      "why": "第三分量只需要 n 位置上的 close，取 m=n 即得。`Cauchy x` 已经对任意 n,m 给出 close，所以不需要新的算术。说 realRel 已是等价关系的选项把待证结论当成了前提。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrel",
+        "kp.ii4.cauchy"
+      ]
+    },
+    {
+      "id": "II.4.real-carrier-1",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 1,
+      "tags": [
+        "Real",
+        "quotient",
+        "real-number"
+      ],
+      "prompt": "`Real` 的定义是什么？",
+      "options": [
+        "`@Quot Seq realRel`",
+        "`@Quot ratRep ratRel`",
+        "`Prod Seq realRel`",
+        "`Quot Cauchy`"
+      ],
+      "answer": 1,
+      "why": "`Real` 是序列类型 `Seq` 按 `realRel` 作商。`Seq` 展开成 `Nat → ratRep`，不是 `ratRep`。把 `ratRel` 当商关系的选项用错了层级。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realcarrier"
+      ]
+    },
+    {
+      "id": "II.4.real-carrier-2",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 1,
+      "tags": [
+        "Real.mk",
+        "Quot.mk",
+        "real-number"
+      ],
+      "prompt": "`Real.mk x` 展开成什么？",
+      "options": [
+        "`@Quot.lift Seq realRel x`",
+        "`@Quot.ind Seq realRel x`",
+        "`x`",
+        "`@Quot.mk Seq realRel x`"
+      ],
+      "answer": 4,
+      "why": "`Real.mk` 就是 `Quot.mk` 在 `realRel` 上的特化。它吃一个序列 x，返回商里的等价类。`Quot.lift` 与 `Quot.ind` 是消去商上函数的工具，不是构造子。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realcarrier"
+      ]
+    },
+    {
+      "id": "II.4.real-carrier-3",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 2,
+      "tags": [
+        "Real.sound",
+        "Quot.sound",
+        "real-number"
+      ],
+      "prompt": "已知 `h : realRel x y`，要证 `Real.mk x = Real.mk y`，用哪条？",
+      "options": [
+        "`Quot.exact h`",
+        "`Real.sound x y h`",
+        "`Quot.lift x y h`",
+        "`And.intro h h`"
+      ],
+      "answer": 2,
+      "why": "`Real.sound x y h` 把 `h : realRel x y` 送到 `Real.mk x = Real.mk y`。它的内部就是 `Quot.sound`。`Quot.exact` 在本课不存在，不能用来做反向消去。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:101",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realcarrier",
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.real-carrier-4",
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "level": 3,
+      "tags": [
+        "Real.sound",
+        "Quot.exact",
+        "boundary"
+      ],
+      "prompt": "`Real.sound` 能不能反过来用：从 `Real.mk x = Real.mk y` 得到 `realRel x y`？",
+      "options": [
+        "能，`Quot.sound` 本身就是双向的。",
+        "能，只要两个序列都是 Cauchy。",
+        "不能，本课没有 `Quot.exact`，只有正向的 sound。",
+        "不能，因为 `realRel` 不是等价关系。"
+      ],
+      "answer": 3,
+      "why": "本课只提供 `Quot.sound` 的正向结论，没有 `Quot.exact`。所以从商内相等等不回代表元的关系。说 `Quot.sound` 双向的选项越过了本课的商边界。",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:101",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realcarrier"
+      ]
+    },
+    {
+      "id": "II.4.den-form-1",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "mulRep",
+        "den",
+        "canonical-form"
+      ],
+      "prompt": "`mulRep p (den k)` 的两个坐标是什么？",
+      "options": [
+        "`(Prod.fst p * (k+1), Prod.snd p * (k+1))`",
+        "`(Prod.fst p * k, Prod.snd p * k)`",
+        "`(Prod.fst p + (k+1), Prod.snd p + (k+1))`",
+        "`(Prod.fst p * (k+1), Prod.snd p * k)`"
+      ],
+      "answer": 1,
+      "why": "`den k` 是序对 `(k+1, 0)`，乘到 p 上两个坐标各得 p 的坐标乘 `k+1`。`mulRep` 的交叉项都带零，所以只剩这两个乘积。把分母写成 k 的选项少算了一。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.den-form-2",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "mul_den_swap_nat",
+        "den",
+        "commutativity"
+      ],
+      "prompt": "`mul_den_swap_nat a m k` 的结论是哪条等式？",
+      "options": [
+        "`myMul (myMul a (Nat.succ m)) (Nat.succ k) = myMul (myMul a (Nat.succ k)) k`",
+        "`myMul (myMul a m) (Nat.succ k) = myMul (myMul a (Nat.succ k)) (Nat.succ m)`",
+        "`myMul (myMul a (Nat.succ m)) k = myMul (myMul a (Nat.succ k)) (Nat.succ m)`",
+        "`myMul (myMul a (Nat.succ m)) (Nat.succ k) = myMul (myMul a (Nat.succ k)) (Nat.succ m)`"
+      ],
+      "answer": 4,
+      "why": "`mul_den_swap_nat` 交换两个正分母的次序：`(a·(m+1))·(k+1)` 等于 `(a·(k+1))·(m+1)`。它只交换两个因子，不改 a。写成 `a·(m+1)=a·(k+1)` 的选项把交换当成了消去。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:44",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.den-form-3",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 3,
+      "tags": [
+        "prod_mk_congr",
+        "eq-refl",
+        "ordered-pair"
+      ],
+      "prompt": "`prod_mk_congr` 为什么不能直接交给 `Eq.refl`？",
+      "options": [
+        "`Eq.refl` 只能证自然数的相等，不能证序对。",
+        "两个序对的坐标分别相等，但序对还不是同一个字面量。",
+        "`prod_mk_congr` 需要先证明两个序对不相等。",
+        "因为 `Prod` 是归纳类型，没有相等关系。"
+      ],
+      "answer": 2,
+      "why": "`prod_mk_congr` 从两个坐标等式拼出序对相等。两个序对的坐标分别相等，但字面量不同，所以 `Eq.refl` 不够。说序对没有相等的选项与 `Prod` 的相等规则矛盾。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:54",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.den-form-4",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "mulRep_den_form",
+        "add_zero",
+        "zero_add"
+      ],
+      "prompt": "证 `mulRep_den_form` 时，第一坐标的 `+0` 与第二坐标的 `0+` 分别用哪条？",
+      "options": [
+        "两条都用加法交换律。",
+        "两条都用加法结合律。",
+        "`add_zero` 与 `zero_add`。",
+        "两条都用乘零律。"
+      ],
+      "answer": 3,
+      "why": "第一坐标多一个 `+0`，用 `add_zero` 消去。第二坐标是 `0+`，用 `zero_add` 消去。把两条用反的选项会让等式方向不对。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.order-den-1",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "leRep_mul_den_right",
+        "order",
+        "positive-denominator"
+      ],
+      "prompt": "`leRep_mul_den_right p q k` 的结论是什么？",
+      "options": [
+        "`leRep p q → leRep (mulRep p (den k)) (mulRep q (den k))`",
+        "`leRep (mulRep p (den k)) (mulRep q (den k)) → leRep p q`",
+        "`leRep p q → leRep (mulRep p k) (mulRep q k)`",
+        "`leRep p q → leRep (addRep p (den k)) (addRep q (den k))`"
+      ],
+      "answer": 1,
+      "why": "`leRep_mul_den_right` 从 `p ≤ q` 推出两边乘同一个正分母后仍有序。它沿 `den k` 这个正因子放大，方向不变。把结论方向写成消去的选项是下一条定理。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderden"
+      ]
+    },
+    {
+      "id": "II.4.order-den-2",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "leRep_cancel_den",
+        "order",
+        "positive-denominator"
+      ],
+      "prompt": "`leRep_cancel_den p q k` 的结论是什么？",
+      "options": [
+        "`leRep p q → leRep (mulRep p (den k)) (mulRep q (den k))`",
+        "`leRep p q → leRep (mulRep (den k) p) (mulRep (den k) q)`",
+        "`leRep p q → leRep (addRep p k) (addRep q k)`",
+        "`leRep (mulRep p (den k)) (mulRep q (den k)) → leRep p q`"
+      ],
+      "answer": 4,
+      "why": "`leRep_cancel_den` 是上一条的逆：两边乘了同一个正分母后可以消去它。它需要 `den k` 这个正因子。把方向写成放大的选项是 `leRep_mul_den_right`。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderden"
+      ]
+    },
+    {
+      "id": "II.4.order-den-3",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 3,
+      "tags": [
+        "leRep_cancel_den",
+        "positivity",
+        "boundary"
+      ],
+      "prompt": "为什么 `leRep_cancel_den` 需要正分母 `den k`，不能直接消去任意因子？",
+      "options": [
+        "因为 `mulRep` 只对 `den k` 有结合律。",
+        "整数序只对正因子有消去律，`den k = k+1` 保证大于零。",
+        "因为 `den k` 是唯一可判定的自然数。",
+        "因为 `leRep` 对加法可消去，对乘法不行。"
+      ],
+      "answer": 2,
+      "why": "整数序只允许消去正因子，`den k = k+1` 保证它大于零。任意因子可能为零，消去会丢信息。说 `leRep` 对乘法不可消去的选项与这条定理矛盾。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:73",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderden"
+      ]
+    },
+    {
+      "id": "II.4.order-den-4",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 2,
+      "tags": [
+        "order",
+        "common-denominator",
+        "ratLeRep"
+      ],
+      "prompt": "把两个分数的序换到公分母上比较，正确的两步是什么？",
+      "options": [
+        "先把两个分数相加，再比较分子。",
+        "先取倒数，再比较分母。",
+        "两边各乘对方的分母，再比较交叉乘积。",
+        "先取负，再用严格序比较。"
+      ],
+      "answer": 3,
+      "why": "比较两个分数先换成同分母：各乘对方的分母，再比交叉乘积。相加或取倒数都改变了原来的序关系。取负会把方向反过来，不能直接比较。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderden"
+      ]
+    },
+    {
+      "id": "II.4.order-den-5",
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "level": 3,
+      "tags": [
+        "mul_den_swap_nat",
+        "transitivity",
+        "common-denominator"
+      ],
+      "prompt": "`mul_den_swap_nat` 在传递性证明里解决什么问题？",
+      "options": [
+        "把 `(a·(m+1))·(k+1)` 换成 `(a·(k+1))·(m+1)`，让中间项对齐。",
+        "证明 `a·(m+1)` 与 `a·(k+1)` 相等，所以可以把因子约掉。",
+        "把两个分母相加成一个公共分母，再比较两个分子的大小。",
+        "把整数序换成自然数相等，再用相等替换原来的不等式。"
+      ],
+      "answer": 1,
+      "why": "`mul_den_swap_nat` 交换两个正分母的位置，让两段的中间项变成同一个形状。它证明的是带 a 的两个乘积相等，不是 a 本身相等。把分母相加的选项不是这条引理的结论。",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:44",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderden",
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.ratle-trans-1",
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "level": 2,
+      "tags": [
+        "ratLeRep_trans",
+        "transitivity",
+        "common-denominator"
+      ],
+      "prompt": "要串 `x ≤ y` 与 `y ≤ z`，两条不等式各乘哪个正分母？",
+      "options": [
+        "`h1` 乘 x 的分母，`h2` 乘 z 的分母。",
+        "两条都乘 y 的分母。",
+        "两条都乘 z 的分母。",
+        "`h1` 乘 z 的分母，`h2` 乘 x 的分母。"
+      ],
+      "answer": 4,
+      "why": "要串 x ≤ y 与 y ≤ z，先把两条不等式换到同一个公分母。h1 乘 z 的分母，h2 乘 x 的分母，中间项才对齐。两条都乘同一个分母无法消去 y 的分母。",
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratletrans"
+      ]
+    },
+    {
+      "id": "II.4.ratle-trans-2",
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "level": 2,
+      "tags": [
+        "mulRep_den_perm",
+        "transitivity",
+        "den"
+      ],
+      "prompt": "`mulRep_den_perm p m k` 给出哪条 `intRel`？",
+      "options": [
+        "`intRel (mulRep (mulRep p (den m)) (den k)) (mulRep (mulRep p (den m)) (den m))`",
+        "`intRel (mulRep (mulRep p (den m)) (den k)) (mulRep (mulRep p (den k)) (den m))`",
+        "`intRel (mulRep (mulRep p (den m)) (den k)) (mulRep (mulRep p (den k)) (den k))`",
+        "`intRel (mulRep (mulRep p (den m)) (den k)) (mulRep (mulRep p (den k)) p)`"
+      ],
+      "answer": 2,
+      "why": "`mulRep_den_perm` 交换两个正分母的顺序，同时保持整数相关。左边是 `(p·den m)·den k`，右边是 `(p·den k)·den m`。它不只是 p 与自身的比较。",
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:29",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratletrans",
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.ratle-trans-3",
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "level": 3,
+      "tags": [
+        "ratLeRep_trans",
+        "leRep_cancel_den",
+        "transitivity"
+      ],
+      "prompt": "传递性证明最后为什么能消去公共的 `y` 分母？",
+      "options": [
+        "`leRep_trans` 会自动消去公共分母。",
+        "因为 `y` 的分母等于 1。",
+        "`leRep_cancel_den` 允许消去正因子 `den k`。",
+        "因为 `ratLeRep` 的定义里没有分母。"
+      ],
+      "answer": 3,
+      "why": "最后两步用 `mulRep_den_perm` 把 y 的分母移到最外层。两条不等式的两边都带同一个正因子 `den y`，于是可以交给 `leRep_cancel_den`。`leRep_trans` 只负责串不等式，不消因子。",
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:41",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratletrans"
+      ]
+    },
+    {
+      "id": "II.4.ratle-trans-4",
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "level": 2,
+      "tags": [
+        "leRep_trans",
+        "mulRep_den_perm",
+        "proof-route"
+      ],
+      "prompt": "把两条不等式串成 `x·dy·dz ≤ z·dy·dx` 时，中间项用哪条连接？",
+      "options": [
+        "`leRep_trans`，中间项先经 `mulRep_den_perm` 换位。",
+        "`leRep_refl`，因为中间项的两端已经相等，不必再换位。",
+        "`leRep_add_right`，因为要把中间项加到不等式的两边。",
+        "`intRel_trans`，因为两个中间项是同一个整数代表元。"
+      ],
+      "answer": 1,
+      "why": "中间项先经 `mulRep_den_perm` 换成同一个形状，再用 `leRep_trans` 串起来。`leRep_refl` 要求两端相同，这里两端一般不同。`leRep_add_right` 处理加法，不处理乘法换位。",
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratletrans"
+      ]
+    },
+    {
+      "id": "II.4.ratle-trans-5",
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "level": 3,
+      "tags": [
+        "leRep_trans",
+        "mulRep_den_perm",
+        "boundary"
+      ],
+      "prompt": "如果跳过 `mulRep_den_perm`，直接对两条不等式用 `leRep_trans`，会卡在哪里？",
+      "options": [
+        "`leRep_trans` 只对严格序成立。",
+        "两条不等式的前件都是假的。",
+        "`leRep_trans` 要求先证明对称性。",
+        "两条不等式的中间项分母顺序不同，类型对不上。"
+      ],
+      "answer": 4,
+      "why": "两条不等式的中间项是 `(y·x_den)·z_den` 与 `(y·z_den)·x_den`，分母顺序不同。不先换位就没有 `leRep_trans` 需要的同一个中间项。说 `leRep_trans` 只对严格序成立的选项不对，它对非严格序也成立。",
+      "source": "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:38",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratletrans"
+      ]
+    },
+    {
+      "id": "II.4.ratle-wd-1",
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "level": 2,
+      "tags": [
+        "ratLeRep_wd",
+        "well-definedness",
+        "representative"
+      ],
+      "prompt": "`ratLeRep_wd` 换的是 `ratLeRep` 的哪个因子？",
+      "options": [
+        "第二个因子：用 `y ~ y'` 把 `x ≤ y` 换成 `x ≤ y'`。",
+        "第一个因子：用 `x ~ x'` 把 `x ≤ y` 换成 `x' ≤ y`。",
+        "两个因子同时换。",
+        "只换分母字段，不换分子。"
+      ],
+      "answer": 2,
+      "why": "`ratLeRep_wd` 固定第二个因子，换第一个因子。它把 `x ~ x'` 与 `x ≤ y` 变成 `x' ≤ y`。换第二个因子的是 `ratLeRep_wd_snd`。",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratlewd"
+      ]
+    },
+    {
+      "id": "II.4.ratle-wd-2",
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "level": 2,
+      "tags": [
+        "ratLeRep_wd_snd",
+        "well-definedness",
+        "representative"
+      ],
+      "prompt": "`ratLeRep_wd_snd` 换的是哪个因子？",
+      "options": [
+        "第一个因子：用 `x ~ x'` 把 `x ≤ y` 换成 `x' ≤ y`。",
+        "两个因子同时换。",
+        "第二个因子：用 `y ~ y'` 把 `x ≤ y` 换成 `x ≤ y'`。",
+        "只换分子里的第一个坐标。"
+      ],
+      "answer": 3,
+      "why": "`ratLeRep_wd_snd` 固定第一个因子，换第二个因子。它把 `y ~ y'` 与 `x ≤ y` 变成 `x ≤ y'`。换第一个因子的是 `ratLeRep_wd`。",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratlewd"
+      ]
+    },
+    {
+      "id": "II.4.ratle-wd-3",
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "level": 2,
+      "tags": [
+        "scale_den",
+        "well-definedness",
+        "common-denominator"
+      ],
+      "prompt": "`scale_den p q n` 的结论是什么？",
+      "options": [
+        "`intRel p q → intRel (mulRep p (den n)) (mulRep q (den n))`",
+        "`intRel p q → intRel (mulRep (den n) p) (mulRep (den n) q)`",
+        "`intRel p q → intRel (addRep p (den n)) (addRep q (den n))`",
+        "`intRel p q → intRel p (mulRep q (den n))`"
+      ],
+      "answer": 1,
+      "why": "`scale_den` 把 `intRel p q` 两边同乘正分母 `den n`。这是用 `mulRep_wd` 把代表元等式送进乘法。它不改变 p 与 q 的相关方向。",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:36",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratlewd"
+      ]
+    },
+    {
+      "id": "II.4.ratle-wd-4",
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "level": 3,
+      "tags": [
+        "well-definedness",
+        "representative",
+        "order"
+      ],
+      "prompt": "为什么序的良定义性要分别证两个因子，而不能只证一个？",
+      "options": [
+        "因为 `ratRel` 不是对称关系。",
+        "因为第一个因子总是正数。",
+        "因为第二个因子只出现在分母里。",
+        "序同时依赖 x 与 y 的代表元，两个槽都得能换。"
+      ],
+      "answer": 4,
+      "why": "序的两个槽都按代表元定义，任一槽换了代表元都可能改变真假。只证第一个槽无法处理 `y ~ y'` 的情形。说 `ratRel` 不对称的选项不是这里的理由。",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.ratlewd"
+      ]
+    },
+    {
+      "id": "II.4.real-refl-1",
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "level": 1,
+      "tags": [
+        "realRel",
+        "Cauchy",
+        "reflexivity"
+      ],
+      "prompt": "`realRel_refl` 的结论是哪一条？",
+      "options": [
+        "`Cauchy x → realRel x x`",
+        "`realRel x x → Cauchy x`",
+        "`Cauchy x → realRel (x 0) (x 0)`",
+        "`∀ x, realRel x x`"
+      ],
+      "answer": 1,
+      "why": "`realRel_refl` 的前提是 `Cauchy x`，结论是 `realRel x x`。没有 `Cauchy` 时第三分量没有见证，所以不能写成对任意序列成立。",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:42",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrefl"
+      ]
+    },
+    {
+      "id": "II.4.real-refl-2",
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "level": 2,
+      "tags": [
+        "Cauchy",
+        "diagonal",
+        "exists-elim"
+      ],
+      "prompt": "要证 `cauchy_close_self`，从 `hx : Cauchy x` 得到 `hN : ∀ n m ≥ N, close (x n) (x m) eps` 后，造对角线那一步应填哪个证明项？",
+      "options": [
+        "`hN N (le_refl N) N (le_refl N)`",
+        "`hN n hn n hn`",
+        "`hN n hn N (le_refl N)`",
+        "`hN N (le_refl N) n hn`"
+      ],
+      "answer": 2,
+      "why": "对角线的两条位置都取当前的 `n`，所以 `hN n hn n hn` 正好给出 `close (x n) (x n) eps`。把某一处换成 `N` 或别的项，得到的都不是目标那一对。",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:27",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrefl"
+      ]
+    },
+    {
+      "id": "II.4.real-refl-3",
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "level": 2,
+      "tags": [
+        "Cauchy",
+        "quantifier",
+        "diagonal"
+      ],
+      "prompt": "自反性为什么不需要新的算术？",
+      "options": [
+        "close 的定义里已经附带一条自反律。",
+        "ratAbsRel 的自反性直接给出对角线。",
+        "Cauchy 已经给出任意两项最终接近，取两项相同即可。",
+        "Cauchy 只要求相邻两项接近，取相邻项即可。"
+      ],
+      "answer": 3,
+      "why": "`Cauchy x` 的第三层是 `∀ n m ≥ N`，两项可以相同，所以 `m = n` 是它的实例。`close` 的定义不含自反律，`Cauchy` 也不只要求相邻两项。",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:14",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrefl"
+      ]
+    },
+    {
+      "id": "II.4.real-refl-4",
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "level": 3,
+      "tags": [
+        "realRel",
+        "and-intro",
+        "composite"
+      ],
+      "prompt": "已知 `hx : Cauchy x`，下面哪个证明项直接给出 `realRel x x`？",
+      "options": [
+        "`And.intro hx (cauchy_close_self x hx)`",
+        "`And.intro (cauchy_close_self x hx) (And.intro hx hx)`",
+        "`cauchy_close_self x hx`",
+        "`And.intro hx (And.intro hx (cauchy_close_self x hx))`"
+      ],
+      "answer": 4,
+      "why": "`realRel` 有三个分量：两个 `Cauchy x` 和一条逐点 close。前两个都由 `hx` 给出，第三个是 `cauchy_close_self x hx`。少套一层 `And.intro` 会缺一个分量。",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:39",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.realrefl",
+        "kp.ii4.realrel"
+      ]
+    },
+    {
+      "id": "II.4.neg-order-1",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 1,
+      "tags": [
+        "ratNegRep",
+        "ratLeRep",
+        "order"
+      ],
+      "prompt": "`ratLeRep_neg` 的结论是哪一条？",
+      "options": [
+        "`ratLeRep x y → ratLeRep (ratNegRep y) (ratNegRep x)`",
+        "`ratLeRep x y → ratLeRep (ratNegRep x) (ratNegRep y)`",
+        "`ratLeRep x y → ratLeRep y x`",
+        "`ratLeRep (ratNegRep x) (ratNegRep y) → ratLeRep x y`"
+      ],
+      "answer": 1,
+      "why": "取负把不等式两边都取负并换向，所以 `x ≤ y` 得到 `-y ≤ -x`。只取负不换向的选项把方向写反了，另外两项是逆命题或交换。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:44",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.neg-order-2",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 2,
+      "tags": [
+        "add_comm",
+        "ratLeRep",
+        "literal"
+      ],
+      "prompt": "`ratLeRep_neg_lit` 里两个 `LeNat` 的差别主要靠哪组等式消掉？",
+      "options": [
+        "两次 `mul_comm`，左右各交换一次因子。",
+        "两次 `add_comm`，左右各交换一次加数。",
+        "一次 `ratDenRep_comm`，交换两个分母字段。",
+        "一次 `ratNegRep_invol`，消掉双重取负。"
+      ],
+      "answer": 2,
+      "why": "字面形式下两边的分子只是加数次序不同，左右各用一次 `add_comm` 就对齐。分母在这一步没有变，双重取负也不参与。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:18",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.neg-order-3",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 2,
+      "tags": [
+        "ratLeRep",
+        "LeNat",
+        "half"
+      ],
+      "prompt": "`demo_neg_half_le_zero` 的前提 `0 ≤ 1/2` 展开成哪条 `LeNat`？",
+      "options": [
+        "`LeNat 1 0`",
+        "`LeNat 0 2`",
+        "`LeNat 0 1`",
+        "`LeNat 2 0`"
+      ],
+      "answer": 3,
+      "why": "`0 ≤ 1/2` 交叉相乘后是 `0·2 ≤ 1·1`，也就是 `LeNat 0 1`。分母 `2` 在交叉相乘时被约掉，不会出现在 `LeNat` 两边。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:63",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.neg-order-4",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "branch",
+        "ratNegRep"
+      ],
+      "prompt": "`ratAbsRel_neg` 处理 `Or.inl` 分支（`0 ≤ x` 且 `y ~ x`）时，为什么落到 `ratAbsRel (-x) y` 的第二分支？",
+      "options": [
+        "`-x` 仍然非负，所以留在第一分支。",
+        "`y ~ x` 可以直接当作 `y ~ -x`，不需要序。",
+        "先用排中律判断 `x` 的符号。",
+        "取负把 `0 ≤ x` 变成 `-x ≤ 0`，双重取负再把 `x` 还回来。"
+      ],
+      "answer": 4,
+      "why": "`ratAbsRel (-x) y` 的分支按 `-x` 的符号划分。`0 ≤ x` 经取负反转得到 `-x ≤ 0`，正好落在第二分支。第二分量再由双重取负回到 `x`。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.neg-order-5",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "Or.inl",
+        "half"
+      ],
+      "prompt": "要证 `demo_abs_neg_half`，哪条路线成立？",
+      "options": [
+        "先证 `ratAbsRel (1/2) (1/2)`，再用 `ratAbsRel_neg`。",
+        "先证 `ratAbsRel (1/2) (-1/2)`，再用 `ratAbsRel` 的对称性。",
+        "对 `ratLeRep_neg` 连续用两次，方向会转回来。",
+        "对两个三元组直接用 `ratRel_refl`，不必取负。"
+      ],
+      "answer": 1,
+      "why": "`ratAbsRel_neg` 把 `|x| ~ y` 变成 `|-x| ~ y`，所以先要为 `x = 1/2` 造出前提。这个前提落在第一分支，由 `0 ≤ 1/2` 与 `ratRel_refl` 给出。`ratRel_refl` 只能证两个相同三元组相关。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.abs-neg-1",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 1,
+      "tags": [
+        "ratAbsRel",
+        "ratNegRep",
+        "absolute-value"
+      ],
+      "prompt": "`ratAbsRel_neg` 的结论是哪一条？",
+      "options": [
+        "`ratAbsRel (ratNegRep x) y → ratAbsRel x y`",
+        "`ratAbsRel x y → ratAbsRel (ratNegRep x) y`",
+        "`ratAbsRel x y → ratAbsRel x (ratNegRep y)`",
+        "`ratAbsRel x y → ratAbsRel (ratNegRep x) (ratNegRep y)`"
+      ],
+      "answer": 2,
+      "why": "`ratAbsRel x y` 读作 `y = |x|`，取负只改第一个因子，所以结论是 `ratAbsRel (-x) y`。把第二个因子也取负会得到 `-y = |x|`，不是这条定理。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:55",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.absneg"
+      ]
+    },
+    {
+      "id": "II.4.abs-neg-2",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "Or.inl",
+        "definition"
+      ],
+      "prompt": "`ratAbsRel x y` 的 `Or.inl` 分支包含哪两个前提？",
+      "options": [
+        "`ratLeRep x ratZeroRep ∧ ratRel y (ratNegRep x)`",
+        "`ratLeRep ratZeroRep y ∧ ratRel x y`",
+        "`ratLeRep ratZeroRep x ∧ ratRel y x`",
+        "`ratLeRep x y ∧ ratLeRep y x`"
+      ],
+      "answer": 3,
+      "why": "第一分支按 `x` 非负划分，绝对值就是 `x` 本身，所以 `y` 与 `x` 相关。第二分支才是 `x ≤ 0` 与 `y ~ -x`。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.absneg"
+      ]
+    },
+    {
+      "id": "II.4.abs-neg-3",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 3,
+      "tags": [
+        "ratAbsRel",
+        "branch",
+        "negation"
+      ],
+      "prompt": "取负对 `ratAbsRel` 的两个符号分支做了什么？",
+      "options": [
+        "两个分支都不变，因为 `ratAbsRel (-x) y` 仍落在原分支。",
+        "两个分支合并成一个，因为 `-x = x`，绝对值只保留一个分支。",
+        "只有第一分支能走通，第二分支需要排中律先判断符号。",
+        "两个分支互换：`0 ≤ x` 落到 `-x ≤ 0`，`x ≤ 0` 落到 `0 ≤ -x`。"
+      ],
+      "answer": 4,
+      "why": "取负反转序：`0 ≤ x` 给出 `-x ≤ 0`，`x ≤ 0` 给出 `0 ≤ -x`。所以两条分支正好交换，目标仍要给出同一个 `y`。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:52",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.absneg"
+      ]
+    },
+    {
+      "id": "II.4.abs-neg-4",
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "level": 2,
+      "tags": [
+        "ratAbsRel",
+        "Or.elim",
+        "composite"
+      ],
+      "prompt": "已知 `h : ratAbsRel x y`，要得到 `ratAbsRel (-x) y`，第一步要做什么？",
+      "options": [
+        "对 `h` 做 `Or.elim`，两个分支各造目标分支。",
+        "先对 `h` 用 `ratLeRep_neg`。",
+        "先对 `h` 用 `ratRel_refl`。",
+        "先对 `h` 用 `ratAbsRel_wd_left`。"
+      ],
+      "answer": 1,
+      "why": "`ratAbsRel` 是两个分支的析取，要证新的 `ratAbsRel` 必须把两个分支都处理掉。`Or.elim` 取出每个分支的前提，再按取负后的符号落到目标分支。`ratAbsRel_wd_left` 要的是代表元相关。",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.absneg",
+        "kp.ii4.negorder"
+      ]
+    },
+    {
+      "id": "II.4.close-symm-1",
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "level": 1,
+      "tags": [
+        "close",
+        "symmetry",
+        "realRel"
+      ],
+      "prompt": "`close_symm` 的结论是哪一条？",
+      "options": [
+        "`close x y eps → close x y eps`",
+        "`close x y eps → close y x eps`",
+        "`close x y eps → close y x d`",
+        "`close x y eps → ratLtRep eps eps`"
+      ],
+      "answer": 2,
+      "why": "`close_symm` 只交换前两个参数，`eps` 保持不变。`close y x d` 换错了第三个参数，最后一项则把目标改成了一条不成立的 self 比较。",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:61",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.closesymm"
+      ]
+    },
+    {
+      "id": "II.4.close-symm-2",
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "level": 2,
+      "tags": [
+        "ratSubRep",
+        "ratAbsRel",
+        "symmetry"
+      ],
+      "prompt": "`close_symm` 为什么先用 `ratSubRep_neg` 把 `y - x` 换成 `-(x - y)`？",
+      "options": [
+        "`close` 的定义要求两个参数顺序固定。",
+        "`y - x` 与 `x - y` 在定义上相等。",
+        "`ratAbsRel_neg` 只把 `-(x-y)` 接回 `d`，还需换到 `y-x`。",
+        "`ratSubRep_neg` 能直接证明 `close` 对称。"
+      ],
+      "answer": 3,
+      "why": "`close` 的第一分量是 `|x-y| ~ d`，取负只把 `x-y` 变成 `-(x-y)`。要到 `|y-x| ~ d`，还要用 `ratSubRep_neg` 与 `ratAbsRel_wd_left` 换掉第一个因子。两个减法并不定义相等。",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:58",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.closesymm"
+      ]
+    },
+    {
+      "id": "II.4.close-symm-3",
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "level": 2,
+      "tags": [
+        "ratDenRep",
+        "ratSubRep",
+        "denominator"
+      ],
+      "prompt": "`ratSubRep_neg` 里 `ratDenRep_comm` 的作用是什么？",
+      "options": [
+        "证明 `ratDenRep n m` 是正数，才能把分母消去。",
+        "交换两个分子坐标的加法次序，再比较大小。",
+        "约掉 `y - x` 与 `x - y` 的公分母，再比较分子。",
+        "把分母字段从 `ratDenRep n m` 换成 `ratDenRep m n`。"
+      ],
+      "answer": 4,
+      "why": "`y - x` 的分母字段是 `ratDenRep n m`，`-(x - y)` 的是 `ratDenRep m n`。`ratDenRep_comm` 正是这两个自然数的交换律。正性与约分在这一步都不需要。",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:36",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.closesymm"
+      ]
+    },
+    {
+      "id": "II.4.close-symm-4",
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "level": 2,
+      "tags": [
+        "close",
+        "realRel",
+        "pointwise"
+      ],
+      "prompt": "从 `h : realRel x y` 造 `realRel y x` 时，第三个分量怎么处理？",
+      "options": [
+        "对每个 `n` 把 `close_symm` 用在第三分量上。",
+        "把 `h` 的第三分量原样保留。",
+        "对整个序列调用一次 `close_symm`。",
+        "用 `ratRel_symm` 改写第三分量。"
+      ],
+      "answer": 1,
+      "why": "`realRel` 的第三分量是逐点命题，`close_symm` 也只能逐点使用。保留原方向会证成 `close (x n) (y n)`，并不是目标。`close_symm` 接的是两个有理数，不能直接接序列。",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:69",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.closesymm"
+      ]
+    },
+    {
+      "id": "II.4.close-symm-5",
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "level": 3,
+      "tags": [
+        "ratAbsRel_neg",
+        "ratAbsRel_wd_left",
+        "composite"
+      ],
+      "prompt": "把 `hxy : ratAbsRel (ratSubRep x y) d` 变成 `ratAbsRel (ratSubRep y x) d`，正确的两步是？",
+      "options": [
+        "先沿 `ratSubRep_neg` 用 `ratAbsRel_wd_left`，再用 `ratAbsRel_neg`。",
+        "先 `ratAbsRel_neg`，再沿 `ratSubRep_neg` 用 `ratAbsRel_wd_left`。",
+        "只用 `ratLeRep_neg` 就能完成。",
+        "先对 `hxy` 用 `close_symm`，再用 `ratAbsRel_neg`。"
+      ],
+      "answer": 2,
+      "why": "`ratAbsRel_neg` 只把 `(x-y)` 换成 `-(x-y)`，此时第一个因子还不是 `y-x`。`ratAbsRel_wd_left` 随后沿 `y-x ~ -(x-y)` 替换。先替换再取负会缺少连接两边的等式。",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:58",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.closesymm",
+        "kp.ii4.absneg"
+      ]
+    },
+    {
+      "id": "II.4.add-laws-1",
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "level": 1,
+      "tags": [
+        "ratAdd zero",
+        "ratAddRep",
+        "zero"
+      ],
+      "prompt": "`ratAdd_zero` 的结论是哪一条？",
+      "options": [
+        "`ratRel (ratAddRep ratZeroRep x) x`",
+        "`ratRel (ratAddRep x y) (ratAddRep y x)`",
+        "`ratRel (ratAddRep x ratZeroRep) x`",
+        "`ratAddRep x ratZeroRep = x`"
+      ],
+      "answer": 3,
+      "why": "`ratAdd_zero` 是右加零：`x + 0 ~ x`。左加零是另一条 `ratAdd_zero_left`，交换律又是另一条定理。结论是 `ratRel`，不是三元组的字面相等。",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:80",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.addlaws"
+      ]
+    },
+    {
+      "id": "II.4.add-laws-2",
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "level": 2,
+      "tags": [
+        "ratAdd_zero_num",
+        "numerator",
+        "zero"
+      ],
+      "prompt": "`ratAdd_zero_num a m` 的结论是哪条等式？",
+      "options": [
+        "`a·(m+1) + 0 = a`",
+        "`a·1 + 0 = m`",
+        "`a·1 + 0·(m+1) = 1`",
+        "`a·1 + 0·(m+1) = a`"
+      ],
+      "answer": 4,
+      "why": "`ratAdd_zero_num` 处理分子里「乘 1」与「乘 0」的两项，`a·1` 退化成 `a`，`0·(m+1)` 退化成 `0`。另一个选项把 `m+1` 乘到了 `a` 上，形状不对。",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.addlaws"
+      ]
+    },
+    {
+      "id": "II.4.add-laws-3",
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "level": 2,
+      "tags": [
+        "ratAdd_comm",
+        "add_comm",
+        "ratDenRep"
+      ],
+      "prompt": "`ratAdd_comm` 的两边换到规范形后，分子只差什么？",
+      "options": [
+        "两次 `add_comm`，左右各交换一次加数。",
+        "一次 `mul_comm`，交换两个因子。",
+        "两次 `ratDenRep_comm`，交换两个分母字段。",
+        "一次 `intRel_of_eq`，把等式当成目标。"
+      ],
+      "answer": 1,
+      "why": "`x + y` 与 `y + x` 的分子都是两组乘积之和，只是加数次序相反。分母字段的差别由 `ratDenRep_comm` 单独处理，不在分子这一层。",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:22",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.addlaws"
+      ]
+    },
+    {
+      "id": "II.4.add-laws-4",
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "level": 2,
+      "tags": [
+        "ratAdd_zero",
+        "literal",
+        "ratAdd_zero_num"
+      ],
+      "prompt": "`ratAdd_zero` 为什么先把 `x + 0` 化成字面三元组再证？",
+      "options": [
+        "`ratRel_refl` 不能用在三元组上，类型对不上，也无法完成改写。",
+        "零项形状引理只认字面坐标，所以先 match 成 `qrep a b m`。",
+        "`ratAddRep` 不是定义，无法展开成字面三元组。",
+        "加零的结果不是有理数，只能留在商层。"
+      ],
+      "answer": 2,
+      "why": "`ratAdd_zero_num` 与 `ratAdd_zero_den` 都是关于 `Nat` 坐标的等式，先把 `x` match 成 `qrep a b m` 才能用。化到字面三元组后，目标正好变成 `ratRel_refl`。`ratAddRep` 是定义，可以展开。",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.addlaws"
+      ]
+    },
+    {
+      "id": "II.4.add-laws-5",
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "level": 3,
+      "tags": [
+        "ratAdd_zero_left",
+        "ratAdd_comm",
+        "transitivity"
+      ],
+      "prompt": "`ratAdd_zero_left` 的证明链是哪一条？",
+      "options": [
+        "`ratAdd_zero` 直接给出 `0 + x ~ x`。",
+        "`ratAdd_zero_num` 与 `ratAdd_zero_den` 就够了。",
+        "`ratAdd_comm` 把 `0 + x` 换成 `x + 0`，再用 `ratAdd_zero`。",
+        "`ratRel_refl` 直接证明 `0 + x ~ x`。"
+      ],
+      "answer": 3,
+      "why": "`ratAdd_zero` 只覆盖右加零，所以先用交换律把 `0 + x` 换成 `x + 0`。两段再用 `ratRel_trans_gen` 串起来。零项的形状引理只处理坐标等式，不能单独给出整个结论。",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:87",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.addlaws"
+      ]
+    },
+    {
+      "id": "II.4.order-add-1",
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "level": 1,
+      "tags": [
+        "ratLeRep_add_right",
+        "order",
+        "addition"
+      ],
+      "prompt": "`ratLeRep_add_right` 的结论是哪一条？",
+      "options": [
+        "`ratLeRep x y → ratLeRep (ratAddRep z x) (ratAddRep z y)`",
+        "`ratLeRep (ratAddRep x z) (ratAddRep y z) → ratLeRep x y`",
+        "`ratLeRep x y → ratLeRep x (ratAddRep y z)`",
+        "`ratLeRep x y → ratLeRep (ratAddRep x z) (ratAddRep y z)`"
+      ],
+      "answer": 4,
+      "why": "`ratLeRep_add_right` 证的是右加相容：同一个 `z` 加在两个不等式的右边。左加版本要先用交换律改写，不是这条定理的结论。",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:71",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderadd"
+      ]
+    },
+    {
+      "id": "II.4.order-add-2",
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "level": 2,
+      "tags": [
+        "mulRep_add",
+        "distribution",
+        "order"
+      ],
+      "prompt": "`ratLeRep_add_right` 的证明为什么要先证 `mulRep_add`？",
+      "options": [
+        "把 `mulRep (addRep p q) r` 展开成两个乘积之和。",
+        "为了证明乘法对加法有逆元，才能消去括号。",
+        "为了消去 `z` 的分母，再比较两个乘积。",
+        "为了证明加法结合律，才能重排两个括号。"
+      ],
+      "answer": 1,
+      "why": "主定理要在公分母上比较 `x+z` 与 `y+z`，先要弄清 `mulRep` 作用在 `addRep` 上会分配成两组乘积。这样 `z` 的两项才能作为公共加数被 `leRep_add_right` 消掉。",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:18",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderadd"
+      ]
+    },
+    {
+      "id": "II.4.order-add-3",
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "level": 2,
+      "tags": [
+        "mulRep_den_den_gen",
+        "den",
+        "composite"
+      ],
+      "prompt": "`mulRep_den_den_gen` 把哪个分母换成了乘积？",
+      "options": [
+        "把 `ratDenRep m n` 换成 `m + n`。",
+        "把 `den (ratDenRep m n)` 换成 `mulRep (den m) (den n)`。",
+        "把 `mulRep (den m) (den n)` 换成 `den (m + n)`。",
+        "把 `den m` 换成 `den (n + 1)`。"
+      ],
+      "answer": 2,
+      "why": "这条引理说明「先乘两个正分母」与「先算 `ratDenRep` 再取 `den`」在 `intRel` 下一致。方向按引理是 `mulRep (den m) (den n)` 与 `den (ratDenRep m n)` 相关，所以能把内层的 `den` 打开。",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderadd",
+        "kp.ii4.denform"
+      ]
+    },
+    {
+      "id": "II.4.order-add-4",
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "level": 2,
+      "tags": [
+        "intRel_add",
+        "add4",
+        "pairing"
+      ],
+      "prompt": "`intRel_add` 把两条整数相关相加后，用哪条引理把括号重新配对？",
+      "options": [
+        "`mul_comm`",
+        "`mulRep_add`",
+        "`add4`",
+        "`intRel_add`"
+      ],
+      "answer": 3,
+      "why": "两条 `intRel` 相加后，括号是 `(p₁+p'₂)+(q₁+q'₂)` 这种形状。`add4` 把它们重排成 `addRep` 两侧需要的配对。`mul_comm` 管乘法，`le_trans` 管序，都不在这一步。",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderadd"
+      ]
+    },
+    {
+      "id": "II.4.order-add-5",
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "level": 3,
+      "tags": [
+        "demo_add_right",
+        "qrep",
+        "computation"
+      ],
+      "prompt": "`demo_add_right` 里 `1/2 + 1/2` 定义性归约成哪个三元组？",
+      "options": [
+        "`qrep 2 0 2`",
+        "`qrep 1 0 1`",
+        "`qrep 4 0 4`",
+        "`qrep 4 0 3`"
+      ],
+      "answer": 4,
+      "why": "分子第一坐标是 `1·2 + 1·2 = 4`，第二坐标是 `0·2 + 0·2 = 0`。分母字段是 `ratDenRep 1 1 = 1·1 + 1 + 1 = 3`。所以三元组是 `qrep 4 0 3`。",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:79",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii4.orderadd"
+      ]
     }
   ]
 }

@@ -3099,6 +3099,241 @@
         "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:1",
         "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:49"
       ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "goal": "学完这一单元，你能够处理：把 `close x y eps` 展开成存在绝对值关系的命题；按 eps→N→n,m 的顺序写出 `Cauchy x`；用 N=0 证常零序列是 Cauchy 序列。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.close",
+          "title": "有理数的接近关系 close",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchy",
+          "title": "有理 Cauchy 序列的量词结构",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchyzero",
+          "title": "常零序列是 Cauchy 序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close` 不写绝对值函数，因为它要按 x-y 的符号分支，而有理数没有可判定的序。写法是存在一个 d，先断言 d 等于 x-y 的绝对值，再要求 d 小于 eps。`Cauchy` 在这个关系上叠三层量词：先给正 eps；再找 N；最后要求所有 n,m ≥ N 的两项 close。量词顺序不能换，因为 N 要依赖 eps。常零序列的证明只需取 N=0，两项都归约成零，再交给 `close_zero_zero`。",
+      "cards": [
+        "ii4-close-cauchy"
+      ],
+      "questionTotal": 13,
+      "sources": [
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:1",
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "goal": "学完这一单元，你能够处理：把 `realRel x y` 展开成 Cauchy 与逐项最终 close 的合取；用 `Quot` 写出 `Real` 与 `Real.mk`；用 `Real.sound` 把代表元的关系送到商内相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrel",
+          "title": "Cauchy 序列的等价关系 realRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.realcarrier",
+          "title": "实数载体 Real := Quot realRel",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "两个 Cauchy 序列等价，意思是它们逐项最终任意接近，并且两者本身都是 Cauchy。`realRel` 是三个分量的合取，第三分量要先把 eps 与 N 摆对。实数就是这些序列的商：`Real` 是 `Seq` 按 `realRel` 作商，`Real.mk` 是商构造子。`Real.sound` 只是 `Quot.sound` 的特化，给的是从代表元关系到商内相等的正方向。反方向需要 `Quot.exact`，本课没有这条工具。",
+      "cards": [
+        "ii4-real-carrier"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:1",
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "goal": "学完这一单元，你能够处理：把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形；交换两个正分母；用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去正分母。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.denform",
+          "title": "乘正分母后的规范形",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.orderden",
+          "title": "乘与消去正分母保持整数序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "把两个有理数换到公分母，是后面所有序证明的引擎。`mulRep p (den k)` 的两个坐标各是 p 的坐标乘 `k+1`，因为 den 是 `(k+1, 0)`，交叉项都带零。乘上这个正分母不改变整数序，所以可以先放大再比较。同一个正分母也可以消去，但因子必须正，`den k = k+1` 正好保证这一点。`mul_den_swap_nat` 负责交换两个正分母的次序，让两段的中间项对齐。",
+      "cards": [
+        "ii4-order-den"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:1",
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:63"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "goal": "学完这一单元，你能够处理：把两条有理数不等式换到同一个公分母；用 `mulRep_den_perm` 对齐中间项；用 `leRep_trans` 与 `leRep_cancel_den` 证 `ratLeRep_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratletrans",
+          "title": "有理数序的传递性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 x ≤ y 与 y ≤ z 推出 x ≤ z，先把两条不等式换到同一个公分母。h1 两边乘 z 的分母，h2 两边乘 x 的分母，两条的中间项才出现。中间项还差一次分母交换，用 `mulRep_den_perm` 把顺序对齐。对齐后用 `leRep_trans` 串成一条不等式，最后用 `leRep_cancel_den` 消去公共的 y 分母。消去之所以合法，还是因为 y 的分母是正的自然数。",
+      "cards": [
+        "ii4-ratle-trans"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:1",
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:41"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "goal": "学完这一单元，你能够处理：用 `scale_den` 把整数相关乘上正分母；用 `ratLeRep_wd` 换第一个因子；用 `ratLeRep_wd_snd` 换第二个因子；说清为什么两个槽都要证。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratlewd",
+          "title": "有理数的序与代表元相等相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序定义在代表元上，所以必须证明它与代表元的选取无关。两个因子各有一条替换律：`ratLeRep_wd` 换第一个因子，`ratLeRep_wd_snd` 换第二个因子。证明的共同工具是 `scale_den`：把一条整数相关两边同乘正分母，才够得着公分母。只证一个槽不够，因为序同时读两个代表元，另一个槽换了代表元仍可能改变真假。",
+      "cards": [
+        "ii4-ratle-wd"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:1",
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "goal": "学完这一单元，你能够处理：把 `Cauchy x` 的任意两项条件取 `m = n`；用两个 `Cauchy` 分量与对角线组成 `realRel x x`；用 `cauchy_zero` 证常零序列与自身等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrefl",
+          "title": "实数相等的自反性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`realRel x x` 的第三分量要求任意两项最终接近。`Cauchy x` 的第三层允许两项取相同值。把两个位置都填 `n`，就得到对角线的 close。自反性不需要新的算术。`realRel_refl` 用两次 `And.intro` 把三件组起来。",
+      "cards": [
+        "ii4-real-refl"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:1",
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:53"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "goal": "学完这一单元，你能够处理：在字面三元组上证取负反转序；把字面形式 match 到任意代表元；分两个符号分支证绝对值对取负不变；计算 `-1/2 ≤ 0` 与 `|-1/2| ~ 1/2`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.negorder",
+          "title": "取负反转有理数的序",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.absneg",
+          "title": "绝对值对取负不变",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "取负交换分子序对，所以 `x ≤ y` 变成 `-y ≤ -x`。字面形式上两边只差两次加法交换。通用形式再 match 到任意代表元。`ratAbsRel` 是两个符号分支的析取。取负把两个分支互换。",
+      "cards": [
+        "ii4-neg-order"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:1",
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:79"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "goal": "学完这一单元，你能够处理：证 `y - x ~ -(x - y)`；证 `ratAbsRel` 只依赖第一个因子；用这两条证 `close_symm` 与 `realRel_symm`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.closesymm",
+          "title": "接近关系与实数相等的对称性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close x y eps` 说 `x - y` 的绝对值小于 `eps`。换成 `close y x eps` 要先处理负号。`y - x` 与 `-(x - y)` 的分母字段不同。`ratDenRep_comm` 负责对齐分母。绝对值对取负不变给出 `|-(x-y)| ~ d`。",
+      "cards": [
+        "ii4-close-symm"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:1",
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "goal": "学完这一单元，你能够处理：证加零的分子与分母形状；证加法交换律；证右加零与左加零；计算 `1/2 + 1/3 = 5/6`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.addlaws",
+          "title": "有理数加法的交换律与零元",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数加法在代表元上定义。运算律要在代表元层证。交换律的分子只差两次 `add_comm`。分母字段只差 `ratDenRep_comm`。加零先用坐标形状引理消掉零项。左加零再由交换律串起来。",
+      "cards": [
+        "ii4-add-laws"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "goal": "学完这一单元，你能够处理：证 `mulRep` 对 `addRep` 的分配律；换掉 `den (ratDenRep m n)`；证 `addRep` 保 `intRel`；证序与右加相容。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.orderadd",
+          "title": "有理数的序与右加相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 `x ≤ y` 推出 `x + z ≤ y + z`，先把两边换到同一公分母。`mulRep_add` 展开 `z` 的贡献。`mulRep_den_den_gen` 把分母搬到最外层。`intRel_add` 把两个加数的等价相加。最后用 `leRep_add_right` 消去公共的 `z`。",
+      "cards": [
+        "ii4-order-add"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:1",
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:85"
+      ]
     }
   ]
 }
