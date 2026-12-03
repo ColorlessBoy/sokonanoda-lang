@@ -60,4 +60,4 @@ python3 scripts/check-site.py                  # data 项核对三处
   不调用官方 Lean 工具链。
 - 没有 CI job（用户选择 preflight + bump；外部 artifact 下载在 CI 需 PAT）；
   手工 `git tag` 应急仍可绕过，但 RELEASE.md 明确它不是可接受发版路径。
-- 官网/README 如实写 **126/127 + 1 条性能压力超时**，不写 127/127。
+- 官网/README 的数字从 `arena.json` 回填，不手写。
