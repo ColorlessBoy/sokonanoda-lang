@@ -2,7 +2,7 @@
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
   "version": 38,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -21489,6 +21489,1204 @@
       "kps": [
         "kp.ii6.add.rel.boundary",
         "kp.ii6.add.rel"
+      ]
+    },
+    {
+      "id": "II.6.bridge-1",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 1,
+      "tags": [
+        "close-bridge",
+        "ratRel",
+        "absolute-value"
+      ],
+      "prompt": "`close_of_ratRel` 的结论是什么？",
+      "options": [
+        "`ratRel x y` 与 `0 < eps` 推出 `close x y eps`",
+        "`ratRel x y` 与 `0 < eps` 推出 `ratAbsRel x y`",
+        "`close x y eps` 推出 `ratRel x y`",
+        "`ratRel x y` 与 `close x y eps` 推出 `0 < eps`"
+      ],
+      "answer": 1,
+      "why": "`close_of_ratRel` 的输入是代表元相等与一个正的 `eps`。结论是 `close x y eps`，不是反向，也不省掉正性。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:59",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.bridge-2",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "close-bridge",
+        "absolute-value",
+        "total-order"
+      ],
+      "prompt": "`ratAbsRel_zero_of_ratRel` 里为什么需要 `ratLeRep_total`？",
+      "options": [
+        "要把 `x - y` 与零比较，按两个方向分别认出绝对值见证。",
+        "要把 `ratZeroRep` 写成唯一零元素，只能靠序的全性。",
+        "要合并两个自然数阈值，取其中较大的那个。",
+        "要说明 `ratAbsRel` 对第二个变元良定义。"
+      ],
+      "answer": 1,
+      "why": "`x - y` 的符号未知，`ratAbsRel` 的见证要按两支分别给出。序的全性正是这两支的来源；阈值合并与良定义性都用不上。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.bridge-3",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "close-bridge",
+        "absolute-value",
+        "witness"
+      ],
+      "prompt": "`ratAbsRel_zero_of_ratRel` 取的绝对值见证是什么？",
+      "options": [
+        "`ratSubRep x y`",
+        "`ratNegRep y`",
+        "`ratZeroRep`",
+        "`ratHalf eps`"
+      ],
+      "answer": 3,
+      "why": "`ratAbsRel_zero_of_ratRel` 要证的绝对值为零，所以见证取 `ratZeroRep`。另外三个选项分别是差、负元与半数，都不是零见证。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.bridge-4",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 3,
+      "tags": [
+        "close-bridge",
+        "exists-intro",
+        "strict-order"
+      ],
+      "prompt": "`close x y eps` 的两个分量分别由什么给出？",
+      "options": [
+        "第一分量是 `realRel_refl`，第二分量是 `ratLtRep_half`。",
+        "第一分量是 `ratLeRep_total`，第二分量是 `ratLtRep_le`。",
+        "两个分量都由 `ratLeRep_total` 的分支给出，不需要 `0 < eps`。",
+        "第一分量是 `ratAbsRel_zero_of_ratRel`，第二分量是假设 `0 < eps`。"
+      ],
+      "answer": 4,
+      "why": "两个分量分别是绝对值为零与正的 `eps`。`ratLeRep_total` 只参与绝对值为零那一步，`ratLtRep_le` 则把严格界放宽。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:56",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.addcomm-1",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 1,
+      "tags": [
+        "real-add",
+        "commutativity",
+        "quotient"
+      ],
+      "prompt": "`addRel_comm` 把 `addRel a b c` 换成什么？",
+      "options": [
+        "`addRel c b a`",
+        "`addRel b a c`",
+        "`addRel a c b`",
+        "`addRel b c a`"
+      ],
+      "answer": 2,
+      "why": "`addRel_comm` 交换前两个参数，第三个输出不动。其余三项把它当成了循环置换或对 `c` 的交换。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:81",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.comm"
+      ]
+    },
+    {
+      "id": "II.6.addcomm-2",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "commutativity",
+        "close"
+      ],
+      "prompt": "`realRel_add_comm` 的第三分量为什么可以用 `N := 0`？",
+      "options": [
+        "因为两个序列的 Cauchy 性允许从零开始取阈值。",
+        "因为 `realRel` 的第三分量只检查下标 0。",
+        "因为 `ratAdd_comm` 给出逐点相等，任意位置都能接上桥。",
+        "因为 `close_of_ratRel` 要求阈值恰为零。"
+      ],
+      "answer": 3,
+      "why": "逐点 `ratAdd_comm` 已经给出每个下标上的代表元相等。`close_of_ratRel` 把这段相等化成任意正 `eps` 的接近性，所以阈值不必前移。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:67",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.comm"
+      ]
+    },
+    {
+      "id": "II.6.addcomm-3",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "commutativity",
+        "quot-ind"
+      ],
+      "prompt": "`addRel_comm` 为什么要对 `a`、`b` 各做一次 `Quot.ind`？",
+      "options": [
+        "要把两个实数化成 `mk x`、`mk y`，前提才能给出两个 Cauchy 分量。",
+        "要在商上做归纳，先证明零元律。",
+        "要先把 `c` 化成 `mk z`，再用加法结合律。",
+        "要用 `Quot.exact` 从相等回到代表元相关。"
+      ],
+      "answer": 1,
+      "why": "`addRel` 的前提只有化成 `mk x`、`mk y` 才会暴露两个 `Cauchy` 分量与输出等式。只拆一个参数不够，拆 `c` 也与前提无关。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.comm"
+      ]
+    },
+    {
+      "id": "II.6.addcomm-4",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 3,
+      "tags": [
+        "real-add",
+        "commutativity",
+        "quotient"
+      ],
+      "prompt": "交换律从代表元层落到商上，最后一步要用哪条规则？",
+      "options": [
+        "`Quot.lift` 的良定义性",
+        "`Real.sound`",
+        "`Quot.exact`",
+        "`realRel_refl`"
+      ],
+      "answer": 2,
+      "why": "代表元层的等式由 `Real.sound` 送进商。`Quot.exact` 是反方向，`Quot.lift` 的良定义性在这里用不到。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.comm",
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.addzero-1",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 1,
+      "tags": [
+        "real-add",
+        "zero",
+        "quotient"
+      ],
+      "prompt": "`addRel_zero_right` 的结论是什么？",
+      "options": [
+        "`addRel (Real.mk zeroSeq) (Real.mk x) (Real.mk x)`",
+        "`addRel (Real.mk x) (Real.mk x) (Real.mk zeroSeq)`",
+        "`addRel (Real.mk x) (Real.mk zeroSeq) (Real.mk x)`",
+        "`addRel (Real.mk zeroSeq) (Real.mk zeroSeq) (Real.mk zeroSeq)`"
+      ],
+      "answer": 3,
+      "why": "右零元把零放在第二个参数上，输出仍是原来的实数。第一个选项是左零元，第二个把输出写成了零。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:102",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.zero"
+      ]
+    },
+    {
+      "id": "II.6.addzero-2",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "zero",
+        "pointwise"
+      ],
+      "prompt": "`realRel_add_zero` 的第三分量逐点用哪条引理？",
+      "options": [
+        "`ratAdd_comm`",
+        "`ratAdd_assoc`",
+        "`ratAdd_neg_gen`",
+        "`ratAdd_zero`"
+      ],
+      "answer": 4,
+      "why": "第三分量要的是 `x + 0 ~ x` 的逐点版本，正好是 `ratAdd_zero`。交换律、结合律与逆元律都不产生零元等式。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:88",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.zero"
+      ]
+    },
+    {
+      "id": "II.6.addzero-3",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "zero",
+        "commutativity"
+      ],
+      "prompt": "`addRel_zero_left` 由哪条规则得到？",
+      "options": [
+        "把 `addRel_comm` 用在 `addRel_zero_right` 上。",
+        "再做一次 `Quot.ind`，逐点用 `ratAdd_zero`。",
+        "用 `addRel_assoc` 把零元移到左边。",
+        "用 `Real.sound` 从 `mk zeroSeq = mk zeroSeq` 得到。"
+      ],
+      "answer": 1,
+      "why": "左零元是右零元经交换律换位的结果。再做一次 `Quot.ind` 或调用结合律都不必要，`Real.sound` 也给不出左零元。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:110",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.zero"
+      ]
+    },
+    {
+      "id": "II.6.addzero-4",
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "level": 3,
+      "tags": [
+        "real-add",
+        "zero",
+        "cauchy"
+      ],
+      "prompt": "零元律的陈述为什么要带 `Cauchy x`？",
+      "options": [
+        "因为 `zeroSeq` 不是 Cauchy 序列，需要补一个假设。",
+        "因为 `addRel` 只对有 Cauchy 代表元的实数有输出。",
+        "因为 `ratAdd_zero` 只对 Cauchy 代表元成立。",
+        "因为交换律也要先证明 `Cauchy x`。"
+      ],
+      "answer": 2,
+      "why": "`addRel` 的两个前提分量都要求 `Cauchy`。`zeroSeq` 的 Cauchy 性由 `cauchy_zero` 给出；交换律的守卫来自它自己的前提。",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:21",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.zero",
+        "kp.ii6.add.comm"
+      ]
+    },
+    {
+      "id": "II.6.addassoc-1",
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "level": 1,
+      "tags": [
+        "real-add",
+        "associativity",
+        "exists"
+      ],
+      "prompt": "`addRel_assoc` 的结论是什么？",
+      "options": [
+        "`addRel a b t`",
+        "`addRel (a + b) c t`",
+        "`∀ u, addRel b c u → addRel a u t`",
+        "`∃ u, addRel b c u ∧ addRel a u t`"
+      ],
+      "answer": 4,
+      "why": "结论里 `u` 是 `b + c` 的输出，外层再给 `a + u = t`。把它写成函数等式或全称形式都离开了三元关系。",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:62",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.assoc"
+      ]
+    },
+    {
+      "id": "II.6.addassoc-2",
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "associativity",
+        "witness"
+      ],
+      "prompt": "`addRel_assoc_mk` 取的见证 `u` 是什么？",
+      "options": [
+        "`Real.mk (addSeq y z)`",
+        "`Real.mk (addSeq x y)`",
+        "`Real.mk (addSeq x z)`",
+        "`t`"
+      ],
+      "answer": 1,
+      "why": "见证取 `b + c` 的那一项，也就是 `mk (addSeq y z)`。另外三项分别是 `a + b`、`a + c` 与原来的输出 `t`。",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.assoc"
+      ]
+    },
+    {
+      "id": "II.6.addassoc-3",
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "level": 2,
+      "tags": [
+        "real-add",
+        "associativity",
+        "pointwise"
+      ],
+      "prompt": "`realRel_add_assoc` 的第三分量逐点用哪条引理？",
+      "options": [
+        "`ratAdd_comm`",
+        "`ratAdd_zero`",
+        "`ratAdd_assoc`",
+        "`ratAdd_neg_gen`"
+      ],
+      "answer": 3,
+      "why": "逐点结合律把内层括号换成外层。交换律与零元律都不改变括号，逆元律则把中间项收成零。",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:33",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.assoc"
+      ]
+    },
+    {
+      "id": "II.6.addassoc-4",
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "level": 3,
+      "tags": [
+        "real-add",
+        "associativity",
+        "ternary-relation"
+      ],
+      "prompt": "为什么结合律只能写成存在形式？",
+      "options": [
+        "因为 `addRel` 是三元关系，商上没有二元加法函数可写 `a + (b + c)`。",
+        "因为 `addRel_unique` 只对两个参数成立，三个参数会失唯一性。",
+        "因为 `Quot.ind` 一次只能拆一个参数，拆三个会失败。",
+        "因为 `ratAdd_assoc` 只给出单向相关，不给相等。"
+      ],
+      "answer": 1,
+      "why": "`addRel` 是三元关系，商上没有二元函数能直接写 `a + (b + c)`。存在形式配合 `addRel_unique` 仍能确定唯一的 `u`。",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.add.assoc",
+        "kp.ii6.add.zero"
+      ]
+    },
+    {
+      "id": "II.6.ordre-1",
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "level": 1,
+      "tags": [
+        "real-order",
+        "representative",
+        "cauchy"
+      ],
+      "prompt": "`realLeRep x y` 的第三分量要求什么？",
+      "options": [
+        "对每个 `eps > 0`，最终 `x n - y n ≤ eps`。",
+        "对每个 `eps > 0`，最终 `y n - x n ≤ eps`。",
+        "存在一个 `eps > 0`，使所有 `n` 都有 `x n - y n ≤ eps`。",
+        "对每个 `n`，`x n ≤ y n` 逐点成立。"
+      ],
+      "answer": 1,
+      "why": "`realLeRep` 的第三分量是 `x n - y n ≤ eps` 的最终界。反向差、单点界与逐点序都不是这条定义。",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.rep"
+      ]
+    },
+    {
+      "id": "II.6.ordre-2",
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "representative",
+        "transitivity"
+      ],
+      "prompt": "`realLeRep` 为什么用减法写法，而不是把 `eps` 加到右边？",
+      "options": [
+        "因为减法写法不用 `ratAbsRel`，可以省掉一次绝对值处理。",
+        "因为传递性要接 `(x - y) + (y - z) ~ x - z`，减法写法直接对上。",
+        "因为 `ratLeRep` 只对减法有定义。",
+        "因为加法写法会多一个 `Cauchy` 守卫。"
+      ],
+      "answer": 2,
+      "why": "减法写法让传递性直接对上 `(x - y) + (y - z) ~ x - z`。绝对值与加法写法都还要额外整理，`Cauchy` 守卫的个数不变。",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:13",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.rep"
+      ]
+    },
+    {
+      "id": "II.6.ordre-3",
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "reflexivity",
+        "subtraction"
+      ],
+      "prompt": "`realLeRep_refl` 把 `x n - x n` 认成零，用的是哪条引理？",
+      "options": [
+        "`ratSubRep_add`",
+        "`ratAdd_zero`",
+        "`ratAdd_neg_gen`",
+        "`ratAdd_comm`"
+      ],
+      "answer": 3,
+      "why": "`x - x` 就是 `x + (-x)`，由逆元律收成零。`ratAdd_zero` 处理的是加零，`ratSubRep_add` 处理的是两段差。",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:49",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.rep"
+      ]
+    },
+    {
+      "id": "II.6.ordre-4",
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "level": 3,
+      "tags": [
+        "real-order",
+        "close",
+        "strict-order"
+      ],
+      "prompt": "`realLeRep_of_realRel` 为什么不需要把 `eps` 折半？",
+      "options": [
+        "因为 `realRel` 已经自带 `Cauchy` 守卫，折半会重复。",
+        "因为 `ratAbsRel_le` 直接给出严格小于 `eps`。",
+        "因为 `ratLtRep_le` 只能处理不折半的 `eps`。",
+        "因为 `realRel` 给的绝对值见证已经严格小于 `eps`，一条界就够。"
+      ],
+      "answer": 4,
+      "why": "`realRel` 给的见证已经严格小于 `eps`，不需要再折半。`ratAbsRel_le` 把绝对值压成单边界，随后把严格序放宽成非严格序。",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:59",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.rep",
+        "kp.ii6.close.bridge"
+      ]
+    },
+    {
+      "id": "II.6.ordtrans-1",
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "level": 1,
+      "tags": [
+        "real-order",
+        "transitivity",
+        "representative"
+      ],
+      "prompt": "`realLeRep_trans` 需要哪两个前提？",
+      "options": [
+        "`realRel x y` 与 `realRel y z`",
+        "`realLeRep x y` 与 `realLeRep y z`",
+        "`Cauchy x` 与 `Cauchy z`",
+        "`realLe x y` 与 `realLe y z` 在商上成立"
+      ],
+      "answer": 2,
+      "why": "传递性接的是两段代表元层的序。商上的 `realLe` 版本要等序下降之后才有，两个 `Cauchy` 假设不够。",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.trans"
+      ]
+    },
+    {
+      "id": "II.6.ordtrans-2",
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "transitivity",
+        "half-eps"
+      ],
+      "prompt": "传递性为什么对 `eps` 取一半？",
+      "options": [
+        "因为 `ratLeRep_add` 只接受相等的界。",
+        "因为 `ratLtRep_half` 保证 `eps/2` 是整数。",
+        "因为 `Cauchy` 性只对 `eps/2` 给出阈值。",
+        "因为两个 `eps/2` 的界相加恰好回到 `eps`，两段界才接得上。"
+      ],
+      "answer": 4,
+      "why": "两段界各给 `eps/2`，相加正好是 `eps`。取一半不是为了整数性，也不是因为 `Cauchy` 性只认半数。",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:14",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.trans"
+      ]
+    },
+    {
+      "id": "II.6.ordtrans-3",
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "transitivity",
+        "subtraction"
+      ],
+      "prompt": "`ratLeRep_sub_add` 用哪条引理把 `(x - y) + (y - z)` 换成 `x - z`？",
+      "options": [
+        "`ratSubRep_add`",
+        "`ratAdd_assoc`",
+        "`ratAdd_neg_gen`",
+        "`ratHalf_add_self`"
+      ],
+      "answer": 1,
+      "why": "`ratSubRep_add` 说两个差相加与总差相关。结合律只改括号，逆元律与半数律都不碰中间项。",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:34",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.trans"
+      ]
+    },
+    {
+      "id": "II.6.ordtrans-4",
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "level": 3,
+      "tags": [
+        "real-order",
+        "transitivity",
+        "threshold"
+      ],
+      "prompt": "两个阈值的合并用什么？",
+      "options": [
+        "`leNat_total`",
+        "`LeNat.le_refl`",
+        "`leNat_max`",
+        "`cauchy_zero`"
+      ],
+      "answer": 3,
+      "why": "两个阈值由 `leNat_max` 合并成一个。逐项比较与自反性都不能同时压住两个阈值，`cauchy_zero` 无关。",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.trans",
+        "kp.ii6.order.rep"
+      ]
+    },
+    {
+      "id": "II.6.ordlift-1",
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "level": 1,
+      "tags": [
+        "real-order",
+        "quot-lift",
+        "well-defined"
+      ],
+      "prompt": "`realLeRep_wd` 说的等式是什么？",
+      "options": [
+        "`realRel x x' → (realLeRep x y ↔ realLeRep x' y)`",
+        "`realRel y y' → (realLeRep x y ↔ realLeRep x y')`",
+        "`realLeRep x x' → realRel x x'`",
+        "`realLe (mk x) (mk y) ↔ realLeRep x y`"
+      ],
+      "answer": 1,
+      "why": "`realLeRep_wd` 换的是左因子，结论里 `y` 保持不动。换右因子的版本是 `realLeRep_wd_snd`。",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "II.6.ordlift-2",
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "quot-lift",
+        "propext"
+      ],
+      "prompt": "把序下降到 `Prop` 时，为什么需要 `propext`？",
+      "options": [
+        "因为 `Quot.lift` 要求函数值相等，而手上只有 `↔`。",
+        "因为 `funext` 只能处理 `Prop`，要把命题外延化。",
+        "因为 `realLeRep` 的良定义性本身是命题相等。",
+        "因为 `Quot.ind` 的动机必须是一个相等命题。"
+      ],
+      "answer": 1,
+      "why": "`Quot.lift` 要求沿等价关系函数值相等，而良定义性只给 `↔`。`propext` 把命题的双向蕴含变成相等，`funext` 处理的是函数层。",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "II.6.ordlift-3",
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "quot-lift",
+        "iota"
+      ],
+      "prompt": "`realLe_mk` 的两个方向靠什么完成？",
+      "options": [
+        "`Quot.exact` 与 `Real.sound`",
+        "`funext` 与 `propext`",
+        "`realLeRep_trans` 与 `Iff.intro`",
+        "两次 `Quot.lift` 的 ι 归约，两边定义性相等"
+      ],
+      "answer": 4,
+      "why": "`realLe` 与 `realLeY` 都是 `Quot.lift`，作用到 `mk` 上按 ι 归约。两边的命题定义性相等，恒等函数就够。",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:94",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "II.6.ordlift-4",
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "level": 3,
+      "tags": [
+        "real-order",
+        "quot-lift",
+        "funext"
+      ],
+      "prompt": "外层 `Quot.lift` 的良定义性里为什么要 `Quot.ind`？",
+      "options": [
+        "要把 `Real.mk x` 的 `Cauchy` 性补出来。",
+        "要把 `funext` 的逐点等式换回命题相等。",
+        "要证明两个函数在任意 `b` 上相等，而 `b` 是商元素。",
+        "要证 `realLeRep x y` 对 `y` 良定义，再做一次 `propext`。"
+      ],
+      "answer": 3,
+      "why": "外层要把两个函数在任意商元素上比较。逐点进入后还要把 `b` 化成 `mk y`，这正是 `Quot.ind` 的作用。",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:72",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.lift",
+        "kp.ii6.order.trans"
+      ]
+    },
+    {
+      "id": "II.6.ordpart-1",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 1,
+      "tags": [
+        "real-order",
+        "partial-order",
+        "transitivity"
+      ],
+      "prompt": "`realLe_trans` 的结论是什么？",
+      "options": [
+        "`realLe a b → realLe b a → a = b`",
+        "`realLe a b → realLe b c → realLe a c`",
+        "`Cauchy x → realLe (mk x) (mk x)`",
+        "`realLe a b ↔ realLe b a`"
+      ],
+      "answer": 2,
+      "why": "传递性把两段序接成一段。自反、反对称与对称式都不是 `realLe_trans` 的结论。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:82",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.partial"
+      ]
+    },
+    {
+      "id": "II.6.ordpart-2",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "partial-order",
+        "cauchy"
+      ],
+      "prompt": "`realLe_refl_mk` 为什么写成代表元形式并带 `Cauchy x`？",
+      "options": [
+        "因为 `Real` 里有非 Cauchy 的杂点，`realLe` 在它们身上没有输出。",
+        "因为 `realLe` 只在 `mk` 上定义，商上还没有关系。",
+        "因为 `realLeRep_refl` 需要 `Cauchy` 才能证明反射性。",
+        "因为自反性对任意实数都要额外假设才能成立。"
+      ],
+      "answer": 1,
+      "why": "`Real` 是商，非 Cauchy 的杂点让序没有输出。把自反写成代表元形式并带 `Cauchy x`，正是为了不把每个实数都当成 Cauchy 类。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:10",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.partial"
+      ]
+    },
+    {
+      "id": "II.6.ordpart-3",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "partial-order",
+        "antisymmetry"
+      ],
+      "prompt": "`realLe_antisymm` 在商上最后一步用哪条规则？",
+      "options": [
+        "`realLe_refl_mk`",
+        "`Quot.exact`",
+        "`Real.sound`",
+        "`realLeRep_trans`"
+      ],
+      "answer": 3,
+      "why": "商上的反对称先把两个前提化到代表元层，再用 `Real.sound` 得到相等。`Quot.exact` 是反方向且还需要自反性。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:101",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.partial"
+      ]
+    },
+    {
+      "id": "II.6.ordpart-4",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 3,
+      "tags": [
+        "real-order",
+        "partial-order",
+        "boundary"
+      ],
+      "prompt": "三条偏序公理里，哪条对任意实数直接成立？",
+      "options": [
+        "自反，因为每个实数都有代表元。",
+        "反对称，因为两个方向的界会互相抵消。",
+        "三条都要先付清 `Cauchy` 守卫。",
+        "传递，因为两个前提已经付清守卫。"
+      ],
+      "answer": 4,
+      "why": "传递性的两个前提已经带着 `Cauchy` 守卫。自反只在有 Cauchy 代表元时成立；反对称本身要折半与绝对值两分支。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.partial",
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "II.6.ordanti-1",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 1,
+      "tags": [
+        "real-order",
+        "antisymmetry",
+        "half-eps"
+      ],
+      "prompt": "`ratHalf_lt_self` 的结论是什么？",
+      "options": [
+        "`0 < eps → eps/2 < eps`",
+        "`0 < eps → eps < eps/2`",
+        "`0 < eps → 0 < eps/2`",
+        "`eps/2 < eps → 0 < eps`"
+      ],
+      "answer": 1,
+      "why": "半数严格小于自身，前提是 `eps > 0`。反向、只给正性与把前提放到结论后的写法都不对。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:47",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.antisymm"
+      ]
+    },
+    {
+      "id": "II.6.ordanti-2",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "antisymmetry",
+        "absolute-value"
+      ],
+      "prompt": "`ratAbsRel_lt_of_bounds` 需要哪组界才能推出 `d < eps`？",
+      "options": [
+        "`z ≤ b` 与 `b ≤ -z`",
+        "`z ≤ eps` 与 `-z ≤ eps`",
+        "`z ≤ b`、`-z ≤ b` 与 `b < eps`",
+        "`d ≤ z`、`d ≤ -z` 与 `z < eps`"
+      ],
+      "answer": 3,
+      "why": "两侧界 `z ≤ b` 与 `-z ≤ b` 把绝对值见证夹到 `b` 以下，再由 `b < eps` 传递。只给 `z` 与 `-z` 各小于 `eps` 时，见证可能等于 `eps`。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.antisymm"
+      ]
+    },
+    {
+      "id": "II.6.ordanti-3",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 2,
+      "tags": [
+        "real-order",
+        "antisymmetry",
+        "subtraction"
+      ],
+      "prompt": "`realLe_antisymm_mk` 把 `y n - x n` 换成 `-(x n - y n)`，用哪条引理？",
+      "options": [
+        "`ratAdd_comm`",
+        "`ratSubRep_neg`",
+        "`ratNegRep_add`",
+        "`ratAbsRel_total`"
+      ],
+      "answer": 2,
+      "why": "`ratSubRep_neg` 把 `y - x` 换成 `-(x - y)`。交换律、负元分配与绝对值全性都不改变两个减数的次序。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:90",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.antisymm"
+      ]
+    },
+    {
+      "id": "II.6.ordanti-4",
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "level": 3,
+      "tags": [
+        "real-order",
+        "antisymmetry",
+        "strict-order"
+      ],
+      "prompt": "反对称证明里为什么要 `ratHalf_lt_self`？",
+      "options": [
+        "因为 `ratAbsRel_total` 只对正的 `eps` 给见证。",
+        "因为两个方向的界相加会得到 `eps + eps`，要收敛到 `eps`。",
+        "因为 `ratLtRep_half` 只保证 `0 < eps/2`，不保证它严格小于 `eps`。",
+        "因为 `realRel` 的第三分量要求见证严格小于自身。"
+      ],
+      "answer": 3,
+      "why": "`ratLtRep_half` 只给 `0 < eps/2`，不排除 `eps/2 ~ eps`。`ratHalf_lt_self` 用加法消去补上严格性，反对称才能把见证压到 `eps` 以下。",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:44",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.antisymm",
+        "kp.ii6.order.partial"
+      ]
+    },
+    {
+      "id": "II.6.complete-1",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 1,
+      "tags": [
+        "completeness",
+        "tends-to",
+        "cauchy"
+      ],
+      "prompt": "`TendsTo x L` 用哪两条界写收敛？",
+      "options": [
+        "`realLe (mk (constSeq (x n))) (mk (addConst L eps))` ∧ `realLe (mk L) (mk (constSeq (x n)))`",
+        "`realLe (mk (addConst L eps)) (mk (constSeq (x n)))` ∧ `realLe (mk L) (mk (addConst (constSeq (x n)) eps))`",
+        "`realLe (mk (constSeq (x n))) (mk (addConst L eps))` ∧ `realLe (mk L) (mk (addConst (constSeq (x n)) eps))`",
+        "`realLe (mk (constSeq (x n))) (mk L)` ∧ `realLe (mk L) (mk (constSeq (x n)))`"
+      ],
+      "answer": 3,
+      "why": "`TendsTo` 用两条非严格界夹住常序列的类。它与绝对值写法、逐点序、`close` 的直接改写都不同。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:101",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete"
+      ]
+    },
+    {
+      "id": "II.6.complete-2",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "tends-to",
+        "real-order"
+      ],
+      "prompt": "`TendsTo` 为什么不直接写 `|x n - L| < eps`？",
+      "options": [
+        "因为 `Real` 层没有现成的绝对值与减法，只能写两条非严格界。",
+        "因为绝对值写法在有理代表元层不成立。",
+        "因为两条非严格界比绝对值更弱，便于证明。",
+        "因为 `addConst` 只接受非严格不等式。"
+      ],
+      "answer": 1,
+      "why": "`Real` 层没有现成的绝对值与减法可用。两条非严格界只是写法不同，强度上仍能表达收敛。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:8",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete"
+      ]
+    },
+    {
+      "id": "II.6.complete-3",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "tends-to",
+        "witness"
+      ],
+      "prompt": "`cauchy_tends_to_class` 的极限代表元是什么？",
+      "options": [
+        "`constSeq (x 0)`",
+        "`x`",
+        "`addConst x eps`",
+        "`Classical.choice` 取出的某个 `L`"
+      ],
+      "answer": 2,
+      "why": "极限代表元取序列自己，`TendsTo x x` 就是主定理。常序列的类与 `addConst` 都不是极限本身。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:114",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete"
+      ]
+    },
+    {
+      "id": "II.6.complete-4",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 3,
+      "tags": [
+        "completeness",
+        "close",
+        "subtraction"
+      ],
+      "prompt": "`close_sub_le` 把 `close a b eps` 化成什么？",
+      "options": [
+        "`ratAbsRel (ratSubRep a b) eps`",
+        "`ratLtRep (ratSubRep a b) eps`",
+        "`ratLeRep (ratSubRep a b) (ratHalf eps)`",
+        "`ratLeRep (ratSubRep a b) eps`"
+      ],
+      "answer": 4,
+      "why": "`close` 给绝对值见证 `d < eps`，`ratAbsRel_le` 把它压成 `a - b ≤ d`。`ratLeRep_trans` 与 `ratLtRep_le` 随后把结论落到 `eps`。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete",
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "II.6.complimit-1",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "boundary",
+        "choice"
+      ],
+      "prompt": "集合版最小上界原理在本课缺什么？",
+      "options": [
+        "缺实数上的绝对值与减法。",
+        "缺 `Classical.choice`，无法从存在取出见证。",
+        "缺 Cauchy 序列的完备性。",
+        "缺 `Quot.lift` 的良定义性。"
+      ],
+      "answer": 2,
+      "why": "集合版 LUB 要从「存在上界」取出见证，这需要选择公理。本课只做到代表元序列完备性，差额记在 #18。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:19",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete.boundary"
+      ]
+    },
+    {
+      "id": "II.6.complimit-2",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "boundary",
+        "statement"
+      ],
+      "prompt": "本课实际证明的完备性是哪一条？",
+      "options": [
+        "任意非空有上界集合有最小上界。",
+        "每个实数都有 Cauchy 代表元。",
+        "每个有理 Cauchy 序列收敛到它自己的类。",
+        "每个单调有界序列收敛。"
+      ],
+      "answer": 3,
+      "why": "主定理说每个有理 Cauchy 序列收敛到自己的类。非空有上界集合的最小上界与单调有界收敛都不在本课。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:3",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete.boundary"
+      ]
+    },
+    {
+      "id": "II.6.complimit-3",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 3,
+      "tags": [
+        "completeness",
+        "boundary",
+        "exists"
+      ],
+      "prompt": "`cauchy_has_limit` 的存在见证为什么不需要选择公理？",
+      "options": [
+        "因为见证取 `x` 自己，`TendsTo x x` 已经给出。",
+        "因为 `Exists.intro` 本身就是选择函数。",
+        "因为 `Cauchy` 性保证极限唯一，所以可以默认取出。",
+        "因为 `TendsTo` 是 `Prop`，不涉及数据。"
+      ],
+      "answer": 1,
+      "why": "极限代表元就取 `x`，存在见证由 `TendsTo x x` 给出。`Exists.intro` 不是选择函数，唯一性也不能替代取值。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:122",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete.boundary"
+      ]
+    },
+    {
+      "id": "II.6.complimit-4",
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "level": 3,
+      "tags": [
+        "completeness",
+        "boundary",
+        "axiom"
+      ],
+      "prompt": "为什么本课不把集合版 LUB 直接立成公理？",
+      "options": [
+        "因为 LUB 与代表元层完备性等价，不需要另立。",
+        "因为 LUB 在有理数上已经不成立。",
+        "因为 `TendsTo` 的定义太弱，推不出 LUB。",
+        "因为那会新增信任，超出本课已付清的构造与边界。"
+      ],
+      "answer": 4,
+      "why": "把 LUB 立成公理会新增信任，超出本课已付清的构造。与代表元层完备性等价的说法不成立，边界在 #18 明说。",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:20",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.complete.boundary",
+        "kp.ii6.complete"
       ]
     }
   ]

@@ -223,7 +223,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 插件**不内置题目**，只消费仓库里的两份派生物；课程源是唯一真相，插件只读：
 
-| 题目类型 | 数据入口 | 当前基数（2026-12-03） |
+| 题目类型 | 数据入口 | 当前基数（2026-12-04） |
 |---|---|---|
 | 选择题 / 问答题 | `courses/set-theory/knowledge/data/questions.json`（`engine.py` 调度） | 453 道（444 可服务；choice 436 / short 5 / explain 3） |
 | 知识点 | `courses/set-theory/knowledge/data/knowledge-points.json` | 206 个（107 绿 / 99 红；红 = 卷 I 的 I.4–I.13 待做章，见 `CONTENT-PLAN.md`） |

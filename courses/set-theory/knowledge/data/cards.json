@@ -2,7 +2,7 @@
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
   "version": 18,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -4803,6 +4803,305 @@
       ],
       "prereq": [
         "ii6-real-add"
+      ]
+    },
+    {
+      "id": "ii6-add-laws",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "三元加法的交换律与零元律",
+      "oneLiner": "先从代表元相等得到 `close`，再把交换律与零元律抬到 `addRel` 上。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem close_of_ratRel (x y : ratRep) (h : ratRel x y) (eps : ratRep)\n    (heps : ratLtRep ratZeroRep eps) : close x y eps\n\ntheorem realRel_add_comm (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :\n    realRel (addSeq x y) (addSeq y x)\n\ntheorem addRel_comm (a b c : Real) (h : addRel a b c) : addRel b a c\n\ntheorem realRel_add_zero (x : Seq) (hx : Cauchy x) :\n    realRel (addSeq x zeroSeq) x\n\ntheorem addRel_zero_right (x : Seq) (hx : Cauchy x) :\n    addRel (Real.mk x) (Real.mk zeroSeq) (Real.mk x)\n\ntheorem addRel_zero_left (x : Seq) (hx : Cauchy x) :\n    addRel (Real.mk zeroSeq) (Real.mk x) (Real.mk x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`close x y eps` 说两个代表元的差有一个绝对值见证 `d < eps`。`addRel` 的三条基本律把代表元层的加法等式送到商上，零元律的两个前提分别由 `cauchy_zero` 与假设 `Cauchy x` 给出。"
+        },
+        {
+          "heading": "桥怎么搭",
+          "kind": "list",
+          "items": [
+            "`ratRel x y` 先拆成两个方向的弱序。",
+            "差为零时取见证 `ratZeroRep`，按 `ratLeRep_total` 分两支认出 `|x - y| ~ 0`。",
+            "`close_of_ratRel` 把绝对值为零与 `0 < eps` 拼成 `close x y eps`。"
+          ]
+        },
+        {
+          "heading": "交换律",
+          "kind": "list",
+          "items": [
+            "对 `a`、`b` 各做一次 `Quot.ind`，前提给出两个 `Cauchy` 分量与 `c = mk (x + y)`。",
+            "`ratAdd_comm` 逐点把 `x + y` 换成 `y + x`，桥把逐点相等化成 `close`。",
+            "`Real.sound` 把 `realRel (addSeq x y) (addSeq y x)` 变成商上的等式。"
+          ]
+        },
+        {
+          "heading": "零元",
+          "kind": "list",
+          "items": [
+            "右零元逐点用 `ratAdd_zero`，`cauchy_zero` 补上常零序列的 Cauchy 性。",
+            "左零元把 `addRel_comm` 用在右零元上，不需要再做一次 `Quot.ind`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:59 / :70 / :81 / :91 / :102 / :113",
+      "tags": [
+        "real-add",
+        "commutativity",
+        "zero",
+        "close-bridge"
+      ],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.close.bridge",
+        "kp.ii6.add.comm",
+        "kp.ii6.add.zero"
+      ]
+    },
+    {
+      "id": "ii6-add-assoc",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "三元加法的结合律",
+      "oneLiner": "结合律写成存在形式，见证取 `b + c` 的输出，内层括号由逐点结合律折起来。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem realRel_add_assoc (x y z : Seq) (hx : Cauchy x) (hy : Cauchy y)\n    (hz : Cauchy z) :\n    realRel (addSeq (addSeq x y) z) (addSeq x (addSeq y z))\n\ntheorem addRel_assoc_mk (x y z : Seq) (t : Real)\n    (hx : Cauchy x) (hy : Cauchy y)\n    (h : addRel (Real.mk (addSeq x y)) (Real.mk z) t) :\n    ∃ (u : Real), addRel (Real.mk y) (Real.mk z) u ∧ addRel (Real.mk x) u t\n\ntheorem addRel_assoc (a b c s t : Real)\n    (h1 : addRel a b s) (h2 : addRel s c t) :\n    ∃ (u : Real), addRel b c u ∧ addRel a u t"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "结合律说的是 `(a + b) + c` 与 `a + (b + c)` 落在同一个 `t` 上。因为 `addRel` 是三元关系，右边只能写成「存在 `u`」；`addRel_unique` 保证这个 `u` 唯一。"
+        },
+        {
+          "heading": "代表元层",
+          "kind": "list",
+          "items": [
+            "两个 `Cauchy` 分量各由 `cauchy_add` 合出。",
+            "第三分量取 `N := 0`，逐点用 `ratAdd_assoc` 再经桥得到 `close`。"
+          ]
+        },
+        {
+          "heading": "mk 层与商层",
+          "kind": "list",
+          "items": [
+            "`addRel_assoc_mk` 取 `u = mk (y + z)`，把 `t = mk ((x + y) + z)` 与结合律的等式接起来。",
+            "`addRel_assoc` 对 `a`、`b`、`c` 各做一次 `Quot.ind`，再用 `Eq.subst` 把 `s` 换掉。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:36 / :48 / :62",
+      "tags": [
+        "real-add",
+        "associativity",
+        "exists",
+        "quot-ind"
+      ],
+      "prereq": [
+        "ii6-add-laws"
+      ],
+      "kps": [
+        "kp.ii6.add.assoc"
+      ]
+    },
+    {
+      "id": "ii6-real-order-rep",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "代表元层的序与传递性",
+      "oneLiner": "序写成「最终差不超过 `eps`」，自反由逆元律给出，传递把两个 `eps/2` 的界相加。",
+      "definition": {
+        "lang": "lean",
+        "code": "def realLeRep (x y : Seq) : Prop :=\n  Cauchy x ∧ Cauchy y ∧\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n →\n        ratLeRep (ratSubRep (x n) (y n)) eps\n\ntheorem realLeRep_refl (x : Seq) (hx : Cauchy x) : realLeRep x x\n\ntheorem realLeRep_of_realRel (x y : Seq) (h : realRel x y) : realLeRep x y\n\ntheorem ratLeRep_sub_add (x y z eps : ratRep)\n    (h1 : ratLeRep (ratSubRep x y) eps)\n    (h2 : ratLeRep (ratSubRep y z) eps) :\n    ratLeRep (ratSubRep x z) (ratAddRep eps eps)\n\ntheorem realLeRep_trans (x y z : Seq)\n    (h1 : realLeRep x y) (h2 : realLeRep y z) : realLeRep x z"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`realLeRep x y` 有三个分量：两个 `Cauchy` 守卫，以及「对每个正 `eps` 最终 `x n - y n ≤ eps`」。两个守卫让序只对带 Cauchy 代表元的实数有输出。"
+        },
+        {
+          "heading": "为什么用减法",
+          "kind": "paragraph",
+          "text": "传递性要把 `(x - y) + (y - z)` 换成 `x - z`，减法写法直接就有这条引理。加法写法每次都要把 `eps` 加到右边再整理，守卫的个数也不会减少。"
+        },
+        {
+          "heading": "自反与相等转序",
+          "kind": "list",
+          "items": [
+            "自反取 `N := 0`，`x n - x n` 就是 `x + (-x)`，用 `ratAdd_neg_gen` 收成零。",
+            "`realRel` 给的绝对值见证已经严格小于 `eps`，`ratAbsRel_le` 把绝对值压成单边界。"
+          ]
+        },
+        {
+          "heading": "传递",
+          "kind": "list",
+          "items": [
+            "对 `eps` 取一半，两个前提各给一个 `eps/2` 的界。",
+            "`ratLeRep_sub_add` 把两个界相加，`ratSubRep_add` 消去中间项。",
+            "两个阈值由 `leNat_max` 合成一个，再用 `ratHalf_add_self` 把 `eps/2 + eps/2` 认成 `eps`。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:39 / :52 / :62 / unit65-real-order-trans.sokonanoda:37 / :50",
+      "tags": [
+        "real-order",
+        "representative",
+        "transitivity"
+      ],
+      "prereq": [],
+      "kps": [
+        "kp.ii6.order.rep",
+        "kp.ii6.order.trans"
+      ]
+    },
+    {
+      "id": "ii6-real-order-lift",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "序下降到 Real：良定义与两次提升",
+      "oneLiner": "序必须与代表元无关，两次 `Quot.lift` 分别下降右因子与左因子。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem realLeRep_wd (x x' y : Seq) (hx : realRel x x') :\n    realLeRep x y ↔ realLeRep x' y\n\ntheorem realLeRep_wd_snd (x y y' : Seq) (hy : realRel y y') :\n    realLeRep x y ↔ realLeRep x y'\n\ndef realLeY (x : Seq) : Real → Prop :=\n  @Quot.lift.{1, 1} Seq realRel Prop (fun (y : Seq) => realLeRep x y)\n    (fun (y y' : Seq) (hy : realRel y y') =>\n      propext (realLeRep x y) (realLeRep x y') (realLeRep_wd_snd x y y' hy))\n\ndef realLe (a : Real) : Real → Prop := ...\n\ntheorem realLe_mk (x y : Seq) : realLe (Real.mk x) (Real.mk y) ↔ realLeRep x y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`realLe` 把代表元层的序变成 `Real → Real → Prop`。下降前先证两条良定义性：换左因子与换右因子都不改序。"
+        },
+        {
+          "heading": "良定义性",
+          "kind": "list",
+          "items": [
+            "`realRel x x'` 经 `realLeRep_of_realRel` 给出两个方向的序。",
+            "两段序用 `realLeRep_trans` 接成双向蕴含 `↔`。"
+          ]
+        },
+        {
+          "heading": "两次提升",
+          "kind": "list",
+          "items": [
+            "内层固定左因子，把右因子送到 `Prop`；命题相等由 `propext` 提供。",
+            "外层把左因子送到 `Real → Prop`；函数相等由 `funext` 与 `Quot.ind` 化成逐点命题，再用 `propext`。"
+          ]
+        },
+        {
+          "heading": "ι 规则",
+          "kind": "list",
+          "items": [
+            "`realLe (mk x) (mk y)` 按两次 ι 归约成 `realLeRep x y`。",
+            "两边是定义性相等，两个方向都取恒等函数。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:41 / :52 / :61 / :75 / :97",
+      "tags": [
+        "real-order",
+        "quot-lift",
+        "well-defined",
+        "propext"
+      ],
+      "prereq": [
+        "ii6-real-order-rep"
+      ],
+      "kps": [
+        "kp.ii6.order.lift"
+      ]
+    },
+    {
+      "id": "ii6-real-order-laws",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "实数的偏序公理与反对称",
+      "oneLiner": "自反带 `Cauchy` 守卫，传递接代表元层，反对称用半数与绝对值两分支。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratHalf_lt_self (eps : ratRep) (h : ratLtRep ratZeroRep eps) :\n    ratLtRep (ratHalf eps) eps\n\ntheorem ratAbsRel_lt_of_bounds (z d b eps : ratRep)\n    (hd : ratAbsRel z d) (h1 : ratLeRep z b) (h2 : ratLeRep (ratNegRep z) b)\n    (hb : ratLtRep b eps) : ratLtRep d eps\n\ntheorem realLe_refl_mk (x : Seq) (hx : Cauchy x) :\n    realLe (Real.mk x) (Real.mk x)\n\ntheorem realLe_trans (a b c : Real)\n    (h1 : realLe a b) (h2 : realLe b c) : realLe a c\n\ntheorem realLe_antisymm_mk (x y : Seq)\n    (h1 : realLeRep x y) (h2 : realLeRep y x) : realRel x y\n\ntheorem realLe_antisymm (a b : Real)\n    (h1 : realLe a b) (h2 : realLe b a) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "自反的守卫",
+          "kind": "paragraph",
+          "text": "`Real` 是商，非 Cauchy 的杂点让 `realLe` 没有输出。自反写成代表元形式并带 `Cauchy x`，不把每个实数都当成 Cauchy 类。"
+        },
+        {
+          "heading": "传递",
+          "kind": "list",
+          "items": [
+            "三个实数各做一次 `Quot.ind`，前提经 ι 规则回到 `realLeRep`。",
+            "两个前提已经带着 `Cauchy` 守卫，结论交给 `realLeRep_trans`。"
+          ]
+        },
+        {
+          "heading": "反对称",
+          "kind": "list",
+          "items": [
+            "对 `eps` 取两半，两个方向的界各落在一个 `eps/2` 上。",
+            "两个阈值由 `leNat_max` 合并，`|x n - y n|` 的见证由 `ratAbsRel_total` 取出。",
+            "`ratSubRep_neg` 把 `y n - x n` 换成 `-(x n - y n)`，`ratAbsRel_lt_of_bounds` 用两侧界与 `ratHalf_lt_self` 把见证压到 `eps` 以下。"
+          ]
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:47 / :58 / :71 / :82 / :93 / :104",
+      "tags": [
+        "real-order",
+        "partial-order",
+        "antisymmetry",
+        "half-eps"
+      ],
+      "prereq": [
+        "ii6-real-order-lift"
+      ],
+      "kps": [
+        "kp.ii6.order.partial",
+        "kp.ii6.order.antisymm"
+      ]
+    },
+    {
+      "id": "ii6-complete",
+      "kicker": "卷 II · II.6 实数的商",
+      "title": "代表元层的完备性与边界",
+      "oneLiner": "有理 Cauchy 序列收敛到自己的类，集合版最小上界需要选择公理，不在本课。",
+      "definition": {
+        "lang": "lean",
+        "code": "def constSeq (q : ratRep) : Seq := fun (_ : Nat) => q\n\ntheorem cauchy_const (q : ratRep) : Cauchy (constSeq q)\n\ndef addConst (x : Seq) (q : ratRep) : Seq := fun (n : Nat) => ratAddRep (x n) q\n\ndef TendsTo (x L : Seq) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (N : Nat), ∀ (n : Nat), LeNat N n →\n      realLe (Real.mk (constSeq (x n))) (Real.mk (addConst L eps)) ∧\n      realLe (Real.mk L) (Real.mk (addConst (constSeq (x n)) eps))\n\ntheorem cauchy_tends_to_class (x : Seq) (hx : Cauchy x) : TendsTo x x\n\ntheorem cauchy_has_limit (x : Seq) (hx : Cauchy x) :\n    ∃ (L : Seq), Cauchy L ∧ TendsTo x L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`TendsTo x L` 说有理序列 `x` 的类收敛到 `L` 的类。两条界都写成「不超过极限加 `eps`」，避免在 `Real` 上另立绝对值与减法。"
+        },
+        {
+          "heading": "主定理",
+          "kind": "list",
+          "items": [
+            "Cauchy 性给出 `x n - x k ≤ eps` 与 `x k - x n ≤ eps` 两条减法界。",
+            "`close_sub_le` 把 `close` 化成减法界，68.5 把减去 `eps` 后的差压到零以下。",
+            "两条 `realLeRep` 的 `Cauchy` 守卫由 `cauchy_const` 与 `cauchy_add_const` 给出，再经 `realLe_mk` 回到商。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "本课 L2 没有 `Classical.choice`，集合版最小上界原理不在本课。这里只做不需要选择的代表元序列完备性，差额记在 issue #18 的收口报告。"
+        }
+      ],
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:41 / :101 / :114 / :125",
+      "tags": [
+        "completeness",
+        "tends-to",
+        "cauchy",
+        "boundary"
+      ],
+      "prereq": [
+        "ii6-real-order-lift"
+      ],
+      "kps": [
+        "kp.ii6.complete",
+        "kp.ii6.complete.boundary"
       ]
     }
   ]
