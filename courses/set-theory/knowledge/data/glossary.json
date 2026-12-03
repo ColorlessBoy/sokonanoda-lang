@@ -463,7 +463,7 @@
       "id": "ii5-lt-add",
       "term": "严格序的加法相容",
       "kind": "technique",
-      "oneLiner": "把 `x < y` 搬到 `x+z < y+z` 或 `z+x < z+y`，弱序与不相等分别处理。",
+      "oneLiner": "把 `x < y` 延拓到 `x+z < y+z` 或 `z+x < z+y`，弱序与不相等分别处理。",
       "code": "-- theorem ratLtRep_add_right (x y z : ratRep) …",
       "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
     },

@@ -13180,7 +13180,7 @@
         "`ratLeRep x y` 与 `ratLeRep y x`"
       ],
       "answer": 4,
-      "why": "相等是双向的弱序。先把 `h` 拆成两个方向，各自消去 `z`，得到 `x ≤ y` 与 `y ≤ x`，再交给反对称性。`ratRel` 本身是结论，不是反对称性的输入。",
+      "why": "相等是双向的弱序。先把 `h` 分成两个方向，各自消去 `z`，得到 `x ≤ y` 与 `y ≤ x`，再交给反对称性。`ratRel` 本身是结论，不是反对称性的输入。",
       "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:62",
       "difficulty": 0,
       "variants": [],
@@ -13482,7 +13482,7 @@
         "`a + c ≤ b + c` 与 `a + c ≤ a + d`"
       ],
       "answer": 2,
-      "why": "先把第一个严格序的弱序加到右边，得到 `a+c ≤ b+c`。再把第二个加到左边，得到 `b+c ≤ b+d`。两段用传递性串起来，正好是 `a+c ≤ b+d`。另外两种拆法会换成另一对中间项。",
+      "why": "先把第一个严格序的弱序加到右边，得到 `a+c ≤ b+c`。再把第二个加到左边，得到 `b+c ≤ b+d`。两段用传递性串起来，正好是 `a+c ≤ b+d`。另外两种分法会换成另一对中间项。",
       "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60",
       "difficulty": 0,
       "variants": [],
@@ -13862,7 +13862,7 @@
         "`ratRep` 是定义别名，`match` 只认展开后的归纳类型。"
       ],
       "answer": 4,
-      "why": "`ratRep` 是 `Prod` 的类型别名，展开后才能对 `prod_mk` 做模式匹配。`ratRel` 与 `ratAddRep` 都对任意代表元有定义，所以另外几条理由不成立。三层 `match` 分别拆出两个分子与分母。",
+      "why": "`ratRep` 是 `Prod` 的类型别名，展开后才能对 `prod_mk` 做模式匹配。`ratRel` 与 `ratAddRep` 都对任意代表元有定义，所以另外几条理由不成立。三层 `match` 分别取出两个分子与分母。",
       "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82",
       "difficulty": 1.5,
       "variants": [],

@@ -3901,7 +3901,7 @@
         },
         "target": 4
       },
-      "keyPoint": "把 `x < y` 搬到 `x+z < y+z` 与 `z+x < z+y`：弱序用单调律，不相等用加法消去。",
+      "keyPoint": "把 `x < y` 延拓到 `x+z < y+z` 与 `z+x < z+y`：弱序用单调律，不相等用加法消去。",
       "note": "左加先借 `ratAdd_comm` 换边，再用 `ratLeRep_congr_gen` 换回指定形状。"
     },
     {

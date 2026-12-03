@@ -2880,7 +2880,7 @@
     {
       "chapter": "II.5",
       "unit": "㊿ 严格序与加法相容：加法消去",
-      "goal": "学完这一单元，你能够处理：从 `x+z ≤ y+z` 消去 `z`；从 `x+z ~ y+z` 消去 `z`；把 `x < y` 搬到 `x+z < y+z`。",
+      "goal": "学完这一单元，你能够处理：从 `x+z ≤ y+z` 消去 `z`；从 `x+z ~ y+z` 消去 `z`；把 `x < y` 延拓到 `x+z < y+z`。",
       "knowledgePoints": [
         {
           "id": "kp.ii5.lt.add.cancel",
