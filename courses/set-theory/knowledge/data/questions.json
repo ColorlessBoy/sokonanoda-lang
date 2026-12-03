@@ -12408,7 +12408,7 @@
         "leRep_wd_pair",
         "proof-term"
       ],
-      "prompt": "记 `p`、`q` 同上一题。哪个项能证 `ratLeRep_of_ratRel x y h` 的结论？",
+      "prompt": "记 `p = mulRep (numOf x) (den (denOf y))`、`q = mulRep (numOf y) (den (denOf x))`。哪个项能证 `ratLeRep_of_ratRel x y h` 的结论？",
       "options": [
         "`leRep_refl p`",
         "`leRep_wd_pair p q p q h (intRel_refl p) (leRep_refl q)`",
