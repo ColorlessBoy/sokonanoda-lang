@@ -15,10 +15,10 @@
 --   · `Real.sound`（`realRel x y ⇒ mk x = mk y`，直接是 `Quot.sound`）；
 --   · `realRel_zero`（常零序列与自身等价）与它的推论 `mk zero = mk zero`。
 --
--- 等价关系的传递性（`realRel_trans`）与 `Quot.exact` 的反向消去都需要
--- 三角不等式与序的加法相容，留到后续单元。
+-- 等价关系的传递性（`realRel_trans`）与序的加法相容留到后续单元。
+-- `Quot.exact` 的反向消去还要求 `realRel` 在整个 `Seq` 上自反，本载体不可用。
 --
--- 本单元自带定义与前序地基（L3：律必须留在单元里）。
+-- 这些定义和它们的律都写在本单元里，后面的单元可以直接引用。
 
 import lib.Rat
 

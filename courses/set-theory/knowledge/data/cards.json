@@ -3785,7 +3785,7 @@
           "items": [
             "`Real.mk x` 是 `Quot.mk` 的特化，把序列放进商。",
             "`Real.sound x y h` 从 `realRel x y` 得到 `Real.mk x = Real.mk y`。",
-            "反方向需要 `Quot.exact`，本课不提供这条工具，所以 sound 不能倒过来用。"
+            "反方向要用 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反。杂点不满足这条，所以 sound 不能倒过来用。"
           ]
         },
         {
