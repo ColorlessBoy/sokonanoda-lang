@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 23,
+  "version": 24,
   "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -6815,6 +6815,208 @@
       ],
       "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:13 / :24 / :34 / :51",
       "prereq": [
+        "iii3-limsup",
+        "iii3-liminf"
+      ]
+    },
+    {
+      "id": "iii3-limsup-bound",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "上下极限与常数界",
+      "oneLiner": "`BoundedAbove x B` 压住每一项，所以上极限不超过 `B`；`BoundedBelow x B` 托住每一项，所以下极限不小于 `B`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def BoundedAbove (x : Seq) (B : ratRep) : Prop :=\n  ∀ (n : Nat), ratLeRep (x n) B\n\ndef BoundedBelow (x : Seq) (B : ratRep) : Prop :=\n  ∀ (n : Nat), ratLeRep B (x n)\n\ntheorem limsup_le_of_boundedAbove (x : Seq) (B L : ratRep)\n    (hB : BoundedAbove x B) (hL : Limsup x L) : ratLeRep L B\n\ntheorem le_liminf_of_boundedBelow (x : Seq) (B L : ratRep)\n    (hB : BoundedBelow x B) (hL : Liminf x L) : ratLeRep B L\n\ntheorem limsup_le_of_eventually_boundedAbove (x : Seq) (B L : ratRep)\n    (hB : Eventually (fun (n : Nat) => ratLeRep (x n) B)) (hL : Limsup x L) :\n    ratLeRep L B\n\ntheorem le_liminf_of_eventually_boundedBelow (x : Seq) (B L : ratRep)\n    (hB : Eventually (fun (n : Nat) => ratLeRep B (x n))) (hL : Liminf x L) :\n    ratLeRep B L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "上极限是极限点集合的最小上界。若 `B` 压住每一项，它也就压住每条子序列的极限，于是压住整个极限点集合。最小性再把上极限放到 `B` 以下。"
+        },
+        {
+          "heading": "终究界",
+          "kind": "paragraph",
+          "text": "条件可以放宽到从某一项起成立。轨道不回头，原阈值沿轨道仍然有效，所以证明只需在 `g n` 上重新使用它。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "上极限不超过 `B` 不能反推每一项都不超过 `B`。首项可以短暂高于 `B`，只要后面的项不再越界。所以常数界是充分条件，不是必要条件。"
+        }
+      ],
+      "tags": [
+        "limsup",
+        "liminf",
+        "bound"
+      ],
+      "kps": [
+        "kp.iii3.limsup.bound"
+      ],
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24 / :38 / :56 / :12",
+      "prereq": [
+        "iii3-limsup",
+        "iii3-liminf"
+      ]
+    },
+    {
+      "id": "iii3-tail",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "尾部等价的上下极限",
+      "oneLiner": "`TailEq x y` 说两条序列从某一项起代表同一个有理数，所以极限点与上下极限都相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "def TailEq (x y : Seq) : Prop :=\n  Eventually (fun (n : Nat) => ratRel (x n) (y n))\n\ntheorem tailEq_comp_subseq (x y : Seq) (h : TailEq x y) (g : Nat → Nat)\n    (hg : Subseq g) :\n    TailEq (fun (n : Nat) => x (g n)) (fun (n : Nat) => y (g n))\n\ntheorem limitPoint_congr_tail (x y : Seq) (h : TailEq x y) (P : ratRep)\n    (hp : LimitPoint x P) : LimitPoint y P\n\ntheorem limsup_congr_tail (x y : Seq) (h : TailEq x y) (L : ratRep)\n    (hL : Limsup x L) : Limsup y L\n\ntheorem liminf_congr_tail (x y : Seq) (h : TailEq x y) (L : ratRep)\n    (hL : Liminf x L) : Liminf y L\n\ntheorem limsup_tail_rel (x y : Seq) (h : TailEq x y) (L M : ratRep)\n    (hL : Limsup x L) (hM : Limsup y M) : ratRel L M\n\ntheorem liminf_tail_rel (x y : Seq) (h : TailEq x y) (L M : ratRep)\n    (hL : Liminf x L) (hM : Liminf y M) : ratRel L M"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`TailEq` 用一个阈值 `N` 记录尾部等价：从 `N` 起，两条序列的项代表同一个有理数。阈值之前的部分不受约束。"
+        },
+        {
+          "heading": "为什么极限点相同",
+          "kind": "paragraph",
+          "text": "极限点由一条轨道与子序列的收敛性见证。把同一条轨道用在另一条序列上，尾部等价沿轨道仍然成立。收敛性由 `converges_congr_tail` 给出，于是极限点与上下极限都不变。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "尾部等价不推出两条序列相等。前 `N` 项可以任意不同，结论只覆盖从 `N` 起的项。"
+        }
+      ],
+      "tags": [
+        "tail",
+        "limsup",
+        "liminf"
+      ],
+      "kps": [
+        "kp.iii3.tail"
+      ],
+      "source": "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:26 / :45 / :59 / courses/analysis/lib/Tail.sokonanoda:22",
+      "prereq": [
+        "iii3-limsup",
+        "iii3-liminf"
+      ]
+    },
+    {
+      "id": "iii3-gap",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "上下极限的空隙",
+      "oneLiner": "收敛时上极限与下极限代表同一个数；若两者不等价，序列没有极限。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem limsup_liminf_rel_of_converges (x : Seq) (L M N : ratRep)\n    (h : Converges x L) (hM : Limsup x M) (hN : Liminf x N) : ratRel M N\n\ntheorem not_converges_of_limsup_liminf_gap (x : Seq) (M N : ratRep)\n    (hM : Limsup x M) (hN : Liminf x N) (hne : ¬ ratRel M N) :\n    (∃ (K : ratRep), Converges x K) → False\n\ntheorem limsup_unique_of_converges (x : Seq) (L M : ratRep)\n    (h : Converges x L) (hM : Limsup x M) : ratRel M L\n\ntheorem liminf_unique_of_converges (x : Seq) (L M : ratRep)\n    (h : Converges x L) (hM : Liminf x M) : ratRel M L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "序列收敛时，上极限与下极限都与极限代表同一个有理数。把两条等价用传递性合起来，就得到 `ratRel M N`。"
+        },
+        {
+          "heading": "空隙怎么用",
+          "kind": "paragraph",
+          "text": "若 `M` 与 `N` 不等价，假设序列收敛到 `K` 就会得到 `M ~ N`，与假设冲突。所以空隙直接排除收敛。"
+        },
+        {
+          "heading": "反方向为什么不做",
+          "kind": "paragraph",
+          "text": "上下极限相等不能反推收敛。反方向要从无穷多次偏离里造一条子序列，每一步都要挑新下标，需要可数选择。"
+        }
+      ],
+      "tags": [
+        "gap",
+        "converges",
+        "limsup"
+      ],
+      "kps": [
+        "kp.iii3.gap"
+      ],
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:30 / :43 / :12 / courses/analysis/lib/Limsup.sokonanoda:65 / courses/analysis/lib/Liminf.sokonanoda:67",
+      "prereq": [
+        "iii3-limsup",
+        "iii3-liminf"
+      ]
+    },
+    {
+      "id": "iii3-limitpoint-between",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "极限点的夹逼位置",
+      "oneLiner": "每个极限点都落在下极限与上极限之间；两个界相等时，所有极限点在同一等价类。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem limitPoint_between_limsup_liminf (x : Seq) (L M P : ratRep)\n    (hL : Limsup x L) (hM : Liminf x M) (hP : LimitPoint x P) :\n    ratLeRep M P ∧ ratLeRep P L\n\ntheorem limitPoints_rel_of_le (x : Seq) (L M P Q : ratRep)\n    (hL : Limsup x L) (hM : Liminf x M) (hLM : ratLeRep L M)\n    (hP : LimitPoint x P) (hQ : LimitPoint x Q) : ratRel P Q\n\ntheorem limsup_liminf_rel_of_le (x : Seq) (L M P : ratRep)\n    (hL : Limsup x L) (hM : Liminf x M) (hLM : ratLeRep L M)\n    (hP : LimitPoint x P) : ratRel L M"
+      },
+      "sections": [
+        {
+          "heading": "两半怎么来",
+          "kind": "paragraph",
+          "text": "`liminf_lower` 给出 `M ≤ P`，`limsup_upper` 给出 `P ≤ L`。两条合起来就是夹逼位置。"
+        },
+        {
+          "heading": "空隙为零",
+          "kind": "paragraph",
+          "text": "若还有 `L ≤ M`，两个界把 `P` 与 `Q` 夹成同一个数。先用传递性得到两个方向，再用 `ratLeRep_antisymm` 收口。"
+        },
+        {
+          "heading": "为什么要极限点",
+          "kind": "paragraph",
+          "text": "只有 `L ≤ M` 证不出 `M ≤ L`。极限点 `P` 补上 `M ≤ P ≤ L`，这才凑齐另一半。"
+        }
+      ],
+      "tags": [
+        "liminf",
+        "limsup",
+        "limit-point"
+      ],
+      "kps": [
+        "kp.iii3.limitpoint.between"
+      ],
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57 / :72 / :86 / courses/analysis/lib/Liminf.sokonanoda:28 / courses/analysis/lib/Limsup.sokonanoda:26",
+      "prereq": [
+        "iii3-liminf",
+        "iii3-limsup",
+        "iii3-limitpoint"
+      ]
+    },
+    {
+      "id": "iii3-cauchy-limitpoint",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "Cauchy 序列的极限点",
+      "oneLiner": "Cauchy 序列只要有一个极限点，就收敛到它；这样的极限点在 `ratRel` 下只有一个。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_limitPoint_converges (x : Seq) (P : ratRep)\n    (hC : Cauchy x) (hP : LimitPoint x P) : Converges x P\n\ntheorem cauchy_limitPoint_unique (x : Seq) (P Q : ratRep)\n    (hC : Cauchy x) (hP : LimitPoint x P) (hQ : LimitPoint x Q) : ratRel P Q\n\ntheorem cauchy_limsup_liminf_rel (x : Seq) (P L M : ratRep)\n    (hC : Cauchy x) (hP : LimitPoint x P)\n    (hL : Limsup x L) (hM : Liminf x M) : ratRel L M\n\ntheorem cauchy_converges_rel (x : Seq) (P L : ratRep)\n    (hC : Cauchy x) (hP : LimitPoint x P) (hL : Converges x L) : ratRel P L\n\ntheorem ratLtRep_half (eps : ratRep) (h : ratLtRep ratZeroRep eps) :\n    ratLtRep ratZeroRep (ratHalf eps)\n\ntheorem close_trans (x y z eps : ratRep) (heps : ratLtRep ratZeroRep eps)\n    (hxy : close x y (ratHalf eps)) (hyz : close y z (ratHalf eps)) :\n    close x z eps"
+      },
+      "sections": [
+        {
+          "heading": "证明怎么折半",
+          "kind": "paragraph",
+          "text": "Cauchy 性给 `close (x n) (x k) (ε/2)`，极限点的频繁靠近给 `close (x k) P (ε/2)`。`close_trans` 把两段合成 `close (x n) P ε`。"
+        },
+        {
+          "heading": "为什么不能去掉极限点",
+          "kind": "paragraph",
+          "text": "课程里的序列取值在有理数上。截断的 √2 近似是 Cauchy 序列，却没有有理极限点。所以前提不能去掉，一般情形要在实数层谈。"
+        },
+        {
+          "heading": "接上上下极限",
+          "kind": "paragraph",
+          "text": "得到整条序列收敛后，上极限与下极限分别与 `P` 等价。两条合起来，`cauchy_limsup_liminf_rel` 给出 `ratRel L M`。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "limit-point",
+        "converges"
+      ],
+      "kps": [
+        "kp.iii3.cauchy.limitpoint"
+      ],
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30 / :43 / :56 / :12",
+      "prereq": [
+        "iii3-limitpoint",
         "iii3-limsup",
         "iii3-liminf"
       ]

@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 27,
+  "version": 28,
   "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4597,6 +4597,101 @@
       "sources": [
         "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:34",
         "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:51"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "goal": "学完这一单元，你能够处理：展开 `BoundedAbove` 与 `BoundedBelow`；用整条序列的常数界压住上下极限；把界放宽到终究成立。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limsup.bound",
+          "title": "常数界与终究界压住上下极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "常数界给每一项一个不随下标变化的范围。极限点由子序列见证，子序列的项也在这个范围里，所以极限不会越过界。反过来，上极限不超过 `B` 只说明尾部被压住，首项仍可以短暂高于 `B`。",
+      "cards": [
+        "iii3-limsup-bound"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24",
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:38",
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:56"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "goal": "学完这一单元，你能够处理：把尾部等价沿轨道复合；把极限点与上下极限移到另一条序列；说明改动有限项不改变上下极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.tail",
+          "title": "尾部等价保持极限点与上下极限",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两条序列从某一项起代表同一个有理数，它们的尾部行为就一样。极限点由轨道见证，轨道上的下标仍然在阈值之后。所以上下极限与极限点都相同，但前几项可以任意不同。",
+      "cards": [
+        "iii3-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:26",
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:45",
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:59"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "goal": "学完这一单元，你能够处理：由收敛得到上下极限等价；用两者的空隙排除收敛；把极限点夹在两个界之间。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.gap",
+          "title": "上下极限的空隙排除收敛",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii3.limitpoint.between",
+          "title": "极限点夹在上下极限之间",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛把极限点集合压成一个等价类，所以上极限与下极限都回到极限本身。两个界之间只要有空隙，序列无论收敛到哪里都会撞上矛盾。反过来，上下极限相等的序列不一定收敛，造反向子序列需要可数选择。",
+      "cards": [
+        "iii3-gap",
+        "iii3-limitpoint-between"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:30",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:43",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:72"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 性与极限点合成整条序列的收敛；证明极限点唯一；把上下极限接到同一个点。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.cauchy.limitpoint",
+          "title": "Cauchy 序列的极限点收敛整条序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限点只说明有一条子序列收敛到 `P`，不保证整条序列收敛。Cauchy 性补上尾巴内部的控制，让任意两项都靠近，于是整条序列也收敛到 `P`。有理数上的 Cauchy 序列未必有极限点，所以这个前提不能省。",
+      "cards": [
+        "iii3-cauchy-limitpoint"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30",
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:43",
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:56"
       ]
     }
   ]
