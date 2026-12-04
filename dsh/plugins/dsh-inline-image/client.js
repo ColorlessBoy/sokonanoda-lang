@@ -63,6 +63,26 @@ window.__ModuleLoader__.load({
       return typeof attempt === 'number' && attempt > 0 ? base + '&retry=' + String(attempt) : base
     }
 
+    /**
+     * Remote (tunnel / LAN) pages reach plugin HTTP routes through the remote
+     * channel's gated `/remote` prefix; a bare absolute route answers 401
+     * there. Local pages keep the original route.
+     */
+    const REMOTE_CHANNEL_PREFIX = '/remote'
+    function isLoopbackPage() {
+      try {
+        const host = String(window.location.hostname || '')
+        return host === '' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]'
+      } catch {
+        return true
+      }
+    }
+    const NEEDS_REMOTE_CHANNEL = !isLoopbackPage()
+    function remoteImageSrc(path, attempt) {
+      const base = REMOTE_CHANNEL_PREFIX + IMAGE_ROUTE + encodeURIComponent(path)
+      return typeof attempt === 'number' && attempt > 0 ? base + '&retry=' + String(attempt) : base
+    }
+
     /* ------------------------------------------------------------------ theme */
 
     /** DSH puts this attribute on `<body>` while the dark theme is active. */
@@ -348,6 +368,7 @@ window.__ModuleLoader__.load({
       const [failed, setFailed] = React.useState(false)
       const [attempt, setAttempt] = React.useState(0)
       const [darkFallback, setDarkFallback] = React.useState({})
+      const [remoteMode, setRemoteMode] = React.useState(NEEDS_REMOTE_CHANNEL)
       const children = props !== null && typeof props === 'object' ? props.children : undefined
       if (streaming) return children === undefined ? null : children
       const spec = parseSpec(props !== null && typeof props === 'object' ? props.code : '')
@@ -355,7 +376,7 @@ window.__ModuleLoader__.load({
         return h('div', { className: 'dii-error' }, 'dsh-image：需要一个 JSON，例如 {"path":"image.png","alt":"说明"}')
       }
       const path = pagePath(spec, dark, darkFallback)
-      const src = imageSrc(path, attempt)
+      const src = remoteMode ? remoteImageSrc(path, attempt) : imageSrc(path, attempt)
       const figureStyle = {
         display: 'flex',
         flexDirection: 'column',
@@ -380,7 +401,7 @@ window.__ModuleLoader__.load({
           h('button', {
             type: 'button',
             style: { marginTop: '6px', padding: '5px 16px', border: '1px solid var(--dsw-alias-border-l3, rgba(127,127,127,.28))', borderRadius: '9px', background: 'transparent', color: 'var(--dsw-alias-label-primary,#1b1b1b)', font: 'inherit', fontSize: '13px', cursor: 'pointer' },
-            onClick: () => { setFailed(false); setDarkFallback({}); setAttempt((value) => value + 1) },
+            onClick: () => { setFailed(false); setDarkFallback({}); setRemoteMode(NEEDS_REMOTE_CHANNEL); setAttempt((value) => value + 1) },
           }, '重试'))
       }
       return h('figure', { className: 'dii-figure', style: figureStyle },
@@ -392,6 +413,7 @@ window.__ModuleLoader__.load({
           decoding: 'async',
           style: Object.assign({}, imageStyle, spec.width === '' ? {} : { width: spec.width }),
           onError: () => {
+            if (remoteMode) { setRemoteMode(false); return }
             if (pagePath(spec, dark, darkFallback) !== spec.path) setDarkFallback({ [spec.path]: true })
             else setFailed(true)
           },
@@ -620,12 +642,13 @@ window.__ModuleLoader__.load({
         : h('img', {
           key: 'img',
           className: 'dii-lb-img',
-          src: imageSrc(shownPath, attempt),
+          src: props.remoteMode ? remoteImageSrc(shownPath, attempt) : imageSrc(shownPath, attempt),
           alt,
           decoding: 'async',
           draggable: false,
           style: shownPath === page.path ? transformed : Object.assign({}, transformed, { background: darkPlate() }),
           onError: () => {
+            if (props.remoteMode) { props.onRemoteFallback(); return }
             if (pagePath(page, dark, darkFallback) !== page.path) props.onDarkFallback(page.path)
             else props.onFail(page.path)
           },
@@ -666,6 +689,7 @@ window.__ModuleLoader__.load({
       const [failed, setFailed] = React.useState({})
       const [attempts, setAttempts] = React.useState({})
       const [darkFallback, setDarkFallback] = React.useState({})
+      const [remoteMode, setRemoteMode] = React.useState(NEEDS_REMOTE_CHANNEL)
       const [lightbox, setLightbox] = React.useState(false)
       const [stale, setStale] = React.useState(false)
       const trackRef = React.useRef(null)
@@ -755,6 +779,7 @@ window.__ModuleLoader__.load({
           return next
         })
         setAttempts((previous) => Object.assign({}, previous, { [path]: (previous[path] || 0) + 1 }))
+        setRemoteMode(NEEDS_REMOTE_CHANNEL)
       }
 
       React.useEffect(() => {
@@ -763,7 +788,8 @@ window.__ModuleLoader__.load({
           const page = pages[target]
           if (page === undefined) continue
           if (failed[page.path] !== undefined) continue
-          const src = imageSrc(pagePath(page, dark, darkFallback), attempts[page.path] || 0)
+          const nextPath = pagePath(page, dark, darkFallback)
+          const src = remoteMode ? remoteImageSrc(nextPath, attempts[page.path] || 0) : imageSrc(nextPath, attempts[page.path] || 0)
           if (preloaded.current[src] === true) continue
           preloaded.current[src] = true
           if (typeof window === 'undefined' || typeof window.Image !== 'function') continue
@@ -775,7 +801,7 @@ window.__ModuleLoader__.load({
             /* prefetch is best effort */
           }
         }
-      }, [currentIndex, count, failed, attempts, dark, darkFallback])
+      }, [currentIndex, count, failed, attempts, dark, darkFallback, remoteMode])
 
       React.useEffect(() => {
         let disposed = false
@@ -783,7 +809,7 @@ window.__ModuleLoader__.load({
           if (typeof window === 'undefined' || typeof window.fetch !== 'function') return
           let response
           try {
-            response = window.fetch(HEALTH_ROUTE, { cache: 'no-store' })
+            response = window.fetch(remoteMode ? REMOTE_CHANNEL_PREFIX + HEALTH_ROUTE : HEALTH_ROUTE, { cache: 'no-store' })
           } catch {
             return
           }
@@ -806,7 +832,7 @@ window.__ModuleLoader__.load({
           }
         }
         return () => { disposed = true }
-      }, [])
+      }, [remoteMode])
 
       if (streaming) return children === undefined ? null : children
       if (spec === null) {
@@ -821,14 +847,17 @@ window.__ModuleLoader__.load({
         return h('img', {
           key: 'img',
           className: 'dii-deck-img',
-          src: imageSrc(shownPath, attempts[page.path] || 0),
+          src: remoteMode ? remoteImageSrc(shownPath, attempts[page.path] || 0) : imageSrc(shownPath, attempts[page.path] || 0),
           alt: page.alt !== '' ? page.alt : (page.caption !== '' ? page.caption : '第 ' + String(pageIndex + 1) + ' 页'),
           loading: pageIndex === 0 ? 'eager' : 'lazy',
           decoding: 'async',
           draggable: false,
           style: shownPath === page.path ? DECK_STYLE.img : Object.assign({}, DECK_STYLE.img, { background: darkPlate() }),
           onClick: () => openLightbox(pageIndex),
-          onError: () => failPage(page),
+          onError: () => {
+            if (remoteMode) { setRemoteMode(false); return }
+            failPage(page)
+          },
         })
       }
 
@@ -938,6 +967,8 @@ window.__ModuleLoader__.load({
             darkFallback,
             failed,
             attempts,
+            remoteMode,
+            onRemoteFallback: () => { setRemoteMode(false) },
             reducedMotion: reducedMotion(),
             onRetry: retryPage,
             onDarkFallback: markDarkFallback,
@@ -982,6 +1013,8 @@ window.__ModuleLoader__.load({
         clampPan,
         pointerDistance,
         imageSrc,
+        remoteImageSrc,
+        NEEDS_REMOTE_CHANNEL,
         isDarkTheme,
         pagePath,
         DARK_THEME_ATTR,

@@ -515,6 +515,13 @@ await test('parseSpec / imageSrc keep the single-image contract', async () => {
   expect(plugin.__test.imageSrc('ch 01.png', 2) === '/dsh-inline-image/public?path=ch%2001.png&retry=2', 'retry query changed')
 })
 
+await test('remote pages build the gated /remote image URL', async () => {
+  expect(plugin.__test.remoteImageSrc('fam-l01.png') === '/remote/dsh-inline-image/public?path=fam-l01.png',
+    'remote image route changed')
+  expect(plugin.__test.remoteImageSrc('fam-l01.png', 3) === '/remote/dsh-inline-image/public?path=fam-l01.png&retry=3',
+    'remote retry query changed')
+})
+
 await test('the deck renders seven slides, dots, counter, caption and the eager first page', async () => {
   reset()
   const tree = renderDeckTracked(SAMPLE_JSON)
