@@ -18256,7 +18256,7 @@
         "`And.intro h h`"
       ],
       "answer": 2,
-      "why": "`Real.sound x y h` 把 `h : realRel x y` 送到 `Real.mk x = Real.mk y`。它的内部就是 `Quot.sound`。`Quot.exact` 在本课不存在，不能用来做反向消去。",
+      "why": "`Real.sound x y h` 把 `h : realRel x y` 送到 `Real.mk x = Real.mk y`，内部就是 `Quot.sound`。反方向要用 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反。本载体只在 Cauchy 序列上自反，拿不到这条前提。",
       "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:101",
       "difficulty": 0,
       "variants": [],
@@ -18280,11 +18280,11 @@
       "options": [
         "能，`Quot.sound` 本身就是双向的。",
         "能，只要两个序列都是 Cauchy。",
-        "不能，本课没有 `Quot.exact`，只有正向的 sound。",
-        "不能，因为 `realRel` 不是等价关系。"
+        "不能，`Quot.exact` 要 `realRel` 在整个 `Seq` 上自反，杂点不满足。",
+        "不能，因为 `Quot.exact` 只适用于 `Eq` 关系。"
       ],
       "answer": 3,
-      "why": "本课只提供 `Quot.sound` 的正向结论，没有 `Quot.exact`。所以从商内相等等不回代表元的关系。说 `Quot.sound` 双向的选项越过了本课的商边界。",
+      "why": "`Quot.sound` 只给正向结论，反方向要用 `Quot.exact`。`Quot.exact` 对任何等价关系都可用，但要求 `realRel` 在整个 `Seq` 上自反。非 Cauchy 的杂点给不出 `realRel x x`。所以即使两个序列都是 Cauchy，也交不出这条前提，反向消去在本载体上不可用。",
       "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:101",
       "difficulty": 1.5,
       "variants": [],
@@ -21847,7 +21847,7 @@
         "`realRel x y → realRel (addSeq x y) (addSeq x y)`"
       ],
       "answer": 1,
-      "why": "取负对 `realRel` 同余：两个相关的序列取负后仍然相关。反向消去需要 `Quot.exact`，本课没有这条。",
+      "why": "取负对 `realRel` 同余：两个相关的序列取负后仍然相关。反向消去要用 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反。杂点不满足，本课拿不到这条前提。",
       "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:77",
       "difficulty": -1.5,
       "variants": [],
