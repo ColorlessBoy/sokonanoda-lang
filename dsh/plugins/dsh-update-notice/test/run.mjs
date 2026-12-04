@@ -114,7 +114,7 @@ check('module: registers the expected id and exposes apply/inject', () => {
   assert.equal(captured.id, 'dsh-update-notice')
   assert.equal(typeof plugin.apply, 'function')
   assert.deepEqual(plugin.inject, ['slots'])
-  for (const name of ['parseBootRev', 'decideReload', 'scheduleAutoReload', 'livePageRevision', 'composerHasDraft', 'probeHostRevision', 'UpdateNotice']) {
+  for (const name of ['parseBootRev', 'decideReload', 'scheduleAutoReload', 'livePageRevision', 'staleRevision', 'composerHasDraft', 'probeHostRevision', 'UpdateNotice']) {
     assert.ok(name in plugin.__test, 'missing __test.' + name)
   }
 })
@@ -177,10 +177,20 @@ check('scheduleAutoReload: refuses at schedule time when the gate says notice', 
   assert.equal(scheduled, false)
 })
 
+check('staleRevision: hides while current, unreadable or dismissed', () => {
+  assert.equal(t.staleRevision('bbbb', 'aaaa', ''), 'bbbb')
+  assert.equal(t.staleRevision('aaaa', 'aaaa', ''), '')
+  assert.equal(t.staleRevision('', 'aaaa', ''), '')
+  assert.equal(t.staleRevision('bbbb', '', ''), '')
+  assert.equal(t.staleRevision('bbbb', 'aaaa', '1'), '', 'a dismissed page must not be re-nagged')
+})
+
 check('probe wiring: live revision at check time, gated reload through the scheduler', () => {
   const source = read('client.js')
   assert.match(source, /const pageRev = livePageRevision\(modules, bootRev\)/,
     'the probe must re-read the module table, not compare against a mount-time snapshot')
+  assert.match(source, /setStale\(staleRevision\(hostRev, pageRev, dismissedRef\.current\)\)/,
+    'the probe must respect the dismissal, not only the reload gate')
   assert.match(source, /const timer = scheduleAutoReload\(/,
     'the reload must go through the gate-re-reading scheduler')
 })

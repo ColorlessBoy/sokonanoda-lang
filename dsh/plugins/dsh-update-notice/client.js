@@ -127,6 +127,18 @@ window.__ModuleLoader__.load({
       return fallback !== undefined && fallback !== null ? String(fallback) : ''
     }
 
+    /**
+     * The notice revision that should be shown: empty while either side is
+     * unreadable, the page is already current, or the user dismissed this page
+     * revision. The dismiss button hides the notice; the periodic probe must
+     * not put it back on the next tick.
+     */
+    function staleRevision(hostRev, pageRev, dismissed) {
+      if (hostRev === '' || pageRev === '') return ''
+      if (dismissed === '1') return ''
+      return hostRev !== pageRev ? hostRev : ''
+    }
+
     function bootRevision() {
       try {
         const boot = window.__DSH_BOOT__
@@ -185,7 +197,7 @@ window.__ModuleLoader__.load({
             const pageRev = livePageRevision(modules, bootRev)
             if (pageRev === '') return
             pageRevRef.current = pageRev
-            setStale(hostRev !== pageRev ? hostRev : '')
+            setStale(staleRevision(hostRev, pageRev, dismissedRef.current))
           })
         }
         const gate = modules !== null && modules !== undefined && modules.entries !== null && modules.entries !== undefined
@@ -304,6 +316,7 @@ window.__ModuleLoader__.load({
         parseBootRev,
         decideReload,
         scheduleAutoReload,
+        staleRevision,
         composerHasDraft,
         pageRevision,
         livePageRevision,
