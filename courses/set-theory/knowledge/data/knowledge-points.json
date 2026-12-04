@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 18,
-  "updated": "2026-12-04",
+  "version": 19,
+  "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -6065,6 +6065,156 @@
         "target": 4
       },
       "keyPoint": "能把 Cauchy 性与极限点的频繁靠近合成整条序列的收敛，并把极限点、上极限、下极限与任意极限逐条接上。"
+    },
+    {
+      "id": "kp.iii4.cauchy.tail",
+      "chapter": "III.4",
+      "title": "Cauchy 序列的尾部参照形式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 的两项比较改写成与尾巴第一项 x N 的比较，并用 eps/2 与 close_trans 补回原定义。"
+    },
+    {
+      "id": "kp.iii4.cauchy.bounded",
+      "chapter": "III.4",
+      "title": "Cauchy 序列有界：尾部界与前缀界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.tail"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 eps = 1 取得尾部双侧界，再把有限前缀的界合并成整条序列的界。"
+    },
+    {
+      "id": "kp.iii4.bounded.ops",
+      "chapter": "III.4",
+      "title": "平移与加常数保持有界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.bounded",
+        "kp.iii1.shift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把旧界沿平移或加常数搬到新序列上，并用两个上界合成整条序列的界。"
+    },
+    {
+      "id": "kp.iii4.cauchy.oriented",
+      "chapter": "III.4",
+      "title": "Cauchy 的定向形式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把对称的 Cauchy 条件收成 n ≤ m 的一侧，再用全性与 close_symm 说明它与原定义等价。"
+    },
+    {
+      "id": "kp.iii4.cauchy.jump",
+      "chapter": "III.4",
+      "title": "Cauchy 的尾部跳跃形式",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.oriented"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 性写成固定 n、让 k 任意跑的跳跃形式，并说明只看相邻项不足以推出 Cauchy。"
+    },
+    {
+      "id": "kp.iii4.realrel.diff",
+      "chapter": "III.4",
+      "title": "实数相等与差趋于零",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 realRel x y 改写成差序列收敛到零，并用 close_sub_zero 在两套写法间往返。"
+    },
+    {
+      "id": "kp.iii4.limit.class",
+      "chapter": "III.4",
+      "title": "极限类 LimitClass 的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.complete",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能写出 LimitClass x a 的三段式定义，并用 Cauchy 代表元与 TendsTo 见证构造极限类。"
+    },
+    {
+      "id": "kp.iii4.limit.unique",
+      "chapter": "III.4",
+      "title": "极限类的唯一性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.limit.class",
+        "kp.iii1.unique",
+        "kp.ii6.order.partial"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用两条尾部 realLeRep 估计与 realLe_antisymm 证明同一序列的两个极限类相等。"
     }
   ]
 }

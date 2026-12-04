@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 20,
-  "updated": "2026-12-04",
+  "version": 21,
+  "updated": "2026-12-05",
   "entries": [
     {
       "id": "type",
@@ -1346,6 +1346,70 @@
       "oneLiner": "Cauchy 序列有一个极限点时，整条序列收敛到它。",
       "code": "theorem cauchy_limitPoint_converges (x : Seq) (P : ratRep) (hC : Cauchy x) (hP : LimitPoint x P) : Converges x P",
       "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30"
+    },
+    {
+      "id": "iii4-cauchy-tail",
+      "term": "Cauchy 尾部参照形式",
+      "kind": "concept",
+      "oneLiner": "尾部参照形式把 Cauchy 的任意两项比较换成每个尾巴项与 `x N` 的比较。",
+      "code": "theorem cauchy_tail (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (x N) eps",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27"
+    },
+    {
+      "id": "iii4-cauchy-bounded",
+      "term": "Cauchy 序列有界",
+      "kind": "concept",
+      "oneLiner": "Cauchy 序列有界是指整条序列的项被同一个 `B` 从两侧压住。",
+      "code": "theorem cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:41"
+    },
+    {
+      "id": "iii4-prefix-tail-bound",
+      "term": "前缀界与尾部界",
+      "kind": "technique",
+      "oneLiner": "前缀界覆盖前 `N` 项，尾部界覆盖阈值之后，两者合成整条序列的界。",
+      "code": "theorem exists_upper_of_two (B1 B2 : ratRep) : ∃ (B : ratRep), ratLeRep B1 B ∧ ratLeRep B2 B",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:35"
+    },
+    {
+      "id": "iii4-cauchy-oriented",
+      "term": "定向 Cauchy 形式",
+      "kind": "concept",
+      "oneLiner": "定向形式只要求 `n ≤ m` 一侧的接近性，另一侧由 `close_symm` 翻向。",
+      "code": "theorem cauchy_oriented (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n m : Nat), LeNat N n → LeNat n m → close (x n) (x m) eps",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27"
+    },
+    {
+      "id": "iii4-cauchy-jump",
+      "term": "尾部跳跃形式",
+      "kind": "technique",
+      "oneLiner": "跳跃形式固定起点 `n`，要求它与每个 `n + k` 都接近。",
+      "code": "theorem cauchy_tail_jump (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ∀ (k : Nat), close (x n) (x (Nat.add n k)) eps",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76"
+    },
+    {
+      "id": "iii4-diff-seq",
+      "term": "差序列 diffSeq",
+      "kind": "definition",
+      "oneLiner": "差序列 `diffSeq x y` 是两条序列的逐点差 `x n - y n`。",
+      "code": "def diffSeq (x y : Seq) : Seq := fun (n : Nat) => ratSubRep (x n) (y n)",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20"
+    },
+    {
+      "id": "iii4-limit-class",
+      "term": "极限类 LimitClass",
+      "kind": "definition",
+      "oneLiner": "`LimitClass x a` 表示 `a` 是 `x` 的某个 Cauchy 代表元的类。",
+      "code": "def LimitClass (x : Seq) (a : Real) : Prop := ∃ (L : Seq), Cauchy L ∧ TendsTo x L ∧ a = Real.mk L",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130"
+    },
+    {
+      "id": "iii4-eps4",
+      "term": "四分之一误差 eps4",
+      "kind": "definition",
+      "oneLiner": "`eps4 eps` 是 `eps` 连续取两次半得到的四分之一。",
+      "code": "def eps4 (eps : ratRep) : ratRep := ratHalf (ratHalf eps)",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:28"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 28,
-  "updated": "2026-12-04",
+  "version": 29,
+  "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -4692,6 +4692,136 @@
         "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30",
         "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:43",
         "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:56"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 的两项比较改写成与 `x N` 比较；用 `close_symm` 与 `close_trans` 补回原定义；说明平移和终究常值仍保持 Cauchy 性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.tail",
+          "title": "Cauchy 序列的尾部参照形式",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "原定义同时管两个下标。把其中一个固定成阈值后的第一项 `x N`，就只需要一条尾巴上的比较。反向把 `eps` 折半，让两项各自靠近 `x N`，再由 `close_trans` 合成。",
+      "cards": [
+        "iii4-cauchy-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27",
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:42",
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:57"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "goal": "学完这一单元，你能够处理：用 `eps = 1` 取得尾部双侧界；把有限前缀的界与尾部界合成一条；说明平移和加常数仍保持有界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.bounded",
+          "title": "Cauchy 序列有界：尾部界与前缀界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.bounded.ops",
+          "title": "平移与加常数保持有界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "尾部界只覆盖阈值之后的项。`Bounded` 要求每个下标都有界，所以前缀还要用 `exists_prefix_bound` 另取一个界。两个上界由 `exists_upper_of_two` 合成，之后每个 `n` 按 `leNat_total` 分入两支。",
+      "cards": [
+        "iii4-cauchy-bounded",
+        "iii4-bounded-ops"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:26",
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:41",
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:67"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 条件收成 `n ≤ m` 一侧的定向形式；写成固定 `n`、让 `k` 任意跑的跳跃形式；说明两种形式都与原定义等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.oriented",
+          "title": "Cauchy 的定向形式",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii4.cauchy.jump",
+          "title": "Cauchy 的尾部跳跃形式",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "定向形式只留 `n ≤ m` 一支，反向用 `leNat_total` 分两支再翻向。跳跃形式把 `m` 写成 `n + k`，反向用 `leNat_exists_add`。两者都只改写定义，不改变 Cauchy 性。",
+      "cards": [
+        "iii4-cauchy-oriented",
+        "iii4-cauchy-jump"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:59",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "goal": "学完这一单元，你能够处理：用差序列 `diffSeq` 表示两个代表元的逐点差；把 `close a b eps` 换成 `close (a - b) 0 eps`；证明实数相等与差收敛到零等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.realrel.diff",
+          "title": "实数相等与差趋于零",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`realRel` 的第三项已经逐点给出 `close (x n) (y n) eps`。把它换成 `close (x n - y n) 0 eps`，就得到差序列的 ε-N 收敛。反向只需沿 `close_sub_zero` 把每一条换回去。",
+      "cards": [
+        "iii4-realrel-diff"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20",
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:32",
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "goal": "学完这一单元，你能够处理：用四分之一误差整理两条尾部估计；由两条 `TendsTo` 得到极限类的序关系；用反对称性证明极限类唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.limit.class",
+          "title": "极限类 LimitClass 的定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii4.limit.unique",
+          "title": "极限类的唯一性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条收敛各自只给一侧的尾部估计。固定一个 `n0` 后，两条 `realLeRep` 把极限类夹在 `x n0 ± e` 之间。取 `e = eps/4` 就有四个四分之一，`ratHalf_four` 把它们收成一个 `eps`。两个方向都成立时，`realLe_antisymm` 给出类相等。",
+      "cards": [
+        "iii4-limit-class",
+        "iii4-limit-unique"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:86",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:119",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130"
       ]
     }
   ]

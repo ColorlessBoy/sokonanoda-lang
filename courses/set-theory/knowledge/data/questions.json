@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 44,
-  "updated": "2026-12-04",
+  "version": 45,
+  "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -27,7 +27,8 @@
     "II.7": "数系综合与读证明（单元69–72）",
     "III.1": "序列与极限（单元73–83）",
     "III.2": "扩展实数、上下确界与单调收敛（单元84–90）",
-    "III.3": "子序列、极限点与上下极限（单元91–99）"
+    "III.3": "子序列、极限点与上下极限（单元91–99）",
+    "III.4": "Cauchy 序列与完备性（单元100–109）"
   },
   "questions": [
     {
@@ -28675,6 +28676,874 @@
       "prereq": [],
       "kps": [
         "kp.iii3.cauchy.limitpoint"
+      ]
+    },
+    {
+      "id": "III.4.tail-1",
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "tail",
+        "quantifier"
+      ],
+      "prompt": "`cauchy_tail` 把 Cauchy 定义改写成哪种尾部形状？",
+      "options": [
+        "`∃ N, ∀ n m, N ≤ n → N ≤ m → close (x n) (x m) eps`。",
+        "`∃ N, ∀ n, N ≤ n → close (x n) (x N) eps`。",
+        "`∀ N, ∃ n, N ≤ n ∧ close (x n) (x N) eps`。",
+        "`∃ N, ∀ n, N ≤ n → close (x n) (x N) (eps/2)`。"
+      ],
+      "answer": 2,
+      "why": "尾部形状只比较每个尾巴项与 `x N`。原定义比较任意两项，多出的 `N ≤ m` 由自反性付清。其余三条把量词顺序或误差改错了。",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27 / courses/analysis/lib/CauchyTail.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.tail"
+      ]
+    },
+    {
+      "id": "III.4.tail-2",
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "tail",
+        "close-trans"
+      ],
+      "prompt": "把尾部参照形式补回 `Cauchy x` 时，误差怎样取？",
+      "options": [
+        "沿用 `eps`，两条接近性都取 `eps`。",
+        "取 `ratOneRep`，因为 Cauchy 定义只要求某个正误差。",
+        "两条都用 `eps/2`，再用 `close_trans` 合成 `eps`。",
+        "取 `eps + eps`，给三角不等式留出富余。"
+      ],
+      "answer": 3,
+      "why": "尾部形式只给 `x n` 与 `x N` 的接近性。两条接近性都要落在 `eps/2` 内。`close_symm` 把第二条翻向，`close_trans` 才能合成 `eps`。",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:39 / courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:42",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.tail"
+      ]
+    },
+    {
+      "id": "III.4.tail-3",
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "shift",
+        "nat-order"
+      ],
+      "prompt": "证明 `cauchy_shift` 时，哪条引理给出 `n ≤ n + k`？",
+      "options": [
+        "`leNat_total`，它把任意两个自然数分成两支。",
+        "`leNat_max`，它给出两个数的较大者。",
+        "`leNat_exists_add`，它把 `n ≤ m` 写成 `m = n + k`。",
+        "`leNat_self_add`，它直接给出 `n ≤ n + k`。"
+      ],
+      "answer": 4,
+      "why": "平移只改下标，原阈值仍然可用。`leNat_self_add n k` 给出 `n ≤ n + k`。再用 `leNat_trans` 接上 `N ≤ n`，就得到 `N ≤ n + k`。",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:69 / courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.tail"
+      ]
+    },
+    {
+      "id": "III.4.tail-4",
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "eventually",
+        "close-trans"
+      ],
+      "prompt": "为什么 `cauchy_of_eventually_const` 仍要把 `eps` 折半？",
+      "options": [
+        "两条 `close_of_ratRel` 各给 `eps/2`，再由 `close_trans` 合成。",
+        "因为常序列的 Cauchy 性不能由定义直接得到。",
+        "因为 `Eventually` 只控制阈值之后的项，前缀之外还要另取界。",
+        "因为 `close_of_ratRel` 只能给出严格小于给定 `eps` 的误差。"
+      ],
+      "answer": 1,
+      "why": "两个尾部项都只靠近同一个 `q`。取 `eps/2` 后，两条接近性才有共同的中间项。`close_symm` 翻向第二条，`close_trans` 把两段合成为 `eps`。",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:80 / courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:85",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.tail"
+      ]
+    },
+    {
+      "id": "III.4.bounded-1",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "bounded",
+        "tail"
+      ],
+      "prompt": "`cauchy_eventually_bounded` 把 ε 取成哪个固定值？",
+      "options": [
+        "`ratHalf ratOneRep`，让尾部的界缩小一半。",
+        "`ratOneRep`，于是尾部各项落在 `x N` 的 1 邻域里。",
+        "任意正误差 `eps`，再对尾部逐项取上界。",
+        "`ratZeroRep`，直接得到 `x n ~ x N`。"
+      ],
+      "answer": 2,
+      "why": "估计只需要一个固定的正误差。取 `ratOneRep` 后，`close (x n) (x N) 1` 给出一致的尾部宽度。`exists_tail_bound` 再把每一对界合成同一个 `B`。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:20 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:26",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.bounded-2",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 2,
+      "tags": [
+        "bounded",
+        "prefix",
+        "tail"
+      ],
+      "prompt": "把前缀界与尾部界合成整条序列的界，用哪条引理？",
+      "options": [
+        "`exists_upper_of_two`，它把两个上界合成一个。",
+        "`exists_prefix_bound`，它只处理前 `N` 项。",
+        "`exists_tail_bound`，它只处理阈值之后的项。",
+        "`leNat_total`，它只负责把下标分成两支。"
+      ],
+      "answer": 1,
+      "why": "前缀给 `Bpre`，尾部给 `Btail`。`exists_upper_of_two` 取两者的上界 `B`。之后每个 `n` 由 `leNat_total` 分入前缀或尾部，再用 `ratLeRep_trans` 接到 `B`。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:35 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:38",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.bounded-3",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "prefix",
+        "boundary"
+      ],
+      "prompt": "为什么 `cauchy_bounded` 不能只证明尾部有界？",
+      "options": [
+        "因为尾部有界已经推出整条序列有界。",
+        "因为 `Bounded` 只要求存在一个上界，尾部界可以直接用。",
+        "因为 Cauchy 性只控制有限个前缀项。",
+        "因为 `Bounded` 管所有下标，阈值前还有有限项要另取界。"
+      ],
+      "answer": 4,
+      "why": "尾部界只覆盖 `N` 之后的项。`Bounded` 对每个自然数都要一条界。前缀是有限集，`exists_prefix_bound` 另给一个上界，两个界再合并。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:3 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:35",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.bounded-4",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "cauchy",
+        "boundary"
+      ],
+      "prompt": "下面哪个断言是错的？",
+      "options": [
+        "Cauchy 序列一定有界，这是 101.1 的结论。",
+        "有界序列不一定是 Cauchy，交替的 0 与 1 就是一例。",
+        "有界性可以反推 Cauchy 性，只要界取得足够小。",
+        "尾部有界只说明阈值之后有界，前缀仍要另算。"
+      ],
+      "answer": 3,
+      "why": "有界只限制数值范围，不限制相邻项的距离。交替的 0 与 1 有界，相邻两项却始终相隔 1。所以有界不能反推 Cauchy 性。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:10",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.bounded-ops-1",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 2,
+      "tags": [
+        "bounded",
+        "shift",
+        "cauchy"
+      ],
+      "prompt": "`cauchy_bounded_shift` 把哪两条结论接在一起？",
+      "options": [
+        "`cauchy_shift` 与 `cauchy_bounded`。",
+        "`cauchy_add` 与 `cauchy_const`。",
+        "`cauchy_tail` 与 `exists_tail_bound`。",
+        "`bounded_add_const` 与 `cauchy_bounded`。"
+      ],
+      "answer": 1,
+      "why": "平移后的序列仍是 Cauchy 的，这一步由 `cauchy_shift` 给出。`cauchy_bounded` 再把 Cauchy 性换成有界性。所以两条结论正好接上。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:48 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:53",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.bounded.ops",
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.bounded-ops-2",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 2,
+      "tags": [
+        "bounded",
+        "const",
+        "add"
+      ],
+      "prompt": "`bounded_add_const` 用哪条引理把两个上界合成一个？",
+      "options": [
+        "`exists_prefix_bound`，它处理前 `N` 项。",
+        "`ratLeRep_trans`，它只传递一条不等式。",
+        "`exists_upper_of_two`，它把两个上界合成一个。",
+        "`ratNegRep_add`，它只改负号的形状。"
+      ],
+      "answer": 3,
+      "why": "正侧界是 `B + q`，负侧界是 `B + (-q)`。`exists_upper_of_two` 取两者的上界。负侧先用 `ratNegRep_add` 把 `-(x n + q)` 化成 `(-x n) + (-q)`。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:61 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.bounded.ops"
+      ]
+    },
+    {
+      "id": "III.4.bounded-ops-3",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "const",
+        "neg"
+      ],
+      "prompt": "为什么 `bounded_add_const` 的负侧界是 `B + (-q)` 而不是 `B + q`？",
+      "options": [
+        "因为 `Bounded` 只检查正侧，负侧可以任取。",
+        "因为 `-(x n + q)` 的常数项是 `-q`，负号要跟着分配。",
+        "因为 `ratAddRep` 对第二个因子不可交换。",
+        "因为 `q` 必须取正数，负号用来保证正性。"
+      ],
+      "answer": 2,
+      "why": "负侧要估计 `-(x n + q)`。`ratNegRep_add` 把它写成 `(-x n) + (-q)`。所以常数项翻成 `-q`，上界是 `B + (-q)`。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:64",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.bounded.ops"
+      ]
+    },
+    {
+      "id": "III.4.bounded-ops-4",
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "shift",
+        "cauchy"
+      ],
+      "prompt": "为什么 `cauchy_bounded_shift` 不需要重新做前缀与尾部的合并？",
+      "options": [
+        "因为平移后的序列与原来的序列在每个下标上都相同。",
+        "因为平移把前缀里的有限项全部删掉了。",
+        "因为 `Bounded` 对任意平移后的序列都会自动成立。",
+        "因为 `cauchy_shift` 先给出 Cauchy 性，101.1 已管整条序列。"
+      ],
+      "answer": 4,
+      "why": "`cauchy_bounded` 的输入是任意 Cauchy 序列。`cauchy_shift` 把平移后的序列认成 Cauchy 序列。于是 101.1 的整条序列结论可以直接套用。",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:48 / courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:53",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.bounded.ops",
+        "kp.iii4.cauchy.bounded"
+      ]
+    },
+    {
+      "id": "III.4.oriented-1",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "oriented",
+        "order"
+      ],
+      "prompt": "Cauchy 的定向形式保留哪一侧的比较？",
+      "options": [
+        "只比较 `m ≤ n` 的一侧，另一侧由对称性省掉。",
+        "只比较 `n ≤ m` 的一侧，两个下标都在阈值之后。",
+        "只比较 `n = m` 的对角线，其他位置不管。",
+        "只比较相邻下标 `m = n + 1` 的一侧。"
+      ],
+      "answer": 2,
+      "why": "定向形式保留 `n ≤ m` 的接近性。原定义对任意两项都要求，所以正向只需削弱。反向由 `leNat_total` 分两支，再用 `close_symm` 翻向另一支。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:21 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.oriented"
+      ]
+    },
+    {
+      "id": "III.4.oriented-2",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "oriented",
+        "close-symm"
+      ],
+      "prompt": "从定向形式回到原定义时，`leNat_total` 分出的另一支要靠哪条引理翻向？",
+      "options": [
+        "`leNat_trans`，它只把两条首尾相接的不等式连起来。",
+        "`close_trans`，它只把两段同向的接近性合成一段。",
+        "`close_symm`，它把 `m ≤ n` 那一支的接近性翻向。",
+        "`ratRel_refl`，它只处理两个相等的代表元。"
+      ],
+      "answer": 3,
+      "why": "`leNat_total n m` 给出 `n ≤ m` 或 `m ≤ n`。前一支直接用定向假设。后一支把 `m ≤ n` 的接近性用 `close_symm` 翻向，就得到目标。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:37 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:43",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.oriented"
+      ]
+    },
+    {
+      "id": "III.4.oriented-3",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "oriented",
+        "equivalence"
+      ],
+      "prompt": "定向形式只比较一个方向，为什么仍与原定义等价？",
+      "options": [
+        "因为自然数的序是全的，另一方向由 `close_symm` 翻向。",
+        "因为 Cauchy 定义本来就只要求 `n ≤ m` 的一侧。",
+        "因为 `close` 关系只对有序对成立。",
+        "因为定向形式把误差缩小了一半，另一侧自动满足。"
+      ],
+      "answer": 1,
+      "why": "任意两个下标总能按 `leNat_total` 排成一侧。落在 `m ≤ n` 的那一支时，`close_symm` 把接近性翻过来。所以两支队合起来覆盖原定义的全部情形。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:37 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:43",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.oriented"
+      ]
+    },
+    {
+      "id": "III.4.oriented-4",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "oriented",
+        "nat-order"
+      ],
+      "prompt": "已知 `N ≤ n` 与 `n ≤ m`，要得到 `N ≤ m` 用哪条引理？",
+      "options": [
+        "`leNat_total`，它把两个数分成两支。",
+        "`leNat_max`，它取两个数的较大者。",
+        "`leNat_self_add`，它给出 `n ≤ n + k`。",
+        "`leNat_trans N n m`，它把两条不等式接成链。"
+      ],
+      "answer": 4,
+      "why": "两条假设首尾相接：`N ≤ n` 与 `n ≤ m`。`leNat_trans` 正好把中间项 `n` 消去。于是得到 `N ≤ m`，定向假设的两个前提就齐了。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:24",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.oriented"
+      ]
+    },
+    {
+      "id": "III.4.jump-1",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "jump",
+        "quantifier"
+      ],
+      "prompt": "尾部跳跃形式的结论是哪种量词形状？",
+      "options": [
+        "`∃ N, ∀ n m, N ≤ n → N ≤ m → close (x n) (x m) eps`。",
+        "`∀ N, ∃ n, N ≤ n ∧ close (x n) (x (n+1)) eps`。",
+        "`∃ N, ∀ n, N ≤ n → ∀ k, close (x n) (x (n+k)) eps`。",
+        "`∃ N, ∀ k, ∀ n, N ≤ n → close (x n) (x (n+k)) (eps/2)`。"
+      ],
+      "answer": 3,
+      "why": "跳跃形式固定 `n`，让 `k` 任意跑。阈值 `N` 只约束起点 `n`。另外三条把量词顺序或误差改错了。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:67 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.jump"
+      ]
+    },
+    {
+      "id": "III.4.jump-2",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "jump",
+        "nat-order"
+      ],
+      "prompt": "从跳跃形式回到原定义时，用哪条引理把 `m` 写成 `n + k`？",
+      "options": [
+        "`leNat_exists_add`，它把 `n ≤ m` 写成 `m = n + k`。",
+        "`leNat_self_add`，它给出 `n ≤ n + k`。",
+        "`leNat_total`，它把两个数分成两支。",
+        "`leNat_max`，它取两个数的较大者。"
+      ],
+      "answer": 1,
+      "why": "跳跃形式只控制 `n` 与 `n + k`。`leNat_exists_add n m hnm` 给出 `m = n + k`。再用 `Eq.subst` 沿这条等式把结论换成 `close (x n) (x m) eps`。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:86 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:92",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.jump",
+        "kp.iii4.cauchy.oriented"
+      ]
+    },
+    {
+      "id": "III.4.jump-3",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "jump",
+        "boundary"
+      ],
+      "prompt": "为什么只看相邻项接近（`k = 1`）不足以推出 Cauchy？",
+      "options": [
+        "因为相邻项的误差必须取 `eps/2` 才够。",
+        "因为相邻项可以每一步只差一点，累计到远处就超过 `eps`。",
+        "因为 `k = 1` 时 `n + k` 不一定在阈值之后。",
+        "因为相邻项接近只能推出常序列。"
+      ],
+      "answer": 2,
+      "why": "Cauchy 要求任意两个远处的项都靠近。相邻项接近只控制一步的距离。把很多小步累计起来，首尾可以拉开超过 `eps`。课程把具体反例留到级数章。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:10 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.jump"
+      ]
+    },
+    {
+      "id": "III.4.jump-4",
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "jump",
+        "nat-order"
+      ],
+      "prompt": "证明跳跃形式时，已知 `N ≤ n`，要得到 `N ≤ n + k` 需要哪两条？",
+      "options": [
+        "`leNat_max` 与 `leNat_total`。",
+        "`leNat_pred` 与 `leNat_succ_succ`。",
+        "`leNat_exists_add` 与 `Eq.subst`。",
+        "`leNat_self_add` 与 `leNat_trans`。"
+      ],
+      "answer": 4,
+      "why": "先由 `leNat_self_add n k` 得到 `n ≤ n + k`。已经知道 `N ≤ n`，再用 `leNat_trans` 把两条接成 `N ≤ n + k`。跳跃假设的尾部条件就满足了。",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:70 / courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.cauchy.jump"
+      ]
+    },
+    {
+      "id": "III.4.diff-1",
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "level": 1,
+      "tags": [
+        "realRel",
+        "diff",
+        "definition"
+      ],
+      "prompt": "`diffSeq x y` 的逐点定义是什么？",
+      "options": [
+        "`fun n => ratAddRep (x n) (y n)`。",
+        "`fun n => ratSubRep (x n) (y n)`。",
+        "`fun n => ratSubRep (y n) (x n)`。",
+        "`fun n => ratAbsRel (x n) (y n)`。"
+      ],
+      "answer": 2,
+      "why": "`diffSeq` 把两条序列逐点相减。定义用的是 `ratSubRep (x n) (y n)`。它把两个代表元的差当成一条新的序列。",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:19 / courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.realrel.diff"
+      ]
+    },
+    {
+      "id": "III.4.diff-2",
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "level": 2,
+      "tags": [
+        "realRel",
+        "close",
+        "diff"
+      ],
+      "prompt": "把 `close a b eps` 换成差与零的接近性，用哪条引理？",
+      "options": [
+        "`ratAdd_zero`，它只负责把加法里的零元消掉。",
+        "`ratAbsRel_wd_left`，它只在绝对值见证上做等价替换。",
+        "`close_sub_zero`，它把 `close a b eps` 换成差与零的接近性。",
+        "`close_symm`，它只负责把接近关系的两个位置对调。"
+      ],
+      "answer": 3,
+      "why": "`close_sub_zero` 的两边分别是 `close a b eps` 与 `close (a - b) 0 eps`。证明用同一个绝对值见证 `d`。`ratAdd_zero` 只是其中一步。",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:26 / courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:32",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.realrel.diff"
+      ]
+    },
+    {
+      "id": "III.4.diff-3",
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "level": 2,
+      "tags": [
+        "realRel",
+        "converges",
+        "diff"
+      ],
+      "prompt": "证明 `realRel_of_tends_zero` 时，`realRel` 要拼出哪三件？",
+      "options": [
+        "`Cauchy x`、`Cauchy y` 与逐点接近性。",
+        "`Cauchy x`、`Converges x 0` 与 `Cauchy y`。",
+        "`Cauchy (diffSeq x y)` 与两个极限。",
+        "三条 `close`，误差分别取 `eps`、`eps/2`、`eps`。"
+      ],
+      "answer": 1,
+      "why": "`realRel x y` 的定义是三层合取。前两层是两个 Cauchy 前提，直接由假设给出。第三层是逐点 `close (x n) (y n) eps`，由差序列的收敛经 `close_sub_zero` 反向得到。",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:54 / courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:60",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.realrel.diff"
+      ]
+    },
+    {
+      "id": "III.4.diff-4",
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "level": 3,
+      "tags": [
+        "realRel",
+        "diff",
+        "boundary"
+      ],
+      "prompt": "为什么 `realRel_iff_tends_zero` 不能只保留差趋于零这一边？",
+      "options": [
+        "因为差序列的收敛不能推出任何 Cauchy 性。",
+        "因为 `realRel` 只比较两条序列的第一项。",
+        "因为 `close_sub_zero` 只对一个方向成立。",
+        "因为 `realRel` 的定义还要求两个代表元各自是 Cauchy 序列。"
+      ],
+      "answer": 4,
+      "why": "`realRel x y` 的第一、二层是两个 Cauchy 前提。差趋于零只对应第三层。所以要把三件一起写进等价式，两个 Cauchy 前提不能省。",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:68 / courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.realrel.diff"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-1",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 1,
+      "tags": [
+        "limit-class",
+        "definition",
+        "real"
+      ],
+      "prompt": "`LimitClass x a` 的存在见证 `L` 要满足哪三件？",
+      "options": [
+        "`Cauchy x`、`TendsTo x L` 与 `a = Real.mk x`。",
+        "`Cauchy L`、`Converges L` 与 `a = L`。",
+        "`Cauchy L`、`TendsTo x L` 与 `a = Real.mk L`。",
+        "`Cauchy x`、`Cauchy L` 与 `x = L`。"
+      ],
+      "answer": 3,
+      "why": "定义要求存在一个 Cauchy 代表元 `L`。`x` 要收敛到 `L`，而 `a` 正是 `L` 的类。三条分别对应 `Cauchy L`、`TendsTo x L` 与 `a = Real.mk L`。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:128 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-2",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "const",
+        "construction"
+      ],
+      "prompt": "要构造 `LimitClass (constSeq q) (Real.mk (constSeq q))`，用哪三件？",
+      "options": [
+        "`cauchy_add`、`tendsTo_add` 与 `Eq.symm`。",
+        "`cauchy_const`、`cauchy_tends_to_class` 与 `Eq.refl`。",
+        "`cauchy_tail`、`cauchy_bounded` 与 `limitClass_unique`。",
+        "`realRel_iff_tends_zero` 与两条 `close_sub_zero`。"
+      ],
+      "answer": 2,
+      "why": "常序列的 Cauchy 性由 `cauchy_const` 给出。它收敛到自己的类，这一步是 `cauchy_tends_to_class`。类相等取 `Eq.refl`，三件一起交给 `Exists.intro`。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:146 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:151",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-3",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "definition",
+        "witness"
+      ],
+      "prompt": "`LimitClass` 为什么把 `a` 作为参数，而不是直接定义成函数？",
+      "options": [
+        "因为每个序列都有唯一的极限类，函数写法更强。",
+        "因为 `Real.mk` 不是函数，不能返回实数。",
+        "因为极限类只对常序列存在。",
+        "因为定义先记录一个见证，存在性与唯一性要另证。"
+      ],
+      "answer": 4,
+      "why": "定义只描述 `a` 是 `x` 的极限类需要什么见证。它不声称每个 Cauchy 序列都有极限类。存在性要到 109 才证明，唯一性由 104.5 的反对称性给出。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:3 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:128",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-4",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 3,
+      "tags": [
+        "limit-class",
+        "quotient",
+        "boundary"
+      ],
+      "prompt": "`LimitClass` 的第三层为什么写成 `a = Real.mk L`，而不是 `a = L`？",
+      "options": [
+        "因为 `L` 是序列，`a` 是实数，两者类型不同。",
+        "因为 `Real.mk` 只改序列的名字，值不变。",
+        "因为 `a` 必须等于常序列。",
+        "因为 `LimitClass` 要求 `L` 本身是实数。"
+      ],
+      "answer": 1,
+      "why": "`L` 的类型是 `Seq`，`a` 的类型是 `Real`。`Real.mk L` 把序列送到它的等价类。第三层说的正是 `a` 等于这个类。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:131",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.limit-unique-1",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "unique",
+        "order"
+      ],
+      "prompt": "证明 `tendsTo_unique_class` 时，最后用哪条引理把两个方向的序收成相等？",
+      "options": [
+        "`realLe_refl`，它只给自反性。",
+        "`realLe_antisymm`，它把 `≤` 的两个方向收成相等。",
+        "`realLe_trans`，它只传递一条不等式。",
+        "`Eq.trans`，它只串接等式。"
+      ],
+      "answer": 2,
+      "why": "104.4 分别给出 `[L] ≤ [L']` 与 `[L'] ≤ [L]`。反对称性正好把两条非严格序收成类相等。其他三条都不需要另一方向的序。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:114 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:119",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.unique",
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.limit-unique-2",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "unique",
+        "eps4"
+      ],
+      "prompt": "`tendsTo_le_class` 把误差取成什么？",
+      "options": [
+        "直接取 `eps`，两条估计各用一整份。",
+        "取 `ratHalf eps`，两条估计各用一半。",
+        "取 `eps/4`，两条尾部估计各产生两个四分之一。",
+        "取 `ratOneRep`，与 101 的尾部界一致。"
+      ],
+      "answer": 3,
+      "why": "两条 `realLeRep` 各需要用 104.1 把常数并进误差。合并后会出现四个四分之一。104.2 的 `ratHalf_four` 再把它们收成一个 `eps`。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:99 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.unique"
+      ]
+    },
+    {
+      "id": "III.4.limit-unique-3",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 3,
+      "tags": [
+        "limit-class",
+        "unique",
+        "eps4"
+      ],
+      "prompt": "`ratHalf_four` 的作用是什么？",
+      "options": [
+        "把四个 `eps/4` 的和认成一个 `eps`。",
+        "把两个 `eps/2` 的和认成一个 `eps`。",
+        "把 `eps/4` 压到 `eps` 以下。",
+        "把 `eps` 分成四个相等的部分。"
+      ],
+      "answer": 1,
+      "why": "`eps4 eps` 是 `eps` 的四分之一。四个这样的项相加，先用两次 `ratHalf_add_self (ratHalf eps)`，再用 `ratHalf_add_self eps` 收成 `eps`。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:63 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:69",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.unique"
+      ]
+    },
+    {
+      "id": "III.4.limit-unique-4",
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "level": 3,
+      "tags": [
+        "limit-class",
+        "unique",
+        "witness"
+      ],
+      "prompt": "为什么 `limitClass_unique` 不能直接取同一个代表元？",
+      "options": [
+        "因为 `LimitClass` 不允许重复使用代表元。",
+        "因为两个见证的 `a`、`b` 一定不相等。",
+        "因为 `Real.mk` 对每个序列返回不同的类。",
+        "因为两个见证可能用不同的 `L` 与 `L'`，要先比较两个类。"
+      ],
+      "answer": 4,
+      "why": "两个 `LimitClass` 各自拆出一个代表元。它们不保证是同一条序列。104.5 先用两条尾部估计证明两个类互相 `≤`。再由 `realLe_antisymm` 得到 `a = b`。",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:128 / courses/analysis/units/III.4/unit104-limit-class.sokonanoda:133",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.unique"
       ]
     }
   ]
