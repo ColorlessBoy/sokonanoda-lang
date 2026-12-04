@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 15,
+  "version": 16,
   "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -5600,6 +5600,208 @@
         "target": 3
       },
       "keyPoint": "能说清 `realRel x (constSeq L)` 的三个分量各由什么给出，并由 `Real.sound` 收成类相等。"
+    },
+    {
+      "id": "kp.iii2.sup",
+      "chapter": "III.2",
+      "title": "上界与上确界的定义形状",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.mono.lub"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `IsSup Real realLe A s` 展开成「`s` 是 `A` 的上界，且每个上界 `M` 都满足 `s ≤ M`」，并说清 `UpperBound` 是逐点全称。"
+    },
+    {
+      "id": "kp.iii2.sup.unique",
+      "chapter": "III.2",
+      "title": "上确界唯一性与比较律",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `sup_le_iff` 把 `s ≤ M` 与「`M` 是上界」互换，再用 `realLe_antisymm` 从两个方向得到 `s = t`。"
+    },
+    {
+      "id": "kp.iii2.sup.max",
+      "chapter": "III.2",
+      "title": "含上界的元素与单点集的上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在 `m ∈ A` 且 `m` 是上界时用 `sup_of_max` 得到 `IsSup`，并把单点集的上界步骤化成带 Cauchy 见证的 `realLe_refl_mk`。"
+    },
+    {
+      "id": "kp.iii2.inf",
+      "chapter": "III.2",
+      "title": "下界与下确界的对偶定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `IsInf Real realLe A m` 展开成「`m` 是下界，且每个下界 `M` 都不超过 `m`」，并指出每个方向与上确界相反。"
+    },
+    {
+      "id": "kp.iii2.inf.unique",
+      "chapter": "III.2",
+      "title": "下确界唯一性与下确界不超过上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.inf",
+        "kp.iii2.sup.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用翻转的比较律证明 `inf_unique`，并在集合非空时用同一个见证把 `i ≤ a` 与 `a ≤ s` 经传递合成 `i ≤ s`。"
+    },
+    {
+      "id": "kp.iii2.inf.min",
+      "chapter": "III.2",
+      "title": "含下界的元素与单点集的下确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在 `m ∈ A` 且 `m` 是下界时用 `inf_of_min`，并把单点集的下确界化成带 Cauchy 见证的 `realLe_refl_mk`。"
+    },
+    {
+      "id": "kp.iii2.ext",
+      "chapter": "III.2",
+      "title": "扩展实数：三个构造子与判别式",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ExtReal` 只有 `negInf`、`fin x`、`posInf` 三种点，并会用 `isNegInf` 与 `isPosInf` 把端点与有限点的等式化成 `True` 与 `False` 的矛盾。"
+    },
+    {
+      "id": "kp.iii2.ext.order",
+      "chapter": "III.2",
+      "title": "扩展实数序 `ele` 的序律",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `ele_fin_fin`、`ele_trans` 与 `ele_antisymm` 处理三种点的组合，并知道自反只在带 Cauchy 见证的有限点上有。"
+    },
+    {
+      "id": "kp.iii2.ext.sup",
+      "chapter": "III.2",
+      "title": "扩展实数上的上确界与两端实例",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext.order",
+        "kp.iii2.sup.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 84 的比较律换成 `ele` 重证扩展上确界的唯一性，并用 `le_posInf` 与 `False.elim` 写出空集与全空间的上确界。"
+    },
+    {
+      "id": "kp.iii2.ext.inf",
+      "chapter": "III.2",
+      "title": "扩展实数上的下确界与两端实例",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext.order",
+        "kp.iii2.inf.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把扩展上确界的论证翻成下侧，并说清空集的下确界是 `posInf`、全空间的是 `negInf`。"
+    },
+    {
+      "id": "kp.iii2.bridge",
+      "chapter": "III.2",
+      "title": "两套上确界的桥与空集例外",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii2.ext.sup",
+        "kp.iii2.ext.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `finImage` 说清非空集合的两套上确界与下确界互相翻译，并指出空集在哪个方向破坏等价。"
     }
   ]
 }
