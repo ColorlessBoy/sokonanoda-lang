@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 46,
+  "version": 47,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -28,7 +28,8 @@
     "III.1": "序列与极限（单元73–83）",
     "III.2": "扩展实数、上下确界与单调收敛（单元84–90）",
     "III.3": "子序列、极限点与上下极限（单元91–99）",
-    "III.4": "Cauchy 序列与完备性（单元100–109）"
+    "III.4": "Cauchy 序列与完备性（单元100–109）",
+    "III.5": "级数（单元110–123）"
   },
   "questions": [
     {
@@ -30304,6 +30305,1060 @@
       "kps": [
         "kp.iii4.complete",
         "kp.iii4.tends.cauchy"
+      ]
+    },
+    {
+      "id": "III.5.sumto-1",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 1,
+      "tags": [
+        "finite-sum",
+        "definition"
+      ],
+      "prompt": "`sumTo f Nat.zero` 归约成什么？",
+      "options": [
+        "`f Nat.zero`。",
+        "`ratZeroRep`。",
+        "`ratOneRep`。",
+        "`sumTo f (Nat.succ Nat.zero)`。"
+      ],
+      "answer": 2,
+      "why": "`sumTo` 对项数递归，零项的累加器是 `ratZeroRep`。后继项才把 `f n` 追加到已有和的右边。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.sumto-2",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "computation"
+      ],
+      "prompt": "`sumTo f (Nat.succ n)` 的计算规则是哪一条？",
+      "options": [
+        "`ratAddRep (f n) (sumTo f n)`。",
+        "`ratAddRep (sumTo f n) (f (Nat.succ n))`。",
+        "`f n`。",
+        "`ratAddRep (sumTo f n) (f n)`。"
+      ],
+      "answer": 4,
+      "why": "`sumTo_succ` 把新的一项接在已有和的右边。顺序是 `sumTo f n` 在前，`f n` 在后，不能交换。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:41",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.sumto-3",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "definitional"
+      ],
+      "prompt": "哪条计算规则由定义直接成立，证明只需 `Eq.refl`？",
+      "options": [
+        "`sumTo_succ`。",
+        "`sumTo_zero`。",
+        "`sumTo_congr`。",
+        "`sumTo_add`。"
+      ],
+      "answer": 1,
+      "why": "`sumTo_succ` 的右边就是 `sumTo f (n+1)` 归约后的形状。`sumTo_zero` 用 `ratRel_refl`，另外两条要归纳。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:41",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.sumto-4",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "boundary"
+      ],
+      "prompt": "`sumTo f n` 的值落在哪个层？",
+      "options": [
+        "`Real`，是级数的和类。",
+        "`Prop`，是级数可和的命题。",
+        "`ratRep`，是有限和的有理代表元。",
+        "`Seq`，是部分和序列。"
+      ],
+      "answer": 3,
+      "why": "`sumTo f n` 的值是 `ratRep`，只累加有理代表元。进入 `Real` 的是后面的 `SeriesSum`。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.congr-1",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "induction"
+      ],
+      "prompt": "证明 `sumTo_congr` 的后继步时，要用哪两条改写律？",
+      "options": [
+        "`ratAddRep_wd_gen` 与 `ratAddRep_wd_snd_gen`。",
+        "`ratAdd_zero` 与 `ratAdd_comm`。",
+        "`ratNegRep_add` 与 `ratAdd_assoc`。",
+        "`ratLeRep_add` 与 `ratLeRep_refl`。"
+      ],
+      "answer": 1,
+      "why": "`ratAddRep_wd_gen` 用归纳假设改写前 n 项的和。`ratAddRep_wd_snd_gen` 用 `h n` 改写最后一项。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.induction"
+      ]
+    },
+    {
+      "id": "III.5.congr-2",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "induction"
+      ],
+      "prompt": "`sumTo_zero_fun` 的后继步最后用哪条律收口？",
+      "options": [
+        "`ratAdd_comm`。",
+        "`ratAdd_zero`。",
+        "`ratAdd_assoc`。",
+        "`ratNegRep_add`。"
+      ],
+      "answer": 2,
+      "why": "归纳假设把前 n 项的和换成 `ratZeroRep`。式子剩下 `ratZeroRep + ratZeroRep`，`ratAdd_zero` 把它化回零。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.induction"
+      ]
+    },
+    {
+      "id": "III.5.congr-3",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "induction"
+      ],
+      "prompt": "`sumTo_congr` 的归纳假设要证明哪个命题？",
+      "options": [
+        "`ratRel (f n) (g n)`。",
+        "`ratRel (sumTo f (n+1)) (sumTo g n)`。",
+        "`ratRel (sumTo f n) (sumTo g n)`。",
+        "`ratEq (sumTo f n) (sumTo g n)`。"
+      ],
+      "answer": 3,
+      "why": "归纳假设必须和结论同形，只把项数换成当前 `n`。逐项前提 `h n` 是另一件输入，不能代替归纳假设。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.induction",
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.congr-4",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "induction"
+      ],
+      "prompt": "为什么 `sumTo_congr` 的前提要对所有 `k` 给出 `ratRel (f k) (g k)`？",
+      "options": [
+        "只要 `k = n` 一项相等就够，其余项不影响和。",
+        "因为 `ratRel` 不可传递，所以必须逐项给出。",
+        "因为 `sumTo` 会重排项，所有下标都可能交换。",
+        "归纳到第 n 步时，前面每一项都要用到对应的相等。"
+      ],
+      "answer": 4,
+      "why": "后继步只直接使用 `h n`，但归纳假设覆盖前 n 项。前提因此要写成对任意 `k` 成立。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.induction"
+      ]
+    },
+    {
+      "id": "III.5.negadd-1",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "negation"
+      ],
+      "prompt": "`sumTo_neg` 的后继步用哪条律把 `(-F) + (-f n)` 认成 `-(F + f n)`？",
+      "options": [
+        "`ratNegRep_add`。",
+        "`ratAdd_zero`。",
+        "`ratSubRep_add`。",
+        "`ratLeRep_add`。"
+      ],
+      "answer": 1,
+      "why": "`ratNegRep_add` 说明取负分配在加法上。这里用的是它的反方向，所以外面套了 `ratRel_symm`。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:75",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.add"
+      ]
+    },
+    {
+      "id": "III.5.negadd-2",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "addition"
+      ],
+      "prompt": "`sumTo_add` 的后继步用哪条辅助律重新配对四个加数？",
+      "options": [
+        "`ratAdd_swap_mid`。",
+        "`ratLeRep_add`。",
+        "`ratAdd_pair_regroup`。",
+        "`ratNegRep_add`。"
+      ],
+      "answer": 3,
+      "why": "`ratAdd_pair_regroup` 把 `(F+G)+(f+g)` 化成 `(F+f)+(G+g)`。`ratAdd_swap_mid` 只交换后两个加数，不够用。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:110",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.add"
+      ]
+    },
+    {
+      "id": "III.5.negadd-3",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "addition"
+      ],
+      "prompt": "为什么 `sumTo_add` 不能只靠一次 `ratAdd_comm` 完成？",
+      "options": [
+        "`ratAdd_comm` 只对零成立，不能用于一般加数。",
+        "`sumTo_add` 的目标是乘法，交换律用不上。",
+        "`ratAdd_comm` 需要先证明 `sumTo_neg`。",
+        "它要把两个和的前段与尾项分别配对，单次交换不够。"
+      ],
+      "answer": 4,
+      "why": "结论左边是逐项和，右边拆成两个和。需要先把 `(F+G)+(f+g)` 结合，再换中间项，最后重新结合。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:98",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.add"
+      ]
+    },
+    {
+      "id": "III.5.negadd-4",
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "negation"
+      ],
+      "prompt": "`sumTo_neg` 的结论方向是哪一条？",
+      "options": [
+        "和的取负等于取负的和的相反数。",
+        "取负的和等于和的取负。",
+        "取负只作用于第一项。",
+        "取负把和变成零。"
+      ],
+      "answer": 2,
+      "why": "结论是 `sumTo (fun k => -f k) n ~ -(sumTo f n)`。左边先逐项取负再求和，右边先求和再取负。",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.add"
+      ]
+    },
+    {
+      "id": "III.5.split-1",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 1,
+      "tags": [
+        "finite-sum",
+        "split"
+      ],
+      "prompt": "`sumTo_shift f m n` 把哪个和拆成两段？",
+      "options": [
+        "`sumTo f n` 拆成前 m 项与从 n 起的 m 项。",
+        "`sumTo f (m*n)` 拆成两个 m 项和。",
+        "`sumTo f (m+n)` 拆成前 m 项与从 m 起的 n 项。",
+        "`sumTo f m` 拆成两个 n 项和。"
+      ],
+      "answer": 3,
+      "why": "第一个下标是 `m+n`，所以总和覆盖前 `m+n` 项。第二段用平移 `k ↦ f (m+k)` 表示，长度是 `n`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.split"
+      ]
+    },
+    {
+      "id": "III.5.split-2",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "split"
+      ],
+      "prompt": "`sumTo_shift` 在 `n = 0` 时的目标化成什么形状？",
+      "options": [
+        "`sumTo f m ~ sumTo f m + sumTo (fun k => f (m+k)) 0`。",
+        "`sumTo f m ~ sumTo f 0 + sumTo f m`。",
+        "`sumTo f m ~ sumTo f m + sumTo (fun k => f (m+k)) 1`。",
+        "`sumTo f 0 ~ sumTo f m + f m`。"
+      ],
+      "answer": 1,
+      "why": "`n = 0` 时左边是 `sumTo f (m+0)`，第二段是零项和。`sumTo_zero` 把它化成零，再用 `ratAdd_zero`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.split",
+        "kp.iii5.sumto"
+      ]
+    },
+    {
+      "id": "III.5.split-3",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "split"
+      ],
+      "prompt": "`sumTo_shift` 的后继步把 `sumTo f (m + (n+1))` 归约成什么？",
+      "options": [
+        "`ratAddRep (sumTo f m) (f n)`。",
+        "`ratAddRep (sumTo f (m+n)) (f n)`。",
+        "`ratAddRep (sumTo f n) (f m)`。",
+        "`ratAddRep (sumTo f (m+n)) (f (m+n))`。"
+      ],
+      "answer": 4,
+      "why": "先对项数用 `sumTo_succ`，新项的下标是 `m+n`。再把归纳假设代入前段，并用 `ratAdd_assoc` 重新结合。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.split"
+      ]
+    },
+    {
+      "id": "III.5.split-4",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "split",
+        "boundary"
+      ],
+      "prompt": "为什么 `sumTo_shift` 的第二段写成 `fun k => f (m+k)`，而不是 `f`？",
+      "options": [
+        "因为 `f` 只能接收零下标。",
+        "第二段从原序列的第 m 项开始，下标要平移。",
+        "因为第二段需要重新排列原序列。",
+        "因为 `sumTo` 会自动跳过前 m 项。"
+      ],
+      "answer": 2,
+      "why": "拆出的尾段取 `f m`、`f (m+1)` 等，不能从 `f 0` 重新开始。平移把第 k 个尾项写成 `f (m+k)`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.split"
+      ]
+    },
+    {
+      "id": "III.5.telescope-1",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "telescope"
+      ],
+      "prompt": "`sumTo_telescope b n` 的结论是什么？",
+      "options": [
+        "`sumTo (fun k => b(k+1) - b k) n ~ b 0 - b n`。",
+        "`sumTo (fun k => b(k+1) - b k) n ~ b n - b 0`。",
+        "`sumTo (fun k => b k - b 0) n ~ b n`。",
+        "`sumTo (fun k => b(k+1) + b k) n ~ b n + b 0`。"
+      ],
+      "answer": 2,
+      "why": "相邻差的和只剩首尾。第一项留下 `-b 0`，最后一项留下 `b n`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescope-2",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "telescope"
+      ],
+      "prompt": "`sumTo_telescope` 后继步用哪条律消去中间项？",
+      "options": [
+        "`ratAdd_zero`。",
+        "`ratLeRep_add`。",
+        "`ratNegRep_add`。",
+        "`ratSubRep_add`。"
+      ],
+      "answer": 4,
+      "why": "`ratSubRep_add` 把 `(b(n+1)-b n) + (b n-b 0)` 化成 `b(n+1)-b 0`。先用 `ratAdd_comm` 把两段差排成这个顺序。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescope-3",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "telescope",
+        "base-case"
+      ],
+      "prompt": "`sumTo_telescope` 在 `n = 0` 时靠什么式子收口？",
+      "options": [
+        "`b 0 - b 0 ~ 0`，由 `ratAdd_neg_gen` 给出。",
+        "`b 0 ~ b 0`，由 `ratRel_refl` 给出。",
+        "`b 0 + 0 ~ b 0`，由 `ratAdd_zero` 给出。",
+        "`0 - b 0 ~ b 0`，由 `ratAdd_comm` 给出。"
+      ],
+      "answer": 1,
+      "why": "零项和是零，右边是 `b 0 - b 0`。`ratAdd_neg_gen` 给出 `b 0 - b 0 ~ 0`，方向要翻一次。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescope-4",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "telescope",
+        "example"
+      ],
+      "prompt": "`demo_telescope_three` 的结论等于哪个有理数？",
+      "options": [
+        "`qrep 2 0 0`。",
+        "`qrep 4 0 0`。",
+        "`qrep 3 0 0`。",
+        "`qrep 0 0 0`。"
+      ],
+      "answer": 3,
+      "why": "`demo_telescope_three` 取 `b k := qrep k 0 0`。望远镜把和化成 `b 3 - b 0`，也就是 `qrep 3 0 0`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:60",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.telescope"
+      ]
+    },
+    {
+      "id": "III.5.le-1",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 1,
+      "tags": [
+        "finite-sum",
+        "order"
+      ],
+      "prompt": "`sumTo_le f g n h` 的结论是哪条不等式？",
+      "options": [
+        "`ratLeRep (sumTo g n) (sumTo f n)`。",
+        "`ratLeRep (f n) (g n)`。",
+        "`ratLeRep (sumTo f n) (g n)`。",
+        "`ratLeRep (sumTo f n) (sumTo g n)`。"
+      ],
+      "answer": 4,
+      "why": "逐项比较把每条 `f k ≤ g k` 累加成两个和之间的比较。结论不比较单项，也不反向。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.le"
+      ]
+    },
+    {
+      "id": "III.5.le-2",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "order",
+        "induction"
+      ],
+      "prompt": "`sumTo_le` 的后继步用哪条律把两条不等式相加？",
+      "options": [
+        "`ratLeRep_refl`。",
+        "`ratLeRep_add`。",
+        "`ratAdd_comm`。",
+        "`ratAdd_zero`。"
+      ],
+      "answer": 2,
+      "why": "归纳假设给前 n 项和的比较，`h n` 给最后一项的比较。`ratLeRep_add` 把这两条比较合成后继步。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.le",
+        "kp.iii5.sum.induction"
+      ]
+    },
+    {
+      "id": "III.5.le-3",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "order",
+        "base-case"
+      ],
+      "prompt": "`sumTo_le` 在 `n = 0` 时由哪条律直接收口？",
+      "options": [
+        "`ratLeRep_refl`。",
+        "`ratAdd_zero`。",
+        "`ratNegRep_add`。",
+        "`ratLeRep_add`。"
+      ],
+      "answer": 1,
+      "why": "零项时两边都是 `ratZeroRep`。同一个数满足非严格序，所以用 `ratLeRep_refl`。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.le"
+      ]
+    },
+    {
+      "id": "III.5.le-4",
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "order",
+        "boundary"
+      ],
+      "prompt": "若只假设 `ratLeRep (f n) (g n)`，能否推出 `sumTo_le` 的结论？",
+      "options": [
+        "能，后面的项不影响和的大小。",
+        "能，只要 n 大于零就够。",
+        "不能，前面的项也可能破坏比较。",
+        "不能，因为 `ratLeRep` 不是传递关系。"
+      ],
+      "answer": 3,
+      "why": "结论比较整个前缀，每个下标都要有对应不等式。只给最后一项 `f n`，无法控制前面的项。",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.sum.le"
+      ]
+    },
+    {
+      "id": "III.5.series-1",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 1,
+      "tags": [
+        "series",
+        "definition"
+      ],
+      "prompt": "`Series f n` 展开成什么？",
+      "options": [
+        "`f n`。",
+        "`sumTo f n`。",
+        "`TailSum f 0 n`。",
+        "`Cauchy f`。"
+      ],
+      "answer": 2,
+      "why": "`Series` 只是把前 n 项和看成 n 的函数。定义就是 `fun n => sumTo f n`。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.series-2",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 2,
+      "tags": [
+        "series",
+        "definition"
+      ],
+      "prompt": "`Summable f` 的定义是哪一条？",
+      "options": [
+        "`TendsTo (Series f) f`。",
+        "`LimitClass (Series f) a`。",
+        "`Cauchy f`。",
+        "`Cauchy (Series f)`。"
+      ],
+      "answer": 4,
+      "why": "可和指部分和序列满足 Cauchy 条件。它不要求先给出有理极限，极限由和类表示。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:30",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.series-3",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 2,
+      "tags": [
+        "series",
+        "definition"
+      ],
+      "prompt": "`SeriesSum f a` 的意思是什么？",
+      "options": [
+        "`a` 是部分和序列 `Series f` 的极限类。",
+        "`a` 是单项 `f 0` 的极限。",
+        "`a` 等于 `Summable f` 的真假值。",
+        "`a` 是前 n 项和里的最大项。"
+      ],
+      "answer": 1,
+      "why": "定义把和写成 `LimitClass (Series f) a`。和只以极限类的形式出现，不是 `ratRep` 上的无限和。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:33",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.series-4",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 3,
+      "tags": [
+        "series",
+        "definitional"
+      ],
+      "prompt": "为什么 `series_succ` 的证明可以只写 `Eq.refl`？",
+      "options": [
+        "因为两边都是 `ratZeroRep`，直接自反。",
+        "因为 `Series` 是 `Prop`，只问真假。",
+        "`Series f (n+1)` 归约后正好是右边的加法式。",
+        "因为加法交换律把两边化成了同一式。"
+      ],
+      "answer": 3,
+      "why": "`Series f (n+1)` 就是 `sumTo f (n+1)`。`sumTo_succ` 的归约形状与右边逐字相同。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:48",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.summable-1",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 1,
+      "tags": [
+        "series",
+        "equivalence"
+      ],
+      "prompt": "哪条定理把 `Summable f` 与存在和类等价起来？",
+      "options": [
+        "`summable_of_seriesSum`。",
+        "`seriesSum_of_summable`。",
+        "`summable_iff_seriesSum`。",
+        "`seriesSum_unique`。"
+      ],
+      "answer": 3,
+      "why": "`summable_iff_seriesSum` 的结论是 `Summable f ↔ ∃ a, SeriesSum f a`。另外两条各只给一个方向。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:95",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.summable"
+      ]
+    },
+    {
+      "id": "III.5.summable-2",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 2,
+      "tags": [
+        "series",
+        "implication"
+      ],
+      "prompt": "要从 `SeriesSum f a` 得到 `Summable f`，用哪条定理？",
+      "options": [
+        "`summable_of_seriesSum`。",
+        "`seriesSum_of_summable`。",
+        "`seriesSum_unique`。",
+        "`summable_zero`。"
+      ],
+      "answer": 1,
+      "why": "`summable_of_seriesSum` 的方向是有和类就可和。它从极限类拆出收敛，再用 `tendsTo_cauchy`。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:73",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.summable"
+      ]
+    },
+    {
+      "id": "III.5.summable-3",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 2,
+      "tags": [
+        "series",
+        "existence"
+      ],
+      "prompt": "要从 `Summable f` 得到存在某个和类，用哪条定理？",
+      "options": [
+        "`summable_of_seriesSum`。",
+        "`seriesSum_of_summable`。",
+        "`summable_iff`。",
+        "`series_zero`。"
+      ],
+      "answer": 2,
+      "why": "`seriesSum_of_summable` 把 `Cauchy` 交给 `cauchy_limitClass`。得到的存在物正是某个 `a` 满足 `SeriesSum f a`。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:84",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.summable",
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.summable-4",
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "level": 3,
+      "tags": [
+        "series",
+        "unique"
+      ],
+      "prompt": "若 `SeriesSum f a` 与 `SeriesSum f b` 都成立，能推出什么？",
+      "options": [
+        "`a ≠ b`，两个和类不能共存。",
+        "`Summable f` 不成立。",
+        "`a` 与 `b` 都是有理数。",
+        "`a = b`，由 `seriesSum_unique`。"
+      ],
+      "answer": 4,
+      "why": "和类由 `limitClass_unique` 保证至多一个。两条 `SeriesSum` 只是同一个 `LimitClass` 命题的两种写法。",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:106",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.summable"
+      ]
+    },
+    {
+      "id": "III.5.term-1",
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "level": 2,
+      "tags": [
+        "series",
+        "term-test"
+      ],
+      "prompt": "`summable_terms_tend_zero` 的结论是什么？",
+      "options": [
+        "对每个 `eps > 0`，`f n` 最终都靠近零。",
+        "部分和 `Series f n` 最终为常数。",
+        "每个 `f n` 都等于零。",
+        "`Summable f` 的逆命题成立。"
+      ],
+      "answer": 1,
+      "why": "结论是 `Eventually (fun n => close (f n) ratZeroRep eps)`。它对每个正 `eps` 各给一个阈值。",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.term.zero"
+      ]
+    },
+    {
+      "id": "III.5.term-2",
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "level": 2,
+      "tags": [
+        "series",
+        "term-test"
+      ],
+      "prompt": "证明通项趋于零时，比较的是哪两条部分和？",
+      "options": [
+        "`Series f n` 与 `f n`。",
+        "`Series f n` 与 `Series f (n+1)`。",
+        "`Series f 0` 与 `Series f n`。",
+        "`TailSum f n 1` 与 `f 0`。"
+      ],
+      "answer": 2,
+      "why": "两条相邻部分和只差一项 `f n`。Cauchy 条件把它们的距离压到 `eps` 内。",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.term.zero"
+      ]
+    },
+    {
+      "id": "III.5.term-3",
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "level": 3,
+      "tags": [
+        "series",
+        "term-test"
+      ],
+      "prompt": "哪条引理把 `close (a+b) a eps` 化成 `close b 0 eps`？",
+      "options": [
+        "`close_step_zero`。",
+        "`series_succ`。",
+        "`close_symm`。",
+        "`ratRel_of_close_all`。"
+      ],
+      "answer": 1,
+      "why": "`close_step_zero` 利用 `(a+b)-a ~ b` 替换绝对差里的表达式。`series_succ` 只提供相邻部分和的形状。",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:27",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.term.zero"
+      ]
+    },
+    {
+      "id": "III.5.term-4",
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "level": 3,
+      "tags": [
+        "series",
+        "term-test",
+        "boundary"
+      ],
+      "prompt": "通项趋于零为什么只是可和的必要条件？",
+      "options": [
+        "因为趋于零的序列一定可和。",
+        "因为 `Summable` 不要求部分和 Cauchy。",
+        "部分和仍可能不 Cauchy，所以逆命题不成立。",
+        "因为常数级数的通项也趋于零。"
+      ],
+      "answer": 3,
+      "why": "可和推出通项趋于零，这是单向的。反向需要更多估计，本单元只把它留作边界。",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.term.zero"
+      ]
+    },
+    {
+      "id": "III.5.tail-1",
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "level": 1,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`TailSum f m k` 展开成什么？",
+      "options": [
+        "`sumTo (fun j => f (m+j)) k`。",
+        "`sumTo f k`。",
+        "`sumTo (fun j => f (j+m)) m`。",
+        "`Series f (m+k)`。"
+      ],
+      "answer": 1,
+      "why": "尾块从第 m 项开始，取 k 项。定义把下标平移成 `m+j` 后交给 `sumTo`。",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail"
+      ]
+    },
+    {
+      "id": "III.5.tail-2",
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`tail_eq_sub` 把尾块写成哪两条部分和之差？",
+      "options": [
+        "`Series f m - Series f (m+k)`。",
+        "`Series f k - Series f m`。",
+        "`Series f (m+k) - f m`。",
+        "`Series f (m+k) - Series f m`。"
+      ],
+      "answer": 4,
+      "why": "`series_split` 把 `Series f (m+k)` 拆成前段与尾块。两边减去前段，就得到这个差。",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:78",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail"
+      ]
+    },
+    {
+      "id": "III.5.tail-3",
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail",
+        "cauchy"
+      ],
+      "prompt": "`summable_iff_tail` 把可和性改写成什么形式？",
+      "options": [
+        "每个正 `eps` 之后，所有单项都靠近零。",
+        "每个正 `eps` 之后，所有尾块都靠近零。",
+        "部分和序列最终为常数。",
+        "每个尾块都等于零。"
+      ],
+      "answer": 2,
+      "why": "改写后的形式是 `∀ m ≥ N, ∀ k, close (TailSum f m k) 0 eps`。它把 Cauchy 的两条部分和换成一段尾块。",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:102",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail",
+        "kp.iii5.series"
+      ]
+    },
+    {
+      "id": "III.5.tail-4",
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "level": 3,
+      "tags": [
+        "series",
+        "tail",
+        "cauchy"
+      ],
+      "prompt": "`summable_iff_tail` 借用了哪组尾部跳跃判别？",
+      "options": [
+        "`cauchy_of_eventually_const` 与 `cauchy_const`。",
+        "`tendsTo_cauchy` 与 `cauchy_limitClass`。",
+        "`cauchy_tail_jump` 与 `cauchy_of_tail_jump`。",
+        "`sumTo_shift` 与 `sumTo_le`。"
+      ],
+      "answer": 3,
+      "why": "`cauchy_tail_jump` 把 Cauchy 改成跳跃形式，`cauchy_of_tail_jump` 给出反向。再用 `tail_close_iff` 把跳跃形式换成尾块。",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail"
       ]
     }
   ]

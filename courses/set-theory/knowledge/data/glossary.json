@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 22,
+  "version": 23,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1466,6 +1466,86 @@
       "oneLiner": "每个 Cauchy 序列都有唯一的极限类。",
       "code": "theorem cauchy_iff_limitClass (x : Seq) : Cauchy x ↔ ∃ (a : Real), LimitClass x a",
       "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205"
+    },
+    {
+      "id": "iii5-sumto",
+      "term": "前 n 项和",
+      "kind": "definition",
+      "oneLiner": "对项数递归的有限和，零项为零，后继把新项接在右边。",
+      "code": "def sumTo (f : Nat → ratRep) : Nat → ratRep",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25"
+    },
+    {
+      "id": "iii5-sum-induction",
+      "term": "有限和的归纳",
+      "kind": "technique",
+      "oneLiner": "有限和的等式用项数归纳证明。",
+      "code": "theorem sumTo_congr (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratRel (f k) (g k)) : ratRel (sumTo f n) (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52"
+    },
+    {
+      "id": "iii5-sum-add",
+      "term": "和的加法与取负",
+      "kind": "technique",
+      "oneLiner": "取负与逐项相加都能推进有限和。",
+      "code": "theorem sumTo_add (f g : Nat → ratRep) (n : Nat) : ratRel (sumTo (fun (k : Nat) => ratAddRep (f k) (g k)) n) (ratAddRep (sumTo f n) (sumTo g n))",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:110"
+    },
+    {
+      "id": "iii5-sum-split",
+      "term": "有限和拆分",
+      "kind": "concept",
+      "oneLiner": "前 m+n 项和拆成前 m 项与从 m 起的 n 项。",
+      "code": "theorem sumTo_shift (f : Nat → ratRep) (m n : Nat) : ratRel (sumTo f (Nat.add m n)) (ratAddRep (sumTo f m) (sumTo (fun (k : Nat) => f (Nat.add m k)) n))",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24"
+    },
+    {
+      "id": "iii5-sum-telescope",
+      "term": "望远镜和",
+      "kind": "technique",
+      "oneLiner": "相邻差相加只剩首尾两项。",
+      "code": "theorem sumTo_telescope (b : Nat → ratRep) (n : Nat) : ratRel (sumTo (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k)) n) (ratSubRep (b n) (b Nat.zero))",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36"
+    },
+    {
+      "id": "iii5-sum-le",
+      "term": "逐项比较",
+      "kind": "concept",
+      "oneLiner": "逐项不超过则两个有限和也不超过。",
+      "code": "theorem sumTo_le (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratLeRep (f k) (g k)) : ratLeRep (sumTo f n) (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48"
+    },
+    {
+      "id": "iii5-series",
+      "term": "级数的部分和",
+      "kind": "definition",
+      "oneLiner": "级数把前 n 项和排成一条序列。",
+      "code": "def Series (f : Nat → ratRep) : Seq := fun (n : Nat) => sumTo f n",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:27"
+    },
+    {
+      "id": "iii5-summable",
+      "term": "可和与和类",
+      "kind": "concept",
+      "oneLiner": "可和是部分和的 Cauchy 性，和类是它的极限类。",
+      "code": "theorem summable_iff_seriesSum (f : Nat → ratRep) : Summable f ↔ ∃ (a : Real), SeriesSum f a",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:95"
+    },
+    {
+      "id": "iii5-term-zero",
+      "term": "通项判别法",
+      "kind": "technique",
+      "oneLiner": "可和级数的通项最终靠近零。",
+      "code": "theorem summable_terms_tend_zero (f : Nat → ratRep) (h : Summable f) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → Eventually (fun (n : Nat) => close (f n) ratZeroRep eps)",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54"
+    },
+    {
+      "id": "iii5-tail",
+      "term": "级数尾块",
+      "kind": "concept",
+      "oneLiner": "从第 m 项起取 k 项得到的有限和。",
+      "code": "def TailSum (f : Nat → ratRep) (m : Nat) (k : Nat) : ratRep := sumTo (fun (j : Nat) => f (Nat.add m j)) k",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33"
     }
   ]
 }
