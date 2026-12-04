@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 16,
+  "version": 17,
   "updated": "2026-12-04",
   "entries": [
     {
@@ -1082,6 +1082,62 @@
       "oneLiner": "本章的极限停在 `ratRep` 层，类层由 `TendsTo` 接续。",
       "code": "-- Seq := Nat → ratRep",
       "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:8"
+    },
+    {
+      "id": "iii1-shift",
+      "term": "平移序列",
+      "kind": "definition",
+      "oneLiner": "把序列的每一项往后错 `k` 格，第 `n` 项取原来的第 `n + k` 项。",
+      "code": "def shiftSeq (k : Nat) (x : Seq) : Seq := fun n => x (n + k)",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:22"
+    },
+    {
+      "id": "iii1-tail-eq",
+      "term": "TailEq",
+      "kind": "definition",
+      "oneLiner": "两条序列从某项起，对应项代表同一个有理数。",
+      "code": "def TailEq (x y : Seq) : Prop := Eventually (fun n => ratRel (x n) (y n))",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:29"
+    },
+    {
+      "id": "iii1-monotone",
+      "term": "Monotone",
+      "kind": "definition",
+      "oneLiner": "每一项不超过下一项，也就是 `x n ≤ x (n+1)` 对每个 `n` 成立。",
+      "code": "def Monotone (x : Seq) : Prop := ∀ n, ratLeRep (x n) (x (Nat.succ n))",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:29"
+    },
+    {
+      "id": "iii1-strict-mono",
+      "term": "StrictMono",
+      "kind": "definition",
+      "oneLiner": "每一项严格小于下一项。",
+      "code": "def StrictMono (x : Seq) : Prop := ∀ n, ratLtRep (x n) (x (Nat.succ n))",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:33"
+    },
+    {
+      "id": "iii1-mono-lub",
+      "term": "单调序列的上确界",
+      "kind": "concept",
+      "oneLiner": "收敛的单调序列，其极限是值域的上确界。",
+      "code": "theorem monotone_limit_lub : (∀ n, x n ≤ L) ∧ (∀ M, (∀ n, x n ≤ M) → L ≤ M)",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:69"
+    },
+    {
+      "id": "iii1-cauchy",
+      "term": "Cauchy 序列",
+      "kind": "definition",
+      "oneLiner": "任意正 `eps` 都有阈值，从那里起任意两项在 `eps` 内。",
+      "code": "def Cauchy (x : Seq) : Prop := ∀ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (x m) eps",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:5"
+    },
+    {
+      "id": "iii1-cauchy-real",
+      "term": "收敛序列的实数",
+      "kind": "concept",
+      "oneLiner": "收敛序列与它的极限常序列代表同一个实数。",
+      "code": "theorem converges_real_eq_const (x : Seq) (L : ratRep) : Real.mk x = Real.mk (constSeq L)",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
     }
   ]
 }

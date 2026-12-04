@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 40,
+  "version": 41,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -25259,6 +25259,739 @@
       "kps": [
         "kp.iii1.layer",
         "kp.iii1.unique"
+      ]
+    },
+    {
+      "id": "III.1.shift-1",
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "level": 1,
+      "tags": [
+        "shift",
+        "tail"
+      ],
+      "prompt": "`shiftSeq k x` 的第 `n` 项是原序列的哪一项？",
+      "options": [
+        "`x n`，平移只改变收敛的阈值。",
+        "`x (n + k)`，把原序列整体往后错 `k` 项。",
+        "`x (k - n)`，把下标顺序倒过来。",
+        "`x (n * k)`，把下标按 `k` 倍放大。"
+      ],
+      "answer": 2,
+      "why": "定义是 `fun n => x (n + k)`，第 `n` 项取原序列第 `n + k` 项。平移只移动下标，不改变每一项的值。",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:22",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.shift"
+      ]
+    },
+    {
+      "id": "III.1.shift-2",
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "level": 2,
+      "tags": [
+        "shift",
+        "eventually"
+      ],
+      "prompt": "证明 `eventually_shift` 时，为什么原阈值 `N` 仍然够用？",
+      "options": [
+        "因为 `n ≥ N` 时 `n + k ≥ N`，平移后的项仍在阈值之后。",
+        "因为 `n ≥ N` 时 `n + k` 反而变小，仍在阈值之前。",
+        "因为 `Eventually` 只检查从零开始的有限个下标。",
+        "因为 `k` 必须取零，平移才不改变下标。"
+      ],
+      "answer": 1,
+      "why": "若 `n ≥ N`，则 `n + k ≥ n ≥ N`，所以原来的阈值 `N` 仍管用。平移只把下标往后移，不会把已经越过阈值的项拉回来。",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.shift"
+      ]
+    },
+    {
+      "id": "III.1.shift-3",
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "level": 2,
+      "tags": [
+        "shift",
+        "eventually"
+      ],
+      "prompt": "从 `Eventually (fun n => P (n + k))` 反推 `Eventually P` 时，阈值取什么？",
+      "options": [
+        "取原阈值 `N`，因为 `n + k` 不影响下标。",
+        "取 `N + k`，让原序列的下标追上平移后的项。",
+        "取 `N * k`，把两个下标合并成一个。",
+        "取零，反方向不需要阈值。"
+      ],
+      "answer": 2,
+      "why": "对 `m ≥ N + k`，`leNat_exists_add` 给 `m = (N + k) + j`。再用 `add_rotate` 写成 `(N + j) + k`，于是 `m` 是平移序列第 `N + j` 项，而 `N + j ≥ N`。",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:42",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.shift"
+      ]
+    },
+    {
+      "id": "III.1.shift-4",
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "level": 3,
+      "tags": [
+        "shift",
+        "convergence"
+      ],
+      "prompt": "`converges_shift` 的正反两个方向分别用哪条「终究」引理？",
+      "options": [
+        "两个方向都用 `eventually_shift`，阈值不变。",
+        "两个方向都用 `eventually_of_shift`，阈值加 `k`。",
+        "正向用 `eventually_shift`，反向用 `eventually_of_shift`。",
+        "两个方向都不需要「终究」引理，直接展开 `close`。"
+      ],
+      "answer": 3,
+      "why": "`converges_shift_of` 把原序列的「终究」沿 `n + k` 推出去，用 `eventually_shift`。反向要从平移序列的阈值回到原序列，用 `eventually_of_shift`；两层合起来才是充要条件。",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.shift",
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.tail-1",
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "level": 1,
+      "tags": [
+        "tail",
+        "equivalence"
+      ],
+      "prompt": "`TailEq x y` 要求两条序列满足什么？",
+      "options": [
+        "每一项都代表同一个有理数。",
+        "从某一项起，对应项的代表元等价。",
+        "两条序列的极限都存在且相等。",
+        "两条序列只在第一项上不同。"
+      ],
+      "answer": 2,
+      "why": "定义是 `Eventually (fun n => ratRel (x n) (y n))`，只要求从某个阈值起逐项等价。它比逐点相等弱，也不直接要求极限存在。",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:29",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.tail.eq"
+      ]
+    },
+    {
+      "id": "III.1.tail-2",
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "level": 2,
+      "tags": [
+        "tail",
+        "close"
+      ],
+      "prompt": "`close_wd_left` 把 `close x L eps` 换成 `close y L eps` 时，关键用哪两件？",
+      "options": [
+        "`ratAddRep_wd_gen` 与 `ratAbsRel_wd_left`。",
+        "`close_trans` 与 `close_symm`。",
+        "`Real.sound` 与 `cauchy_const`。",
+        "`eventually_and` 与 `eventually_mono`。"
+      ],
+      "answer": 1,
+      "why": "先把 `y - L` 写成 `y + (-L)`，用 `ratAddRep_wd_gen` 把 `x + (-L)` 的等价换到 `y + (-L)`。再由 `ratAbsRel_wd_left` 替换绝对值里的代表元，界 `d < eps` 保持不变。",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:44",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.tail.eq"
+      ]
+    },
+    {
+      "id": "III.1.tail-3",
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "level": 2,
+      "tags": [
+        "tail",
+        "eventually"
+      ],
+      "prompt": "证明 `converges_congr_tail` 时，为什么要先用 `eventually_and`？",
+      "options": [
+        "把极限的 `close` 界与尾部等价并到同一个阈值。",
+        "把两条序列换成常序列，再比较大小。",
+        "先证明两个极限相等，才能换序列。",
+        "去掉 `ratRel` 的对称性要求。"
+      ],
+      "answer": 1,
+      "why": "极限给「终究 `close (x n) L eps`」，尾部等价给「终究 `ratRel (x n) (y n)`」。只有把两条并到同一个阈值，才能在同一项上用 `close_wd_left` 换出 `y`。",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.tail.eq"
+      ]
+    },
+    {
+      "id": "III.1.tail-4",
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "level": 3,
+      "tags": [
+        "tail",
+        "finite-change"
+      ],
+      "prompt": "为什么「改动有限项」不改变极限，可以用 `TailEq` 概括？",
+      "options": [
+        "因为被改动的有限多项也必须与原序列逐项相等。",
+        "因为尾部等价要求两条序列从第一项起都相等。",
+        "因为改动之外两条序列逐项相等，尾部等价只看之后。",
+        "因为极限只由第一条序列决定，另一条无关。"
+      ],
+      "answer": 3,
+      "why": "改动有限多项后，从最后一项改动之后两条序列逐项相等。`TailEq` 正是「从某项起代表元等价」，所以 81.4 可以直接使用。",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.tail.eq"
+      ]
+    },
+    {
+      "id": "III.1.mono-1",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 1,
+      "tags": [
+        "monotone",
+        "definition"
+      ],
+      "prompt": "`Monotone x` 的定义是哪一条？",
+      "options": [
+        "`∀ n, ratLeRep (x (Nat.succ n)) (x n)`",
+        "`∀ n, ratLeRep (x n) (x (Nat.succ n))`",
+        "`∀ n, ratRel (x n) (x (Nat.succ n))`",
+        "`∀ n, ratLtRep (x n) (x (Nat.succ n))`"
+      ],
+      "answer": 2,
+      "why": "定义是 `∀ n, ratLeRep (x n) (x (Nat.succ n))`，每一项不超过下一项。第四个选项是严格版本 `StrictMono`，第一个选项方向反过来，也不叫单调。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:29",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono"
+      ]
+    },
+    {
+      "id": "III.1.mono-2",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "induction"
+      ],
+      "prompt": "证 `monotone_le` 时，把 `n` 写成 `m + j` 后对什么归纳？",
+      "options": [
+        "对差值 `j` 归纳，`m` 固定不动。",
+        "对下标 `m` 归纳，`j` 固定不动。",
+        "对项值 `x m` 归纳，下标随值变化。",
+        "对极限 `L` 归纳，序列保持不变。"
+      ],
+      "answer": 1,
+      "why": "`leNat_exists_add` 把 `n` 写成 `m + j`，目标变成 `x m ≤ x (m + j)`。对 `j` 归纳，`j = 0` 用自反性，`j + 1` 用传递性接上单调性。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:47",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono"
+      ]
+    },
+    {
+      "id": "III.1.mono-3",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "strict"
+      ],
+      "prompt": "`strict_mono_monotone` 把严格单调放宽成单调时，逐点用哪条引理？",
+      "options": [
+        "`ratLeRep_antisymm`，把两边收成相等。",
+        "`ratLtRep_le`，把严格序放宽成非严格序。",
+        "`ratRel_symm`，把序的方向反过来。",
+        "`leNat_trans`，把相邻的下标传递下去。"
+      ],
+      "answer": 2,
+      "why": "`StrictMono` 每步给 `x n < x (n+1)`，`ratLtRep_le` 把它放宽成 `x n ≤ x (n+1)`。`ratLeRep_antisymm` 需要两个方向，单靠严格序给不出。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:82",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono",
+        "kp.iii1.mono.strict"
+      ]
+    },
+    {
+      "id": "III.1.mono-4",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 3,
+      "tags": [
+        "monotone",
+        "induction"
+      ],
+      "prompt": "为什么单调序列的「任意 `m ≤ n` 不降」不能只靠一步单调性？",
+      "options": [
+        "因为一步单调性只对 `m = 0` 成立。",
+        "因为 `m ≤ n` 时两项一定代表同一个数。",
+        "因为一步只连相邻两项，跨多步要用归纳与传递性。",
+        "因为传递性只对严格序成立，非严格序不行。"
+      ],
+      "answer": 3,
+      "why": "`Monotone` 只给 `x k ≤ x (k+1)` 的相邻一步。从 `m` 到 `n` 中间有 `j` 步，要逐段用传递性，归纳把这件事说清。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono"
+      ]
+    },
+    {
+      "id": "III.1.lub-1",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "order"
+      ],
+      "prompt": "证明 `monotone_limit_upper` 时，为什么把 `x` 与常序列 `constSeq (x n)` 比较？",
+      "options": [
+        "常序列收敛到 `x n`，用 75 的序保持得到 `x n ≤ L`。",
+        "常序列收敛到 `L`，可以直接得到两个极限相同。",
+        "常序列没有极限，比较是为了制造矛盾。",
+        "因为 `x n` 已经是整个序列最大的一项。"
+      ],
+      "answer": 1,
+      "why": "固定 `n` 后，`constSeq (x n)` 收敛到 `x n`，而 `x` 收敛到 `L`。若终究 `x n ≤ x m`，75 的序保持就给出 `x n ≤ L`。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:58",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.lub",
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.lub-2",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "upper-bound"
+      ],
+      "prompt": "证明 `monotone_limit_lub` 的最小性那一半时，用哪条引理把 `L` 与上界 `M` 比较？",
+      "options": [
+        "`converges_const`，把 `M` 换成常序列的极限。",
+        "`converges_le_const`，把「终究 `x n ≤ M`」送到极限。",
+        "`monotone_le`，先把 `M` 写成序列的某一项。",
+        "`strict_mono_le`，先证明 `M` 严格大于每一项。"
+      ],
+      "answer": 2,
+      "why": "任取上界 `M`，就有 `∀ n, x n ≤ M`，所以「终究 `x n ≤ M`」的阈值取零。`converges_le_const` 把这条界送到极限，得到 `L ≤ M`。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:69",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.lub"
+      ]
+    },
+    {
+      "id": "III.1.lub-3",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 3,
+      "tags": [
+        "monotone",
+        "boundary"
+      ],
+      "prompt": "为什么单元82 不能顺便证明「有上界的单调序列一定收敛」？",
+      "options": [
+        "因为反方向是假命题，有界单调序列会发散。",
+        "因为 `Monotone` 的定义写错了，需要重写。",
+        "因为收敛序列不一定单调，所以不能反推。",
+        "因为反方向需要上确界原理，本章还没有备齐。"
+      ],
+      "answer": 4,
+      "why": "单元边界明说只证「已经收敛的单调序列，其极限是上确界」。从有界推到收敛要用上确界原理，下一章才备齐，不能提前使用。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:16",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.lub"
+      ]
+    },
+    {
+      "id": "III.1.lub-4",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 3,
+      "tags": [
+        "monotone",
+        "order"
+      ],
+      "prompt": "去掉「单调」这个前提后，收敛序列的极限还是每一项的上界吗？",
+      "options": [
+        "是，只要序列收敛，极限就压住所有项。",
+        "是，把 `eps` 取成零就能得到上界。",
+        "不是，因为收敛序列根本没有极限。",
+        "不是，收敛只约束尾部，前面的项可以高于极限。"
+      ],
+      "answer": 4,
+      "why": "收敛只保证从某个阈值起 `x n` 靠近 `L`，对前面的项没有限制。单调性才把「尾部靠近」扩成「每一项不超过极限」，所以 82.2 用它。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.lub"
+      ]
+    },
+    {
+      "id": "III.1.strictmono-1",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 1,
+      "tags": [
+        "strict",
+        "definition"
+      ],
+      "prompt": "`StrictMono x` 的定义是哪一条？",
+      "options": [
+        "`∀ n, ratLeRep (x n) (x (Nat.succ n))`",
+        "`∀ n, ratRel (x n) (x (Nat.succ n))`",
+        "`∀ n, ratLtRep (x n) (x (Nat.succ n))`",
+        "`∀ n, ratLtRep (x (Nat.succ n)) (x n)`"
+      ],
+      "answer": 3,
+      "why": "定义是 `∀ n, ratLtRep (x n) (x (Nat.succ n))`，每一项严格小于下一项。第一个选项是 `Monotone`，方向反过来则是递减。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.strict"
+      ]
+    },
+    {
+      "id": "III.1.strictmono-2",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 2,
+      "tags": [
+        "strict",
+        "antisymmetry"
+      ],
+      "prompt": "证明 `strict_mono_limit_gt` 时，哪条引理把两个方向的 `≤` 收成矛盾？",
+      "options": [
+        "`ratLeRep_antisymm`，把 `x (n+1) ≤ x n` 与反向界收成等价。",
+        "`close_trans`，把两段接近性合成一段。",
+        "`eventually_and`，把两条「终究」合并到同一阈值。",
+        "`Real.sound`，把代表元换成实数相等。"
+      ],
+      "answer": 1,
+      "why": "82.2 给 `x (n+1) ≤ L`，假设 `L ~ x n` 又给 `L ≤ x n`，于是 `x (n+1) ≤ x n`。它与 `x n ≤ x (n+1)` 经反对称性收成等价，撞上严格性。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:103",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.strict"
+      ]
+    },
+    {
+      "id": "III.1.strictmono-3",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 3,
+      "tags": [
+        "strict",
+        "maximum"
+      ],
+      "prompt": "为什么严格单调序列的极限不是它的最大值？",
+      "options": [
+        "因为严格单调序列一定没有上界。",
+        "因为极限只能等于序列的第一项。",
+        "因为最大值的定义只对有限集合有效。",
+        "因为极限严格大于每一项，没有一项能取到它。"
+      ],
+      "answer": 4,
+      "why": "`strict_mono_limit_gt` 证 `x n < L` 对每个 `n` 成立，所以 `L` 不在值域里。最大值要求某一项等于 `L`，严格单调时做不到。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:103",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.strict"
+      ]
+    },
+    {
+      "id": "III.1.strictmono-4",
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "level": 3,
+      "tags": [
+        "strict",
+        "supremum"
+      ],
+      "prompt": "单调序列收敛到 `L` 时，`L` 一定是某一项的值吗？",
+      "options": [
+        "一定，上确界必须由值域中的某一项取到。",
+        "一定，因为序列收敛就有最大项。",
+        "不一定，但 `L` 会严格小于每一项。",
+        "不一定，严格单调时 `L` 严格大于每一项。"
+      ],
+      "answer": 4,
+      "why": "非严格单调时常序列就取到 `L`，但严格单调时 82.6 给出 `x n < L` 对每个 `n` 成立。上确界不要求由某一项取到，所以 `L` 可以不在值域里。",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:103",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.mono.strict",
+        "kp.iii1.mono.lub"
+      ]
+    },
+    {
+      "id": "III.1.cauchy-1",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "definition"
+      ],
+      "prompt": "`Cauchy x` 的定义要求什么？",
+      "options": [
+        "存在阈值，从那里起所有项都相等。",
+        "序列有界，并且它的极限存在。",
+        "每个正 `eps` 有阈值，从那里起任意两项在 `eps` 内。",
+        "每个正 `eps` 有阈值，从那里起每项靠近一个固定 `L`。"
+      ],
+      "answer": 3,
+      "why": "定义是 `∀ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (x m) eps`，比较的是任意两项。固定点 `L` 的版本是 `Converges`，两者不同。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:5",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy"
+      ]
+    },
+    {
+      "id": "III.1.cauchy-2",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "close"
+      ],
+      "prompt": "`close_pair_of_close_half` 用哪条引理把两段 `eps/2` 合成 `eps`？",
+      "options": [
+        "`close_symm`，把两段的方向都翻过来。",
+        "`eventually_and`，把阈值取成最大。",
+        "`ratLtRep_half`，把 `eps` 折成两半。",
+        "`close_trans`，以 `L` 为中间点合成两段。"
+      ],
+      "answer": 4,
+      "why": "一条是 `close a L (eps/2)`，另一条经 `close_symm` 变成 `close L b (eps/2)`。`close_trans` 以 `L` 为中间点把两段合成 `close a b eps`。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:32",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy"
+      ]
+    },
+    {
+      "id": "III.1.cauchy-3",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "epsilon"
+      ],
+      "prompt": "证明 `converges_cauchy` 时，对给定的 `eps` 用哪个值调用收敛性？",
+      "options": [
+        "`eps` 本身，直接得到两项之间的界。",
+        "`eps / 2`，两条半界再合成整条界。",
+        "`1`，只要一个固定邻域就够。",
+        "`eps * 2`，给两条界留出余量。"
+      ],
+      "answer": 2,
+      "why": "收敛性用 `eps/2` 给出同一个阈值 `N`，`n` 与 `m` 都 `≥ N` 时各有半界。再交给 83.1 合成 `close (x n) (x m) eps`。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy"
+      ]
+    },
+    {
+      "id": "III.1.cauchy-4",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "boundary"
+      ],
+      "prompt": "为什么单元83 只证「收敛 ⇒ Cauchy」，不证反方向？",
+      "options": [
+        "因为反方向是错的，Cauchy 序列都发散。",
+        "因为 `Cauchy` 的定义只对收敛序列有意义。",
+        "因为反方向需要选择公理，本课不允许。",
+        "因为反方向在有理数上不成立，要等实数完备性。"
+      ],
+      "answer": 4,
+      "why": "截断的 √2 近似是有理 Cauchy 序列，但在 ℚ 内没有极限。反方向要等 ℝ 的完备性，单元明说不能在这里假设。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:10",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy"
+      ]
+    },
+    {
+      "id": "III.1.real-1",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 1,
+      "tags": [
+        "real",
+        "cauchy"
+      ],
+      "prompt": "`realRel x y` 由哪三个分量组成？",
+      "options": [
+        "两条序列都单调，并且 `x ≤ y`。",
+        "两条序列都收敛，并且极限相等。",
+        "两条序列都有界，并且逐点相等。",
+        "`Cauchy x`、`Cauchy y` 与两条序列逐点接近。"
+      ],
+      "answer": 4,
+      "why": "定义是 `Cauchy x ∧ Cauchy y ∧ ∀ eps > 0, Eventually (close (x n) (y n) eps)`。第三个分量是逐点接近，不是逐点相等，也不要求两条序列都有极限。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:56",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy.real"
+      ]
+    },
+    {
+      "id": "III.1.real-2",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 2,
+      "tags": [
+        "real",
+        "cauchy"
+      ],
+      "prompt": "证明 `converges_realRel_const` 时，常序列的 Cauchy 性由哪条引理给？",
+      "options": [
+        "`converges_const`，常序列收敛到自己的值。",
+        "`converges_cauchy`，对常序列直接使用。",
+        "`cauchy_const`，常序列总是 Cauchy 序列。",
+        "`Real.sound`，把常序列换成实数。"
+      ],
+      "answer": 3,
+      "why": "`realRel x (constSeq L)` 的第二个分量是 `Cauchy (constSeq L)`，由 68.1 的 `cauchy_const` 给出。第一个分量由 83.2 给出，第三个分量就是收敛性本身。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy.real"
+      ]
+    },
+    {
+      "id": "III.1.real-3",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 2,
+      "tags": [
+        "real",
+        "sound"
+      ],
+      "prompt": "`converges_real_eq_const` 最后由 `Real.sound` 得到什么？",
+      "options": [
+        "`ratRel L L`，代表元的自反性。",
+        "`Cauchy x`，序列的 Cauchy 性。",
+        "`Real.mk x = Real.mk (constSeq L)`。",
+        "`Converges x L`，收敛性的重新表述。"
+      ],
+      "answer": 3,
+      "why": "83.3 已经给出 `realRel x (constSeq L)`，三个分量都齐了。`Real.sound` 把这条关系收成两个 `Real.mk` 的相等。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy.real"
+      ]
+    },
+    {
+      "id": "III.1.real-4",
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "level": 3,
+      "tags": [
+        "real",
+        "limit"
+      ],
+      "prompt": "`Real.mk x = Real.mk (constSeq L)` 说明收敛序列的实数是什么？",
+      "options": [
+        "它就是极限 `L` 对应的那个实数。",
+        "它等于零，与极限 `L` 无关。",
+        "它只说明 `x` 是 Cauchy 序列，没有别的信息。",
+        "它只对常序列成立，一般序列不适用。"
+      ],
+      "answer": 1,
+      "why": "`constSeq L` 代表的实数就是 `L`，所以 83.4 的等式把 `x` 对应的实数与 `L` 对齐。收敛序列因此可以送进 `Real`，并且保留它的极限。",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.cauchy.real",
+        "kp.iii1.cauchy"
       ]
     }
   ]

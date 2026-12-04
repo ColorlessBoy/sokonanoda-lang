@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 24,
+  "version": 25,
   "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4181,6 +4181,105 @@
       "sources": [
         "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:1",
         "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "goal": "学完这一单元，你能够处理：展开 `shiftSeq` 的第 `n` 项；证明 `Eventually` 沿平移的两个方向；用它们得到 `converges_shift`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.shift",
+          "title": "平移不改变收敛性与极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛只要求从某个阈值起接近，所以把下标整体往后移不改变极限。正向沿用原阈值，反向把阈值加上平移量。",
+      "cards": [
+        "iii1-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit80-shift.sokonanoda:1",
+        "courses/analysis/units/III.1/unit80-shift.sokonanoda:75"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "goal": "学完这一单元，你能够处理：写出 `TailEq` 的定义；用 `close_wd_left` 把接近性换到另一条序列；证明尾部等价的对称与传递。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.tail.eq",
+          "title": "尾部等价：改动有限项不改极限",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两条序列从某项起逐项等价时，极限相同。证明只需把极限给出的接近性与这条尾部等价并到同一个阈值。",
+      "cards": [
+        "iii1-tail-eq"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:1",
+        "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:29"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "goal": "学完这一单元，你能够处理：由逐步单调得到任意间隔不降；证明收敛单调序列的极限是上确界；由严格单调推出极限严格大于每一项。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.mono",
+          "title": "单调序列：任意间隔不降",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.mono.lub",
+          "title": "收敛单调序列的极限是上确界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.mono.strict",
+          "title": "严格单调的极限严格大于每一项",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "单调性把相邻两项的序传到任意两项，收敛再把尾部拉向极限。两者合起来，极限既在每一项之上，又在每个上界之下。",
+      "cards": [
+        "iii1-mono-lub"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:1",
+        "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:69"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "goal": "学完这一单元，你能够处理：用 `eps/2` 证明收敛序列是 Cauchy 序列；把收敛序列与常序列放进同一个实数；说明反方向为什么不在有理数层成立。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.cauchy",
+          "title": "收敛序列是 Cauchy 序列",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.cauchy.real",
+          "title": "收敛序列与常序列代表同一个实数",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "收敛把每一项拴在同一个 `L` 上，于是尾巴上任意两项都彼此接近。Cauchy 条件正是这条性质，收窄到代表元层就是 `realRel` 的前两个分量。",
+      "cards": [
+        "iii1-cauchy-real"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:1",
+        "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
       ]
     }
   ]
