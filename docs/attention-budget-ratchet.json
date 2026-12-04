@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "round": 10,
-  "head": "d16842361a1624f513125111ec5667a609408623",
-  "at": "2026-12-01T08:24:40+00:00",
+  "round": 11,
+  "head": "3a5a6e1310a0e6691d8d84cc8c14f5ed2cca808f",
+  "at": "2026-12-04T09:32:07+00:00",
   "caps": {
-    "ratio_max": 9.0,
-    "ratio_warn": 7.0,
+    "ratio_max": 8.0,
+    "ratio_warn": 6.0,
     "share_max": 0.4,
     "share_warn": 0.37
   },
@@ -240,6 +240,27 @@
       },
       "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed",
       "user_case": "courses/analysis/units/IV.1/unit178-good.sokonanoda"
+    },
+    {
+      "round": 11,
+      "head": "3a5a6e1310a0e6691d8d84cc8c14f5ed2cca808f",
+      "at": "2026-12-04T09:32:07+00:00",
+      "caps": {
+        "ratio_max": 8.0,
+        "ratio_warn": 6.0,
+        "share_max": 0.4,
+        "share_warn": 0.37
+      },
+      "reading": {
+        "ratio": 0.8208384406555113,
+        "share": 0.25355450236966826,
+        "commits": 1688,
+        "bookkeeping_commits": 428,
+        "product_lines": 353251,
+        "gen_lines": 289962
+      },
+      "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed",
+      "user_case": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda"
     }
   ]
 }
