@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 26,
+  "version": 27,
   "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4466,6 +4466,137 @@
         "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:26",
         "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:55",
         "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:83"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "goal": "学完这一单元，你能够处理：展开 `Subseq g`；证明轨道不回头与保序；把子序列的收敛性接回原序列。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.subseq",
+          "title": "子序列轨道的定义与基本例",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii3.subseq.order",
+          "title": "轨道不回头、保序与复合",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii3.subseq.limit",
+          "title": "子序列继承极限与全子序列判据",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "子序列是沿严格递增的下标取项，所以它看到的项更少，但下标越走越远。收敛的阈值仍然管得住这些下标。反方向不成立，一条子序列收敛不能说明整条序列收敛。",
+      "cards": [
+        "iii3-subseq",
+        "iii3-subseq-order",
+        "iii3-subseq-limit"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27",
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:41",
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "goal": "学完这一单元，你能够处理：展开 `LimitPoint x L`；由极限点得到频繁靠近；证明收敛序列的极限点唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limitpoint",
+          "title": "极限点的定义与基本例",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii3.limitpoint.freq",
+          "title": "极限点意味着频繁靠近",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii3.limitpoint.unique",
+          "title": "收敛序列的极限点唯一",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限点记录序列反复靠近哪里，不要求整条序列最后停在那里。定义直接给出轨道，所以不需要选择公理。收敛序列只有一个极限点，两个不等价的极限点会排除整条序列的收敛。",
+      "cards": [
+        "iii3-limitpoint",
+        "iii3-limitpoint-freq",
+        "iii3-limitpoint-unique"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:31",
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:60",
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:72"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "goal": "学完这一单元，你能够处理：展开 `Limsup x L`；用最小性证明比较律；由收敛性得到上极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limsup",
+          "title": "上极限是极限点集合的上确界",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上极限把极限点集合从上面压住，再取最小的那个界。它写成谓词而不是函数，所以只证明关系，不声称每条序列都有上极限。收敛序列的极限点只有一个，上极限于是回到极限本身。",
+      "cards": [
+        "iii3-limsup"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit93-limsup.sokonanoda:24",
+        "courses/analysis/units/III.3/unit93-limsup.sokonanoda:39"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "goal": "学完这一单元，你能够处理：展开 `Liminf x L`；用最大性证明比较律；比较下极限与上极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.liminf",
+          "title": "下极限及其与上极限的对偶",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "下极限是上极限的对偶，方向逐条相反。它托住每个极限点，并且是这类下界里最大的。只要集合里有一个极限点，下极限就不超过上极限。",
+      "cards": [
+        "iii3-liminf"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit94-liminf.sokonanoda:22",
+        "courses/analysis/units/III.3/unit94-liminf.sokonanoda:107"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "goal": "学完这一单元，你能够处理：把子序列的极限点并回原序列；证明上极限沿子序列只降；证明下极限沿子序列只升。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.subseq.limits",
+          "title": "子序列的极限点与上下极限单调",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "子序列的极限点也是原序列的极限点，因为两条轨道可以复合。极限点集合变小后，上确界只会下降，下确界只会上升。反方向不成立，原序列多出的极限点不必出现在固定子序列里。",
+      "cards": [
+        "iii3-subseq-limits"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:34",
+        "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:51"
       ]
     }
   ]

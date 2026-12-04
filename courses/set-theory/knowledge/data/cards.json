@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 22,
+  "version": 23,
   "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -6503,6 +6503,320 @@
       "prereq": [
         "iii2-ext-sup",
         "iii2-ext-inf"
+      ]
+    },
+    {
+      "id": "iii3-subseq",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "子序列轨道",
+      "oneLiner": "`Subseq g` 说下标映射每一步至少加一，也就是 `succ (g n) ≤ g (n + 1)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Subseq (g : Nat → Nat) : Prop :=\n  ∀ (n : Nat), LeNat (Nat.succ (g n)) (g (Nat.succ n))\n\ntheorem subseq_id : Subseq (fun (n : Nat) => n)\n\ntheorem shiftIndex_subseq (k : Nat) : Subseq (fun (n : Nat) => Nat.add n k)\n\ntheorem succ_add (n k : Nat) : (n + 1) + k = succ (n + k)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "严格递增不是逐项加一，而是每一步都比上一步大。`Subseq` 只要求后继小于等于下一步的值，所以可以跳着走。恒等映射与平移都是最简单的例子。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "要证 `Subseq g`，对每个 `n` 给出 `succ (g n) ≤ g (n+1)` 的证明。",
+            "证平移时先用 `succ_add n k` 把 `succ (n + k)` 写成 `(n + 1) + k`，再用自反性。"
+          ]
+        }
+      ],
+      "tags": [
+        "subseq",
+        "track",
+        "shift"
+      ],
+      "kps": [
+        "kp.iii3.subseq"
+      ],
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27 / :31 / :98",
+      "prereq": []
+    },
+    {
+      "id": "iii3-subseq-order",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "轨道不回头与保序",
+      "oneLiner": "轨道不回头给出 `n ≤ g n`，保序再把 `a ≤ b` 抬成 `g a ≤ g b`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem subseq_ge (g : Nat → Nat) (h : Subseq g) :\n  ∀ (n : Nat), LeNat n (g n)\n\ntheorem subseq_le (g : Nat → Nat) (h : Subseq g) :\n  ∀ (a b : Nat), LeNat a b → LeNat (g a) (g b)\n\ntheorem subseq_comp (g h : Nat → Nat) (hg : Subseq g) (hh : Subseq h) :\n  Subseq (fun (n : Nat) => g (h n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`subseq_ge` 用归纳说明轨道总在原下标之后。`subseq_le` 再把这条比较沿 `a ≤ b` 推广到两个轨道值。两条合起来，轨道跳得再快也不会回头。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "证 `subseq_ge` 要同时对零情形与后继步归纳，后继步用 `leNat_succ_succ` 抬一格。",
+            "证 `subseq_comp` 时先用 `hg (h n)`，再用 `subseq_le g hg` 把 `hh n` 抬到 `g` 上。"
+          ]
+        }
+      ],
+      "tags": [
+        "subseq",
+        "monotone",
+        "composition"
+      ],
+      "kps": [
+        "kp.iii3.subseq.order"
+      ],
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:38 / :41 / :52 / :63",
+      "prereq": [
+        "iii3-subseq"
+      ]
+    },
+    {
+      "id": "iii3-subseq-limit",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "子序列继承极限",
+      "oneLiner": "原序列收敛到 `L` 时，沿任意轨道取出的子序列也收敛到 `L`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem subseq_converges (x : Seq) (L : ratRep) (hx : Converges x L)\n    (g : Nat → Nat) (hg : Subseq g) :\n    Converges (fun (n : Nat) => x (g n)) L\n\ntheorem converges_iff_all_subseq (x : Seq) (L : ratRep) :\n    Converges x L ↔\n      ∀ (g : Nat → Nat), Subseq g → Converges (fun (n : Nat) => x (g n)) L"
+      },
+      "sections": [
+        {
+          "heading": "为什么阈值不用改",
+          "kind": "paragraph",
+          "text": "子序列的下标是 `g n`，而 `n ≤ g n`。原序列的阈值 `N` 在 `n ≥ N` 时自动管住 `g n ≥ N`。所以同一个 `N` 就够，不必放大。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "一条子序列收敛不能反推整条序列收敛。反方向必须假设所有子序列都收敛，恒等轨道负责把原序列取回来。"
+        }
+      ],
+      "tags": [
+        "subseq",
+        "converges",
+        "threshold"
+      ],
+      "kps": [
+        "kp.iii3.subseq.limit"
+      ],
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:16 / :71 / :74 / :86",
+      "prereq": [
+        "iii3-subseq-order"
+      ]
+    },
+    {
+      "id": "iii3-limitpoint",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "极限点",
+      "oneLiner": "`LimitPoint x L` 说存在一条严格递增的轨道，使沿它的子序列收敛到 `L`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def LimitPoint (x : Seq) (L : ratRep) : Prop :=\n  ∃ (g : Nat → Nat), Subseq g ∧ Converges (fun (n : Nat) => x (g n)) L\n\ntheorem converges_limitPoint (x : Seq) (L : ratRep) (h : Converges x L) :\n  LimitPoint x L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "极限点只要求某一条子序列停在 `L`，不要求整条序列停在 `L`。在 0 与 1 之间来回跳的序列有两个极限点，却不收敛。"
+        },
+        {
+          "heading": "为什么这样定义",
+          "kind": "paragraph",
+          "text": "从「反复靠近」造轨道要在每一步挑新下标。例如在 0 与 1 之间跳的序列，要造轨道就得每一步重新挑下标。本课程没有选择公理，所以定义直接给出存在轨道，反方向不写成定理。"
+        }
+      ],
+      "tags": [
+        "limit-point",
+        "subseq",
+        "choice"
+      ],
+      "kps": [
+        "kp.iii3.limitpoint"
+      ],
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:3 / :20 / :31 / :41",
+      "prereq": [
+        "iii3-subseq-limit"
+      ]
+    },
+    {
+      "id": "iii3-limitpoint-freq",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "极限点与频繁靠近",
+      "oneLiner": "极限点意味着每个阈值之后都能找到项靠近 `L`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem limitPoint_frequently (x : Seq) (L : ratRep) (h : LimitPoint x L) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∀ (N : Nat), ∃ (n : Nat), LeNat N n ∧ close (x n) L eps"
+      },
+      "sections": [
+        {
+          "heading": "结论怎么读",
+          "kind": "paragraph",
+          "text": "`∀ eps > 0, ∀ N, ∃ n, N ≤ n ∧ close (x n) L eps` 里 `N` 是下标下界，`n` 是被找到的项。两项条件缺一不可。"
+        },
+        {
+          "heading": "证明用哪个最大值",
+          "kind": "list",
+          "items": [
+            "子序列收敛给出阈值 `M`，题目还给 `N`，取 `K := max M N` 就能同时满足两条。",
+            "轨道不回头再保证 `K ≤ g K`，所以原下标 `g K` 也过了 `N`。"
+          ]
+        }
+      ],
+      "tags": [
+        "limit-point",
+        "frequently",
+        "threshold"
+      ],
+      "kps": [
+        "kp.iii3.limitpoint.freq"
+      ],
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:57 / :60",
+      "prereq": [
+        "iii3-limitpoint"
+      ]
+    },
+    {
+      "id": "iii3-limitpoint-unique",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "收敛序列的极限点唯一",
+      "oneLiner": "收敛序列的极限点与它的极限在 `ratRel` 下相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem limitPoint_unique_of_converges (x : Seq) (L M : ratRep)\n    (hL : Converges x L) (hM : LimitPoint x M) : ratRel L M\n\ntheorem not_converges_of_two_limitPoints (x : Seq) (L M : ratRep)\n    (hL : LimitPoint x L) (hM : LimitPoint x M) (hne : ¬ ratRel L M) :\n    (∃ (K : ratRep), Converges x K) → False\n\ntheorem const_limitPoint_unique (q L : ratRep) (h : LimitPoint (constSeq q) L) :\n    ratRel q L"
+      },
+      "sections": [
+        {
+          "heading": "为什么唯一",
+          "kind": "paragraph",
+          "text": "子序列同时收敛到原极限 `L` 与极限点 `M`，`converges_unique` 把两个极限收成 `ratRel L M`。"
+        },
+        {
+          "heading": "两个极限点",
+          "kind": "paragraph",
+          "text": "若 `L` 与 `M` 不等价，整条序列无论收敛到哪个 `K`，都会把 `K` 与两者比较。两次比较经传递得到 `L ~ M`，与假设冲突。"
+        }
+      ],
+      "tags": [
+        "limit-point",
+        "unique",
+        "converges"
+      ],
+      "kps": [
+        "kp.iii3.limitpoint.unique"
+      ],
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:69 / :72 / :83 / :95",
+      "prereq": [
+        "iii3-limitpoint-freq"
+      ]
+    },
+    {
+      "id": "iii3-limsup",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "上极限",
+      "oneLiner": "`Limsup x L` 说 `L` 是极限点集合的上确界，也就是最小的上界。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Limsup (x : Seq) (L : ratRep) : Prop :=\n  IsSup ratRep ratLeRep (LimitPoint x) L\n\ntheorem limsup_upper (x : Seq) (L : ratRep) (h : Limsup x L) :\n  ∀ (M : ratRep), LimitPoint x M → ratLeRep M L\n\ntheorem limsup_least (x : Seq) (L : ratRep) (h : Limsup x L) :\n  ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep M B) → ratLeRep L B\n\ndef IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "上极限压住每个极限点 `M`，得到 `M ≤ L`。它还是这类界里最小的，所以每个上界 `B` 都满足 `L ≤ B`。"
+        },
+        {
+          "heading": "为什么是谓词",
+          "kind": "paragraph",
+          "text": "写成函数要先证明每条序列的极限点集合都有最小上界。课程没有一般集合的最小上界，例如 `Limsup x` 只是谓词。于是只写关系并证明它给出的性质。"
+        }
+      ],
+      "tags": [
+        "limsup",
+        "sup",
+        "least"
+      ],
+      "kps": [
+        "kp.iii3.limsup"
+      ],
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:7 / :24 / :31 / :39",
+      "prereq": [
+        "iii3-limitpoint"
+      ]
+    },
+    {
+      "id": "iii3-liminf",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "下极限",
+      "oneLiner": "`Liminf x L` 说 `L` 是极限点集合的下确界，也就是最大的下界。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Liminf (x : Seq) (L : ratRep) : Prop :=\n  IsInf ratRep ratLeRep (LimitPoint x) L\n\ntheorem liminf_lower (x : Seq) (L : ratRep) (h : Liminf x L) :\n  ∀ (M : ratRep), LimitPoint x M → ratLeRep L M\n\ntheorem liminf_le_limsup (x : Seq) (L M P : ratRep)\n    (hL : Liminf x L) (hM : Limsup x M) (hP : LimitPoint x P) :\n    ratLeRep L M\n\ndef IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "下极限托住每个极限点 `M`，得到 `L ≤ M`。它还是这类下界里最大的，所以每个下界 `B` 都满足 `B ≤ L`。"
+        },
+        {
+          "heading": "与上极限比较",
+          "kind": "paragraph",
+          "text": "只要极限点集合里有一个 `P`，就有 `L ≤ P ≤ M`，传递得 `L ≤ M`。空集时这两个确界谓词都不可满足，非空前提因此不能省。"
+        }
+      ],
+      "tags": [
+        "liminf",
+        "inf",
+        "greatest"
+      ],
+      "kps": [
+        "kp.iii3.liminf"
+      ],
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:11 / :22 / :29 / :107",
+      "prereq": [
+        "iii3-limsup"
+      ]
+    },
+    {
+      "id": "iii3-subseq-limits",
+      "kicker": "卷 III · III.3 子序列与上下极限",
+      "title": "子序列与上下极限",
+      "oneLiner": "子序列的极限点集合是原集合的子集，所以上极限只降，下极限只升。",
+      "definition": {
+        "lang": "lean",
+        "code": "def subseqSeq (g : Nat → Nat) (x : Seq) : Seq :=\n  fun (n : Nat) => x (g n)\n\ntheorem subseq_limitPoint (x : Seq) (g : Nat → Nat) (hg : Subseq g) (L : ratRep)\n    (h : LimitPoint (subseqSeq g x) L) : LimitPoint x L\n\ntheorem limsup_subseq_le (x : Seq) (g : Nat → Nat) (hg : Subseq g) (L M : ratRep)\n    (hL : Limsup x L) (hM : Limsup (subseqSeq g x) M) : ratLeRep M L\n\ntheorem liminf_le_subseq (x : Seq) (g : Nat → Nat) (hg : Subseq g) (L M : ratRep)\n    (hL : Liminf x L) (hM : Liminf (subseqSeq g x) M) : ratLeRep L M"
+      },
+      "sections": [
+        {
+          "heading": "为什么是子集",
+          "kind": "paragraph",
+          "text": "子序列的极限点由轨道 `h'` 见证。把两条轨道复合，`x ∘ (g ∘ h')` 就是原序列的子序列，`subseq_comp` 保证复合仍严格递增。"
+        },
+        {
+          "heading": "不等式方向",
+          "kind": "paragraph",
+          "text": "集合变小，上确界只会下降，所以子序列上极限不超过原上极限。例如 `limsup_subseq_le` 给出 `M ≤ L`，而 `liminf_le_subseq` 给出 `L ≤ M`。反方向没有普遍结论。"
+        }
+      ],
+      "tags": [
+        "subseq",
+        "limsup",
+        "liminf"
+      ],
+      "kps": [
+        "kp.iii3.subseq.limits"
+      ],
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:13 / :24 / :34 / :51",
+      "prereq": [
+        "iii3-limsup",
+        "iii3-liminf"
       ]
     }
   ]

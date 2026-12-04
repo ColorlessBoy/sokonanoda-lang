@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 42,
+  "version": 43,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -26,7 +26,8 @@
     "II.6": "实数的商与完备性（单元55–68）",
     "II.7": "数系综合与读证明（单元69–72）",
     "III.1": "序列与极限（单元73–83）",
-    "III.2": "扩展实数、上下确界与单调收敛（单元84–90）"
+    "III.2": "扩展实数、上下确界与单调收敛（单元84–90）",
+    "III.3": "子序列、极限点与上下极限（单元91–99）"
   },
   "questions": [
     {
@@ -27175,6 +27176,958 @@
       "prereq": [],
       "kps": [
         "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.3.subseq-1",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 1,
+      "tags": [
+        "subseq",
+        "track"
+      ],
+      "prompt": "`Subseq g` 按定义展开后是哪条不等式？",
+      "options": [
+        "`∀ n, LeNat (Nat.succ (g n)) (g (Nat.succ n))`。",
+        "`∀ n, LeNat (g n) (g (Nat.succ n))`。",
+        "`∀ n, LeNat (Nat.succ (g n)) (Nat.succ (g (Nat.succ n)))`。",
+        "`∀ n, LeNat (Nat.succ n) (g n)`。"
+      ],
+      "answer": 1,
+      "why": "`Subseq` 要求每一步至少再走一格，所以左边是 `g n` 的后继，右边是下一步的 `g (n+1)`。第二个选项只要求不下滑，丢掉了严格性。第四个选项把下标 `n` 与轨道值 `g n` 混在了一起。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-2",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "track"
+      ],
+      "prompt": "下面哪个映射不满足 `Subseq`？",
+      "options": [
+        "`fun n => n`。",
+        "`fun _ => 0`。",
+        "`fun n => Nat.succ n`。",
+        "`fun n => Nat.add n 3`。"
+      ],
+      "answer": 2,
+      "why": "`Subseq` 要求 `succ (g n) ≤ g (n+1)`，常值 `0` 在 `n = 0` 时要求 `1 ≤ 0`。恒等映射、后继映射与平移映射都严格递增，三条都满足这条不等式。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-3",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "identity"
+      ],
+      "prompt": "证明 `subseq_id` 时，把 `LeNat.le_refl` 变成目标 `succ n ≤ succ n` 用的是哪条？",
+      "options": [
+        "`leNat_succ_succ` 把 `n ≤ n` 抬成 `succ n ≤ succ n`。",
+        "`leNat_zero_le`，它说明零小于等于任何自然数，不处理后继步。",
+        "`leNat_trans`，它把两条不等式接成一条链，需要两个前提才成立。",
+        "`Eq.refl`，它只给出相等，不给出目标里的那条 `≤`。"
+      ],
+      "answer": 1,
+      "why": "目标的两边都在 `succ` 下面，所以先用自反性得 `n ≤ n`。`leNat_succ_succ` 正好把这条不等式两边同时加一。`Eq.refl` 只给相等，不给 `≤` 的证明。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-4",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 3,
+      "tags": [
+        "subseq",
+        "shift"
+      ],
+      "prompt": "要把 `succ (n + k)` 改写成 `(n + 1) + k`，该用哪条等式？",
+      "options": [
+        "`Nat.add_comm n k`，它交换两个加数的位置。",
+        "`Nat.add_assoc n 1 k`，它重新排列加法的括号。",
+        "对 `n` 归纳，把 `succ` 一层一层剥掉。",
+        "`succ_add n k`，它把后继提到加法外面。"
+      ],
+      "answer": 4,
+      "why": "`succ_add n k` 说 `(n + 1) + k = succ (n + k)`，目标需要它的反方向，所以再用 `Eq.symm` 翻过来。`Nat.add_comm` 与 `Nat.add_assoc` 都不改变 `succ` 的位置。归纳也不能把 `succ` 移到正确的一侧。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-order-1",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 1,
+      "tags": [
+        "subseq",
+        "monotone"
+      ],
+      "prompt": "`subseq_ge` 的结论是下面哪一条？",
+      "options": [
+        "`∀ n, LeNat n (g n)`。",
+        "`∀ n, LeNat (g n) n`。",
+        "`∀ n, LeNat (Nat.succ n) (g n)`。",
+        "`∀ a b, LeNat a b → LeNat (g a) (g b)`。"
+      ],
+      "answer": 1,
+      "why": "`subseq_ge` 说不回头的轨道总在原下标之后，结论是 `n ≤ g n`。第二个选项把方向写反了。第四个选项是 `subseq_le` 的保序结论。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.order"
+      ]
+    },
+    {
+      "id": "III.3.subseq-order-2",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "induction"
+      ],
+      "prompt": "证明 `subseq_ge` 的后继步时，归纳假设要先用哪条引理抬一格？",
+      "options": [
+        "`leNat_zero_le`，它负责零情形，不处理后继步。",
+        "`leNat_succ_succ`，它把 `n ≤ g n` 抬成 `n+1 ≤ g n+1`。",
+        "`LeNat.le_refl`，它给出 `n ≤ n`，不抬 `g` 的位置。",
+        "`leNat_trans`，它把两条不等式串成一条链，需要两个前提。"
+      ],
+      "answer": 2,
+      "why": "归纳假设是 `n ≤ g n`，目标需要 `n+1 ≤ g n+1`。`leNat_succ_succ` 正是两边同时加一这一步。抬完后再把 `g n+1 ≤ g (n+1)` 用传递接上。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:38",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.order"
+      ]
+    },
+    {
+      "id": "III.3.subseq-order-3",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "induction"
+      ],
+      "prompt": "证明 `subseq_le` 时，归纳应该做在哪条前提上？",
+      "options": [
+        "对轨道 `g` 的构造做归纳。",
+        "对目标里的 `g a` 做归纳。",
+        "对 `a ≤ b` 的证明做归纳。",
+        "对 `a + b` 的大小做归纳。"
+      ],
+      "answer": 3,
+      "why": "`subseq_le` 的前提是 `a ≤ b`，所以归纳落在它的证明树上。自反支用 `LeNat.le_refl`，后继支把假设与轨道的一步用传递合并。对 `g` 或 `a + b` 归纳都落不到这条前提。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.order"
+      ]
+    },
+    {
+      "id": "III.3.subseq-order-4",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 3,
+      "tags": [
+        "subseq",
+        "composition"
+      ],
+      "prompt": "要把 `succ (h n) ≤ h (n+1)` 抬成 `g` 上的不等式，用哪条定理？",
+      "options": [
+        "`subseq_ge g hg`，它给出 `n ≤ g n`。",
+        "`hg` 本身，它是 `Subseq g` 的证明。",
+        "`hh` 本身，它是 `Subseq h` 的证明。",
+        "`subseq_le g hg`，它把 `h` 上的序抬到 `g` 上。"
+      ],
+      "answer": 4,
+      "why": "`subseq_le g hg` 的结论是 `h a ≤ h b → g (h a) ≤ g (h b)`。把 `a` 与 `b` 取成 `succ (h n)` 与 `h (n+1)` 就得到所需的抬升。`hg` 与 `hh` 只说明两条轨道各自严格递增。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:63",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.order",
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limit-1",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 1,
+      "tags": [
+        "subseq",
+        "converges"
+      ],
+      "prompt": "`subseq_converges` 的结论是下面哪一条？",
+      "options": [
+        "`Subseq g` 本身，它是这条定理的前提之一。",
+        "`Converges (fun n => x (g n)) L`。",
+        "`Converges x L`，它是定理的前提，不是结论。",
+        "`LimitPoint x L`，它比收敛性更强，不是这条定理的结论。"
+      ],
+      "answer": 2,
+      "why": "`subseq_converges` 把原序列的收敛性传给子序列 `x ∘ g`。它的前提是 `Converges x L` 与 `Subseq g`。结论不能写成 `Converges x L`，那正是前提。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:74",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limit"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limit-2",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "converges"
+      ],
+      "prompt": "已知收敛性在 `eps` 上给出阈值 `N`，子序列继承极限时取哪个阈值？",
+      "options": [
+        "仍取 `N`，因为 `n ≤ g n` 保证 `g n` 也过了 `N`。",
+        "取 `N + 1`，给子序列多留一项。",
+        "取 `max N (g N)`，因为轨道可能跳得很快。",
+        "取两倍 `N`，把跳过的项补回来。"
+      ],
+      "answer": 1,
+      "why": "收敛性只要求下标超过 `N`。子序列的项是 `x (g n)`，而 `n ≤ g n`，所以 `n ≥ N` 时 `g n ≥ N`。原阈值直接够用，不必放大。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:71",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limit"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limit-3",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "converges"
+      ],
+      "prompt": "要证「所有子序列都收敛到 `L` ⇒ 原序列收敛到 `L`」，应把假设用在哪条轨道上？",
+      "options": [
+        "平移轨道 `fun n => n + 1`。",
+        "常值轨道 `fun _ => 0`。",
+        "恒等轨道 `fun n => n`，并用 `subseq_id` 证明它是子序列。",
+        "两条轨道的复合 `fun n => g (h n)`。"
+      ],
+      "answer": 3,
+      "why": "恒等轨道的子序列就是原序列，所以把它代进「所有子序列」的假设就得到目标。`subseq_id` 负责补上 `Subseq` 前提。平移与复合轨道只给出别的子序列，不能还原整条序列。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limit",
+        "kp.iii3.subseq"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limit-4",
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "level": 3,
+      "tags": [
+        "subseq",
+        "boundary"
+      ],
+      "prompt": "为什么一条子序列收敛到 `L` 推不出原序列也收敛到 `L`？",
+      "options": [
+        "因为子序列的极限一定不等于原序列的极限。",
+        "因为 `Subseq` 的定义只要求下标不下降。",
+        "因为收敛性在子序列上会丢掉 `eps` 的正性。",
+        "因为子序列只看下标的一个子集，其余项可以偏离。"
+      ],
+      "answer": 4,
+      "why": "子序列丢掉了不在轨道上的项，这些项不参与收敛性。原序列完全可以在别处来回跳，只要选中的一条轨道收敛。要得到原序列收敛，必须假设所有子序列都收敛。",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:16",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limit"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-1",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 1,
+      "tags": [
+        "limit-point",
+        "subseq"
+      ],
+      "prompt": "`LimitPoint x L` 按定义展开成什么？",
+      "options": [
+        "`∃ g, Subseq g ∧ Converges (fun n => x (g n)) L`。",
+        "`∀ g, Subseq g → Converges (fun n => x (g n)) L`。",
+        "`Converges x L`。",
+        "`∃ g, Converges (fun n => x (g n)) L`。"
+      ],
+      "answer": 1,
+      "why": "极限点要求存在一条严格递增的轨道，使沿它的子序列收敛到 `L`。第二个选项是全称，比定义强得多。第四个选项漏掉了 `Subseq g`。第三个选项说的是整条序列收敛，也比极限点强。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:31",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-2",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "choice"
+      ],
+      "prompt": "为什么 `LimitPoint` 用「存在轨道」定义，而不直接写「任意阈值后反复靠近」？",
+      "options": [
+        "因为「反复靠近」在有理数层没有定义。",
+        "因为从「反复靠近」造轨道要逐步选新下标，需要可数选择。",
+        "因为存在轨道比反复靠近更容易判卷。",
+        "因为轨道必须由多项式函数给出。"
+      ],
+      "answer": 2,
+      "why": "「反复靠近」只说每个阈值后还有项，不直接给出下标序列。`LimitPoint` 的定义直接给出存在轨道，避开这一步选择。要把它变成一条轨道，得在每一步挑一个满足条件的下标；本课程没有选择公理，所以这个方向不写成定理。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:20",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-3",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "converges"
+      ],
+      "prompt": "要证收敛序列的极限是极限点，轨道取哪一条？",
+      "options": [
+        "取平移轨道 `fun n => n + 1`。",
+        "取常值轨道 `fun _ => 0`。",
+        "取恒等轨道 `fun n => n`。",
+        "取一条未给出的严格递增轨道。"
+      ],
+      "answer": 3,
+      "why": "恒等轨道的子序列还是原序列，所以原序列的收敛性直接就是所需见证。`subseq_id` 再补上 `Subseq` 前提。平移轨道会丢掉第一项，常值轨道不是严格递增。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:41",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-4",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 3,
+      "tags": [
+        "limit-point",
+        "converges",
+        "boundary"
+      ],
+      "prompt": "`LimitPoint x L` 与 `Converges x L` 的关系是下面哪一条？",
+      "options": [
+        "两者等价，极限点一定使整条序列收敛。",
+        "收敛序列可以没有极限点。",
+        "极限点一定唯一，所以两者相同。",
+        "收敛的极限是极限点，但极限点不必是整条序列的极限。"
+      ],
+      "answer": 4,
+      "why": "收敛性沿恒等轨道给出极限点，所以第一个方向成立。反过来不成立：在 0 与 1 之间来回跳的序列有两个极限点，却不收敛。极限点只记录「反复靠近哪里」。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-freq-1",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 1,
+      "tags": [
+        "limit-point",
+        "frequently"
+      ],
+      "prompt": "`limitPoint_frequently` 的结论是下面哪一条？",
+      "options": [
+        "`Converges x L`，它要求整条序列收敛，比频繁靠近更强。",
+        "`∀ eps > 0, ∀ N, ∃ n, N ≤ n ∧ close (x n) L eps`。",
+        "`∃ n, close (x n) L eps`，它没有要求 `n` 在 `N` 之后。",
+        "`∀ n, close (x n) L eps`，它要求每一项都靠近 `L`。"
+      ],
+      "answer": 2,
+      "why": "结论说任意正 `eps` 与任意下标 `N` 之后，都能找到一个下标 `n` 使 `x n` 靠近 `L`。第三个选项丢掉了 `N` 之后这个条件。第四个选项要求每一项都靠近，比极限点强得多。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.freq"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-freq-2",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "frequently"
+      ],
+      "prompt": "给定 `eps` 与 `N`，子序列收敛性给出阈值 `M`；要同时超过 `M` 与 `N`，取哪个下标？",
+      "options": [
+        "取 `K := max M N`，`leNat_max` 同时给出两个阈值都 ≤ `K`。",
+        "取 `K := M`，因为 `M` 是收敛阈值，但它可能不到 `N`。",
+        "取 `K := N`，因为 `N` 是题目下界，但它可能不到 `M`。",
+        "取 `K := M + N`，把两个阈值相加，但加法不保证超过 `N`。"
+      ],
+      "answer": 1,
+      "why": "收敛性只保证下标超过 `M` 的项靠近，结论又要求下标超过 `N`。取两者的最大值可以一次满足两条。只取 `M` 或只取 `N` 都可能漏掉另一条。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.freq"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-freq-3",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "frequently"
+      ],
+      "prompt": "为什么子序列在 `K` 处的项 `x (g K)` 的原下标 `g K` 也超过 `N`？",
+      "options": [
+        "因为 `g K` 等于 `K`，由恒等轨道得到。",
+        "因为 `g K` 小于 `K`，而 `K` 已经超过 `N`。",
+        "因为 `K ≤ g K`，再与 `K ≥ N` 传递。",
+        "因为 `g K` 是子序列收敛性给出的阈值。"
+      ],
+      "answer": 3,
+      "why": "`subseq_ge` 给出 `K ≤ g K`。前面取 `K` 时又保证了 `N ≤ K`。把两条经传递合并就得到 `N ≤ g K`。`g K` 不是收敛阈值，它是被取出的原下标。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.freq"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-freq-4",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 3,
+      "tags": [
+        "limit-point",
+        "frequently",
+        "choice"
+      ],
+      "prompt": "`limitPoint_frequently` 为什么不能反过来用来造一条收敛子序列？",
+      "options": [
+        "因为「反复靠近」只对有理数成立。",
+        "因为反向需要一条恒等轨道，而恒等轨道不收敛。",
+        "因为反向会改变极限点的定义。",
+        "因为每一步都要重新挑一个更大的下标，需要可数选择。"
+      ],
+      "answer": 4,
+      "why": "定理只保证每个阈值后存在某个下标，没有把这些下标排成一条轨道。要排成轨道，就得在第 n 步从无穷多个候选中挑一个。本课程没有选择公理，所以这个方向不作定理。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:20",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.freq"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-unique-1",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 1,
+      "tags": [
+        "limit-point",
+        "unique"
+      ],
+      "prompt": "`limitPoint_unique_of_converges` 的结论是下面哪一条？",
+      "options": [
+        "`ratRel L M`。",
+        "`ratRel M L` 的否定。",
+        "`Converges x M`。",
+        "`LimitPoint x M`。"
+      ],
+      "answer": 1,
+      "why": "定理说收敛序列的极限点与原极限在 `ratRel` 下相等。前提是原序列收敛到 `L`，且 `M` 是一个极限点。结论的方向是 `L` 到 `M`，与第二个选项相反。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:72",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.unique"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-unique-2",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "unique",
+        "converges"
+      ],
+      "prompt": "证明 `limitPoint_unique_of_converges` 时，子序列同时收敛到 `L` 与 `M`，用哪条定理收口？",
+      "options": [
+        "`ratRel_trans`，它把两条比较串成一条链。",
+        "`converges_unique`，它说明同一条序列的两个极限等价。",
+        "`limsup_unique`，它说明上极限至多一个。",
+        "`subseq_id`，它说明恒等映射是子序列。"
+      ],
+      "answer": 2,
+      "why": "子序列 `x ∘ g` 由 `subseq_converges` 收敛到 `L`，又由极限点定义收敛到 `M`。两条极限落在同一条序列上，正好交给 `converges_unique`。`ratRel_trans` 处理不了「同一条序列的两个极限」。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:69",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.unique",
+        "kp.iii3.subseq.limit"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-unique-3",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "unique",
+        "converges"
+      ],
+      "prompt": "已知两个极限点 `L`、`M` 且 `¬ ratRel L M`，假设整条序列收敛到 `K`，矛盾怎么来？",
+      "options": [
+        "由 `L` 与 `M` 都等于 `K` 的定义直接得到矛盾。",
+        "由 `limsup_unique` 得到 `K` 是唯一上极限。",
+        "分别得 `K ~ L` 与 `K ~ M`，传递并翻转得 `L ~ M`。",
+        "由 `limitPoint_frequently` 直接得到 `L = M`。"
+      ],
+      "answer": 3,
+      "why": "收敛到 `K` 使 `K` 成为极限点，于是 92.4 分别比较 `K` 与两个极限点。两条比较经传递与翻转给出 `L ~ M`，与 `hne` 冲突。`limsup_unique` 管的是上极限，不是这里的两个极限点。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:83",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.unique"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-unique-4",
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "level": 3,
+      "tags": [
+        "limit-point",
+        "unique",
+        "const"
+      ],
+      "prompt": "要证常序列的极限点 `L` 满足 `ratRel q L`，需要哪两步？",
+      "options": [
+        "先用 `subseq_id`，再用 `limsup_of_converges`。",
+        "先用 `limitPoint_frequently`，再用 `ratRel_trans`。",
+        "先用 `limsup_unique`，再用 `ratRel_symm`。",
+        "先用 `converges_const`，再用 `limitPoint_unique_of_converges`。"
+      ],
+      "answer": 4,
+      "why": "常序列收敛到自己的值 `q`，这是 `converges_const` 的内容。把这个收敛性与假设的极限点一起交给 92.4，就得到 `q ~ L`。上极限的定理不适用于这里。",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.unique",
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limsup-1",
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "level": 1,
+      "tags": [
+        "limsup",
+        "sup"
+      ],
+      "prompt": "`Limsup x L` 按定义展开成什么？",
+      "options": [
+        "`IsInf ratRep ratLeRep (LimitPoint x) L`。",
+        "`IsSup ratRep ratLeRep (LimitPoint x) L`。",
+        "`∃ M, LimitPoint x M ∧ ratLeRep M L`。",
+        "`∀ M, LimitPoint x M → ratLeRep L M`。"
+      ],
+      "answer": 2,
+      "why": "上极限把极限点集合从上面压住，所以展开成上确界 `IsSup`。第一个选项是下确界，属于下极限。第三个选项只要求存在一个被压住的极限点，不是上确界。",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:24",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.limsup-2",
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "level": 2,
+      "tags": [
+        "limsup",
+        "upper-bound"
+      ],
+      "prompt": "`limsup_upper` 给出的结论是下面哪一条？",
+      "options": [
+        "`∀ M, LimitPoint x M → ratLeRep M L`。",
+        "`∀ M, LimitPoint x M → ratLeRep L M`。",
+        "`∀ B, (∀ M, LimitPoint x M → ratLeRep M B) → ratLeRep L B`。",
+        "`ratRel L L'`。"
+      ],
+      "answer": 1,
+      "why": "上极限是上界，所以每个极限点都不超过它，结论是 `M ≤ L`。第二个选项把方向写反了，那是下极限的托住性质。第三个选项是 `limsup_least` 的最小性。",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup",
+        "kp.iii3.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.limsup-3",
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "level": 2,
+      "tags": [
+        "limsup",
+        "least"
+      ],
+      "prompt": "要证 `ratLeRep L B`，`limsup_least` 要求先给出什么？",
+      "options": [
+        "先给出 `B ≤ L` 的一条证明。",
+        "先给出「每个极限点 `M` 都满足 `M ≤ B`」的证明。",
+        "先给出 `L` 本身是一个极限点。",
+        "先给出另一条上极限 `L'`。"
+      ],
+      "answer": 2,
+      "why": "`limsup_least` 说的是最小性：只要 `B` 压住所有极限点，就有 `L ≤ B`。所以前提是对任意极限点 `M` 证明 `M ≤ B`。选项一已经是要证的结论，选项三只说明 `L` 是极限点。",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:39",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.limsup-4",
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "level": 3,
+      "tags": [
+        "limsup",
+        "boundary"
+      ],
+      "prompt": "为什么 `Limsup` 写成谓词，而不写成返回上确界的函数？",
+      "options": [
+        "因为函数不能返回 `ratRep` 类型。",
+        "因为谓词比函数更容易判卷。",
+        "因为课程没有选择公理，也没有一般集合的最小上界。",
+        "因为每条序列的上极限都是零。"
+      ],
+      "answer": 3,
+      "why": "写成函数要先证明每条序列的极限点集合都有最小上界。课程没有一般集合的最小上界，也没有选择公理来提取。于是把「L 是这个上确界」整体写成谓词，只证明它给出的关系。",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.liminf-1",
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "level": 1,
+      "tags": [
+        "liminf",
+        "inf"
+      ],
+      "prompt": "`Liminf x L` 按定义展开成什么？",
+      "options": [
+        "`IsSup ratRep ratLeRep (LimitPoint x) L`。",
+        "`∀ M, LimitPoint x M → ratLeRep M L`。",
+        "`IsInf ratRep ratLeRep (LimitPoint x) L`。",
+        "`∃ M, LimitPoint x M ∧ ratLeRep L M`。"
+      ],
+      "answer": 3,
+      "why": "下极限把极限点集合从下面托住，所以展开成下确界 `IsInf`。第一个选项是上确界，属于上极限。第二与第四个选项只写了单个方向，不是完整的下确界。",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:22",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.liminf"
+      ]
+    },
+    {
+      "id": "III.3.liminf-2",
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "level": 2,
+      "tags": [
+        "liminf",
+        "lower-bound"
+      ],
+      "prompt": "`liminf_lower` 给出的结论是下面哪一条？",
+      "options": [
+        "`∀ M, LimitPoint x M → ratLeRep M L`。",
+        "`∀ M, LimitPoint x M → ratLeRep M B`。",
+        "`∀ B, (∀ M, LimitPoint x M → ratLeRep B M) → ratLeRep B L`。",
+        "`∀ M, LimitPoint x M → ratLeRep L M`。"
+      ],
+      "answer": 4,
+      "why": "下极限是下界，所以它不超过每个极限点，结论是 `L ≤ M`。第一个选项把方向写反了，那是上极限的压住性质。第三个选项是 `liminf_greatest` 的最大性。",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:29",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.liminf"
+      ]
+    },
+    {
+      "id": "III.3.liminf-3",
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "level": 2,
+      "tags": [
+        "liminf",
+        "limsup",
+        "comparison"
+      ],
+      "prompt": "`liminf_le_limsup` 要得到一个极限点 `P` 才能收口，这个 `P` 用在哪两处？",
+      "options": [
+        "用 `liminf_lower` 得 `L ≤ P`，用 `limsup_upper` 得 `P ≤ M`。",
+        "用 `limsup_upper` 得 `L ≤ P`，用 `liminf_lower` 得 `P ≤ M`。",
+        "用 `limsup_least` 得 `L ≤ P`，用 `liminf_greatest` 得 `P ≤ M`。",
+        "用两次 `limsup_unique` 分别得到两条比较。"
+      ],
+      "answer": 1,
+      "why": "下极限托住每个极限点，所以 `L ≤ P`。上极限压住每个极限点，所以 `P ≤ M`。两条比较经传递得到 `L ≤ M`。把两条粗界的定理对调会得到反方向。",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:107",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.liminf",
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.liminf-4",
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "level": 3,
+      "tags": [
+        "liminf",
+        "boundary"
+      ],
+      "prompt": "为什么 `liminf_le_limsup` 要带一个极限点 `P` 作为非空前提？",
+      "options": [
+        "因为下极限只对非空集合定义，而上极限不需要。",
+        "因为空集合时两个确界谓词都不可满足，非空才能取到 `P`。",
+        "因为 `P` 是上极限与下极限的公共值。",
+        "因为 `P` 用来证明整条序列收敛。"
+      ],
+      "answer": 2,
+      "why": "上下确界都是对极限点集合说的。集合为空时，不存在点同时满足两条确界谓词，比较也就无从谈起。非空前提给一个 `P`，两条界才能接上。`P` 不必等于上极限或下极限。",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.liminf"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limits-1",
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "level": 1,
+      "tags": [
+        "subseq",
+        "limsup",
+        "limit-point"
+      ],
+      "prompt": "`subseq_limitPoint` 的结论是下面哪一条？",
+      "options": [
+        "`LimitPoint x L → LimitPoint (subseqSeq g x) L`。",
+        "`Converges (subseqSeq g x) L → Converges x L`。",
+        "`LimitPoint (subseqSeq g x) L → LimitPoint x L`。",
+        "`Subseq (fun n => g (h n))`。"
+      ],
+      "answer": 3,
+      "why": "定理说子序列的极限点也是原序列的极限点，方向是从 `subseqSeq g x` 回到 `x`。第一个选项把方向写反了。第四个选项是复合轨道的严格性，不是这条定理的内容。",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limits"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limits-2",
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "limsup",
+        "composition"
+      ],
+      "prompt": "证明 `subseq_limitPoint` 时，子序列的极限点由轨道 `h'` 见证，要得到原序列的轨道，取什么？",
+      "options": [
+        "取复合 `fun n => g (h' n)`，并用 `subseq_comp` 证严格递增。",
+        "取平移 `fun n => n + 1`，它只移动原序列，不合成两条轨道。",
+        "取恒等 `fun n => n`，它把子序列当成原序列，漏掉一层。",
+        "取常值轨道 `fun _ => 0`，它不是严格递增，也不能当轨道。"
+      ],
+      "answer": 1,
+      "why": "子序列的项是 `x (g (h' n))`，把 `g` 与 `h'` 复合就得到原序列的一条轨道。`subseq_comp` 说明两条轨道的复合仍严格递增。恒等轨道只看原序列，跳过了子序列那层。",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limits",
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limits-3",
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "level": 2,
+      "tags": [
+        "subseq",
+        "limsup"
+      ],
+      "prompt": "`limsup_subseq_le` 给出的结论是下面哪一条？",
+      "options": [
+        "`ratLeRep L M`，即原上极限不超过子序列上极限。",
+        "`ratLeRep M L`，即子序列上极限不超过原上极限。",
+        "`ratRel L M`，即两个上极限相等。",
+        "`Limsup x L` 本身。"
+      ],
+      "answer": 2,
+      "why": "子序列的极限点集合是原集合的子集，变小之后上确界只会下降。所以子序列的上极限 `M` 不超过原上极限 `L`。结论不是相等，反方向也不成立。",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limits"
+      ]
+    },
+    {
+      "id": "III.3.subseq-limits-4",
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "level": 3,
+      "tags": [
+        "subseq",
+        "limsup",
+        "boundary"
+      ],
+      "prompt": "为什么「子序列上极限不超过原上极限」的反方向不成立？",
+      "options": [
+        "因为上极限对子序列没有定义。",
+        "因为子序列的极限点集合比原集合大。",
+        "因为 `ratLeRep` 不是传递关系。",
+        "因为原序列多出的极限点未必出现在固定子序列里。"
+      ],
+      "answer": 4,
+      "why": "原序列可以有两个不同的极限点，任何一条固定子序列都只能看到其中一部分。子序列 `subseqSeq g x` 只看这条轨道上的项。于是原上极限可能严格更大，反方向没有普遍结论。",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.subseq.limits"
       ]
     }
   ]
