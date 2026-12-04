@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 43,
+  "version": 44,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -28128,6 +28128,553 @@
       "prereq": [],
       "kps": [
         "kp.iii3.subseq.limits"
+      ]
+    },
+    {
+      "id": "III.3.limsup-bound-1",
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "level": 1,
+      "tags": [
+        "bound",
+        "limsup",
+        "definition"
+      ],
+      "prompt": "`BoundedAbove x B` 按定义展开后是哪一条？",
+      "options": [
+        "`∀ n, ratLeRep (x n) B`。",
+        "`∀ n, ratLeRep B (x n)`。",
+        "`∃ n, ratLeRep (x n) B`。",
+        "`∀ n, ratRel (x n) B`。"
+      ],
+      "answer": 1,
+      "why": "`BoundedAbove` 要求每一项 `x n` 都不超过 `B`，所以量词是 `∀ n`。第二条把方向写反，成了下界。第三条只要求某一项满足，第四条换成了相等。",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup.bound"
+      ]
+    },
+    {
+      "id": "III.3.limsup-bound-2",
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "level": 2,
+      "tags": [
+        "bound",
+        "limsup",
+        "least"
+      ],
+      "prompt": "已知 `hB : BoundedAbove x B` 与 `hL : Limsup x L`，要证 `ratLeRep L B`，`limsup_least` 要求先给出哪条命题？",
+      "options": [
+        "`∀ P, LimitPoint x P → ratLeRep B P`。",
+        "`∀ P, LimitPoint x P → ratLeRep P B`。",
+        "`LimitPoint x B`。",
+        "`∀ n, ratLeRep (x n) B`。"
+      ],
+      "answer": 2,
+      "why": "`limsup_least` 要求 `B` 压住每个极限点，也就是 `∀ P, LimitPoint x P → P ≤ B`。第二条正是这个形状。第一条把方向写反，第三条把界当成极限点，第四条只是 `hB` 本身。",
+      "source": "courses/analysis/lib/Limsup.sokonanoda:30 / courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:38",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup.bound"
+      ]
+    },
+    {
+      "id": "III.3.limsup-bound-3",
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "level": 2,
+      "tags": [
+        "bound",
+        "eventually",
+        "subseq"
+      ],
+      "prompt": "证明 `limsup_le_of_eventually_boundedAbove` 时，终究上界给出的阈值 `N` 为什么对轨道 `g` 仍然够用？",
+      "options": [
+        "因为 `g` 取遍每个自然数，阈值会自动对齐。",
+        "因为 `Eventually` 对任意轨道都成立，不必换下标。",
+        "因为 `N ≤ n ≤ g n`，所以 `g n` 也过了阈值。",
+        "因为 `Subseq g` 给出 `g n ≤ n`，下标只会更小。"
+      ],
+      "answer": 3,
+      "why": "`Eventually` 只在原下标 `n ≥ N` 时给出 `x n ≤ B`。轨道不回头给出 `n ≤ g n`，所以 `g n ≥ N` 也成立。第一条错把 `g` 当成满射，第二条忽略了原阈值，第四条把不等号方向写反。",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:67 / courses/analysis/lib/Subseq.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup.bound",
+        "kp.iii3.subseq.order"
+      ]
+    },
+    {
+      "id": "III.3.limsup-bound-4",
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "level": 3,
+      "tags": [
+        "bound",
+        "boundary",
+        "limsup"
+      ],
+      "prompt": "为什么 `ratLeRep L B` 不能反推 `BoundedAbove x B`？",
+      "options": [
+        "因为 `ratLeRep` 不是等价关系，无法比较首项。",
+        "因为上极限只对常序列存在，一般序列没有 `L`。",
+        "因为 `BoundedAbove` 要求 `B` 大于每一项的两倍。",
+        "`B` 只压住极限点，首项可以短暂高于 `B`。"
+      ],
+      "answer": 4,
+      "why": "上极限只由极限点集合决定，而极限点是尾部行为。序列首项可以高于 `B`，只要后面的项不再越过 `B`。所以常数界是充分条件，不是必要条件。",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limsup.bound"
+      ]
+    },
+    {
+      "id": "III.3.tail-1",
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "level": 1,
+      "tags": [
+        "tail",
+        "eventually",
+        "definition"
+      ],
+      "prompt": "`TailEq x y` 按 `lib/Tail` 的定义展开成什么？",
+      "options": [
+        "存在 `N`，从 `N` 起每一项都满足 `ratRel (x n) (y n)`。",
+        "对每个 `n`，都有 `ratRel (x n) (y n)`。",
+        "存在 `N`，只要求 `x N` 与 `y N` 代表同一个数。",
+        "存在 `N`，从 `N` 起每一项都满足 `ratLeRep (x n) (y n)`。"
+      ],
+      "answer": 1,
+      "why": "`TailEq` 用 `Eventually` 写成「从某一项起，两个序列的项代表同一个有理数」。第一条保留了存在阈值与尾部全称。第二条没有阈值，第三条只比较一项，第四条把等价换成了单向的序。",
+      "source": "courses/analysis/lib/Tail.sokonanoda:23",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.tail"
+      ]
+    },
+    {
+      "id": "III.3.tail-2",
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "level": 2,
+      "tags": [
+        "tail",
+        "subseq",
+        "threshold"
+      ],
+      "prompt": "证明 `tailEq_comp_subseq` 时，`TailEq` 给出的阈值 `N` 为什么对复合后的轨道仍然有效？",
+      "options": [
+        "因为复合后只保留一部分项，阈值可以重新取零。",
+        "因为 `n ≤ g n`，所以 `g n` 从 `N` 起也落在阈值之后。",
+        "因为 `TailEq` 对任意轨道都成立，不需要 `subseq_ge`。",
+        "因为 `g` 一定是满射，阈值原样保留。"
+      ],
+      "answer": 2,
+      "why": "轨道不回头给出 `n ≤ g n`。若 `n ≥ N`，传递得 `g n ≥ N`，于是原序列的尾部条件在 `g n` 上仍然成立。第一条与第三条回避了这条不等式，第四条把 `g` 错当满射。",
+      "source": "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:26 / courses/analysis/lib/Subseq.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.tail",
+        "kp.iii3.subseq.order"
+      ]
+    },
+    {
+      "id": "III.3.tail-3",
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "level": 2,
+      "tags": [
+        "tail",
+        "limsup",
+        "symmetry"
+      ],
+      "prompt": "要证 `limsup_congr_tail`，把 `y` 的极限点移回 `x`，需要哪一步？",
+      "options": [
+        "直接用 `limsup_unique` 比较两个上极限，不必先翻向。",
+        "用 `limsup_const` 把 `y` 换成常序列，再套 97.2。",
+        "先用 `tailEq_symm` 翻向，再用 `limitPoint_congr_tail`。",
+        "用 `subseq_ge`，轨道会自动回到 `x`，不必换方向。"
+      ],
+      "answer": 3,
+      "why": "`limitPoint_congr_tail` 的方向是从 `x` 到 `y`。要把 `y` 的极限点移回 `x`，得先让 `TailEq` 反向。所以第三条的顺序不能换，其余三条都没有处理方向。",
+      "source": "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:59 / courses/analysis/lib/Tail.sokonanoda:42",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.tail"
+      ]
+    },
+    {
+      "id": "III.3.tail-4",
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "level": 3,
+      "tags": [
+        "tail",
+        "boundary",
+        "equality"
+      ],
+      "prompt": "为什么 `TailEq x y` 不能推出 `x = y`？",
+      "options": [
+        "因为 `TailEq` 要求所有项都相等，首项自然不同。",
+        "因为 `TailEq` 只比较极限，不比较任何具体项。",
+        "因为两条序列的定义域不同。",
+        "尾部等价只约束某一项之后的项，前几项可以不同。"
+      ],
+      "answer": 4,
+      "why": "`TailEq` 的见证是一个阈值 `N`，它只对 `n ≥ N` 的项作要求。前 `N` 项完全不受约束，可以任意改动。所以尾部等价比序列相等弱得多。",
+      "source": "courses/analysis/lib/Tail.sokonanoda:23",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.tail"
+      ]
+    },
+    {
+      "id": "III.3.gap-1",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 1,
+      "tags": [
+        "gap",
+        "limsup",
+        "liminf"
+      ],
+      "prompt": "`limsup_liminf_rel_of_converges` 的结论是下面哪一条？",
+      "options": [
+        "`ratRel M N`，上极限与下极限代表同一个数。",
+        "`Converges x L`，序列收敛到 `L`。",
+        "`ratLeRep M N`，只给单向的序。",
+        "`LimitPoint x M ∧ LimitPoint x N`。"
+      ],
+      "answer": 1,
+      "why": "收敛到 `L` 时，上极限与下极限分别与 `L` 等价。把两条等价用传递性合起来，得到 `ratRel M N`。其余三条都不是这条定理的结论。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:30",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.gap",
+        "kp.iii3.limsup"
+      ]
+    },
+    {
+      "id": "III.3.gap-2",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 2,
+      "tags": [
+        "gap",
+        "converges",
+        "contradiction"
+      ],
+      "prompt": "已知 `hne : ¬ ratRel M N`，要证序列不收敛，为什么先假设存在极限 `K`？",
+      "options": [
+        "因为 `K` 必须是 `M` 与 `N` 中较大的那个。",
+        "对 `K` 用 98.0 会得到 `M ~ N`，与 `hne` 冲突。",
+        "因为不假设 `K` 就无法展开 `Limsup` 的定义。",
+        "因为 `K` 用来把 `M` 与 `N` 排成一条链。"
+      ],
+      "answer": 2,
+      "why": "目标是「不存在极限」，所以先取一个假想的极限 `K`。`limsup_liminf_rel_of_converges` 对 `K` 给出 `M ~ N`，与 `hne` 立刻矛盾。这就是否定命题的标准证法。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:43",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.gap",
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ]
+    },
+    {
+      "id": "III.3.gap-3",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 2,
+      "tags": [
+        "gap",
+        "transitivity",
+        "converges"
+      ],
+      "prompt": "证明 `limsup_liminf_rel_of_converges` 时，两条唯一性结论怎样合成 `ratRel M N`？",
+      "options": [
+        "先得 `M ~ N` 与 `N ~ L`，直接用对称性。",
+        "先得 `L ~ M` 与 `L ~ N`，再用反对称性。",
+        "先得 `M ~ L` 与 `N ~ L`，把后者翻向，再用传递性。",
+        "先得 `M ≤ N` 与 `N ≤ M`，再用反对称性。"
+      ],
+      "answer": 3,
+      "why": "`limsup_unique_of_converges` 给 `M ~ L`，`liminf_unique_of_converges` 给 `N ~ L`。把第二条翻成 `L ~ N`，再用 `ratRel_trans_gen` 就得到 `M ~ N`。其余三条都把中间项或关系用错了。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:30 / courses/analysis/lib/Cauchy.sokonanoda:209",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.gap"
+      ]
+    },
+    {
+      "id": "III.3.gap-4",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 3,
+      "tags": [
+        "gap",
+        "boundary",
+        "choice"
+      ],
+      "prompt": "本课程为什么不把「上下极限相等 ⇒ 收敛」写成定理？",
+      "options": [
+        "因为上下极限相等的序列一定收敛，只是证明太长。",
+        "因为 `Limsup` 与 `Liminf` 的定义不允许两者相等。",
+        "因为有界有理序列一定有有理极限点，不需要这条。",
+        "反方向要在每步挑新下标造子序列，需要可数选择。"
+      ],
+      "answer": 4,
+      "why": "反方向要在每步挑一个更大的新下标，例如构造 `g 0 < g 1 < …` 这样的轨道。有限步做不完，需要可数选择。课程没有这条公理，所以只记边界，不写成定理。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.gap"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-between-1",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 1,
+      "tags": [
+        "limit-point",
+        "limsup",
+        "liminf"
+      ],
+      "prompt": "`limitPoint_between_limsup_liminf` 的结论是下面哪一条？",
+      "options": [
+        "`ratLeRep M P ∧ ratLeRep P L`，即 `M ≤ P ≤ L`。",
+        "`ratLeRep P M ∧ ratLeRep L P`，方向相反。",
+        "`ratRel P M ∧ ratRel P L`，两个都取等号。",
+        "`ratLeRep M L`，只比较两个界。"
+      ],
+      "answer": 1,
+      "why": "下极限托住每个极限点，上极限压住每个极限点。两条合起来就是 `M ≤ P` 与 `P ≤ L`。其余三条把方向写反，或丢掉了点 `P`。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.between"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-between-2",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 2,
+      "tags": [
+        "liminf",
+        "limsup",
+        "between"
+      ],
+      "prompt": "要证 `limitPoint_between_limsup_liminf`，左右两半各用哪条引理？",
+      "options": [
+        "左边用 `limsup_upper`，右边用 `liminf_lower`。",
+        "左边用 `liminf_lower`，右边用 `limsup_upper`。",
+        "两半都用 `limsup_least`，因为它给出上界。",
+        "两半都用 `liminf_greatest`，因为它给出下界。"
+      ],
+      "answer": 2,
+      "why": "目标左边是 `M ≤ P`，由 `liminf_lower` 得到。右边是 `P ≤ L`，由 `limsup_upper` 得到。两条引理的方向正好对应目标的左右两半。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57 / courses/analysis/lib/Liminf.sokonanoda:28 / courses/analysis/lib/Limsup.sokonanoda:26",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.between"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-between-3",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 2,
+      "tags": [
+        "limit-point",
+        "antisymmetry",
+        "between"
+      ],
+      "prompt": "在 `limitPoints_rel_of_le` 里，已得 `M ≤ P ≤ L`、`M ≤ Q ≤ L` 与 `L ≤ M`，接下来怎样得到 `ratRel P Q`？",
+      "options": [
+        "用 `ratRel_symm` 把 `L ≤ M` 翻向，直接得到 `P = Q`。",
+        "用 `ratRel_trans_gen` 从一个方向推出等价。",
+        "先用传递性得 `P ≤ Q` 与 `Q ≤ P`，再用 `ratLeRep_antisymm`。",
+        "用 `limsup_upper` 把 `P` 与 `Q` 都压到 `L` 上。"
+      ],
+      "answer": 3,
+      "why": "`L ≤ M` 与 `M ≤ P` 给出 `L ≤ P`，再与 `P ≤ L` 夹出 `P ~ L`。对 `Q` 同理，最后用传递性得到 `P ~ Q`。第三条把这套夹逼说全了。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:72 / courses/analysis/lib/RatAbsOrder.sokonanoda:103",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.between",
+        "kp.iii3.limitpoint.unique"
+      ]
+    },
+    {
+      "id": "III.3.limitpoint-between-4",
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "level": 3,
+      "tags": [
+        "limsup",
+        "liminf",
+        "boundary"
+      ],
+      "prompt": "为什么 `limsup_liminf_rel_of_le` 需要额外给一个极限点 `P`？",
+      "options": [
+        "因为 `P` 必须是两个界之间唯一的那个数。",
+        "因为 `Liminf` 只在有极限点时才定义。",
+        "因为 `P` 用来把 `M` 与 `L` 换成常序列。",
+        "没有 `P` 只能得到 `L ≤ M`，拿不到反方向的 `M ≤ L`。"
+      ],
+      "answer": 4,
+      "why": "假设只给 `L ≤ M`。要证 `L ~ M` 还差 `M ≤ L`。98.2 用极限点 `P` 给出 `M ≤ P ≤ L`，于是得到了 `M ≤ L`。所以 `P` 是补上另一半的入口。",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:86 / courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.limitpoint.between"
+      ]
+    },
+    {
+      "id": "III.3.cauchy-limitpoint-1",
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "limit-point",
+        "converges"
+      ],
+      "prompt": "`cauchy_limitPoint_converges` 的结论是下面哪一条？",
+      "options": [
+        "`Cauchy x` 与 `LimitPoint x P` 推出 `Converges x P`。",
+        "`Cauchy x` 单独就推出存在极限点 `P`，不需要别的前提。",
+        "`Converges x P` 推出整条序列 `x` 是 `Cauchy`。",
+        "`LimitPoint x P` 单独就推出整条序列 `x` 是 `Cauchy`。"
+      ],
+      "answer": 1,
+      "why": "这条定理把两个前提合起来，得到整条序列收敛到 `P`。第二条是 Cauchy 序列未必有的性质。第三条与第四条都把蕴含方向反了过来。",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.cauchy.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.cauchy-limitpoint-2",
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "eps",
+        "triangle"
+      ],
+      "prompt": "证明 `cauchy_limitPoint_converges` 时，`ε` 怎样分给 Cauchy 性与极限点？",
+      "options": [
+        "Cauchy 用 `ε`，极限点用 `ε`，最后相加。",
+        "两边都用 `ε/2`，再用三角不等式合成一段。",
+        "两边都用 `ε`，因为三角不等式会自动折半。",
+        "Cauchy 用 `ε/4`，极限点用 `ε/4`，留一半余量。"
+      ],
+      "answer": 2,
+      "why": "Cauchy 性给 `close (x n) (x k) (ε/2)`，极限点给 `close (x k) P (ε/2)`。两条合起来正好是 `ε`，所以两边折半。其余三条会让误差超过 `ε`，或凭空多出余量。",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:27 / courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.cauchy.limitpoint"
+      ]
+    },
+    {
+      "id": "III.3.cauchy-limitpoint-3",
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "unique",
+        "limit-point"
+      ],
+      "prompt": "要证 `cauchy_limitPoint_unique`，先用 `cauchy_limitPoint_converges` 得到 `Converges x P`，再把它与 `hQ` 交给哪条引理？",
+      "options": [
+        "`converges_unique`，它只比较两个极限。",
+        "`limsup_unique`，它比较两个上极限。",
+        "`limitPoint_unique_of_converges`，它比较极限与极限点。",
+        "`Cauchy` 的定义，它直接给出 `P ~ Q`。"
+      ],
+      "answer": 3,
+      "why": "99.0 把 `P` 升级成整条序列的极限。另一个极限点 `Q` 要跟这个极限比较，正好是 `limitPoint_unique_of_converges` 的形状。其余三条的输入类型都对不上。",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:43 / courses/analysis/units/III.3/unit92-limit-point.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.cauchy.limitpoint",
+        "kp.iii3.limitpoint.unique"
+      ]
+    },
+    {
+      "id": "III.3.cauchy-limitpoint-4",
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "boundary",
+        "completeness"
+      ],
+      "prompt": "为什么 `cauchy_limitPoint_converges` 不能去掉存在极限点这个前提？",
+      "options": [
+        "因为 Cauchy 序列在有理数上一定不收敛。",
+        "因为极限点的定义要求整条序列已经收敛。",
+        "因为去掉前提后 `Cauchy x` 本身就不成立。",
+        "有理 Cauchy 序列未必有有理极限点，截断的 √2 近似就是一例。"
+      ],
+      "answer": 4,
+      "why": "课程里的序列取值在有理数上。截断的 √2 近似是 Cauchy 序列，却没有有理极限点。没有极限点，99.0 的三角不等式就少了一条腿。所以前提不能去掉。",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii3.cauchy.limitpoint"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 17,
+  "version": 18,
   "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -5969,6 +5969,102 @@
         "target": 4
       },
       "keyPoint": "能把子序列的极限点并回原序列，并证明上极限沿子序列只降、下极限只升，同时指出反方向不成立。"
+    },
+    {
+      "id": "kp.iii3.limsup.bound",
+      "chapter": "III.3",
+      "title": "常数界与终究界压住上下极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用逐项或终究的常数界，经极限点轨道上的极限保序推出上极限不超过界、下极限不小于界，并说清常数界只是充分条件。"
+    },
+    {
+      "id": "kp.iii3.tail",
+      "chapter": "III.3",
+      "title": "尾部等价保持极限点与上下极限",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf",
+        "kp.iii3.subseq.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把尾部等价沿子序列轨道复合，并把极限点、上极限与下极限逐条移到另一条序列，说明改动有限项不改变上下极限。"
+    },
+    {
+      "id": "kp.iii3.gap",
+      "chapter": "III.3",
+      "title": "上下极限的空隙排除收敛",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从收敛性得到上极限与下极限等价，并把两者不等价变成序列不收敛的判据，同时说清反方向需要的选择。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.between",
+      "chapter": "III.3",
+      "title": "极限点夹在上下极限之间",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.gap",
+        "kp.iii3.limitpoint"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把每个极限点夹进下极限与上极限之间，并在上极限不超过下极限时把任意两个极限点收成同一等价类。"
+    },
+    {
+      "id": "kp.iii3.cauchy.limitpoint",
+      "chapter": "III.3",
+      "title": "Cauchy 序列的极限点收敛整条序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint.freq",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 性与极限点的频繁靠近合成整条序列的收敛，并把极限点、上极限、下极限与任意极限逐条接上。"
     }
   ]
 }

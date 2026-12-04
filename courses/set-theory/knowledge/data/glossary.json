@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 19,
+  "version": 20,
   "updated": "2026-12-04",
   "entries": [
     {
@@ -1290,6 +1290,62 @@
       "oneLiner": "任何托住所有极限点的 `B` 都满足 `B` 不超过下极限。",
       "code": "theorem liminf_greatest (x : Seq) (L : ratRep) (h : Liminf x L) : ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep B M) → ratLeRep B L",
       "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:37"
+    },
+    {
+      "id": "iii3-bounded-above",
+      "term": "常数上界",
+      "kind": "definition",
+      "oneLiner": "`BoundedAbove x B` 说序列 `x` 的每一项都不超过 `B`。",
+      "code": "def BoundedAbove (x : Seq) (B : ratRep) : Prop := ∀ (n : Nat), ratLeRep (x n) B",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24"
+    },
+    {
+      "id": "iii3-bounded-below",
+      "term": "常数下界",
+      "kind": "definition",
+      "oneLiner": "`BoundedBelow x B` 说序列 `x` 的每一项都不小于 `B`。",
+      "code": "def BoundedBelow (x : Seq) (B : ratRep) : Prop := ∀ (n : Nat), ratLeRep B (x n)",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:28"
+    },
+    {
+      "id": "iii3-limsup-bound",
+      "term": "上极限的常数界",
+      "kind": "concept",
+      "oneLiner": "压住每一项的常数 `B` 也压住上极限，即 `L ≤ B`。",
+      "code": "theorem limsup_le_of_boundedAbove (x : Seq) (B L : ratRep) (hB : BoundedAbove x B) (hL : Limsup x L) : ratLeRep L B",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:38"
+    },
+    {
+      "id": "iii3-tail-eq-limits",
+      "term": "上下极限的尾部不变性",
+      "kind": "concept",
+      "oneLiner": "两条序列从某一项起代表同一个数时，它们的上下极限相同。",
+      "code": "theorem limsup_congr_tail (x y : Seq) (h : TailEq x y) (L : ratRep) (hL : Limsup x L) : Limsup y L",
+      "source": "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:59"
+    },
+    {
+      "id": "iii3-gap",
+      "term": "上下极限的空隙",
+      "kind": "concept",
+      "oneLiner": "上极限与下极限不等价时，序列没有极限。",
+      "code": "theorem not_converges_of_limsup_liminf_gap (x : Seq) (M N : ratRep) (hM : Limsup x M) (hN : Liminf x N) (hne : ¬ ratRel M N) : (∃ (K : ratRep), Converges x K) → False",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:43"
+    },
+    {
+      "id": "iii3-limitpoint-between",
+      "term": "极限点的夹逼位置",
+      "kind": "concept",
+      "oneLiner": "每个极限点 `P` 都满足 `M ≤ P ≤ L`。",
+      "code": "theorem limitPoint_between_limsup_liminf (x : Seq) (L M P : ratRep) (hL : Limsup x L) (hM : Liminf x M) (hP : LimitPoint x P) : ratLeRep M P ∧ ratLeRep P L",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57"
+    },
+    {
+      "id": "iii3-cauchy-limitpoint",
+      "term": "Cauchy 序列的极限点收敛",
+      "kind": "concept",
+      "oneLiner": "Cauchy 序列有一个极限点时，整条序列收敛到它。",
+      "code": "theorem cauchy_limitPoint_converges (x : Seq) (P : ratRep) (hC : Cauchy x) (hP : LimitPoint x P) : Converges x P",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30"
     }
   ]
 }
