@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 24,
-  "updated": "2026-12-04",
+  "version": 25,
+  "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -7019,6 +7019,320 @@
         "iii3-limitpoint",
         "iii3-limsup",
         "iii3-liminf"
+      ]
+    },
+    {
+      "id": "iii4-cauchy-tail",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "Cauchy 序列的尾部参照形式",
+      "oneLiner": "尾部参照形式把 Cauchy 的任意两项比较换成每个尾巴项与 `x N` 的比较。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_tail (x : Seq) (h : Cauchy x) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (x N) eps\n\ntheorem cauchy_of_tail (x : Seq)\n    (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (x N) eps) :\n    Cauchy x\n\ntheorem cauchy_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Cauchy (fun (n : Nat) => x (Nat.add n k))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "尾部参照形式对每个正误差给出阈值 `N`。阈值之后的每一项都靠近固定点 `x N`。"
+        },
+        {
+          "heading": "为什么等价",
+          "kind": "paragraph",
+          "text": "正向直接削弱原定义。反向把 `eps` 折半，两条接近性都指向 `x N`。`close_symm` 翻向第二条，`close_trans` 合成 `eps`。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": ": "
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "tail",
+        "close"
+      ],
+      "kps": [
+        "kp.iii4.cauchy.tail"
+      ],
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27 / :42 / :57",
+      "prereq": [
+        "iii1-cauchy-real"
+      ]
+    },
+    {
+      "id": "iii4-cauchy-bounded",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "Cauchy 序列有界",
+      "oneLiner": "Cauchy 序列有界是指整条序列的项都被同一个 `B` 从两侧压住。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Bounded (x : Seq) : Prop :=\n  ∃ (B : ratRep), ∀ (n : Nat),\n    ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B\n\ntheorem cauchy_eventually_bounded (x : Seq) (h : Cauchy x) :\n    ∃ (N : Nat), ∃ (B : ratRep), ∀ (n : Nat), LeNat N n →\n      ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B\n\ntheorem cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x"
+      },
+      "sections": [
+        {
+          "heading": "尾部怎么来",
+          "kind": "paragraph",
+          "text": "取 `eps = 1`，尾部参照形式给出一致的宽度。`exists_tail_bound` 把每一对界合成同一个 `B`。"
+        },
+        {
+          "heading": "前缀怎么接",
+          "kind": "paragraph",
+          "text": "前缀只有 `0` 到 `N` 这些有限项。`exists_prefix_bound` 另给一个上界，`exists_upper_of_two` 再合并两个界。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "有界不能反推 Cauchy 性。交替的 0 与 1 有界，相邻两项却始终相隔 1。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "bounded",
+        "prefix"
+      ],
+      "kps": [
+        "kp.iii4.cauchy.bounded"
+      ],
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:26 / :41",
+      "prereq": [
+        "iii4-cauchy-tail"
+      ]
+    },
+    {
+      "id": "iii4-bounded-ops",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "平移与加常数保持有界",
+      "oneLiner": "平移与加常数保持有界是指新序列的界由旧界 `B` 与常数算出。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_bounded_shift (x : Seq) (k : Nat) (h : Cauchy x) :\n    Bounded (fun (n : Nat) => x (Nat.add n k))\n\ntheorem bounded_add_const (x : Seq) (q : ratRep) (h : Bounded x) :\n    Bounded (fun (n : Nat) => ratAddRep (x n) q)"
+      },
+      "sections": [
+        {
+          "heading": "平移",
+          "kind": "paragraph",
+          "text": "`cauchy_shift` 保持 Cauchy 性，`cauchy_bounded` 再给出有界性。原阈值不需要重算。"
+        },
+        {
+          "heading": "加常数",
+          "kind": "paragraph",
+          "text": "正侧界是 `B + q`，负侧界是 `B + (-q)`。`ratNegRep_add` 把 `-(x n + q)` 化成 `(-x n) + (-q)`。"
+        },
+        {
+          "heading": "合并",
+          "kind": "paragraph",
+          "text": "两个上界交给 `exists_upper_of_two`，得到同一个 `B`。之后每个下标的界都由 `ratLeRep_trans` 接到它。"
+        }
+      ],
+      "tags": [
+        "bounded",
+        "shift",
+        "const"
+      ],
+      "kps": [
+        "kp.iii4.bounded.ops"
+      ],
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:53 / :67",
+      "prereq": [
+        "iii4-cauchy-bounded"
+      ]
+    },
+    {
+      "id": "iii4-cauchy-oriented",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "Cauchy 的定向形式",
+      "oneLiner": "Cauchy 的定向形式是指只比较 `n ≤ m` 一侧的接近性。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_oriented (x : Seq) (h : Cauchy x) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n m : Nat), LeNat N n → LeNat n m →\n        close (x n) (x m) eps\n\ntheorem cauchy_of_oriented (x : Seq)\n    (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n m : Nat), LeNat N n → LeNat n m →\n        close (x n) (x m) eps) :\n    Cauchy x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "定向形式保留 `n ≤ m` 的一支。两个下标都在阈值之后，才要求接近性。"
+        },
+        {
+          "heading": "为什么等价",
+          "kind": "paragraph",
+          "text": "正向从原定义直接削弱。反向用 `leNat_total n m` 分成两支。`m ≤ n` 的那一支用 `close_symm` 翻向。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "定向形式没有减少误差要求。它只是去掉一半对称情形，`eps` 仍原样使用。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "oriented",
+        "order"
+      ],
+      "kps": [
+        "kp.iii4.cauchy.oriented"
+      ],
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27 / :59",
+      "prereq": [
+        "iii4-cauchy-tail"
+      ]
+    },
+    {
+      "id": "iii4-cauchy-jump",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "Cauchy 的尾部跳跃形式",
+      "oneLiner": "Cauchy 的尾部跳跃形式固定起点 `n`，要求它与每个 `n + k` 都接近。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_tail_jump (x : Seq) (h : Cauchy x) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n →\n        ∀ (k : Nat), close (x n) (x (Nat.add n k)) eps\n\ntheorem cauchy_of_tail_jump (x : Seq)\n    (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (N : Nat), ∀ (n : Nat), LeNat N n →\n        ∀ (k : Nat), close (x n) (x (Nat.add n k)) eps) :\n    Cauchy x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "跳跃形式固定 `n`，让 `k` 任意跑。阈值只约束起点 `n`，每个 `n + k` 都在尾巴上。"
+        },
+        {
+          "heading": "两个方向",
+          "kind": "paragraph",
+          "text": "正向用 `leNat_self_add` 与 `leNat_trans` 得到 `N ≤ n + k`。反向用 `leNat_exists_add` 把 `m` 写成 `n + k`，再用 `Eq.subst` 换目标。"
+        },
+        {
+          "heading": "相邻项不够",
+          "kind": "paragraph",
+          "text": "只看 `k = 1` 不能推出 Cauchy 性。相邻项可以每一步只差一点，累计到远处就超过 `eps`。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "jump",
+        "tail"
+      ],
+      "kps": [
+        "kp.iii4.cauchy.jump"
+      ],
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76 / :108",
+      "prereq": [
+        "iii4-cauchy-oriented"
+      ]
+    },
+    {
+      "id": "iii4-realrel-diff",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "实数相等与差趋于零",
+      "oneLiner": "实数相等与差趋于零是同一件事：两个代表元的差序列收敛到零。",
+      "definition": {
+        "lang": "lean",
+        "code": "def diffSeq (x y : Seq) : Seq :=\n  fun (n : Nat) => ratSubRep (x n) (y n)\n\ntheorem close_sub_zero (a b eps : ratRep) :\n    close a b eps ↔ close (ratSubRep a b) ratZeroRep eps\n\ntheorem realRel_iff_tends_zero (x y : Seq) :\n    realRel x y ↔\n      Cauchy x ∧ Cauchy y ∧ Converges (diffSeq x y) ratZeroRep"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`diffSeq x y` 是逐点差 `x n - y n`。差序列收敛到零，意思是对每个正误差，尾巴上的差都靠近零。"
+        },
+        {
+          "heading": "两套写法",
+          "kind": "paragraph",
+          "text": "`close_sub_zero` 把 `close a b eps` 换成 `close (a - b) 0 eps`。这个等价对每个下标分别使用，就得到两个方向的桥。"
+        },
+        {
+          "heading": "三个分量",
+          "kind": "paragraph",
+          "text": "`realRel` 还要求两个代表元各自是 Cauchy 序列。它们不在差序列的收敛性里，所以等价式显式保留。"
+        }
+      ],
+      "tags": [
+        "realRel",
+        "diff",
+        "converges"
+      ],
+      "kps": [
+        "kp.iii4.realrel.diff"
+      ],
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20 / :32 / :74",
+      "prereq": [
+        "ii4-real-carrier",
+        "iii1-seq-limit"
+      ]
+    },
+    {
+      "id": "iii4-limit-class",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "极限类 `LimitClass`",
+      "oneLiner": "`LimitClass x a` 表示存在 Cauchy 序列 `L`，使 `x` 收敛到 `L` 且 `a` 是 `L` 的类。",
+      "definition": {
+        "lang": "lean",
+        "code": "def LimitClass (x : Seq) (a : Real) : Prop :=\n  ∃ (L : Seq), Cauchy L ∧ TendsTo x L ∧ a = Real.mk L\n\ntheorem demo_limit_class_const (q : ratRep) :\n    LimitClass (constSeq q) (Real.mk (constSeq q))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "定义拆成三层：`L` 是 Cauchy 序列，`x` 收敛到 `L`，`a` 等于 `L` 的类。"
+        },
+        {
+          "heading": "怎么构造",
+          "kind": "paragraph",
+          "text": "常序列用 `cauchy_const` 付清第一层。`cauchy_tends_to_class` 给出它收敛到自己的类。第三层取 `Eq.refl`。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "定义只记录一个见证。每个 Cauchy 序列是否都有极限类，要到 109 才证明。"
+        }
+      ],
+      "tags": [
+        "limit-class",
+        "real",
+        "cauchy"
+      ],
+      "kps": [
+        "kp.iii4.limit.class"
+      ],
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130 / :151",
+      "prereq": [
+        "ii6-complete",
+        "iii1-seq-limit"
+      ]
+    },
+    {
+      "id": "iii4-limit-unique",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "极限类的唯一性",
+      "oneLiner": "极限类的唯一性是指同一序列的两个极限类相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsTo_le_class (x L L' : Seq) (hLc : Cauchy L) (hL'c : Cauchy L')\n    (hL : TendsTo x L) (hL' : TendsTo x L') :\n    realLe (Real.mk L) (Real.mk L')\n\ntheorem tendsTo_unique_class (x L L' : Seq) (hLc : Cauchy L) (hL'c : Cauchy L')\n    (hL : TendsTo x L) (hL' : TendsTo x L') :\n    Real.mk L = Real.mk L'\n\ntheorem limitClass_unique (x : Seq) (a b : Real)\n    (ha : LimitClass x a) (hb : LimitClass x b) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "序的方向",
+          "kind": "paragraph",
+          "text": "两条收敛各自给出一侧的尾部估计。固定 `n0` 后，`realLeRep` 把两个类夹在 `x n0 ± e` 之间。"
+        },
+        {
+          "heading": "四个四分之一",
+          "kind": "paragraph",
+          "text": "取 `e = eps/4`，两条估计各产生两个四分之一。`ratHalf_four` 把四个项收成一个 `eps`。"
+        },
+        {
+          "heading": "反对称",
+          "kind": "paragraph",
+          "text": "两个方向都得到 `≤` 之后，`realLe_antisymm` 给出类相等。`limitClass_unique` 再把两个类相等接到 `a = b`。"
+        }
+      ],
+      "tags": [
+        "limit-class",
+        "unique",
+        "order"
+      ],
+      "kps": [
+        "kp.iii4.limit.unique"
+      ],
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105 / :119 / :138",
+      "prereq": [
+        "iii4-limit-class"
       ]
     }
   ]
