@@ -26095,7 +26095,7 @@
         "两段序要同向时才能传递；反向得不到 `a ≤ M'`。"
       ],
       "answer": 4,
-      "why": "目标是 `∀ a, A a → realLe a M'`，只有 `a ≤ M` 与 `M ≤ M'` 能合成它。若只有 `M' ≤ M`，从 `a ≤ M` 到不了 `M'`。取 `A = fun a => a = 0`、`M = 0`、`M' = -1` 就是反例。",
+      "why": "目标是 `∀ a, A a → realLe a M'`，只有 `a ≤ M` 与 `M ≤ M'` 能合成它。若只有 `M' ≤ M`，两段方向相反，合成不了 `a ≤ M'`。",
       "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:46",
       "difficulty": 1.5,
       "variants": [],
@@ -26305,7 +26305,7 @@
       "options": [
         "取 `x := zeroSeq`，Cauchy 见证由 `realLe_refl_mk` 自己产生。",
         "取任意 `x`，Cauchy 见证取 `hx`。",
-        "取 `x := constSeq 0`，见证取 `ratLtRep_zero_one`。",
+        "取 `x := constSeq ratZeroRep`，见证取 `ratLtRep_zero_one`。",
         "取 `x := zeroSeq`，Cauchy 见证取 `cauchy_zero`。"
       ],
       "answer": 4,
@@ -26812,7 +26812,7 @@
       ],
       "prompt": "`ele_antisymm` 在两个有限点那一支怎样得到 `fin x = fin y`？",
       "options": [
-        "直接对两个 `ele` 前提用 `eq_refl`。",
+        "直接对两个 `ele` 前提用 `Eq.refl`。",
         "用 `ele_trans` 把两条序合成一条。",
         "先对两个 `realLe` 前提用反对称得 `x = y`，再送进 `fin`。",
         "用 `isPosInf` 排除其中一个点。"
@@ -26922,7 +26922,7 @@
       "prompt": "空集在扩展实数里的上确界是哪个点？",
       "options": [
         "`posInf`。",
-        "`fin 0`。",
+        "`fin realZero`。",
         "`negInf`。",
         "不存在，空集没有上界。"
       ],
@@ -26977,7 +26977,7 @@
       "options": [
         "`posInf`。",
         "`negInf`。",
-        "`fin 0`。",
+        "`fin realZero`。",
         "不存在，空集没有下界。"
       ],
       "answer": 1,
