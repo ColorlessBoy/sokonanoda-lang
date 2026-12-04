@@ -1,3 +1,9 @@
+## 当前快照（2026-12-04 · C9.3 III.1 B1：序列与极限首波 10 KP / 40 题）
+
+卷 III.1 单元73–79 落 10 个 KP、40 道 choice（L1 10 / L2 18 / L3 12；49 个 `kps` 引用、综合题 9），7 个 lesson、8 张知识卡、10 条术语。`source` 指向 `courses/analysis/units/III.1/unit73…79` 的声明行或 hint 行，III.1 覆盖 0 红 / 10 绿，全库红保持 74（新增 10 个 KP 全部转绿）。
+
+验证：`validate.py` 0 问题 · `text_lint` 0 errors / 45 warnings（基线外新增 0）· `card-lint` 0 违例 · `lesson-preflight --all` 0 blocker · `engine.py selftest` / `simulate` rc=0 · 分析课门禁 197 单元 / 5541 checked / 0 rejected · `notation-lint` rc=0。
+
 ## 当前快照（2026-12-04 · #202 残留的 `Quot.exact` 旧说法）
 
 #202 主体已由 `d2810b28b` 修正；本轮补齐题库、卡片与讲义的残留。`Quot.exact` 可用，卡住的是 `realRel` 只在 Cauchy 序列上自反，非 Cauchy 的杂点交不出整个 `Seq` 上的自反性。改动覆盖 II.4/II.6 的题库、知识卡与单元抬头，答案序号不变。
@@ -13,14 +19,3 @@
 （202 绿 / 74 红；红 = I.4 余量、I.6、I.7、I.10–I.13 的预期欠账）；I.1–I.3、I.5、
 I.8、I.9、II.1–II.7 全绿。判据：`validate.py` 0 问题、`exercise-dataset` clean、
 `status-lint`/`docs-lint`/`budgets` 见 CI。下一批：I.7 与 I.10–I.13 补齐。
-
-## 当前快照（2026-12-02 · M6 文档与站点现状对齐 · #206）
-
-分析课已在 `main` 并扩到 3 卷 18 章 / 197 个单元（卷 II 72、卷 III 105、卷 IV 20）。
-站点分析课入口从 `agent/real-analysis-integration` 改回 `main`，单元数从 171 改到 197；
-README、ROADMAP §10.2、`courses/analysis/README.md`、`ROUTE.md`、`docs/RELEASE.md`、
-`docs/design/arena-gate.md`、教师技能与 exercise-dataset 基数同步到当前事实，清掉
-「LKA 挡住发版」与集成分支的旧结论。
-判据：分析课门禁 rc=0（197 单元 / 552 目标 / 5541 checked / 0 rejected / 0 solutions_open /
-0 lib_open）；`notation-lint` rc=0（566 文件）；`docs-lint` rc=0（248 文档 / 4.46 MB）；
-`check-site` 10/10；`doctor` ready 且 `grade playground` rc=0；exercise-dataset clean。

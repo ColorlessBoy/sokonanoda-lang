@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 23,
+  "version": 24,
   "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4012,6 +4012,175 @@
       "sources": [
         "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:1",
         "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:106"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "goal": "学完这一单元，你能够处理：把 `Eventually P` 展开成阈值语句；把 `Converges x L` 展开成 `∀ eps > 0, Eventually (fun n => close (x n) L eps)`；用 `eventually_and` 合并两条「终究」。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.limit",
+          "title": "ε-N 极限与「终究」的定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii1.eventually",
+          "title": "「终究」的合并与加强",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.layer",
+          "title": "代表元层与类层的接口边界",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "极限说「越来越接近」，但允许前面有限项不合格。`Eventually P` 把「从某项起」单独命名，`Converges` 再把它套在每个正 `eps` 上。常序列的阈值取 0 就够，因为每一项都等于自己的值。",
+      "cards": [
+        "iii1-seq-limit",
+        "iii1-layer"
+      ],
+      "questionTotal": 11,
+      "sources": [
+        "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:1",
+        "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "goal": "学完这一单元，你能够处理：用两条 `eps/2` 的界证明 `converges_unique`；把 `ratRel L L'` 升成 `Real.mk` 的类相等；说清代表元层与类层的接口。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.unique",
+          "title": "极限唯一性：eps/2 与 close_trans",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.layer",
+          "title": "代表元层与类层的接口边界",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "唯一性要把两个极限放到同一个下标上比较。两条 `eps/2` 的接近性经 `close_trans` 得到任意 `eps` 内的接近，再由 `ratLeRep_of_close_all` 与反对称性收成 `ratRel`。要进入 `Real` 层，还得用 `Real.sound` 把 `realRel` 收成 `mk` 的相等。",
+      "cards": [
+        "iii1-limit-unique",
+        "iii1-layer"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:1",
+        "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:115"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "goal": "学完这一单元，你能够处理：把「终究 `x n ≤ y n`」与两条收敛合成 `ratLeRep L M`；说清为什么同样证明只给非严格不等式；判断严格性还缺什么。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.order",
+          "title": "极限保持非严格序",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.strict.gap",
+          "title": "严格不等式在极限下的缺口",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "极限保持非严格序：把 `L - M` 写成 `(L - x n) + (x n - M)`，两条 `eps/2` 的界相加就得到任意 `eps` 内的单侧界。严格小于只是非严格小于的特例，结论不会自动变严。要把严格性放进结论，还得另找一条正间隙引理。",
+      "cards": [
+        "iii1-limit-order"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:1",
+        "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "goal": "学完这一单元，你能够处理：用 `eventually_and` 与 `close_add` 证明加法律；由 `converges_neg` 与加法律拼出减法律；用 `converges_congr_limit` 把极限换成等价的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.add",
+          "title": "极限的加法、取负与减法",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限的加法律把两条 `eps/2` 的接近性合到同一个阈值，`close_add` 一次给出和的 `eps` 界。取负律只改每一项的符号，减法则把 `x - y` 读成 `x + (-y)`。",
+      "cards": [
+        "iii1-limit-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:1",
+        "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:52"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "goal": "学完这一单元，你能够处理：把收敛序列的尾部用 `eps = 1` 控制住；用归纳给有限前缀一个统一界；把前缀界与尾部界合成 `Bounded x`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.bounded",
+          "title": "收敛序列有界：尾部加有限前缀",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛只描述尾部：从某个 `N` 起 `x n` 落在 `L` 附近。前 `N` 项是有限多项，可以用 `Nat.rec` 逐个配上界。常序列的界可以直接取它的值，不需要再看阈值。",
+      "cards": [
+        "iii1-bounded"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:1",
+        "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:148"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "goal": "学完这一单元，你能够处理：在两侧收敛到同一个 `L` 时证明中间的 `y` 也收敛到 `L`；说清为什么 75 的序保持不能替代存在性；处理两侧极限不同的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.squeeze",
+          "title": "夹逼定理：从两侧存在到中间存在",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "夹逼定理补的是 `y` 的存在性，而不是它的序。两侧各给 `eps/2` 的接近性，夹住的序把 `y` 的两条单边界压到两侧的界上。两侧极限不同时，本单元不给结论。",
+      "cards": [
+        "iii1-squeeze"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:1",
+        "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:97"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "goal": "学完这一单元，你能够处理：由正极限得到尾部为正；说清为什么结论只能是「终究」；由负极限与「终究非负」推出矛盾。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.sign",
+          "title": "保号性：正极限给尾部正下界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "正极限的 `L/2` 邻域给出固定的正下界，所以尾部每一项都大于 `L/2`。前面的有限项不受约束，例如 `x 0 = 0`、之后恒为 1 的序列仍然收敛到 1。",
+      "cards": [
+        "iii1-sign"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:1",
+        "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41"
       ]
     }
   ]
