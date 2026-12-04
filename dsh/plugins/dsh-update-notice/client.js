@@ -64,6 +64,19 @@ window.__ModuleLoader__.load({
       return 'reload'
     }
 
+    /**
+     * Run `reload` on a timer only while the gate still allows it: the gate is
+     * re-read when the timer fires, so a draft typed during the delay cancels
+     * the reload instead of losing the text.
+     * @returns the timer handle, or null when the gate refused at schedule time.
+     */
+    function scheduleAutoReload(readGate, schedule, reload) {
+      if (decideReload(readGate()) !== 'reload') return null
+      return schedule(() => {
+        if (decideReload(readGate()) === 'reload') reload()
+      })
+    }
+
     function readStorage(key, fallback) {
       try {
         const value = window.sessionStorage.getItem(key)
@@ -100,6 +113,18 @@ window.__ModuleLoader__.load({
       } catch {
         return ''
       }
+    }
+
+    /**
+     * The page's live graph revision. HMR applies graphs to the module table as
+     * they arrive, so the revision must be read again at check time; a value
+     * captured when the component mounted would report a page that already
+     * caught up as stale.
+     */
+    function livePageRevision(modules, fallback) {
+      const rev = pageRevision(modules)
+      if (rev !== '') return rev
+      return fallback !== undefined && fallback !== null ? String(fallback) : ''
     }
 
     function bootRevision() {
@@ -145,16 +170,22 @@ window.__ModuleLoader__.load({
       const dismissedRef = React.useRef('')
 
       React.useEffect(() => {
-        const pageRev = pageRevision(modules) || bootRevision()
-        pageRevRef.current = pageRev
-        dismissedRef.current = readStorage(DISMISS_PREFIX + pageRev, '')
+        const bootRev = bootRevision()
+        const initialPageRev = livePageRevision(modules, bootRev)
+        pageRevRef.current = initialPageRev
+        dismissedRef.current = readStorage(DISMISS_PREFIX + initialPageRev, '')
         let disposed = false
         let timer = null
         const check = () => {
           if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return Promise.resolve()
           return probeHostRevision().then((hostRev) => {
-            if (disposed) return
-            if (hostRev !== '' && pageRev !== '' && hostRev !== pageRev) setStale(hostRev)
+            if (disposed || hostRev === '') return
+            // Re-read the module table: HMR advances `manifest.rev` whenever it
+            // applies a graph, so only a page that failed to advance is stale.
+            const pageRev = livePageRevision(modules, bootRev)
+            if (pageRev === '') return
+            pageRevRef.current = pageRev
+            setStale(hostRev !== pageRev ? hostRev : '')
           })
         }
         const gate = modules !== null && modules !== undefined && modules.entries !== null && modules.entries !== undefined
@@ -187,7 +218,7 @@ window.__ModuleLoader__.load({
       const staleNow = stale !== '' || releaseChanged
       React.useEffect(() => {
         if (staleNow !== true) return
-        const action = decideReload({
+        const readGate = () => ({
           stale: true,
           autoReload,
           visible: typeof document !== 'undefined' && document.visibilityState === 'visible',
@@ -196,9 +227,14 @@ window.__ModuleLoader__.load({
           now: Date.now(),
           lastReloadAt: Number(readStorage(RELOAD_KEY, '0')) || 0,
         })
-        if (action !== 'reload') return
-        const timer = window.setTimeout(reloadPage, AUTO_RELOAD_DELAY_MS)
-        return () => window.clearTimeout(timer)
+        const timer = scheduleAutoReload(
+          readGate,
+          (callback) => window.setTimeout(callback, AUTO_RELOAD_DELAY_MS),
+          reloadPage,
+        )
+        return () => {
+          if (timer !== null && timer !== undefined) window.clearTimeout(timer)
+        }
       }, [staleNow, autoReload, stale, releaseChanged])
 
       if (staleNow !== true) return null
@@ -267,8 +303,10 @@ window.__ModuleLoader__.load({
         UpdateNotice,
         parseBootRev,
         decideReload,
+        scheduleAutoReload,
         composerHasDraft,
         pageRevision,
+        livePageRevision,
         bootRevision,
         probeHostRevision,
         reloadPage,

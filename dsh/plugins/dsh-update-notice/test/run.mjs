@@ -114,7 +114,7 @@ check('module: registers the expected id and exposes apply/inject', () => {
   assert.equal(captured.id, 'dsh-update-notice')
   assert.equal(typeof plugin.apply, 'function')
   assert.deepEqual(plugin.inject, ['slots'])
-  for (const name of ['parseBootRev', 'decideReload', 'composerHasDraft', 'probeHostRevision', 'UpdateNotice']) {
+  for (const name of ['parseBootRev', 'decideReload', 'scheduleAutoReload', 'livePageRevision', 'composerHasDraft', 'probeHostRevision', 'UpdateNotice']) {
     assert.ok(name in plugin.__test, 'missing __test.' + name)
   }
 })
@@ -144,6 +144,45 @@ await checkAsync('probeHostRevision: fetches the page with a cache-busting probe
   assert.equal(rev, 'deadbeefcafe')
   assert.match(fetchedUrl, /__dsh_graph_probe=\d+/)
   assert.match(fetchedUrl, /^http:\/\/127\.0\.0\.1:3082\//)
+})
+
+check('livePageRevision: follows the module table as HMR advances it', () => {
+  const modules = { manifest: { rev: 'aaaa1111' } }
+  assert.equal(t.livePageRevision(modules, 'boot'), 'aaaa1111')
+  modules.manifest.rev = 'bbbb2222'
+  assert.equal(t.livePageRevision(modules, 'bbbb2222'), 'bbbb2222')
+  assert.equal(t.livePageRevision(null, 'boot'), 'boot')
+  assert.equal(t.livePageRevision(undefined, ''), '')
+})
+
+check('scheduleAutoReload: re-reads the gate when the timer fires', () => {
+  const state = { stale: true, autoReload: true, visible: true, draft: false, dismissed: '', now: 100000, lastReloadAt: 0 }
+  let fire = null
+  let reloads = 0
+  const timer = t.scheduleAutoReload(() => ({ ...state }), (callback) => { fire = callback; return 7 }, () => { reloads += 1 })
+  assert.equal(timer, 7)
+  assert.equal(typeof fire, 'function')
+  state.draft = true
+  fire()
+  assert.equal(reloads, 0, 'a draft typed during the delay must cancel the reload')
+  state.draft = false
+  fire()
+  assert.equal(reloads, 1)
+})
+
+check('scheduleAutoReload: refuses at schedule time when the gate says notice', () => {
+  const state = { stale: true, autoReload: true, visible: true, draft: true, dismissed: '', now: 100000, lastReloadAt: 0 }
+  let scheduled = false
+  assert.equal(t.scheduleAutoReload(() => state, () => { scheduled = true; return 1 }, () => {}), null)
+  assert.equal(scheduled, false)
+})
+
+check('probe wiring: live revision at check time, gated reload through the scheduler', () => {
+  const source = read('client.js')
+  assert.match(source, /const pageRev = livePageRevision\(modules, bootRev\)/,
+    'the probe must re-read the module table, not compare against a mount-time snapshot')
+  assert.match(source, /const timer = scheduleAutoReload\(/,
+    'the reload must go through the gate-re-reading scheduler')
 })
 
 check('apply: registers one composer dock entry and tolerates a missing modules service', () => {
