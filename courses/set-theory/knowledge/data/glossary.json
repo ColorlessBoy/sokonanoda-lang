@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 21,
+  "version": 22,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1410,6 +1410,62 @@
       "oneLiner": "`eps4 eps` 是 `eps` 连续取两次半得到的四分之一。",
       "code": "def eps4 (eps : ratRep) : ratRep := ratHalf (ratHalf eps)",
       "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:28"
+    },
+    {
+      "id": "iii4-add-estimate",
+      "term": "差界相加",
+      "kind": "technique",
+      "oneLiner": "两条各以 `g'` 为上界的差界相加后，右端变成 `g' + g'`。",
+      "code": "theorem ratLeRep_sub_pair (a b A B g g' : ratRep) (h1 : ratLeRep (ratSubRep a (ratAddRep A g)) g') (h2 : ratLeRep (ratSubRep b (ratAddRep B g)) g') : ratLeRep (ratSubRep (ratAddRep a b) (ratAddRep (ratAddRep A g) (ratAddRep B g))) (ratAddRep g' g')",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:67"
+    },
+    {
+      "id": "iii4-tends-to-add",
+      "term": "和序列的收敛",
+      "kind": "technique",
+      "oneLiner": "两条收敛序列的和收敛到两个极限代表元之和。",
+      "code": "theorem tendsTo_add (x y L M : Seq) (hLc : Cauchy L) (hMc : Cauchy M) (hx : TendsTo x L) (hy : TendsTo y M) : TendsTo (addSeq x y) (addSeq L M)",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40"
+    },
+    {
+      "id": "iii4-limit-class-add",
+      "term": "极限类的加法",
+      "kind": "concept",
+      "oneLiner": "两个极限类的和仍是极限类，并且和类满足 `addRel`。",
+      "code": "theorem limitClass_add (x y : Seq) (a b : Real) (hx : LimitClass x a) (hy : LimitClass y b) : ∃ (c : Real), addRel a b c ∧ LimitClass (addSeq x y) c",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73"
+    },
+    {
+      "id": "iii4-neg",
+      "term": "序在取负下翻向",
+      "kind": "concept",
+      "oneLiner": "对不等式两边取负会交换上下界的位置。",
+      "code": "theorem realLeRep_neg_add (x y : Seq) (eps : ratRep) (hx : Cauchy x) (hy : Cauchy y) (h : realLeRep x (addConst y eps)) : realLeRep (negSeq y) (addConst (negSeq x) eps)",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72"
+    },
+    {
+      "id": "iii4-sub",
+      "term": "差序列的极限类",
+      "kind": "concept",
+      "oneLiner": "差序列的极限类由 `limitClass_add` 与 `limitClass_neg_mk` 合成。",
+      "code": "theorem limitClass_sub (x y : Seq) (a b : Real) (hxc : Cauchy x) (hyc : Cauchy y) (ha : LimitClass x a) (hb : LimitClass y b) : ∃ (c : Real), LimitClass (subSeq x y) c",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89"
+    },
+    {
+      "id": "iii4-tends-to-cauchy",
+      "term": "收敛序列是 Cauchy 序列",
+      "kind": "technique",
+      "oneLiner": "在实数层收敛的序列满足 Cauchy 条件。",
+      "code": "theorem tendsTo_cauchy (x L : Seq) (hL : Cauchy L) (hT : TendsTo x L) : Cauchy x",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163"
+    },
+    {
+      "id": "iii4-complete",
+      "term": "Cauchy 完备性",
+      "kind": "concept",
+      "oneLiner": "每个 Cauchy 序列都有唯一的极限类。",
+      "code": "theorem cauchy_iff_limitClass (x : Seq) : Cauchy x ↔ ∃ (a : Real), LimitClass x a",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205"
     }
   ]
 }

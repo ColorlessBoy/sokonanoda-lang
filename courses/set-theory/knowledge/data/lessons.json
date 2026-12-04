@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 29,
+  "version": 30,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4822,6 +4822,132 @@
         "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105",
         "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:119",
         "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "goal": "学完这一单元，你能够处理：把两条差界相加；把误差对齐到同一个 eps；把两个半界收成一条整界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.add.estimate",
+          "title": "两条差界相加与误差对齐",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条收敛假设各给一个 eps/2 的差界。相加后右端是 g' + g'。再把两个半界认成一条 d 界，就得到和序列需要的估计。",
+      "cards": [
+        "iii4-add-estimate"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:51",
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:67",
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:104"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "goal": "学完这一单元，你能够处理：把两条 TendsTo 的阈值合并；组装和序列的两条非严格界；把加法落到极限类上。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.tends.add",
+          "title": "和的收敛：合并两条阈值",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.limit.class.add",
+          "title": "极限类对加法封闭",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "和序列的收敛需要同一个下标同时满足两条估计。leNat_max 把两个阈值合成一个。代表元层的估计再经 realLe_mk 回到商，最后由 cauchy_add 与 tendsTo_add 付清极限类的三段。",
+      "cards": [
+        "iii4-tends-to-add",
+        "iii4-limit-class-add"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:56",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "goal": "学完这一单元，你能够处理：把取负后的差写回原差；交换不等式两端的界；把收敛与极限类送到负元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.neg",
+          "title": "取负翻转序并保持极限类",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "取负把每个差翻成相反数。原来的上下界于是互换位置。realLeRep 的两端还要补上 cauchy_neg 给出的 Cauchy 见证。",
+      "cards": [
+        "iii4-neg"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:38",
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72",
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "goal": "学完这一单元，你能够处理：把减法写成加法与取负；合成差序列的收敛；从两个极限类得到差类。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.sub",
+          "title": "极限类的减法",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "subSeq 与 addSeq x (negSeq y) 是同一个函数。tendsTo_add 与 tendsTo_neg 给出收敛，cauchy_sub 给出 Cauchy 性。极限类只保留存在的那一半。",
+      "cards": [
+        "iii4-sub"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:29",
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:43",
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "goal": "学完这一单元，你能够处理：用 eps8 控制四段误差；由收敛证明序列是 Cauchy 的；证明 Cauchy 与有极限类等价且极限类唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.tends.cauchy",
+          "title": "有极限的序列是 Cauchy：eps8 与两条半界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.complete",
+          "title": "Cauchy 序列存在唯一的极限类",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "TendsTo 只给 x 与 L 的一侧关系。Cauchy 要比较 x 的任意两项，所以借 L k 作中间项。eps8 给两支半界，close_of_half_bounds 收成严格小于 eps。存在方向则由 cauchy_has_limit 直接给出。",
+      "cards": [
+        "iii4-tends-to-cauchy",
+        "iii4-complete"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:39",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:113",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:177",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:218"
       ]
     }
   ]
