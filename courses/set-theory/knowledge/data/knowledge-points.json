@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 14,
+  "version": 15,
   "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -5467,6 +5467,139 @@
         "target": 4
       },
       "keyPoint": "能说清本章停在有理代表元层：`Real` 的加法是三元关系 `addRel`，所以 `L + eps` 还写不出来，类层 `TendsTo` 留给后续。"
+    },
+    {
+      "id": "kp.iii1.shift",
+      "chapter": "III.1",
+      "title": "平移不改变收敛性与极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把「终究」沿 `n + k` 在两个方向改写，并由此得到 `Converges (shiftSeq k x) L ↔ Converges x L`。"
+    },
+    {
+      "id": "kp.iii1.tail.eq",
+      "chapter": "III.1",
+      "title": "尾部等价：改动有限项不改极限",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `TailEq` 只要求从某项起代表元等价，并用 `close_wd_left` 把 `close` 从 `x` 换到 `y`。"
+    },
+    {
+      "id": "kp.iii1.mono",
+      "chapter": "III.1",
+      "title": "单调序列：任意间隔不降",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.rec",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从逐步不降归纳出 `m ≤ n` 时 `x m ≤ x n`，并把严格单调放宽成单调。"
+    },
+    {
+      "id": "kp.iii1.mono.lub",
+      "chapter": "III.1",
+      "title": "收敛单调序列的极限是上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.mono",
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用常序列与极限保持序证明极限在每一项之上，又在每个上界之下。"
+    },
+    {
+      "id": "kp.iii1.mono.strict",
+      "chapter": "III.1",
+      "title": "严格单调的极限严格大于每一项",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.mono.lub",
+        "kp.iii1.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能用反对称性从 `x (n+1) ≤ L ≤ x n` 推出矛盾，从而由严格性得到 `x n < L`。"
+    },
+    {
+      "id": "kp.iii1.cauchy",
+      "chapter": "III.1",
+      "title": "收敛序列是 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把两条 `eps/2` 的界经 `close_trans` 合成任意两项的界，得到 `Cauchy x`。"
+    },
+    {
+      "id": "kp.iii1.cauchy.real",
+      "chapter": "III.1",
+      "title": "收敛序列与常序列代表同一个实数",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.cauchy",
+        "kp.iii1.layer"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能说清 `realRel x (constSeq L)` 的三个分量各由什么给出，并由 `Real.sound` 收成类相等。"
     }
   ]
 }
