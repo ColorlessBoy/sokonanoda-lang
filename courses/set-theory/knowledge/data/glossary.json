@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 23,
+  "version": 24,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1546,6 +1546,94 @@
       "oneLiner": "从第 m 项起取 k 项得到的有限和。",
       "code": "def TailSum (f : Nat → ratRep) (m : Nat) (k : Nat) : ratRep := sumTo (fun (j : Nat) => f (Nat.add m j)) k",
       "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33"
+    },
+    {
+      "id": "iii5-cauchy-congr",
+      "term": "逐点相等保持 Cauchy 性",
+      "kind": "technique",
+      "oneLiner": "两条序列逐点代表同一个有理数时，一条是 Cauchy 序列就推出另一条也是。",
+      "code": "theorem cauchy_congr (x y : Seq) (hxy : ∀ (n : Nat), ratRel (x n) (y n)) (hx : Cauchy x) : Cauchy y",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34"
+    },
+    {
+      "id": "iii5-series-linear",
+      "term": "可和级数的线性运算",
+      "kind": "technique",
+      "oneLiner": "可和级数的逐项相加、取负与相减仍然是可和级数。",
+      "code": "theorem summable_add (f g : Nat → ratRep) (hf : Summable f) (hg : Summable g) : Summable (fun (k : Nat) => ratAddRep (f k) (g k))",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:55"
+    },
+    {
+      "id": "iii5-nonneg-mono",
+      "term": "非负项部分和的单调性",
+      "kind": "concept",
+      "oneLiner": "非负项的部分和随项数增加不会变小。",
+      "code": "theorem sumTo_mono (f : Nat → ratRep) (h : ∀ (k : Nat), ratLeRep ratZeroRep (f k)) (m n : Nat) (hmn : LeNat m n) : ratLeRep (sumTo f m) (sumTo f n)",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39"
+    },
+    {
+      "id": "iii5-abs-sum",
+      "term": "有限和的绝对值界",
+      "kind": "technique",
+      "oneLiner": "有限和的绝对值有一个不超过逐项见证之和的见证。",
+      "code": "theorem sumTo_abs_le (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratAbsRel (f k) (g k)) : ∃ (d : ratRep), ratAbsRel (sumTo f n) d ∧ ratLeRep d (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31"
+    },
+    {
+      "id": "iii5-compare",
+      "term": "比较判别法",
+      "kind": "technique",
+      "oneLiner": "一条可和级数逐项压住非负级数时，被压住的级数也可和。",
+      "code": "theorem summable_of_le (f g : Nat → ratRep) (hf : ∀ (k : Nat), ratLeRep ratZeroRep (f k)) (hfg : ∀ (k : Nat), ratLeRep (f k) (g k)) (hg : Summable g) : Summable f",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62"
+    },
+    {
+      "id": "iii5-abs-convergence",
+      "term": "绝对收敛",
+      "kind": "technique",
+      "oneLiner": "逐项有绝对值见证的级数在见证级数可和时自身可和。",
+      "code": "theorem summable_of_abs (f g : Nat → ratRep) (h : ∀ (k : Nat), ratAbsRel (f k) (g k)) (hg : Summable g) : Summable f",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:49"
+    },
+    {
+      "id": "iii5-abs-summable",
+      "term": "绝对可和",
+      "kind": "definition",
+      "oneLiner": "绝对可和就是存在一条逐项见证绝对值且本身可和的序列。",
+      "code": "def AbsSummable (f : Nat → ratRep) : Prop := ∃ (g : Nat → ratRep), (∀ (k : Nat), ratAbsRel (f k) (g k)) ∧ Summable g",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60"
+    },
+    {
+      "id": "iii5-telescope",
+      "term": "望远镜级数",
+      "kind": "technique",
+      "oneLiner": "相邻差相加只剩首尾之差，端点 Cauchy 给出差分级数可和。",
+      "code": "theorem summable_telescope (b : Nat → ratRep) (hb : Cauchy b) : Summable (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k))",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46"
+    },
+    {
+      "id": "iii5-tail-summable",
+      "term": "级数尾块的可和性",
+      "kind": "concept",
+      "oneLiner": "可和级数去掉前有限项以后，剩下的尾块级数仍可和。",
+      "code": "theorem summable_tail (f : Nat → ratRep) (m : Nat) (h : Summable f) : Summable (fun (k : Nat) => f (Nat.add m k))",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60"
+    },
+    {
+      "id": "iii5-tail-iff",
+      "term": "尾块判别",
+      "kind": "technique",
+      "oneLiner": "原级数可和当且仅当从任意一项起的尾块级数可和。",
+      "code": "theorem summable_tail_iff (f : Nat → ratRep) (m : Nat) : Summable f ↔ Summable (fun (k : Nat) => f (Nat.add m k))",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57"
+    },
+    {
+      "id": "iii5-swap",
+      "term": "交换前两项",
+      "kind": "concept",
+      "oneLiner": "交换级数的前两项不改变它的可和性。",
+      "code": "theorem summable_swapFirst_iff (f : Nat → ratRep) : Summable (swapFirst f) ↔ Summable f",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73"
     }
   ]
 }

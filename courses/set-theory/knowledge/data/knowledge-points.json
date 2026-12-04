@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 21,
+  "version": 22,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -6537,6 +6537,211 @@
         "target": 4
       },
       "keyPoint": "用 TailSum 把两条部分和之差写成一段尾块，再把 cauchy_tail_jump 改写成尾块一致小。"
+    },
+    {
+      "id": "kp.iii5.cauchy.congr",
+      "chapter": "III.5",
+      "title": "逐点相等保持 Cauchy 性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在两条序列逐点代表同一个有理数时，把 Cauchy 阈值里的两个点都换成另一条序列的同下标项。"
+    },
+    {
+      "id": "kp.iii5.series.linear",
+      "chapter": "III.5",
+      "title": "可和级数的加、取负与减",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.cauchy.congr",
+        "kp.iii5.series",
+        "kp.iii5.sum.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把和的逐项运算化成部分和序列的逐项运算，再用逐点相等把 Cauchy 性送回新级数。"
+    },
+    {
+      "id": "kp.iii5.nonneg.monotone",
+      "chapter": "III.5",
+      "title": "非负项的部分和单调不降",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sum.split",
+        "kp.iii5.sum.le"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 sumTo_shift 把后一项部分和拆成前一项与尾块，再由尾块非负得到比较。"
+    },
+    {
+      "id": "kp.iii5.abs.sum",
+      "chapter": "III.5",
+      "title": "有限和的绝对值不超过绝对值的和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sum.induction"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对项数归纳，用 ratAbsRel_total 取见证、ratLeRep_abs_add 做三角不等式，把和的见证压到逐项见证之和以下。"
+    },
+    {
+      "id": "kp.iii5.compare",
+      "chapter": "III.5",
+      "title": "比较判别法",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.nonneg.monotone",
+        "kp.iii5.tail"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把逐项比较送到尾块，再用尾块判别把 g 的尾部估计转成 f 的尾部估计。"
+    },
+    {
+      "id": "kp.iii5.abs.convergence",
+      "chapter": "III.5",
+      "title": "绝对收敛推出收敛",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.abs.sum",
+        "kp.iii5.compare"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用有限和绝对值界给每个尾块取见证，再借见证级数 g 的尾块估计收口。"
+    },
+    {
+      "id": "kp.iii5.abs.summable",
+      "chapter": "III.5",
+      "title": "绝对可和 AbsSummable 的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii5.abs.sum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把绝对收敛写成存在一条逐项见证绝对值且本身可和的序列。"
+    },
+    {
+      "id": "kp.iii5.telescope",
+      "chapter": "III.5",
+      "title": "望远镜级数：端点 Cauchy 与可和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sum.telescope",
+        "kp.iii5.cauchy.congr"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把差分级数的部分和认成端点之差，再用加常数保持 Cauchy 把端点条件换成可和性。"
+    },
+    {
+      "id": "kp.iii5.tail.summable",
+      "chapter": "III.5",
+      "title": "去掉有限项不改变可和性",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.tail",
+        "kp.iii5.telescope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把尾块级数的部分和写成两条原部分和之差，用向左平移仍 Cauchy 收口。"
+    },
+    {
+      "id": "kp.iii5.tail.iff",
+      "chapter": "III.5",
+      "title": "尾块判别的反方向与充要条件",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.tail.summable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把尾块级数的阈值 m+N′ 读回原级数的尾部，并用 tailSum_shift 对齐下标。"
+    },
+    {
+      "id": "kp.iii5.swap",
+      "chapter": "III.5",
+      "title": "交换前两项不改变可和性",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.tail.iff"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用从第二项起的尾块相同，把两条级数的尾块条件互相转换。"
     }
   ]
 }

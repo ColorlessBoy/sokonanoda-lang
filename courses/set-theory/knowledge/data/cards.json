@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 27,
+  "version": 28,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -7995,6 +7995,490 @@
       "prereq": [
         "iii5-sum-split",
         "iii5-series"
+      ]
+    },
+    {
+      "id": "iii5-cauchy-congr",
+      "kicker": "卷 III · III.5 级数",
+      "title": "逐点相等保持 Cauchy 性",
+      "oneLiner": "两条序列逐点代表同一个有理数时，一条是 Cauchy 序列就推出另一条也是。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cauchy_congr (x y : Seq)\n    (hxy : ∀ (n : Nat), ratRel (x n) (y n)) (hx : Cauchy x) :\n    Cauchy y"
+      },
+      "sections": [
+        {
+          "heading": "结果",
+          "kind": "paragraph",
+          "text": "逐点条件把两条序列的每个下标接上，`Cauchy` 的阈值因此可以在两边通用。"
+        },
+        {
+          "heading": "替换两个点",
+          "kind": "paragraph",
+          "text": "`close_wd_left` 只在第一个点上替换。要把第二个点也换掉，先用 `close_symm` 交换两边，替换完再交换回来。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`close_symm`：交换靠近关系的两个点。",
+            "`close_wd_left`：在代表元相等时替换靠近关系的第一个点。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "逐点条件必须对每个下标成立。只给一个下标，阈值里的其他点换不过去。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "transport"
+      ],
+      "kps": [
+        "kp.iii5.cauchy.congr"
+      ],
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+      "prereq": []
+    },
+    {
+      "id": "iii5-series-linear",
+      "kicker": "卷 III · III.5 级数",
+      "title": "可和级数的加、取负与减",
+      "oneLiner": "可和级数的逐项相加、取负与相减仍然是可和级数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_add (f g : Nat → ratRep)\n    (hf : Summable f) (hg : Summable g) :\n    Summable (fun (k : Nat) => ratAddRep (f k) (g k))\n\ntheorem summable_neg (f : Nat → ratRep) (hf : Summable f) :\n    Summable (fun (k : Nat) => ratNegRep (f k))"
+      },
+      "sections": [
+        {
+          "heading": "部分和怎么变",
+          "kind": "paragraph",
+          "text": "`series_add_pointwise` 把逐项相加的部分和认成两条部分和的逐点和。逐项取负也一样，有限和的取负规则把负号提到和外面。"
+        },
+        {
+          "heading": "可和性怎么回来",
+          "kind": "paragraph",
+          "text": "两条部分和序列的 Cauchy 条件由加法与取负保持。再用 `cauchy_congr` 把这份条件送回新的部分和序列。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`series_add_pointwise`：逐项相加的部分和等于两条部分和的逐点和。",
+            "`summable_add`：两条可和级数逐项相加仍可和。",
+            "`summable_neg`：可和级数逐项取负仍可和。",
+            "`summable_sub`：两条可和级数逐项相减仍可和。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "linearity"
+      ],
+      "kps": [
+        "kp.iii5.series.linear"
+      ],
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:55",
+      "prereq": [
+        "iii5-cauchy-congr"
+      ]
+    },
+    {
+      "id": "iii5-nonneg-mono",
+      "kicker": "卷 III · III.5 级数",
+      "title": "非负项的部分和单调不降",
+      "oneLiner": "非负项的部分和随项数增加不会变小。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_nonneg (f : Nat → ratRep)\n    (h : ∀ (k : Nat), ratLeRep ratZeroRep (f k)) (n : Nat) :\n    ratLeRep ratZeroRep (sumTo f n)\n\ntheorem sumTo_mono (f : Nat → ratRep)\n    (h : ∀ (k : Nat), ratLeRep ratZeroRep (f k))\n    (m n : Nat) (hmn : LeNat m n) :\n    ratLeRep (sumTo f m) (sumTo f n)"
+      },
+      "sections": [
+        {
+          "heading": "拆出尾块",
+          "kind": "paragraph",
+          "text": "`sumTo_shift` 把 `sumTo f n` 写成 `sumTo f m` 加一段从 `m` 起的尾块。"
+        },
+        {
+          "heading": "尾块非负",
+          "kind": "paragraph",
+          "text": "每一项都非负时，尾块的和也非负。加上它以后部分和不会变小，这就得到 `sumTo f m ≤ sumTo f n`。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`sumTo_shift`：把 `sumTo f (m + n)` 拆成前 `m` 项与从 `m` 起的 `n` 项。",
+            "`sumTo_nonneg`：逐项非负推出有限和非负。",
+            "`tailSum_nonneg`：非负序列的尾块非负。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "单调不降只说明部分和不回落。常 1 级数的部分和一直增大，但它并不可和。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "monotone"
+      ],
+      "kps": [
+        "kp.iii5.nonneg.monotone"
+      ],
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39",
+      "prereq": [
+        "iii5-sum-split"
+      ]
+    },
+    {
+      "id": "iii5-abs-sum",
+      "kicker": "卷 III · III.5 级数",
+      "title": "有限和的绝对值界",
+      "oneLiner": "有限和的绝对值有一个不超过逐项见证之和的见证。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_abs_le (f g : Nat → ratRep) (n : Nat)\n    (h : ∀ (k : Nat), ratAbsRel (f k) (g k)) :\n    ∃ (d : ratRep), ratAbsRel (sumTo f n) d ∧ ratLeRep d (sumTo g n)"
+      },
+      "sections": [
+        {
+          "heading": "见证是关系",
+          "kind": "paragraph",
+          "text": "`ratAbsRel x d` 表示 `d` 是 `x` 的一个绝对值见证。定义不要求唯一，所以证明只能给出存在量词。"
+        },
+        {
+          "heading": "归纳步",
+          "kind": "paragraph",
+          "text": "每一步先用 `ratAbsRel_total` 给新和取一个见证，再用三角不等式把它压到旧见证加新项见证以下。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`ratAbsRel_total`：每个有理数都有一个绝对值见证。",
+            "`ratLeRep_abs_add`：和的绝对值见证不超过两个见证之和。"
+          ]
+        },
+        {
+          "heading": "非负情形",
+          "kind": "paragraph",
+          "text": "每一项都非负时，部分和自己就是见证。非负性给出关系的第一支，自反性给出相等。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "absolute-value"
+      ],
+      "kps": [
+        "kp.iii5.abs.sum"
+      ],
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31",
+      "prereq": [
+        "iii5-sum-induction"
+      ]
+    },
+    {
+      "id": "iii5-compare",
+      "kicker": "卷 III · III.5 级数",
+      "title": "比较判别法",
+      "oneLiner": "一条可和级数逐项压住非负级数时，被压住的级数也可和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_of_le (f g : Nat → ratRep)\n    (hf : ∀ (k : Nat), ratLeRep ratZeroRep (f k))\n    (hfg : ∀ (k : Nat), ratLeRep (f k) (g k))\n    (hg : Summable g) : Summable f\n\ntheorem not_summable_of_le (f g : Nat → ratRep)\n    (hf : ∀ (k : Nat), ratLeRep ratZeroRep (f k))\n    (hfg : ∀ (k : Nat), ratLeRep (f k) (g k))\n    (h : ¬ Summable f) : ¬ Summable g"
+      },
+      "sections": [
+        {
+          "heading": "尾块比较",
+          "kind": "paragraph",
+          "text": "`tailSum_le` 把逐项比较抬到尾块上。`tail_close_of_le` 再把 `g` 的尾部估计转成 `f` 的尾部估计。"
+        },
+        {
+          "heading": "为什么要求非负",
+          "kind": "paragraph",
+          "text": "`f` 的尾块要作自己的绝对值见证。非负性保证这个见证落在关系的第一支，尾块估计才能直接使用。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`tailSum_le`：逐项比较推出尾块比较。",
+            "`tail_close_of_le`：被压住的尾块也一致靠近零。",
+            "`summable_of_le`：比较判别法本身。",
+            "`not_summable_of_le`：比较判别法的逆否形式。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "comparison"
+      ],
+      "kps": [
+        "kp.iii5.compare"
+      ],
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62",
+      "prereq": [
+        "iii5-nonneg-mono",
+        "iii5-tail"
+      ]
+    },
+    {
+      "id": "iii5-abs-convergence",
+      "kicker": "卷 III · III.5 级数",
+      "title": "绝对收敛推出收敛",
+      "oneLiner": "逐项有绝对值见证的级数在见证级数可和时自身可和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_of_abs (f g : Nat → ratRep)\n    (h : ∀ (k : Nat), ratAbsRel (f k) (g k))\n    (hg : Summable g) : Summable f\n\ntheorem ratLtRep_of_le_close (d y eps : ratRep)\n    (hdy : ratLeRep d y) (h : close y ratZeroRep eps) :\n    ratLtRep d eps"
+      },
+      "sections": [
+        {
+          "heading": "尾块见证",
+          "kind": "paragraph",
+          "text": "`sumTo_abs_le` 给每个尾块一个见证，这个见证不超过见证序列的同一个尾块。"
+        },
+        {
+          "heading": "压到 eps 以下",
+          "kind": "paragraph",
+          "text": "见证序列可和，所以它的尾块最终一致靠近零。`ratLtRep_of_le_close` 把每个更小的见证也压到 `eps` 以下。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`sumTo_abs_le`：有限和的绝对值界。",
+            "`ratLtRep_of_le_close`：不超过一个小量的数也小。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "反方向不在这里证明。收敛级数的绝对值未必可和，那需要交错级数。"
+        }
+      ],
+      "tags": [
+        "series",
+        "absolute-convergence"
+      ],
+      "kps": [
+        "kp.iii5.abs.convergence"
+      ],
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:49",
+      "prereq": [
+        "iii5-abs-sum",
+        "iii5-compare"
+      ]
+    },
+    {
+      "id": "iii5-abs-summable",
+      "kicker": "卷 III · III.5 级数",
+      "title": "绝对可和",
+      "oneLiner": "绝对可和就是存在一条逐项见证绝对值且本身可和的序列。",
+      "definition": {
+        "lang": "lean",
+        "code": "def AbsSummable (f : Nat → ratRep) : Prop :=\n  ∃ (g : Nat → ratRep), (∀ (k : Nat), ratAbsRel (f k) (g k)) ∧ Summable g\n\ntheorem abs_summable_summable (f : Nat → ratRep)\n    (h : AbsSummable f) : Summable f"
+      },
+      "sections": [
+        {
+          "heading": "定义怎么读",
+          "kind": "paragraph",
+          "text": "存在量词先取一条序列 `g`。`g` 的每一项是 `f` 对应项的绝对值见证，并且 `g` 自己可和。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "paragraph",
+          "text": "把定义里的 `g` 取出来交给 `summable_of_abs`，就得到 `f` 可和。零级数取零序列作见证。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`AbsSummable`：绝对可和的存在量词定义。",
+            "`abs_summable_summable`：绝对可和推出可和。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "absolute-convergence",
+        "definition"
+      ],
+      "kps": [
+        "kp.iii5.abs.summable"
+      ],
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60",
+      "prereq": [
+        "iii5-abs-convergence"
+      ]
+    },
+    {
+      "id": "iii5-telescope",
+      "kicker": "卷 III · III.5 级数",
+      "title": "望远镜级数",
+      "oneLiner": "相邻差相加只剩首尾之差，端点 Cauchy 给出差分级数可和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem series_telescope (b : Nat → ratRep) (n : Nat) :\n    ratRel (Series (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k)) n)\n      (ratSubRep (b n) (b Nat.zero))\n\ntheorem summable_telescope (b : Nat → ratRep) (hb : Cauchy b) :\n    Summable (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k))"
+      },
+      "sections": [
+        {
+          "heading": "部分和只剩端点",
+          "kind": "paragraph",
+          "text": "差分级数的前 `n` 项和是 `b n - b 0`。中间项成对抵消，只剩首尾两项。"
+        },
+        {
+          "heading": "两个方向",
+          "kind": "paragraph",
+          "text": "端点序列 Cauchy 时，`b n - b 0` 也 Cauchy。反过来，差分级数可和时把 `b 0` 加回去就得到端点序列的 Cauchy 条件。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`cauchy_add_const`：Cauchy 序列加常数仍 Cauchy。",
+            "`cauchy_congr`：逐点相等保持 Cauchy 性。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "telescoping"
+      ],
+      "kps": [
+        "kp.iii5.telescope"
+      ],
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46",
+      "prereq": [
+        "iii5-sum-telescope",
+        "iii5-cauchy-congr"
+      ]
+    },
+    {
+      "id": "iii5-tail-summable",
+      "kicker": "卷 III · III.5 级数",
+      "title": "级数尾块的可和性",
+      "oneLiner": "可和级数去掉前有限项以后，剩下的尾块级数仍可和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_tail (f : Nat → ratRep) (m : Nat) (h : Summable f) :\n    Summable (fun (k : Nat) => f (Nat.add m k))\n\ntheorem series_tail_eq (f : Nat → ratRep) (m n : Nat) :\n    ratRel (Series (fun (k : Nat) => f (Nat.add m k)) n) (TailSum f m n)"
+      },
+      "sections": [
+        {
+          "heading": "尾块的部分和",
+          "kind": "paragraph",
+          "text": "尾块级数的前 `n` 项和是 `TailSum f m n`，也就是 `S (m+n) - S m`。"
+        },
+        {
+          "heading": "为什么仍可和",
+          "kind": "paragraph",
+          "text": "`S` 向左平移仍 Cauchy。减去常数 `S m` 后仍 Cauchy，逐点相等再把这份条件送回尾块级数的部分和。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`cauchy_shift_left`：序列向左平移仍 Cauchy。",
+            "`tail_eq_sub`：尾块写成两条部分和之差。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "kps": [
+        "kp.iii5.tail.summable"
+      ],
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60",
+      "prereq": [
+        "iii5-tail",
+        "iii5-telescope"
+      ]
+    },
+    {
+      "id": "iii5-tail-iff",
+      "kicker": "卷 III · III.5 级数",
+      "title": "尾块判别",
+      "oneLiner": "原级数可和当且仅当从任意一项起的尾块级数可和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_of_tail (f : Nat → ratRep) (m : Nat)\n    (h : Summable (fun (k : Nat) => f (Nat.add m k))) :\n    Summable f\n\ntheorem summable_tail_iff (f : Nat → ratRep) (m : Nat) :\n    Summable f ↔ Summable (fun (k : Nat) => f (Nat.add m k))"
+      },
+      "sections": [
+        {
+          "heading": "阈值怎么取",
+          "kind": "paragraph",
+          "text": "尾块级数的阈值 `N'` 对应原级数的阈值 `m + N'`。从 `m + N'` 起的原尾块，正好是平移后从 `N'` 起的尾块。"
+        },
+        {
+          "heading": "下标对齐",
+          "kind": "paragraph",
+          "text": "`tailSum_shift` 把 `(m+a)+j` 读成 `m+(a+j)`。这一步只用到自然数加法的结合律。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`tailSum_shift`：尾块平移后的部分和。",
+            "`summable_of_tail`：尾块可和推出原级数可和。"
+          ]
+        }
+      ],
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "kps": [
+        "kp.iii5.tail.iff"
+      ],
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57",
+      "prereq": [
+        "iii5-tail-summable"
+      ]
+    },
+    {
+      "id": "iii5-swap",
+      "kicker": "卷 III · III.5 级数",
+      "title": "交换前两项",
+      "oneLiner": "交换级数的前两项不改变它的可和性。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_swapFirst_iff (f : Nat → ratRep) :\n    Summable (swapFirst f) ↔ Summable f"
+      },
+      "sections": [
+        {
+          "heading": "只动前两项",
+          "kind": "paragraph",
+          "text": "`swapFirst f` 在零与一两个下标上交换，其余项保持原样。"
+        },
+        {
+          "heading": "从第二项起相同",
+          "kind": "paragraph",
+          "text": "尾块起点不小于二时，两条级数的尾块逐项相同。尾块判别只看足够靠后的尾块，所以两个方向都能互相转换。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`swapFirst`：交换序列前两项的操作。",
+            "`tailSum_swapFirst`：从第二项起的尾块保持不变。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "一般重排需要先建立置换与有限和的重排。这里只处理交换前两项这一种最小情形。"
+        }
+      ],
+      "tags": [
+        "series",
+        "rearrangement"
+      ],
+      "kps": [
+        "kp.iii5.swap"
+      ],
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73",
+      "prereq": [
+        "iii5-tail-iff"
       ]
     }
   ]

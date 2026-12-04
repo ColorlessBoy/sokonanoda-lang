@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 47,
+  "version": 48,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -31359,6 +31359,1164 @@
       "prereq": [],
       "kps": [
         "kp.iii5.tail"
+      ]
+    },
+    {
+      "id": "III.5.pointwise-1",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "transport"
+      ],
+      "prompt": "`cauchy_congr` 在逐点条件与 `Cauchy x` 下给出什么结论？",
+      "options": [
+        "`Cauchy y`。",
+        "`Cauchy x` 本身。",
+        "`ratRel (x n) (y n)`。",
+        "两条序列都可和。"
+      ],
+      "answer": 1,
+      "why": "逐点条件只说明每个下标上的两个代表元相同。`cauchy_congr` 把 `Cauchy x` 的阈值与两个点都换到 `y` 上，因此得到 `Cauchy y`。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.cauchy.congr"
+      ]
+    },
+    {
+      "id": "III.5.pointwise-2",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "transport"
+      ],
+      "prompt": "要证 `Cauchy y`，`cauchy_congr` 里的阈值 `N` 从哪里来？",
+      "options": [
+        "从 `hxy` 重新取一个阈值。",
+        "直接复用 `hx` 给出的阈值。",
+        "固定取 `N = 0`。",
+        "取两条序列下标的最大值。"
+      ],
+      "answer": 2,
+      "why": "`Cauchy` 的阈值只依赖 `eps`，与序列名字无关。`hx` 已经给出满足条件的 `N`，逐点条件只负责替换阈值内的两个点。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.cauchy.congr"
+      ]
+    },
+    {
+      "id": "III.5.pointwise-3",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "transport"
+      ],
+      "prompt": "把第二个点 `x m` 换成 `y m` 时，为什么要先做一次 `close_symm`？",
+      "options": [
+        "`close_symm` 能把 `eps` 变小。",
+        "`ratRel` 只对第二个点成立。",
+        "`close_wd_left` 只能换第一个点。",
+        "两条序列的下标必须交换。"
+      ],
+      "answer": 3,
+      "why": "`close_wd_left` 只在第一个点上做替换。先把靠近关系对称一次，第二个点就落到第一个点的位置，替换完再对称回来。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.cauchy.congr"
+      ]
+    },
+    {
+      "id": "III.5.pointwise-4",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "boundary"
+      ],
+      "prompt": "若逐点条件只对某一个下标成立，`cauchy_congr` 还能用吗？",
+      "options": [
+        "能，Cauchy 性只看一项。",
+        "能，只要那一项的误差为零。",
+        "不能，因为 `ratRel` 不是等价关系。",
+        "不能，阈值内的每个点都要替换。"
+      ],
+      "answer": 4,
+      "why": "`Cauchy y` 要求每个阈值内的任意两个点都满足靠近条件。逐点条件少一个下标，就有一个点换不过去，证明在那一处断开。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.cauchy.congr"
+      ]
+    },
+    {
+      "id": "III.5.linear-1",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 2,
+      "tags": [
+        "series",
+        "linearity"
+      ],
+      "prompt": "`series_add_pointwise` 把逐项相加的级数部分和与哪条序列联系起来？",
+      "options": [
+        "`addSeq (Series f) (Series g)` 的第 n 项。",
+        "`sumTo f n`。",
+        "`subSeq (Series f) (Series g)` 的第 n 项。",
+        "`negSeq (Series f)` 的第 n 项。"
+      ],
+      "answer": 1,
+      "why": "逐项相加的部分和等于两条部分和的逐点和。`addSeq` 正是逐点相加得到的序列，所以两边逐点代表同一个有理数。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:43",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.linear"
+      ]
+    },
+    {
+      "id": "III.5.linear-2",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 2,
+      "tags": [
+        "series",
+        "linearity"
+      ],
+      "prompt": "`summable_add` 需要哪两条前提？",
+      "options": [
+        "两条级数的部分和都有上界。",
+        "`Summable f` 与 `Summable g`。",
+        "两条序列都逐项非负。",
+        "两条序列都收敛到零。"
+      ],
+      "answer": 2,
+      "why": "两条可和级数分别给出部分和的 Cauchy 条件。逐项相加后的部分和是两条部分和之和，加法保持这条条件，再由逐点相等读回新级数。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:55",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.linear"
+      ]
+    },
+    {
+      "id": "III.5.linear-3",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 1,
+      "tags": [
+        "series",
+        "negation"
+      ],
+      "prompt": "`summable_neg` 说逐项取负以后，级数的哪条性质保持不变？",
+      "options": [
+        "每一项的符号保持不变。",
+        "部分和的大小保持不变。",
+        "级数的可和性保持不变。",
+        "通项最终等于零。"
+      ],
+      "answer": 3,
+      "why": "取负把每条部分和也取负，而取负保持 Cauchy 条件。逐点相等再把这份条件送回取负后的级数。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:67",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.linear"
+      ]
+    },
+    {
+      "id": "III.5.linear-4",
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "level": 3,
+      "tags": [
+        "series",
+        "subtraction"
+      ],
+      "prompt": "证明 `summable_sub` 时，为什么要先调用 `summable_neg`，再调用 `summable_add`？",
+      "options": [
+        "因为加法在有理数上不可交换。",
+        "因为取负会把可和级数变成不可和。",
+        "因为减法只能对非负项定义。",
+        "减法先写成加上取负的项，才能用加法。"
+      ],
+      "answer": 4,
+      "why": "`summable_sub` 处理逐项相减。把 `f k - g k` 写成 `f k + (-g k)`，先对 `g` 用取负保持可和，再对两条级数用逐项相加。",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.series.linear"
+      ]
+    },
+    {
+      "id": "III.5.mono-1",
+      "chapter": "III.5",
+      "unit": "116 非负项的部分和不会下降",
+      "level": 1,
+      "tags": [
+        "finite-sum",
+        "monotone"
+      ],
+      "prompt": "`sumTo_mono` 在逐项非负时给出哪条比较？",
+      "options": [
+        "当 `m ≤ n` 时，`sumTo f m ≤ sumTo f n`。",
+        "`sumTo f m = sumTo f n`。",
+        "当 `m ≤ n` 时，`sumTo f n ≤ sumTo f m`。",
+        "`f m ≤ f n`。"
+      ],
+      "answer": 1,
+      "why": "非负项让尾块不会把和拉小。项数从 `m` 增到 `n` 时，新加的部分是非负尾块，所以前一个部分和不超过后一个。",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.nonneg.monotone"
+      ]
+    },
+    {
+      "id": "III.5.mono-2",
+      "chapter": "III.5",
+      "unit": "116 非负项的部分和不会下降",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "split"
+      ],
+      "prompt": "证明 `sumTo_mono` 时，用哪条引理把 `sumTo f n` 拆成前段与尾块？",
+      "options": [
+        "只用望远镜恒等式。",
+        "`sumTo_shift`。",
+        "只用加法交换律。",
+        "只用零项和规则。"
+      ],
+      "answer": 2,
+      "why": "`sumTo_shift` 把 `sumTo f (m + k)` 写成 `sumTo f m` 加尾块。非负性再把尾块压到零以上，得到 `sumTo f m ≤ sumTo f n`。",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.nonneg.monotone"
+      ]
+    },
+    {
+      "id": "III.5.mono-3",
+      "chapter": "III.5",
+      "unit": "116 非负项的部分和不会下降",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "monotone"
+      ],
+      "prompt": "非负项的尾块为什么能直接给出 `sumTo f m ≤ sumTo f n`？",
+      "options": [
+        "尾块等于零，所以两边相等。",
+        "尾块可和，所以可以取极限。",
+        "尾块非负，所以加上它不会变小。",
+        "尾块的绝对值小于一。"
+      ],
+      "answer": 3,
+      "why": "`sumTo f n` 被拆成 `sumTo f m` 与一段尾块。尾块每一项都非负，它的和也非负，所以 `sumTo f m` 不超过整个和。",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.nonneg.monotone"
+      ]
+    },
+    {
+      "id": "III.5.mono-4",
+      "chapter": "III.5",
+      "unit": "116 非负项的部分和不会下降",
+      "level": 3,
+      "tags": [
+        "finite-sum",
+        "boundary"
+      ],
+      "prompt": "常 1 级数的部分和单调不降，为什么这还不足以推出它可和？",
+      "options": [
+        "常 1 级数的每一项并不非负。",
+        "单调序列一定不可和。",
+        "可和性要求部分和最终为常数。",
+        "单调只给不降，可和还要求尾块一致变小。"
+      ],
+      "answer": 4,
+      "why": "常 1 级数的部分和一直增大，不满足 Cauchy 条件。单调性只说明和不会回落，判定可和还要另做尾块估计。",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.nonneg.monotone"
+      ]
+    },
+    {
+      "id": "III.5.abssum-1",
+      "chapter": "III.5",
+      "unit": "117 有限和的绝对值",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "absolute-value"
+      ],
+      "prompt": "`sumTo_abs_le` 的结论是什么形状？",
+      "options": [
+        "存在一个绝对值见证，它不超过 `sumTo g n`。",
+        "`sumTo f n` 等于 `sumTo g n`。",
+        "每个 `f k` 都等于 `g k`。",
+        "`sumTo g n` 不超过零。"
+      ],
+      "answer": 1,
+      "why": "本课没有绝对值函数，只能给出关系见证。结论是存在 `d`，使 `d` 见证 `sumTo f n` 的绝对值，并且 `d ≤ sumTo g n`。",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.sum"
+      ]
+    },
+    {
+      "id": "III.5.abssum-2",
+      "chapter": "III.5",
+      "unit": "117 有限和的绝对值",
+      "level": 2,
+      "tags": [
+        "finite-sum",
+        "absolute-value"
+      ],
+      "prompt": "归纳步里为什么要用 `ratAbsRel_total`？",
+      "options": [
+        "为了证明加法交换律。",
+        "为了给新和取一个绝对值见证。",
+        "为了让 `g n` 变成零。",
+        "为了把 `eps` 缩小一半。"
+      ],
+      "answer": 2,
+      "why": "归纳步要处理 `sumTo f n + f n` 的绝对值。`ratAbsRel_total` 先给出这个新和的见证，三角不等式再把它压到旧见证加新项见证。",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.sum"
+      ]
+    },
+    {
+      "id": "III.5.abssum-3",
+      "chapter": "III.5",
+      "unit": "117 有限和的绝对值",
+      "level": 3,
+      "tags": [
+        "absolute-value",
+        "boundary"
+      ],
+      "prompt": "为什么本课不把绝对值写成函数 `abs : ratRep → ratRep`？",
+      "options": [
+        "因为函数不能返回有理数。",
+        "因为绝对值只对整数有定义。",
+        "绝对值在本课是关系，一个数可有多个见证。",
+        "因为函数会破坏加法结合律。"
+      ],
+      "answer": 3,
+      "why": "`ratAbsRel x d` 只要求 `d` 是 `x` 的一个绝对值见证，不要求唯一。非负数的见证可以取它自己，也可以取另一个与它代表同一个有理数的项。",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:4",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.sum"
+      ]
+    },
+    {
+      "id": "III.5.abssum-4",
+      "chapter": "III.5",
+      "unit": "117 有限和的绝对值",
+      "level": 1,
+      "tags": [
+        "finite-sum",
+        "absolute-value"
+      ],
+      "prompt": "非负序列的部分和作为自己的绝对值见证，落在 `ratAbsRel` 的哪一支？",
+      "options": [
+        "落在负数的那一支。",
+        "来自可和性的定义。",
+        "来自望远镜恒等式。",
+        "落在非负的那一支。"
+      ],
+      "answer": 4,
+      "why": "部分和非负，所以 `ratAbsRel` 的第一支成立。第一支要求原数非负，并且见证与原数代表同一个有理数。",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.sum"
+      ]
+    },
+    {
+      "id": "III.5.compare-1",
+      "chapter": "III.5",
+      "unit": "118 比较判别法",
+      "level": 2,
+      "tags": [
+        "series",
+        "comparison"
+      ],
+      "prompt": "`summable_of_le` 除了要求 `g` 可和与逐项 `f ≤ g`，还要求 `f` 满足什么？",
+      "options": [
+        "`f` 的每一项都非负。",
+        "`f` 的每一项都为正。",
+        "`f` 单调不降。",
+        "`f` 绝对可和。"
+      ],
+      "answer": 1,
+      "why": "`f` 的尾块要充当自己的绝对值见证。逐项非负保证这个见证落在 `ratAbsRel` 的非负支上，尾块估计才能直接用。",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.compare"
+      ]
+    },
+    {
+      "id": "III.5.compare-2",
+      "chapter": "III.5",
+      "unit": "118 比较判别法",
+      "level": 2,
+      "tags": [
+        "series",
+        "comparison"
+      ],
+      "prompt": "`tail_close_of_le` 把 `f` 的尾块绝对值见证取成什么？",
+      "options": [
+        "`g` 的尾块本身。",
+        "`f` 的尾块本身。",
+        "取两条尾块的差。",
+        "取一个无关常数。"
+      ],
+      "answer": 2,
+      "why": "`f` 非负，所以 `f` 的尾块也非负。非负数可以作自己的绝对值见证，剩下的工作只是把这个见证压在 `g` 的尾块下面。",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.compare"
+      ]
+    },
+    {
+      "id": "III.5.compare-3",
+      "chapter": "III.5",
+      "unit": "118 比较判别法",
+      "level": 3,
+      "tags": [
+        "series",
+        "comparison",
+        "boundary"
+      ],
+      "prompt": "比较判别法的逆否形式为什么必须保留 `f` 非负这条前提？",
+      "options": [
+        "否则 `g` 一定不可和。",
+        "否则逐项比较失去意义。",
+        "否则 `f` 的尾块不能充当自己的绝对值见证。",
+        "否则 `f` 一定可和。"
+      ],
+      "answer": 3,
+      "why": "非负性保证 `f` 的尾块就是它的绝对值见证。没有这条前提，逐项比较只能控制带符号的部分和，无法把尾块一致压小。",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:73",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.compare",
+        "kp.iii5.nonneg.monotone"
+      ]
+    },
+    {
+      "id": "III.5.compare-4",
+      "chapter": "III.5",
+      "unit": "118 比较判别法",
+      "level": 1,
+      "tags": [
+        "series",
+        "comparison"
+      ],
+      "prompt": "要用比较判别法证明 `Summable f`，先要找到哪条级数？",
+      "options": [
+        "一条被 `f` 压住的可和级数。",
+        "一条通项趋于零的级数。",
+        "一条单调不降的级数。",
+        "一条逐项压住 `f` 的可和级数。"
+      ],
+      "answer": 4,
+      "why": "比较判别法从 `g` 的可和性推出 `f` 的可和性。`g` 必须可和，并且每一项都不小于 `f` 的对应项。",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.compare"
+      ]
+    },
+    {
+      "id": "III.5.absconv-1",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 2,
+      "tags": [
+        "series",
+        "absolute-convergence"
+      ],
+      "prompt": "`summable_of_abs` 需要哪两条前提？",
+      "options": [
+        "逐项有绝对值见证，且 `g` 可和。",
+        "`f` 可和，且 `g` 可和。",
+        "`f` 与 `g` 都逐项非负。",
+        "`f` 的每一项都为零。"
+      ],
+      "answer": 1,
+      "why": "每条 `f k` 先要有一个见证 `g k`。`g` 可和之后，`sumTo_abs_le` 把每个尾块的见证压到 `g` 的尾块以下。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.convergence"
+      ]
+    },
+    {
+      "id": "III.5.absconv-2",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 2,
+      "tags": [
+        "series",
+        "absolute-convergence"
+      ],
+      "prompt": "`ratLtRep_of_le_close` 把 `d ≤ y` 与 `y` 靠近零合起来得到什么？",
+      "options": [
+        "`d` 等于零。",
+        "`d` 也小于 `eps`。",
+        "`y` 小于 `d`。",
+        "`eps` 小于 `d`。"
+      ],
+      "answer": 2,
+      "why": "靠近零给出一个见证 `e < eps`，并且 `y ≤ e`。`d ≤ y` 与 `y ≤ e` 传递得到 `d ≤ e`，所以 `d < eps`。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.convergence"
+      ]
+    },
+    {
+      "id": "III.5.absconv-3",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 3,
+      "tags": [
+        "series",
+        "absolute-convergence",
+        "boundary"
+      ],
+      "prompt": "为什么绝对收敛的证明不能直接把 `f` 的尾块当成非负级数？",
+      "options": [
+        "因为 `f` 的项全是正数。",
+        "因为尾块只能取零。",
+        "因为 `f` 的项有正有负，尾块未必非负。",
+        "因为 `f` 没有绝对值见证。"
+      ],
+      "answer": 3,
+      "why": "`f` 的一般项可正可负，它的尾块和也可能为负。证明先逐项取绝对值见证，再用 `sumTo_abs_le` 把每个尾块的见证压到见证序列的尾块以下。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.convergence",
+        "kp.iii5.abs.sum"
+      ]
+    },
+    {
+      "id": "III.5.absconv-4",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 1,
+      "tags": [
+        "series",
+        "absolute-convergence",
+        "definition"
+      ],
+      "prompt": "`AbsSummable f` 的定义里存在的是什么？",
+      "options": [
+        "一个实数的极限类。",
+        "一条非负常数序列。",
+        "一个有限的绝对值函数。",
+        "一条逐项见证绝对值且可和的序列。"
+      ],
+      "answer": 4,
+      "why": "定义要求存在 `g`，每条 `g k` 见证 `f k` 的绝对值，并且 `g` 可和。`abs_summable_summable` 再把这个 `g` 交给绝对收敛判别。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.summable"
+      ]
+    },
+    {
+      "id": "III.5.abssummable-1",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 1,
+      "tags": [
+        "series",
+        "absolute-convergence",
+        "definition"
+      ],
+      "prompt": "`AbsSummable f` 展开成什么？",
+      "options": [
+        "存在 `g`，逐项见证 `f` 的绝对值且 `g` 可和。",
+        "存在 `g`，使 `f` 与 `g` 逐项相等。",
+        "`f` 的每一项都非负。",
+        "`f` 的部分和有上界。"
+      ],
+      "answer": 1,
+      "why": "定义把绝对收敛写成一条存在量词。见证序列 `g` 逐项给出 `f k` 的绝对值，并且 `g` 自身可和。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.summable"
+      ]
+    },
+    {
+      "id": "III.5.abssummable-2",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 2,
+      "tags": [
+        "series",
+        "absolute-convergence"
+      ],
+      "prompt": "从 `AbsSummable f` 推出 `Summable f` 时，从定义里取出的是什么？",
+      "options": [
+        "`f` 的极限类。",
+        "定义里存在的那条见证序列。",
+        "一个上界 `N`。",
+        "一个正数 `eps`。"
+      ],
+      "answer": 2,
+      "why": "`AbsSummable` 的证明是一个存在量词。取出见证序列 `g` 和它的两条条件，再调用 `summable_of_abs`。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:68",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.summable"
+      ]
+    },
+    {
+      "id": "III.5.abssummable-3",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 2,
+      "tags": [
+        "series",
+        "absolute-convergence"
+      ],
+      "prompt": "零级数为什么绝对可和？",
+      "options": [
+        "零级数的每一项都为一。",
+        "零级数的部分和单调不降。",
+        "零序列见证零序列的绝对值，且零级数可和。",
+        "零级数只有有限项。"
+      ],
+      "answer": 3,
+      "why": "零的绝对值见证可以取零。零序列满足逐项见证条件，而零级数可和，所以存在量词的两条前提都成立。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:80",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.summable",
+        "kp.iii5.abs.convergence"
+      ]
+    },
+    {
+      "id": "III.5.abssummable-4",
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "level": 3,
+      "tags": [
+        "series",
+        "absolute-convergence",
+        "boundary"
+      ],
+      "prompt": "定义 `AbsSummable` 时，为什么用一条见证序列而不是固定的绝对值函数？",
+      "options": [
+        "因为序列不能有函数值。",
+        "因为绝对值无法定义在有理数上。",
+        "因为存在量词比函数更强。",
+        "因为绝对值在本课是关系，同一数可有多个见证。"
+      ],
+      "answer": 4,
+      "why": "`ratAbsRel x d` 只规定 `d` 与 `x` 的绝对值关系，不选出唯一的 `d`。存在一条见证序列正好表达这个自由度。",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:58",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.abs.summable"
+      ]
+    },
+    {
+      "id": "III.5.telescoping-1",
+      "chapter": "III.5",
+      "unit": "120 望远镜级数",
+      "level": 2,
+      "tags": [
+        "series",
+        "telescoping"
+      ],
+      "prompt": "`series_telescope` 把差分级数的部分和算成什么？",
+      "options": [
+        "`b n - b 0`。",
+        "`b n + b 0`。",
+        "`b 0 - b n`。",
+        "`sumTo b n`。"
+      ],
+      "answer": 1,
+      "why": "相邻项 `b (k+1) - b k` 相加时，中间项成对抵消。只剩下最后一项 `b n` 与第一项 `b 0` 的差。",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescoping-2",
+      "chapter": "III.5",
+      "unit": "120 望远镜级数",
+      "level": 2,
+      "tags": [
+        "series",
+        "telescoping"
+      ],
+      "prompt": "`summable_telescope` 的前提是什么？",
+      "options": [
+        "端点序列 `b` 有上界。",
+        "端点序列 `b` 是 Cauchy 序列。",
+        "每一项 `b k` 都非负。",
+        "`b` 单调不降。"
+      ],
+      "answer": 2,
+      "why": "差分级数的部分和是 `b n - b 0`。端点序列 Cauchy，加常数 `-b 0` 后仍 Cauchy，逐点相等把可和性送回差分级数。",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescoping-3",
+      "chapter": "III.5",
+      "unit": "120 望远镜级数",
+      "level": 1,
+      "tags": [
+        "series",
+        "telescoping"
+      ],
+      "prompt": "望远镜级数的通项 `f k` 写成什么？",
+      "options": [
+        "`b k - b (k+1)`。",
+        "`b k + b (k+1)`。",
+        "`b (k+1) - b k`。",
+        "`b k`。"
+      ],
+      "answer": 3,
+      "why": "望远镜级数由相邻两项的差组成。每一项是后一项减前一项，累加时中间项两两抵消。",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:31",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.telescope"
+      ]
+    },
+    {
+      "id": "III.5.telescoping-4",
+      "chapter": "III.5",
+      "unit": "120 望远镜级数",
+      "level": 3,
+      "tags": [
+        "series",
+        "telescoping"
+      ],
+      "prompt": "为什么端点 Cauchy 能给出差分级数可和，而不必直接估计部分和？",
+      "options": [
+        "差分项都恒等于零，所以不用估计。",
+        "端点序列有界就够了，不必 Cauchy。",
+        "望远镜和恒等于零，所以当然可和。",
+        "部分和是 `b n - b 0`，加常数保 Cauchy。"
+      ],
+      "answer": 4,
+      "why": "`series_telescope` 把部分和认成 `b n - b 0`。端点序列 Cauchy，加上常数 `-b 0` 仍 Cauchy，逐点相等再把这份条件交给差分级数。",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.telescope",
+        "kp.iii5.cauchy.congr"
+      ]
+    },
+    {
+      "id": "III.5.tailsum-1",
+      "chapter": "III.5",
+      "unit": "121 级数的尾块",
+      "level": 1,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`summable_tail` 说明从原级数去掉前 `m` 项以后，尾块级数怎样？",
+      "options": [
+        "尾块级数仍然可和。",
+        "尾块级数一定发散。",
+        "尾块级数只剩有限项。",
+        "尾块级数与原级数逐项相等。"
+      ],
+      "answer": 1,
+      "why": "去掉有限项不改变部分和的尾部行为。尾块级数的部分和是两条原部分和之差，这条差序列仍满足 Cauchy 条件。",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.summable"
+      ]
+    },
+    {
+      "id": "III.5.tailsum-2",
+      "chapter": "III.5",
+      "unit": "121 级数的尾块",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "尾块级数的部分和 `Series (fun k => f (m+k)) n` 被认成什么？",
+      "options": [
+        "`TailSum f 0 n`。",
+        "`TailSum f m n`。",
+        "`Series f n`。",
+        "`f (m+n)`。"
+      ],
+      "answer": 2,
+      "why": "尾块级数的第 `k` 项就是 `f (m+k)`。它的前 `n` 项和正是从第 `m` 项起取 `n` 项的尾块。",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:45",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.summable"
+      ]
+    },
+    {
+      "id": "III.5.tailsum-3",
+      "chapter": "III.5",
+      "unit": "121 级数的尾块",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "证明尾块可和时，为什么把尾块级数的部分和写成 `S (m+n) - S m`？",
+      "options": [
+        "这个差恒等于零。",
+        "这个差直接就是极限类。",
+        "这个差是尾块，而向左平移仍 Cauchy。",
+        "这个差对所有 `m` 相同。"
+      ],
+      "answer": 3,
+      "why": "两条部分和之差正好是尾块。`S` 向左平移仍 Cauchy，再减去常数 `S m` 仍 Cauchy，所以尾块级数的部分和序列也是 Cauchy。",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.summable"
+      ]
+    },
+    {
+      "id": "III.5.tailsum-4",
+      "chapter": "III.5",
+      "unit": "121 级数的尾块",
+      "level": 3,
+      "tags": [
+        "series",
+        "tail",
+        "boundary"
+      ],
+      "prompt": "`summable_tail` 只证了「可和推出尾块可和」，反方向缺在哪一步？",
+      "options": [
+        "还缺尾块非负的前提。",
+        "还缺端点序列的 Cauchy 性。",
+        "反方向不需要再证。",
+        "还缺把尾块下标换回原级数下标。"
+      ],
+      "answer": 4,
+      "why": "反方向要从尾块级数的尾部估计读出原级数的尾部估计。两个下标相差一个 `m`，必须先把阈值改写成 `m + N'` 才能对齐。",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.summable",
+        "kp.iii5.tail.iff"
+      ]
+    },
+    {
+      "id": "III.5.tailiff-1",
+      "chapter": "III.5",
+      "unit": "122 尾块判别（反方向）",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`summable_of_tail` 的阈值为什么要取 `m + N'`？",
+      "options": [
+        "原级数从 `m + N'` 起的尾块正对尾块级数的 `N'`。",
+        "因为 `m + N'` 一定为零。",
+        "因为原级数只有 `m + N'` 项。",
+        "因为 `N'` 必须小于 `m`。"
+      ],
+      "answer": 1,
+      "why": "尾块级数的项 `f (m+k)` 把原级数的第 `m+k` 项移到了第 `k` 位。原级数取阈值 `m+N'`，正好覆盖尾块级数从 `N'` 起的全部尾块。",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:47",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.iff"
+      ]
+    },
+    {
+      "id": "III.5.tailiff-2",
+      "chapter": "III.5",
+      "unit": "122 尾块判别（反方向）",
+      "level": 1,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`summable_tail_iff` 把原级数与尾块级数的什么联系起来？",
+      "options": [
+        "两者的通项相等。",
+        "两者的可和性等价。",
+        "两者的部分和相等。",
+        "两者的极限类相等。"
+      ],
+      "answer": 2,
+      "why": "这条判别是一个双向蕴含。两个方向分别由 `summable_tail` 与 `summable_of_tail` 给出，所以可和性在取尾块前后保持不变。",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.iff"
+      ]
+    },
+    {
+      "id": "III.5.tailiff-3",
+      "chapter": "III.5",
+      "unit": "122 尾块判别（反方向）",
+      "level": 2,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "`tailSum_shift` 用哪条算术律对齐两边的下标？",
+      "options": [
+        "自然数加法的交换律。",
+        "只用乘法的结合律。",
+        "自然数加法的结合律。",
+        "只用后继的加法规则。"
+      ],
+      "answer": 3,
+      "why": "两边分别是 `TailSum f (m+a) k` 与先平移再取尾块。把 `(m+a)+j` 读成 `m+(a+j)` 用的是加法结合律。",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.iff"
+      ]
+    },
+    {
+      "id": "III.5.tailiff-4",
+      "chapter": "III.5",
+      "unit": "122 尾块判别（反方向）",
+      "level": 3,
+      "tags": [
+        "series",
+        "tail"
+      ],
+      "prompt": "尾块判别为什么允许从任意一项开始检查可和性？",
+      "options": [
+        "因为每一项都必须为零。",
+        "因为部分和一定收敛。",
+        "因为尾块都是有限和。",
+        "因为去掉有限项不改变可和性，反方向也成立。"
+      ],
+      "answer": 4,
+      "why": "两个方向合起来说明原级数与任意尾块级数的可和性等价。起点 `m` 只决定跳过多少项，不改变这条等价关系。",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.tail.iff",
+        "kp.iii5.tail.summable"
+      ]
+    },
+    {
+      "id": "III.5.swap-1",
+      "chapter": "III.5",
+      "unit": "123 级数的重排：交换前两项",
+      "level": 1,
+      "tags": [
+        "series",
+        "rearrangement"
+      ],
+      "prompt": "`swapFirst f` 改变了哪些项？",
+      "options": [
+        "只交换下标零与一的两项。",
+        "交换所有相邻两项。",
+        "把整个序列反转。",
+        "只改变下标二以后的项。"
+      ],
+      "answer": 1,
+      "why": "定义按三个分支展开。下标零取原第一项，下标一取原第零项，下标二以后保持原项。",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.swap"
+      ]
+    },
+    {
+      "id": "III.5.swap-2",
+      "chapter": "III.5",
+      "unit": "123 级数的重排：交换前两项",
+      "level": 2,
+      "tags": [
+        "series",
+        "rearrangement"
+      ],
+      "prompt": "`tailSum_swapFirst` 要求尾块起点 `m` 满足什么条件？",
+      "options": [
+        "`m = 0`。",
+        "`2 ≤ m`。",
+        "`m = 1`。",
+        "`m` 可以任意。"
+      ],
+      "answer": 2,
+      "why": "从第三项起两条序列逐项相同。尾块起点不小于二，才能保证整段尾块都落在交换不动的区域。",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:58",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.swap"
+      ]
+    },
+    {
+      "id": "III.5.swap-3",
+      "chapter": "III.5",
+      "unit": "123 级数的重排：交换前两项",
+      "level": 2,
+      "tags": [
+        "series",
+        "rearrangement"
+      ],
+      "prompt": "`summable_swapFirst_iff` 的阈值为什么要和 2 取较大者？",
+      "options": [
+        "因为 `swapFirst` 只在前两项有定义。",
+        "因为 2 是 Cauchy 阈值的下界。",
+        "因为只有从第二项起的尾块与原级数相同。",
+        "因为取较大者能放大 `eps`。"
+      ],
+      "answer": 3,
+      "why": "尾块判别只看足够靠后的尾块。把阈值抬到二以上，交换过的前两项就被跳过，两条级数的尾块逐项相同。",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.swap"
+      ]
+    },
+    {
+      "id": "III.5.swap-4",
+      "chapter": "III.5",
+      "unit": "123 级数的重排：交换前两项",
+      "level": 3,
+      "tags": [
+        "series",
+        "rearrangement",
+        "boundary"
+      ],
+      "prompt": "这条判别能不能直接推广成「任意重排保持可和性」？",
+      "options": [
+        "能，证明只用到有限项。",
+        "能，任意重排都只改前两项。",
+        "不能，因为交换前两项已经改变可和性。",
+        "不能，这里只证了交换前两项。"
+      ],
+      "answer": 4,
+      "why": "证明只用从第二项起的尾块相等。一般重排会让更多下标移动，需要先建立置换与有限和的重排，本单元没有做这一步。",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:10",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii5.swap",
+        "kp.iii5.tail.iff"
       ]
     }
   ]
