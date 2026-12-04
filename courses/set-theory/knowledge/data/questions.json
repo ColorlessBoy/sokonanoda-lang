@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 45,
+  "version": 46,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -29544,6 +29544,766 @@
       "prereq": [],
       "kps": [
         "kp.iii4.limit.unique"
+      ]
+    },
+    {
+      "id": "III.4.add-estimate-1",
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "estimate",
+        "bound"
+      ],
+      "prompt": "要把 `(a + g) + (b + g)` 改写成 `(a + b) + (g + g)`，引用哪一条引理？",
+      "options": [
+        "`ratSubRep_wd_snd`。",
+        "`ratAddRep_shift`。",
+        "`ratLeRep_sub_pair`。",
+        "`ratHalf_add_self`。"
+      ],
+      "answer": 2,
+      "why": "`ratAddRep_shift` 正是这组加数的重新配对。`ratSubRep_wd_snd` 处理减法第二个因子。`ratLeRep_sub_pair` 把两条差界相加。`ratHalf_add_self` 收掉两个半。",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:51",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.add.estimate"
+      ]
+    },
+    {
+      "id": "III.4.add-estimate-2",
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "estimate",
+        "order"
+      ],
+      "prompt": "已知 `h1 : a - (A + g) ≤ g'` 与 `h2 : b - (B + g) ≤ g'`，`ratLeRep_sub_pair` 给出哪条结论？",
+      "options": [
+        "`(a + b) - ((A + B) + (g + g)) ≤ g'`。",
+        "`(a - b) - ((A + g) + (B + g)) ≤ g' + g'`。",
+        "`(a + b) - ((A + g) + (B + g)) ≤ g'`。",
+        "`(a + b) - ((A + g) + (B + g)) ≤ g' + g'`。"
+      ],
+      "answer": 4,
+      "why": "两条差界各以 `g'` 为上界，相加后右端是 `g' + g'`。左端按 `ratSubRep_add_sub` 拆成两个差的和。再由 `ratLeRep_add` 合成整条差。减法写成 `a + b`，不是 `a - b`。",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:67",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.add.estimate"
+      ]
+    },
+    {
+      "id": "III.4.add-estimate-3",
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "estimate",
+        "congruence"
+      ],
+      "prompt": "`ratLeRep_sub_pair_eps` 为什么需要 `ratSubRep_wd_snd`？",
+      "options": [
+        "因为减数要从 `(A + g) + (B + g)` 换成 `(A + B) + eps`。",
+        "因为被减数要从 `a + b` 换成 `a - b`，才能把两项分开。",
+        "因为右端要从 `g' + g'` 换成 `d`，才能继续估计。",
+        "因为两个误差 `g` 与 `eps` 要先相加，才能对齐同一个界。"
+      ],
+      "answer": 1,
+      "why": "`ratLeRep_sub_pair` 的左端减数是 `(A + g) + (B + g)`。目标要的是 `(A + B) + eps`。`ratSubRep_wd_snd` 把减法第二个因子按等价换掉。右端与两条假设都不动。",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:82 / courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:85",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.add.estimate"
+      ]
+    },
+    {
+      "id": "III.4.add-estimate-4",
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "estimate",
+        "half"
+      ],
+      "prompt": "`ratLeRep_sub_pair_half` 的两条假设都写 `ratHalf d`，这样安排的理由是什么？",
+      "options": [
+        "两条全界相加后得到 `d + d`，再由 `ratHalf_add_self` 折半。",
+        "因为 `ratHalf d` 比 `d` 小，可以让估计更严格。",
+        "两条半界相加后得到 `(d/2) + (d/2)`，再由 `ratHalf_add_self` 认成 `d`。",
+        "因为目标中的 `d` 要先换成 `ratHalf d` 才能相加。"
+      ],
+      "answer": 3,
+      "why": "目标是一条 `d` 界，而两条假设各给半条。相加得到 `(d/2) + (d/2)`。`ratHalf_add_self` 把它认成 `d`。这不是把界收紧，只是把两份半界合并成一份整界。",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:104",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.add.estimate"
+      ]
+    },
+    {
+      "id": "III.4.tends-add-1",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 1,
+      "tags": [
+        "limit",
+        "addition",
+        "threshold"
+      ],
+      "prompt": "要由两条 `TendsTo` 证明和序列收敛，在哪个误差上调用两条假设？",
+      "options": [
+        "各自取 `eps`，再把两条界相加。",
+        "各自取 `eps + eps`，给合并阈值留出余量。",
+        "各自取 `ratOneRep`，因为定义只要求某个正误差。",
+        "各自取 `eps/2`，让两条界相加后回到 `eps`。"
+      ],
+      "answer": 4,
+      "why": "和的两侧估计各消耗 `eps/2`。两条半界相加正好是 `eps`。取整份 `eps` 会得到 `eps + eps`，超过目标。`ratOneRep` 与任意正 `eps` 无关。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.add"
+      ]
+    },
+    {
+      "id": "III.4.tends-add-2",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 2,
+      "tags": [
+        "limit",
+        "addition",
+        "nat-order"
+      ],
+      "prompt": "`tendsTo_add` 为什么要用 `leNat_max` 合并两个阈值？",
+      "options": [
+        "因为两个下标必须取较大者，才能同时超过两条阈值。",
+        "因为 `leNat_max` 能证明两个阈值相等。",
+        "因为 `TendsTo` 的定义要求阈值唯一。",
+        "因为合并阈值后可以把误差折半。"
+      ],
+      "answer": 1,
+      "why": "两条假设各自给出阈值 `N1` 与 `N2`。要使用同一个 `n` 上的两条估计，就要取一个同时超过两者的阈值。`leNat_max` 正好给出这个阈值与两条比较。它不证明两个阈值相等，也不改变误差。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:32 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:38",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.add"
+      ]
+    },
+    {
+      "id": "III.4.tends-add-3",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 2,
+      "tags": [
+        "limit",
+        "addition",
+        "real-le"
+      ],
+      "prompt": "把和的两条非严格界送回商时，`tendsTo_add` 用了哪一组引理？",
+      "options": [
+        "`cauchy_add` 与 `cauchy_add_const`，不需要 `realLe_mk`。",
+        "`realLeRep_add_side` 与它的反向版本，再用 `realLe_mk`。",
+        "`ratLeRep_sub_pair` 与 `ratHalf_add_self`，直接得到 `realLe`。",
+        "`addRel_mk` 与 `Quot.sound`，绕开代表元估计。"
+      ],
+      "answer": 2,
+      "why": "和的上界与下界是两个方向。`realLeRep_add_side` 给 `x n + y n` 不超过 `L + M + eps`。`realLeRep_add_side_right` 给反方向。两个 `realLeRep` 再经 `realLe_mk` 回到商。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:37 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.add"
+      ]
+    },
+    {
+      "id": "III.4.tends-add-4",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 3,
+      "tags": [
+        "limit",
+        "addition",
+        "cauchy"
+      ],
+      "prompt": "`TendsTo x L` 本身不要求 `Cauchy L`，为什么 `tendsTo_add` 还要把它列为前提？",
+      "options": [
+        "因为 `TendsTo` 的定义只在 `Cauchy L` 成立时才有意义，否则无法展开。",
+        "因为 `cauchy_add` 只能作用在常序列上，处理不了任意序列。",
+        "因为 `realLeRep` 的前两段是两端的 `Cauchy` 见证，组装界时要补出。",
+        "因为 `leNat_max` 要求两条序列都是 Cauchy 的，否则无法合并。"
+      ],
+      "answer": 3,
+      "why": "`TendsTo` 只谈两条 `realLe` 界，不带目标序列的 Cauchy 性。`realLeRep` 是三段式，前两段要求两端的序列都是 Cauchy 的。`tendsTo_add` 在 `realLe_mk` 两侧都要用这条守卫。前提不能省。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.add"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-add-1",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 1,
+      "tags": [
+        "limit-class",
+        "addition",
+        "quotient"
+      ],
+      "prompt": "`limitClass_add` 的结论包含哪两部分？",
+      "options": [
+        "存在一个和类 `c`，只满足和的 `LimitClass`，不要求 `addRel`。",
+        "`addRel a b (addSeq x y)` 成立，且商上的加法 `a + b` 已经有定义。",
+        "存在 `c`，同时满足 `addRel a b c` 与 `LimitClass (addSeq x y) c`。",
+        "两个极限类相等，即 `a = b`，所以和类只有一个。"
+      ],
+      "answer": 3,
+      "why": "结论是一个存在量词，里面是合取。左半是商上的加法关系 `addRel a b c`。右半说明同一个 `c` 也是和序列的极限类。只给右半会丢掉加法关系，只给左半会丢掉收敛。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class.add"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-add-2",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "addition",
+        "subst"
+      ],
+      "prompt": "`addRel_limit` 为什么要接收 `ha : a = Real.mk L` 与 `hb : b = Real.mk M`？",
+      "options": [
+        "因为要用 `Eq.subst` 把两个 `Real.mk` 换成 `a` 与 `b`。",
+        "因为 `addRel` 只能作用在代表元序列上。",
+        "因为 `Real.mk` 不是单射，必须先证明两个类相等。",
+        "因为 `cauchy_add` 需要这两个等式作为输入。"
+      ],
+      "answer": 1,
+      "why": "`addRel_mk` 直接给出 `addRel (mk L) (mk M) (mk (addSeq L M))`。目标里的加数是 `a` 与 `b`，不是两个 `mk`。两次 `Eq.subst` 沿 `ha`、`hb` 改写，才得到 `addRel a b ...`。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:56 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:71",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class.add"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-add-3",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 2,
+      "tags": [
+        "limit-class",
+        "addition",
+        "cauchy"
+      ],
+      "prompt": "证明 `[L + M]` 是和的极限类时，哪条引理补上代表元的 Cauchy 性？",
+      "options": [
+        "`cauchy_const`。",
+        "`cauchy_add_const`。",
+        "`cauchy_neg`。",
+        "`cauchy_add`。"
+      ],
+      "answer": 4,
+      "why": "`LimitClass` 的第一段要求代表元序列是 Cauchy 的。`L + M` 的 Cauchy 性由 `cauchy_add` 作用在 `Cauchy L` 与 `Cauchy M` 上得到。另外三条分别管常序列、加常数与取负，都不处理两个序列的和。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:71 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class.add"
+      ]
+    },
+    {
+      "id": "III.4.limit-class-add-4",
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "level": 3,
+      "tags": [
+        "limit-class",
+        "addition",
+        "integration"
+      ],
+      "prompt": "要把 `LimitClass (addSeq x y) [L + M]` 的三段都付清，需要哪两件主要结论？",
+      "options": [
+        "`cauchy_add` 给收敛，`limitClass_unique` 给 Cauchy 性。",
+        "`cauchy_add` 给代表元的 Cauchy 性，`tendsTo_add` 给和序列的收敛。",
+        "`addRel_limit` 给 Cauchy 性，`cauchy_add` 给收敛。",
+        "`tendsTo_neg` 给 Cauchy 性，`cauchy_add_const` 给收敛。"
+      ],
+      "answer": 2,
+      "why": "`LimitClass` 的三段是代表元 Cauchy、序列收敛与类相等。代表元 `L + M` 的 Cauchy 性来自 `cauchy_add`。和序列到 `L + M` 的收敛来自 `tendsTo_add`。类相等由 `Eq.refl` 付清。",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73 / courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.limit.class.add",
+        "kp.iii4.tends.add"
+      ]
+    },
+    {
+      "id": "III.4.neg-1",
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "level": 1,
+      "tags": [
+        "negation",
+        "order",
+        "difference"
+      ],
+      "prompt": "哪条引理把 `(-y) - ((-x) + eps)` 改写成 `x - (y + eps)`？",
+      "options": [
+        "`ratNegRep_add`。",
+        "`ratSubRep_add_sub`。",
+        "`ratAdd_comm`。",
+        "`ratSubRep_neg_shift`。"
+      ],
+      "answer": 4,
+      "why": "`ratSubRep_neg_shift` 专门处理取负之后的差。它先用 `ratNegRep_add` 处理外层括号。再用 `ratNegRep_invol` 与交换律重排。另外三条各只完成其中一小步，单独用不够。",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:38",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.neg"
+      ]
+    },
+    {
+      "id": "III.4.neg-2",
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "level": 2,
+      "tags": [
+        "negation",
+        "order",
+        "real-le"
+      ],
+      "prompt": "已知 `realLeRep x (addConst y eps)`，`realLeRep_neg_add` 给出哪条结论？",
+      "options": [
+        "`realLeRep (negSeq x) (addConst (negSeq y) eps)`。",
+        "`realLeRep (negSeq y) (addConst (negSeq x) eps)`。",
+        "`realLeRep y (addConst x eps)`。",
+        "`realLeRep (negSeq y) (addConst x eps)`。"
+      ],
+      "answer": 2,
+      "why": "取负把不等式两边同时翻向。原来的 `x ≤ y + eps` 变成 `-y ≤ -x + eps`。所以左边是 `negSeq y`，右边加常数作用在 `negSeq x` 上。另外三条把取负放错了一边。",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.neg"
+      ]
+    },
+    {
+      "id": "III.4.neg-3",
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "level": 2,
+      "tags": [
+        "negation",
+        "cauchy",
+        "boundary"
+      ],
+      "prompt": "`realLeRep_neg_add` 为什么要求 `Cauchy x` 与 `Cauchy y`？",
+      "options": [
+        "因为 `realLeRep` 本身就是三段式，前两段是两端序列的 `Cauchy` 见证。",
+        "因为取负只对收敛序列有定义。",
+        "因为 `ratSubRep_neg_shift` 需要两个 Cauchy 假设。",
+        "因为 `addConst` 只接受 Cauchy 序列。"
+      ],
+      "answer": 1,
+      "why": "`realLeRep` 是三段式，前两段分别要求左右序列是 Cauchy 的。结论的两端换成了 `negSeq y` 与 `negSeq x`。`cauchy_neg` 把原来的见证搬到取负后的序列上。等式变形本身不需要 Cauchy 性。",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:65 / courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.neg"
+      ]
+    },
+    {
+      "id": "III.4.neg-4",
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "level": 3,
+      "tags": [
+        "negation",
+        "order",
+        "limit"
+      ],
+      "prompt": "`tendsTo_neg` 中，原来的下界 `L ≤ x n + eps` 变成了取负后的哪一条界？",
+      "options": [
+        "新的下界 `-x n ≤ -L + eps`。",
+        "新的上界 `-L ≤ -x n + eps`。",
+        "新的上界 `-x n ≤ -L + eps`。",
+        "新的下界 `-L ≤ -x n + eps`。"
+      ],
+      "answer": 3,
+      "why": "对 `L ≤ x n + eps` 两边取负，得到 `-x n ≤ -L + eps`。在 `negSeq` 的收敛目标里，这是 `-L` 靠近 `-x n` 的上界。原来的上界 `x n ≤ L + eps` 才变成新的下界。",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:82 / courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:89",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.neg"
+      ]
+    },
+    {
+      "id": "III.4.sub-1",
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "level": 1,
+      "tags": [
+        "subtraction",
+        "definition",
+        "sequence"
+      ],
+      "prompt": "`subSeq x y` 的逐点定义是什么？",
+      "options": [
+        "`fun n => ratSubRep (y n) (x n)`。",
+        "`fun n => ratAddRep (x n) (ratNegRep (y n))`。",
+        "`fun n => ratAddRep (x n) (y n)`。",
+        "`fun n => ratNegRep (ratSubRep (x n) (y n))`。"
+      ],
+      "answer": 2,
+      "why": "`subSeq` 把 `x - y` 写成 `x + (-y)`。所以每个下标取 `x n` 与 `y n` 的负元相加。第二条把顺序弄反。第三条丢了负号。第四条把整个差取负。",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:29",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.sub"
+      ]
+    },
+    {
+      "id": "III.4.sub-2",
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "level": 2,
+      "tags": [
+        "subtraction",
+        "limit",
+        "negation"
+      ],
+      "prompt": "`tendsTo_sub` 由哪两条结论组合得到？",
+      "options": [
+        "`tendsTo_add` 作用于 `x` 与 `y`，`cauchy_neg` 给负元的 Cauchy 性。",
+        "`cauchy_add` 给收敛，`cauchy_neg` 给差序列的 Cauchy 性。",
+        "`limitClass_add` 给收敛，`limitClass_neg_mk` 给负元的极限类。",
+        "`tendsTo_add` 作用于 `x` 与 `negSeq y`，`tendsTo_neg` 给后者的收敛。"
+      ],
+      "answer": 4,
+      "why": "`subSeq x y` 与 `addSeq x (negSeq y)` 是同一个逐点函数。把 `y` 换成 `negSeq y` 后，`tendsTo_add` 给出和的收敛。`tendsTo_neg` 先把 `y` 的收敛搬到 `negSeq y`。",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:43 / courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.sub"
+      ]
+    },
+    {
+      "id": "III.4.sub-3",
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "level": 2,
+      "tags": [
+        "subtraction",
+        "exists",
+        "elaboration"
+      ],
+      "prompt": "`limitClass_sub` 为什么把两次 `Exists.elim` 写成 `@Exists.elim` 并写全动机？",
+      "options": [
+        "因为 `Exists.elim` 默认不能用于 `Real` 上的存在量词。",
+        "因为这样能绕过 `LimitClass` 的三段式拆解。",
+        "因为目标本身是存在量词，隐式动机无法从期望类型推出。",
+        "因为 `@` 让 `Exists.elim` 变成归纳原理。"
+      ],
+      "answer": 3,
+      "why": "`Exists.elim` 的动机通常由目标决定。这里目标也是 `∃ c, ...`，Lean 无法唯一确定要消去的是哪个存在量词。把类型与动机显式写出后，两次消去才各有确定的目标。",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:87 / courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.sub"
+      ]
+    },
+    {
+      "id": "III.4.sub-4",
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "level": 3,
+      "tags": [
+        "subtraction",
+        "limit-class",
+        "integration"
+      ],
+      "prompt": "`limitClass_sub` 从 `limitClass_add` 的结果里只取 `And.right`，为什么可以丢掉 `addRel`？",
+      "options": [
+        "因为结论只要差序列有极限类，不要求商上的减法关系。",
+        "因为 `addRel` 对减法不成立，必须丢掉。",
+        "因为 `limitClass_add` 的 `addRel` 分量可以由 `Eq.refl` 补回。",
+        "因为 `limitClass_sub` 的结论本身就是 `addRel`。"
+      ],
+      "answer": 1,
+      "why": "`limitClass_add` 的结论是 `addRel` 与 `LimitClass` 的合取。`limitClass_sub` 的目标只有 `∃ c, LimitClass (subSeq x y) c`。差序列与 `addSeq x (negSeq y)` 定义相同。这里没有构造实数的减法关系。",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:83 / courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.sub",
+        "kp.iii4.limit.class.add"
+      ]
+    },
+    {
+      "id": "III.4.tends-cauchy-1",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 1,
+      "tags": [
+        "cauchy",
+        "convergence",
+        "definition"
+      ],
+      "prompt": "`eps8 eps` 的定义是什么？",
+      "options": [
+        "`ratHalf (ratHalf eps)`。",
+        "`ratAddRep eps eps`。",
+        "`ratHalf (ratHalf (ratHalf eps))`。",
+        "`ratHalf eps`。"
+      ],
+      "answer": 3,
+      "why": "`eps8` 连续取三次半。两次半得到四分之一。三次半得到八分之一。另外三条分别少折一次、少折两次或把两份相加。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.cauchy"
+      ]
+    },
+    {
+      "id": "III.4.tends-cauchy-2",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "convergence",
+        "estimate"
+      ],
+      "prompt": "`tendsTo_cauchy` 为什么在 `eps8 eps` 上调用收敛假设？",
+      "options": [
+        "因为四条 `eps8` 界相加得到 `eps/2`，再由 `close_of_half_bounds` 收紧。",
+        "因为 `eps8 eps` 就是 `eps`，可以直接代回 `close` 的定义。",
+        "因为 `close` 要求误差恰好等于 `eps`。",
+        "因为 `ratHalf_four` 把 `eps` 折成八份，省去最后的收紧。"
+      ],
+      "answer": 1,
+      "why": "证明要两支半界，每支由两条 `eps8` 界相加。两条 `eps8` 界是 `eps/4`，两支各得 `eps/2`。`close_of_half_bounds` 再把 `eps/2` 收紧到 `eps` 以下。取整份 `eps` 会缺少最后的余量。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:149 / courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.cauchy"
+      ]
+    },
+    {
+      "id": "III.4.tends-cauchy-3",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 2,
+      "tags": [
+        "cauchy",
+        "estimate",
+        "pair"
+      ],
+      "prompt": "`bound_pair` 的结论是什么？",
+      "options": [
+        "由 `p` 与 `q` 各自离 `L K` 的两条误差界，得到 `p + q ≤ target`。",
+        "由 `p` 与 `q` 的 Cauchy 性，得到它们相等。",
+        "由 `p` 与 `q` 的绝对值，得到 `close p q target`。",
+        "由 `p` 与 `q` 各自离 `L K` 的两条误差界，得到 `p - q ≤ target`。"
+      ],
+      "answer": 4,
+      "why": "两条假设把 `p` 与 `q` 分别放在 `L K` 的两侧。把两条差界相加时，中间项 `L K` 消去。剩下的左边是 `p - q`，右端由调用方给出的 `target` 承担。它不直接给出 `close`。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:113",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.cauchy"
+      ]
+    },
+    {
+      "id": "III.4.tends-cauchy-4",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 3,
+      "tags": [
+        "cauchy",
+        "convergence",
+        "integration"
+      ],
+      "prompt": "为什么不能直接展开 `TendsTo x L` 就得到 `Cauchy x`？",
+      "options": [
+        "因为 `TendsTo` 不包含任何关于 `x` 的信息。",
+        "因为 `TendsTo` 只比较 `x` 与 `L`，Cauchy 却要比较 `x n` 与 `x m`。",
+        "因为 `Cauchy x` 要求 `x` 有极限类，而 `TendsTo` 不要求。",
+        "因为 `TendsTo` 只在 `L` 为常序列时有定义。"
+      ],
+      "answer": 2,
+      "why": "`TendsTo` 对每个下标只给 `x n` 与 `L` 的位置关系。`Cauchy` 要控制任意两项 `x n` 与 `x m` 的距离。必须借一个共同的 `L k` 作中间项，把两条界用 `bound_pair` 合起来。这正是 `tendsTo_cauchy` 多出来的工作。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:149 / courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.tends.cauchy",
+        "kp.iii4.limit.class"
+      ]
+    },
+    {
+      "id": "III.4.complete-1",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 1,
+      "tags": [
+        "completeness",
+        "limit-class",
+        "definition"
+      ],
+      "prompt": "`limitClass_intro` 需要哪两件事实才能得到 `LimitClass x (Real.mk L)`？",
+      "options": [
+        "`Cauchy x` 与 `TendsTo x L`。",
+        "`Cauchy L` 与 `x = L`。",
+        "`TendsTo L x` 与 `Cauchy x`。",
+        "`Cauchy L` 与 `TendsTo x L`。"
+      ],
+      "answer": 4,
+      "why": "`LimitClass` 要求代表元 `L` 是 Cauchy 的，并且 `x` 收敛到 `L`。第三段 `Real.mk L = Real.mk L` 由自反性直接付清。`Cauchy x` 不是 `limitClass_intro` 的前提。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:177",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.complete"
+      ]
+    },
+    {
+      "id": "III.4.complete-2",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "limit-class",
+        "existence"
+      ],
+      "prompt": "`cauchy_limitClass` 从哪条定理取得极限代表元？",
+      "options": [
+        "`cauchy_tends_to_class`。",
+        "`cauchy_has_limit`。",
+        "`cauchy_const`。",
+        "`cauchy_iff_limitClass`。"
+      ],
+      "answer": 2,
+      "why": "`cauchy_has_limit` 对 Cauchy 序列给出某个 `L`、`Cauchy L` 与 `TendsTo x L`。`cauchy_limitClass` 把这份见证交给 `limitClass_intro`。`cauchy_tends_to_class` 只处理代表元取自身的特殊情形。`cauchy_iff_limitClass` 本身还要用 `cauchy_limitClass`。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:191",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.complete"
+      ]
+    },
+    {
+      "id": "III.4.complete-3",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 2,
+      "tags": [
+        "completeness",
+        "limit-class",
+        "unique"
+      ],
+      "prompt": "`limitClass_exists_unique` 的结论是什么？",
+      "options": [
+        "存在 `a`，使 `LimitClass x a` 成立，且任何 `b` 的极限类都等于 `a`。",
+        "存在 `a`，使 `LimitClass x a` 成立，且 `a` 是唯一的实数。",
+        "每个实数 `a` 都满足 `LimitClass x a`。",
+        "若两个极限类存在，则它们都属于 `x`。"
+      ],
+      "answer": 1,
+      "why": "结论由存在性与唯一性两段组成。存在性来自 `cauchy_limitClass`。唯一性对任意 `b` 与 `LimitClass x b`，用 `limitClass_unique` 得到 `b = a`。它不声称每个实数都是 `x` 的极限类。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:218",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.complete"
+      ]
+    },
+    {
+      "id": "III.4.complete-4",
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "level": 3,
+      "tags": [
+        "completeness",
+        "limit-class",
+        "equivalence"
+      ],
+      "prompt": "`cauchy_iff_limitClass` 的两个方向分别由哪条定理承担？",
+      "options": [
+        "正向 `tendsTo_cauchy`，反向 `cauchy_limitClass`。",
+        "两个方向都由 `cauchy_limitClass` 承担。",
+        "正向 `cauchy_limitClass`，反向 `tendsTo_cauchy`。",
+        "两个方向都由 `tendsTo_cauchy` 承担。"
+      ],
+      "answer": 3,
+      "why": "正向从 `Cauchy x` 出发，`cauchy_limitClass` 给出一个极限类。反向从一个极限类出发，拆出代表元 `L` 与 `TendsTo x L`。再用 `tendsTo_cauchy` 得到 `Cauchy x`。两条定理不能互换。",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii4.complete",
+        "kp.iii4.tends.cauchy"
       ]
     }
   ]

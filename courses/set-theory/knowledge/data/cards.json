@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 25,
+  "version": 26,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -7333,6 +7333,286 @@
       "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105 / :119 / :138",
       "prereq": [
         "iii4-limit-class"
+      ]
+    },
+    {
+      "id": "iii4-add-estimate",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "两条差界相加与误差对齐",
+      "oneLiner": "把两条各带同一误差的差界相加，再把两个半界收成一条整界。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratAddRep_shift (a b g : ratRep) :\n    ratRel (ratAddRep (ratAddRep a g) (ratAddRep b g))\n           (ratAddRep (ratAddRep a b) (ratAddRep g g))\n\ntheorem ratLeRep_sub_pair (a b A B g g' : ratRep)\n    (h1 : ratLeRep (ratSubRep a (ratAddRep A g)) g')\n    (h2 : ratLeRep (ratSubRep b (ratAddRep B g)) g') :\n    ratLeRep (ratSubRep (ratAddRep a b) (ratAddRep (ratAddRep A g) (ratAddRep B g)))\n              (ratAddRep g' g')\n\ntheorem ratLeRep_sub_pair_half (a b A B e eps d : ratRep)\n    (h1 : ratLeRep (ratSubRep a (ratAddRep A e)) (ratHalf d))\n    (h2 : ratLeRep (ratSubRep b (ratAddRep B e)) (ratHalf d))\n    (he : ratRel (ratAddRep e e) eps) :\n    ratLeRep (ratSubRep (ratAddRep a b) (ratAddRep (ratAddRep A B) eps)) d"
+      },
+      "sections": [
+        {
+          "heading": "这组引理做什么",
+          "kind": "paragraph",
+          "text": "`ratAddRep_shift` 把四个加数重新配对。`ratLeRep_sub_pair` 把两条差界相加，右端变成 `g' + g'`。`ratLeRep_sub_pair_half` 再把两份半界收成 `d`。"
+        },
+        {
+          "heading": "为什么要对齐误差",
+          "kind": "paragraph",
+          "text": "两条收敛假设会分别给出 `eps/2` 的界。相加后右端是 `(eps/2) + (eps/2)`。`ratHalf_add_self` 证明这个和等价于 `eps`。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "这一组只做代表元层的估计。它不声称任何序列收敛，也不谈极限类。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "estimate",
+        "bound"
+      ],
+      "kps": [
+        "kp.iii4.add.estimate"
+      ],
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:51 / :67 / :104",
+      "prereq": [
+        "ii6-close-trans"
+      ]
+    },
+    {
+      "id": "iii4-tends-to-add",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "和的收敛：合并两条阈值",
+      "oneLiner": "两条收敛序列的和收敛，阈值由两条假设合并。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsTo_add (x y L M : Seq) (hLc : Cauchy L) (hMc : Cauchy M)\n    (hx : TendsTo x L) (hy : TendsTo y M) :\n    TendsTo (addSeq x y) (addSeq L M)"
+      },
+      "sections": [
+        {
+          "heading": "结论的形状",
+          "kind": "paragraph",
+          "text": "结论是 `TendsTo (addSeq x y) (addSeq L M)`。它要求和序列逼近两个极限的代表元之和。"
+        },
+        {
+          "heading": "阈值怎么合并",
+          "kind": "paragraph",
+          "text": "两条假设各自给出一个阈值。`leNat_max` 取一个同时超过两者的 `N`。同一个 `n` 于是满足两条估计。"
+        },
+        {
+          "heading": "误差为什么折半",
+          "kind": "paragraph",
+          "text": "和的两条界各消耗 `eps/2`。两条半界相加正好回到 `eps`。取整份 `eps` 会得到 `eps + eps`。"
+        }
+      ],
+      "tags": [
+        "limit",
+        "addition",
+        "threshold"
+      ],
+      "kps": [
+        "kp.iii4.tends.add"
+      ],
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40",
+      "prereq": [
+        "iii4-add-estimate",
+        "iii1-seq-limit"
+      ]
+    },
+    {
+      "id": "iii4-limit-class-add",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "极限类的加法",
+      "oneLiner": "两个极限类的和仍是极限类，并且和类满足 `addRel`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem addRel_limit (L M : Seq) (a b : Real)\n    (hLc : Cauchy L) (hMc : Cauchy M)\n    (ha : a = Real.mk L) (hb : b = Real.mk M) :\n    addRel a b (Real.mk (addSeq L M))\n\ntheorem limitClass_add (x y : Seq) (a b : Real)\n    (hx : LimitClass x a) (hy : LimitClass y b) :\n    ∃ (c : Real), addRel a b c ∧ LimitClass (addSeq x y) c"
+      },
+      "sections": [
+        {
+          "heading": "它把哪两层连起来",
+          "kind": "paragraph",
+          "text": "`addRel` 是商上的加法关系。`LimitClass` 是序列到类的收敛见证。结论同时给出两者。"
+        },
+        {
+          "heading": "代表元怎么写",
+          "kind": "paragraph",
+          "text": "先取两个极限类里的代表元 `L` 与 `M`。`addRel_limit` 把 `a = [L]`、`b = [M]` 代回三元关系。和类取 `[L + M]`。"
+        },
+        {
+          "heading": "两段见证",
+          "kind": "paragraph",
+          "text": "`cauchy_add` 说明 `L + M` 仍是 Cauchy 序列。`tendsTo_add` 说明和序列收敛到它。"
+        }
+      ],
+      "tags": [
+        "limit-class",
+        "addition",
+        "quotient"
+      ],
+      "kps": [
+        "kp.iii4.limit.class.add"
+      ],
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:56 / :73",
+      "prereq": [
+        "iii4-tends-to-add",
+        "iii4-limit-class",
+        "ii6-add-rel"
+      ]
+    },
+    {
+      "id": "iii4-neg",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "取负翻转序",
+      "oneLiner": "取负把非严格序翻向，并把收敛与极限类一起送到负元。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratSubRep_neg_shift (x y eps : ratRep) :\n    ratRel (ratSubRep (ratNegRep y) (ratAddRep (ratNegRep x) eps))\n           (ratSubRep x (ratAddRep y eps))\n\ntheorem realLeRep_neg_add (x y : Seq) (eps : ratRep)\n    (hx : Cauchy x) (hy : Cauchy y)\n    (h : realLeRep x (addConst y eps)) :\n    realLeRep (negSeq y) (addConst (negSeq x) eps)\n\ntheorem tendsTo_neg (x L : Seq) (hx : Cauchy x) (hL : Cauchy L)\n    (h : TendsTo x L) : TendsTo (negSeq x) (negSeq L)"
+      },
+      "sections": [
+        {
+          "heading": "差怎么写回",
+          "kind": "paragraph",
+          "text": "`ratSubRep_neg_shift` 把 `(-y) - ((-x) + eps)` 认成 `x - (y + eps)`。这样旧的差界可以原样使用。"
+        },
+        {
+          "heading": "序怎么翻",
+          "kind": "paragraph",
+          "text": "旧下界 `L ≤ x n + eps` 取负后变成 `-x n ≤ -L + eps`。旧上界承担新的下界。两条界在取负后互换位置。"
+        },
+        {
+          "heading": "Cauchy 见证",
+          "kind": "paragraph",
+          "text": "`realLeRep` 的前两段要求两端都是 Cauchy 的。`cauchy_neg` 把见证搬到取负后的序列。"
+        }
+      ],
+      "tags": [
+        "negation",
+        "order",
+        "limit"
+      ],
+      "kps": [
+        "kp.iii4.neg"
+      ],
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:38 / :72 / :89",
+      "prereq": [
+        "iii1-limit-order",
+        "iii4-limit-class"
+      ]
+    },
+    {
+      "id": "iii4-sub",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "极限类的减法",
+      "oneLiner": "减法由加法与取负组合而成，差序列的极限类由两者合成。",
+      "definition": {
+        "lang": "lean",
+        "code": "def subSeq (x y : Seq) : Seq :=\n  fun (n : Nat) => ratAddRep (x n) (ratNegRep (y n))\n\ntheorem tendsTo_sub (x y L M : Seq) (hLc : Cauchy L) (hMc : Cauchy M)\n    (hxc : Cauchy x) (hyc : Cauchy y)\n    (hx : TendsTo x L) (hy : TendsTo y M) :\n    TendsTo (subSeq x y) (subSeq L M)\n\ntheorem limitClass_sub (x y : Seq) (a b : Real)\n    (hxc : Cauchy x) (hyc : Cauchy y)\n    (ha : LimitClass x a) (hb : LimitClass y b) :\n    ∃ (c : Real), LimitClass (subSeq x y) c"
+      },
+      "sections": [
+        {
+          "heading": "逐点差",
+          "kind": "paragraph",
+          "text": "`subSeq x y` 把每个下标写成 `x n + (-y n)`。它与 `addSeq x (negSeq y)` 是同一个函数。"
+        },
+        {
+          "heading": "收敛怎么来",
+          "kind": "paragraph",
+          "text": "`tendsTo_neg` 先把 `y` 的收敛送到 `negSeq y`。`tendsTo_add` 再把它与 `x` 的收敛相加。"
+        },
+        {
+          "heading": "为什么只取右半",
+          "kind": "paragraph",
+          "text": "`limitClass_add` 同时给 `addRel` 与 `LimitClass`。差的目标只要后一半。这里没有构造实数的减法关系。"
+        }
+      ],
+      "tags": [
+        "subtraction",
+        "limit-class",
+        "cauchy"
+      ],
+      "kps": [
+        "kp.iii4.sub"
+      ],
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:29 / :43 / :89",
+      "prereq": [
+        "iii4-limit-class-add",
+        "iii4-neg"
+      ]
+    },
+    {
+      "id": "iii4-tends-to-cauchy",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "有极限的序列是 Cauchy",
+      "oneLiner": "收敛到某个极限的序列本身就是 Cauchy 序列。",
+      "definition": {
+        "lang": "lean",
+        "code": "def eps8 (eps : ratRep) : ratRep :=\n  ratHalf (ratHalf (ratHalf eps))\n\ntheorem bound_pair (p q : ratRep) (L : Seq) (e target : ratRep) (K : Nat)\n    (hA : ∀ (k : Nat), LeNat K k →\n      ratLeRep (ratSubRep p (ratAddRep (L k) e)) e)\n    (hB : ∀ (k : Nat), LeNat K k →\n      ratLeRep (ratSubRep (L k) (ratAddRep q e)) e)\n    (hR : ratRel (ratAddRep (ratAddRep e e) (ratAddRep e e)) target) :\n    ratLeRep (ratSubRep p q) target\n\ntheorem tendsTo_cauchy (x L : Seq) (hL : Cauchy L) (hT : TendsTo x L) :\n    Cauchy x"
+      },
+      "sections": [
+        {
+          "heading": "为什么要中间项",
+          "kind": "paragraph",
+          "text": "`TendsTo` 只比较 `x` 与 `L`。`Cauchy` 要比较 `x n` 与 `x m`。必须找同一个 `L k` 作中间项。"
+        },
+        {
+          "heading": "误差怎么分",
+          "kind": "paragraph",
+          "text": "`eps8 eps` 是 `eps` 折三次的结果。每个方向用两条 `eps8` 界相加，得到 `eps/2`。`close_of_half_bounds` 再收紧到 `eps`。"
+        },
+        {
+          "heading": "两支怎么收",
+          "kind": "paragraph",
+          "text": "`bound_pair` 在同一个下标上消去 `L k`。正反两支各给一条半界。全性先给出一个见证，再由两条半界压小。"
+        }
+      ],
+      "tags": [
+        "cauchy",
+        "convergence",
+        "estimate"
+      ],
+      "kps": [
+        "kp.iii4.tends.cauchy"
+      ],
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:39 / :113 / :163",
+      "prereq": [
+        "iii4-limit-class",
+        "iii1-cauchy-real"
+      ]
+    },
+    {
+      "id": "iii4-complete",
+      "kicker": "卷 III · III.4 Cauchy 序列与完备性",
+      "title": "完备性收口",
+      "oneLiner": "每个 Cauchy 序列都有唯一的极限类，反之有极限类的序列也是 Cauchy 的。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem limitClass_intro (x L : Seq) (hL : Cauchy L) (hT : TendsTo x L) :\n    LimitClass x (Real.mk L)\n\ntheorem cauchy_iff_limitClass (x : Seq) :\n    Cauchy x ↔ ∃ (a : Real), LimitClass x a\n\ntheorem limitClass_exists_unique (x : Seq) (hx : Cauchy x) :\n    ∃ (a : Real), LimitClass x a ∧ ∀ (b : Real), LimitClass x b → b = a"
+      },
+      "sections": [
+        {
+          "heading": "存在方向",
+          "kind": "paragraph",
+          "text": "`cauchy_has_limit` 给出代表元 `L`、它的 Cauchy 性与收敛。`limitClass_intro` 把这三段装成极限类。"
+        },
+        {
+          "heading": "反方向",
+          "kind": "paragraph",
+          "text": "从一个极限类拆出代表元与收敛。`tendsTo_cauchy` 把收敛退回成 `x` 的 Cauchy 性。"
+        },
+        {
+          "heading": "唯一性",
+          "kind": "paragraph",
+          "text": "任意两个极限类由 `limitClass_unique` 相等。存在与唯一合起来就是 `limitClass_exists_unique`。"
+        }
+      ],
+      "tags": [
+        "completeness",
+        "limit-class",
+        "cauchy"
+      ],
+      "kps": [
+        "kp.iii4.complete"
+      ],
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:177 / :205 / :218",
+      "prereq": [
+        "iii4-tends-to-cauchy",
+        "iii4-limit-unique"
       ]
     }
   ]

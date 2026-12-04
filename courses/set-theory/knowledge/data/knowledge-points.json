@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 19,
+  "version": 20,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -6215,6 +6215,142 @@
         "target": 4
       },
       "keyPoint": "能用两条尾部 realLeRep 估计与 realLe_antisymm 证明同一序列的两个极限类相等。"
+    },
+    {
+      "id": "kp.iii4.add.estimate",
+      "chapter": "III.4",
+      "title": "两条差界相加与误差对齐",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条各带同一误差的差界相加，再用 ratAddRep_shift 与 ratHalf_add_self 把误差对齐成一条整界。"
+    },
+    {
+      "id": "kp.iii4.tends.add",
+      "chapter": "III.4",
+      "title": "和的收敛：合并两条阈值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.add.estimate",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 TendsTo 在 eps/2 上的阈值用 leNat_max 合并，再用 realLeRep_add_side 与 _right 装出和序列的两条非严格界。"
+    },
+    {
+      "id": "kp.iii4.limit.class.add",
+      "chapter": "III.4",
+      "title": "极限类对加法封闭",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii4.tends.add",
+        "kp.iii4.limit.class",
+        "kp.ii6.add.rel"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 a=[L]、b=[M] 代回 addRel，得到和类 [L+M]，并用 cauchy_add 与 tendsTo_add 证明它仍是极限类。"
+    },
+    {
+      "id": "kp.iii4.neg",
+      "chapter": "III.4",
+      "title": "取负翻转序并保持极限类",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 ratSubRep_neg_shift 把取负后的差写回原差，交换上下界，并用 cauchy_neg 补端点的 Cauchy 见证。"
+    },
+    {
+      "id": "kp.iii4.sub",
+      "chapter": "III.4",
+      "title": "极限类的减法",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii4.limit.class.add",
+        "kp.iii4.neg",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 subSeq x y 认成 addSeq x (negSeq y)，再用 limitClass_add 与 limitClass_neg_mk 得到差类。"
+    },
+    {
+      "id": "kp.iii4.tends.cauchy",
+      "chapter": "III.4",
+      "title": "有极限的序列是 Cauchy：eps8 与两条半界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.cauchy",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 x 与 L 的两条 eps8 界配成 x n 与 x m 的两支半界，再用 close_of_half_bounds 收成 Cauchy 性。"
+    },
+    {
+      "id": "kp.iii4.complete",
+      "chapter": "III.4",
+      "title": "Cauchy 序列存在唯一的极限类",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii4.tends.cauchy",
+        "kp.iii4.limit.class",
+        "kp.iii4.limit.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 cauchy_has_limit 给出的代表元装成 LimitClass，并用 limitClass_unique 把存在性收成唯一性。"
     }
   ]
 }
