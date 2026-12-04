@@ -809,7 +809,7 @@ window.__ModuleLoader__.load({
           if (typeof window === 'undefined' || typeof window.fetch !== 'function') return
           let response
           try {
-            response = window.fetch(NEEDS_REMOTE_CHANNEL ? REMOTE_CHANNEL_PREFIX + HEALTH_ROUTE : HEALTH_ROUTE, { cache: 'no-store' })
+            response = window.fetch(remoteMode ? REMOTE_CHANNEL_PREFIX + HEALTH_ROUTE : HEALTH_ROUTE, { cache: 'no-store' })
           } catch {
             return
           }
@@ -832,7 +832,7 @@ window.__ModuleLoader__.load({
           }
         }
         return () => { disposed = true }
-      }, [])
+      }, [remoteMode])
 
       if (streaming) return children === undefined ? null : children
       if (spec === null) {
