@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 25,
+  "version": 26,
   "updated": "2026-12-04",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4280,6 +4280,192 @@
       "sources": [
         "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:1",
         "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "goal": "学完这一单元，你能够处理：展开 `IsSup` 的两个分量；证明上界可以放大；用 `sup_le_iff` 推出上确界唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.sup",
+          "title": "上界与上确界的定义形状",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.sup.unique",
+          "title": "上确界唯一性与比较律",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii2.sup.max",
+          "title": "含上界的元素与单点集的上确界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "上确界就是最小的上界。`IsSup` 把「是上界」与「比每个上界都小」写成合取。两个上确界互相不超过，`realLe_antisymm` 再把两个方向收成相等。",
+      "cards": [
+        "iii2-sup",
+        "iii2-sup-unique",
+        "iii2-sup-max"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:11",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:46",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:61",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "goal": "学完这一单元，你能够处理：展开 `IsInf` 的两个分量；证明下界可以缩小；用 `inf_le_sup_of_nonempty` 比较非空集合的两个界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.inf",
+          "title": "下界与下确界的对偶定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.inf.unique",
+          "title": "下确界唯一性与下确界不超过上确界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii2.inf.min",
+          "title": "含下界的元素与单点集的下确界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "下确界是最大的下界，方向与上确界逐条相反。下界条件要求界不超过元素，所以只有把界缩小才保持它。集合非空时，取一个元素就能把下确界与上确界经传递比较。",
+      "cards": [
+        "iii2-inf",
+        "iii2-inf-unique",
+        "iii2-inf-min"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:11",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:46",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:61",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:104"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "goal": "学完这一单元，你能够处理：写出 `ExtReal` 的三个构造子；用 `isNegInf` 与 `isPosInf` 区分端点；用 `ele_trans` 与 `ele_antisymm` 处理序律。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext",
+          "title": "扩展实数：三个构造子与判别式",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.ext.order",
+          "title": "扩展实数序 `ele` 的序律",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "扩展实数在 ℝ 两端各加一个形式端点。`ele` 对三种点分别展开，端点上只有 `True` 与 `False` 两种结果。有限点的自反要 Cauchy 见证，所以序律不能写成无条件形式。",
+      "cards": [
+        "iii2-ext",
+        "iii2-ext-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/lib/ExtReal.sokonanoda:29",
+        "courses/analysis/lib/ExtRealOrder.sokonanoda:28",
+        "courses/analysis/lib/ExtRealOrder.sokonanoda:95"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "goal": "学完这一单元，你能够处理：把上确界的比较律换成 `ele`；证明扩展上确界唯一；写出空集与全空间的扩展上确界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext.sup",
+          "title": "扩展实数上的上确界与两端实例",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "扩展实数让每个集合都有上界。上界条件对任意集合都空真，或由 `le_posInf` 给出。最小性把候选压到 `negInf` 或 `posInf`，于是空集与全空间的两个极端都能直接写出来。",
+      "cards": [
+        "iii2-ext-sup"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:34",
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:58",
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:80"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "88 实数上确界与扩展上确界的相容",
+      "goal": "学完这一单元，你能够处理：定义 `finImage` 把实数集合搬进扩展实数；把实数上界搬成扩展上界；证明非空集合的两套上确界等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.bridge",
+          "title": "两套上确界的桥与空集例外",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`finImage` 只把集合里的点换成 `fin`。序在有限点上由 `ele_fin_fin` 与 `realLe` 对齐，所以上界与最小性可以逐条搬过去。空集是例外：它的扩展上确界是 `negInf`，不是任何有限点。",
+      "cards": [
+        "iii2-bridge"
+      ],
+      "questionTotal": 2,
+      "sources": [
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26",
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56",
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:84"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "goal": "学完这一单元，你能够处理：把下确界的比较律换成 `ele`；证明扩展下确界唯一；写出空集与全空间的扩展下确界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext.inf",
+          "title": "扩展实数上的下确界与两端实例",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "下侧的构造与上侧逐条对称。下界可以缩小，最大性换成「每个下界都被下确界超过」。空集与全空间的两个端点正好与上侧对调。",
+      "cards": [
+        "iii2-ext-inf"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:34",
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:58",
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:80"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "90 实数下确界与扩展下确界的相容",
+      "goal": "学完这一单元，你能够处理：把实数下界搬成扩展下界；从扩展下确界回到实数下确界；证明非空集合的两套下确界等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.bridge",
+          "title": "两套上确界的桥与空集例外",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "下侧的桥与上侧共用 `finImage`。有限点上 `ele` 与 `realLe` 对齐，所以两个方向都能逐条展开。空集挡住的是正向：它的扩展下确界是 `posInf`，不是任何有限点。",
+      "cards": [
+        "iii2-bridge"
+      ],
+      "questionTotal": 2,
+      "sources": [
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:26",
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:55",
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:83"
       ]
     }
   ]

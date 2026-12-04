@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 17,
+  "version": 18,
   "updated": "2026-12-04",
   "entries": [
     {
@@ -1138,6 +1138,94 @@
       "oneLiner": "收敛序列与它的极限常序列代表同一个实数。",
       "code": "theorem converges_real_eq_const (x : Seq) (L : ratRep) : Real.mk x = Real.mk (constSeq L)",
       "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
+    },
+    {
+      "id": "iii2-upper-bound",
+      "term": "上界",
+      "kind": "definition",
+      "oneLiner": "`M` 是 `A` 的上界，就是说 `A` 的每个元素都不超过 `M`。",
+      "code": "def UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := ∀ (a : α), A a → r a b",
+      "source": "courses/analysis/lib/Order.sokonanoda:362"
+    },
+    {
+      "id": "iii2-sup",
+      "term": "上确界",
+      "kind": "definition",
+      "oneLiner": "上确界是最小的上界，它不超过每个别的上界。",
+      "code": "def IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c",
+      "source": "courses/analysis/lib/Order.sokonanoda:368"
+    },
+    {
+      "id": "iii2-lower-bound",
+      "term": "下界",
+      "kind": "definition",
+      "oneLiner": "`m` 是 `A` 的下界，就是说 `m` 不超过 `A` 的每个元素。",
+      "code": "def LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := ∀ (a : α), A a → r b a",
+      "source": "courses/analysis/lib/Order.sokonanoda:365"
+    },
+    {
+      "id": "iii2-inf",
+      "term": "下确界",
+      "kind": "definition",
+      "oneLiner": "下确界是最大的下界，每个别的下界都不超过它。",
+      "code": "def IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b",
+      "source": "courses/analysis/lib/Order.sokonanoda:371"
+    },
+    {
+      "id": "iii2-extreal",
+      "term": "扩展实数",
+      "kind": "definition",
+      "oneLiner": "在 ℝ 两端加上 `negInf` 与 `posInf` 得到的类型，共三种点。",
+      "code": "inductive ExtReal : Type\nctor negInf : ExtReal\nctor fin (x : Real) : ExtReal\nctor posInf : ExtReal\nend",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:29"
+    },
+    {
+      "id": "iii2-ele",
+      "term": "扩展实数的序",
+      "kind": "definition",
+      "oneLiner": "`ele a b` 读作 `a ≤ b`，按三种构造子分别展开。",
+      "code": "def ele (a b : ExtReal) : Prop",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:49"
+    },
+    {
+      "id": "iii2-discriminator",
+      "term": "端点判别式",
+      "kind": "definition",
+      "oneLiner": "`isNegInf` 与 `isPosInf` 把端点与有限点分开，且不依赖序。",
+      "code": "def isNegInf (a : ExtReal) : Prop\ndef isPosInf (a : ExtReal) : Prop",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:60"
+    },
+    {
+      "id": "iii2-finimage",
+      "term": "finImage",
+      "kind": "definition",
+      "oneLiner": "把实数集合的每个点换成 `fin` 后得到的扩展实数集合。",
+      "code": "def finImage (A : Real → Prop) : ExtReal → Prop := fun (e : ExtReal) => ∃ (a : Real), A a ∧ e = fin a",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26"
+    },
+    {
+      "id": "iii2-empty-sup",
+      "term": "空集的上确界",
+      "kind": "concept",
+      "oneLiner": "空集在扩展实数里的上确界是 `negInf`。",
+      "code": "theorem ext_sup_empty : IsSup ExtReal ele (fun (_ : ExtReal) => False) negInf",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:77"
+    },
+    {
+      "id": "iii2-empty-inf",
+      "term": "空集的下确界",
+      "kind": "concept",
+      "oneLiner": "空集在扩展实数里的下确界是 `posInf`。",
+      "code": "theorem ext_inf_empty : IsInf ExtReal ele (fun (_ : ExtReal) => False) posInf",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:77"
+    },
+    {
+      "id": "iii2-bridge",
+      "term": "两套上确界的桥",
+      "kind": "concept",
+      "oneLiner": "非空集合的实数上确界与扩展上确界对应同一个有限点。",
+      "code": "theorem ext_sup_fin_iff (A : Real → Prop) (s : Real) (hne : ∃ (a : Real), A a) : IsSup Real realLe A s ↔ IsSup ExtReal ele (finImage A) (fin s)",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56"
     }
   ]
 }

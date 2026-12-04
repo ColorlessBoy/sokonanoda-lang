@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 41,
+  "version": 42,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -25,7 +25,8 @@
     "II.5": "ℝ 的商、代数与序（单元㊺–54）",
     "II.6": "实数的商与完备性（单元55–68）",
     "II.7": "数系综合与读证明（单元69–72）",
-    "III.1": "序列与极限（单元73–83）"
+    "III.1": "序列与极限（单元73–83）",
+    "III.2": "扩展实数、上下确界与单调收敛（单元84–90）"
   },
   "questions": [
     {
@@ -25992,6 +25993,1188 @@
       "kps": [
         "kp.iii1.cauchy.real",
         "kp.iii1.cauchy"
+      ]
+    },
+    {
+      "id": "III.2.sup-1",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 1,
+      "tags": [
+        "sup",
+        "upper-bound",
+        "isSup"
+      ],
+      "prompt": "`IsSup Real realLe A s` 按 `lib/Order` 的定义展开成哪一对条件？",
+      "options": [
+        "`s` 是上界，且每个上界 `M` 都满足 `s ≤ M`。",
+        "`s` 属于 `A`，且每个上界 `M` 都满足 `M ≤ s`。",
+        "`s` 是上界，且存在一个上界 `M` 满足 `M ≤ s`。",
+        "`s` 是下界，且每个下界 `M` 都满足 `s ≤ M`。"
+      ],
+      "answer": 1,
+      "why": "`IsSup` 的两个分量是「`s` 是上界」与「`s` 比每个上界都小」。第一分量逐点要求 `a ≤ s`，第二分量是对任意上界 `M` 的全称比较。定义不要求 `s` 属于 `A`，也不只对某一个上界比较。",
+      "source": "courses/analysis/lib/Order.sokonanoda:368",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup"
+      ]
+    },
+    {
+      "id": "III.2.sup-2",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup",
+        "upper-bound",
+        "transitivity"
+      ],
+      "prompt": "已知 `hM : UpperBound Real realLe A M` 与 `h : realLe M M'`，哪条结论能直接得到？",
+      "options": [
+        "`IsSup Real realLe A M'`，不需要再证最小性。",
+        "`UpperBound Real realLe A M'`，把两段序按传递合起来。",
+        "`UpperBound Real realLe A M`，方向没有改变。",
+        "`LowerBound Real realLe A M'`，把序反过来。"
+      ],
+      "answer": 2,
+      "why": "对每个 `a ∈ A`，`hM a ha` 给 `a ≤ M`，`h` 给 `M ≤ M'`。`realLe_trans` 把这两段合起来，得到 `a ≤ M'`。`IsSup` 还要多一个最小性分量，单靠上界条件不够。",
+      "source": "courses/analysis/lib/Sup.sokonanoda:30",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup"
+      ]
+    },
+    {
+      "id": "III.2.sup-3",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup",
+        "comparison",
+        "upper-bound"
+      ],
+      "prompt": "要从 `hs : IsSup Real realLe A s` 与 `h : realLe s M` 推出「`M` 是 `A` 的上界」，`hs` 的哪个分量给出 `a ≤ s`？",
+      "options": [
+        "`And.right hs`，它把 `s` 与每个上界比较。",
+        "两个分量都不需要，`h` 已经包含全部信息。",
+        "`And.left hs`，它说 `s` 本身是上界。",
+        "`realLe_antisymm`，先把 `a` 与 `s` 收成相等。"
+      ],
+      "answer": 3,
+      "why": "`And.left hs` 就是 `UpperBound Real realLe A s`，对 `a ∈ A` 给出 `a ≤ s`。再用 `realLe_trans` 把 `a ≤ s` 与 `s ≤ M` 合成 `a ≤ M`。`And.right hs` 只在反方向使用。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:58",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup",
+        "kp.iii2.sup.unique"
+      ]
+    },
+    {
+      "id": "III.2.sup-4",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "sup",
+        "boundary",
+        "transitivity"
+      ],
+      "prompt": "为什么 `upperBound_of_le` 需要 `realLe M M'` 这个方向，而不能换成 `realLe M' M`？",
+      "options": [
+        "两个方向都可以，只是证明更长。",
+        "换成反方向后仍成立，因为上界可以任意放大。",
+        "因为 `M'` 一定不是任何集合的上界。",
+        "两段序要同向时才能传递；反向得不到 `a ≤ M'`。"
+      ],
+      "answer": 4,
+      "why": "目标是 `∀ a, A a → realLe a M'`，只有 `a ≤ M` 与 `M ≤ M'` 能合成它。若只有 `M' ≤ M`，两段方向相反，合成不了 `a ≤ M'`。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:46",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup"
+      ]
+    },
+    {
+      "id": "III.2.sup-unique-1",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup-unique",
+        "comparison",
+        "isSup"
+      ],
+      "prompt": "`sup_le_iff` 给出的等价是哪一条？",
+      "options": [
+        "`realLe s M ↔ UpperBound Real realLe A M`",
+        "`UpperBound Real realLe A s ↔ IsSup Real realLe A s`",
+        "`realLe s M ↔ IsSup Real realLe A M`",
+        "`realLe M s ↔ UpperBound Real realLe A M`"
+      ],
+      "answer": 1,
+      "why": "`sup_le_iff` 把「`s` 不超过候选 `M`」与「`M` 是上界」互换。正方向用 `And.left hs` 与 `realLe_trans`，反方向用 `And.right hs`。它比较的是 `s` 与 `M`，不是把 `M` 当成上确界。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:61",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.unique"
+      ]
+    },
+    {
+      "id": "III.2.sup-unique-2",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup-unique",
+        "sup-max",
+        "comparison"
+      ],
+      "prompt": "`sup_of_max` 的第二个分量要对每个上界 `M` 证明 `m ≤ M`，它用哪两个前提？",
+      "options": [
+        "`hub : UpperBound Real realLe A m` 与 `hm : A m`。",
+        "`hm : A m` 与 `hM : UpperBound Real realLe A M`。",
+        "两条 `IsSup` 假设，再对 `M` 用反对称。",
+        "`realLe_refl_mk` 与 Cauchy 见证。"
+      ],
+      "answer": 2,
+      "why": "最大性就是对任意上界 `M` 使用 `hM`，取元素 `m` 与成员证明 `hm`。这一步只需要集合成员与上界条件，不需要 `hub`。`hub` 已经在第一个分量里用掉了。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.unique",
+        "kp.iii2.sup.max"
+      ]
+    },
+    {
+      "id": "III.2.sup-unique-3",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "sup-unique",
+        "antisymm"
+      ],
+      "prompt": "为什么 `sup_unique` 不能只用一个 `IsSup` 假设，而要两个都用？",
+      "options": [
+        "一个假设只能证明上界存在，不能比较两个点。",
+        "因为 `IsSup` 的第二个分量是存在语句。",
+        "两个方向各用一个最小性分量，才能得到 `s ≤ t` 与 `t ≤ s`。",
+        "因为两个上确界必须属于同一个集合。"
+      ],
+      "answer": 3,
+      "why": "要证 `s = t`，先由 `hs` 的最小性在 `t` 上得 `s ≤ t`。反方向要由 `ht` 的最小性在 `s` 上得 `t ≤ s`，再交给 `realLe_antisymm`。两个 `IsSup` 恰好各提供一条方向。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:70",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.unique"
+      ]
+    },
+    {
+      "id": "III.2.sup-unique-4",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup-unique",
+        "upper-bound"
+      ],
+      "prompt": "在 `sup_unique` 里，`And.left ht` 与 `And.right hs` 合起来直接得到什么？",
+      "options": [
+        "`realLe t s`，因为 `s` 是上界。",
+        "`s = t`，不需要反对称。",
+        "`IsSup Real realLe A s`，循环了。",
+        "`realLe s t`，因为 `t` 是上界。"
+      ],
+      "answer": 4,
+      "why": "`And.left ht` 说 `t` 是 `A` 的上界；`And.right hs` 把这个上界与 `s` 比较，给出 `s ≤ t`。反方向由 `And.left hs` 与 `And.right ht` 给出。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:70",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.unique"
+      ]
+    },
+    {
+      "id": "III.2.sup-max-1",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup-max",
+        "sup",
+        "max-element"
+      ],
+      "prompt": "已知 `hm : A m` 与 `hub : UpperBound Real realLe A m`，`sup_of_max` 的第一分量是什么？",
+      "options": [
+        "`hub` 本身，即 `m` 是 `A` 的上界。",
+        "`hm`，即 `m` 属于 `A`。",
+        "`IsSup Real realLe A m`，由 `And.intro` 同时给出两半。",
+        "`∀ M, realLe M m`，即 `m` 是最小元。"
+      ],
+      "answer": 1,
+      "why": "`IsSup` 的定义是上界条件与最小性的合取。`sup_of_max` 直接用 `hub` 填上界分量，再证明每个上界都不小于 `m`。`hm` 只在第二个分量里用到。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:84",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.max"
+      ]
+    },
+    {
+      "id": "III.2.sup-max-2",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "sup-max",
+        "singleton",
+        "cauchy"
+      ],
+      "prompt": "证明单点集 `{Real.mk x}` 的上确界时，上界分量在 `a = Real.mk x` 处化成哪个目标？",
+      "options": [
+        "`realLe x x`。",
+        "`realLe (Real.mk x) (Real.mk x)`。",
+        "`realLe (Real.mk x) a`。",
+        "`IsSup Real realLe A (Real.mk x)`。"
+      ],
+      "answer": 2,
+      "why": "把等式 `a = Real.mk x` 代进目标 `realLe a (Real.mk x)` 后，两边都是 `Real.mk x`。它由 `realLe_refl_mk x hx` 给出，需要 Cauchy 见证。`realLe x x` 是代表元层的式子，类型对不上。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:96",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.max"
+      ]
+    },
+    {
+      "id": "III.2.sup-max-3",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 1,
+      "tags": [
+        "sup-max",
+        "singleton"
+      ],
+      "prompt": "`sup_singleton_mk` 的结论把单点集写成哪种谓词？",
+      "options": [
+        "`fun a => a = x`。",
+        "`fun a => realLe a (Real.mk x)`。",
+        "`fun a => a = Real.mk x`。",
+        "`fun a => True`。"
+      ],
+      "answer": 3,
+      "why": "结论中的集合是「所有等于 `Real.mk x` 的点」。`a = x` 把 `Real` 与 `Seq` 两个层混在一起，类型不对。上界条件与集合的写法是两件事，不能合在一起。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:99",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.max"
+      ]
+    },
+    {
+      "id": "III.2.sup-max-4",
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "sup-max",
+        "singleton",
+        "demo"
+      ],
+      "prompt": "`demo_sup_zero` 怎样从 `sup_singleton_mk` 得到常零序列的单点集上确界？",
+      "options": [
+        "取 `x := zeroSeq`，Cauchy 见证由 `realLe_refl_mk` 自己产生。",
+        "取任意 `x`，Cauchy 见证取 `hx`。",
+        "取 `x := constSeq ratZeroRep`，见证取 `ratLtRep_zero_one`。",
+        "取 `x := zeroSeq`，Cauchy 见证取 `cauchy_zero`。"
+      ],
+      "answer": 4,
+      "why": "`sup_singleton_mk` 对任意 `x : Seq` 与 `hx : Cauchy x` 陈述。常零序列的 Cauchy 见证是库里已有的 `cauchy_zero`。见证不能由 `realLe_refl_mk` 反推，那个引理本身就要见证。",
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:107",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.sup.max"
+      ]
+    },
+    {
+      "id": "III.2.inf-1",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 1,
+      "tags": [
+        "inf",
+        "lower-bound"
+      ],
+      "prompt": "`LowerBound Real realLe A m` 展开成下面哪条逐点条件？",
+      "options": [
+        "`∀ a, A a → realLe m a`。",
+        "`∀ a, A a → realLe a m`。",
+        "`∃ a, A a ∧ realLe m a`。",
+        "`∀ M, realLe M m`。"
+      ],
+      "answer": 1,
+      "why": "下界说 `m` 不超过集合里的每个元素。所以对每个 `a`，`A a` 要给出 `m ≤ a`。上界方向要求元素不超过界，正好与 `m ≤ a` 相反。把全称换成单点存在也会让条件变弱。",
+      "source": "courses/analysis/lib/Order.sokonanoda:365",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf"
+      ]
+    },
+    {
+      "id": "III.2.inf-2",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf",
+        "comparison",
+        "lower-bound"
+      ],
+      "prompt": "与 `sup_le_iff` 对偶，`inf_le_iff` 把 `realLe M m` 换成哪个条件？",
+      "options": [
+        "`UpperBound Real realLe A M`。",
+        "`LowerBound Real realLe A M`。",
+        "`IsSup Real realLe A M`。",
+        "`realLe m M`。"
+      ],
+      "answer": 2,
+      "why": "`inf_le_iff` 的两边是 `M ≤ m` 与「`M` 是 `A` 的下界」。正方向用 `realLe_trans` 与 `And.left hi`，反方向用 `And.right hi`。上界条件属于上确界那一套。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:61",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf",
+        "kp.iii2.inf.unique"
+      ]
+    },
+    {
+      "id": "III.2.inf-3",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf",
+        "lower-bound",
+        "transitivity"
+      ],
+      "prompt": "已知 `hm : LowerBound Real realLe A m` 与 `h : realLe m' m`，哪条结论能直接得到？",
+      "options": [
+        "`IsInf Real realLe A m'`，不需要再证最大性。",
+        "`LowerBound Real realLe A m`，方向没有改变。",
+        "`LowerBound Real realLe A m'`，把两段序按传递合起来。",
+        "`UpperBound Real realLe A m'`，把序反过来。"
+      ],
+      "answer": 3,
+      "why": "对每个 `a ∈ A`，`h` 给 `m' ≤ m`，`hm a ha` 给 `m ≤ a`。用 `realLe_trans` 得到 `m' ≤ a`。所以 `m'` 仍是下界，但还差最大性才能成为下确界。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf"
+      ]
+    },
+    {
+      "id": "III.2.inf-4",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "inf",
+        "boundary",
+        "direction"
+      ],
+      "prompt": "为什么下界那边把上界的「放大」换成了「缩小」？",
+      "options": [
+        "因为序的传递在下侧方向相反，不能直接用。",
+        "因为下界必须属于集合。",
+        "因为 `realLe` 在下界上是反对称的。",
+        "下界要比每个元素小，取更小的 `m'` 才仍然是下界。"
+      ],
+      "answer": 4,
+      "why": "上界条件要求元素不超过界，所以把界放大仍成立。下界条件要求界不超过元素，只有把界缩小才保持 `m' ≤ a`。两种方向都由 `realLe_trans` 完成，不是传递本身变了。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:46",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf"
+      ]
+    },
+    {
+      "id": "III.2.inf-unique-1",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf-unique",
+        "antisymm"
+      ],
+      "prompt": "`inf_unique` 的最后一步用哪条引理把 `m ≤ m'` 与 `m' ≤ m` 收成相等？",
+      "options": [
+        "`realLe_antisymm`。",
+        "`realLe_trans`。",
+        "`ratLeRep_antisymm`。",
+        "`Eq.symm`。"
+      ],
+      "answer": 1,
+      "why": "两条方向合起来正好是 `realLe_antisymm m m'` 的两个前提。`realLe_trans` 只做传递，不能收成相等。`ratLeRep_antisymm` 停在有理代表元层，类型也对不上。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:70",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.unique"
+      ]
+    },
+    {
+      "id": "III.2.inf-unique-2",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf-unique",
+        "inf-min",
+        "greatest"
+      ],
+      "prompt": "`inf_of_min` 的最大性分量对任意下界 `M` 作用在 `m` 与 `hm` 上，得到什么？",
+      "options": [
+        "`realLe m M`。",
+        "`realLe M m`。",
+        "`m = M`。",
+        "`False`。"
+      ],
+      "answer": 2,
+      "why": "`hM : LowerBound Real realLe A M` 对集合元素给出 `M ≤ 该元素`。取元素 `m` 与成员证明 `hm`，直接得到 `M ≤ m`。这正是下确界需要的最大性。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.unique",
+        "kp.iii2.inf.min"
+      ]
+    },
+    {
+      "id": "III.2.inf-unique-3",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "inf-unique",
+        "nonempty",
+        "comparison"
+      ],
+      "prompt": "为什么 `inf_le_sup_of_nonempty` 需要非空前提，而 `inf_unique` 不需要？",
+      "options": [
+        "前者只在空集上成立，后者只在非空集合上成立。",
+        "后者其实也需要非空，只是被省略了。",
+        "前者要取一个元素合成两条界，后者只比较下确界。",
+        "因为 `realLe` 只在非空集合上传递。"
+      ],
+      "answer": 3,
+      "why": "`i ≤ s` 要经过集合里的某个 `a`：`i ≤ a` 与 `a ≤ s` 才能传递。所以必须有 `hne : ∃ a, A a`。`inf_unique` 只把两个 `IsInf` 的分量互相比较，不需要集合元素。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:104",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.unique"
+      ]
+    },
+    {
+      "id": "III.2.inf-unique-4",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf-unique",
+        "comparison"
+      ],
+      "prompt": "在 `inf_le_sup_of_nonempty` 中，`hi` 与 `hs` 各自的第一分量分别给出哪一段？",
+      "options": [
+        "`a ≤ i` 与 `s ≤ a`，再用传递得到 `s ≤ i`。",
+        "`i` 是上界、`s` 是下界这两条事实。",
+        "`i = s`，不需要再取见证。",
+        "`i ≤ a` 与 `a ≤ s`，再用传递得到 `i ≤ s`。"
+      ],
+      "answer": 4,
+      "why": "`And.left hi` 是 `LowerBound ... i`，给出 `i ≤ a`。`And.left hs` 是 `UpperBound ... s`，给出 `a ≤ s`。两段经 `realLe_trans` 合成 `i ≤ s`。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:108",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.unique"
+      ]
+    },
+    {
+      "id": "III.2.inf-min-1",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf-min",
+        "lower-bound"
+      ],
+      "prompt": "已知 `hm : A m` 且 `hlb : LowerBound Real realLe A m`，`inf_of_min` 的第一分量是什么？",
+      "options": [
+        "`hlb` 本身，即 `m` 是 `A` 的下界。",
+        "`hm`，即 `m` 属于集合 `A`。",
+        "`IsInf Real realLe A m`，两半同时由 `And.intro` 给出。",
+        "`∀ M, realLe m M`，即 `m` 是最大元。"
+      ],
+      "answer": 1,
+      "why": "`IsInf` 由下界条件与最大性两部分组成。`inf_of_min` 把 `hlb` 直接填进第一分量。`hm` 留给第二分量，用来把任意下界与 `m` 比较。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:84",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.min"
+      ]
+    },
+    {
+      "id": "III.2.inf-min-2",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 2,
+      "tags": [
+        "inf-min",
+        "singleton"
+      ],
+      "prompt": "`inf_singleton_mk` 的下界分量在 `a = Real.mk x` 处要证什么？",
+      "options": [
+        "`realLe x (Real.mk x)`。",
+        "`realLe (Real.mk x) (Real.mk x)`。",
+        "`realLe (Real.mk x) x`。",
+        "`realLe (Real.mk x) a`。"
+      ],
+      "answer": 2,
+      "why": "下界目标是 `realLe (Real.mk x) a`，代入 `a = Real.mk x` 后两边相同。`realLe_refl_mk x hx` 给出这个自反事实。选项里的 `x` 是 `Seq`，不能和 `Real` 直接比较。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:93",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.min"
+      ]
+    },
+    {
+      "id": "III.2.inf-min-3",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 1,
+      "tags": [
+        "inf-min",
+        "singleton"
+      ],
+      "prompt": "`inf_singleton_mk` 的结论里 `IsInf` 的两个参数是哪一对？",
+      "options": [
+        "集合 `fun a => True` 与点 `negInf`。",
+        "集合 `fun a => a = x` 与点 `x`。",
+        "集合 `fun a => a = Real.mk x` 与点 `Real.mk x`。",
+        "集合 `fun a => a = Real.mk x` 与点 `x`。"
+      ],
+      "answer": 3,
+      "why": "`IsInf` 的第一个参数是谓词式的集合，第二个参数是候选下确界。单点集是「等于 `Real.mk x`」，候选点是同一个 `Real.mk x`。`x` 是代表元层的序列，不是 `Real` 的元素。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:96",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.min"
+      ]
+    },
+    {
+      "id": "III.2.inf-min-4",
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "level": 3,
+      "tags": [
+        "inf-min",
+        "demo",
+        "cauchy"
+      ],
+      "prompt": "`demo_inf_zero` 的证明里，`cauchy_zero` 为什么不能省？",
+      "options": [
+        "`zeroSeq` 不是实数，不能直接比较。",
+        "`cauchy_zero` 用来证明 `zeroSeq` 有上界。",
+        "它可以省，`realLe` 对所有点无条件自反。",
+        "`realLe_refl_mk` 需要 `Cauchy zeroSeq` 这个前提。"
+      ],
+      "answer": 4,
+      "why": "单点集下确界的自反一步用 `realLe_refl_mk x hx`，它显式要 Cauchy 见证。常零序列的见证就是 `cauchy_zero`。`realLe` 并非对所有 `Real` 无条件自反，商里还有不带见证的点。",
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:118",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.inf.min"
+      ]
+    },
+    {
+      "id": "III.2.ext-1",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 1,
+      "tags": [
+        "ext",
+        "constructors"
+      ],
+      "prompt": "`ExtReal` 的三个构造子是哪一组？",
+      "options": [
+        "`negInf`、`fin x`、`posInf`。",
+        "`zero`、`succ`、`lim`。",
+        "`negInf`、`ofRat`、`posInf`。",
+        "`fin x`、`fin y`、`posInf`。"
+      ],
+      "answer": 1,
+      "why": "`ExtReal` 在实数两端各加一个形式端点，有限点用 `fin` 嵌入。所以三种点分别是 `negInf`、`fin x` 与 `posInf`。`zero` 与 `succ` 是自然数的构造子，不属于这个类型。",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:29",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext"
+      ]
+    },
+    {
+      "id": "III.2.ext-2",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 2,
+      "tags": [
+        "ext",
+        "order",
+        "discriminator"
+      ],
+      "prompt": "`isNegInf` 在 `negInf` 与 `fin x` 上分别展开成什么？",
+      "options": [
+        "`False` 与 `True`。",
+        "`True` 与 `False`。",
+        "两边都是 `True`。",
+        "两边都是 `False`。"
+      ],
+      "answer": 2,
+      "why": "`isNegInf` 按构造子递归，只在 `negInf` 分支给 `True`。`fin x` 与 `posInf` 两个分支都给 `False`。判别式不依赖序，所以没有 Cauchy 见证也能用。",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:60",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext",
+        "kp.iii2.ext.order"
+      ]
+    },
+    {
+      "id": "III.2.ext-3",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 2,
+      "tags": [
+        "ext",
+        "discriminator",
+        "not-ele"
+      ],
+      "prompt": "`not_ele_fin_negInf` 的陈述是哪一条？",
+      "options": [
+        "`¬ ele negInf (fin x)`。",
+        "`¬ ele (fin x) posInf`。",
+        "`¬ ele (fin x) negInf`。",
+        "`¬ (fin x = negInf)`。"
+      ],
+      "answer": 3,
+      "why": "这条引理把 `ele (fin x) negInf` 直接展开成 `False`，所以它的否定就是陈述本身。反方向的 `ele negInf (fin x)` 按定义是 `True`，不能否定。端点不相等是另一条引理，不叫这个名字。",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext"
+      ]
+    },
+    {
+      "id": "III.2.ext-4",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 3,
+      "tags": [
+        "ext",
+        "discriminator",
+        "equality"
+      ],
+      "prompt": "为什么 `negInf_ne_fin` 要把等式代进 `isNegInf`，而不能直接展开 `ele`？",
+      "options": [
+        "`ele` 在端点上没有定义，只能用判别式。",
+        "因为 `ele` 不是 `Prop`，不能当命题用。",
+        "因为 `negInf` 与 `fin x` 的序方向相反。",
+        "`isNegInf` 在两端分别是 `True` 与 `False`，代入立即得到矛盾。"
+      ],
+      "answer": 4,
+      "why": "假设 `negInf = fin x`，用 `Eq.subst` 可以把 `isNegInf negInf` 的证明搬到 `isNegInf (fin x)`。左边是 `True`，右边是 `False`，矛盾。`ele` 当然也是 `Prop`，这里只是判别式更直接。",
+      "source": "courses/analysis/units/III.2/unit86-ext-real.sokonanoda:92",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext"
+      ]
+    },
+    {
+      "id": "III.2.ext-order-1",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 2,
+      "tags": [
+        "ext-order",
+        "bot-top"
+      ],
+      "prompt": "`negInf_le` 与 `le_posInf` 的证明都只需对构造子分类，原因是什么？",
+      "options": [
+        "两种目标在每个构造子上都展开成 `True`。",
+        "两种目标在有限点上都要用 `realLe_refl_mk`。",
+        "端点之间还要用 `ele_trans` 传递一次。",
+        "因为 `ExtReal` 只有两个构造子。"
+      ],
+      "answer": 1,
+      "why": "`ele negInf b` 对三种 `b` 都展开成 `True`，`le_posInf` 同理。分类之后每个分支只剩 `True.intro`。有限点上的自反是另一条事实，不参与这两个证明。",
+      "source": "courses/analysis/lib/ExtRealOrder.sokonanoda:28",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.order",
+        "kp.iii2.ext"
+      ]
+    },
+    {
+      "id": "III.2.ext-order-2",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 2,
+      "tags": [
+        "ext-order",
+        "transitivity",
+        "finite"
+      ],
+      "prompt": "`ele_trans` 的九种构造子组合里，只有哪一种需要 `realLe_trans`？",
+      "options": [
+        "第一个点是 `negInf` 的组合。",
+        "三个点都是有限点，即 `fin x`、`fin y`、`fin z`。",
+        "最后一个点是 `posInf` 的组合。",
+        "九种组合都需要 `realLe_trans`。"
+      ],
+      "answer": 2,
+      "why": "`ele` 在端点上的分支要么是 `True`，要么前提已经是 `False`。只有 `fin x ≤ fin y` 与 `fin y ≤ fin z` 这两条会展开成实数序。它们合起来正是 `realLe_trans x y z`。",
+      "source": "courses/analysis/units/III.2/unit86-ext-real.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.order"
+      ]
+    },
+    {
+      "id": "III.2.ext-order-3",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 2,
+      "tags": [
+        "ext-order",
+        "antisymm",
+        "congrArg"
+      ],
+      "prompt": "`ele_antisymm` 在两个有限点那一支怎样得到 `fin x = fin y`？",
+      "options": [
+        "直接对两个 `ele` 前提用 `Eq.refl`。",
+        "用 `ele_trans` 把两条序合成一条。",
+        "先对两个 `realLe` 前提用反对称得 `x = y`，再送进 `fin`。",
+        "用 `isPosInf` 排除其中一个点。"
+      ],
+      "answer": 3,
+      "why": "两个前提展开后是 `realLe x y` 与 `realLe y x`。`realLe_antisymm` 给出 `x = y`，再用 `congrArg fin` 送进 `ExtReal`。其余八种组合都会让某个前提变成 `False`。",
+      "source": "courses/analysis/units/III.2/unit86-ext-real.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.order"
+      ]
+    },
+    {
+      "id": "III.2.ext-order-4",
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "level": 3,
+      "tags": [
+        "ext-order",
+        "reflexivity",
+        "cauchy"
+      ],
+      "prompt": "为什么 `ExtReal` 的序没有一条对每个点都成立的自反律？",
+      "options": [
+        "因为 `negInf` 与 `posInf` 不相等，不能自反。",
+        "因为 `ele` 只证明了传递性，反对称是假设。",
+        "自反律其实对每个 `ExtReal` 都成立，只是没写出来。",
+        "`realLe` 只在带 Cauchy 见证的 `Real.mk x` 上自反。"
+      ],
+      "answer": 4,
+      "why": "有限点那一支的自反要展开成 `realLe (Real.mk x) (Real.mk x)`。`realLe_refl_mk` 要 `Cauchy x`，而商里还有不带见证的杂点。端点上的自反是 `True`，不能替有限点补见证。",
+      "source": "courses/analysis/units/III.2/unit86-ext-real.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.order"
+      ]
+    },
+    {
+      "id": "III.2.ext-sup-1",
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "level": 2,
+      "tags": [
+        "ext-sup",
+        "sup",
+        "definition"
+      ],
+      "prompt": "`IsSup ExtReal ele A s` 与实数的 `IsSup Real realLe A s` 相比，定义形状哪里变了？",
+      "options": [
+        "载体与序换成 `ExtReal` 与 `ele`，定义结构不变。",
+        "第二个分量从全称改成了存在。",
+        "上界条件换成了下界条件。",
+        "新增了「`A` 必须非空」这个前提。"
+      ],
+      "answer": 1,
+      "why": "`IsSup` 对任意类型与关系陈述，实数与扩展实数只是换了参数。两个分量仍是「是上界」与「比每个上界都小」。非空条件只在部分存在性结论里出现，不在定义里。",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:7",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.sup",
+        "kp.iii2.sup"
+      ]
+    },
+    {
+      "id": "III.2.ext-sup-2",
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "level": 2,
+      "tags": [
+        "ext-sup",
+        "bridge",
+        "upper-bound"
+      ],
+      "prompt": "把实数的 `upperBound_of_le` 搬到扩展实数时，传递一步换成哪条引理？",
+      "options": [
+        "仍用 `realLe_trans`，因为 `fin` 保持序。",
+        "`ele_trans`，因为序变成了 `ele`。",
+        "`ele_antisymm`，先把两个界收成相等。",
+        "`negInf_le`，把底当成传递的起点。"
+      ],
+      "answer": 2,
+      "why": "扩展版本的定理是 `ext_upperBound_of_le`，它的序前提是 `ele M M'`。把 `a ≤ M` 与 `M ≤ M'` 合成需要 `ele_trans`。`realLe_trans` 只作用于 `Real`，类型对不上。",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.sup",
+        "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.2.ext-sup-3",
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "level": 1,
+      "tags": [
+        "ext-sup",
+        "empty"
+      ],
+      "prompt": "空集在扩展实数里的上确界是哪个点？",
+      "options": [
+        "`posInf`。",
+        "`fin realZero`。",
+        "`negInf`。",
+        "不存在，空集没有上界。"
+      ],
+      "answer": 3,
+      "why": "空集没有元素，上界条件对任意候选都空真。最小性要求上确界不超过每个候选 `M`，能对所有 `M` 成立的只有 `negInf`。`ext_sup_empty` 证明的就是这个结论。",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:77",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.sup"
+      ]
+    },
+    {
+      "id": "III.2.ext-sup-4",
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "level": 3,
+      "tags": [
+        "ext-sup",
+        "top",
+        "least"
+      ],
+      "prompt": "`ext_sup_of_top` 的前提 `h : A posInf` 用在哪一步？",
+      "options": [
+        "上界条件：对每个 `a` 用 `le_posInf`。",
+        "两个分量都要用这个前提。",
+        "两个分量都不用，删掉后结论仍成立。",
+        "最小性：把任取的上界 `M` 作用在 `posInf` 与 `h` 上。"
+      ],
+      "answer": 4,
+      "why": "上界条件对任意 `a` 都用 `le_posInf a`，不需要 `h`。最小性要对任意上界 `M` 证明 `posInf ≤ M`；把 `M` 作用在 `posInf` 与 `h` 上正好给出这条。",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.sup"
+      ]
+    },
+    {
+      "id": "III.2.ext-inf-1",
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "level": 2,
+      "tags": [
+        "ext-inf",
+        "bridge",
+        "empty"
+      ],
+      "prompt": "空集在扩展实数里的下确界是哪个点？",
+      "options": [
+        "`posInf`。",
+        "`negInf`。",
+        "`fin realZero`。",
+        "不存在，空集没有下界。"
+      ],
+      "answer": 1,
+      "why": "空集没有元素，下界条件空真。最大性要求每个候选下界 `M` 都不超过下确界，能对所有 `M` 成立的点只有 `posInf`。这是 `ext_inf_empty` 的结论。",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.inf",
+        "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.2.ext-inf-2",
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "level": 3,
+      "tags": [
+        "ext-inf",
+        "empty",
+        "dual"
+      ],
+      "prompt": "为什么扩展上确界的空集实例是 `negInf`，而下确界的空集实例是 `posInf`？",
+      "options": [
+        "因为 `posInf` 比 `negInf` 小，两者可以互换。",
+        "上界取最小、下界取最大，空集把两个方向推到相反的端点。",
+        "因为空集的上确界被约定成 `posInf`，下确界被约定成 `negInf`。",
+        "两者其实都是 `negInf`，只是写法不同。"
+      ],
+      "answer": 2,
+      "why": "空集没有元素，上界与下界条件都空真。上确界还要最小，只能取 `negInf`；下确界还要最大，只能取 `posInf`。两个端点的角色由最小与最大这两个方向决定。",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.inf"
+      ]
+    },
+    {
+      "id": "III.2.ext-inf-3",
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "level": 2,
+      "tags": [
+        "ext-inf",
+        "lower-bound",
+        "bot"
+      ],
+      "prompt": "`ext_inf_of_bot` 的最大性分量对任意下界 `M` 作用在 `negInf` 与 `h` 上，得到什么？",
+      "options": [
+        "`ele negInf M`。",
+        "`M = negInf`。",
+        "`ele M negInf`。",
+        "`False`。"
+      ],
+      "answer": 3,
+      "why": "`IsInf` 的最大性要对每个下界 `M` 给出 `M ≤ m`。这里 `m` 是 `negInf`，所以目标是 `ele M negInf`。把 `hM` 作用在 `negInf` 与 `h` 上正好得到它。",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:66",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.inf"
+      ]
+    },
+    {
+      "id": "III.2.ext-inf-4",
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "level": 2,
+      "tags": [
+        "ext-inf",
+        "lower-bound"
+      ],
+      "prompt": "`ext_lowerBound_of_le` 的假设 `ele m' m` 与 `ele m a` 合起来给出什么？",
+      "options": [
+        "`ele a m'`，把两个方向反过来。",
+        "`m' = a`，由反对称得到。",
+        "`IsInf ExtReal ele A m'`，不需要最大性。",
+        "`ele m' a`，由 `ele_trans` 完成传递。"
+      ],
+      "answer": 4,
+      "why": "下界条件 `hm` 对每个 `a` 给 `ele m a`。加上 `ele m' m`，`ele_trans` 给出 `ele m' a`。结论只说 `m'` 仍是下界，要成为下确界还得过最大性。",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.ext.inf"
+      ]
+    },
+    {
+      "id": "III.2.bridge-1",
+      "chapter": "III.2",
+      "unit": "88 实数上确界与扩展上确界的相容",
+      "level": 2,
+      "tags": [
+        "bridge",
+        "finImage"
+      ],
+      "prompt": "`finImage A` 的定义是下面哪一个谓词？",
+      "options": [
+        "`fun e => ∃ a, A a ∧ e = fin a`。",
+        "`fun e => ∀ a, A a → e = fin a`。",
+        "`fun e => ∃ a, e = fin a`，不要求 `A a`。",
+        "`fun e => A e`。"
+      ],
+      "answer": 1,
+      "why": "`finImage` 把 `A` 里的每个实数 `a` 换成 `fin a`。所以一个扩展点 `e` 属于像，当且仅当存在 `A` 里的 `a` 且 `e = fin a`。不要求 `A a` 的写法会收进不该收的点。",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.2.bridge-2",
+      "chapter": "III.2",
+      "unit": "88 实数上确界与扩展上确界的相容",
+      "level": 2,
+      "tags": [
+        "bridge",
+        "sup",
+        "nonempty"
+      ],
+      "prompt": "`ext_sup_fin_of_sup` 为什么要求 `A` 非空？",
+      "options": [
+        "空集在实数层没有上确界，所以前提写不出来。",
+        "空集的扩展上确界是 `negInf`，不可能是任何 `fin s`。",
+        "`finImage` 对空集没有定义。",
+        "因为 `realLe` 只在非空集合上传递。"
+      ],
+      "answer": 2,
+      "why": "正方向要证 `fin s` 是 `finImage A` 的扩展上确界。若 `A` 为空，像也为空，它的扩展上确界是 `negInf`。`negInf` 与任何 `fin s` 都不相等，所以非空前提挡住这个退化情形。",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.2.bridge-3",
+      "chapter": "III.2",
+      "unit": "90 实数下确界与扩展下确界的相容",
+      "level": 1,
+      "tags": [
+        "bridge",
+        "inf"
+      ],
+      "prompt": "`real_inf_of_ext_inf` 的结论是下面哪一条？",
+      "options": [
+        "`IsInf ExtReal ele (finImage A) (fin s)`。",
+        "`IsSup Real realLe A s`。",
+        "`IsInf Real realLe A s`。",
+        "`fin s = negInf`。"
+      ],
+      "answer": 3,
+      "why": "这条引理从扩展层的 `IsInf ExtReal ele (finImage A) (fin s)` 回到实数层。结论就是 `s` 是原集合 `A` 的实数下确界。反方向是 `ext_inf_fin_of_inf`。",
+      "source": "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:68",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.bridge"
+      ]
+    },
+    {
+      "id": "III.2.bridge-4",
+      "chapter": "III.2",
+      "unit": "90 实数下确界与扩展下确界的相容",
+      "level": 3,
+      "tags": [
+        "bridge",
+        "inf",
+        "nonempty"
+      ],
+      "prompt": "为什么 `ext_inf_fin_iff` 的非空前提只挡住一个方向？",
+      "options": [
+        "两个方向都不需要非空，前提是多余的。",
+        "两个方向都需要非空，只是一个方向省略了。",
+        "只有从扩展层回到实数层需要非空。",
+        "实数下确界搬到扩展层要非空，反方向不需要非空见证。"
+      ],
+      "answer": 4,
+      "why": "正向 `ext_inf_fin_of_inf` 要证 `fin s` 是像的下确界，空集会把这步送到 `posInf`。反向 `real_inf_of_ext_inf` 直接从扩展层的事实取两个分量，不需要集合里有元素。所以前提只加在正向。",
+      "source": "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:55",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii2.bridge"
       ]
     }
   ]

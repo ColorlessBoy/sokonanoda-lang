@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 21,
+  "version": 22,
   "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -6065,6 +6065,445 @@
       ],
       "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:5 / :48 / :74",
       "prereq": []
+    },
+    {
+      "id": "iii2-sup",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "上界与上确界",
+      "oneLiner": "`IsSup Real realLe A s` 就是「`s` 是 `A` 的上界，且 `s` 不超过每个上界」。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r a b\n\ndef IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem upperBound_of_le (A : Real → Prop) (M M' : Real)\n    (hM : UpperBound Real realLe A M) (h : realLe M M') :\n    UpperBound Real realLe A M'\n\ntheorem sup_le_iff (A : Real → Prop) (s M : Real)\n    (hs : IsSup Real realLe A s) :\n    realLe s M ↔ UpperBound Real realLe A M\n\ntheorem realLe_trans (a b c : Real)\n    (h1 : realLe a b) (h2 : realLe b c) : realLe a c\n\ndef LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r b a"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`UpperBound` 展开成逐点全称：集合的每个元素都不超过这个界。`IsSup` 再要求它不超过任意别的上界，这个第二分量就是最小性。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`sup_le_iff` 把 `s ≤ M` 与「`M` 是上界」互换，正方向走 `realLe_trans`。",
+            "上确界不要求属于集合，单点集只是它的一个特例。"
+          ]
+        }
+      ],
+      "tags": [
+        "sup",
+        "upper-bound",
+        "isSup",
+        "comparison"
+      ],
+      "kps": [
+        "kp.iii2.sup"
+      ],
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:11 / :46 / :58",
+      "prereq": [
+        "iii1-mono-lub"
+      ]
+    },
+    {
+      "id": "iii2-sup-unique",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "上确界唯一性",
+      "oneLiner": "两个上确界互相不超过，`realLe_antisymm` 把两条方向收成相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isSup_least (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsSup α r A b) : ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem sup_unique (A : Real → Prop) (s t : Real)\n    (hs : IsSup Real realLe A s) (ht : IsSup Real realLe A t) : s = t\n\ntheorem realLe_antisymm (a b : Real)\n    (h1 : realLe a b) (h2 : realLe b a) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`sup_unique` 说同一集合的上确界至多一个。证明只做两件事：拿另一个上确界比较，再用反对称收口。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "`And.right hs` 作用在 `t` 与 `And.left ht` 上，得到 `s ≤ t`。",
+            "反方向用 `And.right ht` 作用在 `s` 与 `And.left hs` 上，得到 `t ≤ s`。",
+            "`realLe_antisymm` 把 `s ≤ t` 与 `t ≤ s` 合成 `s = t`。"
+          ]
+        }
+      ],
+      "tags": [
+        "sup-unique",
+        "comparison",
+        "antisymm",
+        "realLe"
+      ],
+      "kps": [
+        "kp.iii2.sup.unique"
+      ],
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:58 / :61 / :70",
+      "prereq": [
+        "iii2-sup"
+      ]
+    },
+    {
+      "id": "iii2-sup-max",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "含上界的元素与单点集",
+      "oneLiner": "集合含自己的上界时，这个元素就是上确界；单点集的上确界还要 Cauchy 见证。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sup_of_max (A : Real → Prop) (m : Real)\n    (hm : A m) (hub : UpperBound Real realLe A m) :\n    IsSup Real realLe A m\n\ntheorem sup_singleton_mk (x : Seq) (hx : Cauchy x) :\n    IsSup Real realLe (fun (a : Real) => a = Real.mk x) (Real.mk x)\n\ntheorem realLe_refl_mk (x : Seq) (hx : Cauchy x) :\n    realLe (Real.mk x) (Real.mk x)\n\ntheorem cauchy_zero : Cauchy zeroSeq"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`sup_of_max` 把上界条件直接当第一分量，再用成员证明补最小性。"
+        },
+        {
+          "heading": "两个分量",
+          "kind": "list",
+          "items": [
+            "第一分量是 `hub`，即 `m` 是上界。",
+            "第二分量对任意上界 `M` 用 `hM m hm` 得到 `m ≤ M`。",
+            "单点集把 `a = Real.mk x` 代入后，自反由 `realLe_refl_mk x hx` 给出。"
+          ]
+        }
+      ],
+      "tags": [
+        "sup-max",
+        "singleton",
+        "cauchy",
+        "max-element"
+      ],
+      "kps": [
+        "kp.iii2.sup.max"
+      ],
+      "source": "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:81 / :99 / :107",
+      "prereq": [
+        "iii2-sup"
+      ]
+    },
+    {
+      "id": "iii2-inf",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "下界与下确界",
+      "oneLiner": "`IsInf Real realLe A m` 就是「`m` 是 `A` 的下界，且每个下界都不超过 `m`」。",
+      "definition": {
+        "lang": "lean",
+        "code": "def LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r b a\n\ndef IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem lowerBound_of_le (A : Real → Prop) (m m' : Real)\n    (hm : LowerBound Real realLe A m) (h : realLe m' m) :\n    LowerBound Real realLe A m'\n\ntheorem inf_le_iff (A : Real → Prop) (m M : Real)\n    (hi : IsInf Real realLe A m) :\n    realLe M m ↔ LowerBound Real realLe A M\n\ntheorem realLe_trans (a b c : Real)\n    (h1 : realLe a b) (h2 : realLe b c) : realLe a c\n\ndef UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r a b\n\ndef IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "下界把上界的方向翻过来，要求界不超过集合的每个元素。`IsInf` 再要求它超过任意别的下界。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`inf_le_iff` 把 `M ≤ m` 与「`M` 是下界」互换。",
+            "下界可以缩小：从 `m' ≤ m` 与 `m ≤ a` 得到 `m' ≤ a`。",
+            "下确界同样不要求属于集合。"
+          ]
+        }
+      ],
+      "tags": [
+        "inf",
+        "lower-bound",
+        "isInf",
+        "comparison"
+      ],
+      "kps": [
+        "kp.iii2.inf"
+      ],
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:46 / :61",
+      "prereq": [
+        "iii2-sup"
+      ]
+    },
+    {
+      "id": "iii2-inf-unique",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "下确界唯一性与上下确界比较",
+      "oneLiner": "两个下确界互相不超过，反对称收成相等；非空集合的下确界不超过上确界。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem inf_unique (A : Real → Prop) (m m' : Real)\n    (hi : IsInf Real realLe A m) (hj : IsInf Real realLe A m') : m = m'\n\ntheorem inf_le_sup_of_nonempty (A : Real → Prop) (i s : Real)\n    (hne : ∃ (a : Real), A a)\n    (hi : IsInf Real realLe A i) (hs : IsSup Real realLe A s) :\n    realLe i s\n\ntheorem isInf_greatest (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsInf α r A b) : ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem realLe_antisymm (a b : Real)\n    (h1 : realLe a b) (h2 : realLe b a) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`inf_unique` 与 `sup_unique` 逐条对称，只把比较的方向换过来。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "`And.right hj` 作用在 `m` 与 `And.left hi` 上，得到 `m ≤ m'`。",
+            "反方向用 `And.right hi`，得到 `m' ≤ m`。",
+            "`inf_le_sup_of_nonempty` 取 `a ∈ A`，把 `i ≤ a` 与 `a ≤ s` 经传递合成 `i ≤ s`。"
+          ]
+        }
+      ],
+      "tags": [
+        "inf-unique",
+        "antisymm",
+        "nonempty",
+        "comparison"
+      ],
+      "kps": [
+        "kp.iii2.inf.unique"
+      ],
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:58 / :70 / :104",
+      "prereq": [
+        "iii2-inf",
+        "iii2-sup-unique"
+      ]
+    },
+    {
+      "id": "iii2-inf-min",
+      "kicker": "卷 III · III.2 上确界与下确界",
+      "title": "含下界的元素与单点集",
+      "oneLiner": "集合含自己的下界时，这个元素就是下确界；单点集的下确界也要 Cauchy 见证。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem inf_of_min (A : Real → Prop) (m : Real)\n    (hm : A m) (hlb : LowerBound Real realLe A m) :\n    IsInf Real realLe A m\n\ntheorem inf_singleton_mk (x : Seq) (hx : Cauchy x) :\n    IsInf Real realLe (fun (a : Real) => a = Real.mk x) (Real.mk x)\n\ntheorem realLe_refl_mk (x : Seq) (hx : Cauchy x) :\n    realLe (Real.mk x) (Real.mk x)\n\ntheorem cauchy_zero : Cauchy zeroSeq"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`inf_of_min` 把下界条件填第一分量，再用成员证明补最大性。"
+        },
+        {
+          "heading": "两个分量",
+          "kind": "list",
+          "items": [
+            "第一分量是 `hlb`，即 `m` 是下界。",
+            "第二分量对任意下界 `M` 用 `hM m hm` 得到 `M ≤ m`。",
+            "单点集的自反仍由 `realLe_refl_mk x hx` 给出，`demo_inf_zero` 取 `cauchy_zero`。"
+          ]
+        }
+      ],
+      "tags": [
+        "inf-min",
+        "singleton",
+        "cauchy",
+        "greatest"
+      ],
+      "kps": [
+        "kp.iii2.inf.min"
+      ],
+      "source": "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:81 / :96 / :118",
+      "prereq": [
+        "iii2-inf"
+      ]
+    },
+    {
+      "id": "iii2-ext",
+      "kicker": "卷 III · III.2 扩展实数",
+      "title": "扩展实数与端点判别式",
+      "oneLiner": "`ExtReal` 在 ℝ 两端各加一个形式端点，三种点用 `isNegInf` 与 `isPosInf` 区分。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive ExtReal : Type\nctor negInf : ExtReal\nctor fin (x : Real) : ExtReal\nctor posInf : ExtReal\nend\n\ndef isNegInf (a : ExtReal) : Prop :=\n  @ExtReal.rec (fun (_ : ExtReal) => Prop) True (fun (x : Real) => False) False a\n\ndef isPosInf (a : ExtReal) : Prop :=\n  @ExtReal.rec (fun (_ : ExtReal) => Prop) False (fun (x : Real) => False) True a\n\ntheorem not_ele_fin_negInf (x : Real) : ¬ ele (fin x) negInf\n\ntheorem not_ele_posInf_negInf : ¬ ele posInf negInf\n\ntheorem not_ele_posInf_fin (x : Real) : ¬ ele posInf (fin x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ExtReal` 的构造子只有 `negInf`、`fin x` 与 `posInf`。有限点通过 `fin` 嵌入。"
+        },
+        {
+          "heading": "怎么区分",
+          "kind": "list",
+          "items": [
+            "`isNegInf` 在 `negInf` 上是 `True`，在其余两种点上是 `False`。",
+            "`isPosInf` 在 `posInf` 上是 `True`，在其余两种点上是 `False`。",
+            "判别式不依赖序，没有 Cauchy 见证的点也能用。"
+          ]
+        }
+      ],
+      "tags": [
+        "ext",
+        "constructors",
+        "discriminator"
+      ],
+      "kps": [
+        "kp.iii2.ext"
+      ],
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:29 / :60 / :72",
+      "prereq": []
+    },
+    {
+      "id": "iii2-ext-order",
+      "kicker": "卷 III · III.2 扩展实数",
+      "title": "扩展实数序 `ele` 的序律",
+      "oneLiner": "`ele` 在三种点上分别展开，传递与反对称都要按构造子分九种组合检查。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ele (a b : ExtReal) : Prop :=\n  @ExtReal.rec (fun (_ : ExtReal) => Prop) True\n    (fun (x : Real) => eleFin x b) (eleTop b) a\n\ntheorem ele_fin_fin (x y : Real) : ele (fin x) (fin y) ↔ realLe x y\n\ntheorem ele_trans (a b c : ExtReal)\n    (hab : ele a b) (hbc : ele b c) : ele a c\n\ntheorem ele_antisymm (a b : ExtReal)\n    (hab : ele a b) (hba : ele b a) : a = b\n\ntheorem negInf_le (b : ExtReal) : ele negInf b\n\ntheorem le_posInf (a : ExtReal) : ele a posInf\n\ntheorem realLe_antisymm (a b : Real)\n    (h1 : realLe a b) (h2 : realLe b a) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ele a b` 读作 `a ≤ b`，在端点上直接给 `True` 或 `False`。"
+        },
+        {
+          "heading": "三条序律",
+          "kind": "list",
+          "items": [
+            "底与顶：`negInf_le` 与 `le_posInf` 对每个点都成立。",
+            "有限点：`ele_fin_fin` 把目标换成 `realLe x y`。",
+            "传递与反对称：`ele_trans` 与 `ele_antisymm` 逐支消去不可能的情形。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "有限点的自反要 Cauchy 见证，所以不能写成对每个 `ExtReal` 都成立的公理。"
+        }
+      ],
+      "tags": [
+        "ext-order",
+        "transitivity",
+        "antisymm",
+        "finite"
+      ],
+      "kps": [
+        "kp.iii2.ext.order"
+      ],
+      "source": "courses/analysis/lib/ExtRealOrder.sokonanoda:28 / :46 / :95 / :148",
+      "prereq": [
+        "iii2-ext"
+      ]
+    },
+    {
+      "id": "iii2-ext-sup",
+      "kicker": "卷 III · III.2 扩展实数",
+      "title": "扩展实数上的上确界",
+      "oneLiner": "扩展实数上的上确界沿用同样两个分量，空集的上确界是 `negInf`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ext_upperBound_of_le (A : ExtReal → Prop) (M M' : ExtReal)\n    (hM : UpperBound ExtReal ele A M) (h : ele M M') :\n    UpperBound ExtReal ele A M'\n\ntheorem ext_sup_unique (A : ExtReal → Prop) (s t : ExtReal)\n    (hs : IsSup ExtReal ele A s) (ht : IsSup ExtReal ele A t) : s = t\n\ntheorem ext_sup_of_top (A : ExtReal → Prop) (h : A posInf) :\n    IsSup ExtReal ele A posInf\n\ntheorem ext_sup_empty :\n    IsSup ExtReal ele (fun (_ : ExtReal) => False) negInf\n\ntheorem ext_sup_univ :\n    IsSup ExtReal ele (fun (_ : ExtReal) => True) posInf\n\ntheorem le_posInf (a : ExtReal) : ele a posInf"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "把 `IsSup` 的类型取成 `ExtReal`、关系取成 `ele`，比较律的形状不变。"
+        },
+        {
+          "heading": "两端实例",
+          "kind": "list",
+          "items": [
+            "空集的上界条件空真，最小性由 `negInf_le` 给出。",
+            "集合含 `posInf` 时，最小性把任取上界作用在 `posInf` 上。",
+            "全空间的上界由 `le_posInf` 给出，最小性用同一个上界。"
+          ]
+        }
+      ],
+      "tags": [
+        "ext-sup",
+        "empty",
+        "top",
+        "least"
+      ],
+      "kps": [
+        "kp.iii2.ext.sup"
+      ],
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:34 / :58 / :80 / :91",
+      "prereq": [
+        "iii2-ext-order",
+        "iii2-sup-unique"
+      ]
+    },
+    {
+      "id": "iii2-ext-inf",
+      "kicker": "卷 III · III.2 扩展实数",
+      "title": "扩展实数上的下确界",
+      "oneLiner": "扩展实数上的下确界把上侧翻转，空集的下确界是 `posInf`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ext_lowerBound_of_le (A : ExtReal → Prop) (m m' : ExtReal)\n    (hm : LowerBound ExtReal ele A m) (h : ele m' m) :\n    LowerBound ExtReal ele A m'\n\ntheorem ext_inf_unique (A : ExtReal → Prop) (m m' : ExtReal)\n    (hi : IsInf ExtReal ele A m) (hj : IsInf ExtReal ele A m') : m = m'\n\ntheorem ext_inf_of_bot (A : ExtReal → Prop) (h : A negInf) :\n    IsInf ExtReal ele A negInf\n\ntheorem ext_inf_empty :\n    IsInf ExtReal ele (fun (_ : ExtReal) => False) posInf\n\ntheorem ext_inf_univ :\n    IsInf ExtReal ele (fun (_ : ExtReal) => True) negInf\n\ntheorem negInf_le (b : ExtReal) : ele negInf b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "把 `IsInf` 的类型取成 `ExtReal`、关系取成 `ele`，下界与最大性逐条对上侧相反。"
+        },
+        {
+          "heading": "两端实例",
+          "kind": "list",
+          "items": [
+            "空集的下界条件空真，最大性由 `le_posInf` 给出。",
+            "集合含 `negInf` 时，最大性把任取下界作用在 `negInf` 上。",
+            "全空间的下界由 `negInf_le` 给出，最大性用同一个下界。"
+          ]
+        }
+      ],
+      "tags": [
+        "ext-inf",
+        "empty",
+        "bot",
+        "greatest"
+      ],
+      "kps": [
+        "kp.iii2.ext.inf"
+      ],
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:34 / :58 / :80 / :91",
+      "prereq": [
+        "iii2-ext-order",
+        "iii2-inf-unique"
+      ]
+    },
+    {
+      "id": "iii2-bridge",
+      "kicker": "卷 III · III.2 扩展实数",
+      "title": "两套上确界的桥",
+      "oneLiner": "`finImage` 把实数集合搬进扩展实数，非空集合的两套上确界与下确界因而一一对应。",
+      "definition": {
+        "lang": "lean",
+        "code": "def finImage (A : Real → Prop) : ExtReal → Prop :=\n  fun (e : ExtReal) => ∃ (a : Real), A a ∧ e = fin a\n\ntheorem finImage_mem (A : Real → Prop) (a : Real) (ha : A a) :\n    finImage A (fin a)\n\ntheorem finImage_upperBound (A : Real → Prop) (M : Real)\n    (hM : UpperBound Real realLe A M) :\n    UpperBound ExtReal ele (finImage A) (fin M)\n\ntheorem ext_sup_fin_of_sup (A : Real → Prop) (s : Real)\n    (hne : ∃ (a : Real), A a)\n    (hs : IsSup Real realLe A s) :\n    IsSup ExtReal ele (finImage A) (fin s)\n\ntheorem real_sup_of_ext_sup (A : Real → Prop) (s : Real)\n    (hs : IsSup ExtReal ele (finImage A) (fin s)) :\n    IsSup Real realLe A s\n\ntheorem ext_sup_fin_iff (A : Real → Prop) (s : Real)\n    (hne : ∃ (a : Real), A a) :\n    IsSup Real realLe A s ↔ IsSup ExtReal ele (finImage A) (fin s)\n\ntheorem finImage_lowerBound (A : Real → Prop) (m : Real)\n    (hm : LowerBound Real realLe A m) :\n    LowerBound ExtReal ele (finImage A) (fin m)\n\ntheorem ext_inf_fin_of_inf (A : Real → Prop) (s : Real)\n    (hne : ∃ (a : Real), A a)\n    (hs : IsInf Real realLe A s) :\n    IsInf ExtReal ele (finImage A) (fin s)\n\ntheorem real_inf_of_ext_inf (A : Real → Prop) (s : Real)\n    (hs : IsInf ExtReal ele (finImage A) (fin s)) :\n    IsInf Real realLe A s\n\ntheorem ext_inf_fin_iff (A : Real → Prop) (s : Real)\n    (hne : ∃ (a : Real), A a) :\n    IsInf Real realLe A s ↔ IsInf ExtReal ele (finImage A) (fin s)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`finImage A` 只把 `A` 里的点换成 `fin`，序在有限点上由 `ele_fin_fin` 对齐。"
+        },
+        {
+          "heading": "两组桥",
+          "kind": "list",
+          "items": [
+            "上侧：`ext_sup_fin_of_sup` 把 `IsSup` 搬过去，`real_sup_of_ext_sup` 搬回来。",
+            "下侧：`ext_inf_fin_of_inf` 与 `real_inf_of_ext_inf` 是一对对偶。"
+          ]
+        },
+        {
+          "heading": "空集例外",
+          "kind": "paragraph",
+          "text": "空集的扩展上确界是 `negInf`，扩展下确界是 `posInf`，两个方向都接不到任何有限点。"
+        }
+      ],
+      "tags": [
+        "bridge",
+        "finImage",
+        "sup",
+        "inf",
+        "nonempty"
+      ],
+      "kps": [
+        "kp.iii2.bridge"
+      ],
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26 / :56 / :84",
+      "prereq": [
+        "iii2-ext-sup",
+        "iii2-ext-inf"
+      ]
     }
   ]
 }
