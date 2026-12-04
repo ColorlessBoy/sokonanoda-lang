@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 15,
+  "version": 16,
   "updated": "2026-12-04",
   "entries": [
     {
@@ -1002,6 +1002,86 @@
       "oneLiner": "集合 `S` 有最小上界：存在一个 `b`，使 `IsLUB S b` 成立。",
       "code": "-- def HasLUB (S : Real → Prop) : Prop := ∃ b, IsLUB S b",
       "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:40"
+    },
+    {
+      "id": "iii1-eventually",
+      "term": "Eventually",
+      "kind": "definition",
+      "oneLiner": "存在一个阈值，从它起性质一直成立，例如 `0 < x n` 从某项起不再失效。",
+      "code": "-- def Eventually (P : Nat → Prop) : Prop := ∃ N, ∀ n ≥ N, P n",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:40"
+    },
+    {
+      "id": "iii1-converges",
+      "term": "Converges",
+      "kind": "definition",
+      "oneLiner": "每个正 `eps` 都有一个阈值，从那里起序列与极限在 `eps` 内。",
+      "code": "-- def Converges (x : Seq) (L : ratRep) : Prop := ∀ eps > 0, Eventually (fun n => close (x n) L eps)",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44"
+    },
+    {
+      "id": "iii1-limit-unique",
+      "term": "极限唯一",
+      "kind": "definition",
+      "oneLiner": "收敛序列在代表元层的两个极限满足 `ratRel`。",
+      "code": "theorem converges_unique (x : Seq) (L L' : ratRep) : ratRel L L'",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:115"
+    },
+    {
+      "id": "iii1-order",
+      "term": "极限保序",
+      "kind": "definition",
+      "oneLiner": "终究 `x n ≤ y n` 时，极限满足 `ratLeRep L M`。",
+      "code": "theorem converges_le_of_eventually (x y : Seq) (L M : ratRep) : ratLeRep L M",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48"
+    },
+    {
+      "id": "iii1-strict-gap",
+      "term": "严格性缺口",
+      "kind": "concept",
+      "oneLiner": "严格不等式只能推出非严格的极限不等式。",
+      "code": "-- 需要额外的「极限与常数分离」引理",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19"
+    },
+    {
+      "id": "iii1-add",
+      "term": "极限加法律",
+      "kind": "definition",
+      "oneLiner": "和序列收敛到两个极限的和。",
+      "code": "theorem converges_add (x y : Seq) (L M : ratRep) : Converges (addSeq x y) (ratAddRep L M)",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:52"
+    },
+    {
+      "id": "iii1-bounded",
+      "term": "Bounded",
+      "kind": "definition",
+      "oneLiner": "存在一个 `B` 同时压住 `x n` 与 `-x n`。",
+      "code": "def Bounded (x : Seq) : Prop := ∃ B, ∀ n, x n ≤ B ∧ -x n ≤ B",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:33"
+    },
+    {
+      "id": "iii1-squeeze",
+      "term": "夹逼定理",
+      "kind": "definition",
+      "oneLiner": "两侧收敛到同一个 `L` 时，中间的序列也收敛到 `L`。",
+      "code": "theorem converges_squeeze (x y z : Seq) (L : ratRep) : Converges y L",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:97"
+    },
+    {
+      "id": "iii1-sign",
+      "term": "保号性",
+      "kind": "definition",
+      "oneLiner": "正极限让序列从某项起为正。",
+      "code": "theorem converges_pos_of_pos (x : Seq) (L : ratRep) : Eventually (fun n => 0 < x n)",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41"
+    },
+    {
+      "id": "iii1-layer",
+      "term": "代表元层极限",
+      "kind": "concept",
+      "oneLiner": "本章的极限停在 `ratRep` 层，类层由 `TendsTo` 接续。",
+      "code": "-- Seq := Nat → ratRep",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:8"
     }
   ]
 }

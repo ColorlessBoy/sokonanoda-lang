@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 13,
+  "version": 14,
   "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -5281,6 +5281,192 @@
         "target": 4
       },
       "keyPoint": "能指出一般 LUB 定理需要 `Classical.choice` 或 Dedekind 切割，且代表元层的 `const_tends_to_class` 不能替代集合层 LUB。"
+    },
+    {
+      "id": "kp.iii1.limit",
+      "chapter": "III.1",
+      "title": "ε-N 极限与「终究」的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Converges x L` 展开成「每个正 `eps` 都有一个阈值，从那里起 `close (x n) L eps`」，并知道阈值可以随 `eps` 变大。"
+    },
+    {
+      "id": "kp.iii1.eventually",
+      "chapter": "III.1",
+      "title": "「终究」的合并与加强",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把两条「终究」用阈值 `max` 合成一条，也会沿 `eventually_mono` 把更强的性质继承下来。"
+    },
+    {
+      "id": "kp.iii1.unique",
+      "chapter": "III.1",
+      "title": "极限唯一性：eps/2 与 close_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用两条 `eps/2` 的接近性与 `close_trans` 证明两个极限等价，并知道类层结论还要 `Real.sound`。"
+    },
+    {
+      "id": "kp.iii1.order",
+      "chapter": "III.1",
+      "title": "极限保持非严格序",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在两条序列都收敛且终究 `x n ≤ y n` 时推出 `ratLeRep L M`，并说清为什么两条接近性要在同一个 `n` 上取。"
+    },
+    {
+      "id": "kp.iii1.strict.gap",
+      "chapter": "III.1",
+      "title": "严格不等式在极限下的缺口",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能指出「终究严格小于」只能推出非严格小于，缺的是一条把极限与常数分开的正间隙引理。"
+    },
+    {
+      "id": "kp.iii1.add",
+      "chapter": "III.1",
+      "title": "极限的加法、取负与减法",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `eventually_and` 与 `close_add` 证明加法律，再由取负拼出减法律，并用 `converges_congr_limit` 换极限代表元。"
+    },
+    {
+      "id": "kp.iii1.bounded",
+      "chapter": "III.1",
+      "title": "收敛序列有界：尾部加有限前缀",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii1.nat.rec"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清收敛只约束尾部、有限前缀要单独归纳，并把 `eps = 1` 的尾部界与前缀界合成一个 `B`。"
+    },
+    {
+      "id": "kp.iii1.squeeze",
+      "chapter": "III.1",
+      "title": "夹逼定理：从两侧存在到中间存在",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在两侧收敛到同一个 `L` 且终究 `x n ≤ y n ≤ z n` 时推出 `y` 收敛到 `L`，并知道 75 的序保持不能替代这个存在性。"
+    },
+    {
+      "id": "kp.iii1.sign",
+      "chapter": "III.1",
+      "title": "保号性：正极限给尾部正下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order",
+        "kp.ii5.half.pos"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能由正极限得到尾部为正，说清 `L/2` 为什么给出固定正下界，并知道结论只能是「终究」。"
+    },
+    {
+      "id": "kp.iii1.layer",
+      "chapter": "III.1",
+      "title": "代表元层与类层的接口边界",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii7.chain.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清本章停在有理代表元层：`Real` 的加法是三元关系 `addRel`，所以 `L + eps` 还写不出来，类层 `TendsTo` 留给后续。"
     }
   ]
 }

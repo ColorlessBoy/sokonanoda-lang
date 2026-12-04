@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 39,
+  "version": 40,
   "updated": "2026-12-04",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -24,7 +24,8 @@
     "II.4": "有理 Cauchy 序列与实数载体（单元㉟–㊹）",
     "II.5": "ℝ 的商、代数与序（单元㊺–54）",
     "II.6": "实数的商与完备性（单元55–68）",
-    "II.7": "数系综合与读证明（单元69–72）"
+    "II.7": "数系综合与读证明（单元69–72）",
+    "III.1": "序列与极限（单元73–83）"
   },
   "questions": [
     {
@@ -24207,6 +24208,1057 @@
       "prereq": [],
       "kps": [
         "kp.ii7.lub.boundary"
+      ]
+    },
+    {
+      "id": "III.1.limit-1",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 1,
+      "tags": [
+        "limit",
+        "eventually"
+      ],
+      "prompt": "`Eventually (fun n => 0 < x n)` 说的是下面哪一件事？",
+      "options": [
+        "存在一个阈值，从它之后的每一项都满足 `0 < x n`。",
+        "从第一项起，每一项都满足 `0 < x n`。",
+        "存在某一项满足 `0 < x n`，后面的项不作要求。",
+        "对每个下标 `n`，都能找到一个更大的下标满足 `0 < x n`。"
+      ],
+      "answer": 1,
+      "why": "`Eventually P` 的定义是 `∃ N, ∀ n ≥ N, P n`，阈值之后的每一项都要成立。它不要求从第一项起成立，也不只要求某一项成立；`n ≥ N` 是逐项的全称约束。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.limit"
+      ]
+    },
+    {
+      "id": "III.1.limit-2",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 2,
+      "tags": [
+        "limit",
+        "epsilon-n"
+      ],
+      "prompt": "已知 `h : Converges x L` 与 `heps : 0 < eps`，`h eps heps` 直接给出什么？",
+      "options": [
+        "对每个下标 `n`，`x n` 与 `L` 都在 `eps` 内。",
+        "存在阈值 `N`，从 `N` 起 `x n` 与 `L` 在 `eps` 内。",
+        "存在某一项 `n`，使 `x n` 与 `L` 在 `eps` 内。",
+        "存在阈值 `N`，从 `N` 起 `x n` 与 `L` 的差恰好为零。"
+      ],
+      "answer": 2,
+      "why": "`Converges` 把每个正 `eps` 交给 `Eventually`，所以 `h eps heps` 得到的是一个阈值 `N` 与阈值之后的 `close` 界。它不保证第一项就在 `eps` 内，也不保证差为零。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.limit"
+      ]
+    },
+    {
+      "id": "III.1.limit-3",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 3,
+      "tags": [
+        "limit",
+        "epsilon-n",
+        "eventually"
+      ],
+      "prompt": "为什么 `Converges` 的阈值允许随 `eps` 改变，而不是整条序列共用一个阈值？",
+      "options": [
+        "因为阈值只能取零，改变 `eps` 不会影响它。",
+        "因为所有 `eps` 的阈值必须相同，否则定义不成立。",
+        "因为定义把 `eps` 放在最外层，每个 `eps` 可以单独给出阈值。",
+        "因为阈值与 `eps` 无关，只由序列的第一项决定。"
+      ],
+      "answer": 3,
+      "why": "定义写成 `∀ eps > 0, Eventually (...)`，`Eventually` 在 `∀ eps` 的作用域内，所以阈值可以依赖 `eps`。更小的 `eps` 通常需要更大的阈值，但这不要求所有 `eps` 共享一个数。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.limit",
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.limit-4",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 1,
+      "tags": [
+        "limit",
+        "epsilon-n"
+      ],
+      "prompt": "下面哪个表达式与 `Converges x L` 的展开相同？",
+      "options": [
+        "`∃ N, ∀ eps > 0, ∀ n ≥ N, close (x n) L eps`",
+        "`∀ N, ∃ eps > 0, ∀ n ≥ N, close (x n) L eps`",
+        "`∀ eps > 0, ∀ N, ∃ n ≥ N, close (x n) L eps`",
+        "`∀ eps, 0 < eps → ∃ N, ∀ n ≥ N, close (x n) L eps`"
+      ],
+      "answer": 4,
+      "why": "`∃ N` 必须在 `∀ eps` 之后，否则一个阈值要同时服务所有 `eps`。最后一个选项只要求存在一个 `n`，也不是阈值之后的每一项。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:77",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.limit"
+      ]
+    },
+    {
+      "id": "III.1.limit-5",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 2,
+      "tags": [
+        "limit",
+        "eventually"
+      ],
+      "prompt": "要把 `Converges x L` 与 `Converges y M` 用同一个 `eps` 合并到某个下标，下一步最适合用哪条引理？",
+      "options": [
+        "`eventually_and`，把两条阈值并成一条。",
+        "`converges_const`，把两条序列换成常序列。",
+        "`converges_unique`，先证明两个极限相等。",
+        "`close_of_ratRel`，先把两个极限换成相等。"
+      ],
+      "answer": 1,
+      "why": "两条 `Converges` 在同一个 `eps` 上各给一个 `Eventually`，`eventually_and` 把这两个「终究」合并成一条，阈值取 `max`。`converges_unique` 只在已知同一个序列有两个极限时可用，不能用来合并两条不同的序列。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:63",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.limit",
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.event-1",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 1,
+      "tags": [
+        "eventually",
+        "threshold"
+      ],
+      "prompt": "`eventually_and` 把两条「终究」合成一条时，新阈值取什么？",
+      "options": [
+        "两个阈值中较小的那个。",
+        "两个阈值中较大的那个。",
+        "两个阈值的和，再取其后继。",
+        "固定取零，与两条性质无关。"
+      ],
+      "answer": 2,
+      "why": "要让 `P n` 与 `Q n` 同时成立，`n` 必须同时越过两个旧阈值，所以取较大的 `max`。取较小阈值时，较大的那条性质可能还没开始成立。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:63",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.event-2",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 2,
+      "tags": [
+        "eventually",
+        "mono"
+      ],
+      "prompt": "已知 `h : Eventually P` 与 `hpq : ∀ n, P n → Q n`，能推出什么？",
+      "options": [
+        "`Eventually P`，但 `Q` 只在阈值之前成立。",
+        "`∀ n, Q n`，阈值不再需要。",
+        "`Eventually Q`，沿用 `h` 给出的同一个阈值。",
+        "只能推出 `Eventually (fun n => P n ∨ Q n)`。"
+      ],
+      "answer": 3,
+      "why": "`eventually_mono` 用 `hpq` 把阈值之后的每个 `P n` 换成 `Q n`，阈值不变。它不会把结论加强成对所有 `n` 成立，因为阈值之前的项没有保证。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.event-3",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 3,
+      "tags": [
+        "eventually",
+        "threshold"
+      ],
+      "prompt": "为什么合并两条「终究」时不能取较小的阈值？",
+      "options": [
+        "较小阈值会让两条性质在阈值之后都失效。",
+        "阈值只能相等，不能比较大小。",
+        "合并两条性质根本不需要阈值。",
+        "较小阈值只保证一条性质，另一条可能还没开始成立。"
+      ],
+      "answer": 4,
+      "why": "`Eventually P` 只保证从 `Np` 起 `P` 成立，`Eventually Q` 只保证从 `Nq` 起 `Q` 成立。若取 `min Np Nq`，在较小的那段里另一条性质还没有保证；取 `max` 才同时越过两条。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:63",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.eventually"
+      ]
+    },
+    {
+      "id": "III.1.unique-1",
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "level": 1,
+      "tags": [
+        "uniqueness",
+        "limit"
+      ],
+      "prompt": "`converges_unique` 在有理代表元层给出的结论是什么？",
+      "options": [
+        "`ratRel L L'`，两个极限等价。",
+        "`L = L'`，两个代表元逐位相等。",
+        "`Real.mk (constSeq L) = Real.mk (constSeq L')`，类层相等。",
+        "两条序列的每一项都相等。"
+      ],
+      "answer": 1,
+      "why": "`converges_unique` 的结论是 `ratRel L L'`，它只到有理代表元的等价层。`Real.mk` 的类层相等由 `converges_unique_class` 再加 `Real.sound` 得到。",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:115",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.unique"
+      ]
+    },
+    {
+      "id": "III.1.unique-2",
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "level": 2,
+      "tags": [
+        "uniqueness",
+        "close-trans"
+      ],
+      "prompt": "证明极限唯一时，为什么把 `eps` 取成两半？",
+      "options": [
+        "取 `eps/2` 是为了让两个极限相等。",
+        "两个极限各用 `eps/2`，再用 `close_trans` 合成 `eps`。",
+        "取 `eps/2` 是为了避开 `close` 的定义。",
+        "取 `eps/2` 会让阈值消失。"
+      ],
+      "answer": 2,
+      "why": "两个 `close` 各给 `eps/2` 的界，`close_trans` 把 `L` 到 `x n` 再到 `L'` 的两段合成 `L` 与 `L'` 的 `eps` 接近。若两段都用 `eps`，相加会超过目标。",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:112",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.unique"
+      ]
+    },
+    {
+      "id": "III.1.unique-3",
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "level": 3,
+      "tags": [
+        "uniqueness",
+        "antisymm"
+      ],
+      "prompt": "已经证明 `∀ eps > 0, close L L' eps`，为什么还要用 `ratLeRep_of_close_all`？",
+      "options": [
+        "把 `L` 与 `L'` 直接换成相等的代表元。",
+        "把 `close` 的定义消掉，得到 `L = L'`。",
+        "把逐点的接近性收成 `L ≤ L'`，再用反对称性得等价。",
+        "证明 `L` 与 `L'` 都是有界序列。"
+      ],
+      "answer": 3,
+      "why": "`ratLeRep_of_close_all` 把「任意正 `eps` 内接近」转成 `ratLeRep L L'`。对反向再用一次，`ratLeRep_antisymm` 才给出 `ratRel L L'`；单靠 `close` 还不能直接得到等价。",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:103",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.unique"
+      ]
+    },
+    {
+      "id": "III.1.unique-4",
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "level": 3,
+      "tags": [
+        "uniqueness",
+        "real-layer"
+      ],
+      "prompt": "`converges_unique_class` 比 `converges_unique` 多做了什么？",
+      "options": [
+        "去掉了 `ratRel` 的前提，直接得到 `L = L'`。",
+        "把两条序列换成常序列后重新证唯一性。",
+        "只把结论的符号换成 `=`，证明没有变化。",
+        "把 `ratRel` 升成 `Real.mk` 的类相等。"
+      ],
+      "answer": 4,
+      "why": "`converges_unique_class` 先把 `ratRel L L'` 变成常序列的逐点接近，再配上两条 `cauchy_const` 得到 `realRel`。最后由 `Real.sound` 给出 `Real.mk` 的相等。",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:126",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.unique",
+        "kp.iii1.layer"
+      ]
+    },
+    {
+      "id": "III.1.order-1",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 1,
+      "tags": [
+        "order",
+        "limit"
+      ],
+      "prompt": "`converges_le_of_eventually` 需要哪些前提才能推出 `ratLeRep L M`？",
+      "options": [
+        "两条序列分别收敛到 `L`、`M`，且终究 `x n ≤ y n`。",
+        "只要 `x n ≤ y n` 对第一项成立。",
+        "两条序列都收敛，但不需要序关系。",
+        "只要 `x` 的极限存在，`y` 可以任意。"
+      ],
+      "answer": 1,
+      "why": "定理的前提是 `Converges x L`、`Converges y M` 与 `Eventually (fun n => x n ≤ y n)` 三条。缺了序关系或任一条收敛，结论都没有依据。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.order-2",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 2,
+      "tags": [
+        "order",
+        "eventually"
+      ],
+      "prompt": "证明 `converges_le_of_eventually` 时，为什么必须把两条接近性并到同一个 `n`？",
+      "options": [
+        "因为两个阈值必须相等。",
+        "要在同一个下标上比较 `x n` 与 `y n`，才能把两条界相加。",
+        "因为 `close` 只对一个序列有定义。",
+        "因为同一个 `n` 能让两条序列相等。"
+      ],
+      "answer": 2,
+      "why": "证明要估 `L - M`，把 `x n ≤ y n` 与两条接近性放在同一个 `n` 上才能相加。`eventually_and` 先把三条「终究」并到同一个阈值，就是为此。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:45",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.order-3",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 3,
+      "tags": [
+        "order",
+        "reduction"
+      ],
+      "prompt": "`ratLeRep_of_sub_le_all` 把主定理归约成什么？",
+      "options": [
+        "只需证 `L` 与 `M` 都是正数。",
+        "只需证两条序列相等。",
+        "只需证对每个正 `eps` 都有 `(L - M) ≤ eps`。",
+        "只需证 `L - M` 是一个常数。"
+      ],
+      "answer": 3,
+      "why": "这条引理说明，若对每个正 `eps` 都有 `(L - M) ≤ eps`，就能得到 `L ≤ M`。主定理再用两条 `eps/2` 的接近性给出这个前提。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:35",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.order-4",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 2,
+      "tags": [
+        "order",
+        "strict-boundary"
+      ],
+      "prompt": "若已知 `x n < y n` 终究成立且两条序列都收敛，能直接得到 `L < M` 吗？",
+      "options": [
+        "能，严格不等式在极限下一定保持。",
+        "不能，因为两条序列可能不收敛。",
+        "能，只要把 `eps` 取成零。",
+        "不能，只能得到 `L ≤ M`；严格性需要额外的分离引理。"
+      ],
+      "answer": 4,
+      "why": "75.2 只证非严格不等式，`x n < y n` 是 `x n ≤ y n` 的特例，所以结论仍是 `L ≤ M`。要把严格性放进结论，需要一条把极限与常数分离的引理，单元明说留到后续。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.order",
+        "kp.iii1.strict.gap"
+      ]
+    },
+    {
+      "id": "III.1.strict-1",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 2,
+      "tags": [
+        "strict-boundary",
+        "order"
+      ],
+      "prompt": "单元75 为什么只证非严格不等式 `L ≤ M`？",
+      "options": [
+        "现有证明只给出任意 `eps` 内的单侧界，严格性要另补分离引理。",
+        "因为 `ratLeRep` 没有严格版本。",
+        "因为两条序列的极限必须相等。",
+        "因为严格不等式在有理数上不成立。"
+      ],
+      "answer": 1,
+      "why": "证明通过对每个正 `eps` 估 `L - M ≤ eps` 得到 `L ≤ M`，并没有得到正的间隙。单元明确说，把严格性搬进结论要额外的「极限与常数分离」引理。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.strict.gap"
+      ]
+    },
+    {
+      "id": "III.1.strict-2",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 2,
+      "tags": [
+        "strict-boundary",
+        "order"
+      ],
+      "prompt": "下面哪条结论是 `converges_le_of_eventually` 允许的？",
+      "options": [
+        "`x n < y n` 终究成立时，`L < M`。",
+        "`x n ≤ y n` 终究成立时，`L ≤ M`。",
+        "`x n ≤ y n` 终究成立时，`L = M`。",
+        "`x n = y n` 终究成立时，`L < M`。"
+      ],
+      "answer": 2,
+      "why": "定理的前提是 `ratLeRep (x n) (y n)`，结论是 `ratLeRep L M`。严格小于只是它的特例，不能把结论加强成严格小于。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.strict.gap"
+      ]
+    },
+    {
+      "id": "III.1.strict-3",
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "level": 3,
+      "tags": [
+        "strict-boundary",
+        "separation"
+      ],
+      "prompt": "要把「终究 `x n < y n`」加强成 `L < M`，当前缺的是什么？",
+      "options": [
+        "另一条序列的收敛性。",
+        "把 `ratLeRep` 换成 `ratRel` 的引理。",
+        "一条把极限与常数分开的正间隙引理。",
+        "一个更大的 `eps`。"
+      ],
+      "answer": 3,
+      "why": "非严格界可以靠任意小的 `eps` 逼近，但逼近不到正的间隙。需要额外的分离引理说明 `L` 与 `M` 之间确实有正距离，才能把 `≤` 收紧成 `<`。",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.strict.gap"
+      ]
+    },
+    {
+      "id": "III.1.add-1",
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "level": 1,
+      "tags": [
+        "algebra",
+        "limit"
+      ],
+      "prompt": "`converges_add` 的结论是什么？",
+      "options": [
+        "`x` 与 `y` 的逐点乘积收敛到 `L * M`。",
+        "`subSeq x y` 收敛到 `L + M`。",
+        "`x` 与 `y` 的极限相等。",
+        "`addSeq x y` 收敛到 `L + M`。"
+      ],
+      "answer": 4,
+      "why": "`converges_add` 把两条收敛序列的和送到两个极限的和，结论是 `Converges (addSeq x y) (ratAddRep L M)`。乘积律要等有界性与乘法与序相容，单元明说还没做。",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:52",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.add"
+      ]
+    },
+    {
+      "id": "III.1.add-2",
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "level": 2,
+      "tags": [
+        "algebra",
+        "close-add"
+      ],
+      "prompt": "加法律在逐点合并两条 `eps/2` 的接近性时用哪条引理？",
+      "options": [
+        "`close_add`。",
+        "`close_neg`。",
+        "`close_trans`。",
+        "`ratLeRep_total`。"
+      ],
+      "answer": 1,
+      "why": "`close_add` 把 `close (x n) L (eps/2)` 与 `close (y n) M (eps/2)` 合成 `close (x n + y n) (L + M) eps`。`close_neg` 用于取负律，`close_trans` 用于唯一性。",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.add"
+      ]
+    },
+    {
+      "id": "III.1.add-3",
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "level": 3,
+      "tags": [
+        "algebra",
+        "sub"
+      ],
+      "prompt": "`converges_sub` 是怎样从加法律和取负律得到的？",
+      "options": [
+        "把 `x - y` 看成 `x + y`，再用加法。",
+        "把 `x - y` 看成 `x + (-y)`，再用加法与取负。",
+        "直接对减法重新证一遍，不用加法。",
+        "先证两条序列相等，再相减。"
+      ],
+      "answer": 2,
+      "why": "`subSeq` 的定义就是逐点 `x n + (-(y n))`，`ratSubRep` 也展开成 `L + (-M)`。因此对 `x` 与 `negSeq y` 用 `converges_add`，第二前提由 `converges_neg` 提供。",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.add"
+      ]
+    },
+    {
+      "id": "III.1.add-4",
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "level": 2,
+      "tags": [
+        "algebra",
+        "limit-congruence"
+      ],
+      "prompt": "`converges_congr_limit` 为什么能把极限从 `L` 换成 `L'`？",
+      "options": [
+        "因为 `L` 与 `L'` 是同一个代表元，不需要比较接近性。",
+        "因为 `Converges` 不依赖极限的取值。",
+        "`L ~ L'` 给常序列的 `close`，再用 `close_trans` 合并。",
+        "因为 `close` 是等价关系，可以直接替换任意函数。"
+      ],
+      "answer": 3,
+      "why": "`close_of_ratRel` 把 `L ~ L'` 变成常序列在每个 `eps/2` 内的接近性。两条 `eps/2` 的界经 `close_trans` 得到 `close (x n) L' eps`，阈值不变。",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:41",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.add",
+        "kp.iii1.unique"
+      ]
+    },
+    {
+      "id": "III.1.bound-1",
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "level": 1,
+      "tags": [
+        "bounded",
+        "definition"
+      ],
+      "prompt": "`Bounded x` 的定义要求什么？",
+      "options": [
+        "存在一个 `B`，使 `x n = B` 对每个 `n` 成立。",
+        "序列的极限存在且等于 `B`。",
+        "序列从第一项起就是常数。",
+        "存在一个 `B`，使每条 `x n` 与 `-x n` 都被 `B` 压住。"
+      ],
+      "answer": 4,
+      "why": "`Bounded x` 写成 `∃ B, ∀ n, x n ≤ B ∧ -x n ≤ B`，同一个 `B` 同时压住两侧。它不要求极限存在，也不要求序列为常数。",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.bounded"
+      ]
+    },
+    {
+      "id": "III.1.bound-2",
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "level": 2,
+      "tags": [
+        "bounded",
+        "prefix"
+      ],
+      "prompt": "为什么证明「收敛 ⇒ 有界」要单独处理有限前缀？",
+      "options": [
+        "收敛只约束某个阈值之后的尾部，前有限项没有界。",
+        "因为前有限项一定发散。",
+        "因为尾部没有界，必须用前缀补。",
+        "因为 `Nat` 上的归纳不能用于前缀。"
+      ],
+      "answer": 1,
+      "why": "收敛给出一个阈值 `N`，从 `N` 起才有 `close` 的控制。`x 0` 到 `x (N-1)` 是有限多项，单元用 77.3 的归纳给它们统一界，再与尾部界合并。",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:145",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.bounded"
+      ]
+    },
+    {
+      "id": "III.1.bound-3",
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "level": 2,
+      "tags": [
+        "bounded",
+        "epsilon-one"
+      ],
+      "prompt": "在「收敛 ⇒ 有界」的证明里，尾部界取哪个 `eps`？",
+      "options": [
+        "`eps = 0`，用 `ratZeroRep`。",
+        "`eps = 1`，用 `ratLtRep_zero_one`。",
+        "任意 `eps` 都可以，不需要具体值。",
+        "`eps = L`，用极限本身。"
+      ],
+      "answer": 2,
+      "why": "单元77 取 `ratOneRep`，`ratLtRep_zero_one` 给 `0 < 1`，于是存在阈值 `N`，从 `N` 起 `x n` 落在 `L` 的 1 邻域内。取 `eps = 0` 不满足严格正性，不能直接用收敛定义。",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:145",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.bounded"
+      ]
+    },
+    {
+      "id": "III.1.bound-4",
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "tail-bound"
+      ],
+      "prompt": "`exists_tail_bound` 怎样给出同一个 `B` 压住 `x n` 与 `-x n`？",
+      "options": [
+        "因为 `x n` 与 `-x n` 本来就相等，一个界可以由两者共用，不必再合并。",
+        "因为 `close` 的定义直接就是 `Bounded`。",
+        "用 `exists_upper_of_two` 合并 `eps + L` 与 `eps + (-L)`。",
+        "因为尾部只有一项需要处理，前缀项不用管。"
+      ],
+      "answer": 3,
+      "why": "`close_two_bounds` 把 `close (x n) L eps` 拆成 `x n - L ≤ eps` 与 `-x n + L ≤ eps`。两条界分别抬成 `x n ≤ eps + L` 与 `-x n ≤ eps + (-L)`，再用 `exists_upper_of_two` 合成一个 `B`。",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:135",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.bounded"
+      ]
+    },
+    {
+      "id": "III.1.bound-5",
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "level": 3,
+      "tags": [
+        "bounded",
+        "prefix",
+        "tail"
+      ],
+      "prompt": "`converges_bounded` 怎样把前缀界与尾部界合成一个 `B`？",
+      "options": [
+        "直接把前缀界当作整个序列的界，尾部不用另算。",
+        "把尾部界延伸到前 `N` 项，让它覆盖整个前缀。",
+        "用 `close_trans` 把前缀界与尾部界串成一条。",
+        "用 `exists_upper_of_two` 合并两个界，再分前缀与尾部。"
+      ],
+      "answer": 4,
+      "why": "前缀由 77.3 给一个界，尾部由 77.7 给一个界；`exists_upper_of_two` 取较大的那个作为总界。对每个 `n`，`leNat_total` 保证它落在前缀或尾部之一。",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:148",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.bounded"
+      ]
+    },
+    {
+      "id": "III.1.squeeze-1",
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "level": 1,
+      "tags": [
+        "squeeze",
+        "limit"
+      ],
+      "prompt": "`converges_squeeze` 需要哪些前提？",
+      "options": [
+        "两侧收敛到不同的数，且 `y` 有界。",
+        "只要 `y` 有界，不需要两侧收敛。",
+        "两侧都收敛到同一个 `L`，且终究 `x n ≤ y n ≤ z n`。",
+        "只要 `x` 与 `z` 收敛，`y` 可以任意。"
+      ],
+      "answer": 3,
+      "why": "夹逼定理要求 `x` 与 `z` 都收敛到同一个 `L`，并且从某项起 `x n ≤ y n ≤ z n`。两侧极限不同时，本单元没有结论。",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:97",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.squeeze"
+      ]
+    },
+    {
+      "id": "III.1.squeeze-2",
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "level": 2,
+      "tags": [
+        "squeeze",
+        "order"
+      ],
+      "prompt": "为什么单元75 的序保持不能直接推出夹逼定理？",
+      "options": [
+        "75 只对常序列成立。",
+        "75 要求两侧极限不同。",
+        "75 不能处理非严格不等式。",
+        "75 需要 `y` 的极限先存在，而夹逼要证明它存在。"
+      ],
+      "answer": 4,
+      "why": "75 的结论是「若 `y` 收敛到 `M`，则 `L ≤ M`」，它把 `y` 的极限当作前提。夹逼定理要补的正是 `y` 收敛这件事，所以不能只靠 75。",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:3",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.squeeze"
+      ]
+    },
+    {
+      "id": "III.1.squeeze-3",
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "level": 2,
+      "tags": [
+        "squeeze",
+        "close"
+      ],
+      "prompt": "在夹逼定理的逐步证明里，`close_of_two_bounds` 的作用是什么？",
+      "options": [
+        "把 `y n` 两侧的 `eps/2` 界合成 `close`。",
+        "把两侧序列的极限换成同一个数，再比较大小。",
+        "证明 `y` 的极限唯一，才能用 75。",
+        "把 `eps/2` 放大成 `eps`，直接结束证明。"
+      ],
+      "answer": 1,
+      "why": "`squeeze_step` 先由夹住的序得到 `y n - L ≤ eps/2` 与 `L - y n ≤ eps/2`。`close_of_two_bounds` 再用绝对值的两支把这两条界合成 `close (y n) L eps`。",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:69",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.squeeze"
+      ]
+    },
+    {
+      "id": "III.1.squeeze-4",
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "level": 3,
+      "tags": [
+        "squeeze",
+        "boundary"
+      ],
+      "prompt": "若夹住 `y` 的两条序列收敛到不同的数，`converges_squeeze` 还能直接用吗？",
+      "options": [
+        "能，结论仍然是两侧极限中的较大者。",
+        "不能，定理要求两侧极限相同；不同极限留给后续单元。",
+        "能，只要 `y` 有界。",
+        "不能，因为 `y` 一定不收敛。"
+      ],
+      "answer": 2,
+      "why": "单元78 明说只处理两侧极限相同的情形。两侧极限不同时，要谈 `y` 的极限得先有唯一性等工具，这条留给后续单元，本定理不能直接套用。",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.squeeze",
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.sign-1",
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "level": 1,
+      "tags": [
+        "sign",
+        "limit"
+      ],
+      "prompt": "`converges_pos_of_pos` 的结论是什么？",
+      "options": [
+        "从第一项起，每一项都满足 `0 < x n`。",
+        "存在某一项满足 `0 < x n`。",
+        "从某个阈值起，每一项都满足 `0 < x n`。",
+        "极限 `L` 等于零。"
+      ],
+      "answer": 3,
+      "why": "定理的结论是 `Eventually (fun n => 0 < x n)`，即从某个阈值起为正。它不保证第一项为正，也不保证极限为零。",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.sign"
+      ]
+    },
+    {
+      "id": "III.1.sign-2",
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "level": 2,
+      "tags": [
+        "sign",
+        "half"
+      ],
+      "prompt": "为什么保号性证明取 `eps = L/2`？",
+      "options": [
+        "它给出固定的正下界，使 `x n > L/2 > 0`。",
+        "它让 `L` 变成零。",
+        "它让阈值不再存在。",
+        "它把 `close` 变成等式。"
+      ],
+      "answer": 1,
+      "why": "在 `L` 的 `L/2` 邻域里，`x n` 至少是 `L/2`，而 `L/2` 是固定的正数。若取 `eps = L`，下界会落到零，得不到严格正。",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:7",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.sign"
+      ]
+    },
+    {
+      "id": "III.1.sign-3",
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "level": 3,
+      "tags": [
+        "sign",
+        "eventually"
+      ],
+      "prompt": "为什么保号性只说「终究为正」，不说「每一项为正」？",
+      "options": [
+        "因为 `ratLtRep` 不能对每一项使用。",
+        "收敛只约束尾部，前面有限项可以取零或负数。",
+        "因为极限可能不存在。",
+        "因为正项序列一定不收敛。"
+      ],
+      "answer": 2,
+      "why": "单元79 给了例子：`x 0 = 0`、之后恒为 1 的序列收敛到 1，但第 0 项并不正。收敛定义只看阈值之后，所以结论只能落在「终究」。",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:4",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.sign"
+      ]
+    },
+    {
+      "id": "III.1.sign-4",
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "level": 2,
+      "tags": [
+        "sign",
+        "order"
+      ],
+      "prompt": "已知 `x` 收敛到负的 `L`，且 `x n ≥ 0` 终究成立，会得到什么？",
+      "options": [
+        "`L = 0`，两条结论可以同时成立。",
+        "`x` 不收敛。",
+        "矛盾，因为负极限与「终究非负」不能共存。",
+        "`x n` 从某项起都等于零。"
+      ],
+      "answer": 3,
+      "why": "`neg_limit_absurd` 说明负极限与「终究非负」不能共存。取 `eps = -L/2` 后，`close_half_neg_lt` 把尾部压到零以下，与 `0 ≤ x n` 冲突。",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.sign",
+        "kp.iii1.order"
+      ]
+    },
+    {
+      "id": "III.1.layer-1",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 1,
+      "tags": [
+        "layer",
+        "sequence"
+      ],
+      "prompt": "本章的 `Converges` 在哪一层比较序列与极限？",
+      "options": [
+        "实数类层，`Seq` 是 `Nat → Real`。",
+        "集合层，`Seq` 是 `Set Nat`。",
+        "整数层，`Seq` 是 `Nat → Int`。",
+        "有理代表元层，`Seq` 是 `Nat → ratRep`。"
+      ],
+      "answer": 4,
+      "why": "本章把 `Seq` 定为 `Nat → ratRep`，`close` 比较两个有理代表元。实数层要接 `TendsTo`，单元明说留到后续。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:8",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.layer"
+      ]
+    },
+    {
+      "id": "III.1.layer-2",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 2,
+      "tags": [
+        "layer",
+        "add-rel"
+      ],
+      "prompt": "为什么本章还写不出 `L + eps` 这样的实数项？",
+      "options": [
+        "因为 `Real` 的加法是三元关系 `addRel`，不是函数。",
+        "因为 `ratRep` 没有加法。",
+        "因为 `eps` 只能取整数。",
+        "因为 `Converges` 不接受 `eps` 参数。"
+      ],
+      "answer": 1,
+      "why": "单元73 的边界说明，`Real` 上的加法写成三元关系 `addRel`，所以没有 `L + eps` 这个函数项。本章停在有理代表元层，正是为了避开这个接口。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:17",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.layer"
+      ]
+    },
+    {
+      "id": "III.1.layer-3",
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "level": 2,
+      "tags": [
+        "layer",
+        "tends-to"
+      ],
+      "prompt": "下面哪件事是本单元之后仍要接的？",
+      "options": [
+        "把 `Converges` 的定义改成不需要阈值。",
+        "把有理代表元层的 ε-N 接到类层的 `TendsTo`。",
+        "证明所有序列都收敛。",
+        "删掉 `Eventually`，只用逐点比较。"
+      ],
+      "answer": 2,
+      "why": "单元73 明说 68.6 的 `TendsTo` 是类层写法，两者的接续留到后续单元。`Eventually` 与阈值是 ε-N 定义的核心，不能删。",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:19",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.layer",
+        "kp.iii1.limit"
+      ]
+    },
+    {
+      "id": "III.1.layer-4",
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "level": 3,
+      "tags": [
+        "layer",
+        "real-sound"
+      ],
+      "prompt": "`converges_unique_class` 里的 `Real.sound` 负责什么？",
+      "options": [
+        "把 `ratRel` 直接变成有理数的相等。",
+        "证明 `constSeq` 是常序列。",
+        "把 `realRel` 的两个分量变成 `Real.mk` 的相等。",
+        "去掉 `cauchy_const` 的前提。"
+      ],
+      "answer": 3,
+      "why": "`Real.sound` 接收 `realRel` 的证据并给出 `Real.mk` 的相等。前面的 `cauchy_const` 与 `close_of_ratRel` 是在准备 `realRel` 的三个分量。",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:126",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii1.layer",
+        "kp.iii1.unique"
       ]
     }
   ]

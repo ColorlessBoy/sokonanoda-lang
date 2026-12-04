@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 19,
+  "version": 20,
   "updated": "2026-12-04",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -5552,6 +5552,349 @@
       "prereq": [
         "ii7-number-chain"
       ]
+    },
+    {
+      "id": "iii1-seq-limit",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "ε-N 极限与「终究」",
+      "oneLiner": "`Converges x L` 就是每个正 `eps` 都有一个阈值，从那里起 `x n` 与 `L` 在 `eps` 内。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Eventually (P : Nat → Prop) : Prop :=\n  ∃ (N : Nat), ∀ (n : Nat), LeNat N n → P n\n\ndef Converges (x : Seq) (L : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    Eventually (fun (n : Nat) => close (x n) L eps)\n\ntheorem eventually_and (P Q : Nat → Prop)\n    (hp : Eventually P) (hq : Eventually Q) :\n    Eventually (fun (n : Nat) => P n ∧ Q n)\n\ntheorem converges_const (q : ratRep) : Converges (constSeq q) q"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Eventually P` 是「存在一个阈值，从它起 `P` 一直成立」。`Converges x L` 把每个正 `eps` 交给 `Eventually`，阈值可以随 `eps` 改变。"
+        },
+        {
+          "heading": "怎么合并阈值",
+          "kind": "list",
+          "items": [
+            "`eventually_and` 用 `leNat_max` 取两个阈值的较大者。",
+            "`eventually_mono` 在阈值不变的前提下把性质换成更强的结论。",
+            "常序列的阈值取 `0`，因为每一项都等于 `q`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把 `Eventually P` 读成「每一项都满足 `P`」；它允许前面有限项例外。",
+            "把阈值当成与 `eps` 无关的常数；定义允许每个 `eps` 各给一个阈值。"
+          ]
+        }
+      ],
+      "tags": [
+        "limit",
+        "epsilon-n",
+        "eventually"
+      ],
+      "kps": [
+        "kp.iii1.limit",
+        "kp.iii1.eventually"
+      ],
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:40 / :44 / :63 / :100",
+      "prereq": []
+    },
+    {
+      "id": "iii1-limit-unique",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "极限唯一与类层相等",
+      "oneLiner": "同一个序列的两个极限在代表元层满足 `ratRel`，到 `Real` 层再由 `Real.sound` 收成类相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_unique (x : Seq) (L L' : ratRep)\n    (hL : Converges x L) (hL' : Converges x L') : ratRel L L'\n\ntheorem ratLeRep_of_close_all (x y : ratRep)\n    (h : ∀ eps, ratLtRep ratZeroRep eps → close x y eps) :\n    ratLeRep x y\n\ntheorem converges_unique_class (x : Seq) (L L' : ratRep)\n    (hL : Converges x L) (hL' : Converges x L') :\n    Real.mk (constSeq L) = Real.mk (constSeq L')"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "两个极限 `L` 与 `L'` 都在任意正 `eps` 内接近 `x n`，所以它们也彼此接近。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "两条 `close` 各取 `eps/2`，`close_trans` 合成 `close L L' eps`。",
+            "`ratLeRep_of_close_all` 把逐点接近收成 `L ≤ L'`，反向再用一次。",
+            "`ratLeRep_antisymm` 给出 `ratRel L L'`；类层再由 `Real.sound` 升成相等。"
+          ]
+        },
+        {
+          "heading": "层间接口",
+          "kind": "paragraph",
+          "text": "`converges_unique` 停在 `ratRep` 层，`converges_unique_class` 才把结论送进 `Real.mk`。"
+        }
+      ],
+      "tags": [
+        "uniqueness",
+        "close-trans",
+        "real-layer"
+      ],
+      "kps": [
+        "kp.iii1.unique",
+        "kp.iii1.layer"
+      ],
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:103 / :115 / :126",
+      "prereq": [
+        "ii4-close-symm"
+      ]
+    },
+    {
+      "id": "iii1-limit-order",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "极限与序：非严格保持",
+      "oneLiner": "两条序列终究按 `x n ≤ y n` 排列时，极限也满足 `ratLeRep L M`；严格性要另补引理。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_le_of_eventually (x y : Seq) (L M : ratRep)\n    (hx : Converges x L) (hy : Converges y M)\n    (hxy : Eventually (fun n => ratLeRep (x n) (y n))) :\n    ratLeRep L M\n\ntheorem ratLeRep_of_sub_le_all (x y : ratRep)\n    (h : ∀ eps, ratLtRep ratZeroRep eps →\n      ratLeRep (ratSubRep x y) eps) : ratLeRep x y"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "极限保持非严格序：`x n ≤ y n` 从某项起成立，就能推出 `L ≤ M`。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "把 `L - M` 写成 `(L - x n) + (x n - M)`，两条接近性各取 `eps/2`。",
+            "`eventually_and` 把序关系与两条接近性并到同一个阈值。",
+            "`ratLeRep_of_sub_le_all` 把任意 `eps` 内的单侧界收成 `L ≤ M`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "`x n < y n` 终究成立时，结论仍是 `L ≤ M`。",
+            "要把严格性放进结论，需要一条把极限与常数分开的正间隙引理。"
+          ]
+        }
+      ],
+      "tags": [
+        "order",
+        "strict-boundary"
+      ],
+      "kps": [
+        "kp.iii1.order",
+        "kp.iii1.strict.gap"
+      ],
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19 / :35 / :48",
+      "prereq": [
+        "ii4-order-add"
+      ]
+    },
+    {
+      "id": "iii1-limit-add",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "极限的加法、取负与减法",
+      "oneLiner": "收敛序列的和、差、取负仍收敛，极限分别是各自极限的和、差、取负。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_congr_limit (x : Seq) (L L' : ratRep)\n    (h : Converges x L) (hLL' : ratRel L L') : Converges x L'\n\ntheorem converges_add (x y : Seq) (L M : ratRep)\n    (hx : Converges x L) (hy : Converges y M) :\n    Converges (addSeq x y) (ratAddRep L M)\n\ntheorem converges_neg (x : Seq) (L : ratRep)\n    (h : Converges x L) : Converges (negSeq x) (ratNegRep L)\n\ntheorem converges_sub (x y : Seq) (L M : ratRep)\n    (hx : Converges x L) (hy : Converges y M) :\n    Converges (subSeq x y) (ratSubRep L M)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "极限的加法群部分：加法、取负与减法都能逐条搬到极限上。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "加法律把两条 `eps/2` 的接近性并到同一个阈值，`close_add` 一次给出和的界。",
+            "取负律只用 `close_neg` 逐点改符号，阈值不变。",
+            "减法是 `x + (-y)`，由加法与取负拼出。"
+          ]
+        },
+        {
+          "heading": "换极限代表元",
+          "kind": "paragraph",
+          "text": "`converges_congr_limit` 用 `close_of_ratRel` 与 `close_trans` 把极限从 `L` 换成等价的 `L'`。"
+        }
+      ],
+      "tags": [
+        "algebra",
+        "add",
+        "sub"
+      ],
+      "kps": [
+        "kp.iii1.add"
+      ],
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:41 / :52 / :64 / :75",
+      "prereq": []
+    },
+    {
+      "id": "iii1-bounded",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "收敛序列有界",
+      "oneLiner": "收敛序列从某项起被 `eps = 1` 的邻域控制，前有限项再用归纳补上界。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Bounded (x : Seq) : Prop :=\n  ∃ (B : ratRep), ∀ (n : Nat),\n    ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B\n\ntheorem exists_prefix_bound (x : Seq) (N : Nat) :\n    ∃ B, ∀ n, LeNat n N → ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B\n\ntheorem converges_bounded (x : Seq) (L : ratRep)\n    (h : Converges x L) : Bounded x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Bounded x` 要求存在一个 `B`，同时压住 `x n` 与 `-x n`。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "收敛定义在 `eps = 1` 处给尾部一个阈值 `N`。",
+            "`exists_prefix_bound` 对前 `N` 项归纳出一个统一界。",
+            "`exists_upper_of_two` 把前缀界与尾部界合成一个 `B`。"
+          ]
+        },
+        {
+          "heading": "为什么分两段",
+          "kind": "paragraph",
+          "text": "收敛只约束阈值之后的项，前有限项没有任何信息，必须单独处理。"
+        }
+      ],
+      "tags": [
+        "bounded",
+        "prefix",
+        "tail"
+      ],
+      "kps": [
+        "kp.iii1.bounded"
+      ],
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:33 / :88 / :135 / :148",
+      "prereq": []
+    },
+    {
+      "id": "iii1-squeeze",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "夹逼定理",
+      "oneLiner": "两侧都收敛到 `L`，中间的 `y` 被 `x n ≤ y n ≤ z n` 夹住时也收敛到 `L`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem close_of_two_bounds (x L eps : ratRep)\n    (heps : ratLtRep ratZeroRep eps)\n    (h1 : ratLeRep (ratSubRep x L) (ratHalf eps))\n    (h2 : ratLeRep (ratNegRep (ratSubRep x L)) (ratHalf eps)) :\n    close x L eps\n\ntheorem converges_squeeze (x y z : Seq) (L : ratRep)\n    (hx : Converges x L) (hz : Converges z L)\n    (hm : Eventually (fun n =>\n      ratLeRep (x n) (y n) ∧ ratLeRep (y n) (z n))) :\n    Converges y L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "夹逼定理补的是 `y` 的存在性：两条外侧序列收敛到同一个 `L` 时，中间的序列也被迫收敛到 `L`。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "两侧各给 `eps/2` 的接近性，夹住的序给出 `y` 的两条单边界。",
+            "`close_of_two_bounds` 把两条 `eps/2` 的单边界合成 `close (y n) L eps`。",
+            "`eventually_and` 把三条「终究」并到同一个阈值。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "两侧极限不同时，本定理不直接适用。",
+            "75 的序保持要求 `y` 的极限先存在，不能替代夹逼。"
+          ]
+        }
+      ],
+      "tags": [
+        "squeeze",
+        "order"
+      ],
+      "kps": [
+        "kp.iii1.squeeze"
+      ],
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:69 / :83 / :97",
+      "prereq": []
+    },
+    {
+      "id": "iii1-sign",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "保号性",
+      "oneLiner": "正的极限让序列从某项起大于 `L/2`，负的极限与「终究非负」不能共存。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_pos_of_pos (x : Seq) (L : ratRep)\n    (hL : ratLtRep ratZeroRep L) (h : Converges x L) :\n    Eventually (fun n => ratLtRep ratZeroRep (x n))\n\ntheorem converges_nonneg_of_eventually_nonneg (x : Seq) (L : ratRep)\n    (h : Converges x L)\n    (hn : Eventually (fun n => ratLeRep ratZeroRep (x n))) :\n    ratLeRep ratZeroRep L"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "保号性把极限的符号传给序列的尾部：`L > 0` 时从某项起 `x n > 0`。"
+        },
+        {
+          "heading": "怎么证",
+          "kind": "list",
+          "items": [
+            "取 `eps = L/2`，`close` 的负侧给 `L - x n ≤ L/2`。",
+            "两边整理后得到 `x n ≥ L/2`，而 `L/2` 是固定正数。",
+            "负极限的情形把尾部压到零以下，与「终究非负」矛盾。"
+          ]
+        },
+        {
+          "heading": "为什么是「终究」",
+          "kind": "paragraph",
+          "text": "收敛只看阈值之后，前面有限项可以取零或负数。"
+        }
+      ],
+      "tags": [
+        "sign",
+        "half"
+      ],
+      "kps": [
+        "kp.iii1.sign"
+      ],
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41 / :64 / :76 / :89",
+      "prereq": [
+        "ii5-half"
+      ]
+    },
+    {
+      "id": "iii1-layer",
+      "kicker": "卷 III · III.1 序列与极限",
+      "title": "代表元层与类层的接口",
+      "oneLiner": "本章的 `Converges` 停在 `ratRep` 层；`Real` 的加法是三元关系 `addRel`，所以 `L + eps` 还写不出来。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Eventually (P : Nat → Prop) : Prop := ...\ndef Converges (x : Seq) (L : ratRep) : Prop := ...\n\n-- 68.6 的类层版本\ndef TendsTo (x L : Seq) : Prop := ...\n\n-- 单元61：Real 上的加法是三元关系\n-- addRel : Real → Real → Real → Prop"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "本章的 `Seq` 是 `Nat → ratRep`，`close` 比较有理代表元。"
+        },
+        {
+          "heading": "为什么停在这层",
+          "kind": "list",
+          "items": [
+            "`Real` 上的加法写成三元关系 `addRel`，不是函数。",
+            "没有函数加法就写不出 `L + eps` 这样的项。",
+            "类层的 `TendsTo` 已经在 68.6 给出，接续留给后续单元。"
+          ]
+        },
+        {
+          "heading": "类层唯一性",
+          "kind": "paragraph",
+          "text": "`converges_unique_class` 用 `Real.sound` 把代表元层的 `ratRel` 升成 `Real.mk` 的相等。"
+        }
+      ],
+      "tags": [
+        "layer",
+        "add-rel",
+        "tends-to"
+      ],
+      "kps": [
+        "kp.iii1.layer"
+      ],
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:8 / :17 / :19",
+      "prereq": []
     }
   ]
 }
