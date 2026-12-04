@@ -207,7 +207,9 @@ window.__ModuleLoader__.load({
         if (gate !== null && gate !== undefined && typeof gate.subscribe === 'function') {
           try {
             unsubscribe = gate.subscribe((snapshot) => {
-              if (snapshot !== null && snapshot !== undefined) setReleaseChanged(true)
+              // The gate clears its snapshot when the official release prompt
+              // is dismissed; mirror that, or the dock would nag forever.
+              setReleaseChanged(snapshot !== null && snapshot !== undefined)
             })
           } catch { /* no release gate: graph probe still works */ }
         }

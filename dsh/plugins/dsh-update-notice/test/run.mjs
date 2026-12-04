@@ -193,6 +193,8 @@ check('probe wiring: live revision at check time, gated reload through the sched
     'the probe must respect the dismissal, not only the reload gate')
   assert.match(source, /const timer = scheduleAutoReload\(/,
     'the reload must go through the gate-re-reading scheduler')
+  assert.match(source, /setReleaseChanged\(snapshot !== null && snapshot !== undefined\)/,
+    'the dock must clear when the official release prompt dismisses the change')
 })
 
 check('apply: registers one composer dock entry and tolerates a missing modules service', () => {
