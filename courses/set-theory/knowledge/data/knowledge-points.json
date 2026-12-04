@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 16,
+  "version": 17,
   "updated": "2026-12-04",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -5802,6 +5802,173 @@
         "target": 4
       },
       "keyPoint": "能用 `finImage` 说清非空集合的两套上确界与下确界互相翻译，并指出空集在哪个方向破坏等价。"
+    },
+    {
+      "id": "kp.iii3.subseq",
+      "chapter": "III.3",
+      "title": "子序列轨道的定义与基本例",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Subseq g` 展开成「每个 `n` 都有 `succ (g n) ≤ g (n+1)`」，并认出恒等映射与平移映射是子序列。"
+    },
+    {
+      "id": "kp.iii3.subseq.order",
+      "chapter": "III.3",
+      "title": "轨道不回头、保序与复合",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.subseq"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从 `Subseq g` 推出 `n ≤ g n` 与保序，并把两条轨道复合后仍然严格递增。"
+    },
+    {
+      "id": "kp.iii3.subseq.limit",
+      "chapter": "III.3",
+      "title": "子序列继承极限与全子序列判据",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.subseq.order",
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用原阈值证明子序列继承极限，并说清「一条子序列收敛」推不出原序列收敛，反方向要「所有子序列」。"
+    },
+    {
+      "id": "kp.iii3.limitpoint",
+      "chapter": "III.3",
+      "title": "极限点的定义与基本例",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.subseq.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `LimitPoint x L` 展开成「存在轨道 `g`，`Subseq g` 且 `x ∘ g` 收敛到 `L`」，并说清为什么不从「频繁靠近」直接造轨道。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.freq",
+      "chapter": "III.3",
+      "title": "极限点意味着频繁靠近",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "给定 `eps` 与 `N`，能用 `leNat_max` 取同时超过收敛阈值与 `N` 的同一 `K`，并说明轨道不回头保证 `g K` 也过了 `N`。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.unique",
+      "chapter": "III.3",
+      "title": "收敛序列的极限点唯一",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint.freq"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `converges_unique` 比较子序列的两个极限，并从两个不等价的极限点推出整条序列不收敛。"
+    },
+    {
+      "id": "kp.iii3.limsup",
+      "chapter": "III.3",
+      "title": "上极限是极限点集合的上确界",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.limitpoint",
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Limsup x L` 展开成 `IsSup ratRep ratLeRep (LimitPoint x) L`，并说清它只写关系、不声称存在性。"
+    },
+    {
+      "id": "kp.iii3.liminf",
+      "chapter": "III.3",
+      "title": "下极限及其与上极限的对偶",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii2.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Liminf x L` 展开成下确界，并把压住与托住、最小与最大逐条翻向，说明非空前提的作用。"
+    },
+    {
+      "id": "kp.iii3.subseq.limits",
+      "chapter": "III.3",
+      "title": "子序列的极限点与上下极限单调",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.subseq.limit",
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把子序列的极限点并回原序列，并证明上极限沿子序列只降、下极限只升，同时指出反方向不成立。"
     }
   ]
 }

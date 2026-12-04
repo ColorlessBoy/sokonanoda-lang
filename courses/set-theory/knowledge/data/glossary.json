@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 18,
+  "version": 19,
   "updated": "2026-12-04",
   "entries": [
     {
@@ -1226,6 +1226,70 @@
       "oneLiner": "非空集合的实数上确界与扩展上确界对应同一个有限点。",
       "code": "theorem ext_sup_fin_iff (A : Real → Prop) (s : Real) (hne : ∃ (a : Real), A a) : IsSup Real realLe A s ↔ IsSup ExtReal ele (finImage A) (fin s)",
       "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56"
+    },
+    {
+      "id": "iii3-subseq",
+      "term": "子序列轨道",
+      "kind": "definition",
+      "oneLiner": "`Subseq g` 说 `g` 严格递增，每一步至少比上一步大。",
+      "code": "def Subseq (g : Nat → Nat) : Prop := ∀ (n : Nat), LeNat (Nat.succ (g n)) (g (Nat.succ n))",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27"
+    },
+    {
+      "id": "iii3-subseq-seq",
+      "term": "按轨道取项",
+      "kind": "definition",
+      "oneLiner": "`subseqSeq g x` 的第 `n` 项是原序列的第 `g n` 项。",
+      "code": "def subseqSeq (g : Nat → Nat) (x : Seq) : Seq := fun (n : Nat) => x (g n)",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:24"
+    },
+    {
+      "id": "iii3-limit-point",
+      "term": "极限点",
+      "kind": "definition",
+      "oneLiner": "`L` 是 `x` 的极限点，就是说存在一条子序列收敛到 `L`。",
+      "code": "def LimitPoint (x : Seq) (L : ratRep) : Prop := ∃ (g : Nat → Nat), Subseq g ∧ Converges (fun (n : Nat) => x (g n)) L",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:31"
+    },
+    {
+      "id": "iii3-frequently",
+      "term": "频繁靠近",
+      "kind": "concept",
+      "oneLiner": "每个阈值之后都还有项落在 `L` 附近，叫频繁靠近。",
+      "code": "theorem limitPoint_frequently (x : Seq) (L : ratRep) (h : LimitPoint x L) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∀ (N : Nat), ∃ (n : Nat), LeNat N n ∧ close (x n) L eps",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:60"
+    },
+    {
+      "id": "iii3-limsup",
+      "term": "上极限",
+      "kind": "definition",
+      "oneLiner": "上极限是极限点集合的最小上界。",
+      "code": "def Limsup (x : Seq) (L : ratRep) : Prop := IsSup ratRep ratLeRep (LimitPoint x) L",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:24"
+    },
+    {
+      "id": "iii3-liminf",
+      "term": "下极限",
+      "kind": "definition",
+      "oneLiner": "下极限是极限点集合的最大下界。",
+      "code": "def Liminf (x : Seq) (L : ratRep) : Prop := IsInf ratRep ratLeRep (LimitPoint x) L",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:22"
+    },
+    {
+      "id": "iii3-limsup-least",
+      "term": "上极限的最小性",
+      "kind": "concept",
+      "oneLiner": "任何压住所有极限点的 `B` 都满足上极限不超过 `B`。",
+      "code": "theorem limsup_least (x : Seq) (L : ratRep) (h : Limsup x L) : ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep M B) → ratLeRep L B",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:39"
+    },
+    {
+      "id": "iii3-liminf-greatest",
+      "term": "下极限的最大性",
+      "kind": "concept",
+      "oneLiner": "任何托住所有极限点的 `B` 都满足 `B` 不超过下极限。",
+      "code": "theorem liminf_greatest (x : Seq) (L : ratRep) (h : Liminf x L) : ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep B M) → ratLeRep B L",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:37"
     }
   ]
 }
