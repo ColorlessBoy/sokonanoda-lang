@@ -1,0 +1,58 @@
+-- 单元198 实数层的上确界（解答）
+--
+-- 引擎在 `lib.RealLUBSeq` / `lib.RealLUB`；本解答是引擎调用。
+-- 不新增公理，也不碰 kernel/front。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.RatMulOrder
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.RealLUB
+
+-- 取半不增。
+theorem u198_half_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ratLeRep (ratHalf d) d :=
+  ratHalf_le_self d hd
+
+-- 取半走到任意小。
+theorem u198_half_iter_lt (d eps : ratRep) (hd : ratLtRep ratZeroRep d)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (N : Nat), ratLtRep (ratHalfIter N d) eps :=
+  ratHalfIter_lt d hd eps heps
+
+-- 极限保序（下界侧）。
+theorem u198_limit_order (s u L : Seq) (hs : Cauchy s) (hL : Cauchy L)
+    (hT : TendsTo u L)
+    (h : ∀ (n : Nat), realLeRep s (constSeq (u n))) :
+    realLeRep s L :=
+  realLeRep_const_le_tendsTo s u L hs hL hT h
+
+-- 非空有上界的集合有上确界。
+theorem u198_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  realLUB S hne hB
+
+-- 命题形式。
+theorem u198_lub_statement : RealLUBStatement :=
+  realLUB_statement
