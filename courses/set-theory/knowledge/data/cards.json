@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 26,
+  "version": 27,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -7613,6 +7613,388 @@
       "prereq": [
         "iii4-tends-to-cauchy",
         "iii4-limit-unique"
+      ]
+    },
+    {
+      "id": "iii5-sumto",
+      "kicker": "卷 III · III.5 级数",
+      "title": "前 n 项和 sumTo",
+      "oneLiner": "`sumTo` 对项数递归，零项为零，后继把新项接在右边。",
+      "definition": {
+        "lang": "lean",
+        "code": "def sumTo (f : Nat → ratRep) : Nat → ratRep :=\n  Nat.rec (fun (_ : Nat) => ratRep) ratZeroRep\n    (fun (k : Nat) (acc : ratRep) => ratAddRep acc (f k))\n\ntheorem sumTo_zero (f : Nat → ratRep) :\n    ratRel (sumTo f Nat.zero) ratZeroRep\n\ntheorem sumTo_succ (f : Nat → ratRep) (n : Nat) :\n    sumTo f (Nat.succ n) = ratAddRep (sumTo f n) (f n)"
+      },
+      "sections": [
+        {
+          "heading": "递归在哪里",
+          "kind": "paragraph",
+          "text": "`sumTo f` 是一个从 `Nat` 到 `ratRep` 的函数。零项走 `ratZeroRep`，后继项走 `ratAddRep`。"
+        },
+        {
+          "heading": "两条计算规则",
+          "kind": "paragraph",
+          "text": "`sumTo_zero` 说零项和是零。`sumTo_succ` 说多一项时把 `f n` 加在已有和的右边。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`sumTo` 只累加有限项，值停在 `ratRep`。无限项要另立 `Series` 与 `SeriesSum`。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "definition"
+      ],
+      "kps": [
+        "kp.iii5.sumto"
+      ],
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25 / :33 / :41",
+      "prereq": []
+    },
+    {
+      "id": "iii5-sum-induction",
+      "kicker": "卷 III · III.5 级数",
+      "title": "有限和的归纳证明",
+      "oneLiner": "有限和的等式与零和都用归纳证明，后继步分别改写两个加数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_congr (f g : Nat → ratRep) (n : Nat)\n    (h : ∀ (k : Nat), ratRel (f k) (g k)) :\n    ratRel (sumTo f n) (sumTo g n)\n\ntheorem sumTo_zero_fun (n : Nat) :\n    ratRel (sumTo (fun (_ : Nat) => ratZeroRep) n) ratZeroRep"
+      },
+      "sections": [
+        {
+          "heading": "归纳假设",
+          "kind": "paragraph",
+          "text": "`sumTo_congr` 的动机是对所有 `n` 证明 `ratRel (sumTo f n) (sumTo g n)`。零项由自反性收口。"
+        },
+        {
+          "heading": "后继步",
+          "kind": "paragraph",
+          "text": "先用 `ratAddRep_wd_gen` 改写前 n 项的和。再用 `ratAddRep_wd_snd_gen` 改写新加入的一项。"
+        },
+        {
+          "heading": "零项和",
+          "kind": "paragraph",
+          "text": "`sumTo_zero_fun` 的后继步先换掉前段。剩下的 `ratZeroRep + ratZeroRep` 由 `ratAdd_zero` 化回零。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "induction"
+      ],
+      "kps": [
+        "kp.iii5.sum.induction"
+      ],
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52 / :64",
+      "prereq": [
+        "iii5-sumto"
+      ]
+    },
+    {
+      "id": "iii5-sum-add",
+      "kicker": "卷 III · III.5 级数",
+      "title": "和的取负与逐项相加",
+      "oneLiner": "取负与逐项相加都能进入有限和，重配对靠辅助加法律。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_neg (f : Nat → ratRep) (n : Nat) :\n    ratRel (sumTo (fun (k : Nat) => ratNegRep (f k)) n)\n      (ratNegRep (sumTo f n))\n\ntheorem ratAdd_pair_regroup (F G f g : ratRep) :\n    ratRel (ratAddRep (ratAddRep F G) (ratAddRep f g))\n      (ratAddRep (ratAddRep F f) (ratAddRep G g))\n\ntheorem sumTo_add (f g : Nat → ratRep) (n : Nat) :\n    ratRel (sumTo (fun (k : Nat) => ratAddRep (f k) (g k)) n)\n      (ratAddRep (sumTo f n) (sumTo g n))"
+      },
+      "sections": [
+        {
+          "heading": "取负",
+          "kind": "paragraph",
+          "text": "`sumTo_neg` 归纳证明 `sumTo (fun k => -f k) n ~ -(sumTo f n)`。后继步用 `ratNegRep_add` 的反方向。"
+        },
+        {
+          "heading": "重配对",
+          "kind": "paragraph",
+          "text": "`ratAdd_pair_regroup` 把 `(F+G)+(f+g)` 化成 `(F+f)+(G+g)`。它先结合，再用 `ratAdd_swap_mid` 换中间项。"
+        },
+        {
+          "heading": "逐项相加",
+          "kind": "paragraph",
+          "text": "`sumTo_add` 的后继步把新项 `f n + g n` 分开。再用 `ratAdd_pair_regroup` 配成两个后继和。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "addition",
+        "negation"
+      ],
+      "kps": [
+        "kp.iii5.sum.add"
+      ],
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:75 / :98 / :110",
+      "prereq": [
+        "iii5-sumto",
+        "iii5-sum-induction"
+      ]
+    },
+    {
+      "id": "iii5-sum-split",
+      "kicker": "卷 III · III.5 级数",
+      "title": "有限和拆成前段与尾段",
+      "oneLiner": "前 m+n 项和可以拆成前 m 项与从第 m 项起的 n 项。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_shift (f : Nat → ratRep) (m n : Nat) :\n    ratRel (sumTo f (Nat.add m n))\n      (ratAddRep (sumTo f m) (sumTo (fun (k : Nat) => f (Nat.add m k)) n))"
+      },
+      "sections": [
+        {
+          "heading": "为什么能拆",
+          "kind": "paragraph",
+          "text": "两段都从同一个序列取项，第一段固定为前 m 项。第二段从第 m 项开始，长度是 n。"
+        },
+        {
+          "heading": "归纳步",
+          "kind": "paragraph",
+          "text": "对第二段长度归纳，`sumTo_succ` 把最后一个新项接到尾部。归纳假设换掉前段，`ratAdd_assoc` 重新结合。"
+        },
+        {
+          "heading": "基例",
+          "kind": "paragraph",
+          "text": "n 为零时第二段是零项和。`ratAdd_zero` 把 `sumTo f m + 0` 化回 `sumTo f m`。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "split"
+      ],
+      "kps": [
+        "kp.iii5.sum.split"
+      ],
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+      "prereq": [
+        "iii5-sumto"
+      ]
+    },
+    {
+      "id": "iii5-sum-telescope",
+      "kicker": "卷 III · III.5 级数",
+      "title": "望远镜：相邻差的和",
+      "oneLiner": "相邻差相加时中间项两两相消，只剩首尾两项。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_telescope (b : Nat → ratRep) (n : Nat) :\n    ratRel (sumTo (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k)) n)\n      (ratSubRep (b n) (b Nat.zero))"
+      },
+      "sections": [
+        {
+          "heading": "形状",
+          "kind": "paragraph",
+          "text": "第 k 项是 `b (k+1) - b k`。从 k 等于零加到 n-1，中间每个 `b k` 都出现两次。"
+        },
+        {
+          "heading": "归纳步",
+          "kind": "paragraph",
+          "text": "先把最后一项接到前面，再用 `ratAdd_comm` 排成 `(b(n+1)-b n) + (b n-b 0)`。`ratSubRep_add` 消去 `b n`。"
+        },
+        {
+          "heading": "基例",
+          "kind": "paragraph",
+          "text": "零项时右边是 `b 0 - b 0`。`ratAdd_neg_gen` 给出它等于零。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "telescope"
+      ],
+      "kps": [
+        "kp.iii5.sum.telescope"
+      ],
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+      "prereq": [
+        "iii5-sumto"
+      ]
+    },
+    {
+      "id": "iii5-sum-le",
+      "kicker": "卷 III · III.5 级数",
+      "title": "逐项比较把和放大",
+      "oneLiner": "若每一项都不超过对应项，则两个有限和也不超过。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_le (f g : Nat → ratRep) (n : Nat)\n    (h : ∀ (k : Nat), ratLeRep (f k) (g k)) :\n    ratLeRep (sumTo f n) (sumTo g n)"
+      },
+      "sections": [
+        {
+          "heading": "基例",
+          "kind": "paragraph",
+          "text": "零项时两边都是 `ratZeroRep`，用 `ratLeRep_refl`。"
+        },
+        {
+          "heading": "归纳步",
+          "kind": "paragraph",
+          "text": "`ratLeRep_add` 把前段比较与单项比较相加。两条不等式都成立，结论才成立。"
+        },
+        {
+          "heading": "前提范围",
+          "kind": "paragraph",
+          "text": "前提要求所有 k 都满足 `f k ≤ g k`。只给最后一项，无法控制前面的项。"
+        }
+      ],
+      "tags": [
+        "finite-sum",
+        "order"
+      ],
+      "kps": [
+        "kp.iii5.sum.le"
+      ],
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+      "prereq": [
+        "iii5-sumto"
+      ]
+    },
+    {
+      "id": "iii5-series",
+      "kicker": "卷 III · III.5 级数",
+      "title": "部分和序列、可和与和类",
+      "oneLiner": "级数把部分和排成序列，可和是它的 Cauchy 性，和类是它的极限类。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Series (f : Nat → ratRep) : Seq := fun (n : Nat) => sumTo f n\n\ndef Summable (f : Nat → ratRep) : Prop := Cauchy (Series f)\n\ndef SeriesSum (f : Nat → ratRep) (a : Real) : Prop := LimitClass (Series f) a"
+      },
+      "sections": [
+        {
+          "heading": "部分和",
+          "kind": "paragraph",
+          "text": "`Series f` 是函数 `fun n => sumTo f n`，值仍在 `ratRep`。它把前 n 项和排成一条有理序列。"
+        },
+        {
+          "heading": "可和",
+          "kind": "paragraph",
+          "text": "`Summable f` 就是 `Cauchy (Series f)`，也就是部分和序列满足 Cauchy 条件。它不要求先给出有理极限。"
+        },
+        {
+          "heading": "和类",
+          "kind": "paragraph",
+          "text": "`SeriesSum f a` 是 `LimitClass (Series f) a`。`series_succ` 说明相邻部分和只差一项。"
+        }
+      ],
+      "tags": [
+        "series",
+        "definition"
+      ],
+      "kps": [
+        "kp.iii5.series"
+      ],
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:27 / :30 / :33",
+      "prereq": [
+        "iii5-sumto"
+      ]
+    },
+    {
+      "id": "iii5-summable",
+      "kicker": "卷 III · III.5 级数",
+      "title": "可和与和类等价",
+      "oneLiner": "可和当且仅当存在和类，而且同一个级数的和类唯一。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem summable_of_seriesSum (f : Nat → ratRep) (a : Real)\n    (h : SeriesSum f a) : Summable f\n\ntheorem seriesSum_of_summable (f : Nat → ratRep) (h : Summable f) :\n    ∃ (a : Real), SeriesSum f a\n\ntheorem summable_iff_seriesSum (f : Nat → ratRep) :\n    Summable f ↔ ∃ (a : Real), SeriesSum f a\n\ntheorem seriesSum_unique (f : Nat → ratRep) (a b : Real)\n    (ha : SeriesSum f a) (hb : SeriesSum f b) : a = b"
+      },
+      "sections": [
+        {
+          "heading": "有和类就可和",
+          "kind": "paragraph",
+          "text": "`summable_of_seriesSum` 从和类拆出收敛。`tendsTo_cauchy` 把收敛退回 `Cauchy (Series f)`。"
+        },
+        {
+          "heading": "可和就有和类",
+          "kind": "paragraph",
+          "text": "`seriesSum_of_summable` 把 `Cauchy` 交给 `cauchy_limitClass`。得到的存在物是某个极限类。"
+        },
+        {
+          "heading": "唯一性",
+          "kind": "paragraph",
+          "text": "`seriesSum_unique` 对两个和类用 `limitClass_unique`。同一个序列的两个极限类相等。"
+        }
+      ],
+      "tags": [
+        "series",
+        "equivalence"
+      ],
+      "kps": [
+        "kp.iii5.series.summable"
+      ],
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:73 / :84 / :95 / :106",
+      "prereq": [
+        "iii5-series"
+      ]
+    },
+    {
+      "id": "iii5-term-zero",
+      "kicker": "卷 III · III.5 级数",
+      "title": "可和级数的通项趋于零",
+      "oneLiner": "可和级数的相邻部分和彼此靠近，因此通项最终靠近零。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem close_step_zero (a b eps : ratRep)\n    (h : close (ratAddRep a b) a eps) : close b ratZeroRep eps\n\ntheorem summable_terms_tend_zero (f : Nat → ratRep) (h : Summable f) :\n    ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      Eventually (fun (n : Nat) => close (f n) ratZeroRep eps)\n\ntheorem not_summable_const (q : ratRep) (hq : ¬ ratRel q ratZeroRep) :\n    ¬ Summable (fun (_ : Nat) => q)"
+      },
+      "sections": [
+        {
+          "heading": "哪两条部分和",
+          "kind": "paragraph",
+          "text": "取相邻的 `Series f n` 与 `Series f (n+1)`。它们的差正好是 `f n`。"
+        },
+        {
+          "heading": "怎么压小",
+          "kind": "paragraph",
+          "text": "Cauchy 性给阈值 N，两条部分和在 eps 内。`close_step_zero` 把这份接近性换成 `f n` 靠近零。"
+        },
+        {
+          "heading": "只能单向",
+          "kind": "paragraph",
+          "text": "通项趋于零不保证部分和 Cauchy。常数非零的级数由 `not_summable_const` 判为不可和。"
+        }
+      ],
+      "tags": [
+        "series",
+        "term-test"
+      ],
+      "kps": [
+        "kp.iii5.term.zero"
+      ],
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:27 / :54 / :66",
+      "prereq": [
+        "iii5-series"
+      ]
+    },
+    {
+      "id": "iii5-tail",
+      "kicker": "卷 III · III.5 级数",
+      "title": "尾块与级数的 Cauchy 判别",
+      "oneLiner": "两条部分和之差是一段尾块，可和性因此等价于尾块一致地小。",
+      "definition": {
+        "lang": "lean",
+        "code": "def TailSum (f : Nat → ratRep) (m : Nat) (k : Nat) : ratRep :=\n  sumTo (fun (j : Nat) => f (Nat.add m j)) k\n\ntheorem tail_eq_sub (f : Nat → ratRep) (m k : Nat) :\n    ratRel (TailSum f m k)\n      (ratSubRep (Series f (Nat.add m k)) (Series f m))\n\ntheorem summable_iff_tail (f : Nat → ratRep) :\n    Summable f ↔\n      ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n        ∃ (N : Nat), ∀ (m : Nat), LeNat N m →\n          ∀ (k : Nat), close (TailSum f m k) ratZeroRep eps"
+      },
+      "sections": [
+        {
+          "heading": "尾块",
+          "kind": "paragraph",
+          "text": "`TailSum f m k` 从第 m 项起取 k 项。它是平移后的 `sumTo`，值仍在 `ratRep`。"
+        },
+        {
+          "heading": "差关系",
+          "kind": "paragraph",
+          "text": "`series_split` 把 `Series f (m+k)` 拆成前段与尾块。两边减去前段得到 `tail_eq_sub`。"
+        },
+        {
+          "heading": "判别",
+          "kind": "paragraph",
+          "text": "`summable_iff_tail` 借 `cauchy_tail_jump` 改写 Cauchy 条件。再用 `tail_close_iff` 把两条部分和换成尾块。"
+        }
+      ],
+      "tags": [
+        "series",
+        "tail",
+        "cauchy"
+      ],
+      "kps": [
+        "kp.iii5.tail"
+      ],
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33 / :78 / :102",
+      "prereq": [
+        "iii5-sum-split",
+        "iii5-series"
       ]
     }
   ]

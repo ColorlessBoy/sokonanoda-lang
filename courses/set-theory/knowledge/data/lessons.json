@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 30,
+  "version": 31,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -4948,6 +4948,152 @@
         "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:177",
         "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205",
         "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:218"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "goal": "学完这一单元，你能够处理：写出前 n 项和的递归定义；用两条计算规则展开零项与后继；用归纳证明逐项相等、零和、取负与逐项相加。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.sumto",
+          "title": "前 n 项和 sumTo 与两条计算规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii5.sum.induction",
+          "title": "有限和的归纳证明",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.sum.add",
+          "title": "和的取负与逐项相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`sumTo` 对项数递归，零项取零，后继把 `f n` 加在右边。`sumTo_congr` 与 `sumTo_zero_fun` 用归纳把逐项性质推广到整个和。`sumTo_neg` 与 `sumTo_add` 再处理取负与加法。",
+      "cards": [
+        "iii5-sumto",
+        "iii5-sum-induction",
+        "iii5-sum-add"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:41",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:64",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:75",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:110"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "goal": "学完这一单元，你能够处理：把有限和拆成前段与尾段；用望远镜把相邻差的和化到首尾；用逐项比较推出两个和的比较。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.sum.split",
+          "title": "有限和拆成前段与尾段",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii5.sum.telescope",
+          "title": "望远镜：相邻差的和",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.sum.le",
+          "title": "逐项比较推出和比较",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`sumTo_shift` 对第二段长度归纳，把前 `m+n` 项和拆开。`sumTo_telescope` 让中间项相消，只剩 `b n - b 0`。`sumTo_le` 用 `ratLeRep_add` 把逐项不等式累加。",
+      "cards": [
+        "iii5-sum-split",
+        "iii5-sum-telescope",
+        "iii5-sum-le"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "goal": "学完这一单元，你能够处理：写出部分和序列；把可和展开成 Cauchy 条件；把和写成极限类。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.series",
+          "title": "部分和序列、可和与和类",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii5.series.summable",
+          "title": "可和当且仅当存在和类",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`Series` 把前 n 项和看成 n 的函数。`Summable` 是它的 Cauchy 性，`SeriesSum` 是它的极限类。可和与存在和类由 `summable_iff_seriesSum` 连接，和类由 `seriesSum_unique` 保证唯一。",
+      "cards": [
+        "iii5-series",
+        "iii5-summable"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:27",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:30",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:33",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:95",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:106"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "goal": "学完这一单元，你能够处理：由可和推出通项趋于零；用 `close_step_zero` 比较相邻部分和；判断常数非零的级数不可和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.term.zero",
+          "title": "可和级数的通项趋于零",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "相邻部分和只差一项，Cauchy 性把这条差压到 `eps` 内。`close_step_zero` 把 `(a+b)-a` 换成 `b`，于是通项靠近零。反向不成立，本单元只给必要条件。",
+      "cards": [
+        "iii5-term-zero"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:27",
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54",
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:66"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "goal": "学完这一单元，你能够处理：定义从第 m 项起的尾块；把两条部分和之差写成尾块；把可和性改写成尾块一致地小。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.tail",
+          "title": "尾块与级数的 Cauchy 判别",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`TailSum` 是平移后的 `sumTo`。`series_split` 把部分和拆成前段与尾块，`tail_eq_sub` 再把尾块写成两条部分和之差。`summable_iff_tail` 借尾部跳跃判别把 Cauchy 条件换成尾块形式。",
+      "cards": [
+        "iii5-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33",
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:78",
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:102"
       ]
     }
   ]

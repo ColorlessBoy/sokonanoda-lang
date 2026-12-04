@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 20,
+  "version": 21,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -6351,6 +6351,192 @@
         "target": 4
       },
       "keyPoint": "把 cauchy_has_limit 给出的代表元装成 LimitClass，并用 limitClass_unique 把存在性收成唯一性。"
+    },
+    {
+      "id": "kp.iii5.sumto",
+      "chapter": "III.5",
+      "title": "前 n 项和 sumTo 与两条计算规则",
+      "kind": "definition",
+      "prereq": [],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 sumTo 的递归展开成零项和与 sumTo f (n+1) = sumTo f n + f n。"
+    },
+    {
+      "id": "kp.iii5.sum.induction",
+      "chapter": "III.5",
+      "title": "有限和的归纳证明",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对项数归纳，后继步用 ratAddRep_wd_gen 与 ratAddRep_wd_snd_gen 分别改写两个加数。"
+    },
+    {
+      "id": "kp.iii5.sum.add",
+      "chapter": "III.5",
+      "title": "和的取负与逐项相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto",
+        "kp.iii5.sum.induction"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 sumTo_neg 与 sumTo_add 的归纳步归到 ratNegRep_add 与 ratAdd_pair_regroup。"
+    },
+    {
+      "id": "kp.iii5.sum.split",
+      "chapter": "III.5",
+      "title": "有限和拆成前段与尾段",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对第二段长度归纳，用 sumTo_succ 与 ratAdd_assoc 得到 sumTo_shift。"
+    },
+    {
+      "id": "kp.iii5.sum.telescope",
+      "chapter": "III.5",
+      "title": "望远镜：相邻差的和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "归纳步先交换最后两项差的位置，再用 ratSubRep_add 让中间项相消。"
+    },
+    {
+      "id": "kp.iii5.sum.le",
+      "chapter": "III.5",
+      "title": "逐项比较推出和比较",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "零项用 ratLeRep_refl，后继步用 ratLeRep_add 把两条不等式相加。"
+    },
+    {
+      "id": "kp.iii5.series",
+      "chapter": "III.5",
+      "title": "部分和序列、可和与和类",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii5.sumto",
+        "kp.iii1.cauchy",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 Series、Summable、SeriesSum 分别展开成 sumTo、Cauchy 与 LimitClass。"
+    },
+    {
+      "id": "kp.iii5.series.summable",
+      "chapter": "III.5",
+      "title": "可和当且仅当存在和类",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.series",
+        "kp.iii4.complete",
+        "kp.iii4.tends.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 tendsTo_cauchy 和 cauchy_limitClass 互推两个方向，并用 limitClass_unique 收唯一性。"
+    },
+    {
+      "id": "kp.iii5.term.zero",
+      "chapter": "III.5",
+      "title": "可和级数的通项趋于零",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.series",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 eps 取 Cauchy 阈值 N，比较 Series f n 与 Series f (n+1)，再用 close_step_zero 得到 f n 靠近零。"
+    },
+    {
+      "id": "kp.iii5.tail",
+      "chapter": "III.5",
+      "title": "尾块与级数的 Cauchy 判别",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sum.split",
+        "kp.iii5.series",
+        "kp.iii4.cauchy.jump"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 TailSum 把两条部分和之差写成一段尾块，再把 cauchy_tail_jump 改写成尾块一致小。"
     }
   ]
 }
