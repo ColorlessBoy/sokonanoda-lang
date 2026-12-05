@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 49,
+  "version": 50,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -33766,6 +33766,1267 @@
       "kps": [
         "kp.iii6.uniform.cauchy",
         "kp.iii6.uniform"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-1",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "`LocallyBoundedAt f a` 的定义要求存在怎样的两个量？",
+      "options": [
+        "一个正半径、一个非负界，邻域内每个值都有绝对值见证。",
+        "一个正整数阈值，下标更大时函数值都靠近 `a`。",
+        "一个极限值 `L`，以及 `a` 处函数值等于 `L` 的等式。",
+        "一个单射见证，把整个定义域压进一个有限的盒子。"
+      ],
+      "answer": 1,
+      "why": "局部有界由正半径与界 `B` 两层存在量词组成。邻域里每个点只需给出一个绝对值见证 `d`，并且 `d ≤ B`。它不要求极限值，也不要求函数在 `a` 处连续。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-2",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "`LocallyBoundedPunct f a` 与 `LocallyBoundedAt f a` 的定义相比，多了哪条前提？",
+      "options": [
+        "界 `B` 必须严格大于零。",
+        "邻域里的点还要满足 `¬ ratRel x a`。",
+        "半径 `delta` 必须等于 `eps`。",
+        "函数在 `a` 处必须取零值。"
+      ],
+      "answer": 2,
+      "why": "去心版本只在「`x` 与 `a` 不等价」的点上要求界。整邻域版本包含 `a` 自己，所以没有这条前提。`B` 仍然只要求非负，半径仍然只要求正。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:47",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-3",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "从 `LocallyBoundedAt f a` 推出 `LocallyBoundedPunct f a` 时，多出来的「`x` 不是 `a`」前提怎样处理？",
+      "options": [
+        "把它改写成 `x` 等于 `a`。",
+        "用它证明界可以取到零。",
+        "当作额外前提忽略，原来的界与半径继续使用。",
+        "用它把半径放大一倍。"
+      ],
+      "answer": 3,
+      "why": "去心版本的结论只比整邻域版本多一条前提。原有见证 `delta` 与 `B` 对更少的点仍然有效，所以把它当作额外假设即可。整邻域的定义更强，推出更弱的去心版本不需要重新估计。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-4",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "为什么连续给的是整邻域的盒子，而函数极限只给去心邻域的盒子？",
+      "options": [
+        "连续只对正数取值，极限可以对负数取值。",
+        "极限要求函数在 `a` 处没有定义。",
+        "连续把半径固定为零，极限把半径固定为一。",
+        "连续的邻域包含 `a` 自己，极限的定义排除了 `a`。"
+      ],
+      "answer": 4,
+      "why": "连续的定义把 `a` 留在邻域里，函数值要靠近 `f a`。函数极限的定义要求 `¬ ratRel x a`，只约束 `a` 以外的点。两者的邻域形状因此不同。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded",
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-of-1",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "`locallyBoundedAt_of_continuousAt` 的证明把连续定义里的 `eps` 取成什么？",
+      "options": [
+        "取 `ratZeroRep`。",
+        "取 `ratOneRep`。",
+        "取 `f a`。",
+        "取 `delta` 的一半。"
+      ],
+      "answer": 2,
+      "why": "证明要得到 `|f x|` 的界，先让连续给出 `|f x - f a| < 1`。这对应把 ε 取成 1。再用三角不等式把 `|f x|` 压到 `1 + |f a|`。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded.of"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-of-2",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "证明连续函数的局部有界时，三角不等式把 `|f x|` 换成哪两项之和？",
+      "options": [
+        "`|f x + f a| + |a|`。",
+        "`|f x| + |f a|`。",
+        "`|f x - f a| + |f a|`。",
+        "`|x - a| + |f a|`。"
+      ],
+      "answer": 3,
+      "why": "把 `f x` 写成 `(f x - f a) + f a`，三角不等式给出 `|f x| ≤ |f x - f a| + |f a|`。第一项由连续压到 1 以下。于是整条界是 `1 + |f a|`。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded.of"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-of-3",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "上面的估计给出 `|f x| ≤ 1 + |f a|`。定义里的界 `B` 可以取成什么？",
+      "options": [
+        "只能取 `a` 本身。",
+        "取 `delta` 的倒数。",
+        "取零，因为 `f a` 已经固定。",
+        "取 `|f a|` 的一个绝对值见证加一。"
+      ],
+      "answer": 4,
+      "why": "定义不要求 `B` 是某个点的绝对值，只要求它是一个非负界。把 `|f a|` 的见证 `d` 加一，就得到 `1 + |f a|` 的见证。这个见证对邻域里的每个点都相同。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:94",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded.of"
+      ]
+    },
+    {
+      "id": "III.6.localbounded-of-4",
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "prompt": "为什么 `locallyBoundedPunct_of_tendsToAt` 只能推出去心版本，而不能推出整邻域版本？",
+      "options": [
+        "极限不约束 `a` 处的函数值，那里可能任意大。",
+        "极限要求函数在 `a` 处取极限值。",
+        "极限的半径不能取正数。",
+        "极限只对常函数有定义。"
+      ],
+      "answer": 1,
+      "why": "函数极限的定义把 `a` 排除在邻域条件之外。函数可以在 `a` 处取一个很大的值，同时仍满足极限。整邻域版本要求包含 `a`，所以从极限得不到它。",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:108",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.localbounded.of",
+        "kp.iii6.localbounded"
+      ]
+    },
+    {
+      "id": "III.6.localsign-1",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "`PositiveNear f a` 的定义要求存在什么？",
+      "options": [
+        "一个非负界，邻域里每个函数值都不超过它。",
+        "一个极限值，等于 `f a` 的相反数。",
+        "一个正半径，邻域里每个点的函数值都严格为正。",
+        "一个整数阈值，下标足够大时函数值为正。"
+      ],
+      "answer": 3,
+      "why": "局部保号只保留正半径与全称量词两层。邻域里的每个点都要满足 `0 < f x`。定义里不再出现 `eps`，因为 ε 已经固定成 `f a`。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign"
+      ]
+    },
+    {
+      "id": "III.6.localsign-2",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "`positiveNear_of_continuousAt` 取哪个 `eps` 来保证邻域里的函数值为正？",
+      "options": [
+        "取 `f a` 的两倍作半径。",
+        "取常数 `ratOneRep`。",
+        "取 `delta` 的一半。",
+        "取 `f a` 本身。"
+      ],
+      "answer": 4,
+      "why": "绝对值界同时给出上下两条边。取 ε = `f a` 时，负侧给出 `f a - f x < f a`，移项就是 `0 < f x`。取更大的 ε 不能保证整片邻域留在正侧。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:102",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign"
+      ]
+    },
+    {
+      "id": "III.6.localsign-3",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "保号证明用的是绝对值界 `|f x - f a| < f a` 的哪一侧？",
+      "options": [
+        "负侧 `f a - f x < f a`。",
+        "正侧 `f x - f a < f a`。",
+        "两侧的界都不需要。",
+        "只用等号 `f x = f a`。"
+      ],
+      "answer": 1,
+      "why": "正侧给出 `f x < 2 f a`，说明函数不会太正。保号要的是下界，所以用负侧 `f a - f x < f a`。两边加 `f x` 后再化简，就得到 `0 < f x`。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:8",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign"
+      ]
+    },
+    {
+      "id": "III.6.localsign-4",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "为什么证明局部保号时不能把 `eps` 取得比 `f a` 更大？",
+      "options": [
+        "更大的 `eps` 会让 `delta` 变成负数。",
+        "更大的 `eps` 允许邻域里出现零或负值。",
+        "连续定义只接受 `eps` 等于 `f a`。",
+        "`f a` 本身必须是零。"
+      ],
+      "answer": 2,
+      "why": "局部保号的目标是整片邻域落在 0 的同一侧。若 ε 大于 `f a`，绝对值界只说明 `f x` 离 `f a` 不远，不能排除 `f x ≤ 0`。取 ε = `f a` 正好把 0 挡在界外。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:6",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign"
+      ]
+    },
+    {
+      "id": "III.6.localsign-order-1",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "`continuousAt_lt_of_lt` 在 `f a < g a` 之外还要求什么，才能得到邻域里的 `f x < g x`？",
+      "options": [
+        "`f` 是常函数，`g` 是恒等函数。",
+        "`f` 与 `g` 都取非负值。",
+        "`a` 是区间的右端点。",
+        "`f` 与 `g` 都在 `a` 处连续。"
+      ],
+      "answer": 4,
+      "why": "严格不等式的稳定性要把两个函数相减。减法连续需要 `f` 与 `g` 在 `a` 处都连续。差值在 `a` 处为正之后，局部保号给出邻域里的正差。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign.order"
+      ]
+    },
+    {
+      "id": "III.6.localsign-order-2",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "证明严格不等式在邻域里保持时，对哪个函数使用局部保号？",
+      "options": [
+        "对差 `g - f` 使用。",
+        "对和 `f + g` 使用。",
+        "对 `f` 本身使用。",
+        "对 `g` 的倒数使用。"
+      ],
+      "answer": 1,
+      "why": "`f a < g a` 等价于 `0 < (g - f) a`。差函数连续，局部保号给出邻域里的 `0 < (g - f) x`。再把差读回 `f x < g x`。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:137",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign.order"
+      ]
+    },
+    {
+      "id": "III.6.localsign-order-3",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "邻域里得到 `0 < (g - f) x` 以后，怎样读回 `f x < g x`？",
+      "options": [
+        "两边取负，得到 `f x < g x`。",
+        "两边加 `f x`，再把 `(g - f) x + f x` 化简为 `g x`。",
+        "两边同时乘以 `delta`，再消去 `delta` 这个因子。",
+        "直接使用 `ratRel` 的对称性。"
+      ],
+      "answer": 2,
+      "why": "`0 < g x - f x` 两边加 `f x`，左边是 `f x`，右边是 `f x + (g x - f x)`。把右边化简成 `g x` 就得到目标。这里只用加法的交换与减法展开。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign.order"
+      ]
+    },
+    {
+      "id": "III.6.localsign-order-4",
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "prompt": "若只有 `f a < g a` 而两个函数都不连续，还能保证邻域里 `f x < g x` 吗？",
+      "options": [
+        "能，因为严格序在全域都稳定。",
+        "能，只要 `a` 是有理数。",
+        "不能，函数可以在 `a` 附近任意跳变。",
+        "不能，因为 `f a` 与 `g a` 一定相等。"
+      ],
+      "answer": 3,
+      "why": "局部保号依赖差函数在 `a` 处连续。没有连续性，差值可以在离 `a` 任意近的点变号。`f a < g a` 本身只是一点的信息，不能控制邻域。",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.local.sign.order",
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.maxsup-1",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "`IsMaxOn f A M` 把「`M` 是最大值」拆成哪两件事？",
+      "options": [
+        "`M` 被某个点取到，并且压住所有函数值。",
+        "`M` 是上界，并且等于 `a`。",
+        "`M` 属于区间，并且是唯一的上界。",
+        "`M` 是函数值，并且等于 `b`。"
+      ],
+      "answer": 1,
+      "why": "第一分量要求存在 `c ∈ A` 使 `f c ~ M`。第二分量要求每个 `x ∈ A` 都满足 `f x ≤ M`。只有上界不知道是否取到，只有取到又不知道是不是最大。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.sup"
+      ]
+    },
+    {
+      "id": "III.6.maxsup-2",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "`maxOn_upperBound` 要证明的结论是什么？",
+      "options": [
+        "`M` 是 `A` 的最小元。",
+        "`ImageOn f A` 以 `M` 为上界。",
+        "`f` 在 `A` 上连续。",
+        "`M` 等于 `f a`。"
+      ],
+      "answer": 2,
+      "why": "最大值自带的第二分量给出每个 `x ∈ A` 的 `f x ≤ M`。像里的元素写成 `f x`，沿等价关系换成 `f x ≤ y`。所以 `M` 是像的上界。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:114",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.sup"
+      ]
+    },
+    {
+      "id": "III.6.maxsup-3",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "在证明最大值是像的上确界时，最小性用哪个点来验证？",
+      "options": [
+        "用左端点 `a`。",
+        "用任意不属于 `A` 的点。",
+        "用最大值点 `c`，它的函数值与 `M` 等价。",
+        "取有理数的零元。"
+      ],
+      "answer": 3,
+      "why": "上确界的第二分量要求任何上界都不超过 `M`。像里包含 `f c`，而 `f c ~ M`，所以任何上界都要压住 `M`。最小值性由此成立。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:126",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.sup"
+      ]
+    },
+    {
+      "id": "III.6.maxsup-4",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "「像的上确界存在且被取到」与「最大值存在」为什么是同一件事？",
+      "options": [
+        "两者都只要求上界存在。",
+        "两者都只要求函数连续。",
+        "上确界一定属于像。",
+        "上确界给出上界，被取到的那点补上最大值见证。"
+      ],
+      "answer": 4,
+      "why": "上确界的第一分量就是上界，被取到的那一点补上 `f c ~ M`。反过来，最大值给出上界，最大值点又让 `M` 落在像里。两个方向合起来就是 `maxOn_iff_isSup`。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:169",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.sup"
+      ]
+    },
+    {
+      "id": "III.6.maxmono-1",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "函数在闭区间 `[a,b]` 上不降时，最大值出现在哪个点？",
+      "options": [
+        "左端点 `a`。",
+        "右端点 `b`。",
+        "区间正中间的那个点。",
+        "不一定有最大值。"
+      ],
+      "answer": 2,
+      "why": "单调不降说明 `x ≤ b` 时 `f x ≤ f b`。右端点 `b` 属于闭区间，所以 `f b` 压住所有函数值。左端点给出的是最小值。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.monotone"
+      ]
+    },
+    {
+      "id": "III.6.maxmono-2",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "把闭区间 `[0,1]` 换成开区间 `(0,1)` 后，恒等函数为什么没有最大值？",
+      "options": [
+        "开区间的两个端点都不属于集合，函数取不到端点值。",
+        "恒等函数在开区间上不连续。",
+        "任取 `c < 1`，中点 `c + (1-c)/2` 仍在区间里且更大。",
+        "开区间的右端点等于零。"
+      ],
+      "answer": 3,
+      "why": "开区间排除了右端点 1。给定任意 `c < 1`，取 `c` 与 1 的中点，它严格大于 `c` 且仍小于 1。于是没有任何点能压住所有函数值。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:267",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.monotone"
+      ]
+    },
+    {
+      "id": "III.6.maxmono-3",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "`attMin_of_monotone` 用哪个点作为最小值见证？",
+      "options": [
+        "右端点 `b`。",
+        "最大值点 `c`。",
+        "取有理数的零元。",
+        "取左端点 `a`。"
+      ],
+      "answer": 4,
+      "why": "区间里的点都满足 `a ≤ x`。单调不降把 `f a` 抬到 `f x` 之下。左端点属于闭区间，所以 `f a` 是最小值。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:214",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.monotone"
+      ]
+    },
+    {
+      "id": "III.6.maxmono-4",
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "prompt": "`attMax_of_monotone` 为什么不需要完备性或上确界的存在性？",
+      "options": [
+        "最大值已经由右端点直接给出。",
+        "单调函数一定是常函数。",
+        "闭区间上的函数自动连续。",
+        "上确界在有理数里一定存在。"
+      ],
+      "answer": 1,
+      "why": "定理的见证是具体的右端点，不是从像的上确界里找。单调性直接给出 `f x ≤ f b`，不需要先证明上确界存在。完备性只在无条件的连续最值定理里才需要。",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:18",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.max.monotone",
+        "kp.iii6.max.sup"
+      ]
+    },
+    {
+      "id": "III.6.lastneg-1",
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "last-negative"
+      ],
+      "prompt": "`HasGreatest A m` 与「`m` 是 `A` 的上界」相比多了哪一条？",
+      "options": [
+        "`m` 必须等于零。",
+        "`A` 必须是空集。",
+        "`m` 自己属于 `A`。",
+        "`m` 必须是正数。"
+      ],
+      "answer": 3,
+      "why": "`HasGreatest` 的第一分量是 `A m`，第二分量是全称的上界条件。上确界不要求属于集合，最大元要求。介值定理需要的正是这个更强版本。",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.lastneg"
+      ]
+    },
+    {
+      "id": "III.6.lastneg-2",
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "last-negative"
+      ],
+      "prompt": "严格负点集在闭区间内部为什么没有最大元？",
+      "options": [
+        "负点集一定是空集。",
+        "负点集的函数值都等于零。",
+        "闭区间里不存在严格负点。",
+        "局部保号保证每个负点右边还有负点。"
+      ],
+      "answer": 4,
+      "why": "设 `m` 是严格负点且在区间内部。连续性在 `m` 处给出保号半径，邻域里有一整段负值。往右取一个仍落在区间与邻域里的点，就得到比 `m` 更大的负点。",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.lastneg"
+      ]
+    },
+    {
+      "id": "III.6.lastneg-3",
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "last-negative"
+      ],
+      "prompt": "`exists_negative_right` 为什么要把「`m + delta/2` 是否越过 `b`」分成两支？",
+      "options": [
+        "右端点可能比邻域边界更近，需要改用中点。",
+        "两支对应 `f m` 为正与为负。",
+        "一支证明连续，另一支证明有界。",
+        "两支分别处理 `a` 与 `b` 两个端点。"
+      ],
+      "answer": 1,
+      "why": "保号只保证半径 `delta` 以内的点。右端点 `b` 可能落在 `m + delta/2` 之前。第一支直接迈 `delta/2`，第二支改取 `m` 到 `b` 的中点，它仍在邻域里。",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:141",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.lastneg"
+      ]
+    },
+    {
+      "id": "III.6.lastneg-4",
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "last-negative"
+      ],
+      "prompt": "假设严格负点集有最大元 `m` 且 `m < b`，矛盾最后由哪两条序给出？",
+      "options": [
+        "`f m < 0` 与 `f m > 0` 同时成立。",
+        "最大性给出 `y ≤ m`，构造又给出 `m < y`。",
+        "`a < m` 与 `m < a` 同时成立。",
+        "`m` 既属于又不属于闭区间。"
+      ],
+      "answer": 2,
+      "why": "构造给出更靠右的负点 `y`。最大性要求 `y ≤ m`。两条序合起来让 `m` 与 `y` 既等价又严格不等，和严格序的第二分量冲突。",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:155",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.lastneg",
+        "kp.iii6.local.sign"
+      ]
+    },
+    {
+      "id": "III.6.ivt-1",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "ivt"
+      ],
+      "prompt": "介值定理的条件版把哪个集合的最大元当作切点？",
+      "options": [
+        "区间里函数值严格为正的点集。",
+        "区间里函数值等于 `a` 的点集。",
+        "整个有理数集合。",
+        "区间里函数值非正的点集。"
+      ],
+      "answer": 4,
+      "why": "非正点集包含区间里 `f x ≤ 0` 的点。它的最大元若严格在区间内部，就正好卡在符号变化的位置。条件版假设这个最大元存在。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt"
+      ]
+    },
+    {
+      "id": "III.6.ivt-2",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "ivt"
+      ],
+      "prompt": "若 `m` 是非正点集的最大元，为什么 `f m` 不能严格小于零？",
+      "options": [
+        "严格负点集没有最大元，与最大性冲突。",
+        "非正点集里所有函数值都等于零。",
+        "`m` 一定等于左端点 `a`。",
+        "连续性要求 `f m` 为正。"
+      ],
+      "answer": 1,
+      "why": "若 `f m < 0`，`m` 就是严格负点集的最大元。上一单元证明了严格负点集没有最大元。所以 `f m` 只能等于零。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:128",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt",
+        "kp.iii6.lastneg"
+      ]
+    },
+    {
+      "id": "III.6.ivt-3",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "ivt"
+      ],
+      "prompt": "介值定理为什么要假设函数尊重代表元的等价？",
+      "options": [
+        "不这样函数就没有定义。",
+        "等价的两个输入必须给出等价的输出，端点论证才成立。",
+        "这样函数一定是常函数。",
+        "这样才能让 `a` 等于 `b`。"
+      ],
+      "answer": 2,
+      "why": "切点 `m` 是代表元。若 `m ~ a`，要能从 `f m ~ 0` 推出 `f a ~ 0`。没有 `RespectsRel`，同一个实数的两个代表元可以取到不同值，端点排除就会断。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt"
+      ]
+    },
+    {
+      "id": "III.6.ivt-4",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "ivt"
+      ],
+      "prompt": "条件版介值定理的结论中，零点 `c` 满足哪些位置条件？",
+      "options": [
+        "`c` 等于左端点 `a`。",
+        "`c` 等于右端点 `b`。",
+        "`c` 在闭区间里，并且 `a < c < b`。",
+        "`c` 在闭区间外。"
+      ],
+      "answer": 3,
+      "why": "端点被严格符号排除：`f a < 0` 与 `f b > 0` 都不等于零。所以零点不能落在端点上。结论把 `c` 放进闭区间，并给出两个严格界。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt"
+      ]
+    },
+    {
+      "id": "III.6.ivt-boundary-1",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "ivt",
+        "boundary"
+      ],
+      "prompt": "在 ℚ 上，连续函数不一定有介值性。条件版把缺的哪一步写成假设？",
+      "options": [
+        "非正点集的最大元存在。",
+        "函数在每点有极限。",
+        "函数在区间上单调。",
+        "区间的两个端点相等。"
+      ],
+      "answer": 1,
+      "why": "二分法把区间越切越短，切点可能不是有理数。条件版假设非正点集有最大元，等于假设切点存在。连续性本身不提供这个切点。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt.boundary"
+      ]
+    },
+    {
+      "id": "III.6.ivt-boundary-2",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "ivt",
+        "boundary"
+      ],
+      "prompt": "`x ↦ x² - 2` 在 `[1,2]` 上连续且两端异号，为什么在 ℚ 里没有零点？",
+      "options": [
+        "这个函数在 `[1,2]` 上不连续。",
+        "2 没有有理平方根，切点不是有理数。",
+        "区间的两端其实同号。",
+        "它在 `[1,2]` 上没有定义。"
+      ],
+      "answer": 2,
+      "why": "零点要求 `x² = 2`。有理数的平方不可能等于 2，所以方程在 ℚ 里无解。函数本身连续，两端也异号，缺的只是有理切点。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:4",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt.boundary"
+      ]
+    },
+    {
+      "id": "III.6.ivt-boundary-3",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "ivt",
+        "boundary"
+      ],
+      "prompt": "把 `[1,2]` 上的 `x² - 2` 换到实数层后，条件版里哪条假设会自动成立？",
+      "options": [
+        "函数在每点连续。",
+        "区间的两个端点异号。",
+        "非正点集的最大元存在。",
+        "函数在区间上单调。"
+      ],
+      "answer": 3,
+      "why": "实数层的完备性给非正点集一个上确界。连续性把这个上确界留在集合里，切点因此存在。条件版把它当假设，是为了在 ℚ 上仍能推进证明。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:19 courses/analysis/lib/RealLUB.sokonanoda:1171",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt.boundary"
+      ]
+    },
+    {
+      "id": "III.6.ivt-boundary-4",
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "ivt",
+        "boundary"
+      ],
+      "prompt": "课程为什么把「非正点集有最大元」写成显式假设，而不写成公理？",
+      "options": [
+        "它和选择公理等价。",
+        "它在 ℚ 上也总是成立。",
+        "写成假设会让定理变弱。",
+        "它在 ℝ 层可由完备性推出，不是新的数学公理。"
+      ],
+      "answer": 4,
+      "why": "这条性质在实数层是完备性的推论，到了 `ℚ` 才失效。把它写成公理会把一个可证的事实固定成额外假设。显式假设让定理的条件清楚，也不扩张逻辑系统。",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:19",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.ivt.boundary",
+        "kp.iii6.ivt"
+      ]
+    },
+    {
+      "id": "III.6.infinity-1",
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "`TendsToAtInfinity f L` 用什么替换了一点处极限定义里的 `delta`？",
+      "options": [
+        "一个正整数阈值 `N`，只要求下标更大。",
+        "一条有理分界线 `M`，只要求 `x` 越过它。",
+        "一个极限值 `L` 的相反数。",
+        "一个非负界 `B`。"
+      ],
+      "answer": 2,
+      "why": "无穷远处没有「`a` 的邻域」，只有一个朝右的方向。定义先给正 `eps`，再找分界线 `M`，对 `M ≤ x` 的点给界。正整数阈值属于序列极限。",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity"
+      ]
+    },
+    {
+      "id": "III.6.infinity-2",
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "无穷远处的极限为什么没有「`x` 不等于 `a`」这条前提？",
+      "options": [
+        "因为所有 `x` 都等于零。",
+        "因为分界线 `M` 必须为负。",
+        "没有特殊的点需要排除，`x` 只朝右走。",
+        "因为函数在无穷远处没有定义。"
+      ],
+      "answer": 3,
+      "why": "一点处的极限要排除 `a`，因为函数在 `a` 处的取值与极限无关。无穷远处没有这样的特殊点。分界线只规定 `x` 从某个位置起一直向右。",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:8",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity"
+      ]
+    },
+    {
+      "id": "III.6.infinity-3",
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "`tendsToAtInfinity_const` 把分界线 `M` 取成什么？",
+      "options": [
+        "取常数 `c` 作分界线。",
+        "取 `L` 的两倍。",
+        "取任意正数 `eps`。",
+        "取有理数零 `ratZeroRep`。"
+      ],
+      "answer": 4,
+      "why": "常函数的输出恒等于 `c`，等于极限值。相等的两个数落在每个正 `eps` 内。分界线只需是一个固定有理数，取零就够。",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:75",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity"
+      ]
+    },
+    {
+      "id": "III.6.infinity-4",
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "恒等函数为什么在无穷远处没有有限极限？",
+      "options": [
+        "取 `eps = 1` 后，越过 `L + 1` 的点不可能靠近 `L`。",
+        "恒等函数在每一点都不连续，因此不可能有极限。",
+        "恒等函数在每点取值都为零。",
+        "分界线 `M` 不能取有理数。"
+      ],
+      "answer": 1,
+      "why": "若极限是 `L`，取 `eps = 1` 得一条分界线。再取同时越过这条线与 `L + 1` 的 `x`。接近性给出 `x < L + 1`，与 `L + 1 ≤ x` 冲突。",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:135",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity"
+      ]
+    },
+    {
+      "id": "III.6.infinity-algebra-1",
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "证明无穷远处极限的和律时，两条分界线怎样合成一条？",
+      "options": [
+        "取两条线中较小的那个。",
+        "把两条分界线相加。",
+        "取同时压住两条线的较大者。",
+        "把两条分界线相乘。"
+      ],
+      "answer": 3,
+      "why": "越过较大分界线的点同时越过两条原线。两个函数的 ε/2 界因此可以同时使用。取较小者会漏掉另一条线的要求。",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity.algebra"
+      ]
+    },
+    {
+      "id": "III.6.infinity-algebra-2",
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "`tendsToAtInfinity_add` 为什么先把 `eps` 折半？",
+      "options": [
+        "折半是为了让两条分界线都变成正数。",
+        "折半让函数变成常函数。",
+        "不折半就无法定义极限。",
+        "两个误差各控制在 `eps/2`，三角不等式才小于 `eps`。"
+      ],
+      "answer": 4,
+      "why": "和的误差被三角不等式分成 `|f x - L| + |g x - M|`。两块都小于 `eps/2` 时，总和小于 `eps`。这是和律的标准估计。",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity.algebra"
+      ]
+    },
+    {
+      "id": "III.6.infinity-algebra-3",
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "`tendsToAtInfinity_comp` 把函数极限的分界线 `M` 交给序列假设后得到什么？",
+      "options": [
+        "一个阈值 `N`，`N` 之后 `x n` 都越过 `M`。",
+        "一个极限值 `L` 的相反数。",
+        "一个正半径 `delta`。",
+        "一个非负界 `B`。"
+      ],
+      "answer": 1,
+      "why": "序列假设说每个分界线都有对应的阈值 `N`。把函数的分界线交给它，`N` 之后的每一项都落在 `M` 右边。于是像序列进入 `eps` 界。",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:110",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity.algebra"
+      ]
+    },
+    {
+      "id": "III.6.infinity-algebra-4",
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "prompt": "`TendsToInfinity x` 的定义要求序列满足什么？",
+      "options": [
+        "序列有上界，并且单调下降。",
+        "对每条分界线，最终每一项都越过它。",
+        "序列的极限等于零。",
+        "序列的每一项都是有理数且为正。"
+      ],
+      "answer": 2,
+      "why": "定义对每个有理分界线 `M` 给出一个阈值 `N`。`N` 之后所有项都满足 `M ≤ x n`。它不要求序列收敛到某个数，也不要求单调。",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:33",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.infinity.algebra",
+        "kp.iii6.infinity"
+      ]
+    },
+    {
+      "id": "III.6.monotone-ivp-1",
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "monotone"
+      ],
+      "prompt": "`continuousAt_of_monotone_ivp` 需要哪两条关于函数的假设？",
+      "options": [
+        "在闭区间上连续，并且有界。",
+        "在每点可导，并且导数为正。",
+        "是常函数，并且取正值。",
+        "在闭区间上单调不降，并且有介值性。"
+      ],
+      "answer": 4,
+      "why": "定理从单调与介值性反推连续性。它不把连续性当假设，否则结论就是循环。有界与可导都不在前提里，结论才是 `ContinuousAt`。",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.monotone.ivp"
+      ]
+    },
+    {
+      "id": "III.6.monotone-ivp-2",
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "monotone"
+      ],
+      "prompt": "证明中右分界点 `u` 的取值分哪两种情形？",
+      "options": [
+        "右端点的值已低于阈值，或由介值性给出阈值点。",
+        "右端点等于零，或等于一。",
+        "函数连续，或不连续。",
+        "区间为空，或非空。"
+      ],
+      "answer": 1,
+      "why": "若 `f b ≤ f c + h`，右端点本身就是分界点。否则介值性在 `c` 与 `b` 之间给出取到阈值 `f c + h` 的点。两支合起来保证右侧有界。",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:280",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.monotone.ivp"
+      ]
+    },
+    {
+      "id": "III.6.monotone-ivp-3",
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "monotone"
+      ],
+      "prompt": "主定理最后把 `delta` 取成什么？",
+      "options": [
+        "`u + c` 与 `c + l` 中较大的数。",
+        "`u - c` 与 `c - l` 中较小的正数。",
+        "固定取 `eps` 本身。",
+        "固定取 `ratOneRep`。"
+      ],
+      "answer": 2,
+      "why": "`u - c` 是到右侧分界点的距离，`c - l` 是到左侧分界点的距离。取两者较小者，`c` 的整个 `delta` 邻域都夹在 `[l,u]` 里。这样左右两侧的估计能同时使用。",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:393",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.monotone.ivp"
+      ]
+    },
+    {
+      "id": "III.6.monotone-ivp-4",
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "monotone"
+      ],
+      "prompt": "为什么「单调加介值性推出连续」不能在 ℚ 上省掉介值性假设？",
+      "options": [
+        "ℚ 上的单调函数都不连续。",
+        "介值性只在实数层有定义。",
+        "ℚ 上存在连续但无介值性的函数，单调也不补上切点。",
+        "单调函数一定没有介值性。"
+      ],
+      "answer": 3,
+      "why": "`x² - 2` 在 `[1,2]` 上连续却没有有理零点。所以连续性推不出介值性。单调性也不产生切点，证明里的 `u` 与 `l` 正是由介值性提供的。少了它，两侧分界点就可能不存在。",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:9",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.monotone.ivp",
+        "kp.iii6.ivt.boundary"
       ]
     }
   ]

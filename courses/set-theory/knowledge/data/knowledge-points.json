@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 23,
+  "version": 24,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -6964,6 +6964,229 @@
         "target": 4
       },
       "keyPoint": "一致连续的 δ 与点无关，于是把 Cauchy 或收敛序列的 ε 换成 δ，把序列送到同类。"
+    },
+    {
+      "id": "kp.iii6.localbounded",
+      "chapter": "III.6",
+      "title": "局部有界：整邻域与去心邻域",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部有界展开成「正半径 + 非负界 + 邻域内每个值有不超过界的绝对值见证」，并区分整邻域与去心版本。"
+    },
+    {
+      "id": "kp.iii6.localbounded.of",
+      "chapter": "III.6",
+      "title": "从连续或极限得到局部界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.localbounded",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取 ε = 1 得到 |f x - f a| < 1，再用三角不等式把 |f x| 压到 |f a| + 1 以下；极限版只多一条「x 不是 a」。"
+    },
+    {
+      "id": "kp.iii6.local.sign",
+      "chapter": "III.6",
+      "title": "局部保号",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取 ε = f a，用绝对值界的负侧 f a - f x < f a 得到 0 < f x，并说明 ε 不能取得比 f a 大。"
+    },
+    {
+      "id": "kp.iii6.local.sign.order",
+      "chapter": "III.6",
+      "title": "严格不等式的局部稳定性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.local.sign",
+        "kp.iii6.cont.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 g - f 看成连续函数并在 a 处取正值，用局部保号得到邻域里的 f x < g x。"
+    },
+    {
+      "id": "kp.iii6.max.sup",
+      "chapter": "III.6",
+      "title": "最大值与像的上确界",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把「M 是最大值」拆成「M 被某点取到」与「M 压住所有函数值」，并说明这与像的上确界被取到等价。"
+    },
+    {
+      "id": "kp.iii6.max.monotone",
+      "chapter": "III.6",
+      "title": "单调函数在闭区间取到最值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.max.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用单调性把右端点认成最大值，并用开区间上的中点构造说明端点闭不可省。"
+    },
+    {
+      "id": "kp.iii6.lastneg",
+      "chapter": "III.6",
+      "title": "严格负点集没有最后一点",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.local.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用局部保号在任意严格负点右边再找一点，说明闭区间内部的严格负点集没有最大元。"
+    },
+    {
+      "id": "kp.iii6.ivt",
+      "chapter": "III.6",
+      "title": "介值定理的条件版",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.lastneg",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把非正点集的最大元当作切点，用「严格负点没有最大元」排除负值，再由端点排除得到内部零点。"
+    },
+    {
+      "id": "kp.iii6.ivt.boundary",
+      "chapter": "III.6",
+      "title": "介值性在 ℚ 上的边界",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii6.ivt"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "指出 ℚ 上连续不足以保证介值，缺的是「非正点集有最大元」这一步，而不是连续性。"
+    },
+    {
+      "id": "kp.iii6.infinity",
+      "chapter": "III.6",
+      "title": "无穷远处的极限",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ε-N 的阈值 N 换成数轴上的分界线 M，先给 ε 再找 M，对越过 M 的 x 给界。"
+    },
+    {
+      "id": "kp.iii6.infinity.algebra",
+      "chapter": "III.6",
+      "title": "无穷远处极限的代数与序列判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.infinity",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用两条分界线取较大者实现和律，并把趋于无穷的自变量序列交给 ε-N 判据。"
+    },
+    {
+      "id": "kp.iii6.monotone.ivp",
+      "chapter": "III.6",
+      "title": "单调加介值性推出连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.ivt"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对每个 ε 在 c 左右各找一条分界线 u、l，取 δ = min(u-c, c-l)，把 c 的邻域夹在 [l,u] 里。"
     }
   ]
 }

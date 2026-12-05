@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 33,
+  "version": 34,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -5472,6 +5472,196 @@
       "questionTotal": 4,
       "sources": [
         "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "goal": "能从连续或极限得到局部界，并说清整邻域与去心版本的区别。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.localbounded",
+          "title": "局部有界：整邻域与去心邻域",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.localbounded.of",
+          "title": "从连续或极限得到局部界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部有界只要求在 `a` 附近存在一个盒子。连续给整邻域，函数极限给去心邻域。取 `eps = 1` 后用三角不等式把 `|f x|` 压到 `1 + |f a|` 以下。",
+      "cards": [
+        "iii6-local-bounded",
+        "iii6-local-bounded-of"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39",
+        "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "goal": "能用 `eps = f a` 证明局部保号，并把严格不等式在邻域里保持下来。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.local.sign",
+          "title": "局部保号",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.local.sign.order",
+          "title": "严格不等式的局部稳定性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部保号把 ε 固定成 `f a`。绝对值界的负侧给出 `0 < f x`。把同样的估计用在差 `g - f` 上，就得到 `f x < g x` 的稳定性。",
+      "cards": [
+        "iii6-local-sign",
+        "iii6-local-sign-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46",
+        "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "goal": "能说明最大值与像的上确界的关系，并证明单调函数在闭区间取到最值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.max.sup",
+          "title": "最大值与像的上确界",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.max.monotone",
+          "title": "单调函数在闭区间取到最值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "最大值要同时满足两件事：被某点取到，并压住所有函数值。像的上确界被取到时，这两件事恰好都成立。单调函数不需要完备性，右端点直接给出最大值。",
+      "cards": [
+        "iii6-max-sup",
+        "iii6-max-monotone"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59",
+        "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "goal": "能用局部保号证明严格负点集没有最大元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.lastneg",
+          "title": "严格负点集没有最后一点",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "严格负点集的最后一点不能在区间内部。局部保号在任意负点右边给出一整段负值。若右端点更近，就改用中点在邻域里取点。",
+      "cards": [
+        "iii6-last-negative"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "goal": "能在最大元存在的假设下证明内部零点，并说清 ℚ 上缺的到底是哪一步。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.ivt",
+          "title": "介值定理的条件版",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii6.ivt.boundary",
+          "title": "介值性在 ℚ 上的边界",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "非正点集的最大元是符号变化的切点。严格负点没有最大元，所以切点只能取零。ℚ 上缺的是切点存在，不是连续性。",
+      "cards": [
+        "iii6-ivt",
+        "iii6-ivt-boundary"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154",
+        "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "goal": "能把无穷远处的极限写成 ε 与分界线 M 的量词，并用恒等函数给出反例。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.infinity",
+          "title": "无穷远处的极限",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "无穷远处的极限先给 `eps`，再给分界线 `M`。越过 `M` 的点都要落在 `L` 的 `eps` 邻域里。恒等函数一直向右走，所以没有有限极限。",
+      "cards": [
+        "iii6-infinity"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37",
+        "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:135"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "goal": "能证明无穷远处极限的和、差与取负，并把自变量序列接回 ε-N 判据。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.infinity.algebra",
+          "title": "无穷远处极限的代数与序列判据",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "和律把 `eps` 折半，两条分界线取较大者。取负不换分界线，减法写成加法与取负。序列判据把函数的分界线交给 `TendsToInfinity` 的阈值。",
+      "cards": [
+        "iii6-infinity-algebra"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55",
+        "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:110"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "goal": "能在单调与介值性的假设下证明一点连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.monotone.ivp",
+          "title": "单调加介值性推出连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "证明在 `c` 的左右各找一条分界线 `u` 与 `l`。介值性负责在端点值越过阈值时提供分界点。取 `delta` 为到两条分界线的较小距离，邻域就被夹住。",
+      "cards": [
+        "iii6-monotone-ivp"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
       ]
     }
   ]
