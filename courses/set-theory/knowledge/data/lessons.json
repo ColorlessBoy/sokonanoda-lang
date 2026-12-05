@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 38,
+  "version": 41,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -6338,6 +6338,174 @@
         "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
         "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:67",
         "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "goal": "能写出 `HasIntegral` 的三条组成部分，并说明面积值为什么至多一个。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.hasintegral",
+          "title": "面积值的定义与三条投影",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii9.unique",
+          "title": "面积值至多一个",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.const",
+          "title": "常值曲线的面积值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "面积值 I 要夹在每个分割的上下和之间，同时曲线可积。可积性让上下和的缝任意窄，两个候选的差于是被压到零。常值曲线的读数是 `k·(b-a)`。",
+      "cards": [
+        "iii9-hasintegral",
+        "iii9-unique",
+        "iii9-const"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37",
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93",
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "goal": "能说明取负如何把上下界互换，并读出 `-f` 的面积值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.negstep",
+          "title": "取负交换上下界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.neg",
+          "title": "面积值取负",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`-f` 的下界取负就是 `f` 的上界。矩形和取负把负号提到和的外面。于是 `-f` 的面积值是 `-I`。",
+      "cards": [
+        "iii9-negstep",
+        "iii9-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41",
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:63",
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "goal": "能用零台阶判断面积值的符号，并替换相等的候选值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.sign",
+          "title": "面积值的符号",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.congr.value",
+          "title": "换一个相等的候选值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "曲线非负时，常值零台阶是下界。它的矩形和是零，所以零不超过面积值。候选值换成相等的数后，三条界照旧成立。",
+      "cards": [
+        "iii9-sign",
+        "iii9-congr-value"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:46",
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86",
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "goal": "能比较两条曲线的面积值，并给出常数界与逐点相等结论。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.mono",
+          "title": "面积值的比较",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.bounds",
+          "title": "面积值的常数界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.congr.fun",
+          "title": "逐点相等的函数有同一个面积值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "g 的窄分割同时夹住 g 和更低的 f。两条界相减，`I-J` 被 `U-L` 压住。逐点相等时两个方向各比一次。",
+      "cards": [
+        "iii9-mono",
+        "iii9-bounds",
+        "iii9-congr-fun"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50",
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81",
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "goal": "能推出整条曲线抬高 `k` 后面积值多出 `k·(b-a)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.shift",
+          "title": "面积值随整条曲线平移",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "抬高后的下界减去 k，仍然垫住原曲线。矩形和多出 k 乘区间长度。常值曲线给出可算读数。",
+      "cards": [
+        "iii9-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111",
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:72",
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:124"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "goal": "能把两个子区间的分割拼成整段分割，并相加两条和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.cat",
+          "title": "分割拼接与和相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "拼接的段数是左半段数加右半段数，接缝取 c。上下和与矩形和分别按加法相加。",
+      "cards": [
+        "iii9-cat"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67",
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:81",
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:109"
       ]
     }
   ]
