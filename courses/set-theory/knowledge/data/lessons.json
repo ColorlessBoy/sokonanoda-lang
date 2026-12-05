@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 41,
+  "version": 42,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -6506,6 +6506,160 @@
         "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67",
         "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:81",
         "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:109"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "goal": "能写出面积差界，并说明它怎样给出斜率极限与 `HasDerivAt`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.diffbound",
+          "title": "无除法的面积差界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.slope",
+          "title": "斜率函数的极限",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.ftc1",
+          "title": "微积分基本定理（第一部分）",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "先证面积差减去 `f c·(x−c)` 后能被 `eps·dx` 压住。再把差界除以非零的 `x−c`，得到斜率函数的极限。最后把斜率函数与极限装成 `HasDerivAt`。",
+      "cards": [
+        "iii9-diffbound",
+        "iii9-slope",
+        "iii9-ftc1"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36",
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:57",
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "goal": "能插入切点把分割分成两半，并用零台阶证明非负曲线的面积值不下降。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.cuthead",
+          "title": "插入切点：前缀与后缀",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.cutsum",
+          "title": "矩形和沿切开相加",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.nonneg.mono",
+          "title": "非负曲线沿右端点不下降",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.integrable.cat",
+          "title": "可积性沿切点相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "在 `c` 处插入切点，接缝段的宽分成两条后合回原来的宽。非负曲线的右半下和不小于零。两个半区可积时，把缝隙折半再相加得到整段可积。",
+      "cards": [
+        "iii9-cuthead",
+        "iii9-cutsum",
+        "iii9-nonneg-mono",
+        "iii9-integrable-cat"
+      ],
+      "questionTotal": 16,
+      "sources": [
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "goal": "能把可导、唯一与不降三条结论合成面积函数的画像。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.profile",
+          "title": "面积函数的画像",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "面积函数在区间内部可导，导数是曲线的高度。面积值至多一个。曲线非负时，面积函数沿右端点不下降。",
+      "cards": [
+        "iii9-profile"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:43",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:57",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:70",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "goal": "能定位切点所在段，替换端点并证明完整区间可加性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.locate",
+          "title": "切点定位",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.replace",
+          "title": "端点替换",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.cat.full",
+          "title": "完整区间可加性",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "任意分割不一定在 `c` 处有切点，所以先定位 `c` 落在哪一段。切点只差代表元时，把最后一个切点换成 `c`。两块面积值相加就得到整段的面积值。",
+      "cards": [
+        "iii9-locate",
+        "iii9-replace",
+        "iii9-cat-full"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43",
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57",
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "goal": "能用常数台阶与端点替换证明面积函数连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.continuity",
+          "title": "面积函数的连续性",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "一致连续给一个半径，使 `f` 在 `[c,x]` 上的值都靠近 `f c`。把面积差夹在两条常数台阶之间，差界只有 `(B+eta)·|x−c|` 量级。取足够小的 `delta`，就得到 `ContinuousAt F c`。",
+      "cards": [
+        "iii9-continuity"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:54",
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:87",
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
       ]
     }
   ]

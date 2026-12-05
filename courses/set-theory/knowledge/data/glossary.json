@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 31,
+  "version": 32,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2250,6 +2250,102 @@
       "oneLiner": "两个子区间的分割沿接缝拼成整段分割。",
       "code": "-- def catPartition (n1 : Nat) (p1 p2 : Partition) : Partition",
       "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67"
+    },
+    {
+      "id": "iii9-diffbound",
+      "term": "面积差界",
+      "kind": "技巧",
+      "oneLiner": "面积差减去 `f c·(x−c)` 后能被 `eps·dx` 压住。",
+      "code": "theorem integral_difference_bound (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36"
+    },
+    {
+      "id": "iii9-slope",
+      "term": "斜率函数极限",
+      "kind": "技巧",
+      "oneLiner": "`integralSlope F c` 在 `c` 处趋向 `f c`。",
+      "code": "theorem integral_tendsTo (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:57"
+    },
+    {
+      "id": "iii9-ftc1",
+      "term": "微积分基本定理第一部分",
+      "kind": "综合",
+      "oneLiner": "面积函数的导数是曲线的高度。",
+      "code": "theorem integral_hasDerivAt (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70"
+    },
+    {
+      "id": "iii9-cuthead",
+      "term": "插入切点",
+      "kind": "技巧",
+      "oneLiner": "在 `c` 处把合格分割分成前缀与后缀。",
+      "code": "def cutHead (k : Nat) (c : ratRep) (p : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46"
+    },
+    {
+      "id": "iii9-cutsum",
+      "term": "矩形和切开",
+      "kind": "技巧",
+      "oneLiner": "整段矩形和等于两半矩形和相加。",
+      "code": "theorem cutStepSum (a b c : ratRep) (p : Partition) (k m : Nat)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76"
+    },
+    {
+      "id": "iii9-nonneg-mono",
+      "term": "非负单调",
+      "kind": "概念",
+      "oneLiner": "非负曲线的面积值沿右端点不下降。",
+      "code": "theorem hasIntegral_le_of_nonneg_right (a b c : ratRep)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109"
+    },
+    {
+      "id": "iii9-integrable-cat",
+      "term": "可积性相加",
+      "kind": "技巧",
+      "oneLiner": "两个半区可积则整段可积。",
+      "code": "theorem integrable_cat (a b c : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123"
+    },
+    {
+      "id": "iii9-profile",
+      "term": "面积函数画像",
+      "kind": "综合",
+      "oneLiner": "面积函数可导、值唯一，非负时不降。",
+      "code": "theorem u175_profile (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85"
+    },
+    {
+      "id": "iii9-locate",
+      "term": "切点定位",
+      "kind": "技巧",
+      "oneLiner": "任意分割中总能找到一段包含内点 `c`。",
+      "code": "theorem exists_segment (a b c : ratRep) (p : Partition)",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43"
+    },
+    {
+      "id": "iii9-replace",
+      "term": "端点替换",
+      "kind": "技巧",
+      "oneLiner": "把最后一个切点换成与端点等价的点。",
+      "code": "def replaceLast (c : ratRep) (p : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57"
+    },
+    {
+      "id": "iii9-cat-full",
+      "term": "完整区间可加性",
+      "kind": "综合",
+      "oneLiner": "两个子区间的面积值相加等于整段面积值。",
+      "code": "theorem hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137"
+    },
+    {
+      "id": "iii9-continuity",
+      "term": "面积函数连续",
+      "kind": "综合",
+      "oneLiner": "一致连续曲线的面积函数在区间内部连续。",
+      "code": "theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 56,
+  "version": 57,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -40761,6 +40761,1299 @@
       "prereq": [],
       "kps": [
         "kp.iii9.cat"
+      ]
+    },
+    {
+      "id": "III.9.diffbound-1",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 1,
+      "tags": [
+        "ftc",
+        "difference-bound"
+      ],
+      "prompt": "`integral_difference_bound` 把面积差减去 `f c·(x−c)` 后压到什么量级？",
+      "options": [
+        "压到 `eps·dx` 以下，其中 `dx` 是 `|x−c|` 的见证。",
+        "压到 `eps` 以下，不需要任何见证。",
+        "压到 `f c·eps` 以下，其中 `eps` 是曲线的高度。",
+        "压到 `delta·dx` 以下，其中 `delta` 是一致连续半径。"
+      ],
+      "answer": 1,
+      "why": "差界的目标是 `dN ≤ eps·dx`，其中 `dx` 是 `|x−c|` 的见证。`eps` 是事先给定的正数，不是曲线高度。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.diffbound"
+      ]
+    },
+    {
+      "id": "III.9.diffbound-2",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "difference-bound",
+        "uniform-continuity"
+      ],
+      "prompt": "在差界的证明里，一致连续给出的半径用来保证什么？",
+      "options": [
+        "保证 `F x` 与 `F c` 相等。",
+        "保证 `x` 与 `c` 落在同一个分割里。",
+        "保证 `f` 在邻近点上的值都靠近 `f c`。",
+        "保证 `eps·dx` 总是正数。"
+      ],
+      "answer": 3,
+      "why": "一致连续把邻近点的函数值差距压到 `eps` 的小份额。面积差正是用这个局部常数台阶来夹住。它不保证 `F x` 与 `F c` 相等。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:33",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.diffbound"
+      ]
+    },
+    {
+      "id": "III.9.diffbound-3",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "difference-bound"
+      ],
+      "prompt": "差界为什么不直接写 `|x−c|`，而要调用方先给一个 `dx` 见证？",
+      "options": [
+        "因为 `x−c` 可能为零，零没有绝对值。",
+        "课程没有绝对值函数，只能把 `|x−c|~dx` 作为关系传入。",
+        "因为 `dx` 必须等于 `eps`。",
+        "因为这样可以把 `eps` 消掉。"
+      ],
+      "answer": 2,
+      "why": "课程用 `ratAbsRel` 关系表示绝对值，没有 `ratAbs` 函数。调用方先给见证，结论里就能写 `eps·dx`。`x−c` 为零的情形由 `¬ ratRel x c` 排除。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:33",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.diffbound"
+      ]
+    },
+    {
+      "id": "III.9.diffbound-4",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 3,
+      "tags": [
+        "ftc",
+        "difference-bound",
+        "quantifier"
+      ],
+      "prompt": "差界里 `delta`、`x`、`dx` 的出现顺序说明了什么？",
+      "options": [
+        "先选 `x`，再选 `delta`，最后选 `dx`。",
+        "`delta` 与 `dx` 必须相等。",
+        "`x` 可以取 `c` 本身。",
+        "先选 `delta`，再选靠近的 `x`，最后对每个 `dx` 见证。"
+      ],
+      "answer": 4,
+      "why": "定理先给 `∃ delta`，再对 `∀ x` 说靠近与不相等，最后对 `∀ dx` 给见证。量词顺序决定 `delta` 不能随 `x` 改变。`x` 取 `c` 会被 `¬ ratRel x c` 排除。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:34",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.diffbound",
+        "kp.iii9.slope"
+      ]
+    },
+    {
+      "id": "III.9.slope-1",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 1,
+      "tags": [
+        "ftc",
+        "slope"
+      ],
+      "prompt": "`integralSlope F c x` 在 `x` 不为 `c` 时等于什么？",
+      "options": [
+        "`F x−F c` 乘以 `x−c`。",
+        "`F x−F c` 除以 `x−c` 的总商。",
+        "`f x−f c` 除以 `x−c` 的总商。",
+        "`F x` 与 `F c` 的和。"
+      ],
+      "answer": 2,
+      "why": "`integralSlope` 用总商 `ratQuotTotal (F x−F c) (x−c)` 定义。总商在分母非零时就是普通的商。它用的是 `F` 的差，不是 `f` 的差。",
+      "source": "courses/analysis/lib/IntegralSlope.sokonanoda:32",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.slope"
+      ]
+    },
+    {
+      "id": "III.9.slope-2",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "slope",
+        "difference-bound"
+      ],
+      "prompt": "要从差界得到 `TendsToAt (integralSlope F c) c (f c)`，关键一步是什么？",
+      "options": [
+        "把差界两边都乘以 `x−c`。",
+        "把 `F` 换成常值函数。",
+        "先证明 `f` 连续，再取极限。",
+        "把差界除以非零的 `x−c`。"
+      ],
+      "answer": 4,
+      "why": "差界里的偏差正是 `(F x−F c)−f c·(x−c)`。除以非零的 `x−c` 后，它就变成 `integralSlope F c x−f c`。于是面积差界直接给出斜率函数的极限。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:54",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.slope",
+        "kp.iii9.diffbound"
+      ]
+    },
+    {
+      "id": "III.9.slope-3",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "slope"
+      ],
+      "prompt": "`integral_tendsTo` 的结论写成哪个命题？",
+      "options": [
+        "面积函数的导数等于曲线高度。",
+        "面积函数在 `c` 处连续。",
+        "斜率函数的极限等于 `f c`。",
+        "`f c` 本身是一个斜率函数。"
+      ],
+      "answer": 3,
+      "why": "这一条只断言斜率函数的极限是 `f c`。`HasDerivAt` 还要把斜率函数与极限装在一起。`ContinuousAt` 是下一单元的内容。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.slope",
+        "kp.iii9.ftc1"
+      ]
+    },
+    {
+      "id": "III.9.slope-4",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 3,
+      "tags": [
+        "ftc",
+        "slope",
+        "total-quotient"
+      ],
+      "prompt": "`integralSlope` 为什么用总商 `ratQuotTotal` 而不是普通商？",
+      "options": [
+        "因为普通商只能处理整数。",
+        "因为总商把结果变成自然数。",
+        "因为总商在分母为零时也有定义，不必先证分母非零。",
+        "因为总商的极限一定为零。"
+      ],
+      "answer": 3,
+      "why": "`ratQuotTotal` 对零分母也有值，所以斜率函数是全域定义的。在 `x` 不等于 `c` 时，乘法方程保证它就是差商。普通商要求先证分母非零，适合在局部使用。",
+      "source": "courses/analysis/lib/IntegralSlope.sokonanoda:32",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.slope"
+      ]
+    },
+    {
+      "id": "III.9.ftc1-1",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 1,
+      "tags": [
+        "ftc",
+        "area-function"
+      ],
+      "prompt": "微积分基本定理第一部分断言面积函数 `F` 在区间内部满足什么？",
+      "options": [
+        "`F` 在每一点连续，但未必可导。",
+        "`F` 是常值函数。",
+        "`F` 在每一点可导，且导数是曲线在该点的高度。",
+        "`F` 在每一点都等于零。"
+      ],
+      "answer": 3,
+      "why": "定理把面积函数与曲线高度连起来，结论是 `HasDerivAt F c (f c)`。它不断言 `F` 常值，也不只给连续性。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.ftc1"
+      ]
+    },
+    {
+      "id": "III.9.ftc1-2",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "area-function",
+        "derivative"
+      ],
+      "prompt": "要把 `HasDerivAt F c (f c)` 组装出来，需要哪三件？",
+      "options": [
+        "一个全斜率函数、点式方程与它在 `c` 处的极限。",
+        "三个不同的分割与它们的下和。",
+        "可积性、上界与下界。",
+        "常值曲线、零台阶与平移。"
+      ],
+      "answer": 1,
+      "why": "`HasDerivAt` 展开为存在一个斜率函数，它满足点式乘积方程，并且极限是 `f c`。三件分别由斜率函数、斜率定义与斜率极限提供。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:67",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.ftc1",
+        "kp.iii9.slope"
+      ]
+    },
+    {
+      "id": "III.9.ftc1-3",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 2,
+      "tags": [
+        "ftc",
+        "area-function"
+      ],
+      "prompt": "在单元173 里，哪一条库引理把斜率函数与极限一起装成了 `HasDerivAt`？",
+      "options": [
+        "差界引理只给出无除法的偏差估计。",
+        "斜率极限引理只给出斜率函数的极限。",
+        "唯一性引理只比较两个候选值。",
+        "FTC 引理把斜率函数与极限一起装好。"
+      ],
+      "answer": 4,
+      "why": "`integral_hasDerivAt` 已经把斜率函数与极限装好。`integral_tendsTo` 只给极限，`integral_difference_bound` 只给差界。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.ftc1"
+      ]
+    },
+    {
+      "id": "III.9.ftc1-4",
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "level": 3,
+      "tags": [
+        "ftc",
+        "area-function",
+        "constant"
+      ],
+      "prompt": "常值曲线 `k` 的面积函数 `F x = k·(x−a)` 的导数是什么？",
+      "options": [
+        "`k·(x−a)`。",
+        "`k`。",
+        "`0`。",
+        "`f c`。"
+      ],
+      "answer": 2,
+      "why": "常值曲线一致连续，且每个 `[a,x]` 上的面积值是 `k·(x−a)`。FTC 第一部分把这族面积函数的导数读成常值 `k`。`k·(x−a)` 是函数值，不是导数。",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:83",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.ftc1"
+      ]
+    },
+    {
+      "id": "III.9.cuthead-1",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 1,
+      "tags": [
+        "partition",
+        "cut"
+      ],
+      "prompt": "`cutHead k c p` 的第 `i` 个切点在 `i ≤ k` 时等于什么？",
+      "options": [
+        "`c`。",
+        "`partPoint p (i+1)`。",
+        "`a`。",
+        "`partPoint p i`。"
+      ],
+      "answer": 4,
+      "why": "前半保留原分割从第 0 到第 k 个切点，再接上 `c`。所以下标不超过 k 的切点与原分割相同。第 k+1 个切点才是 `c`。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.cuthead-2",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "partition",
+        "cut"
+      ],
+      "prompt": "在 `p k < c` 的条件下，`cutHead k c p` 为什么仍是合格分割？",
+      "options": [
+        "因为 `c` 一定等于 `b`。",
+        "左端是 `a`，右端是 `c`，相邻切点仍在原分割里严格上升。",
+        "因为前缀的段数等于原分割的段数。",
+        "因为所有切点都被换成了 `c`。"
+      ],
+      "answer": 2,
+      "why": "前缀的相邻切点来自原分割，严格上升保持。接缝那一步用 `p k < c` 补上。右端切成 `c`，所以得到 `[a,c]` 的合格分割。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:54",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.cuthead-3",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "partition",
+        "cut"
+      ],
+      "prompt": "`cutTail k m c p` 要成为 `[c,b]` 的合格分割，接缝处需要哪个条件？",
+      "options": [
+        "`p k < c`。",
+        "`c = b`。",
+        "`c < p (k+1)`。",
+        "`m = 0`。"
+      ],
+      "answer": 3,
+      "why": "后半从 `c` 出发，接到原分割第 `k+1` 个切点。相邻切点严格上升要求 `c < p (k+1)`。`p k < c` 是前半接缝的条件。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.cuthead-4",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 3,
+      "tags": [
+        "partition",
+        "cut",
+        "boundary"
+      ],
+      "prompt": "为什么前半用 `p k < c`，后半用 `c < p (k+1)`，两个严格条件不能互换？",
+      "options": [
+        "因为两条接缝分别位于 `c` 的左右，比较方向由端点顺序决定。",
+        "因为 `cutHead` 与 `cutTail` 的段数不同。",
+        "因为 `p k` 总是小于 `p (k+1)`，所以两个条件等价。",
+        "因为后半不需要严格上升。"
+      ],
+      "answer": 1,
+      "why": "前半的右端点是 `c`，所以接缝要 `p k < c`。后半的左端点是 `c`，接缝要 `c < p (k+1)`。两个条件的方向由 `c` 落在哪一侧决定，不能互换。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:60",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.cutsum-1",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 1,
+      "tags": [
+        "partition",
+        "rect-sum",
+        "cut"
+      ],
+      "prompt": "`cutStepSum` 断言整段矩形和与两半矩形和是什么关系？",
+      "options": [
+        "整段矩形和等于两半矩形和相减。",
+        "整段矩形和等于两半矩形和相加。",
+        "整段矩形和是两半矩形和的乘积。",
+        "两半矩形和都比整段大。"
+      ],
+      "answer": 2,
+      "why": "切开不改变台阶高度，只把接缝那一项的宽分成两段。两条宽相加回到原来的宽，所以整段和等于两半和相加。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cutsum"
+      ]
+    },
+    {
+      "id": "III.9.cutsum-2",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "partition",
+        "rect-sum",
+        "cut"
+      ],
+      "prompt": "接缝段的矩形和为什么能合回原来那一段？",
+      "options": [
+        "因为两半的台阶高度都变成零。",
+        "因为接缝段的宽总是零。",
+        "因为矩形和与台阶高度无关。",
+        "两条宽相加正好等于原来那一段的宽。"
+      ],
+      "answer": 4,
+      "why": "接缝段的两条宽都乘同一个台阶高度。分配律把两条乘积合成一条乘积，两条宽的和正好是原来的宽。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cutsum"
+      ]
+    },
+    {
+      "id": "III.9.cutsum-3",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "partition",
+        "rect-sum",
+        "prefix"
+      ],
+      "prompt": "`prefixPart j p` 上的矩形和等于什么？",
+      "options": [
+        "原矩形和前 `j` 项的和。",
+        "原矩形和后 `j` 项的和。",
+        "原矩形和的一半。",
+        "前缀矩形和总是等于零。"
+      ],
+      "answer": 1,
+      "why": "前缀分割保留原分割的前 `j` 个切点，段也逐段相同。`prefixPart_stepSum` 因此把前缀和写成前 `j` 项的和。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cutsum"
+      ]
+    },
+    {
+      "id": "III.9.cutsum-4",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 3,
+      "tags": [
+        "partition",
+        "rect-sum",
+        "cut"
+      ],
+      "prompt": "`cutStepSum` 对任意台阶函数成立，这一点为什么有用？",
+      "options": [
+        "因为台阶函数一定是常值函数。",
+        "因为任意函数都能写成台阶函数。",
+        "因为下界、上界与矩形和都要用到同一条切开引理。",
+        "因为只有常值曲线的面积值需要切开。"
+      ],
+      "answer": 3,
+      "why": "证明面积值要用到任意下界与上界台阶，而不只是某一个固定台阶。把切开做成对任意台阶成立，三种和就能共用同一条引理。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cutsum",
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.nonneg-mono-1",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 1,
+      "tags": [
+        "monotone",
+        "area-value",
+        "sign"
+      ],
+      "prompt": "曲线 `f` 处处非负时，`[a,c]` 的面积值 `I1` 与 `[a,b]` 的面积值 `I` 满足什么？",
+      "options": [
+        "`I ≤ I1`。",
+        "`I1 = -I`。",
+        "两个值没有可比性。",
+        "`I1 ≤ I`。"
+      ],
+      "answer": 4,
+      "why": "右半区间上的函数值非负，右半的下和不会为负。把这个零下和与左半拼起来，整段面积值就压住左半面积值。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.nonneg.mono"
+      ]
+    },
+    {
+      "id": "III.9.nonneg-mono-2",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "area-value",
+        "zero-step"
+      ],
+      "prompt": "证明非负曲线面积值不下降时，零台阶起什么作用？",
+      "options": [
+        "它在右半给出一个不小于零的下和，把左半的下和顶住。",
+        "它把整段的上和变成零。",
+        "它证明曲线连续。",
+        "它把面积值直接算成零。"
+      ],
+      "answer": 1,
+      "why": "右半曲线非负，所以高度为零的台阶是合法下界。它的矩形和为零。把左右两半拼成整段分割后，整段面积值不小于左半下和。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:98",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.nonneg.mono"
+      ]
+    },
+    {
+      "id": "III.9.nonneg-mono-3",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "monotone",
+        "area-value"
+      ],
+      "prompt": "`lower_sum_le_of_nonneg_right` 给的是哪一条界？",
+      "options": [
+        "每个 `[a,c]` 的上和都不超过整段面积值。",
+        "整段面积值不超过每个 `[a,c]` 的下和。",
+        "每个 `[a,c]` 的下和都不超过整段面积值。",
+        "两个面积值相等。"
+      ],
+      "answer": 3,
+      "why": "这条引理只处理下和：任取左半的下和，把它与右半的零下和拼接，就得到整段的下和。面积值的下界条件于是压住这个左半下和。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:98",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.nonneg.mono"
+      ]
+    },
+    {
+      "id": "III.9.nonneg-mono-4",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 3,
+      "tags": [
+        "monotone",
+        "area-value",
+        "integrability"
+      ],
+      "prompt": "已经知道每个左半下和不超过整段面积值，为什么还需要可积性才能推出 `I1 ≤ I`？",
+      "options": [
+        "因为可积性保证 `I1` 等于零。",
+        "因为 `I1` 是候选值，要用窄分割把它夹到 `I` 附近。",
+        "因为下和一定等于上和。",
+        "因为可积性让左半区间变成空集。"
+      ],
+      "answer": 2,
+      "why": "下和界只说明下和不超过 `I`，还没有把 `I1` 本身放进去。取左半的窄分割，使 `I1` 不超过它的上和，再用缝隙任意小把差压掉。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:106",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.nonneg.mono",
+        "kp.iii9.integrable.cat"
+      ]
+    },
+    {
+      "id": "III.9.integrable-cat-1",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 1,
+      "tags": [
+        "integrability",
+        "cut"
+      ],
+      "prompt": "两个半区都可积时，`integrable_cat` 断言整段满足什么？",
+      "options": [
+        "整段函数仍然可积。",
+        "整段函数仍然连续。",
+        "整段函数是常值函数。",
+        "整段函数没有上界。"
+      ],
+      "answer": 1,
+      "why": "两个半区的缝隙都能做得任意小。把两半的分割拼起来，整段的缝隙就是两个缝隙之和，仍然可以任意小。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.integrable.cat"
+      ]
+    },
+    {
+      "id": "III.9.integrable-cat-2",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "integrability",
+        "cut"
+      ],
+      "prompt": "证明整段可积时，两个半区的缝隙怎样合成整段的缝隙？",
+      "options": [
+        "把两半的缝隙相乘。",
+        "取两半缝隙的较大者。",
+        "把两半的缝隙相加。",
+        "两半缝隙必须都为零。"
+      ],
+      "answer": 3,
+      "why": "拼接后的整段上和与下和分别在两半上逐项相加。整段缝隙就是左缝加右缝，所以两个半区的缝隙折半后相加仍小于 `eps`。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:120",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.integrable.cat"
+      ]
+    },
+    {
+      "id": "III.9.integrable-cat-3",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 2,
+      "tags": [
+        "integrability",
+        "cut",
+        "partition"
+      ],
+      "prompt": "把两个半区的分割拼成整段分割，用的是哪条引理？",
+      "options": [
+        "面积值唯一性引理。",
+        "分割拼接引理 `catPartition`。",
+        "常值曲线读数引理。",
+        "端点替换所用的引理。"
+      ],
+      "answer": 2,
+      "why": "`catPartition` 把 `[a,c]` 与 `[c,b]` 的分割沿接缝拼成 `[a,b]` 的分割。整段的下和与上和就是两半之和，于是缝隙也能相加。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:120",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.integrable.cat",
+        "kp.iii9.cat"
+      ]
+    },
+    {
+      "id": "III.9.integrable-cat-4",
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "level": 3,
+      "tags": [
+        "integrability",
+        "cut",
+        "quantifier"
+      ],
+      "prompt": "为什么两个半区的缝隙要先折半，而不是直接取 `eps`？",
+      "options": [
+        "因为折半后缝隙会自动变成零。",
+        "因为 `eps` 必须是偶数才能折半。",
+        "因为左半的缝隙不能小于右半的缝隙。",
+        "因为整段缝隙是两半之和，各取 `eps/2` 才够。"
+      ],
+      "answer": 4,
+      "why": "整段缝隙等于两半缝隙相加。若两半都只压到 `eps` 以下，相加可能超过 `eps`。各取 `eps/2` 才能把总和压到 `eps` 以下。",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:120",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.integrable.cat"
+      ]
+    },
+    {
+      "id": "III.9.profile-1",
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "level": 1,
+      "tags": [
+        "capstone",
+        "area-function"
+      ],
+      "prompt": "卷 III capstone 的画像把面积函数的哪三条结论合在一起？",
+      "options": [
+        "连续、有界、周期。",
+        "可导、值唯一、非负时不降。",
+        "常值、为零、无定义。",
+        "单调、可积、无界。"
+      ],
+      "answer": 2,
+      "why": "画像写的是 `HasDerivAt F c (f c)`、`ratRel (F c) I2` 与 `F c ≤ F x` 三块。它把 FTC 第一部分、唯一性与非负曲线的单调性串起来。",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.profile",
+        "kp.iii9.ftc1",
+        "kp.iii9.unique"
+      ]
+    },
+    {
+      "id": "III.9.profile-2",
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "level": 2,
+      "tags": [
+        "capstone",
+        "area-function",
+        "uniqueness"
+      ],
+      "prompt": "画像里比较 `F c` 与另一个候选值 `I2` 时，用哪条结论？",
+      "options": [
+        "常值曲线的读数。",
+        "可积性沿切点相加。",
+        "端点的代表元替换。",
+        "面积值唯一性，两个候选代表元相等。"
+      ],
+      "answer": 4,
+      "why": "`F c` 与 `I2` 都是同一个函数在同一区间上的面积值。唯一性给出 `ratRel (F c) I2`，于是画像中的值不依赖候选的选法。",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.profile"
+      ]
+    },
+    {
+      "id": "III.9.profile-3",
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "level": 2,
+      "tags": [
+        "capstone",
+        "area-function",
+        "monotone"
+      ],
+      "prompt": "画像中的不降结论需要曲线满足哪个前提？",
+      "options": [
+        "曲线在整段上处处非负。",
+        "曲线在整段上处处为负。",
+        "曲线是常值函数。",
+        "曲线在 `c` 处取最大值。"
+      ],
+      "answer": 1,
+      "why": "非负性让右半的零台阶成为合法下界。没有这条前提，右半的贡献可能为负，面积函数就不一定不降。",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:70",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.profile"
+      ]
+    },
+    {
+      "id": "III.9.profile-4",
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "level": 3,
+      "tags": [
+        "capstone",
+        "boundary",
+        "newton-leibniz"
+      ],
+      "prompt": "为什么这张画像只讲面积函数的导数，而不讲任意原函数的 Newton–Leibniz 公式？",
+      "options": [
+        "因为面积函数没有导数。",
+        "因为常值曲线不满足公式。",
+        "因为在有理代表元层，通用原函数版的公式不成立。",
+        "因为公式需要实数完备性之外的公理。"
+      ],
+      "answer": 3,
+      "why": "课程停在有理代表元层，可以构造每个有理点导数为零、但端点差不为零的函数。通用原函数版因此不成立。面积函数由积分定义，FTC 第一部分在这一层仍可证。",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:19",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.profile"
+      ]
+    },
+    {
+      "id": "III.9.locate-1",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 1,
+      "tags": [
+        "partition",
+        "locate",
+        "cut"
+      ],
+      "prompt": "对 `[a,b]` 的合格分割 `p` 与内点 `c`，定位引理给出什么？",
+      "options": [
+        "存在一段 `k`，使 `c` 等于 `p k`。",
+        "所有切点都大于 `c`。",
+        "存在一段 `k`，使 `p k ≤ c ≤ p(k+1)`。",
+        "`c` 一定落在最后一个切点上。"
+      ],
+      "answer": 3,
+      "why": "引理只保证 `c` 落在某一段的闭区间里，不保证 `c` 正好是切点。`c` 可以在段内，也可以与端点重合。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.locate"
+      ]
+    },
+    {
+      "id": "III.9.locate-2",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "partition",
+        "locate",
+        "induction"
+      ],
+      "prompt": "定位引理的归纳证明先看哪一段？",
+      "options": [
+        "第一段 `[a,p 1]`，若 `c ≤ p 1` 就取 `k=0`。",
+        "最后一段，若 `c` 大于右端点就取最后一段。",
+        "中间任意一段，先猜一个下标。",
+        "只看 `c` 是否等于 `a`。"
+      ],
+      "answer": 1,
+      "why": "归纳从第一段开始比较 `c` 与 `p 1`。若 `c` 不超过 `p 1`，下标 `0` 就满足两条弱序。否则把问题交给去掉第一段的后缀分割。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.locate"
+      ]
+    },
+    {
+      "id": "III.9.locate-3",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "partition",
+        "locate",
+        "boundary"
+      ],
+      "prompt": "定位引理为什么只用弱序 `p k ≤ c ≤ p(k+1)`？",
+      "options": [
+        "因为弱序比严格序更强。",
+        "因为所有分割的切点都相等。",
+        "因为严格序在自然数上不成立。",
+        "因为 `c` 可能与切点重合，这时严格序不成立。"
+      ],
+      "answer": 4,
+      "why": "内点 `c` 可以正好落在某个切点上，这时它等于左右两段的端点。后续证明还要分严格在段内与只差代表元两种情形，所以定位只给弱序。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.locate"
+      ]
+    },
+    {
+      "id": "III.9.locate-4",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 3,
+      "tags": [
+        "partition",
+        "locate",
+        "cut"
+      ],
+      "prompt": "定位到 `k` 后，如果 `c` 严格落在段内，后续用哪一对分割把整段切开？",
+      "options": [
+        "`replaceLast` 与 `prefixPart`。",
+        "`cutHead` 与 `cutTail`。",
+        "两个两切点分割。",
+        "只用一个上界台阶。"
+      ],
+      "answer": 2,
+      "why": "`c` 严格在段内时，前半用 `cutHead` 在 `c` 处截断，后半用 `cutTail` 从 `c` 接上。若 `c` 只与切点差代表元，才改用端点替换与弱接缝。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:134",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.locate",
+        "kp.iii9.cutsum"
+      ]
+    },
+    {
+      "id": "III.9.replace-1",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 1,
+      "tags": [
+        "partition",
+        "endpoint",
+        "replace"
+      ],
+      "prompt": "`replaceLast c p` 改的是分割 `p` 的哪一个切点？",
+      "options": [
+        "只改第一个切点。",
+        "把全部切点都改掉。",
+        "一个切点也不改。",
+        "只改最后一个切点。"
+      ],
+      "answer": 4,
+      "why": "`replaceLast` 保留前面所有切点，只把下标 `partCount p` 处的切点换成 `c`。段数保持不变。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.replace"
+      ]
+    },
+    {
+      "id": "III.9.replace-2",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "partition",
+        "endpoint",
+        "replace"
+      ],
+      "prompt": "若 `c' ~ c` 且 `p` 是 `[a,c']` 的合格分割，`replaceLast c p` 是哪个区间的合格分割？",
+      "options": [
+        "`[a,c']`。",
+        "`[a,c]`。",
+        "`[c,c']`。",
+        "`[c,b]`。"
+      ],
+      "answer": 2,
+      "why": "替换后的右端点是 `c`。代表元等价把相邻切点的严格序也带过去，所以它仍是合格分割。原分割的右端点 `c'` 被换掉。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.replace"
+      ]
+    },
+    {
+      "id": "III.9.replace-3",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "partition",
+        "endpoint",
+        "rect-sum"
+      ],
+      "prompt": "把最后一个切点从 `c'` 换成 `c` 后，上下界与矩形和为什么仍可用？",
+      "options": [
+        "因为 `c` 一定小于 `a`。",
+        "因为替换会改变段数。",
+        "因为代表元等价使各段宽只差代表元，整条和仍同余。",
+        "因为上下界与端点无关。"
+      ],
+      "answer": 3,
+      "why": "内部各段原样不动。接缝段的宽从 `c'−p n` 换成 `c−p n`，两者只差代表元。逐项同余后用有限和的同余收成整条和。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:86",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.replace",
+        "kp.iii9.cuthead"
+      ]
+    },
+    {
+      "id": "III.9.replace-4",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 3,
+      "tags": [
+        "partition",
+        "endpoint",
+        "cut"
+      ],
+      "prompt": "端点替换与弱接缝分别在什么情形使用？",
+      "options": [
+        "端点只差代表元时用端点替换，切点已在段内时用弱接缝。",
+        "端点替换用于上界，弱接缝用于下界。",
+        "两者都必须同时使用。",
+        "端点替换只在 `c=b` 时使用。"
+      ],
+      "answer": 1,
+      "why": "若 `c` 与切点只差代表元，就把切点换成 `c` 再截断。若 `c` 严格在段内，原分割没有这个切点，就用弱接缝直接截尾巴。两条路都在为完整可加性补接缝。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:134",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.replace"
+      ]
+    },
+    {
+      "id": "III.9.cat-full-1",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 1,
+      "tags": [
+        "additivity",
+        "area-value"
+      ],
+      "prompt": "`hasIntegral_cat` 把两个子区间的面积值 `I1` 与 `I2` 拼成什么？",
+      "options": [
+        "整段面积值 `I1·I2`。",
+        "整段面积值 `I1+I2`。",
+        "整段面积值 `I1−I2`。",
+        "整段面积值 `I2−I1`。"
+      ],
+      "answer": 2,
+      "why": "两个子区间的面积值相加，就是整段曲线的面积值。证明分别对下界、上界与可积性三块拼接。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat.full"
+      ]
+    },
+    {
+      "id": "III.9.cat-full-2",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "additivity",
+        "partition",
+        "locate"
+      ],
+      "prompt": "完整可加性的证明为什么先对任意分割定位 `c`？",
+      "options": [
+        "因为 `c` 一定等于分割的左端点。",
+        "因为定位能把曲线变成常值。",
+        "因为定位能直接算出面积值。",
+        "因为分割不一定在 `c` 处有切点。"
+      ],
+      "answer": 4,
+      "why": "要拆成两个子区间的和，先得知道 `c` 落在哪一段。若 `c` 正好是切点，可以直接截断；否则要先插入切点或替换端点。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:134",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat.full"
+      ]
+    },
+    {
+      "id": "III.9.cat-full-3",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 2,
+      "tags": [
+        "additivity",
+        "area-value"
+      ],
+      "prompt": "`hasIntegral_cat` 的证明分别处理哪三块？",
+      "options": [
+        "下界、上界与可积性。",
+        "左端点、右端点与中点。",
+        "常数项、一次项与二次项。",
+        "连续性、可导性与单调性。"
+      ],
+      "answer": 1,
+      "why": "`HasIntegral` 是三条合取。下界与上界分别用任意分割的两半夹住，可积性直接用两个半区的可积性相加。三块合起来就是整段的面积值。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat.full",
+        "kp.iii9.integrable.cat"
+      ]
+    },
+    {
+      "id": "III.9.cat-full-4",
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "level": 3,
+      "tags": [
+        "additivity",
+        "partition",
+        "boundary"
+      ],
+      "prompt": "为什么完整可加性不能只处理 `c` 正好是切点的情形？",
+      "options": [
+        "因为 `c` 总是切点，另一种情形不存在。",
+        "因为只有端点替换能证明下界。",
+        "因为分割可能没有 `c` 这个切点。",
+        "因为弱接缝会改变面积值。"
+      ],
+      "answer": 3,
+      "why": "完整可加性要对任意 `[a,b]` 的分割说话。这个分割可能没有 `c` 这个切点，`c` 也可能只与某个切点差代表元。两种情形分别由插入切点与端点替换覆盖。",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:134",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat.full"
+      ]
+    },
+    {
+      "id": "III.9.continuity-1",
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "area-function"
+      ],
+      "prompt": "`integral_continuous` 断言一致连续曲线的面积函数满足什么？",
+      "options": [
+        "在区间内部每一点可导。",
+        "在整个有理数轴上连续。",
+        "在区间内部每一点为零。",
+        "在区间内部每一点连续。"
+      ],
+      "answer": 4,
+      "why": "这条定理只给 `ContinuousAt F c`，其中 `c` 是区间内点。可导是 FTC 第一部分，条件更强。定理不覆盖区间外。",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.continuity"
+      ]
+    },
+    {
+      "id": "III.9.continuity-2",
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "area-function",
+        "step-bounds"
+      ],
+      "prompt": "证明面积函数连续时，`F x−F c` 被哪两条台阶夹住？",
+      "options": [
+        "常数台阶 `f c ± eta`。",
+        "零台阶与常值 `k`。",
+        "两条下和之间的差。",
+        "两个上界台阶之差。"
+      ],
+      "answer": 1,
+      "why": "一致连续让 `[c,x]` 上的曲线值都靠近 `f c`。把 `f c−eta` 与 `f c+eta` 作为下界与上界台阶，面积差就被 `(B+eta)·|x−c|` 量级压住。",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:100",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.continuity"
+      ]
+    },
+    {
+      "id": "III.9.continuity-3",
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "endpoint",
+        "area-value"
+      ],
+      "prompt": "`x` 与 `c` 只差一个代表元时，连续性证明用哪条结论把面积值换到同一个端点？",
+      "options": [
+        "常值曲线的读数。",
+        "可积性沿切点相加。",
+        "面积值在端点替换下不变。",
+        "面积值唯一性直接给出 `x=c`。"
+      ],
+      "answer": 3,
+      "why": "`area_value_right_representative` 说明 `[a,c']` 上的面积值也能当 `[a,c]` 的候选值。于是 `x` 与 `c` 代表元相同时，两边的面积值可直接比较。",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.continuity",
+        "kp.iii9.replace"
+      ]
+    },
+    {
+      "id": "III.9.continuity-4",
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "area-function",
+        "bound"
+      ],
+      "prompt": "连续性证明为什么要先给 `|f c|` 找一个上界 `B`？",
+      "options": [
+        "因为 `B` 就是面积值。",
+        "因为差界要写成 `(B+eta)·|x−c|`。",
+        "因为 `B` 必须等于 `eps`。",
+        "因为只有这样才能证明曲线可积。"
+      ],
+      "answer": 2,
+      "why": "常数台阶的高度是 `f c ± eta`，它的绝对值不超过 `B+eta`。于是面积差不超过 `(B+eta)·|x−c|`。再用 `exists_small_mul` 选 `delta` 把这条界压到 `eps` 以下。",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:100",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.continuity"
       ]
     }
   ]
