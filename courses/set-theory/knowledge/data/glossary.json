@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 27,
+  "version": 28,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1898,6 +1898,70 @@
       "oneLiner": "两个函数之和的导数是两个导数之和，差则是对应导数之差。",
       "code": "-- theorem hasDerivAt_add : HasDerivAt f a L → HasDerivAt g a M → HasDerivAt (f + g) a (L + M)",
       "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:107"
+    },
+    {
+      "id": "iii7-mulpos",
+      "term": "正因子保序",
+      "kind": "定理",
+      "oneLiner": "正数乘在不等式两边时方向不变，严格版本还要消去相等的情形。",
+      "code": "-- theorem ratLeRep_mul_pos_right : x ≤ y → 0 < z → x·z ≤ y·z",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38"
+    },
+    {
+      "id": "iii7-mulsign",
+      "term": "乘法符号表",
+      "kind": "定理",
+      "oneLiner": "同号相乘得正、异号相乘得负，负负得正。",
+      "code": "-- theorem ratMul_neg_pos : x < 0 → 0 < y → x·y < 0",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:66"
+    },
+    {
+      "id": "iii7-localpos",
+      "term": "去心邻域正号",
+      "kind": "方法",
+      "oneLiner": "正极限在 `a` 的去心邻域里给出斜率函数的正号。",
+      "code": "-- def PositiveNearPunct (q : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45"
+    },
+    {
+      "id": "iii7-rises",
+      "term": "单侧抬高",
+      "kind": "定义",
+      "oneLiner": "导数为正时曲线在切点右侧抬高，为负时在左侧抬高。",
+      "code": "-- def RisesRight (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:73"
+    },
+    {
+      "id": "iii7-local-ext",
+      "term": "局部极值",
+      "kind": "定义",
+      "oneLiner": "局部极大与局部极小把邻域里的函数值与 `f a` 作比较。",
+      "code": "-- def LocalMaxAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46"
+    },
+    {
+      "id": "iii7-fermat",
+      "term": "极值点导数为零",
+      "kind": "定理",
+      "oneLiner": "内点上的局部极值把导数的正负都排除，只剩零。",
+      "code": "-- theorem deriv_zero_of_localMax : HasDerivAt f a L → LocalMaxAt f a → L ~ 0",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98"
+    },
+    {
+      "id": "iii7-mono-near",
+      "term": "局部单调",
+      "kind": "定义",
+      "oneLiner": "局部单调不减或不增只要求 `a` 附近的一个正半径邻域。",
+      "code": "-- def NondecreasingNear (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40"
+    },
+    {
+      "id": "iii7-deriv-mono",
+      "term": "单调性给导数符号",
+      "kind": "定理",
+      "oneLiner": "局部单调不减排除负导数，局部单调不增排除正导数。",
+      "code": "-- theorem deriv_nonneg_of_nondecreasingNear : HasDerivAt f a L → NondecreasingNear f a → ¬ L < 0",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
     }
   ]
 }

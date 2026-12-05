@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 51,
+  "version": 52,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -36000,6 +36000,877 @@
       "kps": [
         "kp.iii7.sum",
         "kp.iii7.neg"
+      ]
+    },
+    {
+      "id": "III.7.mulpos-1",
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "level": 1,
+      "tags": [
+        "rational",
+        "order",
+        "multiplication"
+      ],
+      "prompt": "把不等式 `x ≤ y` 两边同时乘上正数 `z`，下面哪个结论正确？",
+      "options": [
+        "`x·z ~ y·z`，正因子可以从两边约掉。",
+        "`x·z ≤ y·z`，正因子不改变不等号的方向。",
+        "`x·z ≥ y·z`，正因子会把不等号翻过来。",
+        "`x·z ≤ y·z` 只在 `z` 是正整数时成立。"
+      ],
+      "answer": 2,
+      "why": "正因子乘在两边时，交叉相乘后的 ℕ 比较仍然同向。课程把这条事实证到整数代表元，它对每个正有理数成立。把方向翻过来的写法只在负因子时才可能对。",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulpos-2",
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "level": 2,
+      "tags": [
+        "rational",
+        "order",
+        "multiplication"
+      ],
+      "prompt": "把 `0 < z` 拆到整数代表元后，证明里怎样使用它？",
+      "options": [
+        "把 `z` 的两格都写成零，消去分母上的因子。",
+        "把 `z` 的第一格写成第二格加一。",
+        "把 `z` 直接换成正整数 `1`。",
+        "把 `z` 的第二格写成 `e = f + t`，其中 `t` 为正。"
+      ],
+      "answer": 4,
+      "why": "`0 < z` 给出第一格不超过第二格，并且两格不相等。于是第二格等于第一格加一个正数 `t`。直接把 `z` 换成 `1` 会丢掉它的具体大小。",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:35",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulpos-3",
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "level": 2,
+      "tags": [
+        "rational",
+        "order",
+        "multiplication"
+      ],
+      "prompt": "弱序证明收尾时，把 `x ≤ y` 两边同乘 `t` 依靠哪条 ℕ 事实？",
+      "options": [
+        "`leNat_mul_right`：ℕ 的乘法保序。",
+        "`leNat_add_right`：ℕ 的加法保序。",
+        "`ratMul_cancel`：有理数的非零因子消去。",
+        "`ratLeRep_refl`：有理数序的自反性。"
+      ],
+      "answer": 1,
+      "why": "最后一步要把 `x ≤ y` 两边同乘正数 `t`。ℕ 的乘法保序正好给出这一步。加法保序管不了乘法，消去律留给严格版本。",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:12",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulpos-4",
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "level": 3,
+      "tags": [
+        "rational",
+        "order",
+        "multiplication"
+      ],
+      "prompt": "严格保序为什么不能在弱序之后直接结束？",
+      "options": [
+        "弱序的结论方向与严格序相反。",
+        "弱序要求 `z` 为零，严格序要求 `z` 为正。",
+        "弱序还允许 `x·z ~ y·z`，要再用消去律排除相等。",
+        "弱序只对整数成立，有理数还要重证。"
+      ],
+      "answer": 3,
+      "why": "弱序只给出 `x·z ≤ y·z`。若两边相等，就用非零因子消去律约掉 `z`，得到 `x ~ y`，与 `x < y` 矛盾。这正是严格版本多出来的一步。",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulsign-1",
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "level": 1,
+      "tags": [
+        "rational",
+        "sign",
+        "multiplication"
+      ],
+      "prompt": "在 ℚ 里，`(-x)·y` 与下面哪个表达式相等？",
+      "options": [
+        "`-(x + y)`，乘法对加法分配。",
+        "`(-x) + y`，乘法按分量相加。",
+        "`-(x·y)`，负号可以提到乘积外面。",
+        "`x·y`，两个负号互相抵消。"
+      ],
+      "answer": 3,
+      "why": "先把 `(-x)·y` 交换成 `y·(-x)`。再用 `y·(-x) ~ -(y·x)`，最后把 `y·x` 换成 `x·y`。这里只有一个负因子，符号不会抵消。",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:55",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulsign"
+      ]
+    },
+    {
+      "id": "III.7.mulsign-2",
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "level": 2,
+      "tags": [
+        "rational",
+        "sign",
+        "multiplication"
+      ],
+      "prompt": "证明「负数乘正数得负数」时，第一步把 `x < 0` 变成什么？",
+      "options": [
+        "`0 < -x`，于是 `(-x)·y` 为正。",
+        "`0 < x`，于是 `x·y` 为正。",
+        "`x ~ 0`，于是乘积为零。",
+        "`-x < 0`，于是 `(-x)·y` 为负。"
+      ],
+      "answer": 1,
+      "why": "`x < 0` 等价于 `0 < -x`。两个正数的积 `(-x)·y` 为正，再把它认成 `-(x·y)`。把 `x` 说成正数会直接推翻前提。",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:63",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulsign",
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulsign-3",
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "level": 2,
+      "tags": [
+        "rational",
+        "sign",
+        "multiplication"
+      ],
+      "prompt": "「负负得正」的证明为什么要连翻两次符号？",
+      "options": [
+        "先把两个负因子都改成零，再比较乘积。",
+        "先证明 `x·y` 为负，再取它的相反数。",
+        "先把 `x` 与 `y` 相加，再用加法的保序性推出乘积的符号。",
+        "先由 `(-x)·(-y)` 为正，再沿 `-(-(x·y)) ~ x·y` 收回。"
+      ],
+      "answer": 4,
+      "why": "`-x` 与 `-y` 都为正，所以它们的积为正。这个积等于 `-(-(x·y))`，双重负号把它收回 `x·y`。只翻一次会停在 `-(x·y)`。",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:79",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulsign",
+        "kp.iii7.mulpos"
+      ]
+    },
+    {
+      "id": "III.7.mulsign-4",
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "level": 3,
+      "tags": [
+        "rational",
+        "sign",
+        "multiplication"
+      ],
+      "prompt": "课程为什么只做「因子符号决定积的符号」，不做反方向？",
+      "options": [
+        "反方向会把乘法变成加法，改变运算。",
+        "反方向要用「积为零则因子为零」，本模块没有这条。",
+        "反方向对有理数不成立，只有整数才有。",
+        "反方向需要选择公理，课程不用选择公理。"
+      ],
+      "answer": 2,
+      "why": "本模块只沿「因子到积」的方向证明符号表。要从积的符号反推因子，先得知道积为零时某个因子为零。课程把这条留到后面的单元。",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:14",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mulsign"
+      ]
+    },
+    {
+      "id": "III.7.localpos-1",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 1,
+      "tags": [
+        "limit",
+        "sign",
+        "locality"
+      ],
+      "prompt": "`PositiveNearPunct q a` 要求 `q` 在什么范围内为正？",
+      "options": [
+        "`a` 的一个去心邻域，邻域内不等于 `a` 的点。",
+        "整个定义域，所有点都为正。",
+        "只有 `a` 这一点，其他点不管。",
+        "`a` 的右侧邻域，左侧不要求。"
+      ],
+      "answer": 1,
+      "why": "定义给一个正半径 `delta`。落在邻域里且不等于 `a` 的点都满足 `0 < q x`。定义没有要求整个定义域，也没有只取一侧。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.localpos"
+      ]
+    },
+    {
+      "id": "III.7.localpos-2",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 2,
+      "tags": [
+        "limit",
+        "sign",
+        "locality"
+      ],
+      "prompt": "从 `close (q x) L L` 与 `0 < L` 推出 `0 < q x`，关键一步是什么？",
+      "options": [
+        "先取 `q x` 的相反数，再用乘法保序。",
+        "先证明 `q x` 等于 `L`，再代入正性。",
+        "先得 `L - q x < L`，再加 `q x` 与 `-L` 整理。",
+        "先把 `L` 换成零，再比较两边。"
+      ],
+      "answer": 3,
+      "why": "`close` 给出 `|L - q x| < L`，左半边就是 `L - q x < L`。两边加 `q x` 与 `-L` 后，左边变成零，右边变成 `q x`。直接换零会把已知的正性丢掉。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:60",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.localpos"
+      ]
+    },
+    {
+      "id": "III.7.localpos-3",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 2,
+      "tags": [
+        "limit",
+        "sign",
+        "locality"
+      ],
+      "prompt": "`PositiveNearPunct` 为什么要求 `¬ ratRel x a`？",
+      "options": [
+        "因为 `q` 在 `a` 处必须为零。",
+        "函数极限不看 `a` 点，`q a` 的符号没有保证。",
+        "因为 `a` 不在有理数里，没法比较。",
+        "因为 `close` 关系在 `a` 处没有定义。"
+      ],
+      "answer": 2,
+      "why": "`TendsToAt` 只看去心邻域，`q a` 可以取任意值。若把 `a` 算进来，正性可能被一个负的 `q a` 破坏。`close` 在 `a` 处本身是成立的。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:43",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.localpos"
+      ]
+    },
+    {
+      "id": "III.7.localpos-4",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 3,
+      "tags": [
+        "limit",
+        "sign",
+        "locality"
+      ],
+      "prompt": "若把去心条件去掉，`positiveNearPunct_of_tendsToAt` 还能成立吗？",
+      "options": [
+        "能，因为极限已经保证整条函数为正。",
+        "能，因为 `close a a delta` 总成立。",
+        "不能，因为正半径不存在。",
+        "不能，`q a` 可以是负数，而极限不管它。"
+      ],
+      "answer": 4,
+      "why": "这个结果只从极限得到邻域里的正性。`a` 点的函数值不在极限义务内，可以任意改动。正半径当然存在，问题只出在 `a` 这一点。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.localpos"
+      ]
+    },
+    {
+      "id": "III.7.rises-1",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "sign",
+        "locality"
+      ],
+      "prompt": "`RisesRight f a` 的定义要求什么？",
+      "options": [
+        "存在正半径，右侧邻域内 `f x < f a`。",
+        "在整个定义域内 `f a ≤ f x`。",
+        "在 `a` 的左侧邻域内 `f a < f x`。",
+        "存在正半径，右侧邻域内 `f a < f x`。"
+      ],
+      "answer": 4,
+      "why": "定义只约束 `a` 右侧且落在邻域里的点。它与左侧抬高 `RisesLeft` 是两条对称的义务。整个定义域与严格方向都不是定义的一部分。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:73",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.rises"
+      ]
+    },
+    {
+      "id": "III.7.rises-2",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "sign",
+        "locality"
+      ],
+      "prompt": "已知 `0 < L` 与 `HasDerivAt f a L`，证明右侧抬高还要用到哪条符号事实？",
+      "options": [
+        "`q x` 为负，所以乘积为负。",
+        "`x - a > 0` 且 `q x > 0`，所以乘积为正。",
+        "`x - a < 0` 且 `q x < 0`，所以乘积为正。",
+        "`x - a ~ 0`，所以乘积为零。"
+      ],
+      "answer": 2,
+      "why": "右侧点满足 `a < x`，于是 `x - a` 为正。极限的正号又给出 `q x` 为正，两个正数的积为正。符号一旦取反，乘积就不肯为正。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:84",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.rises",
+        "kp.iii7.localpos",
+        "kp.iii7.mulsign"
+      ]
+    },
+    {
+      "id": "III.7.rises-3",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "sign",
+        "locality"
+      ],
+      "prompt": "导数为负时，为什么抬高发生在 `a` 的左侧？",
+      "options": [
+        "极限的取负律把 `q` 变成零。",
+        "导数负意味着函数整体取负。",
+        "`q x` 为负，而左侧的 `x - a` 也为负，负负得正。",
+        "`q x` 为正，而左侧的 `x - a` 为正，正正得正。"
+      ],
+      "answer": 3,
+      "why": "先看 `-q` 的极限 `-L`，它为正，所以 `q x` 为负。左侧点满足 `x - a < 0`，两个负数相乘得正。把 `q x` 说成正数会得到相反的符号。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:92",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.rises",
+        "kp.iii7.mulsign"
+      ]
+    },
+    {
+      "id": "III.7.rises-4",
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "sign",
+        "locality"
+      ],
+      "prompt": "这条「导数符号给出单侧抬高」能直接推出整段区间单调吗？",
+      "options": [
+        "不能，它只管切点附近的一侧。",
+        "能，因为每一点都可以这样抬高。",
+        "能，只要导数处处不为零。",
+        "不能，因为它只对常函数成立。"
+      ],
+      "answer": 1,
+      "why": "这个结果只给 `a` 附近一个正半径内的单侧信息。整段区间的单调要中值定理，本阶段还没有。把每一点拼成整段还缺一座桥。",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.rises"
+      ]
+    },
+    {
+      "id": "III.7.local-ext-1",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "extremum",
+        "locality"
+      ],
+      "prompt": "`LocalMaxAt f a` 的定义要求邻域内满足哪个不等式？",
+      "options": [
+        "`f x < f a`，每一点都严格更小。",
+        "`f x ≤ f a`，每一点都不超过 `a` 处的值。",
+        "`f a ≤ f x`，每一点都不低于 `a` 处的值。",
+        "`f x ~ f a`，整段函数为常数。"
+      ],
+      "answer": 2,
+      "why": "局部极大只要求邻域内不超过 `f a`，允许相等。严格小于不是定义的一部分。把方向写反就是局部极小。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.local.ext"
+      ]
+    },
+    {
+      "id": "III.7.local-ext-2",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "extremum",
+        "locality"
+      ],
+      "prompt": "`LocalMinAt f a` 与 `LocalMaxAt f a` 的定义差别是什么？",
+      "options": [
+        "极小要求邻域里 `f x` 严格小于 `f a`。",
+        "极小不要求存在正半径。",
+        "极小只看 `a` 的左侧邻域。",
+        "把不等式两端对调，极小要求 `f a ≤ f x`。"
+      ],
+      "answer": 4,
+      "why": "两个定义共用「正半径加邻域内每点」的形状。极大写 `f x ≤ f a`，极小写 `f a ≤ f x`。正半径与双侧邻域都没有改变。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.local.ext"
+      ]
+    },
+    {
+      "id": "III.7.local-ext-3",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "extremum",
+        "locality"
+      ],
+      "prompt": "为什么 `LocalMaxAt` 的定义只讨论内点？",
+      "options": [
+        "邻域同时包含左右两侧，端点只有一侧可用。",
+        "因为端点处函数一定没有定义。",
+        "因为内点的函数值一定更大。",
+        "因为半径必须是整数，端点取不到。"
+      ],
+      "answer": 1,
+      "why": "定义用 `close x a delta` 管两侧。端点只有一侧落在定义域内，邻域的另一侧没有点。内点才让两侧的条件都说得通。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:10",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.local.ext"
+      ]
+    },
+    {
+      "id": "III.7.local-ext-4",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "extremum",
+        "locality"
+      ],
+      "prompt": "恒等函数在 `0` 处是否满足 `LocalMaxAt`？",
+      "options": [
+        "满足，因为恒等函数连续。",
+        "不满足，因为恒等函数没有导数。",
+        "不满足，右侧任意小的点都有 `0 < x`。",
+        "满足，因为 `0` 是它的不动点。"
+      ],
+      "answer": 3,
+      "why": "任取一个正半径，右侧点 `0 + delta/2` 落在邻域里。它的函数值更大，破坏了 `f x ≤ f 0`。不动点与连续性都推不出局部极大。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:129",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.local.ext"
+      ]
+    },
+    {
+      "id": "III.7.fermat-1",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "extremum"
+      ],
+      "prompt": "`deriv_zero_of_localMax` 要排除导数的哪两个符号？",
+      "options": [
+        "只排除 `L < 0`，正导数不影响极值。",
+        "只排除 `L ~ 0`，其他符号都可以。",
+        "`0 < L` 与 `L < 0` 都要排除。",
+        "只排除 `0 < L`，负导数不影响极值。"
+      ],
+      "answer": 3,
+      "why": "正导数给出右侧抬高，负导数给出左侧抬高。局部极大两侧都不能抬高，所以两个符号都被排除。只剩 `L` 与零相等这一支。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:95",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.fermat"
+      ]
+    },
+    {
+      "id": "III.7.fermat-2",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "extremum"
+      ],
+      "prompt": "若局部极大点的导数 `L` 为正，证明会得到哪个矛盾？",
+      "options": [
+        "右侧抬高给出 `f a < f x`，与 `f x ≤ f a` 冲突。",
+        "右侧抬高给出 `f x < f a`，与 `f a ≤ f x` 冲突。",
+        "导数正意味着函数在 `a` 处不连续。",
+        "局部极大要求导数为正，与 `0 < L` 一致。"
+      ],
+      "answer": 1,
+      "why": "`risesRight_of_deriv_pos` 给出右侧一点的函数值更大。局部极大的邻域又要求它不超过 `f a`，两条严格相反。把抬高方向写反就撞不上这条矛盾。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.fermat",
+        "kp.iii7.local.ext",
+        "kp.iii7.rises"
+      ]
+    },
+    {
+      "id": "III.7.fermat-3",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "extremum"
+      ],
+      "prompt": "极小值为什么可以复用极大值的结论？",
+      "options": [
+        "因为极小值就是极大值，两个定义完全相同，不用换函数。",
+        "因为极小值的导数一定是正数。",
+        "因为取负会改变定义域，必须把整个证明从头再做一遍。",
+        "对 `-f` 用极大版本，导数变 `-L`，`-L ~ 0` 即 `L ~ 0`。"
+      ],
+      "answer": 4,
+      "why": "`localMaxAt_neg_of_localMin` 把 `f` 的极小变成 `-f` 的极大。取负律把导数换成 `-L`，双重负号再收回。极小与极大并不是同一个不等式。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:114",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.fermat",
+        "kp.iii7.local.ext"
+      ]
+    },
+    {
+      "id": "III.7.fermat-4",
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "extremum"
+      ],
+      "prompt": "`deriv_zero_of_localMax` 的结论为什么写成 `ratRel L ratZeroRep`？",
+      "options": [
+        "因为 `ratRel` 表示严格小于。",
+        "课程用 `ratRel` 表示有理数相等，零也按代表元写。",
+        "因为 `L` 与零只是接近，不一定相等。",
+        "因为 `L` 必须是正数，零只是下界。"
+      ],
+      "answer": 2,
+      "why": "有理数的相等就是 `ratRel`，`ratZeroRep` 是零的代表元。这条等式读作 `L` 等于零。接近关系 `close` 与严格小于都不是这里的结论形式。",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.fermat"
+      ]
+    },
+    {
+      "id": "III.7.mono-1",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "locality"
+      ],
+      "prompt": "`NondecreasingNear f a` 对左侧点与右侧点各要求什么？",
+      "options": [
+        "左侧 `f x ≤ f a`，右侧 `f a ≤ f x`。",
+        "左侧 `f a ≤ f x`，右侧 `f x ≤ f a`。",
+        "两侧都要求 `f x ≤ f a`。",
+        "两侧都要求 `f a ≤ f x`。"
+      ],
+      "answer": 1,
+      "why": "不下降意味着左边的值不超过 `a` 处的值，右边的值不低于 `a` 处的值。两条一起写在同一个邻域里。只写一侧就漏掉了另一半。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mono.near"
+      ]
+    },
+    {
+      "id": "III.7.mono-2",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "locality"
+      ],
+      "prompt": "`NonincreasingNear` 与 `NondecreasingNear` 的条件怎样对应？",
+      "options": [
+        "只对调右侧，左侧保持原样。",
+        "把邻域半径改成零。",
+        "左右两条不等式各自对调，左侧变成 `f a ≤ f x`。",
+        "两条条件完全一样，只是名字不同。"
+      ],
+      "answer": 3,
+      "why": "不增把不降的左右两条结论各翻一次。左侧从 `f x ≤ f a` 变成 `f a ≤ f x`，右侧反过来。两条都翻才得到不增。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mono.near"
+      ]
+    },
+    {
+      "id": "III.7.mono-3",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "locality"
+      ],
+      "prompt": "为什么局部单调的定义要同时写左侧与右侧两条条件？",
+      "options": [
+        "因为导数只读左侧的差商。",
+        "邻域包含两侧，不下降要在两侧都成立。",
+        "因为有理数序只定义在左半边。",
+        "因为右侧条件可以从左侧自动推出。"
+      ],
+      "answer": 2,
+      "why": "一个正半径的邻域同时含有 `a` 左右两边的点。只写一侧就漏掉了另一半的单调义务。右侧条件并不能由左侧自动推出。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:38",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mono.near"
+      ]
+    },
+    {
+      "id": "III.7.mono-4",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "locality"
+      ],
+      "prompt": "恒等函数在 `0` 附近是否满足 `NonincreasingNear`？",
+      "options": [
+        "满足，因为恒等函数是单调的。",
+        "满足，因为 `0` 是函数的不动点。",
+        "不满足，因为恒等函数在 `0` 处不可导。",
+        "不满足，右侧点 `x > 0` 有 `0 < x`，违反不增。"
+      ],
+      "answer": 4,
+      "why": "不增要求右侧的 `f x` 不超过 `f 0`。恒等函数在右侧给出 `x > 0`，正好相反。恒等函数确实可导，这不是它失败的原因。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:134",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.mono.near"
+      ]
+    },
+    {
+      "id": "III.7.derivmono-1",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "sign"
+      ],
+      "prompt": "`deriv_nonneg_of_nondecreasingNear` 排除了导数的哪个符号？",
+      "options": [
+        "排除 `0 < L`，结论是导数不为正。",
+        "排除 `L ~ 0`，结论是导数不为零。",
+        "排除所有符号，结论是导数不存在。",
+        "排除 `L < 0`，结论是导数不为负。"
+      ],
+      "answer": 4,
+      "why": "局部不下降挡住了左侧抬高。左侧抬高正好由负导数产生，所以 `L < 0` 不可能。这条结果没有说导数一定为正。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.deriv.mono"
+      ]
+    },
+    {
+      "id": "III.7.derivmono-2",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "sign"
+      ],
+      "prompt": "若局部单调不减而导数 `L` 为负，矛盾在哪一步？",
+      "options": [
+        "负导数不存在，所以没有矛盾。",
+        "负导数给出左侧抬高 `f a < f x`，单调给出 `f x ≤ f a`。",
+        "负导数给出右侧抬高 `f a < f x`，单调给出 `f x ≤ f a`。",
+        "负导数让函数变成常函数，与不下降冲突。"
+      ],
+      "answer": 2,
+      "why": "`risesLeft_of_deriv_neg` 只管 `a` 的左侧。不下降在左侧要求 `f x ≤ f a`，与抬高给出的严格大相反。把抬高方向说成右侧就找错了邻域。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:97",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.deriv.mono",
+        "kp.iii7.mono.near",
+        "kp.iii7.rises"
+      ]
+    },
+    {
+      "id": "III.7.derivmono-3",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "sign"
+      ],
+      "prompt": "`deriv_nonpos_of_nonincreasingNear` 排除了导数的哪个符号？",
+      "options": [
+        "排除 `L ~ 0`，结论是导数不为零。",
+        "排除 `L ~ 1`，结论是导数不等于一。",
+        "排除 `0 < L`，结论是导数不为正。",
+        "排除 `L < 0`，结论是导数不为负。"
+      ],
+      "answer": 3,
+      "why": "不增挡住了右侧抬高。右侧抬高由正导数产生，所以 `0 < L` 不可能。这条结果同样只是单向的排除。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:108",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.deriv.mono",
+        "kp.iii7.mono.near"
+      ]
+    },
+    {
+      "id": "III.7.derivmono-4",
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "sign"
+      ],
+      "prompt": "为什么课程不把这条结果反过来，推出整段区间单调？",
+      "options": [
+        "反方向要中值定理，本阶段还没有证明。",
+        "反方向对有理数不成立，只在实数上成立。",
+        "反方向需要选择公理，课程不用选择公理。",
+        "反方向会改变导数的定义。"
+      ],
+      "answer": 1,
+      "why": "本单元只做「局部单调到导数符号」这一半。反方向要把符号积到整段区间，需要中值定理。例如，两点的差商要靠一条本阶段还没有的工具连起来。选择公理与导数的定义都不是这里的缺口。",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:5",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.deriv.mono"
       ]
     }
   ]

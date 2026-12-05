@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 25,
+  "version": 26,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -7359,6 +7359,159 @@
         "target": 4
       },
       "keyPoint": "先证明 ℚ 上乘法对加法的分配律，再把 `(x-a)·(q x + r x)` 分成两段差商，分别换成函数值之差后相加。"
+    },
+    {
+      "id": "kp.iii7.mulpos",
+      "chapter": "III.7",
+      "title": "正因子保持不等号（弱序与严格序）",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.total",
+        "kp.ii5.lt.mix"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `x ≤ y` 与 `0 < z` 拆到整数代表元，用正因子 `t` 与 ℕ 乘法保序得到弱序；严格版本再用非零因子消去排除相等。"
+    },
+    {
+      "id": "kp.iii7.mulsign",
+      "chapter": "III.7",
+      "title": "乘法的符号表：同号得正、异号得负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.mulpos",
+        "kp.iii7.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把负因子化成 `-x`，用正积与取负反序拼出异号得负；负负得正连翻两次符号。"
+    },
+    {
+      "id": "kp.iii7.localpos",
+      "chapter": "III.7",
+      "title": "去心邻域里的正号",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.ii5.lt.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `0 < L` 与 `TendsToAt q a L` 取出一个正半径，使去心邻域里的 `q x` 都为正。"
+    },
+    {
+      "id": "kp.iii7.rises",
+      "chapter": "III.7",
+      "title": "导数的符号给出单侧抬高",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii7.localpos",
+        "kp.iii7.mulsign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "正导数给右侧抬高、负导数给左侧抬高：把斜率符号与 `x - a` 的符号相乘，再沿斜率等式转到函数值之差。"
+    },
+    {
+      "id": "kp.iii7.local.ext",
+      "chapter": "III.7",
+      "title": "局部极大与局部极小",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.local.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部极值写成「存在正半径，邻域内 `f x ≤ f a`（或 `f a ≤ f x`）」，并说明邻域同时管两侧所以只讨论内点。"
+    },
+    {
+      "id": "kp.iii7.fermat",
+      "chapter": "III.7",
+      "title": "内点极值的导数为零",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.local.ext",
+        "kp.iii7.rises"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "局部极大排除正导数（右抬）与负导数（左抬），再用序的全性把 `L` 收到零；极小值用 `-f` 翻转。"
+    },
+    {
+      "id": "kp.iii7.mono.near",
+      "chapter": "III.7",
+      "title": "局部单调不减与不增",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.local.ext",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部单调写成「存在正半径，左侧 `f x ≤ f a`、右侧 `f a ≤ f x`（不增则左右互换）」。"
+    },
+    {
+      "id": "kp.iii7.deriv.mono",
+      "chapter": "III.7",
+      "title": "单调性给导数的符号（单向）",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.mono.near",
+        "kp.iii7.rises"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "局部单调不减排除负导数、不增排除正导数；反向由导数符号推出整段单调需要中值定理，本阶段没有。"
     }
   ]
 }

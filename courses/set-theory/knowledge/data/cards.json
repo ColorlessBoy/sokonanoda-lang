@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 31,
+  "version": 32,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -9740,6 +9740,301 @@
       "prereq": [
         "iii7-derivat",
         "iii7-neg"
+      ]
+    },
+    {
+      "id": "iii7-mulpos",
+      "kicker": "卷 III · III.7 微分",
+      "title": "正因子保持不等号",
+      "oneLiner": "正数乘在不等式两边时方向不变，严格序还要消去相等的情形。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratLeRep_mul_pos_right (x y z : ratRep) :\n    ratLeRep x y → ratLtRep ratZeroRep z →\n      ratLeRep (ratMulRep x z) (ratMulRep y z)\n\ntheorem ratLtRep_mul_pos_right (x y z : ratRep) :\n    ratLtRep x y → ratLtRep ratZeroRep z →\n      ratLtRep (ratMulRep x z) (ratMulRep y z)"
+      },
+      "sections": [
+        {
+          "heading": "整数代表元",
+          "kind": "paragraph",
+          "text": "证明把 `x ≤ y` 与 `0 < z` 都拆到整数代表元。`0 < z` 把 `z` 的第二格写成第一格加正数 `t`。"
+        },
+        {
+          "heading": "严格版本",
+          "kind": "paragraph",
+          "text": "弱序只给 `x·z ≤ y·z`。若两边相等，就用非零因子消去律约掉 `z`，与 `x < y` 矛盾。"
+        }
+      ],
+      "tags": [
+        "rational",
+        "order",
+        "multiplication"
+      ],
+      "kps": [
+        "kp.iii7.mulpos"
+      ],
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38",
+      "prereq": [
+        "ii5-order-total",
+        "ii5-lt-add"
+      ]
+    },
+    {
+      "id": "iii7-mulsign",
+      "kicker": "卷 III · III.7 微分",
+      "title": "乘法的符号表",
+      "oneLiner": "同号相乘得正、异号相乘得负，负负得正靠连翻两次符号。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratMul_neg_left (x y : ratRep) :\n    ratRel (ratMulRep (ratNegRep x) y) (ratNegRep (ratMulRep x y))\n\ntheorem ratMul_neg_pos (x y : ratRep) :\n    ratLtRep x ratZeroRep → ratLtRep ratZeroRep y →\n      ratLtRep (ratMulRep x y) ratZeroRep\n\ntheorem ratMul_neg_neg (x y : ratRep) :\n    ratLtRep x ratZeroRep → ratLtRep y ratZeroRep →\n      ratLtRep ratZeroRep (ratMulRep x y)"
+      },
+      "sections": [
+        {
+          "heading": "负因子放到左边",
+          "kind": "paragraph",
+          "text": "`(-x)·y` 先交换成 `y·(-x)`，再用 `ratMul_neg` 收成 `-(x·y)`。"
+        },
+        {
+          "heading": "正负与负负",
+          "kind": "paragraph",
+          "text": "正积 `(-x)·y` 认成 `-(x·y)` 后，就能把积的符号翻回来。两个负因子各取负，最后沿双重负号回到 `x·y`。"
+        }
+      ],
+      "tags": [
+        "rational",
+        "sign",
+        "multiplication"
+      ],
+      "kps": [
+        "kp.iii7.mulsign"
+      ],
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:66",
+      "prereq": [
+        "iii7-neg",
+        "iii7-mulpos"
+      ]
+    },
+    {
+      "id": "iii7-localpos",
+      "kicker": "卷 III · III.7 微分",
+      "title": "去心邻域里的正号",
+      "oneLiner": "正极限给出一个去心邻域，邻域内斜率函数的取值都为正。",
+      "definition": {
+        "lang": "lean",
+        "code": "def PositiveNearPunct (q : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), close x a delta → ¬ ratRel x a →\n      ratLtRep ratZeroRep (q x)\n\ntheorem positiveNearPunct_of_tendsToAt (q : ratRep → ratRep) (a L : ratRep) :\n    ratLtRep ratZeroRep L → TendsToAt q a L → PositiveNearPunct q a"
+      },
+      "sections": [
+        {
+          "heading": "定义",
+          "kind": "paragraph",
+          "text": "定义给一个正半径 `delta`。邻域内不等于 `a` 的点都满足 `0 < q x`。"
+        },
+        {
+          "heading": "从极限到正号",
+          "kind": "paragraph",
+          "text": "`close (q x) L L` 的负侧给出 `L - q x < L`。两边加 `q x` 与 `-L` 后得到 `0 < q x`。"
+        }
+      ],
+      "tags": [
+        "limit",
+        "sign",
+        "locality"
+      ],
+      "kps": [
+        "kp.iii7.localpos"
+      ],
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45",
+      "prereq": [
+        "iii6-tends-to-at",
+        "ii5-lt-close"
+      ]
+    },
+    {
+      "id": "iii7-rises",
+      "kicker": "卷 III · III.7 微分",
+      "title": "导数的符号给出单侧抬高",
+      "oneLiner": "正导数让曲线在切点右侧抬高，负导数让它在左侧抬高。",
+      "definition": {
+        "lang": "lean",
+        "code": "def RisesRight (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), ratLtRep a x → close x a delta →\n      ratLtRep (f a) (f x)\n\ndef RisesLeft (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), ratLtRep x a → close x a delta →\n      ratLtRep (f a) (f x)\n\ntheorem risesRight_of_deriv_pos (f : ratRep → ratRep) (a L : ratRep) :\n    HasDerivAt f a L → ratLtRep ratZeroRep L → RisesRight f a"
+      },
+      "sections": [
+        {
+          "heading": "正导数",
+          "kind": "paragraph",
+          "text": "极限的正号给出 `q x > 0`。右侧点又满足 `x - a > 0`，所以乘积为正。"
+        },
+        {
+          "heading": "负导数",
+          "kind": "paragraph",
+          "text": "`-q` 的极限 `-L` 为正，于是 `q x` 为负。左侧的 `x - a` 也为负，负负得正。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "这条信息只管 `a` 附近的一侧。整段区间的单调要中值定理，本阶段没有。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "sign",
+        "locality"
+      ],
+      "kps": [
+        "kp.iii7.rises"
+      ],
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:87",
+      "prereq": [
+        "iii7-derivat",
+        "iii7-localpos",
+        "iii7-mulsign"
+      ]
+    },
+    {
+      "id": "iii7-local-ext",
+      "kicker": "卷 III · III.7 微分",
+      "title": "局部极大与局部极小",
+      "oneLiner": "局部极值写成邻域内的不等式，邻域同时管 `a` 的两侧。",
+      "definition": {
+        "lang": "lean",
+        "code": "def LocalMaxAt (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), close x a delta → ratLeRep (f x) (f a)\n\ndef LocalMinAt (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), close x a delta → ratLeRep (f a) (f x)"
+      },
+      "sections": [
+        {
+          "heading": "两个定义",
+          "kind": "paragraph",
+          "text": "极大要求邻域内 `f x ≤ f a`。极小把不等式两端对调，要求 `f a ≤ f x`。"
+        },
+        {
+          "heading": "内点",
+          "kind": "paragraph",
+          "text": "定义用 `close x a delta` 管两侧。端点只有一侧落在定义域内，所以只讨论内点。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "extremum",
+        "locality"
+      ],
+      "kps": [
+        "kp.iii7.local.ext"
+      ],
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46",
+      "prereq": [
+        "iii7-derivat",
+        "iii6-local-sign"
+      ]
+    },
+    {
+      "id": "iii7-fermat",
+      "kicker": "卷 III · III.7 微分",
+      "title": "内点极值的导数为零",
+      "oneLiner": "局部极值把正导数与负导数都排除，内点极值处的导数只能是零。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem deriv_zero_of_localMax (f : ratRep → ratRep) (a L : ratRep) :\n    HasDerivAt f a L → LocalMaxAt f a → ratRel L ratZeroRep\n\ntheorem deriv_zero_of_localMin (f : ratRep → ratRep) (a L : ratRep) :\n    HasDerivAt f a L → LocalMinAt f a → ratRel L ratZeroRep"
+      },
+      "sections": [
+        {
+          "heading": "排除正导数",
+          "kind": "paragraph",
+          "text": "若 `0 < L`，右侧抬高给出一点 `x` 使 `f a < f x`。局部极大却要求 `f x ≤ f a`。"
+        },
+        {
+          "heading": "排除负导数",
+          "kind": "paragraph",
+          "text": "若 `L < 0`，左侧抬高给出同样的冲突。于是 `0 < L` 与 `L < 0` 都不成立。"
+        },
+        {
+          "heading": "极小值",
+          "kind": "paragraph",
+          "text": "对 `-f` 用极大版本。导数变成 `-L`，而 `-L ~ 0` 与 `L ~ 0` 等价。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "extremum"
+      ],
+      "kps": [
+        "kp.iii7.fermat"
+      ],
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98",
+      "prereq": [
+        "iii7-local-ext",
+        "iii7-rises"
+      ]
+    },
+    {
+      "id": "iii7-mono-near",
+      "kicker": "卷 III · III.7 微分",
+      "title": "局部单调不减与不增",
+      "oneLiner": "局部单调把左右两侧的不等式写在同一个正半径邻域里。",
+      "definition": {
+        "lang": "lean",
+        "code": "def NondecreasingNear (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    (∀ (x : ratRep), close x a delta → ratLeRep x a → ratLeRep (f x) (f a)) ∧\n    (∀ (x : ratRep), close x a delta → ratLeRep a x → ratLeRep (f a) (f x))\n\ndef NonincreasingNear (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    (∀ (x : ratRep), close x a delta → ratLeRep x a → ratLeRep (f a) (f x)) ∧\n    (∀ (x : ratRep), close x a delta → ratLeRep a x → ratLeRep (f x) (f a))"
+      },
+      "sections": [
+        {
+          "heading": "不下降",
+          "kind": "paragraph",
+          "text": "左侧点满足 `f x ≤ f a`。右侧点满足 `f a ≤ f x`。"
+        },
+        {
+          "heading": "不增",
+          "kind": "paragraph",
+          "text": "把两条不等式各自对调。左侧变成 `f a ≤ f x`，右侧变成 `f x ≤ f a`。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "locality"
+      ],
+      "kps": [
+        "kp.iii7.mono.near"
+      ],
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40",
+      "prereq": [
+        "iii7-local-ext",
+        "ii5-order-total"
+      ]
+    },
+    {
+      "id": "iii7-deriv-mono",
+      "kicker": "卷 III · III.7 微分",
+      "title": "单调性给导数的符号",
+      "oneLiner": "局部单调不减排除负导数，局部单调不增排除正导数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem deriv_nonneg_of_nondecreasingNear (f : ratRep → ratRep) (a L : ratRep) :\n    HasDerivAt f a L → NondecreasingNear f a → ¬ ratLtRep L ratZeroRep\n\ntheorem deriv_nonpos_of_nonincreasingNear (f : ratRep → ratRep) (a L : ratRep) :\n    HasDerivAt f a L → NonincreasingNear f a → ¬ ratLtRep ratZeroRep L"
+      },
+      "sections": [
+        {
+          "heading": "不下降排除负导数",
+          "kind": "paragraph",
+          "text": "若 `L < 0`，左侧抬高给出 `f a < f x`。局部单调不减却要求 `f x ≤ f a`。"
+        },
+        {
+          "heading": "不增排除正导数",
+          "kind": "paragraph",
+          "text": "若 `0 < L`，右侧抬高给出同样的冲突。"
+        },
+        {
+          "heading": "反向边界",
+          "kind": "paragraph",
+          "text": "从导数符号推出整段单调要中值定理。例如，只知道每点导数为正，还拼不出整段区间的单调。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "monotonicity",
+        "sign"
+      ],
+      "kps": [
+        "kp.iii7.deriv.mono"
+      ],
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100",
+      "prereq": [
+        "iii7-mono-near",
+        "iii7-rises"
       ]
     }
   ]
