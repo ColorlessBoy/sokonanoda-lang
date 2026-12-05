@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 29,
+  "version": 30,
   "updated": "2026-12-06",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -8192,6 +8192,238 @@
         "target": 4
       },
       "keyPoint": "把两个子区间的分割沿接缝拼成整段的分割，并把上下和、矩形和按加法相加。"
+    },
+    {
+      "id": "kp.iii9.diffbound",
+      "chapter": "III.9",
+      "title": "无除法的面积差界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用一致连续把 `(F x−F c)−f c·(x−c)` 的绝对值压到 `eps·dx` 以下，全程不引入除法。"
+    },
+    {
+      "id": "kp.iii9.slope",
+      "chapter": "III.9",
+      "title": "斜率函数的极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.diffbound",
+        "kp.iii7.slope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把差界除以非零的 `x−c`，证明 `integralSlope F c` 在 `c` 处趋向 `f c`。"
+    },
+    {
+      "id": "kp.iii9.ftc1",
+      "chapter": "III.9",
+      "title": "微积分基本定理（第一部分）",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.slope",
+        "kp.iii7.derivat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把全斜率函数、点式方程与极限三件装成 `HasDerivAt F c (f c)`。"
+    },
+    {
+      "id": "kp.iii9.cuthead",
+      "chapter": "III.9",
+      "title": "插入切点：前缀与后缀",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cat",
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `cutHead` 与 `cutTail` 在严格切点处把合格分割分成两半，并确认两半仍是合格分割。"
+    },
+    {
+      "id": "kp.iii9.cutsum",
+      "chapter": "III.9",
+      "title": "矩形和沿切开相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cuthead",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证明整段的矩形和等于两半矩形和相加，接缝段的两条宽合回原来的宽。"
+    },
+    {
+      "id": "kp.iii9.nonneg.mono",
+      "chapter": "III.9",
+      "title": "非负曲线沿右端点不下降",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.cutsum",
+        "kp.iii9.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "非负曲线的右半下和不为负，整段面积值压住左半面积值。"
+    },
+    {
+      "id": "kp.iii9.integrable.cat",
+      "chapter": "III.9",
+      "title": "可积性沿切点相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cuthead",
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个半区各取缝隙更小的分割，拼成整段分割，证明整段可积。"
+    },
+    {
+      "id": "kp.iii9.profile",
+      "chapter": "III.9",
+      "title": "面积函数的画像",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.ftc1",
+        "kp.iii9.unique",
+        "kp.iii9.nonneg.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把面积函数可导、值唯一与非负时单调三条结论合成一条画像。"
+    },
+    {
+      "id": "kp.iii9.locate",
+      "chapter": "III.9",
+      "title": "切点定位",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.ispartition",
+        "kp.iii9.cuthead"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在任意合格分割中找到一段，使 `p k ≤ c ≤ p (k+1)`。"
+    },
+    {
+      "id": "kp.iii9.replace",
+      "chapter": "III.9",
+      "title": "端点替换",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.locate",
+        "kp.iii9.congr.value"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把最后一个切点换成与端点等价的点，分割、上下界与矩形和都保持。"
+    },
+    {
+      "id": "kp.iii9.cat.full",
+      "chapter": "III.9",
+      "title": "完整区间可加性",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.cutsum",
+        "kp.iii9.replace",
+        "kp.iii9.integrable.cat",
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意分割先定位切点再分成两半，把两个子区间的面积值相加得到整段面积值。"
+    },
+    {
+      "id": "kp.iii9.continuity",
+      "chapter": "III.9",
+      "title": "面积函数的连续性",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.diffbound",
+        "kp.iii9.replace",
+        "kp.iii8.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用常数台阶把面积差压到 `(B+eta)·|x−c|`，取足够小的 `delta` 得 `ContinuousAt F c`。"
     }
   ]
 }

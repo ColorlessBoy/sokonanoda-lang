@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 35,
+  "version": 36,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -11445,6 +11445,476 @@
       "prereq": [
         "iii8-partition",
         "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii9-diffbound",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积差界 · integral_difference_bound",
+      "oneLiner": "面积差减去 `f c·(x−c)` 后，能被 `eps·dx` 压住。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integral_difference_bound (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b) (huc : UniformlyContinuous f)\n    (hF : ∀ x, ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x))\n    (eps : ratRep) (heps : ratLtRep ratZeroRep eps) :\n    ∃ delta, 0 < delta ∧ ∀ x, close x c delta → ¬ ratRel x c →\n      ∀ dx, ratAbsRel (ratSubRep x c) dx →\n        ∃ dN, ratAbsRel (ratSubRep (ratSubRep (F x) (F c))\n          (ratMulRep (f c) (ratSubRep x c))) dN ∧ dN ≤ eps·dx"
+      },
+      "sections": [
+        {
+          "heading": "见证的角色",
+          "kind": "paragraph",
+          "text": "`ratAbsRel a d` 表示 `a` 的绝对值是 `d`。差界先要一个 `dx` 见证 `|x−c|`，再给出 `dN` 见证面积差的绝对值。"
+        },
+        {
+          "heading": "量词顺序",
+          "kind": "paragraph",
+          "text": "`delta` 先选，`x` 再选，`dx` 最后给。`delta` 不能随 `x` 改变，否则一致连续的条件用不上。"
+        },
+        {
+          "heading": "一致连续",
+          "kind": "paragraph",
+          "text": "一致连续让邻近点的 `f` 值都靠近 `f c`。面积差就用 `f c ± eta` 两条常数台阶夹住。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "ftc"
+      ],
+      "kps": [
+        "kp.iii9.diffbound"
+      ],
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36",
+      "prereq": [
+        "iii9-hasintegral",
+        "iii8-uniform"
+      ]
+    },
+    {
+      "id": "iii9-slope",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "斜率函数 · integralSlope",
+      "oneLiner": "`integralSlope F c` 在 `c` 处趋向 `f c`。",
+      "definition": {
+        "lang": "lean",
+        "code": "def integralSlope (F : ratRep → ratRep) (c : ratRep) : ratRep → ratRep :=\n  fun x => ratQuotTotal (ratSubRep (F x) (F c)) (ratSubRep x c)\n\ntheorem integral_tendsTo (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b) (huc : UniformlyContinuous f)\n    (hF : ∀ x, ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x)) :\n    TendsToAt (integralSlope F c) c (f c)"
+      },
+      "sections": [
+        {
+          "heading": "差商",
+          "kind": "paragraph",
+          "text": "`integralSlope F c x` 把面积差除以 `x−c`。总商在分母为零时也有值，所以它是全域函数。"
+        },
+        {
+          "heading": "差界除以宽度",
+          "kind": "paragraph",
+          "text": "差界里的偏差就是斜率函数与 `f c` 的差。除以非零的 `x−c` 后，偏差被 `eps` 压住。"
+        },
+        {
+          "heading": "极限",
+          "kind": "paragraph",
+          "text": "`integral_tendsTo` 把这条估计写成 `TendsToAt (integralSlope F c) c (f c)`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "ftc",
+        "slope"
+      ],
+      "kps": [
+        "kp.iii9.slope"
+      ],
+      "source": "courses/analysis/lib/IntegralSlope.sokonanoda:32",
+      "prereq": [
+        "iii9-diffbound",
+        "iii7-slope"
+      ]
+    },
+    {
+      "id": "iii9-ftc1",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "微积分基本定理第一部分 · HasDerivAt",
+      "oneLiner": "面积函数在区间内部可导，导数是曲线的高度。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integral_hasDerivAt (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b) (huc : UniformlyContinuous f)\n    (hF : ∀ x, ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x)) :\n    HasDerivAt F c (f c)"
+      },
+      "sections": [
+        {
+          "heading": "三件套",
+          "kind": "paragraph",
+          "text": "`HasDerivAt` 由一个斜率函数、点式方程与极限三件组成。`integralSlope` 提供斜率函数，`integralSlope_isSlope` 提供点式方程，`integral_tendsTo` 提供极限。"
+        },
+        {
+          "heading": "可算读数",
+          "kind": "paragraph",
+          "text": "常值曲线 `k` 的面积函数是 `k·(x−a)`。它的导数是 `k`，与 FTC 第一部分的结论一致。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "ftc"
+      ],
+      "kps": [
+        "kp.iii9.ftc1"
+      ],
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70",
+      "prereq": [
+        "iii9-slope",
+        "iii7-derivat"
+      ]
+    },
+    {
+      "id": "iii9-cuthead",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "插入切点 · cutHead 与 cutTail",
+      "oneLiner": "在 `c` 处把合格分割切成前缀与后缀，两半仍是合格分割。",
+      "definition": {
+        "lang": "lean",
+        "code": "def cutHead (k : Nat) (c : ratRep) (p : Partition) : Partition :=\n  @prod_mk Nat (Nat → ratRep) (Nat.succ k)\n    (catFun (Nat.succ k) (partPoint p) (fun _ => c))\n\ndef cutTail (k m : Nat) (c : ratRep) (p : Partition) : Partition :=\n  @prod_mk Nat (Nat → ratRep) (Nat.succ m)\n    (catFun 1 (fun _ => c) (fun j => partPoint p (k + 1 + j)))"
+      },
+      "sections": [
+        {
+          "heading": "前缀",
+          "kind": "paragraph",
+          "text": "`cutHead k c p` 保留原分割第 0 到第 k 个切点，再接上 `c`。接缝要求 `p k < c`。"
+        },
+        {
+          "heading": "后缀",
+          "kind": "paragraph",
+          "text": "`cutTail k m c p` 从 `c` 出发，接上原分割第 `k+1` 个及之后的切点。接缝要求 `c < p (k+1)`。"
+        },
+        {
+          "heading": "两半的段数",
+          "kind": "paragraph",
+          "text": "前缀的段数是 `k+1`，后缀的段数是 `m+1`。两半的段数相加正好是原分割的段数。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "integral"
+      ],
+      "kps": [
+        "kp.iii9.cuthead"
+      ],
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46",
+      "prereq": [
+        "iii9-cat",
+        "iii8-ispartition"
+      ]
+    },
+    {
+      "id": "iii9-cutsum",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "矩形和沿切开相加 · cutStepSum",
+      "oneLiner": "整段的矩形和等于两半矩形和相加。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem cutStepSum (a b c : ratRep) (p : Partition) (k m : Nat)\n    (cs : Nat → ratRep) (hn : partCount p = Nat.add (Nat.succ k) m) :\n    ratRel (stepSum p cs)\n      (ratAddRep (stepSum (cutHead k c p) cs)\n        (stepSum (cutTail k m c p) (fun j => cs (Nat.add k j))))"
+      },
+      "sections": [
+        {
+          "heading": "接缝",
+          "kind": "paragraph",
+          "text": "接缝段的宽分成 `c−p k` 与 `p(k+1)−c` 两条。两条宽的和仍是原来的宽。"
+        },
+        {
+          "heading": "任意台阶",
+          "kind": "paragraph",
+          "text": "这条引理对任意台阶函数成立。下界、上界与矩形和都能共用同一次切开。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "rect-sum"
+      ],
+      "kps": [
+        "kp.iii9.cutsum"
+      ],
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76",
+      "prereq": [
+        "iii9-cuthead",
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii9-nonneg-mono",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "非负曲线不下降 · hasIntegral_le_of_nonneg_right",
+      "oneLiner": "非负曲线的面积值沿右端点不下降。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_le_of_nonneg_right (a b c : ratRep)\n    (f : ratRep → ratRep) (I1 I : ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (h1 : HasIntegral a c f I1) (h : HasIntegral a b f I)\n    (hf : ∀ x, ratLeRep ratZeroRep (f x)) :\n    ratLeRep I1 I"
+      },
+      "sections": [
+        {
+          "heading": "零台阶",
+          "kind": "paragraph",
+          "text": "右半曲线非负，所以高度为零的台阶是合法下界。零台阶的矩形和为零。"
+        },
+        {
+          "heading": "压住左半",
+          "kind": "paragraph",
+          "text": "把左半下和与右半零下和拼成整段分割。整段面积值因此不小于左半下和。"
+        },
+        {
+          "heading": "收紧",
+          "kind": "paragraph",
+          "text": "再用左半的窄分割把 `I1` 夹到 `I` 附近。缝隙任意小，于是得到 `I1 ≤ I`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "kps": [
+        "kp.iii9.nonneg.mono"
+      ],
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109",
+      "prereq": [
+        "iii9-cutsum",
+        "iii9-sign"
+      ]
+    },
+    {
+      "id": "iii9-integrable-cat",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "可积性沿切点相加 · integrable_cat",
+      "oneLiner": "两个半区都可积时，整段也可积。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integrable_cat (a b c : ratRep) (f : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (h1 : Integrable a c f) (h2 : Integrable c b f) :\n    Integrable a b f"
+      },
+      "sections": [
+        {
+          "heading": "缝隙相加",
+          "kind": "paragraph",
+          "text": "两个半区各取缝隙小于 `eps/2` 的分割。沿 `c` 拼成整段后，缝隙就是两半之和。"
+        },
+        {
+          "heading": "分割拼接",
+          "kind": "paragraph",
+          "text": "拼接用 `catPartition`。它把 `[a,c]` 与 `[c,b]` 的分割沿接缝接成 `[a,b]` 的分割。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "partition"
+      ],
+      "kps": [
+        "kp.iii9.integrable.cat"
+      ],
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123",
+      "prereq": [
+        "iii9-cuthead",
+        "iii8-integrable"
+      ]
+    },
+    {
+      "id": "iii9-profile",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积函数的画像 · u175_profile",
+      "oneLiner": "面积函数可导、值唯一，曲线非负时不降。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem u175_profile (a c b : ratRep) (f F : ratRep → ratRep)\n    (I2 : ratRep) (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (huc : UniformlyContinuous f)\n    (hF : ∀ x, ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x))\n    (hI2 : HasIntegral a c f I2)\n    (hf : ∀ x, ratLeRep ratZeroRep (f x)) :\n    HasDerivAt F c (f c) ∧ ratRel (F c) I2 ∧\n      (∀ x, ratLtRep c x → ratLtRep x b → ratLeRep (F c) (F x))"
+      },
+      "sections": [
+        {
+          "heading": "可导",
+          "kind": "paragraph",
+          "text": "`u175_deriv` 把 FTC 第一部分用在面积函数上。导数是曲线在 `c` 处的高度。"
+        },
+        {
+          "heading": "唯一",
+          "kind": "paragraph",
+          "text": "`u175_value_unique` 比较两个候选值。代表元相等说明画像中的值不依赖候选的选法。"
+        },
+        {
+          "heading": "不降",
+          "kind": "paragraph",
+          "text": "`u175_mono` 在曲线非负时比较 `F c` 与 `F x`。三条结论用 `And.intro` 叠成一张画像。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "capstone"
+      ],
+      "kps": [
+        "kp.iii9.profile"
+      ],
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85",
+      "prereq": [
+        "iii9-ftc1",
+        "iii9-unique",
+        "iii9-nonneg-mono"
+      ]
+    },
+    {
+      "id": "iii9-locate",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "切点定位 · exists_segment",
+      "oneLiner": "任意合格分割都有一段满足 `p k ≤ c ≤ p(k+1)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem exists_segment (a b c : ratRep) (p : Partition)\n    (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) :\n    ∃ k, LeNat (Nat.succ k) (partCount p) ∧\n      ratLeRep (partPoint p k) c ∧\n      ratLeRep c (partPoint p (Nat.succ k))"
+      },
+      "sections": [
+        {
+          "heading": "第一段",
+          "kind": "paragraph",
+          "text": "归纳先看第一段 `[a,p 1]`。若 `c ≤ p 1`，下标 `0` 就满足两条弱序。"
+        },
+        {
+          "heading": "后缀",
+          "kind": "paragraph",
+          "text": "否则把问题交给去掉第一段的后缀分割。下标随后加一，直到找到包含 `c` 的段。"
+        },
+        {
+          "heading": "弱序",
+          "kind": "paragraph",
+          "text": "`c` 可能与切点重合，所以定位只给弱序。严格在段内还是只差代表元，留给后续证明分支。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "locate"
+      ],
+      "kps": [
+        "kp.iii9.locate"
+      ],
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43",
+      "prereq": [
+        "iii8-ispartition",
+        "iii9-cuthead"
+      ]
+    },
+    {
+      "id": "iii9-replace",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "端点替换 · replaceLast",
+      "oneLiner": "把最后一个切点换成与端点等价的点，分割与各种和都保持。",
+      "definition": {
+        "lang": "lean",
+        "code": "def replaceLast (c : ratRep) (p : Partition) : Partition :=\n  @prod_mk Nat (Nat → ratRep) (partCount p)\n    (catFun (partCount p) (partPoint p) (fun _ => c))\n\ntheorem replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)\n    (l : Nat → ratRep) (hn : partCount p = Nat.succ n)\n    (hp : IsPartition a c' p) (hrel : ratRel c' c) :\n    ratRel (stepSum (replaceLast c p) l) (stepSum p l)"
+      },
+      "sections": [
+        {
+          "heading": "分割",
+          "kind": "paragraph",
+          "text": "`replaceLast c p` 保留前面的切点，只把最后一个切点换成 `c`。段数不变。"
+        },
+        {
+          "heading": "上下界",
+          "kind": "paragraph",
+          "text": "接缝段的新宽落在原段里。原下界仍然垫得住，原上界仍然压得住。"
+        },
+        {
+          "heading": "矩形和",
+          "kind": "paragraph",
+          "text": "接缝段的宽只差代表元。逐项同余后用有限和的同余收成整条和。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "endpoint"
+      ],
+      "kps": [
+        "kp.iii9.replace"
+      ],
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57",
+      "prereq": [
+        "iii9-locate",
+        "iii9-congr-value"
+      ]
+    },
+    {
+      "id": "iii9-cat-full",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "完整区间可加性 · hasIntegral_cat",
+      "oneLiner": "两个子区间的面积值相加等于整段的面积值。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (h1 : HasIntegral a c f I1) (h2 : HasIntegral c b f I2) :\n    HasIntegral a b f (ratAddRep I1 I2)"
+      },
+      "sections": [
+        {
+          "heading": "任意分割",
+          "kind": "paragraph",
+          "text": "先对任意 `[a,b]` 的分割定位 `c`。`c` 可能在段内，也可能只与切点差代表元。"
+        },
+        {
+          "heading": "两条路",
+          "kind": "paragraph",
+          "text": "严格在段内时，用 `cutHead` 与 `cutTail` 切开。只差代表元时，用端点替换与弱接缝。"
+        },
+        {
+          "heading": "三块",
+          "kind": "paragraph",
+          "text": "下界与上界分别由两半夹住，可积性由 `integrable_cat` 提供。三块合起来就是 `HasIntegral`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "additivity"
+      ],
+      "kps": [
+        "kp.iii9.cat.full"
+      ],
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137",
+      "prereq": [
+        "iii9-cutsum",
+        "iii9-replace",
+        "iii9-integrable-cat",
+        "iii9-hasintegral"
+      ]
+    },
+    {
+      "id": "iii9-continuity",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积函数连续 · integral_continuous",
+      "oneLiner": "一致连续曲线的面积函数在区间内部连续。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b)\n    (huc : UniformlyContinuous f)\n    (hF : ∀ x, ratLtRep a x → ratLtRep x b → HasIntegral a x f (F x)) :\n    ContinuousAt F c"
+      },
+      "sections": [
+        {
+          "heading": "常数台阶",
+          "kind": "paragraph",
+          "text": "一致连续给一个半径，使 `[c,x]` 上的 `f` 值都靠近 `f c`。把 `f c ± eta` 当作两条常数台阶。"
+        },
+        {
+          "heading": "差界",
+          "kind": "paragraph",
+          "text": "面积差被 `(B+eta)·|x−c|` 压住。`B` 是 `|f c|` 的一个上界。"
+        },
+        {
+          "heading": "选 delta",
+          "kind": "paragraph",
+          "text": "`exists_small_mul` 给出足够小的 `delta`，使差界小于 `eps`。端点只差代表元时，用端点替换先换成同一个候选值。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "continuity"
+      ],
+      "kps": [
+        "kp.iii9.continuity"
+      ],
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103",
+      "prereq": [
+        "iii9-diffbound",
+        "iii9-replace",
+        "iii8-uniform"
       ]
     }
   ]
