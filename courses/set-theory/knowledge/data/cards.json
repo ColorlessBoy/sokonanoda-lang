@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 32,
+  "version": 33,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -10035,6 +10035,468 @@
       "prereq": [
         "iii7-mono-near",
         "iii7-rises"
+      ]
+    },
+    {
+      "id": "iii8-partition",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "分割的两个部件",
+      "oneLiner": "分割把区间写成段数与切点函数两个部件。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Partition : Type := Prod Nat (Nat → ratRep)\n\ndef partCount (p : Partition) : Nat := Prod.fst Nat (Nat → ratRep) p\n\ndef partPoint (p : Partition) (i : Nat) : ratRep := Prod.snd Nat (Nat → ratRep) p i"
+      },
+      "sections": [
+        {
+          "heading": "两个部件",
+          "kind": "paragraph",
+          "text": "分割的两个部件是段数与切点函数。段数的名字是 `partCount p`，切点的名字是 `partPoint p i`。"
+        },
+        {
+          "heading": "为什么不进类型参数",
+          "kind": "paragraph",
+          "text": "不同段数的分割要放在一起比较。段数若进类型参数，两种段数就是两个类型。放进第一个分量后，段数只是数据。"
+        },
+        {
+          "heading": "还缺什么",
+          "kind": "paragraph",
+          "text": "`Partition` 本身不带条件。左端、右端与相邻严格上升由 `IsPartition` 规定。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "kps": [
+        "kp.iii8.partition"
+      ],
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:27",
+      "prereq": []
+    },
+    {
+      "id": "iii8-ispartition",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "合格分割的三条义务",
+      "oneLiner": "合格分割固定左端、右端，并要求相邻切点严格上升。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsPartition (a b : ratRep) (p : Partition) : Prop :=\n  partPoint p Nat.zero = a ∧\n  partPoint p (partCount p) = b ∧\n  (∀ (i : Nat), LeNat (Nat.succ i) (partCount p) →\n    ratLtRep (partPoint p i) (partPoint p (Nat.succ i)))"
+      },
+      "sections": [
+        {
+          "heading": "三条义务",
+          "kind": "paragraph",
+          "text": "合格分割的三条义务依次是左端、右端与相邻严格上升。前两条是等式，第三条是量词。"
+        },
+        {
+          "heading": "怎么取",
+          "kind": "paragraph",
+          "text": "右端点等式是 `And.left (And.right h)`。上升条件要再把 `And.right` 取一次，然后应用到下标与前提上。"
+        },
+        {
+          "heading": "上升的范围",
+          "kind": "paragraph",
+          "text": "义务只查到最后一个切点的前一段。下标再往后加一就越过段数，前提不成立。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "kps": [
+        "kp.iii8.ispartition"
+      ],
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:36",
+      "prereq": [
+        "iii8-partition"
+      ]
+    },
+    {
+      "id": "iii8-twopoint",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "两切点分割与下标约定",
+      "oneLiner": "两切点分割只有一段，下标零取左端，其余取右端。",
+      "definition": {
+        "lang": "lean",
+        "code": "def twoPointAt (a b : ratRep) (i : Nat) : ratRep :=\n  match i with\n  | Nat.zero => a\n  | Nat.succ _ => b\n\ndef twoPoint (a b : ratRep) : Partition :=\n  @prod_mk Nat (Nat → ratRep) (Nat.succ Nat.zero) (twoPointAt a b)"
+      },
+      "sections": [
+        {
+          "heading": "两切点分割与下标约定",
+          "kind": "paragraph",
+          "text": "两切点分割与下标约定把左端放在下标零，其余下标都返回右端。段数为一，所以只有第零段。"
+        },
+        {
+          "heading": "合格条件",
+          "kind": "paragraph",
+          "text": "唯一一段的严格上升就是 `a < b`。`twoPoint_isPartition` 把这个前提收进三条义务。"
+        },
+        {
+          "heading": "后继下标",
+          "kind": "paragraph",
+          "text": "下标取后继时，上升前提是 `succ (succ j) ≤ 1`。这条前提由 `leNat_succ_zero_absurd` 排除。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "sample"
+      ],
+      "kps": [
+        "kp.iii8.twopoint"
+      ],
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:79",
+      "prereq": [
+        "iii8-ispartition"
+      ]
+    },
+    {
+      "id": "iii8-point-order",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "切点弱序与闭区间",
+      "oneLiner": "相邻切点的严格上升沿若干段累加，得到任意切点的弱序。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem point_le_add (a b : ratRep) (p : Partition) (hp : IsPartition a b p)\n    (i k : Nat) (h : LeNat (Nat.add i k) (partCount p)) :\n    ratLeRep (partPoint p i) (partPoint p (Nat.add i k))\n\ntheorem point_mono (a b : ratRep) (p : Partition) (hp : IsPartition a b p)\n    (i j : Nat) (hij : LeNat i j) (hj : LeNat j (partCount p)) :\n    ratLeRep (partPoint p i) (partPoint p j)"
+      },
+      "sections": [
+        {
+          "heading": "切点弱序与闭区间",
+          "kind": "paragraph",
+          "text": "切点弱序与闭区间都从相邻上升推出。`point_le_add` 对走过的段数归纳，把每段严格上升投成弱序。"
+        },
+        {
+          "heading": "换算下标",
+          "kind": "paragraph",
+          "text": "`point_mono` 用 `leNat_exists_add` 把 `i ≤ j` 换成 `j = i + k`。结论与前提沿这个等式改写。"
+        },
+        {
+          "heading": "闭区间",
+          "kind": "paragraph",
+          "text": "左端由 `0 ≤ i` 与左端点等式给出。右端由 `i ≤ partCount p` 与右端点等式给出。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "order"
+      ],
+      "kps": [
+        "kp.iii8.point.order"
+      ],
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:95",
+      "prereq": [
+        "iii8-ispartition"
+      ]
+    },
+    {
+      "id": "iii8-stepon",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "左闭右开的段与阶梯函数",
+      "oneLiner": "阶梯函数在每一段左闭右开的区间里取一个常数。",
+      "definition": {
+        "lang": "lean",
+        "code": "def InHalfOpen (a b x : ratRep) : Prop :=\n  ratLeRep a x ∧ ratLtRep x b\n\ndef StepOn (a b : ratRep) (p : Partition) (f : ratRep → ratRep)\n    (c : Nat → ratRep) : Prop :=\n  ∀ (i : Nat), LeNat (Nat.succ i) (partCount p) →\n    ∀ (x : ratRep), InHalfOpen (partPoint p i) (partPoint p (Nat.succ i)) x →\n      ratRel (f x) (c i)"
+      },
+      "sections": [
+        {
+          "heading": "左闭右开的段与阶梯函数",
+          "kind": "paragraph",
+          "text": "左闭右开的段与阶梯函数把每个端点只留给右边一段。每一段里函数值都等于同一个常数 `c i`。"
+        },
+        {
+          "heading": "为什么不要闭区间",
+          "kind": "paragraph",
+          "text": "闭区间会让公共端点同时属于两段。一个函数值要等于两个常数，台阶就跳不起来。"
+        },
+        {
+          "heading": "常数的唯一性",
+          "kind": "paragraph",
+          "text": "同一段上的两组常数必须相等。把左端点分别代进两条 `StepOn`，再用等价关系的传递性即可。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "step-function"
+      ],
+      "kps": [
+        "kp.iii8.stepon"
+      ],
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52",
+      "prereq": [
+        "iii8-ispartition"
+      ]
+    },
+    {
+      "id": "iii8-step-alg",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "阶梯函数的加法与取负",
+      "oneLiner": "阶梯函数对常值、同余、加法与取负封闭。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem stepOn_add (a b : ratRep) (p : Partition) (f g : ratRep → ratRep)\n    (c d : Nat → ratRep) (hf : StepOn a b p f c) (hg : StepOn a b p g d) :\n    StepOn a b p (fun (x : ratRep) => ratAddRep (f x) (g x))\n      (fun (i : Nat) => ratAddRep (c i) (d i))\n\ntheorem stepOn_neg (a b : ratRep) (p : Partition) (f : ratRep → ratRep)\n    (c : Nat → ratRep) (h : StepOn a b p f c) :\n    StepOn a b p (fun (x : ratRep) => ratNegRep (f x))\n      (fun (i : Nat) => ratNegRep (c i))"
+      },
+      "sections": [
+        {
+          "heading": "阶梯函数的加法与取负",
+          "kind": "paragraph",
+          "text": "阶梯函数的加法与取负都在每一段上逐点做。常数数列也逐段做同样的运算。"
+        },
+        {
+          "heading": "同余",
+          "kind": "paragraph",
+          "text": "`stepOn_congr` 允许换函数，只要逐点等价。义务覆盖整段里的每个点，所以假设必须是逐点的。"
+        },
+        {
+          "heading": "常值",
+          "kind": "paragraph",
+          "text": "常函数与常数列都取同一个 k。每一段的义务退化成 `k ~ k`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "step-function",
+        "algebra"
+      ],
+      "kps": [
+        "kp.iii8.step.alg"
+      ],
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99",
+      "prereq": [
+        "iii8-stepon"
+      ]
+    },
+    {
+      "id": "iii8-rectsum",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "段长与矩形和",
+      "oneLiner": "矩形和把每段高度乘段长，再把段数那么多项相加。",
+      "definition": {
+        "lang": "lean",
+        "code": "def segLen (p : Partition) (i : Nat) : ratRep :=\n  ratSubRep (partPoint p (Nat.succ i)) (partPoint p i)\n\ndef stepSum (p : Partition) (c : Nat → ratRep) : ratRep :=\n  sumTo (fun (i : Nat) => ratMulRep (c i) (segLen p i)) (partCount p)"
+      },
+      "sections": [
+        {
+          "heading": "段长与矩形和",
+          "kind": "paragraph",
+          "text": "段长与矩形和只用到切点与每段高度。第 i 项是 `c i * segLen p i`，求和上界是段数。"
+        },
+        {
+          "heading": "段长为正",
+          "kind": "paragraph",
+          "text": "`segLen_pos` 需要合格分割与第 i 段存在。相邻切点严格上升，右减左才为正。"
+        },
+        {
+          "heading": "两个读数",
+          "kind": "paragraph",
+          "text": "两切点分割的和收成 `c 0 * (b - a)`。三切点分割的和收成两段乘积之和。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "rectangle-sum"
+      ],
+      "kps": [
+        "kp.iii8.rectsum"
+      ],
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40",
+      "prereq": [
+        "iii8-stepon"
+      ]
+    },
+    {
+      "id": "iii8-sum-order",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "前 n 项和的保号与保序",
+      "oneLiner": "逐项非负与逐项比较可以传到整条有限和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sumTo_le_upto (f g : Nat → ratRep) (n : Nat)\n    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → ratLeRep (f k) (g k)) :\n    ratLeRep (sumTo f n) (sumTo g n)"
+      },
+      "sections": [
+        {
+          "heading": "前 n 项和的保号与保序",
+          "kind": "paragraph",
+          "text": "前 n 项和的保号与保序都靠对项数归纳。后继一步把和写成前 n 项与第 n 项。"
+        },
+        {
+          "heading": "接到面积",
+          "kind": "paragraph",
+          "text": "`stepSum_mono` 用正因子保持不等号 `ratLeRep_mul_pos_right`。每段乘同一个正宽，方向不变。"
+        },
+        {
+          "heading": "非负",
+          "kind": "paragraph",
+          "text": "`stepSum_nonneg` 要求每段高度非负。段长为正，乘积因而非负。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "finite-sum",
+        "order"
+      ],
+      "kps": [
+        "kp.iii8.sum.order"
+      ],
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:102",
+      "prereq": [
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-sum-linear",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "矩形和的线性",
+      "oneLiner": "矩形和对高度保持零、加法、取负与减法。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem stepSum_add (p : Partition) (c d : Nat → ratRep) :\n    ratRel (stepSum p (fun (i : Nat) => ratAddRep (c i) (d i)))\n      (ratAddRep (stepSum p c) (stepSum p d))\n\ntheorem stepSum_neg (p : Partition) (c : Nat → ratRep) :\n    ratRel (stepSum p (fun (i : Nat) => ratNegRep (c i)))\n      (ratNegRep (stepSum p c))"
+      },
+      "sections": [
+        {
+          "heading": "矩形和的线性",
+          "kind": "paragraph",
+          "text": "矩形和的线性把高度上的运算搬到和的外面。零高度给零，逐段相加给两个和相加。"
+        },
+        {
+          "heading": "逐项分配",
+          "kind": "paragraph",
+          "text": "第 i 项先把 `(c i + d i) * 宽` 交换成 `宽 * (c i + d i)`。再用乘法对加法分配成两份乘积。"
+        },
+        {
+          "heading": "减法",
+          "kind": "paragraph",
+          "text": "减法按定义是加上取负。`stepSum_sub` 因此先走加法律，再走取负律。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "rectangle-sum",
+        "algebra"
+      ],
+      "kps": [
+        "kp.iii8.sum.linear"
+      ],
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:69",
+      "prereq": [
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-const-area",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "常值函数的面积",
+      "oneLiner": "常值函数的矩形和等于常数乘区间长度，与分割无关。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem stepSum_const (a b : ratRep) (p : Partition) (hp : IsPartition a b p)\n    (k : ratRep) :\n    ratRel (stepSum p (fun (_ : Nat) => k))\n      (ratMulRep k (ratSubRep b a))\n\ntheorem stepSum_const_indep (a b : ratRep) (p q : Partition)\n    (hp : IsPartition a b p) (hq : IsPartition a b q) (k : ratRep) :\n    ratRel (stepSum p (fun (_ : Nat) => k))\n      (stepSum q (fun (_ : Nat) => k))"
+      },
+      "sections": [
+        {
+          "heading": "常值函数的面积",
+          "kind": "paragraph",
+          "text": "常值函数的面积只由高度与区间长度决定。段长之和用望远镜和收成 `b - a`。"
+        },
+        {
+          "heading": "常数提取",
+          "kind": "paragraph",
+          "text": "`sumTo_const_len` 对项数归纳，用乘法对减法的分配律。常数乘每一段宽的和等于常数乘总长。"
+        },
+        {
+          "heading": "与分割无关",
+          "kind": "paragraph",
+          "text": "两个合格分割各给一条 `k * (b - a)`。把第二条翻向，两个矩形和就等价。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area",
+        "constant"
+      ],
+      "kps": [
+        "kp.iii8.const.area"
+      ],
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:75",
+      "prereq": [
+        "iii8-rectsum",
+        "iii8-sum-linear"
+      ]
+    },
+    {
+      "id": "iii8-step-bounds",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "上界阶梯与下界阶梯",
+      "oneLiner": "上界阶梯逐段压住函数值，下界阶梯逐段垫在函数值下面。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UpperStep (a b : ratRep) (p : Partition) (f : ratRep → ratRep)\n    (u : Nat → ratRep) : Prop :=\n  ∀ (i : Nat), LeNat (Nat.succ i) (partCount p) →\n    ∀ (x : ratRep), InClosed (partPoint p i) (partPoint p (Nat.succ i)) x →\n      ratLeRep (f x) (u i)\n\ndef LowerStep (a b : ratRep) (p : Partition) (f : ratRep → ratRep)\n    (l : Nat → ratRep) : Prop :=\n  ∀ (i : Nat), LeNat (Nat.succ i) (partCount p) →\n    ∀ (x : ratRep), InClosed (partPoint p i) (partPoint p (Nat.succ i)) x →\n      ratLeRep (l i) (f x)"
+      },
+      "sections": [
+        {
+          "heading": "上界阶梯与下界阶梯",
+          "kind": "paragraph",
+          "text": "上界阶梯与下界阶梯的方向相反。上界要求 `f x ≤ u i`，下界要求 `l i ≤ f x`。"
+        },
+        {
+          "heading": "整体抬高",
+          "kind": "paragraph",
+          "text": "函数整体变低时，原来的上界仍然可用。函数整体变高时，原来的下界仍然可用。"
+        },
+        {
+          "heading": "取负对调",
+          "kind": "paragraph",
+          "text": "取负把 `f x ≤ u i` 翻成 `-u i ≤ -f x`。上界因此变成取负函数的下界。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "upper-lower"
+      ],
+      "kps": [
+        "kp.iii8.step.bounds"
+      ],
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34",
+      "prereq": [
+        "iii8-stepon"
+      ]
+    },
+    {
+      "id": "iii8-integrable",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "上和、下和与可积性",
+      "oneLiner": "可积性要求每个正 ε 都有分割把上和与下和的差压到 ε 以下。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UpperSum (a b : ratRep) (p : Partition) (f : ratRep → ratRep)\n    (U : ratRep) : Prop :=\n  ∃ (u : Nat → ratRep), UpperStep a b p f u ∧ ratRel U (stepSum p u)\n\ndef Integrable (a b : ratRep) (f : ratRep → ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (p : Partition), IsPartition a b p ∧\n      ∃ (L : ratRep), ∃ (U : ratRep),\n        LowerSum a b p f L ∧ UpperSum a b p f U ∧\n          ratLtRep (ratSubRep U L) eps"
+      },
+      "sections": [
+        {
+          "heading": "上和、下和与可积性",
+          "kind": "paragraph",
+          "text": "上和、下和与可积性把台阶变成数再比较。上和与下和都用存在量词，因为同一分割上的界不唯一。"
+        },
+        {
+          "heading": "ε 判据",
+          "kind": "paragraph",
+          "text": "每个正 ε 都要配一个合格分割。要求是 `U - L < ε`，不是 `U - L = 0`。"
+        },
+        {
+          "heading": "常值样本",
+          "kind": "paragraph",
+          "text": "常值函数的上和与下和都取 `k * (b - a)`。两者相减为零，而零小于任意正 ε。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability"
+      ],
+      "kps": [
+        "kp.iii8.integrable"
+      ],
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47",
+      "prereq": [
+        "iii8-step-bounds",
+        "iii8-rectsum"
       ]
     }
   ]
