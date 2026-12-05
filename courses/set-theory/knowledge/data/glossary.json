@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 30,
+  "version": 31,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2154,6 +2154,102 @@
       "oneLiner": "一致连续函数在非退化有理区间上可积。",
       "code": "-- theorem uniformlyContinuous_integrable (a b : ratRep)",
       "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
+    },
+    {
+      "id": "iii9-hasintegral",
+      "term": "面积值",
+      "kind": "定义",
+      "oneLiner": "I 夹在每个分割的上下和之间，并且曲线可积。",
+      "code": "-- def HasIntegral (a b : ratRep) (f : ratRep → ratRep) (I : ratRep) : Prop",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37"
+    },
+    {
+      "id": "iii9-unique",
+      "term": "面积值唯一",
+      "kind": "概念",
+      "oneLiner": "同一个函数在同一区间上的面积值至多一个。",
+      "code": "theorem hasIntegral_unique (a b : ratRep) (f : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93"
+    },
+    {
+      "id": "iii9-const",
+      "term": "常值面积",
+      "kind": "技巧",
+      "oneLiner": "常值曲线 k 的面积值是 k(b-a)。",
+      "code": "theorem hasIntegral_const (a b k : ratRep) (hab : ratLtRep a b)",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105"
+    },
+    {
+      "id": "iii9-negstep",
+      "term": "取负交换上下界",
+      "kind": "技巧",
+      "oneLiner": "-f 的下界取负是 f 的上界。",
+      "code": "theorem upperStep_neg_rev (a b : ratRep) (p : Partition) (f : ratRep → ratRep) (l : Nat → ratRep)",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41"
+    },
+    {
+      "id": "iii9-neg",
+      "term": "面积值取负",
+      "kind": "概念",
+      "oneLiner": "f 的面积值是 I，则 -f 的面积值是 -I。",
+      "code": "theorem hasIntegral_neg (a b : ratRep) (f : ratRep → ratRep) (I : ratRep)",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85"
+    },
+    {
+      "id": "iii9-sign",
+      "term": "面积值符号",
+      "kind": "概念",
+      "oneLiner": "非负曲线的面积值非负，非正曲线的面积值非正。",
+      "code": "theorem hasIntegral_nonneg (a b : ratRep) (f : ratRep → ratRep) (I : ratRep)",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86"
+    },
+    {
+      "id": "iii9-congr-value",
+      "term": "候选值替换",
+      "kind": "技巧",
+      "oneLiner": "候选值换成相等的数，面积值不变。",
+      "code": "theorem hasIntegral_congr_value (a b : ratRep) (f : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108"
+    },
+    {
+      "id": "iii9-mono",
+      "term": "面积值比较",
+      "kind": "概念",
+      "oneLiner": "曲线逐点更高，面积值不会更小。",
+      "code": "theorem hasIntegral_mono (a b : ratRep) (f g : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50"
+    },
+    {
+      "id": "iii9-bounds",
+      "term": "面积值常数界",
+      "kind": "技巧",
+      "oneLiner": "曲线夹在 lo 与 hi 之间，面积值夹在两个矩形面积之间。",
+      "code": "theorem hasIntegral_bounds (a b : ratRep) (f : ratRep → ratRep) (I lo hi : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81"
+    },
+    {
+      "id": "iii9-congr-fun",
+      "term": "逐点相等",
+      "kind": "技巧",
+      "oneLiner": "逐点相等的两个函数有同一个面积值。",
+      "code": "theorem hasIntegral_congr_fun (a b : ratRep) (f g : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96"
+    },
+    {
+      "id": "iii9-shift",
+      "term": "面积值平移",
+      "kind": "技巧",
+      "oneLiner": "整条曲线抬高 k，面积值多出 k(b-a)。",
+      "code": "theorem hasIntegral_add_const (a b : ratRep) (f : ratRep → ratRep) (I k : ratRep)",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111"
+    },
+    {
+      "id": "iii9-cat",
+      "term": "分割拼接",
+      "kind": "技巧",
+      "oneLiner": "两个子区间的分割沿接缝拼成整段分割。",
+      "code": "-- def catPartition (n1 : Nat) (p1 p2 : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67"
     }
   ]
 }

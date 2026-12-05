@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 28,
+  "version": 29,
   "updated": "2026-12-06",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -7968,6 +7968,230 @@
         "target": 4
       },
       "keyPoint": "把 `ε` 分给段数，取 `η = ε/N`，再用等分分割、窄带估计与台阶判据得到可积性。"
+    },
+    {
+      "id": "kp.iii9.hasintegral",
+      "chapter": "III.9",
+      "title": "面积值的定义与三条投影",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `HasIntegral a b f I` 拆成下和界、上和界与可积性三块，并说明每块管什么。"
+    },
+    {
+      "id": "kp.iii9.unique",
+      "chapter": "III.9",
+      "title": "面积值至多一个",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用同一个窄分割同时夹住两个候选值，把它们的差压到任意正 `eps` 以下。"
+    },
+    {
+      "id": "kp.iii9.const",
+      "chapter": "III.9",
+      "title": "常值曲线的面积值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.const.area"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把常值 `k` 的面积值读成 `k·(b-a)`，并对每个合格分割核验两条界。"
+    },
+    {
+      "id": "kp.iii9.negstep",
+      "chapter": "III.9",
+      "title": "取负交换上下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `-f` 的下界取负换成 `f` 的上界，反过来也一样。"
+    },
+    {
+      "id": "kp.iii9.neg",
+      "chapter": "III.9",
+      "title": "面积值取负",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii9.negstep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "曲线翻到轴下方后，面积值变成原来的相反数。"
+    },
+    {
+      "id": "kp.iii9.sign",
+      "chapter": "III.9",
+      "title": "面积值的符号",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii9.const"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "非负曲线的面积值非负，非正曲线的面积值非正。"
+    },
+    {
+      "id": "kp.iii9.congr.value",
+      "chapter": "III.9",
+      "title": "换一个相等的候选值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "候选值换成代表元相等的数，面积值不变。"
+    },
+    {
+      "id": "kp.iii9.mono",
+      "chapter": "III.9",
+      "title": "面积值的比较",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两条曲线逐点比较，面积值按同一方向比较。"
+    },
+    {
+      "id": "kp.iii9.bounds",
+      "chapter": "III.9",
+      "title": "面积值的常数界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.mono",
+        "kp.iii9.const"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "曲线被两条水平线夹住，面积值也被两个矩形面积夹住。"
+    },
+    {
+      "id": "kp.iii9.congr.fun",
+      "chapter": "III.9",
+      "title": "逐点相等的函数有同一个面积值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个函数逐点相等，它们的面积值也相等。"
+    },
+    {
+      "id": "kp.iii9.shift",
+      "chapter": "III.9",
+      "title": "面积值随整条曲线平移",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.shift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "整条曲线抬高 `k`，面积值多出 `k·(b-a)`。"
+    },
+    {
+      "id": "kp.iii9.cat",
+      "chapter": "III.9",
+      "title": "分割拼接与和相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.rectsum",
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两个子区间的分割沿接缝拼成整段的分割，并把上下和、矩形和按加法相加。"
     }
   ]
 }
