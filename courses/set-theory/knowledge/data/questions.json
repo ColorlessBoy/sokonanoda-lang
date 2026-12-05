@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 48,
+  "version": 49,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -29,7 +29,8 @@
     "III.2": "扩展实数、上下确界与单调收敛（单元84–90）",
     "III.3": "子序列、极限点与上下极限（单元91–99）",
     "III.4": "Cauchy 序列与完备性（单元100–109）",
-    "III.5": "级数（单元110–123）"
+    "III.5": "级数（单元110–123）",
+    "III.6": "连续函数（单元124–139）"
   },
   "questions": [
     {
@@ -32517,6 +32518,1254 @@
       "kps": [
         "kp.iii5.swap",
         "kp.iii5.tail.iff"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-1",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "`TendsToAt f a L` 的 ε-δ 定义要求对每个正 `eps` 找到什么？",
+      "options": [
+        "一个正 `delta`，对邻域内不等于 `a` 的 `x` 给出界。",
+        "一个正整数 `N`，对下标足够大的项给出界。",
+        "一个正 `delta`，对定义域内所有 `x` 给出界。",
+        "一个正 `eps`，对每个 `delta` 给出界。"
+      ],
+      "answer": 1,
+      "why": "定义先要正 `delta`，再要求 `delta` 邻域内不等于 `a` 的点满足 `close (f x) L eps`。正整数 `N` 属于序列极限的定义。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-2",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "`TendsToAt f a L` 为什么要排除满足 `ratRel x a` 的那些 `x`？",
+      "options": [
+        "为了让 `delta` 不依赖 `eps`。",
+        "因为函数在 `a` 处的取值与极限无关。",
+        "因为 `a` 不在函数的定义域里。",
+        "因为 `ratRel` 不是等价关系。"
+      ],
+      "answer": 2,
+      "why": "极限只约束 `a` 附近其它点的函数值。函数在 `a` 处取什么值都不改变邻域条件，所以把它排除。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:9",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-3",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "课程里 `tendsToAt_id` 的证明把 `delta` 直接取成什么？",
+      "options": [
+        "取 `ratOneRep` 作半径。",
+        "取 `ratZeroRep` 作半径。",
+        "取 `eps` 本身作半径。",
+        "取 `eps` 的一半作半径。"
+      ],
+      "answer": 3,
+      "why": "恒等函数不改变输入。邻域前提 `close x a eps` 正好就是目标 `close (f x) a eps`，所以 `delta` 取 `eps`。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:66",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-4",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "两个函数在 `a` 之外逐点相等，只在 `a` 处取值不同。它们在 `a` 处的极限有什么关系？",
+      "options": [
+        "一定不相等，因为 `a` 处的值不同。",
+        "没有必然关系，要看函数在 `a` 处怎样取值。",
+        "相等，因为极限只看 `a` 以外的邻域行为。",
+        "只有两个常函数的情形才相等。"
+      ],
+      "answer": 3,
+      "why": "`tendsToAt_congr_off` 只要求 `a` 之外逐点相等。函数在 `a` 处的值不进入极限定义，所以两个极限相同。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:77",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat.congr",
+        "kp.iii6.tendstoat"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-congr-1",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "`tendsToAt_congr_off` 要求在哪个范围里两个函数逐点相等？",
+      "options": [
+        "在整片定义域上逐点相等。",
+        "在 `a` 的某个 `delta` 邻域内相等。",
+        "在除掉 `a` 以外的每一点相等。",
+        "只在 `a` 这一点上相等。"
+      ],
+      "answer": 3,
+      "why": "假设的形式是 `∀ x, ¬ ratRel x a → ratRel (f x) (g x)`。它只排除 `a`，其余点都要满足相等。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:77",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat.congr"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-congr-2",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "课程里 `tendsToAt_const` 的证明把 `delta` 取成什么？",
+      "options": [
+        "证明取 `ratOneRep` 作半径。",
+        "证明取 `ratZeroRep` 作半径。",
+        "证明取 `eps` 作半径。",
+        "证明取极限值 `L` 作半径。"
+      ],
+      "answer": 1,
+      "why": "常函数的值恒等于 `c`，而极限值也是 `c`。`close_of_ratRel` 说明相等落在任意正 `eps` 内，所以证明的半径取 1。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:55",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat.congr"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-congr-3",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "`tendsToAt_congr_off` 的证明用哪条等式把 `close (f x) L eps` 换成新函数？",
+      "options": [
+        "用 `ratRel (f x) (g x)` 替换函数值。",
+        "用 `ratRel x a` 替换自变量。",
+        "用 `ratRel L L` 替换极限值。",
+        "用 `ratRel delta delta` 替换半径。"
+      ],
+      "answer": 1,
+      "why": "邻域里的 `x` 满足 `¬ ratRel x a`，假设给出 `f x` 与 `g x` 等价。`close_wd_left` 沿这条等式替换 `close` 的第一个函数值。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:74",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat.congr"
+      ]
+    },
+    {
+      "id": "III.6.tlimit-congr-4",
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "prompt": "若两个函数在某个不等于 `a` 的点 `x0` 处不相等，`tendsToAt_congr_off` 的假设还成立吗？",
+      "options": [
+        "能，只要两个函数在 `a` 处相等。",
+        "能，`x0` 不在 `a` 处就不影响极限。",
+        "不能，定理要求在 `a` 之外每一点都相等。",
+        "不能，因为定理还要求 `a` 处相等。"
+      ],
+      "answer": 3,
+      "why": "定理的假设是全称的：每个不等于 `a` 的点都要满足 `ratRel (f x) (g x)`。只要有一个点不相等，假设就不成立。",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:78",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.tendstoat.congr"
+      ]
+    },
+    {
+      "id": "III.6.cont-1",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 1,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "`ContinuousAt f a` 与 `TendsToAt f a L` 的定义相比，主要少了哪条前提？",
+      "options": [
+        "少了「`x` 不等于 `a`」这条前提。",
+        "少了 `eps` 必须为正这条要求。",
+        "少了 `delta` 必须为正这条要求。",
+        "少了函数在 `a` 处有定义这个要求。"
+      ],
+      "answer": 1,
+      "why": "连续的邻域包含 `a` 自己，所以定义里没有 `¬ ratRel x a`。`eps` 与 `delta` 的正性仍然保留。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.cont-2",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 2,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "`ContinuousAt f a` 要求邻域里的 `x` 满足什么结论？",
+      "options": [
+        "`close (f x) L eps`，其中 `L` 是任意极限。",
+        "`close (f x) (f a) eps`。",
+        "`close x a delta`。",
+        "`ratRel (f x) (f a)`，对每个 `eps`。"
+      ],
+      "answer": 2,
+      "why": "连续把极限值固定成 `f a`。邻域里的每个 `x` 都要满足 `close (f x) (f a) eps`，`a` 自己也不例外。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.cont-3",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 2,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "从 `ContinuousAt f a` 得到 `Continuous f` 需要怎么做？",
+      "options": [
+        "只证明一个点连续就够了。",
+        "对每个 `a` 证明 `ContinuousAt f a`。",
+        "先证明 `f` 是常函数。",
+        "先证明 `f` 在每点有极限。"
+      ],
+      "answer": 2,
+      "why": "`Continuous f` 的定义是 `∀ a, ContinuousAt f a`。逐点证明之后，把 `a` 全称量化就得到全局连续。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.cont-4",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 3,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "为什么「函数在 `a` 处有极限」不能直接推出「函数在 `a` 处连续」？",
+      "options": [
+        "极限不要求极限值等于 `f a`，也不限制 `a` 处的取值。",
+        "连续不要求函数在 `a` 处有定义，也不要求有极限。",
+        "极限一定等于函数值。",
+        "两者其实是同一个定义。"
+      ],
+      "answer": 1,
+      "why": "连续要求 `f a` 就是极限值。函数极限只在 `a` 之外约束函数值，所以不能直接得到连续。课程把反方向留作边界。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.cont-comp-1",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 1,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "`continuousAt_comp` 的两条前提分别说哪个函数在哪里连续？",
+      "options": [
+        "`f` 在 `a` 处连续，`g` 在 `f a` 处连续。",
+        "`f` 在 `f a` 处连续，`g` 在 `a` 处连续。",
+        "`f` 与 `g` 都在 `a` 处连续。",
+        "`f` 与 `g` 都在 `f a` 处连续。"
+      ],
+      "answer": 1,
+      "why": "内层 `f` 把 `a` 附近的点送到 `f a` 附近。外层 `g` 只需在 `f a` 处连续，就能把那段像送进 `eps`。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.comp"
+      ]
+    },
+    {
+      "id": "III.6.cont-comp-2",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 2,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "证明复合连续时，外层给出的 `delta` 在内层扮演什么角色？",
+      "options": [
+        "它是内层的自变量取值。",
+        "它是内层的极限值。",
+        "它是内层的 `delta`，保持不动。",
+        "它是内层的 `eps`，即要保证的误差。"
+      ],
+      "answer": 4,
+      "why": "外层连续对目标误差 `eps` 给出 `delta_g`。内层要保证 `f x` 落在 `f a` 的 `delta_g` 邻域里，所以内层把 `delta_g` 当作 `eps`。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:102",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.comp"
+      ]
+    },
+    {
+      "id": "III.6.cont-comp-3",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 2,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "`continuous_comp` 的全局版本怎么从逐点版本得到？",
+      "options": [
+        "只对常函数的复合情形证明。",
+        "在每点使用 `continuousAt_comp`。",
+        "把两个函数相加。",
+        "对 `eps` 做归纳来构造半径。"
+      ],
+      "answer": 2,
+      "why": "逐点版本已经对任意基点给出复合连续。全局版本把 `a` 全称量化，两个前提由 `Continuous` 在对应点给出。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:110",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.comp"
+      ]
+    },
+    {
+      "id": "III.6.cont-comp-4",
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "level": 3,
+      "tags": [
+        "continuity"
+      ],
+      "prompt": "为什么 `continuousAt_comp` 不要求 `f` 是单射或满射？",
+      "options": [
+        "因为 `g` 在整片定义域一致连续。",
+        "因为 `f a` 必须等于 `a`。",
+        "因为复合只在 `a` 附近评估，`g` 只在 `f a` 附近需要连续。",
+        "因为两级 `delta` 可以互相抵消成零。"
+      ],
+      "answer": 3,
+      "why": "证明只关心 `x` 落进 `a` 的某个小邻域之后的像。单射与满射都不进入两级 ε-δ 的估计。",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.comp",
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.seqcrit-1",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "`converges_apply_of_tendsToAt` 除了函数极限，还要求序列满足哪两件事？",
+      "options": [
+        "收敛到 `a`，并且终究不等于 `a`。",
+        "有界，并且单调。",
+        "等于常序列，并且非负。",
+        "收敛到 `L`，并且每项等于 `a`。"
+      ],
+      "answer": 1,
+      "why": "函数极限只约束不等于 `a` 的点，所以要 `Eventually (fun n => ¬ ratRel (x n) a)`。序列本身还要满足 `Converges x a`。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.criterion"
+      ]
+    },
+    {
+      "id": "III.6.seqcrit-2",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "在序列判据的证明里，阈值 `K` 为什么要取两个阈值的较大者？",
+      "options": [
+        "为了让 `K` 大于 `eps`。",
+        "为了同时满足收敛条件与「终究不等于 `a`」。",
+        "为了让像序列变成 Cauchy 序列。",
+        "为了让 `delta` 变成正数。"
+      ],
+      "answer": 2,
+      "why": "一个阈值来自 `Converges x a`，另一个来自「终究不等于 `a`」。取较大者，两个条件从同一项起同时成立。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:33",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.criterion"
+      ]
+    },
+    {
+      "id": "III.6.seqcrit-3",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "`converges_apply_of_tail` 中「终究不等于 `a`」这一项为什么需要重新论证？",
+      "options": [
+        "因为 `y` 一定不等于 `a`。",
+        "因为 `x` 不收敛到 `a`。",
+        "因为 `y` 只在某个阈值之后与 `x` 逐项相等。",
+        "因为 `f` 不连续。"
+      ],
+      "answer": 3,
+      "why": "`y` 与 `x` 只从某项起逐项相等。把两个阈值合并以后，才能从 `¬ ratRel (x n) a` 推出 `¬ ratRel (y n) a`。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:50",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.criterion"
+      ]
+    },
+    {
+      "id": "III.6.seqcrit-4",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "要否定「`f` 在 `a` 处趋于 `L`」，用序列判据需要找到一条怎样的序列？",
+      "options": [
+        "收敛到 `L`，每项不等于 `a`，像收敛到 `a`。",
+        "有界且单调，而像序列无界。",
+        "常序列，并且每项都等于 `a`。",
+        "收敛到 `a`、终究不等于 `a`，而像不收敛到 `L`。"
+      ],
+      "answer": 4,
+      "why": "序列判据的逆否形式给出这条否定条件。一条走到 `a` 且始终不等于 `a` 的序列，只要像不趋于 `L`，就否定函数极限。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:91",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.criterion",
+        "kp.iii6.tendstoat"
+      ]
+    },
+    {
+      "id": "III.6.seqcont-1",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "`converges_apply_of_continuousAt` 的结论中，像序列的极限是什么？",
+      "options": [
+        "`f a`。",
+        "`a`。",
+        "任意给定的 `L`。",
+        "像序列不一定有极限。"
+      ],
+      "answer": 1,
+      "why": "连续在 `a` 处给出 `close (f x) (f a) eps`。所以像序列的极限是函数值 `f a`。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:72",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.cont"
+      ]
+    },
+    {
+      "id": "III.6.seqcont-2",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "连续版本的序列判据为什么不需要「终究不等于 `a`」？",
+      "options": [
+        "因为序列的项永远不等于 `a`。",
+        "因为连续的 `delta` 邻域包含 `a` 自己。",
+        "因为 `f` 一定是常函数。",
+        "因为收敛序列没有极限。"
+      ],
+      "answer": 2,
+      "why": "连续的定义对邻域里所有点给结论，`x = a` 也包括在内。序列走到 `a` 后，像仍然要靠近 `f a`。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:66",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.cont"
+      ]
+    },
+    {
+      "id": "III.6.seqcont-3",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "`converges_apply_of_continuous` 怎么得到全局版本？",
+      "options": [
+        "把序列换成常序列。",
+        "对 `f` 的值做归纳。",
+        "在 `a` 处取 `hf a`，再交给逐点版本。",
+        "先证明 `f` 在每点有界。"
+      ],
+      "answer": 3,
+      "why": "全局连续就是每个点都连续。把 `hf a` 交给 `converges_apply_of_continuousAt`，再用序列收敛到 `a`。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:82",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.cont"
+      ]
+    },
+    {
+      "id": "III.6.seqcont-4",
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "prompt": "函数极限的序列判据与连续性的序列判据，差在哪条前提上？",
+      "options": [
+        "只有函数极限要求序列有界。",
+        "只有连续要求序列单调。",
+        "连续要排除 `a`，函数极限不排除。",
+        "函数极限要排除 `a`，连续不排除 `a`。"
+      ],
+      "answer": 4,
+      "why": "极限的邻域条件排除 `a`，所以序列要「终究不等于 `a`」。连续把 `a` 包含在内，因此不需要这条前提。",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.seq.cont",
+        "kp.iii6.seq.criterion"
+      ]
+    },
+    {
+      "id": "III.6.limadd-1",
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "level": 1,
+      "tags": [
+        "function-limit",
+        "algebra"
+      ],
+      "prompt": "`tendsToAt_add` 在取两个函数的 `delta` 以前，先把 `eps` 怎样处理？",
+      "options": [
+        "把 `eps` 折成一半。",
+        "把 `eps` 加倍。",
+        "把 `eps` 取成常数 1。",
+        "把 `eps` 取成 `delta`。"
+      ],
+      "answer": 1,
+      "why": "两个误差各控制在 `eps/2` 内，三角不等式合起来才小于 `eps`。所以证明先把 `eps` 折半。",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.limit.add"
+      ]
+    },
+    {
+      "id": "III.6.limadd-2",
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "level": 2,
+      "tags": [
+        "function-limit",
+        "algebra"
+      ],
+      "prompt": "两个正半径 `delta_f` 与 `delta_g` 不能同时使用时，证明取哪一个作公共半径？",
+      "options": [
+        "两者中较大的那个。",
+        "两者中较小的那个。",
+        "取两者之和作半径。",
+        "取两者的乘积作半径。"
+      ],
+      "answer": 2,
+      "why": "公共半径必须同时满足两个函数的邻域要求。取较小者，另一块半径再用 `close_mono_eps` 放大到这个小半径。",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.limit.add"
+      ]
+    },
+    {
+      "id": "III.6.limadd-3",
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "level": 2,
+      "tags": [
+        "function-limit",
+        "algebra"
+      ],
+      "prompt": "`close_mono_eps` 的作用是什么？",
+      "options": [
+        "把 `eps` 缩小一半。",
+        "把 `close` 换成 `ratRel`。",
+        "把 `close x y eps` 放大成更大的 `eps'`。",
+        "把 `delta` 变成正数。"
+      ],
+      "answer": 3,
+      "why": "`close` 的见证 `d` 满足 `d < eps`。若 `eps ≤ eps'`，同一个见证也满足 `d < eps'`，所以误差界可以放大。",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:36",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.limit.add"
+      ]
+    },
+    {
+      "id": "III.6.limadd-4",
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "level": 3,
+      "tags": [
+        "function-limit",
+        "algebra"
+      ],
+      "prompt": "`tendsToAt_neg` 的证明为什么可以原样沿用 `f` 的 `delta`？",
+      "options": [
+        "因为取负不改变误差的绝对值。",
+        "因为 `f` 一定是常函数。",
+        "因为 `eps` 取负以后仍为正。",
+        "因为 `delta` 不依赖 `eps`。"
+      ],
+      "answer": 1,
+      "why": "`close_neg` 把 `close (f x) L eps` 换成 `close (-f x) (-L) eps`，误差界不变。所以同一个 `delta` 继续有效。",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:67",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.limit.add"
+      ]
+    },
+    {
+      "id": "III.6.contadd-1",
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "algebra"
+      ],
+      "prompt": "`continuousAt_add` 的证明需要单独处理「`x` 不等于 `a`」吗？",
+      "options": [
+        "不需要，连续的邻域包含 `a`。",
+        "需要，而且要用 `ratRel` 分两支。",
+        "需要，只在 `x = a` 时处理。",
+        "不需要，因为两个函数都是常函数。"
+      ],
+      "answer": 1,
+      "why": "连续的定义对邻域里的每个 `x` 给结论，`a` 自己也在其中。和律不需要极限定义里的排除项。",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:9",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.add"
+      ]
+    },
+    {
+      "id": "III.6.contadd-2",
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "algebra"
+      ],
+      "prompt": "连续和律与函数极限和律的共同技术点是什么？",
+      "options": [
+        "把 `eps` 加倍，两个半径取大者。",
+        "把 `eps` 折半，两个半径取小者。",
+        "先证明两个函数有界。",
+        "先证明两个函数是常函数。"
+      ],
+      "answer": 2,
+      "why": "两条和律都靠三角不等式把误差分成两半。两个正半径用序的全性取较小者，再用放大律统一。",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.add"
+      ]
+    },
+    {
+      "id": "III.6.contadd-3",
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "algebra"
+      ],
+      "prompt": "`continuous_neg` 为什么不需要重新计算半径？",
+      "options": [
+        "因为取负把误差变成零。",
+        "因为取负把 `eps` 变成负数。",
+        "因为取负不改变误差的绝对值。",
+        "因为取负让函数变成常函数。"
+      ],
+      "answer": 3,
+      "why": "`close_neg` 把两个函数值同时取负，差的绝对值不变。原来的 `delta` 继续有效。",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:47",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.add"
+      ]
+    },
+    {
+      "id": "III.6.contadd-4",
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "algebra"
+      ],
+      "prompt": "连续函数的减法 `continuousAt_sub` 是怎么得到的？",
+      "options": [
+        "先证加法，再对减数取负。",
+        "直接对两个函数作差再取绝对值。",
+        "先证乘法，再用倒数。",
+        "把两个 `delta` 相加。"
+      ],
+      "answer": 1,
+      "why": "`f - g` 按定义是 `f + (-g)`。`continuousAt_add` 与 `continuousAt_neg` 合起来给出减法。",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:61",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.cont.add",
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.onesided-1",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "右极限 `TendsToAtRight f a L` 在邻域条件之外还要求 `x` 满足什么？",
+      "options": [
+        "要求 `a < x`。",
+        "要求 `x < a`。",
+        "要求 `x = a`。",
+        "要求 `x` 不等于 `a`，但方向不限。"
+      ],
+      "answer": 1,
+      "why": "右极限只看 `a` 右边。定义在 `close x a delta` 之外还要求 `ratLtRep a x`。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:36",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided"
+      ]
+    },
+    {
+      "id": "III.6.onesided-2",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "`tendsToAtRight_of_tendsToAt` 的证明用哪条事实消去「`x` 不等于 `a`」？",
+      "options": [
+        "`a < x` 推出 `x = a`。",
+        "`a < x` 推出 `x` 与 `a` 不等价。",
+        "`ratRel` 是空关系。",
+        "`delta` 一定为零。"
+      ],
+      "answer": 2,
+      "why": "`ratLtRep_right` 给出 `¬ ratRel a x`，再用 `ratRel_symm` 换成 `¬ ratRel x a`。这条正好是函数极限要的前提。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:98",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided"
+      ]
+    },
+    {
+      "id": "III.6.onesided-3",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "为什么闭区间的端点需要单侧极限？",
+      "options": [
+        "因为端点处的函数值一定为零。",
+        "因为双侧极限在端点处一定等于零。",
+        "因为端点外侧没有定义，双侧邻域无从谈起。",
+        "因为端点不属于闭区间。"
+      ],
+      "answer": 3,
+      "why": "闭区间端点只有一侧的点在定义域内。要求两侧都靠近的双侧邻域没有足够的点可用。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:5",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided"
+      ]
+    },
+    {
+      "id": "III.6.onesided-4",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "`tendsToAtLeft_of_tendsToAt` 与右极限版本相比改了什么？",
+      "options": [
+        "把方向条件换成 `x < a`。",
+        "把极限值换成 `a`。",
+        "去掉 `delta` 的正性要求。",
+        "把 `close` 换成 `ratRel`。"
+      ],
+      "answer": 1,
+      "why": "左极限的定义把 `a < x` 换成 `x < a`，其余量词与误差界逐字相同。证明只需把同一条方向条件翻到另一侧。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:108",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided"
+      ]
+    },
+    {
+      "id": "III.6.onesided-bridge-1",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "把两个单侧极限拼成连续时，除了左右极限，还需要什么假设？",
+      "options": [
+        "`x` 与 `a` 等价时，`f x` 与 `f a` 等价。",
+        "`f` 是常函数。",
+        "`f` 在 `a` 处没有定义。",
+        "`a` 是区间的端点。"
+      ],
+      "answer": 1,
+      "why": "邻域里的点可能满足 `ratRel x a`，而不在严格左或严格右。这时需要 `hcong` 给出 `ratRel (f x) (f a)`。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided.bridge"
+      ]
+    },
+    {
+      "id": "III.6.onesided-bridge-2",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "拼合证明为什么要把两个 `delta` 取较小者？",
+      "options": [
+        "取较大者会让 `eps` 变小。",
+        "公共邻域必须同时落在左右两个半径内。",
+        "较小者一定等于零。",
+        "两个半径必须相等。"
+      ],
+      "answer": 2,
+      "why": "一个 `delta` 要同时服务左极限与右极限。取较小者，两个单侧条件都能在同一个邻域里使用。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:116",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided.bridge"
+      ]
+    },
+    {
+      "id": "III.6.onesided-bridge-3",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "拼合证明把 `x` 分到左右两侧后，还要再分哪两种情形？",
+      "options": [
+        "`x` 是有理数，或不是有理数。",
+        "`f x` 为正，或为负。",
+        "`x` 与 `a` 等价，或严格在某一侧。",
+        "`delta` 为零，或为正。"
+      ],
+      "answer": 3,
+      "why": "序的全性只给出 `x ≤ a` 或 `a ≤ x`。每一支还要用 `ratLeRep_eq_or_lt` 分出等价与严格小。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:116",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided.bridge"
+      ]
+    },
+    {
+      "id": "III.6.onesided-bridge-4",
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "prompt": "如果没有 `hcong`，`continuousAt_of_right_left` 对任意函数还成立吗？",
+      "options": [
+        "成立，左右极限已经覆盖所有点。",
+        "成立，因为 `ratRel` 只有自反情形。",
+        "不一定，因为左极限可能不存在。",
+        "不一定，与 `a` 等价的点上 `f x` 可能远离 `f a`。"
+      ],
+      "answer": 4,
+      "why": "左右极限只约束严格在两侧的点。与 `a` 等价的点可能落在两支之外，函数在这里可以取任意值，所以需要 `hcong`。",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.onesided.bridge",
+        "kp.iii6.onesided"
+      ]
+    },
+    {
+      "id": "III.6.uniform-1",
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "`UniformlyContinuous f` 与 `Continuous f` 在量词顺序上的区别是什么？",
+      "options": [
+        "一致连续先选 `delta`，再对所有 `x`、`y`。",
+        "一致连续先选 `x`，再选 `delta`。",
+        "一致连续不需要 `eps`。",
+        "一致连续只要求一个点连续。"
+      ],
+      "answer": 1,
+      "why": "一致连续的 `delta` 在 `x`、`y` 之前选出，只能依赖 `eps`。逐点连续的 `delta` 可以随基点 `a` 改变。",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:32",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform"
+      ]
+    },
+    {
+      "id": "III.6.uniform-2",
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "一致连续为什么能推出逐点连续？",
+      "options": [
+        "因为一致连续的函数是常函数。",
+        "把同一个 `delta` 交给任意基点 `a`。",
+        "因为逐点连续的 `delta` 更小。",
+        "因为两者定义完全相同。"
+      ],
+      "answer": 2,
+      "why": "一致连续的 `delta` 对所有点通用。对给定基点 `a`，取这个 `delta` 并把两点设为 `x` 与 `a`，就得到 `ContinuousAt f a`。",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:76",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform",
+        "kp.iii6.cont"
+      ]
+    },
+    {
+      "id": "III.6.uniform-3",
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "`uniformlyContinuous_id` 的 `delta` 取什么？",
+      "options": [
+        "取 `ratOneRep`。",
+        "取 `ratZeroRep`。",
+        "取 `eps` 本身。",
+        "取 `eps` 的一半。"
+      ],
+      "answer": 3,
+      "why": "恒等函数不改变距离。邻域前提 `close x y eps` 直接就是目标 `close (f x) (f y) eps`。",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:68",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform"
+      ]
+    },
+    {
+      "id": "III.6.uniform-4",
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "单元为什么把「连续但不一致连续」的具体反例留到后面？",
+      "options": [
+        "这样的反例不存在。",
+        "反例需要用到 `eps` 为零。",
+        "一致连续与连续没有区别。",
+        "构造它需要乘法或倒数，本单元还没有。"
+      ],
+      "answer": 4,
+      "why": "单元边界说明里写明：具体反例要有乘法或倒数。本单元只做正向的蕴含与闭包练习。",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:17",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform"
+      ]
+    },
+    {
+      "id": "III.6.uniform-cauchy-1",
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "level": 1,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "`uniformlyContinuous_cauchy` 把 Cauchy 条件里的 `eps` 换成什么？",
+      "options": [
+        "一致连续给出的 `delta`。",
+        "序列的极限 `L`。",
+        "取常数 1 作半径。",
+        "取序列的第一项作半径。"
+      ],
+      "answer": 1,
+      "why": "给定 `eps`，一致连续先给出 `delta`。这个 `delta` 作为原序列的 Cauchy 半径，换回阈值 `N`。",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform.cauchy"
+      ]
+    },
+    {
+      "id": "III.6.uniform-cauchy-2",
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "为什么逐点连续不够把 Cauchy 序列送到 Cauchy 序列？",
+      "options": [
+        "逐点连续不要求函数有定义。",
+        "逐点连续的 `delta` 随基点变，项走动后会失效。",
+        "逐点连续只处理常序列。",
+        "Cauchy 序列一定不收敛。"
+      ],
+      "answer": 2,
+      "why": "Cauchy 序列的项在移动，需要同一个半径同时服务许多基点。一致连续的 `delta` 与点无关，逐点连续的做不到。",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:4",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform.cauchy"
+      ]
+    },
+    {
+      "id": "III.6.uniform-cauchy-3",
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "level": 2,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "`uniformlyContinuous_converges` 的结论中，像序列的极限是什么？",
+      "options": [
+        "`L`。",
+        "`f a`，其中 `a` 是任意点。",
+        "`f L`。",
+        "像序列不一定收敛。"
+      ],
+      "answer": 3,
+      "why": "把一致连续的 `delta` 交给 `Converges x L`。像序列满足 `close (f (x n)) (f L) eps`，所以极限是 `f L`。",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:54",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform.cauchy"
+      ]
+    },
+    {
+      "id": "III.6.uniform-cauchy-4",
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "level": 3,
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "prompt": "反方向「像总是 Cauchy 就说明原函数一致连续」为什么没有在本单元证明？",
+      "options": [
+        "反方向是假命题，所以不用证明。",
+        "反方向只需要常函数就能完成。",
+        "反方向与 `eps` 的取值无关。",
+        "要从每个失败的 `delta` 挑点列，课程库没有选择函数。"
+      ],
+      "answer": 4,
+      "why": "要为每个失败的 `delta` 选一个见证点，才能拼出反例序列。课程库没有选择函数，所以这里只做正方向。",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:16",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii6.uniform.cauchy",
+        "kp.iii6.uniform"
       ]
     }
   ]

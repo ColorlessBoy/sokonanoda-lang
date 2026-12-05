@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 32,
+  "version": 33,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -5288,6 +5288,190 @@
       "questionTotal": 4,
       "sources": [
         "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "goal": "能把函数极限的定义展开成三层量词，并用常函数与恒等函数核对 ε-δ。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.tendstoat",
+          "title": "函数极限的 ε-δ 定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.tendstoat.congr",
+          "title": "在一点之外相等保持极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "函数极限只看 `a` 附近但不包括 `a` 的点。定义要求对每个正 `eps` 给出正 `delta`，落在 `delta` 邻域且不等于 `a` 的点都满足 `close (f x) L eps`。`tendsToAt_congr_off` 说明在 `a` 之外相等的函数有同一个极限。",
+      "cards": [
+        "iii6-tends-to-at",
+        "iii6-tends-to-at-congr"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "goal": "能从连续的定义读出「极限值等于函数值」，并证明复合函数连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.cont",
+          "title": "一点连续与全局连续",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.cont.comp",
+          "title": "复合函数连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "连续只改函数极限的两处：极限值换成 `f a`，邻域把 `a` 留下。`tendsToAt_of_continuousAt` 给出连续推出同点极限，`continuousAt_comp` 把外层的 `delta` 当作内层的 `eps`。",
+      "cards": [
+        "iii6-cont",
+        "iii6-cont-comp"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "goal": "能用函数极限的 δ 推出序列极限，并用一条坏序列否定函数极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.seq.criterion",
+          "title": "函数极限的序列判据",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii6.seq.cont",
+          "title": "连续与序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "函数极限给出 `delta`，序列收敛给出阈值 `N`，「终究不等于 `a`」给出阈值 `M`。三者合并后，像序列满足 `Converges (fun n => f (x n)) L`。连续版本的序列判据少一条排除前提。",
+      "cards": [
+        "iii6-seq-criterion",
+        "iii6-seq-cont"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "goal": "能证明函数极限对和、差与取负封闭，并说明 eps 折半与半径取小的作用。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.limit.add",
+          "title": "函数极限的和、差与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "和的误差由三角不等式分成两块，`eps` 先折半。两个正半径用 `ratLeRep_total` 分出较小者，另一块用 `close_mono_eps` 放大。取负不换半径，减法写成加法与取负。",
+      "cards": [
+        "iii6-limit-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:52"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "goal": "能证明连续函数的和、差与取负仍连续，并指出它与极限和律的差别。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.cont.add",
+          "title": "连续函数的和、差与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "连续的和律沿用极限和律的估计：`eps` 折半，两个半径取小者，误差由 `close_add` 合成。连续不排除 `a`，所以不用处理「`x` 不是 `a`」。全局版本在每一点使用逐点结论。",
+      "cards": [
+        "iii6-cont-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:38"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "goal": "能写出左右极限的定义，并在相容性假设下把两个单侧极限拼成连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.onesided",
+          "title": "左极限与右极限",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.onesided.bridge",
+          "title": "两个单侧极限拼成连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "单侧极限把「`x` 不是 `a`」换成 `a < x` 或 `x < a`。双侧极限推出两个单侧极限，因为严格方向已经保证两点不等价。反方向要把邻域分成左右两支，并对与 `a` 等价的点使用 `hcong`。",
+      "cards": [
+        "iii6-onesided",
+        "iii6-onesided-bridge"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "goal": "能写出一致连续的定义，并证明它推出逐点连续且对复合与平移封闭。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.uniform",
+          "title": "一致连续",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "一致连续把 `delta` 放到 `x`、`y` 之前，于是 `delta` 只依赖 `eps`。同一个 `delta` 对每个基点都有效，所以一致连续推出连续。复合把外层的 `delta` 当作内层的 `eps`。",
+      "cards": [
+        "iii6-uniform"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:35"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "goal": "能证明一致连续把 Cauchy 序列与收敛序列送到同类，并说明反方向的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.uniform.cauchy",
+          "title": "一致连续与 Cauchy 序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "给定 `eps`，一致连续给出 `delta`。把 `delta` 交给原序列的 Cauchy 条件或收敛条件，换回阈值 `N`。像序列就在 `N` 之后满足 `eps` 界。反方向需要从每个失败的 `delta` 挑见证点，课程库没有选择函数。",
+      "cards": [
+        "iii6-uniform-cauchy"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
       ]
     }
   ]
