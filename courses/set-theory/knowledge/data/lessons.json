@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 34,
+  "version": 35,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -5662,6 +5662,150 @@
       "questionTotal": 4,
       "sources": [
         "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "goal": "能把斜率函数写成乘积等式，并从常函数与恒等函数读出导数零与一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.slope",
+          "title": "斜率函数与乘积等式",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.derivat",
+          "title": "导数与可导，以及常函数和恒等函数的样本",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "斜率函数把差商写成 `(x - a) * q x ~ f x - f a`。导数再要求这条函数在 `a` 处的极限。常函数与恒等函数两个样本直接给出零与一。",
+      "cards": [
+        "iii7-slope",
+        "iii7-derivat"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37",
+        "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "goal": "能用分子抵消证明垂直平移与取负对导数的效果。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.shift",
+          "title": "垂直平移不改变导数",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.neg",
+          "title": "取负使导数变号",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "抬高常数让 `c` 在减法里抵消，斜率函数原样保留。取负让分子整体变号，斜率函数与导数也整体取负。",
+      "cards": [
+        "iii7-shift",
+        "iii7-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125",
+        "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "goal": "能用 ε/2 与取小半径证明函数极限值唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.limunique",
+          "title": "函数极限值唯一",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条极限各把 ε 折半，再在同一个去心点上比较。三角不等式合成 ε，任意性把两个值收成相等。",
+      "cards": [
+        "iii7-limunique"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:90",
+        "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "goal": "能把局部相等写成 AgreeNear，并把极限从一个函数移到另一个函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.limlocal",
+          "title": "极限只读邻域",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两个半径取较小者，落在里面的点同时满足接近性与局部相等。函数值相等再把接近性换到另一个函数上。",
+      "cards": [
+        "iii7-limlocal"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+        "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:136"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "goal": "能回到整数代表元证明非零因子消去，并收口导数值唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.cancel",
+          "title": "非零因子消去",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.derivunique",
+          "title": "斜率函数一致与导数唯一",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "有理数的消去要回到整数代表元，用 ℕ 的正因子消去律。斜率函数在去心邻域里逐点相等，极限只读邻域，导数值便唯一。",
+      "cards": [
+        "iii7-cancel",
+        "iii7-derivunique"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108",
+        "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "goal": "能用乘法对加法的分配律证明导数的和与差。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.sum",
+          "title": "导数的和与差",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分配律把 `(x-a)·(q+r)` 分成两份乘积。两条斜率等式相加，再交给函数极限的加法律。减法写成加法与取负。",
+      "cards": [
+        "iii7-sum"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:95",
+        "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:144"
       ]
     }
   ]

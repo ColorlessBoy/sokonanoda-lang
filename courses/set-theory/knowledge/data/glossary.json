@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 26,
+  "version": 27,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1826,6 +1826,78 @@
       "oneLiner": "闭区间上单调不降且有介值性的函数在区间内部连续。",
       "code": "-- theorem continuousAt_of_monotone_ivp : NondecreasingOn f a b → HasIntermediateValue f a b → a < c → c < b → ContinuousAt f c",
       "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
+    },
+    {
+      "id": "iii7-slope",
+      "term": "斜率函数",
+      "kind": "定义",
+      "oneLiner": "斜率函数在去心邻域里满足乘积等式 `(x - a) * q x ~ f x - f a`。",
+      "code": "-- def IsSlope (f : ratRep → ratRep) (a : ratRep) (q : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37"
+    },
+    {
+      "id": "iii7-derivat",
+      "term": "导数",
+      "kind": "定义",
+      "oneLiner": "导数是斜率函数在 `a` 处的极限，常函数与恒等函数的导数是零与一。",
+      "code": "-- def HasDerivAt (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44"
+    },
+    {
+      "id": "iii7-shift",
+      "term": "垂直平移律",
+      "kind": "定理",
+      "oneLiner": "把函数加上或减去一个常数，导数保持不变。",
+      "code": "-- theorem hasDerivAt_add_const : HasDerivAt f a L → HasDerivAt (f + c) a L",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125"
+    },
+    {
+      "id": "iii7-neg",
+      "term": "取负律",
+      "kind": "定理",
+      "oneLiner": "把函数整体取负，导数变成原来的相反数。",
+      "code": "-- theorem hasDerivAt_neg : HasDerivAt f a L → HasDerivAt (-f) a (-L)",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193"
+    },
+    {
+      "id": "iii7-limunique",
+      "term": "函数极限唯一",
+      "kind": "定理",
+      "oneLiner": "同一个函数在同一点的两个极限值相等。",
+      "code": "-- theorem tendsToAt_unique : TendsToAt f a L → TendsToAt f a M → L ~ M",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111"
+    },
+    {
+      "id": "iii7-limlocal",
+      "term": "极限的局部性",
+      "kind": "定理",
+      "oneLiner": "在 `a` 附近逐点相等的两个函数在 `a` 处有相同的极限。",
+      "code": "-- theorem tendsToAt_congr : TendsToAt f a L → AgreeNear f g a → TendsToAt g a L",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:136"
+    },
+    {
+      "id": "iii7-cancel",
+      "term": "非零因子消去",
+      "kind": "方法",
+      "oneLiner": "在 ℚ 里，非零因子可以从乘积等式两边约掉。",
+      "code": "-- theorem ratMul_cancel : u ≠ 0 → u * v ~ u * w → v ~ w",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108"
+    },
+    {
+      "id": "iii7-derivunique",
+      "term": "导数唯一",
+      "kind": "定理",
+      "oneLiner": "同一个函数在同一点的任意两个导数相等。",
+      "code": "-- theorem hasDerivAt_unique : HasDerivAt f a L → HasDerivAt f a M → L ~ M",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155"
+    },
+    {
+      "id": "iii7-sum",
+      "term": "导数的和与差",
+      "kind": "定理",
+      "oneLiner": "两个函数之和的导数是两个导数之和，差则是对应导数之差。",
+      "code": "-- theorem hasDerivAt_add : HasDerivAt f a L → HasDerivAt g a M → HasDerivAt (f + g) a (L + M)",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:107"
     }
   ]
 }

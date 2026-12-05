@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 24,
+  "version": 25,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -7187,6 +7187,178 @@
         "target": 4
       },
       "keyPoint": "对每个 ε 在 c 左右各找一条分界线 u、l，取 δ = min(u-c, c-l)，把 c 的邻域夹在 [l,u] 里。"
+    },
+    {
+      "id": "kp.iii7.slope",
+      "chapter": "III.7",
+      "title": "斜率函数与乘积等式",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把导数的差商改写成乘积等式 `(x - a) * q x ~ f x - f a`，并说明为什么 `x = a` 不在义务范围内。"
+    },
+    {
+      "id": "kp.iii7.derivat",
+      "chapter": "III.7",
+      "title": "导数与可导，以及常函数和恒等函数的样本",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.slope",
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `HasDerivAt` 展开成「斜率函数存在 + 该函数的极限是 L」，并从常函数与恒等函数读出导数零与一。"
+    },
+    {
+      "id": "kp.iii7.shift",
+      "chapter": "III.7",
+      "title": "垂直平移不改变导数",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在差商分子里把 `(f x + c) - (f a + c)` 化回 `f x - f a`，于是同一个斜率函数与同一个极限值照用。"
+    },
+    {
+      "id": "kp.iii7.neg",
+      "chapter": "III.7",
+      "title": "取负使导数变号",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `(-f x) - (-f a)` 写成 `-(f x - f a)`，斜率函数整体取负，极限交给函数极限的取负律。"
+    },
+    {
+      "id": "kp.iii7.limunique",
+      "chapter": "III.7",
+      "title": "函数极限值唯一",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两条极限各把 ε 折半，取小半径后在 a 的去心邻域取一点，用三角不等式把 L 与 M 压到任意 ε 内。"
+    },
+    {
+      "id": "kp.iii7.limlocal",
+      "chapter": "III.7",
+      "title": "极限只读邻域",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii6.tendstoat.congr",
+        "kp.iii7.limunique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把「在 a 附近逐点相等」写成 AgreeNear，并在两个半径取小后把接近性从一个函数移到另一个函数。"
+    },
+    {
+      "id": "kp.iii7.cancel",
+      "chapter": "III.7",
+      "title": "非零因子消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.limlocal",
+        "kp.iii7.slope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把有理数的乘积等式化到整数代表元，用 ℕ 的正因子消去律约掉非零差 `x - a`。"
+    },
+    {
+      "id": "kp.iii7.derivunique",
+      "chapter": "III.7",
+      "title": "斜率函数一致与导数唯一",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.cancel",
+        "kp.iii7.limlocal",
+        "kp.iii7.limunique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先由消去律得到两条斜率函数在 a 之外逐点相等，再用局部性把极限移到同一条斜率函数上，最后用极限唯一性收口。"
+    },
+    {
+      "id": "kp.iii7.sum",
+      "chapter": "III.7",
+      "title": "导数的和与差",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add",
+        "kp.iii7.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先证明 ℚ 上乘法对加法的分配律，再把 `(x-a)·(q x + r x)` 分成两段差商，分别换成函数值之差后相加。"
     }
   ]
 }
