@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 29,
+  "version": 30,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -8968,6 +8968,466 @@
       "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39",
       "prereq": [
         "iii6-uniform"
+      ]
+    },
+    {
+      "id": "iii6-local-bounded",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "局部有界",
+      "oneLiner": "局部有界说函数在一点附近被一个非负界压住。",
+      "definition": {
+        "lang": "lean",
+        "code": "def LocallyBoundedAt (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∃ (B : ratRep), ratLeRep ratZeroRep B ∧\n      ∀ (x : ratRep), close x a delta →\n        ∃ (d : ratRep), ratAbsRel (f x) d ∧ ratLeRep d B\n\ndef LocallyBoundedPunct (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∃ (B : ratRep), ratLeRep ratZeroRep B ∧\n      ∀ (x : ratRep), close x a delta → ¬ ratRel x a →\n        ∃ (d : ratRep), ratAbsRel (f x) d ∧ ratLeRep d B"
+      },
+      "sections": [
+        {
+          "heading": "两个版本",
+          "kind": "paragraph",
+          "text": "整邻域版本要求 `a` 自己也在界内。去心版本只在 `x` 与 `a` 不等价时要求界。"
+        },
+        {
+          "heading": "界是关系",
+          "kind": "paragraph",
+          "text": "`ratAbsRel` 是关系，不是函数。每个点给出一个见证 `d`，并要求 `d ≤ B`。"
+        },
+        {
+          "heading": "局部不是全局",
+          "kind": "paragraph",
+          "text": "半径依赖基点 `a`，不是整片定义域的统一界。一致连续才需要统一半径。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "kps": [
+        "kp.iii6.localbounded"
+      ],
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39",
+      "prereq": [
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-local-bounded-of",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "从连续或极限得到局部界",
+      "oneLiner": "取 `eps = 1` 得到一步误差，再用三角不等式换成 `|f x|` 的界。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem locallyBoundedAt_of_continuousAt (f : ratRep → ratRep) (a : ratRep)\n    (hf : ContinuousAt f a) : LocallyBoundedAt f a\n\ntheorem locallyBoundedPunct_of_tendsToAt (f : ratRep → ratRep) (a L : ratRep)\n    (hf : TendsToAt f a L) : LocallyBoundedPunct f a"
+      },
+      "sections": [
+        {
+          "heading": "一步误差",
+          "kind": "paragraph",
+          "text": "连续在 `a` 处给出半径，使 `|f x - f a| < 1`。这一步只需要取 `eps = 1`。"
+        },
+        {
+          "heading": "三角不等式",
+          "kind": "paragraph",
+          "text": "`|f x| ≤ |f x - f a| + |f a|`。第一项小于 1，所以整条界是 `1 + |f a|`。"
+        },
+        {
+          "heading": "极限版本",
+          "kind": "paragraph",
+          "text": "函数极限给的是去心邻域。证明与连续版本同形，只多一条 `¬ ratRel x a` 的前提。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "local-bounded"
+      ],
+      "kps": [
+        "kp.iii6.localbounded.of"
+      ],
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97",
+      "prereq": [
+        "iii6-local-bounded",
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-local-sign",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "局部保号",
+      "oneLiner": "连续函数在取正值的点附近仍然取正值。",
+      "definition": {
+        "lang": "lean",
+        "code": "def PositiveNear (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), close x a delta → ratLtRep ratZeroRep (f x)"
+      },
+      "sections": [
+        {
+          "heading": "取 eps = f a",
+          "kind": "paragraph",
+          "text": "局部保号把 ε 固定成 `f a`。这样绝对值的下界把 0 挡在邻域外。"
+        },
+        {
+          "heading": "用哪一侧",
+          "kind": "paragraph",
+          "text": "正侧给出 `f x < 2 f a`。保号要下界，所以用负侧 `f a - f x < f a`。"
+        },
+        {
+          "heading": "负号与不为零",
+          "kind": "paragraph",
+          "text": "`f a < 0` 时取 `eps = -f a`。`f a` 与 0 不等价时，正负两支都给出邻域里不为零。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "kps": [
+        "kp.iii6.local.sign"
+      ],
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46",
+      "prereq": [
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-local-sign-order",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "严格不等式的局部稳定性",
+      "oneLiner": "若两个连续函数在一点严格有序，则在附近仍保持这个严格序。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem continuousAt_lt_of_lt (f g : ratRep → ratRep) (a : ratRep)\n    (hf : ContinuousAt f a) (hg : ContinuousAt g a)\n    (h : ratLtRep (f a) (g a)) :\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x : ratRep), close x a delta → ratLtRep (f x) (g x)"
+      },
+      "sections": [
+        {
+          "heading": "看差函数",
+          "kind": "paragraph",
+          "text": "`f a < g a` 等价于 `0 < (g - f) a`。差函数连续，可以交给局部保号。"
+        },
+        {
+          "heading": "读回原不等式",
+          "kind": "paragraph",
+          "text": "邻域里 `0 < g x - f x`。两边加 `f x` 就得到 `f x < g x`。"
+        },
+        {
+          "heading": "为什么需要连续",
+          "kind": "paragraph",
+          "text": "没有连续性，差值可以在任意近的点变号。一点的有序不能控制邻域。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "local-sign"
+      ],
+      "kps": [
+        "kp.iii6.local.sign.order"
+      ],
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140",
+      "prereq": [
+        "iii6-local-sign",
+        "iii6-cont-add"
+      ]
+    },
+    {
+      "id": "iii6-max-sup",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "最大值与像的上确界",
+      "oneLiner": "最大值要同时被取到并压住所有函数值，这与像的上确界被取到是同一件事。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsMaxOn (f : ratRep → ratRep) (A : ratRep → Prop) (M : ratRep) : Prop :=\n  (∃ (c : ratRep), A c ∧ ratRel (f c) M) ∧\n    ∀ (x : ratRep), A x → ratLeRep (f x) M\n\ndef AttainsMaxOn (f : ratRep → ratRep) (A : ratRep → Prop) : Prop :=\n  ∃ (c : ratRep), A c ∧ ∀ (x : ratRep), A x → ratLeRep (f x) (f c)"
+      },
+      "sections": [
+        {
+          "heading": "两件事",
+          "kind": "paragraph",
+          "text": "上界只说明 `M` 压住所有值。最大值还要求有点取到 `M`。"
+        },
+        {
+          "heading": "换成上确界",
+          "kind": "paragraph",
+          "text": "最大值自带上界，最大值点让 `M` 落在像里。反过来，上确界的第一分量就是上界。"
+        },
+        {
+          "heading": "唯一性",
+          "kind": "paragraph",
+          "text": "两个最大值互相压住，反对称给出它们的值等价。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "kps": [
+        "kp.iii6.max.sup"
+      ],
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59",
+      "prereq": [
+        "iii2-sup"
+      ]
+    },
+    {
+      "id": "iii6-max-monotone",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "单调函数在闭区间取到最值",
+      "oneLiner": "闭区间上的单调不降函数在右端点取到最大值，在左端点取到最小值。",
+      "definition": {
+        "lang": "lean",
+        "code": "def NondecreasingOn (f : ratRep → ratRep) (a b : ratRep) : Prop :=\n  ∀ (x y : ratRep), InClosed a b x → InClosed a b y →\n    ratLeRep x y → ratLeRep (f x) (f y)\n\ntheorem attMax_of_monotone (f : ratRep → ratRep) (a b : ratRep)\n    (hab : ratLeRep a b) (h : NondecreasingOn f a b) :\n    AttainsMaxOn f (InClosed a b)"
+      },
+      "sections": [
+        {
+          "heading": "右端点是最大值",
+          "kind": "paragraph",
+          "text": "区间里的点都满足 `x ≤ b`。单调性给出 `f x ≤ f b`，而 `b` 属于闭区间。"
+        },
+        {
+          "heading": "左端点是最小值",
+          "kind": "paragraph",
+          "text": "同理 `a ≤ x` 给出 `f a ≤ f x`。见证取左端点，不需要完备性。"
+        },
+        {
+          "heading": "端点闭不能省",
+          "kind": "paragraph",
+          "text": "开区间 `(0,1)` 上的恒等函数没有最大值。任取 `c < 1`，中点仍更大。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "extreme-value"
+      ],
+      "kps": [
+        "kp.iii6.max.monotone"
+      ],
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206",
+      "prereq": [
+        "iii6-max-sup"
+      ]
+    },
+    {
+      "id": "iii6-last-negative",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "严格负点集没有最后一点",
+      "oneLiner": "闭区间内部的严格负点集没有最大元。",
+      "definition": {
+        "lang": "lean",
+        "code": "def NegativePoints (f : ratRep → ratRep) (a b : ratRep) : ratRep → Prop :=\n  fun (x : ratRep) => InClosed a b x ∧ ratLtRep (f x) ratZeroRep\n\ntheorem no_last_negative (f : ratRep → ratRep) (a b : ratRep)\n    (hcont : ∀ (x : ratRep), InClosed a b x → ContinuousAt f x) :\n    ¬ (∃ (m : ratRep), HasGreatest (NegativePoints f a b) m ∧\n      ratLtRep m b)"
+      },
+      "sections": [
+        {
+          "heading": "局部保号",
+          "kind": "paragraph",
+          "text": "每个严格负点都有一个正半径，邻域里全是负值。"
+        },
+        {
+          "heading": "往右找点",
+          "kind": "paragraph",
+          "text": "先试 `m + delta/2`。若它越过右端点，就取 `m` 到 `b` 的中点。"
+        },
+        {
+          "heading": "矛盾",
+          "kind": "paragraph",
+          "text": "最大性要求新负点不超过 `m`。新点又严格大于 `m`，两条序冲突。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "last-negative"
+      ],
+      "kps": [
+        "kp.iii6.lastneg"
+      ],
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167",
+      "prereq": [
+        "iii6-local-sign"
+      ]
+    },
+    {
+      "id": "iii6-ivt",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "介值定理的条件版",
+      "oneLiner": "若非正点集有最大元，连续函数在异号端点之间取到零。",
+      "definition": {
+        "lang": "lean",
+        "code": "def NonpositivePoints (f : ratRep → ratRep) (a b : ratRep) : ratRep → Prop :=\n  fun (x : ratRep) => InClosed a b x ∧ ratLeRep (f x) ratZeroRep\n\ntheorem ivt_of_greatest_nonpositive (f : ratRep → ratRep) (a b m : ratRep)\n    (hcont : ∀ (x : ratRep), InClosed a b x → ContinuousAt f x)\n    (hwf : RespectsRel f)\n    (hfa : ratLtRep (f a) ratZeroRep)\n    (hfb : ratLtRep ratZeroRep (f b))\n    (hgreat : HasGreatest (NonpositivePoints f a b) m) :\n    ∃ (c : ratRep), InClosed a b c ∧ ratLtRep a c ∧ ratLtRep c b ∧\n      ratRel (f c) ratZeroRep"
+      },
+      "sections": [
+        {
+          "heading": "切点",
+          "kind": "paragraph",
+          "text": "取非正点集的最大元 `m`。它卡在非正与正之间。"
+        },
+        {
+          "heading": "排除负值",
+          "kind": "paragraph",
+          "text": "若 `f m < 0`，`m` 就是严格负点集的最大元。上一单元说明这不可能。"
+        },
+        {
+          "heading": "端点与等价",
+          "kind": "paragraph",
+          "text": "端点被严格符号排除。`RespectsRel` 让代表元的选择不改变函数值的等价类。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "ivt"
+      ],
+      "kps": [
+        "kp.iii6.ivt"
+      ],
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154",
+      "prereq": [
+        "iii6-last-negative"
+      ]
+    },
+    {
+      "id": "iii6-ivt-boundary",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "介值性在 ℚ 上的边界",
+      "oneLiner": "ℚ 上连续不足以保证介值，缺的是切点存在。",
+      "definition": {
+        "lang": "lean",
+        "code": "-- ℚ 上的反例：x ↦ x² - 2 在 [1,2] 上连续且两端异号\n-- 但 ℚ 里没有 x 使 x² = 2"
+      },
+      "sections": [
+        {
+          "heading": "反例",
+          "kind": "paragraph",
+          "text": "`x ↦ x² - 2` 在 `[1,2]` 上连续，两端异号。ℚ 里没有点使它取零。"
+        },
+        {
+          "heading": "缺的一步",
+          "kind": "paragraph",
+          "text": "二分法切到的是实数，不一定是有理数。条件版把切点存在写成显式假设。"
+        },
+        {
+          "heading": "不是公理",
+          "kind": "paragraph",
+          "text": "实数层的完备性可以推出切点存在。把它写成公理会多出不必要的假设。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "ivt",
+        "boundary"
+      ],
+      "kps": [
+        "kp.iii6.ivt.boundary"
+      ],
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18",
+      "prereq": [
+        "iii6-ivt"
+      ]
+    },
+    {
+      "id": "iii6-infinity",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "无穷远处的极限",
+      "oneLiner": "对每个正 eps 找一条分界线，越过它的函数值都落在 L 的 eps 邻域里。",
+      "definition": {
+        "lang": "lean",
+        "code": "def TendsToAtInfinity (f : ratRep → ratRep) (L : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (M : ratRep), ∀ (x : ratRep), ratLeRep M x → close (f x) L eps"
+      },
+      "sections": [
+        {
+          "heading": "分界线代替 delta",
+          "kind": "paragraph",
+          "text": "一点处的极限找 `delta` 邻域。这里找朝右的分界线 `M`。"
+        },
+        {
+          "heading": "没有要排除的点",
+          "kind": "paragraph",
+          "text": "`x` 只从右边来，没有特殊点需要挖掉。量词顺序仍是先 `eps` 后 `M`。"
+        },
+        {
+          "heading": "恒等函数是反例",
+          "kind": "paragraph",
+          "text": "恒等函数一直向右走。取 `eps = 1` 后，越过 `L + 1` 的点无法靠近 `L`。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "kps": [
+        "kp.iii6.infinity"
+      ],
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii6-infinity-algebra",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "无穷远处极限的代数与序列判据",
+      "oneLiner": "和、差与取负保持无穷远处的极限，趋于无穷的自变量序列把函数极限变成序列极限。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsToAtInfinity_add (f g : ratRep → ratRep) (L M : ratRep)\n    (hf : TendsToAtInfinity f L) (hg : TendsToAtInfinity g M) :\n    TendsToAtInfinity (fun (x : ratRep) => ratAddRep (f x) (g x))\n      (ratAddRep L M)\n\ntheorem tendsToAtInfinity_comp (f : ratRep → ratRep) (L : ratRep)\n    (x : Seq) (hf : TendsToAtInfinity f L) (hx : TendsToInfinity x) :\n    Converges (fun (n : Nat) => f (x n)) L"
+      },
+      "sections": [
+        {
+          "heading": "和律",
+          "kind": "paragraph",
+          "text": "`eps` 折半，两条分界线取较大者。越过它的点同时满足两个估计。"
+        },
+        {
+          "heading": "取负与减法",
+          "kind": "paragraph",
+          "text": "取负不换误差界，分界线不变。减法写成加法与取负。"
+        },
+        {
+          "heading": "序列判据",
+          "kind": "paragraph",
+          "text": "把函数的分界线交给 `TendsToInfinity`。阈值之后每一项都越过它，像序列进入 `eps` 界。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "limit-at-infinity"
+      ],
+      "kps": [
+        "kp.iii6.infinity.algebra"
+      ],
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55",
+      "prereq": [
+        "iii6-infinity"
+      ]
+    },
+    {
+      "id": "iii6-monotone-ivp",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "单调加介值性推出连续",
+      "oneLiner": "闭区间上单调不降且有介值性的函数在区间内部连续。",
+      "definition": {
+        "lang": "lean",
+        "code": "def HasIntermediateValue (f : ratRep → ratRep) (a b : ratRep) : Prop :=\n  ∀ (x y : ratRep), InClosed a b x → InClosed a b y → ratLtRep x y →\n    ∀ (v : ratRep), ratLtRep (f x) v → ratLtRep v (f y) →\n      ∃ (c : ratRep), ratLtRep x c ∧ ratLtRep c y ∧ ratRel (f c) v\n\ntheorem continuousAt_of_monotone_ivp (f : ratRep → ratRep) (a b c : ratRep)\n    (hmono : NondecreasingOn f a b)\n    (hivp : HasIntermediateValue f a b)\n    (hac : ratLtRep a c) (hcb : ratLtRep c b) :\n    ContinuousAt f c"
+      },
+      "sections": [
+        {
+          "heading": "左右分界点",
+          "kind": "paragraph",
+          "text": "对每个 `eps` 取 `h = eps/2`。右侧找 `u`，左侧找 `l`，阈值分别是 `f c + h` 与 `f c - h`。"
+        },
+        {
+          "heading": "介值性给分界点",
+          "kind": "paragraph",
+          "text": "右端点的值低于阈值时，`u` 取右端点。否则介值性给出取到阈值的点。"
+        },
+        {
+          "heading": "取 delta",
+          "kind": "paragraph",
+          "text": "`delta` 取 `u - c` 与 `c - l` 的较小者。`c` 的邻域因此夹在 `[l,u]` 里。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "monotone"
+      ],
+      "kps": [
+        "kp.iii6.monotone.ivp"
+      ],
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397",
+      "prereq": [
+        "iii6-ivt",
+        "iii6-max-monotone"
       ]
     }
   ]

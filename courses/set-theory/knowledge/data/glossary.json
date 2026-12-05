@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 25,
+  "version": 26,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1730,6 +1730,102 @@
       "oneLiner": "一致连续函数把 Cauchy 序列送到 Cauchy 序列，也把收敛序列送到收敛序列。",
       "code": "theorem uniformlyContinuous_cauchy (f : ratRep → ratRep) (hf : UniformlyContinuous f) (x : Seq) (hx : Cauchy x) : Cauchy (fun n => f (x n))",
       "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
+    },
+    {
+      "id": "iii6-local-bounded",
+      "term": "局部有界",
+      "kind": "定义",
+      "oneLiner": "函数在一点附近被一个正半径与非负界共同压住。",
+      "code": "-- def LocallyBoundedAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39"
+    },
+    {
+      "id": "iii6-local-bounded-of",
+      "term": "局部界的估计",
+      "kind": "方法",
+      "oneLiner": "用一步误差与三角不等式把函数值换成以零为心的界。",
+      "code": "-- |f x| ≤ |f x - f a| + |f a| < 1 + |f a|",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97"
+    },
+    {
+      "id": "iii6-local-sign",
+      "term": "局部保号",
+      "kind": "定义",
+      "oneLiner": "连续函数在取正值的点附近仍然取正值。",
+      "code": "-- def PositiveNear (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46"
+    },
+    {
+      "id": "iii6-local-sign-order",
+      "term": "严格不等式的稳定性",
+      "kind": "方法",
+      "oneLiner": "两个连续函数在一点的严格序会在某个邻域里保持。",
+      "code": "-- theorem continuousAt_lt_of_lt : f a < g a → ∃ delta > 0, ∀ x, close x a delta → f x < g x",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140"
+    },
+    {
+      "id": "iii6-max-sup",
+      "term": "最大值",
+      "kind": "定义",
+      "oneLiner": "最大值同时要求被某点取到并压住所有函数值。",
+      "code": "-- def IsMaxOn (f : ratRep → ratRep) (A : ratRep → Prop) (M : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59"
+    },
+    {
+      "id": "iii6-max-monotone",
+      "term": "闭区间最值",
+      "kind": "方法",
+      "oneLiner": "闭区间上的单调不降函数在右端点取到最大值。",
+      "code": "-- theorem attMax_of_monotone : NondecreasingOn f a b → AttainsMaxOn f (InClosed a b)",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206"
+    },
+    {
+      "id": "iii6-last-negative",
+      "term": "最后一个负点",
+      "kind": "方法",
+      "oneLiner": "闭区间内部的严格负点集没有最大元。",
+      "code": "-- theorem no_last_negative : ¬ ∃ m, HasGreatest (NegativePoints f a b) m ∧ m < b",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167"
+    },
+    {
+      "id": "iii6-ivt",
+      "term": "介值定理",
+      "kind": "定理",
+      "oneLiner": "非正点集的最大元存在时，连续函数在异号端点之间取到零。",
+      "code": "-- theorem ivt_of_greatest_nonpositive",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154"
+    },
+    {
+      "id": "iii6-ivt-boundary",
+      "term": "切点存在",
+      "kind": "边界",
+      "oneLiner": "ℚ 上连续不足以保证介值，缺的正是切点存在。",
+      "code": "-- x ↦ x² - 2 在 [1,2] 上连续且两端异号，但 ℚ 里没有零点",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18"
+    },
+    {
+      "id": "iii6-infinity",
+      "term": "无穷远处的极限",
+      "kind": "定义",
+      "oneLiner": "对每个正 eps 找一条分界线，越过它的函数值都靠近 L。",
+      "code": "-- def TendsToAtInfinity (f : ratRep → ratRep) (L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37"
+    },
+    {
+      "id": "iii6-infinity-algebra",
+      "term": "无穷远处极限的和律",
+      "kind": "方法",
+      "oneLiner": "两个函数在无穷远处的极限可以对和、差与取负保持。",
+      "code": "-- theorem tendsToAtInfinity_add : TendsToAtInfinity f L → TendsToAtInfinity g M → TendsToAtInfinity (f + g) (L + M)",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55"
+    },
+    {
+      "id": "iii6-monotone-ivp",
+      "term": "单调函数的连续性",
+      "kind": "定理",
+      "oneLiner": "闭区间上单调不降且有介值性的函数在区间内部连续。",
+      "code": "-- theorem continuousAt_of_monotone_ivp : NondecreasingOn f a b → HasIntermediateValue f a b → a < c → c < b → ContinuousAt f c",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
     }
   ]
 }
