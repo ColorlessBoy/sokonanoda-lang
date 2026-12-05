@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 35,
+  "version": 36,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -5806,6 +5806,129 @@
       "sources": [
         "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:95",
         "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:144"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "goal": "能用整数代表元证明正因子保持弱序与严格序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mulpos",
+          "title": "正因子保持不等号（弱序与严格序）",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`0 < z` 把 `z` 的第二格写成第一格加正数 `t`。两边同乘 `t` 后，ℕ 的乘法保序给出弱序；严格版本再用非零因子消去律排除相等。",
+      "cards": [
+        "iii7-mulpos"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38",
+        "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "goal": "能用取负与乘积为正拼出乘法的符号表。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mulsign",
+          "title": "乘法的符号表：同号得正、异号得负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`(-x)·y` 先化成 `-(x·y)`。正积与取负反序拼出异号得负；两个负因子各取负，连翻两次得到正积。",
+      "cards": [
+        "iii7-mulsign"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:55",
+        "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:82"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "goal": "能从导数的符号得到曲线在切点某一侧的抬高。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.localpos",
+          "title": "去心邻域里的正号",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.rises",
+          "title": "导数的符号给出单侧抬高",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "正极限先给出斜率函数在去心邻域里的正号。`x - a` 的符号由点在 `a` 的哪一侧决定。两个同号的数相乘为正，再沿斜率等式转到函数值之差。",
+      "cards": [
+        "iii7-localpos",
+        "iii7-rises"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45",
+        "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:87"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "goal": "能证明内点上的局部极值导数为零。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.local.ext",
+          "title": "局部极大与局部极小",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.fermat",
+          "title": "内点极值的导数为零",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部极大挡住右侧抬高与左侧抬高。正导数与负导数各产生其中一种抬高，于是两个符号都被排除。极小值把曲线关于 `x` 轴翻转，化归到极大。",
+      "cards": [
+        "iii7-local-ext",
+        "iii7-fermat"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46",
+        "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "goal": "能从局部单调推出导数的符号，并说明反方向为何缺席。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mono.near",
+          "title": "局部单调不减与不增",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.deriv.mono",
+          "title": "单调性给导数的符号（单向）",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "局部单调不减挡住左侧抬高，所以导数不能为负。不增挡住右侧抬高，所以导数不能为正。例如，恒等函数在零点附近单调不减，导数为 1。反方向要把符号积到整段区间，需要中值定理。",
+      "cards": [
+        "iii7-mono-near",
+        "iii7-deriv-mono"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40",
+        "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
       ]
     }
   ]
