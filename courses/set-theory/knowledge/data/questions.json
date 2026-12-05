@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 53,
-  "updated": "2026-12-05",
+  "version": 54,
+  "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -38131,6 +38131,1310 @@
       "prereq": [],
       "kps": [
         "kp.iii8.integrable"
+      ]
+    },
+    {
+      "id": "III.8.gap-1",
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrability",
+        "criterion"
+      ],
+      "prompt": "`integrable_iff_gap` 把可积性换成了哪条判据？",
+      "options": [
+        "任给正 ε，存在同一分割上的两条台阶，矩形和之差小于 ε。",
+        "存在一个分割，使上界与下界取同一摞高度。",
+        "存在一个正 ε，使所有分割的矩形和之差都小于它。",
+        "每个分割的上和都等于下和。"
+      ],
+      "answer": 1,
+      "why": "判据把 `U - L < ε` 换成两条台阶的矩形和之差。ε 仍要任给，分割与台阶随 ε 选。要求每个分割的上和等于下和，方向反了。",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.gap"
+      ]
+    },
+    {
+      "id": "III.8.gap-2",
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "criterion"
+      ],
+      "prompt": "从 `Integrable a b f` 推出台阶判据时，依次消去的是哪些存在量词？",
+      "options": [
+        "先取正 ε，再取函数 `f` 本身。",
+        "先取分割与两个和，再把两个和换成台阶。",
+        "先取两条台阶，再取正数 ε。",
+        "先取上界，再取下界，最后才取分割。"
+      ],
+      "answer": 2,
+      "why": "可积性先给分割、下和与上和。`gap_of_sums` 再把两个和换成产生它们的台阶。ε 是判据的输入，不在可积性的见证里。",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:65",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.gap"
+      ]
+    },
+    {
+      "id": "III.8.gap-3",
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "criterion"
+      ],
+      "prompt": "用台阶判据证明可积性时，`LowerSum` 与 `UpperSum` 要的等价关系由哪条性质付清？",
+      "options": [
+        "由等价关系的对称性，交换两个矩形和。",
+        "由等价关系的传递性，串联三条等式。",
+        "由等价关系的自反性，取台阶本身的矩形和。",
+        "由上下界的严格序，直接比较两个数。"
+      ],
+      "answer": 3,
+      "why": "判据给的是两条台阶，矩形和就是候选的下和与上和。这两条和只要求矩形和与候选值等价，自反性足够。对称与传递在这里用不上。",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.gap"
+      ]
+    },
+    {
+      "id": "III.8.gap-4",
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrability",
+        "criterion"
+      ],
+      "prompt": "已有一条差小于 `ε` 的台阶对，把 `ε` 换成更大的 `ε'` 后结论会怎样？",
+      "options": [
+        "差不再小于 `ε'`，必须重选分割。",
+        "差必须重新从可积性推出。",
+        "只有 `ε' = ε` 时结论才成立。",
+        "差仍小于 `ε'`，不必重选分割。"
+      ],
+      "answer": 4,
+      "why": "严格序 `差 < ε` 与弱序 `ε ≤ ε'` 串联，得到 `差 < ε'`。分割与两条台阶都保持原样。放大 ε 不会破坏上界。",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:109",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.gap",
+        "kp.iii8.integrable"
+      ]
+    },
+    {
+      "id": "III.8.congr-1",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrability",
+        "congruence"
+      ],
+      "prompt": "两个函数在区间上逐点等价时，两者的可积性是否相同？",
+      "options": [
+        "两者可积性相同，方向可以互推。",
+        "只有其中一个可积，另一个未必可积。",
+        "两者都必须不可积。",
+        "要另加连续性假设才能比较。"
+      ],
+      "answer": 1,
+      "why": "上下界由逐点的函数值判定。逐点等价可以把同一套台阶换到另一个函数上，两个方向都成立。连续性不在可积性的定义里。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.congr"
+      ]
+    },
+    {
+      "id": "III.8.congr-2",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "congruence"
+      ],
+      "prompt": "`upperStep_congr_fun` 要把 `UpperStep a b p f u` 换到 `g`，使用了哪条逐点条件？",
+      "options": [
+        "对每个 `x`，`f x` 不超过 `g x`。",
+        "对每个 `x`，`f x` 与 `g x` 等价。",
+        "存在一个 `x`，`f x` 与 `g x` 相等。",
+        "两个函数在端点处相等。"
+      ],
+      "answer": 2,
+      "why": "上界的义务是逐点比较 `f x ≤ u i`。把 `f x` 换成等价的 `g x`，只需要每个点上的等价。单向不等式与端点条件都不够。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:43",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.congr"
+      ]
+    },
+    {
+      "id": "III.8.congr-3",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "congruence"
+      ],
+      "prompt": "把 `UpperSum a b p f U` 沿逐点等价换到 `g` 时，哪些部件保持不变？",
+      "options": [
+        "分割、候选值与函数值都不变。",
+        "只换分割，函数与候选值不动。",
+        "分割与候选值 `U` 不变，只换函数。",
+        "只换候选值，分割与函数不动。"
+      ],
+      "answer": 3,
+      "why": "`UpperSum` 的见证是上界台阶与候选值。逐点等价只改函数名称，分割和候选值原样保留。台阶沿等价关系换成新函数的上界。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:65",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.congr"
+      ]
+    },
+    {
+      "id": "III.8.congr-4",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrability",
+        "congruence"
+      ],
+      "prompt": "为什么可积性只依赖函数在每一点取的值，而不依赖函数的写法？",
+      "options": [
+        "因为每个函数都有唯一的写法。",
+        "因为分割只记录端点的值。",
+        "因为可积性只比较两个候选值。",
+        "上界与下界都逐点比较函数值。"
+      ],
+      "answer": 4,
+      "why": "上下界的义务都是逐点的 `f x` 比较。逐点等价的写法给出同一组真值，两个和因此不变。函数写法与分割端点都不是判据的输入。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.congr",
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.neg-1",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrability",
+        "negation"
+      ],
+      "prompt": "`integrable_neg` 从 `f` 可积推出了哪个函数可积？",
+      "options": [
+        "`fun x => - f x`",
+        "`fun x => f (- x)`",
+        "`fun x => f x + 1`",
+        "`fun x => f x * f x`"
+      ],
+      "answer": 1,
+      "why": "`integrable_neg` 只对函数值取负，不对自变量取负。加法与乘法都不在这条定理里。结论是取负后的函数仍可积。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.neg"
+      ]
+    },
+    {
+      "id": "III.8.neg-2",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "negation"
+      ],
+      "prompt": "对函数取负后，原来的上界 `u` 变成的界是什么？",
+      "options": [
+        "仍然是上界，高度不变。",
+        "变成下界 `-u`，方向翻转。",
+        "变成上界 `-u`，方向不变。",
+        "不再是函数值的界。"
+      ],
+      "answer": 2,
+      "why": "`f x ≤ u i` 两边取负得到 `-u i ≤ -f x`。原来的上界因此成为新函数的下界。上和与下和也跟着互换。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:92",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.neg"
+      ]
+    },
+    {
+      "id": "III.8.neg-3",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "negation"
+      ],
+      "prompt": "取负以后，原来两块面积之差 `u - l` 变成了哪个表达式？",
+      "options": [
+        "`u - l`，两项都不变，差仍为原值。",
+        "`u + l`，两个界直接相加，符号不变。",
+        "`(-l) - (-u)`，与 `u - l` 相等。",
+        "零，取负把整条差消掉，两边相等。"
+      ],
+      "answer": 3,
+      "why": "新上界是 `-l`，新下界是 `-u`。两块面积之差因此写成 `(-l) - (-u)`。它等于原来的 `u - l`，大小不变。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.neg"
+      ]
+    },
+    {
+      "id": "III.8.neg-4",
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrability",
+        "negation"
+      ],
+      "prompt": "`integrable_neg_iff` 的反方向如何从取负后的函数回到 `f`？",
+      "options": [
+        "直接把区间端点交换。",
+        "对函数加上一个常数。",
+        "把 ε 取成零。",
+        "再用一次取负，并用逐点等价换回 `f`。"
+      ],
+      "answer": 4,
+      "why": "两次取负在每一点回到原值。可积性沿逐点等价保持，所以先换回 `f` 再套一次取负。端点、常数与 ε 都不参与这一步。",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:103",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.neg",
+        "kp.iii8.congr"
+      ]
+    },
+    {
+      "id": "III.8.add-1",
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrability",
+        "addition"
+      ],
+      "prompt": "`stepSum_add` 把两个高度序列之和的矩形和写成了哪条等式？",
+      "options": [
+        "两个矩形和相加。",
+        "两个矩形和的乘积。",
+        "两个矩形和相减。",
+        "其中一个矩形和。"
+      ],
+      "answer": 1,
+      "why": "每一项按分配律拆成两个乘积。有限和再把两摞项分开，整条和就是两个矩形和相加。乘积与相减都不是这条等式的内容。",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.add"
+      ]
+    },
+    {
+      "id": "III.8.add-2",
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "addition"
+      ],
+      "prompt": "一段上的分配律把 `(h1 + h2) * 宽` 换成哪一个表达式？",
+      "options": [
+        "`h1 * h2 * 宽`",
+        "`h1 * 宽 + h2 * 宽`",
+        "`h1 * 宽 - h2 * 宽`",
+        "`(h1 + h2) + 宽`"
+      ],
+      "answer": 2,
+      "why": "矩形的高相加时，乘法对加法分配。两块矩形因此各自用原来的宽。乘在一起或相减都不等于原来的高乘宽。",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.add"
+      ]
+    },
+    {
+      "id": "III.8.add-3",
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "addition"
+      ],
+      "prompt": "`stepGap_add_lt` 要求两块面积之差各自小于哪个量？",
+      "options": [
+        "各自小于 `ε`。",
+        "各自小于 `2 * ε`。",
+        "各自小于 `ε / 2`。",
+        "各自小于 `ε * ε`。"
+      ],
+      "answer": 3,
+      "why": "两个差相加后要小于 ε，最直接的分法是各取一半。半加半正好是 ε。取 ε 或 2ε 都不能保证总和被压住。",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:132",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.add"
+      ]
+    },
+    {
+      "id": "III.8.add-4",
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrability",
+        "addition"
+      ],
+      "prompt": "为什么本单元只证明同一分割上的可加性？",
+      "options": [
+        "因为不同分割的矩形和无法相加。",
+        "因为加法只对常值函数有定义。",
+        "因为 ε 只能取有理数。",
+        "因为两条曲线可积只给各自的分割，合并切点还没做。"
+      ],
+      "answer": 4,
+      "why": "可积性给每条曲线一个分割，两个分割一般不同。要放到同一组切点上，得先证明补切点不改变面积，这一步还没有做。",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:18",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.add",
+        "kp.iii8.gap"
+      ]
+    },
+    {
+      "id": "III.8.shift-1",
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrability",
+        "translation"
+      ],
+      "prompt": "整条曲线抬高常数 `k` 后，上和增加的量是什么？",
+      "options": [
+        "多出 `k * (b - a)`。",
+        "只多出一项 `k`。",
+        "多出 `k * k`。",
+        "整个矩形和保持不变。"
+      ],
+      "answer": 1,
+      "why": "每段的高度多 `k`，宽不变。整条和因此多出 `k` 乘所有段宽之和。段宽之和是区间长度 `b - a`。",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:103",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.shift"
+      ]
+    },
+    {
+      "id": "III.8.shift-2",
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "translation"
+      ],
+      "prompt": "上和与下和都加上同一个数后，两个和之差如何变化？",
+      "options": [
+        "变成原来的两倍。",
+        "两个和之差保持不变。",
+        "两个和同时增加同一个数。",
+        "两个和之差直接变成零。"
+      ],
+      "answer": 2,
+      "why": "差里这个数出现两次，一次在被减数，一次在减数。减去同一个加数就把它消掉。所以面积差只认曲线的起伏。",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:127",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.shift"
+      ]
+    },
+    {
+      "id": "III.8.shift-3",
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrability",
+        "translation"
+      ],
+      "prompt": "`stepSum_add_const` 为什么要假设 `IsPartition a b p`？",
+      "options": [
+        "为了保证函数在每段上连续，才好取台阶。",
+        "为了让常数 `k` 必须等于零，和才收敛。",
+        "为了把常数那部分的矩形和收成 `k * (b - a)`。",
+        "为了把段数固定为一，不能再加切点。"
+      ],
+      "answer": 3,
+      "why": "常数乘宽的和要先化成常数乘总长。段长之和等于 `b - a` 需要合格分割。连续性不是这条等式的前提。",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:66",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.shift"
+      ]
+    },
+    {
+      "id": "III.8.shift-4",
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrability",
+        "translation"
+      ],
+      "prompt": "为什么垂直平移不改变可积性？",
+      "options": [
+        "因为平移把区间长度变成零。",
+        "因为平移只改变端点处的值。",
+        "因为所有函数平移后都可积。",
+        "因为两个和之差在平移后原样保留。"
+      ],
+      "answer": 4,
+      "why": "上和与下和各加同一个 `k * (b - a)`。两数相减时这一项消掉，仍得到原来的差。ε 判据因此不受影响。",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:147",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.shift",
+        "kp.iii8.congr"
+      ]
+    },
+    {
+      "id": "III.8.rat-cross-1",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "archimedean",
+        "rational"
+      ],
+      "prompt": "`ratLeRep_zero_lit` 把 `0 ≤ qrep a b m` 换成了哪条 ℕ 不等式？",
+      "options": [
+        "`b ≤ a`",
+        "`a ≤ b`",
+        "`b < a`",
+        "`a < b`"
+      ],
+      "answer": 1,
+      "why": "两个有理数的序由交叉相乘给出。零的分子是 `(0, 0)`，代入后剩下 `b ≤ a`。严格序要另外把等号那一支排除。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rat.cross"
+      ]
+    },
+    {
+      "id": "III.8.rat-cross-2",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "archimedean",
+        "rational"
+      ],
+      "prompt": "`ratLtRep_zero_num` 从 `0 < qrep a b m` 得到的是哪条不等式？",
+      "options": [
+        "`b ≤ a`",
+        "`succ b ≤ a`",
+        "`a ≤ b`",
+        "`a < b`"
+      ],
+      "answer": 2,
+      "why": "弱序给出 `b ≤ a`，严格性再排除 `b = a`。剩下的一支就是 `succ b ≤ a`。这是后续估计正性的入口。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:144",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rat.cross"
+      ]
+    },
+    {
+      "id": "III.8.rat-cross-3",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "archimedean",
+        "rational"
+      ],
+      "prompt": "`natToRat_mul_rep` 把 `n * qrep p q m` 写成哪一个表达式？",
+      "options": [
+        "`qrep p q (n * m)`",
+        "`qrep (p + n) (q + n) m`",
+        "`qrep (n * p) (n * q) m`",
+        "`qrep (n + p) (n + q) m`"
+      ],
+      "answer": 3,
+      "why": "自然数倍数分别乘到分子的两个坐标上。分母字段保持不变。加法版本与分母相乘的版本都不对。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rat.cross"
+      ]
+    },
+    {
+      "id": "III.8.rat-cross-4",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "archimedean",
+        "rational"
+      ],
+      "prompt": "为什么把有理数的序化成 ℕ 乘法比较，就能处理阿基米德性质？",
+      "options": [
+        "因为 ℕ 上的乘法都可以求逆。",
+        "因为有实数的完备性可用。",
+        "因为分母字段总是零。",
+        "分母被交叉相乘消掉，只剩自然数乘积的比较。"
+      ],
+      "answer": 4,
+      "why": "交叉相乘把两个分母各消到一边。倍数与待超过量都变成乘积。估计因此只在 ℕ 上做，不需要实数层。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rat.cross",
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.arch-1",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "archimedean"
+      ],
+      "prompt": "阿基米德性质断言：对正 `x` 与非负 `c`，存在自然数 `n` 使哪条不等式成立？",
+      "options": [
+        "`c < n * x`",
+        "`n * x < c`",
+        "`c = n * x`",
+        "`c < x / n`"
+      ],
+      "answer": 1,
+      "why": "性质把「反复相加」写成自然数倍数。前提是 `x` 为正、`c` 非负。倒数、稠密与整数之比是别的性质。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.arch-2",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "archimedean"
+      ],
+      "prompt": "`arch_le_lit` 证明里倍数 `n` 取成哪一个自然数？",
+      "options": [
+        "`n = r + m`",
+        "`n = (r + 1) * (m + 1)`",
+        "`n = p - q`",
+        "`n = 1`"
+      ],
+      "answer": 2,
+      "why": "正性给出 `p = q + (k + 1)`，非负给出 `r = s + u`。倍数取两个分母加一的乘积。代入后各项能逐条对齐。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:152",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.arch-3",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "archimedean"
+      ],
+      "prompt": "`arch_le` 的前提为什么要写进两层 `match` 里面的 `fun` 上？",
+      "options": [
+        "为了把存在量词提到最前面。",
+        "为了避开加法交换律。",
+        "为了让代表元三分量替换后前提的形状正确。",
+        "为了把自然数转成有理数。"
+      ],
+      "answer": 3,
+      "why": "代表元是嵌套的序对，`match` 会把类型换成字面形式。前提若写在外面，内核看不到替换后的形状。写在 `fun` 上才能跟着替换。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:164",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.arch-4",
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "archimedean"
+      ],
+      "prompt": "严格版本 `arch_lt_of_nonneg` 如何从弱序版本得到？",
+      "options": [
+        "把正数 `x` 换成零。",
+        "直接引用实数的阿基米德性质。",
+        "对 `n` 做归纳，逐个检查倍数。",
+        "把待超过的量换成 `c + 1`，再用弱序夹出严格序。"
+      ],
+      "answer": 4,
+      "why": "先把 `c` 换成 `c + 1`，弱序给出 `c + 1 ≤ n * x`。另一边 `c < c + 1`，两条夹出 `c < n * x`。不需要实数层。",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:169",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.mesh-1",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "mesh"
+      ],
+      "prompt": "`MeshBelow p delta` 要求分割 `p` 满足哪条条件？",
+      "options": [
+        "每一段的宽都小于 `delta`。",
+        "每一段的高度都小于 `delta`。",
+        "段数正好等于 `delta`。",
+        "每个切点都小于 `delta`。"
+      ],
+      "answer": 1,
+      "why": "网格条件只谈段的宽。段的存在前提是 `succ i ≤ partCount p`。高度与切点位置不在定义里。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.mesh"
+      ]
+    },
+    {
+      "id": "III.8.mesh-2",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "mesh"
+      ],
+      "prompt": "段里的点 `x` 为什么靠近这一段的左端点？",
+      "options": [
+        "因为 `x` 正好等于左端点。",
+        "因为 `x` 在左右端点之间，而段宽小于 `delta`。",
+        "因为函数在 `x` 处连续。",
+        "因为段数等于一。"
+      ],
+      "answer": 2,
+      "why": "闭区间给出 `左端 ≤ x ≤ 右端`。右端是左端加段宽，段宽又小于 `delta`。两条合起来就是 `close x 左端 delta`。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.mesh"
+      ]
+    },
+    {
+      "id": "III.8.mesh-3",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "mesh"
+      ],
+      "prompt": "`upperStep_leftUpper` 用哪条常数台阶压住每一段的函数值？",
+      "options": [
+        "右端点处的值加 `delta`。",
+        "区间两端点的最大值。",
+        "左端点处的值加 `eta`。",
+        "常数 `eta` 与 `delta` 的乘积。"
+      ],
+      "answer": 3,
+      "why": "段里的点靠近左端点，一致连续把函数值压在左端点值上下 `eta` 以内。上界因此取左端点值加 `eta`。`delta` 只用来选网格。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:95",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.mesh"
+      ]
+    },
+    {
+      "id": "III.8.mesh-4",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "mesh"
+      ],
+      "prompt": "为什么网格条件要覆盖分割的每一段，而不能只检查端点？",
+      "options": [
+        "因为端点处的函数值无法计算。",
+        "因为每段的宽都相等。",
+        "因为只需要检查最后一段。",
+        "因为上界与下界的义务对段里的每个点都成立。"
+      ],
+      "answer": 4,
+      "why": "上下界的义务是「对段里每个 `x`」。只查端点验不到段内的函数值。`MeshBelow` 因此逐段限制宽度。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.mesh",
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.strip-1",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "amplitude"
+      ],
+      "prompt": "`stepSum_left_gap` 把两条左端点台阶的矩形和之差收成了哪一个表达式？",
+      "options": [
+        "`eta * (b - a) + eta * (b - a)`",
+        "`eta * (b - a)`",
+        "`delta * (b - a)`",
+        "`0`"
+      ],
+      "answer": 1,
+      "why": "每段的上下两条台阶高度差是 `eta + eta`。乘段宽再逐段相加，就是两段 `eta * (b - a)`。`delta` 只用于选分割。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:129",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.strip"
+      ]
+    },
+    {
+      "id": "III.8.strip-2",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "amplitude"
+      ],
+      "prompt": "`strip_of_mesh` 给出的两条台阶分别是什么？",
+      "options": [
+        "`twoPoint` 与 `threePartition`",
+        "`leftLower` 与 `leftUpper`",
+        "`f` 与 `g`",
+        "`partPoint p 0` 与 `partPoint p 1`"
+      ],
+      "answer": 2,
+      "why": "两条台阶都取左端点处的值，一个减 `eta`，一个加 `eta`。矩形和之差由 `stepSum_left_gap` 收成两段。分割保持原样。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.strip"
+      ]
+    },
+    {
+      "id": "III.8.strip-3",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "amplitude"
+      ],
+      "prompt": "`demo_twoPoint_half` 在 `[0, 1]` 上取 `eta = 1/2`，两条台阶的差等于哪一个数？",
+      "options": [
+        "`1/2`",
+        "`2`",
+        "`1`",
+        "`0`"
+      ],
+      "answer": 3,
+      "why": "两段 `eta * (1 - 0)` 相加就是 `eta + eta`。取 `eta = 1/2` 时正好是 `1`。`delta` 不进入这个读数。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:162",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.strip"
+      ]
+    },
+    {
+      "id": "III.8.strip-4",
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "amplitude"
+      ],
+      "prompt": "为什么窄带估计里会出现两段 `eta * (b - a)`，而不是一段？",
+      "options": [
+        "因为区间被分成了两段，每段各算一次。",
+        "因为 `eta` 要取两次倒数，所以翻倍。",
+        "因为矩形和要乘两次段宽，所以翻倍。",
+        "两边各偏 `eta`，合起来就是 `2 * eta`。"
+      ],
+      "answer": 4,
+      "why": "每一段的上下台阶相对函数值各偏 `eta`。两条台阶之间的距离因此是 `eta + eta`。乘总长后就是两段 `eta * (b - a)`。",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:10",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.strip",
+        "kp.iii8.mesh"
+      ]
+    },
+    {
+      "id": "III.8.uniform-1",
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "partition",
+        "mesh"
+      ],
+      "prompt": "把区间 `[a, b]` 等分成 `N` 段，每段的宽等于哪一个表达式？",
+      "options": [
+        "`(b - a) / N`",
+        "`b - a`",
+        "`N * (b - a)`",
+        "`N / (b - a)`"
+      ],
+      "answer": 1,
+      "why": "等分把总长按段数平均。每段宽因此是总长除以 `N`。三段的样本 `[0, 1]` 给出 `1/3`。",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:7",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uniform"
+      ]
+    },
+    {
+      "id": "III.8.uniform-2",
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition",
+        "mesh"
+      ],
+      "prompt": "等分分割为什么用「走完步数就停在 `b`」的行走函数？",
+      "options": [
+        "为了让每一段都等长。",
+        "为了让最后一个切点正好等于右端点 `b`。",
+        "为了让段数可以取零。",
+        "为了让左端点随下标移动。"
+      ],
+      "answer": 2,
+      "why": "合格分割的右端点义务是等式，不是近似。行走函数走到第 `N` 个点就返回 `b`。这样端点由构造直接保证，不必比较下标。",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:83",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uniform"
+      ]
+    },
+    {
+      "id": "III.8.uniform-3",
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition",
+        "mesh"
+      ],
+      "prompt": "`exists_mesh_unit` 对 `delta` 提了哪条前提？",
+      "options": [
+        "`delta` 等于一。",
+        "`delta` 为自然数。",
+        "`delta` 为正。",
+        "`delta` 小于区间长度。"
+      ],
+      "answer": 3,
+      "why": "要造出每段都短于 `delta` 的分割，`delta` 必须严格为正。阿基米德性质才能给出足够大的段数。`delta` 不必等于一。",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:95",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uniform"
+      ]
+    },
+    {
+      "id": "III.8.uniform-4",
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "partition",
+        "mesh"
+      ],
+      "prompt": "造等分分割时，段数 `N` 为什么由阿基米德性质给出？",
+      "options": [
+        "因为 `N` 必须等于区间长度，不能取别的值。",
+        "因为只有常值函数能等分，其他函数不行。",
+        "因为 `delta` 可以取任意自然数，不需要正性。",
+        "因为要保证 `N * delta > b - a`，每段才短于 `delta`。"
+      ],
+      "answer": 4,
+      "why": "总长被 `N` 除后要小于 `delta`，等价于 `N * delta > b - a`。反复相加超过总长正是阿基米德性质。`N` 与区间长度没有等式关系。",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uniform",
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.quant-1",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "quantifier"
+      ],
+      "prompt": "一致连续与逐点连续在量词顺序上的区别是什么？",
+      "options": [
+        "一致连续的 `delta` 对所有点统一，逐点连续的 `delta` 随点变化。",
+        "一致连续的 `eps` 随点变化，逐点连续的 `eps` 统一。",
+        "两者只在端点处不同。",
+        "两者都要求 `delta` 等于区间长度。"
+      ],
+      "answer": 1,
+      "why": "一致连续把 `delta` 提到点之前，先选一个网格。逐点连续对每个点各选一个 `delta`。量词顺序不同，能控制的段也不同。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.quant"
+      ]
+    },
+    {
+      "id": "III.8.quant-2",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "quantifier"
+      ],
+      "prompt": "逐点连续的 `delta` 随点变化，为什么不能直接控制一个分割的所有段？",
+      "options": [
+        "因为逐点连续的函数都没有上界，无法取常数台阶。",
+        "段数依赖统一网格 `delta`，逐点 `delta` 给不出统一界。",
+        "因为分割的段数必须为零，不能取任何正数。",
+        "因为 `eps` 只能取正数，不能取零或负数。"
+      ],
+      "answer": 2,
+      "why": "分割先固定段数与网格，再要求所有段共用同一个振幅界。逐点连续每点给不同的 `delta`，无法合成统一的 `eta`。一致连续才把这个 `delta` 提到点之前。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.quant",
+        "kp.iii8.mesh"
+      ]
+    },
+    {
+      "id": "III.8.quant-3",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "quantifier"
+      ],
+      "prompt": "课程为什么不把 Heine–Cantor 定理直接当作已证结论？",
+      "options": [
+        "因为 Heine–Cantor 定理只对自然数成立。",
+        "因为连续函数本来就不可积。",
+        "有理代表元层的闭区间不紧，逐点连续可以无界。",
+        "因为一致连续比逐点连续更弱。"
+      ],
+      "answer": 3,
+      "why": "课程停在有理代表元层，这里的闭区间不具备紧性。逐点连续的函数可以在这种区间上无界。把一致连续写成假设，就不把未证的桥藏进证明。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:13",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.quant"
+      ]
+    },
+    {
+      "id": "III.8.quant-4",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "quantifier"
+      ],
+      "prompt": "把「对每个点存在 `delta`」换成「存在一个 `delta` 对所有点」，得到哪个概念？",
+      "options": [
+        "函数在每点处逐点连续。",
+        "函数在区间上可积。",
+        "函数在区间上有界。",
+        "函数在区间上一致连续。"
+      ],
+      "answer": 4,
+      "why": "把 `delta` 提到点之前，就是所有点共用一个 `delta`。这正是一致连续的定义。逐点连续仍把 `delta` 放在每个点后面。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.quant"
+      ]
+    },
+    {
+      "id": "III.8.uc-1",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "integrability"
+      ],
+      "prompt": "`uniformlyContinuous_integrable` 的主结论是什么？",
+      "options": [
+        "一致连续函数在区间上可积。",
+        "可积函数一定一致连续。",
+        "连续函数都有原函数。",
+        "有界函数都可积。"
+      ],
+      "answer": 1,
+      "why": "定理把一致连续作为假设，`a < b` 作为区间非退化条件。结论是可积性。反向蕴含与另外两条都不在本单元。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uc.integrable"
+      ]
+    },
+    {
+      "id": "III.8.uc-2",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "integrability"
+      ],
+      "prompt": "主定理把误差如何分给段数？",
+      "options": [
+        "先令 `eta = eps`，再取 `N = 1`，不比较区间长度。",
+        "先选 `N` 使 `2 * (b - a) < N`，再令 `eta = eps / N`。",
+        "先选 `N` 使 `N < b - a`，让段数小于区间长度。",
+        "把 `eps` 直接当作每段的振幅，不除以段数。"
+      ],
+      "answer": 2,
+      "why": "每段振幅取 `eta` 时，整条差是 `eta * 2 * (b - a)`。要让这个乘积小于 `eps`，先把 `2 * (b - a)` 压到 `N` 以下，再取 `eta = eps / N`。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:67",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uc.integrable"
+      ]
+    },
+    {
+      "id": "III.8.uc-3",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "integrability"
+      ],
+      "prompt": "为什么 `2 * (b - a) < N` 能保证窄带估计小于 `eps`？",
+      "options": [
+        "因为差正好等于零，任何正 `eps` 都大于它。",
+        "因为 `N` 可以取零，除法结果直接消失。",
+        "因为差是 `eps * 2 * (b - a) / N`，分母更大时商更小。",
+        "因为 `eta` 与 `N` 无关，取多大都不影响。"
+      ],
+      "answer": 3,
+      "why": "窄带差是 `eta * 2 * (b - a)`，代入 `eta = eps / N`。于是差等于 `eps * 2 * (b - a) / N`。`2 * (b - a) < N` 把这个商压到 `eps` 以下。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:67",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uc.integrable",
+        "kp.iii8.arch"
+      ]
+    },
+    {
+      "id": "III.8.uc-4",
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "integrability"
+      ],
+      "prompt": "主定理最后把两条台阶交给哪条判据？",
+      "options": [
+        "Heine–Cantor 定理，直接由紧性得到。",
+        "最后交给中值定理。",
+        "最后交给单调收敛定理。",
+        "台阶判据 `integrable_of_gap`。"
+      ],
+      "answer": 4,
+      "why": "`strip_of_mesh` 给出两条台阶与差的估计。`div_gap_lt` 把差压到 `eps` 以下。最后用台阶判据把「任给 ε 有台阶」换成可积性。",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:79",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.uc.integrable",
+        "kp.iii8.gap"
       ]
     }
   ]

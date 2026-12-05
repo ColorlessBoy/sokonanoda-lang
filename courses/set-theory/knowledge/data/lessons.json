@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 37,
-  "updated": "2026-12-05",
+  "version": 38,
+  "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -6135,6 +6135,209 @@
         "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:41",
         "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47",
         "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:142"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "goal": "能把可积性双向改写成只谈台阶矩形和的 ε 判据。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.gap",
+          "title": "可积性的台阶判据",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "可积性先给分割、下和与上和。把两个和换成产生它们的台阶，就得到只谈矩形和的判据。两个方向分别由 `gap_of_integrable` 与 `integrable_of_gap` 给出。",
+      "cards": [
+        "iii8-gap"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:65",
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93",
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:109"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "goal": "能用逐点等价替换函数，并说明取负交换上下界而保持面积差。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.congr",
+          "title": "可积性沿逐点等价",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii8.neg",
+          "title": "取负交换上下界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "上下界的义务逐点比较函数值。逐点等价因此能把同一套台阶换到另一个函数。取负把上界翻成下界，面积差仍等于原来的差。",
+      "cards": [
+        "iii8-congr",
+        "iii8-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:43",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:103"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "goal": "能在同一分割上把两个函数的台阶逐段相加，并把 ε 分半。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.add",
+          "title": "同一分割上的可加性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "每一段的两条不等式相加，得到和的上下界。矩形和按函数分成两摞。两个差各小于 ε/2 时，整条差小于 ε。",
+      "cards": [
+        "iii8-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:49",
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61",
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:132"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "goal": "能证明垂直平移给上下和加同一个数，因而可积性不变。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.shift",
+          "title": "垂直平移下的可积性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "每段的高度多出常数 k，宽不变。上和与下和各多出 `k * (b - a)`。两个和相减时这一项消掉，差保持不变。",
+      "cards": [
+        "iii8-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:66",
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:103",
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:127"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "goal": "能陈述阿基米德性质，并用 `arch_le` 把它化归到 ℕ 上的乘法比较。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.rat.cross",
+          "title": "有理数序的交叉相乘",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii8.arch",
+          "title": "有理数的阿基米德性质",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序由交叉相乘化成自然数乘积的比较。倍数取得够大，乘积就超过待超过的量。严格版把待超过的量换成加一，再由弱序收紧。",
+      "cards": [
+        "iii8-rat-cross",
+        "iii8-arch"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:155",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:164",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "goal": "能用网格条件与一致连续构造两条常数台阶，并把差估成两段 η(b−a)。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.mesh",
+          "title": "网格条件与左端点台阶",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.strip",
+          "title": "振幅的窄带估计",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "段里的点到左端点不超过段宽。段宽小于 delta 时，一致连续把函数值压在左端点值上下 eta 以内。两条台阶的差是 eta(b−a) 加 eta(b−a)。",
+      "cards": [
+        "iii8-mesh",
+        "iii8-strip"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:95",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:129",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "goal": "能用阿基米德性质造出每段短于任意正 delta 的合格分割。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.uniform",
+          "title": "等分分割与网格细化",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "等分把总长按段数平均，每段宽是 `(b - a) / N`。行走函数走到第 N 个点就停在 b，右端点由构造保证。段数由阿基米德性质选出。",
+      "cards": [
+        "iii8-uniform"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:7",
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:83",
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:95"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "goal": "能按段数分配误差，证明一致连续函数在非退化区间上可积。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.quant",
+          "title": "逐点连续与一致连续的量词顺序",
+          "kind": "boundary"
+        },
+        {
+          "id": "kp.iii8.uc.integrable",
+          "title": "一致连续函数可积",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "先选 N 使 `2 * (b - a) < N`，再令 eta 为 eps 除以 N。窄带估计给出两条台阶，差是 2 eta (b−a)。台阶判据把它换成可积性。",
+      "cards": [
+        "iii8-quant",
+        "iii8-uc-integrable"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:67",
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
       ]
     }
   ]
