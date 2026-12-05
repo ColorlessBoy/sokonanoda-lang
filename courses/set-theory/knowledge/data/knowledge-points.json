@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 27,
-  "updated": "2026-12-05",
+  "version": 28,
+  "updated": "2026-12-06",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -7735,6 +7735,239 @@
         "target": 4
       },
       "keyPoint": "把上下和写成存在量词，并用 ε 判据定义可积性，最后验证常值函数可积。"
+    },
+    {
+      "id": "kp.iii8.gap",
+      "chapter": "III.8",
+      "title": "可积性的台阶判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.integrable",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把可积性双向改写成「任给正 ε，同一分割上的两条台阶矩形和之差小于 ε」。"
+    },
+    {
+      "id": "kp.iii8.congr",
+      "chapter": "III.8",
+      "title": "可积性沿逐点等价",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.integrable",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用逐点等价把同一套上下界与两个和换到另一个函数，可积性不变。"
+    },
+    {
+      "id": "kp.iii8.neg",
+      "chapter": "III.8",
+      "title": "取负交换上下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.congr",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取负把上界台阶 `u` 换成下界 `-u`，上和与下和互换而面积差不变。"
+    },
+    {
+      "id": "kp.iii8.add",
+      "chapter": "III.8",
+      "title": "同一分割上的可加性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.gap",
+        "kp.iii8.sum.linear"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在同一分割上把两条台阶逐段相加，并把两个 `ε/2` 的差合成一个 `ε` 的差。"
+    },
+    {
+      "id": "kp.iii8.shift",
+      "chapter": "III.8",
+      "title": "垂直平移下的可积性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.gap",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "说明上下和各加 `k * (b - a)`，面积差不变，因而可积性不变。"
+    },
+    {
+      "id": "kp.iii8.rat.cross",
+      "chapter": "III.8",
+      "title": "有理数序的交叉相乘",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratlt",
+        "kp.ii4.orderden"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `0 ≤ qrep a b m` 与 `0 < qrep a b m` 化成 ℕ 上的交叉相乘不等式。"
+    },
+    {
+      "id": "kp.iii8.arch",
+      "chapter": "III.8",
+      "title": "有理数的阿基米德性质",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rat.cross",
+        "kp.ii3.ratle"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意正 `x` 与非负 `c` 找出自然数 `n` 使 `c < n * x`，并说明严格版由 `c + 1` 得到。"
+    },
+    {
+      "id": "kp.iii8.mesh",
+      "chapter": "III.8",
+      "title": "网格条件与左端点台阶",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.step.bounds",
+        "kp.iii8.rectsum",
+        "kp.iii6.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `MeshBelow` 与左端点处的两条常数台阶，并说明段里的点为什么靠近左端点。"
+    },
+    {
+      "id": "kp.iii8.strip",
+      "chapter": "III.8",
+      "title": "振幅的窄带估计",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.mesh",
+        "kp.iii8.rectsum",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条左端点台阶的矩形和之差收成 `η(b-a) + η(b-a)`，并汇总成 `strip_of_mesh`。"
+    },
+    {
+      "id": "kp.iii8.uniform",
+      "chapter": "III.8",
+      "title": "等分分割与网格细化",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.arch"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用阿基米德性质选段数，造出每段短于任意正 `δ` 的合格分割。"
+    },
+    {
+      "id": "kp.iii8.quant",
+      "chapter": "III.8",
+      "title": "逐点连续与一致连续的量词顺序",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "说明逐点连续的 `δ` 随点变化，分割需要统一的 `δ`，并指出 Heine–Cantor 桥在本课尚未证。"
+    },
+    {
+      "id": "kp.iii8.uc.integrable",
+      "chapter": "III.8",
+      "title": "一致连续函数可积",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.strip",
+        "kp.iii8.uniform",
+        "kp.iii8.gap",
+        "kp.iii8.arch"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ε` 分给段数，取 `η = ε/N`，再用等分分割、窄带估计与台阶判据得到可积性。"
     }
   ]
 }

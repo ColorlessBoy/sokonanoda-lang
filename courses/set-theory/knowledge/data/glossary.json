@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 29,
-  "updated": "2026-12-05",
+  "version": 30,
+  "updated": "2026-12-06",
   "entries": [
     {
       "id": "type",
@@ -2058,6 +2058,102 @@
       "oneLiner": "可积性要求每个正 ε 都有分割把上和与下和的差压到 ε 以下。",
       "code": "-- def Integrable (a b : ratRep) (f : ratRep → ratRep) : Prop",
       "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47"
+    },
+    {
+      "id": "iii8-gap",
+      "term": "台阶判据",
+      "kind": "技巧",
+      "oneLiner": "可积性等价于任给正 ε 有同一分割上的两条台阶，矩形和之差小于 ε。",
+      "code": "-- theorem integrable_iff_gap (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93"
+    },
+    {
+      "id": "iii8-congr",
+      "term": "逐点等价",
+      "kind": "技巧",
+      "oneLiner": "两个函数在每一点等价时，上下界与两个和可以互相换用。",
+      "code": "-- theorem integrable_congr_fun (a b : ratRep) (f g : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83"
+    },
+    {
+      "id": "iii8-neg",
+      "term": "取负保持可积",
+      "kind": "技巧",
+      "oneLiner": "取负把上界翻成下界，并保持两块面积之差。",
+      "code": "-- theorem integrable_neg (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95"
+    },
+    {
+      "id": "iii8-add",
+      "term": "同一分割可加",
+      "kind": "技巧",
+      "oneLiner": "同一分割上两个函数逐段相加，矩形和也相加。",
+      "code": "-- theorem stepSum_add (p : Partition) (u v : Nat → ratRep)",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61"
+    },
+    {
+      "id": "iii8-shift",
+      "term": "垂直平移",
+      "kind": "技巧",
+      "oneLiner": "整条曲线抬高常数时，上下和各加同一个数，差不变。",
+      "code": "-- theorem integrable_add_const (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:139"
+    },
+    {
+      "id": "iii8-rat-cross",
+      "term": "交叉相乘",
+      "kind": "技巧",
+      "oneLiner": "有理数的序化成自然数乘积的比较，分母在两边消掉。",
+      "code": "-- theorem ratLeRep_zero_lit (a b m : Nat)",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130"
+    },
+    {
+      "id": "iii8-arch",
+      "term": "阿基米德性质",
+      "kind": "技巧",
+      "oneLiner": "正有理数的倍数可以超过任意非负数。",
+      "code": "-- theorem arch_lt_of_nonneg (x c : ratRep)",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172"
+    },
+    {
+      "id": "iii8-mesh",
+      "term": "网格条件",
+      "kind": "定义",
+      "oneLiner": "分割的每一段都短于给定的正数 delta。",
+      "code": "-- def MeshBelow (p : Partition) (delta : ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49"
+    },
+    {
+      "id": "iii8-strip",
+      "term": "窄带估计",
+      "kind": "技巧",
+      "oneLiner": "两条左端点台阶的矩形和之差是两段 eta 乘区间长度。",
+      "code": "-- theorem strip_of_mesh (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145"
+    },
+    {
+      "id": "iii8-uniform",
+      "term": "等分分割",
+      "kind": "技巧",
+      "oneLiner": "把区间等分成 N 段，每段宽是区间长度除以 N。",
+      "code": "-- def threePartition : Partition := uniformPartition 0 1 3",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:31"
+    },
+    {
+      "id": "iii8-quant",
+      "term": "量词顺序",
+      "kind": "边界",
+      "oneLiner": "逐点连续把 delta 放在每个点后面，一致连续把它提到点之前。",
+      "code": "-- def UniformlyContinuous (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8"
+    },
+    {
+      "id": "iii8-uc-integrable",
+      "term": "一致连续可积",
+      "kind": "技巧",
+      "oneLiner": "一致连续函数在非退化有理区间上可积。",
+      "code": "-- theorem uniformlyContinuous_integrable (a b : ratRep)",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
     }
   ]
 }

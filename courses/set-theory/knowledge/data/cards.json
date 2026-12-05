@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 33,
-  "updated": "2026-12-05",
+  "version": 34,
+  "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -10497,6 +10497,485 @@
       "prereq": [
         "iii8-step-bounds",
         "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-gap",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "可积性的台阶判据",
+      "oneLiner": "可积性等价于：任给正 ε，同一分割上的两条台阶矩形和之差小于 ε。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integrable_iff_gap (a b : ratRep) (f : ratRep → ratRep) :\n    Integrable a b f ↔\n      (∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n        ∃ (p : Partition), IsPartition a b p ∧\n          ∃ (l : Nat → ratRep), ∃ (u : Nat → ratRep),\n            LowerStep a b p f l ∧ UpperStep a b p f u ∧\n              ratLtRep (ratSubRep (stepSum p u) (stepSum p l)) eps)\n\ntheorem integrable_of_gap (a b : ratRep) (f : ratRep → ratRep)\n    (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n      ∃ (p : Partition), IsPartition a b p ∧\n        ∃ (l : Nat → ratRep), ∃ (u : Nat → ratRep),\n          LowerStep a b p f l ∧ UpperStep a b p f u ∧\n            ratLtRep (ratSubRep (stepSum p u) (stepSum p l)) eps) :\n    Integrable a b f"
+      },
+      "sections": [
+        {
+          "heading": "判据写了什么",
+          "kind": "paragraph",
+          "text": "判据只谈同一个分割上的两条台阶。差 `stepSum p u - stepSum p l` 要小于 ε。上和与下和这两个数不再单独出现。"
+        },
+        {
+          "heading": "从可积性过来",
+          "kind": "paragraph",
+          "text": "可积性先给分割、下和与上和。`gap_of_sums` 把两个和换成产生它们的台阶，差沿等价关系换到矩形和。"
+        },
+        {
+          "heading": "回到可积性",
+          "kind": "paragraph",
+          "text": "把两条台阶的矩形和直接当作下和与上和。等价关系用自反性付清，最后交给 `integrable_of_gap`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "criterion"
+      ],
+      "kps": [
+        "kp.iii8.gap"
+      ],
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93",
+      "prereq": [
+        "iii8-integrable",
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-congr",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "可积性沿逐点等价",
+      "oneLiner": "两个函数逐点等价时，它们的上下界与两个和可以互相换用。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integrable_congr_fun (a b : ratRep) (f g : ratRep → ratRep)\n    (hfg : ∀ (x : ratRep), ratRel (f x) (g x)) :\n    Integrable a b f ↔ Integrable a b g"
+      },
+      "sections": [
+        {
+          "heading": "逐点替换",
+          "kind": "paragraph",
+          "text": "上界的义务是 `f x ≤ u i`，下界的义务是 `l i ≤ f x`。两条都只比较每个点上的函数值。"
+        },
+        {
+          "heading": "两个和",
+          "kind": "paragraph",
+          "text": "`upperSum_congr_fun` 与 `lowerSum_congr_fun` 把同一个候选值和同一个分割换到新函数。台阶本身沿逐点等价换用。"
+        },
+        {
+          "heading": "可积性",
+          "kind": "paragraph",
+          "text": "可积性的见证是分割、两个和与严格界。前三者都能换，严格界不变。两个方向因此互推。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "congruence"
+      ],
+      "kps": [
+        "kp.iii8.congr"
+      ],
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83",
+      "prereq": [
+        "iii8-integrable",
+        "iii8-step-bounds"
+      ]
+    },
+    {
+      "id": "iii8-neg",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "取负交换上下界",
+      "oneLiner": "取负把上界翻成下界，同时交换上和与下和。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integrable_neg (a b : ratRep) (f : ratRep → ratRep)\n    (h : Integrable a b f) :\n    Integrable a b (fun (x : ratRep) => ratNegRep (f x))\n\ntheorem integrable_neg_iff (a b : ratRep) (f : ratRep → ratRep) :\n    Integrable a b (fun (x : ratRep) => ratNegRep (f x)) ↔ Integrable a b f"
+      },
+      "sections": [
+        {
+          "heading": "上下界互换",
+          "kind": "paragraph",
+          "text": "上界满足 `f x ≤ u i`。两边取负得到 `-u i ≤ -f x`，原来的上界成了新函数的下界。"
+        },
+        {
+          "heading": "面积差",
+          "kind": "paragraph",
+          "text": "新上和取 `-l`，新下和取 `-u`。差 `(-l) - (-u)` 等于原来的 `u - l`。"
+        },
+        {
+          "heading": "反方向",
+          "kind": "paragraph",
+          "text": "两次取负在每一点回到原值。先用 `integrable_congr_fun` 换回 `f`，再用一次 `integrable_neg`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "negation"
+      ],
+      "kps": [
+        "kp.iii8.neg"
+      ],
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95",
+      "prereq": [
+        "iii8-congr",
+        "iii8-step-bounds"
+      ]
+    },
+    {
+      "id": "iii8-add",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "同一分割上的可加性",
+      "oneLiner": "同一分割上，两个函数的台阶逐段相加，矩形和也相加。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem stepSum_add (p : Partition) (u v : Nat → ratRep) :\n    ratRel (stepSum p (fun (i : Nat) => ratAddRep (u i) (v i)))\n      (ratAddRep (stepSum p u) (stepSum p v))\n\ntheorem stepGap_add_lt (p : Partition) (l u m v : Nat → ratRep)\n    (eps : ratRep)\n    (hf : ratLtRep (ratSubRep (stepSum p u) (stepSum p l))\n      (ratHalf eps))\n    (hg : ratLtRep (ratSubRep (stepSum p v) (stepSum p m))\n      (ratHalf eps)) :\n    ratLtRep\n      (ratSubRep (stepSum p (fun (i : Nat) => ratAddRep (u i) (v i)))\n        (stepSum p (fun (i : Nat) => ratAddRep (l i) (m i)))) eps"
+      },
+      "sections": [
+        {
+          "heading": "逐段相加",
+          "kind": "paragraph",
+          "text": "每一段的两条弱序相加，得到和函数的上界与下界。上界取 `u i + v i`，下界取 `l i + m i`。"
+        },
+        {
+          "heading": "分配律",
+          "kind": "paragraph",
+          "text": "一段上的面积把高之和乘宽拆成两块。`stepSum_add` 再把整条和分成两个矩形和。"
+        },
+        {
+          "heading": "误差分半",
+          "kind": "paragraph",
+          "text": "两个差各小于 `ε / 2` 时，合起来小于 ε。这一步只用严格序加法与 `ratHalf_add_self`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "addition"
+      ],
+      "kps": [
+        "kp.iii8.add"
+      ],
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61",
+      "prereq": [
+        "iii8-gap",
+        "iii8-sum-linear"
+      ]
+    },
+    {
+      "id": "iii8-shift",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "垂直平移下的可积性",
+      "oneLiner": "整条曲线抬高 k 时，上和与下和各加 k(b−a)，差不变。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem integrable_add_const (a b : ratRep) (f : ratRep → ratRep)\n    (k : ratRep) (h : Integrable a b f) :\n    Integrable a b (fun x => ratAddRep (f x) k)"
+      },
+      "sections": [
+        {
+          "heading": "每段多一截",
+          "kind": "paragraph",
+          "text": "每段的高多出 k，宽不变。`stepSum_add_const` 把多出的部分收成 `k * (b - a)`。"
+        },
+        {
+          "heading": "两个和之差",
+          "kind": "paragraph",
+          "text": "上和与下和各加同一个数。`stepGap_add_const` 在差里把这个公共加数消掉。"
+        },
+        {
+          "heading": "反方向",
+          "kind": "paragraph",
+          "text": "把函数再平移 `-k`，得到逐点等于原函数的表达式。可积性沿 `integrable_congr_fun` 换回。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "integrability",
+        "translation"
+      ],
+      "kps": [
+        "kp.iii8.shift"
+      ],
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:139",
+      "prereq": [
+        "iii8-gap",
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-rat-cross",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "有理数序的交叉相乘",
+      "oneLiner": "有理数的序可以由交叉相乘化成自然数乘法比较。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratLeRep_zero_lit (a b m : Nat) :\n    ratLeRep ratZeroRep (qrep a b m) ↔ LeNat b a\n\ntheorem ratLtRep_zero_num (a b m : Nat)\n    (h : ratLtRep ratZeroRep (qrep a b m)) : LeNat (Nat.succ b) a"
+      },
+      "sections": [
+        {
+          "heading": "零的判据",
+          "kind": "paragraph",
+          "text": "零写作 `qrep 0 0 0`。交叉相乘后，`0 ≤ qrep a b m` 只剩下 `b ≤ a`。"
+        },
+        {
+          "heading": "严格性",
+          "kind": "paragraph",
+          "text": "严格序再排除 `b = a` 那一支。`ratLtRep_zero_num` 因此给出 `succ b ≤ a`。"
+        },
+        {
+          "heading": "自然数倍数",
+          "kind": "paragraph",
+          "text": "自然数倍数只乘分子的两个坐标。分母字段不动，`natToRat_mul_rep` 把倍数留在分子上。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "archimedean",
+        "rational"
+      ],
+      "kps": [
+        "kp.iii8.rat.cross"
+      ],
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130",
+      "prereq": [
+        "ii3-ratle",
+        "ii3-ratlt",
+        "ii4-orderden"
+      ]
+    },
+    {
+      "id": "iii8-arch",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "有理数的阿基米德性质",
+      "oneLiner": "任意正有理数反复相加，总能超过任意非负数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem arch_lt_of_nonneg (x c : ratRep)\n    (hx : ratLtRep ratZeroRep x) (hc : ratLeRep ratZeroRep c) :\n    ∃ (n : Nat), ratLtRep c (ratMulRep (natToRat n) x)"
+      },
+      "sections": [
+        {
+          "heading": "性质",
+          "kind": "paragraph",
+          "text": "正数 x 的倍数可以超过任意非负数 c。结论是存在自然数 n 使 `c < n * x`。"
+        },
+        {
+          "heading": "倍数怎么选",
+          "kind": "paragraph",
+          "text": "把 x 写成 `(p - q) / (m + 1)`。倍数取 `(r + 1) * (m + 1)`，交叉相乘后各项对齐。"
+        },
+        {
+          "heading": "严格版",
+          "kind": "paragraph",
+          "text": "先把 c 换成 `c + 1`，弱序给出 `c + 1 ≤ n * x`。另一侧 `c < c + 1`，两条夹出严格序。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "archimedean"
+      ],
+      "kps": [
+        "kp.iii8.arch"
+      ],
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172",
+      "prereq": [
+        "iii8-rat-cross"
+      ]
+    },
+    {
+      "id": "iii8-mesh",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "网格条件与左端点台阶",
+      "oneLiner": "网格条件要求每段短于 delta，左端点处的值加减 eta 就是两条台阶。",
+      "definition": {
+        "lang": "lean",
+        "code": "def MeshBelow (p : Partition) (delta : ratRep) : Prop :=\n  ∀ (i : Nat), LeNat (Nat.succ i) (partCount p) →\n    ratLtRep (segLen p i) delta\n\ndef leftLower (f : ratRep → ratRep) (p : Partition) (eta : ratRep)\n    (i : Nat) : ratRep :=\n  ratAddRep (f (partPoint p i)) (ratNegRep eta)"
+      },
+      "sections": [
+        {
+          "heading": "网格",
+          "kind": "paragraph",
+          "text": "`MeshBelow p delta` 只要求每段的宽小于 delta。段的存在前提是 `succ i ≤ partCount p`。"
+        },
+        {
+          "heading": "靠近左端点",
+          "kind": "paragraph",
+          "text": "段里的点 x 满足 `左端 ≤ x ≤ 右端`。右端是左端加段宽，段宽又小于 delta。"
+        },
+        {
+          "heading": "两条台阶",
+          "kind": "paragraph",
+          "text": "一致连续把函数值压在左端点值上下 eta 以内。上界取 `leftUpper`，下界取 `leftLower`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "mesh"
+      ],
+      "kps": [
+        "kp.iii8.mesh"
+      ],
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49",
+      "prereq": [
+        "iii8-step-bounds",
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-strip",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "振幅的窄带估计",
+      "oneLiner": "两条左端点台阶的矩形和之差是 eta(b−a) 加 eta(b−a)。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem strip_of_mesh (a b : ratRep) (p : Partition)\n    (f : ratRep → ratRep) (hp : IsPartition a b p)\n    (eta delta : ratRep) (hm : MeshBelow p delta)\n    (hu : ∀ (x y : ratRep), close x y delta → close (f x) (f y) eta) :\n    ∃ (l : Nat → ratRep), ∃ (u : Nat → ratRep),\n      LowerStep a b p f l ∧ UpperStep a b p f u ∧\n        ratRel (ratSubRep (stepSum p u) (stepSum p l))\n          (ratAddRep (ratMulRep eta (ratSubRep b a))\n            (ratMulRep eta (ratSubRep b a)))"
+      },
+      "sections": [
+        {
+          "heading": "高度差",
+          "kind": "paragraph",
+          "text": "每一段的上界比函数值高 eta，下界比函数值低 eta。两条台阶的高度差因此是 `eta + eta`。"
+        },
+        {
+          "heading": "矩形和",
+          "kind": "paragraph",
+          "text": "高之差乘段宽，再逐段相加。`stepSum_left_gap` 把整条差收成两段 `eta * (b - a)`。"
+        },
+        {
+          "heading": "汇总",
+          "kind": "paragraph",
+          "text": "`strip_of_mesh` 把两条台阶与差估计装进一个存在量词。分割固定，函数不动。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "amplitude"
+      ],
+      "kps": [
+        "kp.iii8.strip"
+      ],
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145",
+      "prereq": [
+        "iii8-mesh",
+        "iii8-rectsum"
+      ]
+    },
+    {
+      "id": "iii8-uniform",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "等分分割与网格细化",
+      "oneLiner": "等分分割取 N 段，每段宽是 (b−a)/N，段数由阿基米德性质选。",
+      "definition": {
+        "lang": "lean",
+        "code": "def threePartition : Partition :=\n  uniformPartition ratZeroRep ratOneRep (Nat.succ (Nat.succ Nat.zero))\n\ntheorem exists_mesh_unit (delta : ratRep)\n    (hdelta : ratLtRep ratZeroRep delta) :\n    ∃ (p : Partition), IsPartition ratZeroRep ratOneRep p ∧\n      MeshBelow p delta"
+      },
+      "sections": [
+        {
+          "heading": "等分",
+          "kind": "paragraph",
+          "text": "等分把总长按段数平均。每段宽是 `(b - a) / N`。三段的样本 `[0, 1]` 给出 `1/3`。"
+        },
+        {
+          "heading": "端点",
+          "kind": "paragraph",
+          "text": "行走函数走到第 N 个点就停在 b。右端点的等式由构造直接保证，不靠比较下标。"
+        },
+        {
+          "heading": "段数",
+          "kind": "paragraph",
+          "text": "要每段短于 delta，只需 `N * delta > b - a`。阿基米德性质给出这个 N。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "mesh"
+      ],
+      "kps": [
+        "kp.iii8.uniform"
+      ],
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:95",
+      "prereq": [
+        "iii8-partition",
+        "iii8-arch"
+      ]
+    },
+    {
+      "id": "iii8-quant",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "逐点连续与一致连续的量词顺序",
+      "oneLiner": "逐点连续的 delta 随点走，一致连续的 delta 对所有点统一。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UniformlyContinuous (f : ratRep → ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x y : ratRep), close x y delta → close (f x) (f y) eps"
+      },
+      "sections": [
+        {
+          "heading": "量词顺序",
+          "kind": "paragraph",
+          "text": "逐点连续写 `∀ x, ∃ delta`，每个点有自己的 delta。一致连续写 `∃ delta, ∀ x`，所有点共用一个 delta。"
+        },
+        {
+          "heading": "为什么分割要统一的 delta",
+          "kind": "paragraph",
+          "text": "分割先定段数与网格，再要求每一段都落在同一个 delta 内。逐点的 delta 无法给出一致的振幅界。"
+        },
+        {
+          "heading": "Heine–Cantor 的边界",
+          "kind": "paragraph",
+          "text": "有理代表元层的闭区间不紧，逐点连续的函数可以在这类区间上无界。课程因此只把一致连续当作假设。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "quantifier"
+      ],
+      "kps": [
+        "kp.iii8.quant"
+      ],
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+      "prereq": [
+        "iii8-mesh"
+      ]
+    },
+    {
+      "id": "iii8-uc-integrable",
+      "kicker": "卷 III · III.8 Riemann 积分",
+      "title": "一致连续函数可积",
+      "oneLiner": "一致连续函数在非退化区间上可积。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem uniformlyContinuous_integrable (a b : ratRep)\n    (f : ratRep → ratRep) (hab : ratLtRep a b)\n    (hf : UniformlyContinuous f) : Integrable a b f"
+      },
+      "sections": [
+        {
+          "heading": "误差分配",
+          "kind": "paragraph",
+          "text": "先选 N 使 `2 * (b - a) < N`，再令 `eta = eps / N`。窄带差是 `eta * 2 * (b - a)`。"
+        },
+        {
+          "heading": "组装",
+          "kind": "paragraph",
+          "text": "一致连续给网格 delta，等分分割保证每段短于 delta。`strip_of_mesh` 给出两条台阶，`div_gap_lt` 把差压到 eps 以下。"
+        },
+        {
+          "heading": "收口",
+          "kind": "paragraph",
+          "text": "最后交给台阶判据 `integrable_of_gap`。整条证明没有引用 Heine–Cantor。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "uniform-continuity",
+        "integrability"
+      ],
+      "kps": [
+        "kp.iii8.uc.integrable"
+      ],
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82",
+      "prereq": [
+        "iii8-strip",
+        "iii8-uniform",
+        "iii8-gap"
       ]
     }
   ]
