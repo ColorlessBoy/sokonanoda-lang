@@ -39999,7 +39999,7 @@
         "area-value",
         "sign"
       ],
-      "prompt": "若 `f` 处处非负，它的面积值 `I` 应当满足什么？",
+      "prompt": "若 `f` 处处非负，它的面积值 `I` 应该满足什么？",
       "options": [
         "`0 ≤ I`",
         "`I ≤ 0`",
@@ -40110,7 +40110,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "若 `h : HasIntegral a b f I` 且 `I ~ J`，应当得到什么结论？",
+      "prompt": "若 `h : HasIntegral a b f I` 且 `I ~ J`，应该得到什么结论？",
       "options": [
         "`HasIntegral a b f J`",
         "`HasIntegral a b f I` 且 `J = 0`",
@@ -40137,7 +40137,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "替换候选值时，下界那条量词应当改哪一边？",
+      "prompt": "替换候选值时，下界那条量词应该改哪一边？",
       "options": [
         "左边的下和 `L` 换成 `J`",
         "右边的候选值 `I` 换成 `J`",
@@ -40165,7 +40165,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "可积性那一条在替换候选值时应当怎么处理？",
+      "prompt": "可积性那一条在替换候选值时应该怎么处理？",
       "options": [
         "重新证一次，因为它依赖 `I`。",
         "换成 `J` 可积。",
@@ -40193,7 +40193,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "零曲线的读数 `HasIntegral a b (fun _ => 0) 0` 应当怎么得到？",
+      "prompt": "零曲线的读数 `HasIntegral a b (fun _ => 0) 0` 应该怎么得到？",
       "options": [
         "由非负性直接得到候选值为零。",
         "由取负定理得到候选值零。",
@@ -40221,7 +40221,7 @@
         "area-value",
         "monotone"
       ],
-      "prompt": "若 `f` 处处不超过 `g`，两个面积值 `I` 与 `J` 应当满足什么关系？",
+      "prompt": "若 `f` 处处不超过 `g`，两个面积值 `I` 与 `J` 应该满足什么关系？",
       "options": [
         "`I ≤ J`",
         "`J ≤ I`",
@@ -40248,7 +40248,7 @@
         "area-value",
         "monotone"
       ],
-      "prompt": "比较面积值时，应当用谁的可积性取窄分割？",
+      "prompt": "比较面积值时，应该用谁的可积性取窄分割？",
       "options": [
         "`f` 的可积性；它的下和也压住 `g`。",
         "`g` 的可积性；它的上和也压住更低的 `f`。",
@@ -40303,7 +40303,7 @@
         "area-value",
         "monotone"
       ],
-      "prompt": "证明中把两条界相减得到 `I-J ≤ U-L`，这一步应当靠什么？",
+      "prompt": "证明中把两条界相减得到 `I-J ≤ U-L`，这一步应该靠什么？",
       "options": [
         "序的反对称性，把两个方向收成一个。",
         "序的全性，任意两个数都可比较。",
@@ -40358,7 +40358,7 @@
         "area-value",
         "bounds"
       ],
-      "prompt": "`hasIntegral_le_const` 应当把常数 `k` 看成什么？",
+      "prompt": "`hasIntegral_le_const` 应该把常数 `k` 看成什么？",
       "options": [
         "一个待证的候选值 `I`",
         "一条常值曲线，面积值是 `k·(b-a)`",
@@ -40442,7 +40442,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "若 `f` 与 `g` 逐点相等，它们的面积值 `I` 与 `J` 应当满足什么？",
+      "prompt": "若 `f` 与 `g` 逐点相等，它们的面积值 `I` 与 `J` 应该满足什么？",
       "options": [
         "`I ~ J`",
         "`I ≤ J` 但未必反向",
@@ -40469,7 +40469,7 @@
         "area-value",
         "congruence"
       ],
-      "prompt": "证明逐点相等时，应当先把逐点相等换成什么？",
+      "prompt": "证明逐点相等时，应该先把逐点相等换成什么？",
       "options": [
         "一个方向的严格序。",
         "两个方向的非严格序。",
@@ -40553,7 +40553,7 @@
         "area-value",
         "shift"
       ],
-      "prompt": "把 `f` 换成 `f + k`，面积值 `I` 应当变成什么？",
+      "prompt": "把 `f` 换成 `f + k`，面积值 `I` 应该变成什么？",
       "options": [
         "`I + k·(b-a)`",
         "`I + k`",
@@ -40636,7 +40636,7 @@
         "area-value",
         "shift"
       ],
-      "prompt": "常值 `c` 抬高 `k` 后，面积值应当从 `c·(b-a)` 变成什么？",
+      "prompt": "常值 `c` 抬高 `k` 后，面积值应该从 `c·(b-a)` 变成什么？",
       "options": [
         "`c·(b-a) + k`",
         "`c·(b-a+k)`",
@@ -40664,7 +40664,7 @@
         "partition",
         "concatenation"
       ],
-      "prompt": "`catPartition n1 p1 p2` 的段数应当是多少？",
+      "prompt": "`catPartition n1 p1 p2` 的段数应该是多少？",
       "options": [
         "`(n1+1) + partCount p2`",
         "`n1 + partCount p2`",
