@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 34,
+  "version": 35,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -10976,6 +10976,475 @@
         "iii8-strip",
         "iii8-uniform",
         "iii8-gap"
+      ]
+    },
+    {
+      "id": "iii9-hasintegral",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值 · HasIntegral",
+      "oneLiner": "`HasIntegral a b f I` 说 I 夹在所有分割的上下和之间，并且 f 可积。",
+      "definition": {
+        "lang": "lean",
+        "code": "def HasIntegral (a b : ratRep) (f : ratRep → ratRep) (I : ratRep) : Prop :=\n  (∀ p L, IsPartition a b p → LowerSum a b p f L → ratLeRep L I) ∧\n  (∀ p U, IsPartition a b p → UpperSum a b p f U → ratLeRep I U) ∧\n  Integrable a b f"
+      },
+      "sections": [
+        {
+          "heading": "三条投影",
+          "kind": "paragraph",
+          "text": "`hasIntegral_lower` 取第一块，`hasIntegral_upper` 取第二块，`hasIntegral_integrable` 取第三块。"
+        },
+        {
+          "heading": "第三条的作用",
+          "kind": "paragraph",
+          "text": "只有两条界时，缝可能一直很宽。`Integrable` 保证缝能任意窄，候选值才会重合。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "integral"
+      ],
+      "kps": [
+        "kp.iii9.hasintegral"
+      ],
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37",
+      "prereq": [
+        "iii8-integrable"
+      ]
+    },
+    {
+      "id": "iii9-unique",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值至多一个",
+      "oneLiner": "同一个函数在同一个区间上的面积值至多一个。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_unique (a b : ratRep) (f : ratRep → ratRep)\n    (I J : ratRep) (hI : HasIntegral a b f I)\n    (hJ : HasIntegral a b f J) : ratRel I J"
+      },
+      "sections": [
+        {
+          "heading": "窄分割",
+          "kind": "paragraph",
+          "text": "对任意正 `eps`，用可积性取一个缝小于 `eps` 的分割。"
+        },
+        {
+          "heading": "同时夹住",
+          "kind": "paragraph",
+          "text": "`sub_le_of_pin` 把 `I` 与 `J` 同时夹住，得到 `I-J ≤ eps`。把 `I` 与 `J` 对调，再得反向。"
+        },
+        {
+          "heading": "收口",
+          "kind": "paragraph",
+          "text": "`ratLeRep_antisymm` 把两个非严格序收成 `ratRel`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "uniqueness"
+      ],
+      "kps": [
+        "kp.iii9.unique"
+      ],
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93",
+      "prereq": [
+        "iii9-hasintegral"
+      ]
+    },
+    {
+      "id": "iii9-const",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "常值曲线的面积值",
+      "oneLiner": "常值曲线 `k` 在 `[a,b]` 上的面积值是 `k·(b-a)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_const (a b k : ratRep) (hab : ratLtRep a b) :\n    HasIntegral a b (fun _ => k) (ratMulRep k (ratSubRep b a))"
+      },
+      "sections": [
+        {
+          "heading": "下界那半",
+          "kind": "paragraph",
+          "text": "任意下界 `l` 逐段不超过 `k`。矩形和保序后不超过 `k·(b-a)`。"
+        },
+        {
+          "heading": "上界那半",
+          "kind": "paragraph",
+          "text": "任意上界 `u` 逐段不低于 `k`。矩形和不小于 `k·(b-a)`。"
+        },
+        {
+          "heading": "合起来",
+          "kind": "paragraph",
+          "text": "两半合起来，`k·(b-a)` 夹在每条下和与上和之间。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "constant"
+      ],
+      "kps": [
+        "kp.iii9.const"
+      ],
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105",
+      "prereq": [
+        "iii9-hasintegral",
+        "iii8-const-area"
+      ]
+    },
+    {
+      "id": "iii9-negstep",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "取负交换上下界",
+      "oneLiner": "取负把下界台阶换成上界台阶，也把上界台阶换成下界台阶。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem upperStep_neg_rev (a b : ratRep) (p : Partition)\n    (f : ratRep → ratRep) (l : Nat → ratRep)\n    (h : LowerStep a b p (fun x => ratNegRep (f x)) l) :\n    UpperStep a b p f (fun i => ratNegRep (l i))"
+      },
+      "sections": [
+        {
+          "heading": "逐点条件",
+          "kind": "paragraph",
+          "text": "`-f` 的下界 `l` 满足 `l i ≤ -f x`。两边取负得 `f x ≤ -l i`。"
+        },
+        {
+          "heading": "结论",
+          "kind": "paragraph",
+          "text": "所以 `-l` 是 `f` 的上界，`upperStep_neg_rev` 记录这一条。"
+        },
+        {
+          "heading": "反方向",
+          "kind": "paragraph",
+          "text": "反方向由 `lowerStep_neg_rev` 给出。两个方向都只用序在取负下反转。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "kps": [
+        "kp.iii9.negstep"
+      ],
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41",
+      "prereq": [
+        "iii8-neg"
+      ]
+    },
+    {
+      "id": "iii9-neg",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值取负",
+      "oneLiner": "若 `I` 是 `f` 的面积值，则 `-I` 是 `-f` 的面积值。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_neg (a b : ratRep) (f : ratRep → ratRep)\n    (I : ratRep) (h : HasIntegral a b f I) :\n    HasIntegral a b (fun x => ratNegRep (f x)) (ratNegRep I)"
+      },
+      "sections": [
+        {
+          "heading": "下界那半",
+          "kind": "paragraph",
+          "text": "`-f` 的每个下和 `L` 取负后是 `f` 的上和 `-L`，于是 `I ≤ -L`。"
+        },
+        {
+          "heading": "上界那半",
+          "kind": "paragraph",
+          "text": "两边取负得 `L ≤ -I`。另一半由 `upperSum_neg_rev` 给出 `-I ≤ U`。"
+        },
+        {
+          "heading": "可积性",
+          "kind": "paragraph",
+          "text": "可积性由 `integrable_neg` 保持。三条合起来就是 `-I` 的面积值。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "kps": [
+        "kp.iii9.neg"
+      ],
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85",
+      "prereq": [
+        "iii9-hasintegral",
+        "iii9-negstep"
+      ]
+    },
+    {
+      "id": "iii9-sign",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值的符号",
+      "oneLiner": "非负曲线的面积值非负，非正曲线的面积值非正。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_nonneg (a b : ratRep) (f : ratRep → ratRep)\n    (I : ratRep) (hab : ratLtRep a b) (h : HasIntegral a b f I)\n    (hf : ∀ x, ratLeRep ratZeroRep (f x)) :\n    ratLeRep ratZeroRep I"
+      },
+      "sections": [
+        {
+          "heading": "零是下界",
+          "kind": "paragraph",
+          "text": "常值零台阶逐段垫在非负曲线下面，所以零是下界。"
+        },
+        {
+          "heading": "零的矩形和",
+          "kind": "paragraph",
+          "text": "零台阶的矩形和是零（`stepSum_zero`），于是零是一个下和。下和不超过 I，得到 `0 ≤ I`。"
+        },
+        {
+          "heading": "非正曲线",
+          "kind": "paragraph",
+          "text": "曲线非正时零是上界，同一句话给出 `I ≤ 0`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "sign"
+      ],
+      "kps": [
+        "kp.iii9.sign"
+      ],
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86",
+      "prereq": [
+        "iii9-hasintegral",
+        "iii9-const"
+      ]
+    },
+    {
+      "id": "iii9-congr-value",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "换一个相等的候选值",
+      "oneLiner": "候选值换成代表元相等的数，面积值不变。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_congr_value (a b : ratRep) (f : ratRep → ratRep)\n    (I J : ratRep) (h : HasIntegral a b f I)\n    (hIJ : ratRel I J) : HasIntegral a b f J"
+      },
+      "sections": [
+        {
+          "heading": "下界那半",
+          "kind": "paragraph",
+          "text": "下界那半只把右边的 `I` 换成 `J`，用 `ratLeRep_congr_gen` 改写不等式。"
+        },
+        {
+          "heading": "上界那半",
+          "kind": "paragraph",
+          "text": "上界那半只把左边的 `I` 换成 `J`。可积性不依赖候选值。"
+        },
+        {
+          "heading": "零曲线",
+          "kind": "paragraph",
+          "text": "零曲线是特例。把 `0·(b-a)` 换成零后，候选值就是零。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "kps": [
+        "kp.iii9.congr.value"
+      ],
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108",
+      "prereq": [
+        "iii9-hasintegral"
+      ]
+    },
+    {
+      "id": "iii9-mono",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值的比较",
+      "oneLiner": "两条曲线逐点比较，面积值按同一方向比较。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_mono (a b : ratRep) (f g : ratRep → ratRep)\n    (I J : ratRep) (hI : HasIntegral a b f I) (hJ : HasIntegral a b g J)\n    (hfg : ∀ x, ratLeRep (f x) (g x)) : ratLeRep I J"
+      },
+      "sections": [
+        {
+          "heading": "取窄分割",
+          "kind": "paragraph",
+          "text": "取 `g` 的窄分割，上和 `U` 与下和 `L` 的差小于 `eps`。"
+        },
+        {
+          "heading": "两条界",
+          "kind": "paragraph",
+          "text": "`g` 的上界也是 `f` 的上界，所以 `I ≤ U`。`f` 的下界也是 `g` 的下界，所以 `L ≤ J`。"
+        },
+        {
+          "heading": "相减",
+          "kind": "paragraph",
+          "text": "两条界相减得 `I-J ≤ U-L < eps`。`ratLeRep_of_sub_le_all` 收成 `I ≤ J`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "kps": [
+        "kp.iii9.mono"
+      ],
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50",
+      "prereq": [
+        "iii9-hasintegral"
+      ]
+    },
+    {
+      "id": "iii9-bounds",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值的常数界",
+      "oneLiner": "曲线被两条水平线夹住，面积值也被两个矩形面积夹住。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_bounds (a b : ratRep) (f : ratRep → ratRep)\n    (I lo hi : ratRep) (hab : ratLtRep a b) (h : HasIntegral a b f I)\n    (hlo : ∀ x, ratLeRep lo (f x)) (hhi : ∀ x, ratLeRep (f x) hi) :\n    ratLeRep (ratMulRep lo (ratSubRep b a)) I ∧\n      ratLeRep I (ratMulRep hi (ratSubRep b a))"
+      },
+      "sections": [
+        {
+          "heading": "两条常值曲线",
+          "kind": "paragraph",
+          "text": "把常数 `lo` 与 `hi` 看成常值曲线，面积值是 `lo·(b-a)` 与 `hi·(b-a)`。"
+        },
+        {
+          "heading": "两条界",
+          "kind": "paragraph",
+          "text": "`hasIntegral_const_le` 给出下界，`hasIntegral_le_const` 给出上界。"
+        },
+        {
+          "heading": "合起来",
+          "kind": "paragraph",
+          "text": "两条界合成 `hasIntegral_bounds`，宽度是 `(hi-lo)·(b-a)`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "bounds"
+      ],
+      "kps": [
+        "kp.iii9.bounds"
+      ],
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81",
+      "prereq": [
+        "iii9-mono",
+        "iii9-const"
+      ]
+    },
+    {
+      "id": "iii9-congr-fun",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "逐点相等的函数有同一个面积值",
+      "oneLiner": "两个函数逐点相等，它们的面积值也相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_congr_fun (a b : ratRep) (f g : ratRep → ratRep)\n    (I J : ratRep) (hI : HasIntegral a b f I) (hJ : HasIntegral a b g J)\n    (hfg : ∀ x, ratRel (f x) (g x)) : ratRel I J"
+      },
+      "sections": [
+        {
+          "heading": "两个方向",
+          "kind": "paragraph",
+          "text": "逐点相等先换成两个方向的非严格序。"
+        },
+        {
+          "heading": "各比一次",
+          "kind": "paragraph",
+          "text": "每个方向用一次 `hasIntegral_mono`，得到 `I ≤ J` 与 `J ≤ I`。"
+        },
+        {
+          "heading": "收口",
+          "kind": "paragraph",
+          "text": "`ratLeRep_antisymm` 把两个方向收成 `ratRel I J`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "kps": [
+        "kp.iii9.congr.fun"
+      ],
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96",
+      "prereq": [
+        "iii9-mono"
+      ]
+    },
+    {
+      "id": "iii9-shift",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "面积值随整条曲线平移",
+      "oneLiner": "整条曲线抬高 `k`，面积值多出 `k·(b-a)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem hasIntegral_add_const (a b : ratRep) (f : ratRep → ratRep)\n    (I k : ratRep) (h : HasIntegral a b f I) :\n    HasIntegral a b (fun x => ratAddRep (f x) k)\n      (ratAddRep I (ratMulRep k (ratSubRep b a)))"
+      },
+      "sections": [
+        {
+          "heading": "台阶",
+          "kind": "paragraph",
+          "text": "抬高后的下界整体减去 `k`，仍然垫住原曲线。上界同理。"
+        },
+        {
+          "heading": "矩形和",
+          "kind": "paragraph",
+          "text": "矩形和这一块由 `stepSum_add_const` 给出，多出的正是 `k·(b-a)`。"
+        },
+        {
+          "heading": "读数",
+          "kind": "paragraph",
+          "text": "常值 `c` 抬高 `k` 后读数是 `(c+k)·(b-a)`。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "area-value",
+        "shift"
+      ],
+      "kps": [
+        "kp.iii9.shift"
+      ],
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111",
+      "prereq": [
+        "iii9-hasintegral",
+        "iii8-shift"
+      ]
+    },
+    {
+      "id": "iii9-cat",
+      "kicker": "卷 III · III.9 面积值与区间拼接",
+      "title": "分割拼接与和相加",
+      "oneLiner": "两个子区间的分割沿接缝拼成整段分割，和按加法相加。",
+      "definition": {
+        "lang": "lean",
+        "code": "def catPartition (n1 : Nat) (p1 p2 : Partition) : Partition"
+      },
+      "sections": [
+        {
+          "heading": "段数",
+          "kind": "paragraph",
+          "text": "拼接的段数是 `(n1+1)+partCount p2`，接缝取 `c`。"
+        },
+        {
+          "heading": "合格性",
+          "kind": "paragraph",
+          "text": "`catPartition_isPartition` 说明拼接后仍是合格分割。"
+        },
+        {
+          "heading": "和",
+          "kind": "paragraph",
+          "text": "`catPartition_lowerSum` 给出下和的加法。`catPartition_upperSum` 给出上和的加法。`catPartition_stepSum` 给出矩形和的加法。"
+        }
+      ],
+      "tags": [
+        "riemann",
+        "partition",
+        "concatenation"
+      ],
+      "kps": [
+        "kp.iii9.cat"
+      ],
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67",
+      "prereq": [
+        "iii8-partition",
+        "iii8-rectsum"
       ]
     }
   ]

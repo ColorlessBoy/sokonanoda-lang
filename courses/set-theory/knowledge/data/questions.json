@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 54,
+  "version": 56,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -32,7 +32,8 @@
     "III.5": "级数（单元110–123）",
     "III.6": "连续函数（单元124–139）",
     "III.7": "微分（单元140–150）",
-    "III.8": "Riemann 积分（单元151–166）"
+    "III.8": "Riemann 积分（单元151–166）",
+    "III.9": "面积值、区间可加性与微积分基本定理（单元167–177）"
   },
   "questions": [
     {
@@ -39435,6 +39436,1331 @@
       "kps": [
         "kp.iii8.uc.integrable",
         "kp.iii8.gap"
+      ]
+    },
+    {
+      "id": "III.9.hasintegral-1",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "definition"
+      ],
+      "prompt": "`HasIntegral a b f I` 的定义包含哪些合取项？",
+      "options": [
+        "每个下和不超过 I、每个上和不小于 I、曲线可积。",
+        "每个下和不小于 I、每个上和不大于 I、曲线连续。",
+        "面积值等于上和、面积值等于下和、分割唯一。",
+        "曲线单调、曲线有界、每个分割等长。"
+      ],
+      "answer": 1,
+      "why": "`HasIntegral` 把两条量词与可积性用 `∧` 连起来。第一条管所有下和，第二条管所有上和。第三条不涉及候选值。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.hasintegral-2",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "definition"
+      ],
+      "prompt": "从 `h : HasIntegral a b f I` 取出可积性，应该用哪条投影？",
+      "options": [
+        "`hasIntegral_lower h p L hp hL`",
+        "`hasIntegral_integrable h`",
+        "`hasIntegral_upper h p U hp hU`",
+        "`And.left h`"
+      ],
+      "answer": 2,
+      "why": "`hasIntegral_integrable` 取的是三条合取的第三块。`hasIntegral_lower` 与 `hasIntegral_upper` 取前两块。`And.left h` 只取到第一条量词。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:51",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.hasintegral-3",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "definition"
+      ],
+      "prompt": "要证某个下和 `L` 满足 `L ≤ I`，哪条引理把 `HasIntegral` 的第一块取出来？",
+      "options": [
+        "`hasIntegral_upper`",
+        "`hasIntegral_integrable`",
+        "`hasIntegral_lower`",
+        "`hasIntegral_unique`"
+      ],
+      "answer": 3,
+      "why": "第一条量词说的是每个合格分割的下和都不超过 I。`hasIntegral_lower` 正是这条量词的投影。`hasIntegral_upper` 管的是上和那一侧。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.hasintegral-4",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "definition"
+      ],
+      "prompt": "为什么 `HasIntegral` 还要第三条可积性，不能只留两条界？",
+      "options": [
+        "可积性用来证明常值曲线的读数是零。",
+        "可积性只用来说明函数连续。",
+        "两条界已经能推出候选值唯一。",
+        "只留两条界时缝可能一直很宽，候选值可以不唯一。"
+      ],
+      "answer": 4,
+      "why": "两条界只把 I 夹在下和与上和之间。缝不为零时，中间可以放很多数。可积性保证缝任意窄，唯一性才成立。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:9",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.hasintegral",
+        "kp.iii9.unique"
+      ]
+    },
+    {
+      "id": "III.9.unique-1",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "uniqueness"
+      ],
+      "prompt": "面积值的唯一性定理说的是什么？",
+      "options": [
+        "若 I 与 J 都是同一个函数的面积值，则 `I ~ J`。",
+        "若 I 是面积值，则 I 一定等于零。",
+        "每个可积函数都有面积值。",
+        "面积值一定等于某个上和。"
+      ],
+      "answer": 1,
+      "why": "定理只断言候选值至多一个。它不保证面积值存在。例如有理数上，一列窄区间可以围住无理数。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.unique"
+      ]
+    },
+    {
+      "id": "III.9.unique-2",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "uniqueness"
+      ],
+      "prompt": "证唯一性时，用哪个分割同时夹住 I 与 J？",
+      "options": [
+        "用任意一个两切点分割。",
+        "用可积性给出的、上下和之差小于 `eps` 的分割。",
+        "用使下和最大的分割。",
+        "用使上和最小的分割。"
+      ],
+      "answer": 2,
+      "why": "只有窄分割才能把两个候选的差压到 eps 以下。两切点分割不保证缝够窄。最大下和与最小上和也不是现成的数。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:90",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.unique"
+      ]
+    },
+    {
+      "id": "III.9.unique-3",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "uniqueness"
+      ],
+      "prompt": "`sub_le_of_pin` 需要满足哪些前提？",
+      "options": [
+        "`I ≤ L`、`U ≤ I`、`J ≤ L` 与 `eps < U - L`。",
+        "`I ≤ J`、`J ≤ U`、`L ≤ I` 与 `U < eps`。",
+        "`L ≤ I`、`I ≤ U`、`L ≤ J` 与 `U - L < eps`。",
+        "`L ≤ J`、`J ≤ U`、`U ≤ I` 与 `L < eps`。"
+      ],
+      "answer": 3,
+      "why": "同一个分割给出四条界：I 与 J 都被 L 和 U 夹住。两条差相减后，`I-J` 不超过 `U-L`。于是窄缝把差压到 eps 以下。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:80",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.unique",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.unique-4",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "uniqueness"
+      ],
+      "prompt": "为什么唯一性最后要用 `ratLeRep_antisymm`？",
+      "options": [
+        "因为 `ratRel` 只有自反性。",
+        "因为可积性要求两个方向。",
+        "因为 `ratLeRep` 是严格序。",
+        "因为先得到 `I ≤ J` 与 `J ≤ I` 两个非严格序。"
+      ],
+      "answer": 4,
+      "why": "两个方向各走一次 `sub_le_of_pin`。`ratLeRep_antisymm` 把一对相反的序收成 `ratRel`。这不是可积性的要求。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.unique",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.const-1",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "constant"
+      ],
+      "prompt": "常值曲线 `k` 在 `[a,b]` 上的面积值是什么？",
+      "options": [
+        "`k·(b-a)`",
+        "`k+(b-a)`",
+        "`k·(a-b)`",
+        "`(b-a)/k`"
+      ],
+      "answer": 1,
+      "why": "每一段的高度都是 k，宽的和是 b-a。矩形和因此是 k 乘 b-a。`hasIntegral_const` 把这条读数写成面积值。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.const-2",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "constant"
+      ],
+      "prompt": "常值曲线读数的下界那半，关键用哪条矩形和事实？",
+      "options": [
+        "逐段 `k ≤ l i`，矩形和保序后不小于 `k·(b-a)`。",
+        "逐段 `l i ≤ k`，矩形和保序后不超过 `k·(b-a)`。",
+        "矩形和与台阶无关，直接等于 `k+(b-a)`。",
+        "先用取负把常值曲线翻到轴下方。"
+      ],
+      "answer": 2,
+      "why": "下界 l 逐段不超过常值 k。`stepSum_mono` 把逐段序抬成矩形和的序。`stepSum_const` 把常值矩形和读成 k 乘 b-a。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:102",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.const",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.const-3",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "constant"
+      ],
+      "prompt": "上界那半如何得到 `k·(b-a) ≤ U`？",
+      "options": [
+        "逐段 `u i ≤ k`，常值矩形和不超过 u 的矩形和。",
+        "用可积性直接推出候选值等于 U。",
+        "逐段 `k ≤ u i`，常值矩形和不超过 u 的矩形和。",
+        "用唯一性把 U 换成 k。"
+      ],
+      "answer": 3,
+      "why": "上界 u 逐段不低于常值 k。`stepSum_const` 与 `stepSum_mono` 合起来给出 `k·(b-a) ≤ stepSum u`。再把 U 接到同一个数上。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:102",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.const",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.const-4",
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "constant"
+      ],
+      "prompt": "为什么常值曲线不能只对两切点分割验证？",
+      "options": [
+        "因为两切点分割不是合格分割。",
+        "因为只有三切点分割才有上和。",
+        "因为矩形和与分割无关，两切点也够。",
+        "因为两条界都是对全部分割说的。"
+      ],
+      "answer": 4,
+      "why": "面积值的两条界都是对全部分割说的量词。只验一个分割得不到这两条界。常值读数要用任意下界与上界台阶来证。",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:38",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.const",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.negstep-1",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "若 `l` 是 `-f` 的下界台阶，`-l` 对 `f` 来说是什么台阶？",
+      "options": [
+        "`f` 的上界台阶 `UpperStep`",
+        "`f` 的下界台阶 `LowerStep`",
+        "`-f` 的分割 `Partition`",
+        "`f` 的面积值 `HasIntegral`"
+      ],
+      "answer": 1,
+      "why": "`l i ≤ -f x` 两边取负得 `f x ≤ -l i`。这正是上界的逐点条件。`upperStep_neg_rev` 记录这条结论。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.negstep"
+      ]
+    },
+    {
+      "id": "III.9.negstep-2",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "证明 `upperStep_neg_rev` 时，从 `l i ≤ -f x` 出发先用哪条序律？",
+      "options": [
+        "`ratLeRep_trans`：把两条界串起来。",
+        "`ratLeRep_neg_gen`：两边取负会反转不等号。",
+        "`ratLeRep_total`：任意两个数都可比较。",
+        "`ratLeRep_antisymm`：两边夹出相等。"
+      ],
+      "answer": 2,
+      "why": "取负把 `l i ≤ -f x` 变成 `f x ≤ -l i`。`ratLeRep_neg_gen` 正是这条反转律。传递与全性都不改变方向。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.negstep"
+      ]
+    },
+    {
+      "id": "III.9.negstep-3",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "为什么 `-f` 的下和取负会变成 `f` 的上和？",
+      "options": [
+        "因为下和与上和的定义相同。",
+        "因为取负不改变台阶的方向。",
+        "台阶取负翻成上界，矩形和取负由 `stepSum_neg` 提出去。",
+        "因为 `-f` 与 `f` 逐点相等。"
+      ],
+      "answer": 3,
+      "why": "下和由一摞下界与它的矩形和组成。`lowerStep_neg_rev` 把下界翻成上界。`stepSum_neg` 再把和的负号提到外面。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.negstep",
+        "kp.iii9.neg"
+      ]
+    },
+    {
+      "id": "III.9.negstep-4",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "只证了台阶层面的互换，还缺哪个环节才能得到面积值取负？",
+      "options": [
+        "再证一次台阶方向，其他不用补。",
+        "证明常值曲线可积，其他不用补。",
+        "证明分割唯一，其他不用补。",
+        "把矩形和的负号提出去，再重排两条量词。"
+      ],
+      "answer": 4,
+      "why": "台阶只是下和的一半，另一半是矩形和。面积值还要对每个下和与上和重排两条界。可积性由 `integrable_neg` 保持。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:60",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.negstep",
+        "kp.iii9.neg"
+      ]
+    },
+    {
+      "id": "III.9.neg-1",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "已知 `f` 在 `[a,b]` 上的面积值是 `I`，`-f` 的面积值是什么？",
+      "options": [
+        "`-I`",
+        "`I`",
+        "`I·I`",
+        "`1/I`"
+      ],
+      "answer": 1,
+      "why": "取负把每条下和与上和互换。两组界跟着反转，候选值也随之取负。`hasIntegral_neg` 给出这个读数。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.neg"
+      ]
+    },
+    {
+      "id": "III.9.neg-2",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "要证 `-f` 的下界 `L` 满足 `L ≤ -I`，应该把 `L` 看成什么？",
+      "options": [
+        "`f` 的下和 `L`",
+        "`f` 的上和 `-L`",
+        "常值零台阶 `ratZeroRep`",
+        "候选值 `I` 本身"
+      ],
+      "answer": 2,
+      "why": "`lowerSum_neg_rev` 把 `-f` 的下和 L 认成 f 的上和 -L。上界那条给出 `I ≤ -L`。两边取负得 `L ≤ -I`。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:82",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.neg",
+        "kp.iii9.negstep"
+      ]
+    },
+    {
+      "id": "III.9.neg-3",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "取负时，可积性由哪条引理保持？",
+      "options": [
+        "`integrable_add`",
+        "`integrable_const`",
+        "`integrable_neg`",
+        "`integrable_of_gap`"
+      ],
+      "answer": 3,
+      "why": "`integrable_neg` 说明 `-f` 与 `f` 同时可积或同时不可积。取负只交换上下界，不改变缝的宽度。另外三条引理分别管加法、常值与台阶判据。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:84",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.neg",
+        "kp.iii9.negstep"
+      ]
+    },
+    {
+      "id": "III.9.neg-4",
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "negation"
+      ],
+      "prompt": "为什么取负不能只说「图上翻过去面积相同」？",
+      "options": [
+        "因为面积值不是数。",
+        "因为取负会改变区间端点。",
+        "因为 `f` 不一定可积。",
+        "因为它是两组上下和量词，必须重排。"
+      ],
+      "answer": 4,
+      "why": "面积值的定义没有把面积当成可量的图形。它只给两条关于上下和的量词。取负要分别处理这两条量词与可积性。",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:5",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.neg",
+        "kp.iii9.negstep"
+      ]
+    },
+    {
+      "id": "III.9.sign-1",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "sign"
+      ],
+      "prompt": "若 `f` 处处非负，它的面积值 `I` 应当满足什么？",
+      "options": [
+        "`0 ≤ I`",
+        "`I ≤ 0`",
+        "`I = 1`",
+        "`I` 无法判断正负"
+      ],
+      "answer": 1,
+      "why": "常值零台阶逐段垫在非负曲线下面。所以零是一个下和。下和不超过面积值，得到 `0 ≤ I`。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.sign"
+      ]
+    },
+    {
+      "id": "III.9.sign-2",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "sign"
+      ],
+      "prompt": "证明非负性时，用哪条台阶作下界？",
+      "options": [
+        "常值一台阶 `fun _ => ratOneRep`",
+        "常值零台阶 `fun _ => ratZeroRep`",
+        "曲线 `f` 自己作为下界",
+        "任意上界台阶 `UpperStep`"
+      ],
+      "answer": 2,
+      "why": "非负假设说每个 `f x` 都不小于零。常值零台阶正好满足下界的逐点条件。`lowerStep_nonneg` 把它记成下界。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:46",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.sign",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.sign-3",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "sign"
+      ],
+      "prompt": "零台阶的矩形和为什么是零？",
+      "options": [
+        "因为每个段宽都是零，矩形和自然为零。",
+        "因为有限和只有一项，零乘宽也是零。",
+        "每项是 `0` 乘段宽，`stepSum_zero` 收口。",
+        "因为零是上和，上和为零就是零。"
+      ],
+      "answer": 3,
+      "why": "矩形和逐项是高度乘段宽。高度为零时每项为零。`stepSum_zero` 把全零项的和收成零。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:35",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.sign",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.sign-4",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "sign"
+      ],
+      "prompt": "非负性的证明为什么只用两切点分割就够了？",
+      "options": [
+        "因为所有分割都必须等长。",
+        "因为两切点分割是唯一合法分割。",
+        "因为面积值只对两切点分割有定义。",
+        "因为只需要构造一个下和为零的合格分割。"
+      ],
+      "answer": 4,
+      "why": "非负性要从零是一个下和推出 `0 ≤ I`。两条界对全部分割成立，取一个合格分割即可。两切点分割由 `a < b` 合法。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.sign",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.congr-value-1",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "若 `h : HasIntegral a b f I` 且 `I ~ J`，应当得到什么结论？",
+      "options": [
+        "`HasIntegral a b f J`",
+        "`HasIntegral a b f I` 且 `J = 0`",
+        "`¬ HasIntegral a b f J`",
+        "`I = 1`"
+      ],
+      "answer": 1,
+      "why": "候选值只出现在两条界里。把 I 换成相等的 J，界不变。可积性不依赖候选值，所以整个命题照旧成立。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.value"
+      ]
+    },
+    {
+      "id": "III.9.congr-value-2",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "替换候选值时，下界那条量词应当改哪一边？",
+      "options": [
+        "左边的下和 `L` 换成 `J`",
+        "右边的候选值 `I` 换成 `J`",
+        "分割 `p` 换成 `J`",
+        "函数 `f` 换成 `J`"
+      ],
+      "answer": 2,
+      "why": "下界形如 `L ≤ I`。候选值在右边，所以只换右边。左边的下和与函数都不动。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:105",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.value",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.congr-value-3",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "可积性那一条在替换候选值时应当怎么处理？",
+      "options": [
+        "重新证一次，因为它依赖 `I`。",
+        "换成 `J` 可积。",
+        "原样保留，因为它不依赖候选值。",
+        "直接丢掉，因为已经用过。"
+      ],
+      "answer": 3,
+      "why": "`Integrable a b f` 只提到区间与函数。候选值不在它的陈述里。所以替换候选值时这一条不变。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:107",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.value",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.congr-value-4",
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "零曲线的读数 `HasIntegral a b (fun _ => 0) 0` 应当怎么得到？",
+      "options": [
+        "由非负性直接得到候选值为零。",
+        "由取负定理得到候选值零。",
+        "由唯一性得到候选值零。",
+        "先换零，再替换候选值。"
+      ],
+      "answer": 4,
+      "why": "常值零的面积值本来是 `0·(b-a)`。乘法零律把它换成零。`hasIntegral_congr_value` 再把候选值搬过去。",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:116",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.value",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.mono-1",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "prompt": "若 `f` 处处不超过 `g`，两个面积值 `I` 与 `J` 应当满足什么关系？",
+      "options": [
+        "`I ≤ J`",
+        "`J ≤ I`",
+        "`I ~ J`",
+        "两个面积值无法比较。"
+      ],
+      "answer": 1,
+      "why": "面积值保持逐点序。更高的曲线有更大的面积值。`hasIntegral_mono` 给出这条比较。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.mono-2",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "prompt": "比较面积值时，应当用谁的可积性取窄分割？",
+      "options": [
+        "`f` 的可积性；它的下和也压住 `g`。",
+        "`g` 的可积性；它的上和也压住更低的 `f`。",
+        "两者的差；差可积。",
+        "任意分割；不需要可积性。"
+      ],
+      "answer": 2,
+      "why": "窄分割来自 g 的可积性。g 的上界同时压住 f。f 的下界同时垫住 g。两条界于是落在同一个分割上。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:47",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.mono",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.mono-3",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "prompt": "为什么 `g` 的上界也是 `f` 的上界？",
+      "options": [
+        "因为上界与函数值无关。",
+        "因为 `f` 可积。",
+        "因为 `f ≤ g`，上界压住 `g` 就压住 `f`。",
+        "因为 `g` 是常值曲线。"
+      ],
+      "answer": 3,
+      "why": "上界要在每一点压住函数值。若 `f x ≤ g x` 且 `g x ≤ u`，则 `f x ≤ u`。`upperSum_mono_fun` 把这条逐点比较搬到上和。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:8",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.mono-4",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "monotone"
+      ],
+      "prompt": "证明中把两条界相减得到 `I-J ≤ U-L`，这一步应当靠什么？",
+      "options": [
+        "序的反对称性，把两个方向收成一个。",
+        "序的全性，任意两个数都可比较。",
+        "有理数的阿基米德性质。",
+        "序在加法与取负下的相容律，再加传递性。"
+      ],
+      "answer": 4,
+      "why": "先给 `I ≤ U` 两边加 `-J`。再把 `L ≤ J` 取负并加 `U`。传递性把两段接成 `I-J ≤ U-L`。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:38",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.mono",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.bounds-1",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "bounds"
+      ],
+      "prompt": "若 `f` 在 `[a,b]` 上满足 `lo ≤ f ≤ hi`，面积值 `I` 的界是什么？",
+      "options": [
+        "`lo·(b-a) ≤ I ≤ hi·(b-a)`",
+        "`lo ≤ I ≤ hi`",
+        "`I = (lo+hi)·(b-a)`",
+        "`I ≤ lo·(b-a)`"
+      ],
+      "answer": 1,
+      "why": "两条水平线各给一条面积值的界。下界是 lo 乘区间长度。上界是 hi 乘区间长度。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.bounds"
+      ]
+    },
+    {
+      "id": "III.9.bounds-2",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "bounds"
+      ],
+      "prompt": "`hasIntegral_le_const` 应当把常数 `k` 看成什么？",
+      "options": [
+        "一个待证的候选值 `I`",
+        "一条常值曲线，面积值是 `k·(b-a)`",
+        "一条分割 `Partition`",
+        "一个上界台阶 `UpperStep`"
+      ],
+      "answer": 2,
+      "why": "常数本身不写面积。把它读成常值曲线后，`hasIntegral_const` 给出面积值。曲线不超过 k，就得到 `I ≤ k·(b-a)`。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.bounds",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.bounds-3",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "bounds"
+      ],
+      "prompt": "`hasIntegral_bounds` 的两条界各自由哪条引理给出？",
+      "options": [
+        "`hasIntegral_unique` 与 `hasIntegral_mono`",
+        "`hasIntegral_neg` 与 `hasIntegral_const`",
+        "`hasIntegral_const_le` 与 `hasIntegral_le_const`",
+        "`hasIntegral_congr_value` 与 `hasIntegral_congr_fun`"
+      ],
+      "answer": 3,
+      "why": "`hasIntegral_const_le` 给下界，把常值 lo 与 f 比较。`hasIntegral_le_const` 给上界，把 f 与常值 hi 比较。两条合成一对界。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:80",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.bounds",
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.bounds-4",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "bounds"
+      ],
+      "prompt": "为什么常数界的宽度是 `(hi-lo)·(b-a)` 而不是 `hi-lo`？",
+      "options": [
+        "因为 `hi` 与 `lo` 都被取负了。",
+        "因为上下和总是相等。",
+        "因为区间长度必须是 1。",
+        "因为两条面积值都乘了区间长度 `b-a`。"
+      ],
+      "answer": 4,
+      "why": "下界是 lo 乘 b-a，上界是 hi 乘 b-a。两者相减提出 b-a。面积值是二维的量，不只是一个高度差。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.bounds",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.congr-fun-1",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "若 `f` 与 `g` 逐点相等，它们的面积值 `I` 与 `J` 应当满足什么？",
+      "options": [
+        "`I ~ J`",
+        "`I ≤ J` 但未必反向",
+        "`I = 0`",
+        "两个面积值无法判断。"
+      ],
+      "answer": 1,
+      "why": "逐点相等给出两个方向的非严格序。每个方向用一次面积值比较。反对称性把两个方向收成 `ratRel`。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.fun"
+      ]
+    },
+    {
+      "id": "III.9.congr-fun-2",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "证明逐点相等时，应当先把逐点相等换成什么？",
+      "options": [
+        "一个方向的严格序。",
+        "两个方向的非严格序。",
+        "可积性的两条量词。",
+        "常数界的两条不等式。"
+      ],
+      "answer": 2,
+      "why": "逐点相等拆成 `f x ≤ g x` 与 `g x ≤ f x`。两个方向各自是一次面积值比较。合起来就是相等。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:93",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.fun",
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.congr-fun-3",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "两个方向的 `hasIntegral_mono` 分别给出哪些结论？",
+      "options": [
+        "`I < J`",
+        "`I + J = 0`",
+        "`I ≤ J` 与 `J ≤ I`",
+        "`I = 1`"
+      ],
+      "answer": 3,
+      "why": "第一个方向把 f 与 g 比较，得到 `I ≤ J`。第二个方向反过来，得到 `J ≤ I`。两条合起来才是相等。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:94",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.fun",
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.congr-fun-4",
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "congruence"
+      ],
+      "prompt": "为什么最后要用 `ratLeRep_antisymm`，不能用 `ratRel` 的自反性？",
+      "options": [
+        "因为 `ratRel` 没有自反性。",
+        "因为可积性要求反对称。",
+        "因为 `I` 与 `J` 必须都是零。",
+        "因为目标是 `ratRel I J`，而手上有两个相反的非严格序。"
+      ],
+      "answer": 4,
+      "why": "自反性只能给 `I ~ I`。两个不同的候选值要靠两个方向的序夹出相等。`ratLeRep_antisymm` 正是这一步。",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.congr.fun",
+        "kp.iii9.mono"
+      ]
+    },
+    {
+      "id": "III.9.shift-1",
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "area-value",
+        "shift"
+      ],
+      "prompt": "把 `f` 换成 `f + k`，面积值 `I` 应当变成什么？",
+      "options": [
+        "`I + k·(b-a)`",
+        "`I + k`",
+        "`I·k`",
+        "`I - k·(b-a)`"
+      ],
+      "answer": 1,
+      "why": "每一段的高度都多出 k。宽没有变，所以每块矩形多出 k 乘段宽。整条和多出 k 乘区间长度。",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.shift"
+      ]
+    },
+    {
+      "id": "III.9.shift-2",
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "shift"
+      ],
+      "prompt": "证下和那半时，把抬高后的下界 `l` 整体减去 `k`，为什么还能垫住 `f`？",
+      "options": [
+        "因为 `l i` 是上界，减去 `k` 仍是上界。",
+        "因为 `l i ≤ f x + k`，两边减 `k` 就得到下界。",
+        "因为 `k = 0`。",
+        "因为可积性自动给出下界。"
+      ],
+      "answer": 2,
+      "why": "抬高后的下界逐点满足 `l i ≤ f x + k`。两边同减 k 不改变方向。`lowerStep_sub_const` 把新的下界记成 `l i - k`。",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.shift",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.shift-3",
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "area-value",
+        "shift"
+      ],
+      "prompt": "矩形和多出的那一块由哪条引理给出？",
+      "options": [
+        "`stepSum_neg`",
+        "`stepSum_zero`",
+        "`stepSum_add_const`",
+        "`sumTo_succ`"
+      ],
+      "answer": 3,
+      "why": "`stepSum_add_const` 把「高度加常数」的矩形和拆成原和加常数乘区间长度。多出的正是 k 乘 b-a。它不涉及取负或零项。",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:69",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.shift",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.shift-4",
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "area-value",
+        "shift"
+      ],
+      "prompt": "常值 `c` 抬高 `k` 后，面积值应当从 `c·(b-a)` 变成什么？",
+      "options": [
+        "`c·(b-a) + k`",
+        "`c·(b-a+k)`",
+        "`(c-k)·(b-a)`",
+        "`(c+k)·(b-a)`"
+      ],
+      "answer": 4,
+      "why": "常值 c 抬高 k 后仍是常值 c+k。常值曲线的面积值是高度乘区间长度。所以读数是 `(c+k)·(b-a)`。",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:124",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.shift",
+        "kp.iii9.const"
+      ]
+    },
+    {
+      "id": "III.9.cat-1",
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "partition",
+        "concatenation"
+      ],
+      "prompt": "`catPartition n1 p1 p2` 的段数应当是多少？",
+      "options": [
+        "`(n1+1) + partCount p2`",
+        "`n1 + partCount p2`",
+        "`n1 · partCount p2`",
+        "`partCount p1 + 1`"
+      ],
+      "answer": 1,
+      "why": "左半有 n1+1 个切点，接缝 c 算在左半。右半接上 `partCount p2` 段。段数因此是两者相加。",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:124",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat"
+      ]
+    },
+    {
+      "id": "III.9.cat-2",
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition",
+        "concatenation"
+      ],
+      "prompt": "拼接两个分割时，接缝取哪个点？",
+      "options": [
+        "整段的左端点 `a`。",
+        "左半末点与右半首点共同的 `c`。",
+        "整段的右端点 `b`。",
+        "左半的第一个点。"
+      ],
+      "answer": 2,
+      "why": "`[a,c]` 的右端点与 `[c,b]` 的左端点都是 c。拼接把这两个点认成同一个切点。`catFun` 的接缝位置由左半段数决定。",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:30",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat"
+      ]
+    },
+    {
+      "id": "III.9.cat-3",
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition",
+        "concatenation"
+      ],
+      "prompt": "拼接分割的下和为什么等于两半下和相加？",
+      "options": [
+        "因为下和与所选的分割完全无关。",
+        "因为两半各自都是可积的。",
+        "`catPartition_lowerSum` 合并下界。",
+        "因为拼接之后的段数不变。"
+      ],
+      "answer": 3,
+      "why": "拼接的台阶是 `catFun`，左半用 `l1`，右半用 `l2`。`catPartition_lowerSum` 说明两条下界合起来仍是下界。矩形和也按接缝相加。",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:81",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat",
+        "kp.iii9.hasintegral"
+      ]
+    },
+    {
+      "id": "III.9.cat-4",
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "partition",
+        "concatenation"
+      ],
+      "prompt": "拼接分割上的矩形和为什么等于两半矩形和相加？",
+      "options": [
+        "因为矩形和只读第一项。",
+        "因为两半的段宽相等。",
+        "因为 `stepSum` 与台阶无关。",
+        "`catPartition_stepSum` 按接缝拆和。"
+      ],
+      "answer": 4,
+      "why": "拼接的台阶 `catFun` 在接缝左侧用 `l1`，右侧用 `l2`。`catPartition_stepSum` 把整条和拆成两个子区间的和。两半的段宽不必相等。",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:109",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii9.cat"
       ]
     }
   ]
