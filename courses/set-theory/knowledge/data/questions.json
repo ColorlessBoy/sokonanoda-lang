@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 50,
+  "version": 51,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -30,7 +30,8 @@
     "III.3": "子序列、极限点与上下极限（单元91–99）",
     "III.4": "Cauchy 序列与完备性（单元100–109）",
     "III.5": "级数（单元110–123）",
-    "III.6": "连续函数（单元124–139）"
+    "III.6": "连续函数（单元124–139）",
+    "III.7": "微分（单元140–150）"
   },
   "questions": [
     {
@@ -35027,6 +35028,978 @@
       "kps": [
         "kp.iii6.monotone.ivp",
         "kp.iii6.ivt.boundary"
+      ]
+    },
+    {
+      "id": "III.7.slope-1",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "slope"
+      ],
+      "prompt": "斜率函数 `IsSlope f a q` 为什么只在 `x` 不等于 `a` 时有要求？",
+      "options": [
+        "因为 `x - a` 为零，乘积等式在该点没有信息。",
+        "因为 `a` 不在函数的定义域内。",
+        "因为导数只要求左极限。",
+        "因为 `q` 在 `a` 处必须取零。"
+      ],
+      "answer": 1,
+      "why": "斜率函数的义务只在 `a` 之外。`x` 等于 `a` 时因子 `x - a` 为零，乘积等式对 `q a` 没有约束。导数也只看去心邻域，所以 `q a` 可以任意取。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.slope"
+      ]
+    },
+    {
+      "id": "III.7.slope-2",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "slope"
+      ],
+      "prompt": "已知 `h : IsSlope f a q` 与 `¬ ratRel x a`，展开后得到下面哪个表达式？",
+      "options": [
+        "`q x * (f x - f a) ~ x - a`",
+        "`(x - a) * q x ~ f x - f a`",
+        "`q x ~ f x - f a`",
+        "`f x ~ f a`"
+      ],
+      "answer": 2,
+      "why": "`IsSlope` 的定义是乘积等式，因子 `x - a` 乘以斜率函数。右边是函数值之差 `f x - f a`。两条前提正好是使用这条等式所需的条件。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.slope"
+      ]
+    },
+    {
+      "id": "III.7.slope-3",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "slope"
+      ],
+      "prompt": "课程为什么把差商写成乘积等式，而不写成除法？",
+      "options": [
+        "因为差商在 `x = a` 时等于零。",
+        "因为乘积等式可以绕过极限的定义。",
+        "因为课程还没有构造有理数的倒数。",
+        "因为课程只讨论常函数与恒等函数。"
+      ],
+      "answer": 3,
+      "why": "课程停在有理代表元层，还没有构造倒数。斜率函数因此用乘积等式定义。补上倒数以后，两者在 `x` 不等于 `a` 时等价。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:12",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.slope",
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.deriv-1",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "definition"
+      ],
+      "prompt": "`HasDerivAt f a L` 的定义由哪两部分组成？",
+      "options": [
+        "一个连续函数，以及它在 `a` 处取值为 `L`。",
+        "一个正整数 `N`，以及 `a` 之后的所有点取 `L`。",
+        "两条斜率函数，以及它们逐点相等。",
+        "一个斜率函数，以及该函数的极限是 `L`。"
+      ],
+      "answer": 4,
+      "why": "导数把「曲线在 `a` 附近最像哪条直线」写成两层存在量词。第一层给斜率函数 `q`，第二层要求 `q` 在 `a` 处的极限为 `L`。两件事合起来才是 `HasDerivAt`。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.deriv-2",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "definition"
+      ],
+      "prompt": "常函数 `fun _ => c` 在任意一点的导数是什么？",
+      "options": [
+        "`0`，因为它的斜率函数恒为零。",
+        "`c`，因为函数值恒为 `c`。",
+        "`1`，因为图像是一条水平线。",
+        "不存在，因为常函数没有极限。"
+      ],
+      "answer": 1,
+      "why": "常函数在 `a` 处的改变量恒为零。斜率函数取恒为零的函数，它的极限也是零。所以导数是 `0`，不是 `c`。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:93",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.deriv-3",
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "definition"
+      ],
+      "prompt": "恒等函数的斜率函数为什么可以取恒为一的函数？",
+      "options": [
+        "因为恒等函数的导数等于它的函数值。",
+        "因为 `x - a` 乘一等于 `x - a`，正好是函数值之差。",
+        "因为 `x - a` 在 `a` 处等于一。",
+        "因为常数一的极限只能是一。"
+      ],
+      "answer": 2,
+      "why": "恒等函数在 `a` 处的函数值之差就是 `x - a`。斜率函数取恒为一的函数，乘积等式左边是 `(x - a) * 1`。两边按乘一律相等。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivat",
+        "kp.iii7.slope"
+      ]
+    },
+    {
+      "id": "III.7.shift-1",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "translation"
+      ],
+      "prompt": "把函数抬高常数 `c` 后，导数的哪一部分原样保留？",
+      "options": [
+        "导数变成 `L + c`，斜率函数不变。",
+        "导数变成 `c * L`，斜率函数取负。",
+        "斜率函数与导数都不变，`c` 在减法中抵消。",
+        "定义域改变，导数重新计算。"
+      ],
+      "answer": 3,
+      "why": "抬高后分子是 `(f x + c) - (f a + c)`。同一个 `c` 相减后消失，分子仍等价于 `f x - f a`。所以原来的斜率函数与导数都不变。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.shift"
+      ]
+    },
+    {
+      "id": "III.7.shift-2",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "translation"
+      ],
+      "prompt": "证明抬高律时，要把 `f x - f a` 换成什么？",
+      "options": [
+        "`(f x + c) - (f a + c)`",
+        "`(f x + c) + (f a + c)`",
+        "`f x + c`",
+        "`f x - f a + c`"
+      ],
+      "answer": 1,
+      "why": "抬高后的函数在两点取值之差是 `(f x + c) - (f a + c)`。这条差与原来的差等价，因为 `c` 在减法里抵消。斜率函数因此可以原样复用。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:115",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.shift"
+      ]
+    },
+    {
+      "id": "III.7.shift-3",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "translation"
+      ],
+      "prompt": "已知 `HasDerivAt f a L`，抬高函数后最直接交出哪两个见证？",
+      "options": [
+        "新的斜率函数，以及 `L + c`。",
+        "原来的斜率函数，以及 `L + c`。",
+        "常函数 `c`，以及 `L`。",
+        "同一个斜率函数，以及同一个 `L`。"
+      ],
+      "answer": 4,
+      "why": "抬高只修改差商里的常数，斜率函数不变。极限值也不变，因为同一条斜率函数在 `a` 处的极限仍是 `L`。直接交出原来的两个见证即可。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.shift",
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.shift-4",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "translation"
+      ],
+      "prompt": "为什么「抬高不改变导数」不能直接推广成「乘常数按比例改变导数」？",
+      "options": [
+        "乘法后的差商多一个因子，需要分配律。",
+        "因为乘常数会改变函数的定义域。",
+        "因为乘常数会把导数变成零。",
+        "因为加法与乘法是同一个运算。"
+      ],
+      "answer": 1,
+      "why": "乘法后的差商是 `c * f x - c * f a`，它等于 `c * (f x - f a)`。斜率函数要整体乘 `c`，这需要乘法对加法的分配律。单元145 才证明分配律。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:22",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.shift"
+      ]
+    },
+    {
+      "id": "III.7.neg-1",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "negation"
+      ],
+      "prompt": "把函数整体取负后，导数会怎样变化？",
+      "options": [
+        "保持不变，因为图像只是翻转。",
+        "变成原来的相反数。",
+        "变成零，因为正负抵消。",
+        "变成原导数的平方。"
+      ],
+      "answer": 2,
+      "why": "取负把图像关于 `x` 轴翻转，上升变成下降。差商分子整体变号，斜率函数也整体取负。极限再交给取负律，所以导数是 `-L`。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.neg"
+      ]
+    },
+    {
+      "id": "III.7.neg-2",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "negation"
+      ],
+      "prompt": "证明取负律时，`(-f x) - (-f a)` 要化成什么？",
+      "options": [
+        "`f x + f a`",
+        "`-(f x + f a)`",
+        "`-(f x - f a)`",
+        "`f a - f x`"
+      ],
+      "answer": 3,
+      "why": "减去一个负数等于加上它的相反数。整理后两个负号可以提到差的外面。斜率函数因此取 `-q`，乘积等式两边同时变号。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:100",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.neg"
+      ]
+    },
+    {
+      "id": "III.7.neg-3",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "negation"
+      ],
+      "prompt": "已知 `HasDerivAt f a L`，取负后的导数应交给哪个值？",
+      "options": [
+        "`-L`，斜率函数同时取负。",
+        "`L`，斜率函数保持原样。",
+        "`L - 1`，常数按单位平移。",
+        "`0`，取负后函数必为常函数。"
+      ],
+      "answer": 1,
+      "why": "斜率函数从 `q` 换成 `-q`，差商分子也从 `f x - f a` 换成它的相反数。函数极限的取负律把极限从 `L` 换成 `-L`。两部分对应一致。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.neg",
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.neg-4",
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "negation"
+      ],
+      "prompt": "取负时为什么不能只把极限值改成 `-L`，却仍用原来的斜率函数？",
+      "options": [
+        "因为原来的斜率函数在 `a` 处没有定义。",
+        "因为取负会改变自变量的定义域。",
+        "因为极限的取负律要求函数连续。",
+        "因为乘积等式两边要同时变号，斜率函数也得取负。"
+      ],
+      "answer": 4,
+      "why": "取负后左边是 `(x - a) * q x`，右边是 `-(f x - f a)`。只换极限值不改变这条乘积等式。要让两边相等，斜率函数必须换成 `-q`。",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:181",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.neg"
+      ]
+    },
+    {
+      "id": "III.7.limunique-1",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 1,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "`tendsToAt_unique` 的结论是什么？",
+      "options": [
+        "同一个函数在同一点的两个极限相等。",
+        "两个函数在同一点的极限相等。",
+        "极限存在时函数在该点连续。",
+        "极限值必须等于函数值。"
+      ],
+      "answer": 1,
+      "why": "定理只比较同一个函数在同一点的两个极限值。它不涉及函数在 `a` 处的取值，也不保证连续性。结论是两个极限值等价。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limunique-2",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "证明极限唯一时，两条极限各自把 `ε` 取成多少？",
+      "options": [
+        "各取 `ε`，再把两个误差相加。",
+        "各取 `ε/2`，再用三角不等式合成 `ε`。",
+        "各取 `2ε`，再把结果折半。",
+        "一个取 `ε`，另一个取零。"
+      ],
+      "answer": 2,
+      "why": "两条极限各给一段距离，每段压到 `ε/2` 以内。三角不等式把两段相加，得到 `ε` 以内。`ε` 任意，于是两个极限值相等。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limunique-3",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "为什么极限唯一性的证明要单独给出一个不等于 `a` 的点？",
+      "options": [
+        "因为极限要求函数在 `a` 处没有定义。",
+        "因为常数 `a` 不在有理数里。",
+        "因为两条估计都要在同一个去心点上比较。",
+        "因为半径必须取整数。"
+      ],
+      "answer": 3,
+      "why": "函数极限的定义排除了 `a` 自己。要把两条估计放在同一个点上比较，这个点必须落在两份邻域里且不等于 `a`。`a + δ/2` 就是这样的见证。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limunique-4",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 3,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "把两个半径取较小者这一步，依赖序的哪条性质？",
+      "options": [
+        "序的传递性，只比较同号半径。",
+        "乘法的交换律，交换两个因子。",
+        "加法有单位元零，加零不变。",
+        "序的全性，任意两个半径可以比较大小。"
+      ],
+      "answer": 4,
+      "why": "两个正半径 `d` 与 `d0` 必须先比较，才知道哪个邻域更小。有理数序是全的，所以两支 `d ≤ d0` 与 `d0 ≤ d` 总有一支成立。取小半径后两份估计同时可用。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:90",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limunique-5",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "`close_trans` 在证明里把哪两段距离合成一段？",
+      "options": [
+        "`L` 到 `f x` 与 `f x` 到 `M` 两段。",
+        "`a` 到 `x` 与 `x` 到 `a` 两段。",
+        "`L` 到 `M` 与 `M` 到 `L` 两段。",
+        "`delta` 到 `d` 与 `d` 到 `d0` 两段。"
+      ],
+      "answer": 1,
+      "why": "两条极限分别给出 `f x` 靠近 `L` 与 `M`。三角不等式经过中间点 `f x` 把两段距离相加。每段压到 `ε/2`，合起来就是 `ε`。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limunique-6",
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "level": 3,
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "prompt": "为什么极限唯一性要对每个正 `ε` 都证明接近，而不能只验证一个 `ε`？",
+      "options": [
+        "因为 `ε` 越大，估计越精确。",
+        "只有任意 `ε` 才能把两个值的距离压到零。",
+        "因为 `ε` 必须等于半径。",
+        "因为只验证一个 `ε` 会改变极限的定义。"
+      ],
+      "answer": 2,
+      "why": "`ratRel_of_close_all` 的入口是「对每个正 `ε` 都接近」。只验证一个 `ε` 只能得到一个邻域，不能排除两个值相差一个固定正数。任意 `ε` 才把距离压到零。",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-1",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 1,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "`AgreeNear f g a` 要求两个函数在什么范围内相等？",
+      "options": [
+        "整个定义域内逐点相等。",
+        "只在 `a` 这一点相等。",
+        "`a` 的一个去心邻域内逐点相等。",
+        "只在 `a` 的右侧相等。"
+      ],
+      "answer": 3,
+      "why": "定义给出一个正半径。邻域内凡是不等于 `a` 的点，两个函数值都相等。`a` 本身不要求，因为极限不看那一点。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-2",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "把局部相等的半径与极限的半径合用时，取哪一个？",
+      "options": [
+        "两个正半径中较小的那个。",
+        "两个正半径中较大的那个。",
+        "两个半径之和，作为新的半径。",
+        "固定取半径一，不比较两个半径。"
+      ],
+      "answer": 1,
+      "why": "极限给一个半径，局部相等给另一个半径。落在较小半径里的点同时满足两个条件。接近性再用放大引理放大到较小半径上。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:114",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-3",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "接近性从 `f x` 移到 `g x` 靠的是哪条事实？",
+      "options": [
+        "`f` 与 `g` 都连续。",
+        "两个函数在 `a` 处取值相同。",
+        "极限值 `L` 等于 `a`。",
+        "`f x ~ g x`，减去 `L` 后仍等价。"
+      ],
+      "answer": 4,
+      "why": "`close (f x) L ε` 只比较差 `f x - L` 的绝对值。若 `f x` 与 `g x` 相等，`g x - L` 与它等价。绝对值见证因此原样保留。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:99",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-4",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 2,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "若 `f` 在 `a` 附近等于常函数 `c`，那么 `f` 在 `a` 处的极限只能是什么？",
+      "options": [
+        "任意值，因为 `f` 在 `a` 处可以改。",
+        "`c`，由局部性与常函数极限的唯一性推出。",
+        "`0`，因为常函数的导数为零。",
+        "`a`，因为自变量趋于 `a`。"
+      ],
+      "answer": 2,
+      "why": "局部性把 `f` 的极限转到常函数 `c` 上。常函数以 `c` 为极限，极限唯一性又把别的候选排除。所以极限只能是 `c`。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:157",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal",
+        "kp.iii7.limunique"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-5",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 3,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "为什么 `AgreeNear` 不要求两个函数在 `a` 本身相等？",
+      "options": [
+        "因为 `a` 不在任何邻域里。",
+        "因为两个函数在 `a` 处一定不相等。",
+        "因为极限只看去心邻域，`a` 处的值不影响极限。",
+        "因为相等关系不能用于同一点。"
+      ],
+      "answer": 3,
+      "why": "函数极限的定义要求 `x` 不等于 `a`。`a` 处的函数值可以任意改动而不改变极限。所以局部相等也只约束去心邻域。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.limlocal-6",
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "level": 3,
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "prompt": "若 `AgreeNear` 的半径取零，会漏掉什么？",
+      "options": [
+        "定义要求正半径，零半径里没有去心点可用。",
+        "零半径会让两个函数在整个定义域相等。",
+        "零半径会自动让 `f a = g a`。",
+        "零半径会让极限值变成零。"
+      ],
+      "answer": 1,
+      "why": "定义里的半径必须是正的，邻域才含有不等于 `a` 的点。零半径只剩下 `a` 自己，而去心条件又把它排除。局部相等就变成空条件，无法推出任何极限。",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.cancel-1",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 1,
+      "tags": [
+        "rational",
+        "cancellation"
+      ],
+      "prompt": "在 ℚ 里要从 `u * v ~ u * w` 约掉 `u`，还需要哪条前提？",
+      "options": [
+        "`v` 与 `w` 都是正数。",
+        "`u` 等于一。",
+        "`v` 与 `w` 都等于零。",
+        "`u` 与零不相等。"
+      ],
+      "answer": 4,
+      "why": "消去律只在因子不为零时成立。若 `u` 为零，`u * v` 与 `u * w` 都为零，推不出 `v ~ w`。证明因此先把 `u ≠ 0` 翻成分子序对不为零。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.cancel"
+      ]
+    },
+    {
+      "id": "III.7.cancel-2",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 2,
+      "tags": [
+        "rational",
+        "cancellation"
+      ],
+      "prompt": "课程没有倒数，消去非零因子要回到哪一层证明？",
+      "options": [
+        "整数代表元层，用 ℕ 的正因子消去律。",
+        "实数层，用完备性。",
+        "集合层，用选择公理。",
+        "序列层，用极限唯一性。"
+      ],
+      "answer": 1,
+      "why": "有理数是整数对的商，乘法在代表元层算。约掉非零因子就变成从整数等式里约掉一个非零代表元。ℕ 的正因子消去律负责这一步。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:93",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.cancel"
+      ]
+    },
+    {
+      "id": "III.7.cancel-3",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 2,
+      "tags": [
+        "rational",
+        "cancellation"
+      ],
+      "prompt": "`ratSubRep_ne_zero` 的作用是什么？",
+      "options": [
+        "把两个相等的数换成零。",
+        "把 `x ≠ a` 换成差 `x - a` 不为零。",
+        "证明每个差都等于零。",
+        "把非零因子放大成半径。"
+      ],
+      "answer": 2,
+      "why": "消去律要求因子不为零，而斜率等式里的因子是 `x - a`。若这个差为零，两边同加 `a` 就得到 `x ~ a`。逆否命题正好把 `x ≠ a` 交给消去律。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:123",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.cancel",
+        "kp.iii7.derivunique"
+      ]
+    },
+    {
+      "id": "III.7.cancel-4",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 3,
+      "tags": [
+        "rational",
+        "cancellation"
+      ],
+      "prompt": "若 `u` 为零，`u * v ~ u * w` 还能推出 `v ~ w` 吗？",
+      "options": [
+        "能，因为两边都等于零。",
+        "能，只要 `v` 与 `w` 为正数。",
+        "不能，因为两边都为零，`v` 与 `w` 可以不同。",
+        "不能，因为零没有相反数。"
+      ],
+      "answer": 3,
+      "why": "`u` 为零时，`u * v` 与 `u * w` 都等于零，等式对 `v` 与 `w` 没有限制。它们可以取不同的值。所以消去律必须要求因子不为零。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.cancel"
+      ]
+    },
+    {
+      "id": "III.7.unique-1",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "uniqueness"
+      ],
+      "prompt": "要证明导数值唯一，先要证明两条斜率函数在哪里相等？",
+      "options": [
+        "在整个定义域里逐点相等。",
+        "只在 `a` 这一点相等。",
+        "在 `a` 的去心邻域里逐点相等。",
+        "只在无穷远处相等。"
+      ],
+      "answer": 3,
+      "why": "两条斜率函数都满足同一个乘积等式。约掉非零因子 `x - a` 后，它们在 `a` 之外逐点相等。再把这个逐点相等提升成邻域相等。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:133",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivunique",
+        "kp.iii7.cancel"
+      ]
+    },
+    {
+      "id": "III.7.unique-2",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "uniqueness"
+      ],
+      "prompt": "有了斜率函数在 `a` 附近相等，怎样把极限从一条移到另一条？",
+      "options": [
+        "用极限的加法律，把两个极限相加。",
+        "用夹逼定理，比较两个函数值。",
+        "用序列判据，取一个收敛的子序列。",
+        "用极限的局部性，同一个 `L` 也是另一条的极限。"
+      ],
+      "answer": 4,
+      "why": "两条斜率函数在 `a` 的去心邻域里逐点相等。极限只读邻域，所以第一条以 `L` 为极限时，第二条也以 `L` 为极限。最后再与第二条自己的极限用唯一性比较。",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivunique",
+        "kp.iii7.limlocal"
+      ]
+    },
+    {
+      "id": "III.7.unique-3",
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "uniqueness"
+      ],
+      "prompt": "为什么「可导」本身只保证导数值至少有一个，而不保证至多一个？",
+      "options": [
+        "定义只写存在一个斜率函数与一个极限值。",
+        "定义要求函数在每点连续。",
+        "定义只讨论常函数。",
+        "定义里的极限值必须为零。"
+      ],
+      "answer": 1,
+      "why": "`DifferentiableAt` 展开后是「存在一个 `L`，使得 `HasDerivAt f a L`」。存在量词没有说这样的 `L` 只有一个。斜率函数一致与极限唯一性才补上「至多一个」。",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.derivunique",
+        "kp.iii7.derivat"
+      ]
+    },
+    {
+      "id": "III.7.sum-1",
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "level": 1,
+      "tags": [
+        "derivative",
+        "sum"
+      ],
+      "prompt": "要求出两个函数之和的导数，课程的 ℚ 还缺哪条代数律？",
+      "options": [
+        "加法交换律，交换两个加数。",
+        "取负对加法的分配律。",
+        "乘法对加法的分配律。",
+        "乘法有单位元，乘一不变。"
+      ],
+      "answer": 3,
+      "why": "两条斜率等式相加后，左边是 `(x-a)·q x + (x-a)·r x`。要把它收成 `(x-a)·(q x + r x)`，需要乘法对加法的分配律。课程的前面单元没有用到这条律。",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.sum"
+      ]
+    },
+    {
+      "id": "III.7.sum-2",
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "sum"
+      ],
+      "prompt": "两个函数的斜率函数分别是 `q` 与 `r`，和的斜率函数取什么？",
+      "options": [
+        "`q * r`，两个斜率函数逐点相乘。",
+        "`q + r`，两个斜率函数逐点相加。",
+        "`q - r`，两个斜率函数逐点相减。",
+        "取常函数零，因为和没有斜率。"
+      ],
+      "answer": 2,
+      "why": "分配律把 `(x-a)·(q x + r x)` 分成两份乘积。每份换成对应函数值之差，再合并成和的差。于是和的斜率函数就是 `q + r`。",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:95",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.sum"
+      ]
+    },
+    {
+      "id": "III.7.sum-3",
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "level": 2,
+      "tags": [
+        "derivative",
+        "sum"
+      ],
+      "prompt": "和的极限值交给哪条已有定理？",
+      "options": [
+        "函数极限的加法律。",
+        "函数极限的取负律。",
+        "常函数的极限律。",
+        "单调收敛定理，用它比较部分和。"
+      ],
+      "answer": 1,
+      "why": "斜率函数 `q` 与 `r` 的极限分别是 `L` 与 `M`。函数极限的加法律给出 `q + r` 的极限是 `L + M`。斜率那一半已经由分配律备好。",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:107",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.sum"
+      ]
+    },
+    {
+      "id": "III.7.sum-4",
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "level": 3,
+      "tags": [
+        "derivative",
+        "sum"
+      ],
+      "prompt": "为什么导数的减法可以由加法与取负得到，而不必重做分配律？",
+      "options": [
+        "因为减法与加法是同一个运算，只是记号不同。",
+        "因为取负会改变定义域。",
+        "因为两个函数的差一定可导。",
+        "把 `f - g` 读成 `f + (-g)`，再用取负律。"
+      ],
+      "answer": 4,
+      "why": "减法按定义是加上相反数。取负律把 `-g` 的斜率函数变成 `-r`。加法律再把 `q` 与 `-r` 合并，得到 `q - r`。所以减法不需要新的分配律。",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:144",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii7.sum",
+        "kp.iii7.neg"
       ]
     }
   ]

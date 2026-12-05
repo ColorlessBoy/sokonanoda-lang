@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 30,
+  "version": 31,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -9428,6 +9428,318 @@
       "prereq": [
         "iii6-ivt",
         "iii6-max-monotone"
+      ]
+    },
+    {
+      "id": "iii7-slope",
+      "kicker": "卷 III · III.7 微分",
+      "title": "斜率函数与乘积等式",
+      "oneLiner": "斜率函数在 `a` 之外满足 `(x - a) * q x ~ f x - f a`，不需要除法。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsSlope (f : ratRep → ratRep) (a : ratRep) (q : ratRep → ratRep) : Prop :=\n  ∀ (x : ratRep), ¬ ratRel x a →\n    ratRel (ratMulRep (ratSubRep x a) (q x)) (ratSubRep (f x) (f a))"
+      },
+      "sections": [
+        {
+          "heading": "乘积等式",
+          "kind": "paragraph",
+          "text": "定义不写商，只写乘积 `(x - a) * q x` 与函数值之差相等。`x` 等于 `a` 时因子为零，等式不给信息。"
+        },
+        {
+          "heading": "为什么可以这样写",
+          "kind": "paragraph",
+          "text": "课程还没有构造有理数的倒数。补上倒数后，这条等式与差商写法在去心邻域里等价。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "slope"
+      ],
+      "kps": [
+        "kp.iii7.slope"
+      ],
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii7-derivat",
+      "kicker": "卷 III · III.7 微分",
+      "title": "导数与可导",
+      "oneLiner": "导数是斜率函数在 `a` 处的极限，常函数与恒等函数给出零与一。",
+      "definition": {
+        "lang": "lean",
+        "code": "def HasDerivAt (f : ratRep → ratRep) (a L : ratRep) : Prop :=\n  ∃ (q : ratRep → ratRep), IsSlope f a q ∧ TendsToAt q a L\n\ndef DifferentiableAt (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (L : ratRep), HasDerivAt f a L\n\ntheorem hasDerivAt_const (c a : ratRep) :\n    HasDerivAt (fun (_ : ratRep) => c) a ratZeroRep\n\ntheorem hasDerivAt_id (a : ratRep) :\n    HasDerivAt (fun (x : ratRep) => x) a ratOneRep"
+      },
+      "sections": [
+        {
+          "heading": "两层存在量词",
+          "kind": "paragraph",
+          "text": "第一层取一个斜率函数 `q`。第二层要求 `q` 在 `a` 处的极限是 `L`。可导再去掉固定的 `L`。"
+        },
+        {
+          "heading": "两个样本",
+          "kind": "paragraph",
+          "text": "常函数的斜率函数恒为零，导数为零。恒等函数的斜率函数恒为一，导数为一。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "definition"
+      ],
+      "kps": [
+        "kp.iii7.derivat"
+      ],
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44",
+      "prereq": [
+        "iii7-slope"
+      ]
+    },
+    {
+      "id": "iii7-shift",
+      "kicker": "卷 III · III.7 微分",
+      "title": "垂直平移不改变导数",
+      "oneLiner": "把函数整体加上或减去一个常数，斜率函数与导数都不变。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isSlope_add_const (f : ratRep → ratRep) (a : ratRep)\n    (q : ratRep → ratRep) (c : ratRep) (h : IsSlope f a q) :\n    IsSlope (fun (x : ratRep) => ratAddRep (f x) c) a q\n\ntheorem hasDerivAt_add_const (f : ratRep → ratRep) (a L c : ratRep)\n    (h : HasDerivAt f a L) :\n    HasDerivAt (fun (x : ratRep) => ratAddRep (f x) c) a L"
+      },
+      "sections": [
+        {
+          "heading": "分子抵消",
+          "kind": "paragraph",
+          "text": "抬高后分子是 `(f x + c) - (f a + c)`，它等价于 `f x - f a`。所以同一个斜率函数仍然可用。"
+        },
+        {
+          "heading": "减常数",
+          "kind": "paragraph",
+          "text": "减去常数就是加上相反数。减法恒等式 `(x - c) - (y - c) ~ x - y` 把这一步补齐。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "translation"
+      ],
+      "kps": [
+        "kp.iii7.shift"
+      ],
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125",
+      "prereq": [
+        "iii7-derivat"
+      ]
+    },
+    {
+      "id": "iii7-neg",
+      "kicker": "卷 III · III.7 微分",
+      "title": "取负使导数变号",
+      "oneLiner": "把函数关于 `x` 轴翻转，斜率函数与导数都整体取负。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isSlope_neg (f : ratRep → ratRep) (a : ratRep)\n    (q : ratRep → ratRep) (h : IsSlope f a q) :\n    IsSlope (fun (x : ratRep) => ratNegRep (f x)) a\n      (fun (x : ratRep) => ratNegRep (q x))\n\ntheorem hasDerivAt_neg (f : ratRep → ratRep) (a L : ratRep)\n    (h : HasDerivAt f a L) :\n    HasDerivAt (fun (x : ratRep) => ratNegRep (f x)) a (ratNegRep L)"
+      },
+      "sections": [
+        {
+          "heading": "负号提到差外",
+          "kind": "paragraph",
+          "text": "`(-f x) - (-f a)` 等于 `-(f x - f a)`。斜率函数因此换成 `-q`，乘积等式两边同时变号。"
+        },
+        {
+          "heading": "极限取负",
+          "kind": "paragraph",
+          "text": "函数极限的取负律把 `q` 的极限 `L` 换成 `-L`。斜率一半与极限一半对应一致。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "negation"
+      ],
+      "kps": [
+        "kp.iii7.neg"
+      ],
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193",
+      "prereq": [
+        "iii7-derivat",
+        "iii7-shift"
+      ]
+    },
+    {
+      "id": "iii7-limunique",
+      "kicker": "卷 III · III.7 微分",
+      "title": "函数极限值唯一",
+      "oneLiner": "同一个函数在同一点至多有一个极限值。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsToAt_unique (f : ratRep → ratRep) (a L M : ratRep)\n    (hL : TendsToAt f a L) (hM : TendsToAt f a M) : ratRel L M"
+      },
+      "sections": [
+        {
+          "heading": "ε 各折半",
+          "kind": "paragraph",
+          "text": "两条极限分别把 `f x` 压到 `L` 与 `M` 的 `ε/2` 内。三角不等式把两段相加，得到 `ε` 内。"
+        },
+        {
+          "heading": "同一个去心点",
+          "kind": "paragraph",
+          "text": "取 `a + δ/2`，它落在两份邻域里且不等于 `a`。两条估计因此作用在同一个点上。"
+        },
+        {
+          "heading": "取小半径",
+          "kind": "paragraph",
+          "text": "两个正半径用序的全性比较。较小者同时满足两条极限的邻域要求。"
+        }
+      ],
+      "tags": [
+        "limit",
+        "uniqueness"
+      ],
+      "kps": [
+        "kp.iii7.limunique"
+      ],
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii7-limlocal",
+      "kicker": "卷 III · III.7 微分",
+      "title": "极限只读邻域",
+      "oneLiner": "在 `a` 附近逐点相等的两个函数，在 `a` 处有相同的极限。",
+      "definition": {
+        "lang": "lean",
+        "code": "def AgreeNear (f g : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n    ∀ (x : ratRep), close x a delta → ¬ ratRel x a → ratRel (f x) (g x)\n\ntheorem tendsToAt_congr (f g : ratRep → ratRep) (a L : ratRep)\n    (h : TendsToAt f a L) (hfg : AgreeNear f g a) :\n    TendsToAt g a L"
+      },
+      "sections": [
+        {
+          "heading": "去心邻域",
+          "kind": "paragraph",
+          "text": "局部相等只约束不等于 `a` 的点。`a` 处的函数值不影响极限，也不在要求里。"
+        },
+        {
+          "heading": "两个半径取小",
+          "kind": "paragraph",
+          "text": "极限给一个半径，局部相等给另一个半径。较小者同时满足两边，接近性再用放大引理。"
+        },
+        {
+          "heading": "换成常函数",
+          "kind": "paragraph",
+          "text": "若 `f` 在 `a` 附近等于常数 `c`，局部性把极限转到常函数上。常函数的极限唯一，于是极限只能是 `c`。"
+        }
+      ],
+      "tags": [
+        "limit",
+        "locality"
+      ],
+      "kps": [
+        "kp.iii7.limlocal"
+      ],
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+      "prereq": [
+        "iii7-limunique"
+      ]
+    },
+    {
+      "id": "iii7-cancel",
+      "kicker": "卷 III · III.7 微分",
+      "title": "非零因子消去",
+      "oneLiner": "在 ℚ 里，非零因子可以从乘积等式中约掉。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem intRel_cancel_nonzero (p q c d e f : Nat)\n    (hne : ¬ intRel (p, q) (0, 0))\n    (h : intRel ((p, q) * (c, d)) ((p, q) * (e, f))) :\n    intRel (c, d) (e, f)\n\ntheorem ratMul_cancel (u v w : Prod (Prod Nat Nat) Nat) :\n    ¬ ratRel u ratZeroRep →\n    ratRel (ratMulRep u v) (ratMulRep u w) → ratRel v w"
+      },
+      "sections": [
+        {
+          "heading": "回到代表元",
+          "kind": "paragraph",
+          "text": "有理数是整数对的商，乘法在代表元层计算。消去非零因子就变成整数代表元的消去。"
+        },
+        {
+          "heading": "正因子消去",
+          "kind": "paragraph",
+          "text": "两个分子有一边更大，把大的写成小的加 `k+1`。两边约掉公共正因子，剩下交叉和相等。"
+        }
+      ],
+      "tags": [
+        "rational",
+        "cancellation"
+      ],
+      "kps": [
+        "kp.iii7.cancel"
+      ],
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108",
+      "prereq": [
+        "iii7-slope",
+        "iii7-limlocal"
+      ]
+    },
+    {
+      "id": "iii7-derivunique",
+      "kicker": "卷 III · III.7 微分",
+      "title": "斜率函数一致与导数唯一",
+      "oneLiner": "同一个函数的两条斜率函数在 `a` 附近相等，所以导数值唯一。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isSlope_agree (f : ratRep → ratRep) (a : ratRep)\n    (q r : ratRep → ratRep) (hq : IsSlope f a q) (hr : IsSlope f a r)\n    (x : ratRep) (hx : ¬ ratRel x a) : ratRel (q x) (r x)\n\ntheorem hasDerivAt_unique (f : ratRep → ratRep) (a L M : ratRep)\n    (hL : HasDerivAt f a L) (hM : HasDerivAt f a M) : ratRel L M"
+      },
+      "sections": [
+        {
+          "heading": "约掉 x - a",
+          "kind": "paragraph",
+          "text": "两条斜率等式给出 `(x - a) * q x ~ (x - a) * r x`。差 `x - a` 不为零，消去后得到 `q x ~ r x`。"
+        },
+        {
+          "heading": "极限只读邻域",
+          "kind": "paragraph",
+          "text": "逐点相等提升成邻域相等。极限的局部性把 `L` 转到第二条斜率函数上，再与它自己的极限比较。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "uniqueness"
+      ],
+      "kps": [
+        "kp.iii7.derivunique"
+      ],
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155",
+      "prereq": [
+        "iii7-cancel",
+        "iii7-limlocal",
+        "iii7-limunique"
+      ]
+    },
+    {
+      "id": "iii7-sum",
+      "kicker": "卷 III · III.7 微分",
+      "title": "导数的和与差",
+      "oneLiner": "两个函数之和的导数是两个导数之和，差则是对应导数之差。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem ratMul_add (x y z : ratRep) :\n    ratRel (ratMulRep x (ratAddRep y z))\n      (ratAddRep (ratMulRep x y) (ratMulRep x z))\n\ntheorem hasDerivAt_add (f g : ratRep → ratRep) (a L M : ratRep)\n    (hf : HasDerivAt f a L) (hg : HasDerivAt g a M) :\n    HasDerivAt (fun (x : ratRep) => ratAddRep (f x) (g x)) a\n      (ratAddRep L M)\n\ntheorem hasDerivAt_sub (f g : ratRep → ratRep) (a L M : ratRep)\n    (hf : HasDerivAt f a L) (hg : HasDerivAt g a M) :\n    HasDerivAt (fun (x : ratRep) => ratSubRep (f x) (g x)) a\n      (ratSubRep L M)"
+      },
+      "sections": [
+        {
+          "heading": "分配律桥",
+          "kind": "paragraph",
+          "text": "`(x-a)·(q x + r x)` 用分配律分成两份乘积。每份换成函数值之差，再用两差之和的等式合并。"
+        },
+        {
+          "heading": "和与差",
+          "kind": "paragraph",
+          "text": "和的极限交给函数极限的加法律。减法写成加法与取负，因此不需要新的分配律。"
+        }
+      ],
+      "tags": [
+        "derivative",
+        "sum"
+      ],
+      "kps": [
+        "kp.iii7.sum"
+      ],
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:107",
+      "prereq": [
+        "iii7-derivat",
+        "iii7-neg"
       ]
     }
   ]
