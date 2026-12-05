@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 28,
+  "version": 29,
   "updated": "2026-12-05",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -8479,6 +8479,495 @@
       "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73",
       "prereq": [
         "iii5-tail-iff"
+      ]
+    },
+    {
+      "id": "iii6-tends-to-at",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "函数极限的 ε-δ 定义",
+      "oneLiner": "函数在 a 处趋于 L，意思是每个正 eps 都给出正 delta，并且邻域内除 a 外的点都靠近 L。",
+      "definition": {
+        "lang": "lean",
+        "code": "def TendsToAt (f : ratRep → ratRep) (a L : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x : ratRep), close x a delta → ¬ ratRel x a → close (f x) L eps"
+      },
+      "sections": [
+        {
+          "heading": "三个量词",
+          "kind": "paragraph",
+          "text": "定义依次要求 `eps`、`delta` 与 `x`。`delta` 可以依赖 `eps`，但要在 `x` 之前选出。"
+        },
+        {
+          "heading": "为什么排除 a",
+          "kind": "paragraph",
+          "text": "函数在 `a` 处的取值不影响极限。`¬ ratRel x a` 把 `a` 排除在邻域条件之外。"
+        },
+        {
+          "heading": "展开形式",
+          "kind": "paragraph",
+          "text": "`tendsToAt_iff` 把定义写成同一条命题的两个方向。两者只差一次定义性展开。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "kps": [
+        "kp.iii6.tendstoat"
+      ],
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28",
+      "prereq": [
+        "iii1-seq-limit"
+      ]
+    },
+    {
+      "id": "iii6-tends-to-at-congr",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "在一点之外相等保持极限",
+      "oneLiner": "两个函数在 a 之外逐点相等时，它们在 a 处的极限相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsToAt_congr_off (f g : ratRep → ratRep) (a L : ratRep)\n    (h : ∀ (x : ratRep), ¬ ratRel x a → ratRel (f x) (g x)) :\n    TendsToAt f a L ↔ TendsToAt g a L"
+      },
+      "sections": [
+        {
+          "heading": "替换函数值",
+          "kind": "paragraph",
+          "text": "对邻域里的 `x`，假设给出 `ratRel (f x) (g x)`。`close_wd_left` 把 `close (f x) L eps` 换成 `close (g x) L eps`。"
+        },
+        {
+          "heading": "两个样本",
+          "kind": "paragraph",
+          "text": "常函数取 `delta = ratOneRep`，因为常数值与极限相等。恒等函数取 `delta = eps`，邻域前提就是结论。"
+        },
+        {
+          "heading": "关键件",
+          "kind": "list",
+          "items": [
+            "`close_wd_left`：沿函数值相等替换 `close`。",
+            "`close_of_ratRel`：相等推出任意正半径下的 `close`。",
+            "`ratLtRep_zero_one`：`0 < 1`。"
+          ]
+        }
+      ],
+      "tags": [
+        "continuity",
+        "function-limit"
+      ],
+      "kps": [
+        "kp.iii6.tendstoat.congr"
+      ],
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:77",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii6-cont",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "一点连续与全局连续",
+      "oneLiner": "函数在 a 处连续，意思是每个正 eps 都给出正 delta；邻域里的点都落进 f a 的 eps 邻域。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ContinuousAt (f : ratRep → ratRep) (a : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x : ratRep), close x a delta → close (f x) (f a) eps\n\ndef Continuous (f : ratRep → ratRep) : Prop :=\n  ∀ (a : ratRep), ContinuousAt f a"
+      },
+      "sections": [
+        {
+          "heading": "与极限的差别",
+          "kind": "paragraph",
+          "text": "连续的极限值固定为 `f a`，邻域也不排除 `a`。函数在 `a` 处必须有定义。"
+        },
+        {
+          "heading": "连续给出极限",
+          "kind": "paragraph",
+          "text": "`tendsToAt_of_continuousAt` 把连续的 `delta` 原样交给函数极限。多出的「`x` 不是 `a`」用不上。"
+        },
+        {
+          "heading": "反方向",
+          "kind": "paragraph",
+          "text": "从函数极限反推连续还要处理 `x` 与 `a` 等价的情形。本单元把这条留作边界。"
+        }
+      ],
+      "tags": [
+        "continuity"
+      ],
+      "kps": [
+        "kp.iii6.cont"
+      ],
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:28",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii6-cont-comp",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "复合函数连续",
+      "oneLiner": "内层函数在 a 处连续、外层函数在内层值处连续时，复合函数在 a 处连续。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem continuousAt_comp (f g : ratRep → ratRep) (a : ratRep)\n    (hg : ContinuousAt g (f a)) (hf : ContinuousAt f a) :\n    ContinuousAt (fun (x : ratRep) => g (f x)) a"
+      },
+      "sections": [
+        {
+          "heading": "两级半径",
+          "kind": "paragraph",
+          "text": "给定 `eps`，外层给出 `f a` 附近的半径 `delta_g`。内层把 `delta_g` 当作自己的 `eps`，给出 `a` 附近的 `delta_f`。"
+        },
+        {
+          "heading": "先后衔接",
+          "kind": "paragraph",
+          "text": "`x` 落进 `delta_f` 后，`f x` 落进 `delta_g`，再落进 `eps`。两级结论都由对应的连续性给出。"
+        },
+        {
+          "heading": "全局版本",
+          "kind": "paragraph",
+          "text": "`continuous_comp` 在每个点使用逐点版本。两个全局连续前提在对应的点给出局部连续。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "composition"
+      ],
+      "kps": [
+        "kp.iii6.cont.comp"
+      ],
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105",
+      "prereq": [
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-seq-criterion",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "函数极限的序列判据",
+      "oneLiner": "设函数在 a 处以 L 为极限。任何走到 a 且终究不等于 a 的序列，其像都收敛到 L。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_apply_of_tendsToAt (f : ratRep → ratRep) (a L : ratRep)\n    (x : Seq) (hf : TendsToAt f a L) (hx : Converges x a)\n    (hne : Eventually (fun (n : Nat) => ¬ ratRel (x n) a)) :\n    Converges (fun (n : Nat) => f (x n)) L"
+      },
+      "sections": [
+        {
+          "heading": "两个阈值",
+          "kind": "paragraph",
+          "text": "`hf` 给出 `delta`，`hx` 给出阈值 `N`，`hne` 给出阈值 `M`。取 `K = max N M`，两个条件同时成立。"
+        },
+        {
+          "heading": "换序列",
+          "kind": "paragraph",
+          "text": "若 `y` 与 `x` 从某项起逐项相等，先用 `converges_congr_tail` 把像序列的极限换到 `y`。`¬ ratRel (y n) a` 要从 `x n` 的对应事实重新推出。"
+        },
+        {
+          "heading": "否定形式",
+          "kind": "paragraph",
+          "text": "`not_tendsToAt_of_seq` 是逆否形式：一条坏序列就足以否定函数极限。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "反方向要从每个失败的 `eps` 挑见证点，需要选择函数。课程库没有这一步。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "kps": [
+        "kp.iii6.seq.criterion"
+      ],
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii6-seq-cont",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "连续与序列",
+      "oneLiner": "连续函数把收敛到 a 的序列送到收敛到 f a 的像序列。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem converges_apply_of_continuousAt (f : ratRep → ratRep) (a : ratRep)\n    (x : Seq) (hf : ContinuousAt f a) (hx : Converges x a) :\n    Converges (fun (n : Nat) => f (x n)) (f a)"
+      },
+      "sections": [
+        {
+          "heading": "少一条前提",
+          "kind": "paragraph",
+          "text": "连续的 `delta` 邻域包含 `a` 自己。像序列靠近 `f a` 这件事对 `x n = a` 也成立，所以不需要「终究不等于 `a`」。"
+        },
+        {
+          "heading": "全局版本",
+          "kind": "paragraph",
+          "text": "`converges_apply_of_continuous` 在点 `a` 处取 `hf a`，再交给逐点版本。"
+        },
+        {
+          "heading": "对比",
+          "kind": "paragraph",
+          "text": "函数极限的版本必须把两个阈值合并。连续版本直接用一个 `delta` 换一个 `N`。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "sequence"
+      ],
+      "kps": [
+        "kp.iii6.seq.cont"
+      ],
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:72",
+      "prereq": [
+        "iii6-seq-criterion",
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-limit-add",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "函数极限的和、差与取负",
+      "oneLiner": "两个函数的极限作和、作差或取负，分别等于两个极限的同样运算。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem tendsToAt_add (f g : ratRep → ratRep) (a L M : ratRep)\n    (hf : TendsToAt f a L) (hg : TendsToAt g a M) :\n    TendsToAt (fun (x : ratRep) => ratAddRep (f x) (g x)) a\n      (ratAddRep L M)\n\ntheorem close_mono_eps (x y eps eps' : ratRep)\n    (h : close x y eps) (hle : ratLeRep eps eps') :\n    close x y eps'"
+      },
+      "sections": [
+        {
+          "heading": "eps 折半",
+          "kind": "paragraph",
+          "text": "两块误差各控制在 `eps` 的一半内。三角不等式把两块合起来，总误差小于 `eps`。"
+        },
+        {
+          "heading": "半径取小",
+          "kind": "paragraph",
+          "text": "`ratLeRep_total` 把两个正半径分成两支。取较小的那个作公共半径，另一块用 `close_mono_eps` 放大。"
+        },
+        {
+          "heading": "取负与差",
+          "kind": "paragraph",
+          "text": "`close_neg` 保持误差界，所以取负不换 `delta`。`f - g` 写成 `f + (-g)`，由加法与取负合起来。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "乘积与商要先有局部有界与乘法对序的相容性。本单元只做加法群这一半。"
+        }
+      ],
+      "tags": [
+        "function-limit",
+        "algebra"
+      ],
+      "kps": [
+        "kp.iii6.limit.add"
+      ],
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:52",
+      "prereq": [
+        "iii6-tends-to-at",
+        "iii1-limit-add"
+      ]
+    },
+    {
+      "id": "iii6-cont-add",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "连续函数的和、差与取负",
+      "oneLiner": "两个在 a 处连续的函数，其和、差与取负仍在 a 处连续。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem continuousAt_add (f g : ratRep → ratRep) (a : ratRep)\n    (hf : ContinuousAt f a) (hg : ContinuousAt g a) :\n    ContinuousAt (fun (x : ratRep) => ratAddRep (f x) (g x)) a"
+      },
+      "sections": [
+        {
+          "heading": "与极限和律相同",
+          "kind": "paragraph",
+          "text": "`eps` 折半，两个半径取较小者，再用 `close_mono_eps` 统一。误差由 `close_add` 合成。"
+        },
+        {
+          "heading": "为什么更短",
+          "kind": "paragraph",
+          "text": "连续不排除 `a`，所以不用单独处理「`x` 不是 `a`」。邻域里的每一点都直接交给三角不等式。"
+        },
+        {
+          "heading": "全局版本",
+          "kind": "paragraph",
+          "text": "`continuous_add`、`continuous_neg` 与 `continuous_sub` 在每一点使用逐点版本。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "乘积与商留到后面的单元。这里只完成加法群这一半。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "algebra"
+      ],
+      "kps": [
+        "kp.iii6.cont.add"
+      ],
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:38",
+      "prereq": [
+        "iii6-cont",
+        "iii1-limit-add"
+      ]
+    },
+    {
+      "id": "iii6-onesided",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "左极限与右极限",
+      "oneLiner": "右极限只看 a 右边的点，左极限只看 a 左边的点。其余 ε-δ 条件与双侧极限相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "def TendsToAtRight (f : ratRep → ratRep) (a L : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x : ratRep), ratLtRep a x → close x a delta → close (f x) L eps\n\ndef TendsToAtLeft (f : ratRep → ratRep) (a L : ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x : ratRep), ratLtRep x a → close x a delta → close (f x) L eps"
+      },
+      "sections": [
+        {
+          "heading": "方向条件",
+          "kind": "paragraph",
+          "text": "右极限要求 `a < x`，左极限要求 `x < a`。方向条件同时承担了「`x` 不是 `a`」的作用。"
+        },
+        {
+          "heading": "双侧推出单侧",
+          "kind": "paragraph",
+          "text": "`tendsToAtRight_of_tendsToAt` 与 `tendsToAtLeft_of_tendsToAt` 沿用双侧的 `delta`。严格方向推出 `x` 与 `a` 不等价。"
+        },
+        {
+          "heading": "端点",
+          "kind": "paragraph",
+          "text": "闭区间端点只有一侧有点可用，所以端点连续性由单侧极限表述。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "kps": [
+        "kp.iii6.onesided"
+      ],
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:36",
+      "prereq": [
+        "iii6-tends-to-at"
+      ]
+    },
+    {
+      "id": "iii6-onesided-bridge",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "两个单侧极限拼成连续",
+      "oneLiner": "左右极限都等于 f a，并且与 a 等价的点保持函数值等价时，函数在 a 处连续。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem continuousAt_of_right_left (f : ratRep → ratRep) (a : ratRep)\n    (hcong : ∀ (x : ratRep), ratRel x a → ratRel (f x) (f a))\n    (hr : TendsToAtRight f a (f a)) (hl : TendsToAtLeft f a (f a)) :\n    ContinuousAt f a"
+      },
+      "sections": [
+        {
+          "heading": "分左右",
+          "kind": "paragraph",
+          "text": "邻域里的 `x` 由 `ratLeRep_total` 分成 `x ≤ a` 与 `a ≤ x` 两支。每一支再用 `ratLeRep_eq_or_lt` 分出等价与严格小。"
+        },
+        {
+          "heading": "相容性假设",
+          "kind": "paragraph",
+          "text": "与 `a` 等价的点不在严格左或严格右。`hcong` 给出 `ratRel (f x) (f a)`，再用 `close_of_ratRel` 收进 `eps`。"
+        },
+        {
+          "heading": "公共半径",
+          "kind": "paragraph",
+          "text": "两个单侧极限各给一个半径。取较小者作公共 `delta`，较大的那个用 `close_mono_eps` 放大。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "one-sided"
+      ],
+      "kps": [
+        "kp.iii6.onesided.bridge"
+      ],
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123",
+      "prereq": [
+        "iii6-onesided",
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-uniform",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "一致连续",
+      "oneLiner": "一致连续对每个正 eps 给出一个正 delta，使距离小于 delta 的任意两点都被送到 eps 以内。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UniformlyContinuous (f : ratRep → ratRep) : Prop :=\n  ∀ (eps : ratRep), ratLtRep ratZeroRep eps →\n    ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧\n      ∀ (x y : ratRep), close x y delta → close (f x) (f y) eps"
+      },
+      "sections": [
+        {
+          "heading": "量词顺序",
+          "kind": "paragraph",
+          "text": "`delta` 在 `x`、`y` 之前选出，只能依赖 `eps`。逐点连续的 `delta` 可以随基点改变。"
+        },
+        {
+          "heading": "推出连续",
+          "kind": "paragraph",
+          "text": "把一致连续的 `delta` 交给任意基点 `a`，取 `y = a`，就得到 `ContinuousAt f a`。"
+        },
+        {
+          "heading": "复合与平移",
+          "kind": "paragraph",
+          "text": "外层的 `delta` 当作内层的 `eps`，两级都只依赖 `eps`。平移的 `delta` 取 `eps` 的一半，常数部分用 `close_of_ratRel`。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "连续但不一致连续的具体反例需要乘法或倒数。本单元还没有这些工具，只做正向结论。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "uniform"
+      ],
+      "kps": [
+        "kp.iii6.uniform"
+      ],
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:35",
+      "prereq": [
+        "iii6-cont"
+      ]
+    },
+    {
+      "id": "iii6-uniform-cauchy",
+      "kicker": "卷 III · III.6 连续函数",
+      "title": "一致连续与 Cauchy 序列",
+      "oneLiner": "一致连续函数把 Cauchy 序列送到 Cauchy 序列，也把收敛序列送到收敛序列。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem uniformlyContinuous_cauchy (f : ratRep → ratRep)\n    (hf : UniformlyContinuous f) (x : Seq) (hx : Cauchy x) :\n    Cauchy (fun (n : Nat) => f (x n))\n\ntheorem uniformlyContinuous_converges (f : ratRep → ratRep)\n    (hf : UniformlyContinuous f) (x : Seq) (L : ratRep)\n    (hx : Converges x L) :\n    Converges (fun (n : Nat) => f (x n)) (f L)"
+      },
+      "sections": [
+        {
+          "heading": "一次量词交换",
+          "kind": "paragraph",
+          "text": "给定 `eps`，一致连续给出 `delta`。原序列的 Cauchy 条件在 `delta` 处给出阈值 `N`，`N` 之后任意两项的像都落进 `eps`。"
+        },
+        {
+          "heading": "收敛版本",
+          "kind": "paragraph",
+          "text": "收敛陈述与 Cauchy 条件同形，把「两项互相接近」换成「每一项接近 `L`」。同一个 `delta` 可以直接交过去。"
+        },
+        {
+          "heading": "逐点连续不够",
+          "kind": "paragraph",
+          "text": "Cauchy 序列的项在移动，半径要同时服务许多基点。一致连续的 `delta` 与点无关。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "反方向要从每个失败的 `delta` 挑见证点列，需要选择函数。本单元只证正方向。"
+        }
+      ],
+      "tags": [
+        "continuity",
+        "uniform",
+        "sequence"
+      ],
+      "kps": [
+        "kp.iii6.uniform.cauchy"
+      ],
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39",
+      "prereq": [
+        "iii6-uniform"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 24,
+  "version": 25,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1634,6 +1634,102 @@
       "oneLiner": "交换级数的前两项不改变它的可和性。",
       "code": "theorem summable_swapFirst_iff (f : Nat → ratRep) : Summable (swapFirst f) ↔ Summable f",
       "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73"
+    },
+    {
+      "id": "iii6-tends-to-at",
+      "term": "函数极限",
+      "kind": "definition",
+      "oneLiner": "函数在 a 处趋于 L，意思是每个正 eps 都给出正 delta，并且邻域内除 a 外的点都靠近 L。",
+      "code": "def TendsToAt (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28"
+    },
+    {
+      "id": "iii6-tends-to-at-congr",
+      "term": "在一点之外相等保持极限",
+      "kind": "technique",
+      "oneLiner": "两个函数在 a 之外逐点相等时，它们在 a 处的极限相同。",
+      "code": "theorem tendsToAt_congr_off (f g : ratRep → ratRep) (a L : ratRep) (h : ∀ x, ¬ ratRel x a → ratRel (f x) (g x)) : TendsToAt f a L ↔ TendsToAt g a L",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:77"
+    },
+    {
+      "id": "iii6-cont",
+      "term": "连续",
+      "kind": "definition",
+      "oneLiner": "函数在 a 处连续，意思是每个正 eps 都给出正 delta；邻域里的点都落进 f a 的 eps 邻域。",
+      "code": "def ContinuousAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:28"
+    },
+    {
+      "id": "iii6-cont-comp",
+      "term": "复合函数连续",
+      "kind": "technique",
+      "oneLiner": "内层函数在 a 处连续、外层函数在内层值处连续时，复合函数在 a 处连续。",
+      "code": "theorem continuousAt_comp (f g : ratRep → ratRep) (a : ratRep) (hg : ContinuousAt g (f a)) (hf : ContinuousAt f a) : ContinuousAt (fun x => g (f x)) a",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105"
+    },
+    {
+      "id": "iii6-seq-criterion",
+      "term": "函数极限的序列判据",
+      "kind": "technique",
+      "oneLiner": "设函数在 a 处以 L 为极限。任何走到 a 且终究不等于 a 的序列，其像都收敛到 L。",
+      "code": "theorem converges_apply_of_tendsToAt (f : ratRep → ratRep) (a L : ratRep) (x : Seq) (hf : TendsToAt f a L) (hx : Converges x a) (hne : Eventually (fun n => ¬ ratRel (x n) a)) : Converges (fun n => f (x n)) L",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40"
+    },
+    {
+      "id": "iii6-seq-cont",
+      "term": "连续与序列",
+      "kind": "technique",
+      "oneLiner": "连续函数把收敛到 a 的序列送到收敛到 f a 的像序列。",
+      "code": "theorem converges_apply_of_continuousAt (f : ratRep → ratRep) (a : ratRep) (x : Seq) (hf : ContinuousAt f a) (hx : Converges x a) : Converges (fun n => f (x n)) (f a)",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:72"
+    },
+    {
+      "id": "iii6-limit-add",
+      "term": "函数极限的和、差与取负",
+      "kind": "technique",
+      "oneLiner": "两个函数的极限作和、作差或取负，分别等于两个极限的同样运算。",
+      "code": "theorem tendsToAt_add (f g : ratRep → ratRep) (a L M : ratRep) (hf : TendsToAt f a L) (hg : TendsToAt g a M) : TendsToAt (fun x => ratAddRep (f x) (g x)) a (ratAddRep L M)",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:52"
+    },
+    {
+      "id": "iii6-cont-add",
+      "term": "连续函数的和、差与取负",
+      "kind": "technique",
+      "oneLiner": "两个在 a 处连续的函数，其和、差与取负仍在 a 处连续。",
+      "code": "theorem continuousAt_add (f g : ratRep → ratRep) (a : ratRep) (hf : ContinuousAt f a) (hg : ContinuousAt g a) : ContinuousAt (fun x => ratAddRep (f x) (g x)) a",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:38"
+    },
+    {
+      "id": "iii6-onesided",
+      "term": "左极限与右极限",
+      "kind": "definition",
+      "oneLiner": "右极限只看 a 右边的点，左极限只看 a 左边的点。其余 ε-δ 条件与双侧极限相同。",
+      "code": "def TendsToAtRight (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:36"
+    },
+    {
+      "id": "iii6-onesided-bridge",
+      "term": "两个单侧极限拼成连续",
+      "kind": "technique",
+      "oneLiner": "左右极限都等于 f a，并且与 a 等价的点保持函数值等价时，函数在 a 处连续。",
+      "code": "theorem continuousAt_of_right_left (f : ratRep → ratRep) (a : ratRep) (hcong : ∀ x, ratRel x a → ratRel (f x) (f a)) (hr : TendsToAtRight f a (f a)) (hl : TendsToAtLeft f a (f a)) : ContinuousAt f a",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123"
+    },
+    {
+      "id": "iii6-uniform",
+      "term": "一致连续",
+      "kind": "definition",
+      "oneLiner": "一致连续对每个正 eps 给出一个正 delta，使距离小于 delta 的任意两点都被送到 eps 以内。",
+      "code": "def UniformlyContinuous (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:35"
+    },
+    {
+      "id": "iii6-uniform-cauchy",
+      "term": "一致连续与 Cauchy 序列",
+      "kind": "technique",
+      "oneLiner": "一致连续函数把 Cauchy 序列送到 Cauchy 序列，也把收敛序列送到收敛序列。",
+      "code": "theorem uniformlyContinuous_cauchy (f : ratRep → ratRep) (hf : UniformlyContinuous f) (x : Seq) (hx : Cauchy x) : Cauchy (fun n => f (x n))",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 22,
+  "version": 23,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -6742,6 +6742,228 @@
         "target": 4
       },
       "keyPoint": "用从第二项起的尾块相同，把两条级数的尾块条件互相转换。"
+    },
+    {
+      "id": "kp.iii6.tendstoat",
+      "chapter": "III.6",
+      "title": "函数极限的 ε-δ 定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把函数极限展开成 ε、δ、x 三层量词，并指出 a 本身不参与邻域条件。"
+    },
+    {
+      "id": "kp.iii6.tendstoat.congr",
+      "chapter": "III.6",
+      "title": "在一点之外相等保持极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "只在 a 之外逐点相等的两个函数有相同的极限，并会用常函数与恒等函数核对定义。"
+    },
+    {
+      "id": "kp.iii6.cont",
+      "chapter": "III.6",
+      "title": "一点连续与全局连续",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把一点连续读成「极限值等于函数值、邻域包含 a」，并从逐点连续得到全局连续。"
+    },
+    {
+      "id": "kp.iii6.cont.comp",
+      "chapter": "III.6",
+      "title": "复合函数连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把外层的 δ 当作内层目标误差，串联两级 ε-δ 证明复合函数连续。"
+    },
+    {
+      "id": "kp.iii6.seq.criterion",
+      "chapter": "III.6",
+      "title": "函数极限的序列判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把函数极限的 δ 交给序列的 ε-N 条件，并在「终究不等于 a」上合并阈值。"
+    },
+    {
+      "id": "kp.iii6.seq.cont",
+      "chapter": "III.6",
+      "title": "连续与序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.seq.criterion",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "连续把收敛序列送到收敛序列，并说明这条判据比函数极限少一条排除前提。"
+    },
+    {
+      "id": "kp.iii6.limit.add",
+      "chapter": "III.6",
+      "title": "函数极限的和、差与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "ε 折半后取两个半径的较小者，用放大律统一半径，再由三角不等式得到和的极限。"
+    },
+    {
+      "id": "kp.iii6.cont.add",
+      "chapter": "III.6",
+      "title": "连续函数的和、差与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "连续函数的和、取负与差复用极限代数的估计，但不必处理 x 等于 a 的例外。"
+    },
+    {
+      "id": "kp.iii6.onesided",
+      "chapter": "III.6",
+      "title": "左极限与右极限",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "左右极限只把「x 不是 a」换成严格方向条件，并由双侧极限推出两个单侧极限。"
+    },
+    {
+      "id": "kp.iii6.onesided.bridge",
+      "chapter": "III.6",
+      "title": "两个单侧极限拼成连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.onesided",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个单侧极限加上等价点处的相容性假设，才能拼出一点连续。"
+    },
+    {
+      "id": "kp.iii6.uniform",
+      "chapter": "III.6",
+      "title": "一致连续",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "一致连续先选 δ 再对所有 x、y，因而推出逐点连续；定义里 δ 不依赖基点。"
+    },
+    {
+      "id": "kp.iii6.uniform.cauchy",
+      "chapter": "III.6",
+      "title": "一致连续与 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.uniform",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "一致连续的 δ 与点无关，于是把 Cauchy 或收敛序列的 ε 换成 δ，把序列送到同类。"
     }
   ]
 }
