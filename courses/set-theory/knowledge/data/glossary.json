@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 28,
+  "version": 29,
   "updated": "2026-12-05",
   "entries": [
     {
@@ -1962,6 +1962,102 @@
       "oneLiner": "局部单调不减排除负导数，局部单调不增排除正导数。",
       "code": "-- theorem deriv_nonneg_of_nondecreasingNear : HasDerivAt f a L → NondecreasingNear f a → ¬ L < 0",
       "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
+    },
+    {
+      "id": "iii8-partition",
+      "term": "分割",
+      "kind": "定义",
+      "oneLiner": "分割把区间写成段数与切点函数两个部件。",
+      "code": "-- def Partition : Type := Prod Nat (Nat → ratRep)",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:27"
+    },
+    {
+      "id": "iii8-ispartition",
+      "term": "合格分割",
+      "kind": "定义",
+      "oneLiner": "合格分割固定左端、右端，并要求相邻切点严格上升。",
+      "code": "-- def IsPartition (a b : ratRep) (p : Partition) : Prop",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:36"
+    },
+    {
+      "id": "iii8-twopoint",
+      "term": "两切点分割",
+      "kind": "定义",
+      "oneLiner": "两切点分割只有一段，下标零取左端，其余取右端。",
+      "code": "-- def twoPoint (a b : ratRep) : Partition",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:79"
+    },
+    {
+      "id": "iii8-point-order",
+      "term": "切点弱序",
+      "kind": "技巧",
+      "oneLiner": "切点弱序把相邻严格上升沿若干段累加成弱序。",
+      "code": "-- theorem point_mono (a b : ratRep) (p : Partition) (hp : IsPartition a b p)",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:95"
+    },
+    {
+      "id": "iii8-stepon",
+      "term": "阶梯函数",
+      "kind": "定义",
+      "oneLiner": "阶梯函数在每一段左闭右开的区间里取一个常数。",
+      "code": "-- def StepOn (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52"
+    },
+    {
+      "id": "iii8-step-alg",
+      "term": "阶梯函数的封闭性",
+      "kind": "技巧",
+      "oneLiner": "阶梯函数对常值、同余、加法与取负封闭。",
+      "code": "-- theorem stepOn_add (a b : ratRep) (p : Partition) (f g : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99"
+    },
+    {
+      "id": "iii8-rectsum",
+      "term": "矩形和",
+      "kind": "定义",
+      "oneLiner": "矩形和把每段高度乘段长，再把段数那么多项相加。",
+      "code": "-- def stepSum (p : Partition) (c : Nat → ratRep) : ratRep",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40"
+    },
+    {
+      "id": "iii8-sum-order",
+      "term": "有限和保序",
+      "kind": "技巧",
+      "oneLiner": "逐项非负与逐项比较可以传到整条有限和。",
+      "code": "-- theorem sumTo_le_upto (f g : Nat → ratRep) (n : Nat)",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:102"
+    },
+    {
+      "id": "iii8-sum-linear",
+      "term": "矩形和的线性",
+      "kind": "技巧",
+      "oneLiner": "矩形和对高度保持零、加法、取负与减法。",
+      "code": "-- theorem stepSum_add (p : Partition) (c d : Nat → ratRep) :",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:69"
+    },
+    {
+      "id": "iii8-const-area",
+      "term": "常值面积",
+      "kind": "技巧",
+      "oneLiner": "常值函数的矩形和等于常数乘区间长度，与分割无关。",
+      "code": "-- theorem stepSum_const (a b : ratRep) (p : Partition) (hp : IsPartition a b p)",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:75"
+    },
+    {
+      "id": "iii8-step-bounds",
+      "term": "上界阶梯",
+      "kind": "定义",
+      "oneLiner": "上界阶梯逐段压住函数值，下界阶梯逐段垫在函数值下面。",
+      "code": "-- def UpperStep (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34"
+    },
+    {
+      "id": "iii8-integrable",
+      "term": "可积",
+      "kind": "定义",
+      "oneLiner": "可积性要求每个正 ε 都有分割把上和与下和的差压到 ε 以下。",
+      "code": "-- def Integrable (a b : ratRep) (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47"
     }
   ]
 }

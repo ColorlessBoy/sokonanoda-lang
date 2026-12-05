@@ -1,6 +1,6 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 26,
+  "version": 27,
   "updated": "2026-12-05",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
@@ -7512,6 +7512,229 @@
         "target": 4
       },
       "keyPoint": "局部单调不减排除负导数、不增排除正导数；反向由导数符号推出整段单调需要中值定理，本阶段没有。"
+    },
+    {
+      "id": "kp.iii8.partition",
+      "chapter": "III.8",
+      "title": "分割的两个部件",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.order.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把分割看成「段数 + 切点函数」，并说明段数不放进类型参数的原因。"
+    },
+    {
+      "id": "kp.iii8.ispartition",
+      "chapter": "III.8",
+      "title": "合格分割的三条义务",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.partition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "展开 `IsPartition` 的三条合取，并取回左端、右端与相邻切点的严格上升。"
+    },
+    {
+      "id": "kp.iii8.twopoint",
+      "chapter": "III.8",
+      "title": "两切点分割与下标约定",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "构造只有一段的 `twoPoint a b`，并说明上升条件为什么只需验下标零。"
+    },
+    {
+      "id": "kp.iii8.point.order",
+      "chapter": "III.8",
+      "title": "切点弱序与闭区间",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把相邻的严格上升沿 `i + k` 传到任意两个切点，得到弱序与闭区间归属。"
+    },
+    {
+      "id": "kp.iii8.stepon",
+      "chapter": "III.8",
+      "title": "左闭右开的段与阶梯函数",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用左闭右开段写出 `StepOn`，并说明公共端点为什么只归左边一段。"
+    },
+    {
+      "id": "kp.iii8.step.alg",
+      "chapter": "III.8",
+      "title": "阶梯函数的加法与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.stepon"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在同一个分割上验证常值、同余、加法与取负四种 `StepOn` 封闭性。"
+    },
+    {
+      "id": "kp.iii8.rectsum",
+      "chapter": "III.8",
+      "title": "段长与矩形和",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.stepon",
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `segLen` 与 `stepSum` 展开成逐段乘积的有限和，并说明段长为正需要什么前提。"
+    },
+    {
+      "id": "kp.iii8.sum.order",
+      "chapter": "III.8",
+      "title": "前 n 项和的保号与保序",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.le"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用对项数的归纳把逐项非负与逐项比较传成整条和的非负与保序。"
+    },
+    {
+      "id": "kp.iii8.sum.linear",
+      "chapter": "III.8",
+      "title": "矩形和的线性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把零、加法、取负与减法四条 `stepSum` 等式串成对高度的加群同态。"
+    },
+    {
+      "id": "kp.iii8.const.area",
+      "chapter": "III.8",
+      "title": "常值函数的面积",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.telescope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用望远镜和与常数提取证明 `stepSum_const`，并说明面积与分割无关。"
+    },
+    {
+      "id": "kp.iii8.step.bounds",
+      "chapter": "III.8",
+      "title": "上界阶梯与下界阶梯",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `UpperStep` 与 `LowerStep` 的点式义务，并验证弱化、常值与取负三条操作。"
+    },
+    {
+      "id": "kp.iii8.integrable",
+      "chapter": "III.8",
+      "title": "上和、下和与可积性",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.step.bounds",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把上下和写成存在量词，并用 ε 判据定义可积性，最后验证常值函数可积。"
     }
   ]
 }

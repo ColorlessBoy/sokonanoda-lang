@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 52,
+  "version": 53,
   "updated": "2026-12-05",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -31,7 +31,8 @@
     "III.4": "Cauchy 序列与完备性（单元100–109）",
     "III.5": "级数（单元110–123）",
     "III.6": "连续函数（单元124–139）",
-    "III.7": "微分（单元140–150）"
+    "III.7": "微分（单元140–150）",
+    "III.8": "Riemann 积分（单元151–166）"
   },
   "questions": [
     {
@@ -36871,6 +36872,1265 @@
       "prereq": [],
       "kps": [
         "kp.iii7.deriv.mono"
+      ]
+    },
+    {
+      "id": "III.8.partition-1",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "prompt": "课程把分割 `Partition` 定义成 `Prod Nat (Nat → ratRep)`，它的两个部件分别是什么？",
+      "options": [
+        "段数与给出第 i 个切点的函数。",
+        "左端点与右端点的数值。",
+        "每一段的高度与每一段的宽。",
+        "切点函数与每一段的常数。"
+      ],
+      "answer": 1,
+      "why": "`Partition` 的第一个分量是段数，第二个分量是切点函数。左端点、右端点与相邻上升由 `IsPartition` 另外规定。高度与宽属于阶梯函数和矩形和，不在分割的结构里。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.partition"
+      ]
+    },
+    {
+      "id": "III.8.partition-2",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "prompt": "为什么课程把分割的段数放在 `Partition` 的第一个分量里，而不放进类型参数？",
+      "options": [
+        "因为类型参数不能取 `Nat` 类型的值。",
+        "因为后面要在不同段数的分割之间作比较。",
+        "因为段数在构造时总是等于一。",
+        "因为切点函数不允许依赖段数。"
+      ],
+      "answer": 2,
+      "why": "分割要参与加细与上下和的比较，两个分割的段数可以不同。段数若进类型参数，不同段数的分割就成了不同的类型，比较要先做类型转换。放进第一个分量后，段数只是数据的一部分。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:25",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.partition"
+      ]
+    },
+    {
+      "id": "III.8.partition-3",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "prompt": "已知 `p : Partition`，表达式 `partPoint p i` 展开后取的是哪个分量？",
+      "options": [
+        "`Prod.fst Nat (Nat → ratRep) p`",
+        "`Prod.snd Nat (Nat → ratRep) p i`",
+        "`partCount p`",
+        "`p`"
+      ],
+      "answer": 2,
+      "why": "`partPoint` 取切点函数的第 `i` 个值。`Prod.snd` 取出第二个分量，再把它应用到下标 `i`。`partCount` 取的是第一个分量，段数本身不是切点。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:31",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.partition"
+      ]
+    },
+    {
+      "id": "III.8.partition-4",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "partition"
+      ],
+      "prompt": "`Partition` 只有段数与切点函数两个部件，为什么它本身还不足以表达「从 a 到 b 的分割」？",
+      "options": [
+        "因为它没有规定切点函数的取值必须为正。",
+        "因为它没有记录每一段上的函数值。",
+        "因为它没有要求段数至少为二。",
+        "因为它没有规定左端、右端与相邻切点严格上升。"
+      ],
+      "answer": 4,
+      "why": "`Partition` 只是一对数据，没有附带任何条件。`IsPartition a b p` 才要求第一个切点是 a、最后一个切点是 b，并要求相邻切点严格上升。少了这三条，任意一对数据都能叫分割。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:34",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.partition",
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.ispartition-1",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "ispartition"
+      ],
+      "prompt": "`IsPartition a b p` 要求哪三件事？",
+      "options": [
+        "段数为正、切点非负、每一段等长。",
+        "左端点是 a、右端点是 b、相邻切点严格上升。",
+        "左端点是 b、右端点是 a、相邻切点弱上升。",
+        "切点函数连续、单调、并且有上界。"
+      ],
+      "answer": 2,
+      "why": "定义是三个合取。第一个合取固定第一个切点；第二个合取固定最后一个切点；第三个合取要求相邻切点严格上升。上升条件只在下一段仍然存在时才有义务。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:36",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.ispartition-2",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "ispartition"
+      ],
+      "prompt": "已知 `h : IsPartition a b p`，要取出右端点等式 `partPoint p (partCount p) = b`，下面哪个写法正确？",
+      "options": [
+        "`And.left (And.right h)`",
+        "`And.right (And.left h)`",
+        "`And.left h`",
+        "`And.right (And.right h)`"
+      ],
+      "answer": 1,
+      "why": "三条义务从左到右嵌套：第一个合取是左端点；第二个合取是右端点；第三个合取是上升条件。先取 `And.right h` 进入后两条，再取 `And.left` 得到右端点。`And.left h` 只给出左端点。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:56",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.ispartition-3",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "ispartition"
+      ],
+      "prompt": "上升条件为什么写成 `succ i ≤ partCount p`，而不是 `i ≤ partCount p`？",
+      "options": [
+        "因为下标从 1 开始计数，最后会多出一位。",
+        "因为要排除第一个切点，从第二段开始。",
+        "因为第 `partCount p` 个切点已经是右端点，没有下一段。",
+        "因为严格上升只对偶数下标成立，奇数不查。"
+      ],
+      "answer": 3,
+      "why": "第 `i` 段的右端是第 `i+1` 个切点。只有当 `i+1` 仍在段数以内时，第 `i` 段才存在，才需要比较它和下一个切点。到最后一个切点为止，右边没有下一段可比较。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:34",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.ispartition-4",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "ispartition"
+      ],
+      "prompt": "如果把 `IsPartition` 里的严格上升改成弱上升，哪条后续结论会最先失效？",
+      "options": [
+        "左端点等于 a 这条等式。",
+        "右端点等于 b 这条等式。",
+        "切点函数是单射这条结论。",
+        "每一段的长度为正这条结论。"
+      ],
+      "answer": 4,
+      "why": "段长写成右切点减左切点。弱上升允许相邻切点相等，段长可以是零，矩形就退化成一条线段。严格上升正是为了排除这种退化。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:39",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.ispartition",
+        "kp.iii8.partition"
+      ]
+    },
+    {
+      "id": "III.8.twopoint-1",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "twopoint"
+      ],
+      "prompt": "两切点分割 `twoPoint a b` 的段数与切点取值是什么？",
+      "options": [
+        "段数为零，所有下标都取 a。",
+        "段数为一，下标零取 a，其余下标取 b。",
+        "段数为二，下标零取 a，下标一取 m，其余取 b。",
+        "段数为一，下标零取 b，其余下标取 a。"
+      ],
+      "answer": 2,
+      "why": "`twoPoint` 把段数设为 `Nat.succ Nat.zero`。切点函数只分两支：下标零返回 a，后继下标一律返回 b。段数为一，所以只有第零段，宽是 b 减 a。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:73",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.twopoint"
+      ]
+    },
+    {
+      "id": "III.8.twopoint-2",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "twopoint"
+      ],
+      "prompt": "在 `twoPoint a b` 上验证 `IsPartition` 时，相邻上升条件为什么只需验下标零？",
+      "options": [
+        "因为段数为 1，`succ (succ j) ≤ 1` 不可能成立。",
+        "因为下标零的切点总是等于右端点 b，与后继无关。",
+        "因为两个切点的分割不允许严格上升，条件为空。",
+        "因为上升条件对后继下标自动成立，不需要检查。"
+      ],
+      "answer": 1,
+      "why": "上升义务的前提是 `succ i ≤ partCount p`。段数为一，`i` 只能取零。`i` 取后继时前提变成 `succ (succ j) ≤ 1`，由 `leNat_pred` 与 `leNat_succ_zero_absurd` 排除。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:96",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.twopoint"
+      ]
+    },
+    {
+      "id": "III.8.twopoint-3",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "twopoint"
+      ],
+      "prompt": "`twoPoint_isPartition` 为什么需要前提 `ratLtRep a b`？",
+      "options": [
+        "因为 `IsPartition` 要求切点函数处处为正。",
+        "因为右端点 b 必须小于左端点 a。",
+        "因为唯一一段的严格上升就是 `a < b`。",
+        "因为 `twoPoint` 的段数依赖 a 与 b 的差。"
+      ],
+      "answer": 3,
+      "why": "`IsPartition` 的第三条义务在唯一一段上要求 `partPoint p 0 < partPoint p 1`。这两项分别等于 a 与 b，所以义务正好是 `a < b`。前两条端点等式是定义性展开，不需要这个前提。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:111",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.twopoint",
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.twopoint-4",
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "twopoint"
+      ],
+      "prompt": "`demo_twoPoint` 想同时读出哪三件事？",
+      "options": [
+        "段数为 1、切点非负、相邻切点弱上升。",
+        "左端点是 a、右端点是 a、区间长度为 0。",
+        "切点函数连续、可导、并且有界。",
+        "左端点是 a、右端点是 b、并且 `a < b`。"
+      ],
+      "answer": 4,
+      "why": "演示把 `twoPoint_isPartition` 的三条投影各取一次。第一条给出下标零等于 a，第二条给出下标一等于 b，第三条给出 a 小于 b。三条合起来说明这个最小分割确实合格。",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:115",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.twopoint"
+      ]
+    },
+    {
+      "id": "III.8.point-order-1",
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "point-order"
+      ],
+      "prompt": "`point_le_add` 证明的是哪条结论？",
+      "options": [
+        "从第 i 个切点往回走 k 段，函数值不上升。",
+        "从第 i 个切点往前走 k 段，切点值不会下降。",
+        "任意两个切点之间都夹着第三个切点。",
+        "切点函数把自然数映到闭区间之外。"
+      ],
+      "answer": 2,
+      "why": "结论是 `ratLeRep (partPoint p i) (partPoint p (i + k))`。它把相邻的严格上升沿 `k` 段累加成弱序。前提 `i + k ≤ partCount p` 保证走到的切点仍在分割内。",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:80",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.point.order"
+      ]
+    },
+    {
+      "id": "III.8.point-order-2",
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "point-order"
+      ],
+      "prompt": "要把 `i ≤ j` 的切点弱序推出，先用哪条引理把 `j` 写成 `i + k`？",
+      "options": [
+        "`leNat_exists_add i j hij`",
+        "`leNat_trans i j j`",
+        "`ratLeRep_trans`",
+        "`isPartition_right`"
+      ],
+      "answer": 1,
+      "why": "`point_mono` 先用 `leNat_exists_add` 取到 k，使 `j = i + k`。结论里的下标 j 与前提里的下标 j 都沿这个等式改写。`leNat_trans` 只做传递，不产生加法分解。",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:89",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.point.order"
+      ]
+    },
+    {
+      "id": "III.8.point-order-3",
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "point-order"
+      ],
+      "prompt": "证明 `point_in_closed` 时，左半边与右半边分别用哪条端点等式？",
+      "options": [
+        "左边用 `isPartition_right`，右边用 `isPartition_left`。",
+        "两边都用 `isPartition_step`。",
+        "左边用 `twoPoint_zero`，右边用 `twoPoint_one`。",
+        "左边用 `isPartition_left`，右边用 `isPartition_right`。"
+      ],
+      "answer": 4,
+      "why": "左半边从 `0 ≤ i` 出发，把 `point 0` 换成 a，用的是左端点等式。右半边从 `i ≤ partCount p` 出发，把最后一个切点换成 b，用的是右端点等式。中间两侧都由 `point_mono` 提供弱序。",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:104",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.point.order",
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.point-order-4",
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "point-order"
+      ],
+      "prompt": "为什么 `point_mono` 需要前提 `j ≤ partCount p`？",
+      "options": [
+        "因为只有严格小于段数的切点才有定义。",
+        "因为切点函数在段数之外会变成零。",
+        "因为只有到段数为止的切点才由分割保证有序。",
+        "因为 `i ≤ j` 本身不足以推出弱序。"
+      ],
+      "answer": 3,
+      "why": "`IsPartition` 的上升义务只覆盖到最后一个切点为止。`point_le_add` 需要 `i + k ≤ partCount p` 才能用归纳假设。越过段数的下标没有义务，弱序也就不被保证。",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:80",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.point.order"
+      ]
+    },
+    {
+      "id": "III.8.stepon-1",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "stepon"
+      ],
+      "prompt": "`InHalfOpen a b x` 对两个端点采取什么约定？",
+      "options": [
+        "左端点算进来，右端点不算。",
+        "左端点不算，右端点算进来。",
+        "两个端点都算进来。",
+        "两个端点都不算。"
+      ],
+      "answer": 1,
+      "why": "定义写成 `ratLeRep a x` 与 `ratLtRep x b` 的合取。第一条允许 x 等于 a，第二条要求 x 严格小于 b。所以这一段是左闭右开的。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.stepon"
+      ]
+    },
+    {
+      "id": "III.8.stepon-2",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "stepon"
+      ],
+      "prompt": "为什么阶梯函数让每一段只认左端点，而不把右端点也算进来？",
+      "options": [
+        "因为右端点上的函数值没有定义。",
+        "因为右端点一定等于下一个左端点。",
+        "因为相邻两段在公共端点可以取不同高度，面积不变。",
+        "因为左端点上的函数值总是零。"
+      ],
+      "answer": 3,
+      "why": "若每段都取闭区间，公共端点就要同时等于两个不同的常数。改成左闭右开后，每个端点只归右边那一段。单点不改变矩形面积，所以面积的定义不受影响。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:7",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.stepon"
+      ]
+    },
+    {
+      "id": "III.8.stepon-3",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "stepon"
+      ],
+      "prompt": "已知 `StepOn a b p f c` 与 `IsPartition a b p`，要得到 `ratRel (f (partPoint p i)) (c i)`，还需要什么前提？",
+      "options": [
+        "`i ≤ partCount p`，即切点下标在范围内。",
+        "`succ i ≤ partCount p`，即第 i 段存在。",
+        "`c i` 必须等于零。",
+        "`f` 必须取常值。"
+      ],
+      "answer": 2,
+      "why": "`StepOn` 的义务只对存在的段生效。第 i 段存在的前提是 `succ i ≤ partCount p`。左端点本身落在这一段里，因为左端弱序自反，右端由相邻严格上升给出。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.stepon",
+        "kp.iii8.ispartition"
+      ]
+    },
+    {
+      "id": "III.8.stepon-4",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "stepon"
+      ],
+      "prompt": "如果把 `StepOn` 里的半开区间改成闭区间，会立刻出现什么问题？",
+      "options": [
+        "常数数列 `c` 不再有定义。",
+        "每一段的宽度会变成零。",
+        "函数在端点上的值无法比较。",
+        "公共端点会被迫同时等于两个不同的常数。"
+      ],
+      "answer": 4,
+      "why": "闭区间把两个端点都收进段里。中间切点同时属于左段和右段，于是一个函数值要同时等于左右两个常数。台阶要能跳，就必须让公共端点只归其中一边。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.stepon"
+      ]
+    },
+    {
+      "id": "III.8.step-alg-1",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "step-alg"
+      ],
+      "prompt": "`stepOn_const` 说明常函数在哪一摞阶梯上取常值？",
+      "options": [
+        "只在第一个下标上取 k。",
+        "只在最后一段上取 k。",
+        "每个存在的下标都取同一个 k。",
+        "取值随段数改变。"
+      ],
+      "answer": 3,
+      "why": "常函数的函数值恒为 k，常数数列也恒为 k。每一段上的等式退化成 `k ~ k`。四个前提在这条结论里都用不上，因为定义直接由自反性满足。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:80",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.alg"
+      ]
+    },
+    {
+      "id": "III.8.step-alg-2",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "step-alg"
+      ],
+      "prompt": "`stepOn_add` 把两个阶梯函数的常数数列怎么组合？",
+      "options": [
+        "逐段相加，第 i 段取 `c i + d i`。",
+        "逐段相乘，第 i 段取 `c i * d i`。",
+        "只保留第一个数列 `c`。",
+        "取两个数列的最大值。"
+      ],
+      "answer": 1,
+      "why": "函数值逐点相加，常数数列也逐段相加。每一段上分别有 `f x ~ c i` 与 `g x ~ d i`，再用加法的同余律把两条并成 `f x + g x ~ c i + d i`。取负则由 `stepOn_neg` 单独处理。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.alg"
+      ]
+    },
+    {
+      "id": "III.8.step-alg-3",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "step-alg"
+      ],
+      "prompt": "`stepOn_neg` 的结论把取负放在哪些位置？",
+      "options": [
+        "只对函数取值负，常数数列不变。",
+        "只对常数数列取负，函数值不变。",
+        "把取负放在整段宽度上。",
+        "函数值与常数数列都逐段取负。"
+      ],
+      "answer": 4,
+      "why": "结论是 `StepOn a b p (fun x => - f x) (fun i => - c i)`。每一段上从 `f x ~ c i` 出发，取负保持代表元的等价。两边的负号必须同时出现，等式才继续成立。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:108",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.alg"
+      ]
+    },
+    {
+      "id": "III.8.step-alg-4",
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "step-alg"
+      ],
+      "prompt": "为什么 `stepOn_congr` 要求 `∀ x, f x ~ g x`，而不能只在切点上比较函数值？",
+      "options": [
+        "因为切点上的值总是相等。",
+        "因为 `StepOn` 的义务覆盖整段里的每个点。",
+        "因为 `g` 必须与 `f` 有相同的段数。",
+        "因为常数数列只能有一个取值。"
+      ],
+      "answer": 2,
+      "why": "`StepOn` 对第 i 段里的任意 x 都要求 `g x ~ c i`。只在切点上给等式，段内其他点没有依据。逐点假设把每一处的 `f x` 换成 `g x`，义务才对整段成立。",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:84",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.alg"
+      ]
+    },
+    {
+      "id": "III.8.rectsum-1",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "rectsum"
+      ],
+      "prompt": "`segLen p i` 用哪两个量相减？",
+      "options": [
+        "左端点 a 与右端点 b。",
+        "第 i+1 个切点与第 i 个切点。",
+        "第 i 段的高度与宽度。",
+        "段数与下标 i。"
+      ],
+      "answer": 2,
+      "why": "段长就是 `ratSubRep (partPoint p (succ i)) (partPoint p i)`。它取第 i 段的右切点减左切点。整个区间的长度只是第一段与最后一段首尾相接后的特例。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:36",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rectsum"
+      ]
+    },
+    {
+      "id": "III.8.rectsum-2",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "rectsum"
+      ],
+      "prompt": "`stepSum p c` 的有限和里，第 i 项是什么？",
+      "options": [
+        "`c i`",
+        "`segLen p i`",
+        "`c i + segLen p i`",
+        "`c i * segLen p i`"
+      ],
+      "answer": 4,
+      "why": "矩形和把每一段的高度乘上这一段的宽。第 i 项因此是 `ratMulRep (c i) (segLen p i)`。整条和只加前 `partCount p` 项，段数之外的下标没有矩形。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rectsum"
+      ]
+    },
+    {
+      "id": "III.8.rectsum-3",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "rectsum"
+      ],
+      "prompt": "`segLen_pos` 需要哪些前提才能推出第 i 段的长度为正？",
+      "options": [
+        "分割合格，并且第 i 段存在。",
+        "函数值非负，并且常数数列递增。",
+        "分割的段数等于一。",
+        "左端点与右端点都等于零。"
+      ],
+      "answer": 1,
+      "why": "段长是右切点减左切点。相邻切点严格上升，右减左才为正。第 i 段存在由 `succ i ≤ partCount p` 给出，严格上升由 `IsPartition` 的第三条义务给出。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rectsum"
+      ]
+    },
+    {
+      "id": "III.8.rectsum-4",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "rectsum"
+      ],
+      "prompt": "为什么 `stepSum` 只对前 `partCount p` 项求和？",
+      "options": [
+        "因为有限和只能加到偶数项。",
+        "因为超过段数的项都等于零。",
+        "因为只有这些下标对应分割里的矩形。",
+        "因为切点函数在段数之外没有定义。"
+      ],
+      "answer": 3,
+      "why": "分割的段数记在第一个分量里，第 i 段只在 `i < partCount p` 时存在。求和上界取段数，正好把每个矩形加一次。段数之外的下标没有左切点与右切点，也就不构成段。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:35",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.rectsum",
+        "kp.iii8.sum.order"
+      ]
+    },
+    {
+      "id": "III.8.sum-order-1",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "sum-order"
+      ],
+      "prompt": "`sumTo_nonneg_upto` 的前提要求哪些项非负？",
+      "options": [
+        "只要求最后一项非负。",
+        "要求每个存在的项都非负。",
+        "要求整个函数恒等于零。",
+        "要求项数大于零。"
+      ],
+      "answer": 2,
+      "why": "前提是 `∀ k, succ k ≤ n → 0 ≤ f k`。它只覆盖前 n 项里真正存在的下标。结论是整条和 `sumTo f n` 非负，由对项数的归纳得到。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:94",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.order"
+      ]
+    },
+    {
+      "id": "III.8.sum-order-2",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "sum-order"
+      ],
+      "prompt": "`stepSum_mono` 在把 `c i ≤ d i` 乘上段长时，用的是哪条引理？",
+      "options": [
+        "正因子保持不等号，即 `ratLeRep_mul_pos_right`。",
+        "负数翻转不等号，即 `ratLeRep_neg_gen`。",
+        "加法保序，即 `ratLeRep_add`。",
+        "乘法交换律，即 `ratMul_comm`。"
+      ],
+      "answer": 1,
+      "why": "段长为正，两边乘同一个正宽后不等号方向不变。这一步对每一段做一次，再用 `sumTo_le_upto` 把逐项比较收成整条和。取负会翻转方向，这里不能用。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:121",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.order"
+      ]
+    },
+    {
+      "id": "III.8.sum-order-3",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "sum-order"
+      ],
+      "prompt": "`stepSum_nonneg` 对每一段的高度提出什么要求？",
+      "options": [
+        "高度必须严格为正。",
+        "高度必须小于段长。",
+        "高度必须是非增数列。",
+        "高度必须非负，否则乘积会变号。"
+      ],
+      "answer": 4,
+      "why": "每一项是高度乘宽。段长为正，高度非负时乘积非负。再用前 n 项和的非负引理，把每一段的结论收成整条矩形和非负。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:111",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.order"
+      ]
+    },
+    {
+      "id": "III.8.sum-order-4",
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "sum-order"
+      ],
+      "prompt": "为什么 `sumTo_le_upto` 不能只靠一次加法就得到整条不等式？",
+      "options": [
+        "因为加法只对两个数有定义。",
+        "因为要逐项比较，再对项数归纳把每一段接上。",
+        "因为不等式在项数为零时没有意义。",
+        "因为两个和的分割必须相同。"
+      ],
+      "answer": 2,
+      "why": "逐项假设只保证第 k 项有 `f k ≤ g k`。整条和还要把前 n 项与第 n 项分开，对项数做归纳。每一步用一次加法保序，最后才得到两个有限和之间的弱序。",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.order",
+        "kp.iii8.rectsum"
+      ]
+    },
+    {
+      "id": "III.8.sum-linear-1",
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "sum-linear"
+      ],
+      "prompt": "`stepSum_zero` 说高度全为零的矩形和等于什么？",
+      "options": [
+        "等于零，因为每一项都是零乘段长。",
+        "等于区间长度，与段数无关。",
+        "等于段数，因为每段贡献一。",
+        "等于第一段的高度，其余段为零。"
+      ],
+      "answer": 1,
+      "why": "每一项是零乘段长，乘积为零。整条和于是全由零项组成。结论 `ratRel (stepSum p (fun _ => 0)) 0` 不依赖分割是否合格，也不依赖段数。",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.linear"
+      ]
+    },
+    {
+      "id": "III.8.sum-linear-2",
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "sum-linear"
+      ],
+      "prompt": "`stepSum_add` 的证明先把第 i 项 `(c i + d i) * 宽` 写成什么？",
+      "options": [
+        "`c i * d i * 宽`",
+        "`c i * 宽 - d i * 宽`",
+        "`c i * 宽 + d i * 宽`",
+        "`宽 + c i + d i`"
+      ],
+      "answer": 3,
+      "why": "乘法对加法分配，但要先把 `(c i + d i) * 宽` 交换成 `宽 * (c i + d i)`。分配后得到 `宽 * c i + 宽 * d i`，再把两个因子换回原顺序。逐项换好后，有限和的加法律把两边按段分开。",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:57",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.linear"
+      ]
+    },
+    {
+      "id": "III.8.sum-linear-3",
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "sum-linear"
+      ],
+      "prompt": "`stepSum_neg` 把高度的负号搬到了哪里？",
+      "options": [
+        "搬到了每一段宽度上。",
+        "搬到了整条和的外面。",
+        "搬到了段数上，让和变大。",
+        "留在每个常数的指数上。"
+      ],
+      "answer": 2,
+      "why": "每一项 `(-c i) * 宽` 先换成 `-(c i * 宽)`。逐项换好之后，取负对有限和分配，整条和的负号可以提到最外面。结论因此是 `stepSum p (fun i => - c i) ~ - stepSum p c`。",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:78",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.linear"
+      ]
+    },
+    {
+      "id": "III.8.sum-linear-4",
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "sum-linear"
+      ],
+      "prompt": "为什么 `stepSum_sub` 可以看成加法与取负的特例，而不需要另一套归纳？",
+      "options": [
+        "因为减法与加法在有理数上完全相同，可以直接互换。",
+        "因为两个相同高度的差恒为零，所以不需要归纳。",
+        "因为段长在减法下会变成零，差的面积也消失。",
+        "因为 `c i - d i` 按定义就是 `c i + (- d i)`。"
+      ],
+      "answer": 4,
+      "why": "减法在课程里写成加上取负。把 `stepSum_sub` 左边改写成 `stepSum (c + (-d))`，就能直接用加法律。第二项再用取负律换成 `- stepSum d`，正是两个矩形和相减。",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:87",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.sum.linear",
+        "kp.iii8.sum.order"
+      ]
+    },
+    {
+      "id": "III.8.const-area-1",
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "const-area"
+      ],
+      "prompt": "`sumTo_segLen` 把整串段长的和收成什么？",
+      "options": [
+        "段数乘第一段的长度。",
+        "最后一个切点加第一个切点。",
+        "最后一个切点减第一个切点。",
+        "每一段长度的乘积。"
+      ],
+      "answer": 3,
+      "why": "段长写成相邻切点之差。整串差相加时，中间项两两抵消，只剩最后一个切点减第一个切点。这就是望远镜和，与段数无关。",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:47",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.const.area"
+      ]
+    },
+    {
+      "id": "III.8.const-area-2",
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "const-area"
+      ],
+      "prompt": "`stepSum_const` 对常值高度 k 给出的矩形和是什么？",
+      "options": [
+        "`k * (b - a)`",
+        "`k * (a - b)`",
+        "`k + (b - a)`",
+        "`b - a`"
+      ],
+      "answer": 1,
+      "why": "常值的矩形和先收成 `k` 乘上段长之和。段长之和又收成 `b - a`。两条合起来就是 `k * (b - a)`，其中 k 是每一段共同的高度。",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:72",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.const.area"
+      ]
+    },
+    {
+      "id": "III.8.const-area-3",
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "const-area"
+      ],
+      "prompt": "`stepSum_const_indep` 比较的是哪两个量？",
+      "options": [
+        "两个不同常值在同一分割上的矩形和。",
+        "同一个分割上两个不同函数的矩形和。",
+        "同一个函数在同一个分割上的两种高度。",
+        "同一个常值函数在两个不同分割上的矩形和。"
+      ],
+      "answer": 4,
+      "why": "两个分割 p 与 q 都合格，段数可以不同。常值高度都取 k，矩形和却都等于 `k * (b - a)`。把第二条等式翻向，就能把两个和串成等价关系。",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.const.area"
+      ]
+    },
+    {
+      "id": "III.8.const-area-4",
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "const-area"
+      ],
+      "prompt": "为什么常值函数的面积必须与分割无关？",
+      "options": [
+        "因为常值函数没有定义域。",
+        "因为否则「曲线下的面积」对最简单的函数都定义不了。",
+        "因为每个分割的段数都必须相同。",
+        "因为常数乘宽不满足分配律。"
+      ],
+      "answer": 2,
+      "why": "矩形和依赖切点的选法，换一组切点就会换一组矩形。常值函数是最容易检验的一类，如果它的和也随分割变化，面积就不是函数本身的属性。所以独立性是面积概念能成立的最低要求。",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:3",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.const.area",
+        "kp.iii8.sum.linear"
+      ]
+    },
+    {
+      "id": "III.8.step-bounds-1",
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "step-bounds"
+      ],
+      "prompt": "`UpperStep a b p f u` 要求每一段里的每个点满足什么？",
+      "options": [
+        "`f x ≤ u i`",
+        "`u i ≤ f x`",
+        "`f x = u i`",
+        "`f x ≤ u (succ i)`"
+      ],
+      "answer": 1,
+      "why": "上界阶梯给每一段配一个常数 `u i`，要求段里任意 x 的函数值不超过它。下界阶梯的方向相反，要求 `l i ≤ f x`。两个定义都覆盖闭区间，端点上的值同样受约束。",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.step-bounds-2",
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "step-bounds"
+      ],
+      "prompt": "`upperStep_mono` 的方向是什么？",
+      "options": [
+        "若 f 有上界 u，则更高的 g 也有上界 u。",
+        "若 f 有上界 u，则 f 有更大的上界 u。",
+        "若 f ≤ g 且 g 有上界 u，则 f 也有上界 u。",
+        "若 g ≤ f 且 g 有上界 u，则 f 也有上界 u。"
+      ],
+      "answer": 3,
+      "why": "函数整体更低时，原来的上界仍然压得住。逐点用 `f x ≤ g x ≤ u i` 把两条弱序串起来。方向不能反过来，因为更高的函数可能越过原来的上界。",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:69",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.step-bounds-3",
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "step-bounds"
+      ],
+      "prompt": "`upperStep_neg` 把上界变成了什么？",
+      "options": [
+        "仍然是上界，取值不变。",
+        "上界变成零，所有段都受零约束。",
+        "上界变成 `u i` 的绝对值。",
+        "下界 `-u i`，给取负后的函数用。"
+      ],
+      "answer": 4,
+      "why": "取负翻转不等号。原来的 `f x ≤ u i` 变成 `-u i ≤ -f x`，这正是下界的形状。每一段沿用同一块 `u i`，所以结论是 `LowerStep` 而不是 `UpperStep`。",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:115",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.step-bounds-4",
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "step-bounds"
+      ],
+      "prompt": "为什么上界与下界的定义取闭区间，而不取左闭右开？",
+      "options": [
+        "因为闭区间上的切点更少。",
+        "因为端点上的函数值也要被约束。",
+        "因为左闭右开区间没有端点。",
+        "因为闭区间让每一段长度为零。"
+      ],
+      "answer": 2,
+      "why": "上下界要压住整段曲线，端点上的值同样是曲线的一部分。左闭右开只覆盖半个端点，会在相邻两段之间留下未约束的位置。取闭区间后，每一段的两个端点都进入义务。",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:32",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.step.bounds"
+      ]
+    },
+    {
+      "id": "III.8.integrable-1",
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "level": 1,
+      "tags": [
+        "riemann",
+        "integrable"
+      ],
+      "prompt": "`UpperSum a b p f U` 的存在量词要求什么？",
+      "options": [
+        "存在一个函数值等于 U。",
+        "存在一个分割 p，使 U 等于区间长度。",
+        "存在一摞上界 u，使 U 等于它的矩形和。",
+        "存在一个 ε，使 U 小于 ε。"
+      ],
+      "answer": 3,
+      "why": "上和不是唯一的一摞上界，所以定义用存在量词。量词里要求 `UpperStep a b p f u` 与 `ratRel U (stepSum p u)` 同时成立。满足条件的任一摞上界都能给出同一个候选值 U。",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:34",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.integrable"
+      ]
+    },
+    {
+      "id": "III.8.integrable-2",
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrable"
+      ],
+      "prompt": "`Integrable` 的 ε 判据要求什么？",
+      "options": [
+        "每个正 ε 都有合格分割，使上和减下和小于 ε。",
+        "存在一个正 ε，使所有分割的上和都小于它。",
+        "每个分割的上和都等于下和。",
+        "存在一个分割，使上和与下和都等于零。"
+      ],
+      "answer": 1,
+      "why": "定义先取任意正 ε，再要求存在合格分割与一对上下和。上和减下和要严格小于 ε。分割必须合格，否则退化分割会让差随意变小。",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:45",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.integrable"
+      ]
+    },
+    {
+      "id": "III.8.integrable-3",
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "level": 2,
+      "tags": [
+        "riemann",
+        "integrable"
+      ],
+      "prompt": "`lowerSum_le_upperSum` 的核心一步是什么？",
+      "options": [
+        "两个和都等于区间长度。",
+        "同一段上 `l i ≤ u i`，再用矩形和保序。",
+        "下界与上界必须取同一个常数。",
+        "把两个分割的段数设成相等。"
+      ],
+      "answer": 2,
+      "why": "两个界都在左端点取值，得到 `l i ≤ f (point i) ≤ u i`。逐段比较后乘上同一个正宽，再用矩形和保序。两端的 L 与 U 沿定义里的等价关系搬过去。",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:74",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.integrable",
+        "kp.iii8.step.bounds",
+        "kp.iii8.rectsum"
+      ]
+    },
+    {
+      "id": "III.8.integrable-4",
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "level": 3,
+      "tags": [
+        "riemann",
+        "integrable"
+      ],
+      "prompt": "为什么 `Integrable` 的定义里要写明分割必须合格？",
+      "options": [
+        "因为不合格的分割没有段数。",
+        "因为合格分割的段长都相等。",
+        "因为退化分割可以让上和与下和的差随意变小。",
+        "因为只有合格分割才允许取负。"
+      ],
+      "answer": 3,
+      "why": "若分割不要求左端、右端与严格上升，就可以取一个几乎退化的分割。上下和之差会跟着缩到任意小，ε 判据就不再检验函数本身。合格条件把比较对象固定在真正的 [a, b] 分割上。",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:45",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.iii8.integrable"
       ]
     }
   ]

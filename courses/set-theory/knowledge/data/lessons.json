@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 36,
+  "version": 37,
   "updated": "2026-12-05",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -5929,6 +5929,212 @@
       "sources": [
         "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40",
         "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "goal": "能把分割写成段数与切点函数，并验证两切点分割合格。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.partition",
+          "title": "分割的两个部件",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.ispartition",
+          "title": "合格分割的三条义务",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.twopoint",
+          "title": "两切点分割与下标约定",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分割的两个部件是段数与切点函数。`IsPartition` 再规定左端、右端与相邻严格上升。两切点分割只有一段，上升条件只需验下标零。",
+      "cards": [
+        "iii8-partition",
+        "iii8-ispartition",
+        "iii8-twopoint"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:27",
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:36",
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:79"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "goal": "能把相邻上升传到任意切点，并说明每个切点都在闭区间里。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.point.order",
+          "title": "切点弱序与闭区间",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "相邻切点严格上升，隔几段的两个切点只有弱序。`point_le_add` 对走过的段数归纳。`point_mono` 再用加法分解比较任意两个有先后次序的切点。",
+      "cards": [
+        "iii8-point-order"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:80",
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:95",
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:111"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "goal": "能写出阶梯函数在左闭右开段上的义务，并验证加法与取负封闭。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.stepon",
+          "title": "左闭右开的段与阶梯函数",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.step.alg",
+          "title": "阶梯函数的加法与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "阶梯函数在每一段上取常值。段取左闭右开，公共端点只归右边一段。加法与取负都逐段做，常数列也逐段做同样的运算。",
+      "cards": [
+        "iii8-stepon",
+        "iii8-step-alg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:34",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "goal": "能把段长与矩形和展开成有限和，并用逐项比较证明面积保号保序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.rectsum",
+          "title": "段长与矩形和",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.sum.order",
+          "title": "前 n 项和的保号与保序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "矩形和把每段高度乘段长再相加。段长为正来自相邻严格上升。逐项非负或逐项变大，经归纳传到整条和。",
+      "cards": [
+        "iii8-rectsum",
+        "iii8-sum-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:36",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:94",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "goal": "能写出矩形和的零、加法、取负与减法四条等式。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.sum.linear",
+          "title": "矩形和的线性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "矩形和对高度保持零、加法、取负与减法。零高度给零，高度相加给两个和相加。取负把负号提到和的外面，减法再由加法与取负合成。",
+      "cards": [
+        "iii8-sum-linear"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:49",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:69",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:81",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:93"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "goal": "能证明常值函数的矩形和等于常数乘区间长度，并与分割无关。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.const.area",
+          "title": "常值函数的面积",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "段长之和用望远镜和收成右端减左端。常数乘每段宽的和，经归纳收成常数乘总长。两个合格分割因此给出同一个面积。",
+      "cards": [
+        "iii8-const-area"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:50",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:62",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:75",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:84"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "goal": "能写出上界与下界阶梯的义务，并验证弱化、常值与取负。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.step.bounds",
+          "title": "上界阶梯与下界阶梯",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上界阶梯逐段压住函数值，下界阶梯逐段垫在下面。函数整体变低时原上界仍可用。取负把上界翻成下界，方向跟着翻转。",
+      "cards": [
+        "iii8-step-bounds"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:41",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:72",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:118"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "goal": "能用 ε 判据定义可积性，并验证常值函数可积。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.integrable",
+          "title": "上和、下和与可积性",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上和与下和都从一摞台阶的矩形和得到。同一个分割上，下界不超过上界，所以下和不超过上和。常值函数的两条和相等，差为零。",
+      "cards": [
+        "iii8-integrable"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:36",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:41",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:142"
       ]
     }
   ]
