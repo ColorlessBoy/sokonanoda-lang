@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 44,
-  "updated": "2026-12-06",
+  "version": 45,
+  "updated": "2026-12-07",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -13604,6 +13604,214 @@
       ],
       "kps": [
         "kp.i12.complete"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-rel-comp",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系的复合、逆与恒等",
+      "oneLiner": "关系有复合 `r • s`、逆 `r ⁻¹` 与恒等关系 `idRel`，逆穿过复合时两段的顺序要反过来。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.comp {A B C : Type} (r : Rel A B) (s : Rel B C) : Rel A C :=\n  fun (a : A) (c : C) => ∃ (b : B), r a b ∧ s b c\n\ntheorem Rel.comp_apply {A B C : Type} (r : Rel A B) (s : Rel B C) (a : A) (c : C) :\n    (r • s) a c ↔ ∃ (b : B), r a b ∧ s b c\n\ntheorem inv_inv (A B : Type) (r : Rel A B) : ((r ⁻¹) ⁻¹) = r\n\ntheorem inv_comp (A B C : Type) (r : Rel A B) (s : Rel B C) :\n    ((r • s) ⁻¹) = (s ⁻¹ • r ⁻¹)\n\ntheorem comp_assoc (A B C D : Type) (r : Rel A B) (s : Rel B C) (t : Rel C D) :\n    ((r • s) • t) = (r • (s • t))\n\ntheorem idRel_apply (α : Type) (a b : α) :\n    (idRel α) a b ↔ a = b\n\ntheorem idRel_comp (A B : Type) (r : Rel A B) : (idRel A • r) = r\n\ntheorem comp_idRel (A B : Type) (r : Rel A B) : (r • idRel B) = r\n\ntheorem rel_subst_right (α : Type) (r : α → α → Prop) (a b c : α) (h : b = c) :\n    r a b → r a c"
+      },
+      "sections": [
+        {
+          "heading": "成员刻画",
+          "kind": "paragraph",
+          "text": "`(r • s) a c` 展开成 `∃ b, r a b ∧ s b c`，中间点必须同时接上两段。"
+        },
+        {
+          "heading": "逆与单位",
+          "kind": "list",
+          "items": [
+            "`(r ⁻¹) b a` 与 `r a b` 同义，双逆回到原关系。",
+            "`idRel A • r = r` 与 `r • idRel B = r` 分别是左单位元与右单位元。"
+          ]
+        },
+        {
+          "heading": "写法",
+          "kind": "paragraph",
+          "text": "结合律要展开嵌套的存在量词再重新构造，两边不是定义相等，不能用 `Eq.refl`。"
+        }
+      ],
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78 / :101 / :144",
+      "tags": [
+        "relation",
+        "composition",
+        "inverse",
+        "identity"
+      ],
+      "kps": [
+        "kp.i13.comp",
+        "kp.i13.inv",
+        "kp.i13.id"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-rel-char",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系性质的代数形态",
+      "oneLiner": "自反、对称、传递分别写成 `idRel ⊆ r`、`r ⁻¹ ⊆ r`、`r • r ⊆ r`，三条合起来就是等价关系。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem refl_iff_idRel_subset (α : Type) (r : Rel α α) :\n    Reflexive α r ↔ ∀ (a : α), (idRel α) a a → r a a\n\ntheorem symm_iff_inv_subset (α : Type) (r : Rel α α) :\n    Symmetric α r ↔ ∀ (a : α) (b : α), (r ⁻¹) a b → r a b\n\ntheorem trans_iff_comp_subset (α : Type) (r : Rel α α) :\n    Transitive α r ↔ ∀ (a : α) (c : α), (r • r) a c → r a c\n\ntheorem algebraic_is_equivalence (α : Type) (r : Rel α α)\n    (h1 : ∀ (a : α), (idRel α) a a → r a a)\n    (h2 : ∀ (a : α) (b : α), (r ⁻¹) a b → r a b)\n    (h3 : ∀ (a : α) (c : α), (r • r) a c → r a c) :\n    IsEquivalence α r\n\ntheorem equivalence_comp_idempotent (α : Type) (r : Rel α α) (h : IsEquivalence α r) :\n    (∀ (a : α) (c : α), (r • r) a c → r a c) ∧\n      (∀ (a : α) (c : α), r a c → (r • r) a c)"
+      },
+      "sections": [
+        {
+          "heading": "三个翻译",
+          "kind": "list",
+          "items": [
+            "自反性等价于恒等关系含于 `r`。",
+            "对称性等价于逆关系含于 `r`。",
+            "传递性等价于自复合含于 `r`。"
+          ]
+        },
+        {
+          "heading": "合成",
+          "kind": "paragraph",
+          "text": "三条代数条件合起来足以推出 `IsEquivalence α r`，反方向由定义直接给出。"
+        },
+        {
+          "heading": "幂等",
+          "kind": "paragraph",
+          "text": "等价关系满足 `r • r = r`，传递性给出一个包含，自反性给出另一个包含。"
+        }
+      ],
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:69 / :79 / :89 / :158",
+      "tags": [
+        "relation",
+        "equivalence",
+        "reflexive",
+        "symmetric",
+        "transitive"
+      ],
+      "kps": [
+        "kp.i13.char",
+        "kp.i13.char.equiv"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-order-algebra",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "序关系的代数形态",
+      "oneLiner": "反对称、非自反与非对称都有代数写法，偏序由自反、反对称、传递三条合成。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Reflexive (α : Type) (r : α → α → Prop) : Prop := ∀ (a : α), r a a\n\ndef Irreflexive (α : Type) (r : α → α → Prop) : Prop := ∀ (a : α), ¬ (r a a)\n\ndef Symmetric (α : Type) (r : α → α → Prop) : Prop := ∀ (a b : α), r a b → r b a\n\ndef Antisymmetric (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b : α), r a b → r b a → a = b\n\ndef Transitive (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b c : α), r a b → r b c → r a c\n\ndef Total (α : Type) (r : α → α → Prop) : Prop := ∀ (a b : α), r a b ∨ r b a\n\ndef IsPartialOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r\n\ntheorem antisymm_algebraic (α : Type) (r : Rel α α) :\n    Antisymmetric α r ↔ ∀ (a : α) (b : α), r a b → (r ⁻¹) a b → (idRel α) a b\n\ntheorem irrefl_algebraic (α : Type) (r : Rel α α) :\n    Irreflexive α r ↔ ∀ (a : α), (idRel α) a a → ¬ (r a a)\n\ntheorem irrefl_trans_imp_asymmetric (α : Type) (r : Rel α α)\n    (hirr : Irreflexive α r) (htrans : Transitive α r) : Asymmetric α r\n\ntheorem algebraic_is_partialOrder (α : Type) (r : Rel α α)\n    (h1 : ∀ (a : α), (idRel α) a a → r a a)\n    (h2 : ∀ (a : α) (b : α), r a b → (r ⁻¹) a b → (idRel α) a b)\n    (h3 : ∀ (a : α) (c : α), (r • r) a c → r a c) :\n    IsPartialOrder α r"
+      },
+      "sections": [
+        {
+          "heading": "反对称",
+          "kind": "paragraph",
+          "text": "两个方向同时成立时推出 `a = b`，结论落在恒等关系上。"
+        },
+        {
+          "heading": "非自反与非对称",
+          "kind": "paragraph",
+          "text": "非自反排除 `r a a`；非对称排除两个方向同时成立。非自反加上传递可以推出非对称。"
+        },
+        {
+          "heading": "偏序",
+          "kind": "paragraph",
+          "text": "偏序是自反、反对称、传递的合取，三条都写成逐点形态就能对接序的定义。"
+        }
+      ],
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:88 / :96 / :125 / :176",
+      "tags": [
+        "order",
+        "partial-order",
+        "asymmetric"
+      ],
+      "kps": [
+        "kp.i13.order"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-image-kernel",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系像、原像与等价核",
+      "oneLiner": "像与原像穿过复合时分居内外两层，函数的等价核把满足 `f a = f b` 的点配成一对。",
+      "definition": {
+        "lang": "lean",
+        "code": "def relImg (α β : Type) (r : Rel α β) (A : Set α) : Set β :=\n  fun (b : β) => ∃ (a : α), A a ∧ r a b\n\ndef relPre (α β : Type) (r : Rel α β) (B : Set β) : Set α :=\n  fun (a : α) => ∃ (b : β), B b ∧ r a b\n\ndef kernel (α β : Type) (f : α → β) : Rel α α :=\n  fun (a : α) (b : α) => (f a) = (f b)\n\ntheorem relImg_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ) (A : Set α) :\n    relImg α γ (r • s) A = relImg β γ s (relImg α β r A)\n\ntheorem relPre_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ) (C : Set γ) :\n    relPre α γ (r • s) C = relPre α β r (relPre β γ s C)\n\ntheorem relImg_univ_mem (α β : Type) (r : Rel α β) (b : β) :\n    b ∈ (relImg α β r (@Set.univ α)) ↔ ∃ (a : α), r a b\n\ntheorem relImg_empty (α β : Type) (r : Rel α β) (b : β) :\n    ¬ (b ∈ (relImg α β r (∅)))\n\ntheorem kernel_is_equivalence (α β : Type) (f : α → β) :\n    IsEquivalence α (kernel α β f)\n\ntheorem injective_iff_kernel (α β : Type) (f : α → β) :\n    Function.Injective α β f ↔ ∀ (a : α) (b : α), kernel α β f a b → (idRel α) a b"
+      },
+      "sections": [
+        {
+          "heading": "像与原像",
+          "kind": "list",
+          "items": [
+            "`b ∈ relImg r A` 展开成 `∃ a, A a ∧ r a b`。",
+            "`a ∈ relPre r B` 展开成 `∃ b, B b ∧ r a b`。"
+          ]
+        },
+        {
+          "heading": "穿过复合",
+          "kind": "paragraph",
+          "text": "像的外层是后走的关系，原像的外层是先走的关系，两层的顺序正好相反。"
+        },
+        {
+          "heading": "等价核",
+          "kind": "paragraph",
+          "text": "核 `kernel f` 是等价关系；单射等价于核含于恒等关系。核的商就是单元㉗ 的商构造的来源。"
+        }
+      ],
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:57 / :132 / :165 / :177",
+      "tags": [
+        "relation",
+        "image",
+        "preimage",
+        "kernel",
+        "injective"
+      ],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.image.comp",
+        "kp.i13.kernel"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-trans-closure",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "传递闭包",
+      "oneLiner": "传递闭包是包含 `r` 的最小传递关系，用「每个传递的 `s ⊇ r` 都成立」来定义。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.transClosure (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a : α) (b : α) =>\n    ∀ (s : Rel α α), (∀ (x : α) (y : α) (z : α), s x y → s y z → s x z) →\n      (∀ (x : α) (y : α), r x y → s x y) → s a b\n\ntheorem transClosure_intro (α : Type) (r : Rel α α) (a b : α)\n    (h : ∀ (s : Rel α α), (∀ (x : α) (y : α) (z : α), s x y → s y z → s x z) →\n      (∀ (x : α) (y : α), r x y → s x y) → s a b) :\n    Rel.transClosure α r a b\n\ntheorem subset_transClosure (α : Type) (r : Rel α α) :\n    ∀ (a : α) (b : α), r a b → Rel.transClosure α r a b\n\ntheorem transClosure_transitive (α : Type) (r : Rel α α) :\n    Transitive α (Rel.transClosure α r)\n\ntheorem transClosure_least (α : Type) (r s : Rel α α)\n    (hs : Transitive α s) (hr : ∀ (x : α) (y : α), r x y → s x y) :\n    ∀ (a : α) (b : α), Rel.transClosure α r a b → s a b\n\ntheorem trans_iff_transClosure_subset (α : Type) (r : Rel α α) :\n    Transitive α r ↔ ∀ (a : α) (b : α), Rel.transClosure α r a b → r a b\n\ntheorem transClosure_idempotent (α : Type) (r : Rel α α) :\n    Rel.transClosure α (Rel.transClosure α r) = Rel.transClosure α r\n\ntheorem comp_transClosure_subset (α : Type) (r : Rel α α) :\n    ∀ (a : α) (c : α),\n      (r • Rel.transClosure α r) a c → Rel.transClosure α r a c"
+      },
+      "sections": [
+        {
+          "heading": "两端",
+          "kind": "list",
+          "items": [
+            "`r ⊆ r⁺`：原关系落在闭包里。",
+            "`r⁺` 传递，任何传递的 `s ⊇ r` 都包含 `r⁺`。"
+          ]
+        },
+        {
+          "heading": "不动点",
+          "kind": "paragraph",
+          "text": "`r` 传递当且仅当 `r⁺ ⊆ r`，此时闭包等于原关系。"
+        },
+        {
+          "heading": "封闭性",
+          "kind": "paragraph",
+          "text": "闭包满足 `r • r⁺ ⊆ r⁺` 与 `r⁺ • r⁺ ⊆ r⁺`，再走一步不会离开闭包。"
+        }
+      ],
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:74 / :84 / :119 / :130",
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "kps": [
+        "kp.i13.closure"
       ],
       "prereq": []
     }
