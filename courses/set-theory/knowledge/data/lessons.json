@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 45,
+  "version": 46,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1589,7 +1589,7 @@
       ],
       "intuition": "`Rel.reflClosure α r a b` 展开是 `r a b ∨ a = b`（`reflClosure_apply`）。`Rel.symClosure α r a b` 展开是 `r a b ∨ r b a`（`symClosure_apply`）。原关系总是含在闭包里（`subset_reflClosure`、`subset_symClosure`、`subset_transClosure`）。闭包还是满足目标性质的最小关系（`reflClosure_min`、`symClosure_min`、`transClosure_min`）。传递闭包不用「反复复合」来定义。它的展开是：在**每个**包含 `r` 的传递关系 `s` 里都有 `a s b`。取用子是 `Rel.transClosure_elim α r s a b h hs hr`，返回 `s a b`。证 `transClosure_trans` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别喂给同一组 `s`、传递性与包含。得到 `s a b` 与 `s b c` 后，用 `s` 的传递性合出 `s a c`。幂等由 `transClosure_min` 在 `r := r⁺`、`s := r⁺` 处得到（`transClosure_idem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 12,
       "sources": [
         "units/I.10/unit24-closures.sokonanoda:1",
         "units/I.10/unit24-closures.sokonanoda:36"
@@ -1600,6 +1600,11 @@
       "unit": "㉕ 等价关系与划分",
       "goal": "学完这一单元，你能够处理：展开等价类（`mem_equivClass`）与商集（`mem_classes`）；把相关性翻成类的互含（`equivClass_of_rel`）与逐点相等（`class_eq_iff_rel`）；证划分三条（`classes_nonempty`、`classes_cover`、`equivClass_disjoint`）；用公共点取出相关性（`rel_of_meet`）。",
       "knowledgePoints": [
+        {
+          "id": "kp.i10.equiv",
+          "title": "等价关系",
+          "kind": "definition"
+        },
         {
           "id": "kp.i10.class",
           "title": "等价类与商集",
@@ -1613,7 +1618,7 @@
       ],
       "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`mem_equivClass`）。商集 `Rel.Classes α r C` 的意思是：存在代表元 `a`，使 `C c ↔ r a c`（`mem_classes`）。若 `r a b`，则两个点的类逐点相同：`∀ c, r a c ↔ r b c`（`equivClass_of_rel`）。反方向把逐点的 `↔` 用在 `c := a` 上。左边 `r a a` 由自反给出，于是拿到 `r b a`，再用对称性换回 `r a b`（`rel_of_equivClass_eq`）。两条合起来就是 `(∀ c, r a c ↔ r b c) ↔ r a b`（`class_eq_iff_rel`）。不相关的两点没有公共类成员：`r a c` 与 `r b c` 会经对称、传递推出 `r a b`（`equivClass_disjoint`）。划分的三条在这里取用：每个类非空（`classes_nonempty`）。每个点落在某个类里（`classes_cover`）。有公共点就相关（`rel_of_meet`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.10/unit25-equivalence.sokonanoda:1",
         "units/I.10/unit25-equivalence.sokonanoda:38"
@@ -1637,7 +1642,7 @@
       ],
       "intuition": "划分 `Rel.Partition α P` 是三条合取（`partition_def`）。三条是：每块非空、每点落在某块里、有公共点的两块逐点相同。「落在同一个块里」写成 `Rel.ofPartition α P a b`。它展开是 `∃ A, P A ∧ A a ∧ A b`（`mem_ofPartition`）。自反由覆盖给出（`ofPartition_refl`），对称只是换合取支（`ofPartition_symm`）。传递要用有公共点的两块逐点相同（`ofPartition_trans`）。三条打包成 `IsEquivalence α (Rel.ofPartition α P)`（`equivalence_ofPartition`）。对应定理的两个方向：`a` 的等价类就是装着 `a` 的那个块（`equivClass_of_mem`）。反过来，等价类是块（`class_is_block`），块是等价类（`block_is_class`）。合起来是 `Rel.Classes α (Rel.ofPartition α P) C ↔ P C`（`classes_iff_blocks`）。把等价类族当划分，再取同块，就回到原来的关系（`ofPartition_of_classes`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.10/unit26-partitions.sokonanoda:1",
         "units/I.10/unit26-partitions.sokonanoda:35"
@@ -1666,7 +1671,7 @@
       ],
       "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，`Quot.exact` 有 sound 版本。`r` 是等价关系时，交出自反、对称、传递三条证明，`mk a = mk b` 就能还原成 `r a b`。无条件的版本不可用。第二，函数类型的存在量词可以构造。真正的限制在于 `Exists` 的大消去只到 `Prop`：函数见证造得出，但取不出来。唯一性在本单元写成逐点形态，因为本单元没有 import `lib.Extensionality`；要函数相等可以在 import 后用 `funext`。`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧，不依赖 `Quot.exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.10/unit27-quotients.sokonanoda:1",
         "units/I.10/unit27-quotients.sokonanoda:42"
