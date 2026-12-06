@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 46,
+  "version": 47,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1671,7 +1671,7 @@
       ],
       "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，`Quot.exact` 有 sound 版本。`r` 是等价关系时，交出自反、对称、传递三条证明，`mk a = mk b` 就能还原成 `r a b`。无条件的版本不可用。第二，函数类型的存在量词可以构造。真正的限制在于 `Exists` 的大消去只到 `Prop`：函数见证造得出，但取不出来。唯一性在本单元写成逐点形态，因为本单元没有 import `lib.Extensionality`；要函数相等可以在 import 后用 `funext`。`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧，不依赖 `Quot.exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
       "cards": [],
-      "questionTotal": 9,
+      "questionTotal": 14,
       "sources": [
         "units/I.10/unit27-quotients.sokonanoda:1",
         "units/I.10/unit27-quotients.sokonanoda:42"
@@ -1690,7 +1690,7 @@
       ],
       "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`equivClass_mem`）。自己总在自己的类里（`equivClass_self`）。相关性就是成员性（`related_mem_equivClass`）。包含式只用一次相关性：`(∀ c, [a] c → [b] c) ↔ r b a`（`equivClass_subset_iff`）。注意右边是反着的 `r b a`。类逐点相等则两点相关：`(∀ c, [a] c ↔ [b] c) ↔ r a b`（`equivClass_eq_iff`）。每个等价类都是商集的成员（`classes_mem`）。商集成员都非空（`classes_nonempty`）。两个类有公共点就逐点相同（`equivClass_inter_nonempty_imp_eq`）。「要么相同要么不相交」的另一半要排中，本单元不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.10/unit43-classes.sokonanoda:1",
         "units/I.10/unit43-classes.sokonanoda:35"
@@ -1714,7 +1714,7 @@
       ],
       "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里可以用 `congrArg`，也可以走更顺的 `rel_subst_right`；用 `congrArg` 时把宇宙层级写全。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit76-kernel.sokonanoda:1",
         "units/I.10/unit76-kernel.sokonanoda:31"
@@ -1733,7 +1733,7 @@
       ],
       "intuition": "进入等价类与离开都靠成员刻画（`mem_equivClass_of_rel`、`rel_of_mem_equivClass`）。自己总在自己的类里（`equivClass_self_mem`）。对称与传递各有取用子实例（`equivClass_symm`、`equivClass_trans`）。成员关系可以交换：`b ∈ [a] ↔ a ∈ [b]`（`equivClass_mem_iff_symm`）。相关给出包含：`r a b` 时 `[a] ⊆ [b]`（`equivClass_subset_of_rel`）。不相关给出不交：没有点同时属于两个类（`not_mem_both_of_not_rel`）。这是「要么相同要么不相交」中构造性可证的那一半。若有 `b ∈ [a]`，则 `[b] ⊆ [a]`（`equivClass_self_subset_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 1,
       "sources": [
         "units/I.10/unit77-equivclass-algebra.sokonanoda:1",
         "units/I.10/unit77-equivclass-algebra.sokonanoda:35"
@@ -1771,7 +1771,7 @@
       ],
       "intuition": "`respects α β r f` 就是 `∀ a b, r a b → f a = f b`，意思是同类点给同值。`kernel f` 记录的是 `f a = f b`。任何函数都尊重自己的核（`respects_kernel`）。把逐点写法换成逐类写法要过成员刻画：`respects α β r f ↔ ∀ a b, b ∈ [a] → f a = f b`（`respects_iff_on_classes`）。核心结论是 `class_value_unique`。`f` 尊重 `r` 时，同一个块里任意两个代表给同一个值。这就是商集上的函数良定义的核心义务。它不需要从类里选代表，所以不用选择公理。常值函数尊重任何关系（`constant_respects`）。关系变小更容易尊重（`respects_of_subset`）。交与并都保持 `respects`（`respects_inter`、`respects_union`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit79-well-defined.sokonanoda:1",
         "units/I.10/unit79-well-defined.sokonanoda:30"
@@ -1790,7 +1790,7 @@
       ],
       "intuition": "像的成员刻画是存在式：`y ∈ f '' A ↔ ∃ x, A x ∧ f x = y`（`mem_image_iff`）。拆存在式用 `mem_image_elim`，造像点用 `image_intro`。原像的刻画是 `x ∈ f ⁻¹' B ↔ f x ∈ B`（`mem_preimage_iff`）。两条伴随式包含是 `f '' (f ⁻¹' B) ⊆ B`（`mem_of_mem_image`）与 `A ⊆ f ⁻¹' (f '' A)`（`mem_image_of_mem`）。本单元的核心结论把核、商、像连成一条线。同一个等价类的像只有一个点，即 `y ∈ f '' [a] ↔ f a = y`（`image_of_equivClass`）。证明左到右时拆存在式，再用 `Eq.trans`。右到左取见证 `a`。把 `f x ∈ B` 沿 `f x = y` 改成 `y ∈ B` 用 `rel_subst_right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit84-image-quotient.sokonanoda:1",
         "units/I.10/unit84-image-quotient.sokonanoda:29"
@@ -1805,11 +1805,16 @@
           "id": "kp.i10.image.quot",
           "title": "商与像：类的像",
           "kind": "concept"
+        },
+        {
+          "id": "kp.i10.kernel.inj",
+          "title": "核与单射/复合",
+          "kind": "concept"
         }
       ],
       "intuition": "先把核展开：`kernel f a b ↔ f a = f b`（`kernel_apply`）。设 `f a = f b`，则两个类逐点相同。两条方向都要用 `Eq.trans` 与 `Eq.symm`。取用子是 `mem_class_of_eq` 与 `kernel_class_agree`。核的像对每个类都是单点：`y ∈ f '' [a] ↔ f a = y`（`mem_image_kernel`）。于是商到像的映射是单射：`f a = f b` 时两个像逐点相同（`kernel_image_injective`）。反方向也成立：两个类逐点相同就推出 `f a = f b`（`kernel_class_eq_iff`）。这给出「商集到像一一对应」的逐点形态。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 2,
       "sources": [
         "units/I.10/unit85-kernel-injective.sokonanoda:1",
         "units/I.10/unit85-kernel-injective.sokonanoda:28"
@@ -1828,7 +1833,7 @@
       ],
       "intuition": "单射的展开是 `∀ a b, f a = f b → a = b`（`Injective`）。核关系记录的是 `f a = f b`（`kernel`）。两者一对照就得到 `Injective α β f ↔ ∀ a b, kernel α β f a b → a = b`（`inj_iff_kernel_eq`）。复合不会让核变小：`kernel f a b` 给出 `kernel (g ∘ f) a b`（`kernel_comp_subset`）。外层 `g` 单射时两个核一样大（`kernel_comp_of_inj`、`kernel_comp_iff`）。复合单射推出内层单射（`inj_of_kernel_comp_inj`）。证明时设 `f a = f b`。沿等式把 `g (f a) = g (f a)` 改成 `g (f a) = g (f b)`，再用复合的单射性。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit86-kernel-inj.sokonanoda:1",
         "units/I.10/unit86-kernel-inj.sokonanoda:27"

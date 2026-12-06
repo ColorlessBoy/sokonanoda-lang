@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 41,
+  "version": 42,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -12579,6 +12579,292 @@
       ],
       "prereq": [
         "i10-equiv-classes"
+      ]
+    },
+    {
+      "id": "i10-kernel",
+      "kicker": "卷 I · I.10 核关系",
+      "title": "核关系 · 纤维与等价类",
+      "oneLiner": "核关系 `kernel f` 把像点相同的代表元配成一对，`f a = f b` 就是它的全部条件。",
+      "definition": {
+        "lang": "lean",
+        "code": "def kernel (α : Type) (β : Type) (f : α → β) : Rel α α :=\n  fun (a : α) (b : α) => f a = f b\n\ntheorem kernel_isEquivalence (α : Type) (β : Type) (f : α → β) :\n    IsEquivalence α (kernel α β f)\n\ntheorem mem_equivClass_kernel (α : Type) (β : Type) (f : α → β) (a b : α) :\n    Rel.EquivClass α (kernel α β f) a b ↔ f a = f b\n\ntheorem isEquivalence_def (α : Type) (r : Rel α α) :\n    IsEquivalence α r ↔ Reflexive α r ∧ Symmetric α r ∧ Transitive α r"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "核关系是「同像」关系：两个代表元在同一个纤维上，当且仅当它们的像相同。"
+        },
+        {
+          "heading": "三条律",
+          "kind": "list",
+          "items": [
+            "自反：`f a = f a`。",
+            "对称：`f a = f b` 掉头仍是 `f b = f a`。",
+            "传递：两条等式相接得到 `f a = f c`。"
+          ]
+        },
+        {
+          "heading": "与等价类",
+          "kind": "paragraph",
+          "text": "核的等价类就是纤维；`b ∈ [a]` 与 `f a = f b` 可以互相替换。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为核关系要求 `a = b`。",
+            "以为商的原语参与核的自反性证明。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit76-kernel.sokonanoda:31 / :80 / :89",
+      "tags": [
+        "kernel",
+        "fiber",
+        "equiv-class"
+      ],
+      "kps": [
+        "kp.i10.kernel"
+      ],
+      "prereq": [
+        "i10-equiv-classes"
+      ]
+    },
+    {
+      "id": "i10-class-algebra",
+      "kicker": "卷 I · I.10 类的代数",
+      "title": "等价类 · 成员与包含的方向",
+      "oneLiner": "成员刻画把 `b ∈ [a]` 换成 `r a b`，包含方向则要反过来写成 `r b a`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_equivClass_of_rel (α : Type) (r : Rel α α) (a b : α) (h : r a b) :\n    b ∈ (Rel.EquivClass α r a)\n\ntheorem rel_of_mem_equivClass (α : Type) (r : Rel α α) (a b : α)\n    (h : b ∈ (Rel.EquivClass α r a)) : r a b\n\ntheorem equivClass_subset_iff (α : Type) (r : Rel α α) (h : IsEquivalence α r) (a b : α) :\n    (∀ (c : α), Rel.EquivClass α r a c → Rel.EquivClass α r b c) ↔ r b a\n\ntheorem equivClass_inter_nonempty_imp_eq (α : Type) (r : Rel α α) (h : IsEquivalence α r)\n    (a b : α) (hne : ∃ (c : α), Rel.EquivClass α r a c ∧ Rel.EquivClass α r b c) :\n    ∀ (c : α), Rel.EquivClass α r a c ↔ Rel.EquivClass α r b c"
+      },
+      "sections": [
+        {
+          "heading": "成员",
+          "kind": "paragraph",
+          "text": "`[a]` 的成员就是与 `a` 相关的点；两个方向分别由 `Iff.mp` 与 `Iff.mpr` 读取。"
+        },
+        {
+          "heading": "包含的方向",
+          "kind": "paragraph",
+          "text": "`[a] ⊆ [b]` 等价于 `r b a`，右边是反向的。"
+        },
+        {
+          "heading": "公共点",
+          "kind": "paragraph",
+          "text": "两个类只要有公共点，它们的成员就逐点相同。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把 `[a] ⊆ [b]` 的右边写成 `r a b`。",
+            "以为类相等需要先证 `a = b`。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit43-classes.sokonanoda:52 / :78 / :146",
+      "tags": [
+        "equiv-class",
+        "membership",
+        "class-algebra"
+      ],
+      "kps": [
+        "kp.i10.class.algebra"
+      ],
+      "prereq": [
+        "i10-equiv-classes"
+      ]
+    },
+    {
+      "id": "i10-quot-boundary",
+      "kicker": "卷 I · I.10 商类型的边界",
+      "title": "Quot.exact · 恒真关系 · 单射的绕法",
+      "oneLiner": "`Quot.exact` 只在 `r` 是等价关系时可用；恒真关系则把商粘成一点。",
+      "definition": {
+        "lang": "lean",
+        "code": "-- Quot.exact 需要 r 是等价关系：\n-- 交出自反、对称、传递，mk a = mk b 才能还原成 r a b\n\ntheorem quot_mk_injective (α : Type) (a b : α)\n    (h : @Eq.{1} (@Quot.{1} α (fun (x y : α) => @Eq.{1} α x y))\n      (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n      (@Quot.mk.{1} α (fun (x y : α) => x = y) b)) : a = b\n\ntheorem quot_all_eq (α : Type) (a b : α) :\n    @Eq.{1} (@Quot.{1} α (fun (_ _ : α) => True))\n      (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n      (@Quot.mk.{1} α (fun (_ _ : α) => True) b)\n\ntheorem quot_lift_const_all (α β : Type) (f : α → β)\n    (h : ∀ (a b : α), (fun (_ _ : α) => True) a b → f a = f b)\n    (q1 q2 : @Quot.{1} α (fun (_ _ : α) => True)) :\n    @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1\n      = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2"
+      },
+      "sections": [
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "无条件的反向会把 `Quot.sound` 生成的相等读回任意关系，那实际是 `r` 的等价闭包。"
+        },
+        {
+          "heading": "恒真关系",
+          "kind": "paragraph",
+          "text": "按 `fun _ _ => True` 作商时，任意两个代表元都相关，于是它们在商里相等。"
+        },
+        {
+          "heading": "单射的绕法",
+          "kind": "paragraph",
+          "text": "按相等作商时，`Quot.lift id` 是缩回；沿商里的等式替换就能还原代表元相等。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `Quot.exact` 对任意关系都成立。",
+            "以为 `Quot.mk` 需要良定义性证明。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit27-quotients.sokonanoda:17 / :122 / :136 / :164",
+      "tags": [
+        "quotient",
+        "boundary",
+        "quot-exact"
+      ],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ],
+      "prereq": [
+        "i10-quotients"
+      ]
+    },
+    {
+      "id": "i10-quot-map",
+      "kicker": "卷 I · I.10 商上的函数",
+      "title": "尊重关系 · 同块同值",
+      "oneLiner": "`respects r f` 要求相关代表元同值，`class_value_unique` 把它落到同一个块上。",
+      "definition": {
+        "lang": "lean",
+        "code": "def respects (α : Type) (β : Type) (r : Rel α α) (f : α → β) : Prop :=\n  ∀ (a : α) (b : α), r a b → f a = f b\n\ntheorem respects_iff_on_classes (α : Type) (β : Type) (r : Rel α α)\n    (he : IsEquivalence α r) (f : α → β) :\n    respects α β r f ↔ ∀ (a : α) (b : α), b ∈ (Rel.EquivClass α r a) → f a = f b\n\ntheorem class_value_unique (α : Type) (β : Type) (r : Rel α α) (he : IsEquivalence α r)\n    (f : α → β) (hf : respects α β r f) (C : α → Prop) (a : α) (b : α)\n    (hC : Rel.Classes α r C) (ha : C a) (hb : C b) : f a = f b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`respects r f` 说的是：只要两个代表元相关，函数值就相等。"
+        },
+        {
+          "heading": "两种说法",
+          "kind": "paragraph",
+          "text": "逐点形式用 `r a b` 作前提，类形式用 `b ∈ [a]` 作前提。"
+        },
+        {
+          "heading": "同一个块",
+          "kind": "paragraph",
+          "text": "同一个块里的两个代表元必须给同一个值，这就是良定义性的核心。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `respects` 要求函数是单射。",
+            "以为 `class_value_unique` 能推出 `a = b`。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit79-well-defined.sokonanoda:33 / :76 / :90",
+      "tags": [
+        "respects",
+        "well-defined",
+        "quotient"
+      ],
+      "kps": [
+        "kp.i10.quot.map"
+      ],
+      "prereq": [
+        "i10-quotients"
+      ]
+    },
+    {
+      "id": "i10-image-quot",
+      "kicker": "卷 I · I.10 商与像",
+      "title": "像 · 原像 · 核的类像",
+      "oneLiner": "核的等价类在像里只剩一个点：`y ∈ f '' [a]` 等价于 `f a = y`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_image_iff (α : Type) (β : Type) (f : α → β) (A : Set α) (y : β) :\n    y ∈ f '' A ↔ ∃ (x : α), A x ∧ f x = y\n\ntheorem mem_preimage_iff (α : Type) (β : Type) (f : α → β) (B : Set β) (x : α) :\n    x ∈ f ⁻¹' B ↔ f x ∈ B\n\ntheorem image_of_equivClass (α : Type) (β : Type) (f : α → β) (a : α) (y : β) :\n    y ∈ f '' (Rel.EquivClass α (kernel α β f) a) ↔ f a = y"
+      },
+      "sections": [
+        {
+          "heading": "像",
+          "kind": "paragraph",
+          "text": "`y ∈ f '' A` 表示存在 `x ∈ A` 使 `f x = y`。"
+        },
+        {
+          "heading": "原像",
+          "kind": "paragraph",
+          "text": "`x ∈ f ⁻¹' B` 等价于 `f x ∈ B`。"
+        },
+        {
+          "heading": "核的像",
+          "kind": "paragraph",
+          "text": "核的等价类里所有点的像都等于 `f a`，所以像只有一个点。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把原像的成员写成 `x ∈ B`。",
+            "以为核的像会包含整个陪域。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:46 / :61 / :88",
+      "tags": [
+        "image",
+        "preimage",
+        "quotient"
+      ],
+      "kps": [
+        "kp.i10.image.quot"
+      ],
+      "prereq": [
+        "i10-kernel"
+      ]
+    },
+    {
+      "id": "i10-kernel-inj",
+      "kicker": "卷 I · I.10 核与单射",
+      "title": "单射 · 核平凡 · 复合",
+      "oneLiner": "单射等价于核平凡；复合的核在 `g` 单射时与原来的核相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Injective (α : Type) (β : Type) (f : α → β) : Prop :=\n  ∀ (a : α) (b : α), f a = f b → a = b\n\ntheorem inj_iff_kernel_eq (α : Type) (β : Type) (f : α → β) :\n    Injective α β f ↔ ∀ (a : α) (b : α), kernel α β f a b → a = b\n\ntheorem kernel_comp_iff (α : Type) (β : Type) (γ : Type) (f : α → β) (g : β → γ)\n    (hg : Injective β γ g) (a : α) (b : α) :\n    kernel α γ (fun (x : α) => g (f x)) a b ↔ kernel α β f a b\n\ntheorem inj_of_kernel_comp_inj (α : Type) (β : Type) (γ : Type) (f : α → β) (g : β → γ)\n    (hgf : Injective α γ (fun (x : α) => g (f x))) : Injective α β f"
+      },
+      "sections": [
+        {
+          "heading": "单射",
+          "kind": "paragraph",
+          "text": "单射要求像点相同就推出代表元相同。"
+        },
+        {
+          "heading": "核平凡",
+          "kind": "paragraph",
+          "text": "核里只有相等的点，等价于 `f` 是单射。"
+        },
+        {
+          "heading": "复合",
+          "kind": "paragraph",
+          "text": "`g` 单射时，复合的核回到 `f` 的核；反过来，复合单射推出内层单射。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为复合单射需要外层 `g` 也单射。",
+            "以为核相等需要集合外延。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:30 / :52 / :68 / :75",
+      "tags": [
+        "injective",
+        "kernel",
+        "composition"
+      ],
+      "kps": [
+        "kp.i10.kernel.inj"
+      ],
+      "prereq": [
+        "i10-kernel"
       ]
     }
   ]

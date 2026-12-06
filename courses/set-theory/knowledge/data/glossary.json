@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 34,
+  "version": 35,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2410,6 +2410,38 @@
       "oneLiner": "把论域分成非空块的族；每点落在某块，相交的两块逐点相同。",
       "code": "-- P : (α → Prop) → Prop",
       "source": "lib/Rel.sokonanoda:176"
+    },
+    {
+      "id": "i10-kernel",
+      "term": "核关系",
+      "kind": "definition",
+      "oneLiner": "把像点相同的代表元配成一对的关系，`kernel f a b` 就是 `f a = f b`。",
+      "code": "-- def kernel (α β : Type) (f : α → β) : Rel α α",
+      "source": "courses/set-theory/units/I.10/unit76-kernel.sokonanoda:31"
+    },
+    {
+      "id": "i10-respects",
+      "term": "尊重关系",
+      "kind": "definition",
+      "oneLiner": "相关代表元给同一个值，即 `∀ a b, r a b → f a = f b`。",
+      "code": "-- def respects (α β : Type) (r : Rel α α) (f : α → β) : Prop",
+      "source": "courses/set-theory/units/I.10/unit79-well-defined.sokonanoda:33"
+    },
+    {
+      "id": "i10-class-image",
+      "term": "类的像",
+      "kind": "concept",
+      "oneLiner": "把等价类的每个代表元送到像点；核的等价类只留下一个点。",
+      "code": "-- y ∈ f '' [a] ↔ f a = y",
+      "source": "courses/set-theory/units/I.10/unit84-image-quotient.sokonanoda:88"
+    },
+    {
+      "id": "i10-quot-exact",
+      "term": "Quot.exact",
+      "kind": "concept",
+      "oneLiner": "从商里相等还原代表元相关，条件是 `r` 为等价关系。",
+      "code": "-- Quot.exact 需要 r 的自反、对称、传递",
+      "source": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda:17"
     }
   ]
 }
