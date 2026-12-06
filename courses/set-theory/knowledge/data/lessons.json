@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 42,
+  "version": 43,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -743,7 +743,7 @@
       ],
       "intuition": "`Injective α β f` 展开就是 `∀ a b, f a = f b → a = b`，所以单射可以当函数用：`hf a b h` 交一条等式就降到下一层。证 `inj_comp` 时把 `g (f a) = g (f b)` 先交给 `hg` 得 `f a = f b`，再交给 `hf`。反方向 `inj_of_comp` 只要把 `g (f a) = g (f a)` 沿 `f a = f b` 搬成 `g (f a) = g (f b)`。外层 `g` 不必单射。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.4/unit87-inj-surj.sokonanoda:1",
         "units/I.4/unit87-inj-surj.sokonanoda:27"
@@ -762,7 +762,7 @@
       ],
       "intuition": "`Surjective α β f` 展开是 `∀ b, ∃ a, f a = b`，用它就是给一个点、取回一个原像加一条等式。`surj_comp` 要连拆两次 `∃`。先给 `c` 用 `hg` 取 `b` 与 `g b = c`，再用 `hf` 取 `a` 与 `f a = b`。最后把 `g b = c` 沿 `f a = b` 搬成 `g (f a) = c`，这要 `Eq.subst` 与谓词 `fun x => g x = c`。`surj_of_surj_comp` 直接把复合给出的 `a` 与等式交出见证 `f a`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit88-surj.sokonanoda:1",
         "units/I.4/unit88-surj.sokonanoda:31"
@@ -781,7 +781,7 @@
       ],
       "intuition": "双射 `BijPair α β f` 的定义就是 `Injective α β f ∧ Surjective α β f`。所以证 `bij_comp` 只做三件事：`And.intro` 把目标拆成两半，单射那半交给 `inj_comp`，满射那半交给 `surj_comp`。两个半边各自的假设就是现成的四条（`f` 单、`f` 满、`g` 单、`g` 满），`And.intro` 的前导命题要写全。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit89-bij.sokonanoda:1",
         "units/I.4/unit89-bij.sokonanoda:29"
@@ -800,7 +800,7 @@
       ],
       "intuition": "复合层的等式靠两次 `Eq.subst` 换函数参数那一格。`f a = b` 把 `g b` 换成 `g (f a)`；`f a' = b'` 把 `g b'` 换成 `g (f a')`。中间夹 `h : g b = g b'`，再用 `Eq.trans` 一接就成。反推外层单射时，`hgf` 给的是 `a = a'` 而不是 `f a = f a'`。所以还要再用一次 `Eq.subst`（谓词 `fun x => f a = f x`），最后与两条满射等式串成 `b = b'`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.4/unit90-comp-eq.sokonanoda:1",
         "units/I.4/unit90-comp-eq.sokonanoda:32"
@@ -819,7 +819,7 @@
       ],
       "intuition": "右逆 `∀ b, f (g b) = b` 把 `g` 的像送回原点。若 `g b = g b'`，两次用它把 `b`、`b'` 都写成 `f (g ·)`，再沿等式搬一次就得到 `b = b'`。所以 `g` 单射。左逆 `∀ a, g (f a) = a` 则直接给出 `g` 的满射性，见证取 `f a`。两侧逆都在时 `g` 既单又满（`inv_bij`）。这些逆律不需要满射假设就能推出 `g b = g' b`，这就是逆唯一（`inv_unique`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit91-inverse.sokonanoda:1",
         "units/I.4/unit91-inverse.sokonanoda:29"
@@ -838,7 +838,7 @@
       ],
       "intuition": "`SurjOnSets α S` 说每个 `B : Set α` 都有原像 `a` 与逐点 `∀ x, S a x ↔ B x`。要证它不成立，取对角线集 `fun x => ¬ (S x x)`。满射给出原像 `a`，把逐点 `↔` 在 `x := a` 处拆成两条蕴含。`S a a → ¬ (S a a)` 与 `¬ (S a a) → S a a` 互相打，于是得到 `False`。这条论证不需要选择公理，也不需要排中。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit94-cantor-diag.sokonanoda:1",
         "units/I.4/unit94-cantor-diag.sokonanoda:28"
@@ -857,7 +857,7 @@
       ],
       "intuition": "对角线的一般形态是「自指 + 反证」：先假设一个全覆盖的对应，再构造一个专门与自身对立的成员。命题层的最简例是 `(P → ¬ P)` 与 `(¬ P → P)` 同时成立会推出 `False`（`no_prop_fixpoint`）。函数层把 `P` 换成 `S a a`，从逐点 `↔` 里拆出同样两条蕴含，于是得到 Cantor 定理。两处收尾是同一个动作：把候选者自己代进去，让同一个命题既真又假。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit95-diagonal.sokonanoda:1",
         "units/I.4/unit95-diagonal.sokonanoda:26"
