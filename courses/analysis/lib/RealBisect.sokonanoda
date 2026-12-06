@@ -1,0 +1,650 @@
+-- 课程库：M7-B2 的二分引擎（#187 第二片的地基）
+--
+-- 目标（与 `probes/p6-real-calculus.sokonanoda` 的 `EVTStatement` 同形）：
+-- 闭区间 `[a,b]`（`a ≤ b`、两端 Good）上的连续函数取到最大值。
+--
+-- 路线（ROUTE §9.4 结论三）：
+--   ① 有界性：若像无界，二分出「像无界」的嵌套区间；交点 `c` 的连续性给出
+--      局部上界，与「像无界」矛盾。
+--   ② 上确界：有界非空 ⇒ `realLUB` 给 `M = sup` 像。
+--   ③ 取到：再二分出「像的上确界仍为 M」的嵌套区间；交点 `c` 由左端点的
+--      上确界给出，连续性把 `f c` 逼到 `M`（极限保序 + 反对称）。
+--
+-- 二分的端点是**有理常数** `mk (constSeq l)`，区间宽度是 `ratRep`（`ratHalf`
+-- 逐次取半）；「宽度 → 0」只需正实数的有理常数下界（`realLt_zero_exists_rat`）
+-- 与代表元层的 `ratHalfIter_lt`，不需要 ℝ 层的取半迭代。
+--
+-- 边界：只用已批准公理 `Classical.em`（B10）与 `lib.Choice` 的
+-- `Exists.choose`（A0）；不新增 axiom、不碰 kernel/front、0 `sorry`。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatHalf
+import lib.RatRing
+import lib.RatSub
+import lib.RatGroup
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatCancel
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealAdd
+import lib.RealLt
+import lib.RealSign
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.RealSeq
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.LimitLe
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealTotal
+import lib.RealPos
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealFermat
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealAbs
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、常数的序桥
+-- ─────────────────────────────────────────────────────────────
+
+theorem realLe_const_of_ratLe (a b : ratRep) (h : ratLeRep a b) :
+    realLe (Real.mk (constSeq a)) (Real.mk (constSeq b)) :=
+  Iff.mpr (realLe_mk (constSeq a) (constSeq b))
+    (Iff.mpr (realLeRep_const_iff a b) h)
+
+theorem realLt_const_of_ratLt (a b : ratRep) (h : ratLtRep a b) :
+    realLt (Real.mk (constSeq a)) (Real.mk (constSeq b)) :=
+  Iff.mpr (realLt_const_iff a b) h
+
+theorem ratLe_of_realLe_const (a b : ratRep)
+    (h : realLe (Real.mk (constSeq a)) (Real.mk (constSeq b))) :
+    ratLeRep a b :=
+  Iff.mp (realLeRep_const_iff a b)
+    (Iff.mp (realLe_mk (constSeq a) (constSeq b)) h)
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、正实数的有理常数下界
+-- ─────────────────────────────────────────────────────────────
+
+-- 常序列 `q` 逐点小于 `e` 终究成立 ⇒ `mk q ≤ mk e`。
+theorem realLe_const_le_seq_of_eventually_lt (q : ratRep) (e : Seq)
+    (he : Cauchy e) (N : Nat)
+    (hN : ∀ (n : Nat), LeNat N n → ratLtRep q (e n)) :
+    realLe (Real.mk (constSeq q)) (Real.mk e) :=
+  Iff.mpr (realLe_mk (constSeq q) e)
+    (And.intro (cauchy_const q)
+      (And.intro he
+        (fun (ep : ratRep) (hep : ratLtRep ratZeroRep ep) =>
+          Exists.intro N
+            (fun (n : Nat) (hn : LeNat N n) =>
+              ratLeRep_trans (ratSubRep q (e n)) ratZeroRep ep
+                (ratLeRep_sub_zero q (e n)
+                  (ratLtRep_le q (e n) (hN n hn)))
+                (ratLtRep_le ratZeroRep ep hep)))))
+
+-- `2q < e n` 终究成立、`q > 0` ⇒ `¬ mk e ≤ mk q`。
+theorem not_realLe_seq_le_const (q : ratRep)
+    (hq : ratLtRep ratZeroRep q) (e : Seq) (he : Cauchy e) (N : Nat)
+    (hN : ∀ (n : Nat), LeNat N n → ratLtRep (ratAddRep q q) (e n)) :
+    ¬ realLe (Real.mk e) (Real.mk (constSeq q)) :=
+  fun (hle : realLe (Real.mk e) (Real.mk (constSeq q))) =>
+    Exists.elim
+      (And.right (And.right (Iff.mp (realLe_mk e (constSeq q)) hle))
+        q hq)
+      (fun (N2 : Nat)
+          (hN2 : ∀ (n : Nat), LeNat N2 n →
+            ratLeRep (ratSubRep (e n) q) q) =>
+        (And.right (hN (natMax N N2) (natMax_fst N N2)))
+          (ratRel_symm (e (natMax N N2)) (ratAddRep q q)
+            (ratLeRep_antisymm (e (natMax N N2)) (ratAddRep q q)
+              (ratLeRep_le_add_of_sub_le (e (natMax N N2)) q q
+                (hN2 (natMax N N2) (natMax_snd N N2)))
+              (ratLtRep_le (ratAddRep q q) (e (natMax N N2))
+                (hN (natMax N N2) (natMax_fst N N2))))))
+
+-- `0 < eps` 时存在有理常数 `q > 0` 严格小于 `eps`。
+-- 证明：`eps = mk e`；`0 < mk e` 经 `realLt_zero_mk_eventually_pos` 给出
+-- `d > 0` 与阈值，使 `e n > d` 终究成立。取 `q := d/2`：`q < d < e n`
+-- 终究成立给 `mk q ≤ mk e`；而 `2q = d < e n` 终究成立说明 `mk e ≤ mk q`
+-- 不成立（否则终究 `e n - q ≤ q`，即 `e n ≤ 2q`）。
+theorem realLt_zero_exists_rat (eps : Real) (h : realLt realZero eps) :
+    ∃ (q : ratRep), ratLtRep ratZeroRep q ∧
+      realLt (Real.mk (constSeq q)) eps :=
+  Exists.elim (realLt_zero_good eps h)
+    (fun (e : Seq) (he : Cauchy e ∧ eps = Real.mk e) =>
+      Exists.elim
+        (realLt_zero_mk_eventually_pos e (And.left he)
+          (@Eq.subst.{1} Real (fun (z : Real) => realLt realZero z)
+            eps (Real.mk e) (And.right he) h))
+        (fun (d : ratRep)
+            (hd : ratLtRep ratZeroRep d ∧
+              ∃ (N : Nat), ∀ (n : Nat), LeNat N n →
+                ratLtRep d (e n)) =>
+          Exists.intro (ratHalf d)
+            (And.intro (ratLtRep_half d (And.left hd))
+              (@Eq.subst.{1} Real
+                (fun (z : Real) =>
+                  realLt (Real.mk (constSeq (ratHalf d))) z)
+                (Real.mk e) eps (Eq.symm (And.right he))
+                (realLt_of_le_not_le
+                  (Real.mk (constSeq (ratHalf d))) (Real.mk e)
+                  (Exists.elim (And.right hd)
+                    (fun (N : Nat)
+                        (hN : ∀ (n : Nat), LeNat N n →
+                          ratLtRep d (e n)) =>
+                      realLe_const_le_seq_of_eventually_lt (ratHalf d) e
+                        (And.left he) N
+                        (fun (n : Nat) (hn : LeNat N n) =>
+                          ratLtRep_of_le_lt (ratHalf d) d (e n)
+                            (ratHalf_le_self d (And.left hd))
+                            (hN n hn))))
+                  (Exists.elim (And.right hd)
+                    (fun (N : Nat)
+                        (hN : ∀ (n : Nat), LeNat N n →
+                          ratLtRep d (e n)) =>
+                      not_realLe_seq_le_const (ratHalf d)
+                        (ratLtRep_half d (And.left hd)) e (And.left he) N
+                        (fun (n : Nat) (hn : LeNat N n) =>
+                          ratLtRep_congr_fst (ratAddRep (ratHalf d)
+                              (ratHalf d)) d (e n)
+                            (hN n hn) (ratHalf_add_self d)))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、通用有理端点二分（状态 = (左端点 l, 宽度 d)，区间 [l, l+d]）
+-- ─────────────────────────────────────────────────────────────
+
+def BisectMid (l d : ratRep) : ratRep := ratAddRep l (ratHalf d)
+
+def BisectUpperEnd (l d : ratRep) : ratRep := ratAddRep l d
+
+-- 一步的选择：`Q l d` 为真时保留左半 `(l, d/2)`，否则保留右半 `(mid, d/2)`。
+def BisectStepPred (Q : ratRep → ratRep → Prop) (l d : ratRep)
+    (p : Prod ratRep ratRep) : Prop :=
+  (Q l d → p = prod_mk l (ratHalf d)) ∧
+    (¬ Q l d → p = prod_mk (BisectMid l d) (ratHalf d))
+
+theorem bisectStep_exists (Q : ratRep → ratRep → Prop) (l d : ratRep) :
+    ∃ (p : Prod ratRep ratRep), BisectStepPred Q l d p :=
+  Or.elim
+    (fun (hQ : Q l d) =>
+      Exists.intro (prod_mk l (ratHalf d))
+        (And.intro
+          (fun (_ : Q l d) => Eq.refl (prod_mk l (ratHalf d)))
+          (fun (hn : ¬ Q l d) => False.elim (hn hQ))))
+    (fun (hn : ¬ Q l d) =>
+      Exists.intro (prod_mk (BisectMid l d) (ratHalf d))
+        (And.intro
+          (fun (hQ : Q l d) => False.elim (hn hQ))
+          (fun (_ : ¬ Q l d) =>
+            Eq.refl (prod_mk (BisectMid l d) (ratHalf d)))))
+    (Classical.em (Q l d))
+
+def bisectStep (Q : ratRep → ratRep → Prop) (l d : ratRep) :
+    Prod ratRep ratRep :=
+  Exists.choose (Prod ratRep ratRep) (BisectStepPred Q l d)
+    (bisectStep_exists Q l d)
+
+theorem bisectStep_left (Q : ratRep → ratRep → Prop) (l d : ratRep)
+    (hQ : Q l d) : bisectStep Q l d = prod_mk l (ratHalf d) :=
+  And.left
+    (Exists.choose_spec (Prod ratRep ratRep) (BisectStepPred Q l d)
+      (bisectStep_exists Q l d)) hQ
+
+theorem bisectStep_right (Q : ratRep → ratRep → Prop) (l d : ratRep)
+    (hn : ¬ Q l d) :
+    bisectStep Q l d = prod_mk (BisectMid l d) (ratHalf d) :=
+  And.right
+    (Exists.choose_spec (Prod ratRep ratRep) (BisectStepPred Q l d)
+      (bisectStep_exists Q l d)) hn
+
+def bisectPair (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) :
+    Nat → Prod ratRep ratRep :=
+  Nat.rec (fun (_ : Nat) => Prod ratRep ratRep) (prod_mk l0 d0)
+    (fun (_ : Nat) (p : Prod ratRep ratRep) =>
+      bisectStep Q (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+
+def bisectL (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) (n : Nat) :
+    ratRep :=
+  Prod.fst ratRep ratRep (bisectPair Q l0 d0 n)
+
+def bisectD (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) (n : Nat) :
+    ratRep :=
+  Prod.snd ratRep ratRep (bisectPair Q l0 d0 n)
+
+def bisectU (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) (n : Nat) :
+    ratRep :=
+  ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)
+
+theorem bisectL_zero (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) :
+    bisectL Q l0 d0 Nat.zero = l0 :=
+  Eq.refl l0
+
+theorem bisectD_zero (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) :
+    bisectD Q l0 d0 Nat.zero = d0 :=
+  Eq.refl d0
+
+theorem bisectL_succ_of_left (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectL Q l0 d0 (Nat.succ n) = bisectL Q l0 d0 n :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.fst ratRep ratRep p)
+    (bisectStep_left Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hQ)
+
+theorem bisectD_succ_of_left (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectD Q l0 d0 (Nat.succ n) = ratHalf (bisectD Q l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.snd ratRep ratRep p)
+    (bisectStep_left Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hQ)
+
+theorem bisectL_succ_of_right (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectL Q l0 d0 (Nat.succ n) =
+      BisectMid (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.fst ratRep ratRep p)
+    (bisectStep_right Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hn)
+
+theorem bisectD_succ_of_right (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectD Q l0 d0 (Nat.succ n) = ratHalf (bisectD Q l0 d0 n) :=
+  congrArg (fun (p : Prod ratRep ratRep) => Prod.snd ratRep ratRep p)
+    (bisectStep_right Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hn)
+
+theorem bisectU_succ_of_left (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectU Q l0 d0 (Nat.succ n) =
+      ratAddRep (bisectL Q l0 d0 n) (ratHalf (bisectD Q l0 d0 n)) :=
+  congrArg
+    (fun (p : Prod ratRep ratRep) =>
+      ratAddRep (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+    (bisectStep_left Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hQ)
+
+theorem bisectU_succ_of_right (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    bisectU Q l0 d0 (Nat.succ n) =
+      ratAddRep (BisectMid (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+        (ratHalf (bisectD Q l0 d0 n)) :=
+  congrArg
+    (fun (p : Prod ratRep ratRep) =>
+      ratAddRep (Prod.fst ratRep ratRep p) (Prod.snd ratRep ratRep p))
+    (bisectStep_right Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n) hn)
+
+theorem bisectD_succ (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) :
+    bisectD Q l0 d0 (Nat.succ n) = ratHalf (bisectD Q l0 d0 n) :=
+  Or.elim
+    (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      bisectD_succ_of_left Q l0 d0 n hQ)
+    (fun (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      bisectD_succ_of_right Q l0 d0 n hn)
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
+
+-- 宽度序列就是 `ratHalfIter n d0`（逐次取半）。
+theorem bisectD_iter (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) : bisectD Q l0 d0 n = ratHalfIter n d0 :=
+  Nat.rec
+    (fun (n : Nat) => bisectD Q l0 d0 n = ratHalfIter n d0)
+    (Eq.refl d0)
+    (fun (m : Nat)
+        (ih : bisectD Q l0 d0 m = ratHalfIter m d0) =>
+      Eq.trans (bisectD_succ Q l0 d0 m) (congrArg ratHalf ih))
+    n
+
+theorem bisectD_pos (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLtRep ratZeroRep (bisectD Q l0 d0 n) :=
+  @Eq.subst.{1} ratRep
+    (fun (z : ratRep) => ratLtRep ratZeroRep z)
+    (ratHalfIter n d0) (bisectD Q l0 d0 n)
+    (Eq.symm (bisectD_iter Q l0 d0 n))
+    (ratHalfIter_pos d0 hd0 n)
+
+theorem bisectD_nonneg (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep ratZeroRep (bisectD Q l0 d0 n) :=
+  ratLtRep_le ratZeroRep (bisectD Q l0 d0 n) (bisectD_pos Q l0 d0 hd0 n)
+
+-- 宽度 → 0。
+theorem bisectD_lt (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (n : Nat), ratLtRep (bisectD Q l0 d0 n) eps :=
+  Exists.elim (ratHalfIter_lt d0 hd0 eps heps)
+    (fun (N : Nat) (hN : ratLtRep (ratHalfIter N d0) eps) =>
+      Exists.intro N
+        (@Eq.subst.{1} ratRep
+          (fun (z : ratRep) => ratLtRep z eps)
+          (ratHalfIter N d0) (bisectD Q l0 d0 N)
+          (Eq.symm (bisectD_iter Q l0 d0 N)) hN))
+
+-- 左端点单调不减。
+theorem bisectL_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.succ n)) :=
+  Or.elim
+    (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      ratLeRep_of_ratRel (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.succ n))
+        (@Eq.subst.{1} ratRep
+          (fun (z : ratRep) => ratRel (bisectL Q l0 d0 n) z)
+          (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.succ n))
+          (Eq.symm (bisectL_succ_of_left Q l0 d0 n hQ))
+          (ratRel_refl (bisectL Q l0 d0 n))))
+    (fun (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      @Eq.subst.{1} ratRep
+        (fun (z : ratRep) => ratLeRep (bisectL Q l0 d0 n) z)
+        (BisectMid (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+        (bisectL Q l0 d0 (Nat.succ n))
+        (Eq.symm (bisectL_succ_of_right Q l0 d0 n hn))
+        (ratLeRep_self_le_add (bisectL Q l0 d0 n)
+          (ratHalf (bisectD Q l0 d0 n))
+          (ratLtRep_le ratZeroRep (ratHalf (bisectD Q l0 d0 n))
+            (ratLtRep_half (bisectD Q l0 d0 n)
+              (bisectD_pos Q l0 d0 hd0 n)))))
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
+
+-- 右端点单调不增（左半支）。
+theorem bisectU_step_le_left (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat)
+    (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    ratLeRep (bisectU Q l0 d0 (Nat.succ n)) (bisectU Q l0 d0 n) :=
+  @Eq.subst.{1} ratRep
+    (fun (z : ratRep) => ratLeRep z (bisectU Q l0 d0 n))
+    (ratAddRep (bisectL Q l0 d0 n) (ratHalf (bisectD Q l0 d0 n)))
+    (bisectU Q l0 d0 (Nat.succ n))
+    (Eq.symm (bisectU_succ_of_left Q l0 d0 n hQ))
+    (ratLeRep_congr_gen
+      (ratAddRep (ratHalf (bisectD Q l0 d0 n)) (bisectL Q l0 d0 n))
+      (ratAddRep (bisectL Q l0 d0 n) (ratHalf (bisectD Q l0 d0 n)))
+      (ratAddRep (bisectD Q l0 d0 n) (bisectL Q l0 d0 n))
+      (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+      (ratAdd_comm (ratHalf (bisectD Q l0 d0 n)) (bisectL Q l0 d0 n))
+      (ratAdd_comm (bisectD Q l0 d0 n) (bisectL Q l0 d0 n))
+      (ratLeRep_add_right (ratHalf (bisectD Q l0 d0 n))
+        (bisectD Q l0 d0 n) (bisectL Q l0 d0 n)
+        (ratHalf_le_self (bisectD Q l0 d0 n)
+          (bisectD_pos Q l0 d0 hd0 n))))
+
+-- 右端点单调不增（右半支）。
+theorem bisectU_step_le_right (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat)
+    (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) :
+    ratLeRep (bisectU Q l0 d0 (Nat.succ n)) (bisectU Q l0 d0 n) :=
+  @Eq.subst.{1} ratRep
+    (fun (z : ratRep) => ratLeRep z (bisectU Q l0 d0 n))
+    (ratAddRep (BisectMid (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+      (ratHalf (bisectD Q l0 d0 n)))
+    (bisectU Q l0 d0 (Nat.succ n))
+    (Eq.symm (bisectU_succ_of_right Q l0 d0 n hn))
+    (ratLeRep_congr_gen
+      (ratAddRep (ratAddRep (bisectL Q l0 d0 n)
+          (ratHalf (bisectD Q l0 d0 n)))
+        (ratHalf (bisectD Q l0 d0 n)))
+      (ratAddRep (ratAddRep (bisectL Q l0 d0 n)
+          (ratHalf (bisectD Q l0 d0 n)))
+        (ratHalf (bisectD Q l0 d0 n)))
+      (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+      (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+      (ratRel_refl (ratAddRep (ratAddRep (bisectL Q l0 d0 n)
+        (ratHalf (bisectD Q l0 d0 n))) (ratHalf (bisectD Q l0 d0 n))))
+      (ratRel_refl (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
+      (ratLeRep_of_ratRel
+        (ratAddRep (ratAddRep (bisectL Q l0 d0 n)
+            (ratHalf (bisectD Q l0 d0 n)))
+          (ratHalf (bisectD Q l0 d0 n)))
+        (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+        (ratRel_trans_gen
+          (ratAddRep (ratAddRep (bisectL Q l0 d0 n)
+              (ratHalf (bisectD Q l0 d0 n)))
+            (ratHalf (bisectD Q l0 d0 n)))
+          (ratAddRep (bisectL Q l0 d0 n)
+            (ratAddRep (ratHalf (bisectD Q l0 d0 n))
+              (ratHalf (bisectD Q l0 d0 n))))
+          (ratAddRep (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+          (ratAdd_assoc (bisectL Q l0 d0 n) (ratHalf (bisectD Q l0 d0 n))
+            (ratHalf (bisectD Q l0 d0 n)))
+          (ratAddRep_wd_snd_gen (bisectL Q l0 d0 n)
+            (ratAddRep (ratHalf (bisectD Q l0 d0 n))
+              (ratHalf (bisectD Q l0 d0 n)))
+            (bisectD Q l0 d0 n)
+            (ratHalf_add_self (bisectD Q l0 d0 n))))))
+
+theorem bisectU_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (bisectU Q l0 d0 (Nat.succ n)) (bisectU Q l0 d0 n) :=
+  @Or.elim (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+    (¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
+    (ratLeRep (bisectU Q l0 d0 (Nat.succ n)) (bisectU Q l0 d0 n))
+    (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      bisectU_step_le_left Q l0 d0 hd0 n hQ)
+    (fun (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
+      bisectU_step_le_right Q l0 d0 hd0 n hn)
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
+
+-- 区间宽度：`uₙ − lₙ ~ dₙ`。
+theorem evtWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (n : Nat) :
+    ratRel (ratSubRep (bisectU Q l0 d0 n) (bisectL Q l0 d0 n))
+      (bisectD Q l0 d0 n) :=
+  Nat.rec
+    (fun (n : Nat) =>
+      ratRel (ratSubRep (bisectU Q l0 d0 n) (bisectL Q l0 d0 n))
+        (bisectD Q l0 d0 n))
+    (ratSubRep_add_self_gen l0 d0)
+    (fun (m : Nat)
+        (ih : ratRel (ratSubRep (bisectU Q l0 d0 m) (bisectL Q l0 d0 m))
+          (bisectD Q l0 d0 m)) =>
+      Or.elim
+        (fun (hQ : Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m)) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              ratRel (ratSubRep z (bisectL Q l0 d0 (Nat.succ m)))
+                (bisectD Q l0 d0 (Nat.succ m)))
+            (ratAddRep (bisectL Q l0 d0 m) (ratHalf (bisectD Q l0 d0 m)))
+            (bisectU Q l0 d0 (Nat.succ m))
+            (Eq.symm (bisectU_succ_of_left Q l0 d0 m hQ))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                ratRel (ratSubRep (ratAddRep (bisectL Q l0 d0 m)
+                    (ratHalf (bisectD Q l0 d0 m))) z)
+                  (bisectD Q l0 d0 (Nat.succ m)))
+              (bisectL Q l0 d0 m) (bisectL Q l0 d0 (Nat.succ m))
+              (Eq.symm (bisectL_succ_of_left Q l0 d0 m hQ))
+              (@Eq.subst.{1} ratRep
+                (fun (z : ratRep) =>
+                  ratRel (ratSubRep (ratAddRep (bisectL Q l0 d0 m)
+                      (ratHalf (bisectD Q l0 d0 m))) (bisectL Q l0 d0 m)) z)
+                (ratHalf (bisectD Q l0 d0 m)) (bisectD Q l0 d0 (Nat.succ m))
+                (Eq.symm (bisectD_succ_of_left Q l0 d0 m hQ))
+                (ratSubRep_add_self_gen (bisectL Q l0 d0 m)
+                  (ratHalf (bisectD Q l0 d0 m))))))
+        (fun (hn : ¬ Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m)) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              ratRel (ratSubRep z (bisectL Q l0 d0 (Nat.succ m)))
+                (bisectD Q l0 d0 (Nat.succ m)))
+            (ratAddRep (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
+              (ratHalf (bisectD Q l0 d0 m)))
+            (bisectU Q l0 d0 (Nat.succ m))
+            (Eq.symm (bisectU_succ_of_right Q l0 d0 m hn))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                ratRel (ratSubRep (ratAddRep
+                    (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
+                    (ratHalf (bisectD Q l0 d0 m))) z)
+                  (bisectD Q l0 d0 (Nat.succ m)))
+              (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
+              (bisectL Q l0 d0 (Nat.succ m))
+              (Eq.symm (bisectL_succ_of_right Q l0 d0 m hn))
+              (@Eq.subst.{1} ratRep
+                (fun (z : ratRep) =>
+                  ratRel (ratSubRep (ratAddRep
+                      (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
+                      (ratHalf (bisectD Q l0 d0 m)))
+                    (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))) z)
+                (ratHalf (bisectD Q l0 d0 m)) (bisectD Q l0 d0 (Nat.succ m))
+                (Eq.symm (bisectD_succ_of_right Q l0 d0 m hn))
+                (ratSubRep_add_self_gen
+                  (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
+                  (ratHalf (bisectD Q l0 d0 m))))))
+        (Classical.em (Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))))
+    n
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、区间嵌套与左端点集合的上确界
+-- ─────────────────────────────────────────────────────────────
+
+theorem bisectL_mono_add (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n k : Nat) :
+    ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.add n k)) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.add n k)))
+    (ratLeRep_of_ratRel (bisectL Q l0 d0 n) (bisectL Q l0 d0 n)
+      (ratRel_refl (bisectL Q l0 d0 n)))
+    (fun (k : Nat)
+        (ih : ratLeRep (bisectL Q l0 d0 n)
+          (bisectL Q l0 d0 (Nat.add n k))) =>
+      ratLeRep_trans (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.add n k))
+        (bisectL Q l0 d0 (Nat.add n (Nat.succ k)))
+        ih
+        (bisectL_step_le Q l0 d0 hd0 (Nat.add n k)))
+    k
+
+theorem bisectL_mono (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m) :
+    ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 m) :=
+  Exists.elim (leNat_exists_add n m h)
+    (fun (k : Nat) (hk : m = Nat.add n k) =>
+      @Eq.subst.{1} Nat
+        (fun (z : Nat) => ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 z))
+        (Nat.add n k) m (Eq.symm hk)
+        (bisectL_mono_add Q l0 d0 hd0 n k))
+
+theorem bisectU_anti_add (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n k : Nat) :
+    ratLeRep (bisectU Q l0 d0 (Nat.add n k)) (bisectU Q l0 d0 n) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      ratLeRep (bisectU Q l0 d0 (Nat.add n k)) (bisectU Q l0 d0 n))
+    (ratLeRep_of_ratRel (bisectU Q l0 d0 n) (bisectU Q l0 d0 n)
+      (ratRel_refl (bisectU Q l0 d0 n)))
+    (fun (k : Nat)
+        (ih : ratLeRep (bisectU Q l0 d0 (Nat.add n k))
+          (bisectU Q l0 d0 n)) =>
+      ratLeRep_trans (bisectU Q l0 d0 (Nat.add n (Nat.succ k)))
+        (bisectU Q l0 d0 (Nat.add n k)) (bisectU Q l0 d0 n)
+        (bisectU_step_le Q l0 d0 hd0 (Nat.add n k)) ih)
+    k
+
+theorem bisectU_anti (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n m : Nat) (h : LeNat n m) :
+    ratLeRep (bisectU Q l0 d0 m) (bisectU Q l0 d0 n) :=
+  Exists.elim (leNat_exists_add n m h)
+    (fun (k : Nat) (hk : m = Nat.add n k) =>
+      @Eq.subst.{1} Nat
+        (fun (z : Nat) => ratLeRep (bisectU Q l0 d0 z) (bisectU Q l0 d0 n))
+        (Nat.add n k) m (Eq.symm hk)
+        (bisectU_anti_add Q l0 d0 hd0 n k))
+
+theorem bisectL_le_U (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
+    ratLeRep (bisectL Q l0 d0 n) (bisectU Q l0 d0 n) :=
+  ratLeRep_self_le_add (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)
+    (bisectD_nonneg Q l0 d0 hd0 n)
+
+theorem bisectL_le_U_gen (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (m n : Nat) :
+    ratLeRep (bisectL Q l0 d0 m) (bisectU Q l0 d0 n) :=
+  @Or.elim (LeNat m n) (LeNat n m)
+    (ratLeRep (bisectL Q l0 d0 m) (bisectU Q l0 d0 n))
+    (fun (hmn : LeNat m n) =>
+      ratLeRep_trans (bisectL Q l0 d0 m) (bisectL Q l0 d0 n)
+        (bisectU Q l0 d0 n)
+        (bisectL_mono Q l0 d0 hd0 m n hmn)
+        (bisectL_le_U Q l0 d0 hd0 n))
+    (fun (hnm : LeNat n m) =>
+      ratLeRep_trans (bisectL Q l0 d0 m) (bisectU Q l0 d0 m)
+        (bisectU Q l0 d0 n)
+        (bisectL_le_U Q l0 d0 hd0 m)
+        (bisectU_anti Q l0 d0 hd0 n m hnm))
+    (leNat_total m n)
+
+-- 左端点集合 `{ mk Lₙ : n }`。
+def BisectLeftSet (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) :
+    Real → Prop :=
+  fun (y : Real) => ∃ (n : Nat), y = Real.mk (constSeq (bisectL Q l0 d0 n))
+
+theorem bisectLeftSet_nonempty (Q : ratRep → ratRep → Prop)
+    (l0 d0 : ratRep) :
+    ∃ (y : Real), BisectLeftSet Q l0 d0 y :=
+  Exists.intro (Real.mk (constSeq (bisectL Q l0 d0 Nat.zero)))
+    (Exists.intro Nat.zero
+      (Eq.refl (Real.mk (constSeq (bisectL Q l0 d0 Nat.zero)))))
+
+theorem bisectLeftSet_upper (Q : ratRep → ratRep → Prop)
+    (l0 d0 : ratRep) (hd0 : ratLtRep ratZeroRep d0) :
+    UpperBound Real realLe (BisectLeftSet Q l0 d0)
+      (Real.mk (constSeq (bisectU Q l0 d0 Nat.zero))) :=
+  fun (y : Real) (hy : BisectLeftSet Q l0 d0 y) =>
+    Exists.elim hy
+      (fun (n : Nat)
+          (hyn : y = Real.mk (constSeq (bisectL Q l0 d0 n))) =>
+        @Eq.subst.{1} Real
+          (fun (z : Real) =>
+            realLe z (Real.mk (constSeq (bisectU Q l0 d0 Nat.zero))))
+          (Real.mk (constSeq (bisectL Q l0 d0 n))) y (Eq.symm hyn)
+          (realLe_const_of_ratLe (bisectL Q l0 d0 n)
+            (bisectU Q l0 d0 Nat.zero)
+            (bisectL_le_U_gen Q l0 d0 hd0 n Nat.zero)))
+
+theorem bisectLeftSup_exists (Q : ratRep → ratRep → Prop)
+    (l0 d0 : ratRep) (hd0 : ratLtRep ratZeroRep d0) :
+    ∃ (c : Real), Good c ∧ IsSup Real realLe (BisectLeftSet Q l0 d0) c :=
+  realLUB (BisectLeftSet Q l0 d0) (bisectLeftSet_nonempty Q l0 d0)
+    (Exists.intro (Real.mk (constSeq (bisectU Q l0 d0 Nat.zero)))
+      (bisectLeftSet_upper Q l0 d0 hd0))
+
+theorem bisectLeftSup_lower (Q : ratRep → ratRep → Prop)
+    (l0 d0 : ratRep) (c : Real)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c) (n : Nat) :
+    realLe (Real.mk (constSeq (bisectL Q l0 d0 n))) c :=
+  And.left hc (Real.mk (constSeq (bisectL Q l0 d0 n)))
+    (Exists.intro n (Eq.refl (Real.mk (constSeq (bisectL Q l0 d0 n)))))
+
+theorem bisectLeftSup_upper (Q : ratRep → ratRep → Prop)
+    (l0 d0 : ratRep) (hd0 : ratLtRep ratZeroRep d0) (c : Real)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c) (n : Nat) :
+    realLe c (Real.mk (constSeq (bisectU Q l0 d0 n))) :=
+  And.right hc (Real.mk (constSeq (bisectU Q l0 d0 n)))
+    (fun (y : Real) (hy : BisectLeftSet Q l0 d0 y) =>
+      Exists.elim hy
+        (fun (k : Nat)
+            (hyk : y = Real.mk (constSeq (bisectL Q l0 d0 k))) =>
+          @Eq.subst.{1} Real
+            (fun (z : Real) =>
+              realLe z (Real.mk (constSeq (bisectU Q l0 d0 n))))
+            (Real.mk (constSeq (bisectL Q l0 d0 k))) y (Eq.symm hyk)
+            (realLe_const_of_ratLe (bisectL Q l0 d0 k) (bisectU Q l0 d0 n)
+              (bisectL_le_U_gen Q l0 d0 hd0 k n))))
