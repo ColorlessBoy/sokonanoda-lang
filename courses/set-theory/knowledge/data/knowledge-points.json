@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 10,
-  "updated": "2026-11-27",
+  "version": 30,
+  "updated": "2026-12-06",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -2357,7 +2357,7 @@
         "target": 4
       },
       "note": "",
-      "keyPoint": "恒真关系粘成一点/无 `Quot.exact` 也能证单射。"
+      "keyPoint": "恒真关系把商粘成一点；`Quot.exact` 只在 `r` 是等价关系时可用，单射也可以走缩回技巧。"
     },
     {
       "id": "kp.i10.class.algebra",
@@ -3154,7 +3154,7 @@
         },
         "target": 4
       },
-      "keyPoint": "把代表元之间的关系转成商内相等，并分清它的反方向（Quot.exact）在本课不可用。"
+      "keyPoint": "把代表元之间的关系转成商内相等，并分清它的反方向：`Quot.exact` 只在 `r` 是等价关系时可用。"
     },
     {
       "id": "kp.ii1.quot.lift",
@@ -3213,7 +3213,7 @@
     {
       "id": "kp.ii1.quot.exact",
       "chapter": "II.1",
-      "title": "商的边界：没有 Quot.exact",
+      "title": "商的边界：Quot.exact 的适用条件",
       "kind": "boundary",
       "prereq": [
         "kp.ii1.quot.lift",
@@ -3227,7 +3227,7 @@
         },
         "target": 3
       },
-      "keyPoint": "说出没有 Quot.exact、函数见证构造不出、congrArg 越界这三条边界，并知道缩回与逐点形态的替代路线。"
+      "keyPoint": "说出 Quot.exact 只在 r 是等价关系时可用、函数见证造得出但取不出、congrArg 可用于大类型，并知道缩回与逐点形态的替代路线。"
     },
     {
       "id": "kp.ii1.nat.rec",
@@ -3704,6 +3704,4726 @@
         "target": 4
       },
       "keyPoint": "用 Quot.lift 把 negRep 下降成 intNeg，并用 iota 与 Quot.ind 证计算规则与对合律。"
+    },
+    {
+      "id": "kp.ii2.rat.quot",
+      "chapter": "II.2",
+      "title": "有理数类型 Rat = Quot ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRep、ratRel、Rat 与 ratOf 串成同一个商构造，并说出分母为什么用 Nat.succ n 编码。",
+      "note": "分母永不为零；分子停在整数代表元层。"
+    },
+    {
+      "id": "kp.ii2.ratrel",
+      "chapter": "II.2",
+      "title": "有理数相等的交叉相乘 ratRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii2.rat.quot"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ratRel x y 展开成 mulRep 与 den 的两个交叉乘积的 intRel 等式。",
+      "note": "ratRel 是 ℚ 的相等关系，不是整数相等。"
+    },
+    {
+      "id": "kp.ii2.ratrel.reflsymm",
+      "chapter": "II.2",
+      "title": "ratRel 的自反、对称与 Quot.sound",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.ratrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 intRel_refl 与 Eq.symm 证 ratRel 的两条腿，再用 Quot.sound 落到商内相等。",
+      "note": "传递性留给下一批的 ratRel_trans。"
+    },
+    {
+      "id": "kp.ii2.intrel.trans",
+      "chapter": "II.2",
+      "title": "整数相等的传递性 intRel_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.intrel",
+        "kp.ii1.nat.add.cancel"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 intRel 假设接到同一条中间式，再用 nat_add_cancel_right 消去公共加数。",
+      "note": "这是 ratRel 传递性的第一块地基。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.laws",
+      "chapter": "II.2",
+      "title": "ℕ 乘法的分配律与结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.int.mul.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 c 归纳证 mul_add，再用交换律导出右分配与结合律。",
+      "note": "三条律都停在 ℕ 上，不碰商。"
+    },
+    {
+      "id": "kp.ii2.int.mul.assoc.rep",
+      "chapter": "II.2",
+      "title": "ℤ 乘法结合律（代表元层）",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.intrel.trans",
+        "kp.ii2.nat.mul.laws",
+        "kp.ii1.int.mulrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 mulRep 的结合律化归成两个分量的 Nat 等式，再用 add_congr 装成 intRel。",
+      "note": "结论是 intRel，不是 Int 上的等式。"
+    },
+    {
+      "id": "kp.ii2.nat.mul.cancel",
+      "chapter": "II.2",
+      "title": "ℕ 正因子的消去律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add.cancel",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用乘积为零则因子为零与加法消去，从 a·(n+1)=b·(n+1) 推出 a=b。",
+      "note": "n+1 是正因子，所以可以消去；0 不在消去范围。"
+    },
+    {
+      "id": "kp.ii2.ratrel.trans",
+      "chapter": "II.2",
+      "title": "有理数相等的传递性 ratRel_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.ratrel",
+        "kp.ii2.intrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 ratRel 假设各乘一个正分母，用 mulRep_den_swap 对齐中间项，再用 mulRep_den_cancel 消去公共分母。",
+      "note": "ratRel 的传递性补上后，等价关系的三条腿就齐了。"
+    },
+    {
+      "id": "kp.ii2.rat.add.den",
+      "chapter": "II.2",
+      "title": "有理数加法的公分母字段 ratDenRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.ratrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 ratDenRep m n = m·n + m + n 存分母字段，它的后继是 (m+1)(n+1)。",
+      "note": "分母字段是 succ 编码，真正的分母总比字段大 1。"
+    },
+    {
+      "id": "kp.ii2.rat.add.rep",
+      "chapter": "II.2",
+      "title": "有理数加法的代表元公式 ratAddRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.rat.add.den"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两个分数通分到 ratDenRep m n，分子写成 a(n+1)+c(m+1) 与 b(n+1)+d(m+1)。",
+      "note": "结论停在代表元层，不下降到 Rat 上的函数。"
+    },
+    {
+      "id": "kp.ii2.rat.add.wd",
+      "chapter": "II.2",
+      "title": "有理数加法对第一个因子的良定义性 ratAddRep_wd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.add.rep",
+        "kp.ii2.ratrel.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 x ~ x' 出发，用 ratAdd_cross 取出代表元等式，再用 ratAdd_num_wd 送进分子，最后乘回公分母。",
+      "note": "结论是 ratRel，不是 Rat 上的等式。"
+    },
+    {
+      "id": "kp.ii2.rat.add.wd.snd",
+      "chapter": "II.2",
+      "title": "有理数加法对第二个因子的良定义性 ratAddRep_wd_snd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 y ~ y' 出发，用 ratAdd_cross 取出 c + d' = c' + d，再用 ratAdd_num_wd_snd 送进分子。",
+      "note": "与第一因子版本同构，只是交叉等式换到第二个加数上。"
+    },
+    {
+      "id": "kp.ii2.rat.mul.rep",
+      "chapter": "II.2",
+      "title": "有理数乘法的代表元公式 ratMulRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii2.rat.add.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把分子交给 mulRep 得到 (a·c + b·d, a·d + b·c)，分母字段仍用 ratDenRep。",
+      "note": "具体计算可以直接由定义性归约完成。"
+    },
+    {
+      "id": "kp.ii2.rat.mul.wd",
+      "chapter": "II.2",
+      "title": "有理数乘法的良定义性 ratMulRep_wd / ratMulRep_wd_snd",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii2.rat.mul.rep",
+        "kp.ii2.rat.add.wd.snd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先用 rat_cross 取出代表元等式，再用 mulRep_wd 或 mulRep_wd_snd 把等式搬到乘积分子上。",
+      "note": "两条义务分别换第一个因子与第二个因子。"
+    },
+    {
+      "id": "kp.ii3.ratle",
+      "chapter": "II.3",
+      "title": "有理数的非严格序 ratLeRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLeRep x y` 展开成两个交叉乘积的 `LeNat`，并代入 `qrep a b m` 算出具体不等式。"
+    },
+    {
+      "id": "kp.ii3.ratle.refl",
+      "chapter": "II.3",
+      "title": "ratLeRep 的自反性与相等蕴含序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `leRep_refl` 证自反，用 `leRep_wd_pair` 把 `ratRel x y` 换成 `ratLeRep x y`。"
+    },
+    {
+      "id": "kp.ii3.ratlt",
+      "chapter": "II.3",
+      "title": "有理数的严格序 ratLtRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratLtRep x y` 展开成「`ratLeRep x y` 且 `¬ ratRel x y`」，并用两个分量证不⊂自反与互相转换。"
+    },
+    {
+      "id": "kp.ii3.ratneg",
+      "chapter": "II.3",
+      "title": "有理数负元的代表元定义 ratNegRep",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratNegRep` 展开成交换分子坐标、分母字段不变的 `qrep b a m`，并推出 `negRep_mulRep_den` 的乘积形状。"
+    },
+    {
+      "id": "kp.ii3.ratneg.wd",
+      "chapter": "II.3",
+      "title": "负元的良定义性与对合",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.neg.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `negRep_wd` 与 `negRep_mulRep_den` 证 `ratNegRep_wd`，再用两次坐标交换证对合。"
+    },
+    {
+      "id": "kp.ii3.ratsub",
+      "chapter": "II.3",
+      "title": "有理数减法 ratSubRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratneg",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`，并写出 `ratSubRep_mk` 的两个分子坐标与分母字段。"
+    },
+    {
+      "id": "kp.ii3.ratsub.wd",
+      "chapter": "II.3",
+      "title": "减法对两个因子的良定义性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratsub",
+        "kp.ii1.int.sub.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先用 `ratNegRep_wd` 处理减数，再把两个因子分别交给 `ratAddRep_wd` 与 `ratAddRep_wd_snd`。"
+    },
+    {
+      "id": "kp.ii3.ratabs",
+      "chapter": "II.3",
+      "title": "有理数绝对值的关系定义 ratAbsRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratAbsRel x y` 展开成「`0 ≤ x` 且 `y ~ x`」或「`x ≤ 0` 且 `y ~ -x`」，并选对分支。"
+    },
+    {
+      "id": "kp.ii3.ratpow",
+      "chapter": "II.3",
+      "title": "有理数幂 ratPowRep 与计算规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.nat.rec",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ratPowRep x n` 看成在 `n` 上的 `Nat.rec`，用基例与递归步做定义性归约。"
+    },
+    {
+      "id": "kp.ii4.close",
+      "chapter": "II.4",
+      "title": "有理数的接近关系 close",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.negrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `close x y eps` 展开成「存在 d，d 是 x-y 的绝对值且 d < eps」，并说清为什么绝对值只能写成关系。"
+    },
+    {
+      "id": "kp.ii4.cauchy",
+      "chapter": "II.4",
+      "title": "有理 Cauchy 序列的量词结构",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "写出 `Cauchy x` 的 eps→N→n,m 量词顺序，并按顺序交证人、拆前提。"
+    },
+    {
+      "id": "kp.ii4.cauchyzero",
+      "chapter": "II.4",
+      "title": "常零序列是 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 eps 取 N=0，用 `ratAbsRel_zero` 与 `close_zero_zero` 证常零序列的每一项都 close。"
+    },
+    {
+      "id": "kp.ii4.realrel",
+      "chapter": "II.4",
+      "title": "Cauchy 序列的等价关系 realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `realRel x y` 展开成三件：Cauchy x、Cauchy y 与逐项最终 close，并用投影取出第三分量。"
+    },
+    {
+      "id": "kp.ii4.realcarrier",
+      "chapter": "II.4",
+      "title": "实数载体 Real := Quot realRel",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `Real` 是 `Seq` 按 `realRel` 的商，`Real.mk` 是构造子，`Real.sound` 是 `Quot.sound` 的特化。"
+    },
+    {
+      "id": "kp.ii4.denform",
+      "chapter": "II.4",
+      "title": "乘正分母后的规范形",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.mulrep",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 6
+      },
+      "keyPoint": "把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形，并用 `mul_den_swap_nat` 交换两个正分母。"
+    },
+    {
+      "id": "kp.ii4.orderden",
+      "chapter": "II.4",
+      "title": "乘与消去正分母保持整数序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.denform",
+        "kp.ii1.int.orderrep",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去同一个正分母，并说清为什么因子必须正。"
+    },
+    {
+      "id": "kp.ii4.ratletrans",
+      "chapter": "II.4",
+      "title": "有理数序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.orderden",
+        "kp.ii1.int.order.axioms"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把两条不等式换到同一个公分母，用 `mulRep_den_perm` 对齐中间项，再用 `leRep_trans` 与 `leRep_cancel_den` 收口。"
+    },
+    {
+      "id": "kp.ii4.ratlewd",
+      "chapter": "II.4",
+      "title": "有理数的序与代表元相等相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii1.int.order.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分别用 `ratLeRep_wd` 与 `ratLeRep_wd_snd` 换掉序的两个因子，并用 `scale_den` 对齐公分母。"
+    },
+    {
+      "id": "kp.ii4.realrefl",
+      "chapter": "II.4",
+      "title": "实数相等的自反性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.ii4.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `Cauchy x` 的任意两项条件取 `m = n` 得到对角线，再用两个 `Cauchy` 分量和这条对角线组成 `realRel x x`。"
+    },
+    {
+      "id": "kp.ii4.negorder",
+      "chapter": "II.4",
+      "title": "取负反转有理数的序",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratlewd",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "在字面三元组上把交叉乘积两边换位，用两次 `add_comm` 得到 `-y ≤ -x`，再 `match` 到任意代表元。"
+    },
+    {
+      "id": "kp.ii4.absneg",
+      "chapter": "II.4",
+      "title": "绝对值对取负不变",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.negorder"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "分 `ratAbsRel x y` 的两个符号分支，说明取负把两个分支互换，再用 `ratNegRep_invol` 把 `-(-x)` 归回 `x`。"
+    },
+    {
+      "id": "kp.ii4.closesymm",
+      "chapter": "II.4",
+      "title": "接近关系与实数相等的对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.realrefl",
+        "kp.ii4.absneg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "先用 `ratSubRep_neg` 把 `y - x` 换成 `-(x - y)`，再用 `ratAbsRel_neg` 与 `ratAbsRel_wd_left` 证 `close_symm`，最后逐点作用到 `realRel`。"
+    },
+    {
+      "id": "kp.ii4.addlaws",
+      "chapter": "II.4",
+      "title": "有理数加法的交换律与零元",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.add",
+        "kp.ii1.int.addrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把加法的两边换到公分母，分子用两次 `add_comm`、分母用 `ratDenRep_comm` 对齐；加零先用坐标形状引理消掉零项。"
+    },
+    {
+      "id": "kp.ii4.orderadd",
+      "chapter": "II.4",
+      "title": "有理数的序与右加相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.ratletrans",
+        "kp.ii4.addlaws",
+        "kp.ii4.orderden"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "把 `x+z ≤ y+z` 的两边换到公分母，用 `mulRep_add` 与 `mulRep_den_den_gen` 对齐 `z` 的贡献，再用 `leRep_add_right` 与两次放大收口。"
+    },
+    {
+      "id": "kp.ii5.le.total",
+      "chapter": "II.5",
+      "title": "有理数序的全性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意 `x y : ratRep`，能从 `ratLeRep x y` 与 `ratLeRep y x` 中取出至少一支，并用它给绝对值选见证。",
+      "note": "`leNat_total` 对第二个参数归纳；`ratLeRep_total` 把结论直接用到交叉相乘的 `LeNat` 上。"
+    },
+    {
+      "id": "kp.ii5.abs.total",
+      "chapter": "II.5",
+      "title": "有理数绝对值的存在",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.total",
+        "kp.ii1.int.negrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "要证 `∃ d, ratAbsRel x d`，用全性把 `0 ≤ x` 与 `x ≤ 0` 分开，再分别取 `d = x` 与 `d = -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.le.antisymm",
+      "chapter": "II.5",
+      "title": "有理数序的反对称性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.order",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep x y` 与 `ratLeRep y x` 得到 `ratRel x y`，证明底层先走 `leNat_antisymm` 再交叉相乘。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.unique",
+      "chapter": "II.5",
+      "title": "绝对值见证的唯一性",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.total",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "同一 `x` 的两个绝对值见证相等；异号两支先用反对称性把 `0 ≤ x` 与 `x ≤ 0` 夹成 `x ~ 0`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.order.add",
+      "chapter": "II.5",
+      "title": "序与加法的单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.addrep",
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `a ≤ b` 与 `c ≤ d` 逐项加成 `a+c ≤ b+d`；右加用 `ratLeRep_add_right`，左加先交换。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.abs.bounds",
+      "chapter": "II.5",
+      "title": "绝对值见证的双侧界",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.abs.unique",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratAbsRel x d` 同时读出 `x ≤ d` 与 `-x ≤ d`；负支借 `ratLeRep_neg_gen` 把 `x ≤ 0` 翻成 `0 ≤ -x`。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.triangle",
+      "chapter": "II.5",
+      "title": "有理数的三角不等式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii5.abs.bounds",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证 `|x+y| ≤ |x|+|y|`：对 `x+y` 的见证分非负与非正两支，再用 `x`、`y` 的双侧界和序的加法。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.close",
+      "chapter": "II.5",
+      "title": "严格序与 close 的 ε 单调性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.antisymm",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "串起 `a < b < c`，并把 `close x y ε` 沿 `ε ≤ ε'` 放大；两处都用反对称性排除中间相等。",
+      "note": ""
+    },
+    {
+      "id": "kp.ii5.lt.add.cancel",
+      "chapter": "II.5",
+      "title": "严格序的加法消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `ratLeRep (x+z) (y+z)` 与 `ratRel (x+z) (y+z)` 分别消去公共加数，得到 `x ≤ y` 与 `x ~ y`。",
+      "note": "先经 `ratLeRep_add_addends` 把两侧换成同一加数，再用 `leRep_add_cancel_right` 与两次 `leRep_cancel_den`。"
+    },
+    {
+      "id": "kp.ii5.lt.add",
+      "chapter": "II.5",
+      "title": "严格序与加法的相容",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add.cancel",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `x < y` 延拓到 `x+z < y+z` 与 `z+x < z+y`：弱序用单调律，不相等用加法消去。",
+      "note": "左加先借 `ratAdd_comm` 换边，再用 `ratLeRep_congr_gen` 换回指定形状。"
+    },
+    {
+      "id": "kp.ii5.lt.mix",
+      "chapter": "II.5",
+      "title": "弱序与严格序的混合传递",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，不相等部分用反对称性把中间项夹成相等。",
+      "note": "两条方向不能互换：弱序与严格序的位置不同，缺哪条都接不上另一条。"
+    },
+    {
+      "id": "kp.ii5.lt.add.add",
+      "chapter": "II.5",
+      "title": "两个严格序相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.lt.add",
+        "kp.ii5.lt.mix"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`：弱序分两段相加，不相等用加法消去。",
+      "note": "第二段 `b+c ≤ b+d` 是左加，靠 `ratLeRep_add_left` 补。"
+    },
+    {
+      "id": "kp.ii5.half",
+      "chapter": "II.5",
+      "title": "有理数的半数与加倍",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "构造分母字段为 `2m+1` 的 `ratHalf`，并证明 `x/2 + x/2 ~ x`。",
+      "note": "代表元层不做除法：分子序对不动，分母 `m+1` 换成 `2m+2`。"
+    },
+    {
+      "id": "kp.ii5.half.pos",
+      "chapter": "II.5",
+      "title": "半数的正性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.half",
+        "kp.ii5.le.total",
+        "kp.ii5.order.add",
+        "kp.ii5.le.antisymm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `0 < ε` 推出 `0 < ε/2`：弱序用全性排除反方向，不相等用加倍律与反对称性。",
+      "note": "先证 `0 ≤ ε/2`，再证 `ε/2 ~ 0 → ε ~ 0`。"
+    },
+    {
+      "id": "kp.ii5.rat.add.assoc",
+      "chapter": "II.5",
+      "title": "有理数加法的结合律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.mul",
+        "kp.ii1.nat.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证明 `(x+y)+z ~ x+(y+z)`：分母用 `den_assoc`、分子用 `assoc_num1` 对齐后交给 `qrep_congr`。",
+      "note": "先在字面三元组上展开，再对展开类型 `match`。"
+    },
+    {
+      "id": "kp.ii6.rat.add.neg",
+      "chapter": "II.6",
+      "title": "有理数加法的逆元：代表元层的收尾",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.addrep",
+        "kp.ii1.nat.mul"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "在代表元层把 `x + (-x)` 收成 `0`，并由定义读出 `x - x ~ 0`。"
+    },
+    {
+      "id": "kp.ii6.add.wd",
+      "chapter": "II.6",
+      "title": "`ratAddRep` 对两个变元的同余",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.rat.add.neg",
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "分别对两个加数用弱序单调与反对称，证明代表元加法在两边都保持 `ratRel`。"
+    },
+    {
+      "id": "kp.ii6.sub.add",
+      "chapter": "II.6",
+      "title": "两次减法的相加：中间项消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.wd",
+        "kp.ii6.rat.add.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(x - y) + (y - z)` 逐步整理成 `x - z`，用逆元律与零元收掉中间项。"
+    },
+    {
+      "id": "kp.ii6.lt.congr",
+      "chapter": "II.6",
+      "title": "严格序沿代表元相等替换",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.order.axioms"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "在 `b ~ c` 时把 `a < b` 换成 `a < c`：弱序用同余，不相等分量用反向相等。"
+    },
+    {
+      "id": "kp.ii6.close.trans",
+      "chapter": "II.6",
+      "title": "`close` 的传递性：两个 ε/2 的界相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.sub.add",
+        "kp.ii6.lt.congr"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用三角不等式、ε/2 折半与逆元律，把两段 `close` 接成一段 `close x z ε`。"
+    },
+    {
+      "id": "kp.ii6.real.rel.trans",
+      "chapter": "II.6",
+      "title": "`realRel` 的传递性：阈值合并与逐点 `close`",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "合并两个自然数阈值，再把逐点 `close` 的传递性抬到序列层，拼出 `realRel` 的三个分量。"
+    },
+    {
+      "id": "kp.ii6.real.neg",
+      "chapter": "II.6",
+      "title": "实数的取负：两条下降义务",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.ii1.int.neg.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用绝对值在取负下不变来证明 `cauchy_neg` 与 `realRel_neg`，为 `Quot.lift` 交齐材料。"
+    },
+    {
+      "id": "kp.ii6.quot.lift",
+      "chapter": "II.6",
+      "title": "一元运算下降到商：`Quot.lift` 与 ι 规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.real.neg",
+        "kp.ii1.quot.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说出一元运算下降需要的代表元函数与良定义性，并用 ι 归约读出 `Real.neg (mk x)` 的计算规则。"
+    },
+    {
+      "id": "kp.ii6.real.add",
+      "chapter": "II.6",
+      "title": "实数的加法：重排差与两条下降义务",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.sub.add",
+        "kp.ii6.add.wd",
+        "kp.ii6.real.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(x + y) - (x' + y')` 重排成两段差之和，并证明加法保持 Cauchy、对 `realRel` 同余。"
+    },
+    {
+      "id": "kp.ii6.add.rel",
+      "chapter": "II.6",
+      "title": "实数的加法写成三元关系：存在与唯一",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.real.add",
+        "kp.ii1.quot.exact"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用两次 `Quot.lift` 定义 `addRel`，并证明 Cauchy 代表元上存在且唯一的输出。"
+    },
+    {
+      "id": "kp.ii6.add.rel.boundary",
+      "chapter": "II.6",
+      "title": "加法关系的边界：只有声音方向",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii6.add.rel",
+        "kp.ii1.quot.exact"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说明 `realRel` 只在 Cauchy 序列上自反，`Quot.exact` 因此不可用，所以 `addRel` 只能给声音方向。"
+    },
+    {
+      "id": "kp.ii6.close.bridge",
+      "chapter": "II.6",
+      "title": "代表元相等到 `close` 的桥",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "从 `ratRel x y` 取见证 0，用序的全性分两支把 `|x - y| ~ 0` 拼出来，得到任意正 `eps` 的 `close x y eps`。"
+    },
+    {
+      "id": "kp.ii6.add.comm",
+      "chapter": "II.6",
+      "title": "三元加法的交换律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.quot.lift",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "交换两个 Cauchy 分量并逐点用 `ratAdd_comm`，再经 `Real.sound` 把 `mk (x + y) = mk (y + x)` 落到商。"
+    },
+    {
+      "id": "kp.ii6.add.zero",
+      "chapter": "II.6",
+      "title": "三元加法的零元律",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.comm"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "右零元用逐点 `ratAdd_zero` 与桥；左零元由交换律从右零元得到。"
+    },
+    {
+      "id": "kp.ii6.add.assoc",
+      "chapter": "II.6",
+      "title": "三元加法的结合律：存在形式",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.add.zero"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把 `(a + b) + c` 的内层括号折成 `a + (b + c)`，结论只能写成 `∃ u, addRel b c u ∧ addRel a u t`。"
+    },
+    {
+      "id": "kp.ii6.order.rep",
+      "chapter": "II.6",
+      "title": "代表元层的序：减法写法",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.int.orderrep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说出 `realLeRep x y` 的两个 Cauchy 守卫与最终界 `x n - y n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.trans",
+      "chapter": "II.6",
+      "title": "代表元层序的传递性",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个 `eps/2` 的减法界相加，合并阈值，得到 `x n - z n ≤ eps`。"
+    },
+    {
+      "id": "kp.ii6.order.lift",
+      "chapter": "II.6",
+      "title": "序的良定义性与两次 `Quot.lift`",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用「相等 ⇒ 序」与传递证明 `realLeRep` 对两边良定义，再经两次 `Quot.lift` 得到 `realLe`，ι 规则读回代表元。"
+    },
+    {
+      "id": "kp.ii6.order.partial",
+      "chapter": "II.6",
+      "title": "`realLe` 的偏序公理",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说清自反只在有 Cauchy 代表元时成立，传递对任意三项成立。"
+    },
+    {
+      "id": "kp.ii6.order.antisymm",
+      "chapter": "II.6",
+      "title": "反对称：半数与绝对值两分支",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.order.partial",
+        "kp.ii6.close.bridge"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "把两个方向的界各折半，用 `|z|` 的两分支夹出 `d < eps`，得到 `realRel x y`。"
+    },
+    {
+      "id": "kp.ii6.complete",
+      "chapter": "II.6",
+      "title": "完备性：Cauchy 序列收敛到自己的类",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii6.order.lift",
+        "kp.ii6.add.assoc"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "用两条非严格界写出 `TendsTo`，把 Cauchy 性给出的两个减法界接成收敛。"
+    },
+    {
+      "id": "kp.ii6.complete.boundary",
+      "chapter": "II.6",
+      "title": "完备性的边界：没有选择公理的集合版",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii6.complete"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "note": "",
+      "keyPoint": "说明本课只做代表元序列完备性，集合版 LUB 需要 `Classical.choice`，因此不在本课。"
+    },
+    {
+      "id": "kp.ii7.chain.embed",
+      "chapter": "II.7",
+      "title": "数系链的四层嵌入与各层代价",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii1.intofnat",
+        "kp.ii1.quot.lift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℕ → ℤ → ℚ → ℝ` 每一步换了什么代表元、交了什么义务，而不是把四层当成同一种构造。"
+    },
+    {
+      "id": "kp.ii7.chain.order",
+      "chapter": "II.7",
+      "title": "序沿数系链的保持与分层",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `LeNat n m` 沿 `natToInt_le`、`intToRat_le`、`ratToReal_le` 合成 `realLe (natToReal n) (natToReal m)`，并知道前两段停在代表元层。"
+    },
+    {
+      "id": "kp.ii7.chain.add",
+      "chapter": "II.7",
+      "title": "加法沿链保持与 `addRel` 的关系写法",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.int.add.wd"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ℝ` 的加法为什么写成三元关系 `addRel`，并用 `natToReal_add` 与 `addRel_unique` 把具体和搬到 `ℝ`。"
+    },
+    {
+      "id": "kp.ii7.quot.cost",
+      "chapter": "II.7",
+      "title": "一次与两次 `Quot.lift` 的代价",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii7.chain.embed",
+        "kp.ii1.quot.lift",
+        "kp.ii1.quot.sound"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能按 `Quot.lift` 的返回类型判断义务条数：返回元素一条，返回函数还要 `funext` 与 `propext`，且两者都不是新公理。"
+    },
+    {
+      "id": "kp.ii7.lub.def",
+      "chapter": "II.7",
+      "title": "集合层的上界、最小上界与具体 LUB",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii7.chain.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把 `UpperBound`、`IsLUB`、`HasLUB` 展开成 `realLe` 语句，并用显式见证证明 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`。"
+    },
+    {
+      "id": "kp.ii7.lub.boundary",
+      "chapter": "II.7",
+      "title": "一般 LUB 的选择边界与代表元层完备性",
+      "kind": "boundary",
+      "prereq": [
+        "kp.ii7.lub.def",
+        "kp.ii7.chain.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 2
+        },
+        "target": 4
+      },
+      "keyPoint": "能指出一般 LUB 定理需要 `Classical.choice` 或 Dedekind 切割，且代表元层的 `const_tends_to_class` 不能替代集合层 LUB。"
+    },
+    {
+      "id": "kp.iii1.limit",
+      "chapter": "III.1",
+      "title": "ε-N 极限与「终究」的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Converges x L` 展开成「每个正 `eps` 都有一个阈值，从那里起 `close (x n) L eps`」，并知道阈值可以随 `eps` 变大。"
+    },
+    {
+      "id": "kp.iii1.eventually",
+      "chapter": "III.1",
+      "title": "「终究」的合并与加强",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "会把两条「终究」用阈值 `max` 合成一条，也会沿 `eventually_mono` 把更强的性质继承下来。"
+    },
+    {
+      "id": "kp.iii1.unique",
+      "chapter": "III.1",
+      "title": "极限唯一性：eps/2 与 close_trans",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用两条 `eps/2` 的接近性与 `close_trans` 证明两个极限等价，并知道类层结论还要 `Real.sound`。"
+    },
+    {
+      "id": "kp.iii1.order",
+      "chapter": "III.1",
+      "title": "极限保持非严格序",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在两条序列都收敛且终究 `x n ≤ y n` 时推出 `ratLeRep L M`，并说清为什么两条接近性要在同一个 `n` 上取。"
+    },
+    {
+      "id": "kp.iii1.strict.gap",
+      "chapter": "III.1",
+      "title": "严格不等式在极限下的缺口",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能指出「终究严格小于」只能推出非严格小于，缺的是一条把极限与常数分开的正间隙引理。"
+    },
+    {
+      "id": "kp.iii1.add",
+      "chapter": "III.1",
+      "title": "极限的加法、取负与减法",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `eventually_and` 与 `close_add` 证明加法律，再由取负拼出减法律，并用 `converges_congr_limit` 换极限代表元。"
+    },
+    {
+      "id": "kp.iii1.bounded",
+      "chapter": "III.1",
+      "title": "收敛序列有界：尾部加有限前缀",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii1.nat.rec"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清收敛只约束尾部、有限前缀要单独归纳，并把 `eps = 1` 的尾部界与前缀界合成一个 `B`。"
+    },
+    {
+      "id": "kp.iii1.squeeze",
+      "chapter": "III.1",
+      "title": "夹逼定理：从两侧存在到中间存在",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在两侧收敛到同一个 `L` 且终究 `x n ≤ y n ≤ z n` 时推出 `y` 收敛到 `L`，并知道 75 的序保持不能替代这个存在性。"
+    },
+    {
+      "id": "kp.iii1.sign",
+      "chapter": "III.1",
+      "title": "保号性：正极限给尾部正下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order",
+        "kp.ii5.half.pos"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能由正极限得到尾部为正，说清 `L/2` 为什么给出固定正下界，并知道结论只能是「终究」。"
+    },
+    {
+      "id": "kp.iii1.layer",
+      "chapter": "III.1",
+      "title": "代表元层与类层的接口边界",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.limit",
+        "kp.ii7.chain.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清本章停在有理代表元层：`Real` 的加法是三元关系 `addRel`，所以 `L + eps` 还写不出来，类层 `TendsTo` 留给后续。"
+    },
+    {
+      "id": "kp.iii1.shift",
+      "chapter": "III.1",
+      "title": "平移不改变收敛性与极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把「终究」沿 `n + k` 在两个方向改写，并由此得到 `Converges (shiftSeq k x) L ↔ Converges x L`。"
+    },
+    {
+      "id": "kp.iii1.tail.eq",
+      "chapter": "III.1",
+      "title": "尾部等价：改动有限项不改极限",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.eventually",
+        "kp.ii4.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `TailEq` 只要求从某项起代表元等价，并用 `close_wd_left` 把 `close` 从 `x` 换到 `y`。"
+    },
+    {
+      "id": "kp.iii1.mono",
+      "chapter": "III.1",
+      "title": "单调序列：任意间隔不降",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii1.nat.rec",
+        "kp.ii1.nat.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从逐步不降归纳出 `m ≤ n` 时 `x m ≤ x n`，并把严格单调放宽成单调。"
+    },
+    {
+      "id": "kp.iii1.mono.lub",
+      "chapter": "III.1",
+      "title": "收敛单调序列的极限是上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.mono",
+        "kp.iii1.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用常序列与极限保持序证明极限在每一项之上，又在每个上界之下。"
+    },
+    {
+      "id": "kp.iii1.mono.strict",
+      "chapter": "III.1",
+      "title": "严格单调的极限严格大于每一项",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.mono.lub",
+        "kp.iii1.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能用反对称性从 `x (n+1) ≤ L ≤ x n` 推出矛盾，从而由严格性得到 `x n < L`。"
+    },
+    {
+      "id": "kp.iii1.cauchy",
+      "chapter": "III.1",
+      "title": "收敛序列是 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把两条 `eps/2` 的界经 `close_trans` 合成任意两项的界，得到 `Cauchy x`。"
+    },
+    {
+      "id": "kp.iii1.cauchy.real",
+      "chapter": "III.1",
+      "title": "收敛序列与常序列代表同一个实数",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii1.cauchy",
+        "kp.iii1.layer"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 3
+      },
+      "keyPoint": "能说清 `realRel x (constSeq L)` 的三个分量各由什么给出，并由 `Real.sound` 收成类相等。"
+    },
+    {
+      "id": "kp.iii2.sup",
+      "chapter": "III.2",
+      "title": "上界与上确界的定义形状",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.mono.lub"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `IsSup Real realLe A s` 展开成「`s` 是 `A` 的上界，且每个上界 `M` 都满足 `s ≤ M`」，并说清 `UpperBound` 是逐点全称。"
+    },
+    {
+      "id": "kp.iii2.sup.unique",
+      "chapter": "III.2",
+      "title": "上确界唯一性与比较律",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `sup_le_iff` 把 `s ≤ M` 与「`M` 是上界」互换，再用 `realLe_antisymm` 从两个方向得到 `s = t`。"
+    },
+    {
+      "id": "kp.iii2.sup.max",
+      "chapter": "III.2",
+      "title": "含上界的元素与单点集的上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在 `m ∈ A` 且 `m` 是上界时用 `sup_of_max` 得到 `IsSup`，并把单点集的上界步骤化成带 Cauchy 见证的 `realLe_refl_mk`。"
+    },
+    {
+      "id": "kp.iii2.inf",
+      "chapter": "III.2",
+      "title": "下界与下确界的对偶定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `IsInf Real realLe A m` 展开成「`m` 是下界，且每个下界 `M` 都不超过 `m`」，并指出每个方向与上确界相反。"
+    },
+    {
+      "id": "kp.iii2.inf.unique",
+      "chapter": "III.2",
+      "title": "下确界唯一性与下确界不超过上确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.inf",
+        "kp.iii2.sup.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用翻转的比较律证明 `inf_unique`，并在集合非空时用同一个见证把 `i ≤ a` 与 `a ≤ s` 经传递合成 `i ≤ s`。"
+    },
+    {
+      "id": "kp.iii2.inf.min",
+      "chapter": "III.2",
+      "title": "含下界的元素与单点集的下确界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能在 `m ∈ A` 且 `m` 是下界时用 `inf_of_min`，并把单点集的下确界化成带 Cauchy 见证的 `realLe_refl_mk`。"
+    },
+    {
+      "id": "kp.iii2.ext",
+      "chapter": "III.2",
+      "title": "扩展实数：三个构造子与判别式",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能说清 `ExtReal` 只有 `negInf`、`fin x`、`posInf` 三种点，并会用 `isNegInf` 与 `isPosInf` 把端点与有限点的等式化成 `True` 与 `False` 的矛盾。"
+    },
+    {
+      "id": "kp.iii2.ext.order",
+      "chapter": "III.2",
+      "title": "扩展实数序 `ele` 的序律",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `ele_fin_fin`、`ele_trans` 与 `ele_antisymm` 处理三种点的组合，并知道自反只在带 Cauchy 见证的有限点上有。"
+    },
+    {
+      "id": "kp.iii2.ext.sup",
+      "chapter": "III.2",
+      "title": "扩展实数上的上确界与两端实例",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext.order",
+        "kp.iii2.sup.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 84 的比较律换成 `ele` 重证扩展上确界的唯一性，并用 `le_posInf` 与 `False.elim` 写出空集与全空间的上确界。"
+    },
+    {
+      "id": "kp.iii2.ext.inf",
+      "chapter": "III.2",
+      "title": "扩展实数上的下确界与两端实例",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii2.ext.order",
+        "kp.iii2.inf.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把扩展上确界的论证翻成下侧，并说清空集的下确界是 `posInf`、全空间的是 `negInf`。"
+    },
+    {
+      "id": "kp.iii2.bridge",
+      "chapter": "III.2",
+      "title": "两套上确界的桥与空集例外",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii2.ext.sup",
+        "kp.iii2.ext.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `finImage` 说清非空集合的两套上确界与下确界互相翻译，并指出空集在哪个方向破坏等价。"
+    },
+    {
+      "id": "kp.iii3.subseq",
+      "chapter": "III.3",
+      "title": "子序列轨道的定义与基本例",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Subseq g` 展开成「每个 `n` 都有 `succ (g n) ≤ g (n+1)`」，并认出恒等映射与平移映射是子序列。"
+    },
+    {
+      "id": "kp.iii3.subseq.order",
+      "chapter": "III.3",
+      "title": "轨道不回头、保序与复合",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.subseq"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从 `Subseq g` 推出 `n ≤ g n` 与保序，并把两条轨道复合后仍然严格递增。"
+    },
+    {
+      "id": "kp.iii3.subseq.limit",
+      "chapter": "III.3",
+      "title": "子序列继承极限与全子序列判据",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.subseq.order",
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用原阈值证明子序列继承极限，并说清「一条子序列收敛」推不出原序列收敛，反方向要「所有子序列」。"
+    },
+    {
+      "id": "kp.iii3.limitpoint",
+      "chapter": "III.3",
+      "title": "极限点的定义与基本例",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.subseq.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `LimitPoint x L` 展开成「存在轨道 `g`，`Subseq g` 且 `x ∘ g` 收敛到 `L`」，并说清为什么不从「频繁靠近」直接造轨道。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.freq",
+      "chapter": "III.3",
+      "title": "极限点意味着频繁靠近",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "给定 `eps` 与 `N`，能用 `leNat_max` 取同时超过收敛阈值与 `N` 的同一 `K`，并说明轨道不回头保证 `g K` 也过了 `N`。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.unique",
+      "chapter": "III.3",
+      "title": "收敛序列的极限点唯一",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint.freq"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 `converges_unique` 比较子序列的两个极限，并从两个不等价的极限点推出整条序列不收敛。"
+    },
+    {
+      "id": "kp.iii3.limsup",
+      "chapter": "III.3",
+      "title": "上极限是极限点集合的上确界",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.limitpoint",
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Limsup x L` 展开成 `IsSup ratRep ratLeRep (LimitPoint x) L`，并说清它只写关系、不声称存在性。"
+    },
+    {
+      "id": "kp.iii3.liminf",
+      "chapter": "III.3",
+      "title": "下极限及其与上极限的对偶",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii2.inf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 `Liminf x L` 展开成下确界，并把压住与托住、最小与最大逐条翻向，说明非空前提的作用。"
+    },
+    {
+      "id": "kp.iii3.subseq.limits",
+      "chapter": "III.3",
+      "title": "子序列的极限点与上下极限单调",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.subseq.limit",
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把子序列的极限点并回原序列，并证明上极限沿子序列只降、下极限只升，同时指出反方向不成立。"
+    },
+    {
+      "id": "kp.iii3.limsup.bound",
+      "chapter": "III.3",
+      "title": "常数界与终究界压住上下极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用逐项或终究的常数界，经极限点轨道上的极限保序推出上极限不超过界、下极限不小于界，并说清常数界只是充分条件。"
+    },
+    {
+      "id": "kp.iii3.tail",
+      "chapter": "III.3",
+      "title": "尾部等价保持极限点与上下极限",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf",
+        "kp.iii3.subseq.order"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把尾部等价沿子序列轨道复合，并把极限点、上极限与下极限逐条移到另一条序列，说明改动有限项不改变上下极限。"
+    },
+    {
+      "id": "kp.iii3.gap",
+      "chapter": "III.3",
+      "title": "上下极限的空隙排除收敛",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii3.limsup",
+        "kp.iii3.liminf"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能从收敛性得到上极限与下极限等价，并把两者不等价变成序列不收敛的判据，同时说清反方向需要的选择。"
+    },
+    {
+      "id": "kp.iii3.limitpoint.between",
+      "chapter": "III.3",
+      "title": "极限点夹在上下极限之间",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.gap",
+        "kp.iii3.limitpoint"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把每个极限点夹进下极限与上极限之间，并在上极限不超过下极限时把任意两个极限点收成同一等价类。"
+    },
+    {
+      "id": "kp.iii3.cauchy.limitpoint",
+      "chapter": "III.3",
+      "title": "Cauchy 序列的极限点收敛整条序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii3.limitpoint.freq",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 性与极限点的频繁靠近合成整条序列的收敛，并把极限点、上极限、下极限与任意极限逐条接上。"
+    },
+    {
+      "id": "kp.iii4.cauchy.tail",
+      "chapter": "III.4",
+      "title": "Cauchy 序列的尾部参照形式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.cauchy",
+        "kp.ii6.close.trans"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 的两项比较改写成与尾巴第一项 x N 的比较，并用 eps/2 与 close_trans 补回原定义。"
+    },
+    {
+      "id": "kp.iii4.cauchy.bounded",
+      "chapter": "III.4",
+      "title": "Cauchy 序列有界：尾部界与前缀界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.tail"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用 eps = 1 取得尾部双侧界，再把有限前缀的界合并成整条序列的界。"
+    },
+    {
+      "id": "kp.iii4.bounded.ops",
+      "chapter": "III.4",
+      "title": "平移与加常数保持有界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.bounded",
+        "kp.iii1.shift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把旧界沿平移或加常数搬到新序列上，并用两个上界合成整条序列的界。"
+    },
+    {
+      "id": "kp.iii4.cauchy.oriented",
+      "chapter": "III.4",
+      "title": "Cauchy 的定向形式",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把对称的 Cauchy 条件收成 n ≤ m 的一侧，再用全性与 close_symm 说明它与原定义等价。"
+    },
+    {
+      "id": "kp.iii4.cauchy.jump",
+      "chapter": "III.4",
+      "title": "Cauchy 的尾部跳跃形式",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.cauchy.oriented"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 Cauchy 性写成固定 n、让 k 任意跑的跳跃形式，并说明只看相邻项不足以推出 Cauchy。"
+    },
+    {
+      "id": "kp.iii4.realrel.diff",
+      "chapter": "III.4",
+      "title": "实数相等与差趋于零",
+      "kind": "concept",
+      "prereq": [
+        "kp.ii4.realrel",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能把 realRel x y 改写成差序列收敛到零，并用 close_sub_zero 在两套写法间往返。"
+    },
+    {
+      "id": "kp.iii4.limit.class",
+      "chapter": "III.4",
+      "title": "极限类 LimitClass 的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.complete",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能写出 LimitClass x a 的三段式定义，并用 Cauchy 代表元与 TendsTo 见证构造极限类。"
+    },
+    {
+      "id": "kp.iii4.limit.unique",
+      "chapter": "III.4",
+      "title": "极限类的唯一性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.limit.class",
+        "kp.iii1.unique",
+        "kp.ii6.order.partial"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "能用两条尾部 realLeRep 估计与 realLe_antisymm 证明同一序列的两个极限类相等。"
+    },
+    {
+      "id": "kp.iii4.add.estimate",
+      "chapter": "III.4",
+      "title": "两条差界相加与误差对齐",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii6.close.trans",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条各带同一误差的差界相加，再用 ratAddRep_shift 与 ratHalf_add_self 把误差对齐成一条整界。"
+    },
+    {
+      "id": "kp.iii4.tends.add",
+      "chapter": "III.4",
+      "title": "和的收敛：合并两条阈值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii4.add.estimate",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条 TendsTo 在 eps/2 上的阈值用 leNat_max 合并，再用 realLeRep_add_side 与 _right 装出和序列的两条非严格界。"
+    },
+    {
+      "id": "kp.iii4.limit.class.add",
+      "chapter": "III.4",
+      "title": "极限类对加法封闭",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii4.tends.add",
+        "kp.iii4.limit.class",
+        "kp.ii6.add.rel"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 a=[L]、b=[M] 代回 addRel，得到和类 [L+M]，并用 cauchy_add 与 tendsTo_add 证明它仍是极限类。"
+    },
+    {
+      "id": "kp.iii4.neg",
+      "chapter": "III.4",
+      "title": "取负翻转序并保持极限类",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.order",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 ratSubRep_neg_shift 把取负后的差写回原差，交换上下界，并用 cauchy_neg 补端点的 Cauchy 见证。"
+    },
+    {
+      "id": "kp.iii4.sub",
+      "chapter": "III.4",
+      "title": "极限类的减法",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii4.limit.class.add",
+        "kp.iii4.neg",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 subSeq x y 认成 addSeq x (negSeq y)，再用 limitClass_add 与 limitClass_neg_mk 得到差类。"
+    },
+    {
+      "id": "kp.iii4.tends.cauchy",
+      "chapter": "III.4",
+      "title": "有极限的序列是 Cauchy：eps8 与两条半界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.cauchy",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 x 与 L 的两条 eps8 界配成 x n 与 x m 的两支半界，再用 close_of_half_bounds 收成 Cauchy 性。"
+    },
+    {
+      "id": "kp.iii4.complete",
+      "chapter": "III.4",
+      "title": "Cauchy 序列存在唯一的极限类",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii4.tends.cauchy",
+        "kp.iii4.limit.class",
+        "kp.iii4.limit.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 cauchy_has_limit 给出的代表元装成 LimitClass，并用 limitClass_unique 把存在性收成唯一性。"
+    },
+    {
+      "id": "kp.iii5.sumto",
+      "chapter": "III.5",
+      "title": "前 n 项和 sumTo 与两条计算规则",
+      "kind": "definition",
+      "prereq": [],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 sumTo 的递归展开成零项和与 sumTo f (n+1) = sumTo f n + f n。"
+    },
+    {
+      "id": "kp.iii5.sum.induction",
+      "chapter": "III.5",
+      "title": "有限和的归纳证明",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对项数归纳，后继步用 ratAddRep_wd_gen 与 ratAddRep_wd_snd_gen 分别改写两个加数。"
+    },
+    {
+      "id": "kp.iii5.sum.add",
+      "chapter": "III.5",
+      "title": "和的取负与逐项相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto",
+        "kp.iii5.sum.induction"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 sumTo_neg 与 sumTo_add 的归纳步归到 ratNegRep_add 与 ratAdd_pair_regroup。"
+    },
+    {
+      "id": "kp.iii5.sum.split",
+      "chapter": "III.5",
+      "title": "有限和拆成前段与尾段",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对第二段长度归纳，用 sumTo_succ 与 ratAdd_assoc 得到 sumTo_shift。"
+    },
+    {
+      "id": "kp.iii5.sum.telescope",
+      "chapter": "III.5",
+      "title": "望远镜：相邻差的和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "归纳步先交换最后两项差的位置，再用 ratSubRep_add 让中间项相消。"
+    },
+    {
+      "id": "kp.iii5.sum.le",
+      "chapter": "III.5",
+      "title": "逐项比较推出和比较",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "零项用 ratLeRep_refl，后继步用 ratLeRep_add 把两条不等式相加。"
+    },
+    {
+      "id": "kp.iii5.series",
+      "chapter": "III.5",
+      "title": "部分和序列、可和与和类",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii5.sumto",
+        "kp.iii1.cauchy",
+        "kp.iii4.limit.class"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 Series、Summable、SeriesSum 分别展开成 sumTo、Cauchy 与 LimitClass。"
+    },
+    {
+      "id": "kp.iii5.series.summable",
+      "chapter": "III.5",
+      "title": "可和当且仅当存在和类",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.series",
+        "kp.iii4.complete",
+        "kp.iii4.tends.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 tendsTo_cauchy 和 cauchy_limitClass 互推两个方向，并用 limitClass_unique 收唯一性。"
+    },
+    {
+      "id": "kp.iii5.term.zero",
+      "chapter": "III.5",
+      "title": "可和级数的通项趋于零",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.series",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 eps 取 Cauchy 阈值 N，比较 Series f n 与 Series f (n+1)，再用 close_step_zero 得到 f n 靠近零。"
+    },
+    {
+      "id": "kp.iii5.tail",
+      "chapter": "III.5",
+      "title": "尾块与级数的 Cauchy 判别",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sum.split",
+        "kp.iii5.series",
+        "kp.iii4.cauchy.jump"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 TailSum 把两条部分和之差写成一段尾块，再把 cauchy_tail_jump 改写成尾块一致小。"
+    },
+    {
+      "id": "kp.iii5.cauchy.congr",
+      "chapter": "III.5",
+      "title": "逐点相等保持 Cauchy 性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在两条序列逐点代表同一个有理数时，把 Cauchy 阈值里的两个点都换成另一条序列的同下标项。"
+    },
+    {
+      "id": "kp.iii5.series.linear",
+      "chapter": "III.5",
+      "title": "可和级数的加、取负与减",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.cauchy.congr",
+        "kp.iii5.series",
+        "kp.iii5.sum.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把和的逐项运算化成部分和序列的逐项运算，再用逐点相等把 Cauchy 性送回新级数。"
+    },
+    {
+      "id": "kp.iii5.nonneg.monotone",
+      "chapter": "III.5",
+      "title": "非负项的部分和单调不降",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.sum.split",
+        "kp.iii5.sum.le"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 sumTo_shift 把后一项部分和拆成前一项与尾块，再由尾块非负得到比较。"
+    },
+    {
+      "id": "kp.iii5.abs.sum",
+      "chapter": "III.5",
+      "title": "有限和的绝对值不超过绝对值的和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sum.induction"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对项数归纳，用 ratAbsRel_total 取见证、ratLeRep_abs_add 做三角不等式，把和的见证压到逐项见证之和以下。"
+    },
+    {
+      "id": "kp.iii5.compare",
+      "chapter": "III.5",
+      "title": "比较判别法",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.nonneg.monotone",
+        "kp.iii5.tail"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把逐项比较送到尾块，再用尾块判别把 g 的尾部估计转成 f 的尾部估计。"
+    },
+    {
+      "id": "kp.iii5.abs.convergence",
+      "chapter": "III.5",
+      "title": "绝对收敛推出收敛",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.abs.sum",
+        "kp.iii5.compare"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用有限和绝对值界给每个尾块取见证，再借见证级数 g 的尾块估计收口。"
+    },
+    {
+      "id": "kp.iii5.abs.summable",
+      "chapter": "III.5",
+      "title": "绝对可和 AbsSummable 的定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii5.abs.sum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把绝对收敛写成存在一条逐项见证绝对值且本身可和的序列。"
+    },
+    {
+      "id": "kp.iii5.telescope",
+      "chapter": "III.5",
+      "title": "望远镜级数：端点 Cauchy 与可和",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.sum.telescope",
+        "kp.iii5.cauchy.congr"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把差分级数的部分和认成端点之差，再用加常数保持 Cauchy 把端点条件换成可和性。"
+    },
+    {
+      "id": "kp.iii5.tail.summable",
+      "chapter": "III.5",
+      "title": "去掉有限项不改变可和性",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.tail",
+        "kp.iii5.telescope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把尾块级数的部分和写成两条原部分和之差，用向左平移仍 Cauchy 收口。"
+    },
+    {
+      "id": "kp.iii5.tail.iff",
+      "chapter": "III.5",
+      "title": "尾块判别的反方向与充要条件",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii5.tail.summable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把尾块级数的阈值 m+N′ 读回原级数的尾部，并用 tailSum_shift 对齐下标。"
+    },
+    {
+      "id": "kp.iii5.swap",
+      "chapter": "III.5",
+      "title": "交换前两项不改变可和性",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii5.tail.iff"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用从第二项起的尾块相同，把两条级数的尾块条件互相转换。"
+    },
+    {
+      "id": "kp.iii6.tendstoat",
+      "chapter": "III.6",
+      "title": "函数极限的 ε-δ 定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把函数极限展开成 ε、δ、x 三层量词，并指出 a 本身不参与邻域条件。"
+    },
+    {
+      "id": "kp.iii6.tendstoat.congr",
+      "chapter": "III.6",
+      "title": "在一点之外相等保持极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "只在 a 之外逐点相等的两个函数有相同的极限，并会用常函数与恒等函数核对定义。"
+    },
+    {
+      "id": "kp.iii6.cont",
+      "chapter": "III.6",
+      "title": "一点连续与全局连续",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把一点连续读成「极限值等于函数值、邻域包含 a」，并从逐点连续得到全局连续。"
+    },
+    {
+      "id": "kp.iii6.cont.comp",
+      "chapter": "III.6",
+      "title": "复合函数连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把外层的 δ 当作内层目标误差，串联两级 ε-δ 证明复合函数连续。"
+    },
+    {
+      "id": "kp.iii6.seq.criterion",
+      "chapter": "III.6",
+      "title": "函数极限的序列判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.limit"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把函数极限的 δ 交给序列的 ε-N 条件，并在「终究不等于 a」上合并阈值。"
+    },
+    {
+      "id": "kp.iii6.seq.cont",
+      "chapter": "III.6",
+      "title": "连续与序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.seq.criterion",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "连续把收敛序列送到收敛序列，并说明这条判据比函数极限少一条排除前提。"
+    },
+    {
+      "id": "kp.iii6.limit.add",
+      "chapter": "III.6",
+      "title": "函数极限的和、差与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "ε 折半后取两个半径的较小者，用放大律统一半径，再由三角不等式得到和的极限。"
+    },
+    {
+      "id": "kp.iii6.cont.add",
+      "chapter": "III.6",
+      "title": "连续函数的和、差与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "连续函数的和、取负与差复用极限代数的估计，但不必处理 x 等于 a 的例外。"
+    },
+    {
+      "id": "kp.iii6.onesided",
+      "chapter": "III.6",
+      "title": "左极限与右极限",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "左右极限只把「x 不是 a」换成严格方向条件，并由双侧极限推出两个单侧极限。"
+    },
+    {
+      "id": "kp.iii6.onesided.bridge",
+      "chapter": "III.6",
+      "title": "两个单侧极限拼成连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.onesided",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个单侧极限加上等价点处的相容性假设，才能拼出一点连续。"
+    },
+    {
+      "id": "kp.iii6.uniform",
+      "chapter": "III.6",
+      "title": "一致连续",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "一致连续先选 δ 再对所有 x、y，因而推出逐点连续；定义里 δ 不依赖基点。"
+    },
+    {
+      "id": "kp.iii6.uniform.cauchy",
+      "chapter": "III.6",
+      "title": "一致连续与 Cauchy 序列",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.uniform",
+        "kp.iii1.cauchy"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "一致连续的 δ 与点无关，于是把 Cauchy 或收敛序列的 ε 换成 δ，把序列送到同类。"
+    },
+    {
+      "id": "kp.iii6.localbounded",
+      "chapter": "III.6",
+      "title": "局部有界：整邻域与去心邻域",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部有界展开成「正半径 + 非负界 + 邻域内每个值有不超过界的绝对值见证」，并区分整邻域与去心版本。"
+    },
+    {
+      "id": "kp.iii6.localbounded.of",
+      "chapter": "III.6",
+      "title": "从连续或极限得到局部界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.localbounded",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取 ε = 1 得到 |f x - f a| < 1，再用三角不等式把 |f x| 压到 |f a| + 1 以下；极限版只多一条「x 不是 a」。"
+    },
+    {
+      "id": "kp.iii6.local.sign",
+      "chapter": "III.6",
+      "title": "局部保号",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取 ε = f a，用绝对值界的负侧 f a - f x < f a 得到 0 < f x，并说明 ε 不能取得比 f a 大。"
+    },
+    {
+      "id": "kp.iii6.local.sign.order",
+      "chapter": "III.6",
+      "title": "严格不等式的局部稳定性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.local.sign",
+        "kp.iii6.cont.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 g - f 看成连续函数并在 a 处取正值，用局部保号得到邻域里的 f x < g x。"
+    },
+    {
+      "id": "kp.iii6.max.sup",
+      "chapter": "III.6",
+      "title": "最大值与像的上确界",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii2.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把「M 是最大值」拆成「M 被某点取到」与「M 压住所有函数值」，并说明这与像的上确界被取到等价。"
+    },
+    {
+      "id": "kp.iii6.max.monotone",
+      "chapter": "III.6",
+      "title": "单调函数在闭区间取到最值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.max.sup"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用单调性把右端点认成最大值，并用开区间上的中点构造说明端点闭不可省。"
+    },
+    {
+      "id": "kp.iii6.lastneg",
+      "chapter": "III.6",
+      "title": "严格负点集没有最后一点",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.local.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用局部保号在任意严格负点右边再找一点，说明闭区间内部的严格负点集没有最大元。"
+    },
+    {
+      "id": "kp.iii6.ivt",
+      "chapter": "III.6",
+      "title": "介值定理的条件版",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.lastneg",
+        "kp.iii6.cont"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把非正点集的最大元当作切点，用「严格负点没有最大元」排除负值，再由端点排除得到内部零点。"
+    },
+    {
+      "id": "kp.iii6.ivt.boundary",
+      "chapter": "III.6",
+      "title": "介值性在 ℚ 上的边界",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii6.ivt"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "指出 ℚ 上连续不足以保证介值，缺的是「非正点集有最大元」这一步，而不是连续性。"
+    },
+    {
+      "id": "kp.iii6.infinity",
+      "chapter": "III.6",
+      "title": "无穷远处的极限",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 ε-N 的阈值 N 换成数轴上的分界线 M，先给 ε 再找 M，对越过 M 的 x 给界。"
+    },
+    {
+      "id": "kp.iii6.infinity.algebra",
+      "chapter": "III.6",
+      "title": "无穷远处极限的代数与序列判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.infinity",
+        "kp.iii1.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用两条分界线取较大者实现和律，并把趋于无穷的自变量序列交给 ε-N 判据。"
+    },
+    {
+      "id": "kp.iii6.monotone.ivp",
+      "chapter": "III.6",
+      "title": "单调加介值性推出连续",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.ivt"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对每个 ε 在 c 左右各找一条分界线 u、l，取 δ = min(u-c, c-l)，把 c 的邻域夹在 [l,u] 里。"
+    },
+    {
+      "id": "kp.iii7.slope",
+      "chapter": "III.7",
+      "title": "斜率函数与乘积等式",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把导数的差商改写成乘积等式 `(x - a) * q x ~ f x - f a`，并说明为什么 `x = a` 不在义务范围内。"
+    },
+    {
+      "id": "kp.iii7.derivat",
+      "chapter": "III.7",
+      "title": "导数与可导，以及常函数和恒等函数的样本",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.slope",
+        "kp.iii6.tendstoat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `HasDerivAt` 展开成「斜率函数存在 + 该函数的极限是 L」，并从常函数与恒等函数读出导数零与一。"
+    },
+    {
+      "id": "kp.iii7.shift",
+      "chapter": "III.7",
+      "title": "垂直平移不改变导数",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在差商分子里把 `(f x + c) - (f a + c)` 化回 `f x - f a`，于是同一个斜率函数与同一个极限值照用。"
+    },
+    {
+      "id": "kp.iii7.neg",
+      "chapter": "III.7",
+      "title": "取负使导数变号",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `(-f x) - (-f a)` 写成 `-(f x - f a)`，斜率函数整体取负，极限交给函数极限的取负律。"
+    },
+    {
+      "id": "kp.iii7.limunique",
+      "chapter": "III.7",
+      "title": "函数极限值唯一",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.iii1.unique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两条极限各把 ε 折半，取小半径后在 a 的去心邻域取一点，用三角不等式把 L 与 M 压到任意 ε 内。"
+    },
+    {
+      "id": "kp.iii7.limlocal",
+      "chapter": "III.7",
+      "title": "极限只读邻域",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii6.tendstoat.congr",
+        "kp.iii7.limunique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把「在 a 附近逐点相等」写成 AgreeNear，并在两个半径取小后把接近性从一个函数移到另一个函数。"
+    },
+    {
+      "id": "kp.iii7.cancel",
+      "chapter": "III.7",
+      "title": "非零因子消去",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.limlocal",
+        "kp.iii7.slope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把有理数的乘积等式化到整数代表元，用 ℕ 的正因子消去律约掉非零差 `x - a`。"
+    },
+    {
+      "id": "kp.iii7.derivunique",
+      "chapter": "III.7",
+      "title": "斜率函数一致与导数唯一",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.cancel",
+        "kp.iii7.limlocal",
+        "kp.iii7.limunique"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先由消去律得到两条斜率函数在 a 之外逐点相等，再用局部性把极限移到同一条斜率函数上，最后用极限唯一性收口。"
+    },
+    {
+      "id": "kp.iii7.sum",
+      "chapter": "III.7",
+      "title": "导数的和与差",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.limit.add",
+        "kp.iii7.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "先证明 ℚ 上乘法对加法的分配律，再把 `(x-a)·(q x + r x)` 分成两段差商，分别换成函数值之差后相加。"
+    },
+    {
+      "id": "kp.iii7.mulpos",
+      "chapter": "III.7",
+      "title": "正因子保持不等号（弱序与严格序）",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii5.le.total",
+        "kp.ii5.lt.mix"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `x ≤ y` 与 `0 < z` 拆到整数代表元，用正因子 `t` 与 ℕ 乘法保序得到弱序；严格版本再用非零因子消去排除相等。"
+    },
+    {
+      "id": "kp.iii7.mulsign",
+      "chapter": "III.7",
+      "title": "乘法的符号表：同号得正、异号得负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.mulpos",
+        "kp.iii7.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把负因子化成 `-x`，用正积与取负反序拼出异号得负；负负得正连翻两次符号。"
+    },
+    {
+      "id": "kp.iii7.localpos",
+      "chapter": "III.7",
+      "title": "去心邻域里的正号",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii6.tendstoat",
+        "kp.ii5.lt.close"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从 `0 < L` 与 `TendsToAt q a L` 取出一个正半径，使去心邻域里的 `q x` 都为正。"
+    },
+    {
+      "id": "kp.iii7.rises",
+      "chapter": "III.7",
+      "title": "导数的符号给出单侧抬高",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii7.localpos",
+        "kp.iii7.mulsign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "正导数给右侧抬高、负导数给左侧抬高：把斜率符号与 `x - a` 的符号相乘，再沿斜率等式转到函数值之差。"
+    },
+    {
+      "id": "kp.iii7.local.ext",
+      "chapter": "III.7",
+      "title": "局部极大与局部极小",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.derivat",
+        "kp.iii6.local.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部极值写成「存在正半径，邻域内 `f x ≤ f a`（或 `f a ≤ f x`）」，并说明邻域同时管两侧所以只讨论内点。"
+    },
+    {
+      "id": "kp.iii7.fermat",
+      "chapter": "III.7",
+      "title": "内点极值的导数为零",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii7.local.ext",
+        "kp.iii7.rises"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 2,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "局部极大排除正导数（右抬）与负导数（左抬），再用序的全性把 `L` 收到零；极小值用 `-f` 翻转。"
+    },
+    {
+      "id": "kp.iii7.mono.near",
+      "chapter": "III.7",
+      "title": "局部单调不减与不增",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii7.local.ext",
+        "kp.ii5.order.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把局部单调写成「存在正半径，左侧 `f x ≤ f a`、右侧 `f a ≤ f x`（不增则左右互换）」。"
+    },
+    {
+      "id": "kp.iii7.deriv.mono",
+      "chapter": "III.7",
+      "title": "单调性给导数的符号（单向）",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii7.mono.near",
+        "kp.iii7.rises"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "局部单调不减排除负导数、不增排除正导数；反向由导数符号推出整段单调需要中值定理，本阶段没有。"
+    },
+    {
+      "id": "kp.iii8.partition",
+      "chapter": "III.8",
+      "title": "分割的两个部件",
+      "kind": "definition",
+      "prereq": [
+        "kp.ii6.order.rep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把分割看成「段数 + 切点函数」，并说明段数不放进类型参数的原因。"
+    },
+    {
+      "id": "kp.iii8.ispartition",
+      "chapter": "III.8",
+      "title": "合格分割的三条义务",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.partition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "展开 `IsPartition` 的三条合取，并取回左端、右端与相邻切点的严格上升。"
+    },
+    {
+      "id": "kp.iii8.twopoint",
+      "chapter": "III.8",
+      "title": "两切点分割与下标约定",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "构造只有一段的 `twoPoint a b`，并说明上升条件为什么只需验下标零。"
+    },
+    {
+      "id": "kp.iii8.point.order",
+      "chapter": "III.8",
+      "title": "切点弱序与闭区间",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把相邻的严格上升沿 `i + k` 传到任意两个切点，得到弱序与闭区间归属。"
+    },
+    {
+      "id": "kp.iii8.stepon",
+      "chapter": "III.8",
+      "title": "左闭右开的段与阶梯函数",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用左闭右开段写出 `StepOn`，并说明公共端点为什么只归左边一段。"
+    },
+    {
+      "id": "kp.iii8.step.alg",
+      "chapter": "III.8",
+      "title": "阶梯函数的加法与取负",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.stepon"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在同一个分割上验证常值、同余、加法与取负四种 `StepOn` 封闭性。"
+    },
+    {
+      "id": "kp.iii8.rectsum",
+      "chapter": "III.8",
+      "title": "段长与矩形和",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.stepon",
+        "kp.iii5.sumto"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `segLen` 与 `stepSum` 展开成逐段乘积的有限和，并说明段长为正需要什么前提。"
+    },
+    {
+      "id": "kp.iii8.sum.order",
+      "chapter": "III.8",
+      "title": "前 n 项和的保号与保序",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.le"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用对项数的归纳把逐项非负与逐项比较传成整条和的非负与保序。"
+    },
+    {
+      "id": "kp.iii8.sum.linear",
+      "chapter": "III.8",
+      "title": "矩形和的线性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.add"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把零、加法、取负与减法四条 `stepSum` 等式串成对高度的加群同态。"
+    },
+    {
+      "id": "kp.iii8.const.area",
+      "chapter": "III.8",
+      "title": "常值函数的面积",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rectsum",
+        "kp.iii5.sum.telescope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用望远镜和与常数提取证明 `stepSum_const`，并说明面积与分割无关。"
+    },
+    {
+      "id": "kp.iii8.step.bounds",
+      "chapter": "III.8",
+      "title": "上界阶梯与下界阶梯",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `UpperStep` 与 `LowerStep` 的点式义务，并验证弱化、常值与取负三条操作。"
+    },
+    {
+      "id": "kp.iii8.integrable",
+      "chapter": "III.8",
+      "title": "上和、下和与可积性",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.step.bounds",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把上下和写成存在量词，并用 ε 判据定义可积性，最后验证常值函数可积。"
+    },
+    {
+      "id": "kp.iii8.gap",
+      "chapter": "III.8",
+      "title": "可积性的台阶判据",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.integrable",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把可积性双向改写成「任给正 ε，同一分割上的两条台阶矩形和之差小于 ε」。"
+    },
+    {
+      "id": "kp.iii8.congr",
+      "chapter": "III.8",
+      "title": "可积性沿逐点等价",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.integrable",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用逐点等价把同一套上下界与两个和换到另一个函数，可积性不变。"
+    },
+    {
+      "id": "kp.iii8.neg",
+      "chapter": "III.8",
+      "title": "取负交换上下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.congr",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "取负把上界台阶 `u` 换成下界 `-u`，上和与下和互换而面积差不变。"
+    },
+    {
+      "id": "kp.iii8.add",
+      "chapter": "III.8",
+      "title": "同一分割上的可加性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.gap",
+        "kp.iii8.sum.linear"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在同一分割上把两条台阶逐段相加，并把两个 `ε/2` 的差合成一个 `ε` 的差。"
+    },
+    {
+      "id": "kp.iii8.shift",
+      "chapter": "III.8",
+      "title": "垂直平移下的可积性",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.gap",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "说明上下和各加 `k * (b - a)`，面积差不变，因而可积性不变。"
+    },
+    {
+      "id": "kp.iii8.rat.cross",
+      "chapter": "III.8",
+      "title": "有理数序的交叉相乘",
+      "kind": "technique",
+      "prereq": [
+        "kp.ii3.ratle",
+        "kp.ii3.ratlt",
+        "kp.ii4.orderden"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `0 ≤ qrep a b m` 与 `0 < qrep a b m` 化成 ℕ 上的交叉相乘不等式。"
+    },
+    {
+      "id": "kp.iii8.arch",
+      "chapter": "III.8",
+      "title": "有理数的阿基米德性质",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.rat.cross",
+        "kp.ii3.ratle"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意正 `x` 与非负 `c` 找出自然数 `n` 使 `c < n * x`，并说明严格版由 `c + 1` 得到。"
+    },
+    {
+      "id": "kp.iii8.mesh",
+      "chapter": "III.8",
+      "title": "网格条件与左端点台阶",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.step.bounds",
+        "kp.iii8.rectsum",
+        "kp.iii6.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "写出 `MeshBelow` 与左端点处的两条常数台阶，并说明段里的点为什么靠近左端点。"
+    },
+    {
+      "id": "kp.iii8.strip",
+      "chapter": "III.8",
+      "title": "振幅的窄带估计",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.mesh",
+        "kp.iii8.rectsum",
+        "kp.iii8.step.bounds"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两条左端点台阶的矩形和之差收成 `η(b-a) + η(b-a)`，并汇总成 `strip_of_mesh`。"
+    },
+    {
+      "id": "kp.iii8.uniform",
+      "chapter": "III.8",
+      "title": "等分分割与网格细化",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.arch"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用阿基米德性质选段数，造出每段短于任意正 `δ` 的合格分割。"
+    },
+    {
+      "id": "kp.iii8.quant",
+      "chapter": "III.8",
+      "title": "逐点连续与一致连续的量词顺序",
+      "kind": "boundary",
+      "prereq": [
+        "kp.iii6.cont",
+        "kp.iii6.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "说明逐点连续的 `δ` 随点变化，分割需要统一的 `δ`，并指出 Heine–Cantor 桥在本课尚未证。"
+    },
+    {
+      "id": "kp.iii8.uc.integrable",
+      "chapter": "III.8",
+      "title": "一致连续函数可积",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.strip",
+        "kp.iii8.uniform",
+        "kp.iii8.gap",
+        "kp.iii8.arch"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `ε` 分给段数，取 `η = ε/N`，再用等分分割、窄带估计与台阶判据得到可积性。"
+    },
+    {
+      "id": "kp.iii9.hasintegral",
+      "chapter": "III.9",
+      "title": "面积值的定义与三条投影",
+      "kind": "definition",
+      "prereq": [
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `HasIntegral a b f I` 拆成下和界、上和界与可积性三块，并说明每块管什么。"
+    },
+    {
+      "id": "kp.iii9.unique",
+      "chapter": "III.9",
+      "title": "面积值至多一个",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用同一个窄分割同时夹住两个候选值，把它们的差压到任意正 `eps` 以下。"
+    },
+    {
+      "id": "kp.iii9.const",
+      "chapter": "III.9",
+      "title": "常值曲线的面积值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.const.area"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把常值 `k` 的面积值读成 `k·(b-a)`，并对每个合格分割核验两条界。"
+    },
+    {
+      "id": "kp.iii9.negstep",
+      "chapter": "III.9",
+      "title": "取负交换上下界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.neg"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `-f` 的下界取负换成 `f` 的上界，反过来也一样。"
+    },
+    {
+      "id": "kp.iii9.neg",
+      "chapter": "III.9",
+      "title": "面积值取负",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii9.negstep"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "曲线翻到轴下方后，面积值变成原来的相反数。"
+    },
+    {
+      "id": "kp.iii9.sign",
+      "chapter": "III.9",
+      "title": "面积值的符号",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii9.const"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "非负曲线的面积值非负，非正曲线的面积值非正。"
+    },
+    {
+      "id": "kp.iii9.congr.value",
+      "chapter": "III.9",
+      "title": "换一个相等的候选值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "候选值换成代表元相等的数，面积值不变。"
+    },
+    {
+      "id": "kp.iii9.mono",
+      "chapter": "III.9",
+      "title": "面积值的比较",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两条曲线逐点比较，面积值按同一方向比较。"
+    },
+    {
+      "id": "kp.iii9.bounds",
+      "chapter": "III.9",
+      "title": "面积值的常数界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.mono",
+        "kp.iii9.const"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "曲线被两条水平线夹住，面积值也被两个矩形面积夹住。"
+    },
+    {
+      "id": "kp.iii9.congr.fun",
+      "chapter": "III.9",
+      "title": "逐点相等的函数有同一个面积值",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个函数逐点相等，它们的面积值也相等。"
+    },
+    {
+      "id": "kp.iii9.shift",
+      "chapter": "III.9",
+      "title": "面积值随整条曲线平移",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.shift"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "整条曲线抬高 `k`，面积值多出 `k·(b-a)`。"
+    },
+    {
+      "id": "kp.iii9.cat",
+      "chapter": "III.9",
+      "title": "分割拼接与和相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.partition",
+        "kp.iii8.rectsum",
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把两个子区间的分割沿接缝拼成整段的分割，并把上下和、矩形和按加法相加。"
+    },
+    {
+      "id": "kp.iii9.diffbound",
+      "chapter": "III.9",
+      "title": "无除法的面积差界",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.hasintegral",
+        "kp.iii8.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用一致连续把 `(F x−F c)−f c·(x−c)` 的绝对值压到 `eps·dx` 以下，全程不引入除法。"
+    },
+    {
+      "id": "kp.iii9.slope",
+      "chapter": "III.9",
+      "title": "斜率函数的极限",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.diffbound",
+        "kp.iii7.slope"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把差界除以非零的 `x−c`，证明 `integralSlope F c` 在 `c` 处趋向 `f c`。"
+    },
+    {
+      "id": "kp.iii9.ftc1",
+      "chapter": "III.9",
+      "title": "微积分基本定理（第一部分）",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.slope",
+        "kp.iii7.derivat"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把全斜率函数、点式方程与极限三件装成 `HasDerivAt F c (f c)`。"
+    },
+    {
+      "id": "kp.iii9.cuthead",
+      "chapter": "III.9",
+      "title": "插入切点：前缀与后缀",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cat",
+        "kp.iii8.ispartition"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `cutHead` 与 `cutTail` 在严格切点处把合格分割分成两半，并确认两半仍是合格分割。"
+    },
+    {
+      "id": "kp.iii9.cutsum",
+      "chapter": "III.9",
+      "title": "矩形和沿切开相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cuthead",
+        "kp.iii8.rectsum"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "证明整段的矩形和等于两半矩形和相加，接缝段的两条宽合回原来的宽。"
+    },
+    {
+      "id": "kp.iii9.nonneg.mono",
+      "chapter": "III.9",
+      "title": "非负曲线沿右端点不下降",
+      "kind": "concept",
+      "prereq": [
+        "kp.iii9.cutsum",
+        "kp.iii9.sign"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "非负曲线的右半下和不为负，整段面积值压住左半面积值。"
+    },
+    {
+      "id": "kp.iii9.integrable.cat",
+      "chapter": "III.9",
+      "title": "可积性沿切点相加",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.cuthead",
+        "kp.iii8.integrable"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "两个半区各取缝隙更小的分割，拼成整段分割，证明整段可积。"
+    },
+    {
+      "id": "kp.iii9.profile",
+      "chapter": "III.9",
+      "title": "面积函数的画像",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.ftc1",
+        "kp.iii9.unique",
+        "kp.iii9.nonneg.mono"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把面积函数可导、值唯一与非负时单调三条结论合成一条画像。"
+    },
+    {
+      "id": "kp.iii9.locate",
+      "chapter": "III.9",
+      "title": "切点定位",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii8.ispartition",
+        "kp.iii9.cuthead"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "在任意合格分割中找到一段，使 `p k ≤ c ≤ p (k+1)`。"
+    },
+    {
+      "id": "kp.iii9.replace",
+      "chapter": "III.9",
+      "title": "端点替换",
+      "kind": "technique",
+      "prereq": [
+        "kp.iii9.locate",
+        "kp.iii9.congr.value"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把最后一个切点换成与端点等价的点，分割、上下界与矩形和都保持。"
+    },
+    {
+      "id": "kp.iii9.cat.full",
+      "chapter": "III.9",
+      "title": "完整区间可加性",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.cutsum",
+        "kp.iii9.replace",
+        "kp.iii9.integrable.cat",
+        "kp.iii9.hasintegral"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对任意分割先定位切点再分成两半，把两个子区间的面积值相加得到整段面积值。"
+    },
+    {
+      "id": "kp.iii9.continuity",
+      "chapter": "III.9",
+      "title": "面积函数的连续性",
+      "kind": "integration",
+      "prereq": [
+        "kp.iii9.diffbound",
+        "kp.iii9.replace",
+        "kp.iii8.uniform"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用常数台阶把面积差压到 `(B+eta)·|x−c|`，取足够小的 `delta` 得 `ContinuousAt F c`。"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 20,
-  "updated": "2026-11-30",
+  "version": 47,
+  "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -628,7 +628,7 @@
       ],
       "intuition": "`Set α` 的类型是 `α → Prop`，所以 `@Set.univ α` 就是恒真谓词 `fun _ => True`；任何 `A` 都满足 `A ⊆ @Set.univ α`（`subset_univ`）。`Set.univ (Set α)` 是上一层 `Set (Set α)` 的全集，它的元素是集合、不是 `α` 的元素。Russell 论证要写 `x ∈ x`，这要求同一个 `x` 同时是 `α` 与 `Set α`，两个类型对不上。因此自指在这里落不到类型上。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 7,
       "sources": [
         "units/I.4/unit11-universe-russell.sokonanoda:1",
         "units/I.4/unit11-universe-russell.sokonanoda:83"
@@ -652,7 +652,7 @@
       ],
       "intuition": "复合与像的等式按「拆开存在量词、再装回去」走：`f '' (A ∩ B) ⊆ f '' A ∩ f '' B` 的方向不需要单射，反方向才需要。读错证按三步：先判命题真假，再指出哪一步用了没有的前提，最后给改正版或反例。例如把 `C ⊆ f '' @Set.univ α` 提成前提，`f '' (f ⁻¹' C) = C` 才成立。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 10,
       "sources": [
         "units/I.4/unit12-synthesis.sokonanoda:1",
         "units/I.4/unit12-synthesis.sokonanoda:126"
@@ -676,7 +676,7 @@
       ],
       "intuition": "`¬ (∀ x, P x)` 的证明只做一件事：把全称假设按点应用 `h a`，与见证的否定 `¬ (P a)` 撞出 `False`。驳倒包含同理：`A ⊆ B` 展开是 `∀ x, x ∈ A → x ∈ B`。见证要给出 `a ∈ A` 与 `¬ (a ∈ B)`。把包含假设用在 `a` 上得到 `a ∈ B`，于是与后者冲突。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 7,
       "sources": [
         "units/I.4/unit55-refutation.sokonanoda:1",
         "units/I.4/unit55-refutation.sokonanoda:36"
@@ -700,7 +700,7 @@
       ],
       "intuition": "`¬ (∃ x, P x)` 要先 intro 那条存在假设。再用 `Exists.elim` 拆出见证 `x` 与 `P x`，把 `∀ x, ¬ (P x)` 用在 `x` 上得到 `False`。`A ≠ B` 不必逐点证不等：给一个 `a ∈ A` 与 `¬ (a ∈ B)`，假设 `A = B` 后沿等式把成员关系搬过去，于是与 `¬ (a ∈ B)` 冲突。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.4/unit56-refutation2.sokonanoda:1",
         "units/I.4/unit56-refutation2.sokonanoda:35"
@@ -724,7 +724,7 @@
       ],
       "intuition": "`a ∈ A \\ B` 展开就是 `a ∈ A ∧ ¬ (a ∈ B)`（`Set.mem_sdiff`）。所以差集里的一个成员就能驳倒 `A ⊆ B`：把包含假设用在 `a` 上得到 `a ∈ B`，与右半冲突（`not_subset_of_mem_sdiff`）。差集有成员还能推出 `A \\ B ≠ ∅`（`not_eq_empty_of_mem_sdiff`）。反过来「`A \\ B = ∅` ⇒ `A ⊆ B`」本单元不收，只写构造性可证的逆否形态。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.4/unit57-refutation3.sokonanoda:1",
         "units/I.4/unit57-refutation3.sokonanoda:33"
@@ -743,7 +743,7 @@
       ],
       "intuition": "`Injective α β f` 展开就是 `∀ a b, f a = f b → a = b`，所以单射可以当函数用：`hf a b h` 交一条等式就降到下一层。证 `inj_comp` 时把 `g (f a) = g (f b)` 先交给 `hg` 得 `f a = f b`，再交给 `hf`。反方向 `inj_of_comp` 只要把 `g (f a) = g (f a)` 沿 `f a = f b` 搬成 `g (f a) = g (f b)`。外层 `g` 不必单射。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.4/unit87-inj-surj.sokonanoda:1",
         "units/I.4/unit87-inj-surj.sokonanoda:27"
@@ -762,7 +762,7 @@
       ],
       "intuition": "`Surjective α β f` 展开是 `∀ b, ∃ a, f a = b`，用它就是给一个点、取回一个原像加一条等式。`surj_comp` 要连拆两次 `∃`。先给 `c` 用 `hg` 取 `b` 与 `g b = c`，再用 `hf` 取 `a` 与 `f a = b`。最后把 `g b = c` 沿 `f a = b` 搬成 `g (f a) = c`，这要 `Eq.subst` 与谓词 `fun x => g x = c`。`surj_of_surj_comp` 直接把复合给出的 `a` 与等式交出见证 `f a`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit88-surj.sokonanoda:1",
         "units/I.4/unit88-surj.sokonanoda:31"
@@ -781,7 +781,7 @@
       ],
       "intuition": "双射 `BijPair α β f` 的定义就是 `Injective α β f ∧ Surjective α β f`。所以证 `bij_comp` 只做三件事：`And.intro` 把目标拆成两半，单射那半交给 `inj_comp`，满射那半交给 `surj_comp`。两个半边各自的假设就是现成的四条（`f` 单、`f` 满、`g` 单、`g` 满），`And.intro` 的前导命题要写全。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit89-bij.sokonanoda:1",
         "units/I.4/unit89-bij.sokonanoda:29"
@@ -800,7 +800,7 @@
       ],
       "intuition": "复合层的等式靠两次 `Eq.subst` 换函数参数那一格。`f a = b` 把 `g b` 换成 `g (f a)`；`f a' = b'` 把 `g b'` 换成 `g (f a')`。中间夹 `h : g b = g b'`，再用 `Eq.trans` 一接就成。反推外层单射时，`hgf` 给的是 `a = a'` 而不是 `f a = f a'`。所以还要再用一次 `Eq.subst`（谓词 `fun x => f a = f x`），最后与两条满射等式串成 `b = b'`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.4/unit90-comp-eq.sokonanoda:1",
         "units/I.4/unit90-comp-eq.sokonanoda:32"
@@ -819,7 +819,7 @@
       ],
       "intuition": "右逆 `∀ b, f (g b) = b` 把 `g` 的像送回原点。若 `g b = g b'`，两次用它把 `b`、`b'` 都写成 `f (g ·)`，再沿等式搬一次就得到 `b = b'`。所以 `g` 单射。左逆 `∀ a, g (f a) = a` 则直接给出 `g` 的满射性，见证取 `f a`。两侧逆都在时 `g` 既单又满（`inv_bij`）。这些逆律不需要满射假设就能推出 `g b = g' b`，这就是逆唯一（`inv_unique`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit91-inverse.sokonanoda:1",
         "units/I.4/unit91-inverse.sokonanoda:29"
@@ -838,7 +838,7 @@
       ],
       "intuition": "`SurjOnSets α S` 说每个 `B : Set α` 都有原像 `a` 与逐点 `∀ x, S a x ↔ B x`。要证它不成立，取对角线集 `fun x => ¬ (S x x)`。满射给出原像 `a`，把逐点 `↔` 在 `x := a` 处拆成两条蕴含。`S a a → ¬ (S a a)` 与 `¬ (S a a) → S a a` 互相打，于是得到 `False`。这条论证不需要选择公理，也不需要排中。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit94-cantor-diag.sokonanoda:1",
         "units/I.4/unit94-cantor-diag.sokonanoda:28"
@@ -857,7 +857,7 @@
       ],
       "intuition": "对角线的一般形态是「自指 + 反证」：先假设一个全覆盖的对应，再构造一个专门与自身对立的成员。命题层的最简例是 `(P → ¬ P)` 与 `(¬ P → P)` 同时成立会推出 `False`（`no_prop_fixpoint`）。函数层把 `P` 换成 `S a a`，从逐点 `↔` 里拆出同样两条蕴含，于是得到 Cantor 定理。两处收尾是同一个动作：把候选者自己代进去，让同一个命题既真又假。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.4/unit95-diagonal.sokonanoda:1",
         "units/I.4/unit95-diagonal.sokonanoda:26"
@@ -881,7 +881,7 @@
       ],
       "intuition": "偏序的定义是 `Reflexive ∧ Antisymmetric ∧ Transitive` 三条。全序再多一条可比（`∀ a b, r a b ∨ r b a`），严格序则切掉相等那一份：`strictOf r a b` 就是 `r a b ∧ a ≠ b`。拿一套性质逐条核对就能判类型：`strictOf` 非自反（`strictOf_irrefl`），而 `nonstrictOf` 自反（`nonstrictOf_refl`）。互推方向 `r a b → nonstrictOf r a b` 用 `Or.inl`，`a = b → nonstrictOf r a b` 用 `Or.inr`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.5/unit13-orders.sokonanoda:1",
         "units/I.5/unit13-orders.sokonanoda:35"
@@ -910,7 +910,7 @@
       ],
       "intuition": "良基的定义是：对每个非空谓词 `P`，都存在极小元 `m`。`P m` 成立，且没有 `P` 里的元素排在 `m` 前面（`HasMin α r P`）。极小元能直接干活：把它用在 `r a`（排在 `a` 前面的元素）上，就得到非自反（`wellFounded_irrefl`）。把它用在序列的像 `SeqImage α f` 上，就撞掉无穷下降链（`no_descending_chain`）。良基不管自反性：空关系 `EmptyRelation` 良基（`emptyRelation_wellFounded`），却不自反（`emptyRelation_not_reflexive`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 14,
       "sources": [
         "units/I.5/unit14-wellorder.sokonanoda:1",
         "units/I.5/unit14-wellorder.sokonanoda:31"
@@ -929,7 +929,7 @@
       ],
       "intuition": "序嵌入 `IsEmbedding r s f` 的定义是逐点 `↔`：`r a b ↔ s (f a) (f b)`，所以它比「保序」强，还能把 `s` 里的事实搬回 `r`。两条取用子分工明确：`embedding_mp : r a b → s (f a) (f b)` 搬出去，`embedding_mpr : s (f a) (f b) → r a b` 搬回来。反射性质的套路统一：正向用前者、反向用后者。反对称反射不了，那需要单射性，属于序同构，本单元不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.5/unit53-order-embedding.sokonanoda:1",
         "units/I.5/unit53-order-embedding.sokonanoda:36"
@@ -948,7 +948,7 @@
       ],
       "intuition": "`A ⊆ B` 的展开是 `∀ x, x ∈ A → x ∈ B`，所以自反只需 `fun a ha => ha`，传递是把两条包含显式复合：`fun x hx => h2 x (h1 x hx)`。反对称要用外延性：两条包含逐点给出 `↔`，用 `funext_spec` 与 `propext_spec` 打包成 `A = B`。反过来 `A = B ↔ A ⊆ B ∧ B ⊆ A` 是「证集合相等」的标准套路：两个方向各交一条包含。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.5/unit67-subset-order.sokonanoda:1",
         "units/I.5/unit67-subset-order.sokonanoda:34"
@@ -976,8 +976,10 @@
         }
       ],
       "intuition": "`IsTransitive α E x` 的意思是：`x` 的元素还是 `x` 的元素。展开就是 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。`IsOrdinal α E x` 是三条合取：`x` 传递、`x` 的每个元素都传递、环境 `E` 良基（`isOrdinal_def`）。拆序数时用 `ordinal_isTransitive`、`ordinal_elems_isTransitive` 与 `ordinal_wellFounded`。证 `ordinal_elem` 按三条组装。`x` 的传递性由 `y` 的元素传递性用在 `E x y` 上。`x` 的元素传递性要先用 `y` 的传递性把 `z ∈ x ∈ y` 接成 `z ∈ y`。良基与 `y` 共用同一环境。把传递写成全局 `Transitive α E` 会让序数谓词退化：`global_transitive_ordinal_trivial` 证出它只剩良基那一半。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-core"
+      ],
+      "questionTotal": 12,
       "sources": [
         "units/I.6/unit15-ordinals.sokonanoda:1",
         "units/I.6/unit15-ordinals.sokonanoda:36"
@@ -1005,8 +1007,10 @@
         }
       ],
       "intuition": "`Extensional α E` 的意思是：元素相同就相等。展开成 `∀ x y, (∀ z, E z x ↔ E z y) → x = y`（`extensional_def`），取用子是 `extensional_apply`。`subset_extensional` 说明单元④的 `Set.ext` 正好是这条性质在 `Set α` 上的实例。把假设分别用在 `C := A` 与 `C := B` 上得到两条包含。良基关系反对称的证明把谓词取成 `fun z => E a z ∨ E b z`。极小元落在哪一支都撞上自己的极小性（`asymmetric_of_wellFounded`）。零序数由 `IsZero α E x ↔ IsOrdinal α E x ∧ ∀ y, ¬ E y x` 给出。取左支得序数（`zero_isOrdinal`），取右支得没有元素（`zero_no_elem`）。两个零序数用外延性相等（`zero_unique`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-order"
+      ],
+      "questionTotal": 12,
       "sources": [
         "units/I.6/unit16-ordering.sokonanoda:1",
         "units/I.6/unit16-ordering.sokonanoda:34"
@@ -1029,8 +1033,10 @@
         }
       ],
       "intuition": "`HasLeast α r P` 读作「比 `P` 里谁都小」。展开是 `∃ m, P m ∧ ∀ y, P y → r m y`（`hasLeast_def`）。`HasMin α r P` 读作「没有 `P` 里的点排在它前面」。展开是 `∃ m, P m ∧ ∀ y, P y → ¬ r y m`。两个定义不能乱配：非严格序含自反，配极小版会直接矛盾。最小元唯一靠反对称。`r m m'` 与 `r m' m` 逼出 `m = m'`（`hasLeast_unique`）。全序里给定 `y ∈ P`，把 `r m y ∨ r y m` 拆开。右支与「`m` 极小」冲突（`hasLeast_of_hasMin_total`）。严格序里由最小性得 `r m y`。它与 `r y m` 传递出 `r m m`，再与非自反冲突（`hasMin_of_hasLeast_strict`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "least-element"
+      ],
+      "questionTotal": 11,
       "sources": [
         "units/I.6/unit42-least-element.sokonanoda:1",
         "units/I.6/unit42-least-element.sokonanoda:38"
@@ -1048,8 +1054,10 @@
         }
       ],
       "intuition": "传递性展开成 `∀ y, E y x → ∀ z, E z y → E z x`（`isTransitive_def`）。于是 `E y x` 与 `E z y` 可以直接接成 `E z x`（`mem_trans_of_trans`）。序数的元素也传递：`E y x` 时用 `ordinal_elems_isTransitive` 取到 `IsTransitive α E y`（`ord_elems_trans`）。证 `elem_isOrdinal` 时按三条给证据。`y` 传递由上面那条取用子。`y` 的元素传递先用 `x` 的传递性把 `z ∈ y ∈ x` 接成 `z ∈ x`。良基从 `x` 直接取（`ordinal_wellFounded`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-element"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit80-ordinal-elems.sokonanoda:1",
         "units/I.6/unit80-ordinal-elems.sokonanoda:35"
@@ -1067,8 +1075,10 @@
         }
       ],
       "intuition": "后继的规格是 `IsSuccOf α E x y ↔ IsOrdinal α E x ∧ ∀ z, E z x ↔ (E z y ∨ z = y)`（`isSuccOf_def`）。把它落地成那个逐点 `∀` 之后，三个方向都是代入。取 `z := y` 得 `E y x`（`succ_self_mem`）。`E z y` 走 `Or.inl` 得 `E z x`（`succ_mem_of_mem`）。`E z x` 反过来拆成 `E z y ∨ z = y`（`succ_mem_cases`）。后继本身传递由 `ordinal_isTransitive` 给出（`succ_trans`）。旧元素的后代也在后继里：先用 `succ_mem_of_mem` 把 `z` 送进 `x`。再用传递性把 `w` 送进去（`succ_mem_trans`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-succ"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit81-succ.sokonanoda:1",
         "units/I.6/unit81-succ.sokonanoda:36"
@@ -1086,8 +1096,10 @@
         }
       ],
       "intuition": "`elem_isOrdinal` 说序数被 `∈` 继承：`E y x` 且 `x` 是序数，则 `y` 也是序数。后继 `x` 的规格在 `z := y` 处给出 `E y x`（`succ_self_mem`）。于是前驱 `y` 是序数（`succ_elem_ordinal`）。后继里有两类点。`x` 自己的元素 `z` 直接继承（`succ_mem_ordinal`）。前驱 `y` 的元素 `z` 先由上一段得 `y` 是序数，再继承（`succ_elems_ordinal`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-succ"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit82-succ-ordinal.sokonanoda:1",
         "units/I.6/unit82-succ-ordinal.sokonanoda:31"
@@ -1124,8 +1136,10 @@
         }
       ],
       "intuition": "`Acc α r x` 是可达性谓词，构造子 `Acc.intro` 的前提是每个前驱都可达：`∀ y, r y x → Acc α r y`（`acc_intro_apply`）。归纳原理是 `acc_ind`。step 收到 `∀ x, (∀ y, r y x → motive y) → motive x`，于是可以直接用前驱的结论（`acc_ind_apply`）。注意 `acc_ind` 的归纳假设只给 `motive y`，拿不到「前驱的 `Acc`」。取前驱要用库里的 `acc_inv`（`acc_inv_apply`）。递归方程两条解相等由 `acc_unique` 保证，不需要选择公理（`acc_unique_apply`）。`acc_no_self` 把 motive 取成 `fun z => ¬ r z z`，把归纳假设在 `z` 处自用得矛盾。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-acc"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit106-acc.sokonanoda:1",
         "units/I.6/unit106-acc.sokonanoda:33"
@@ -1143,8 +1157,10 @@
         }
       ],
       "intuition": "桥的方向是良基推出每点可达。反证取 `P z := ¬ Acc α r z`，良基给出极小元 `m`。`m` 的所有前驱都可达，于是装出 `Acc α r m`。这与 `m` 不可达冲突（`acc_of_wellFounded`）。`ordinal_ind` 的 step 形如 `IsOrdinal α E x → (∀ y, E y x → motive y) → motive x`。前驱的序数性由 `ordinal_elems_ordinal` 补上。证序数没有自环时动机取 `fun z => ¬ E z z`。归纳假设在 `z` 与 `E z z` 处自用即得矛盾（`ordinal_no_self_mem_ind`）。三歧的「至多一个」半边：`E x y` 与 `x = y` 同时成立。沿等式用 `Eq.subst` 把 `E x y` 搬成 `E y y`。这与上面的自环结论冲突（`trichotomy_at_most_one`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-ind"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit107-ordinal-ind.sokonanoda:1",
         "units/I.6/unit107-ordinal-ind.sokonanoda:32"
@@ -1162,8 +1178,10 @@
         }
       ],
       "intuition": "两条半边都靠内层归纳给出的三分 `E x v ∨ x = v ∨ E v x`。半边一：`¬ E x y` 且 `E v y` 时，`E x v` 会经 `y` 的传递性得到 `E x y`。这与前提冲突。`x = v` 沿等式搬成 `E x y` 也冲突，只剩 `E v x`（`pred_subset_of_not_mem`）。半边二：缺口见证 `w` 有 `E w x` 且 `¬ E w y`。三分里 `E w y` 直接冲突，`w = y` 沿等式搬出 `E y x`。`E y w` 与 `E w x` 用 `x` 的传递性得 `E y x`（`mem_of_exists_gap`）。有缺口给 `E y x`，无缺口给包含。排中律把两者合成 `E y x ∨ ∀ w, E w x → E w y`（`mem_or_pred_subset`）。装配时外层对 `x`、内层对 `y` 归纳。最后把两个包含交给外延性假设 `hext`（`ordinal_trichotomy`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-trichotomy"
+      ],
+      "questionTotal": 6,
       "sources": [
         "units/I.6/unit108-trichotomy.sokonanoda:1",
         "units/I.6/unit108-trichotomy.sokonanoda:36"
@@ -1181,8 +1199,10 @@
         }
       ],
       "intuition": "`ordinal_rec_nat` 用 `Acc.rec` 定义。motive 取具体类型 `Nat`，`step` 收到点 `z` 与前驱的递归值函数（`ordinal_rec_nat`）。计算规则对 `Acc.intro` 定义性地归约，等号右边正是 `step x (fun w hw => ordinal_rec_nat w …)`（`ordinal_rec_nat_eq`）。同一递归方程的两条解相等由 `acc_unique` 给出（`ordinal_rec_nat_unique`）。加法写成三元关系 `AddsTo α E σ zero x y z`，读作 `x + y = z`。构造子 `zero` 给 `x + 0 = x`（`addsTo_zero`）。`succ` 给 `x + σ y = σ (x + y)`（`addsTo_succ`）。逆引理把 `x + σ y = v` 的 `v` 取成某个 `σ z` 并交出前驱那一半。它对任意 `σ` 不成立。需要「`σ` 不取 `zero`」与「`σ` 单射」两条假设（`addsTo_succ_inv`）。结合律对第二条推导归纳（`addsTo_assoc`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-rec"
+      ],
+      "questionTotal": 6,
       "sources": [
         "units/I.6/unit109-ordinal-rec.sokonanoda:1",
         "units/I.6/unit109-ordinal-rec.sokonanoda:37"
@@ -1200,8 +1220,10 @@
         }
       ],
       "intuition": "`choice` 的结论是：如果 `∀ x ∈ A, ∃ y ∈ B, P x y`，那么 `∃ f : α → β, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice`）。这一步把 `Prop` 里的逐点 `∃` 打包成 `Type` 里的函数。所以选择公理必须外挂。族版把 `B` 取成 `Set.univ β`。再用 `Exists.elim` 去掉多出的 `f i ∈ Set.univ β` 合取支（`choice_family`）。右逆把类型参数对调：`A := B`、`B := A`，谓词取 `fun b a => f a = b`。得到 `∃ g, ∀ b ∈ B, g b ∈ A ∧ f (g b) = b`（`choice_right_inverse`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "choice-axiom"
+      ],
+      "questionTotal": 3,
       "sources": [
         "units/I.6/unit110-choice.sokonanoda:1",
         "units/I.6/unit110-choice.sokonanoda:33"
@@ -1219,8 +1241,10 @@
         }
       ],
       "intuition": "本课程的 prelude 里只有 `Nat` 的构造子与 `Nat.rec`，没有内建的加法与乘法。`add` 与 `mul` 都用 `Nat.rec` 定义，对第二个参数递归（`add`、`mul`）。定义性等式直接由 ι 归约给出。`add a 0 = a` 与 `add a (σ b) = σ (add a b)` 的证明项就是 `Eq.refl`（`add_zero`、`add_succ`）。归纳律用 `Nat.rec` 加 Prop 动机。`zero_add`、`succ_add`、`add_assoc`、`add_comm` 逐步搭起来。`add_rotate` 的结论是 `a + (b + c) = b + (a + c)`，由结合律与交换律两步接成。最后 `mul_distrib` 证 `a·(b+c) = a·b + a·c`。后继情形要把内层用归纳假设替换，再用 `add_rotate` 旋转外层（`mul_distrib`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-nat"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit111-nat-arith.sokonanoda:1",
         "units/I.6/unit111-nat-arith.sokonanoda:32"
@@ -1249,7 +1273,7 @@
       ],
       "intuition": "`choice` 是外挂公理。给定 `∀ x ∈ A, ∃ y ∈ B, P x y`，它交出 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice_spec`）。应用时要反复拆 `∃` 再重新打包（`choice_spec_apply`）。本单元旗舰用关系 `fun y x => f x = y` 把满射裂开。`Function.Surjective f` 正好是「每个 `y` 都有原像」，选择公理给出 `∃ g, Function.RightInverse α β g f`（`surjective_split`）。`Function.RightInverse g f` 的展开就是 `∀ y, f (g y) = y`（`rightInverse_def`）。反方向提醒：小情形不用 AC。单点族的选择函数可以直接写成常量函数（`singleton_choice`）。空族的假设是真空的（`empty_family_hypothesis`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 10,
       "sources": [
         "units/I.7/unit17-choice.sokonanoda:1",
         "units/I.7/unit17-choice.sokonanoda:40"
@@ -1283,7 +1307,7 @@
       ],
       "intuition": "`IsRegular α E` 说每个非空集合有 `E`-极小元：`∃ m, E m A ∧ ∀ z, E z m → ¬ E z A`（`regularity_apply`）。它是假设而不是公理。对任意关系断言这件事会立刻矛盾，取 `E` 恒真即得。外延性有两个用法。元素相同推出相等（`extensional_apply`）；相等推出元素相同（`extensional_sound`，沿等式用 `rel_subst_left` 与 `rel_subst_right` 各搬一次）。空集、无序对、并是定义出来的谓词。`IsEmpty` 读作「没有元素」。`IsUnionOf α E x F` 读作 `∀ z, E z x ↔ ∃ A, F A ∧ E z A`。空族的并是空集。`z ∈ x` 会给出一个族成员，而空族没有成员（`union_empty_family`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 15,
       "sources": [
         "units/I.7/unit18-zf-axioms.sokonanoda:1",
         "units/I.7/unit18-zf-axioms.sokonanoda:37"
@@ -1302,7 +1326,7 @@
       ],
       "intuition": "广义并的成员刻画是 `x ∈ ⋃₀ F ↔ ∃ A, A ∈ F ∧ x ∈ A`（`Set.mem_sUnion_iff`）。广义交是 `x ∈ ⋂₀ F ↔ ∀ A, A ∈ F → x ∈ A`（`Set.mem_sInter_iff`）。包含演算靠这两条翻译。`⋃₀ F ⊆ A` 对每个 `x ∈ ⋃F` 拆出成员 `B ∈ F` 与 `x ∈ B`。再用「每个成员 ⊆ A」的假设（`sUnion_subset_of_all_subset`）。反方向把 `B ⊆ A` 用在 `x ∈ B` 上，再送回 `⋃F` 里（`all_subset_of_sUnion_subset`）。单调：族的包含逐点传给见证（`sUnion_mono`）。交的反变方向反过来：`⋂G` 的成员在每个 `G` 成员里。族变大意味着条件更多（`sInter_mono`）。空族并的消去会拿到 `A ∈ ∅` 的矛盾（`sUnion_empty_apply`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.7/unit48-cover.sokonanoda:1",
         "units/I.7/unit48-cover.sokonanoda:38"
@@ -1321,7 +1345,7 @@
       ],
       "intuition": "两条对偶是同一件事换方向。`x ∈ ⋃₀ F` 展开成 `∃ A, A ∈ F ∧ x ∈ A`，取否定就得到每个成员都不含 `x`（`all_not_of_not_mem_sUnion`）。反过来每个成员都不含 `x` 时，任何见证都立刻矛盾（`not_mem_sUnion_of_all_not`）。分配律 `⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G` 用 `Set.ext` 收口。两个方向都是拆出一个族成员，看它在 `F` 还是 `G` 里（`sUnion_union`）。单调 `F ⊆ G ⇒ ⋃F ⊆ ⋃G` 逐点把见证的族成员搬过去（`sUnion_mono`）。非空族的交含在并里。只要给出一个成员 `A ∈ F` 就能把交的成员送进 `⋃F`（`sInter_subset_sUnion_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.7/unit49-sUnion-algebra.sokonanoda:1",
         "units/I.7/unit49-sUnion-algebra.sokonanoda:35"
@@ -1340,7 +1364,7 @@
       ],
       "intuition": "伴随式把包含翻译成成员关系，两个方向都要会读。并那一侧：`⋃₀ F ⊆ A` 的左到右用 `Set.mem_sUnion_iff` 造出「`x ∈ ⋃F`」再喂给包含。右到左用 `Set.mem_sUnion_elim` 一次拆出成员 `B`、`B ∈ F` 与 `x ∈ B`。再把假设 `B ⊆ A` 用在点上（`sUnion_subset_iff`）。交那一侧：左到右把 `x ∈ A` 送进 `⋂F`，再用 `Set.mem_sInter_iff` 的取用子拿到每个成员。右到左用 `Iff.mpr` 按族成员逐条应用（`subset_sInter_iff`）。这两条合起来就是「并是最小上界、交是最大下界」。中心工具是 `mem_of_subset`。它把 `A ⊆ B` 用在 `a ∈ A` 上得到 `a ∈ B`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.7/unit69-union-adjunction.sokonanoda:1",
         "units/I.7/unit69-union-adjunction.sokonanoda:33"
@@ -1359,7 +1383,7 @@
       ],
       "intuition": "本单元全部在成员层级做分配律。交对族并：左到右用交的右取用子拿到 `c ∈ ⋃F`。由 `Set.mem_sUnion_iff` 取出见证 `B`。再用交的左取用子得 `c ∈ A` 并合成 `c ∈ A ∩ B`（`mem_inter_sUnion_iff`）。交对族交的右边必须留下 `c ∈ A` 这一支。`F = ∅` 时 `⋂∅` 是全论域，没有 `c ∈ A` 命题就不真（`mem_inter_sInter_iff`）。两个方向都靠交的三条取用子与 `Set.mem_sInter_iff`。`c ∈ A ∩ B` 拆成 `c ∈ A ∧ c ∈ B`，再用 `Set.mem_sInter_iff` 的 `Iff.mpr` 折回族交。`∅ ∩ A` 没有成员，因为左取用子会要求 `c ∈ ∅`（`not_mem_empty_inter`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.7/unit71-inter-families.sokonanoda:1",
         "units/I.7/unit71-inter-families.sokonanoda:37"
@@ -1383,7 +1407,7 @@
       ],
       "intuition": "旗舰方向只有一个。见证 `A ∈ F ∩ G` 在 `Set (Set α)` 这一层。用 `mem_inter_left` 与 `mem_inter_right` 分别得到 `A ∈ F` 与 `A ∈ G`。再把 `x ∈ A` 分别送回两个并（`mem_sUnion_inter_of_mem`）。反向不成立。取 `F = {A}`、`G = {B}` 时 `⋃F ∩ ⋃G = A ∩ B`，而 `F ∩ G = ∅`，所以 `⋃(F ∩ G) = ∅`。单调方向把见证 `A ∈ F` 经包含假设换成 `A ∈ G`（`mem_sUnion_of_subset`）。交的反变方向先用 `Set.mem_sInter_iff` 把 `x ∈ ⋂G` 展开成每个 `G` 成员都含 `x`。再换到 `F` 的成员上（`mem_sInter_of_subset`）。空族并的见证要求某个 `A ∈ ∅`，直接矛盾（`not_mem_sUnion_empty`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.7/unit72-sUnion-inter.sokonanoda:1",
         "units/I.7/unit72-sUnion-inter.sokonanoda:37"
@@ -1565,7 +1589,7 @@
       ],
       "intuition": "`Rel.reflClosure α r a b` 展开是 `r a b ∨ a = b`（`reflClosure_apply`）。`Rel.symClosure α r a b` 展开是 `r a b ∨ r b a`（`symClosure_apply`）。原关系总是含在闭包里（`subset_reflClosure`、`subset_symClosure`、`subset_transClosure`）。闭包还是满足目标性质的最小关系（`reflClosure_min`、`symClosure_min`、`transClosure_min`）。传递闭包不用「反复复合」来定义。它的展开是：在**每个**包含 `r` 的传递关系 `s` 里都有 `a s b`。取用子是 `Rel.transClosure_elim α r s a b h hs hr`，返回 `s a b`。证 `transClosure_trans` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别喂给同一组 `s`、传递性与包含。得到 `s a b` 与 `s b c` 后，用 `s` 的传递性合出 `s a c`。幂等由 `transClosure_min` 在 `r := r⁺`、`s := r⁺` 处得到（`transClosure_idem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 12,
       "sources": [
         "units/I.10/unit24-closures.sokonanoda:1",
         "units/I.10/unit24-closures.sokonanoda:36"
@@ -1576,6 +1600,11 @@
       "unit": "㉕ 等价关系与划分",
       "goal": "学完这一单元，你能够处理：展开等价类（`mem_equivClass`）与商集（`mem_classes`）；把相关性翻成类的互含（`equivClass_of_rel`）与逐点相等（`class_eq_iff_rel`）；证划分三条（`classes_nonempty`、`classes_cover`、`equivClass_disjoint`）；用公共点取出相关性（`rel_of_meet`）。",
       "knowledgePoints": [
+        {
+          "id": "kp.i10.equiv",
+          "title": "等价关系",
+          "kind": "definition"
+        },
         {
           "id": "kp.i10.class",
           "title": "等价类与商集",
@@ -1589,7 +1618,7 @@
       ],
       "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`mem_equivClass`）。商集 `Rel.Classes α r C` 的意思是：存在代表元 `a`，使 `C c ↔ r a c`（`mem_classes`）。若 `r a b`，则两个点的类逐点相同：`∀ c, r a c ↔ r b c`（`equivClass_of_rel`）。反方向把逐点的 `↔` 用在 `c := a` 上。左边 `r a a` 由自反给出，于是拿到 `r b a`，再用对称性换回 `r a b`（`rel_of_equivClass_eq`）。两条合起来就是 `(∀ c, r a c ↔ r b c) ↔ r a b`（`class_eq_iff_rel`）。不相关的两点没有公共类成员：`r a c` 与 `r b c` 会经对称、传递推出 `r a b`（`equivClass_disjoint`）。划分的三条在这里取用：每个类非空（`classes_nonempty`）。每个点落在某个类里（`classes_cover`）。有公共点就相关（`rel_of_meet`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.10/unit25-equivalence.sokonanoda:1",
         "units/I.10/unit25-equivalence.sokonanoda:38"
@@ -1613,7 +1642,7 @@
       ],
       "intuition": "划分 `Rel.Partition α P` 是三条合取（`partition_def`）。三条是：每块非空、每点落在某块里、有公共点的两块逐点相同。「落在同一个块里」写成 `Rel.ofPartition α P a b`。它展开是 `∃ A, P A ∧ A a ∧ A b`（`mem_ofPartition`）。自反由覆盖给出（`ofPartition_refl`），对称只是换合取支（`ofPartition_symm`）。传递要用有公共点的两块逐点相同（`ofPartition_trans`）。三条打包成 `IsEquivalence α (Rel.ofPartition α P)`（`equivalence_ofPartition`）。对应定理的两个方向：`a` 的等价类就是装着 `a` 的那个块（`equivClass_of_mem`）。反过来，等价类是块（`class_is_block`），块是等价类（`block_is_class`）。合起来是 `Rel.Classes α (Rel.ofPartition α P) C ↔ P C`（`classes_iff_blocks`）。把等价类族当划分，再取同块，就回到原来的关系（`ofPartition_of_classes`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.10/unit26-partitions.sokonanoda:1",
         "units/I.10/unit26-partitions.sokonanoda:35"
@@ -1640,9 +1669,9 @@
           "kind": "boundary"
         }
       ],
-      "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，没有 `Quot.exact`：`mk a = mk b` 推不出 `r a b`。第二，见证是函数类型的存在量词构造不出来。唯一性只能写成逐点形态：`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧绕开缺失的 `exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
+      "intuition": "商类型有三条原语。`Quot.sound` 的结论是：`r a b` 时商里 `mk a = mk b`。`Quot.lift f h` 从代表元上的 `f` 造商上的函数。`h : ∀ a b, r a b → f a = f b` 就是良定义义务。`Quot.ind` 说：要证商上每个元素都有某性质，只需对代表元证。iota 归约说下降后的函数算得动：`Quot.lift f h (mk a) = f a`。所以 `quot_lift_eq` 一行可证。两条边界要记住。第一，`Quot.exact` 有 sound 版本。`r` 是等价关系时，交出自反、对称、传递三条证明，`mk a = mk b` 就能还原成 `r a b`。无条件的版本不可用。第二，函数类型的存在量词可以构造。真正的限制在于 `Exists` 的大消去只到 `Prop`：函数见证造得出，但取不出来。唯一性在本单元写成逐点形态，因为本单元没有 import `lib.Extensionality`；要函数相等可以在 import 后用 `funext`。`(∀ a, g (mk a) = f a) → ∀ q, g q = lift f h q`（`quot_lift_unique`）。按相等作商时，`quot_mk_injective` 用缩回技巧，不依赖 `Quot.exact`。把 `quot_lift_id` 的缩回函数作用在等式两边即可。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 14,
       "sources": [
         "units/I.10/unit27-quotients.sokonanoda:1",
         "units/I.10/unit27-quotients.sokonanoda:42"
@@ -1661,7 +1690,7 @@
       ],
       "intuition": "等价类是谓词：`Rel.EquivClass α r a c ↔ r a c`（`equivClass_mem`）。自己总在自己的类里（`equivClass_self`）。相关性就是成员性（`related_mem_equivClass`）。包含式只用一次相关性：`(∀ c, [a] c → [b] c) ↔ r b a`（`equivClass_subset_iff`）。注意右边是反着的 `r b a`。类逐点相等则两点相关：`(∀ c, [a] c ↔ [b] c) ↔ r a b`（`equivClass_eq_iff`）。每个等价类都是商集的成员（`classes_mem`）。商集成员都非空（`classes_nonempty`）。两个类有公共点就逐点相同（`equivClass_inter_nonempty_imp_eq`）。「要么相同要么不相交」的另一半要排中，本单元不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.10/unit43-classes.sokonanoda:1",
         "units/I.10/unit43-classes.sokonanoda:35"
@@ -1683,9 +1712,9 @@
           "kind": "definition"
         }
       ],
-      "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里不要用 `congrArg`，用 `rel_subst_right` 更稳。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
+      "intuition": "函数 `f` 的核关系 `kernel α β f a b` 就是 `f a = f b`。自反、对称、传递分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出（`kernel_refl`、`kernel_symm`、`kernel_trans`）。三条打包就是 `IsEquivalence α (kernel α β f)`（`kernel_isEquivalence`）。核的等价类就是纤维：`Rel.EquivClass α (kernel f) a b ↔ f a = f b`（`mem_equivClass_kernel`）。由等式造核关系可以沿等式改写关系（`kernel_of_eq`）。这里可以用 `congrArg`，也可以走更顺的 `rel_subst_right`；用 `congrArg` 时把宇宙层级写全。两条纤维有公共像点 `y` 时，`f a = y` 与 `f b = y` 合起来给出同核（`kernel_preimage`）。像点不等就不同核（`not_kernel_of_ne`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit76-kernel.sokonanoda:1",
         "units/I.10/unit76-kernel.sokonanoda:31"
@@ -1704,7 +1733,7 @@
       ],
       "intuition": "进入等价类与离开都靠成员刻画（`mem_equivClass_of_rel`、`rel_of_mem_equivClass`）。自己总在自己的类里（`equivClass_self_mem`）。对称与传递各有取用子实例（`equivClass_symm`、`equivClass_trans`）。成员关系可以交换：`b ∈ [a] ↔ a ∈ [b]`（`equivClass_mem_iff_symm`）。相关给出包含：`r a b` 时 `[a] ⊆ [b]`（`equivClass_subset_of_rel`）。不相关给出不交：没有点同时属于两个类（`not_mem_both_of_not_rel`）。这是「要么相同要么不相交」中构造性可证的那一半。若有 `b ∈ [a]`，则 `[b] ⊆ [a]`（`equivClass_self_subset_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 1,
       "sources": [
         "units/I.10/unit77-equivclass-algebra.sokonanoda:1",
         "units/I.10/unit77-equivclass-algebra.sokonanoda:35"
@@ -1742,7 +1771,7 @@
       ],
       "intuition": "`respects α β r f` 就是 `∀ a b, r a b → f a = f b`，意思是同类点给同值。`kernel f` 记录的是 `f a = f b`。任何函数都尊重自己的核（`respects_kernel`）。把逐点写法换成逐类写法要过成员刻画：`respects α β r f ↔ ∀ a b, b ∈ [a] → f a = f b`（`respects_iff_on_classes`）。核心结论是 `class_value_unique`。`f` 尊重 `r` 时，同一个块里任意两个代表给同一个值。这就是商集上的函数良定义的核心义务。它不需要从类里选代表，所以不用选择公理。常值函数尊重任何关系（`constant_respects`）。关系变小更容易尊重（`respects_of_subset`）。交与并都保持 `respects`（`respects_inter`、`respects_union`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit79-well-defined.sokonanoda:1",
         "units/I.10/unit79-well-defined.sokonanoda:30"
@@ -1761,7 +1790,7 @@
       ],
       "intuition": "像的成员刻画是存在式：`y ∈ f '' A ↔ ∃ x, A x ∧ f x = y`（`mem_image_iff`）。拆存在式用 `mem_image_elim`，造像点用 `image_intro`。原像的刻画是 `x ∈ f ⁻¹' B ↔ f x ∈ B`（`mem_preimage_iff`）。两条伴随式包含是 `f '' (f ⁻¹' B) ⊆ B`（`mem_of_mem_image`）与 `A ⊆ f ⁻¹' (f '' A)`（`mem_image_of_mem`）。本单元的核心结论把核、商、像连成一条线。同一个等价类的像只有一个点，即 `y ∈ f '' [a] ↔ f a = y`（`image_of_equivClass`）。证明左到右时拆存在式，再用 `Eq.trans`。右到左取见证 `a`。把 `f x ∈ B` 沿 `f x = y` 改成 `y ∈ B` 用 `rel_subst_right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit84-image-quotient.sokonanoda:1",
         "units/I.10/unit84-image-quotient.sokonanoda:29"
@@ -1776,11 +1805,16 @@
           "id": "kp.i10.image.quot",
           "title": "商与像：类的像",
           "kind": "concept"
+        },
+        {
+          "id": "kp.i10.kernel.inj",
+          "title": "核与单射/复合",
+          "kind": "concept"
         }
       ],
       "intuition": "先把核展开：`kernel f a b ↔ f a = f b`（`kernel_apply`）。设 `f a = f b`，则两个类逐点相同。两条方向都要用 `Eq.trans` 与 `Eq.symm`。取用子是 `mem_class_of_eq` 与 `kernel_class_agree`。核的像对每个类都是单点：`y ∈ f '' [a] ↔ f a = y`（`mem_image_kernel`）。于是商到像的映射是单射：`f a = f b` 时两个像逐点相同（`kernel_image_injective`）。反方向也成立：两个类逐点相同就推出 `f a = f b`（`kernel_class_eq_iff`）。这给出「商集到像一一对应」的逐点形态。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 2,
       "sources": [
         "units/I.10/unit85-kernel-injective.sokonanoda:1",
         "units/I.10/unit85-kernel-injective.sokonanoda:28"
@@ -1799,7 +1833,7 @@
       ],
       "intuition": "单射的展开是 `∀ a b, f a = f b → a = b`（`Injective`）。核关系记录的是 `f a = f b`（`kernel`）。两者一对照就得到 `Injective α β f ↔ ∀ a b, kernel α β f a b → a = b`（`inj_iff_kernel_eq`）。复合不会让核变小：`kernel f a b` 给出 `kernel (g ∘ f) a b`（`kernel_comp_subset`）。外层 `g` 单射时两个核一样大（`kernel_comp_of_inj`、`kernel_comp_iff`）。复合单射推出内层单射（`inj_of_kernel_comp_inj`）。证明时设 `f a = f b`。沿等式把 `g (f a) = g (f a)` 改成 `g (f a) = g (f b)`，再用复合的单射性。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.10/unit86-kernel-inj.sokonanoda:1",
         "units/I.10/unit86-kernel-inj.sokonanoda:27"
@@ -1828,7 +1862,7 @@
       ],
       "intuition": "差就是交补：`A \\ B = A ∩ Bᶜ`（`sdiff_eq_inter_compl`）。两个方向的分配律都用 `Set.ext` 收口，逐点拆 `∨` 与 `∧` 即可（`union_inter_distrib_right`、`inter_union_distrib_right`）。De Morgan 两条在构造性逻辑里不对称。`(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ` 整条能证（`compl_union`）。`(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ` 只有一个方向能证：`Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ`（`compl_inter_subset`）。另一个方向要排中律，本单元不排。吸收律是 `A ∪ (A ∩ B) = A` 与 `A ∩ (A ∪ B) = A`（`union_absorb`、`inter_absorb`）。逆否是 `A ⊆ B → Bᶜ ⊆ Aᶜ`（`compl_subset_of_subset`）。反方向同样要排中律。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 12,
       "sources": [
         "units/I.11/unit28-set-algebra.sokonanoda:1",
         "units/I.11/unit28-set-algebra.sokonanoda:35"
@@ -1857,7 +1891,7 @@
       ],
       "intuition": "上界展开是 `UpperBound α r A b ↔ ∀ a, A a → r a b`（`mem_upperBound`）。上确界是上界里最小的那个：`IsSup α r A b ↔ UpperBound α r A b ∧ ∀ c, UpperBound α r A c → r b c`（`mem_isSup`）。两条取用子对应两条义务。`isSup_upper` 给出它是上界，`isSup_least` 把最小性用在具体的上界 `c` 上（`sup_least_apply`）。下界的用法与上界对偶，下确界的两条取用子同理（`inf_lower_apply`）。两个上确界互相 `≤`，再由反对称得到相等（`sup_unique`、`sup_unique_of_antisymm`）。在 `(Set α, ⊆)` 里，`⋃₀ F` 是 `F` 的上确界（`sUnion_isSup`）。`⋂₀ F` 是 `F` 的下确界（`sInter_isInf`）。上确界对集合包含单调（`sup_mono`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 13,
       "sources": [
         "units/I.11/unit29-sups.sokonanoda:1",
         "units/I.11/unit29-sups.sokonanoda:36"
@@ -1881,7 +1915,7 @@
       ],
       "intuition": "单点的上确界就是那个点（`isSup_singleton`），下确界同理（`isInf_singleton`）。空集的上确界就是最小元：`IsSup α r (fun _ => False) b ↔ ∀ c, r b c`（`sup_empty_iff_bot`）。空集的下确界就是最大元（`inf_empty_iff_top`）。对偶原理把上界族的下确界翻成上确界。若 `b` 是「`A` 的所有上界」这一族的下确界，`b` 就是 `A` 的上确界（`sup_of_upperBounds_inf`）。反方向同样成立（`inf_of_lowerBounds_sup`）。广义并交的泛性质是两条 `↔`。`⋃₀ F ⊆ C ↔ ∀ A, A ∈ F → A ⊆ C`（`sUnion_subset_iff`）。`C ⊆ ⋂₀ F ↔ ∀ A, A ∈ F → C ⊆ A`（`subset_sInter_iff`）。族里成员含于广义并（`subset_sUnion_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.11/unit30-lattices.sokonanoda:1",
         "units/I.11/unit30-lattices.sokonanoda:37"
@@ -1900,7 +1934,7 @@
       ],
       "intuition": "单调展开是 `∀ a b, r a b → s (f a) (f b)`（`monotone_def`）。序反射反过来：`s (f a) (f b) → r a b`（`orderReflecting_def`）。单调的合成还是单调（`monotone_comp`），常函数在陪域自反时单调（`monotone_const`）。单调把上界送到像族的上界上（`monotone_upper_bound`），下界同理（`monotone_lower_bound`）。单调的左逆给出反射：`g` 单调且 `g (f a) = a` 时 `f` 反射序（`orderReflecting_of_monotone_inverse`）。序同构需要三条假设：单调、反射、满射。单调把 `b` 的上界性带到 `f b`（`monotone_upper_bound`）。反射与满射把像族的上界拉回原域，才能用 `b` 的最小性。所以序同构把上确界送到上确界（`orderIso_isSup`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit31-monotone.sokonanoda:1",
         "units/I.11/unit31-monotone.sokonanoda:37"
@@ -1919,7 +1953,7 @@
       ],
       "intuition": "逐点序展开是 `PointwiseLe α β r f g ↔ ∀ a, r (f a) (g a)`（`pointwiseLe_def_apply`）。陪域自反则逐点序自反（`pointwiseLe_refl`）。陪域传递则逐点序传递（`pointwiseLe_trans`）。只要 `α` 有元素，常函数之间的逐点序就是值之间的序（`pointwiseLe_const`）。反对称本单元只证到逐点：`∀ a, f a = g a`（`pointwiseLe_antisymm_apply`）。再往前一步要函数外延，那一步在单元㊹里做。逐点相等给出逐点序要陪域自反（`pointwiseLe_of_pointwise_eq`）。单调函数逐点作用于两边（`pointwiseLe_comp`）。本单元的核心结论是逐点上确界：每个坐标的上确界都存在时，拼起来的函数就是函数族的上确界（`isSup_pointwise`）。下确界同理（`isInf_pointwise`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit32-pointwise.sokonanoda:1",
         "units/I.11/unit32-pointwise.sokonanoda:39"
@@ -1938,7 +1972,7 @@
       ],
       "intuition": "对称差 `symmDiff α A B` 的成员是「恰好落在一个里面」的点（`mem_symmDiff`）。交换律先证逐点形态（`symmDiff_comm_apply`），再用 `Set.ext` 收成方程（`symmDiff_comm`）。自己与自己没有元素（`symmDiff_self_apply`），所以 `A △ A = ∅`（`symmDiff_self`）。空集是单位元：`A △ ∅ = A`（`symmDiff_empty_apply`）。全集给出补：`A △ univ = Aᶜ`（`symmDiff_univ_apply`、`symmDiff_univ`）。对称差含在并里：`A △ B ⊆ A ∪ B`（`symmDiff_subset_union`）。集合相等写成方程时用 `Set.ext` 加一条逐点引理。别在 `Set.ext` 的 λ 里直接写 `Iff.intro`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit46-symmetric-difference.sokonanoda:1",
         "units/I.11/unit46-symmetric-difference.sokonanoda:40"
@@ -1957,7 +1991,7 @@
       ],
       "intuition": "分配律在本单元写成两个包含。一向是 `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`（`inter_union_subset`）。反向是 `(A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C)`（`union_inter_subset`）。两条合起来就是分配律。逐点形态把包含用在具体的点上（`inter_union_subset_apply`、`union_inter_subset_apply`）。并与交对子集关系单调：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∪ C ⊆ B ∪ D`（`union_subset_union`）。交的单调同理：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∩ C ⊆ B ∩ D`（`inter_subset_inter`）。单调用在具体的点上也有取用子（`inter_subset_inter_apply`、`union_subset_union_apply`）。包含形态下交换律直接可证（`inter_comm_subset`、`union_comm_subset`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 2,
       "sources": [
         "units/I.11/unit50-distributivity.sokonanoda:1",
         "units/I.11/unit50-distributivity.sokonanoda:36"
@@ -2013,7 +2047,7 @@
           "kind": "concept"
         }
       ],
-      "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边要用搬运引理 `rel_subst_right`，别用 `congrArg`。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了：见证是函数，本语言的 `∃` 构造不出函数见证（L-06）。",
+      "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2032,7 +2066,7 @@
           "kind": "technique"
         }
       ],
-      "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了：见证是函数，`∃` 构造不出函数见证（L-06）。",
+      "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2281,7 +2315,7 @@
           "kind": "definition"
         }
       ],
-      "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换用 `rel_subst_right`，不要用 `congrArg`。",
+      "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换可以用 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。",
       "cards": [],
       "questionTotal": 0,
       "sources": [
@@ -2371,7 +2405,7 @@
         },
         {
           "id": "kp.ii1.quot.exact",
-          "title": "商的边界：没有 Quot.exact",
+          "title": "商的边界：Quot.exact 的适用条件",
           "kind": "boundary"
         }
       ],
@@ -2754,6 +2788,3905 @@
         "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
       ],
       "intuition": "下降有两条义务：函数 `f : 代表元 → Int` 取 `fun p => mk (negRep p)`；换代表元值不变的性质 `h` 就是 `negRep_wd`。`Quot.lift` 是唯一的下降通道，两条义务交齐就得到 `intNeg`。下降之后 `intNeg (mk p)` 与 `mk (negRep p)` 定义性相等，这就是 iota 归约，`intNeg_mk` 只是一条 `Eq.refl`。对合律 `intNeg_invol` 要证全称命题。用 `Quot.ind` 把 `z` 换成 `mk p`，两次 iota 后左边是 `mk (negRep (negRep p))`。而 `negRep` 翻两次回到 `p`，因此用 `Quot.sound` 交出自反的交叉和。二元运算不这样下降：`Int → Int` 的 `Quot.lift` 要求证明两个函数相等，那需要函数外延性。这超出本课范围，所以加法与乘法继续停在代表元层。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "⑳ 有理数与商构造",
+      "goal": "学完这一单元，你能够处理：把有理数载体 `ratRep` 写成 `Prod (Prod Nat Nat) Nat`，并说清分母为什么用 `Nat.succ n` 编码；把 `ratRel x y` 展开成两个交叉乘积的 `intRel`；用 `intRel_refl` 与 `Eq.symm` 证 `ratRel` 的自反与对称；用 `Quot.sound` 把 `ratRel` 变成 `ratOf` 相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.quot",
+          "title": "有理数类型 Rat = Quot ratRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.ratrel",
+          "title": "有理数相等的交叉相乘 ratRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.ratrel.reflsymm",
+          "title": "ratRel 的自反、对称与 Quot.sound",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:1",
+        "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:129"
+      ],
+      "intuition": "有理数是「比」的商，和整数是「差」的商是同一个构造。代表元写成 `(a, n)`，读作 `a/(n+1)`。分母存 `n` 而不是正整数，因为 `Nat.succ n` 一定非零。这样商里不会混进零分母。`ratRel` 用交叉相乘比较两个分数：`a/(m+1) = c/(n+1)` 当且仅当 `a·(n+1)` 与 `c·(m+1)` 的 `intRel` 成立。自反性把两个交叉乘积变成同一个项，交给 `intRel_refl`。对称性只是把 `h` 的两边交换，交给 `Eq.symm`。商里的相等仍然只有一个来源：`Quot.sound`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉑ 整数相等的传递性",
+      "goal": "学完这一单元，你能够处理：用 `add_rotate` 与 `congrArg` 把两条 `intRel` 假设接到同一条中间式；用 `nat_add_cancel_right` 消去公共加数，得到 `intRel_trans`；把传递性连用两次，得到 `intRel_chain4`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.intrel.trans",
+          "title": "整数相等的传递性 intRel_trans",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:1",
+        "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:139"
+      ],
+      "intuition": "`intRel p q` 展开是 `a+d = c+b`，`intRel q r` 展开是 `c+f = e+d`。两条假设各缺一个加数才能接上。给第一条加 `f`，给第二条加 `b`，中间再用 `add_rotate` 把 `(c+b)+f` 转成 `(c+f)+b`。接上后两边都含公共的 `d`，用 `nat_add_cancel_right` 消掉，剩下的就是 `a+f = e+b`。这条传递性是 `ratRel` 传递性的第一块地基；下一步才需要 ℤ 乘法结合律。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉒ ℕ 乘法的分配律与结合律",
+      "goal": "学完这一单元，你能够处理：对 `c` 归纳证左分配律 `mul_add`；用 `myMul_comm` 从 `mul_add` 导出右分配律 `mul_add_right`；再用 `mul_add` 的对称证结合律 `myMul_assoc`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.nat.mul.laws",
+          "title": "ℕ 乘法的分配律与结合律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:1",
+        "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:261"
+      ],
+      "intuition": "`myMul` 对第二个参数递归，所以分配律对 `c` 归纳。基例 `c = 0` 时 `b+0` 与 `a·0` 都定义性归约，两边都是 `a·b`。后继情形左边展开成 `a + a·(b+n)`。用归纳假设换成 `a + (a·b + a·n)`，再用 `add_mid` 把 `a` 移进第二个括号。右分配律不另做归纳：把 `(a+b)·c` 用交换律翻成 `c·(a+b)`，交给 `mul_add`，最后把因子顺序摆回来。结合律的步例则用 `mul_add` 把右边展开，正好接上归纳假设。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+      "goal": "学完这一单元，你能够处理：把 `mulRep (mulRep p q) r` 与 `mulRep p (mulRep q r)` 的相等化归成两个分量的 `Nat` 等式；按 `fst_expand_left`、`fst_normalize`、`fst_shift`、`fst_expand_right` 四步证第一个分量；用 `add_congr` 把两个分量装成 `intRel`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.int.mul.assoc.rep",
+          "title": "ℤ 乘法结合律（代表元层）",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:1",
+        "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:467"
+      ],
+      "intuition": "`mulRep` 只在代表元层展开成四项的和，结合律的证明就是把这四项重新配对。第一个分量先把左右两边各自用分配律展开。再用 `myMul_assoc` 把每个乘积改成规范形 `a·(c·e)`。规范形上只需用 `add_shift` 换一次配对，最后取右边展开的对称接上。第二个分量把 `e` 与 `f` 的角色对调，结构完全相同。两个分量都证好后，`intRel` 还要把左分量的第一个和与右分量的第二个和相加。这一步交给 `add_congr`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉔ ℕ 正因子的消去律",
+      "goal": "学完这一单元，你能够处理：用 `match` 与 `Eq.subst` 证 `succ_ne_zero`；从 `a+b=0` 推出 `b=0`，从 `b·(n+1)=0` 推出 `b=0`；用两层归纳与 `mul_succ_cancel` 证正因子消去 `mul_cancel_pos`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.nat.mul.cancel",
+          "title": "ℕ 正因子的消去律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:1",
+        "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
+      ],
+      "intuition": "ℕ 没有减法，消去正因子只能靠归纳。先证三条小工具。`succ_ne_zero` 说后继不等于零。`add_eq_zero_right` 说和为 0 时右加数为 0。`mul_eq_zero_right` 说正因子乘出 0 时另一因子为 0。主定理对 `a` 归纳。零情形用 `mul_eq_zero_right` 逼出 `b=0`。后继情形再对 `b` 归纳，`b=0` 同样由零因子收尾。`b=succ b'` 时用 `mul_succ_cancel` 两边各展开一层，再用 `nat_add_cancel_right` 剥掉公共的 `(n+1)`，剩下的交给归纳假设。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉕ 有理数相等的传递性",
+      "goal": "学完这一单元，你能够处理：把两条 `ratRel` 假设各乘一个正分母；用 `mulRep_den_swap` 对齐两个分母的顺序；用 `mulRep_den_cancel` 消去公共分母，得到 `ratRel_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.ratrel.trans",
+          "title": "有理数相等的传递性 ratRel_trans",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1",
+        "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+      ],
+      "intuition": "`ratRel` 要成为等价关系，只剩传递性。`h1` 从 `x` 到 `y`，`h2` 从 `y` 到 `z`。两条假设的中间代表元相同，但两边乘的正分母不同，交叉乘积还没有对齐。给 `h1` 乘 `den k`，给 `h2` 乘 `den m`，中间项就都变成两个分母的乘积。再用 `mulRep_den_swap` 把乘法顺序对齐。最后 `mulRep_den_cancel` 消去公共的 `den n`，剩下 `x` 到 `z` 的 `ratRel`。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "goal": "学完这一单元，你能够处理：用 `ratDenRep` 把两个分母编号变成公分母字段；写出 `ratAddRep_mk` 的两个分子分量；用 `ratAdd_cross` 从等价假设取出整数代表元等式；用 `ratAddRep_wd` 与 `ratAddRep_wd_snd` 证加法对两个因子良定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.add.den",
+          "title": "有理数加法的公分母字段 ratDenRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.rep",
+          "title": "有理数加法的代表元公式 ratAddRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd",
+          "title": "有理数加法对第一个因子的良定义性 ratAddRep_wd",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii2.rat.add.wd.snd",
+          "title": "有理数加法对第二个因子的良定义性 ratAddRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 16,
+      "sources": [
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:1",
+        "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775"
+      ],
+      "intuition": "有理数加法先在代表元层算。分母字段取 `m·n + m + n`，它的后继正好是 `(m+1)(n+1)`。分子按通分写成 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`。这样两个分数都换到公分母上，分子直接相加。良定义性要证两条：换第一个加数不改变结果，换第二个加数也不改变结果。两条都先把 `ratRel` 化成整数代表元的相等，再把这份相等送进分子。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "goal": "学完这一单元，你能够处理：写出 `ratMulRep_mk` 的分子 `(a·c + b·d, a·d + b·c)`；说清分母字段仍用 `ratDenRep`；用 `ratMul_den` 与 `ratMul_num_comm` 处理分母与交换性；在具体数字上算出 `2/3 * 3/4` 的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.rep",
+          "title": "有理数乘法的代表元公式 ratMulRep",
+          "kind": "definition"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1",
+        "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1074"
+      ],
+      "intuition": "有理数乘法也停在代表元层。两个整数代表元先做 `mulRep`，它的两个分量是 `a·c + b·d` 与 `a·d + b·c`。分母字段复用加法的 `ratDenRep`，因为两个分母仍要相乘。`ratMul_den` 说明 `denOf` 的结果就是 `ratDenRep`。具体数字可以直接归约：`2/3 * 3/4` 的分子是 6，分母字段是 11。它与 `1/2` 由 `ratRel` 相关，不是定义性相等。"
+    },
+    {
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "goal": "学完这一单元，你能够处理：用 `rat_cross` 把同分母的 `ratRel` 化成整数代表元等式；用 `mulRep_wd` 与 `mulRep_wd_snd` 把等式送到乘积分子；证 `ratMulRep_wd` 与 `ratMulRep_wd_snd` 两条良定义义务。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii2.rat.mul.wd",
+          "title": "有理数乘法的良定义性 ratMulRep_wd / ratMulRep_wd_snd",
+          "kind": "technique"
+        }
+      ],
+      "cards": [],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1",
+        "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1146"
+      ],
+      "intuition": "乘法的良定义性与加法同形。固定一个因子，换另一个因子时，乘积仍应等价。`rat_cross` 先从假设里取出 `a + b' = a' + b`。整数层的 `mulRep_wd` 把这份相等搬到两个乘积分子上。最后再乘一次公分母，让两边正好落回 `ratRel` 的定义。第二个因子用 `mulRep_wd_snd`，结构完全对称。"
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉙ 有理数的序：代表元公式与自反性",
+      "goal": "学完这一单元，你能够处理：把 `ratLeRep x y` 展开成两个交叉乘积的 `LeNat`；用 `leRep_refl` 证自反；用 `leRep_wd_pair` 把 `ratRel x y` 换成序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratle",
+          "title": "有理数的非严格序 ratLeRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratle.refl",
+          "title": "ratLeRep 的自反性与相等蕴含序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序沿用整数序的想法：交叉相乘后比自然数。`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿 `y` 的分子乘 `x` 的分母，两者之间用 `leRep`。`qrep a b m` 的分母是 `m+1`，所以交叉相乘要写成 `myMul a (Nat.succ n)`。自反性把两个乘积变成同一个项，交给 `leRep_refl`。从相等推序要换代表元：`ratRel x y` 给两个交叉乘积的整数相等，`leRep_wd_pair` 把 `leRep p p` 换成 `leRep p q`。注意方向：相等能推序，序不能推回相等。",
+      "cards": [
+        "rat-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:1",
+        "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:48"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉚ 有理数的严格序：< 与不相等",
+      "goal": "学完这一单元，你能够处理：把 `ratLtRep x y` 展开成 `ratLeRep x y ∧ ¬ ratRel x y`；用第二分量证不⊂自反；在序与不相等之间双向转换。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratlt",
+          "title": "有理数的严格序 ratLtRep",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "严格序在数学上是小于等于且不相等，在商上不相等仍用 `¬ ratRel x y` 表达。这个定义的三条展开事实都很短。不⊂自反直接用第二分量与 `ratRel_refl`。小于等于取 `And.left`。两条前提装回去用 `And.intro`。具体计算 `0 < 1` 分两半。序的部分用 `le_succ` 与 `le_refl`。不等部分把 `ratRel 0 1` 化成 `0 = 1`，取对称后交给 `succ_ne_zero`。要区分严格序与代表元相等：前者是命题 `ratLtRep`，后者是 `ratRel`。",
+      "cards": [
+        "rat-strict-order"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:1",
+        "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:55"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+      "goal": "学完这一单元，你能够处理：把 `ratNegRep` 展开成 `qrep b a m`；用 `negRep_mulRep_den` 把 `negRep` 移到乘积上；用 `negRep_wd` 证良定义性；用两次交换证对合。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratneg",
+          "title": "有理数负元的代表元定义 ratNegRep",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratneg.wd",
+          "title": "负元的良定义性与对合",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的负元只在分子序对上交换两个坐标，分母字段不动。`-(a-b)/(m+1)` 就是 `(b-a)/(m+1)`，所以 `ratNegRep (qrep a b m)` 定义性等于 `qrep b a m`。良定义性要把 `ratRel x y` 换成取负后的 `ratRel`。先用 `negRep_wd` 把整数相等送到 `negRep`。再用 `negRep_mulRep_den` 对齐 `negRep (mulRep ...)` 与 `mulRep (negRep ...) ...`。对合是两次交换坐标，展开后两个交叉乘积是同一个项，交给 `intRel_refl`。",
+      "cards": [
+        "rat-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:1",
+        "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:54"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉜ 有理数的减法：加法与负元的组合",
+      "goal": "学完这一单元，你能够处理：把 `ratSubRep x y` 展开成 `ratAddRep x (ratNegRep y)`；写出 `ratSubRep_mk` 的两个分子坐标；用 `ratNegRep_wd` 与加法义务证两个因子的良定义性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratsub",
+          "title": "有理数减法 ratSubRep 与计算规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii3.ratsub.wd",
+          "title": "减法对两个因子的良定义性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "减法就是加法套一个负元：`ratSubRep x y := ratAddRep x (ratNegRep y)`。代表元上 `-(c-d)/(n+1) = (d-c)/(n+1)`，所以结果分子的第一个坐标是 `a*(n+1) + d*(m+1)`，第二个是 `b*(n+1) + c*(m+1)`。分母字段仍取 `ratDenRep m n`。良定义性分两个因子。换第一个因子直接交给 `ratAddRep_wd`。换第二个因子先用 `ratNegRep_wd` 把 `y ~ y'` 送到负元，再交给 `ratAddRep_wd_snd`。具体计算 `1 - 1/2` 展开成 `qrep 2 1 1`，按 `ratRel` 等于 `1/2`。",
+      "cards": [
+        "rat-sub"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:1",
+        "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:144"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+      "goal": "学完这一单元，你能够处理：把 `ratAbsRel x y` 展开成两个分支；按 `x` 的符号选分支；说清为什么绝对值用关系而不是函数来定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratabs",
+          "title": "有理数绝对值的关系定义 ratAbsRel",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "有理数没有可判定的序，也就没有 `if`，所以绝对值写成关系而不是函数。`ratAbsRel x y` 读作「`y` 是 `x` 的绝对值」，它有两个分支：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`。两条引入规则正好对应两个分支：非负时 `y` 取 `x`，非正时 `y` 取 `ratNegRep x`。具体计算 `|-1/2| = 1/2` 走右分支，序前提是 `-1/2 ≤ 0`，交叉相乘后为 `0 ≤ 1`。唯一性要等序的三歧性，本单元先不证。",
+      "cards": [
+        "rat-abs"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:1",
+        "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:55"
+      ]
+    },
+    {
+      "chapter": "II.3",
+      "unit": "㉞ 有理数的幂：定义与计算规则",
+      "goal": "学完这一单元，你能够处理：把 `ratPowRep` 看成在指数上的 `Nat.rec`；用基例与递归步做定义性归约；算出 `(1/2)^2 = 1/4` 的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii3.ratpow",
+          "title": "有理数幂 ratPowRep 与计算规则",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "幂在代表元上就是对乘法做 `Nat.rec`。基例 `ratPowRep x 0` 返回 `ratOneRep`，递归步 `ratPowRep x (n+1)` 返回 `ratMulRep x (ratPowRep x n)`。指数在第二个参数上，所以两条计算规则都是定义性归约，用 `Eq.refl` 就能证。`ratPow_two` 连续展开两次，得到 `x * (x * 1)`。具体计算 `(1/2)^2` 时，分子相乘得 `(1,0)`，分母字段是 `ratDenRep 1 1 = 3`，结果是 `qrep 1 0 3`，也就是 `1/4`。",
+      "cards": [
+        "rat-pow"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:1",
+        "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:49"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+      "goal": "学完这一单元，你能够处理：把 `close x y eps` 展开成存在绝对值关系的命题；按 eps→N→n,m 的顺序写出 `Cauchy x`；用 N=0 证常零序列是 Cauchy 序列。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.close",
+          "title": "有理数的接近关系 close",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchy",
+          "title": "有理 Cauchy 序列的量词结构",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.cauchyzero",
+          "title": "常零序列是 Cauchy 序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close` 不写绝对值函数，因为它要按 x-y 的符号分支，而有理数没有可判定的序。写法是存在一个 d，先断言 d 等于 x-y 的绝对值，再要求 d 小于 eps。`Cauchy` 在这个关系上叠三层量词：先给正 eps；再找 N；最后要求所有 n,m ≥ N 的两项 close。量词顺序不能换，因为 N 要依赖 eps。常零序列的证明只需取 N=0，两项都归约成零，再交给 `close_zero_zero`。",
+      "cards": [
+        "ii4-close-cauchy"
+      ],
+      "questionTotal": 13,
+      "sources": [
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:1",
+        "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊱ 实数的载体：Real := Quot realRel",
+      "goal": "学完这一单元，你能够处理：把 `realRel x y` 展开成 Cauchy 与逐项最终 close 的合取；用 `Quot` 写出 `Real` 与 `Real.mk`；用 `Real.sound` 把代表元的关系送到商内相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrel",
+          "title": "Cauchy 序列的等价关系 realRel",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii4.realcarrier",
+          "title": "实数载体 Real := Quot realRel",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "两个 Cauchy 序列等价，意思是它们逐项最终任意接近，并且两者本身都是 Cauchy。`realRel` 是三个分量的合取，第三分量要先把 eps 与 N 摆对。实数就是这些序列的商：`Real` 是 `Seq` 按 `realRel` 作商，`Real.mk` 是商构造子。`Real.sound` 只是 `Quot.sound` 的特化，给的是从代表元关系到商内相等的正方向。反方向要用 `Quot.exact`，它要求 `realRel` 在整个 `Seq` 上自反。杂点给不出这条前提，所以 sound 不能倒过来用。",
+      "cards": [
+        "ii4-real-carrier"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:1",
+        "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+      "goal": "学完这一单元，你能够处理：把 `mulRep p (den k)` 化成两个坐标各乘 `k+1` 的规范形；交换两个正分母；用 `leRep_mul_den_right` 放大、用 `leRep_cancel_den` 消去正分母。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.denform",
+          "title": "乘正分母后的规范形",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.orderden",
+          "title": "乘与消去正分母保持整数序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "把两个有理数换到公分母，是后面所有序证明的引擎。`mulRep p (den k)` 的两个坐标各是 p 的坐标乘 `k+1`，因为 den 是 `(k+1, 0)`，交叉项都带零。乘上这个正分母不改变整数序，所以可以先放大再比较。同一个正分母也可以消去，但因子必须正，`den k = k+1` 正好保证这一点。`mul_den_swap_nat` 负责交换两个正分母的次序，让两段的中间项对齐。",
+      "cards": [
+        "ii4-order-den"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:1",
+        "courses/analysis/units/II.4/unit37-order-den.sokonanoda:63"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊳ 有理数的序：传递性",
+      "goal": "学完这一单元，你能够处理：把两条有理数不等式换到同一个公分母；用 `mulRep_den_perm` 对齐中间项；用 `leRep_trans` 与 `leRep_cancel_den` 证 `ratLeRep_trans`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratletrans",
+          "title": "有理数序的传递性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 x ≤ y 与 y ≤ z 推出 x ≤ z，先把两条不等式换到同一个公分母。h1 两边乘 z 的分母，h2 两边乘 x 的分母，两条的中间项才出现。中间项还差一次分母交换，用 `mulRep_den_perm` 把顺序对齐。对齐后用 `leRep_trans` 串成一条不等式，最后用 `leRep_cancel_den` 消去公共的 y 分母。消去之所以合法，还是因为 y 的分母是正的自然数。",
+      "cards": [
+        "ii4-ratle-trans"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:1",
+        "courses/analysis/units/II.4/unit38-order-trans.sokonanoda:41"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊴ 有理数的序与相等相容",
+      "goal": "学完这一单元，你能够处理：用 `scale_den` 把整数相关乘上正分母；用 `ratLeRep_wd` 换第一个因子；用 `ratLeRep_wd_snd` 换第二个因子；说清为什么两个槽都要证。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.ratlewd",
+          "title": "有理数的序与代表元相等相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序定义在代表元上，所以必须证明它与代表元的选取无关。两个因子各有一条替换律：`ratLeRep_wd` 换第一个因子，`ratLeRep_wd_snd` 换第二个因子。证明的共同工具是 `scale_den`：把一条整数相关两边同乘正分母，才够得着公分母。只证一个槽不够，因为序同时读两个代表元，另一个槽换了代表元仍可能改变真假。",
+      "cards": [
+        "ii4-ratle-wd"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:1",
+        "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊵ 实数的相等：自反性",
+      "goal": "学完这一单元，你能够处理：把 `Cauchy x` 的任意两项条件取 `m = n`；用两个 `Cauchy` 分量与对角线组成 `realRel x x`；用 `cauchy_zero` 证常零序列与自身等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.realrefl",
+          "title": "实数相等的自反性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`realRel x x` 的第三分量要求任意两项最终接近。`Cauchy x` 的第三层允许两项取相同值。把两个位置都填 `n`，就得到对角线的 close。自反性不需要新的算术。`realRel_refl` 用两次 `And.intro` 把三件组起来。",
+      "cards": [
+        "ii4-real-refl"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:1",
+        "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:53"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊶ 取负与序：绝对值的对称性",
+      "goal": "学完这一单元，你能够处理：在字面三元组上证取负反转序；把字面形式 match 到任意代表元；分两个符号分支证绝对值对取负不变；计算 `-1/2 ≤ 0` 与 `|-1/2| ~ 1/2`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.negorder",
+          "title": "取负反转有理数的序",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii4.absneg",
+          "title": "绝对值对取负不变",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "取负交换分子序对，所以 `x ≤ y` 变成 `-y ≤ -x`。字面形式上两边只差两次加法交换。通用形式再 match 到任意代表元。`ratAbsRel` 是两个符号分支的析取。取负把两个分支互换。",
+      "cards": [
+        "ii4-neg-order"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:1",
+        "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:79"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊷ close 的对称性：实数的相等可以换方向",
+      "goal": "学完这一单元，你能够处理：证 `y - x ~ -(x - y)`；证 `ratAbsRel` 只依赖第一个因子；用这两条证 `close_symm` 与 `realRel_symm`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.closesymm",
+          "title": "接近关系与实数相等的对称性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`close x y eps` 说 `x - y` 的绝对值小于 `eps`。换成 `close y x eps` 要先处理负号。`y - x` 与 `-(x - y)` 的分母字段不同。`ratDenRep_comm` 负责对齐分母。绝对值对取负不变给出 `|-(x-y)| ~ d`。",
+      "cards": [
+        "ii4-close-symm"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:1",
+        "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊸ 有理数加法的代表元律：交换与零元",
+      "goal": "学完这一单元，你能够处理：证加零的分子与分母形状；证加法交换律；证右加零与左加零；计算 `1/2 + 1/3 = 5/6`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.addlaws",
+          "title": "有理数加法的交换律与零元",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数加法在代表元上定义。运算律要在代表元层证。交换律的分子只差两次 `add_comm`。分母字段只差 `ratDenRep_comm`。加零先用坐标形状引理消掉零项。左加零再由交换律串起来。",
+      "cards": [
+        "ii4-add-laws"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "II.4",
+      "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+      "goal": "学完这一单元，你能够处理：证 `mulRep` 对 `addRep` 的分配律；换掉 `den (ratDenRep m n)`；证 `addRep` 保 `intRel`；证序与右加相容。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii4.orderadd",
+          "title": "有理数的序与右加相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "要证 `x ≤ y` 推出 `x + z ≤ y + z`，先把两边换到同一公分母。`mulRep_add` 展开 `z` 的贡献。`mulRep_den_den_gen` 把分母搬到最外层。`intRel_add` 把两个加数的等价相加。最后用 `leRep_add_right` 消去公共的 `z`。",
+      "cards": [
+        "ii4-order-add"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:1",
+        "courses/analysis/units/II.4/unit44-order-add.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊺ 序的全性：每个有理数都有绝对值",
+      "goal": "学完这一单元，你能够处理：用 `leNat_total` 给任意两个自然数定向；用 `ratLeRep_total` 给任意两个有理数定向；用 `ratAbsRel_total` 给绝对值找见证；用 `ratAbsRel_nonneg` 说明见证非负。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.le.total",
+          "title": "有理数序的全性",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii5.abs.total",
+          "title": "有理数绝对值的存在",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "全性说的是两个方向至少有一个成立。`LeNat` 的构造子按第二个参数递归，所以 `leNat_total` 对第二个参数归纳。把这条结论用到交叉相乘的两个 `LeNat` 上，就得到有理数的全性。绝对值关系分正负两支，全性正好告诉我们该走哪一支。",
+      "cards": [
+        "ii5-order-total"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.5/unit45-order-total.sokonanoda:41",
+        "courses/analysis/units/II.5/unit45-order-total.sokonanoda:61"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊻ 序的反对称性：两边夹出相等",
+      "goal": "学完这一单元，你能够处理：用 `leNat_succ_not_self` 排除 `n+1 ≤ n`；用 `leNat_eq_or_succ` 把 `a ≤ b` 拆成相等或后继；用 `ratLeRep_antisymm` 把两个方向的弱序夹成相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.le.antisymm",
+          "title": "有理数序的反对称性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "反对称性把 `x ≤ y` 与 `y ≤ x` 合成 `x ~ y`。自然数版本先排除严格大于自己，再把 `a ≤ b` 拆成相等或 `a+1 ≤ b`。有理数版本只展开到 `leRep`，把两个方向交给 `leRep_antisymm`。继续展开 `leNum` 会让 `Prod.fst` 卡住，所以证明停在头部。",
+      "cards": [
+        "ii5-order-antisymm"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:43",
+        "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+      "goal": "学完这一单元，你能够处理：用 `ratAbsRel_left_right` 连接异号两支的见证；用 `ratAbsRel_unique` 证明任意两个见证相等；说明为什么绝对值在本课写成关系而不是函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.abs.unique",
+          "title": "绝对值见证的唯一性",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "同一个数的两个见证可能落在不同分支。同号两支只需传递，异号两支要靠反对称性把 `0 ≤ x` 与 `x ≤ 0` 夹成 `0 ~ x`。有了 `0 ~ x`，再用 `ratNegRep_wd` 得到 `0 ~ -x`，两个见证就接上了。唯一性只保证见证在相等意义下一致，它不给出选择函数。",
+      "cards": [
+        "ii5-abs-unique"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:36",
+        "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+      "goal": "学完这一单元，你能够处理：把两个弱序逐项相加；从绝对值见证读出 `x ≤ d` 与 `-x ≤ d`；证明三角不等式 `d ≤ dx+dy`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.order.add",
+          "title": "序与加法的单调性",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.abs.bounds",
+          "title": "绝对值见证的双侧界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.triangle",
+          "title": "有理数的三角不等式",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "三角不等式把 `x+y` 的见证压到 `dx+dy` 以下。证明先备好四个界：`x ≤ dx`、`-x ≤ dx`、`y ≤ dy`、`-y ≤ dy`。对 `x+y` 的见证分两支：非负支直接相加，非正支先用 `ratNegRep_add` 换成 `(-x)+(-y)`。两边都化成两项之和，再用序的加法收口。",
+      "cards": [
+        "ii5-triangle"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:40",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:52",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:73",
+        "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+      "goal": "学完这一单元，你能够处理：用 `ratLtRep_le` 取出严格序的弱序分量；用 `ratLtRep_trans` 把 `a < b < c` 串起来；用 `close_mono_eps` 把 `close x y ε` 沿 `ε ≤ ε'` 放大。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.close",
+          "title": "严格序与 close 的 ε 单调性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "严格序是弱序与不相等的合取。传递性的弱序部分直接串；不相等部分靠反对称性把中间项夹成相等，再撞上第二个分量。`close` 对误差的单调性用同一个证人：`d ≤ ε ≤ ε'` 给出新的上界，`d < ε` 仍提供严格性。两条证明都不需要新的算术。",
+      "cards": [
+        "ii5-lt-close"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:47",
+        "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "㊿ 严格序与加法相容：加法消去",
+      "goal": "学完这一单元，你能够处理：从 `x+z ≤ y+z` 消去 `z`；从 `x+z ~ y+z` 消去 `z`；把 `x < y` 延拓到 `x+z < y+z`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.add.cancel",
+          "title": "严格序的加法消去",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.add",
+          "title": "严格序与加法的相容",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "加法消去把两侧的公共加数去掉。先把两个 `leNum` 换成同一加数，再用 `leRep_add_cancel_right` 与两次 `leRep_cancel_den` 收口。严格序的弱序用单调律；不相等则假设 `x+z ~ y+z`，消去后与 `x < y` 的第二分量矛盾。",
+      "cards": [
+        "ii5-lt-add"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:33",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:62",
+        "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "51 严格序的传递与加法相容",
+      "goal": "学完这一单元，你能够处理：把弱序加到左边；由 `a ≤ b < c` 推出 `a < c`；由 `a < b ≤ c` 推出 `a < c`；由两个严格序推出 `a+c < b+d`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.lt.add",
+          "title": "严格序与加法的相容",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.mix",
+          "title": "弱序与严格序的混合传递",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii5.lt.add.add",
+          "title": "两个严格序相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "左加先借交换律换边，再套右加的单调律。混合传递的弱序部分用传递性串起来；不相等部分用反对称性把中间项夹成相等。两个严格序相加先把两段弱序相加，再用加法消去处理不相等。",
+      "cards": [
+        "ii5-lt-add"
+      ],
+      "questionTotal": 9,
+      "sources": [
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:27",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:49",
+        "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "52 ε 折半：半数的存在与加倍",
+      "goal": "学完这一单元，你能够处理：构造 `ratHalf` 的分母字段；证明 `x/2 + x/2 ~ x`；说明为什么分子序对不动。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.half",
+          "title": "有理数的半数与加倍",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "半数把分母 `m+1` 换成 `2m+2`，所以新的分母字段是 `2m+1`。分子序对不变，加倍律只需要两条自然数等式：分母的加法律与分子的乘开律。字面三元组证完后，再对展开类型 `match` 转发到任意代表元。",
+      "cards": [
+        "ii5-half"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:48",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:73",
+        "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+      "goal": "学完这一单元，你能够处理：由 `0 < ε` 推出 `0 ≤ ε/2`；由 `ε/2 ~ 0` 推出 `ε ~ 0`；由 `0 < ε` 推出 `0 < ε/2`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.half.pos",
+          "title": "半数的正性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "先证弱序。用全性把 `0 ≤ ε/2` 与 `ε/2 ≤ 0` 分开；反方向经加法相容与加倍律得到 `ε ≤ 0`，再与 `0 ≤ ε` 夹出矛盾。不相等部分假设 `ε/2 ~ 0`，加倍后得到 `ε ~ 0`，与严格序的第二分量冲突。",
+      "cards": [
+        "ii5-half"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:26",
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:37",
+        "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53"
+      ]
+    },
+    {
+      "chapter": "II.5",
+      "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+      "goal": "学完这一单元，你能够处理：证明分母的结合律；证明分子的结合律；把嵌套加法化成显式 `qrep` 后证明 `(x+y)+z ~ x+(y+z)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii5.rat.add.assoc",
+          "title": "有理数加法的结合律",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分母的结合律先把两层 `succ` 提到 `(m+1)(n+1)`，再用乘法的结合律对齐。分子的结合律先展开 `(aB+cA)C`，再归一两个乘积并调整括号。两边对齐后用 `qrep_congr` 收成同一个 `qrep`。",
+      "cards": [
+        "ii5-rat-add-assoc"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:38",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:50",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:69",
+        "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82"
+      ]
+    },
+    {
+      "chapter": "II.6",
+      "unit": "55 有理数的加法逆元：x + (-x) = 0",
+      "goal": "学完这一单元，你能够处理：在字面三元组与任意代表元上证明 `x + (-x) ~ 0`；由定义读出 `x - x ~ 0`；说出交叉乘积里的零因子为什么要用 `zero_mul` 收掉。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.rat.add.neg",
+          "title": "有理数加法的逆元：代表元层的收尾",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-rat-add-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:1",
+        "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50"
+      ],
+      "intuition": "逆元律看着显然，难点在代表元的三层收尾。`ratNegRep` 只交换分子序对，分母字段不动。交叉乘积会带出 `myMul 0 (succ D)`，内核不做算术归约，要用 `zero_mul` 换成零。两个分子坐标只差 `add_comm`，零尾巴用 `zero_add` 与 `add_zero` 收掉。字面三元组证完后，任意代表元要先展开 `ratRep` 才能 `match`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "56 两次减法的相加：中间项消去",
+      "goal": "学完这一单元，你能够处理：证明 `ratAddRep` 对两个变元的同余；把 `(x - y) + (y - z)` 整理成 `x - z`；说清 `-y + y ~ 0` 怎么由逆元律与交换律得到。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.wd",
+          "title": "`ratAddRep` 对两个变元的同余",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.sub.add",
+          "title": "两次减法的相加：中间项消去",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-rat-add-rep"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:1",
+        "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65"
+      ],
+      "intuition": "同余的两条证明形状相同。先把 `ratRel` 分成两个方向的弱序，再各加同一个加数，最后用反对称夹出相等。第一条替换第一个加数，用右加单调；第二条替换第二个加数，用左加单调。有了同余，才能把 `(x - y) + (y - z)` 里的 `-y + y` 换成零，再收成 `x - z`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+      "goal": "学完这一单元，你能够处理：把严格序沿 `ratRel` 在右端替换；把两个 `ε/2` 的严格界相加得到 `ε` 的界；用三角不等式与逆元律证明 `close` 的传递性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.lt.congr",
+          "title": "严格序沿代表元相等替换",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.close.trans",
+          "title": "`close` 的传递性：两个 ε/2 的界相加",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-close-trans"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56"
+      ],
+      "intuition": "严格序是弱序加不相等，所以替换时两个分量要用不同的方向。两个 `ε/2` 的界相加是 `close` 传递性的核心。三角不等式先给 `d ≤ dx + dy`，半数相加再给 `dx + dy < ε`；最后用弱序与严格序的混合传递收口。绝对值见证沿 `ratSubRep_add` 换成 `x - z` 的见证。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "58 实数的相等：传递性",
+      "goal": "学完这一单元，你能够处理：用 `leNat_total` 合并两个自然数阈值；把逐点 `close` 的传递性抬到序列层；拼出 `realRel` 的传递性并说清三个分量各来自哪里。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.rel.trans",
+          "title": "`realRel` 的传递性：阈值合并与逐点 `close`",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-trans"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60"
+      ],
+      "intuition": "两个前提各给一个阈值，而且只保证 `ε/2` 的界。先用全性把 `m ≤ n` 与 `n ≤ m` 分成两支，各取较大的阈值。合并后对 `n ≥ N` 用传递性把两个界落到同一个下标，再交给 `close_trans`。`realRel` 的两个 Cauchy 分量都是直接投影，只有逐点部分要重新拼。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "59 实数的取负：第一次把运算下降到商上",
+      "goal": "学完这一单元，你能够处理：证明取负保持 Cauchy、对 `realRel` 同余；用 `Quot.lift` 把取负下降成 `Real.neg`；用 ι 归约证明 `Real.neg_mk`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.neg",
+          "title": "实数的取负：两条下降义务",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.quot.lift",
+          "title": "一元运算下降到商：`Quot.lift` 与 ι 规则",
+          "kind": "definition"
+        }
+      ],
+      "cards": [
+        "ii6-real-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:1",
+        "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:88"
+      ],
+      "intuition": "取负的下降分两步。先在代表元层证明 `cauchy_neg` 与 `realRel_neg`，两条义务分别对应 `Quot.lift` 的两个参数。关键引理是绝对值在取负下不变：`(-x) - (-y)` 与 `-(x - y)` 只差一次取负对合与交换律。下降之后，`Real.neg (mk x)` 按 ι 归约成 `mk (negSeq x)`，所以 `Real.neg_mk` 只是 `Eq.refl`。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "60 实数的加法：下降之前的两条义务",
+      "goal": "学完这一单元，你能够处理：把 `(x + y) - (x' + y')` 整理成 `(x - x') + (y - y')`；证明 `close_add`、`cauchy_add` 与 `realRel_add`；说清二元运算为什么不能直接下降成函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.real.add",
+          "title": "实数的加法：重排差与两条下降义务",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit60-real-add.sokonanoda:1",
+        "courses/analysis/units/II.6/unit60-real-add.sokonanoda:74"
+      ],
+      "intuition": "二元运算不能照一元模板下降：`Quot.lift` 的外层还要证两个函数相等，而 `realRel` 只在 Cauchy 序列上自反。本课先把逐点加法定义好，再交 `cauchy_add` 与 `realRel_add` 两条义务。技术核心是差的重排：用 `ratNegRep_add` 分配负号，再用结合律与交换律把四项收成两段差。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+      "goal": "学完这一单元，你能够处理：用两次 `Quot.lift` 定义 `addRel`；证明 `addRel_intro`、`addRel_sound`、`addRel_unique` 与 `addRel_exists_unique`；说清为什么只能给声音方向。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.rel",
+          "title": "实数的加法写成三元关系：存在与唯一",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.add.rel.boundary",
+          "title": "加法关系的边界：只有声音方向",
+          "kind": "boundary"
+        }
+      ],
+      "cards": [
+        "ii6-add-rel"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:1",
+        "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:161"
+      ],
+      "intuition": "加法写成三元关系：`addRel a b c` 说两个参数有 Cauchy 代表元，且 `c` 是它们的逐点和。两次 `Quot.lift` 的良定义性要 `funext` 与 `propext`。存在与唯一分别由 `addRel_intro` 与 `addRel_unique` 给出。反推方向需要 `Quot.exact`，而 `realRel` 只在 Cauchy 序列上自反，所以本课只给声音方向。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "62 实数的加法：交换律与零元（三元关系版）",
+      "goal": "学完这一单元，你能够处理：从代表元相等得到 `close`；证明 `addRel` 的交换律；用交换律与逐点零元得到左零元与右零元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.close.bridge",
+          "title": "代表元相等到 `close` 的桥",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.add.comm",
+          "title": "三元加法的交换律",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.ii6.add.zero",
+          "title": "三元加法的零元律",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-add-laws"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:1",
+        "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:126"
+      ],
+      "intuition": "代表元相等说的是两个序列的差趋于零。要换成 `close` 还差一步。取绝对值见证零，再用序的全性把差的两个方向分别认出零。任意正的 `eps` 就都有了。交换律把两个 Cauchy 分量对调，逐点用加法交换，经 `Real.sound` 落到商上。零元律多一个 `Cauchy` 假设。`addRel` 只对带 Cauchy 代表元的实数有输出。`zeroSeq` 的 Cauchy 性由库里已有的定理给出。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "63 实数的加法：结合律（三元关系版）",
+      "goal": "学完这一单元，你能够处理：把代表元层的结合律抬成 `realRel`；在 `mk` 层取 `b + c` 的见证；写出并证明三元关系的存在形式结合律。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.add.assoc",
+          "title": "三元加法的结合律：存在形式",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-add-assoc"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:1",
+        "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:78"
+      ],
+      "intuition": "三元关系不能写 `a + (b + c)`，因为商上没有二元加法函数。结合律只能承诺「存在 `u`」：先有 `b + c` 的输出，再让 `a + u` 等于原来的 `t`。代表元层的等式由逐点结合律与桥给出。`mk` 层先取 `u = mk (y + z)`，然后用 `addRel_unique` 说明输出唯一。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "64 实数的序：代表元关系与自反性",
+      "goal": "学完这一单元，你能够处理：说出 `realLeRep` 的三个分量；用逆元律证明自反；把 `realRel` 转成序并说明不必折半。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.rep",
+          "title": "代表元层的序：减法写法",
+          "kind": "definition"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit64-real-order.sokonanoda:1",
+        "courses/analysis/units/II.6/unit64-real-order.sokonanoda:73"
+      ],
+      "intuition": "序写成「对每个正 `eps`，最终差不超过 `eps`」。减法写法让传递性直接对上两段差相加的引理，不必每次把 `eps` 加到右边。两个 `Cauchy` 守卫不能省：商里的杂点之间没有可比性。自反性把 `x n - x n` 用逆元律收成零；相等转序时 `realRel` 给的见证已经严格小于 `eps`，一条界就够。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "65 实数的序：传递性",
+      "goal": "学完这一单元，你能够处理：把两个 `eps/2` 的减法界相加；合并两个自然数阈值；证明代表元层序的传递性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.trans",
+          "title": "代表元层序的传递性",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-rep"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:1",
+        "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:62"
+      ],
+      "intuition": "两段界各给 `eps/2`，相加正好回到 `eps`，这是折半的原因。`x - y` 与 `y - z` 的中间项由两段差相加的引理消掉。两个阈值用 `leNat_max` 合成一个，逐点结论再沿半数的等式落到目标界。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+      "goal": "学完这一单元，你能够处理：证明换左因子与换右因子都不改序；用两次 `Quot.lift` 定义 `realLe`；用 ι 规则把 `realLe` 读回代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.lift",
+          "title": "序的良定义性与两次 `Quot.lift`",
+          "kind": "concept"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-lift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:1",
+        "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:109"
+      ],
+      "intuition": "序要成为 `Real` 上的关系，必须与代表元的选取无关。两个方向的良定义性都是「相等转序」加传递。第一次 `Quot.lift` 固定左因子、下降右因子，命题相等靠 `propext`；第二次下降左因子，函数相等靠 `funext` 与 `Quot.ind`。作用到 `mk` 上按 ι 归约，两个方向都是定义性相等。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "67 实数的序：自反、传递、反对称",
+      "goal": "学完这一单元，你能够处理：证明 `eps/2 < eps`；用两侧界夹出绝对值严格小于；证明自反、传递与反对称三条偏序公理。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.order.partial",
+          "title": "`realLe` 的偏序公理",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.order.antisymm",
+          "title": "反对称：半数与绝对值两分支",
+          "kind": "technique"
+        }
+      ],
+      "cards": [
+        "ii6-real-order-laws"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:1",
+        "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:116"
+      ],
+      "intuition": "自反只在有 Cauchy 代表元时成立，因为商里的杂点让序没有输出。传递把两个前提化到代表元层，守卫已经由前提给出。反对称是真正的数学内容。两个方向的界各折半，`ratHalf_lt_self` 把 `eps/2 < eps` 补出来。绝对值的两支把见证夹到 `eps` 以下，于是两个实数相等。"
+    },
+    {
+      "chapter": "II.6",
+      "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+      "goal": "学完这一单元，你能够处理：写出 `TendsTo` 的两条非严格界；证明常序列与加常数保持 Cauchy；把 Cauchy 性接成收敛；说明集合版 LUB 的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii6.complete",
+          "title": "完备性：Cauchy 序列收敛到自己的类",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.ii6.complete.boundary",
+          "title": "完备性的边界：没有选择公理的集合版",
+          "kind": "boundary"
+        }
+      ],
+      "cards": [
+        "ii6-complete"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.6/unit68-complete.sokonanoda:1",
+        "courses/analysis/units/II.6/unit68-complete.sokonanoda:137"
+      ],
+      "intuition": "`TendsTo` 不引入 `Real` 上的绝对值，而用两条非严格界夹住常序列的类。收敛到自己的类：Cauchy 性同时给出两个方向的减法界，`close` 转减法界后每条界都落到 `eps`。存在极限时见证取 `x` 自己，不需要选择公理。集合版最小上界要从存在取出见证，那一步需要 `Classical.choice`，所以不在本课。"
+    },
+    {
+      "chapter": "II.7",
+      "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+      "goal": "学完这一单元，你能够处理：说清 `ℕ → ℤ → ℚ → ℝ` 每一步换了什么代表元；用 `intToRat_mk` 算一次下降的结果；把 `LeNat n m` 沿三段序引理送到 `realLe (natToReal n) (natToReal m)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.chain.embed",
+          "title": "数系链的四层嵌入与各层代价",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii7.chain.order",
+          "title": "序沿数系链的保持与分层",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "数系链有四层。`ℕ` 换成 `ℤ` 只是把 `n` 写成 `(n,0)`。`ℤ → ℚ` 要把代表元函数下降到商上，所以要交 `intToRatRep_wd`。`ℚ → ℝ` 取常序列，Cauchy 性由 `cauchy_const` 补。序的迁移也分三段：前两段停在 `leRep` 与 `ratLeRep`，最后一段才到 `realLe`。例如 `1 ≤ 3` 经 `natToReal_le` 在 `ℝ` 里仍成立。",
+      "cards": [
+        "ii7-number-chain"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:1",
+        "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:169"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "70 数系链：加法在四层间的迁移",
+      "goal": "学完这一单元，你能够处理：说清 `Nat.add` 在 `ℤ`、`ℚ` 代表元上的形状；用 `addRel` 写出 `ℝ` 层的和；用 `addRel_unique` 证明具体和唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.chain.add",
+          "title": "加法沿链保持与 `addRel` 的关系写法",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "加法在 `ℕ → ℤ` 上只是代表元坐标相加，`0 + 0` 按定义归约成 0。`ℤ → ℚ` 在分母 1 上同样归约。`ℚ → ℝ` 这一步不能写成函数等式，因为 `Real` 是序列的商，杂点类上没有唯一的和。课程把 `ℝ` 的加法写成三元关系 `addRel a b c`。`natToReal_add` 把 `Nat.add` 送到这个关系里。`addRel_unique` 再保证输出唯一。",
+      "cards": [
+        "ii7-chain-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:1",
+        "courses/analysis/units/II.7/unit70-number-chain-add.sokonanoda:122"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "71 数系综合：商的代价——一座桥与两座桥",
+      "goal": "学完这一单元，你能够处理：按 `Quot.lift` 的返回类型判断要交几条义务；用 ι 规则算 `lift f h (mk a)`；说清 `funext` 是定理而 `propext` 是既有公理；用 `quot_lift_unique` 证明两个 lift 相等。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.quot.cost",
+          "title": "一次与两次 `Quot.lift` 的代价",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`Quot.lift` 的良定义性只要求换代表元后像相等。返回类型是 `Rat` 这样的元素时，这条义务一次就够。返回类型是 `Real → Prop` 这样的函数时，像相等变成函数相等，要先 `funext` 化成逐点相等。逐点上的命题相等再用 `propext`。这两件都不是新公理：`funext` 在 `lib/Extensionality` 里从 `Quot.sound` 证出，`propext` 是 L2 已有的公理。例如 66 的 `realLe` 就交了两条 lift 义务。",
+      "cards": [
+        "ii7-quot-cost"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:1",
+        "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:130"
+      ]
+    },
+    {
+      "chapter": "II.7",
+      "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+      "goal": "学完这一单元，你能够处理：把 `UpperBound`、`IsLUB`、`HasLUB` 展开成 `realLe` 语句；证明 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`；指出一般 LUB 需要选择原则；用 `const_tends_to_class` 说清代表元层完备性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.ii7.lub.def",
+          "title": "集合层的上界、最小上界与具体 LUB",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.ii7.lub.boundary",
+          "title": "一般 LUB 的选择边界与代表元层完备性",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "集合层的词汇只用 `realLe`。`UpperBound S b` 说每个 `x ∈ S` 都满足 `x ≤ b`。`IsLUB S b` 再加上 `b` 是最小的上界。具体集合 `{x | x ≤ zeroReal}` 的 LUB 是 `zeroReal`，见证由 `Exists.intro` 与 `And.intro` 显式写出，不用选择。一般定理要对任意非空有上界的集合产生见证，单元72 明说它需要 `Classical.choice` 或 Dedekind 切割。代表元层的 `const_tends_to_class` 只说常序列收敛到自己的类，不能替代集合层 LUB。",
+      "cards": [
+        "ii7-lub"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:1",
+        "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:106"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "73 序列与极限：ε-N 的定义形状",
+      "goal": "学完这一单元，你能够处理：把 `Eventually P` 展开成阈值语句；把 `Converges x L` 展开成 `∀ eps > 0, Eventually (fun n => close (x n) L eps)`；用 `eventually_and` 合并两条「终究」。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.limit",
+          "title": "ε-N 极限与「终究」的定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii1.eventually",
+          "title": "「终究」的合并与加强",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.layer",
+          "title": "代表元层与类层的接口边界",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "极限说「越来越接近」，但允许前面有限项不合格。`Eventually P` 把「从某项起」单独命名，`Converges` 再把它套在每个正 `eps` 上。常序列的阈值取 0 就够，因为每一项都等于自己的值。",
+      "cards": [
+        "iii1-seq-limit",
+        "iii1-layer"
+      ],
+      "questionTotal": 11,
+      "sources": [
+        "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:1",
+        "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "74 极限的唯一性",
+      "goal": "学完这一单元，你能够处理：用两条 `eps/2` 的界证明 `converges_unique`；把 `ratRel L L'` 升成 `Real.mk` 的类相等；说清代表元层与类层的接口。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.unique",
+          "title": "极限唯一性：eps/2 与 close_trans",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.layer",
+          "title": "代表元层与类层的接口边界",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "唯一性要把两个极限放到同一个下标上比较。两条 `eps/2` 的接近性经 `close_trans` 得到任意 `eps` 内的接近，再由 `ratLeRep_of_close_all` 与反对称性收成 `ratRel`。要进入 `Real` 层，还得用 `Real.sound` 把 `realRel` 收成 `mk` 的相等。",
+      "cards": [
+        "iii1-limit-unique",
+        "iii1-layer"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:1",
+        "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:115"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "75 极限与序",
+      "goal": "学完这一单元，你能够处理：把「终究 `x n ≤ y n`」与两条收敛合成 `ratLeRep L M`；说清为什么同样证明只给非严格不等式；判断严格性还缺什么。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.order",
+          "title": "极限保持非严格序",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.strict.gap",
+          "title": "严格不等式在极限下的缺口",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "极限保持非严格序：把 `L - M` 写成 `(L - x n) + (x n - M)`，两条 `eps/2` 的界相加就得到任意 `eps` 内的单侧界。严格小于只是非严格小于的特例，结论不会自动变严。要把严格性放进结论，还得另找一条正间隙引理。",
+      "cards": [
+        "iii1-limit-order"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:1",
+        "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "76 极限的代数：加法、减法、取负",
+      "goal": "学完这一单元，你能够处理：用 `eventually_and` 与 `close_add` 证明加法律；由 `converges_neg` 与加法律拼出减法律；用 `converges_congr_limit` 把极限换成等价的代表元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.add",
+          "title": "极限的加法、取负与减法",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限的加法律把两条 `eps/2` 的接近性合到同一个阈值，`close_add` 一次给出和的 `eps` 界。取负律只改每一项的符号，减法则把 `x - y` 读成 `x + (-y)`。",
+      "cards": [
+        "iii1-limit-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:1",
+        "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:52"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "77 收敛序列有界",
+      "goal": "学完这一单元，你能够处理：把收敛序列的尾部用 `eps = 1` 控制住；用归纳给有限前缀一个统一界；把前缀界与尾部界合成 `Bounded x`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.bounded",
+          "title": "收敛序列有界：尾部加有限前缀",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛只描述尾部：从某个 `N` 起 `x n` 落在 `L` 附近。前 `N` 项是有限多项，可以用 `Nat.rec` 逐个配上界。常序列的界可以直接取它的值，不需要再看阈值。",
+      "cards": [
+        "iii1-bounded"
+      ],
+      "questionTotal": 5,
+      "sources": [
+        "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:1",
+        "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:148"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "78 夹逼定理",
+      "goal": "学完这一单元，你能够处理：在两侧收敛到同一个 `L` 时证明中间的 `y` 也收敛到 `L`；说清为什么 75 的序保持不能替代存在性；处理两侧极限不同的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.squeeze",
+          "title": "夹逼定理：从两侧存在到中间存在",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "夹逼定理补的是 `y` 的存在性，而不是它的序。两侧各给 `eps/2` 的接近性，夹住的序把 `y` 的两条单边界压到两侧的界上。两侧极限不同时，本单元不给结论。",
+      "cards": [
+        "iii1-squeeze"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:1",
+        "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:97"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "79 极限的保号性",
+      "goal": "学完这一单元，你能够处理：由正极限得到尾部为正；说清为什么结论只能是「终究」；由负极限与「终究非负」推出矛盾。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.sign",
+          "title": "保号性：正极限给尾部正下界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "正极限的 `L/2` 邻域给出固定的正下界，所以尾部每一项都大于 `L/2`。前面的有限项不受约束，例如 `x 0 = 0`、之后恒为 1 的序列仍然收敛到 1。",
+      "cards": [
+        "iii1-sign"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:1",
+        "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "80 极限只看尾部：平移",
+      "goal": "学完这一单元，你能够处理：展开 `shiftSeq` 的第 `n` 项；证明 `Eventually` 沿平移的两个方向；用它们得到 `converges_shift`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.shift",
+          "title": "平移不改变收敛性与极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛只要求从某个阈值起接近，所以把下标整体往后移不改变极限。正向沿用原阈值，反向把阈值加上平移量。",
+      "cards": [
+        "iii1-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit80-shift.sokonanoda:1",
+        "courses/analysis/units/III.1/unit80-shift.sokonanoda:75"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "81 尾部等价：改动有限项",
+      "goal": "学完这一单元，你能够处理：写出 `TailEq` 的定义；用 `close_wd_left` 把接近性换到另一条序列；证明尾部等价的对称与传递。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.tail.eq",
+          "title": "尾部等价：改动有限项不改极限",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两条序列从某项起逐项等价时，极限相同。证明只需把极限给出的接近性与这条尾部等价并到同一个阈值。",
+      "cards": [
+        "iii1-tail-eq"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:1",
+        "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:29"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "82 单调序列的极限是上确界",
+      "goal": "学完这一单元，你能够处理：由逐步单调得到任意间隔不降；证明收敛单调序列的极限是上确界；由严格单调推出极限严格大于每一项。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.mono",
+          "title": "单调序列：任意间隔不降",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.mono.lub",
+          "title": "收敛单调序列的极限是上确界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.mono.strict",
+          "title": "严格单调的极限严格大于每一项",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "单调性把相邻两项的序传到任意两项，收敛再把尾部拉向极限。两者合起来，极限既在每一项之上，又在每个上界之下。",
+      "cards": [
+        "iii1-mono-lub"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:1",
+        "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:69"
+      ]
+    },
+    {
+      "chapter": "III.1",
+      "unit": "83 收敛序列是 Cauchy 序列",
+      "goal": "学完这一单元，你能够处理：用 `eps/2` 证明收敛序列是 Cauchy 序列；把收敛序列与常序列放进同一个实数；说明反方向为什么不在有理数层成立。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii1.cauchy",
+          "title": "收敛序列是 Cauchy 序列",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii1.cauchy.real",
+          "title": "收敛序列与常序列代表同一个实数",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "收敛把每一项拴在同一个 `L` 上，于是尾巴上任意两项都彼此接近。Cauchy 条件正是这条性质，收窄到代表元层就是 `realRel` 的前两个分量。",
+      "cards": [
+        "iii1-cauchy-real"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:1",
+        "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "84 上界与上确界：唯一性与比较",
+      "goal": "学完这一单元，你能够处理：展开 `IsSup` 的两个分量；证明上界可以放大；用 `sup_le_iff` 推出上确界唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.sup",
+          "title": "上界与上确界的定义形状",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.sup.unique",
+          "title": "上确界唯一性与比较律",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii2.sup.max",
+          "title": "含上界的元素与单点集的上确界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "上确界就是最小的上界。`IsSup` 把「是上界」与「比每个上界都小」写成合取。两个上确界互相不超过，`realLe_antisymm` 再把两个方向收成相等。",
+      "cards": [
+        "iii2-sup",
+        "iii2-sup-unique",
+        "iii2-sup-max"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:11",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:46",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:61",
+        "courses/analysis/units/III.2/unit84-sup-unique.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "85 下界与下确界：唯一性与比较",
+      "goal": "学完这一单元，你能够处理：展开 `IsInf` 的两个分量；证明下界可以缩小；用 `inf_le_sup_of_nonempty` 比较非空集合的两个界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.inf",
+          "title": "下界与下确界的对偶定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.inf.unique",
+          "title": "下确界唯一性与下确界不超过上确界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii2.inf.min",
+          "title": "含下界的元素与单点集的下确界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "下确界是最大的下界，方向与上确界逐条相反。下界条件要求界不超过元素，所以只有把界缩小才保持它。集合非空时，取一个元素就能把下确界与上确界经传递比较。",
+      "cards": [
+        "iii2-inf",
+        "iii2-inf-unique",
+        "iii2-inf-min"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:11",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:46",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:61",
+        "courses/analysis/units/III.2/unit85-inf-unique.sokonanoda:104"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "86 扩展实数：±∞ 与序",
+      "goal": "学完这一单元，你能够处理：写出 `ExtReal` 的三个构造子；用 `isNegInf` 与 `isPosInf` 区分端点；用 `ele_trans` 与 `ele_antisymm` 处理序律。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext",
+          "title": "扩展实数：三个构造子与判别式",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii2.ext.order",
+          "title": "扩展实数序 `ele` 的序律",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "扩展实数在 ℝ 两端各加一个形式端点。`ele` 对三种点分别展开，端点上只有 `True` 与 `False` 两种结果。有限点的自反要 Cauchy 见证，所以序律不能写成无条件形式。",
+      "cards": [
+        "iii2-ext",
+        "iii2-ext-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/lib/ExtReal.sokonanoda:29",
+        "courses/analysis/lib/ExtRealOrder.sokonanoda:28",
+        "courses/analysis/lib/ExtRealOrder.sokonanoda:95"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "87 扩展实数上的上界与上确界",
+      "goal": "学完这一单元，你能够处理：把上确界的比较律换成 `ele`；证明扩展上确界唯一；写出空集与全空间的扩展上确界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext.sup",
+          "title": "扩展实数上的上确界与两端实例",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "扩展实数让每个集合都有上界。上界条件对任意集合都空真，或由 `le_posInf` 给出。最小性把候选压到 `negInf` 或 `posInf`，于是空集与全空间的两个极端都能直接写出来。",
+      "cards": [
+        "iii2-ext-sup"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:34",
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:58",
+        "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:80"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "88 实数上确界与扩展上确界的相容",
+      "goal": "学完这一单元，你能够处理：定义 `finImage` 把实数集合搬进扩展实数；把实数上界搬成扩展上界；证明非空集合的两套上确界等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.bridge",
+          "title": "两套上确界的桥与空集例外",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`finImage` 只把集合里的点换成 `fin`。序在有限点上由 `ele_fin_fin` 与 `realLe` 对齐，所以上界与最小性可以逐条搬过去。空集是例外：它的扩展上确界是 `negInf`，不是任何有限点。",
+      "cards": [
+        "iii2-bridge"
+      ],
+      "questionTotal": 2,
+      "sources": [
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26",
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56",
+        "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:84"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "89 扩展实数上的下界与下确界",
+      "goal": "学完这一单元，你能够处理：把下确界的比较律换成 `ele`；证明扩展下确界唯一；写出空集与全空间的扩展下确界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.ext.inf",
+          "title": "扩展实数上的下确界与两端实例",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "下侧的构造与上侧逐条对称。下界可以缩小，最大性换成「每个下界都被下确界超过」。空集与全空间的两个端点正好与上侧对调。",
+      "cards": [
+        "iii2-ext-inf"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:34",
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:58",
+        "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:80"
+      ]
+    },
+    {
+      "chapter": "III.2",
+      "unit": "90 实数下确界与扩展下确界的相容",
+      "goal": "学完这一单元，你能够处理：把实数下界搬成扩展下界；从扩展下确界回到实数下确界；证明非空集合的两套下确界等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii2.bridge",
+          "title": "两套上确界的桥与空集例外",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "下侧的桥与上侧共用 `finImage`。有限点上 `ele` 与 `realLe` 对齐，所以两个方向都能逐条展开。空集挡住的是正向：它的扩展下确界是 `posInf`，不是任何有限点。",
+      "cards": [
+        "iii2-bridge"
+      ],
+      "questionTotal": 2,
+      "sources": [
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:26",
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:55",
+        "courses/analysis/units/III.2/unit90-inf-fin-bridge.sokonanoda:83"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "91 子序列",
+      "goal": "学完这一单元，你能够处理：展开 `Subseq g`；证明轨道不回头与保序；把子序列的收敛性接回原序列。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.subseq",
+          "title": "子序列轨道的定义与基本例",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii3.subseq.order",
+          "title": "轨道不回头、保序与复合",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii3.subseq.limit",
+          "title": "子序列继承极限与全子序列判据",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "子序列是沿严格递增的下标取项，所以它看到的项更少，但下标越走越远。收敛的阈值仍然管得住这些下标。反方向不成立，一条子序列收敛不能说明整条序列收敛。",
+      "cards": [
+        "iii3-subseq",
+        "iii3-subseq-order",
+        "iii3-subseq-limit"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27",
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:41",
+        "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "92 极限点",
+      "goal": "学完这一单元，你能够处理：展开 `LimitPoint x L`；由极限点得到频繁靠近；证明收敛序列的极限点唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limitpoint",
+          "title": "极限点的定义与基本例",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii3.limitpoint.freq",
+          "title": "极限点意味着频繁靠近",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii3.limitpoint.unique",
+          "title": "收敛序列的极限点唯一",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限点记录序列反复靠近哪里，不要求整条序列最后停在那里。定义直接给出轨道，所以不需要选择公理。收敛序列只有一个极限点，两个不等价的极限点会排除整条序列的收敛。",
+      "cards": [
+        "iii3-limitpoint",
+        "iii3-limitpoint-freq",
+        "iii3-limitpoint-unique"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:31",
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:60",
+        "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:72"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "93 上极限",
+      "goal": "学完这一单元，你能够处理：展开 `Limsup x L`；用最小性证明比较律；由收敛性得到上极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limsup",
+          "title": "上极限是极限点集合的上确界",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上极限把极限点集合从上面压住，再取最小的那个界。它写成谓词而不是函数，所以只证明关系，不声称每条序列都有上极限。收敛序列的极限点只有一个，上极限于是回到极限本身。",
+      "cards": [
+        "iii3-limsup"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit93-limsup.sokonanoda:24",
+        "courses/analysis/units/III.3/unit93-limsup.sokonanoda:39"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "94 下极限",
+      "goal": "学完这一单元，你能够处理：展开 `Liminf x L`；用最大性证明比较律；比较下极限与上极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.liminf",
+          "title": "下极限及其与上极限的对偶",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "下极限是上极限的对偶，方向逐条相反。它托住每个极限点，并且是这类下界里最大的。只要集合里有一个极限点，下极限就不超过上极限。",
+      "cards": [
+        "iii3-liminf"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit94-liminf.sokonanoda:22",
+        "courses/analysis/units/III.3/unit94-liminf.sokonanoda:107"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "95 子序列与上下极限",
+      "goal": "学完这一单元，你能够处理：把子序列的极限点并回原序列；证明上极限沿子序列只降；证明下极限沿子序列只升。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.subseq.limits",
+          "title": "子序列的极限点与上下极限单调",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "子序列的极限点也是原序列的极限点，因为两条轨道可以复合。极限点集合变小后，上确界只会下降，下确界只会上升。反方向不成立，原序列多出的极限点不必出现在固定子序列里。",
+      "cards": [
+        "iii3-subseq-limits"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:34",
+        "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:51"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "96 上下极限与常数界",
+      "goal": "学完这一单元，你能够处理：展开 `BoundedAbove` 与 `BoundedBelow`；用整条序列的常数界压住上下极限；把界放宽到终究成立。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.limsup.bound",
+          "title": "常数界与终究界压住上下极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "常数界给每一项一个不随下标变化的范围。极限点由子序列见证，子序列的项也在这个范围里，所以极限不会越过界。反过来，上极限不超过 `B` 只说明尾部被压住，首项仍可以短暂高于 `B`。",
+      "cards": [
+        "iii3-limsup-bound"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24",
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:38",
+        "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:56"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "97 上下极限只看尾部",
+      "goal": "学完这一单元，你能够处理：把尾部等价沿轨道复合；把极限点与上下极限移到另一条序列；说明改动有限项不改变上下极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.tail",
+          "title": "尾部等价保持极限点与上下极限",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两条序列从某一项起代表同一个有理数，它们的尾部行为就一样。极限点由轨道见证，轨道上的下标仍然在阈值之后。所以上下极限与极限点都相同，但前几项可以任意不同。",
+      "cards": [
+        "iii3-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:26",
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:45",
+        "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:59"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "98 上下极限与收敛",
+      "goal": "学完这一单元，你能够处理：由收敛得到上下极限等价；用两者的空隙排除收敛；把极限点夹在两个界之间。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.gap",
+          "title": "上下极限的空隙排除收敛",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii3.limitpoint.between",
+          "title": "极限点夹在上下极限之间",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "收敛把极限点集合压成一个等价类，所以上极限与下极限都回到极限本身。两个界之间只要有空隙，序列无论收敛到哪里都会撞上矛盾。反过来，上下极限相等的序列不一定收敛，造反向子序列需要可数选择。",
+      "cards": [
+        "iii3-gap",
+        "iii3-limitpoint-between"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:30",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:43",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57",
+        "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:72"
+      ]
+    },
+    {
+      "chapter": "III.3",
+      "unit": "99 Cauchy 序列与极限点",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 性与极限点合成整条序列的收敛；证明极限点唯一；把上下极限接到同一个点。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii3.cauchy.limitpoint",
+          "title": "Cauchy 序列的极限点收敛整条序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "极限点只说明有一条子序列收敛到 `P`，不保证整条序列收敛。Cauchy 性补上尾巴内部的控制，让任意两项都靠近，于是整条序列也收敛到 `P`。有理数上的 Cauchy 序列未必有极限点，所以这个前提不能省。",
+      "cards": [
+        "iii3-cauchy-limitpoint"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30",
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:43",
+        "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:56"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "100 Cauchy 序列的尾部刻画",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 的两项比较改写成与 `x N` 比较；用 `close_symm` 与 `close_trans` 补回原定义；说明平移和终究常值仍保持 Cauchy 性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.tail",
+          "title": "Cauchy 序列的尾部参照形式",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "原定义同时管两个下标。把其中一个固定成阈值后的第一项 `x N`，就只需要一条尾巴上的比较。反向把 `eps` 折半，让两项各自靠近 `x N`，再由 `close_trans` 合成。",
+      "cards": [
+        "iii4-cauchy-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27",
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:42",
+        "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:57"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "101 Cauchy 序列有界",
+      "goal": "学完这一单元，你能够处理：用 `eps = 1` 取得尾部双侧界；把有限前缀的界与尾部界合成一条；说明平移和加常数仍保持有界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.bounded",
+          "title": "Cauchy 序列有界：尾部界与前缀界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.bounded.ops",
+          "title": "平移与加常数保持有界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "尾部界只覆盖阈值之后的项。`Bounded` 要求每个下标都有界，所以前缀还要用 `exists_prefix_bound` 另取一个界。两个上界由 `exists_upper_of_two` 合成，之后每个 `n` 按 `leNat_total` 分入两支。",
+      "cards": [
+        "iii4-cauchy-bounded",
+        "iii4-bounded-ops"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:26",
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:41",
+        "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:67"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "102 Cauchy 性的等价写法",
+      "goal": "学完这一单元，你能够处理：把 Cauchy 条件收成 `n ≤ m` 一侧的定向形式；写成固定 `n`、让 `k` 任意跑的跳跃形式；说明两种形式都与原定义等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.cauchy.oriented",
+          "title": "Cauchy 的定向形式",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii4.cauchy.jump",
+          "title": "Cauchy 的尾部跳跃形式",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "定向形式只留 `n ≤ m` 一支，反向用 `leNat_total` 分两支再翻向。跳跃形式把 `m` 写成 `n + k`，反向用 `leNat_exists_add`。两者都只改写定义，不改变 Cauchy 性。",
+      "cards": [
+        "iii4-cauchy-oriented",
+        "iii4-cauchy-jump"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:59",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76",
+        "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "103 实数相等与差趋于零",
+      "goal": "学完这一单元，你能够处理：用差序列 `diffSeq` 表示两个代表元的逐点差；把 `close a b eps` 换成 `close (a - b) 0 eps`；证明实数相等与差收敛到零等价。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.realrel.diff",
+          "title": "实数相等与差趋于零",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`realRel` 的第三项已经逐点给出 `close (x n) (y n) eps`。把它换成 `close (x n - y n) 0 eps`，就得到差序列的 ε-N 收敛。反向只需沿 `close_sub_zero` 把每一条换回去。",
+      "cards": [
+        "iii4-realrel-diff"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20",
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:32",
+        "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:74"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "104 极限类的唯一性",
+      "goal": "学完这一单元，你能够处理：用四分之一误差整理两条尾部估计；由两条 `TendsTo` 得到极限类的序关系；用反对称性证明极限类唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.limit.class",
+          "title": "极限类 LimitClass 的定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii4.limit.unique",
+          "title": "极限类的唯一性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条收敛各自只给一侧的尾部估计。固定一个 `n0` 后，两条 `realLeRep` 把极限类夹在 `x n0 ± e` 之间。取 `e = eps/4` 就有四个四分之一，`ratHalf_four` 把它们收成一个 `eps`。两个方向都成立时，`realLe_antisymm` 给出类相等。",
+      "cards": [
+        "iii4-limit-class",
+        "iii4-limit-unique"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:86",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:105",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:119",
+        "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "105 极限加法的估计：两个 ε/2 界相加",
+      "goal": "学完这一单元，你能够处理：把两条差界相加；把误差对齐到同一个 eps；把两个半界收成一条整界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.add.estimate",
+          "title": "两条差界相加与误差对齐",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条收敛假设各给一个 eps/2 的差界。相加后右端是 g' + g'。再把两个半界认成一条 d 界，就得到和序列需要的估计。",
+      "cards": [
+        "iii4-add-estimate"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:51",
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:67",
+        "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:104"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "106 极限类的加法",
+      "goal": "学完这一单元，你能够处理：把两条 TendsTo 的阈值合并；组装和序列的两条非严格界；把加法落到极限类上。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.tends.add",
+          "title": "和的收敛：合并两条阈值",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.limit.class.add",
+          "title": "极限类对加法封闭",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "和序列的收敛需要同一个下标同时满足两条估计。leNat_max 把两个阈值合成一个。代表元层的估计再经 realLe_mk 回到商，最后由 cauchy_add 与 tendsTo_add 付清极限类的三段。",
+      "cards": [
+        "iii4-tends-to-add",
+        "iii4-limit-class-add"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:56",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73",
+        "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "107 极限类的取负",
+      "goal": "学完这一单元，你能够处理：把取负后的差写回原差；交换不等式两端的界；把收敛与极限类送到负元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.neg",
+          "title": "取负翻转序并保持极限类",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "取负把每个差翻成相反数。原来的上下界于是互换位置。realLeRep 的两端还要补上 cauchy_neg 给出的 Cauchy 见证。",
+      "cards": [
+        "iii4-neg"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:38",
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72",
+        "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "108 极限类的减法",
+      "goal": "学完这一单元，你能够处理：把减法写成加法与取负；合成差序列的收敛；从两个极限类得到差类。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.sub",
+          "title": "极限类的减法",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "subSeq 与 addSeq x (negSeq y) 是同一个函数。tendsTo_add 与 tendsTo_neg 给出收敛，cauchy_sub 给出 Cauchy 性。极限类只保留存在的那一半。",
+      "cards": [
+        "iii4-sub"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:29",
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:43",
+        "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89"
+      ]
+    },
+    {
+      "chapter": "III.4",
+      "unit": "109 完备性收口：Cauchy 序列的极限类",
+      "goal": "学完这一单元，你能够处理：用 eps8 控制四段误差；由收敛证明序列是 Cauchy 的；证明 Cauchy 与有极限类等价且极限类唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii4.tends.cauchy",
+          "title": "有极限的序列是 Cauchy：eps8 与两条半界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii4.complete",
+          "title": "Cauchy 序列存在唯一的极限类",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "TendsTo 只给 x 与 L 的一侧关系。Cauchy 要比较 x 的任意两项，所以借 L k 作中间项。eps8 给两支半界，close_of_half_bounds 收成严格小于 eps。存在方向则由 cauchy_has_limit 直接给出。",
+      "cards": [
+        "iii4-tends-to-cauchy",
+        "iii4-complete"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:39",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:113",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:177",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205",
+        "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:218"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "110 有限和：递归定义与基本律",
+      "goal": "学完这一单元，你能够处理：写出前 n 项和的递归定义；用两条计算规则展开零项与后继；用归纳证明逐项相等、零和、取负与逐项相加。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.sumto",
+          "title": "前 n 项和 sumTo 与两条计算规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii5.sum.induction",
+          "title": "有限和的归纳证明",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.sum.add",
+          "title": "和的取负与逐项相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`sumTo` 对项数递归，零项取零，后继把 `f n` 加在右边。`sumTo_congr` 与 `sumTo_zero_fun` 用归纳把逐项性质推广到整个和。`sumTo_neg` 与 `sumTo_add` 再处理取负与加法。",
+      "cards": [
+        "iii5-sumto",
+        "iii5-sum-induction",
+        "iii5-sum-add"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:41",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:64",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:75",
+        "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:110"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "111 有限和的拆分与望远镜",
+      "goal": "学完这一单元，你能够处理：把有限和拆成前段与尾段；用望远镜把相邻差的和化到首尾；用逐项比较推出两个和的比较。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.sum.split",
+          "title": "有限和拆成前段与尾段",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii5.sum.telescope",
+          "title": "望远镜：相邻差的和",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.sum.le",
+          "title": "逐项比较推出和比较",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`sumTo_shift` 对第二段长度归纳，把前 `m+n` 项和拆开。`sumTo_telescope` 让中间项相消，只剩 `b n - b 0`。`sumTo_le` 用 `ratLeRep_add` 把逐项不等式累加。",
+      "cards": [
+        "iii5-sum-split",
+        "iii5-sum-telescope",
+        "iii5-sum-le"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48",
+        "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "112 级数：部分和与和类",
+      "goal": "学完这一单元，你能够处理：写出部分和序列；把可和展开成 Cauchy 条件；把和写成极限类。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.series",
+          "title": "部分和序列、可和与和类",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii5.series.summable",
+          "title": "可和当且仅当存在和类",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`Series` 把前 n 项和看成 n 的函数。`Summable` 是它的 Cauchy 性，`SeriesSum` 是它的极限类。可和与存在和类由 `summable_iff_seriesSum` 连接，和类由 `seriesSum_unique` 保证唯一。",
+      "cards": [
+        "iii5-series",
+        "iii5-summable"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:27",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:30",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:33",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:95",
+        "courses/analysis/units/III.5/unit112-series.sokonanoda:106"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "113 收敛级数的通项趋于零",
+      "goal": "学完这一单元，你能够处理：由可和推出通项趋于零；用 `close_step_zero` 比较相邻部分和；判断常数非零的级数不可和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.term.zero",
+          "title": "可和级数的通项趋于零",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "相邻部分和只差一项，Cauchy 性把这条差压到 `eps` 内。`close_step_zero` 把 `(a+b)-a` 换成 `b`，于是通项靠近零。反向不成立，本单元只给必要条件。",
+      "cards": [
+        "iii5-term-zero"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:27",
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54",
+        "courses/analysis/units/III.5/unit113-term-test.sokonanoda:66"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "114 级数的尾巴与 Cauchy 判别",
+      "goal": "学完这一单元，你能够处理：定义从第 m 项起的尾块；把两条部分和之差写成尾块；把可和性改写成尾块一致地小。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.tail",
+          "title": "尾块与级数的 Cauchy 判别",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`TailSum` 是平移后的 `sumTo`。`series_split` 把部分和拆成前段与尾块，`tail_eq_sub` 再把尾块写成两条部分和之差。`summable_iff_tail` 借尾部跳跃判别把 Cauchy 条件换成尾块形式。",
+      "cards": [
+        "iii5-tail"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33",
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:78",
+        "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "115 可和级数的加法、取负与减法",
+      "goal": "能把逐点相等的两条序列对齐到同一条 Cauchy 条件，并证明可和级数对逐项加、取负与减法封闭。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.cauchy.congr",
+          "title": "逐点相等保持 Cauchy 性",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.series.linear",
+          "title": "可和级数的加、取负与减",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`cauchy_congr` 把逐点相等的两条序列放在同一条 Cauchy 条件上。`series_add_pointwise`、`sumTo_neg` 与减法公式把级数的逐项运算化成部分和的逐项运算。两次转换接上以后，可和性就在逐项加、取负与相减下保持。",
+      "cards": [
+        "iii5-cauchy-congr",
+        "iii5-series-linear"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34",
+        "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:55"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "116 非负项的部分和不会下降",
+      "goal": "能从逐项非负推出部分和单调不降，并说明单调本身还不足以判定可和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.nonneg.monotone",
+          "title": "非负项的部分和单调不降",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "每一项都非负时，部分和只增不减。把 `sumTo f n` 拆成 `sumTo f m` 与尾块，尾块非负就给出 `sumTo f m ≤ sumTo f n`。这条单调性是比较判别法的起点，常 1 级数说明它本身还不保证可和。",
+      "cards": [
+        "iii5-nonneg-mono"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "117 有限和的绝对值",
+      "goal": "能用存在量词写出有限和的绝对值界，并把非负情形收紧成见证取和本身。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.abs.sum",
+          "title": "有限和的绝对值不超过绝对值的和",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "本课的绝对值是关系 `ratAbsRel`，不是函数。有限和取绝对值时，每一步先用全性取一个见证。接着用三角不等式把这个见证压到逐项见证之和以下。归纳走完，就得到存在一个不超过 `sumTo g n` 的见证。",
+      "cards": [
+        "iii5-abs-sum"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "118 比较判别法",
+      "goal": "能用一条可和的压住序列证明非负项级数可和，并写出它的逆否形式。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.compare",
+          "title": "比较判别法",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "比较判别法只要一条逐项压住 `f` 的可和序列 `g`。先在尾块上保留逐项比较，再把 `g` 的尾部估计换成 `f` 的尾部估计。`f` 非负是把 `f` 的尾块当成自己的绝对值见证的前提。",
+      "cards": [
+        "iii5-compare"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "119 绝对收敛推出收敛",
+      "goal": "能从逐项的绝对值见证序列的可和性推出原级数可和，并写出绝对可和的定义。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.abs.convergence",
+          "title": "绝对收敛推出收敛",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii5.abs.summable",
+          "title": "绝对可和 AbsSummable 的定义",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "绝对收敛先逐项给 `f` 一个绝对值见证，凑成序列 `g`。`sumTo_abs_le` 控制每个尾块的见证，`g` 可和则把这些见证一致压小。`AbsSummable` 把这套条件收成一条存在量词定义。",
+      "cards": [
+        "iii5-abs-convergence",
+        "iii5-abs-summable"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:49",
+        "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "120 望远镜级数",
+      "goal": "能把差分级数的部分和算成端点之差，并由端点 Cauchy 得到可和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.telescope",
+          "title": "望远镜级数：端点 Cauchy 与可和",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "相邻两项的差相加时会成对抵消。部分和因此只剩 `b n - b 0`，端点序列 `b` 的 Cauchy 条件直接给出差分级数可和。反方向把 `b 0` 加回去，得到端点序列的 Cauchy 条件。",
+      "cards": [
+        "iii5-telescope"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "121 级数的尾块",
+      "goal": "能把尾块级数的部分和写成两条原部分和之差，从而证明去掉有限项不改变可和性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.tail.summable",
+          "title": "去掉有限项不改变可和性",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "去掉前 `m` 项后，尾块级数的部分和是 `S (m+n) - S m`。`S` 向左平移仍 Cauchy，加常数 `-S m` 也保持 Cauchy。逐点相等把这份条件送回尾块级数。",
+      "cards": [
+        "iii5-tail-summable"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "122 尾块判别（反方向）",
+      "goal": "能把尾块可和的条件读回原级数，得到可和性的充要尾块判别。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.tail.iff",
+          "title": "尾块判别的反方向与充要条件",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "尾块级数可和时，原级数也从某个下标起满足尾块估计。把阈值写成 `m + N'`，`tailSum_shift` 把原级数的尾块对齐到平移后的尾块。两个方向合起来给出可和性的充要尾块判别。",
+      "cards": [
+        "iii5-tail-iff"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57"
+      ]
+    },
+    {
+      "chapter": "III.5",
+      "unit": "123 级数的重排：交换前两项",
+      "goal": "能证明交换前两项不改变可和性，并指出这条判别适用的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii5.swap",
+          "title": "交换前两项不改变可和性",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "交换前两项只改动下标零与一。从第二项起的尾块与原级数逐项相同，尾块判别因此给出两个方向的可和性。一般重排需要先建立置换与有限和的重排，本单元不处理。",
+      "cards": [
+        "iii5-swap"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "124 函数极限：ε-δ 定义",
+      "goal": "能把函数极限的定义展开成三层量词，并用常函数与恒等函数核对 ε-δ。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.tendstoat",
+          "title": "函数极限的 ε-δ 定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.tendstoat.congr",
+          "title": "在一点之外相等保持极限",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "函数极限只看 `a` 附近但不包括 `a` 的点。定义要求对每个正 `eps` 给出正 `delta`，落在 `delta` 邻域且不等于 `a` 的点都满足 `close (f x) L eps`。`tendsToAt_congr_off` 说明在 `a` 之外相等的函数有同一个极限。",
+      "cards": [
+        "iii6-tends-to-at",
+        "iii6-tends-to-at-congr"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "125 连续：极限值就是函数值",
+      "goal": "能从连续的定义读出「极限值等于函数值」，并证明复合函数连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.cont",
+          "title": "一点连续与全局连续",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.cont.comp",
+          "title": "复合函数连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "连续只改函数极限的两处：极限值换成 `f a`，邻域把 `a` 留下。`tendsToAt_of_continuousAt` 给出连续推出同点极限，`continuousAt_comp` 把外层的 `delta` 当作内层的 `eps`。",
+      "cards": [
+        "iii6-cont",
+        "iii6-cont-comp"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "126 函数极限与序列：顺序判据",
+      "goal": "能用函数极限的 δ 推出序列极限，并用一条坏序列否定函数极限。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.seq.criterion",
+          "title": "函数极限的序列判据",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii6.seq.cont",
+          "title": "连续与序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "函数极限给出 `delta`，序列收敛给出阈值 `N`，「终究不等于 `a`」给出阈值 `M`。三者合并后，像序列满足 `Converges (fun n => f (x n)) L`。连续版本的序列判据少一条排除前提。",
+      "cards": [
+        "iii6-seq-criterion",
+        "iii6-seq-cont"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "127 函数极限的代数：和、差与取负",
+      "goal": "能证明函数极限对和、差与取负封闭，并说明 eps 折半与半径取小的作用。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.limit.add",
+          "title": "函数极限的和、差与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "和的误差由三角不等式分成两块，`eps` 先折半。两个正半径用 `ratLeRep_total` 分出较小者，另一块用 `close_mono_eps` 放大。取负不换半径，减法写成加法与取负。",
+      "cards": [
+        "iii6-limit-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:52"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "128 连续函数的代数：和、差与取负",
+      "goal": "能证明连续函数的和、差与取负仍连续，并指出它与极限和律的差别。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.cont.add",
+          "title": "连续函数的和、差与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "连续的和律沿用极限和律的估计：`eps` 折半，两个半径取小者，误差由 `close_add` 合成。连续不排除 `a`，所以不用处理「`x` 不是 `a`」。全局版本在每一点使用逐点结论。",
+      "cards": [
+        "iii6-cont-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:38"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "129 单侧极限：只看一边",
+      "goal": "能写出左右极限的定义，并在相容性假设下把两个单侧极限拼成连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.onesided",
+          "title": "左极限与右极限",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.onesided.bridge",
+          "title": "两个单侧极限拼成连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "单侧极限把「`x` 不是 `a`」换成 `a < x` 或 `x < a`。双侧极限推出两个单侧极限，因为严格方向已经保证两点不等价。反方向要把邻域分成左右两支，并对与 `a` 等价的点使用 `hcong`。",
+      "cards": [
+        "iii6-onesided",
+        "iii6-onesided-bridge"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "130 一致连续：一个 δ 管住整片定义域",
+      "goal": "能写出一致连续的定义，并证明它推出逐点连续且对复合与平移封闭。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.uniform",
+          "title": "一致连续",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "一致连续把 `delta` 放到 `x`、`y` 之前，于是 `delta` 只依赖 `eps`。同一个 `delta` 对每个基点都有效，所以一致连续推出连续。复合把外层的 `delta` 当作内层的 `eps`。",
+      "cards": [
+        "iii6-uniform"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:35"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "131 一致连续与序列：Cauchy 序列的像",
+      "goal": "能证明一致连续把 Cauchy 序列与收敛序列送到同类，并说明反方向的边界。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.uniform.cauchy",
+          "title": "一致连续与 Cauchy 序列",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "给定 `eps`，一致连续给出 `delta`。把 `delta` 交给原序列的 Cauchy 条件或收敛条件，换回阈值 `N`。像序列就在 `N` 之后满足 `eps` 界。反方向需要从每个失败的 `delta` 挑见证点，课程库没有选择函数。",
+      "cards": [
+        "iii6-uniform-cauchy"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "132 局部有界：极限给出的第一个盒子",
+      "goal": "能从连续或极限得到局部界，并说清整邻域与去心版本的区别。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.localbounded",
+          "title": "局部有界：整邻域与去心邻域",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.localbounded.of",
+          "title": "从连续或极限得到局部界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部有界只要求在 `a` 附近存在一个盒子。连续给整邻域，函数极限给去心邻域。取 `eps = 1` 后用三角不等式把 `|f x|` 压到 `1 + |f a|` 以下。",
+      "cards": [
+        "iii6-local-bounded",
+        "iii6-local-bounded-of"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39",
+        "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "133 局部保号：连续函数在一点附近不变号",
+      "goal": "能用 `eps = f a` 证明局部保号，并把严格不等式在邻域里保持下来。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.local.sign",
+          "title": "局部保号",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.local.sign.order",
+          "title": "严格不等式的局部稳定性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部保号把 ε 固定成 `f a`。绝对值界的负侧给出 `0 < f x`。把同样的估计用在差 `g - f` 上，就得到 `f x < g x` 的稳定性。",
+      "cards": [
+        "iii6-local-sign",
+        "iii6-local-sign-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46",
+        "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "134 闭区间上的最值：上确界与达到",
+      "goal": "能说明最大值与像的上确界的关系，并证明单调函数在闭区间取到最值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.max.sup",
+          "title": "最大值与像的上确界",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii6.max.monotone",
+          "title": "单调函数在闭区间取到最值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "最大值要同时满足两件事：被某点取到，并压住所有函数值。像的上确界被取到时，这两件事恰好都成立。单调函数不需要完备性，右端点直接给出最大值。",
+      "cards": [
+        "iii6-max-sup",
+        "iii6-max-monotone"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59",
+        "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "135 最后一个负点：保号性把负点往右推一步",
+      "goal": "能用局部保号证明严格负点集没有最大元。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.lastneg",
+          "title": "严格负点集没有最后一点",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "严格负点集的最后一点不能在区间内部。局部保号在任意负点右边给出一整段负值。若右端点更近，就改用中点在邻域里取点。",
+      "cards": [
+        "iii6-last-negative"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "136 介值定理：最后一个非正点",
+      "goal": "能在最大元存在的假设下证明内部零点，并说清 ℚ 上缺的到底是哪一步。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.ivt",
+          "title": "介值定理的条件版",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii6.ivt.boundary",
+          "title": "介值性在 ℚ 上的边界",
+          "kind": "boundary"
+        }
+      ],
+      "intuition": "非正点集的最大元是符号变化的切点。严格负点没有最大元，所以切点只能取零。ℚ 上缺的是切点存在，不是连续性。",
+      "cards": [
+        "iii6-ivt",
+        "iii6-ivt-boundary"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154",
+        "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+      "goal": "能把无穷远处的极限写成 ε 与分界线 M 的量词，并用恒等函数给出反例。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.infinity",
+          "title": "无穷远处的极限",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "无穷远处的极限先给 `eps`，再给分界线 `M`。越过 `M` 的点都要落在 `L` 的 `eps` 邻域里。恒等函数一直向右走，所以没有有限极限。",
+      "cards": [
+        "iii6-infinity"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37",
+        "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:135"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "138 无穷远处极限的代数与序列判据",
+      "goal": "能证明无穷远处极限的和、差与取负，并把自变量序列接回 ε-N 判据。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.infinity.algebra",
+          "title": "无穷远处极限的代数与序列判据",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "和律把 `eps` 折半，两条分界线取较大者。取负不换分界线，减法写成加法与取负。序列判据把函数的分界线交给 `TendsToInfinity` 的阈值。",
+      "cards": [
+        "iii6-infinity-algebra"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55",
+        "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:110"
+      ]
+    },
+    {
+      "chapter": "III.6",
+      "unit": "139 单调函数：介值性反过来给出连续",
+      "goal": "能在单调与介值性的假设下证明一点连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii6.monotone.ivp",
+          "title": "单调加介值性推出连续",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "证明在 `c` 的左右各找一条分界线 `u` 与 `l`。介值性负责在端点值越过阈值时提供分界点。取 `delta` 为到两条分界线的较小距离，邻域就被夹住。",
+      "cards": [
+        "iii6-monotone-ivp"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "140 导数的定义：斜率函数与它的极限",
+      "goal": "能把斜率函数写成乘积等式，并从常函数与恒等函数读出导数零与一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.slope",
+          "title": "斜率函数与乘积等式",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.derivat",
+          "title": "导数与可导，以及常函数和恒等函数的样本",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "斜率函数把差商写成 `(x - a) * q x ~ f x - f a`。导数再要求这条函数在 `a` 处的极限。常函数与恒等函数两个样本直接给出零与一。",
+      "cards": [
+        "iii7-slope",
+        "iii7-derivat"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37",
+        "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "141 导数的代数：垂直平移与取负",
+      "goal": "能用分子抵消证明垂直平移与取负对导数的效果。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.shift",
+          "title": "垂直平移不改变导数",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.neg",
+          "title": "取负使导数变号",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "抬高常数让 `c` 在减法里抵消，斜率函数原样保留。取负让分子整体变号，斜率函数与导数也整体取负。",
+      "cards": [
+        "iii7-shift",
+        "iii7-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125",
+        "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+      "goal": "能用 ε/2 与取小半径证明函数极限值唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.limunique",
+          "title": "函数极限值唯一",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "两条极限各把 ε 折半，再在同一个去心点上比较。三角不等式合成 ε，任意性把两个值收成相等。",
+      "cards": [
+        "iii7-limunique"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:90",
+        "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "143 极限只看邻域：换掉远处的函数值",
+      "goal": "能把局部相等写成 AgreeNear，并把极限从一个函数移到另一个函数。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.limlocal",
+          "title": "极限只读邻域",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "两个半径取较小者，落在里面的点同时满足接近性与局部相等。函数值相等再把接近性换到另一个函数上。",
+      "cards": [
+        "iii7-limlocal"
+      ],
+      "questionTotal": 6,
+      "sources": [
+        "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:43",
+        "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:136"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "144 非零因子消去：导数为什么只有一个值",
+      "goal": "能回到整数代表元证明非零因子消去，并收口导数值唯一。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.cancel",
+          "title": "非零因子消去",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.derivunique",
+          "title": "斜率函数一致与导数唯一",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "有理数的消去要回到整数代表元，用 ℕ 的正因子消去律。斜率函数在去心邻域里逐点相等，极限只读邻域，导数值便唯一。",
+      "cards": [
+        "iii7-cancel",
+        "iii7-derivunique"
+      ],
+      "questionTotal": 7,
+      "sources": [
+        "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108",
+        "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "145 导数的和与差：先让乘法对加法分配",
+      "goal": "能用乘法对加法的分配律证明导数的和与差。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.sum",
+          "title": "导数的和与差",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分配律把 `(x-a)·(q+r)` 分成两份乘积。两条斜率等式相加，再交给函数极限的加法律。减法写成加法与取负。",
+      "cards": [
+        "iii7-sum"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:95",
+        "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:144"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "146 乘法的保序性：正因子不改变不等号",
+      "goal": "能用整数代表元证明正因子保持弱序与严格序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mulpos",
+          "title": "正因子保持不等号（弱序与严格序）",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`0 < z` 把 `z` 的第二格写成第一格加正数 `t`。两边同乘 `t` 后，ℕ 的乘法保序给出弱序；严格版本再用非零因子消去律排除相等。",
+      "cards": [
+        "iii7-mulpos"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38",
+        "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:58"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "147 乘法的符号：负因子把不等号翻过来",
+      "goal": "能用取负与乘积为正拼出乘法的符号表。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mulsign",
+          "title": "乘法的符号表：同号得正、异号得负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`(-x)·y` 先化成 `-(x·y)`。正积与取负反序拼出异号得负；两个负因子各取负，连翻两次得到正积。",
+      "cards": [
+        "iii7-mulsign"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:55",
+        "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:82"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+      "goal": "能从导数的符号得到曲线在切点某一侧的抬高。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.localpos",
+          "title": "去心邻域里的正号",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii7.rises",
+          "title": "导数的符号给出单侧抬高",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "正极限先给出斜率函数在去心邻域里的正号。`x - a` 的符号由点在 `a` 的哪一侧决定。两个同号的数相乘为正，再沿斜率等式转到函数值之差。",
+      "cards": [
+        "iii7-localpos",
+        "iii7-rises"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45",
+        "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:87"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+      "goal": "能证明内点上的局部极值导数为零。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.local.ext",
+          "title": "局部极大与局部极小",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.fermat",
+          "title": "内点极值的导数为零",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "局部极大挡住右侧抬高与左侧抬高。正导数与负导数各产生其中一种抬高，于是两个符号都被排除。极小值把曲线关于 `x` 轴翻转，化归到极大。",
+      "cards": [
+        "iii7-local-ext",
+        "iii7-fermat"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46",
+        "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98"
+      ]
+    },
+    {
+      "chapter": "III.7",
+      "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+      "goal": "能从局部单调推出导数的符号，并说明反方向为何缺席。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii7.mono.near",
+          "title": "局部单调不减与不增",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii7.deriv.mono",
+          "title": "单调性给导数的符号（单向）",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "局部单调不减挡住左侧抬高，所以导数不能为负。不增挡住右侧抬高，所以导数不能为正。例如，恒等函数在零点附近单调不减，导数为 1。反方向要把符号积到整段区间，需要中值定理。",
+      "cards": [
+        "iii7-mono-near",
+        "iii7-deriv-mono"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40",
+        "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "151 分割：把区间切成有限段",
+      "goal": "能把分割写成段数与切点函数，并验证两切点分割合格。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.partition",
+          "title": "分割的两个部件",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.ispartition",
+          "title": "合格分割的三条义务",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.twopoint",
+          "title": "两切点分割与下标约定",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "分割的两个部件是段数与切点函数。`IsPartition` 再规定左端、右端与相邻严格上升。两切点分割只有一段，上升条件只需验下标零。",
+      "cards": [
+        "iii8-partition",
+        "iii8-ispartition",
+        "iii8-twopoint"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:27",
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:36",
+        "courses/analysis/units/III.8/unit151-partition.sokonanoda:79"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "152 切点只往前走：分割上的序",
+      "goal": "能把相邻上升传到任意切点，并说明每个切点都在闭区间里。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.point.order",
+          "title": "切点弱序与闭区间",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "相邻切点严格上升，隔几段的两个切点只有弱序。`point_le_add` 对走过的段数归纳。`point_mono` 再用加法分解比较任意两个有先后次序的切点。",
+      "cards": [
+        "iii8-point-order"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:80",
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:95",
+        "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:111"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "153 阶梯函数：每一段上取常值",
+      "goal": "能写出阶梯函数在左闭右开段上的义务，并验证加法与取负封闭。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.stepon",
+          "title": "左闭右开的段与阶梯函数",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.step.alg",
+          "title": "阶梯函数的加法与取负",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "阶梯函数在每一段上取常值。段取左闭右开，公共端点只归右边一段。加法与取负都逐段做，常数列也逐段做同样的运算。",
+      "cards": [
+        "iii8-stepon",
+        "iii8-step-alg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:34",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99",
+        "courses/analysis/units/III.8/unit153-step-function.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "154 矩形和：把每一段的面积加起来",
+      "goal": "能把段长与矩形和展开成有限和，并用逐项比较证明面积保号保序。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.rectsum",
+          "title": "段长与矩形和",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.sum.order",
+          "title": "前 n 项和的保号与保序",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "矩形和把每段高度乘段长再相加。段长为正来自相邻严格上升。逐项非负或逐项变大，经归纳传到整条和。",
+      "cards": [
+        "iii8-rectsum",
+        "iii8-sum-order"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:36",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:94",
+        "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:102"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "155 矩形和保持加法与取负",
+      "goal": "能写出矩形和的零、加法、取负与减法四条等式。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.sum.linear",
+          "title": "矩形和的线性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "矩形和对高度保持零、加法、取负与减法。零高度给零，高度相加给两个和相加。取负把负号提到和的外面，减法再由加法与取负合成。",
+      "cards": [
+        "iii8-sum-linear"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:49",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:69",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:81",
+        "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:93"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "156 常值函数的面积：与分割无关",
+      "goal": "能证明常值函数的矩形和等于常数乘区间长度，并与分割无关。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.const.area",
+          "title": "常值函数的面积",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "段长之和用望远镜和收成右端减左端。常数乘每段宽的和，经归纳收成常数乘总长。两个合格分割因此给出同一个面积。",
+      "cards": [
+        "iii8-const-area"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:50",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:62",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:75",
+        "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:84"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+      "goal": "能写出上界与下界阶梯的义务，并验证弱化、常值与取负。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.step.bounds",
+          "title": "上界阶梯与下界阶梯",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上界阶梯逐段压住函数值，下界阶梯逐段垫在下面。函数整体变低时原上界仍可用。取负把上界翻成下界，方向跟着翻转。",
+      "cards": [
+        "iii8-step-bounds"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:41",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:72",
+        "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:118"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "158 上下和与可积性：两条台阶之间的宽度",
+      "goal": "能用 ε 判据定义可积性，并验证常值函数可积。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.integrable",
+          "title": "上和、下和与可积性",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "上和与下和都从一摞台阶的矩形和得到。同一个分割上，下界不超过上界，所以下和不超过上和。常值函数的两条和相等，差为零。",
+      "cards": [
+        "iii8-integrable"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:36",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:41",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47",
+        "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:142"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+      "goal": "能把可积性双向改写成只谈台阶矩形和的 ε 判据。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.gap",
+          "title": "可积性的台阶判据",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "可积性先给分割、下和与上和。把两个和换成产生它们的台阶，就得到只谈矩形和的判据。两个方向分别由 `gap_of_integrable` 与 `integrable_of_gap` 给出。",
+      "cards": [
+        "iii8-gap"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:65",
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93",
+        "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:109"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "160 取负与逐点等价：可积性只看函数值",
+      "goal": "能用逐点等价替换函数，并说明取负交换上下界而保持面积差。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.congr",
+          "title": "可积性沿逐点等价",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii8.neg",
+          "title": "取负交换上下界",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "上下界的义务逐点比较函数值。逐点等价因此能把同一套台阶换到另一个函数。取负把上界翻成下界，面积差仍等于原来的差。",
+      "cards": [
+        "iii8-congr",
+        "iii8-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:43",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95",
+        "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:103"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "161 上和与下和的加法：先分开算再相加",
+      "goal": "能在同一分割上把两个函数的台阶逐段相加，并把 ε 分半。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.add",
+          "title": "同一分割上的可加性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "每一段的两条不等式相加，得到和的上下界。矩形和按函数分成两摞。两个差各小于 ε/2 时，整条差小于 ε。",
+      "cards": [
+        "iii8-add"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:49",
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61",
+        "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:132"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "162 整条曲线抬高：面积差只认起伏",
+      "goal": "能证明垂直平移给上下和加同一个数，因而可积性不变。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.shift",
+          "title": "垂直平移下的可积性",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "每段的高度多出常数 k，宽不变。上和与下和各多出 `k * (b - a)`。两个和相减时这一项消掉，差保持不变。",
+      "cards": [
+        "iii8-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:66",
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:103",
+        "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:127"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "163 阿基米德性质：反复相加总能超过",
+      "goal": "能陈述阿基米德性质，并用 `arch_le` 把它化归到 ℕ 上的乘法比较。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.rat.cross",
+          "title": "有理数序的交叉相乘",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii8.arch",
+          "title": "有理数的阿基米德性质",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "有理数的序由交叉相乘化成自然数乘积的比较。倍数取得够大，乘积就超过待超过的量。严格版把待超过的量换成加一，再由弱序收紧。",
+      "cards": [
+        "iii8-rat-cross",
+        "iii8-arch"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:155",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:164",
+        "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+      "goal": "能用网格条件与一致连续构造两条常数台阶，并把差估成两段 η(b−a)。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.mesh",
+          "title": "网格条件与左端点台阶",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii8.strip",
+          "title": "振幅的窄带估计",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "段里的点到左端点不超过段宽。段宽小于 delta 时，一致连续把函数值压在左端点值上下 eta 以内。两条台阶的差是 eta(b−a) 加 eta(b−a)。",
+      "cards": [
+        "iii8-mesh",
+        "iii8-strip"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:95",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:129",
+        "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "165 等分分割：把区间切得足够细",
+      "goal": "能用阿基米德性质造出每段短于任意正 delta 的合格分割。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.uniform",
+          "title": "等分分割与网格细化",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "等分把总长按段数平均，每段宽是 `(b - a) / N`。行走函数走到第 N 个点就停在 b，右端点由构造保证。段数由阿基米德性质选出。",
+      "cards": [
+        "iii8-uniform"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:7",
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:83",
+        "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:95"
+      ]
+    },
+    {
+      "chapter": "III.8",
+      "unit": "166 一致连续函数可积：把误差分给段数",
+      "goal": "能按段数分配误差，证明一致连续函数在非退化区间上可积。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii8.quant",
+          "title": "逐点连续与一致连续的量词顺序",
+          "kind": "boundary"
+        },
+        {
+          "id": "kp.iii8.uc.integrable",
+          "title": "一致连续函数可积",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "先选 N 使 `2 * (b - a) < N`，再令 eta 为 eps 除以 N。窄带估计给出两条台阶，差是 2 eta (b−a)。台阶判据把它换成可积性。",
+      "cards": [
+        "iii8-quant",
+        "iii8-uc-integrable"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8",
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:67",
+        "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "167 面积值：把上下和钉在同一个数上",
+      "goal": "能写出 `HasIntegral` 的三条组成部分，并说明面积值为什么至多一个。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.hasintegral",
+          "title": "面积值的定义与三条投影",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.iii9.unique",
+          "title": "面积值至多一个",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.const",
+          "title": "常值曲线的面积值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "面积值 I 要夹在每个分割的上下和之间，同时曲线可积。可积性让上下和的缝任意窄，两个候选的差于是被压到零。常值曲线的读数是 `k·(b-a)`。",
+      "cards": [
+        "iii9-hasintegral",
+        "iii9-unique",
+        "iii9-const"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37",
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93",
+        "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "168 面积值的取负：把曲线翻到轴下方",
+      "goal": "能说明取负如何把上下界互换，并读出 `-f` 的面积值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.negstep",
+          "title": "取负交换上下界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.neg",
+          "title": "面积值取负",
+          "kind": "concept"
+        }
+      ],
+      "intuition": "`-f` 的下界取负就是 `f` 的上界。矩形和取负把负号提到和的外面。于是 `-f` 的面积值是 `-I`。",
+      "cards": [
+        "iii9-negstep",
+        "iii9-neg"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41",
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:63",
+        "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "169 面积值的符号：非负曲线不会算出负面积",
+      "goal": "能用零台阶判断面积值的符号，并替换相等的候选值。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.sign",
+          "title": "面积值的符号",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.congr.value",
+          "title": "换一个相等的候选值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "曲线非负时，常值零台阶是下界。它的矩形和是零，所以零不超过面积值。候选值换成相等的数后，三条界照旧成立。",
+      "cards": [
+        "iii9-sign",
+        "iii9-congr-value"
+      ],
+      "questionTotal": 8,
+      "sources": [
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:46",
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86",
+        "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "170 面积值的比较：曲线更高，面积不会更小",
+      "goal": "能比较两条曲线的面积值，并给出常数界与逐点相等结论。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.mono",
+          "title": "面积值的比较",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.bounds",
+          "title": "面积值的常数界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.congr.fun",
+          "title": "逐点相等的函数有同一个面积值",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "g 的窄分割同时夹住 g 和更低的 f。两条界相减，`I-J` 被 `U-L` 压住。逐点相等时两个方向各比一次。",
+      "cards": [
+        "iii9-mono",
+        "iii9-bounds",
+        "iii9-congr-fun"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50",
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81",
+        "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+      "goal": "能推出整条曲线抬高 `k` 后面积值多出 `k·(b-a)`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.shift",
+          "title": "面积值随整条曲线平移",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "抬高后的下界减去 k，仍然垫住原曲线。矩形和多出 k 乘区间长度。常值曲线给出可算读数。",
+      "cards": [
+        "iii9-shift"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111",
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:72",
+        "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:124"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "172 分割拼接：把两块面积接到同一个分割上",
+      "goal": "能把两个子区间的分割拼成整段分割，并相加两条和。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.cat",
+          "title": "分割拼接与和相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "拼接的段数是左半段数加右半段数，接缝取 c。上下和与矩形和分别按加法相加。",
+      "cards": [
+        "iii9-cat"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67",
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:81",
+        "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:109"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+      "goal": "能写出面积差界，并说明它怎样给出斜率极限与 `HasDerivAt`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.diffbound",
+          "title": "无除法的面积差界",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.slope",
+          "title": "斜率函数的极限",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.ftc1",
+          "title": "微积分基本定理（第一部分）",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "先证面积差减去 `f c·(x−c)` 后能被 `eps·dx` 压住。再把差界除以非零的 `x−c`，得到斜率函数的极限。最后把斜率函数与极限装成 `HasDerivAt`。",
+      "cards": [
+        "iii9-diffbound",
+        "iii9-slope",
+        "iii9-ftc1"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36",
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:57",
+        "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+      "goal": "能插入切点把分割分成两半，并用零台阶证明非负曲线的面积值不下降。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.cuthead",
+          "title": "插入切点：前缀与后缀",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.cutsum",
+          "title": "矩形和沿切开相加",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.nonneg.mono",
+          "title": "非负曲线沿右端点不下降",
+          "kind": "concept"
+        },
+        {
+          "id": "kp.iii9.integrable.cat",
+          "title": "可积性沿切点相加",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "在 `c` 处插入切点，接缝段的宽分成两条后合回原来的宽。非负曲线的右半下和不小于零。两个半区可积时，把缝隙折半再相加得到整段可积。",
+      "cards": [
+        "iii9-cuthead",
+        "iii9-cutsum",
+        "iii9-nonneg-mono",
+        "iii9-integrable-cat"
+      ],
+      "questionTotal": 16,
+      "sources": [
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109",
+        "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+      "goal": "能把可导、唯一与不降三条结论合成面积函数的画像。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.profile",
+          "title": "面积函数的画像",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "面积函数在区间内部可导，导数是曲线的高度。面积值至多一个。曲线非负时，面积函数沿右端点不下降。",
+      "cards": [
+        "iii9-profile"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:43",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:57",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:70",
+        "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "176 完整区间可加性：端点替换引擎",
+      "goal": "能定位切点所在段，替换端点并证明完整区间可加性。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.locate",
+          "title": "切点定位",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.replace",
+          "title": "端点替换",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.iii9.cat.full",
+          "title": "完整区间可加性",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "任意分割不一定在 `c` 处有切点，所以先定位 `c` 落在哪一段。切点只差代表元时，把最后一个切点换成 `c`。两块面积值相加就得到整段的面积值。",
+      "cards": [
+        "iii9-locate",
+        "iii9-replace",
+        "iii9-cat-full"
+      ],
+      "questionTotal": 12,
+      "sources": [
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43",
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57",
+        "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137"
+      ]
+    },
+    {
+      "chapter": "III.9",
+      "unit": "177 面积函数的连续性",
+      "goal": "能用常数台阶与端点替换证明面积函数连续。",
+      "knowledgePoints": [
+        {
+          "id": "kp.iii9.continuity",
+          "title": "面积函数的连续性",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "一致连续给一个半径，使 `f` 在 `[c,x]` 上的值都靠近 `f c`。把面积差夹在两条常数台阶之间，差界只有 `(B+eta)·|x−c|` 量级。取足够小的 `delta`，就得到 `ContinuousAt F c`。",
+      "cards": [
+        "iii9-continuity"
+      ],
+      "questionTotal": 4,
+      "sources": [
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:54",
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:87",
+        "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
+      ]
     }
   ]
 }

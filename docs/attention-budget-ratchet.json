@@ -1,8 +1,8 @@
 {
   "version": 1,
   "round": 11,
-  "head": "01e614f622598a7412dce0002e5220a300e99690",
-  "at": "2026-12-04T08:15:36+00:00",
+  "head": "3a5a6e1310a0e6691d8d84cc8c14f5ed2cca808f",
+  "at": "2026-12-04T09:32:07+00:00",
   "caps": {
     "ratio_max": 8.0,
     "ratio_warn": 6.0,
@@ -243,8 +243,8 @@
     },
     {
       "round": 11,
-      "head": "01e614f622598a7412dce0002e5220a300e99690",
-      "at": "2026-12-04T08:15:36+00:00",
+      "head": "3a5a6e1310a0e6691d8d84cc8c14f5ed2cca808f",
+      "at": "2026-12-04T09:32:07+00:00",
       "caps": {
         "ratio_max": 8.0,
         "ratio_warn": 6.0,
@@ -252,15 +252,15 @@
         "share_warn": 0.37
       },
       "reading": {
-        "ratio": 0.8961950978270948,
-        "share": 0.26193390452876375,
-        "commits": 1634,
+        "ratio": 0.8208384406555113,
+        "share": 0.25355450236966826,
+        "commits": 1688,
         "bookkeeping_commits": 428,
-        "product_lines": 323530,
-        "gen_lines": 289946
+        "product_lines": 353251,
+        "gen_lines": 289962
       },
       "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed",
-      "user_case": "dsh/plugins/dsh-update-notice/client.js"
+      "user_case": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda"
     }
   ]
 }

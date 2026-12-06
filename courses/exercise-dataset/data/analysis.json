@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:b224ad19c7830211ac194b50e44a561f87c6f4a0ed13719a6aadd746a9454bfd",
+  "source_fingerprint": "sha256:d446add16e0f4f4b77ac9f9fc2ef8216930ef38d119ca6bb2664b33254efe723",
   "counts": {
-    "units": 197,
-    "units_with_exercises": 197,
-    "exercises": 1154,
-    "hints": 3405,
-    "solutions": 1154,
-    "prompt": 854
+    "units": 198,
+    "units_with_exercises": 198,
+    "exercises": 1159,
+    "hints": 3422,
+    "solutions": 1159,
+    "prompt": 856
   },
   "units": [
     {
@@ -2179,6 +2179,17 @@
       "file": "courses/analysis/units/IV.2/unit197-real-fermat.sokonanoda",
       "exercises": 4,
       "hints": 12
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": 198,
+      "title": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "title_en": "Unit 198 — Suprema on the Reals: Rational-Endpoint Bisection and Cauchy Completeness",
+      "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+      "exercises": 5,
+      "hints": 17
     }
   ],
   "exercises": [
@@ -2385,7 +2396,7 @@
       "solution": "theorem quot_lift_eq (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a b : α) (hab : r a b) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a)\n      = @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r b) :=\n  h a b hab",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 67
+        "line": 65
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2427,7 +2438,7 @@
       "solution": "theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α) :\n    @Quot.lift.{1, 1} α r β (fun (_ : α) => b)\n      (fun (a1 : α) (a2 : α) (h : r a1 a2) => @Eq.refl.{1} β b) (@Quot.mk.{1} α r a)\n      = b :=\n  @Eq.refl.{1} β b",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 77
+        "line": 75
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2469,7 +2480,7 @@
       "solution": "theorem quot_lift_comp (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    (fun (q : @Quot.{1} α r) => @Quot.lift.{1, 1} α r β f h q) (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 88
+        "line": 86
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2511,7 +2522,7 @@
       "solution": "theorem quot_eq_rel_id (α : Type) (a b : α) (h : a = b) : a = b :=\n  h",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 97
+        "line": 95
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2553,7 +2564,7 @@
       "solution": "theorem quot_lift_id (α : Type) (a : α) :\n    @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n      (fun (x y : α) (hxy : x = y) => hxy)\n      (@Quot.mk.{1} α (fun (x y : α) => x = y) a) = a :=\n  @Eq.refl.{1} α a",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 105
+        "line": 103
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2584,7 +2595,7 @@
         },
         {
           "label": "关键件",
-          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· **别用 `congrArg`**（大类型上解不出宇宙层级，实测）✓"
+          "body": "`rel_subst_right`（论域写 **那个商的类型**（点名声明星）、\n关系取\"两边的缩回值相等\"、`a b c` 三个点按 `(mk a) (mk a) (mk b)` 给、等式是那条假设）·\n`Eq.refl`（写全宇宙层级与论域）· 本单元走 `rel_subst_right`（教学路线；`congrArg` 也能过，但要把宇宙层级写全）✓"
         }
       ],
       "imports": [
@@ -2595,7 +2606,7 @@
       "solution": "theorem quot_mk_injective (α : Type) (a b : α)\n    (h : @Quot.mk.{1} α (fun (x y : α) => x = y) a =\n      @Quot.mk.{1} α (fun (x y : α) => x = y) b) : a = b :=\n  rel_subst_right (@Quot.{1} α (fun (x y : α) => x = y))\n    (fun (u : @Quot.{1} α (fun (x y : α) => x = y))\n      (v : @Quot.{1} α (fun (x y : α) => x = y)) =>\n      @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) u =\n        @Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n          (fun (x y : α) (hxy : x = y) => hxy) v)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) a)\n    (@Quot.mk.{1} α (fun (x y : α) => x = y) b) h\n    (@Eq.refl.{1} α\n      (@Quot.lift.{1, 1} α (fun (x y : α) => x = y) α (fun (x : α) => x)\n        (fun (x y : α) (hxy : x = y) => hxy)\n        (@Quot.mk.{1} α (fun (x y : α) => x = y) a)))",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 124
+        "line": 122
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2637,7 +2648,7 @@
       "solution": "theorem quot_all_eq (α : Type) (a b : α) :\n    @Quot.mk.{1} α (fun (_ _ : α) => True) a =\n      @Quot.mk.{1} α (fun (_ _ : α) => True) b :=\n  @Quot.sound.{1} α (fun (_ _ : α) => True) a b True.intro",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 137
+        "line": 135
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2679,7 +2690,7 @@
       "solution": "theorem quot_lift_unique (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (g : @Quot.{1} α r → β)\n    (hg : ∀ (a : α), g (@Quot.mk.{1} α r a) = f a) (q : @Quot.{1} α r) :\n    g q = @Quot.lift.{1, 1} α r β f h q :=\n  @Quot.ind.{1} α r (fun (q' : @Quot.{1} α r) => g q' = @Quot.lift.{1, 1} α r β f h q')\n    (fun (a : α) => hg a) q",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 152
+        "line": 150
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -2721,7 +2732,7 @@
       "solution": "theorem quot_lift_const_all (α β : Type) (f : α → β)\n    (h : ∀ (a b : α), (fun (_ _ : α) => True) a b → f a = f b)\n    (q1 q2 : @Quot.{1} α (fun (_ _ : α) => True)) :\n    @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1\n      = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2 :=\n  @Quot.ind.{1} α (fun (_ _ : α) => True)\n    (fun (q1' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n      @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q1'\n        = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2)\n    (fun (a : α) =>\n      @Quot.ind.{1} α (fun (_ _ : α) => True)\n        (fun (q2' : @Quot.{1} α (fun (_ _ : α) => True)) =>\n          @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h\n            (@Quot.mk.{1} α (fun (_ _ : α) => True) a)\n            = @Quot.lift.{1, 1} α (fun (_ _ : α) => True) β f h q2')\n        (fun (b : α) => h a b True.intro)\n        q2)\n    q1",
       "source": {
         "file": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda",
-        "line": 164
+        "line": 162
       },
       "solution_source": {
         "file": "courses/analysis/units/solutions/II.1/unit02-solution.sokonanoda",
@@ -56352,6 +56363,339 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.2/unit197-real-fermat-solution.sokonanoda",
         "line": 35
+      }
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub/u198_half_le_self",
+      "course": "analysis",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "unit_index": 198,
+      "kind": "theorem",
+      "name": "u198_half_le_self",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "prompt": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性\n\nM7-B 的第一片（#187 的 B1）：非空有上界的实数集有上确界。这是「抬到 ℝ 层」 后 ratRep 层给不了的东西——`lib.Sup` 只证了上确界的唯一性与比较律， **存在性**需要完备性；本单元在已交付的 ℝ 载体上把它证出来。\n\n路线（设计与切片见 `courses/analysis/ROUTE.md` §9）： · 端点：`l₀` 不是上界、`u₀` 是上界（阿基米德性质给有理端点）； · 二分：用 (左端点, 直径) 存区间 `[l, l+d]`，每步在中点判定「是否仍是上界」， 直径逐次取半；`lib.RealLUBSeq` 的取半定理给 `d(n) → 0`； · 端点序列是 Cauchy 序列，由代表元层的 Cauchy 完备性取极限 `M`； · 极限保序：`M` 是上界（每条 `u n` 是上界）且不超过任何上界 （`l(n)` 不是上界 ⇒ `l(n) < 某元素 ≤ 任何上界`）。\n\n边界：只证一般集合的上确界存在；不构造全函数 `Real.sup`、不做 Dedekind 切割、 不新增公理（只用既有的 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。 EVT / Rolle / MVT 是后续单元（B2/B3）。\n\n一、取半走到任意小与极限保序",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`d = (d/2) + (d/2)` 且 `d/2 ≥ 0`，于是 `d/2 ≤ d`（`x ≤ x + y`，`0 ≤ y`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`0 < d → ratHalf d ≤ d`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratHalf_le_self。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.RatMulOrder",
+        "import lib.RatArch",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealArch",
+        "import lib.RealComplete",
+        "import lib.LimitClass",
+        "import lib.LimitClassComplete",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB"
+      ],
+      "template": "theorem u198_half_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :\n    ratLeRep (ratHalf d) d :=\n  sorry",
+      "solution": "theorem u198_half_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :\n    ratLeRep (ratHalf d) d :=\n  ratHalf_le_self d hd",
+      "source": {
+        "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+        "line": 52
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub/u198_half_iter_lt",
+      "course": "analysis",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "unit_index": 198,
+      "kind": "theorem",
+      "name": "u198_half_iter_lt",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u198_half_iter_lt",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "阿基米德给 n 使 `d < n·ε`；再证 `(n+1)·d(n) ≤ d`，两条夹出 `d(n) < ε`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`0 < d → 0 < ε → ∃ N, ratHalfIter N d < ε`。"
+        },
+        {
+          "label": "关键件",
+          "body": "ratHalfIter_lt。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.RatMulOrder",
+        "import lib.RatArch",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealArch",
+        "import lib.RealComplete",
+        "import lib.LimitClass",
+        "import lib.LimitClassComplete",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB"
+      ],
+      "template": "theorem u198_half_iter_lt (d eps : ratRep) (hd : ratLtRep ratZeroRep d)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (N : Nat), ratLtRep (ratHalfIter N d) eps :=\n  sorry",
+      "solution": "theorem u198_half_iter_lt (d eps : ratRep) (hd : ratLtRep ratZeroRep d)\n    (heps : ratLtRep ratZeroRep eps) :\n    ∃ (N : Nat), ratLtRep (ratHalfIter N d) eps :=\n  ratHalfIter_lt d hd eps heps",
+      "source": {
+        "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+        "line": 59
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
+        "line": 38
+      }
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub/u198_limit_order",
+      "course": "analysis",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "unit_index": 198,
+      "kind": "theorem",
+      "name": "u198_limit_order",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u198_limit_order",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "固定代表元 `s ≤ u n` 对每条 n 成立，`u n` 与极限 `L` 的差取 ε/4、"
+        },
+        {
+          "label": "提示",
+          "body": "`s` 与 `u n` 的差取 ε/4，再用「两条减法界相加」压到 ε 以内。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∀ n, realLeRep s (constSeq (u n)) → realLeRep s L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLeRep_const_le_tendsTo。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.RatMulOrder",
+        "import lib.RatArch",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealArch",
+        "import lib.RealComplete",
+        "import lib.LimitClass",
+        "import lib.LimitClassComplete",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB"
+      ],
+      "template": "theorem u198_limit_order (s u L : Seq) (hs : Cauchy s) (hL : Cauchy L)\n    (hT : TendsTo u L)\n    (h : ∀ (n : Nat), realLeRep s (constSeq (u n))) :\n    realLeRep s L :=\n  sorry",
+      "solution": "theorem u198_limit_order (s u L : Seq) (hs : Cauchy s) (hL : Cauchy L)\n    (hT : TendsTo u L)\n    (h : ∀ (n : Nat), realLeRep s (constSeq (u n))) :\n    realLeRep s L :=\n  realLeRep_const_le_tendsTo s u L hs hL hT h",
+      "source": {
+        "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+        "line": 68
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
+        "line": 44
+      }
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub/u198_lub",
+      "course": "analysis",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "unit_index": 198,
+      "kind": "theorem",
+      "name": "u198_lub",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "二、上确界的存在性",
+      "prompt": "二、上确界的存在性",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "按 ROUTE §9 的二分构造：有理端点 + 直径取半 + 端点 Cauchy +"
+        },
+        {
+          "label": "提示",
+          "body": "Cauchy 完备性取极限 + 极限保序（上界与最小性）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`非空 → 有上界 → ∃ M, Good M ∧ IsSup Real realLe S M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLUB。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.RatMulOrder",
+        "import lib.RatArch",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealArch",
+        "import lib.RealComplete",
+        "import lib.LimitClass",
+        "import lib.LimitClassComplete",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB"
+      ],
+      "template": "theorem u198_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)\n    (hB : ∃ (M : Real), UpperBound Real realLe S M) :\n    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=\n  sorry",
+      "solution": "theorem u198_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)\n    (hB : ∃ (M : Real), UpperBound Real realLe S M) :\n    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=\n  realLUB S hne hB",
+      "source": {
+        "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+        "line": 82
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
+        "line": 51
+      }
+    },
+    {
+      "id": "analysis/IV.3/unit198-real-lub/u198_lub_statement",
+      "course": "analysis",
+      "chapter": "IV.3",
+      "chapter_title": "M7-B 完备性：实数层的上确界",
+      "unit": "单元198 实数层的上确界：有理端点二分与 Cauchy 完备性",
+      "unit_index": 198,
+      "kind": "theorem",
+      "name": "u198_lub_statement",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u198_lub_statement",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把上面一条原样写成命题（探针 p6 的 `LUBStatement` 形状）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealLUBStatement`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLUB_statement。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.RatMulOrder",
+        "import lib.RatArch",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealArch",
+        "import lib.RealComplete",
+        "import lib.LimitClass",
+        "import lib.LimitClassComplete",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB"
+      ],
+      "template": "theorem u198_lub_statement : RealLUBStatement :=\n  sorry",
+      "solution": "theorem u198_lub_statement : RealLUBStatement :=\n  realLUB_statement",
+      "source": {
+        "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
+        "line": 90
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
+        "line": 57
       }
     }
   ]

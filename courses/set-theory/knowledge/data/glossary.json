@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 12,
-  "updated": "2026-11-28",
+  "version": 35,
+  "updated": "2026-12-06",
   "entries": [
     {
       "id": "type",
@@ -141,11 +141,11 @@
     },
     {
       "id": "notation-f-",
-      "term": "`f '' A`",
+      "term": "`f ⁻¹' B`",
       "kind": "notation",
-      "oneLiner": "像：`f '' A = { y | ∃ x, x ∈ A ∧ f x = y }`（把 A 里的点都送过去，收集落点）。",
+      "oneLiner": "原像：`f ⁻¹' B = { x | f x ∈ B }`（谁被送到 B 里）。",
       "code": "",
-      "source": "lib/Image.sokonanoda:32"
+      "source": "lib/Image.sokonanoda:37"
     },
     {
       "id": "notation-f-",
@@ -181,11 +181,11 @@
     },
     {
       "id": "notation--",
-      "term": "`A ⊆ B`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "子集：`∀ x, x ∈ A → x ∈ B`（一条箭头）。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:159"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation-a-",
@@ -197,35 +197,35 @@
     },
     {
       "id": "notation--",
-      "term": "`A \\ B`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "差集：`x ∈ A \\ B ↔ A x ∧ ¬ (B x)`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:95"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`Aᶜ`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "补集：`x ∈ Aᶜ ↔ ¬ (A x)`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:97"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`𝒫 A`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "幂集：`B ∈ 𝒫 A ↔ B ⊆ A`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:99"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
-      "term": "`∅`",
+      "term": "`∀` / `∃`",
       "kind": "notation",
-      "oneLiner": "空集：`x ∈ ∅ ↔ False`。",
+      "oneLiner": "全称/存在量词；证 ∃ 要交「证人 + 证据」，证 ∀ 用 intro。",
       "code": "",
-      "source": "lib/Set.sokonanoda:67"
+      "source": "lib/Exists.sokonanoda:88"
     },
     {
       "id": "notation--",
@@ -402,6 +402,2046 @@
       "oneLiner": "用 `Quot.lift` 把 `negRep` 下降到 `Int → Int` 得到的取负函数。",
       "code": "-- def intNeg : Int → Int := @Quot.lift … negRep negRep_wd",
       "source": "courses/analysis/units/II.1/unit19-quot-lift.sokonanoda:109"
+    },
+    {
+      "id": "rat-quotient",
+      "term": "有理数",
+      "kind": "definition",
+      "oneLiner": "有理数是代表元 `ratRep` 按交叉相乘关系 `ratRel` 作成的商 `Quot ratRel`。",
+      "code": "-- def Rat : Type := @Quot ratRep ratRel",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:57"
+    },
+    {
+      "id": "rat-rel",
+      "term": "ratRel",
+      "kind": "definition",
+      "oneLiner": "两个有理数代表元交叉相乘后整数代表元相等，就是 `ratRel`。",
+      "code": "-- def ratRel (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:49"
+    },
+    {
+      "id": "rat-of",
+      "term": "ratOf",
+      "kind": "definition",
+      "oneLiner": "把分子 `a` 与分母编号 `n` 装成代表元 `(a, n)` 再送进商，得到 `ratOf a n`。",
+      "code": "-- def ratOf (a : Prod Nat Nat) (n : Nat) : Rat",
+      "source": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:60"
+    },
+    {
+      "id": "intrel-trans",
+      "term": "intRel_trans",
+      "kind": "lemma",
+      "oneLiner": "整数相等关系可以传递：`intRel p q` 与 `intRel q r` 给出 `intRel p r`。",
+      "code": "-- theorem intRel_trans (p q r : Prod Nat Nat) …",
+      "source": "courses/analysis/units/II.2/unit21-int-rel-trans.sokonanoda:128"
+    },
+    {
+      "id": "nat-mul-distrib",
+      "term": "mul_add",
+      "kind": "lemma",
+      "oneLiner": "ℕ 乘法的左分配律：`a·(b+c) = a·b + a·c`。",
+      "code": "-- theorem mul_add (a b c : Nat) …",
+      "source": "courses/analysis/units/II.2/unit22-nat-mul-laws.sokonanoda:239"
+    },
+    {
+      "id": "mul-rep-assoc",
+      "term": "mulRep_assoc",
+      "kind": "lemma",
+      "oneLiner": "整数乘法的结合律在代表元层成立：`mulRep (mulRep p q) r` 与 `mulRep p (mulRep q r)` 相关。",
+      "code": "-- theorem mulRep_assoc … : intRel …",
+      "source": "courses/analysis/units/II.2/unit23-int-mul-assoc.sokonanoda:467"
+    },
+    {
+      "id": "mul-cancel-pos",
+      "term": "正因子消去",
+      "kind": "lemma",
+      "oneLiner": "两边同乘一个正因子后相等，就能消去这个正因子：`a·(n+1) = b·(n+1) → a = b`。",
+      "code": "-- theorem mul_cancel_pos (n a b : Nat) …",
+      "source": "courses/analysis/units/II.2/unit24-nat-mul-cancel.sokonanoda:388"
+    },
+    {
+      "id": "ratrel-trans",
+      "term": "ratRel_trans",
+      "kind": "lemma",
+      "oneLiner": "有理数相等关系可以传递：`ratRel x y` 与 `ratRel y z` 给出 `ratRel x z`。",
+      "code": "-- theorem ratRel_trans (a b c d e f : Nat) (m n k : Nat) …",
+      "source": "courses/analysis/units/II.2/unit25-rat-rel-trans.sokonanoda:1038"
+    },
+    {
+      "id": "rat-den-rep",
+      "term": "ratDenRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的公分母字段：`ratDenRep m n = m·n + m + n`，加一后等于 `(m+1)(n+1)`。",
+      "code": "-- def ratDenRep (m n : Nat) : Nat",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624"
+    },
+    {
+      "id": "rat-add-rep",
+      "term": "ratAddRep",
+      "kind": "definition",
+      "oneLiner": "有理数加法的代表元公式：分子是 `a(n+1)+c(m+1)` 与 `b(n+1)+d(m+1)`，分母字段用 `ratDenRep m n`。",
+      "code": "-- def ratAddRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:654"
+    },
+    {
+      "id": "rat-add-cross",
+      "term": "ratAdd_cross",
+      "kind": "lemma",
+      "oneLiner": "从同分母的 `ratRel` 假设取出整数代表元等式：`a + b' = a' + b`。",
+      "code": "-- theorem ratAdd_cross (a b a' b' : Nat) (m : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:692"
+    },
+    {
+      "id": "rat-add-wd",
+      "term": "ratAddRep_wd",
+      "kind": "lemma",
+      "oneLiner": "加法对第一个因子良定义：`x ~ x'` 推出 `x + y ~ x' + y`。",
+      "code": "-- theorem ratAddRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:742"
+    },
+    {
+      "id": "rat-mul-rep",
+      "term": "ratMulRep",
+      "kind": "definition",
+      "oneLiner": "有理数乘法的代表元公式：分子是 `mulRep (numOf x) (numOf y)`，分母字段仍用 `ratDenRep`。",
+      "code": "-- def ratMulRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1027"
+    },
+    {
+      "id": "rat-mul-wd",
+      "term": "ratMulRep_wd",
+      "kind": "lemma",
+      "oneLiner": "乘法对第一个因子良定义：`x ~ x'` 推出 `x*y ~ x'*y`；第二因子用 `ratMulRep_wd_snd`。",
+      "code": "-- theorem ratMulRep_wd (a b a' b' c d m n : Nat) …",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1133"
+    },
+    {
+      "id": "rat-le",
+      "term": "有理数的序",
+      "kind": "definition",
+      "oneLiner": "`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿它与 `y` 的分子乘 `x` 的分母比较，两边都是整数代表元。",
+      "code": "-- def ratLeRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23"
+    },
+    {
+      "id": "rat-lt",
+      "term": "有理数的严格序",
+      "kind": "definition",
+      "oneLiner": "`ratLtRep x y` 就是 `ratLeRep x y` 且 `¬ ratRel x y`，商上的不相等仍用 `ratRel` 的否定表达。",
+      "code": "-- def ratLtRep (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit30-rat-strict-order.sokonanoda:25"
+    },
+    {
+      "id": "rat-neg-rep",
+      "term": "有理数的负元",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep` 交换分子序对的两个坐标、分母字段不动，所以 `qrep a b m` 的负元是 `qrep b a m`。",
+      "code": "-- def ratNegRep (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:22"
+    },
+    {
+      "id": "rat-neg-wd",
+      "term": "负元的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratNegRep_wd` 说 `ratRel x y` 能推出 `ratRel (ratNegRep x) (ratNegRep y)`，证明先把整数相等送到 `negRep`。",
+      "code": "-- theorem ratNegRep_wd (x y : ratRep) (h : ratRel x y)",
+      "source": "courses/analysis/units/II.3/unit31-rat-neg.sokonanoda:43"
+    },
+    {
+      "id": "rat-sub-rep",
+      "term": "有理数的减法",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep x y` 就是 `ratAddRep x (ratNegRep y)`，减数的分子取负后两个坐标交换。",
+      "code": "-- def ratSubRep (x y : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:106"
+    },
+    {
+      "id": "rat-sub-wd",
+      "term": "减法的良定义性",
+      "kind": "definition",
+      "oneLiner": "`ratSubRep_wd` 与 `ratSubRep_wd_snd` 分别处理两个因子，第二个因子要先用 `ratNegRep_wd` 把相等送到负元。",
+      "code": "-- theorem ratSubRep_wd / ratSubRep_wd_snd",
+      "source": "courses/analysis/units/II.3/unit32-rat-sub.sokonanoda:131"
+    },
+    {
+      "id": "rat-abs-rel",
+      "term": "有理数绝对值",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 用关系定义绝对值：`0 ≤ x` 且 `y ~ x`，或者 `x ≤ 0` 且 `y ~ -x`。",
+      "code": "-- def ratAbsRel (x y : ratRep) : Prop",
+      "source": "courses/analysis/units/II.3/unit33-rat-abs.sokonanoda:27"
+    },
+    {
+      "id": "rat-pow-rep",
+      "term": "有理数的幂",
+      "kind": "definition",
+      "oneLiner": "`ratPowRep x n` 在指数上做 `Nat.rec`，零次返回 `ratOneRep`，后继返回 `ratMulRep x (ratPowRep x n)`。",
+      "code": "-- def ratPowRep (x : ratRep) (n : Nat) : ratRep",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:21"
+    },
+    {
+      "id": "rat-one-rep",
+      "term": "有理数的单位元",
+      "kind": "definition",
+      "oneLiner": "`ratOneRep` 是 `qrep 1 0 0`，也就是 `1/1`；幂的基例直接返回它。",
+      "code": "-- def ratOneRep : ratRep := qrep 1 Nat.zero Nat.zero",
+      "source": "courses/analysis/units/II.3/unit34-rat-pow.sokonanoda:19"
+    },
+    {
+      "id": "close",
+      "term": "close",
+      "kind": "definition",
+      "oneLiner": "`close x y eps` 说 x-y 的绝对值小于 eps：存在 d，使 `ratAbsRel (ratSubRep x y) d` 且 `ratLtRep d eps`。",
+      "code": "-- def close (x y : ratRep) (eps : ratRep) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:47"
+    },
+    {
+      "id": "cauchy-seq",
+      "term": "Cauchy 序列",
+      "kind": "definition",
+      "oneLiner": "对每个正 eps，存在 N，使任意两项 n,m ≥ N 都 close 在 eps 内。",
+      "code": "-- def Cauchy (x : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit35-cauchy-def.sokonanoda:50"
+    },
+    {
+      "id": "realrel",
+      "term": "realRel",
+      "kind": "definition",
+      "oneLiner": "两个 Cauchy 序列等价：两个序列都 Cauchy，且逐项最终任意接近。",
+      "code": "-- def realRel (x y : Seq) : Prop",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:53"
+    },
+    {
+      "id": "real-quot",
+      "term": "Real",
+      "kind": "definition",
+      "oneLiner": "实数类型是 `Seq` 按 `realRel` 的商，`Real.mk` 把序列送进商。",
+      "code": "-- def Real : Type := @Quot.{1} Seq realRel",
+      "source": "courses/analysis/units/II.4/unit36-real-carrier.sokonanoda:58"
+    },
+    {
+      "id": "positive-den",
+      "term": "正分母",
+      "kind": "concept",
+      "oneLiner": "`den k` 是 `(k+1, 0)`，乘上或消去它不改变整数序。",
+      "code": "-- def den (n : Nat) : Prod Nat Nat",
+      "source": "courses/analysis/units/II.4/unit37-order-den.sokonanoda:32"
+    },
+    {
+      "id": "order-wd",
+      "term": "序的良定义性",
+      "kind": "concept",
+      "oneLiner": "两个因子的代表元各自换成相关的代表元后，`ratLeRep` 的真假不变。",
+      "code": "-- theorem ratLeRep_wd / ratLeRep_wd_snd",
+      "source": "courses/analysis/units/II.4/unit39-order-wd.sokonanoda:47"
+    },
+    {
+      "id": "real-rel-refl",
+      "term": "实数的自反性",
+      "kind": "concept",
+      "oneLiner": "`realRel x x` 要求两个 `Cauchy x` 与一条逐点 close。逐点 close 由 `Cauchy` 取对角线得到。",
+      "code": "-- theorem realRel_refl (x : Seq) (hx : Cauchy x) : realRel x x",
+      "source": "courses/analysis/units/II.4/unit40-real-refl.sokonanoda:42"
+    },
+    {
+      "id": "neg-order",
+      "term": "取负反转序",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `-y ≤ -x`。取负交换交叉乘积两边，并用两次 `add_comm` 交换加数。",
+      "code": "-- theorem ratLeRep_neg (x y : ratRep) (h : ratLeRep x y) : ratLeRep (ratNegRep y) (ratNegRep x)",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:44"
+    },
+    {
+      "id": "abs-neg",
+      "term": "绝对值的取负不变",
+      "kind": "definition",
+      "oneLiner": "`ratAbsRel x y` 推出 `ratAbsRel (-x) y`。取负把两个符号分支互换，再靠双重取负归回 `x`。",
+      "code": "-- theorem ratAbsRel_neg (x y : ratRep) (h : ratAbsRel x y) : ratAbsRel (ratNegRep x) y",
+      "source": "courses/analysis/units/II.4/unit41-neg-order.sokonanoda:55"
+    },
+    {
+      "id": "close-symm",
+      "term": "close 的对称性",
+      "kind": "concept",
+      "oneLiner": "`close x y eps` 可以换成 `close y x eps`。关键是 `y-x ~ -(x-y)` 与 `ratAbsRel_neg`。",
+      "code": "-- theorem close_symm (x y eps : ratRep) (h : close x y eps) : close y x eps",
+      "source": "courses/analysis/units/II.4/unit42-close-symm.sokonanoda:61"
+    },
+    {
+      "id": "rat-add-comm",
+      "term": "有理加法的交换律",
+      "kind": "concept",
+      "oneLiner": "`x + y ~ y + x`。分子靠两次 `add_comm`，分母字段靠 `ratDenRep_comm`。",
+      "code": "-- theorem ratAdd_comm (x y : ratRep) : ratRel (ratAddRep x y) (ratAddRep y x)",
+      "source": "courses/analysis/units/II.4/unit43-add-laws.sokonanoda:69"
+    },
+    {
+      "id": "rat-add-right",
+      "term": "序与右加相容",
+      "kind": "concept",
+      "oneLiner": "`x ≤ y` 推出 `x + z ≤ y + z`。换到公分母后用 `leRep_add_right` 消去公共的 `z`。",
+      "code": "-- theorem ratLeRep_add_right (x y z : ratRep) (h : ratLeRep x y) : ratLeRep (ratAddRep x z) (ratAddRep y z)",
+      "source": "courses/analysis/units/II.4/unit44-order-add.sokonanoda:71"
+    },
+    {
+      "id": "ii5-total-order",
+      "term": "全性",
+      "kind": "concept",
+      "oneLiner": "任意两个数至少有一个方向满足弱序，即 `x ≤ y` 或 `y ≤ x`。",
+      "code": "-- theorem ratLeRep_total (x y : ratRep) : ratLeRep x y ∨ ratLeRep y x",
+      "source": "courses/analysis/units/II.5/unit45-order-total.sokonanoda:51"
+    },
+    {
+      "id": "ii5-abs-witness",
+      "term": "绝对值见证",
+      "kind": "concept",
+      "oneLiner": "满足 `ratAbsRel x d` 的 `d`；同一个 `x` 的两个见证在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAbsRel_unique (x d d' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit47-abs-unique.sokonanoda:49"
+    },
+    {
+      "id": "ii5-antisymmetry",
+      "term": "序的反对称性",
+      "kind": "concept",
+      "oneLiner": "两个方向的弱序同时成立时，两个数在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratLeRep_antisymm (x y : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit46-order-antisymm.sokonanoda:63"
+    },
+    {
+      "id": "ii5-triangle",
+      "term": "三角不等式",
+      "kind": "concept",
+      "oneLiner": "`x+y` 的绝对值见证不超过 `x` 与 `y` 的见证之和。",
+      "code": "-- theorem ratLeRep_abs_add (x y dx dy d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit48-triangle.sokonanoda:85"
+    },
+    {
+      "id": "ii5-strict-order",
+      "term": "严格序 ratLtRep",
+      "kind": "definition",
+      "oneLiner": "弱序成立且代表元不相等；写作 `x < y`。",
+      "code": "def ratLtRep (x y : ratRep) : Prop := ratLeRep x y ∧ ¬ ratRel x y",
+      "source": "courses/analysis/lib/Cauchy.sokonanoda:21"
+    },
+    {
+      "id": "ii5-close-mono",
+      "term": "close 的 ε 单调性",
+      "kind": "concept",
+      "oneLiner": "把误差 `ε` 放大到 `ε'` 后，原来的 `close` 仍然成立。",
+      "code": "-- theorem close_mono_eps (x y eps eps' : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit49-lt-close-mono.sokonanoda:58"
+    },
+    {
+      "id": "ii5-add-cancel",
+      "term": "加法消去",
+      "kind": "technique",
+      "oneLiner": "从 `x+z ≤ y+z` 或 `x+z ~ y+z` 去掉公共加数，得到 `x ≤ y` 或 `x ~ y`。",
+      "code": "-- theorem ratLeRep_add_cancel (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:51"
+    },
+    {
+      "id": "ii5-lt-add",
+      "term": "严格序的加法相容",
+      "kind": "technique",
+      "oneLiner": "把 `x < y` 延拓到 `x+z < y+z` 或 `z+x < z+y`，弱序与不相等分别处理。",
+      "code": "-- theorem ratLtRep_add_right (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit50-lt-add.sokonanoda:73"
+    },
+    {
+      "id": "ii5-lt-mix",
+      "term": "混合传递",
+      "kind": "technique",
+      "oneLiner": "从 `a ≤ b < c` 或 `a < b ≤ c` 推出 `a < c`，两条方向都要。",
+      "code": "-- theorem ratLtRep_of_le_lt (a b c : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:38"
+    },
+    {
+      "id": "ii5-lt-add-add",
+      "term": "两个严格序相加",
+      "kind": "technique",
+      "oneLiner": "从 `a < b` 与 `c < d` 推出 `a+c < b+d`，弱序分两段加。",
+      "code": "-- theorem ratLtRep_add (a b c d : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit51-lt-trans-add.sokonanoda:60"
+    },
+    {
+      "id": "ii5-half",
+      "term": "半数",
+      "kind": "definition",
+      "oneLiner": "把分母 `m+1` 换成 `2m+2` 得到的有理数，满足 `x/2 + x/2 ~ x`。",
+      "code": "-- def ratHalf (x : ratRep) : ratRep",
+      "source": "courses/analysis/units/II.5/unit52-eps-half.sokonanoda:38"
+    },
+    {
+      "id": "ii5-half-pos",
+      "term": "半数的正性",
+      "kind": "technique",
+      "oneLiner": "从 `0 < ε` 推出 `0 < ε/2`，弱序用全性排除反方向。",
+      "code": "-- theorem ratLtRep_half (eps : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit53-half-pos.sokonanoda:53"
+    },
+    {
+      "id": "ii5-add-assoc",
+      "term": "有理数加法的结合律",
+      "kind": "technique",
+      "oneLiner": "`(x+y)+z` 与 `x+(y+z)` 在 `ratRel` 意义下相等。",
+      "code": "-- theorem ratAdd_assoc (x y z : ratRep) …",
+      "source": "courses/analysis/units/II.5/unit54-rat-add-assoc.sokonanoda:82"
+    },
+    {
+      "id": "ii6-rat-add-neg",
+      "term": "有理数加法逆元",
+      "kind": "lemma",
+      "oneLiner": "代表元层的 `x + (-x) ~ 0`，由 `zero_mul`、`zero_add` 与 `add_comm` 收尾。",
+      "code": "-- theorem ratAdd_neg (x : ratRep) : ratRel (ratAddRep x (ratNegRep x)) ratZeroRep",
+      "source": "courses/analysis/units/II.6/unit55-rat-add-neg.sokonanoda:50"
+    },
+    {
+      "id": "ii6-add-wd",
+      "term": "ratAddRep 同余",
+      "kind": "lemma",
+      "oneLiner": "代表元加法在两个变元上都保持 `ratRel`，由弱序单调与反对称得到。",
+      "code": "-- theorem ratAddRep_wd_gen (x x' z : ratRep) (h : ratRel x x') :\n--   ratRel (ratAddRep x z) (ratAddRep x' z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:32"
+    },
+    {
+      "id": "ii6-sub-add",
+      "term": "两次减法相加",
+      "kind": "lemma",
+      "oneLiner": "`(x - y) + (y - z)` 与 `x - z` 相关，中间项由逆元律消去。",
+      "code": "-- theorem ratSubRep_add (x y z : ratRep) :\n--   ratRel (ratAddRep (ratSubRep x y) (ratSubRep y z)) (ratSubRep x z)",
+      "source": "courses/analysis/units/II.6/unit56-sub-add.sokonanoda:65"
+    },
+    {
+      "id": "ii6-close-trans",
+      "term": "close 传递性",
+      "kind": "lemma",
+      "oneLiner": "两段 `ε/2` 的接近性可以合成一段 `ε` 的接近性。",
+      "code": "-- theorem close_trans (x y z eps : ratRep) : close x y (ratHalf eps) →\n--   close y z (ratHalf eps) → close x z eps",
+      "source": "courses/analysis/units/II.6/unit57-close-trans.sokonanoda:56"
+    },
+    {
+      "id": "ii6-real-trans",
+      "term": "realRel 传递性",
+      "kind": "lemma",
+      "oneLiner": "实数相等关系可传递，先把两个自然数阈值合并，再逐点用 `close_trans`。",
+      "code": "-- theorem realRel_trans (x y z : Seq) : realRel x y → realRel y z → realRel x z",
+      "source": "courses/analysis/units/II.6/unit58-real-trans.sokonanoda:60"
+    },
+    {
+      "id": "ii6-real-neg",
+      "term": "实数取负",
+      "kind": "definition",
+      "oneLiner": "`negSeq x` 逐点取负；`Real.neg` 用 `Quot.lift` 把它下降到商上。",
+      "code": "-- def negSeq (x : Seq) : Seq := fun n => ratNegRep (x n)\n-- def Real.neg : Real → Real := Quot.lift (fun x => Real.mk (negSeq x)) ...",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:35"
+    },
+    {
+      "id": "ii6-quot-lift",
+      "term": "一元运算的 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "下降一元运算要代表元函数与良定义性，作用到 `mk` 上按 ι 归约。",
+      "code": "-- theorem Real.neg_mk (x : Seq) : Real.neg (Real.mk x) = Real.mk (negSeq x)",
+      "source": "courses/analysis/units/II.6/unit59-real-neg.sokonanoda:101"
+    },
+    {
+      "id": "ii6-real-add",
+      "term": "实数加法关系",
+      "kind": "definition",
+      "oneLiner": "加法先写成逐点 `addSeq`，再把商上的和写成三元关系 `addRel`；这样避免二元函数下降，代价是要交两条义务。",
+      "code": "-- def addSeq (x y : Seq) : Seq := fun n => ratAddRep (x n) (y n)\n-- theorem realRel_add : realRel x x' → realRel y y' → realRel (addSeq x y) (addSeq x' y')",
+      "source": "courses/analysis/units/II.6/unit60-real-add.sokonanoda:30"
+    },
+    {
+      "id": "ii6-add-rel",
+      "term": "addRel",
+      "kind": "definition",
+      "oneLiner": "`addRel a b c` 说两个实数有 Cauchy 代表元，且 `c` 是逐点相加的结果。",
+      "code": "-- def addRel (a : Real) : Real → Real → Prop :=\n--   Quot.lift (fun x => Quot.lift (fun y c => addRelRep x y c) ...) ... a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:75"
+    },
+    {
+      "id": "ii6-quot-exact-boundary",
+      "term": "Quot.exact 边界",
+      "kind": "concept",
+      "oneLiner": "从商内相等回到代表元相关需要 `Quot.exact`，而 `realRel` 在杂点上不自反，本课不给这条。",
+      "code": "-- Quot.exact : Quot r = Quot r → 需要 ∀ a, r a a",
+      "source": "courses/analysis/units/II.6/unit61-real-addrel.sokonanoda:15"
+    },
+    {
+      "id": "ii6-close-bridge",
+      "term": "代表元相等转 close",
+      "kind": "lemma",
+      "oneLiner": "代表元相等可以化成任意正 `eps` 的接近性，见证取绝对值零。",
+      "code": "-- theorem close_of_ratRel (x y : ratRep) : ratRel x y → ratLtRep ratZeroRep eps → close x y eps",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:59"
+    },
+    {
+      "id": "ii6-add-rel-comm",
+      "term": "addRel 交换律",
+      "kind": "lemma",
+      "oneLiner": "三元加法的前两个参数可以对调，输出 `c` 不变。",
+      "code": "-- theorem addRel_comm (a b c : Real) : addRel a b c → addRel b a c",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:81"
+    },
+    {
+      "id": "ii6-add-rel-zero",
+      "term": "addRel 零元律",
+      "kind": "lemma",
+      "oneLiner": "在 Cauchy 代表元上，加上常零序列的类不改变输出。",
+      "code": "-- theorem addRel_zero_right (x : Seq) (hx : Cauchy x) : addRel (Real.mk x) (Real.mk zeroSeq) (Real.mk x)",
+      "source": "courses/analysis/units/II.6/unit62-real-add-laws.sokonanoda:102"
+    },
+    {
+      "id": "ii6-add-rel-assoc",
+      "term": "addRel 结合律",
+      "kind": "lemma",
+      "oneLiner": "`(a + b) + c` 与 `a + (b + c)` 落在同一个 `t`，中间输出存在且唯一。",
+      "code": "-- theorem addRel_assoc (a b c s t : Real) : addRel a b s → addRel s c t → ∃ u, addRel b c u ∧ addRel a u t",
+      "source": "courses/analysis/units/II.6/unit63-real-add-assoc.sokonanoda:62"
+    },
+    {
+      "id": "ii6-real-le-rep",
+      "term": "realLeRep",
+      "kind": "definition",
+      "oneLiner": "代表元层的序：两个 Cauchy 守卫与「最终差不超过 `eps`」。",
+      "code": "-- def realLeRep (x y : Seq) : Prop := Cauchy x ∧ Cauchy y ∧ ∀ eps > 0, ∃ N, ∀ n ≥ N, ratLeRep (ratSubRep (x n) (y n)) eps",
+      "source": "courses/analysis/units/II.6/unit64-real-order.sokonanoda:39"
+    },
+    {
+      "id": "ii6-real-le-trans",
+      "term": "代表元层序传递",
+      "kind": "lemma",
+      "oneLiner": "两段代表元层的序可以接成一段，两个 `eps/2` 的界相加正好是 `eps`。",
+      "code": "-- theorem realLeRep_trans (x y z : Seq) : realLeRep x y → realLeRep y z → realLeRep x z",
+      "source": "courses/analysis/units/II.6/unit65-real-order-trans.sokonanoda:50"
+    },
+    {
+      "id": "ii6-real-le",
+      "term": "realLe",
+      "kind": "definition",
+      "oneLiner": "实数上的序，由代表元层的 `realLeRep` 经两次 `Quot.lift` 下降得到。",
+      "code": "-- def realLe (a : Real) : Real → Prop := Quot.lift (fun x => realLeY x) ... a",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:75"
+    },
+    {
+      "id": "ii6-real-le-mk",
+      "term": "realLe 的 ι 规则",
+      "kind": "lemma",
+      "oneLiner": "`realLe` 作用到两个 `mk` 上，按两次 ι 归约回到 `realLeRep`。",
+      "code": "-- theorem realLe_mk (x y : Seq) : realLe (Real.mk x) (Real.mk y) ↔ realLeRep x y",
+      "source": "courses/analysis/units/II.6/unit66-real-order-lift.sokonanoda:97"
+    },
+    {
+      "id": "ii6-half-lt-self",
+      "term": "半数严格小于自身",
+      "kind": "lemma",
+      "oneLiner": "正的 `eps` 减去一半之后严格变小，由加法消去与逆元律得到。",
+      "code": "-- theorem ratHalf_lt_self (eps : ratRep) : ratLtRep ratZeroRep eps → ratLtRep (ratHalf eps) eps",
+      "source": "courses/analysis/units/II.6/unit67-real-order-laws.sokonanoda:47"
+    },
+    {
+      "id": "ii6-tends-to",
+      "term": "TendsTo",
+      "kind": "definition",
+      "oneLiner": "代表元层的收敛，用两条非严格界夹住常序列的类。",
+      "code": "-- def TendsTo (x L : Seq) : Prop := ∀ eps > 0, ∃ N, ∀ n ≥ N, realLe (mk (constSeq (x n))) (mk (addConst L eps)) ∧ realLe (mk L) (mk (addConst (constSeq (x n)) eps))",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:101"
+    },
+    {
+      "id": "ii6-complete-boundary",
+      "term": "完备性的选择边界",
+      "kind": "concept",
+      "oneLiner": "集合版最小上界要从存在取出见证，这需要选择公理，本课只做代表元序列完备性。",
+      "code": "-- 边界：L2 没有 Classical.choice，集合版 LUB 不在本课",
+      "source": "courses/analysis/units/II.6/unit68-complete.sokonanoda:19"
+    },
+    {
+      "id": "ii7-nat-to-real",
+      "term": "natToReal",
+      "kind": "definition",
+      "oneLiner": "把自然数沿 `ℕ → ℤ → ℚ → ℝ` 送到实数，像是常序列。",
+      "code": "-- def natToReal (n : Nat) : Real := Real.mk (constSeq (intToRatRep (natToIntRep n)))",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:146"
+    },
+    {
+      "id": "ii7-int-to-rat",
+      "term": "intToRat",
+      "kind": "definition",
+      "oneLiner": "整数到有理数的嵌入，由代表元函数 `intToRatRep` 经 `Quot.lift` 下降得到。",
+      "code": "-- def intToRat : Int → Rat := Quot.lift (fun p => ratOf p 0) ...",
+      "source": "courses/analysis/units/II.7/unit69-number-chain-order.sokonanoda:76"
+    },
+    {
+      "id": "ii7-lift-cost",
+      "term": "两次 Quot.lift",
+      "kind": "concept",
+      "oneLiner": "返回函数的商下降要把函数相等化成逐点命题相等，因此比返回元素多一层外延义务。例如 `realLe` 的下降就交了两次。",
+      "code": "-- Quot.lift f h : Quot r → (Real → Prop)",
+      "source": "courses/analysis/units/II.7/unit71-quotient-cost.sokonanoda:3"
+    },
+    {
+      "id": "ii7-upper-bound",
+      "term": "UpperBound",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 的上界 `b`：每个 `x ∈ S` 都满足 `realLe x b`。",
+      "code": "-- def UpperBound (S : Real → Prop) (b : Real) : Prop := ∀ x, S x → realLe x b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:34"
+    },
+    {
+      "id": "ii7-is-lub",
+      "term": "IsLUB",
+      "kind": "definition",
+      "oneLiner": "`b` 是 `S` 的最小上界：它先是上界，再小于等于其他每个上界。",
+      "code": "-- def IsLUB (S : Real → Prop) (b : Real) : Prop := UpperBound S b ∧ ∀ b', UpperBound S b' → realLe b b'",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:37"
+    },
+    {
+      "id": "ii7-has-lub",
+      "term": "HasLUB",
+      "kind": "definition",
+      "oneLiner": "集合 `S` 有最小上界：存在一个 `b`，使 `IsLUB S b` 成立。",
+      "code": "-- def HasLUB (S : Real → Prop) : Prop := ∃ b, IsLUB S b",
+      "source": "courses/analysis/units/II.7/unit72-completeness-inventory.sokonanoda:40"
+    },
+    {
+      "id": "iii1-eventually",
+      "term": "Eventually",
+      "kind": "definition",
+      "oneLiner": "存在一个阈值，从它起性质一直成立，例如 `0 < x n` 从某项起不再失效。",
+      "code": "-- def Eventually (P : Nat → Prop) : Prop := ∃ N, ∀ n ≥ N, P n",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:40"
+    },
+    {
+      "id": "iii1-converges",
+      "term": "Converges",
+      "kind": "definition",
+      "oneLiner": "每个正 `eps` 都有一个阈值，从那里起序列与极限在 `eps` 内。",
+      "code": "-- def Converges (x : Seq) (L : ratRep) : Prop := ∀ eps > 0, Eventually (fun n => close (x n) L eps)",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:44"
+    },
+    {
+      "id": "iii1-limit-unique",
+      "term": "极限唯一",
+      "kind": "definition",
+      "oneLiner": "收敛序列在代表元层的两个极限满足 `ratRel`。",
+      "code": "theorem converges_unique (x : Seq) (L L' : ratRep) : ratRel L L'",
+      "source": "courses/analysis/units/III.1/unit74-limit-unique.sokonanoda:115"
+    },
+    {
+      "id": "iii1-order",
+      "term": "极限保序",
+      "kind": "definition",
+      "oneLiner": "终究 `x n ≤ y n` 时，极限满足 `ratLeRep L M`。",
+      "code": "theorem converges_le_of_eventually (x y : Seq) (L M : ratRep) : ratLeRep L M",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:48"
+    },
+    {
+      "id": "iii1-strict-gap",
+      "term": "严格性缺口",
+      "kind": "concept",
+      "oneLiner": "严格不等式只能推出非严格的极限不等式。",
+      "code": "-- 需要额外的「极限与常数分离」引理",
+      "source": "courses/analysis/units/III.1/unit75-limit-order.sokonanoda:19"
+    },
+    {
+      "id": "iii1-add",
+      "term": "极限加法律",
+      "kind": "definition",
+      "oneLiner": "和序列收敛到两个极限的和。",
+      "code": "theorem converges_add (x y : Seq) (L M : ratRep) : Converges (addSeq x y) (ratAddRep L M)",
+      "source": "courses/analysis/units/III.1/unit76-limit-algebra-add.sokonanoda:52"
+    },
+    {
+      "id": "iii1-bounded",
+      "term": "Bounded",
+      "kind": "definition",
+      "oneLiner": "存在一个 `B` 同时压住 `x n` 与 `-x n`。",
+      "code": "def Bounded (x : Seq) : Prop := ∃ B, ∀ n, x n ≤ B ∧ -x n ≤ B",
+      "source": "courses/analysis/units/III.1/unit77-converges-bounded.sokonanoda:33"
+    },
+    {
+      "id": "iii1-squeeze",
+      "term": "夹逼定理",
+      "kind": "definition",
+      "oneLiner": "两侧收敛到同一个 `L` 时，中间的序列也收敛到 `L`。",
+      "code": "theorem converges_squeeze (x y z : Seq) (L : ratRep) : Converges y L",
+      "source": "courses/analysis/units/III.1/unit78-limit-squeeze.sokonanoda:97"
+    },
+    {
+      "id": "iii1-sign",
+      "term": "保号性",
+      "kind": "definition",
+      "oneLiner": "正极限让序列从某项起为正。",
+      "code": "theorem converges_pos_of_pos (x : Seq) (L : ratRep) : Eventually (fun n => 0 < x n)",
+      "source": "courses/analysis/units/III.1/unit79-limit-sign.sokonanoda:41"
+    },
+    {
+      "id": "iii1-layer",
+      "term": "代表元层极限",
+      "kind": "concept",
+      "oneLiner": "本章的极限停在 `ratRep` 层，类层由 `TendsTo` 接续。",
+      "code": "-- Seq := Nat → ratRep",
+      "source": "courses/analysis/units/III.1/unit73-seq-limit.sokonanoda:8"
+    },
+    {
+      "id": "iii1-shift",
+      "term": "平移序列",
+      "kind": "definition",
+      "oneLiner": "把序列的每一项往后错 `k` 格，第 `n` 项取原来的第 `n + k` 项。",
+      "code": "def shiftSeq (k : Nat) (x : Seq) : Seq := fun n => x (n + k)",
+      "source": "courses/analysis/units/III.1/unit80-shift.sokonanoda:22"
+    },
+    {
+      "id": "iii1-tail-eq",
+      "term": "TailEq",
+      "kind": "definition",
+      "oneLiner": "两条序列从某项起，对应项代表同一个有理数。",
+      "code": "def TailEq (x y : Seq) : Prop := Eventually (fun n => ratRel (x n) (y n))",
+      "source": "courses/analysis/units/III.1/unit81-tail-eq.sokonanoda:29"
+    },
+    {
+      "id": "iii1-monotone",
+      "term": "Monotone",
+      "kind": "definition",
+      "oneLiner": "每一项不超过下一项，也就是 `x n ≤ x (n+1)` 对每个 `n` 成立。",
+      "code": "def Monotone (x : Seq) : Prop := ∀ n, ratLeRep (x n) (x (Nat.succ n))",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:29"
+    },
+    {
+      "id": "iii1-strict-mono",
+      "term": "StrictMono",
+      "kind": "definition",
+      "oneLiner": "每一项严格小于下一项。",
+      "code": "def StrictMono (x : Seq) : Prop := ∀ n, ratLtRep (x n) (x (Nat.succ n))",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:33"
+    },
+    {
+      "id": "iii1-mono-lub",
+      "term": "单调序列的上确界",
+      "kind": "concept",
+      "oneLiner": "收敛的单调序列，其极限是值域的上确界。",
+      "code": "theorem monotone_limit_lub : (∀ n, x n ≤ L) ∧ (∀ M, (∀ n, x n ≤ M) → L ≤ M)",
+      "source": "courses/analysis/units/III.1/unit82-mono-lub.sokonanoda:69"
+    },
+    {
+      "id": "iii1-cauchy",
+      "term": "Cauchy 序列",
+      "kind": "definition",
+      "oneLiner": "任意正 `eps` 都有阈值，从那里起任意两项在 `eps` 内。",
+      "code": "def Cauchy (x : Seq) : Prop := ∀ eps > 0, ∃ N, ∀ n m ≥ N, close (x n) (x m) eps",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:5"
+    },
+    {
+      "id": "iii1-cauchy-real",
+      "term": "收敛序列的实数",
+      "kind": "concept",
+      "oneLiner": "收敛序列与它的极限常序列代表同一个实数。",
+      "code": "theorem converges_real_eq_const (x : Seq) (L : ratRep) : Real.mk x = Real.mk (constSeq L)",
+      "source": "courses/analysis/units/III.1/unit83-converges-cauchy.sokonanoda:74"
+    },
+    {
+      "id": "iii2-upper-bound",
+      "term": "上界",
+      "kind": "definition",
+      "oneLiner": "`M` 是 `A` 的上界，就是说 `A` 的每个元素都不超过 `M`。",
+      "code": "def UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := ∀ (a : α), A a → r a b",
+      "source": "courses/analysis/lib/Order.sokonanoda:362"
+    },
+    {
+      "id": "iii2-sup",
+      "term": "上确界",
+      "kind": "definition",
+      "oneLiner": "上确界是最小的上界，它不超过每个别的上界。",
+      "code": "def IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c",
+      "source": "courses/analysis/lib/Order.sokonanoda:368"
+    },
+    {
+      "id": "iii2-lower-bound",
+      "term": "下界",
+      "kind": "definition",
+      "oneLiner": "`m` 是 `A` 的下界，就是说 `m` 不超过 `A` 的每个元素。",
+      "code": "def LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := ∀ (a : α), A a → r b a",
+      "source": "courses/analysis/lib/Order.sokonanoda:365"
+    },
+    {
+      "id": "iii2-inf",
+      "term": "下确界",
+      "kind": "definition",
+      "oneLiner": "下确界是最大的下界，每个别的下界都不超过它。",
+      "code": "def IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop := LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b",
+      "source": "courses/analysis/lib/Order.sokonanoda:371"
+    },
+    {
+      "id": "iii2-extreal",
+      "term": "扩展实数",
+      "kind": "definition",
+      "oneLiner": "在 ℝ 两端加上 `negInf` 与 `posInf` 得到的类型，共三种点。",
+      "code": "inductive ExtReal : Type\nctor negInf : ExtReal\nctor fin (x : Real) : ExtReal\nctor posInf : ExtReal\nend",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:29"
+    },
+    {
+      "id": "iii2-ele",
+      "term": "扩展实数的序",
+      "kind": "definition",
+      "oneLiner": "`ele a b` 读作 `a ≤ b`，按三种构造子分别展开。",
+      "code": "def ele (a b : ExtReal) : Prop",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:49"
+    },
+    {
+      "id": "iii2-discriminator",
+      "term": "端点判别式",
+      "kind": "definition",
+      "oneLiner": "`isNegInf` 与 `isPosInf` 把端点与有限点分开，且不依赖序。",
+      "code": "def isNegInf (a : ExtReal) : Prop\ndef isPosInf (a : ExtReal) : Prop",
+      "source": "courses/analysis/lib/ExtReal.sokonanoda:60"
+    },
+    {
+      "id": "iii2-finimage",
+      "term": "finImage",
+      "kind": "definition",
+      "oneLiner": "把实数集合的每个点换成 `fin` 后得到的扩展实数集合。",
+      "code": "def finImage (A : Real → Prop) : ExtReal → Prop := fun (e : ExtReal) => ∃ (a : Real), A a ∧ e = fin a",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:26"
+    },
+    {
+      "id": "iii2-empty-sup",
+      "term": "空集的上确界",
+      "kind": "concept",
+      "oneLiner": "空集在扩展实数里的上确界是 `negInf`。",
+      "code": "theorem ext_sup_empty : IsSup ExtReal ele (fun (_ : ExtReal) => False) negInf",
+      "source": "courses/analysis/units/III.2/unit87-ext-sup.sokonanoda:77"
+    },
+    {
+      "id": "iii2-empty-inf",
+      "term": "空集的下确界",
+      "kind": "concept",
+      "oneLiner": "空集在扩展实数里的下确界是 `posInf`。",
+      "code": "theorem ext_inf_empty : IsInf ExtReal ele (fun (_ : ExtReal) => False) posInf",
+      "source": "courses/analysis/units/III.2/unit89-ext-inf.sokonanoda:77"
+    },
+    {
+      "id": "iii2-bridge",
+      "term": "两套上确界的桥",
+      "kind": "concept",
+      "oneLiner": "非空集合的实数上确界与扩展上确界对应同一个有限点。",
+      "code": "theorem ext_sup_fin_iff (A : Real → Prop) (s : Real) (hne : ∃ (a : Real), A a) : IsSup Real realLe A s ↔ IsSup ExtReal ele (finImage A) (fin s)",
+      "source": "courses/analysis/units/III.2/unit88-sup-fin-bridge.sokonanoda:56"
+    },
+    {
+      "id": "iii3-subseq",
+      "term": "子序列轨道",
+      "kind": "definition",
+      "oneLiner": "`Subseq g` 说 `g` 严格递增，每一步至少比上一步大。",
+      "code": "def Subseq (g : Nat → Nat) : Prop := ∀ (n : Nat), LeNat (Nat.succ (g n)) (g (Nat.succ n))",
+      "source": "courses/analysis/units/III.3/unit91-subsequence.sokonanoda:27"
+    },
+    {
+      "id": "iii3-subseq-seq",
+      "term": "按轨道取项",
+      "kind": "definition",
+      "oneLiner": "`subseqSeq g x` 的第 `n` 项是原序列的第 `g n` 项。",
+      "code": "def subseqSeq (g : Nat → Nat) (x : Seq) : Seq := fun (n : Nat) => x (g n)",
+      "source": "courses/analysis/units/III.3/unit95-subseq-limsup.sokonanoda:24"
+    },
+    {
+      "id": "iii3-limit-point",
+      "term": "极限点",
+      "kind": "definition",
+      "oneLiner": "`L` 是 `x` 的极限点，就是说存在一条子序列收敛到 `L`。",
+      "code": "def LimitPoint (x : Seq) (L : ratRep) : Prop := ∃ (g : Nat → Nat), Subseq g ∧ Converges (fun (n : Nat) => x (g n)) L",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:31"
+    },
+    {
+      "id": "iii3-frequently",
+      "term": "频繁靠近",
+      "kind": "concept",
+      "oneLiner": "每个阈值之后都还有项落在 `L` 附近，叫频繁靠近。",
+      "code": "theorem limitPoint_frequently (x : Seq) (L : ratRep) (h : LimitPoint x L) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∀ (N : Nat), ∃ (n : Nat), LeNat N n ∧ close (x n) L eps",
+      "source": "courses/analysis/units/III.3/unit92-limit-point.sokonanoda:60"
+    },
+    {
+      "id": "iii3-limsup",
+      "term": "上极限",
+      "kind": "definition",
+      "oneLiner": "上极限是极限点集合的最小上界。",
+      "code": "def Limsup (x : Seq) (L : ratRep) : Prop := IsSup ratRep ratLeRep (LimitPoint x) L",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:24"
+    },
+    {
+      "id": "iii3-liminf",
+      "term": "下极限",
+      "kind": "definition",
+      "oneLiner": "下极限是极限点集合的最大下界。",
+      "code": "def Liminf (x : Seq) (L : ratRep) : Prop := IsInf ratRep ratLeRep (LimitPoint x) L",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:22"
+    },
+    {
+      "id": "iii3-limsup-least",
+      "term": "上极限的最小性",
+      "kind": "concept",
+      "oneLiner": "任何压住所有极限点的 `B` 都满足上极限不超过 `B`。",
+      "code": "theorem limsup_least (x : Seq) (L : ratRep) (h : Limsup x L) : ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep M B) → ratLeRep L B",
+      "source": "courses/analysis/units/III.3/unit93-limsup.sokonanoda:39"
+    },
+    {
+      "id": "iii3-liminf-greatest",
+      "term": "下极限的最大性",
+      "kind": "concept",
+      "oneLiner": "任何托住所有极限点的 `B` 都满足 `B` 不超过下极限。",
+      "code": "theorem liminf_greatest (x : Seq) (L : ratRep) (h : Liminf x L) : ∀ (B : ratRep), (∀ (M : ratRep), LimitPoint x M → ratLeRep B M) → ratLeRep B L",
+      "source": "courses/analysis/units/III.3/unit94-liminf.sokonanoda:37"
+    },
+    {
+      "id": "iii3-bounded-above",
+      "term": "常数上界",
+      "kind": "definition",
+      "oneLiner": "`BoundedAbove x B` 说序列 `x` 的每一项都不超过 `B`。",
+      "code": "def BoundedAbove (x : Seq) (B : ratRep) : Prop := ∀ (n : Nat), ratLeRep (x n) B",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:24"
+    },
+    {
+      "id": "iii3-bounded-below",
+      "term": "常数下界",
+      "kind": "definition",
+      "oneLiner": "`BoundedBelow x B` 说序列 `x` 的每一项都不小于 `B`。",
+      "code": "def BoundedBelow (x : Seq) (B : ratRep) : Prop := ∀ (n : Nat), ratLeRep B (x n)",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:28"
+    },
+    {
+      "id": "iii3-limsup-bound",
+      "term": "上极限的常数界",
+      "kind": "concept",
+      "oneLiner": "压住每一项的常数 `B` 也压住上极限，即 `L ≤ B`。",
+      "code": "theorem limsup_le_of_boundedAbove (x : Seq) (B L : ratRep) (hB : BoundedAbove x B) (hL : Limsup x L) : ratLeRep L B",
+      "source": "courses/analysis/units/III.3/unit96-limsup-bound.sokonanoda:38"
+    },
+    {
+      "id": "iii3-tail-eq-limits",
+      "term": "上下极限的尾部不变性",
+      "kind": "concept",
+      "oneLiner": "两条序列从某一项起代表同一个数时，它们的上下极限相同。",
+      "code": "theorem limsup_congr_tail (x y : Seq) (h : TailEq x y) (L : ratRep) (hL : Limsup x L) : Limsup y L",
+      "source": "courses/analysis/units/III.3/unit97-tail-limsup.sokonanoda:59"
+    },
+    {
+      "id": "iii3-gap",
+      "term": "上下极限的空隙",
+      "kind": "concept",
+      "oneLiner": "上极限与下极限不等价时，序列没有极限。",
+      "code": "theorem not_converges_of_limsup_liminf_gap (x : Seq) (M N : ratRep) (hM : Limsup x M) (hN : Liminf x N) (hne : ¬ ratRel M N) : (∃ (K : ratRep), Converges x K) → False",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:43"
+    },
+    {
+      "id": "iii3-limitpoint-between",
+      "term": "极限点的夹逼位置",
+      "kind": "concept",
+      "oneLiner": "每个极限点 `P` 都满足 `M ≤ P ≤ L`。",
+      "code": "theorem limitPoint_between_limsup_liminf (x : Seq) (L M P : ratRep) (hL : Limsup x L) (hM : Liminf x M) (hP : LimitPoint x P) : ratLeRep M P ∧ ratLeRep P L",
+      "source": "courses/analysis/units/III.3/unit98-limsup-converges.sokonanoda:57"
+    },
+    {
+      "id": "iii3-cauchy-limitpoint",
+      "term": "Cauchy 序列的极限点收敛",
+      "kind": "concept",
+      "oneLiner": "Cauchy 序列有一个极限点时，整条序列收敛到它。",
+      "code": "theorem cauchy_limitPoint_converges (x : Seq) (P : ratRep) (hC : Cauchy x) (hP : LimitPoint x P) : Converges x P",
+      "source": "courses/analysis/units/III.3/unit99-cauchy-limit.sokonanoda:30"
+    },
+    {
+      "id": "iii4-cauchy-tail",
+      "term": "Cauchy 尾部参照形式",
+      "kind": "concept",
+      "oneLiner": "尾部参照形式把 Cauchy 的任意两项比较换成每个尾巴项与 `x N` 的比较。",
+      "code": "theorem cauchy_tail (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n : Nat), LeNat N n → close (x n) (x N) eps",
+      "source": "courses/analysis/units/III.4/unit100-cauchy-tail.sokonanoda:27"
+    },
+    {
+      "id": "iii4-cauchy-bounded",
+      "term": "Cauchy 序列有界",
+      "kind": "concept",
+      "oneLiner": "Cauchy 序列有界是指整条序列的项被同一个 `B` 从两侧压住。",
+      "code": "theorem cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:41"
+    },
+    {
+      "id": "iii4-prefix-tail-bound",
+      "term": "前缀界与尾部界",
+      "kind": "technique",
+      "oneLiner": "前缀界覆盖前 `N` 项，尾部界覆盖阈值之后，两者合成整条序列的界。",
+      "code": "theorem exists_upper_of_two (B1 B2 : ratRep) : ∃ (B : ratRep), ratLeRep B1 B ∧ ratLeRep B2 B",
+      "source": "courses/analysis/units/III.4/unit101-cauchy-bounded.sokonanoda:35"
+    },
+    {
+      "id": "iii4-cauchy-oriented",
+      "term": "定向 Cauchy 形式",
+      "kind": "concept",
+      "oneLiner": "定向形式只要求 `n ≤ m` 一侧的接近性，另一侧由 `close_symm` 翻向。",
+      "code": "theorem cauchy_oriented (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n m : Nat), LeNat N n → LeNat n m → close (x n) (x m) eps",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:27"
+    },
+    {
+      "id": "iii4-cauchy-jump",
+      "term": "尾部跳跃形式",
+      "kind": "technique",
+      "oneLiner": "跳跃形式固定起点 `n`，要求它与每个 `n + k` 都接近。",
+      "code": "theorem cauchy_tail_jump (x : Seq) (h : Cauchy x) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → ∃ (N : Nat), ∀ (n : Nat), LeNat N n → ∀ (k : Nat), close (x n) (x (Nat.add n k)) eps",
+      "source": "courses/analysis/units/III.4/unit102-cauchy-shapes.sokonanoda:76"
+    },
+    {
+      "id": "iii4-diff-seq",
+      "term": "差序列 diffSeq",
+      "kind": "definition",
+      "oneLiner": "差序列 `diffSeq x y` 是两条序列的逐点差 `x n - y n`。",
+      "code": "def diffSeq (x y : Seq) : Seq := fun (n : Nat) => ratSubRep (x n) (y n)",
+      "source": "courses/analysis/units/III.4/unit103-realrel-diff.sokonanoda:20"
+    },
+    {
+      "id": "iii4-limit-class",
+      "term": "极限类 LimitClass",
+      "kind": "definition",
+      "oneLiner": "`LimitClass x a` 表示 `a` 是 `x` 的某个 Cauchy 代表元的类。",
+      "code": "def LimitClass (x : Seq) (a : Real) : Prop := ∃ (L : Seq), Cauchy L ∧ TendsTo x L ∧ a = Real.mk L",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:130"
+    },
+    {
+      "id": "iii4-eps4",
+      "term": "四分之一误差 eps4",
+      "kind": "definition",
+      "oneLiner": "`eps4 eps` 是 `eps` 连续取两次半得到的四分之一。",
+      "code": "def eps4 (eps : ratRep) : ratRep := ratHalf (ratHalf eps)",
+      "source": "courses/analysis/units/III.4/unit104-limit-class.sokonanoda:28"
+    },
+    {
+      "id": "iii4-add-estimate",
+      "term": "差界相加",
+      "kind": "technique",
+      "oneLiner": "两条各以 `g'` 为上界的差界相加后，右端变成 `g' + g'`。",
+      "code": "theorem ratLeRep_sub_pair (a b A B g g' : ratRep) (h1 : ratLeRep (ratSubRep a (ratAddRep A g)) g') (h2 : ratLeRep (ratSubRep b (ratAddRep B g)) g') : ratLeRep (ratSubRep (ratAddRep a b) (ratAddRep (ratAddRep A g) (ratAddRep B g))) (ratAddRep g' g')",
+      "source": "courses/analysis/units/III.4/unit105-cauchy-add-bounds.sokonanoda:67"
+    },
+    {
+      "id": "iii4-tends-to-add",
+      "term": "和序列的收敛",
+      "kind": "technique",
+      "oneLiner": "两条收敛序列的和收敛到两个极限代表元之和。",
+      "code": "theorem tendsTo_add (x y L M : Seq) (hLc : Cauchy L) (hMc : Cauchy M) (hx : TendsTo x L) (hy : TendsTo y M) : TendsTo (addSeq x y) (addSeq L M)",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:40"
+    },
+    {
+      "id": "iii4-limit-class-add",
+      "term": "极限类的加法",
+      "kind": "concept",
+      "oneLiner": "两个极限类的和仍是极限类，并且和类满足 `addRel`。",
+      "code": "theorem limitClass_add (x y : Seq) (a b : Real) (hx : LimitClass x a) (hy : LimitClass y b) : ∃ (c : Real), addRel a b c ∧ LimitClass (addSeq x y) c",
+      "source": "courses/analysis/units/III.4/unit106-limit-class-add.sokonanoda:73"
+    },
+    {
+      "id": "iii4-neg",
+      "term": "序在取负下翻向",
+      "kind": "concept",
+      "oneLiner": "对不等式两边取负会交换上下界的位置。",
+      "code": "theorem realLeRep_neg_add (x y : Seq) (eps : ratRep) (hx : Cauchy x) (hy : Cauchy y) (h : realLeRep x (addConst y eps)) : realLeRep (negSeq y) (addConst (negSeq x) eps)",
+      "source": "courses/analysis/units/III.4/unit107-limit-class-neg.sokonanoda:72"
+    },
+    {
+      "id": "iii4-sub",
+      "term": "差序列的极限类",
+      "kind": "concept",
+      "oneLiner": "差序列的极限类由 `limitClass_add` 与 `limitClass_neg_mk` 合成。",
+      "code": "theorem limitClass_sub (x y : Seq) (a b : Real) (hxc : Cauchy x) (hyc : Cauchy y) (ha : LimitClass x a) (hb : LimitClass y b) : ∃ (c : Real), LimitClass (subSeq x y) c",
+      "source": "courses/analysis/units/III.4/unit108-limit-class-sub.sokonanoda:89"
+    },
+    {
+      "id": "iii4-tends-to-cauchy",
+      "term": "收敛序列是 Cauchy 序列",
+      "kind": "technique",
+      "oneLiner": "在实数层收敛的序列满足 Cauchy 条件。",
+      "code": "theorem tendsTo_cauchy (x L : Seq) (hL : Cauchy L) (hT : TendsTo x L) : Cauchy x",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:163"
+    },
+    {
+      "id": "iii4-complete",
+      "term": "Cauchy 完备性",
+      "kind": "concept",
+      "oneLiner": "每个 Cauchy 序列都有唯一的极限类。",
+      "code": "theorem cauchy_iff_limitClass (x : Seq) : Cauchy x ↔ ∃ (a : Real), LimitClass x a",
+      "source": "courses/analysis/units/III.4/unit109-limit-class-complete.sokonanoda:205"
+    },
+    {
+      "id": "iii5-sumto",
+      "term": "前 n 项和",
+      "kind": "definition",
+      "oneLiner": "对项数递归的有限和，零项为零，后继把新项接在右边。",
+      "code": "def sumTo (f : Nat → ratRep) : Nat → ratRep",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:25"
+    },
+    {
+      "id": "iii5-sum-induction",
+      "term": "有限和的归纳",
+      "kind": "technique",
+      "oneLiner": "有限和的等式用项数归纳证明。",
+      "code": "theorem sumTo_congr (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratRel (f k) (g k)) : ratRel (sumTo f n) (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:52"
+    },
+    {
+      "id": "iii5-sum-add",
+      "term": "和的加法与取负",
+      "kind": "technique",
+      "oneLiner": "取负与逐项相加都能推进有限和。",
+      "code": "theorem sumTo_add (f g : Nat → ratRep) (n : Nat) : ratRel (sumTo (fun (k : Nat) => ratAddRep (f k) (g k)) n) (ratAddRep (sumTo f n) (sumTo g n))",
+      "source": "courses/analysis/units/III.5/unit110-finite-sum.sokonanoda:110"
+    },
+    {
+      "id": "iii5-sum-split",
+      "term": "有限和拆分",
+      "kind": "concept",
+      "oneLiner": "前 m+n 项和拆成前 m 项与从 m 起的 n 项。",
+      "code": "theorem sumTo_shift (f : Nat → ratRep) (m n : Nat) : ratRel (sumTo f (Nat.add m n)) (ratAddRep (sumTo f m) (sumTo (fun (k : Nat) => f (Nat.add m k)) n))",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:24"
+    },
+    {
+      "id": "iii5-sum-telescope",
+      "term": "望远镜和",
+      "kind": "technique",
+      "oneLiner": "相邻差相加只剩首尾两项。",
+      "code": "theorem sumTo_telescope (b : Nat → ratRep) (n : Nat) : ratRel (sumTo (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k)) n) (ratSubRep (b n) (b Nat.zero))",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:36"
+    },
+    {
+      "id": "iii5-sum-le",
+      "term": "逐项比较",
+      "kind": "concept",
+      "oneLiner": "逐项不超过则两个有限和也不超过。",
+      "code": "theorem sumTo_le (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratLeRep (f k) (g k)) : ratLeRep (sumTo f n) (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit111-sum-split.sokonanoda:48"
+    },
+    {
+      "id": "iii5-series",
+      "term": "级数的部分和",
+      "kind": "definition",
+      "oneLiner": "级数把前 n 项和排成一条序列。",
+      "code": "def Series (f : Nat → ratRep) : Seq := fun (n : Nat) => sumTo f n",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:27"
+    },
+    {
+      "id": "iii5-summable",
+      "term": "可和与和类",
+      "kind": "concept",
+      "oneLiner": "可和是部分和的 Cauchy 性，和类是它的极限类。",
+      "code": "theorem summable_iff_seriesSum (f : Nat → ratRep) : Summable f ↔ ∃ (a : Real), SeriesSum f a",
+      "source": "courses/analysis/units/III.5/unit112-series.sokonanoda:95"
+    },
+    {
+      "id": "iii5-term-zero",
+      "term": "通项判别法",
+      "kind": "technique",
+      "oneLiner": "可和级数的通项最终靠近零。",
+      "code": "theorem summable_terms_tend_zero (f : Nat → ratRep) (h : Summable f) : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → Eventually (fun (n : Nat) => close (f n) ratZeroRep eps)",
+      "source": "courses/analysis/units/III.5/unit113-term-test.sokonanoda:54"
+    },
+    {
+      "id": "iii5-tail",
+      "term": "级数尾块",
+      "kind": "concept",
+      "oneLiner": "从第 m 项起取 k 项得到的有限和。",
+      "code": "def TailSum (f : Nat → ratRep) (m : Nat) (k : Nat) : ratRep := sumTo (fun (j : Nat) => f (Nat.add m j)) k",
+      "source": "courses/analysis/units/III.5/unit114-series-tail.sokonanoda:33"
+    },
+    {
+      "id": "iii5-cauchy-congr",
+      "term": "逐点相等保持 Cauchy 性",
+      "kind": "technique",
+      "oneLiner": "两条序列逐点代表同一个有理数时，一条是 Cauchy 序列就推出另一条也是。",
+      "code": "theorem cauchy_congr (x y : Seq) (hxy : ∀ (n : Nat), ratRel (x n) (y n)) (hx : Cauchy x) : Cauchy y",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:34"
+    },
+    {
+      "id": "iii5-series-linear",
+      "term": "可和级数的线性运算",
+      "kind": "technique",
+      "oneLiner": "可和级数的逐项相加、取负与相减仍然是可和级数。",
+      "code": "theorem summable_add (f g : Nat → ratRep) (hf : Summable f) (hg : Summable g) : Summable (fun (k : Nat) => ratAddRep (f k) (g k))",
+      "source": "courses/analysis/units/III.5/unit115-series-linear.sokonanoda:55"
+    },
+    {
+      "id": "iii5-nonneg-mono",
+      "term": "非负项部分和的单调性",
+      "kind": "concept",
+      "oneLiner": "非负项的部分和随项数增加不会变小。",
+      "code": "theorem sumTo_mono (f : Nat → ratRep) (h : ∀ (k : Nat), ratLeRep ratZeroRep (f k)) (m n : Nat) (hmn : LeNat m n) : ratLeRep (sumTo f m) (sumTo f n)",
+      "source": "courses/analysis/units/III.5/unit116-nonneg-monotone.sokonanoda:39"
+    },
+    {
+      "id": "iii5-abs-sum",
+      "term": "有限和的绝对值界",
+      "kind": "technique",
+      "oneLiner": "有限和的绝对值有一个不超过逐项见证之和的见证。",
+      "code": "theorem sumTo_abs_le (f g : Nat → ratRep) (n : Nat) (h : ∀ (k : Nat), ratAbsRel (f k) (g k)) : ∃ (d : ratRep), ratAbsRel (sumTo f n) d ∧ ratLeRep d (sumTo g n)",
+      "source": "courses/analysis/units/III.5/unit117-abs-sum.sokonanoda:31"
+    },
+    {
+      "id": "iii5-compare",
+      "term": "比较判别法",
+      "kind": "technique",
+      "oneLiner": "一条可和级数逐项压住非负级数时，被压住的级数也可和。",
+      "code": "theorem summable_of_le (f g : Nat → ratRep) (hf : ∀ (k : Nat), ratLeRep ratZeroRep (f k)) (hfg : ∀ (k : Nat), ratLeRep (f k) (g k)) (hg : Summable g) : Summable f",
+      "source": "courses/analysis/units/III.5/unit118-comparison.sokonanoda:62"
+    },
+    {
+      "id": "iii5-abs-convergence",
+      "term": "绝对收敛",
+      "kind": "technique",
+      "oneLiner": "逐项有绝对值见证的级数在见证级数可和时自身可和。",
+      "code": "theorem summable_of_abs (f g : Nat → ratRep) (h : ∀ (k : Nat), ratAbsRel (f k) (g k)) (hg : Summable g) : Summable f",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:49"
+    },
+    {
+      "id": "iii5-abs-summable",
+      "term": "绝对可和",
+      "kind": "definition",
+      "oneLiner": "绝对可和就是存在一条逐项见证绝对值且本身可和的序列。",
+      "code": "def AbsSummable (f : Nat → ratRep) : Prop := ∃ (g : Nat → ratRep), (∀ (k : Nat), ratAbsRel (f k) (g k)) ∧ Summable g",
+      "source": "courses/analysis/units/III.5/unit119-abs-convergence.sokonanoda:60"
+    },
+    {
+      "id": "iii5-telescope",
+      "term": "望远镜级数",
+      "kind": "technique",
+      "oneLiner": "相邻差相加只剩首尾之差，端点 Cauchy 给出差分级数可和。",
+      "code": "theorem summable_telescope (b : Nat → ratRep) (hb : Cauchy b) : Summable (fun (k : Nat) => ratSubRep (b (Nat.succ k)) (b k))",
+      "source": "courses/analysis/units/III.5/unit120-telescope-series.sokonanoda:46"
+    },
+    {
+      "id": "iii5-tail-summable",
+      "term": "级数尾块的可和性",
+      "kind": "concept",
+      "oneLiner": "可和级数去掉前有限项以后，剩下的尾块级数仍可和。",
+      "code": "theorem summable_tail (f : Nat → ratRep) (m : Nat) (h : Summable f) : Summable (fun (k : Nat) => f (Nat.add m k))",
+      "source": "courses/analysis/units/III.5/unit121-series-tail.sokonanoda:60"
+    },
+    {
+      "id": "iii5-tail-iff",
+      "term": "尾块判别",
+      "kind": "technique",
+      "oneLiner": "原级数可和当且仅当从任意一项起的尾块级数可和。",
+      "code": "theorem summable_tail_iff (f : Nat → ratRep) (m : Nat) : Summable f ↔ Summable (fun (k : Nat) => f (Nat.add m k))",
+      "source": "courses/analysis/units/III.5/unit122-tail-reverse.sokonanoda:57"
+    },
+    {
+      "id": "iii5-swap",
+      "term": "交换前两项",
+      "kind": "concept",
+      "oneLiner": "交换级数的前两项不改变它的可和性。",
+      "code": "theorem summable_swapFirst_iff (f : Nat → ratRep) : Summable (swapFirst f) ↔ Summable f",
+      "source": "courses/analysis/units/III.5/unit123-series-swap.sokonanoda:73"
+    },
+    {
+      "id": "iii6-tends-to-at",
+      "term": "函数极限",
+      "kind": "definition",
+      "oneLiner": "函数在 a 处趋于 L，意思是每个正 eps 都给出正 delta，并且邻域内除 a 外的点都靠近 L。",
+      "code": "def TendsToAt (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:28"
+    },
+    {
+      "id": "iii6-tends-to-at-congr",
+      "term": "在一点之外相等保持极限",
+      "kind": "technique",
+      "oneLiner": "两个函数在 a 之外逐点相等时，它们在 a 处的极限相同。",
+      "code": "theorem tendsToAt_congr_off (f g : ratRep → ratRep) (a L : ratRep) (h : ∀ x, ¬ ratRel x a → ratRel (f x) (g x)) : TendsToAt f a L ↔ TendsToAt g a L",
+      "source": "courses/analysis/units/III.6/unit124-function-limit.sokonanoda:77"
+    },
+    {
+      "id": "iii6-cont",
+      "term": "连续",
+      "kind": "definition",
+      "oneLiner": "函数在 a 处连续，意思是每个正 eps 都给出正 delta；邻域里的点都落进 f a 的 eps 邻域。",
+      "code": "def ContinuousAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:28"
+    },
+    {
+      "id": "iii6-cont-comp",
+      "term": "复合函数连续",
+      "kind": "technique",
+      "oneLiner": "内层函数在 a 处连续、外层函数在内层值处连续时，复合函数在 a 处连续。",
+      "code": "theorem continuousAt_comp (f g : ratRep → ratRep) (a : ratRep) (hg : ContinuousAt g (f a)) (hf : ContinuousAt f a) : ContinuousAt (fun x => g (f x)) a",
+      "source": "courses/analysis/units/III.6/unit125-continuity.sokonanoda:105"
+    },
+    {
+      "id": "iii6-seq-criterion",
+      "term": "函数极限的序列判据",
+      "kind": "technique",
+      "oneLiner": "设函数在 a 处以 L 为极限。任何走到 a 且终究不等于 a 的序列，其像都收敛到 L。",
+      "code": "theorem converges_apply_of_tendsToAt (f : ratRep → ratRep) (a L : ratRep) (x : Seq) (hf : TendsToAt f a L) (hx : Converges x a) (hne : Eventually (fun n => ¬ ratRel (x n) a)) : Converges (fun n => f (x n)) L",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:40"
+    },
+    {
+      "id": "iii6-seq-cont",
+      "term": "连续与序列",
+      "kind": "technique",
+      "oneLiner": "连续函数把收敛到 a 的序列送到收敛到 f a 的像序列。",
+      "code": "theorem converges_apply_of_continuousAt (f : ratRep → ratRep) (a : ratRep) (x : Seq) (hf : ContinuousAt f a) (hx : Converges x a) : Converges (fun n => f (x n)) (f a)",
+      "source": "courses/analysis/units/III.6/unit126-sequential-criterion.sokonanoda:72"
+    },
+    {
+      "id": "iii6-limit-add",
+      "term": "函数极限的和、差与取负",
+      "kind": "technique",
+      "oneLiner": "两个函数的极限作和、作差或取负，分别等于两个极限的同样运算。",
+      "code": "theorem tendsToAt_add (f g : ratRep → ratRep) (a L M : ratRep) (hf : TendsToAt f a L) (hg : TendsToAt g a M) : TendsToAt (fun x => ratAddRep (f x) (g x)) a (ratAddRep L M)",
+      "source": "courses/analysis/units/III.6/unit127-limit-algebra.sokonanoda:52"
+    },
+    {
+      "id": "iii6-cont-add",
+      "term": "连续函数的和、差与取负",
+      "kind": "technique",
+      "oneLiner": "两个在 a 处连续的函数，其和、差与取负仍在 a 处连续。",
+      "code": "theorem continuousAt_add (f g : ratRep → ratRep) (a : ratRep) (hf : ContinuousAt f a) (hg : ContinuousAt g a) : ContinuousAt (fun x => ratAddRep (f x) (g x)) a",
+      "source": "courses/analysis/units/III.6/unit128-continuity-algebra.sokonanoda:38"
+    },
+    {
+      "id": "iii6-onesided",
+      "term": "左极限与右极限",
+      "kind": "definition",
+      "oneLiner": "右极限只看 a 右边的点，左极限只看 a 左边的点。其余 ε-δ 条件与双侧极限相同。",
+      "code": "def TendsToAtRight (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:36"
+    },
+    {
+      "id": "iii6-onesided-bridge",
+      "term": "两个单侧极限拼成连续",
+      "kind": "technique",
+      "oneLiner": "左右极限都等于 f a，并且与 a 等价的点保持函数值等价时，函数在 a 处连续。",
+      "code": "theorem continuousAt_of_right_left (f : ratRep → ratRep) (a : ratRep) (hcong : ∀ x, ratRel x a → ratRel (f x) (f a)) (hr : TendsToAtRight f a (f a)) (hl : TendsToAtLeft f a (f a)) : ContinuousAt f a",
+      "source": "courses/analysis/units/III.6/unit129-one-sided-limits.sokonanoda:123"
+    },
+    {
+      "id": "iii6-uniform",
+      "term": "一致连续",
+      "kind": "definition",
+      "oneLiner": "一致连续对每个正 eps 给出一个正 delta，使距离小于 delta 的任意两点都被送到 eps 以内。",
+      "code": "def UniformlyContinuous (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit130-uniform-continuity.sokonanoda:35"
+    },
+    {
+      "id": "iii6-uniform-cauchy",
+      "term": "一致连续与 Cauchy 序列",
+      "kind": "technique",
+      "oneLiner": "一致连续函数把 Cauchy 序列送到 Cauchy 序列，也把收敛序列送到收敛序列。",
+      "code": "theorem uniformlyContinuous_cauchy (f : ratRep → ratRep) (hf : UniformlyContinuous f) (x : Seq) (hx : Cauchy x) : Cauchy (fun n => f (x n))",
+      "source": "courses/analysis/units/III.6/unit131-uniform-continuity-sequences.sokonanoda:39"
+    },
+    {
+      "id": "iii6-local-bounded",
+      "term": "局部有界",
+      "kind": "定义",
+      "oneLiner": "函数在一点附近被一个正半径与非负界共同压住。",
+      "code": "-- def LocallyBoundedAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:39"
+    },
+    {
+      "id": "iii6-local-bounded-of",
+      "term": "局部界的估计",
+      "kind": "方法",
+      "oneLiner": "用一步误差与三角不等式把函数值换成以零为心的界。",
+      "code": "-- |f x| ≤ |f x - f a| + |f a| < 1 + |f a|",
+      "source": "courses/analysis/units/III.6/unit132-local-boundedness.sokonanoda:97"
+    },
+    {
+      "id": "iii6-local-sign",
+      "term": "局部保号",
+      "kind": "定义",
+      "oneLiner": "连续函数在取正值的点附近仍然取正值。",
+      "code": "-- def PositiveNear (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:46"
+    },
+    {
+      "id": "iii6-local-sign-order",
+      "term": "严格不等式的稳定性",
+      "kind": "方法",
+      "oneLiner": "两个连续函数在一点的严格序会在某个邻域里保持。",
+      "code": "-- theorem continuousAt_lt_of_lt : f a < g a → ∃ delta > 0, ∀ x, close x a delta → f x < g x",
+      "source": "courses/analysis/units/III.6/unit133-local-sign.sokonanoda:140"
+    },
+    {
+      "id": "iii6-max-sup",
+      "term": "最大值",
+      "kind": "定义",
+      "oneLiner": "最大值同时要求被某点取到并压住所有函数值。",
+      "code": "-- def IsMaxOn (f : ratRep → ratRep) (A : ratRep → Prop) (M : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:59"
+    },
+    {
+      "id": "iii6-max-monotone",
+      "term": "闭区间最值",
+      "kind": "方法",
+      "oneLiner": "闭区间上的单调不降函数在右端点取到最大值。",
+      "code": "-- theorem attMax_of_monotone : NondecreasingOn f a b → AttainsMaxOn f (InClosed a b)",
+      "source": "courses/analysis/units/III.6/unit134-extreme-values.sokonanoda:206"
+    },
+    {
+      "id": "iii6-last-negative",
+      "term": "最后一个负点",
+      "kind": "方法",
+      "oneLiner": "闭区间内部的严格负点集没有最大元。",
+      "code": "-- theorem no_last_negative : ¬ ∃ m, HasGreatest (NegativePoints f a b) m ∧ m < b",
+      "source": "courses/analysis/units/III.6/unit135-last-negative.sokonanoda:167"
+    },
+    {
+      "id": "iii6-ivt",
+      "term": "介值定理",
+      "kind": "定理",
+      "oneLiner": "非正点集的最大元存在时，连续函数在异号端点之间取到零。",
+      "code": "-- theorem ivt_of_greatest_nonpositive",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:154"
+    },
+    {
+      "id": "iii6-ivt-boundary",
+      "term": "切点存在",
+      "kind": "边界",
+      "oneLiner": "ℚ 上连续不足以保证介值，缺的正是切点存在。",
+      "code": "-- x ↦ x² - 2 在 [1,2] 上连续且两端异号，但 ℚ 里没有零点",
+      "source": "courses/analysis/units/III.6/unit136-ivt.sokonanoda:18"
+    },
+    {
+      "id": "iii6-infinity",
+      "term": "无穷远处的极限",
+      "kind": "定义",
+      "oneLiner": "对每个正 eps 找一条分界线，越过它的函数值都靠近 L。",
+      "code": "-- def TendsToAtInfinity (f : ratRep → ratRep) (L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.6/unit137-limit-at-infinity.sokonanoda:37"
+    },
+    {
+      "id": "iii6-infinity-algebra",
+      "term": "无穷远处极限的和律",
+      "kind": "方法",
+      "oneLiner": "两个函数在无穷远处的极限可以对和、差与取负保持。",
+      "code": "-- theorem tendsToAtInfinity_add : TendsToAtInfinity f L → TendsToAtInfinity g M → TendsToAtInfinity (f + g) (L + M)",
+      "source": "courses/analysis/units/III.6/unit138-limit-at-infinity-algebra.sokonanoda:55"
+    },
+    {
+      "id": "iii6-monotone-ivp",
+      "term": "单调函数的连续性",
+      "kind": "定理",
+      "oneLiner": "闭区间上单调不降且有介值性的函数在区间内部连续。",
+      "code": "-- theorem continuousAt_of_monotone_ivp : NondecreasingOn f a b → HasIntermediateValue f a b → a < c → c < b → ContinuousAt f c",
+      "source": "courses/analysis/units/III.6/unit139-monotone-ivp.sokonanoda:397"
+    },
+    {
+      "id": "iii7-slope",
+      "term": "斜率函数",
+      "kind": "定义",
+      "oneLiner": "斜率函数在去心邻域里满足乘积等式 `(x - a) * q x ~ f x - f a`。",
+      "code": "-- def IsSlope (f : ratRep → ratRep) (a : ratRep) (q : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:37"
+    },
+    {
+      "id": "iii7-derivat",
+      "term": "导数",
+      "kind": "定义",
+      "oneLiner": "导数是斜率函数在 `a` 处的极限，常函数与恒等函数的导数是零与一。",
+      "code": "-- def HasDerivAt (f : ratRep → ratRep) (a L : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit140-derivative-definition.sokonanoda:44"
+    },
+    {
+      "id": "iii7-shift",
+      "term": "垂直平移律",
+      "kind": "定理",
+      "oneLiner": "把函数加上或减去一个常数，导数保持不变。",
+      "code": "-- theorem hasDerivAt_add_const : HasDerivAt f a L → HasDerivAt (f + c) a L",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:125"
+    },
+    {
+      "id": "iii7-neg",
+      "term": "取负律",
+      "kind": "定理",
+      "oneLiner": "把函数整体取负，导数变成原来的相反数。",
+      "code": "-- theorem hasDerivAt_neg : HasDerivAt f a L → HasDerivAt (-f) a (-L)",
+      "source": "courses/analysis/units/III.7/unit141-deriv-shift-neg.sokonanoda:193"
+    },
+    {
+      "id": "iii7-limunique",
+      "term": "函数极限唯一",
+      "kind": "定理",
+      "oneLiner": "同一个函数在同一点的两个极限值相等。",
+      "code": "-- theorem tendsToAt_unique : TendsToAt f a L → TendsToAt f a M → L ~ M",
+      "source": "courses/analysis/units/III.7/unit142-limit-unique.sokonanoda:111"
+    },
+    {
+      "id": "iii7-limlocal",
+      "term": "极限的局部性",
+      "kind": "定理",
+      "oneLiner": "在 `a` 附近逐点相等的两个函数在 `a` 处有相同的极限。",
+      "code": "-- theorem tendsToAt_congr : TendsToAt f a L → AgreeNear f g a → TendsToAt g a L",
+      "source": "courses/analysis/units/III.7/unit143-limit-local.sokonanoda:136"
+    },
+    {
+      "id": "iii7-cancel",
+      "term": "非零因子消去",
+      "kind": "方法",
+      "oneLiner": "在 ℚ 里，非零因子可以从乘积等式两边约掉。",
+      "code": "-- theorem ratMul_cancel : u ≠ 0 → u * v ~ u * w → v ~ w",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:108"
+    },
+    {
+      "id": "iii7-derivunique",
+      "term": "导数唯一",
+      "kind": "定理",
+      "oneLiner": "同一个函数在同一点的任意两个导数相等。",
+      "code": "-- theorem hasDerivAt_unique : HasDerivAt f a L → HasDerivAt f a M → L ~ M",
+      "source": "courses/analysis/units/III.7/unit144-cancel-nonzero.sokonanoda:155"
+    },
+    {
+      "id": "iii7-sum",
+      "term": "导数的和与差",
+      "kind": "定理",
+      "oneLiner": "两个函数之和的导数是两个导数之和，差则是对应导数之差。",
+      "code": "-- theorem hasDerivAt_add : HasDerivAt f a L → HasDerivAt g a M → HasDerivAt (f + g) a (L + M)",
+      "source": "courses/analysis/units/III.7/unit145-deriv-sum.sokonanoda:107"
+    },
+    {
+      "id": "iii7-mulpos",
+      "term": "正因子保序",
+      "kind": "定理",
+      "oneLiner": "正数乘在不等式两边时方向不变，严格版本还要消去相等的情形。",
+      "code": "-- theorem ratLeRep_mul_pos_right : x ≤ y → 0 < z → x·z ≤ y·z",
+      "source": "courses/analysis/units/III.7/unit146-mul-order.sokonanoda:38"
+    },
+    {
+      "id": "iii7-mulsign",
+      "term": "乘法符号表",
+      "kind": "定理",
+      "oneLiner": "同号相乘得正、异号相乘得负，负负得正。",
+      "code": "-- theorem ratMul_neg_pos : x < 0 → 0 < y → x·y < 0",
+      "source": "courses/analysis/units/III.7/unit147-mul-sign.sokonanoda:66"
+    },
+    {
+      "id": "iii7-localpos",
+      "term": "去心邻域正号",
+      "kind": "方法",
+      "oneLiner": "正极限在 `a` 的去心邻域里给出斜率函数的正号。",
+      "code": "-- def PositiveNearPunct (q : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:45"
+    },
+    {
+      "id": "iii7-rises",
+      "term": "单侧抬高",
+      "kind": "定义",
+      "oneLiner": "导数为正时曲线在切点右侧抬高，为负时在左侧抬高。",
+      "code": "-- def RisesRight (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit148-deriv-sign.sokonanoda:73"
+    },
+    {
+      "id": "iii7-local-ext",
+      "term": "局部极值",
+      "kind": "定义",
+      "oneLiner": "局部极大与局部极小把邻域里的函数值与 `f a` 作比较。",
+      "code": "-- def LocalMaxAt (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:46"
+    },
+    {
+      "id": "iii7-fermat",
+      "term": "极值点导数为零",
+      "kind": "定理",
+      "oneLiner": "内点上的局部极值把导数的正负都排除，只剩零。",
+      "code": "-- theorem deriv_zero_of_localMax : HasDerivAt f a L → LocalMaxAt f a → L ~ 0",
+      "source": "courses/analysis/units/III.7/unit149-local-extremum.sokonanoda:98"
+    },
+    {
+      "id": "iii7-mono-near",
+      "term": "局部单调",
+      "kind": "定义",
+      "oneLiner": "局部单调不减或不增只要求 `a` 附近的一个正半径邻域。",
+      "code": "-- def NondecreasingNear (f : ratRep → ratRep) (a : ratRep) : Prop",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:40"
+    },
+    {
+      "id": "iii7-deriv-mono",
+      "term": "单调性给导数符号",
+      "kind": "定理",
+      "oneLiner": "局部单调不减排除负导数，局部单调不增排除正导数。",
+      "code": "-- theorem deriv_nonneg_of_nondecreasingNear : HasDerivAt f a L → NondecreasingNear f a → ¬ L < 0",
+      "source": "courses/analysis/units/III.7/unit150-monotone-deriv.sokonanoda:100"
+    },
+    {
+      "id": "iii8-partition",
+      "term": "分割",
+      "kind": "定义",
+      "oneLiner": "分割把区间写成段数与切点函数两个部件。",
+      "code": "-- def Partition : Type := Prod Nat (Nat → ratRep)",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:27"
+    },
+    {
+      "id": "iii8-ispartition",
+      "term": "合格分割",
+      "kind": "定义",
+      "oneLiner": "合格分割固定左端、右端，并要求相邻切点严格上升。",
+      "code": "-- def IsPartition (a b : ratRep) (p : Partition) : Prop",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:36"
+    },
+    {
+      "id": "iii8-twopoint",
+      "term": "两切点分割",
+      "kind": "定义",
+      "oneLiner": "两切点分割只有一段，下标零取左端，其余取右端。",
+      "code": "-- def twoPoint (a b : ratRep) : Partition",
+      "source": "courses/analysis/units/III.8/unit151-partition.sokonanoda:79"
+    },
+    {
+      "id": "iii8-point-order",
+      "term": "切点弱序",
+      "kind": "技巧",
+      "oneLiner": "切点弱序把相邻严格上升沿若干段累加成弱序。",
+      "code": "-- theorem point_mono (a b : ratRep) (p : Partition) (hp : IsPartition a b p)",
+      "source": "courses/analysis/units/III.8/unit152-partition-order.sokonanoda:95"
+    },
+    {
+      "id": "iii8-stepon",
+      "term": "阶梯函数",
+      "kind": "定义",
+      "oneLiner": "阶梯函数在每一段左闭右开的区间里取一个常数。",
+      "code": "-- def StepOn (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:52"
+    },
+    {
+      "id": "iii8-step-alg",
+      "term": "阶梯函数的封闭性",
+      "kind": "技巧",
+      "oneLiner": "阶梯函数对常值、同余、加法与取负封闭。",
+      "code": "-- theorem stepOn_add (a b : ratRep) (p : Partition) (f g : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit153-step-function.sokonanoda:99"
+    },
+    {
+      "id": "iii8-rectsum",
+      "term": "矩形和",
+      "kind": "定义",
+      "oneLiner": "矩形和把每段高度乘段长，再把段数那么多项相加。",
+      "code": "-- def stepSum (p : Partition) (c : Nat → ratRep) : ratRep",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:40"
+    },
+    {
+      "id": "iii8-sum-order",
+      "term": "有限和保序",
+      "kind": "技巧",
+      "oneLiner": "逐项非负与逐项比较可以传到整条有限和。",
+      "code": "-- theorem sumTo_le_upto (f g : Nat → ratRep) (n : Nat)",
+      "source": "courses/analysis/units/III.8/unit154-rectangle-sum.sokonanoda:102"
+    },
+    {
+      "id": "iii8-sum-linear",
+      "term": "矩形和的线性",
+      "kind": "技巧",
+      "oneLiner": "矩形和对高度保持零、加法、取负与减法。",
+      "code": "-- theorem stepSum_add (p : Partition) (c d : Nat → ratRep) :",
+      "source": "courses/analysis/units/III.8/unit155-sum-linearity.sokonanoda:69"
+    },
+    {
+      "id": "iii8-const-area",
+      "term": "常值面积",
+      "kind": "技巧",
+      "oneLiner": "常值函数的矩形和等于常数乘区间长度，与分割无关。",
+      "code": "-- theorem stepSum_const (a b : ratRep) (p : Partition) (hp : IsPartition a b p)",
+      "source": "courses/analysis/units/III.8/unit156-constant-area.sokonanoda:75"
+    },
+    {
+      "id": "iii8-step-bounds",
+      "term": "上界阶梯",
+      "kind": "定义",
+      "oneLiner": "上界阶梯逐段压住函数值，下界阶梯逐段垫在函数值下面。",
+      "code": "-- def UpperStep (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit157-step-bounds.sokonanoda:34"
+    },
+    {
+      "id": "iii8-integrable",
+      "term": "可积",
+      "kind": "定义",
+      "oneLiner": "可积性要求每个正 ε 都有分割把上和与下和的差压到 ε 以下。",
+      "code": "-- def Integrable (a b : ratRep) (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit158-upper-lower-sums.sokonanoda:47"
+    },
+    {
+      "id": "iii8-gap",
+      "term": "台阶判据",
+      "kind": "技巧",
+      "oneLiner": "可积性等价于任给正 ε 有同一分割上的两条台阶，矩形和之差小于 ε。",
+      "code": "-- theorem integrable_iff_gap (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit159-integrability-criterion.sokonanoda:93"
+    },
+    {
+      "id": "iii8-congr",
+      "term": "逐点等价",
+      "kind": "技巧",
+      "oneLiner": "两个函数在每一点等价时，上下界与两个和可以互相换用。",
+      "code": "-- theorem integrable_congr_fun (a b : ratRep) (f g : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:83"
+    },
+    {
+      "id": "iii8-neg",
+      "term": "取负保持可积",
+      "kind": "技巧",
+      "oneLiner": "取负把上界翻成下界，并保持两块面积之差。",
+      "code": "-- theorem integrable_neg (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit160-integrability-neg.sokonanoda:95"
+    },
+    {
+      "id": "iii8-add",
+      "term": "同一分割可加",
+      "kind": "技巧",
+      "oneLiner": "同一分割上两个函数逐段相加，矩形和也相加。",
+      "code": "-- theorem stepSum_add (p : Partition) (u v : Nat → ratRep)",
+      "source": "courses/analysis/units/III.8/unit161-sum-add.sokonanoda:61"
+    },
+    {
+      "id": "iii8-shift",
+      "term": "垂直平移",
+      "kind": "技巧",
+      "oneLiner": "整条曲线抬高常数时，上下和各加同一个数，差不变。",
+      "code": "-- theorem integrable_add_const (a b : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit162-vertical-shift.sokonanoda:139"
+    },
+    {
+      "id": "iii8-rat-cross",
+      "term": "交叉相乘",
+      "kind": "技巧",
+      "oneLiner": "有理数的序化成自然数乘积的比较，分母在两边消掉。",
+      "code": "-- theorem ratLeRep_zero_lit (a b m : Nat)",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:130"
+    },
+    {
+      "id": "iii8-arch",
+      "term": "阿基米德性质",
+      "kind": "技巧",
+      "oneLiner": "正有理数的倍数可以超过任意非负数。",
+      "code": "-- theorem arch_lt_of_nonneg (x c : ratRep)",
+      "source": "courses/analysis/units/III.8/unit163-archimedean.sokonanoda:172"
+    },
+    {
+      "id": "iii8-mesh",
+      "term": "网格条件",
+      "kind": "定义",
+      "oneLiner": "分割的每一段都短于给定的正数 delta。",
+      "code": "-- def MeshBelow (p : Partition) (delta : ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:49"
+    },
+    {
+      "id": "iii8-strip",
+      "term": "窄带估计",
+      "kind": "技巧",
+      "oneLiner": "两条左端点台阶的矩形和之差是两段 eta 乘区间长度。",
+      "code": "-- theorem strip_of_mesh (a b : ratRep) (p : Partition) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.8/unit164-strip-estimate.sokonanoda:145"
+    },
+    {
+      "id": "iii8-uniform",
+      "term": "等分分割",
+      "kind": "技巧",
+      "oneLiner": "把区间等分成 N 段，每段宽是区间长度除以 N。",
+      "code": "-- def threePartition : Partition := uniformPartition 0 1 3",
+      "source": "courses/analysis/units/III.8/unit165-uniform-partition.sokonanoda:31"
+    },
+    {
+      "id": "iii8-quant",
+      "term": "量词顺序",
+      "kind": "边界",
+      "oneLiner": "逐点连续把 delta 放在每个点后面，一致连续把它提到点之前。",
+      "code": "-- def UniformlyContinuous (f : ratRep → ratRep) : Prop",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:8"
+    },
+    {
+      "id": "iii8-uc-integrable",
+      "term": "一致连续可积",
+      "kind": "技巧",
+      "oneLiner": "一致连续函数在非退化有理区间上可积。",
+      "code": "-- theorem uniformlyContinuous_integrable (a b : ratRep)",
+      "source": "courses/analysis/units/III.8/unit166-uniformly-continuous-integrable.sokonanoda:82"
+    },
+    {
+      "id": "iii9-hasintegral",
+      "term": "面积值",
+      "kind": "定义",
+      "oneLiner": "I 夹在每个分割的上下和之间，并且曲线可积。",
+      "code": "-- def HasIntegral (a b : ratRep) (f : ratRep → ratRep) (I : ratRep) : Prop",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:37"
+    },
+    {
+      "id": "iii9-unique",
+      "term": "面积值唯一",
+      "kind": "概念",
+      "oneLiner": "同一个函数在同一区间上的面积值至多一个。",
+      "code": "theorem hasIntegral_unique (a b : ratRep) (f : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:93"
+    },
+    {
+      "id": "iii9-const",
+      "term": "常值面积",
+      "kind": "技巧",
+      "oneLiner": "常值曲线 k 的面积值是 k(b-a)。",
+      "code": "theorem hasIntegral_const (a b k : ratRep) (hab : ratLtRep a b)",
+      "source": "courses/analysis/units/III.9/unit167-integral-value.sokonanoda:105"
+    },
+    {
+      "id": "iii9-negstep",
+      "term": "取负交换上下界",
+      "kind": "技巧",
+      "oneLiner": "-f 的下界取负是 f 的上界。",
+      "code": "theorem upperStep_neg_rev (a b : ratRep) (p : Partition) (f : ratRep → ratRep) (l : Nat → ratRep)",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:41"
+    },
+    {
+      "id": "iii9-neg",
+      "term": "面积值取负",
+      "kind": "概念",
+      "oneLiner": "f 的面积值是 I，则 -f 的面积值是 -I。",
+      "code": "theorem hasIntegral_neg (a b : ratRep) (f : ratRep → ratRep) (I : ratRep)",
+      "source": "courses/analysis/units/III.9/unit168-integral-neg.sokonanoda:85"
+    },
+    {
+      "id": "iii9-sign",
+      "term": "面积值符号",
+      "kind": "概念",
+      "oneLiner": "非负曲线的面积值非负，非正曲线的面积值非正。",
+      "code": "theorem hasIntegral_nonneg (a b : ratRep) (f : ratRep → ratRep) (I : ratRep)",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:86"
+    },
+    {
+      "id": "iii9-congr-value",
+      "term": "候选值替换",
+      "kind": "技巧",
+      "oneLiner": "候选值换成相等的数，面积值不变。",
+      "code": "theorem hasIntegral_congr_value (a b : ratRep) (f : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit169-area-sign.sokonanoda:108"
+    },
+    {
+      "id": "iii9-mono",
+      "term": "面积值比较",
+      "kind": "概念",
+      "oneLiner": "曲线逐点更高，面积值不会更小。",
+      "code": "theorem hasIntegral_mono (a b : ratRep) (f g : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:50"
+    },
+    {
+      "id": "iii9-bounds",
+      "term": "面积值常数界",
+      "kind": "技巧",
+      "oneLiner": "曲线夹在 lo 与 hi 之间，面积值夹在两个矩形面积之间。",
+      "code": "theorem hasIntegral_bounds (a b : ratRep) (f : ratRep → ratRep) (I lo hi : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:81"
+    },
+    {
+      "id": "iii9-congr-fun",
+      "term": "逐点相等",
+      "kind": "技巧",
+      "oneLiner": "逐点相等的两个函数有同一个面积值。",
+      "code": "theorem hasIntegral_congr_fun (a b : ratRep) (f g : ratRep → ratRep) (I J : ratRep)",
+      "source": "courses/analysis/units/III.9/unit170-integral-mono.sokonanoda:96"
+    },
+    {
+      "id": "iii9-shift",
+      "term": "面积值平移",
+      "kind": "技巧",
+      "oneLiner": "整条曲线抬高 k，面积值多出 k(b-a)。",
+      "code": "theorem hasIntegral_add_const (a b : ratRep) (f : ratRep → ratRep) (I k : ratRep)",
+      "source": "courses/analysis/units/III.9/unit171-integral-shift.sokonanoda:111"
+    },
+    {
+      "id": "iii9-cat",
+      "term": "分割拼接",
+      "kind": "技巧",
+      "oneLiner": "两个子区间的分割沿接缝拼成整段分割。",
+      "code": "-- def catPartition (n1 : Nat) (p1 p2 : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit172-partition-cat.sokonanoda:67"
+    },
+    {
+      "id": "iii9-diffbound",
+      "term": "面积差界",
+      "kind": "技巧",
+      "oneLiner": "面积差减去 `f c·(x−c)` 后能被 `eps·dx` 压住。",
+      "code": "theorem integral_difference_bound (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:36"
+    },
+    {
+      "id": "iii9-slope",
+      "term": "斜率函数极限",
+      "kind": "技巧",
+      "oneLiner": "`integralSlope F c` 在 `c` 处趋向 `f c`。",
+      "code": "theorem integral_tendsTo (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:57"
+    },
+    {
+      "id": "iii9-ftc1",
+      "term": "微积分基本定理第一部分",
+      "kind": "综合",
+      "oneLiner": "面积函数的导数是曲线的高度。",
+      "code": "theorem integral_hasDerivAt (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit173-ftc1.sokonanoda:70"
+    },
+    {
+      "id": "iii9-cuthead",
+      "term": "插入切点",
+      "kind": "技巧",
+      "oneLiner": "在 `c` 处把合格分割分成前缀与后缀。",
+      "code": "def cutHead (k : Nat) (c : ratRep) (p : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:46"
+    },
+    {
+      "id": "iii9-cutsum",
+      "term": "矩形和切开",
+      "kind": "技巧",
+      "oneLiner": "整段矩形和等于两半矩形和相加。",
+      "code": "theorem cutStepSum (a b c : ratRep) (p : Partition) (k m : Nat)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:76"
+    },
+    {
+      "id": "iii9-nonneg-mono",
+      "term": "非负单调",
+      "kind": "概念",
+      "oneLiner": "非负曲线的面积值沿右端点不下降。",
+      "code": "theorem hasIntegral_le_of_nonneg_right (a b c : ratRep)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:109"
+    },
+    {
+      "id": "iii9-integrable-cat",
+      "term": "可积性相加",
+      "kind": "技巧",
+      "oneLiner": "两个半区可积则整段可积。",
+      "code": "theorem integrable_cat (a b c : ratRep) (f : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit174-cut-engine.sokonanoda:123"
+    },
+    {
+      "id": "iii9-profile",
+      "term": "面积函数画像",
+      "kind": "综合",
+      "oneLiner": "面积函数可导、值唯一，非负时不降。",
+      "code": "theorem u175_profile (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit175-capstone-area-function.sokonanoda:85"
+    },
+    {
+      "id": "iii9-locate",
+      "term": "切点定位",
+      "kind": "技巧",
+      "oneLiner": "任意分割中总能找到一段包含内点 `c`。",
+      "code": "theorem exists_segment (a b c : ratRep) (p : Partition)",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:43"
+    },
+    {
+      "id": "iii9-replace",
+      "term": "端点替换",
+      "kind": "技巧",
+      "oneLiner": "把最后一个切点换成与端点等价的点。",
+      "code": "def replaceLast (c : ratRep) (p : Partition) : Partition",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:57"
+    },
+    {
+      "id": "iii9-cat-full",
+      "term": "完整区间可加性",
+      "kind": "综合",
+      "oneLiner": "两个子区间的面积值相加等于整段面积值。",
+      "code": "theorem hasIntegral_cat (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)",
+      "source": "courses/analysis/units/III.9/unit176-cat-full.sokonanoda:137"
+    },
+    {
+      "id": "iii9-continuity",
+      "term": "面积函数连续",
+      "kind": "综合",
+      "oneLiner": "一致连续曲线的面积函数在区间内部连续。",
+      "code": "theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)",
+      "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
+    },
+    {
+      "id": "i7-is-regular",
+      "term": "IsRegular",
+      "kind": "定义",
+      "oneLiner": "每个非空集合都有 `E`-极小元，这条性质在本课程里只作假设。",
+      "code": "-- def IsRegular (α : Type) (E : α → α → Prop) : Prop :=\n--   ∀ A, (∃ x, E x A) → ∃ m, E m A ∧ ∀ z, E z m → ¬ E z A",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:68"
+    },
+    {
+      "id": "i7-extensional",
+      "term": "Extensional",
+      "kind": "定义",
+      "oneLiner": "元素逐点相同就推出集合相等，这是谓词层的外延性。",
+      "code": "-- def Extensional (α : Type) (E : α → α → Prop) : Prop :=\n--   ∀ x y, (∀ z, E z x ↔ E z y) → x = y",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:111"
+    },
+    {
+      "id": "i7-is-union-of",
+      "term": "IsUnionOf",
+      "kind": "定义",
+      "oneLiner": "`x` 是族 `F` 的并：`x` 的每个元素都落在某个 `F` 成员里。",
+      "code": "-- def IsUnionOf (α : Type) (E : α → α → Prop) (x : α) (F : α → Prop) : Prop :=\n--   ∀ z, E z x ↔ ∃ A, F A ∧ E z A",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:90"
+    },
+    {
+      "id": "i7-sunion",
+      "term": "⋃₀",
+      "kind": "定义",
+      "oneLiner": "广义并：存在一个族成员含 `x`。",
+      "code": "-- def sUnion (α : Type) (F : Set (Set α)) : Set α :=\n--   fun x => ∃ A, A ∈ F ∧ x ∈ A",
+      "source": "courses/set-theory/lib/SUnion.sokonanoda:28"
+    },
+    {
+      "id": "i7-sinter",
+      "term": "⋂₀",
+      "kind": "定义",
+      "oneLiner": "广义交：每个族成员都含 `x`。",
+      "code": "-- def sInter (α : Type) (F : Set (Set α)) : Set α :=\n--   fun x => ∀ A, A ∈ F → x ∈ A",
+      "source": "courses/set-theory/lib/SUnion.sokonanoda:31"
+    },
+    {
+      "id": "equiv-class",
+      "term": "等价类",
+      "kind": "concept",
+      "oneLiner": "与 `a` 相关的全部点的集合 `[a]`；在库中写作谓词 `Rel.EquivClass α r a`。",
+      "code": "-- [a] = fun c => r a c",
+      "source": "lib/Rel.sokonanoda:156"
+    },
+    {
+      "id": "quotient-set",
+      "term": "商集",
+      "kind": "concept",
+      "oneLiner": "一族等价类；在库中写作「是某个等价类」的性质 `Rel.Classes α r`。",
+      "code": "-- C ∈ Classes r ↔ ∃ a, ∀ c, C c ↔ r a c",
+      "source": "lib/Rel.sokonanoda:161"
+    },
+    {
+      "id": "partition",
+      "term": "划分",
+      "kind": "concept",
+      "oneLiner": "把论域分成非空块的族；每点落在某块，相交的两块逐点相同。",
+      "code": "-- P : (α → Prop) → Prop",
+      "source": "lib/Rel.sokonanoda:176"
+    },
+    {
+      "id": "i10-kernel",
+      "term": "核关系",
+      "kind": "definition",
+      "oneLiner": "把像点相同的代表元配成一对的关系，`kernel f a b` 就是 `f a = f b`。",
+      "code": "-- def kernel (α β : Type) (f : α → β) : Rel α α",
+      "source": "courses/set-theory/units/I.10/unit76-kernel.sokonanoda:31"
+    },
+    {
+      "id": "i10-respects",
+      "term": "尊重关系",
+      "kind": "definition",
+      "oneLiner": "相关代表元给同一个值，即 `∀ a b, r a b → f a = f b`。",
+      "code": "-- def respects (α β : Type) (r : Rel α α) (f : α → β) : Prop",
+      "source": "courses/set-theory/units/I.10/unit79-well-defined.sokonanoda:33"
+    },
+    {
+      "id": "i10-class-image",
+      "term": "类的像",
+      "kind": "concept",
+      "oneLiner": "把等价类的每个代表元送到像点；核的等价类只留下一个点。",
+      "code": "-- y ∈ f '' [a] ↔ f a = y",
+      "source": "courses/set-theory/units/I.10/unit84-image-quotient.sokonanoda:88"
+    },
+    {
+      "id": "i10-quot-exact",
+      "term": "Quot.exact",
+      "kind": "concept",
+      "oneLiner": "从商里相等还原代表元相关，条件是 `r` 为等价关系。",
+      "code": "-- Quot.exact 需要 r 的自反、对称、传递",
+      "source": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda:17"
     }
   ]
 }

@@ -1,0 +1,98 @@
+-- 单元198 实数层的上确界：有理端点二分与 Cauchy 完备性
+--
+-- M7-B 的第一片（#187 的 B1）：非空有上界的实数集有上确界。这是「抬到 ℝ 层」
+-- 后 ratRep 层给不了的东西——`lib.Sup` 只证了上确界的唯一性与比较律，
+-- **存在性**需要完备性；本单元在已交付的 ℝ 载体上把它证出来。
+--
+-- 路线（设计与切片见 `courses/analysis/ROUTE.md` §9）：
+--   · 端点：`l₀` 不是上界、`u₀` 是上界（阿基米德性质给有理端点）；
+--   · 二分：用 (左端点, 直径) 存区间 `[l, l+d]`，每步在中点判定「是否仍是上界」，
+--     直径逐次取半；`lib.RealLUBSeq` 的取半定理给 `d(n) → 0`；
+--   · 端点序列是 Cauchy 序列，由代表元层的 Cauchy 完备性取极限 `M`；
+--   · 极限保序：`M` 是上界（每条 `u n` 是上界）且不超过任何上界
+--     （`l(n)` 不是上界 ⇒ `l(n) < 某元素 ≤ 任何上界`）。
+--
+-- 边界：只证一般集合的上确界存在；不构造全函数 `Real.sup`、不做 Dedekind 切割、
+-- 不新增公理（只用既有的 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。
+-- EVT / Rolle / MVT 是后续单元（B2/B3）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.RatMulOrder
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.RealLUB
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、取半走到任意小与极限保序
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：`d = (d/2) + (d/2)` 且 `d/2 ≥ 0`，于是 `d/2 ≤ d`（`x ≤ x + y`，`0 ≤ y`）。
+-- soko:hint 目标形态：`0 < d → ratHalf d ≤ d`。
+-- soko:hint 关键件：ratHalf_le_self。
+theorem u198_half_le_self (d : ratRep) (hd : ratLtRep ratZeroRep d) :
+    ratLeRep (ratHalf d) d :=
+  sorry
+
+-- soko:hint 思路：阿基米德给 n 使 `d < n·ε`；再证 `(n+1)·d(n) ≤ d`，两条夹出 `d(n) < ε`。
+-- soko:hint 目标形态：`0 < d → 0 < ε → ∃ N, ratHalfIter N d < ε`。
+-- soko:hint 关键件：ratHalfIter_lt。
+theorem u198_half_iter_lt (d eps : ratRep) (hd : ratLtRep ratZeroRep d)
+    (heps : ratLtRep ratZeroRep eps) :
+    ∃ (N : Nat), ratLtRep (ratHalfIter N d) eps :=
+  sorry
+
+-- soko:hint 思路：固定代表元 `s ≤ u n` 对每条 n 成立，`u n` 与极限 `L` 的差取 ε/4、
+-- soko:hint       `s` 与 `u n` 的差取 ε/4，再用「两条减法界相加」压到 ε 以内。
+-- soko:hint 目标形态：`∀ n, realLeRep s (constSeq (u n)) → realLeRep s L`。
+-- soko:hint 关键件：realLeRep_const_le_tendsTo。
+theorem u198_limit_order (s u L : Seq) (hs : Cauchy s) (hL : Cauchy L)
+    (hT : TendsTo u L)
+    (h : ∀ (n : Nat), realLeRep s (constSeq (u n))) :
+    realLeRep s L :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、上确界的存在性
+-- ─────────────────────────────────────────────────────────────
+
+-- soko:hint 思路：按 ROUTE §9 的二分构造：有理端点 + 直径取半 + 端点 Cauchy +
+-- soko:hint       Cauchy 完备性取极限 + 极限保序（上界与最小性）。
+-- soko:hint 目标形态：`非空 → 有上界 → ∃ M, Good M ∧ IsSup Real realLe S M`。
+-- soko:hint 关键件：realLUB。
+theorem u198_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  sorry
+
+-- soko:hint 思路：把上面一条原样写成命题（探针 p6 的 `LUBStatement` 形状）。
+-- soko:hint 目标形态：`RealLUBStatement`。
+-- soko:hint 关键件：realLUB_statement。
+theorem u198_lub_statement : RealLUBStatement :=
+  sorry
+
+-- ─────────────────────────────────────────────────────────────
+-- 边界
+-- ─────────────────────────────────────────────────────────────
+
+-- EVT（闭区间上连续函数取到最值）与 Rolle / 中值定理在 B2/B3。
+-- 本单元不新增公理，也不碰 kernel/front。
