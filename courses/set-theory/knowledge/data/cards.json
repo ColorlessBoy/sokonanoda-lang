@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 36,
+  "version": 38,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -741,7 +741,7 @@
       "oneLiner": "选择公理 `choice` 的结论是：若每个 `x ∈ A` 都有 `y ∈ B` 使 `P x y`，则存在函数 `f : α → β` 对每个 `x ∈ A` 都有 `f x ∈ B ∧ P x (f x)`。",
       "definition": {
         "lang": "lean",
-        "code": "axiom choice : (α β : Type) → (A : Set α) → (B : Set β) → (P : α → β → Prop) →\n  (∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ P x y) →\n  ∃ (f : α → β), ∀ (x : α), x ∈ A → f x ∈ B ∧ P x (f x)"
+        "code": "axiom choice : (α β : Type) → (A : Set α) → (B : Set β) → (P : α → β → Prop) →\n  (∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ P x y) →\n  ∃ (f : α → β), ∀ (x : α), x ∈ A → f x ∈ B ∧ P x (f x)\n\ntheorem choice_family (α : Type) (β : Type) (I : Set α) (F : α → Set β)\n    (h : ∀ (i : α), i ∈ I → ∃ (x : β), x ∈ F i) :\n    ∃ (f : α → β), ∀ (i : α), i ∈ I → f i ∈ F i\n\ntheorem choice_right_inverse (α : Type) (β : Type) (A : Set α) (B : Set β) (f : α → β)\n    (h : ∀ (b : β), b ∈ B → ∃ (a : α), a ∈ A ∧ f a = b) :\n    ∃ (g : β → α), ∀ (b : β), b ∈ B → g b ∈ A ∧ f (g b) = b\n\ntheorem surjective_split (α β : Type) (f : α → β) (hf : Function.Surjective f) :\n    ∃ (g : β → α), Function.RightInverse g f"
       },
       "sections": [
         {
@@ -11916,6 +11916,259 @@
         "iii9-replace",
         "iii8-uniform"
       ]
+    },
+    {
+      "id": "ordinal-succ",
+      "kicker": "卷 I · I.6 序数",
+      "title": "后继：成员刻画与前驱",
+      "oneLiner": "后继 `x` 的元素恰好是 `y` 的元素加上 `y` 自己，它的前驱与元素都仍是序数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem isSuccOf_def (α : Type) (E : α → α → Prop) (x : α) (y : α) :\n    IsSuccOf α E x y ↔\n      IsOrdinal α E x ∧ ∀ (z : α), E z x ↔ (E z y ∨ z = y)\n\ntheorem succ_self_mem (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)) : E y x\n\ntheorem succ_mem_of_mem (α : Type) (E : α → α → Prop) (x : α) (y : α) (z : α)\n    (hy : ∀ (w : α), E w x ↔ (E w y ∨ w = y)) (hz : E z y) : E z x\n\ntheorem succ_mem_cases (α : Type) (E : α → α → Prop) (x : α) (y : α) (z : α)\n    (hy : ∀ (w : α), E w x ↔ (E w y ∨ w = y)) (hz : E z x) : E z y ∨ z = y\n\ntheorem succ_trans (α : Type) (E : α → α → Prop) (x : α) (hx : IsOrdinal α E x) :\n    IsTransitive α E x\n\ntheorem succ_mem_trans (α : Type) (E : α → α → Prop) (x : α) (y : α) (z : α) (w : α)\n    (hx : IsOrdinal α E x) (hy : ∀ (u : α), E u x ↔ (E u y ∨ u = y))\n    (hz : E z y) (hw : E w z) : E w x\n\ntheorem elem_isOrdinal (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : E y x) : IsOrdinal α E y\n\ntheorem succ_elem_ordinal (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)) :\n    IsOrdinal α E y\n\ntheorem succ_mem_ordinal (α : Type) (E : α → α → Prop) (x : α) (z : α)\n    (hx : IsOrdinal α E x) (hz : E z x) : IsOrdinal α E z\n\ntheorem succ_elems_ordinal (α : Type) (E : α → α → Prop) (x : α) (y : α) (z : α)\n    (hx : IsOrdinal α E x) (hy : ∀ (w : α), E w x ↔ (E w y ∨ w = y)) (hz : E z y) :\n    IsOrdinal α E z\n\ntheorem ordinal_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsTransitive α E x\n\ntheorem ordinal_elems_isTransitive (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) (y : α) : E y x → IsTransitive α E y\n\ntheorem ordinal_wellFounded (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsOrdinal α E x) : IsWellFounded α E\n\ntheorem isOrdinal_intro (α : Type) (E : α → α → Prop) (x : α)\n    (htrans : IsTransitive α E x)\n    (helems : ∀ (y : α), E y x → IsTransitive α E y)\n    (hwf : IsWellFounded α E) : IsOrdinal α E x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`IsSuccOf α E x y` 说 `x` 是 `y` 的后继。展开后，`x` 是序数，且 `z ∈ x` 当且仅当 `z ∈ y` 或 `z = y`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`succ_self_mem` 的结论是 `E y x`，它把规格用在 `z := y` 处并取右支 `y = y`。",
+            "`succ_mem_of_mem` 把 `E z y` 送进 `E z x`，`succ_mem_cases` 做反方向。",
+            "`succ_elem_ordinal` 给出前驱 `y` 的序数性，`succ_mem_ordinal` 与 `succ_elems_ordinal` 分别处理两类元素。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `(hy y).mp` 当成取 `E y x` 的方向，它从 `E y x` 出发，方向相反。",
+            "在 `z := y` 处送上 `E y y`，这一支要的是 `y = y`，由 `Eq.refl` 给出。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit81-succ.sokonanoda:36",
+      "tags": [
+        "ordinal-succ"
+      ],
+      "kps": [
+        "kp.i6.succ.spec",
+        "kp.i6.succ"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-acc",
+      "kicker": "卷 I · I.6 序数",
+      "title": "可达性 `Acc`：构造、归纳、取用与唯一性",
+      "oneLiner": "`Acc α r x` 说 `x` 沿 `r` 可达，它由前驱都可达构造，并配套归纳原理与递归唯一性。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsWellFounded (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ninductive Acc (α : Type) (r : α → α → Prop) : α → Prop\nctor intro (x : α) : (∀ (y : α), r y x → Acc α r y) → Acc α r x\n\ntheorem acc_ind (α : Type) (r : α → α → Prop) (motive : α → Prop)\n    (step : ∀ (x : α), (∀ (y : α), r y x → motive y) → motive x) :\n    ∀ (x : α), Acc α r x → motive x\n\ntheorem acc_inv (α : Type) (r : α → α → Prop) (x : α) (h : Acc α r x) :\n    ∀ (y : α), r y x → Acc α r y\n\ntheorem acc_unique (α : Type) (β : Type) (r : α → α → Prop) (f : α → β) (g : α → β)\n    (spec : ∀ (x : α), (∀ (y : α), r y x → f y = g y) → f x = g x) :\n    ∀ (x : α), Acc α r x → f x = g x\n\ntheorem acc_no_self (α : Type) (r : α → α → Prop) (x : α) (h : Acc α r x) :\n    ¬ (r x x)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Acc α r x` 是沿关系 `r` 的可达性谓词。构造子 `Acc.intro` 要求每个前驱都可达。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`acc_ind` 的 step 拿到当前点与前驱的归纳假设，结论只能落在 `Prop`。",
+            "`acc_inv` 从 `Acc α r x` 取出 `∀ y, r y x → Acc α r y`，它不能由 `acc_ind` 直接得到。",
+            "`acc_unique` 给同一递归方程的两条解相等，不需要选择公理。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `acc_ind` 的归纳假设当成前驱的 `Acc`，它只给 `motive y`。",
+            "把 `Acc.intro` 当成消去原则，它只负责构造。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit106-acc.sokonanoda:33",
+      "tags": [
+        "ordinal-acc"
+      ],
+      "kps": [
+        "kp.i6.acc"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-ind",
+      "kicker": "卷 I · I.6 序数",
+      "title": "∈-归纳：从良基到序数归纳",
+      "oneLiner": "∈-归纳先用 `acc_of_wellFounded` 把良基转成可达，再用 `acc_ind` 对序数做归纳。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem acc_ind (α : Type) (r : α → α → Prop) (motive : α → Prop)\n    (step : ∀ (x : α), (∀ (y : α), r y x → motive y) → motive x) :\n    ∀ (x : α), Acc α r x → motive x\n\ntheorem wellFounded_hasMin (α : Type) (r : Rel α α) (h : IsWellFounded α r)\n    (P : α → Prop) : (∃ (x : α), P x) → HasMin α r P\n\ntheorem acc_unique (α : Type) (β : Type) (r : α → α → Prop) (f : α → β) (g : α → β)\n    (spec : ∀ (x : α), (∀ (y : α), r y x → f y = g y) → f x = g x) :\n    ∀ (x : α), Acc α r x → f x = g x\n\ntheorem acc_of_wellFounded (α : Type) (r : α → α → Prop) (hwf : IsWellFounded α r) :\n    ∀ (x : α), Acc α r x\n\ntheorem ordinal_ind (α : Type) (E : α → α → Prop) (motive : α → Prop)\n    (step : ∀ (x : α), IsOrdinal α E x → (∀ (y : α), E y x → motive y) → motive x) :\n    ∀ (x : α), IsOrdinal α E x → motive x\n\ntheorem ordinal_ind_apply (α : Type) (E : α → α → Prop) (motive : α → Prop)\n    (step : ∀ (x : α), IsOrdinal α E x → (∀ (y : α), E y x → motive y) → motive x)\n    (x : α) (hx : IsOrdinal α E x) : motive x\n\ntheorem ordinal_elems_ordinal (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : E y x) : IsOrdinal α E y\n\ntheorem ordinal_no_self_mem_ind (α : Type) (E : α → α → Prop) (x : α)\n    (hx : IsOrdinal α E x) : ¬ (E x x)\n\ntheorem trichotomy_at_most_one (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y) : ¬ (E x y ∧ x = y)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "序数归纳是 `Acc` 归纳在序数上的实例。`ordinal_ind` 的 step 多拿一个 `IsOrdinal α E x` 前提。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`acc_of_wellFounded` 把 `IsWellFounded α r` 转成 `∀ x, Acc α r x`。",
+            "`ordinal_ind_apply` 是 `ordinal_ind` 在给定点上的直接调用。",
+            "证自环不存在时把 motive 取成 `fun z => ¬ E z z`，归纳假设在 `z` 处自用。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "直接用 `acc_ind` 却拿不出每个点的 `Acc`，中间少了 `acc_of_wellFounded`。",
+            "把 `IsOrdinal` 前提漏掉，归纳步就接不上 `ordinal_elems_ordinal`。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit107-ordinal-ind.sokonanoda:44",
+      "tags": [
+        "ordinal-ind"
+      ],
+      "kps": [
+        "kp.i6.ind"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-trichotomy",
+      "kicker": "卷 I · I.6 序数",
+      "title": "序数三歧：两条半边与装配",
+      "oneLiner": "序数三歧说 `E x y`、`x = y`、`E y x` 必有一支，两条半边最后由外延性装配成完整三歧。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem pred_subset_of_not_mem (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihy : ∀ (v : α), E v y → IsOrdinal α E v → E x v ∨ x = v ∨ E v x)\n    (hxy : ¬ (E x y)) : ∀ (v : α), E v y → E v x\n\ntheorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w)\n    (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) : E y x\n\ntheorem pred_subset_of_no_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hno : ¬ (∃ (w : α), E w x ∧ ¬ (E w y))) : ∀ (w : α), E w x → E w y\n\ntheorem mem_or_pred_subset (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w) :\n    E y x ∨ (∀ (w : α), E w x → E w y)\n\ntheorem ordinal_trichotomy (α : Type) (E : α → α → Prop)\n    (hext : ∀ (x : α) (y : α), (∀ (z : α), E z x → E z y) →\n      (∀ (z : α), E z y → E z x) → x = y)\n    (x : α) (hx : IsOrdinal α E x) (y : α) (hy : IsOrdinal α E y) :\n    E x y ∨ x = y ∨ E y x\n\ntheorem trichotomy_at_most_one (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y) : ¬ (E x y ∧ x = y)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "三歧把序数上的成员关系变成线性次序。完整结论是 `E x y ∨ x = y ∨ E y x`，三支之间不能同时成立。"
+        },
+        {
+          "heading": "两条半边",
+          "kind": "list",
+          "items": [
+            "`pred_subset_of_not_mem` 在 `¬ E x y` 下证明 `y` 的元素都属于 `x`。",
+            "`mem_of_exists_gap` 用缺口见证 `∃ w, E w x ∧ ¬ E w y` 推出 `E y x`。",
+            "`mem_or_pred_subset` 用排中律把两条半边合成 `E y x ∨ ∀ w, E w x → E w y`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把两条包含关系直接当成相等，漏掉外延性假设 `hext`。",
+            "把「至多一个」半边和完整三歧混成一件事。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit108-trichotomy.sokonanoda:99",
+      "tags": [
+        "ordinal-trichotomy"
+      ],
+      "kps": [
+        "kp.i6.trichotomy"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-rec",
+      "kicker": "卷 I · I.6 序数",
+      "title": "序数递归与关系版加法",
+      "oneLiner": "沿 `Acc` 的递归子能定义到 `Nat` 的函数，`AddsTo` 用零与后继两条构造子写关系版加法。",
+      "definition": {
+        "lang": "lean",
+        "code": "def ordinal_rec_nat (α : Type) (E : α → α → Prop) (x : α)\n    (step : ∀ (z : α), (∀ (w : α), E w z → Nat) → Nat) (h : Acc α E x) : Nat\n\ntheorem ordinal_rec_nat_eq (α : Type) (E : α → α → Prop) (x : α)\n    (step : ∀ (z : α), (∀ (w : α), E w z → Nat) → Nat)\n    (hr : ∀ (w : α), E w x → Acc α E w) :\n    @Eq.{1} Nat (ordinal_rec_nat α E x step (@Acc.intro α E x hr))\n      (step x (fun (w : α) (hw : E w x) => ordinal_rec_nat α E w step (hr w hw)))\n\ntheorem ordinal_rec_nat_unique (α : Type) (E : α → α → Prop)\n    (f : α → Nat) (g : α → Nat)\n    (spec : ∀ (x : α), (∀ (y : α), E y x → f y = g y) → f x = g x) :\n    ∀ (x : α), Acc α E x → f x = g x\n\ninductive AddsTo (α : Type) (E : α → α → Prop) (σ : α → α) (zero : α) : α → α → α → Prop\nctor zero (x : α) : AddsTo α E σ zero x zero x\nctor succ (x : α) (y : α) (z : α) (h : AddsTo α E σ zero x y z) :\n  AddsTo α E σ zero x (σ y) (σ z)\n\ntheorem addsTo_zero (α : Type) (E : α → α → Prop) (σ : α → α) (zero : α) (x : α) :\n    AddsTo α E σ zero x zero x\n\ntheorem addsTo_succ (α : Type) (E : α → α → Prop) (σ : α → α) (zero : α)\n    (x : α) (y : α) (z : α) (h : AddsTo α E σ zero x y z) :\n    AddsTo α E σ zero x (σ y) (σ z)\n\ntheorem addsTo_succ_inv (α : Type) (E : α → α → Prop) (σ : α → α) (zero : α)\n    (hne : ∀ (w : α), σ w ≠ zero) (hinj : ∀ (a : α) (b : α), σ a = σ b → a = b)\n    (x : α) (y : α) (v : α) (h : AddsTo α E σ zero x (σ y) v) :\n    ∃ (z : α), v = σ z ∧ AddsTo α E σ zero x y z\n\ntheorem addsTo_assoc (α : Type) (E : α → α → Prop) (σ : α → α) (zero : α)\n    (x : α) (y : α) (z : α) (v : α) (w : α)\n    (h1 : AddsTo α E σ zero x y z) (h2 : AddsTo α E σ zero z w v) :\n    ∃ (u : α), AddsTo α E σ zero y w u ∧ AddsTo α E σ zero x u v\n\ntheorem acc_unique (α : Type) (β : Type) (r : α → α → Prop) (f : α → β) (g : α → β)\n    (spec : ∀ (x : α), (∀ (y : α), r y x → f y = g y) → f x = g x) :\n    ∀ (x : α), Acc α r x → f x = g x\n\ntheorem acc_ind (α : Type) (r : α → α → Prop) (motive : α → Prop)\n    (step : ∀ (x : α), (∀ (y : α), r y x → motive y) → motive x) :\n    ∀ (x : α), Acc α r x → motive x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`ordinal_rec_nat` 用 `Acc.rec` 沿良基关系定义函数。`AddsTo α E σ zero x y z` 读作 `x + y = z`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`ordinal_rec_nat_eq` 是 `Acc.intro` 上的计算规则，它把前驱的递归值函数交给 `step`。",
+            "`ordinal_rec_nat_unique` 用 `acc_unique` 证明同一递归方程的两条解相等。",
+            "`addsTo_zero` 与 `addsTo_succ` 分别是 `x + 0 = x` 与 `x + σ y = σ (x + y)`。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把返回 `Nat` 的递归子写成 `theorem`，`theorem` 的结论只能是 `Prop`。",
+            "把 `AddsTo.rec` 当成构造子，它只是消去原则。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit109-ordinal-rec.sokonanoda:56",
+      "tags": [
+        "ordinal-rec"
+      ],
+      "kps": [
+        "kp.i6.rec"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "ordinal-nat",
+      "kicker": "卷 I · I.6 序数",
+      "title": "ℕ 的加法与乘法：自建定义与算术律",
+      "oneLiner": "本课用 `Nat.rec` 自建 `add` 与 `mul`，再用归纳证明结合、交换与分配律。",
+      "definition": {
+        "lang": "lean",
+        "code": "def add (a b : Nat) : Nat :=\n  Nat.rec (fun (_ : Nat) => Nat) a (fun (n : Nat) (ih : Nat) => Nat.succ ih) b\n\ndef mul (a b : Nat) : Nat :=\n  Nat.rec (fun (_ : Nat) => Nat) Nat.zero (fun (n : Nat) (ih : Nat) => add a ih) b\n\ntheorem add_zero (a : Nat) : @Eq.{1} Nat (add a Nat.zero) a\ntheorem add_succ (a b : Nat) : @Eq.{1} Nat (add a (Nat.succ b)) (Nat.succ (add a b))\ntheorem zero_add (b : Nat) : @Eq.{1} Nat (add Nat.zero b) b\ntheorem succ_add (a b : Nat) : @Eq.{1} Nat (add (Nat.succ a) b) (Nat.succ (add a b))\ntheorem add_assoc (a b c : Nat) : @Eq.{1} Nat (add (add a b) c) (add a (add b c))\ntheorem add_comm (a b : Nat) : @Eq.{1} Nat (add a b) (add b a)\ntheorem add_rotate (a b c : Nat) :\n    @Eq.{1} Nat (add a (add b c)) (add b (add a c))\ntheorem zero_mul (b : Nat) : @Eq.{1} Nat (mul Nat.zero b) Nat.zero\ntheorem mul_distrib (a b c : Nat) :\n    @Eq.{1} Nat (mul a (add b c)) (add (mul a b) (mul a c))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "prelude 只提供 `Nat` 的构造子与 `Nat.rec`，没有内建的加法与乘法。`add` 与 `mul` 都对第二个参数递归。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`add_zero` 与 `add_succ` 是定义性等式，证明项就是 `Eq.refl`。",
+            "`zero_add`、`succ_add`、`add_assoc`、`add_comm` 用归纳逐步证明。",
+            "`add_rotate` 把 `a + (b + c)` 写成 `b + (a + c)`，分配律的后继情形要用它。"
+          ]
+        },
+        {
+          "heading": "常见错误",
+          "kind": "list",
+          "items": [
+            "把 `add` 写成对第一个参数递归，定义性等式就会落在另一侧。",
+            "把交换律当成定义性等式，它要单独归纳证明。"
+          ]
+        }
+      ],
+      "source": "units/I.6/unit111-nat-arith.sokonanoda:32",
+      "tags": [
+        "ordinal-nat"
+      ],
+      "kps": [
+        "kp.i6.nat"
+      ],
+      "prereq": []
     }
   ]
 }
