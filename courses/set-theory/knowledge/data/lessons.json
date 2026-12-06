@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 44,
+  "version": 45,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1273,7 +1273,7 @@
       ],
       "intuition": "`choice` 是外挂公理。给定 `∀ x ∈ A, ∃ y ∈ B, P x y`，它交出 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice_spec`）。应用时要反复拆 `∃` 再重新打包（`choice_spec_apply`）。本单元旗舰用关系 `fun y x => f x = y` 把满射裂开。`Function.Surjective f` 正好是「每个 `y` 都有原像」，选择公理给出 `∃ g, Function.RightInverse α β g f`（`surjective_split`）。`Function.RightInverse g f` 的展开就是 `∀ y, f (g y) = y`（`rightInverse_def`）。反方向提醒：小情形不用 AC。单点族的选择函数可以直接写成常量函数（`singleton_choice`）。空族的假设是真空的（`empty_family_hypothesis`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 10,
       "sources": [
         "units/I.7/unit17-choice.sokonanoda:1",
         "units/I.7/unit17-choice.sokonanoda:40"
@@ -1307,7 +1307,7 @@
       ],
       "intuition": "`IsRegular α E` 说每个非空集合有 `E`-极小元：`∃ m, E m A ∧ ∀ z, E z m → ¬ E z A`（`regularity_apply`）。它是假设而不是公理。对任意关系断言这件事会立刻矛盾，取 `E` 恒真即得。外延性有两个用法。元素相同推出相等（`extensional_apply`）；相等推出元素相同（`extensional_sound`，沿等式用 `rel_subst_left` 与 `rel_subst_right` 各搬一次）。空集、无序对、并是定义出来的谓词。`IsEmpty` 读作「没有元素」。`IsUnionOf α E x F` 读作 `∀ z, E z x ↔ ∃ A, F A ∧ E z A`。空族的并是空集。`z ∈ x` 会给出一个族成员，而空族没有成员（`union_empty_family`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 15,
       "sources": [
         "units/I.7/unit18-zf-axioms.sokonanoda:1",
         "units/I.7/unit18-zf-axioms.sokonanoda:37"
@@ -1326,7 +1326,7 @@
       ],
       "intuition": "广义并的成员刻画是 `x ∈ ⋃₀ F ↔ ∃ A, A ∈ F ∧ x ∈ A`（`Set.mem_sUnion_iff`）。广义交是 `x ∈ ⋂₀ F ↔ ∀ A, A ∈ F → x ∈ A`（`Set.mem_sInter_iff`）。包含演算靠这两条翻译。`⋃₀ F ⊆ A` 对每个 `x ∈ ⋃F` 拆出成员 `B ∈ F` 与 `x ∈ B`。再用「每个成员 ⊆ A」的假设（`sUnion_subset_of_all_subset`）。反方向把 `B ⊆ A` 用在 `x ∈ B` 上，再送回 `⋃F` 里（`all_subset_of_sUnion_subset`）。单调：族的包含逐点传给见证（`sUnion_mono`）。交的反变方向反过来：`⋂G` 的成员在每个 `G` 成员里。族变大意味着条件更多（`sInter_mono`）。空族并的消去会拿到 `A ∈ ∅` 的矛盾（`sUnion_empty_apply`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.7/unit48-cover.sokonanoda:1",
         "units/I.7/unit48-cover.sokonanoda:38"
@@ -1345,7 +1345,7 @@
       ],
       "intuition": "两条对偶是同一件事换方向。`x ∈ ⋃₀ F` 展开成 `∃ A, A ∈ F ∧ x ∈ A`，取否定就得到每个成员都不含 `x`（`all_not_of_not_mem_sUnion`）。反过来每个成员都不含 `x` 时，任何见证都立刻矛盾（`not_mem_sUnion_of_all_not`）。分配律 `⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G` 用 `Set.ext` 收口。两个方向都是拆出一个族成员，看它在 `F` 还是 `G` 里（`sUnion_union`）。单调 `F ⊆ G ⇒ ⋃F ⊆ ⋃G` 逐点把见证的族成员搬过去（`sUnion_mono`）。非空族的交含在并里。只要给出一个成员 `A ∈ F` 就能把交的成员送进 `⋃F`（`sInter_subset_sUnion_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.7/unit49-sUnion-algebra.sokonanoda:1",
         "units/I.7/unit49-sUnion-algebra.sokonanoda:35"
@@ -1364,7 +1364,7 @@
       ],
       "intuition": "伴随式把包含翻译成成员关系，两个方向都要会读。并那一侧：`⋃₀ F ⊆ A` 的左到右用 `Set.mem_sUnion_iff` 造出「`x ∈ ⋃F`」再喂给包含。右到左用 `Set.mem_sUnion_elim` 一次拆出成员 `B`、`B ∈ F` 与 `x ∈ B`。再把假设 `B ⊆ A` 用在点上（`sUnion_subset_iff`）。交那一侧：左到右把 `x ∈ A` 送进 `⋂F`，再用 `Set.mem_sInter_iff` 的取用子拿到每个成员。右到左用 `Iff.mpr` 按族成员逐条应用（`subset_sInter_iff`）。这两条合起来就是「并是最小上界、交是最大下界」。中心工具是 `mem_of_subset`。它把 `A ⊆ B` 用在 `a ∈ A` 上得到 `a ∈ B`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.7/unit69-union-adjunction.sokonanoda:1",
         "units/I.7/unit69-union-adjunction.sokonanoda:33"
@@ -1383,7 +1383,7 @@
       ],
       "intuition": "本单元全部在成员层级做分配律。交对族并：左到右用交的右取用子拿到 `c ∈ ⋃F`。由 `Set.mem_sUnion_iff` 取出见证 `B`。再用交的左取用子得 `c ∈ A` 并合成 `c ∈ A ∩ B`（`mem_inter_sUnion_iff`）。交对族交的右边必须留下 `c ∈ A` 这一支。`F = ∅` 时 `⋂∅` 是全论域，没有 `c ∈ A` 命题就不真（`mem_inter_sInter_iff`）。两个方向都靠交的三条取用子与 `Set.mem_sInter_iff`。`c ∈ A ∩ B` 拆成 `c ∈ A ∧ c ∈ B`，再用 `Set.mem_sInter_iff` 的 `Iff.mpr` 折回族交。`∅ ∩ A` 没有成员，因为左取用子会要求 `c ∈ ∅`（`not_mem_empty_inter`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.7/unit71-inter-families.sokonanoda:1",
         "units/I.7/unit71-inter-families.sokonanoda:37"
@@ -1407,7 +1407,7 @@
       ],
       "intuition": "旗舰方向只有一个。见证 `A ∈ F ∩ G` 在 `Set (Set α)` 这一层。用 `mem_inter_left` 与 `mem_inter_right` 分别得到 `A ∈ F` 与 `A ∈ G`。再把 `x ∈ A` 分别送回两个并（`mem_sUnion_inter_of_mem`）。反向不成立。取 `F = {A}`、`G = {B}` 时 `⋃F ∩ ⋃G = A ∩ B`，而 `F ∩ G = ∅`，所以 `⋃(F ∩ G) = ∅`。单调方向把见证 `A ∈ F` 经包含假设换成 `A ∈ G`（`mem_sUnion_of_subset`）。交的反变方向先用 `Set.mem_sInter_iff` 把 `x ∈ ⋂G` 展开成每个 `G` 成员都含 `x`。再换到 `F` 的成员上（`mem_sInter_of_subset`）。空族并的见证要求某个 `A ∈ ∅`，直接矛盾（`not_mem_sUnion_empty`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.7/unit72-sUnion-inter.sokonanoda:1",
         "units/I.7/unit72-sUnion-inter.sokonanoda:37"

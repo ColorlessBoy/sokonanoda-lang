@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 59,
+  "version": 60,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -43967,6 +43967,1279 @@
         "kp.i6.succ.spec",
         "kp.i6.ind"
       ]
+    },
+    {
+      "id": "I.7.choice-spec-1",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 1,
+      "tags": [
+        "choice"
+      ],
+      "prompt": "选择公理 `choice` 的结论里，函数 `f` 必须对每个 `x ∈ A` 满足什么？",
+      "why": "`choice` 的结论是 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`。逐点要求两件事同时成立：`f x ∈ B` 以及 `P x (f x)`。只保留 `f x ∈ B` 的是弱化版，另外两项把量词或方向写错了。",
+      "source": "units/I.7/unit17-choice.sokonanoda:44",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.prep.choice"
+      ],
+      "options": [
+        "`f x ∈ B` 且 `P x (f x)`",
+        "只要 `f x ∈ B`，不管 `P`",
+        "存在某个 `x` 使 `P x (f x)`",
+        "`f` 把 `B` 的每个元素送回 `A`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.choice-weaken-2",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice"
+      ],
+      "prompt": "已有 `h : ∀ x ∈ A, ∃ y ∈ B, P x y`，要得到 `∃ f, ∀ x ∈ A, P x (f x)`，第一步应该做什么？",
+      "why": "`choice` 先交出 `∃ f, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`。要把结论弱化成只有 `P x (f x)`，就在每个 `x` 上用 `And.right` 丢掉 `f x ∈ B`。不调用 `choice` 就取不到这条函数。",
+      "source": "units/I.7/unit17-choice.sokonanoda:79",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.prep.choice"
+      ],
+      "options": [
+        "把 `y` 的存在量化直接写成函数类型",
+        "把 `h` 交给 `choice`，再在逐点结果里取右支",
+        "先证 `A` 非空，再对 `A` 的元素做归纳",
+        "对 `B` 用外延性，把逐点存在改成集合相等"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.choice-prop-3",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 3,
+      "tags": [
+        "choice",
+        "prop-boundary"
+      ],
+      "prompt": "为什么本课程不能把 `h : ∀ x ∈ A, ∃ y, P x y` 里的 `y` 直接取出来当成函数？",
+      "why": "存在量词在 `Prop` 里，函数是 `Type` 里的数据。本课程不允许从证明里取出数据。把逐点存在打包成函数这一步正是选择公理要做的事。",
+      "source": "units/I.7/unit17-choice.sokonanoda:35",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.prep.choice"
+      ],
+      "options": [
+        "`P` 不是等价关系时，函数无法复合",
+        "`B` 没有元素时，函数一定不存在",
+        "`∃` 的证明住在 `Prop` 里，而函数住在 `Type` 里",
+        "只有 `A` 是空类型时才取不出函数"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.ac-split-4",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice",
+        "right-inverse"
+      ],
+      "prompt": "要把满射 `hf : Function.Surjective f` 裂开成右逆，选择公理里的关系 `P` 应取成什么？",
+      "why": "满射给的是每个 `y` 都有原像 `x`。取 `P y x` 为 `f x = y`，选择公理就交出 `g` 使每个 `f (g y) = y`。其余三项把参数顺序或等式方向写反了。",
+      "source": "units/I.7/unit17-choice.sokonanoda:111",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.split"
+      ],
+      "options": [
+        "`fun (x : α) (y : β) => x = y`",
+        "`fun (y : β) (x : α) => g y = x`",
+        "`fun (x : α) (y : β) => f y = x`",
+        "`fun (y : β) (x : α) => f x = y`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.right-inverse-5",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice",
+        "right-inverse"
+      ],
+      "prompt": "`Function.RightInverse α β g f` 展开后是哪一条命题？",
+      "why": "右逆的定义是「先 `g` 再 `f` 回到原处」。展开就是 `∀ y, f (g y) = y`。`g (f x) = x` 是左逆，方向与它相反。",
+      "source": "units/I.7/unit17-choice.sokonanoda:50",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.split"
+      ],
+      "options": [
+        "`∀ y, f (g y) = y`",
+        "`∀ x, g (f x) = x`",
+        "`∀ x y, f x = y → g y = x`",
+        "`∀ y, g (f y) = y`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.split-spec-6",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice",
+        "right-inverse"
+      ],
+      "prompt": "已知 `split : ∃ g, Function.RightInverse α β g f` 与 `y : β`，要得到 `f (g y) = y`，正确的下一步是什么？",
+      "why": "`split` 是一条存在命题，要先拆出见证 `g` 与它的右逆证据。右逆展开后是一个 `∀ y`，把它用在给定的 `y` 上才得到等式。合取的左支不会给出这条等式。",
+      "source": "units/I.7/unit17-choice.sokonanoda:120",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.split"
+      ],
+      "options": [
+        "把 `y` 代进 `split` 的谓词，得到 `f y = g y`",
+        "先拆 `∃` 得到 `g`，再把右逆展开用在 `y` 上",
+        "直接对 `split` 取左支，得到 `f (g y) = y`",
+        "对 `split` 做 `cases`，得到 `g` 与 `f` 的满射性"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.ac-boundary-7",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 3,
+      "tags": [
+        "choice",
+        "prop-boundary"
+      ],
+      "prompt": "要证 `∃ g, ∀ y, f (g y) = y`，为什么不能直接从满射的 `∃` 里把原像取出来？",
+      "why": "满射说的是每个 `y` 都存在一个原像，这个存在量词仍在 `Prop` 里。要同时为所有 `y` 指定原像，就得把逐点存在打包成函数。选择公理正是允许这一步的公理。",
+      "source": "units/I.7/unit17-choice.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.split"
+      ],
+      "options": [
+        "`∀ y` 的范围太大，只能对有限个 `y` 取原像",
+        "等式 `f (g y) = y` 不是命题，所以取不出来",
+        "满射只给逐点存在，要从 `Prop` 取函数必须用选择公理",
+        "满射的定义不够强，得先假设 `f` 是单射"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.empty-family-8",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice",
+        "empty-family"
+      ],
+      "prompt": "在 `x ∈ ∅` 的假设下，选择公理的逐点前提为什么自动成立？",
+      "why": "空集没有元素，所以 `x ∈ ∅` 是一条不可能的前提。条件命题在前提为假时真空成立。这里因此不需要真的造出一个选择函数。",
+      "source": "units/I.7/unit17-choice.sokonanoda:155",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.boundary"
+      ],
+      "options": [
+        "空族上的选择函数只能取常量函数",
+        "空族的并没有元素，所以 `B` 必须是空集",
+        "`choice` 对空族单独给了一条公理",
+        "`x ∈ ∅` 本身不可能，条件命题因此真空成立"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.singleton-choice-9",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 2,
+      "tags": [
+        "choice",
+        "empty-family"
+      ],
+      "prompt": "单点集 `{a}` 上的选择函数为什么不需要 `choice`？",
+      "why": "单点族只有一个候选值 `b`，把常量函数交出去就满足逐点要求。函数在这里可以直接写出来，所以不必调用公理。空族与单点族是小情形，常被用来说明 AC 不是处处要用。",
+      "source": "units/I.7/unit17-choice.sokonanoda:165",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.boundary"
+      ],
+      "options": [
+        "常量函数 `fun _ => b` 直接满足逐点要求",
+        "单点集的元素唯一，外延性会自动给出函数",
+        "单点集是空族，假设真空成立",
+        "`choice` 只对有限集有效，单点集不用它"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.surj-purpose-10",
+      "chapter": "I.7",
+      "unit": "⑰ 选择公理",
+      "level": 3,
+      "tags": [
+        "choice",
+        "right-inverse"
+      ],
+      "prompt": "本课程怎样说明 `surjective_split` 与选择公理的关系？",
+      "why": "`surjective_split` 对关系 `f x = y` 应用 `choice`，得到 `∃ g, RightInverse g f`。结论没有把 `g` 取出来，而是留在 `Prop` 里的存在命题。反方向「右逆推出满射」不需要公理，但不是这条定理的内容。",
+      "source": "units/I.7/unit17-choice.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ac.boundary",
+        "kp.i7.ac.split"
+      ],
+      "options": [
+        "先假设右逆存在，再证明 `f` 是满射",
+        "用 `choice` 造右逆，结论仍是一条存在命题",
+        "用右逆反推 `choice`，把公理变成定理",
+        "在有限类型上直接构造右逆，不用公理"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.zf-kinds-11",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 1,
+      "tags": [
+        "zf"
+      ],
+      "prompt": "本课程把空集、无序对、并这三样写成什么？",
+      "why": "`IsEmpty`、`IsPair`、`IsUnionOf` 都是谓词定义。它们说的是某个 `x` 满足逐点刻画。外挂的只有外延性、正则性与选择这三条。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:32",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.zf"
+      ],
+      "options": [
+        "三个不可定义的类型构造子",
+        "三个由选择公理推出的定理",
+        "定义出来的谓词，不是外挂公理",
+        "三条必须外挂的公理"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.zf-axioms-12",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 1,
+      "tags": [
+        "zf"
+      ],
+      "prompt": "本课程里哪三条必须外挂为公理？",
+      "why": "外延性管相等，正则性管良基，选择管从证明里取数据。空集、无序对、并都能写成谓词定义。把三者误当公理会多出三条不必要的外挂。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:30",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.zf"
+      ],
+      "options": [
+        "空集、无序对、并",
+        "外延性、空集、选择",
+        "正则性、无序对、并",
+        "外延性、正则性、选择"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.ispair-13",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "zf"
+      ],
+      "prompt": "`IsPair α E x a b` 展开后是什么？",
+      "why": "无序对的刻画是「`x` 的元素恰好是 `a` 或 `b`」。展开成双向蕴含才能同时表达两个方向。只留下一个方向就少了「`a` 与 `b` 都在 `x` 里」这一半。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:49",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.zf"
+      ],
+      "options": [
+        "`∀ z, E z x ↔ z = a ∨ z = b`",
+        "`∀ z, E z x → z = a ∧ z = b`",
+        "`∃ z, E z x ∧ (z = a ∨ z = b)`",
+        "`∀ z, z = a ∨ z = b → E z x`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.zf-why-14",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 3,
+      "tags": [
+        "zf"
+      ],
+      "prompt": "为什么空集、无序对、并能写成定义，而正则性只能当假设？",
+      "why": "空集、无序对、并的刻画只要求存在某个满足逐点条件的元素。正则性却是对任意关系 `E` 断言每个非空集合都有极小元。取 `E` 恒真就会矛盾，所以它只能作为假设出现。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:36",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.zf"
+      ],
+      "options": [
+        "前三者能由外延性推出，正则性不能",
+        "前三者只说谓词成立，正则性断言任意关系的良基性",
+        "前三者是有限的，正则性只对无限集合成立",
+        "前三者在 `Prop` 里，正则性在 `Type` 里"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.regularity-def-15",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 1,
+      "tags": [
+        "regularity"
+      ],
+      "prompt": "`IsRegular α E` 这条定义说的是什么？",
+      "why": "定义给每个有元素的 `A` 一个成员 `m`，并且 `m` 的任何 `E`-前驱都不在 `A` 里。这就是 `E`-极小元。它比良序弱，也不要求极小元唯一。",
+      "source": "lib/ZF.sokonanoda:68",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.regularity"
+      ],
+      "options": [
+        "`E` 是良序，任意子集都有最小元",
+        "每个集合都不是自己的元素",
+        "每个非空集合都有 `E`-极小元",
+        "每个集合都有唯一的最小元素"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.regularity-apply-16",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "regularity"
+      ],
+      "prompt": "有 `hreg : IsRegular α E` 与 `h : ∃ x, E x A`，要得到 `A` 的极小元，应把哪两样交给 `hreg`？",
+      "why": "`IsRegular` 是一条 `∀ A, 非空 A → 存在极小元` 的函数。第一个参数是集合 `A`，第二个参数是它的非空证据 `h`。交出去以后就得到极小元与极小性。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.regularity"
+      ],
+      "options": [
+        "关系 `E` 与空集证据",
+        "元素 `A` 与 `E` 的自反性",
+        "谓词 `IsEmpty` 与集合 `A`",
+        "集合 `A` 与非空证据 `h`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.regularity-minimal-17",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "regularity"
+      ],
+      "prompt": "已拿到 `m` 与 `E m A ∧ ∀ z, E z m → ¬ E z A`，怎样得到极小性那一条？",
+      "why": "极小性写在合取的右支里。`And.right` 直接取出 `∀ z, E z m → ¬ E z A`。左支只是 `E m A`，不含极小性。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:74",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.regularity"
+      ],
+      "options": [
+        "对合取取右支 `And.right`，得到那条 `∀`",
+        "对合取取左支，再对 `m` 做归纳",
+        "用外延性把 `m` 换成 `A`",
+        "用 `IsEmpty` 的展开消去 `m`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.regularity-bound-18",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 3,
+      "tags": [
+        "regularity"
+      ],
+      "prompt": "若把 `hreg : IsRegular α E` 换成对任意关系 `E` 都成立，会发生什么？",
+      "why": "取 `E` 恒真，每个 `A` 都非空，极小元 `m` 的极小性要求 `¬ E m A`。但 `E m A` 恒真，矛盾。所以这句话不能作为对任意关系的公理。ZF 的正则性说的是具体的成员关系。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:36",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.regularity"
+      ],
+      "options": [
+        "它会变成选择公理的一个特例",
+        "取 `E` 恒真即可得矛盾，所以它只能作假设",
+        "仍然成立，因为正则性对所有关系都真",
+        "只有 `E` 为空关系时才成立"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.ext-direction-19",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 1,
+      "tags": [
+        "extensional"
+      ],
+      "prompt": "`Extensional α E` 这条谓词给出的是哪个方向的相等？",
+      "why": "`Extensional` 的结论是 `x = y`，假设是逐点 `E z x ↔ E z y`。所以它把元素相同变成集合相等。反方向「相等推出元素相同」要靠等式改写，是另一条结论。",
+      "source": "lib/ZF.sokonanoda:111",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ext.use"
+      ],
+      "options": [
+        "两个方向都由这一条谓词同时给出",
+        "只有非空集合之间才谈相等",
+        "元素相同就推出两个集合相等",
+        "两个集合相等就推出元素相同"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.ext-rewrite-20",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "extensional"
+      ],
+      "prompt": "已知 `h : x = y`，要证 `∀ z, E z x ↔ E z y`，应该用什么？",
+      "why": "目标的两边只差 `x` 与 `y`，把等式沿两个方向代进去即可。这正是「相等推出元素相同」的用法。外延性方向相反，它从元素相同推出相等。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:127",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ext.use"
+      ],
+      "options": [
+        "对 `x` 与 `y` 用外延性，得到元素相同",
+        "用正则性取 `x` 的极小元",
+        "把 `E` 展开成 `IsEmpty`",
+        "沿 `h` 把关系 `E` 的两个位置各改写一次"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.empty-unique-21",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "extensional",
+        "empty-family"
+      ],
+      "prompt": "`empty_unique` 的证明里，外延性要求的两侧元素相同从哪里来？",
+      "why": "两个空集都没有元素，所以 `E z x` 与 `E z y` 都是假命题。两个方向都从这条矛盾推出，于是逐点等价成立。外延性再把逐点等价变成 `x = y`。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:115",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.ext.use"
+      ],
+      "options": [
+        "两边都是空集，元素相同的两个方向都由矛盾推出",
+        "从正则性取出两个极小元，再比较它们",
+        "从选择公理各取一个元素，再比较",
+        "由 `IsUnionOf` 的展开直接得到"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.union-def-22",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 1,
+      "tags": [
+        "union"
+      ],
+      "prompt": "`IsUnionOf α E x F` 展开后是什么？",
+      "why": "并的刻画是「`x` 的元素恰好落在某个族成员里」。左边是成员关系，右边是带族条件的 `∃`。第二个选项写成了广义交，另外两项把量词位置挪错了。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:54",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.union"
+      ],
+      "options": [
+        "`∀ A, F A → ∃ z, E z x ∧ E z A`",
+        "`∀ z, E z x ↔ ∃ A, F A ∧ E z A`",
+        "`∀ z, E z x ↔ ∀ A, F A → E z A`",
+        "`∃ z, E z x ∧ ∃ A, F A ∧ E z A`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.union-empty-23",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "union"
+      ],
+      "prompt": "要证空族的并没有元素，关键用哪条刻画？",
+      "why": "假设 `z ∈ x` 后，`IsUnionOf` 的展开给出某个 `A` 满足 `F A` 与 `E z A`。当 `F` 是空族时，`F A` 不可能成立。于是 `z ∈ x` 本身不可能，`x` 没有元素。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:144",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.union"
+      ],
+      "options": [
+        "选择公理给出空族的并",
+        "`IsPair` 的展开说明 `x` 是空集",
+        "`IsUnionOf` 的展开要求某个 `A ∈ ∅`",
+        "空集的外延性说明空集只有一个"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.union-empty-24",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 2,
+      "tags": [
+        "union"
+      ],
+      "prompt": "一个集合满足 `IsUnionOf α E x ∅`，能推出什么？",
+      "why": "`IsUnionOf` 的展开把 `E z x` 变成某个空族成员。空族没有成员，所以 `E z x` 对每个 `z` 都不成立。这正是 `IsEmpty` 的展开。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:144",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.union"
+      ],
+      "options": [
+        "`x` 就是空族本身",
+        "`x` 等于空集，但还需要外延性",
+        "`x` 有两个元素，分别来自空族",
+        "`IsEmpty α E x`，也就是没有元素属于 `x`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.union-unique-25",
+      "chapter": "I.7",
+      "unit": "⑱ ZF 公理体系与正则性",
+      "level": 3,
+      "tags": [
+        "union",
+        "extensional"
+      ],
+      "prompt": "空族的并唯一这条结论为什么还要用外延性？",
+      "why": "两个见证都满足 `IsUnionOf x ∅`，各自可化成 `IsEmpty`。两个空集要证相等，只能交给外延性。外延性把逐点都没有元素变成 `x = x'`。",
+      "source": "units/I.7/unit18-zf-axioms.sokonanoda:153",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.union",
+        "kp.i7.ext.use"
+      ],
+      "options": [
+        "两个见证各自只是空集，证它们相等需要外延性",
+        "没有外延性就读不出空族的并",
+        "外延性给出空族的一个成员",
+        "空族的并相等是选择公理的特例"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.mem-sunion-26",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 1,
+      "tags": [
+        "cover"
+      ],
+      "prompt": "`x ∈ ⋃₀ F` 展开成哪一条？",
+      "why": "广义并由存在量词定义：存在一个族成员 `A` 含有 `x`。第二个选项是广义交的定义。另外两项把量词的辖域放错了。",
+      "source": "units/I.7/unit48-cover.sokonanoda:38",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover"
+      ],
+      "options": [
+        "`∀ A, A ∈ F ∧ x ∈ A`",
+        "`∃ A, A ∈ F ∧ x ∈ A`",
+        "`∀ A, A ∈ F → x ∈ A`",
+        "`∃ A, A ∈ F → x ∈ A`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.mem-sinter-27",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 1,
+      "tags": [
+        "cover"
+      ],
+      "prompt": "`x ∈ ⋂₀ F` 展开成哪一条？",
+      "why": "广义交要求 `x` 落在每个族成员里。展开就是带前提的全称量词。存在量词那一项是广义并，不是交。",
+      "source": "units/I.7/unit48-cover.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover"
+      ],
+      "options": [
+        "`∃ A, A ∈ F → x ∈ A`",
+        "`∀ A, A ∈ F ∧ x ∈ A`",
+        "`∀ A, A ∈ F → x ∈ A`",
+        "`∃ A, A ∈ F ∧ x ∈ A`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.cover-subset-28",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 2,
+      "tags": [
+        "cover"
+      ],
+      "prompt": "已知 `h : ∀ B, B ∈ F → B ⊆ A`，要证 `⋃₀ F ⊆ A`，把 `x ∈ ⋃F` 展开后怎么用 `h`？",
+      "why": "`x ∈ ⋃F` 给出一个族成员 `B`、它的族成员证据与 `x ∈ B`。把 `h` 用在这个 `B` 上得到 `B ⊆ A`。再用一次包含即得 `x ∈ A`。",
+      "source": "units/I.7/unit48-cover.sokonanoda:68",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover"
+      ],
+      "options": [
+        "直接把 `h` 作用在 `x` 上，得到 `x ∈ A`",
+        "先证 `F` 非空，再对 `F` 做归纳",
+        "用 `Set.mem_sInter_iff` 把 `x ∈ ⋃F` 改成全称",
+        "先取见证 `B` 与 `B ∈ F`，再用 `h B hB` 得到 `x ∈ A`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.cover-all-29",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 2,
+      "tags": [
+        "cover"
+      ],
+      "prompt": "要从 `⋃₀ F ⊆ A` 推出每个 `B ∈ F` 都满足 `B ⊆ A`，中间的桥是哪条？",
+      "why": "族成员含在广义并里，所以 `B ⊆ ⋃F`。再与假设 `⋃F ⊆ A` 复合就得到 `B ⊆ A`。反向的 `A ⊆ ⋃F` 不是这里用的方向。",
+      "source": "units/I.7/unit48-cover.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover"
+      ],
+      "options": [
+        "`B ⊆ ⋃₀ F`，再与 `⋃₀ F ⊆ A` 复合",
+        "`A ⊆ ⋃₀ F`，再与假设复合",
+        "对 `B` 用外延性，得到 `B = A`",
+        "空族的并没有元素，直接消去 `B`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.cover-mono-30",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 2,
+      "tags": [
+        "cover",
+        "sunion"
+      ],
+      "prompt": "`sUnion_mono` 的假设 `h : F ⊆ G` 在逐点证明里怎么用？",
+      "why": "展开 `x ∈ ⋃F` 得到一个见证 `A` 与 `A ∈ F`。包含假设把这条件换成 `A ∈ G`。于是同一个 `x ∈ A` 立刻给出 `x ∈ ⋃G`。",
+      "source": "units/I.7/unit48-cover.sokonanoda:61",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover",
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "用外延性比较两个族是否相等",
+        "把见证 `A ∈ F` 换成 `A ∈ G`，再送回 `⋃G`",
+        "把点 `x` 从 `F` 的并直接换成 `G` 的点",
+        "先证 `F = G`，再用相等改写两个并"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.sunion-empty-31",
+      "chapter": "I.7",
+      "unit": "㊽ 覆盖与广义并",
+      "level": 3,
+      "tags": [
+        "cover",
+        "empty-family"
+      ],
+      "prompt": "空族并 `⋃₀ ∅` 没有元素，证明里最后消去的是什么？",
+      "why": "`x ∈ ⋃∅` 展开后给出某个 `A` 满足 `A ∈ ∅`。空集没有元素，这条证据直接矛盾。矛盾消去后得到 `False`，于是 `x ∈ ⋃∅` 不成立。",
+      "source": "units/I.7/unit48-cover.sokonanoda:102",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.cover"
+      ],
+      "options": [
+        "选择公理没有给空族选择函数",
+        "空族并等于全集，所以没有元素",
+        "从 `x ∈ ⋃∅` 取出的 `A ∈ ∅` 与空集无元素矛盾",
+        "`x` 不属于空集，所以 `x` 不属于并"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.sunion-distrib-32",
+      "chapter": "I.7",
+      "unit": "㊾ 广义并的代数",
+      "level": 1,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "`⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G` 是哪种分配？",
+      "why": "左边的族是 `F ∪ G`，右边的并是两个广义并的并。这就是广义并对并族分配。交对并的分配是另一条结论。",
+      "source": "units/I.7/unit49-sUnion-algebra.sokonanoda:77",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "交对广义并的分配",
+        "广义并对交的分配",
+        "幂集对二元并的分配",
+        "广义并对并族分配"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.sunion-dual-33",
+      "chapter": "I.7",
+      "unit": "㊾ 广义并的代数",
+      "level": 2,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "要证 `x ∉ ⋃₀ F`，两条对偶里哪条给出下一步？",
+      "why": "广义并是「存在一个族成员含 `x`」。它的否定就是「每个族成员都不含 `x`」。存在量词换全称时，内层命题也要取否定。",
+      "source": "units/I.7/unit49-sUnion-algebra.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "对每个 `A ∈ F` 都有 `x ∉ A`",
+        "存在 `A ∈ F` 使 `x ∉ A`",
+        "对每个 `A ∈ F` 都有 `x ∈ A`",
+        "存在 `A ∉ F` 使 `x ∈ A`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.sinter-subset-34",
+      "chapter": "I.7",
+      "unit": "㊾ 广义并的代数",
+      "level": 2,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "`sInter_subset_sUnion_of_mem` 需要什么额外前提？",
+      "why": "要证 `⋂F ⊆ ⋃F`，需要 `F` 至少有一个成员 `A`。交的成员落在每个族成员里，特别地落在 `A` 里。有了 `A ∈ F` 与 `x ∈ A`，就能把 `x` 送回并。",
+      "source": "units/I.7/unit49-sUnion-algebra.sokonanoda:117",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "两个族必须相等才能比较",
+        "族里至少给一个成员 `A ∈ F`",
+        "族必须是空族，不能有成员",
+        "`F` 必须是单点族"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.inter-union-bound-35",
+      "chapter": "I.7",
+      "unit": "㊾ 广义并的代数",
+      "level": 3,
+      "tags": [
+        "sunion",
+        "cover"
+      ],
+      "prompt": "为什么 `⋂₀ (F ∪ G) ⊆ ⋂₀ F` 成立，而反向一般不成立？",
+      "why": "族变大时交变小，因为每个成员都要满足。`F` 含在 `F ∪ G` 里，所以 `⋂(F ∪ G)` 含在 `⋂F` 里。反向要求 `F ∪ G ⊆ F`，一般做不到。",
+      "source": "units/I.7/unit49-sUnion-algebra.sokonanoda:130",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion",
+        "kp.i7.cover"
+      ],
+      "options": [
+        "空族就是反例，所以两个方向都不成立",
+        "需要选择公理才能比较两个交",
+        "`F ⊆ F ∪ G` 使交变小，反向要 `F ∪ G ⊆ F`",
+        "交对并分配，所以两个方向都成立"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.sunion-eq-36",
+      "chapter": "I.7",
+      "unit": "㊾ 广义并的代数",
+      "level": 2,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "`sUnion_union` 的证明用哪条引理把集合相等化成逐点相等？",
+      "why": "两个广义并相等，先用 `Set.ext` 化成每个点的双向成员关系。再在每个方向上用成员刻画取出族成员。`Set.mem_sUnion_iff` 负责翻译成员关系，不负责把相等化成逐点。",
+      "source": "units/I.7/unit49-sUnion-algebra.sokonanoda:77",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "`Set.mem_sUnion_iff`",
+        "`Set.mem_inter_iff`",
+        "`Set.mem_sInter_iff`",
+        "`Set.ext`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.adj-sunion-37",
+      "chapter": "I.7",
+      "unit": "69 并交的伴随刻画",
+      "level": 1,
+      "tags": [
+        "adjunction"
+      ],
+      "prompt": "`⋃₀ F ⊆ A` 等价于哪一条？",
+      "why": "伴随式把 `A` 看作族的上界：左边说整个并含在 `A` 里，右边说每个族成员都含在 `A` 里。两个方向由成员刻画与包含的用法互推。",
+      "source": "units/I.7/unit69-union-adjunction.sokonanoda:86",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "`∀ B, B ∈ F → B ⊆ A`",
+        "`∀ B, B ⊆ A → B ∈ F`",
+        "`∃ B, B ∈ F ∧ B ⊆ A`",
+        "`A ⊆ ⋃₀ F`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.adj-sinter-38",
+      "chapter": "I.7",
+      "unit": "69 并交的伴随刻画",
+      "level": 1,
+      "tags": [
+        "adjunction"
+      ],
+      "prompt": "`A ⊆ ⋂₀ F` 等价于哪一条？",
+      "why": "伴随式把 `A` 看作族的下界：`A` 含在交里，恰好等价于 `A` 含在每个族成员里。右边逐条给出下界条件。",
+      "source": "units/I.7/unit69-union-adjunction.sokonanoda:99",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "`⋂₀ F ⊆ A`",
+        "`∀ B, B ∈ F → A ⊆ B`",
+        "`∀ B, A ⊆ B → B ∈ F`",
+        "`∃ B, B ∈ F ∧ A ⊆ B`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.adj-sunion-proof-39",
+      "chapter": "I.7",
+      "unit": "69 并交的伴随刻画",
+      "level": 2,
+      "tags": [
+        "adjunction"
+      ],
+      "prompt": "`sUnion_subset_iff` 的左到右方向要用哪件工具造出 `x ∈ ⋃F`？",
+      "why": "要从 `B ∈ F` 与 `x ∈ B` 造出 `x ∈ ⋃F`，用成员刻画的右到左方向。`Iff.mpr` 恰好接收逐点条件并交回成员关系。`Set.mem_sInter_iff` 是交那一侧的工具，这里方向不对。",
+      "source": "units/I.7/unit69-union-adjunction.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "用 `Set.ext` 把包含改成相等",
+        "用正则性取 `F` 的极小元",
+        "用 `Set.mem_sUnion_iff` 的 `Iff.mpr` 与见证 `B`",
+        "用 `Set.mem_sInter_iff` 的全称形式"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.adj-lub-40",
+      "chapter": "I.7",
+      "unit": "69 并交的伴随刻画",
+      "level": 3,
+      "tags": [
+        "adjunction"
+      ],
+      "prompt": "为什么把 `⋃₀ F ⊆ A` 的伴随式叫作「并是最小上界」？",
+      "why": "把 `A` 看作族的上界，伴随式对每个上界 `A` 都给出 `⋃F ⊆ A`。这正是 `⋃F` 不超过任何上界，即它是最小上界。它不要求 `A` 等于并。",
+      "source": "units/I.7/unit69-union-adjunction.sokonanoda:86",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "它说并本身就是最大的集合",
+        "它要求 `A` 必须等于并",
+        "它只对空族的并成立",
+        "它说并含在每个上界 `A` 里，所以并是最小的那个上界"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.inter-sunion-41",
+      "chapter": "I.7",
+      "unit": "71 并交与交的分配",
+      "level": 2,
+      "tags": [
+        "inter-family"
+      ],
+      "prompt": "`c ∈ A ∩ ⋃₀ F` 等价于哪一条？",
+      "why": "交对族并分配，把 `c ∈ A` 留在每个见证旁边。存在量词只包住见证 `B` 与它在族里。写成全称就变成交对族交的形态。",
+      "source": "units/I.7/unit71-inter-families.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.inter.family"
+      ],
+      "options": [
+        "`∃ B, B ∈ F ∧ c ∈ A ∩ B`",
+        "`∀ B, B ∈ F → c ∈ A ∩ B`",
+        "`c ∈ A ∧ ∀ B, B ∈ F → c ∈ B`",
+        "`∃ B, B ∈ F → c ∈ A ∩ B`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.inter-sinter-42",
+      "chapter": "I.7",
+      "unit": "71 并交与交的分配",
+      "level": 3,
+      "tags": [
+        "inter-family"
+      ],
+      "prompt": "`c ∈ A ∩ ⋂₀ F` 的右边为什么必须保留 `c ∈ A`？",
+      "why": "空族的交没有成员条件，它等于全论域。若右边只写「每个族成员都满足 `c ∈ A ∩ B`」，空族时全称前提为空，命题会退化成恒真。保留 `c ∈ A` 才能守住真正的交集。",
+      "source": "units/I.7/unit71-inter-families.sokonanoda:101",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.inter.family"
+      ],
+      "options": [
+        "`F = ∅` 时 `⋂∅` 是全论域，等价会失效",
+        "因为 `A` 必须等于 `⋂F`",
+        "因为 `c` 不属于任何族成员",
+        "因为 `⋂F` 总是空集"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.inter-extract-43",
+      "chapter": "I.7",
+      "unit": "71 并交与交的分配",
+      "level": 2,
+      "tags": [
+        "inter-family",
+        "adjunction"
+      ],
+      "prompt": "要从 `c ∈ A ∩ ⋃₀ F` 取出见证 `B`，应先用哪一步？",
+      "why": "`c ∈ A ∩ ⋃F` 先给出 `c ∈ A` 与 `c ∈ ⋃F`，后者才是并的成员。并的成员再用 `Set.mem_sUnion_iff` 取见证。左取用子只给 `c ∈ A`，不能给出族成员。",
+      "source": "units/I.7/unit71-inter-families.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.inter.family",
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "用 `Set.ext`，再对 `F` 做归纳",
+        "用正则性，再取族里的极小元",
+        "用交的右取用子，再用 `Set.mem_sUnion_iff`",
+        "用交的左取用子，再用 `Set.mem_sInter_iff`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.univ-inter-44",
+      "chapter": "I.7",
+      "unit": "71 并交与交的分配",
+      "level": 2,
+      "tags": [
+        "inter-family"
+      ],
+      "prompt": "`c ∈ (univ : Set α) ∩ A` 等价于什么？",
+      "why": "全集包含任何元素，所以 `c ∈ univ` 这一支恒真。合取于是只剩 `c ∈ A`。这就是 `univ ∩ A = A` 的成员版本。",
+      "source": "units/I.7/unit71-inter-families.sokonanoda:109",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.inter.family"
+      ],
+      "options": [
+        "`c ∈ univ`",
+        "`c ∈ ∅`",
+        "`c ∈ A ∩ A`",
+        "`c ∈ A`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.sunion-inter-45",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 2,
+      "tags": [
+        "sunion",
+        "cover"
+      ],
+      "prompt": "`x ∈ ⋃₀ (F ∩ G)` 能推出什么？",
+      "why": "见证 `A` 同时在 `F` 与 `G` 里，所以 `x ∈ A` 分别送回两个并。两个并都含 `x`，于是 `x` 落在它们的交里。反方向并不成立。",
+      "source": "units/I.7/unit72-sUnion-inter.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion",
+        "kp.i7.cover"
+      ],
+      "options": [
+        "`x ∈ ⋃₀ F ∩ ⋃₀ G`",
+        "`x ∈ ⋃₀ F ∪ ⋃₀ G`",
+        "`x ∈ ⋂₀ F ∩ ⋂₀ G`",
+        "`x ∈ ⋃₀ (F ∪ G)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.sunion-inter-false-46",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 3,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "`x ∈ ⋃₀ F ∩ ⋃₀ G` 能推出 `x ∈ ⋃₀ (F ∩ G)` 吗？",
+      "why": "取 `F = {A}`、`G = {B}`，其中 `A ≠ B` 且 `x ∈ A ∩ B`。左边为真，但 `F ∩ G` 为空，右边是 `⋃∅`，没有元素。所以只有「先交再并」这一方向可证。",
+      "source": "units/I.7/unit72-sUnion-inter.sokonanoda:90",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "能，只要 `F` 与 `G` 都是非空族",
+        "不能，取 `F={A}`、`G={B}` 时右边是 `⋃∅`",
+        "能，这就是分配律的另一个方向",
+        "不能，因为 `F ∩ G` 总是空族"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "I.7.sunion-mono-47",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 2,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "已知 `F ⊆ G` 与 `x ∈ ⋃₀ F`，能推出什么？",
+      "why": "从 `x ∈ ⋃F` 取见证 `A` 与 `A ∈ F`。包含假设把 `A` 换成 `G` 的成员，同一个 `x ∈ A` 就给出 `x ∈ ⋃G`。这就是并的单调性。",
+      "source": "units/I.7/unit72-sUnion-inter.sokonanoda:101",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "`x ∈ ⋃₀ (G \\ F)`",
+        "`x ∈ ⋂₀ F`",
+        "`x ∈ ⋃₀ G`",
+        "`x ∈ ⋂₀ G`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "I.7.sinter-antimono-48",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 3,
+      "tags": [
+        "adjunction"
+      ],
+      "prompt": "已知 `F ⊆ G` 与 `x ∈ ⋂₀ G`，能推出什么？",
+      "why": "`x` 落在 `G` 的每个成员里。`F` 的成员都是 `G` 的成员，所以 `x` 也落在 `F` 的每个成员里。交随族变大而变小，因此方向与并相反。",
+      "source": "units/I.7/unit72-sUnion-inter.sokonanoda:108",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction"
+      ],
+      "options": [
+        "`x ∈ ⋂₀ (G \\ F)`",
+        "`x ∈ ⋃₀ F`",
+        "`x ∉ ⋂₀ F`",
+        "`x ∈ ⋂₀ F`"
+      ],
+      "answer": 4
+    },
+    {
+      "id": "I.7.sunion-empty-members-49",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 2,
+      "tags": [
+        "sunion"
+      ],
+      "prompt": "`⋃₀ ∅` 的成员会要求什么，从而不可能？",
+      "why": "并的成员刻画要求存在一个族成员 `A` 使 `x ∈ A`。空族没有任何成员，所以这条要求无法满足。于是 `⋃∅` 没有元素。",
+      "source": "units/I.7/unit72-sUnion-inter.sokonanoda:121",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.sunion"
+      ],
+      "options": [
+        "要求某个 `A ∈ ∅`",
+        "要求 `x ∈ ∅`",
+        "要求 `∅ ∈ ∅`",
+        "要求 `⋃∅ = univ`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "I.7.empty-family-50",
+      "chapter": "I.7",
+      "unit": "72 广义并与交、单调与空族",
+      "level": 3,
+      "tags": [
+        "adjunction",
+        "cover"
+      ],
+      "prompt": "当 `F` 是空族时，`⋃₀ F ⊆ A` 与 `∀ B, B ∈ F → B ⊆ A` 各是什么？",
+      "why": "空族的并没有元素，所以它含在任何 `A` 里。右边的 `∀` 没有需要验证的成员，也真空成立。两侧同时为真，正符合伴随式。",
+      "source": "units/I.7/unit69-union-adjunction.sokonanoda:86",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i7.adjunction",
+        "kp.i7.cover"
+      ],
+      "options": [
+        "左边假、右边真，因为 `A` 必须非空",
+        "两者都真：左边是空集包含，右边全称前提为空",
+        "两者都假，因为空族没有成员",
+        "左边真、右边假，因为找不到 `B`"
+      ],
+      "answer": 2
     }
   ]
 }
