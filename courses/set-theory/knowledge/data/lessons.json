@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 47,
+  "version": 48,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -2015,7 +2015,7 @@
       ],
       "intuition": "幂集的成员刻画是 `A ∈ 𝒫 B ↔ A ⊆ B`（`Set.mem_powerset_iff`）。处理幂集等式时先把它折成包含关系，再按点展开。`𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两方向都是逐点拆合取（`powerset_inter`）。用 `Set.ext` 收口时要写全论域与两个集合。并只有一半：`(𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)`（`powerset_union_subset`）。反方向为假：举反例要能区分 `Bool` 的两个构造子，本语言证不出来。`⋃₀ (𝒫 A) = A` 的正向用 `Set.mem_sUnion_elim` 拆出见证 `B ⊆ A`，反向用 `A` 自己当见证（`sUnion_powerset`）。特征函数方向只做 `α → Bool` 到 `𝒫 α`：`charSet α f` 就是「`f` 取真值的点」。它的成员刻画是 `x ∈ charSet α f ↔ f x = true`（`mem_charSet`）。逐点相等的两个函数给出同样的集合（`charSet_eq_of_eq`），逐点蕴含给出包含（`charSet_mono`）。反方向要从集合造特征函数，需要对每个点判定成员关系。这需要可判定性，本课不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.12/unit33-powerset.sokonanoda:1",
         "units/I.12/unit33-powerset.sokonanoda:38"
@@ -2049,7 +2049,7 @@
       ],
       "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit34-function-algebra.sokonanoda:1",
         "units/I.12/unit34-function-algebra.sokonanoda:39"
@@ -2068,7 +2068,7 @@
       ],
       "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit35-inverses.sokonanoda:1",
         "units/I.12/unit35-inverses.sokonanoda:40"
@@ -2092,7 +2092,7 @@
       ],
       "intuition": "函数外延的取用子是 `funext_spec`：结论是 `(∀ x, f x = g x) → f = g`。非依赖情形把族参数写成常值 `fun _ => β`（`funext_apply`）。命题外延的取用子是 `propext_spec`：结论是 `(a ↔ b) → a = b`（`propext_apply`）。有了这两条，「逐点相等」与「函数相等」之间只差一次外延。合成结合律与恒等律的等式形态由此成立（`comp_assoc_eq`、`comp_id_eq`、`id_comp_eq`）。逐点序的反对称：每个坐标用陪域的反对称得逐点相等，再用外延收成函数相等（`pointwiseLe_antisymm`）。自反与传递逐点给，三条一起打包成 `IsPartialOrder (α → β) (PointwiseLe α β r)`（`pointwiseLe_isPartialOrder`）。单元㉜ 当时把这一条判成「做不到」。那是误报：`funext` 与 `propext` 一直在库里，只是没 import（G-77 已改正）。集合外延：`Set α` 就是 `α → Prop`，先对每个点用命题外延，再用函数外延收成集合相等（`set_ext_of_funext`）。关系外延是同样的两步做两次（`rel_ext_of_funext`）。双边逆唯一也从逐点升级成函数等式（`inverse_unique_eq`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.12/unit44-extensionality.sokonanoda:1",
         "units/I.12/unit44-extensionality.sokonanoda:42"
@@ -2111,7 +2111,7 @@
       ],
       "intuition": "`𝒫 A` 上的格性质都化到成员与包含上：`C ∈ 𝒫 A` 就是 `C ⊆ A`（`Set.mem_powerset_iff`）。于是幂集单调写成 `A ⊆ B → C ∈ 𝒫 A → C ∈ 𝒫 B`（`powerset_mem_of_subset`）。证明分两步：先把 `C ∈ 𝒫 A` 拆成 `C ⊆ A`，再与 `A ⊆ B` 显式复合。子集链要显式复合：`fun x hx => h x (hCA x hx)`，不能一次应用。每个集合都是自己幂集的成员（`powerset_subset_self`），也都落在论域的幂集里（`powerset_univ_mem`）。交的取用子来自 `Set.mem_inter_iff`：`(A ∩ B) x ↔ A x ∧ B x`。所以取左半用 `And.left`（`inter_apply_left`），取右半用 `And.right`（`inter_apply_right`）。含在交里就含在两边（`subset_inter_left`、`subset_inter_right`）；反过来两条包含也能拼回含在交里（`subset_inter_intro`）。三条合起来就是 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两半（见单元㉝）。证明里 λ 绑定注解只放简单变元，写 `A ∩ B` 这种复合项会判红（G-73 第十八例）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit51-powerset-lattice.sokonanoda:1",
         "units/I.12/unit51-powerset-lattice.sokonanoda:39"
@@ -2130,7 +2130,7 @@
       ],
       "intuition": "完备格的意思是：`𝒫 A` 里的任意族都有并和交，且结果仍落在 `𝒫 A` 里。本课把它拆成可证的点态式：bottom 是 `∅ ⊆ A`（`empty_subset`），top 是 `A ∈ 𝒫 A`（`powerset_self_mem`）。`⋃₀ (𝒫 A) ⊆ A`：拆广义并拿到族成员 `B`，`B ∈ 𝒫 A` 给出 `B ⊆ A`，再把点送进 `A`（`sUnion_powerset_subset`）。反方向 `A ⊆ ⋃₀ (𝒫 A)` 的见证直接取 `A` 自己（`subset_sUnion_powerset`）。两半合起来就是 `⋃₀ (𝒫 A) = A`。`⋂₀ (𝒫 A) ⊆ A`：把「在每个族成员里」用在成员 `A` 自己上（`sInter_powerset_subset`）。`Set.mem_sInter_elim` 的第四位是目标命题 `C`，不是集合，传错会判红。`𝒫`、`⋃`、`⋂` 在本课源文件里没有记法，源文件一律写 `Set.powerset`、`Set.sUnion`、`Set.sInter`。幂集单调：`A ⊆ B` 时 `C ∈ 𝒫 A` 给出 `C ∈ 𝒫 B`（`powerset_mono`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.12/unit68-powerset-complete.sokonanoda:1",
         "units/I.12/unit68-powerset-complete.sokonanoda:33"
@@ -2149,7 +2149,7 @@
       ],
       "intuition": "本单元全部在成员层级做。把 `C ∈ 𝒫 A` 折成 `C ⊆ A`，对每个 `c ∈ C` 用一次取用子，再折回 `C ∈ 𝒫 (A ∩ B)`。于是幂集对交分配：`C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`（`mem_powerset_inter_iff`）。并只有一半：`C ∈ 𝒫 A ∪ 𝒫 B → C ∈ 𝒫 (A ∪ B)`（`mem_powerset_union_of_mem`）。反方向为假：取 `A = {0}`、`B = {1}` 时 `{0,1} ∈ 𝒫 (A ∪ B)` 却不在任何一边。成员层级是教学选择，不是引擎所迫：`⊆` 记法在这一层今天也能用。幂等：`C ∈ 𝒫 A ∩ 𝒫 A ↔ C ∈ 𝒫 A`（`mem_powerset_inter_self`）。幂集里只有空集：`C ∈ 𝒫 ∅ ↔ ∀ c, c ∉ C`（`mem_powerset_empty_iff`）。收尾那条的反方向要用 `False.elim`，并且把目标写全。交的取用子来自 `Set.mem_inter_iff`，取左用 `And.left`、取右用 `And.right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 1,
       "sources": [
         "units/I.12/unit70-powerset-membership.sokonanoda:1",
         "units/I.12/unit70-powerset-membership.sokonanoda:36"
