@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 35,
+  "version": 36,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2442,6 +2442,70 @@
       "oneLiner": "从商里相等还原代表元相关，条件是 `r` 为等价关系。",
       "code": "-- Quot.exact 需要 r 的自反、对称、传递",
       "source": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda:17"
+    },
+    {
+      "id": "powerset",
+      "term": "幂集",
+      "kind": "concept",
+      "oneLiner": "`𝒫 A` 是 `A` 的所有子集组成的集合，成员关系就是 `⊆`。",
+      "code": "-- C ∈ 𝒫 A ↔ C ⊆ A",
+      "source": "courses/set-theory/units/I.12/unit33-powerset.sokonanoda:68"
+    },
+    {
+      "id": "char-set",
+      "term": "特征函数",
+      "kind": "concept",
+      "oneLiner": "`charSet α f` 收集 `f` 取真值的点，只做从函数到集合的方向。",
+      "code": "-- x ∈ charSet α f ↔ f x = Bool.true",
+      "source": "courses/set-theory/units/I.12/unit33-powerset.sokonanoda:38"
+    },
+    {
+      "id": "funext",
+      "term": "函数外延",
+      "kind": "concept",
+      "oneLiner": "逐点相等的两个函数相等，这条公理的取用子是 `funext_spec`。",
+      "code": "-- (∀ x, f x = g x) → f = g",
+      "source": "courses/set-theory/units/I.12/unit44-extensionality.sokonanoda:42"
+    },
+    {
+      "id": "propext",
+      "term": "命题外延",
+      "kind": "concept",
+      "oneLiner": "逻辑等价的命题相等，这条公理的取用子是 `propext_spec`。",
+      "code": "-- (a ↔ b) → a = b",
+      "source": "courses/set-theory/units/I.12/unit44-extensionality.sokonanoda:46"
+    },
+    {
+      "id": "pointwise-order",
+      "term": "逐点序",
+      "kind": "concept",
+      "oneLiner": "在每个坐标上分别比较得到的函数序：`∀ a, r (f a) (g a)`。",
+      "code": "-- PointwiseLe α β r f g := ∀ a, r (f a) (g a)",
+      "source": "courses/set-theory/lib/Order.sokonanoda:450"
+    },
+    {
+      "id": "complete-lattice",
+      "term": "完备格",
+      "kind": "concept",
+      "oneLiner": "任意族都有上确界与下确界，且结果留在结构内部的序。",
+      "code": "-- 𝒫 A 在 ⊆ 下是完备格",
+      "source": "courses/set-theory/units/I.12/unit68-powerset-complete.sokonanoda:5"
+    },
+    {
+      "id": "left-inverse",
+      "term": "左逆",
+      "kind": "concept",
+      "oneLiner": "先走 `f` 再走 `g` 回到原地：`g (f x) = x`。",
+      "code": "-- LeftInverse g f := ∀ x, g (f x) = x",
+      "source": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda:34"
+    },
+    {
+      "id": "right-inverse",
+      "term": "右逆",
+      "kind": "concept",
+      "oneLiner": "先走 `g` 再走 `f` 回到原地：`f (g y) = y`。",
+      "code": "-- RightInverse g f := ∀ y, f (g y) = y",
+      "source": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda:39"
     }
   ]
 }

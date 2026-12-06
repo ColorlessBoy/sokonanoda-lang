@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 66,
+  "version": 67,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -48492,6 +48492,972 @@
       "prereq": [],
       "kps": [
         "kp.i11.distrib"
+      ]
+    },
+    {
+      "id": "I.12.powerset-1",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 1,
+      "tags": [
+        "powerset",
+        "membership"
+      ],
+      "prompt": "在本课程里，`A ∈ 𝒫 B` 与下面哪条命题等价？",
+      "options": [
+        "`A ⊆ B`",
+        "`B ⊆ A`",
+        "`A = B`",
+        "`∀ x, x ∈ A ∧ x ∈ B`"
+      ],
+      "answer": 1,
+      "why": "幂集的成员刻画是 `A ∈ 𝒫 B ↔ A ⊆ B`。`B ⊆ A` 只在两个集合相等时才一起成立。`A = B` 比包含更强，`𝒫 B` 的成员不必等于 `B`。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:68",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-2",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "inter",
+        "set-algebra"
+      ],
+      "prompt": "下面哪个幂集等式在整个集合论里成立？",
+      "options": [
+        "`𝒫 (A ∪ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B`",
+        "`𝒫 (A ∩ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A \\ B) = 𝒫 A \\ 𝒫 B`"
+      ],
+      "answer": 2,
+      "why": "幂集对交完全交换，因为 `C ⊆ A ∩ B` 等价于 `C ⊆ A` 且 `C ⊆ B`。对并只有 `𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)` 这一半。等式对并不成立，对差也不成立。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-3",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "union",
+        "subset"
+      ],
+      "prompt": "关于 `𝒫 (A ∪ B)` 与 `𝒫 A ∪ 𝒫 B`，本课程能证明哪条？",
+      "options": [
+        "`𝒫 (A ∪ B) ⊆ 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A ∪ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)`",
+        "`𝒫 (A ∪ B) ⊆ 𝒫 A ∩ 𝒫 B`"
+      ],
+      "answer": 3,
+      "why": "并的幂集只有一半：`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)`。反方向为假，取 `A = {0}`、`B = {1}` 时 `{0,1}` 在右边却不在任何一边。等式也不成立，交集那边只会更小。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-4",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 3,
+      "tags": [
+        "powerset",
+        "union",
+        "boundary"
+      ],
+      "prompt": "为什么本课程不证明 `𝒫 (A ∪ B) ⊆ 𝒫 A ∪ 𝒫 B`？",
+      "options": [
+        "这条命题是真的，只是库里的引理名字还没起好",
+        "幂集没有成员刻画，无法把成员关系改写",
+        "并集不可交换，两边的集合并不相同",
+        "这条命题是假的，举反例要区分两个 `Bool` 构造子"
+      ],
+      "answer": 4,
+      "why": "这条包含的反方向在集合论里为假：`A = {0}`、`B = {1}` 时 `{0,1}` 属于左边的幂集，却不属于右边的并。要在本语言里形式化这个反例，需要造出在 `true` 与 `false` 上取值不同的谓词。本语言的递归子只有 `Prop` 动机，连 `true ≠ false` 都证不出来。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-5",
+      "chapter": "I.12",
+      "unit": "70 幂集对交并的分配",
+      "level": 3,
+      "tags": [
+        "powerset",
+        "inter",
+        "membership"
+      ],
+      "prompt": "`C ∈ 𝒫 A ∩ 𝒫 B` 与下面哪条等价？",
+      "options": [
+        "`C ∈ 𝒫 (A ∩ B)`",
+        "`C ∈ 𝒫 (A ∪ B)`",
+        "`A ∩ B ∈ C`",
+        "`C ⊆ A ∪ B`"
+      ],
+      "answer": 1,
+      "why": "幂集对交分配，成员层级也是 `C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`。右边要求 `C ⊆ A ∩ B`，等价于同时有 `C ⊆ A` 与 `C ⊆ B`。并的那条只有单向包含，不是等价。",
+      "source": "units/I.12/unit70-powerset-membership.sokonanoda:79",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.char-1",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 1,
+      "tags": [
+        "char-set",
+        "membership"
+      ],
+      "prompt": "`x ∈ charSet α f` 展开成哪条命题？",
+      "options": [
+        "`f x = Bool.false`",
+        "`f x = Bool.true`",
+        "`x = f x`",
+        "`∀ y, f y = Bool.true`"
+      ],
+      "answer": 2,
+      "why": "`charSet α f` 定义为 `fun x => f x = Bool.true`，所以成员关系就是这条等式。`f x = Bool.false` 是对立的情形，不是成员条件。最后一项把单个点扩大成了所有点。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:117",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-2",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "char-set",
+        "membership"
+      ],
+      "prompt": "已知 `h : f x = Bool.true`，要证 `x ∈ charSet α f`，最直接的做法是什么？",
+      "options": [
+        "先用 `Eq.symm` 把 `h` 掉头，再交给成员关系",
+        "先证明 `f` 是单射，再用单射把 `x` 送回原像",
+        "把 `h` 直接当作成员关系的证明，因为两者是同一个命题",
+        "先对 `f` 做函数外延，把 `f x` 改写成常函数"
+      ],
+      "answer": 3,
+      "why": "成员刻画给出 `x ∈ charSet α f ↔ f x = Bool.true`，两个方向展开后是同一个命题。`h` 已经是右边，直接交出去就完成。掉头、单射与外延都多引了不相干的工具。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:125",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-3",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "char-set",
+        "pointwise-equality"
+      ],
+      "prompt": "若 `h : ∀ a, f a = g a`，要证 `x ∈ charSet α f → x ∈ charSet α g`，关键用哪条？",
+      "options": [
+        "对 `f` 与 `g` 分别做一次 `propext`",
+        "先证 `charSet α f = charSet α g`，再对等式做一次改写",
+        "对 `x` 做 `cases`，分别讨论它是否在 `charSet α f` 里",
+        "用 `h x` 把 `f x` 改写成 `g x`，再用一次传递律"
+      ],
+      "answer": 4,
+      "why": "`h x` 给出 `f x = g x`，成员条件给出 `f x = true`。用等式的传递律就得到 `g x = true`。`propext` 处理命题相等，不能把两个函数值直接换成相等。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:133",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-4",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 3,
+      "tags": [
+        "char-set",
+        "decidability",
+        "boundary"
+      ],
+      "prompt": "为什么本课程不做从 `𝒫 α` 到 `α → Bool` 的特征函数？",
+      "options": [
+        "要给每个点判定成员关系，本语言没有可判定性",
+        "因为 `α → Bool` 不是函数类型，无法写出定义",
+        "因为特征函数只对有限集合存在，无限集合没有对应",
+        "因为 `charSet` 已经覆盖了这个方向，不需要再写一次"
+      ],
+      "answer": 1,
+      "why": "从集合造特征函数，要对每个点回答「在不在集合里」。这需要 `Decidable` 或排中律，本语言没有这条能力。`charSet` 只做反方向，把 `α → Bool` 变成集合。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:16",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.comp-1",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "computation"
+      ],
+      "prompt": "`(fun a => g (f a)) x` 计算成什么？",
+      "options": [
+        "`f (g x)`",
+        "`g (f x)`",
+        "`fun a => g (f x)`",
+        "`g x`"
+      ],
+      "answer": 2,
+      "why": "把 `x` 代进 λ 体，内层先算 `f x`，外层再算 `g`，得到 `g (f x)`。第二个选项把两个函数的顺序颠倒了。第三个选项还留着一个没有应用的 λ。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-2",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "injective"
+      ],
+      "prompt": "要证 `g ∘ f` 是单射，已知 `g (f a) = g (f b)`，第一步应该做什么？",
+      "options": [
+        "用 `f` 的单射得到 `a = b`，再用 `g` 的单射处理外层",
+        "先用 `g` 的满射取出原像，再对原像用 `f` 的单射",
+        "用 `g` 的单射得到 `f a = f b`，再用 `f` 的单射得到 `a = b`",
+        "先证 `g ∘ f` 是满射，再由满射推出单射"
+      ],
+      "answer": 3,
+      "why": "等式的两边是 `g` 的两个像点，所以先消去外层的 `g`（`g` 单射），得到 `f a = f b`。再消去内层的 `f`，才得到 `a = b`。满射不提供这条等式，两件事不能混用。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:88",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-3",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 3,
+      "tags": [
+        "composition",
+        "injective",
+        "cancellation"
+      ],
+      "prompt": "从 `g ∘ f` 单射能推出下面哪条？",
+      "options": [
+        "函数 `g` 是单射",
+        "函数 `f` 是满射",
+        "函数 `g` 是满射",
+        "函数 `f` 是单射"
+      ],
+      "answer": 4,
+      "why": "复合单射只能消去左边：设 `f a = f b`，把 `g` 作用在两边，再用复合的单射性得到 `a = b`。`g` 不必单射，它可以把两个不同的点映到同一个值。满射更是另一条性质，不能从单射推出。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:126",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-4",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 3,
+      "tags": [
+        "composition",
+        "surjective",
+        "cancellation"
+      ],
+      "prompt": "从 `g ∘ f` 满射能推出下面哪条？",
+      "options": [
+        "函数 `g` 是满射",
+        "函数 `f` 是满射",
+        "函数 `g` 是单射",
+        "函数 `f` 是单射"
+      ],
+      "answer": 1,
+      "why": "复合满射只能消去右边：给定 `c`，复合的满射性给出 `a` 使 `g (f a) = c`，所以 `f a` 就是 `g` 的原像。`f` 不必满射，它的像可以比陪域小。单射是另一条性质，方向也不对。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:137",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.inverse-1",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "injective"
+      ],
+      "prompt": "有左逆 `g` 时，证明 `f` 单射的关键一步是什么？",
+      "options": [
+        "把 `f` 作用在 `a = b` 两边，再用右逆把两头换回来",
+        "把 `g` 作用在等式两边，再用左逆换成 `a = b`",
+        "对 `f` 用满射性，取出两个原像再做比较",
+        "先证 `g` 是双射，再把双射的单射分量交给 `f`"
+      ],
+      "answer": 2,
+      "why": "左逆给出 `g (f x) = x`。从 `f a = f b` 出发，把 `g` 作用在两边得到 `g (f a) = g (f b)`，再把这两项换成 `a` 与 `b`。这条链只用左逆，不需要 `g` 的双射性。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.inverse-2",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "surjective"
+      ],
+      "prompt": "有右逆 `g` 时，要证 `f` 满射，给定 `y` 应该取哪个见证？",
+      "options": [
+        "取 `y` 自己，因为假设已经保证 `f y = y`",
+        "取 `f y`，再用左逆把它换回 `y`",
+        "取 `g y`，因为右逆正好给出 `f (g y) = y`",
+        "用满射的定义直接宣布存在，不写出见证"
+      ],
+      "answer": 3,
+      "why": "满射要求对每个 `y` 给出 `x` 使 `f x = y`。右逆的展开是 `f (g y) = y`，所以 `g y` 就是现成的见证。取 `y` 自己要有 `f y = y`，这不是假设。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:95",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.inverse-3",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 3,
+      "tags": [
+        "inverse",
+        "funext",
+        "uniqueness"
+      ],
+      "prompt": "同一个 `f` 的左逆 `g` 与右逆 `g1`，本课程先证到哪一步？",
+      "options": [
+        "直接得到函数等式 `g = g1`，不需要任何外延",
+        "只能证明 `g` 与 `g1` 都是单射，不能比较它们的值",
+        "两者的存在性都要选择公理，所以本课程不写这条",
+        "逐点相等 `∀ y, g y = g1 y`，函数等式要再用外延"
+      ],
+      "answer": 4,
+      "why": "单元㉟ 只证逐点形态：对每个 `y` 有 `g y = g1 y`。把它升成 `g = g1` 需要函数外延，这一步放在单元㊹ 的 `inverse_unique_eq`。存在性不是问题：两个逆都是题目给定的参数。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:145",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.inverse-4",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "composition"
+      ],
+      "prompt": "两个左逆 `g`（对 `f`）与 `g1`（对 `f1`）合成后，谁是 `f1 ∘ f` 的左逆？",
+      "options": [
+        "`fun c => g (g1 c)`",
+        "`fun a => f1 (f a)`",
+        "`fun c => g1 (g c)`",
+        "`fun a => f (f1 a)`"
+      ],
+      "answer": 1,
+      "why": "左逆要在复合之后回到原地：先走 `f` 再走 `f1`，回来时先走 `g1` 再走 `g`。所以见证是 `fun c => g (g1 c)`。第二个选项是原复合本身，不是它的左逆。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:117",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.funext-1",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "funext",
+        "function-equality"
+      ],
+      "prompt": "`funext_spec` 从逐点相等推出什么？",
+      "options": [
+        "命题相等 `a = b`",
+        "函数相等 `f = g`",
+        "逐点相等本身，不再推出新结论",
+        "两个函数的复合等于恒等"
+      ],
+      "answer": 2,
+      "why": "`funext_spec` 的结论是 `f = g`：逐点相等就足以判定两个函数相等。命题相等是 `propext_spec` 的结论。复合等于恒等是逆函数的性质，与这条公理无关。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-2",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "propext",
+        "proposition-equality"
+      ],
+      "prompt": "`propext_spec` 从 `a ↔ b` 推出什么？",
+      "options": [
+        "函数相等 `f = g`",
+        "`a` 与 `b` 都是真命题",
+        "命题相等 `a = b`",
+        "`a → b` 与 `b → a` 中只有一个成立"
+      ],
+      "answer": 3,
+      "why": "`propext_spec` 把逻辑等价升成命题相等：`a ↔ b` 给出 `a = b`。它不判断 `a` 与 `b` 各自的真假，也不处理函数。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-3",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "funext",
+        "dependent-type"
+      ],
+      "prompt": "要用依赖版 `funext_spec` 证 `f = g`（两边都是 `α → β`），族参数应该怎么写？",
+      "options": [
+        "`fun x => α`，因为论域是 `α`",
+        "`fun x => Prop`，因为函数相等是命题",
+        "`β` 本身，直接把类型当作族",
+        "`fun _ => β`，把常值族交给 `funext_spec`"
+      ],
+      "answer": 4,
+      "why": "非依赖的函数空间 `α → β` 可以看成常值族 `fun _ => β`。这样 `funext_spec α (fun _ => β) f g` 的类型就对上了。把族写成 `α` 或 `Prop` 都换了陪域，类型检查过不去。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-4",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "funext",
+        "propext",
+        "extensionality"
+      ],
+      "prompt": "从 `∀ x, A x ↔ B x` 推 `A = B`，两条公理各用在哪一步？",
+      "options": [
+        "先对每个点用 `propext_spec` 得到逐点相等，再用 `funext_spec` 收成函数相等",
+        "先对每个点用 `funext_spec` 得到逐点相等，再用 `propext_spec` 收成函数相等",
+        "只用 `funext_spec` 就够了，命题等价与命题相等是同一件事",
+        "只用 `propext_spec` 就够了，集合相等不涉及函数"
+      ],
+      "answer": 1,
+      "why": "集合是谓词 `α → Prop`，所以先在每个点上把 `↔` 升成 `=`（`propext_spec`）。再用函数外延把这些逐点等式收成 `A = B`（`funext_spec`）。两条公理各管一层，顺序不能反。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:144",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-5",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 3,
+      "tags": [
+        "funext",
+        "propext",
+        "axiom"
+      ],
+      "prompt": "`funext` 与 `propext` 的差别，下面哪种说法准确？",
+      "options": [
+        "两者都管函数相等，只是 `propext` 多了依赖类型",
+        "`funext` 管函数相等，`propext` 管命题相等，两者处理的对象不同",
+        "两者都管命题相等，只是 `funext` 要求论域非空",
+        "`funext` 可以从 `propext` 推出，所以库里的两条公理重复了"
+      ],
+      "answer": 2,
+      "why": "`funext` 把逐点相等的函数判为相等，`propext` 把逻辑等价的命题判为相等。它们处理的对象一个是函数、一个是命题，不能互相替代。库把两条都列为公理，并没有重复。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42 / units/I.12/unit44-extensionality.sokonanoda:46",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-1",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "pointwise-order",
+        "definition"
+      ],
+      "prompt": "`PointwiseLe α β r f g` 展开成什么？",
+      "options": [
+        "`∀ a, f a = g a`",
+        "`∃ a, r (f a) (g a)`",
+        "`∀ a, r (f a) (g a)`",
+        "`r (f a) (g a)` 对某个固定的 `a` 成立"
+      ],
+      "answer": 3,
+      "why": "逐点序在每个坐标上分别比较，展开就是 `∀ a, r (f a) (g a)`。`∀ a, f a = g a` 是逐点相等，比序更强。存在一个坐标或固定一个坐标都不足以定义逐点序。",
+      "source": "lib/Order.sokonanoda:453",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-2",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "pointwise-order",
+        "antisymmetry",
+        "funext"
+      ],
+      "prompt": "要证逐点序的反对称 `PointwiseLe f g → PointwiseLe g f → f = g`，最后缺的那一步是什么？",
+      "options": [
+        "对每个坐标用陪域的自反性，直接把两个函数判为相等",
+        "先用满射性取出原像，再对原像用陪域的反对称",
+        "逐点相等已经就是函数相等，不需要再加任何一步",
+        "每个坐标用陪域反对称得逐点相等，再用外延收成 `f = g`"
+      ],
+      "answer": 4,
+      "why": "陪域的反对称只能逐点给出 `f a = g a`。函数相等要求整条函数相等，所以还要一次函数外延。少了外延，结论只停在逐点形态。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:109",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-3",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "pointwise-order",
+        "partial-order",
+        "funext"
+      ],
+      "prompt": "打包 `IsPartialOrder (α → β) (PointwiseLe α β r)` 时，自反、反对称、传递三条分别从哪里来？",
+      "options": [
+        "自反与传递逐点用陪域性质，反对称再加一次外延",
+        "三条都直接来自陪域，反对称不需要函数外延",
+        "自反与反对称逐点给，传递要用满射性",
+        "三条都要先证 `β` 是完备格，否则拼不起来"
+      ],
+      "answer": 1,
+      "why": "逐点序的三条性质都在每个坐标上验证：自反与传递直接用陪域的同名性质。反对称先得到逐点相等，再用 `funext_spec` 收成函数相等。完备格是更强的结构，这里不需要。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:119",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-4",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 3,
+      "tags": [
+        "pointwise-order",
+        "history",
+        "boundary"
+      ],
+      "prompt": "单元㉜ 曾把「逐点序是偏序」判成做不到，后来靠什么补上？",
+      "options": [
+        "内核新增了一条函数外延公理，旧版本的语言里确实没有",
+        "`funext` 与 `propext` 一直在库里，只是当时没 import",
+        "把逐点序改成了集合之间的包含关系，绕开了函数相等",
+        "放弃了反对称，只证自反与传递两条"
+      ],
+      "answer": 2,
+      "why": "`lib/Extensionality` 里一直有 `funext` 与 `propext`，单元㉜ 只是没有 import 它。补上 import 后，逐点相等可以升成函数相等，反对称就通了。这不是内核新增能力，也不需要绕开函数相等。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.lattice-1",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "monotone",
+        "subset"
+      ],
+      "prompt": "已知 `h : A ⊆ B` 与 `hC : C ∈ 𝒫 A`，要证 `C ∈ 𝒫 B`，中间那条包含关系怎么复合？",
+      "options": [
+        "`h (hCA)`，把两条包含关系当作函数直接应用",
+        "`fun x => h x`，省略 `hCA` 那一步",
+        "`fun x hx => h x (hCA x hx)`，其中 `hCA : C ⊆ A` 由 `hC` 折出",
+        "`fun x hx => hCA x (h x hx)`，先过 `h` 再过 `hCA`"
+      ],
+      "answer": 3,
+      "why": "`hC` 先折成 `hCA : C ⊆ A`（`Set.mem_powerset_iff`）。对每个 `x ∈ C`，`hCA x hx` 给出 `x ∈ A`，再交给 `h` 得到 `x ∈ B`。包含关系不能整体当函数应用，所以要显式写 `fun x hx =>`。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:75",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice",
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.lattice-2",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 2,
+      "tags": [
+        "intersection",
+        "subset",
+        "membership"
+      ],
+      "prompt": "已知 `hA : C ⊆ A` 与 `hB : C ⊆ B`，要证 `C ⊆ A ∩ B`，最后一步用什么？",
+      "options": [
+        "对每个 `x`，用 `Or.inl` 选择左边，再交给交集",
+        "先用 `Set.mem_powerset_iff` 折成成员关系，再用 `Eq.refl`",
+        "先证 `A ⊆ B`，再用包含的传递性消去 `C`",
+        "每个 `x` 与 `hx`，用 `And.intro` 合并两个合取支"
+      ],
+      "answer": 4,
+      "why": "交集在成员层级就是合取：`x ∈ A ∩ B` 等价于 `x ∈ A ∧ x ∈ B`。两个假设各自给出一个合取支，用 `And.intro` 合并即可。`Or.inl` 处理并集，方向不对。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:130",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ]
+    },
+    {
+      "id": "I.12.lattice-3",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 3,
+      "tags": [
+        "lambda",
+        "type-annotation",
+        "boundary"
+      ],
+      "prompt": "单元51 记下一条写法纪律：λ 绑定的类型注解里只放什么？",
+      "options": [
+        "只放简单变元；写 `A ∩ B` 这样的复合项会判红",
+        "任意复合表达式，只要它与目标类型相等",
+        "只能放 `Prop`，因为集合就是谓词",
+        "只能放 `Set α`，不能放单个集合名"
+      ],
+      "answer": 1,
+      "why": "注解里出现 `A ∩ B` 这类复合项会判红（G-73 第十八例）。把注解写成简单变元 `C`，复合关系留在目标或假设里。这样 λ 的形状才对得上。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:17",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ]
+    },
+    {
+      "id": "I.12.lattice-4",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 3,
+      "tags": [
+        "subset",
+        "composition",
+        "boundary"
+      ],
+      "prompt": "证 `powerset_mem_of_subset` 时，为什么不能把 `h : A ⊆ B` 与 `hCA : C ⊆ A` 直接写成 `h hCA`？",
+      "options": [
+        "`h` 与 `hCA` 的类型不同，`hCA` 的结果是命题不是集合",
+        "`⊆` 不是函数应用，要先 `fun x hx => h x (hCA x hx)` 逐点复合",
+        "`h hCA` 能通过，但会丢掉 `x` 的具体取值",
+        "必须先证 `C = A`，否则两条包含关系不能复合"
+      ],
+      "answer": 2,
+      "why": "包含关系展开是 `∀ x, x ∈ C → x ∈ B`，不是 `C → B` 的函数。所以要对每个 `x` 与 `hx` 分别应用，写成 `fun x hx => h x (hCA x hx)`。直接应用会把证明项的类型搞错。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:19",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice",
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.complete-1",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 1,
+      "tags": [
+        "complete-lattice",
+        "bottom",
+        "empty-set"
+      ],
+      "prompt": "在 `𝒫 A` 里，`⊆` 的最小元（bottom）是哪个集合？",
+      "options": [
+        "`A`",
+        "`𝒫 A`",
+        "`∅`",
+        "`univ`"
+      ],
+      "answer": 3,
+      "why": "`∅ ⊆ A` 对任何 `A` 成立，所以 `∅` 落在 `𝒫 A` 里并且是最小的。`A` 是最大元（top），不是最小元。`𝒫 A` 与 `univ` 都比 `𝒫 A` 里的单个集合大。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-2",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 1,
+      "tags": [
+        "complete-lattice",
+        "top",
+        "powerset"
+      ],
+      "prompt": "在 `𝒫 A` 里，`⊆` 的最大元（top）是哪个集合？",
+      "options": [
+        "`∅`",
+        "`univ`",
+        "`𝒫 A`",
+        "`A`"
+      ],
+      "answer": 4,
+      "why": "每个 `C ∈ 𝒫 A` 都满足 `C ⊆ A`，所以 `A` 自己在 `𝒫 A` 里并且是最大的。`∅` 是最小元。`univ` 通常比 `A` 大，不属于 `𝒫 A`。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:63",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-3",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 2,
+      "tags": [
+        "complete-lattice",
+        "sUnion",
+        "subset"
+      ],
+      "prompt": "`⋃₀ (𝒫 A) = A` 的左边包含于右边，打开广义并后拿到什么？",
+      "options": [
+        "某个 `B ∈ 𝒫 A` 使 `x ∈ B`，再由 `B ⊆ A` 把 `x` 送进 `A`",
+        "某个 `B ⊆ A` 使 `A ⊆ B`，再由传递性得到 `x ∈ A`",
+        "直接得到 `x ∈ A`，不需要取族成员",
+        "得到 `∀ B, B ∈ 𝒫 A → x ∈ B`，再取 `B = ∅`"
+      ],
+      "answer": 1,
+      "why": "广义并的成员刻画给出族成员 `B` 与 `x ∈ B`。`B ∈ 𝒫 A` 折成 `B ⊆ A`，把 `x` 送进 `A`。不需要反向包含，也不需要取空集。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-4",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 2,
+      "tags": [
+        "complete-lattice",
+        "sInter",
+        "membership"
+      ],
+      "prompt": "要证 `⋂₀ (𝒫 A) ⊆ A`，把 `Set.mem_sInter_elim` 用在哪个族成员上？",
+      "options": [
+        "`∅`，因为空集属于每个幂集",
+        "`A` 自己，因为 `A ∈ 𝒫 A`",
+        "任意一个 `B ∈ 𝒫 A`，取哪个都一样",
+        "`𝒫 A` 自己，因为它也是集合"
+      ],
+      "answer": 2,
+      "why": "交集要求点落在每个族成员里。`A` 自己就是 `𝒫 A` 的一个成员（`powerset_self_mem`），所以把取用子用在 `A` 上就得到 `x ∈ A`。取空集只能得到 `x ∈ ∅`，与目标无关。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:95",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-5",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 3,
+      "tags": [
+        "sInter",
+        "argument-order",
+        "boundary"
+      ],
+      "prompt": "`Set.mem_sInter_elim` 的第四个参数是什么？",
+      "options": [
+        "族 `F : Set (Set α)`",
+        "点 `x : α`",
+        "目标命题 `C : Prop`，不是集合",
+        "某个族成员 `A : Set α`"
+      ],
+      "answer": 3,
+      "why": "`Set.mem_sInter_elim` 的形状是 `(α) (F) (x) (C : Prop) (h) (k)`，第四位是目标命题。族、点、成员分别在前三位与后面的参数里。把第四位传成集合会类型不符。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-6",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 3,
+      "tags": [
+        "complete-lattice",
+        "arbitrary-union",
+        "powerset"
+      ],
+      "prompt": "说 `𝒫 A` 在 `⊆` 下是完备格，最准确的意思是哪条？",
+      "options": [
+        "`𝒫 A` 里只有有限个集合，所以上下确界都存在",
+        "`𝒫 A` 的每个成员都有补集，因此是布尔代数",
+        "`𝒫 A` 与 `A` 等势，所以可以当成同一个对象",
+        "`𝒫 A` 里的任意族都有并和交，且结果仍在 `𝒫 A` 里"
+      ],
+      "answer": 4,
+      "why": "完备格要求任意族（不限于有限族）都有上确界与下确界，并且在 `𝒫 A` 内收口。有限个集合是更弱的条件，不能覆盖任意族。有补集是布尔代数的性质，不是完备格的定义。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete",
+        "kp.i12.powerset"
       ]
     }
   ]

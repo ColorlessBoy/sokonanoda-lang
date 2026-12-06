@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 43,
+  "version": 44,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -13257,6 +13257,355 @@
         "i11-set-algebra",
         "set-ext"
       ]
+    },
+    {
+      "id": "i12-powerset",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集代数：交与并",
+      "oneLiner": "幂集把交完全保留下来，对并只保留一半。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_powerset_iff (α : Type) (A B : Set α) :\n    A ∈ (𝒫 B) ↔ A ⊆ B\n\ntheorem powerset_inter (α : Type) (A B : Set α) :\n    𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B\n\ntheorem powerset_union_subset (α : Type) (A B : Set α) :\n    (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)\n\ntheorem mem_powerset_inter_iff (α : Type) (A B C : Set α) :\n    C ∈ (𝒫 A ∩ 𝒫 B) ↔ C ∈ 𝒫 (A ∩ B)"
+      },
+      "sections": [
+        {
+          "heading": "成员刻画",
+          "kind": "paragraph",
+          "text": "`A ∈ 𝒫 B` 等价于 `A ⊆ B`，幂集的问题先化成包含问题。"
+        },
+        {
+          "heading": "对交",
+          "kind": "paragraph",
+          "text": "`C ⊆ A ∩ B` 等价于 `C ⊆ A` 且 `C ⊆ B`，所以 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B`。"
+        },
+        {
+          "heading": "对并",
+          "kind": "paragraph",
+          "text": "`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)` 只有一半，反方向为假。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把并对幂集也当成等式。",
+            "忘记反方向的反例需要区分 `Bool` 的两个构造子。"
+          ]
+        }
+      ],
+      "source": "units/I.12/unit33-powerset.sokonanoda:68 / :78 / :87 / units/I.12/unit70-powerset-membership.sokonanoda:79",
+      "tags": [
+        "powerset",
+        "inter",
+        "union",
+        "set-algebra"
+      ],
+      "kps": [
+        "kp.i12.powerset"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-char",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "特征函数：从函数到集合",
+      "oneLiner": "特征函数只做一个方向：从 `α → Bool` 取出它取真值的点。",
+      "definition": {
+        "lang": "lean",
+        "code": "def charSet (α : Type) (f : α → Bool) : Set α :=\n  fun (x : α) => f x = Bool.true\n\ntheorem mem_charSet (α : Type) (f : α → Bool) (x : α) :\n    x ∈ charSet α f ↔ f x = Bool.true\n\ntheorem charSet_true (α : Type) (f : α → Bool) (x : α)\n    (h : f x = Bool.true) : x ∈ charSet α f\n\ntheorem charSet_eq_of_eq (α : Type) (f g : α → Bool)\n    (h : ∀ a, f a = g a) (x : α) :\n    x ∈ charSet α f → x ∈ charSet α g"
+      },
+      "sections": [
+        {
+          "heading": "定义",
+          "kind": "paragraph",
+          "text": "`charSet α f` 是 `fun x => f x = Bool.true`，所以成员关系就是 `f x = true`。"
+        },
+        {
+          "heading": "逐点相等",
+          "kind": "paragraph",
+          "text": "若 `∀ a, f a = g a`，则两个函数给出同一个集合，用传递律改写即可。"
+        },
+        {
+          "heading": "单调",
+          "kind": "paragraph",
+          "text": "逐点蕴含 `f x = true → g x = true` 给出 `charSet α f ⊆ charSet α g`。"
+        },
+        {
+          "heading": "另一个方向",
+          "kind": "paragraph",
+          "text": "从集合造特征函数要对每个点判定成员关系，这需要可判定性，本课没有。"
+        }
+      ],
+      "source": "units/I.12/unit33-powerset.sokonanoda:38 / :117 / :125 / :133 / :142",
+      "tags": [
+        "char-set",
+        "membership",
+        "decidability"
+      ],
+      "kps": [
+        "kp.i12.char"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-comp",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数合成：计算律与消去律",
+      "oneLiner": "合成先走内层再走外层，基本律都按逐点形态写。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Function.comp (g : β → γ) (f : α → β) : α → γ :=\n  fun a => g (f a)\n\ntheorem injective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Injective α β f) (hg : Function.Injective β γ g) :\n    Function.Injective α γ (fun a => g (f a))\n\ntheorem surjective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Surjective α β f) (hg : Function.Surjective β γ g) :\n    Function.Surjective α γ (fun a => g (f a))\n\ntheorem injective_of_comp_injective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Injective α γ (fun a => g (f a))) :\n    Function.Injective α β f\n\ntheorem surjective_of_comp_surjective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Surjective α γ (fun a => g (f a))) :\n    Function.Surjective β γ g"
+      },
+      "sections": [
+        {
+          "heading": "计算",
+          "kind": "paragraph",
+          "text": "`(fun a => g (f a)) x` 计算成 `g (f x)`。"
+        },
+        {
+          "heading": "传递",
+          "kind": "paragraph",
+          "text": "两个单射的合成仍是单射，两个满射的合成仍是满射，两个双射的合成仍是双射。"
+        },
+        {
+          "heading": "消去",
+          "kind": "paragraph",
+          "text": "`g ∘ f` 单射只推出 `f` 单射；`g ∘ f` 满射只推出 `g` 满射。"
+        },
+        {
+          "heading": "等式形态",
+          "kind": "paragraph",
+          "text": "结合律与恒等律的等式形态要函数外延，放在单元㊹。"
+        }
+      ],
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:58 / :88 / :126 / :137",
+      "tags": [
+        "composition",
+        "injective",
+        "surjective",
+        "cancellation"
+      ],
+      "kps": [
+        "kp.i12.comp"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-inverse",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "逆函数：左逆、右逆与双边逆",
+      "oneLiner": "逆是调用者交进来的数据，不从满射的存在性里取。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Function.LeftInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ x, g (f x) = x\n\ndef Function.RightInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ y, f (g y) = y\n\ndef Function.Inverse (α β : Type) (f : α → β) (g : β → α) : Prop :=\n  LeftInverse α β g f ∧ RightInverse α β g f\n\ntheorem injective_of_leftInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.LeftInverse α β g f) : Function.Injective α β f\n\ntheorem surjective_of_rightInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f\n\ntheorem inverse_unique_apply (α β : Type) (f : α → β) (g g1 : β → α)\n    (hl : Function.LeftInverse α β g f) (hr : Function.RightInverse α β g1 f) (y : β) :\n    g y = g1 y"
+      },
+      "sections": [
+        {
+          "heading": "三种逆",
+          "kind": "paragraph",
+          "text": "左逆满足 `g (f x) = x`，右逆满足 `f (g y) = y`，双边逆是两条同时成立。"
+        },
+        {
+          "heading": "单射与满射",
+          "kind": "paragraph",
+          "text": "有左逆则 `f` 单射；有右逆则 `f` 满射。"
+        },
+        {
+          "heading": "唯一",
+          "kind": "paragraph",
+          "text": "同一个 `f` 的左逆与右逆逐点相等，函数等式要再用外延。"
+        },
+        {
+          "heading": "合成",
+          "kind": "paragraph",
+          "text": "左逆与右逆都在合成下保持，见证按相反顺序组合。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "满射推出存在右逆要选择公理，本课不做。"
+        }
+      ],
+      "source": "units/I.12/unit35-inverses.sokonanoda:87 / :95 / :117 / :145",
+      "tags": [
+        "inverse",
+        "injective",
+        "surjective",
+        "composition"
+      ],
+      "kps": [
+        "kp.i12.inverse"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-funext",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数外延与命题外延",
+      "oneLiner": "`funext` 管函数相等，`propext` 管命题相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem funext_spec (α : Type) (β : α → Type)\n    (f g : (x : α) → β x) (h : ∀ x, f x = g x) :\n    f = g\n\ntheorem propext_spec (a b : Prop) (h : a ↔ b) : a = b\n\ntheorem funext_apply (α β : Type) (f g : α → β)\n    (h : ∀ a, f a = g a) : f = g\n\ntheorem set_ext_of_funext (α : Type) (A B : Set α)\n    (h : ∀ x, A x ↔ B x) : A = B"
+      },
+      "sections": [
+        {
+          "heading": "函数外延",
+          "kind": "paragraph",
+          "text": "`funext_spec` 从 `∀ x, f x = g x` 推出 `f = g`。"
+        },
+        {
+          "heading": "命题外延",
+          "kind": "paragraph",
+          "text": "`propext_spec` 从 `a ↔ b` 推出 `a = b`。"
+        },
+        {
+          "heading": "非依赖写法",
+          "kind": "paragraph",
+          "text": "证 `α → β` 的两个函数相等时，族参数写常值 `fun _ => β`。"
+        },
+        {
+          "heading": "集合外延",
+          "kind": "paragraph",
+          "text": "先对每个点用 `propext_spec`，再用 `funext_spec` 收成集合相等。"
+        }
+      ],
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42 / :46 / :60 / :144",
+      "tags": [
+        "funext",
+        "propext",
+        "extensionality"
+      ],
+      "kps": [
+        "kp.i12.funext"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-pointwise",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数空间上的逐点序",
+      "oneLiner": "逐点序在每个坐标上比较，反对称要靠函数外延收口。",
+      "definition": {
+        "lang": "lean",
+        "code": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ a, r (f a) (g a)\n\ntheorem pointwiseLe_def (α β : Type) (r : β → β → Prop) (f g : α → β) :\n    PointwiseLe α β r f g ↔ ∀ a, r (f a) (g a)\n\ntheorem pointwiseLe_antisymm (α β : Type) (r : Rel β β) (h : IsPartialOrder β r) :\n    Antisymmetric (α → β) (PointwiseLe α β r)\n\ntheorem pointwiseLe_isPartialOrder (α β : Type) (r : Rel β β)\n    (h : IsPartialOrder β r) :\n    IsPartialOrder (α → β) (PointwiseLe α β r)\n\ntheorem funext_spec (α : Type) (β : α → Type)\n    (f g : (x : α) → β x) (h : ∀ x, f x = g x) : f = g"
+      },
+      "sections": [
+        {
+          "heading": "定义",
+          "kind": "paragraph",
+          "text": "`PointwiseLe α β r f g` 展开是 `∀ a, r (f a) (g a)`。"
+        },
+        {
+          "heading": "偏序",
+          "kind": "paragraph",
+          "text": "陪域的自反与传递逐点给出，反对称先得逐点相等再用 `funext_spec`。"
+        },
+        {
+          "heading": "历史",
+          "kind": "paragraph",
+          "text": "单元㉜ 曾判成做不到，原因是漏了 `import`，不是缺公理。"
+        },
+        {
+          "heading": "用法",
+          "kind": "paragraph",
+          "text": "逐点序的证明通常先 `intro a`，再对坐标用陪域性质。"
+        }
+      ],
+      "source": "units/I.12/unit44-extensionality.sokonanoda:102 / :109 / :119 / lib/Order.sokonanoda:453",
+      "tags": [
+        "pointwise-order",
+        "partial-order",
+        "funext"
+      ],
+      "kps": [
+        "kp.i12.pointwise.order"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-lattice",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集的格性质",
+      "oneLiner": "`C ∈ 𝒫 A` 等价于 `C ⊆ A`，格性质都从这条成员刻画出发。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_powerset_mp (α : Type) (A C : Set α) (hC : C ∈ 𝒫 A) : C ⊆ A\n\ntheorem mem_powerset_mpr (α : Type) (A C : Set α) (h : C ⊆ A) : C ∈ 𝒫 A\n\ntheorem powerset_mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B)\n    (C : Set α) (hC : C ∈ 𝒫 A) : C ∈ 𝒫 B\n\ntheorem subset_inter_intro (α : Type) (A B C : Set α)\n    (hA : C ⊆ A) (hB : C ⊆ B) : C ⊆ A ∩ B"
+      },
+      "sections": [
+        {
+          "heading": "成员",
+          "kind": "paragraph",
+          "text": "`C ∈ 𝒫 A` 折成 `C ⊆ A`，两个方向分别用 `Iff.mp` 与 `Iff.mpr`。"
+        },
+        {
+          "heading": "单调",
+          "kind": "paragraph",
+          "text": "`A ⊆ B` 与 `C ∈ 𝒫 A` 给出 `C ∈ 𝒫 B`，子集链要显式复合。"
+        },
+        {
+          "heading": "交",
+          "kind": "paragraph",
+          "text": "含在交里就含在两边；两条包含也能用 `And.intro` 拼回交。"
+        },
+        {
+          "heading": "写法纪律",
+          "kind": "paragraph",
+          "text": "λ 绑定的注解只放简单变元，复合项写进目标或假设。"
+        }
+      ],
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:54 / :75 / :130 / :17",
+      "tags": [
+        "powerset",
+        "lattice",
+        "subset",
+        "intersection"
+      ],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-complete",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集是完备格",
+      "oneLiner": "`𝒫 A` 里的任意族都有并和交，结果仍在 `𝒫 A` 里。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem empty_subset (α : Type) (A : Set α) : (∅) ⊆ A\n\ntheorem powerset_self_mem (α : Type) (A : Set α) : A ∈ (𝒫 A)\n\ntheorem sUnion_powerset_subset (α : Type) (A : Set α) :\n    (⋃₀ (𝒫 A)) ⊆ A\n\ntheorem subset_sUnion_powerset (α : Type) (A : Set α) :\n    A ⊆ (⋃₀ (𝒫 A))\n\ntheorem sInter_powerset_subset (α : Type) (A : Set α) :\n    (⋂₀ (𝒫 A)) ⊆ A"
+      },
+      "sections": [
+        {
+          "heading": "最小与最大",
+          "kind": "paragraph",
+          "text": "`∅` 是最小元，`A` 是最大元。"
+        },
+        {
+          "heading": "广义并",
+          "kind": "paragraph",
+          "text": "`⋃₀ (𝒫 A) = A`：正向拆出成员 `B ⊆ A`，反向用 `A` 自己当见证。"
+        },
+        {
+          "heading": "广义交",
+          "kind": "paragraph",
+          "text": "`⋂₀ (𝒫 A) ⊆ A`：把交的取用子用在 `A` 自己身上。"
+        },
+        {
+          "heading": "参数顺序",
+          "kind": "paragraph",
+          "text": "`Set.mem_sInter_elim` 的第四位是目标命题 `C : Prop`，不是集合。"
+        }
+      ],
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:57 / :63 / :73 / :95",
+      "tags": [
+        "powerset",
+        "complete-lattice",
+        "sUnion",
+        "sInter"
+      ],
+      "kps": [
+        "kp.i12.complete"
+      ],
+      "prereq": []
     }
   ]
 }
