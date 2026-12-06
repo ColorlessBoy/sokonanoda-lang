@@ -484,7 +484,7 @@ rc=0；预测 I.13 红 4→0、全库红 4→0。批次验收期间它拦下三�
 
 source 落在两个单元的声明行与 `lib/Order`、`lib/Rel` 的定义行；23 道题的 source
 行号逐条核过，另按 level 分层复核 12 条答案与 why。正确项位置 6/6/6/5，不集中在
-同一选项位。卷 I 的 443 个 KP 至此全绿，`coverage.py` 的报告为 0 红。
+同一选项位。题库的 443 个 KP 至此全绿，`coverage.py` 的报告为 0 红。
 
 `validate.py`、`engine.py selftest`（55）、`simulate`、`text_lint.py`（0 errors /
 45 warnings，新 0）、`card-lint.py`（0 处违例）、`lesson-preflight.py --all`
