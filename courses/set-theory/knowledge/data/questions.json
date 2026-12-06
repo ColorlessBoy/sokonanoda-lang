@@ -51163,7 +51163,7 @@
         "`mulRep_den`"
       ],
       "answer": 1,
-      "why": "`mul_cancel_pos` 的作用就是正因子消去：两边同乘 `succ n` 时可以直接约掉。`mul_add_right` 只把乘积展开成加法。`nat_add_cancel_right` 消的是加法项，`mulRep_den` 只把 `mulRep` 化到规范形。",
+      "why": "`mul_cancel_pos` 的作用就是正因子消去：两边同乘正因子 `d = succ m` 时可以直接约掉。`mul_add_right` 只把乘积展开成加法。`nat_add_cancel_right` 消的是加法项，`mulRep_den` 只把 `mulRep` 化到规范形。",
       "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:690",
       "difficulty": 0,
       "variants": [],
