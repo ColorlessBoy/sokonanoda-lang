@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 64,
+  "version": 65,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -46288,6 +46288,851 @@
       "prereq": [],
       "kps": [
         "kp.i10.welldef"
+      ]
+    },
+    {
+      "id": "I.10.kernel-1",
+      "chapter": "I.10",
+      "unit": "76 像的核关系",
+      "level": 1,
+      "tags": [
+        "kernel",
+        "fiber"
+      ],
+      "prompt": "`kernel α β f a b` 展开后是哪条命题？",
+      "options": [
+        "`f a = f b`",
+        "`a = b`",
+        "`f a = a`",
+        "`∃ c, f c = a ∧ f c = b`"
+      ],
+      "answer": 1,
+      "why": "`kernel f` 把两个代表元送到同一个像点时才算相关。定义直接写成 `f a = f b`。`a = b` 是更强的条件，不是核的定义。",
+      "source": "units/I.10/unit76-kernel.sokonanoda:31",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.kernel-2",
+      "chapter": "I.10",
+      "unit": "76 像的核关系",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "equivalence"
+      ],
+      "prompt": "证明 `kernel α β f` 是等价关系时，三条义务分别由哪组等式引理给出？",
+      "options": [
+        "`Quot.sound`、`Quot.lift`、`Quot.ind`",
+        "`Eq.refl`、`Eq.symm`、`Eq.trans`",
+        "`isEquivalence_def` 的三条投影",
+        "`f` 的单射性"
+      ],
+      "answer": 2,
+      "why": "核关系比较的是 `f` 的像点，自反、对称、传递都来自等式的三条基本律。`kernel_isEquivalence` 正是把这三条装进 `IsEquivalence`。商的三条原语不参与这个证明。",
+      "source": "units/I.10/unit76-kernel.sokonanoda:51 / :58 / :65",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.kernel-3",
+      "chapter": "I.10",
+      "unit": "76 像的核关系",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "fiber"
+      ],
+      "prompt": "已知 `h1 : f a = y` 与 `h2 : f b = y`，要证 `kernel α β f a b`，应选哪条接法？",
+      "options": [
+        "`Eq.trans h1 h2`",
+        "`Eq.symm (Eq.trans h1 h2)`",
+        "`Eq.trans h1 (Eq.symm h2)`",
+        "`h2`"
+      ],
+      "answer": 3,
+      "why": "核的目标是 `f a = f b`。先把 `h2` 掉头得到 `y = f b`，再与 `h1` 相接即可。`h1` 与 `h2` 的右端都是 `y`，不能直接相接。",
+      "source": "units/I.10/unit76-kernel.sokonanoda:103",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.kernel-4",
+      "chapter": "I.10",
+      "unit": "76 像的核关系",
+      "level": 3,
+      "tags": [
+        "kernel",
+        "negation"
+      ],
+      "prompt": "已知 `h : ¬ (f a = f b)`，要证 `¬ kernel α β f a b`，下面哪条路线正确？",
+      "options": [
+        "用 `Quot.sound` 造出 `Quot.mk a = Quot.mk b`",
+        "用 `kernel_isEquivalence` 推出 `a = b`",
+        "对 `a` 与 `b` 各做一次 `Quot.ind`",
+        "假设 `kernel f a b`，展开成 `f a = f b` 后交给 `h`"
+      ],
+      "answer": 4,
+      "why": "核的否命题按定义展开成 `f a = f b` 的否命题。把假设 `kernel f a b` 交给定义，就得到与 `h` 矛盾的那条等式。商的原语和等价关系的三条律都不需要出场。",
+      "source": "units/I.10/unit76-kernel.sokonanoda:121",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.kernel-5",
+      "chapter": "I.10",
+      "unit": "76 像的核关系",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "equiv-class"
+      ],
+      "prompt": "`Rel.EquivClass α (kernel α β f) a b` 与哪条命题等价？",
+      "options": [
+        "`f a = f b`",
+        "`a = b`",
+        "`∃ c, f c = a`",
+        "`f a = a ∧ f b = b`"
+      ],
+      "answer": 1,
+      "why": "核的等价类仍然按核关系取成员。把核展开成 `f a = f b`，就得到两者的等价。`a = b` 只在 `f` 单射时才由它推出。",
+      "source": "units/I.10/unit76-kernel.sokonanoda:89",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.class-algebra-1",
+      "chapter": "I.10",
+      "unit": "㊸ 等价类与商集的代数刻画",
+      "level": 2,
+      "tags": [
+        "equiv-class",
+        "membership"
+      ],
+      "prompt": "在成员刻画下，`b ∈ Rel.EquivClass α r a` 等价于哪条？",
+      "options": [
+        "`r b a`",
+        "`r a b`",
+        "`a = b`",
+        "`Rel.Classes α r (Rel.EquivClass α r a)`"
+      ],
+      "answer": 2,
+      "why": "等价类 `[a]` 的成员就是与 `a` 相关的点。成员刻画给出 `b ∈ [a] ↔ r a b`，方向不能掉头。`r b a` 要靠对称性才等价。",
+      "source": "units/I.10/unit43-classes.sokonanoda:52",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.algebra"
+      ]
+    },
+    {
+      "id": "I.10.class-algebra-2",
+      "chapter": "I.10",
+      "unit": "㊸ 等价类与商集的代数刻画",
+      "level": 2,
+      "tags": [
+        "equiv-class",
+        "inclusion"
+      ],
+      "prompt": "`[a] ⊆ [b]` 用一次相关性刻画时，右边写哪条？",
+      "options": [
+        "`r a b`",
+        "`r b b`",
+        "`r b a`",
+        "`r a a`"
+      ],
+      "answer": 3,
+      "why": "从 `[a] ⊆ [b]` 取 `a` 自己，得到 `r b a`。反方向由 `r b a` 与 `r a c` 传递出 `r b c`。所以右边是反向的 `r b a`，不是 `r a b`。",
+      "source": "units/I.10/unit43-classes.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.algebra"
+      ]
+    },
+    {
+      "id": "I.10.class-algebra-3",
+      "chapter": "I.10",
+      "unit": "㊸ 等价类与商集的代数刻画",
+      "level": 3,
+      "tags": [
+        "equiv-class",
+        "intersection"
+      ],
+      "prompt": "若 `[a]` 与 `[b]` 有公共点，下列哪条结论成立？",
+      "options": [
+        "`a = b`",
+        "`r a b` 不成立",
+        "`[a]` 与 `[b]` 都是空集",
+        "`∀ c, c ∈ [a] ↔ c ∈ [b]`"
+      ],
+      "answer": 4,
+      "why": "设公共点为 `c0`，它同时给出 `r a c0` 与 `r b c0`。由对称与传递先得到 `r b a`，再对各点用传递性。于是两个类的成员完全相同。",
+      "source": "units/I.10/unit43-classes.sokonanoda:146",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.algebra",
+        "kp.i10.class.eq"
+      ]
+    },
+    {
+      "id": "I.10.class-algebra-4",
+      "chapter": "I.10",
+      "unit": "77 等价类的代数",
+      "level": 3,
+      "tags": [
+        "equiv-class",
+        "inclusion"
+      ],
+      "prompt": "已知 `b ∈ [a]`，要证 `[b] ⊆ [a]`，关键的一步是什么？",
+      "options": [
+        "由成员刻画得 `r a b`，再对称得到 `r b a`",
+        "由自反性直接得到 `r a a`",
+        "把 `b` 直接改写成 `a`",
+        "对 `c` 用商类型归纳"
+      ],
+      "answer": 1,
+      "why": "要证 `[b]` 含在 `[a]` 里，需要 `r b c` 推出 `r a c`。先把 `b ∈ [a]` 读成 `r a b`，再对称成 `r b a`。接着对任意 `c` 用传递性即可。",
+      "source": "units/I.10/unit77-equivclass-algebra.sokonanoda:121",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.algebra"
+      ]
+    },
+    {
+      "id": "I.10.class-algebra-5",
+      "chapter": "I.10",
+      "unit": "㊸ 等价类与商集的代数刻画",
+      "level": 2,
+      "tags": [
+        "equiv-class",
+        "quotient-set"
+      ],
+      "prompt": "`Rel.Classes α r [a]` 说的是什么？",
+      "options": [
+        "`[a]` 是空集",
+        "`[a]` 是商集的成员",
+        "`[a]` 本身是一个等价关系",
+        "`a` 是商集的成员"
+      ],
+      "answer": 2,
+      "why": "`Classes r` 是「某个等价类」这个性质。`[a]` 由 `a` 生成，所以它是商集的一个成员。商集的元素是类，不是代表元。",
+      "source": "units/I.10/unit43-classes.sokonanoda:108",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.algebra"
+      ]
+    },
+    {
+      "id": "I.10.quot-boundary-1",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "quotient",
+        "boundary",
+        "quot-exact"
+      ],
+      "prompt": "`Quot.exact` 要从商里的相等还原 `r a b`，必须付出什么条件？",
+      "options": [
+        "`r` 是恒真关系，所有点都相关",
+        "`r` 是空关系，没有点相关",
+        "`r` 是等价关系，并交出自反、对称、传递三条证明",
+        "`f` 是单射，像点相同就代表元相同"
+      ],
+      "answer": 3,
+      "why": "`Quot.sound` 只做一个方向：相关推出商里相等。反向需要额外信息。当 `r` 是等价关系时，三条律正好够还原代表元的相关性。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:17",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ]
+    },
+    {
+      "id": "I.10.quot-boundary-2",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "quotient",
+        "boundary",
+        "trivial-relation"
+      ],
+      "prompt": "按恒真关系 `fun _ _ => True` 作商，任意两个代表元在商里满足哪条？",
+      "options": [
+        "`a = b`",
+        "`Quot.mk a ≠ Quot.mk b`",
+        "`r a b` 不成立",
+        "`Quot.mk a = Quot.mk b`"
+      ],
+      "answer": 4,
+      "why": "恒真关系对任意两个代表元都成立。`Quot.sound` 只需一个 `True` 的证明，就把它们送进同一个商元素。于是商里所有代表元都相等。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:136",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ]
+    },
+    {
+      "id": "I.10.quot-boundary-3",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 3,
+      "tags": [
+        "quotient",
+        "boundary",
+        "quot-exact"
+      ],
+      "prompt": "为什么不能给任意关系 `r` 都加一条无条件的 `Quot.exact`？",
+      "options": [
+        "会把商里的相等读成 `r` 的等价闭包，导致矛盾",
+        "`Quot.mk` 不是函数",
+        "`Quot.sound` 只对空关系成立",
+        "`Quot.lift` 需要选择公理"
+      ],
+      "answer": 1,
+      "why": "无条件的反向会把 `Quot.sound` 的闭包强行读回 `r`。任意关系的商相等对应的是它的等价闭包，不是原来的 `r`。把两者当成等价会推出矛盾。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:18",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ]
+    },
+    {
+      "id": "I.10.quot-boundary-4",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 3,
+      "tags": [
+        "quotient",
+        "boundary",
+        "injectivity"
+      ],
+      "prompt": "按相等关系作商时，证明 `Quot.mk` 单射不需要 `Quot.exact`，本单元用的办法是？",
+      "options": [
+        "对商元素做两次归纳",
+        "先造一个缩回函数，再沿商里的等式替换",
+        "把商里的相等直接当成代表元相等",
+        "给下降函数补一条良定义性证明"
+      ],
+      "answer": 2,
+      "why": "相等关系的商里，`lift id` 作用在 `mk a` 上算得 `a`。把这个缩回函数作用在等式两边，就把商里的相等化成代表元的相等。整个过程只用 iota 与替换，不用 `Quot.exact`。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:122",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ]
+    },
+    {
+      "id": "I.10.quot-boundary-5",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 3,
+      "tags": [
+        "quotient",
+        "boundary",
+        "trivial-relation"
+      ],
+      "prompt": "在恒真关系的商上，任何尊重该关系的下降函数会有什么性质？",
+      "options": [
+        "它一定是单射函数",
+        "它只在空商上常值",
+        "它在任意两个商元素上取同一个值",
+        "它一定等于 `Quot.mk`"
+      ],
+      "answer": 3,
+      "why": "恒真关系把所有代表元粘成一个商元素。尊重关系的要求又把任意两个代表元的值拉平。于是下降函数在整个商上是常值。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:164",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.boundary"
+      ]
+    },
+    {
+      "id": "I.10.quot-map-1",
+      "chapter": "I.10",
+      "unit": "79 商集上的函数（well-defined）",
+      "level": 2,
+      "tags": [
+        "respects",
+        "well-defined"
+      ],
+      "prompt": "`respects α β r f` 展开后是哪条命题？",
+      "options": [
+        "`∀ a, f a = a`",
+        "`∀ a b, f a = f b`",
+        "`∀ a b, r a b ↔ f a = f b`",
+        "`∀ a b, r a b → f a = f b`"
+      ],
+      "answer": 4,
+      "why": "尊重关系说的是：相关的一对代表元必须给同一个值。定义写成 `∀ a b, r a b → f a = f b`。它不要求关系与等式互相推出。",
+      "source": "units/I.10/unit79-well-defined.sokonanoda:33",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.map"
+      ]
+    },
+    {
+      "id": "I.10.quot-map-2",
+      "chapter": "I.10",
+      "unit": "79 商集上的函数（well-defined）",
+      "level": 2,
+      "tags": [
+        "respects",
+        "well-defined",
+        "class"
+      ],
+      "prompt": "已知 `hf : respects r f`、`hC : C ∈ Classes r`、`ha : C a`、`hb : C b`，`class_value_unique` 的结论是哪条？",
+      "options": [
+        "`f a = f b`",
+        "`a = b`",
+        "`C a ↔ C b`",
+        "`r a b`"
+      ],
+      "answer": 1,
+      "why": "同一个块里的两个代表元属于同一个等价类。尊重关系的函数在它们身上必须同值，`class_value_unique` 给出的正是 `f a = f b`。它不保证两个代表元相等。",
+      "source": "units/I.10/unit79-well-defined.sokonanoda:90",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.map"
+      ]
+    },
+    {
+      "id": "I.10.quot-map-3",
+      "chapter": "I.10",
+      "unit": "79 商集上的函数（well-defined）",
+      "level": 3,
+      "tags": [
+        "respects",
+        "classes"
+      ],
+      "prompt": "`respects_iff_on_classes` 把逐点义务换成了哪种说法？",
+      "options": [
+        "`∀ a b, f a = f b → b ∈ [a]`",
+        "`∀ a b, b ∈ [a] → f a = f b`",
+        "`∀ a, f a ∈ [a]`",
+        "`∀ a b, a ∈ [b] ∧ b ∈ [a]`"
+      ],
+      "answer": 2,
+      "why": "逐点说法用 `r a b` 作前提。类说法把同一个前提改写成 `b ∈ [a]`。两者的方向都是「相关性推出同值」。",
+      "source": "units/I.10/unit79-well-defined.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.map"
+      ]
+    },
+    {
+      "id": "I.10.quot-map-4",
+      "chapter": "I.10",
+      "unit": "79 商集上的函数（well-defined）",
+      "level": 3,
+      "tags": [
+        "respects",
+        "monotone"
+      ],
+      "prompt": "若 `∀ a b, r a b → s a b` 且 `f` 尊重 `s`，为什么 `f` 也尊重 `r`？",
+      "options": [
+        "因为 `r` 与 `s` 相等",
+        "因为 `f` 是常值函数",
+        "先由 `r a b` 得到 `s a b`，再用对 `s` 的尊重",
+        "因为 `r` 的自反性直接给出 `f a = f b`"
+      ],
+      "answer": 3,
+      "why": "`f` 尊重 `s` 的意思是 `s a b` 推出 `f a = f b`。`r` 比 `s` 小，所以 `r a b` 先给出 `s a b`。两步相接就得到对 `r` 的尊重。",
+      "source": "units/I.10/unit79-well-defined.sokonanoda:98",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.map"
+      ]
+    },
+    {
+      "id": "I.10.quot-map-5",
+      "chapter": "I.10",
+      "unit": "79 商集上的函数（well-defined）",
+      "level": 2,
+      "tags": [
+        "respects",
+        "constant"
+      ],
+      "prompt": "常值函数 `fun _ => y` 为什么能下降到商上？",
+      "options": [
+        "它只在恒真关系的商上可下降",
+        "它需要先证明自己单射",
+        "它需要先证明商集非空",
+        "它尊重任何关系，因为两边都等于 `y`"
+      ],
+      "answer": 4,
+      "why": "下降的良定义义务是比较相关代表元的值。常值函数在任意两个点上都得 `y`。所以这条义务由 `Eq.refl y` 就能满足，与关系无关。",
+      "source": "units/I.10/unit79-well-defined.sokonanoda:67",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot.map"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-1",
+      "chapter": "I.10",
+      "unit": "84 商与像的往返",
+      "level": 1,
+      "tags": [
+        "image",
+        "preimage"
+      ],
+      "prompt": "`y ∈ f '' A` 展开后是哪条存在式？",
+      "options": [
+        "`∃ x, x ∈ A ∧ f x = y`",
+        "`∃ x, f x ∈ A ∧ x = y`",
+        "`∀ x, x ∈ A → f x = y`",
+        "`∃ y, f y ∈ A`"
+      ],
+      "answer": 1,
+      "why": "像的成员是从 `A` 里取一个点，再要求它的像等于 `y`。两个条件用合取连接：`x ∈ A` 与 `f x = y`。`f x ∈ A` 把定义域和陪域写反了。",
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-2",
+      "chapter": "I.10",
+      "unit": "84 商与像的往返",
+      "level": 2,
+      "tags": [
+        "image",
+        "witness"
+      ],
+      "prompt": "已知 `hx : x ∈ A`，要证 `f x ∈ f '' A`，最直接的取法是什么？",
+      "options": [
+        "取 `y := x`，并用 `x = x` 收尾",
+        "取 `x` 为见证，并用 `f x = f x` 收尾",
+        "先证 `A` 非空，再取一个元素",
+        "用原像的成员刻画反向读取"
+      ],
+      "answer": 2,
+      "why": "像的成员需要给出一个落在 `A` 里的原像点。`x` 本身就是这样的点，`hx` 正好提供它。剩下的等式 `f x = f x` 由自反性给出。",
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:56 / :82",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-3",
+      "chapter": "I.10",
+      "unit": "84 商与像的往返",
+      "level": 2,
+      "tags": [
+        "preimage",
+        "membership"
+      ],
+      "prompt": "`x ∈ f ⁻¹' B` 等价于哪条命题？",
+      "options": [
+        "`x ∈ B`",
+        "`f x = x`",
+        "`f x ∈ B`",
+        "`B ⊆ f '' A`"
+      ],
+      "answer": 3,
+      "why": "原像把陪域里的集合 `B` 拉回定义域。成员判据是：像点 `f x` 落在 `B` 里。`x ∈ B` 把两个论域混在了一起。",
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:61",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-4",
+      "chapter": "I.10",
+      "unit": "84 商与像的往返",
+      "level": 3,
+      "tags": [
+        "image",
+        "preimage"
+      ],
+      "prompt": "已知 `h : y ∈ f '' (f ⁻¹' B)`，要证 `y ∈ B`，关键步骤是什么？",
+      "options": [
+        "对商元素 `y` 做一次归纳，再用良定义性收尾",
+        "用恒真关系把 `y` 与取出的 `x` 粘成同一个商元素",
+        "先证明 `f` 是单射，再从 `f x = y` 两边消去 `f`",
+        "从像里取 `x` 与 `f x = y`，再把 `f x ∈ B` 换成 `y ∈ B`"
+      ],
+      "answer": 4,
+      "why": "像的成员给出 `x ∈ f ⁻¹' B` 与 `f x = y`。原像的成员刻画再把 `x ∈ f ⁻¹' B` 读成 `f x ∈ B`。最后沿等式 `f x = y` 把结论换到 `y` 上。",
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:77",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-5",
+      "chapter": "I.10",
+      "unit": "85 商到像的单射性",
+      "level": 3,
+      "tags": [
+        "image",
+        "kernel",
+        "equiv-class"
+      ],
+      "prompt": "对 `kernel f` 的等价类 `[a]`，集合 `f '' [a]` 是什么？",
+      "options": [
+        "单点集 `{f a}`",
+        "空集，因为没有代表元",
+        "整个像 `f '' univ`",
+        "等价类 `[f a]`"
+      ],
+      "answer": 1,
+      "why": "核的等价类里，所有点的像都等于 `f a`。像的成员判据于是只剩 `f a = y` 这一条。所以这个像是只含 `f a` 的单点集。",
+      "source": "units/I.10/unit85-kernel-injective.sokonanoda:62",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot",
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.image-quot-6",
+      "chapter": "I.10",
+      "unit": "84 商与像的往返",
+      "level": 2,
+      "tags": [
+        "image",
+        "preimage",
+        "inclusion"
+      ],
+      "prompt": "`A ⊆ f ⁻¹' (f '' A)` 为什么成立？",
+      "options": [
+        "因为 `f` 必须是单射，才能把 `x` 换成 `f x` 并读回 `f ⁻¹' (f '' A)`",
+        "任取 `x ∈ A`，则 `f x ∈ f '' A`，即 `x ∈ f ⁻¹' (f '' A)`",
+        "因为 `f '' A` 一定是空集，所以原像 `f ⁻¹' (f '' A)` 也没有元素",
+        "把定义域的点直接当成它的像点，再用同一律"
+      ],
+      "answer": 2,
+      "why": "要证定义域这边含在原像里，取任意 `x ∈ A` 即可。它的像 `f x` 落在 `f '' A`，按原像判据就得到 `x` 落在原像里。这条包含式不需要单射性。",
+      "source": "units/I.10/unit84-image-quotient.sokonanoda:82",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.image.quot"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-1",
+      "chapter": "I.10",
+      "unit": "86 核与复合、单射",
+      "level": 1,
+      "tags": [
+        "injective",
+        "kernel"
+      ],
+      "prompt": "`Injective α β f` 展开后是哪条命题？",
+      "options": [
+        "`∀ a b, a = b → f a = f b`",
+        "`∀ a, f a = a`",
+        "`∀ a b, f a = f b → a = b`",
+        "`∃ a b, f a = f b ∧ a ≠ b`"
+      ],
+      "answer": 3,
+      "why": "单射说的是像点相同就足以推出代表元相同。定义写成 `∀ a b, f a = f b → a = b`。第一项是函数保等式，任何函数都满足，不是单射。",
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:30",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-2",
+      "chapter": "I.10",
+      "unit": "86 核与复合、单射",
+      "level": 2,
+      "tags": [
+        "injective",
+        "kernel"
+      ],
+      "prompt": "`inj_iff_kernel_eq` 把单射性换成了哪条核命题？",
+      "options": [
+        "`∀ a b, a = b → kernel f a b`",
+        "`∀ a, kernel f a a`",
+        "`∃ a b, kernel f a b`",
+        "`∀ a b, kernel f a b → a = b`"
+      ],
+      "answer": 4,
+      "why": "`kernel f a b` 展开就是 `f a = f b`。于是单射的定义可以原样改写成「核里的两点相等」。前两项分别是自反性与等式推出核，都不是单射。",
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:52",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-3",
+      "chapter": "I.10",
+      "unit": "86 核与复合、单射",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "composition"
+      ],
+      "prompt": "`kernel f a b` 能推出 `kernel (g ∘ f) a b` 吗？",
+      "options": [
+        "能，`f a = f b` 直接给出 `g (f a) = g (f b)`",
+        "不能，必须要求 `g` 是单射，否则复合的像点会重合",
+        "只能推出 `a = b`，因为核关系就是相等关系",
+        "只有 `f` 单射时才能推出，外层 `g` 的单射性帮不上忙"
+      ],
+      "answer": 1,
+      "why": "把 `g` 作用在等式 `f a = f b` 的两边，就得到复合后的同像。这个过程对任何 `g` 都成立，不需要单射。`g` 单射用来走反方向。",
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:57",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-4",
+      "chapter": "I.10",
+      "unit": "86 核与复合、单射",
+      "level": 3,
+      "tags": [
+        "kernel",
+        "composition",
+        "injective"
+      ],
+      "prompt": "当 `g` 单射时，`kernel (g ∘ f) a b` 与 `kernel f a b` 的关系是哪条？",
+      "options": [
+        "前者严格强于后者",
+        "两者逐点等价，方向都能走通",
+        "后者严格强于前者",
+        "两者互不推出，需要额外假设"
+      ],
+      "answer": 2,
+      "why": "一个方向对任何 `g` 都成立：`f a = f b` 给出复合后的同像。反方向用 `g` 的单射性，从 `g (f a) = g (f b)` 消去 `g`。所以两个核逐点等价。",
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:68",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj",
+        "kp.i10.kernel"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-5",
+      "chapter": "I.10",
+      "unit": "86 核与复合、单射",
+      "level": 3,
+      "tags": [
+        "injective",
+        "composition"
+      ],
+      "prompt": "已知 `g ∘ f` 单射，要证 `f` 单射，关键一步是什么？",
+      "options": [
+        "先证明 `g` 单射，再用复合的单射性推出 `a = b`",
+        "用商类型的归纳把 `a` 与 `b` 合并成同一个商元素",
+        "把 `f a = f b` 变成 `g (f a) = g (f b)`，再用复合的单射性",
+        "用核关系是等价关系，从 `f a = f b` 直接得到 `a = b`"
+      ],
+      "answer": 3,
+      "why": "复合单射给的是 `g (f a) = g (f b)` 推出 `a = b`。所以先把假设 `f a = f b` 作用到 `g` 上，凑出复合的像点相等。外层 `g` 不需要单射。",
+      "source": "units/I.10/unit86-kernel-inj.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj"
+      ]
+    },
+    {
+      "id": "I.10.kernel-inj-6",
+      "chapter": "I.10",
+      "unit": "85 商到像的单射性",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "equiv-class",
+        "class-agree"
+      ],
+      "prompt": "已知 `hab : f a = f b`，`kernel_class_agree` 能给出什么？",
+      "options": [
+        "`a = b`",
+        "`[a]` 与 `[b]` 都是空集",
+        "`f a ≠ f b`",
+        "`∀ y, y ∈ [a] ↔ y ∈ [b]`"
+      ],
+      "answer": 4,
+      "why": "`f a = f b` 说明 `a` 与 `b` 同核。同核意味着两个点在同一个等价类里，因此两个类的成员逐点相同。这条结论不需要单射性。",
+      "source": "units/I.10/unit85-kernel-injective.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.kernel.inj"
       ]
     }
   ]
