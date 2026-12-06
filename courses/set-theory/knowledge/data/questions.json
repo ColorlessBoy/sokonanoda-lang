@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 57,
+  "version": 58,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -42054,6 +42054,978 @@
       "prereq": [],
       "kps": [
         "kp.iii9.continuity"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-1",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 1,
+      "tags": [
+        "injective",
+        "composition"
+      ],
+      "prompt": "`Injective α β f` 的定义展开是下面哪一个命题？",
+      "options": [
+        "`∀ (a b : α), f a = f b → a = b`",
+        "`∀ (b : β), ∃ (a : α), f a = b`",
+        "`∀ (a : α), ∃ (b : β), f a = b`",
+        "`∀ (a b : α), a = b → f a = f b`"
+      ],
+      "answer": 1,
+      "why": "`Injective` 要求像相等时原像相等，所以是 `f a = f b → a = b`。第二项是满射，第三项对任何函数都成立。第四项方向相反。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:27 `def Injective`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-2",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 1,
+      "tags": [
+        "injective",
+        "unfold"
+      ],
+      "prompt": "已知 `hf : Injective α β f` 与 `h : f a = f b`，哪个项得到 `a = b`？",
+      "options": [
+        "`hf b a h`",
+        "`hf a b h`",
+        "`hf a b (Eq.symm h)`",
+        "`hf (f a) (f b) h`"
+      ],
+      "answer": 2,
+      "why": "`Injective` 展开后吃两个点与一条 `f a = f b`，所以 `hf a b h` 正好得到 `a = b`。`Eq.symm h` 会把方向反过来。后两项把像当成原像。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:52 `theorem inj_apply`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-3",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 2,
+      "tags": [
+        "injective",
+        "composition"
+      ],
+      "prompt": "用 `hg : Injective β γ g` 与 `hf : Injective α β f` 证复合单射，设 `h : g (f a) = g (f b)`。第一步做什么？",
+      "options": [
+        "把 `h` 交给 `hf`，直接得到 `a = b`",
+        "先对 `h` 两边作用 `f`，得到 `f (g (f a)) = f (g (f b))`",
+        "把 `h` 交给 `hg`，得到 `f a = f b`",
+        "先证 `g` 是满射，再取 `a` 与 `b` 的原像"
+      ],
+      "answer": 3,
+      "why": "`h` 的两端是 `g` 在两个 `f` 像上的值，所以先交给 `hg` 降到 `f a = f b`。得到这条等式后再交给 `hf`。`hf` 不能直接吃 `g` 层的等式。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:63 `theorem inj_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-4",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 2,
+      "tags": [
+        "injective",
+        "composition"
+      ],
+      "prompt": "已知复合映射 `fun x => g (f x)` 单射，且 `h : f a = f b`。怎样得到 `g (f a) = g (f b)`？",
+      "options": [
+        "把 `h` 交给内层 `f`，再用 `g` 的单射性",
+        "先证 `g` 是满射，再取 `f a` 的原像",
+        "把 `g (f a) = g (f b)` 直接当成假设",
+        "沿 `h` 做一次等式替换，把第二个 `f a` 换成 `f b`"
+      ],
+      "answer": 4,
+      "why": "复合单射吃的是 `g (f a) = g (f b)`，而手里只有 `f a = f b`。所以先把 `g (f a) = g (f a)` 的右端换成 `g (f b)`。这一步不需要 `g` 单射或满射。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:70 `theorem inj_of_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-5",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 3,
+      "tags": [
+        "injective",
+        "composition"
+      ],
+      "prompt": "已知 `Injective α γ (fun x => g (f x))`，哪个结论一定成立？",
+      "options": [
+        "内层 `f` 一定单射",
+        "外层 `g` 一定单射",
+        "内层 `f` 一定满射",
+        "外层 `g` 一定满射"
+      ],
+      "answer": 1,
+      "why": "复合单射只迫使内层 `f` 单射，外层 `g` 可以不是单射。让 `g` 把两个不在 `f` 的像里的点送到同一点，复合仍然单射。反向的三种结论都推不出来。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:70 `theorem inj_of_comp`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj"
+      ]
+    },
+    {
+      "id": "I.4.comp-inj-6",
+      "chapter": "I.4",
+      "unit": "87 单射、满射与复合",
+      "level": 3,
+      "tags": [
+        "injective",
+        "surjective",
+        "composition"
+      ],
+      "prompt": "关于 `g ∘ f` 的单射性与满射性，哪一条成立？",
+      "options": [
+        "复合单射可推出外层 `g` 单射，复合满射可推出内层 `f` 满射",
+        "复合单射可推出内层 `f` 单射，复合满射可推出外层 `g` 满射",
+        "复合单射可推出两层都单射，复合满射可推出两层都满射",
+        "只有两层都是双射时，复合才可能单射或满射"
+      ],
+      "answer": 2,
+      "why": "复合单射只能消去内层，得到 `f` 单射；`g` 可以不是单射。复合满射只能推出外层 `g` 满射；`f` 可以不是满射。两条都是单向结论。",
+      "source": "units/I.4/unit87-inj-surj.sokonanoda:67 `theorem inj_of_comp` · units/I.4/unit88-surj.sokonanoda:72 `theorem surj_of_surj_comp`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.inj",
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-surj-1",
+      "chapter": "I.4",
+      "unit": "88 满射与复合",
+      "level": 1,
+      "tags": [
+        "surjective",
+        "composition"
+      ],
+      "prompt": "`Surjective α β f` 的定义展开是下面哪一个命题？",
+      "options": [
+        "`∀ (a : α), ∃ (b : β), f a = b`",
+        "`∀ (a b : α), f a = f b → a = b`",
+        "`∀ (b : β), ∃ (a : α), f a = b`",
+        "`∀ (b : β), ∃ (a : α), b = f a → False`"
+      ],
+      "answer": 3,
+      "why": "`Surjective` 说陪域里每个点都有原像，所以是 `∀ b, ∃ a, f a = b`。第二项对任何函数都成立，第三项是单射。第四项把存在命题写成了否定。",
+      "source": "units/I.4/unit88-surj.sokonanoda:34 `def Surjective`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-surj-2",
+      "chapter": "I.4",
+      "unit": "88 满射与复合",
+      "level": 1,
+      "tags": [
+        "surjective",
+        "unfold"
+      ],
+      "prompt": "已知 `hf : Surjective α β f` 与 `b : β`，`hf b` 的类型是什么？",
+      "options": [
+        "`f a = b`",
+        "`∀ (a : α), f a = b`",
+        "把定义域与陪域对调后的满射性",
+        "`∃ (a : α), f a = b`"
+      ],
+      "answer": 4,
+      "why": "满射展开后是 `∀ b, ∃ a, f a = b`，所以 `hf b` 给出一个原像与一条等式。它不会只给一条等式。它也不会把定义域与陪域对调。",
+      "source": "units/I.4/unit88-surj.sokonanoda:59 `theorem surj_apply`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-surj-3",
+      "chapter": "I.4",
+      "unit": "88 满射与复合",
+      "level": 2,
+      "tags": [
+        "surjective",
+        "composition"
+      ],
+      "prompt": "证复合满射时，已知 `hg : Surjective β γ g` 与 `c : γ`。第一步用 `hg` 得到什么？",
+      "options": [
+        "一个 `b : β` 与 `g b = c`",
+        "一个 `a : α` 与 `f a = b`",
+        "一个 `a : α` 与 `g (f a) = c`",
+        "一个 `b : β` 与 `f b = c`"
+      ],
+      "answer": 1,
+      "why": "`hg` 是 `g` 的满射性，给定 `c` 后先取回原像 `b` 与 `g b = c`。再用 `hf` 把 `b` 拉到 `α`。第一步还不需要复合的等式。",
+      "source": "units/I.4/unit88-surj.sokonanoda:65 `theorem surj_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-surj-4",
+      "chapter": "I.4",
+      "unit": "88 满射与复合",
+      "level": 2,
+      "tags": [
+        "surjective",
+        "composition"
+      ],
+      "prompt": "已知复合满射给出 `a` 与 `g (f a) = c`，要证 `Surjective β γ g`。见证选谁？",
+      "options": [
+        "`a`",
+        "`f a`",
+        "`g a`",
+        "`c`"
+      ],
+      "answer": 2,
+      "why": "目标要求见证落在 `β`，而 `f a : β`。等式 `g (f a) = c` 正好是目标需要的等式。`a` 在 `α`，`g a` 的类型也对不上。",
+      "source": "units/I.4/unit88-surj.sokonanoda:72 `theorem surj_of_surj_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-surj-5",
+      "chapter": "I.4",
+      "unit": "88 满射与复合",
+      "level": 3,
+      "tags": [
+        "surjective",
+        "composition"
+      ],
+      "prompt": "已知 `Surjective α γ (fun x => g (f x))`，哪个结论一定成立？",
+      "options": [
+        "内层 `f` 一定满射",
+        "内层 `f` 一定单射",
+        "外层 `g` 一定满射",
+        "外层 `g` 一定单射"
+      ],
+      "answer": 3,
+      "why": "复合满射说明每个 `c` 都能写成 `g (f a)`，所以 `g` 有原像 `f a`，必满射。内层 `f` 不必满射，它的像够用即可。单射性更不能由满射推出。",
+      "source": "units/I.4/unit88-surj.sokonanoda:72 `theorem surj_of_surj_comp`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.surj"
+      ]
+    },
+    {
+      "id": "I.4.comp-bij-1",
+      "chapter": "I.4",
+      "unit": "89 双射与复合",
+      "level": 1,
+      "tags": [
+        "bijective",
+        "composition"
+      ],
+      "prompt": "`BijPair α β f` 的定义展开是下面哪一个命题？",
+      "options": [
+        "它只要求 `f` 是单射或满射中的一种",
+        "它只要求陪域每个点都有原像",
+        "它只要求像相等时原像相等",
+        "它要求 `f` 同时是单射和满射"
+      ],
+      "answer": 4,
+      "why": "课程把双射写成单射与满射的合取。析取太弱，后两项分别只是满射与单射。",
+      "source": "units/I.4/unit89-bij.sokonanoda:35 `def BijPair`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij"
+      ]
+    },
+    {
+      "id": "I.4.comp-bij-2",
+      "chapter": "I.4",
+      "unit": "89 双射与复合",
+      "level": 1,
+      "tags": [
+        "bijective",
+        "unfold"
+      ],
+      "prompt": "已知 `h : BijPair α β f`，哪一对事实可以直接取出？",
+      "options": [
+        "可以取出 `f` 的单射性与满射性",
+        "可以取出 `f` 与反向函数的满射性",
+        "可以取出 `f` 与反向函数的单射性",
+        "可以取出 `f` 的一个左逆与一个右逆"
+      ],
+      "answer": 1,
+      "why": "`BijPair` 是合取，`And.left` 与 `And.right` 正好取出单射与满射。双射不自动给出反向函数的单射或满射。它也不在定义里附带逆函数。",
+      "source": "units/I.4/unit89-bij.sokonanoda:35 `def BijPair`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij"
+      ]
+    },
+    {
+      "id": "I.4.comp-bij-3",
+      "chapter": "I.4",
+      "unit": "89 双射与复合",
+      "level": 2,
+      "tags": [
+        "bijective",
+        "composition"
+      ],
+      "prompt": "证两个双射的复合仍是双射，证明结构是什么？",
+      "options": [
+        "先用合取构造拆目标，两半都用复合的单射律",
+        "先用合取构造拆目标，两半各用单射律与满射律",
+        "先证复合单射，再由单射推出满射",
+        "先取两个逆映射，再把两个逆复合起来"
+      ],
+      "answer": 2,
+      "why": "`BijPair` 是单射与满射的合取，所以先用 `And.intro` 拆目标。单射分量由两个单射的复合给出，满射分量由两个满射的复合给出。两半用的引理不同。",
+      "source": "units/I.4/unit89-bij.sokonanoda:73 `theorem bij_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij"
+      ]
+    },
+    {
+      "id": "I.4.comp-bij-4",
+      "chapter": "I.4",
+      "unit": "89 双射与复合",
+      "level": 2,
+      "tags": [
+        "bijective",
+        "composition"
+      ],
+      "prompt": "已知 `f` 与 `g` 都是双射，要证 `fun x => g (f x)` 是双射，需要哪两条结论？",
+      "options": [
+        "复合保持单射，复合保持双射",
+        "单射的逆是满射，满射的逆是单射",
+        "复合保持单射，复合保持满射",
+        "双射的逆唯一，逆的复合等于复合的逆"
+      ],
+      "answer": 3,
+      "why": "从 `And.left` 与 `And.right` 拆出两个双射的单射与满射。两条复合分别保持单射与满射，合起来就是复合的双射性。",
+      "source": "units/I.4/unit89-bij.sokonanoda:67 `theorem surj_comp` · units/I.4/unit89-bij.sokonanoda:73 `theorem bij_comp`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij"
+      ]
+    },
+    {
+      "id": "I.4.comp-bij-5",
+      "chapter": "I.4",
+      "unit": "89 双射与复合",
+      "level": 3,
+      "tags": [
+        "bijective",
+        "composition"
+      ],
+      "prompt": "`f : α → β` 与 `g : β → γ` 的复合是双射时，哪个结论一定成立？",
+      "options": [
+        "`f` 是满射，`g` 是单射",
+        "`f` 与 `g` 都是双射",
+        "`f` 与 `g` 都是单射",
+        "`f` 是单射，`g` 是满射"
+      ],
+      "answer": 4,
+      "why": "复合双射拆成复合单射与复合满射。前者推出内层 `f` 单射。后者推出外层 `g` 满射，所以另外三条都过强。",
+      "source": "units/I.4/unit89-bij.sokonanoda:73 `theorem bij_comp` · units/I.4/unit87-inj-surj.sokonanoda:70 `theorem inj_of_comp`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij"
+      ]
+    },
+    {
+      "id": "I.4.comp-eq-1",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "equality"
+      ],
+      "prompt": "已知 `ha : f a = b`、`ha' : f a' = b'`、`h : g b = g b'`。目标左边是 `g (f a)`，第一步怎样改写？",
+      "options": [
+        "用 `ha` 把 `g b` 换成 `g (f a)`",
+        "用 `ha` 把 `g (f a)` 换成 `g b`",
+        "用 `ha'` 把 `g b` 换成 `g (f a')`",
+        "用 `h` 把 `g b'` 换成 `g b`"
+      ],
+      "answer": 1,
+      "why": "目标左边是 `g (f a)`，而中间等式用的是 `g b`。所以沿 `ha : f a = b` 把 `g b` 改写成 `g (f a)`。右边同理要用 `ha'`。",
+      "source": "units/I.4/unit90-comp-eq.sokonanoda:68 `theorem comp_eq_of_eq`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.comp-eq-2",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "injective",
+        "equality"
+      ],
+      "prompt": "`hgf : Injective α γ (fun x => g (f x))` 作用在 `a`、`a'` 与 `g (f a) = g (f a')` 上，直接得到什么？",
+      "options": [
+        "`f a = f a'`",
+        "`a = a'`",
+        "`g a = g a'`",
+        "`b = b'`"
+      ],
+      "answer": 2,
+      "why": "`hgf` 是复合映射在 `α` 上的单射性，所以它把复合层的等式直接降到 `a = a'`。它不会给出 `f a = f a'`。`b = b'` 是最后才得到的结论。",
+      "source": "units/I.4/unit90-comp-eq.sokonanoda:76 `theorem inj_of_comp_surj`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.comp-eq-3",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 3,
+      "tags": [
+        "composition",
+        "equality"
+      ],
+      "prompt": "要把 `hgf` 给出的 `a = a'` 变成 `f a = f a'`，用哪个谓词做等式替换？",
+      "options": [
+        "`fun x => f x = f a`",
+        "`fun x => x = a`",
+        "`fun x => f a = f x`",
+        "`fun x => f a = f a`"
+      ],
+      "answer": 3,
+      "why": "谓词写成 `fun x => f a = f x` 时，`x := a` 是自反等式，`x := a'` 正好是目标。反向谓词给出的是另一个方向。后两个谓词与 `f` 无关。",
+      "source": "units/I.4/unit90-comp-eq.sokonanoda:76 `theorem inj_of_comp_surj`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.comp-eq-4",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "equality"
+      ],
+      "prompt": "`comp_eq_of_eq` 的结论是 `g (f a) = g (f a')`。三条假设中哪一条把两个端点联系起来？",
+      "options": [
+        "`f a = b`",
+        "`f a' = b'`",
+        "`f a = f a'`",
+        "`g b = g b'`"
+      ],
+      "answer": 4,
+      "why": "`f a = b` 与 `f a' = b'` 只把 `g` 的两个参数改写成 `f a` 与 `f a'`。中间的 `g b = g b'` 才把两端联系起来。`f a = f a'` 并不在假设中。",
+      "source": "units/I.4/unit90-comp-eq.sokonanoda:68 `theorem comp_eq_of_eq`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.comp-eq-5",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 3,
+      "tags": [
+        "bijective",
+        "composition",
+        "equality"
+      ],
+      "prompt": "已知 `f`、`g` 是双射，且 `g (f a) = g (f a')`。要推出 `a = a'`，先拆哪一步？",
+      "options": [
+        "先用 `g` 的单射性得到 `f a = f a'`，再用 `f` 的单射性",
+        "先用 `f` 的单射性得到 `a = a'`，再用 `g` 的单射性",
+        "先用 `g` 的满射性取原像，再用 `f` 的单射性",
+        "先取两个逆映射，再把它们复合起来"
+      ],
+      "answer": 1,
+      "why": "复合单射的证明按从外到内的顺序。`g (f a) = g (f a')` 先交给 `g` 的单射性，得到 `f a = f a'`。再交给 `f` 的单射性才得到 `a = a'`。满射性在这里用不上。",
+      "source": "units/I.4/unit90-comp-eq.sokonanoda:68 `theorem comp_eq_of_eq` · units/I.4/unit89-bij.sokonanoda:73 `theorem bij_comp`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.comp.bij",
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.inverse-1",
+      "chapter": "I.4",
+      "unit": "91 逆映射与双射代数",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "injective"
+      ],
+      "prompt": "已知 `hgf : ∀ b, f (g b) = b`，要证 `g` 单射。设 `h : g b = g b'`，下一步做什么？",
+      "options": [
+        "把 `h` 交给 `hgf`，得到 `b = b'`",
+        "对 `h` 两边作用 `f`，得到 `f (g b) = f (g b')`",
+        "先证 `f` 是单射，再用 `h`",
+        "把 `g b = g b'` 直接改写成 `b = b'`"
+      ],
+      "answer": 2,
+      "why": "右逆律只认识 `f (g b)` 这种形状，所以先把等式两边都送进 `f`。得到 `f (g b) = f (g b')` 后，再用两次右逆律换成 `b` 与 `b'`。`hgf` 不能直接吃 `g` 层的等式。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:60 `theorem right_inv_inj`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse"
+      ]
+    },
+    {
+      "id": "I.4.inverse-2",
+      "chapter": "I.4",
+      "unit": "91 逆映射与双射代数",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "surjective"
+      ],
+      "prompt": "已知 `hfg : ∀ a, g (f a) = a`，要证 `g` 满射。给定 `a : α`，见证与等式是什么？",
+      "options": [
+        "见证 `a`，等式 `g (f a) = a`",
+        "见证 `g a`，等式 `g (f a) = a`",
+        "见证 `f a`，等式 `g (f a) = a`",
+        "见证 `f a`，等式 `g (f (f a)) = f a`"
+      ],
+      "answer": 3,
+      "why": "要证 `g` 满射，给定 `a : α` 后要在 `β` 里找见证。`f a : β`，而 `hfg a` 正好给出 `g (f a) = a`。前两项的见证落在 `α`。最后一项把输入写错了一层。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:65 `theorem left_inv_surj`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse"
+      ]
+    },
+    {
+      "id": "I.4.inverse-3",
+      "chapter": "I.4",
+      "unit": "91 逆映射与双射代数",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "bijective"
+      ],
+      "prompt": "已知 `g` 有左逆 `hfg` 与右逆 `hgf`。要证 `g` 是双射，需要哪两条结论？",
+      "options": [
+        "左逆律给出 `g` 单射，右逆律给出 `g` 满射",
+        "两条逆律都给出 `g` 单射",
+        "先证 `f` 是双射，再传给 `g`",
+        "右逆律给出 `g` 单射，左逆律给出 `g` 满射"
+      ],
+      "answer": 4,
+      "why": "右逆 `f (g b) = b` 把 `g` 的像送回原点，所以 `g` 单射。左逆 `g (f a) = a` 给每个 `a` 一个原像 `f a`，所以 `g` 满射。两条方向不能对调。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:70 `theorem inv_bij`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse"
+      ]
+    },
+    {
+      "id": "I.4.inverse-4",
+      "chapter": "I.4",
+      "unit": "91 逆映射与双射代数",
+      "level": 3,
+      "tags": [
+        "inverse",
+        "equality"
+      ],
+      "prompt": "在 `inv_unique` 的证明里，哪条等式把 `g b` 与 `g (f (g' b))` 联系起来？",
+      "options": [
+        "`hg' b : f (g' b) = b`",
+        "`hg b : f (g b) = b`",
+        "`hfg (g b) : g (f (g b)) = g b`",
+        "`hfg a : g (f a) = a` 对任意 `a`"
+      ],
+      "answer": 1,
+      "why": "要把 `g b` 写成 `g (f (g' b))`，需要用 `f (g' b) = b` 把 `b` 换掉。这条正是 `hg' b`。`hg b` 讲的是 `g` 自己的右逆，不能把 `g'` 引进来。`hfg` 给出的是反方向。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:77 `theorem inv_unique`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse"
+      ]
+    },
+    {
+      "id": "I.4.inverse-5",
+      "chapter": "I.4",
+      "unit": "91 逆映射与双射代数",
+      "level": 3,
+      "tags": [
+        "inverse",
+        "equality"
+      ],
+      "prompt": "`inv_unique` 的证明实际用了哪两条逆律？",
+      "options": [
+        "`g` 的右逆与 `g'` 的左逆",
+        "`g` 的左逆与 `g'` 的右逆",
+        "`g` 与 `g'` 的左逆",
+        "`f` 的左逆与右逆都要用"
+      ],
+      "answer": 2,
+      "why": "证明路线是 `g b = g (f (g' b))`，再用 `g` 的左逆把外层 `g (f ·)` 消掉。第一步用的是 `g'` 的右逆 `f (g' b) = b`。`g` 自己的右逆 `hg` 并不需要。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:77 `theorem inv_unique`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse"
+      ]
+    },
+    {
+      "id": "I.4.inverse-6",
+      "chapter": "I.4",
+      "unit": "90 复合层的等式与外层单射",
+      "level": 3,
+      "tags": [
+        "inverse",
+        "composition",
+        "equality"
+      ],
+      "prompt": "在 `inv_unique` 的证明里，哪一步需要把等式代进函数参数，而不能直接交给假设？",
+      "options": [
+        "从 `g (f (g' b)) = g' b` 得到 `g b = g' b`",
+        "由两条现成等式直接传递得到 `g b = g' b`",
+        "从 `f (g' b) = b` 得到 `g b = g (f (g' b))`",
+        "从 `b = b` 得到 `g b = g b`"
+      ],
+      "answer": 3,
+      "why": "`f (g' b) = b` 是 `f` 层的等式，要得到 `g b = g (f (g' b))` 必须把它代进 `g` 的参数位置。后两条都是普通的等式传递。最后一条只是自反性。",
+      "source": "units/I.4/unit91-inverse.sokonanoda:77 `theorem inv_unique` · units/I.4/unit90-comp-eq.sokonanoda:62 `theorem arg_subst_id`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.inverse",
+        "kp.i4.comp.eq"
+      ]
+    },
+    {
+      "id": "I.4.diag-1",
+      "chapter": "I.4",
+      "unit": "94 Cantor 对角线（函数版）",
+      "level": 2,
+      "tags": [
+        "diagonal",
+        "surjective"
+      ],
+      "prompt": "`SurjOnSets α S` 说的是下面哪一件事？",
+      "options": [
+        "存在一个下标 `a`，使 `S a` 等于每个 `B`",
+        "每个下标 `a` 都给出一个 `S a`，且这些集合两两不同",
+        "存在一个集合 `B`，它不属于任何 `S a`",
+        "每个 `B : Set α` 都有下标 `a`，使 `S a` 与 `B` 逐点相等"
+      ],
+      "answer": 4,
+      "why": "`SurjOnSets` 说的是每个 `B` 都有原像 `a` 与逐点等价。第二项把量词顺序写反。第三项只说这族集合彼此不同。",
+      "source": "units/I.4/unit94-cantor-diag.sokonanoda:28 `def SurjOnSets`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag"
+      ]
+    },
+    {
+      "id": "I.4.diag-2",
+      "chapter": "I.4",
+      "unit": "94 Cantor 对角线（函数版）",
+      "level": 2,
+      "tags": [
+        "diagonal",
+        "surjective"
+      ],
+      "prompt": "已知 `h : SurjOnSets α S` 与 `B : Set α`，`h B` 给出什么？",
+      "options": [
+        "一个 `a : α` 与 `∀ x, S a x ↔ B x`",
+        "一个 `a : α` 与 `S a = B` 的函数相等证明",
+        "一个 `x : α` 与 `S x x ↔ B x`",
+        "一个 `B' : Set α` 与 `B' ⊆ B`"
+      ],
+      "answer": 1,
+      "why": "`SurjOnSets` 展开后是 `∀ B, ∃ a, ∀ x, S a x ↔ B x`。所以 `h B` 拆出一个下标与一条逐点等价。它给的不是函数相等。",
+      "source": "units/I.4/unit94-cantor-diag.sokonanoda:40 `theorem surjOnSets_apply`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag"
+      ]
+    },
+    {
+      "id": "I.4.diag-3",
+      "chapter": "I.4",
+      "unit": "94 Cantor 对角线（函数版）",
+      "level": 2,
+      "tags": [
+        "diagonal",
+        "cantor"
+      ],
+      "prompt": "在 Cantor 对角线的证明里，要驳倒 `h : SurjOnSets α S`，取哪个集合作反例？",
+      "options": [
+        "`fun x => S x x`",
+        "`fun x => ¬ (S x x)`",
+        "`fun x => ¬ (S a x)`",
+        "`fun x => S a x`"
+      ],
+      "answer": 2,
+      "why": "对角线集让每个 `x` 都询问 `S x x` 的反面。这样在 `x := a` 处就会与 `S a a` 冲突。取 `S x x` 只是原样复制，造不出矛盾。",
+      "source": "units/I.4/unit94-cantor-diag.sokonanoda:59 `theorem diag_not_surj`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag"
+      ]
+    },
+    {
+      "id": "I.4.diag-4",
+      "chapter": "I.4",
+      "unit": "94 Cantor 对角线（函数版）",
+      "level": 3,
+      "tags": [
+        "diagonal",
+        "cantor"
+      ],
+      "prompt": "假设满射给出 `S a x ↔ ¬ (S x x)` 对每个 `x` 成立。为什么在 `x := a` 处会得到矛盾？",
+      "options": [
+        "两条方向给出 `S a a` 与 `S a a`，彼此相同",
+        "在 `x := a` 处得到 `S a a ↔ S a a`，这是重言式",
+        "两条方向给出 `S a a → ¬ (S a a)` 与 `¬ (S a a) → S a a`",
+        "在 `x := a` 处得到 `¬ (S a a)`，但它与 `S a a` 无关"
+      ],
+      "answer": 3,
+      "why": "把逐点等价在 `x := a` 处展开，正好是 `S a a ↔ ¬ (S a a)`。拆成两条蕴含后，前一条把 `S a a` 送到自己的否定。后一条又把否定送回 `S a a`。",
+      "source": "units/I.4/unit94-cantor-diag.sokonanoda:52 `theorem diag_not_in_range`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag"
+      ]
+    },
+    {
+      "id": "I.4.diag-5",
+      "chapter": "I.4",
+      "unit": "94 Cantor 对角线（函数版）",
+      "level": 3,
+      "tags": [
+        "diagonal",
+        "cantor",
+        "boundary"
+      ],
+      "prompt": "命题层的 `no_prop_fixpoint` 与函数层的 `diag_not_surj` 之间，哪种对应正确？",
+      "options": [
+        "命题层的 `P` 对应整个 `Set α`，两条蕴含对应满射的定义",
+        "命题层的 `P` 对应 `a : α`，两条蕴含对应 `S a` 的像",
+        "命题层的 `P` 对应 `False`，两条蕴含对应空集的成员关系",
+        "命题层的 `P` 对应 `S a a`，两条蕴含对应逐点等价在 `x := a` 处的两个方向"
+      ],
+      "answer": 4,
+      "why": "函数层把对角线集的逐点等价在 `x := a` 处展开，得到 `S a a ↔ ¬ (S a a)`。把它拆成两个方向，就是命题层里 `P → ¬ P` 与 `¬ P → P` 的骨架。其余对应都把层级配错了。",
+      "source": "units/I.4/unit94-cantor-diag.sokonanoda:52 `theorem diag_not_in_range` · units/I.4/unit95-diagonal.sokonanoda:41 `theorem no_prop_fixpoint`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag",
+        "kp.i4.diag.general"
+      ]
+    },
+    {
+      "id": "I.4.diag-general-1",
+      "chapter": "I.4",
+      "unit": "95 对角线的一般形态",
+      "level": 1,
+      "tags": [
+        "diagonal",
+        "cantor"
+      ],
+      "prompt": "对角线论证的一般骨架是下面哪一种？",
+      "options": [
+        "先设全覆盖对应，再用自身下标造一个相反对象",
+        "先设目标成立，再重复目标作为证明",
+        "先证对象都存在，再取最小对象作反例",
+        "先假设选择公理，再用良序挑反例"
+      ],
+      "answer": 1,
+      "why": "对角线论证先设一个全覆盖的对应，再构造在自身下标处与对应结果相反的对象。这个对象既应在覆盖里，又与覆盖给出的值不同。它不需要选择公理或良序。",
+      "source": "units/I.4/unit95-diagonal.sokonanoda:41 `theorem no_prop_fixpoint`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag.general"
+      ]
+    },
+    {
+      "id": "I.4.diag-general-2",
+      "chapter": "I.4",
+      "unit": "95 对角线的一般形态",
+      "level": 1,
+      "tags": [
+        "diagonal",
+        "cantor"
+      ],
+      "prompt": "命题层的对角线与函数层的对角线，核心共同点是什么？",
+      "options": [
+        "都要求候选对象是单射，否则造不出矛盾",
+        "都在自身下标处取反，让候选对象无法出现在对应里",
+        "都先用选择公理取原像，再在原点处取反",
+        "都只对有限集合成立，无限集合需要额外公理"
+      ],
+      "answer": 2,
+      "why": "命题层把 `P` 换成 `P → ¬ P` 与 `¬ P → P` 两条方向。函数层把 `S a a` 换成 `¬ (S a a)`。两处都在自身下标处取反。",
+      "source": "units/I.4/unit95-diagonal.sokonanoda:41 `theorem no_prop_fixpoint` · units/I.4/unit94-cantor-diag.sokonanoda:59 `theorem diag_not_surj`",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag.general"
+      ]
+    },
+    {
+      "id": "I.4.diag-general-3",
+      "chapter": "I.4",
+      "unit": "95 对角线的一般形态",
+      "level": 2,
+      "tags": [
+        "diagonal",
+        "negation"
+      ],
+      "prompt": "已知 `h1 : P → ¬ P`，要证 `P → False`，哪个项正确？",
+      "options": [
+        "`fun (hP : P) => h1`",
+        "`fun (hP : ¬ P) => h1 hP`",
+        "`fun (hP : P) => (h1 hP) hP`",
+        "`fun (hP : P) => h1 (h1 hP)`"
+      ],
+      "answer": 3,
+      "why": "`h1 hP` 的类型是 `¬ P`，也就是 `P → False`。再把它作用到同一个 `hP` 上就得到 `False`。只交 `h1` 得到的是函数。第四项重复套了两次，类型对不上。",
+      "source": "units/I.4/unit95-diagonal.sokonanoda:36 `theorem prop_neg_ev`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag.general"
+      ]
+    },
+    {
+      "id": "I.4.diag-general-4",
+      "chapter": "I.4",
+      "unit": "95 对角线的一般形态",
+      "level": 2,
+      "tags": [
+        "diagonal",
+        "negation"
+      ],
+      "prompt": "已知 `h1 : P → ¬ P` 与 `h2 : ¬ P → P`，要证 `False`，先走哪一步？",
+      "options": [
+        "先由 `h2` 得到 `P`，再用 `h1` 得到 `P → False`",
+        "直接用 `h2` 得到 `P`，不需要 `h1`",
+        "直接用 `h1` 得到 `P → False`，不需要 `h2`",
+        "先由 `h1` 得到 `P → False`，再用 `h2` 得到 `P`"
+      ],
+      "answer": 4,
+      "why": "`h1` 经命题层的对角线结论给出 `P → False`。把它交给 `h2` 就得到 `P`。最后把这个 `P` 交回 `P → False` 才得到 `False`。",
+      "source": "units/I.4/unit95-diagonal.sokonanoda:41 `theorem no_prop_fixpoint`",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag.general"
+      ]
+    },
+    {
+      "id": "I.4.diag-general-5",
+      "chapter": "I.4",
+      "unit": "95 对角线的一般形态",
+      "level": 3,
+      "tags": [
+        "diagonal",
+        "boundary"
+      ],
+      "prompt": "要证 `¬ (∃ (P : Prop), (P → ¬ P) ∧ (¬ P → P))`，正确的证明开头是哪一个？",
+      "options": [
+        "先引入存在假设，拆出见证与两条蕴含，再用命题层结论",
+        "先引入存在假设，拆出 `P`，再用存在构造重新包装",
+        "先套用命题层结论，再把 `P` 交给存在构造",
+        "先引入存在假设，用析取消去把它拆成两种情况"
+      ],
+      "answer": 1,
+      "why": "目标是存在命题的否定，先引入 `h : ∃ P, …`。再用 `Exists.elim` 取出见证 `P` 与合取证据。把合取拆成两条蕴含后，正好交给命题层的对角线结论。",
+      "source": "units/I.4/unit95-diagonal.sokonanoda:45 `theorem no_prop_fixpoint_exists`",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i4.diag.general",
+        "kp.i4.diag"
       ]
     }
   ]
