@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 63,
+  "version": 64,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -45276,15 +45276,15 @@
         "closure",
         "relation"
       ],
-      "prompt": "要从 `h : r a b` 得到 `Rel.reflClosure α r a b`，下面哪个证明项可用？",
+      "prompt": "要把 `h : r a b` 放进 `Rel.reflClosure α r a b`，应选哪一支？",
       "options": [
-        "`Or.inl h`",
-        "`Or.inr h`",
-        "`h`",
-        "`Or.elim h`"
+        "左支 `r a b`",
+        "右支 `a = b`",
+        "两支都要同时交出",
+        "先换成 `r b a`"
       ],
       "answer": 1,
-      "why": "`Rel.reflClosure α r a b` 展开后是 `r a b ∨ a = b`，左支正是 `h`。`Or.inr` 要的是等式 `a = b`，而 `h` 的类型不是等式。直接交 `h` 会缺少一次 `Or.inl` 包装。",
+      "why": "自反闭包展开是 `r a b ∨ a = b`，`h` 正好是左支。右支要的是等式 `a = b`，`h` 的类型不是等式。把 `h` 直接交出去还少一次析取构造。",
       "source": "units/I.10/unit24-closures.sokonanoda:62",
       "difficulty": 0.0,
       "variants": [],
@@ -45593,13 +45593,13 @@
       ],
       "prompt": "已知 `he : IsEquivalence α r` 与 `h : r a b`，要得到 `r b a`，下面哪个证明可用？",
       "options": [
-        "`equivalence_symm α r he` 作用在 `h` 上",
-        "`equivalence_refl α r he` 作用在 `h` 上",
-        "`equivalence_trans α r he` 作用在 `h` 上",
+        "用 `equivalence_symm` 取出对称性，再作用在 `h` 上",
+        "用 `equivalence_refl` 取出自反性，再作用在 `h` 上",
+        "用 `equivalence_trans` 取出传递性，再作用在 `h` 上",
         "直接用 `h` 本身"
       ],
       "answer": 1,
-      "why": "从 `r a b` 到 `r b a` 用的是对称性。`equivalence_symm` 取出 `Symmetric α r`，它的展开正是 `r a b → r b a`。自反给的是 `r a a`，传递要两个前提，`h` 的方向也没有变。",
+      "why": "从 `r a b` 到 `r b a` 用的是对称性。`equivalence_symm` 取出 `Symmetric α r`；把这条定义头展开后作用在 `h` 上，就得到 `r b a`。自反给的是 `r a a`，传递要两个前提，`h` 的方向也没有变。",
       "source": "lib/Order.sokonanoda:346",
       "difficulty": 0.0,
       "variants": [],
