@@ -1,0 +1,565 @@
+-- 课程库：M7-B2 的区间像代数（EVT 引擎的中间件，#187 第二片）
+--
+-- 目标（EVT 的像集层）：给「闭区间 `[a,b]` 上连续函数的像」提供集合代数：
+-- 像里的值必 Good、像的上界合并、区间放大/并的分解；EVT 的有界性与最值取到
+-- 将在后续提交里消费本模块。
+--
+-- 二分地基在 `lib.RealBisect`（有理端点、宽度逐次取半、左端点集合的上确界）。
+--
+-- 边界：只用已批准公理 `Classical.em`（B10）与 `lib.Choice` 的
+-- `Exists.choose`（A0）；不新增 axiom、不碰 kernel/front、0 `sorry`。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatHalf
+import lib.RatRing
+import lib.RatSub
+import lib.RatGroup
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatCancel
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealAdd
+import lib.RealLt
+import lib.RealSign
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.RealSeq
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.LimitLe
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealTotal
+import lib.RealPos
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealFermat
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealAbs
+import lib.RealBisect
+
+-- 上界应用与析取引入的薄包装（课程记法只写裸投影，参数由这里补）。
+theorem upperBound_apply (A : Real → Prop) (B : Real)
+    (h : UpperBound Real realLe A B) (y : Real) (hy : A y) :
+    realLe y B :=
+  h y hy
+
+theorem or_left (A B : Prop) (h : A) : A ∨ B :=
+  Or.inl h
+
+theorem or_right (A B : Prop) (h : B) : A ∨ B :=
+  Or.inr h
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、常数的序桥与加法桥
+-- ─────────────────────────────────────────────────────────────
+
+theorem realLe_const_iff_ratLe (a b : ratRep) :
+    realLe (Real.mk (constSeq a)) (Real.mk (constSeq b)) ↔ ratLeRep a b :=
+  Iff.trans (realLe_mk (constSeq a) (constSeq b))
+    (realLeRep_const_iff a b)
+
+-- 常数的加法就是常数的有理加法（全函数 `realAdd` 在 Good 输入上取关系值）。
+theorem realAdd_const (l d : ratRep) :
+    realAdd (Real.mk (constSeq l)) (Real.mk (constSeq d)) =
+      Real.mk (constSeq (ratAddRep l d)) :=
+  addRel_unique (Real.mk (constSeq l)) (Real.mk (constSeq d))
+    (realAdd (Real.mk (constSeq l)) (Real.mk (constSeq d)))
+    (Real.mk (constSeq (ratAddRep l d)))
+    (realAdd_spec (Real.mk (constSeq l)) (Real.mk (constSeq d))
+      (good_mk (constSeq l) (cauchy_const l))
+      (good_mk (constSeq d) (cauchy_const d)))
+    (addRel_intro (constSeq l) (constSeq d) (cauchy_const l)
+      (cauchy_const d))
+
+theorem realSub_const (u l : ratRep) :
+    realSub (Real.mk (constSeq u)) (Real.mk (constSeq l)) =
+      Real.mk (constSeq (ratSubRep u l)) :=
+  subRel_unique (Real.mk (constSeq u)) (Real.mk (constSeq l))
+    (realSub (Real.mk (constSeq u)) (Real.mk (constSeq l)))
+    (Real.mk (constSeq (ratSubRep u l)))
+    (realSub_spec (Real.mk (constSeq u)) (Real.mk (constSeq l))
+      (good_mk (constSeq u) (cauchy_const u))
+      (good_mk (constSeq l) (cauchy_const l)))
+    (subRel_intro (constSeq u) (constSeq l) (cauchy_const u)
+      (cauchy_const l))
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、区间像：只取 `[l,u] ∩ [a,b]` 上 Good 点处的 Good 函数值
+-- ─────────────────────────────────────────────────────────────
+
+def EvtImageOn (f : Real → Real) (a b l u : Real) : Real → Prop :=
+  fun (y : Real) => ∃ (x : Real), Good x ∧ realLe l x ∧ realLe x u ∧
+    realLe a x ∧ realLe x b ∧ f x = y ∧ Good y
+
+-- 像里的函数值一定 Good。
+theorem evtImage_good (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : Good y :=
+  Exists.elim h
+    (fun (x : Real)
+        (hx : Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+          realLe x b ∧ f x = y ∧ Good y) =>
+      And.right (And.right (And.right (And.right (And.right (And.right hx))))))
+
+-- 像非空时，像的上界必 Good。
+theorem evtImage_bound_good (f : Real → Real) (a b l u : Real)
+    (h : ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b l u) B) :
+    ∃ (B : Real), Good B ∧ UpperBound Real realLe (EvtImageOn f a b l u) B :=
+  Or.elim
+    (fun (hne : ∃ (y : Real), EvtImageOn f a b l u y) =>
+      Exists.elim h
+        (fun (B : Real) (hB : UpperBound Real realLe (EvtImageOn f a b l u) B) =>
+          Exists.elim hne
+            (fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+              Exists.intro B
+                (And.intro (realLe_good_snd y B (hB y hy)) hB))))
+    (fun (hn : ¬ (∃ (y : Real), EvtImageOn f a b l u y)) =>
+      Exists.intro realZero
+        (And.intro good_zero
+          (fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+            False.elim (hn (Exists.intro y hy)))))
+    (Classical.em (∃ (y : Real), EvtImageOn f a b l u y))
+
+-- 像为空的判据：任意上界都行。
+theorem evtImage_empty_bounded (f : Real → Real) (a b l u : Real)
+    (hn : ¬ (∃ (y : Real), EvtImageOn f a b l u y)) :
+    UpperBound Real realLe (EvtImageOn f a b l u) realZero :=
+  fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+    False.elim (hn (Exists.intro y hy))
+
+-- 区间放大：`l' ≤ l`、`u ≤ u'` 时像变大。
+theorem evtImage_mono (f : Real → Real) (a b l l' u u' : Real)
+    (hll : realLe l' l) (huu : realLe u u') :
+    ∀ (y : Real), EvtImageOn f a b l u y → EvtImageOn f a b l' u' y :=
+  fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+    Exists.elim hy
+      (fun (x : Real)
+          (hx : Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+            realLe x b ∧ f x = y ∧ Good y) =>
+        Exists.intro x
+          (And.intro (And.left hx)
+            (And.intro
+              (realLe_trans l' l x hll (And.left (And.right hx)))
+              (And.intro
+                (realLe_trans x u u' (And.left (And.right (And.right hx))) huu)
+                (And.intro (And.left (And.right (And.right (And.right hx))))
+                  (And.intro
+                    (And.left (And.right (And.right (And.right (And.right hx)))))
+                    (And.intro
+                      (And.left (And.right (And.right (And.right (And.right
+                        (And.right hx))))))
+                      (And.right (And.right (And.right (And.right (And.right
+                        (And.right hx)))))))))))))
+
+-- 并的分解：`l ≤ m ≤ u` 时 `像(l,u) = 像(l,m) ∪ 像(m,u)`。
+theorem evtImage_union_mem (f : Real → Real) (a b l u m : Real)
+    (hlm : realLe l m) (hmu : realLe m u) (hm : Good m)
+    (y : Real) (hy : EvtImageOn f a b l u y) :
+    EvtImageOn f a b l m y ∨ EvtImageOn f a b m u y :=
+  Exists.elim hy
+    (fun (x : Real)
+        (hx : Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+          realLe x b ∧ f x = y ∧ Good y) =>
+      @Or.elim (realLe x m) (realLe m x)
+        (EvtImageOn f a b l m y ∨ EvtImageOn f a b m u y)
+        (fun (hxm : realLe x m) =>
+          Or.inl
+            (Exists.intro x
+              (And.intro (And.left hx)
+                (And.intro (And.left (And.right hx))
+                  (And.intro hxm
+                    (And.intro (And.left (And.right (And.right (And.right hx))))
+                      (And.intro
+                        (And.left (And.right (And.right (And.right
+                          (And.right hx)))))
+                        (And.intro
+                          (And.left (And.right (And.right (And.right
+                            (And.right (And.right hx))))))
+                          (And.right (And.right (And.right (And.right
+                            (And.right (And.right hx))))))))))))))
+        (fun (hmx : realLe m x) =>
+          Or.inr
+            (Exists.intro x
+              (And.intro (And.left hx)
+                (And.intro hmx
+                  (And.intro (And.left (And.right (And.right hx)))
+                    (And.intro
+                      (And.left (And.right (And.right (And.right hx))))
+                      (And.intro
+                        (And.left (And.right (And.right (And.right
+                          (And.right hx)))))
+                        (And.intro
+                          (And.left (And.right (And.right (And.right
+                            (And.right (And.right hx))))))
+                          (And.right (And.right (And.right (And.right
+                            (And.right (And.right hx))))))))))))))
+        (realLe_total_of_good x m (And.left hx) hm))
+
+-- 并的另一个方向：两支都落回大区间。
+theorem evtImage_union_back (f : Real → Real) (a b l u m : Real)
+    (hlm : realLe l m) (hmu : realLe m u) :
+    ∀ (y : Real),
+      EvtImageOn f a b l m y ∨ EvtImageOn f a b m u y →
+        EvtImageOn f a b l u y :=
+  fun (y : Real) (hy : EvtImageOn f a b l m y ∨ EvtImageOn f a b m u y) =>
+    @Or.elim (EvtImageOn f a b l m y) (EvtImageOn f a b m u y)
+      (EvtImageOn f a b l u y)
+      (fun (hl : EvtImageOn f a b l m y) =>
+        Exists.elim hl
+          (fun (x : Real)
+              (hx : Good x ∧ realLe l x ∧ realLe x m ∧ realLe a x ∧
+                realLe x b ∧ f x = y ∧ Good y) =>
+            Exists.intro x
+              (And.intro (And.left hx)
+                (And.intro (And.left (And.right hx))
+                  (And.intro
+                    (realLe_trans x m u
+                      (And.left (And.right (And.right hx))) hmu)
+                    (And.intro
+                      (And.left (And.right (And.right (And.right hx))))
+                      (And.intro
+                        (And.left (And.right (And.right (And.right
+                          (And.right hx)))))
+                        (And.intro
+                          (And.left (And.right (And.right (And.right
+                            (And.right (And.right hx))))))
+                          (And.right (And.right (And.right (And.right
+                            (And.right (And.right hx))))))))))))))
+      (fun (hr : EvtImageOn f a b m u y) =>
+        Exists.elim hr
+          (fun (x : Real)
+              (hx : Good x ∧ realLe m x ∧ realLe x u ∧ realLe a x ∧
+                realLe x b ∧ f x = y ∧ Good y) =>
+            Exists.intro x
+              (And.intro (And.left hx)
+                (And.intro
+                  (realLe_trans l m x hlm (And.left (And.right hx)))
+                  (And.intro (And.left (And.right (And.right hx)))
+                    (And.intro
+                      (And.left (And.right (And.right (And.right hx))))
+                      (And.intro
+                        (And.left (And.right (And.right (And.right
+                          (And.right hx)))))
+                        (And.intro
+                          (And.left (And.right (And.right (And.right
+                            (And.right (And.right hx))))))
+                          (And.right (And.right (And.right (And.right
+                            (And.right (And.right hx))))))))))))))
+      hy
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、上界的合并与上确界的二分判定
+-- ─────────────────────────────────────────────────────────────
+
+-- 有上界 ⇒ 有 Good 上界（像为空时取 0）。
+theorem upperBound_good_exists (A : Real → Prop)
+    (h : ∃ (B : Real), UpperBound Real realLe A B) :
+    ∃ (B : Real), Good B ∧ UpperBound Real realLe A B :=
+  Or.elim
+    (fun (hne : ∃ (y : Real), A y) =>
+      Exists.elim h
+        (fun (B : Real) (hB : UpperBound Real realLe A B) =>
+          Exists.elim hne
+            (fun (y : Real) (hy : A y) =>
+              Exists.intro B
+                (And.intro (realLe_good_snd y B (hB y hy)) hB))))
+    (fun (hn : ¬ (∃ (y : Real), A y)) =>
+      Exists.intro realZero
+        (And.intro good_zero
+          (fun (y : Real) (hy : A y) =>
+            False.elim (hn (Exists.intro y hy)))))
+    (Classical.em (∃ (y : Real), A y))
+
+-- 两支有界 ⇒ 并（`Or`）有界：取较大的界。
+theorem upperBound_or (A B : Real → Prop)
+    (hA : ∃ (B1 : Real), UpperBound Real realLe A B1)
+    (hB : ∃ (B2 : Real), UpperBound Real realLe B B2) :
+    ∃ (B0 : Real),
+      UpperBound Real realLe (fun (y : Real) => A y ∨ B y) B0 :=
+  Exists.elim (upperBound_good_exists A hA)
+    (fun (B1 : Real) (h1 : Good B1 ∧ UpperBound Real realLe A B1) =>
+      Exists.elim (upperBound_good_exists B hB)
+        (fun (B2 : Real) (h2 : Good B2 ∧ UpperBound Real realLe B B2) =>
+          @Or.elim (realLe B1 B2) (realLe B2 B1)
+            (∃ (B0 : Real),
+              UpperBound Real realLe (fun (y : Real) => A y ∨ B y) B0)
+            (fun (h12 : realLe B1 B2) =>
+              Exists.intro B2
+                (fun (y : Real) (hy : A y ∨ B y) =>
+                  @Or.elim (A y) (B y) (realLe y B2)
+                    (fun (ha : A y) =>
+                      realLe_trans y B1 B2 (upperBound_apply A B1 (And.right h1) y ha) h12)
+                    (fun (hb : B y) => upperBound_apply B B2 (And.right h2) y hb) hy))
+            (fun (h21 : realLe B2 B1) =>
+              Exists.intro B1
+                (fun (y : Real) (hy : A y ∨ B y) =>
+                  @Or.elim (A y) (B y) (realLe y B1)
+                    (fun (ha : A y) => upperBound_apply A B1 (And.right h1) y ha)
+                    (fun (hb : B y) =>
+                      realLe_trans y B2 B1 (upperBound_apply B B2 (And.right h2) y hb) h21) hy))
+            (realLe_total_of_good B1 B2 (And.left h1) (And.left h2))))
+
+-- 并无界 ⇒ 至少一支无界。
+theorem unbounded_or (A B : Real → Prop)
+    (hn : ¬ (∃ (B0 : Real),
+      UpperBound Real realLe (fun (y : Real) => A y ∨ B y) B0)) :
+    (¬ (∃ (B1 : Real), UpperBound Real realLe A B1)) ∨
+      (¬ (∃ (B2 : Real), UpperBound Real realLe B B2)) :=
+  @Or.elim
+    (∃ (B1 : Real), UpperBound Real realLe A B1)
+    (¬ (∃ (B1 : Real), UpperBound Real realLe A B1))
+    ((¬ (∃ (B1 : Real), UpperBound Real realLe A B1)) ∨
+      (¬ (∃ (B2 : Real), UpperBound Real realLe B B2)))
+    (fun (hA : ∃ (B1 : Real), UpperBound Real realLe A B1) =>
+      Or.inr
+        (fun (hB : ∃ (B2 : Real), UpperBound Real realLe B B2) =>
+          hn (upperBound_or A B hA hB)))
+    (fun (hnA : ¬ (∃ (B1 : Real), UpperBound Real realLe A B1)) =>
+      Or.inl hnA)
+    (Classical.em (∃ (B1 : Real), UpperBound Real realLe A B1))
+
+-- 不是上确界 ⇒ 存在更小的上界（已知 `M` 是上界时）。
+theorem notSup_witness (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M) :
+    ∃ (W : Real), UpperBound Real realLe A W ∧ ¬ realLe M W :=
+  @Or.elim
+    (∃ (W : Real), UpperBound Real realLe A W ∧ ¬ realLe M W)
+    (¬ (∃ (W : Real), UpperBound Real realLe A W ∧ ¬ realLe M W))
+    (∃ (W : Real), UpperBound Real realLe A W ∧ ¬ realLe M W)
+    (fun (hex : ∃ (W : Real),
+        UpperBound Real realLe A W ∧ ¬ realLe M W) => hex)
+    (fun (hno : ¬ (∃ (W : Real),
+        UpperBound Real realLe A W ∧ ¬ realLe M W)) =>
+      False.elim
+        (h (And.intro hM
+          (fun (W : Real) (hW : UpperBound Real realLe A W) =>
+            @Or.elim (realLe M W) (¬ realLe M W) (realLe M W)
+              (fun (hle : realLe M W) => hle)
+              (fun (hnle : ¬ realLe M W) =>
+                False.elim
+                  (hno (Exists.intro W (And.intro hW hnle))))
+              (Classical.em (realLe M W))))))
+    (Classical.em (∃ (W : Real), UpperBound Real realLe A W ∧ ¬ realLe M W))
+
+-- 不是上确界时的见证（用 choice 摊平，避免嵌套 `Exists.elim`）。
+def evtNotSupWit (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M) : Real :=
+  Exists.choose Real
+    (fun (W : Real) => UpperBound Real realLe A W ∧ ¬ realLe M W)
+    (notSup_witness A M hM h)
+
+theorem evtNotSupWit_spec (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M) :
+    UpperBound Real realLe A (evtNotSupWit A M hM h) ∧
+      ¬ realLe M (evtNotSupWit A M hM h) :=
+  Exists.choose_spec Real
+    (fun (W : Real) => UpperBound Real realLe A W ∧ ¬ realLe M W)
+    (notSup_witness A M hM h)
+
+theorem evtNotSupWit_upper (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M) :
+    UpperBound Real realLe A (evtNotSupWit A M hM h) :=
+  And.left (evtNotSupWit_spec A M hM h)
+
+theorem evtNotSupWit_upper_apply (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M)
+    (y : Real) (hy : A y) :
+    realLe y (evtNotSupWit A M hM h) :=
+  evtNotSupWit_upper A M hM h y hy
+
+theorem evtNotSupWit_strict (A : Real → Prop) (M : Real)
+    (hM : UpperBound Real realLe A M) (h : ¬ IsSup Real realLe A M) :
+    ¬ realLe M (evtNotSupWit A M hM h) :=
+  And.right (evtNotSupWit_spec A M hM h)
+
+-- 两个「更小的上界」不能同时存在（并的上确界会拦腰截断）。
+theorem sup_dichotomy_absurd (A B : Real → Prop) (M : Real)
+    (hU : IsSup Real realLe (fun (y : Real) => A y ∨ B y) M)
+    (WA WB : Real)
+    (hWA : UpperBound Real realLe A WA ∧ ¬ realLe M WA)
+    (hWB : UpperBound Real realLe B WB ∧ ¬ realLe M WB)
+    (hWA_good : Good WA) (hWB_good : Good WB) : False :=
+  @Or.elim (realLe WA WB) (realLe WB WA) False
+    (fun (h12 : realLe WA WB) =>
+      (And.right hWB)
+        (isSup_least Real realLe (fun (y : Real) => A y ∨ B y) M hU WB
+          (fun (y : Real) (hy : A y ∨ B y) =>
+            @Or.elim (A y) (B y) (realLe y WB)
+              (fun (ha : A y) =>
+                realLe_trans y WA WB ((And.left hWA) y ha) h12)
+              (fun (hb : B y) => (And.left hWB) y hb) hy)))
+    (fun (h21 : realLe WB WA) =>
+      (And.right hWA)
+        (isSup_least Real realLe (fun (y : Real) => A y ∨ B y) M hU WA
+          (fun (y : Real) (hy : A y ∨ B y) =>
+            @Or.elim (A y) (B y) (realLe y WA)
+              (fun (ha : A y) => (And.left hWA) y ha)
+              (fun (hb : B y) =>
+                realLe_trans y WB WA ((And.left hWB) y hb) h21) hy)))
+    (realLe_total_of_good WA WB hWA_good hWB_good)
+
+-- 并的上确界必是某一支的上确界。
+theorem sup_dichotomy (A B : Real → Prop) (M : Real)
+    (hA : ∃ (y : Real), A y) (hB : ∃ (y : Real), B y)
+    (hU : IsSup Real realLe (fun (y : Real) => A y ∨ B y) M) :
+    IsSup Real realLe A M ∨ IsSup Real realLe B M :=
+  @Or.elim (IsSup Real realLe A M) (¬ IsSup Real realLe A M)
+    (IsSup Real realLe A M ∨ IsSup Real realLe B M)
+    (fun (h : IsSup Real realLe A M) => Or.inl h)
+    (fun (hnA : ¬ IsSup Real realLe A M) =>
+      @Or.elim (IsSup Real realLe B M) (¬ IsSup Real realLe B M)
+        (IsSup Real realLe A M ∨ IsSup Real realLe B M)
+        (fun (h : IsSup Real realLe B M) => Or.inr h)
+        (fun (hnB : ¬ IsSup Real realLe B M) =>
+          False.elim
+            (sup_dichotomy_absurd A B M hU
+              (evtNotSupWit A M
+                (fun (y : Real) (hy : A y) =>
+                  isSup_upper Real realLe
+                    (fun (z : Real) => A z ∨ B z) M hU y (or_left (A y) (B y) hy))
+                hnA)
+              (evtNotSupWit B M
+                (fun (y : Real) (hy : B y) =>
+                  isSup_upper Real realLe
+                    (fun (z : Real) => A z ∨ B z) M hU y (or_right (A y) (B y) hy))
+                hnB)
+              (evtNotSupWit_spec A M
+                (fun (y : Real) (hy : A y) =>
+                  isSup_upper Real realLe
+                    (fun (z : Real) => A z ∨ B z) M hU y (or_left (A y) (B y) hy))
+                hnA)
+              (evtNotSupWit_spec B M
+                (fun (y : Real) (hy : B y) =>
+                  isSup_upper Real realLe
+                    (fun (z : Real) => A z ∨ B z) M hU y (or_right (A y) (B y) hy))
+                hnB)
+              (Exists.elim hA
+                (fun (y : Real) (hy : A y) =>
+                  realLe_good_snd y
+                    (evtNotSupWit A M
+                      (fun (y : Real) (hy : A y) =>
+                        isSup_upper Real realLe
+                          (fun (z : Real) => A z ∨ B z) M hU y (or_left (A y) (B y) hy))
+                      hnA)
+                    (evtNotSupWit_upper_apply A M
+                      (fun (y : Real) (hy : A y) =>
+                        isSup_upper Real realLe
+                          (fun (z : Real) => A z ∨ B z) M hU y (or_left (A y) (B y) hy))
+                      hnA y hy)))
+              (Exists.elim hB
+                (fun (y : Real) (hy : B y) =>
+                  realLe_good_snd y
+                    (evtNotSupWit B M
+                      (fun (y : Real) (hy : B y) =>
+                        isSup_upper Real realLe
+                          (fun (z : Real) => A z ∨ B z) M hU y (or_right (A y) (B y) hy))
+                      hnB)
+                    (evtNotSupWit_upper_apply B M
+                      (fun (y : Real) (hy : B y) =>
+                        isSup_upper Real realLe
+                          (fun (z : Real) => A z ∨ B z) M hU y (or_right (A y) (B y) hy))
+                      hnB y hy)))))
+        (Classical.em (IsSup Real realLe B M)))
+    (Classical.em (IsSup Real realLe A M))
+
+-- 区间端点相等时像不变（左端）。
+theorem evtImage_eq_lower (f : Real → Real) (a b l l' u : Real)
+    (h : l = l') :
+    ∀ (y : Real), EvtImageOn f a b l u y → EvtImageOn f a b l' u y :=
+  fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+    @Eq.subst.{1} Real (fun (z : Real) => EvtImageOn f a b z u y)
+      l l' h hy
+
+-- 区间端点相等时像不变（右端）。
+theorem evtImage_eq_upper (f : Real → Real) (a b l u u' : Real)
+    (h : u = u') :
+    ∀ (y : Real), EvtImageOn f a b l u y → EvtImageOn f a b l u' y :=
+  fun (y : Real) (hy : EvtImageOn f a b l u y) =>
+    @Eq.subst.{1} Real (fun (z : Real) => EvtImageOn f a b l z y)
+      u u' h hy
+
+-- 二分一步的区间像分解：`像(l,l+d) = 像(l,mid) ∪ 像(mid,l+d)`。
+theorem evtImage_split (f : Real → Real) (a b : Real) (l d : ratRep)
+    (hd : ratLtRep ratZeroRep d) :
+    (∀ (y : Real), EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d))) y →
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d))) y ∨
+      EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d))) y) ∧
+    (∀ (y : Real),
+      (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (BisectMid l d))) y ∨
+        EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d))) y) →
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d))) y) :=
+  And.intro
+    (fun (y : Real)
+        (hy : EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (ratAddRep l d))) y) =>
+      evtImage_union_mem f a b
+        (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d)))
+        (Real.mk (constSeq (BisectMid l d)))
+        (realLe_const_of_ratLe l (BisectMid l d)
+          (ratLeRep_self_le_add l (ratHalf d)
+            (ratLtRep_le ratZeroRep (ratHalf d) (ratLtRep_half d hd))))
+        (realLe_const_of_ratLe (BisectMid l d) (ratAddRep l d)
+          (ratLeRep_congr_gen
+            (ratAddRep (ratHalf d) l)
+            (ratAddRep l (ratHalf d))
+            (ratAddRep d l) (ratAddRep l d)
+            (ratAdd_comm (ratHalf d) l)
+            (ratAdd_comm d l)
+            (ratLeRep_add_right (ratHalf d) d l
+              (ratHalf_le_self d hd))))
+        (good_mk (constSeq (BisectMid l d))
+          (cauchy_const (BisectMid l d)))
+        y hy)
+    (fun (y : Real)
+        (hy : EvtImageOn f a b (Real.mk (constSeq l))
+            (Real.mk (constSeq (BisectMid l d))) y ∨
+          EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+            (Real.mk (constSeq (ratAddRep l d))) y) =>
+      evtImage_union_back f a b
+        (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d)))
+        (Real.mk (constSeq (BisectMid l d)))
+        (realLe_const_of_ratLe l (BisectMid l d)
+          (ratLeRep_self_le_add l (ratHalf d)
+            (ratLtRep_le ratZeroRep (ratHalf d) (ratLtRep_half d hd))))
+        (realLe_const_of_ratLe (BisectMid l d) (ratAddRep l d)
+          (ratLeRep_congr_gen
+            (ratAddRep (ratHalf d) l)
+            (ratAddRep l (ratHalf d))
+            (ratAddRep d l) (ratAddRep l d)
+            (ratAdd_comm (ratHalf d) l)
+            (ratAdd_comm d l)
+            (ratLeRep_add_right (ratHalf d) d l
+              (ratHalf_le_self d hd))))
+        y hy)
+
+

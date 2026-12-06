@@ -443,7 +443,7 @@ theorem bisectU_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
     (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
 
 -- 区间宽度：`uₙ − lₙ ~ dₙ`。
-theorem evtWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+theorem bisectWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
     (n : Nat) :
     ratRel (ratSubRep (bisectU Q l0 d0 n) (bisectL Q l0 d0 n))
       (bisectD Q l0 d0 n) :=
@@ -626,18 +626,31 @@ theorem bisectLeftSup_exists (Q : ratRep → ratRep → Prop)
     (Exists.intro (Real.mk (constSeq (bisectU Q l0 d0 Nat.zero)))
       (bisectLeftSet_upper Q l0 d0 hd0))
 
+theorem isSup_upper_apply (A : Real → Prop) (B : Real)
+    (h : IsSup Real realLe A B) (y : Real) (hy : A y) : realLe y B :=
+  let hu : UpperBound Real realLe A B := And.left h;
+  hu y hy
+
+theorem isSup_least_apply (A : Real → Prop) (B : Real)
+    (h : IsSup Real realLe A B) (W : Real)
+    (hW : UpperBound Real realLe A W) : realLe B W :=
+  let hl : ∀ (c : Real), UpperBound Real realLe A c → realLe B c := And.right h;
+  hl W hW
+
 theorem bisectLeftSup_lower (Q : ratRep → ratRep → Prop)
     (l0 d0 : ratRep) (c : Real)
     (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c) (n : Nat) :
     realLe (Real.mk (constSeq (bisectL Q l0 d0 n))) c :=
-  And.left hc (Real.mk (constSeq (bisectL Q l0 d0 n)))
+  isSup_upper_apply (BisectLeftSet Q l0 d0) c hc
+    (Real.mk (constSeq (bisectL Q l0 d0 n)))
     (Exists.intro n (Eq.refl (Real.mk (constSeq (bisectL Q l0 d0 n)))))
 
 theorem bisectLeftSup_upper (Q : ratRep → ratRep → Prop)
     (l0 d0 : ratRep) (hd0 : ratLtRep ratZeroRep d0) (c : Real)
     (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c) (n : Nat) :
     realLe c (Real.mk (constSeq (bisectU Q l0 d0 n))) :=
-  And.right hc (Real.mk (constSeq (bisectU Q l0 d0 n)))
+  isSup_least_apply (BisectLeftSet Q l0 d0) c hc
+    (Real.mk (constSeq (bisectU Q l0 d0 n)))
     (fun (y : Real) (hy : BisectLeftSet Q l0 d0 y) =>
       Exists.elim hy
         (fun (k : Nat)
