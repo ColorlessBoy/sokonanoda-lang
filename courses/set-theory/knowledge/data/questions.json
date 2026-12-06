@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 58,
+  "version": 59,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -43026,6 +43026,946 @@
       "kps": [
         "kp.i4.diag.general",
         "kp.i4.diag"
+      ]
+    },
+    {
+      "id": "I.6.succ-spec-1",
+      "chapter": "I.6",
+      "unit": "81 后继的成员刻画",
+      "level": 2,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)`，下面哪个证明项给出 `E y x`？",
+      "options": [
+        "`(hy y).mpr (Or.inr (Eq.refl y))`",
+        "`(hy y).mp (Or.inr (Eq.refl y))`",
+        "`(hy y).mpr (Or.inl (Eq.refl y))`",
+        "`(hy y).mp (Or.inl (Eq.refl y))`"
+      ],
+      "answer": 1,
+      "why": "在 `z := y` 处，规格要求先证 `E y y ∨ y = y` 的右支。`Or.inr (Eq.refl y)` 正好给出这一支，再交给 `mpr` 就得到 `E y x`。`mp` 的方向相反，`Or.inl` 需要的 `E y y` 也没有依据。",
+      "source": "courses/set-theory/units/I.6/unit81-succ.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec"
+      ]
+    },
+    {
+      "id": "I.6.succ-spec-2",
+      "chapter": "I.6",
+      "unit": "81 后继的成员刻画",
+      "level": 2,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)` 与 `hz : E z y`，下面哪个证明项给出 `E z x`？",
+      "options": [
+        "`(hy z).mp (Or.inl hz)`",
+        "`(hy z).mpr (Or.inl hz)`",
+        "`(hy z).mpr (Or.inr hz)`",
+        "`(hy z).mp (Or.inr hz)`"
+      ],
+      "answer": 2,
+      "why": "规格在 `z` 处把 `E z x` 拆成 `E z y ∨ z = y`。已经拿到 `E z y`，所以用 `Or.inl hz` 构造左支，再交给 `mpr`。`mp` 会把结论当条件，`Or.inr` 则要求 `z = y`。",
+      "source": "courses/set-theory/units/I.6/unit81-succ.sokonanoda:58",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec"
+      ]
+    },
+    {
+      "id": "I.6.succ-spec-3",
+      "chapter": "I.6",
+      "unit": "81 后继的成员刻画",
+      "level": 2,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)` 与 `hz : E z x`，`(hy z).mp hz` 的结论是下面哪个表达式？",
+      "options": [
+        "`E z y ∧ z = y`",
+        "`E z y → z = y`",
+        "`E z y ∨ z = y`",
+        "`E y z ∨ z = y`"
+      ],
+      "answer": 3,
+      "why": "`(hy z).mp` 把 `E z x` 换成规格的右边。右边是析取 `E z y ∨ z = y`，不是合取或蕴含。把 `z` 与 `y` 的位置对调也会得到另一个命题。",
+      "source": "courses/set-theory/units/I.6/unit81-succ.sokonanoda:65",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec"
+      ]
+    },
+    {
+      "id": "I.6.succ-spec-4",
+      "chapter": "I.6",
+      "unit": "81 后继的成员刻画",
+      "level": 3,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "要用规格 `hy : ∀ (z : α), E z x ↔ (E z y ∨ z = y)` 证明 `E y x`，为什么不能只把 `E y y` 交给 `Or.inl`？",
+      "options": [
+        "`E y y` 正好是 `Or.inl` 需要的证据",
+        "规格只对 `x` 生效，对 `y` 不生效",
+        "`E y y` 只能由 `Or.inr` 给出",
+        "规格在 `z := y` 处要的是 `y = y`，不是 `E y y`"
+      ],
+      "answer": 4,
+      "why": "规格在 `z := y` 处给出 `E y x ↔ (E y y ∨ y = y)`。目标 `E y x` 需要右边的某一支，而右支 `y = y` 由 `Eq.refl y` 直接给出。`E y y` 是左支，方向不对，也不能代替右支。",
+      "source": "courses/set-theory/units/I.6/unit81-succ.sokonanoda:47",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec"
+      ]
+    },
+    {
+      "id": "I.6.succ-1",
+      "chapter": "I.6",
+      "unit": "82 后继与序数的合流",
+      "level": 1,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x` 与后继规格 `hy`，哪个定理直接给出 `IsOrdinal α E y`？",
+      "options": [
+        "`succ_elem_ordinal`",
+        "`succ_trans`",
+        "`succ_mem_of_mem`",
+        "`ordinal_isTransitive`"
+      ],
+      "answer": 1,
+      "why": "`succ_elem_ordinal` 的结论正是「后继的前驱是序数」。`succ_trans` 只给传递性，`succ_mem_of_mem` 只把旧元素送进后继。`ordinal_isTransitive` 讲的是 `x` 自己传递，推不出 `y` 的序数性。",
+      "source": "courses/set-theory/units/I.6/unit82-succ-ordinal.sokonanoda:81",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.succ-2",
+      "chapter": "I.6",
+      "unit": "82 后继与序数的合流",
+      "level": 2,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x` 与后继规格 `hy`，要得到 `IsOrdinal α E y`，下面哪条路线先取 `E y x` 再继承序数性？",
+      "options": [
+        "先用 `succ_mem_cases`，再用 `succ_trans`",
+        "先用 `succ_self_mem`，再用 `elem_isOrdinal`",
+        "先用 `ordinal_wellFounded`，再用 `isOrdinal_intro`",
+        "先用 `isSuccOf_def`，再用 `ordinal_isTransitive`"
+      ],
+      "answer": 2,
+      "why": "`succ_self_mem` 用规格在 `z := y` 处取出 `E y x`。`elem_isOrdinal` 再把「`x` 是序数且 `y ∈ x`」继承成 `IsOrdinal α E y`。另外两条路线取不到 `E y x`，因此接不上后一步。",
+      "source": "courses/set-theory/units/I.6/unit82-succ-ordinal.sokonanoda:81",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.succ-3",
+      "chapter": "I.6",
+      "unit": "82 后继与序数的合流",
+      "level": 2,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x`、后继规格 `hy` 与 `hz : E z x`，哪个定理给出 `IsOrdinal α E z`？",
+      "options": [
+        "`succ_elems_ordinal`",
+        "`succ_elem_ordinal`",
+        "`succ_mem_ordinal`",
+        "`succ_trans`"
+      ],
+      "answer": 3,
+      "why": "`succ_mem_ordinal` 正好把后继里的元素 `z` 读成序数。`succ_elems_ordinal` 需要前提 `E z y`，`succ_elem_ordinal` 给的是前驱 `y`。`succ_trans` 只给传递性。",
+      "source": "courses/set-theory/units/I.6/unit82-succ-ordinal.sokonanoda:88",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.succ-4",
+      "chapter": "I.6",
+      "unit": "82 后继与序数的合流",
+      "level": 3,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x`、后继规格 `hy` 与 `hz : E z y`，为什么 `succ_elems_ordinal` 能给出 `IsOrdinal α E z`？",
+      "options": [
+        "因为 `z` 直接属于 `x`，可以跳过 `y`",
+        "因为它只用到 `E z y`，与序数无关",
+        "因为它把 `y` 当成 `x` 的元素",
+        "先由规格得 `IsOrdinal α E y`，再继承 `z`"
+      ],
+      "answer": 4,
+      "why": "`succ_elems_ordinal` 先用 `succ_elem_ordinal` 得到 `IsOrdinal α E y`。再由 `elem_isOrdinal` 与 `E z y` 继承出 `z` 的序数性。`z` 并不一定直接属于 `x`，所以不能跳过 `y`。",
+      "source": "courses/set-theory/units/I.6/unit82-succ-ordinal.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.acc-1",
+      "chapter": "I.6",
+      "unit": "106 良基递归（Acc）",
+      "level": 1,
+      "tags": [
+        "ordinal-acc"
+      ],
+      "prompt": "要用「每个前驱都可达」构造 `Acc α r x`，应该用哪个构造子？",
+      "options": [
+        "`Acc.intro`",
+        "`acc_ind`",
+        "`acc_inv`",
+        "`acc_unique`"
+      ],
+      "answer": 1,
+      "why": "`Acc.intro` 的前提正是 `∀ y, r y x → Acc α r y`。`acc_ind` 是消去原则，`acc_inv` 从已有的 `Acc` 取前驱。`acc_unique` 讲递归方程的唯一性。",
+      "source": "courses/set-theory/units/I.6/unit106-acc.sokonanoda:33",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc"
+      ]
+    },
+    {
+      "id": "I.6.acc-2",
+      "chapter": "I.6",
+      "unit": "106 良基递归（Acc）",
+      "level": 2,
+      "tags": [
+        "ordinal-acc"
+      ],
+      "prompt": "已知 `step : ∀ x, (∀ y, r y x → motive y) → motive x`，`acc_ind` 还需要什么才能给出 `motive x`？",
+      "options": [
+        "一条 `r x x` 的证明",
+        "一条 `Acc α r x` 的证明",
+        "一条 `IsWellFounded α r` 的证明",
+        "一条从 `α` 到 `Nat` 的函数"
+      ],
+      "answer": 2,
+      "why": "`acc_ind` 的结论先量化 `x`，再要求 `Acc α r x`。它不要求自环或全局良基，这两条都不是参数。返回 `Nat` 的函数属于递归，不是归纳原理的输入。",
+      "source": "courses/set-theory/units/I.6/unit106-acc.sokonanoda:36",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc"
+      ]
+    },
+    {
+      "id": "I.6.acc-3",
+      "chapter": "I.6",
+      "unit": "106 良基递归（Acc）",
+      "level": 2,
+      "tags": [
+        "ordinal-acc"
+      ],
+      "prompt": "已知 `h : Acc α r x`，要从它取出「每个前驱都可达」，应该用哪个定理？",
+      "options": [
+        "`acc_ind`",
+        "`acc_unique`",
+        "`acc_inv`",
+        "`Acc.intro`"
+      ],
+      "answer": 3,
+      "why": "`acc_inv` 的结论是 `∀ y, r y x → Acc α r y`。`acc_ind` 做归纳，`acc_unique` 证两条递归解相等。`Acc.intro` 是构造方向，不能从已有的 `Acc` 取前驱。",
+      "source": "courses/set-theory/units/I.6/unit106-acc.sokonanoda:62",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc"
+      ]
+    },
+    {
+      "id": "I.6.acc-4",
+      "chapter": "I.6",
+      "unit": "106 良基递归（Acc）",
+      "level": 3,
+      "tags": [
+        "ordinal-acc"
+      ],
+      "prompt": "为什么不能只靠 `acc_ind` 为 `x` 的前驱 `y` 取出 `Acc α r y`？",
+      "options": [
+        "因为 `acc_ind` 只对 `Nat` 成立",
+        "因为前驱 `y` 必须等于 `x`",
+        "因为 `acc_ind` 需要选择公理",
+        "归纳假设只给 `motive y`，不给 `Acc α r y`"
+      ],
+      "answer": 4,
+      "why": "`acc_ind` 的归纳假设是 `∀ y, r y x → motive y`，其中只有 `motive y`。它没有把「`y` 可达」本身放进假设，所以要另用 `acc_inv`。这与 `Nat` 或选择公理都无关。",
+      "source": "courses/set-theory/units/I.6/unit106-acc.sokonanoda:18",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc"
+      ]
+    },
+    {
+      "id": "I.6.ind-1",
+      "chapter": "I.6",
+      "unit": "107 ∈-归纳与序数三歧（上）",
+      "level": 2,
+      "tags": [
+        "ordinal-ind"
+      ],
+      "prompt": "要从良基性得到「每个点都可达」，应该先用哪个定理？",
+      "options": [
+        "`acc_of_wellFounded`",
+        "`ordinal_ind`",
+        "`acc_ind`",
+        "`wellFounded_hasMin`"
+      ],
+      "answer": 1,
+      "why": "`acc_of_wellFounded` 的结论正是 `∀ x, Acc α r x`。`ordinal_ind` 是已经装好的归纳原理，`acc_ind` 需要在手一条 `Acc`。`wellFounded_hasMin` 走极小元，不是这条桥。",
+      "source": "courses/set-theory/units/I.6/unit107-ordinal-ind.sokonanoda:44",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ind"
+      ]
+    },
+    {
+      "id": "I.6.ind-2",
+      "chapter": "I.6",
+      "unit": "107 ∈-归纳与序数三歧（上）",
+      "level": 2,
+      "tags": [
+        "ordinal-ind"
+      ],
+      "prompt": "`ordinal_ind` 的 `step` 需要什么形状？",
+      "options": [
+        "`∀ x, (∀ y, E y x → motive y) → IsOrdinal α E x → motive x`",
+        "`∀ x, IsOrdinal α E x → (∀ y, E y x → motive y) → motive x`",
+        "`∀ x, IsOrdinal α E x → motive x → (∀ y, E y x → motive y)`",
+        "`∀ x, motive x → IsOrdinal α E x → (∀ y, E y x → motive y)`"
+      ],
+      "answer": 2,
+      "why": "`ordinal_ind` 的 step 同时拿到当前点的序数性和前驱的归纳假设。它比普通的 `Acc` 归纳多一个 `IsOrdinal α E x` 前提。少了这条前提就只是 `acc_ind` 的形状。",
+      "source": "courses/set-theory/units/I.6/unit107-ordinal-ind.sokonanoda:56",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ind"
+      ]
+    },
+    {
+      "id": "I.6.ind-3",
+      "chapter": "I.6",
+      "unit": "107 ∈-归纳与序数三歧（上）",
+      "level": 3,
+      "tags": [
+        "ordinal-ind"
+      ],
+      "prompt": "用 `ordinal_ind` 证明序数没有自环 `¬ E x x` 时，motive 应该取哪个？",
+      "options": [
+        "`fun z => E z z`",
+        "`fun z => IsOrdinal α E z`",
+        "`fun z => ¬ E z z`",
+        "`fun z => Acc α E z`"
+      ],
+      "answer": 3,
+      "why": "目标是否定式，motive 取 `fun z => ¬ E z z` 才能让归纳假设直接给出矛盾。取 `fun z => E z z` 会把要证的反面当成目标。后两个 motive 与自环无关。",
+      "source": "courses/set-theory/units/I.6/unit107-ordinal-ind.sokonanoda:69",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ind"
+      ]
+    },
+    {
+      "id": "I.6.trichotomy-1",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 1,
+      "tags": [
+        "ordinal-trichotomy"
+      ],
+      "prompt": "序数三歧的完整陈述是下面哪个表达式？",
+      "options": [
+        "`E x y ∧ x = y ∧ E y x`",
+        "`E x y ∨ E y x`",
+        "`x = y → E x y`",
+        "`E x y ∨ x = y ∨ E y x`"
+      ],
+      "answer": 4,
+      "why": "三歧把两个方向和一个相等并成三支。序数上的 `∈` 是线性的，所以 `x ∈ y`、`x = y`、`y ∈ x` 必有一支成立。合取和蕴含都写不出「恰有一支」。",
+      "source": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda:99",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.trichotomy"
+      ]
+    },
+    {
+      "id": "I.6.trichotomy-2",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 2,
+      "tags": [
+        "ordinal-trichotomy"
+      ],
+      "prompt": "已知 `hx`、`hy` 与元素归纳假设 `ihx`，哪个定理给出 `E y x ∨ ∀ w, E w x → E w y`？",
+      "options": [
+        "`mem_or_pred_subset`",
+        "`pred_subset_of_not_mem`",
+        "`mem_of_exists_gap`",
+        "`ordinal_trichotomy`"
+      ],
+      "answer": 1,
+      "why": "`mem_or_pred_subset` 正是两条半边的合流。它要么给 `E y x`，要么给包含 `∀ w, E w x → E w y`。另外三条分别处理单个方向或完整三歧。",
+      "source": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.trichotomy"
+      ]
+    },
+    {
+      "id": "I.6.trichotomy-3",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 3,
+      "tags": [
+        "ordinal-trichotomy"
+      ],
+      "prompt": "完整三歧 `ordinal_trichotomy` 为什么需要外延性假设 `hext`？",
+      "options": [
+        "要把 `E x y` 直接当成等式",
+        "要把两条包含关系合成 `x = y`",
+        "要证明 `E` 在序数上传递",
+        "要为序数取出一个最小元"
+      ],
+      "answer": 2,
+      "why": "归纳只能推出两个包含方向，不能直接把两个序数判等。`hext` 把「元素相同」变成 `x = y`，正好补上相等那一支。其余三项分别属于传递性或极小元，不是外延性。",
+      "source": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda:100",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.trichotomy"
+      ]
+    },
+    {
+      "id": "I.6.trichotomy-4",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 2,
+      "tags": [
+        "ordinal-trichotomy"
+      ],
+      "prompt": "已知 `¬ E x y`、`E v y` 与 `ihy`，哪个定理给出 `E v x`？",
+      "options": [
+        "`mem_of_exists_gap`",
+        "`pred_subset_of_no_gap`",
+        "`pred_subset_of_not_mem`",
+        "`mem_or_pred_subset`"
+      ],
+      "answer": 3,
+      "why": "`pred_subset_of_not_mem` 在 `¬ E x y` 下把 `y` 的元素都送进 `x`。`E v y` 正好是它的输入。`mem_of_exists_gap` 需要缺口见证，另外两条给的是析取或包含。",
+      "source": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda:64",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.trichotomy"
+      ]
+    },
+    {
+      "id": "I.6.rec-1",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 2,
+      "tags": [
+        "ordinal-rec"
+      ],
+      "prompt": "`ordinal_rec_nat` 用哪个递归子定义到 `Nat` 的函数？",
+      "options": [
+        "`Nat.rec`",
+        "`ordinal_rec_nat`",
+        "`AddsTo.rec`",
+        "`Acc.rec`"
+      ],
+      "answer": 4,
+      "why": "`ordinal_rec_nat` 的主体是 `Acc.rec`，motive 取具体类型 `Nat`。`Nat.rec` 只归纳自然数，`ordinal_rec_nat` 是被定义项本身。`AddsTo.rec` 归纳的是加法关系的推导。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:56",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.rec-2",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 2,
+      "tags": [
+        "ordinal-rec"
+      ],
+      "prompt": "`ordinal_rec_nat` 在 `Acc.intro` 上的计算规则是下面哪个？",
+      "options": [
+        "`step x (fun w hw => ordinal_rec_nat w …)`",
+        "`step x (fun _ _ => Nat.zero)`",
+        "`Acc.rec x h`",
+        "`Nat.rec step x`"
+      ],
+      "answer": 1,
+      "why": "计算规则对 `Acc.intro` 定义性地归约，把前驱的递归值函数交给 `step`。它保留 `w` 与 `hw` 两个参数，而不是丢掉它们。另外三项都不符合 `Acc.rec` 的归约形态。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:62",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.rec-3",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 3,
+      "tags": [
+        "ordinal-rec"
+      ],
+      "prompt": "为什么 `ordinal_rec_nat` 必须写成 `def`，不能写成 `theorem`？",
+      "options": [
+        "它要用到经典逻辑",
+        "它的返回类型是 `Nat`，不是 `Prop`",
+        "它的前提里有一条 `Acc`",
+        "它要返回一个证明"
+      ],
+      "answer": 2,
+      "why": "`theorem` 的结论必须是 `Prop`，而 `ordinal_rec_nat` 返回 `Nat`。`def` 才能定义返回数据类型的函数。前提里有 `Acc` 并不妨碍写成定理，返回证明才适合 `theorem`。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:17",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.rec-4",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 3,
+      "tags": [
+        "ordinal-rec"
+      ],
+      "prompt": "关系版加法 `AddsTo` 用哪两个构造子分别给出零与后继？",
+      "options": [
+        "`AddsTo.rec` 与 `AddsTo.zero`",
+        "`Nat.zero` 与 `Nat.succ`",
+        "`AddsTo.zero` 与 `AddsTo.succ`",
+        "`Acc.intro` 与 `Acc.rec`"
+      ],
+      "answer": 3,
+      "why": "`AddsTo` 是归纳关系，`zero` 给 `x + 0 = x`，`succ` 给 `x + σ y = σ (x + y)`。`AddsTo.rec` 是消去原则，不是构造子。`Nat` 与 `Acc` 的构造子不属于这条关系。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:48",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.rec-5",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 2,
+      "tags": [
+        "ordinal-rec"
+      ],
+      "prompt": "已知 `h : AddsTo α E σ zero x y z`，哪个构造子给出 `AddsTo α E σ zero x (σ y) (σ z)`？",
+      "options": [
+        "`AddsTo.zero`",
+        "`AddsTo.rec`",
+        "`acc_ind`",
+        "`AddsTo.succ`"
+      ],
+      "answer": 4,
+      "why": "`AddsTo.succ` 把一条已有的加法推导接到一层 `σ` 上。它需要的输入正是 `h`。`zero` 只给零那一支，`rec` 与 `acc_ind` 都是消去原则。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:82",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.choice-1",
+      "chapter": "I.6",
+      "unit": "110 选择公理的取数据（良序定理线入口）",
+      "level": 3,
+      "tags": [
+        "choice"
+      ],
+      "prompt": "为什么 `choice_family` 在本语言里必须依赖选择公理？",
+      "options": [
+        "它要从逐点 `∀ ∃` 取出一条函数",
+        "它要用 `Nat.rec` 做归纳",
+        "它要证明 `E` 是良基的",
+        "它只是定义性等式"
+      ],
+      "answer": 1,
+      "why": "`choice_family` 的输入是 `∀ i ∈ I, ∃ x, x ∈ F i`，结论是一条函数 `f`。把 `Prop` 里的逐点存在变成 `Type` 里的函数，本语言不提供，所以外挂 `choice`。归纳、良基和定义性等式都不是这条公理的来源。",
+      "source": "courses/set-theory/units/I.6/unit110-choice.sokonanoda:14",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.choice"
+      ]
+    },
+    {
+      "id": "I.6.choice-2",
+      "chapter": "I.6",
+      "unit": "110 选择公理的取数据（良序定理线入口）",
+      "level": 2,
+      "tags": [
+        "choice"
+      ],
+      "prompt": "已知 `h : ∀ i ∈ I, ∃ x, x ∈ F i`，哪个定理给出 `∃ f, ∀ i ∈ I, f i ∈ F i`？",
+      "options": [
+        "`choice`",
+        "`choice_family`",
+        "`empty_family_hypothesis`",
+        "`surjective_split`"
+      ],
+      "answer": 2,
+      "why": "`choice_family` 的结论正是族版选择函数。`choice` 是更一般的集合版，`empty_family_hypothesis` 与 `surjective_split` 处理空族与满射的右逆。族版已经把 `B` 取成全空间并去掉了多余合取支。",
+      "source": "courses/set-theory/units/I.6/unit110-choice.sokonanoda:40",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.choice"
+      ]
+    },
+    {
+      "id": "I.6.nat-1",
+      "chapter": "I.6",
+      "unit": "111 ℕ 的算术律（自建 add/mul）",
+      "level": 1,
+      "tags": [
+        "ordinal-nat"
+      ],
+      "prompt": "下面哪条等式是 `add` 对后继参数的定义性等式？",
+      "options": [
+        "`add (Nat.succ a) b = Nat.succ (add a b)`",
+        "`add a Nat.zero = Nat.zero`",
+        "`add a (Nat.succ b) = Nat.succ (add a b)`",
+        "`add a b = add b a`"
+      ],
+      "answer": 3,
+      "why": "`add` 对第二个参数递归，所以后继情形落在 `b` 上。它的右边是 `Nat.succ (add a b)`。交换律不是定义性等式，零情形的右边应当是 `a` 而不是 `Nat.zero`。",
+      "source": "courses/set-theory/units/I.6/unit111-nat-arith.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.nat"
+      ]
+    },
+    {
+      "id": "I.6.nat-2",
+      "chapter": "I.6",
+      "unit": "111 ℕ 的算术律（自建 add/mul）",
+      "level": 2,
+      "tags": [
+        "ordinal-nat"
+      ],
+      "prompt": "用 `Nat.rec` 证明 `zero_add` 时，零情形的目标是什么？",
+      "options": [
+        "`add Nat.zero (Nat.succ b) = Nat.succ b`",
+        "`add a Nat.zero = a`",
+        "`add a (Nat.succ b) = Nat.succ (add a b)`",
+        "`add Nat.zero Nat.zero = Nat.zero`"
+      ],
+      "answer": 4,
+      "why": "`zero_add` 的 motive 是 `fun b => add Nat.zero b = b`。代入 `b := Nat.zero` 就得到 `add Nat.zero Nat.zero = Nat.zero`。这一条由 `add` 的定义直接成立。",
+      "source": "courses/set-theory/units/I.6/unit111-nat-arith.sokonanoda:45",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.nat"
+      ]
+    },
+    {
+      "id": "I.6.nat-3",
+      "chapter": "I.6",
+      "unit": "111 ℕ 的算术律（自建 add/mul）",
+      "level": 3,
+      "tags": [
+        "ordinal-nat"
+      ],
+      "prompt": "`mul_distrib` 的后继情形要用哪个引理把 `a + (a·b + a·n)` 旋转成 `a·b + (a + a·n)`？",
+      "options": [
+        "`add_rotate`",
+        "`add_comm`",
+        "`add_assoc`",
+        "`zero_add`"
+      ],
+      "answer": 1,
+      "why": "`add_rotate` 的结论是 `a + (b + c) = b + (a + c)`。把 `b` 取成 `a·b`、`c` 取成 `a·n` 就得到所需形状。`add_comm` 只交换两个加数，`add_assoc` 只改变括号位置。",
+      "source": "courses/set-theory/units/I.6/unit111-nat-arith.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.nat"
+      ]
+    },
+    {
+      "id": "I.6.mix-1",
+      "chapter": "I.6",
+      "unit": "82 后继与序数的合流",
+      "level": 3,
+      "tags": [
+        "ordinal-succ"
+      ],
+      "prompt": "已知 `hx : IsOrdinal α E x` 与后继规格 `hy`，要得到 `IsOrdinal α E y`，哪条路线同时用到这两个前提？",
+      "options": [
+        "直接用 `succ_trans` 取 `y` 的传递性",
+        "先用 `succ_self_mem` 取 `E y x`，再用 `elem_isOrdinal`",
+        "直接用 `ordinal_isTransitive` 取 `y` 的传递性",
+        "直接用 `succ_mem_of_mem` 取 `y` 的序数性"
+      ],
+      "answer": 2,
+      "why": "后继规格提供 `E y x`，这由 `succ_self_mem` 在 `z := y` 处取出。序数继承再把它交给 `elem_isOrdinal`，得到 `IsOrdinal α E y`。另外两条路线都缺少 `E y x` 这个连接点。",
+      "source": "courses/set-theory/units/I.6/unit82-succ-ordinal.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec",
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.mix-2",
+      "chapter": "I.6",
+      "unit": "107 ∈-归纳与序数三歧（上）",
+      "level": 2,
+      "tags": [
+        "ordinal-acc",
+        "ordinal-ind"
+      ],
+      "prompt": "要由 `hwf : IsWellFounded α r` 得到 `∀ x, Acc α r x`，再用 `acc_ind` 证明 `motive`，中间必须先经过哪一件？",
+      "options": [
+        "直接用极小元原理，不必转成可达性",
+        "直接用 `ordinal_ind`，不必先证可达性",
+        "直接用序数归纳，不必先证可达性",
+        "直接用 `acc_unique`，不必用归纳原理"
+      ],
+      "answer": 3,
+      "why": "`acc_of_wellFounded` 把良基性转成每个点可达。拿到 `Acc` 之后才能把 `acc_ind` 用在任意 `x` 上。`wellFounded_hasMin` 走极小元，`acc_unique` 讲唯一性。",
+      "source": "courses/set-theory/units/I.6/unit107-ordinal-ind.sokonanoda:44",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc",
+        "kp.i6.ind"
+      ]
+    },
+    {
+      "id": "I.6.mix-3",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 3,
+      "tags": [
+        "ordinal-ind",
+        "ordinal-trichotomy"
+      ],
+      "prompt": "三歧的「至多一个」半边 `¬ (E x y ∧ x = y)` 为什么能由 ∈-归纳直接得到？",
+      "options": [
+        "归纳证明 `E` 是线性的，再取两个方向",
+        "用选择公理为每个序数挑一个代表元",
+        "用 `Nat.rec` 对两个序数的编号归纳",
+        "先归纳证 `¬ E z z`，再沿 `x = y` 改写 `E x y`"
+      ],
+      "answer": 4,
+      "why": "∈-归纳先把 `¬ E z z` 对所有序数证出来。若同时有 `E x y` 与 `x = y`，沿等式把 `E x y` 换成 `E y y`，就与自环结论冲突。线性与选择公理都不是这一半的来源。",
+      "source": "courses/set-theory/units/I.6/unit107-ordinal-ind.sokonanoda:75",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.ind",
+        "kp.i6.trichotomy"
+      ]
+    },
+    {
+      "id": "I.6.mix-4",
+      "chapter": "I.6",
+      "unit": "111 ℕ 的算术律（自建 add/mul）",
+      "level": 2,
+      "tags": [
+        "ordinal-rec",
+        "ordinal-nat"
+      ],
+      "prompt": "用 `Nat.rec` 定义 `add` 后，`add a (Nat.succ b)` 为什么能直接归约成 `Nat.succ (add a b)`？",
+      "options": [
+        "因为 `add` 的递归步正好定义了这一条",
+        "因为 `add` 对第一个参数递归",
+        "因为加法交换律已经成立",
+        "因为 `Nat.rec` 需要选择公理"
+      ],
+      "answer": 1,
+      "why": "`add` 对第二个参数递归，`Nat.succ b` 命中递归步。递归步的输出就是 `Nat.succ (add a b)`，所以这一条是定义性等式。对第一个参数递归得到的是另一条等式，交换律也不是定义性的。",
+      "source": "courses/set-theory/units/I.6/unit111-nat-arith.sokonanoda:39",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.rec",
+        "kp.i6.nat"
+      ]
+    },
+    {
+      "id": "I.6.mix-5",
+      "chapter": "I.6",
+      "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+      "level": 3,
+      "tags": [
+        "ordinal-acc",
+        "ordinal-rec"
+      ],
+      "prompt": "为什么 `ordinal_rec_nat` 的计算规则不需要选择公理？",
+      "options": [
+        "因为 `acc_unique` 会从每个点挑一个值",
+        "因为 `Acc.rec` 只沿已经给出的可达性归约",
+        "因为 `Nat.rec` 本身就是选择公理",
+        "因为计算规则只对 `Nat.zero` 成立"
+      ],
+      "answer": 2,
+      "why": "`ordinal_rec_nat` 用 `Acc.rec` 定义，归约只依赖构造子 `Acc.intro`。它没有从 `∀ ∃` 中挑函数，所以不需要选择公理。`acc_unique` 只证两条解相等，也不做选择。",
+      "source": "courses/set-theory/units/I.6/unit109-ordinal-rec.sokonanoda:62",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.acc",
+        "kp.i6.rec"
+      ]
+    },
+    {
+      "id": "I.6.mix-6",
+      "chapter": "I.6",
+      "unit": "110 选择公理的取数据（良序定理线入口）",
+      "level": 3,
+      "tags": [
+        "choice",
+        "ordinal-acc"
+      ],
+      "prompt": "`choice` 与 `acc_unique` 都可能涉及函数，为什么只有前者需要选择公理？",
+      "options": [
+        "前者只做自然数归纳，后者要选出函数",
+        "前者比较两条解，后者从逐点存在取函数",
+        "前者要从逐点存在取出函数，后者只比较两条已给的解",
+        "两者都要从逐点存在取出函数"
+      ],
+      "answer": 3,
+      "why": "`choice` 的输入是每个点都有见证，结论是一条新函数，这一步本语言不给。`acc_unique` 的两条解已经给出，它只沿 `Acc` 归纳证明它们相等。所以后者不需要外挂公理。",
+      "source": "courses/set-theory/units/I.6/unit110-choice.sokonanoda:14",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.choice",
+        "kp.i6.acc"
+      ]
+    },
+    {
+      "id": "I.6.mix-7",
+      "chapter": "I.6",
+      "unit": "108 序数三歧（引理与装配）",
+      "level": 3,
+      "tags": [
+        "ordinal-trichotomy",
+        "ordinal-succ"
+      ],
+      "prompt": "设 `y` 是 `x` 的前驱（即 `E y x`）。三歧给出三个分支，其中哪个分支会直接导致自环？",
+      "options": [
+        "`x = y`，因为它把 `x` 变成空集",
+        "`E y x`，因为它本身就是目标",
+        "三个分支都不会导致自环",
+        "`E x y`，因为与 `E y x` 会得到 `E x x`"
+      ],
+      "answer": 4,
+      "why": "序数对 `∈` 传递，`E x y` 与 `E y x` 会推出 `E x x`。而序数没有自环，所以这一支不可能。`x = y` 与 `E y x` 本身不直接产生自环。",
+      "source": "courses/set-theory/units/I.6/unit83-ordinal-no-cycle.sokonanoda:109",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.trichotomy",
+        "kp.i6.succ"
+      ]
+    },
+    {
+      "id": "I.6.mix-8",
+      "chapter": "I.6",
+      "unit": "81 后继的成员刻画",
+      "level": 2,
+      "tags": [
+        "ordinal-succ",
+        "ordinal-ind"
+      ],
+      "prompt": "要用 ∈-归纳证明后继 `x` 的某个性质，规格 `hy` 先提供哪条成员关系？",
+      "options": [
+        "`E y x`，由规格在 `z := y` 处取右支得到",
+        "`E x y`，由规格反方向得到",
+        "`E y y`，由传递性直接给出",
+        "`x = y`，由规格直接给出"
+      ],
+      "answer": 1,
+      "why": "规格在 `z := y` 处给出 `E y x ↔ (E y y ∨ y = y)`。右支 `y = y` 由 `Eq.refl` 给出，所以 `E y x` 成立。归纳步随后可以把 `y` 的前驱性质交给归纳假设。",
+      "source": "courses/set-theory/units/I.6/unit81-succ.sokonanoda:51",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i6.succ.spec",
+        "kp.i6.ind"
       ]
     }
   ]

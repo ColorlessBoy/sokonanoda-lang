@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 43,
+  "version": 44,
   "updated": "2026-12-06",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -1075,8 +1075,10 @@
         }
       ],
       "intuition": "后继的规格是 `IsSuccOf α E x y ↔ IsOrdinal α E x ∧ ∀ z, E z x ↔ (E z y ∨ z = y)`（`isSuccOf_def`）。把它落地成那个逐点 `∀` 之后，三个方向都是代入。取 `z := y` 得 `E y x`（`succ_self_mem`）。`E z y` 走 `Or.inl` 得 `E z x`（`succ_mem_of_mem`）。`E z x` 反过来拆成 `E z y ∨ z = y`（`succ_mem_cases`）。后继本身传递由 `ordinal_isTransitive` 给出（`succ_trans`）。旧元素的后代也在后继里：先用 `succ_mem_of_mem` 把 `z` 送进 `x`。再用传递性把 `w` 送进去（`succ_mem_trans`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-succ"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit81-succ.sokonanoda:1",
         "units/I.6/unit81-succ.sokonanoda:36"
@@ -1094,8 +1096,10 @@
         }
       ],
       "intuition": "`elem_isOrdinal` 说序数被 `∈` 继承：`E y x` 且 `x` 是序数，则 `y` 也是序数。后继 `x` 的规格在 `z := y` 处给出 `E y x`（`succ_self_mem`）。于是前驱 `y` 是序数（`succ_elem_ordinal`）。后继里有两类点。`x` 自己的元素 `z` 直接继承（`succ_mem_ordinal`）。前驱 `y` 的元素 `z` 先由上一段得 `y` 是序数，再继承（`succ_elems_ordinal`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-succ"
+      ],
+      "questionTotal": 5,
       "sources": [
         "units/I.6/unit82-succ-ordinal.sokonanoda:1",
         "units/I.6/unit82-succ-ordinal.sokonanoda:31"
@@ -1132,8 +1136,10 @@
         }
       ],
       "intuition": "`Acc α r x` 是可达性谓词，构造子 `Acc.intro` 的前提是每个前驱都可达：`∀ y, r y x → Acc α r y`（`acc_intro_apply`）。归纳原理是 `acc_ind`。step 收到 `∀ x, (∀ y, r y x → motive y) → motive x`，于是可以直接用前驱的结论（`acc_ind_apply`）。注意 `acc_ind` 的归纳假设只给 `motive y`，拿不到「前驱的 `Acc`」。取前驱要用库里的 `acc_inv`（`acc_inv_apply`）。递归方程两条解相等由 `acc_unique` 保证，不需要选择公理（`acc_unique_apply`）。`acc_no_self` 把 motive 取成 `fun z => ¬ r z z`，把归纳假设在 `z` 处自用得矛盾。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-acc"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit106-acc.sokonanoda:1",
         "units/I.6/unit106-acc.sokonanoda:33"
@@ -1151,8 +1157,10 @@
         }
       ],
       "intuition": "桥的方向是良基推出每点可达。反证取 `P z := ¬ Acc α r z`，良基给出极小元 `m`。`m` 的所有前驱都可达，于是装出 `Acc α r m`。这与 `m` 不可达冲突（`acc_of_wellFounded`）。`ordinal_ind` 的 step 形如 `IsOrdinal α E x → (∀ y, E y x → motive y) → motive x`。前驱的序数性由 `ordinal_elems_ordinal` 补上。证序数没有自环时动机取 `fun z => ¬ E z z`。归纳假设在 `z` 与 `E z z` 处自用即得矛盾（`ordinal_no_self_mem_ind`）。三歧的「至多一个」半边：`E x y` 与 `x = y` 同时成立。沿等式用 `Eq.subst` 把 `E x y` 搬成 `E y y`。这与上面的自环结论冲突（`trichotomy_at_most_one`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-ind"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit107-ordinal-ind.sokonanoda:1",
         "units/I.6/unit107-ordinal-ind.sokonanoda:32"
@@ -1170,8 +1178,10 @@
         }
       ],
       "intuition": "两条半边都靠内层归纳给出的三分 `E x v ∨ x = v ∨ E v x`。半边一：`¬ E x y` 且 `E v y` 时，`E x v` 会经 `y` 的传递性得到 `E x y`。这与前提冲突。`x = v` 沿等式搬成 `E x y` 也冲突，只剩 `E v x`（`pred_subset_of_not_mem`）。半边二：缺口见证 `w` 有 `E w x` 且 `¬ E w y`。三分里 `E w y` 直接冲突，`w = y` 沿等式搬出 `E y x`。`E y w` 与 `E w x` 用 `x` 的传递性得 `E y x`（`mem_of_exists_gap`）。有缺口给 `E y x`，无缺口给包含。排中律把两者合成 `E y x ∨ ∀ w, E w x → E w y`（`mem_or_pred_subset`）。装配时外层对 `x`、内层对 `y` 归纳。最后把两个包含交给外延性假设 `hext`（`ordinal_trichotomy`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-trichotomy"
+      ],
+      "questionTotal": 6,
       "sources": [
         "units/I.6/unit108-trichotomy.sokonanoda:1",
         "units/I.6/unit108-trichotomy.sokonanoda:36"
@@ -1189,8 +1199,10 @@
         }
       ],
       "intuition": "`ordinal_rec_nat` 用 `Acc.rec` 定义。motive 取具体类型 `Nat`，`step` 收到点 `z` 与前驱的递归值函数（`ordinal_rec_nat`）。计算规则对 `Acc.intro` 定义性地归约，等号右边正是 `step x (fun w hw => ordinal_rec_nat w …)`（`ordinal_rec_nat_eq`）。同一递归方程的两条解相等由 `acc_unique` 给出（`ordinal_rec_nat_unique`）。加法写成三元关系 `AddsTo α E σ zero x y z`，读作 `x + y = z`。构造子 `zero` 给 `x + 0 = x`（`addsTo_zero`）。`succ` 给 `x + σ y = σ (x + y)`（`addsTo_succ`）。逆引理把 `x + σ y = v` 的 `v` 取成某个 `σ z` 并交出前驱那一半。它对任意 `σ` 不成立。需要「`σ` 不取 `zero`」与「`σ` 单射」两条假设（`addsTo_succ_inv`）。结合律对第二条推导归纳（`addsTo_assoc`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-rec"
+      ],
+      "questionTotal": 6,
       "sources": [
         "units/I.6/unit109-ordinal-rec.sokonanoda:1",
         "units/I.6/unit109-ordinal-rec.sokonanoda:37"
@@ -1208,8 +1220,10 @@
         }
       ],
       "intuition": "`choice` 的结论是：如果 `∀ x ∈ A, ∃ y ∈ B, P x y`，那么 `∃ f : α → β, ∀ x ∈ A, f x ∈ B ∧ P x (f x)`（`demo_choice`）。这一步把 `Prop` 里的逐点 `∃` 打包成 `Type` 里的函数。所以选择公理必须外挂。族版把 `B` 取成 `Set.univ β`。再用 `Exists.elim` 去掉多出的 `f i ∈ Set.univ β` 合取支（`choice_family`）。右逆把类型参数对调：`A := B`、`B := A`，谓词取 `fun b a => f a = b`。得到 `∃ g, ∀ b ∈ B, g b ∈ A ∧ f (g b) = b`（`choice_right_inverse`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "choice-axiom"
+      ],
+      "questionTotal": 3,
       "sources": [
         "units/I.6/unit110-choice.sokonanoda:1",
         "units/I.6/unit110-choice.sokonanoda:33"
@@ -1227,8 +1241,10 @@
         }
       ],
       "intuition": "本课程的 prelude 里只有 `Nat` 的构造子与 `Nat.rec`，没有内建的加法与乘法。`add` 与 `mul` 都用 `Nat.rec` 定义，对第二个参数递归（`add`、`mul`）。定义性等式直接由 ι 归约给出。`add a 0 = a` 与 `add a (σ b) = σ (add a b)` 的证明项就是 `Eq.refl`（`add_zero`、`add_succ`）。归纳律用 `Nat.rec` 加 Prop 动机。`zero_add`、`succ_add`、`add_assoc`、`add_comm` 逐步搭起来。`add_rotate` 的结论是 `a + (b + c) = b + (a + c)`，由结合律与交换律两步接成。最后 `mul_distrib` 证 `a·(b+c) = a·b + a·c`。后继情形要把内层用归纳假设替换，再用 `add_rotate` 旋转外层（`mul_distrib`）。",
-      "cards": [],
-      "questionTotal": 0,
+      "cards": [
+        "ordinal-nat"
+      ],
+      "questionTotal": 4,
       "sources": [
         "units/I.6/unit111-nat-arith.sokonanoda:1",
         "units/I.6/unit111-nat-arith.sokonanoda:32"
