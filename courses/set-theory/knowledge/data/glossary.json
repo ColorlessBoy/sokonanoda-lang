@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 32,
+  "version": 33,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2346,6 +2346,46 @@
       "oneLiner": "一致连续曲线的面积函数在区间内部连续。",
       "code": "theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)",
       "source": "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
+    },
+    {
+      "id": "i7-is-regular",
+      "term": "IsRegular",
+      "kind": "定义",
+      "oneLiner": "每个非空集合都有 `E`-极小元，这条性质在本课程里只作假设。",
+      "code": "-- def IsRegular (α : Type) (E : α → α → Prop) : Prop :=\n--   ∀ A, (∃ x, E x A) → ∃ m, E m A ∧ ∀ z, E z m → ¬ E z A",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:68"
+    },
+    {
+      "id": "i7-extensional",
+      "term": "Extensional",
+      "kind": "定义",
+      "oneLiner": "元素逐点相同就推出集合相等，这是谓词层的外延性。",
+      "code": "-- def Extensional (α : Type) (E : α → α → Prop) : Prop :=\n--   ∀ x y, (∀ z, E z x ↔ E z y) → x = y",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:111"
+    },
+    {
+      "id": "i7-is-union-of",
+      "term": "IsUnionOf",
+      "kind": "定义",
+      "oneLiner": "`x` 是族 `F` 的并：`x` 的每个元素都落在某个 `F` 成员里。",
+      "code": "-- def IsUnionOf (α : Type) (E : α → α → Prop) (x : α) (F : α → Prop) : Prop :=\n--   ∀ z, E z x ↔ ∃ A, F A ∧ E z A",
+      "source": "courses/set-theory/lib/ZF.sokonanoda:90"
+    },
+    {
+      "id": "i7-sunion",
+      "term": "⋃₀",
+      "kind": "定义",
+      "oneLiner": "广义并：存在一个族成员含 `x`。",
+      "code": "-- def sUnion (α : Type) (F : Set (Set α)) : Set α :=\n--   fun x => ∃ A, A ∈ F ∧ x ∈ A",
+      "source": "courses/set-theory/lib/SUnion.sokonanoda:28"
+    },
+    {
+      "id": "i7-sinter",
+      "term": "⋂₀",
+      "kind": "定义",
+      "oneLiner": "广义交：每个族成员都含 `x`。",
+      "code": "-- def sInter (α : Type) (F : Set (Set α)) : Set α :=\n--   fun x => ∀ A, A ∈ F → x ∈ A",
+      "source": "courses/set-theory/lib/SUnion.sokonanoda:31"
     }
   ]
 }

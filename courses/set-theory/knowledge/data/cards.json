@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 38,
+  "version": 39,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -12167,6 +12167,143 @@
       ],
       "kps": [
         "kp.i6.nat"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i7-zf-ext",
+      "kicker": "卷 I · I.7 公理与正则性",
+      "title": "ZF 公理清单、正则性与外延性",
+      "oneLiner": "外延性、正则性与选择必须外挂，空集、无序对、并用谓词定义。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsRegular (α : Type) (E : α → α → Prop) : Prop :=\n  ∀ (A : α), (∃ (x : α), E x A) →\n    ∃ (m : α), E m A ∧ ∀ (z : α), E z m → ¬ (E z A)\n\ndef Extensional (α : Type) (E : α → α → Prop) : Prop :=\n  ∀ (x y : α), (∀ (z : α), E z x ↔ E z y) → x = y\n\ndef IsEmpty (α : Type) (E : α → α → Prop) (x : α) : Prop :=\n  ∀ (y : α), ¬ (E y x)\n\ndef IsPair (α : Type) (E : α → α → Prop) (x a b : α) : Prop :=\n  ∀ (z : α), E z x ↔ (z = a ∨ z = b)\n\ndef IsUnionOf (α : Type) (E : α → α → Prop) (x : α) (F : α → Prop) : Prop :=\n  ∀ (z : α), E z x ↔ ∃ (A : α), F A ∧ E z A\n\ntheorem empty_unique (α : Type) (E : α → α → Prop) (he : Extensional α E)\n    (x y : α) (hx : IsEmpty α E x) (hy : IsEmpty α E y) : x = y\n\ntheorem extensional_sound (α : Type) (E : α → α → Prop) (x y : α) (h : x = y) :\n    ∀ (z : α), E z x ↔ E z y\n\ntheorem union_empty_family (α : Type) (E : α → α → Prop) (x : α)\n    (h : IsUnionOf α E x ∅) : IsEmpty α E x"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`IsRegular α E` 说每个非空集合都有 `E`-极小元，极小元的成员都不在 `A` 里。`Extensional α E` 说逐点元素相同就推出集合相等。`IsEmpty`、`IsPair`、`IsUnionOf` 是三个谓词定义，分别刻画空集、无序对与并。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "正则性以假设 `hreg : IsRegular α E` 的形式出现，交给它集合与非空证据就得到极小元。",
+            "证两个集合相等时先用 `Extensional` 要求逐点元素相同；证元素相同则由等式改写 `E` 的两个位置。",
+            "空族的并由 `IsUnionOf` 展开后会要求一个 `A ∈ ∅`，这与空集没有元素矛盾。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把 `IsRegular` 当作对任意关系都成立的公理；取 `E` 恒真会得到矛盾。",
+            "把 `Extensional` 的方向记反；它给出的是元素相同推出相等。",
+            "忘记空族的并没有成员；它的见证必须落在空族里。"
+          ]
+        }
+      ],
+      "source": "courses/set-theory/lib/ZF.sokonanoda:68 / :82 / :90 / :111",
+      "tags": [
+        "zf",
+        "regularity",
+        "extensional",
+        "union"
+      ],
+      "kps": [
+        "kp.i7.zf",
+        "kp.i7.regularity",
+        "kp.i7.ext.use",
+        "kp.i7.union"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i7-union-cover",
+      "kicker": "卷 I · I.7 广义并",
+      "title": "广义并与广义交的成员刻画",
+      "oneLiner": "广义并由某个族成员见证，广义交由每个族成员共同约束。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem Set.mem_sUnion_iff (α : Type) (F : Set (Set α)) (x : α) :\n    x ∈ ⋃₀ F ↔ ∃ (A : Set α), A ∈ F ∧ x ∈ A\n\ntheorem Set.mem_sInter_iff (α : Type) (F : Set (Set α)) (x : α) :\n    x ∈ ⋂₀ F ↔ ∀ (A : Set α), A ∈ F → x ∈ A\n\ntheorem subset_sUnion_intro (α : Type) (F : Set (Set α)) (A : Set α) (hA : A ∈ F) :\n    A ⊆ ⋃₀ F\n\ntheorem sUnion_subset_of_all_subset (α : Type) (F : Set (Set α)) (A : Set α)\n    (h : ∀ (B : Set α), B ∈ F → B ⊆ A) : ⋃₀ F ⊆ A\n\ntheorem all_subset_of_sUnion_subset (α : Type) (F : Set (Set α)) (A : Set α)\n    (h : ⋃₀ F ⊆ A) : ∀ (B : Set α), B ∈ F → B ⊆ A\n\ntheorem sUnion_subset_iff (α : Type) (F : Set (Set α)) (A : Set α) :\n    (⋃₀ F) ⊆ A ↔ ∀ (B : Set α), B ∈ F → B ⊆ A\n\ntheorem subset_sInter_iff (α : Type) (F : Set (Set α)) (A : Set α) :\n    A ⊆ (⋂₀ F) ↔ ∀ (B : Set α), B ∈ F → A ⊆ B\n\ntheorem sUnion_mono (α : Type) (F G : Set (Set α)) (h : F ⊆ G) :\n    ⋃₀ F ⊆ ⋃₀ G\n\ntheorem sInter_mono (α : Type) (F G : Set (Set α)) (h : F ⊆ G) :\n    (⋂₀ G) ⊆ (⋂₀ F)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`x ∈ ⋃₀ F` 等价于存在一个 `A ∈ F` 使 `x ∈ A`。`x ∈ ⋂₀ F` 等价于每个 `A ∈ F` 都满足 `x ∈ A`。两条一起把集合族的运算化归为逐点量词。"
+        },
+        {
+          "heading": "包含演算",
+          "kind": "list",
+          "items": [
+            "`⋃₀ F ⊆ A` 等价于每个族成员都含在 `A` 里，这是并的最小上界性质。",
+            "`A ⊆ ⋂₀ F` 等价于 `A` 含在每个族成员里，这是交的最大下界性质。",
+            "族变大时并变大、交变小；两条单调方向相反。"
+          ]
+        },
+        {
+          "heading": "空族",
+          "kind": "list",
+          "items": [
+            "空族的并没有成员，因为并的见证必须落在空族里。",
+            "空族的交没有成员条件，因此等于全论域。"
+          ]
+        }
+      ],
+      "source": "courses/set-theory/lib/SUnion.sokonanoda:35 / :43 · units/I.7/unit48-cover.sokonanoda:68 / :77 · units/I.7/unit69-union-adjunction.sokonanoda:86 / :99",
+      "tags": [
+        "cover",
+        "sunion",
+        "adjunction",
+        "empty-family"
+      ],
+      "kps": [
+        "kp.i7.cover",
+        "kp.i7.adjunction"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i7-sunion-algebra",
+      "kicker": "卷 I · I.7 广义并代数",
+      "title": "广义并的代数与交的分配",
+      "oneLiner": "广义并对并族分配，交对族并与族交各有分配式，空族与单调是边界。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sUnion_union (α : Type) (F G : Set (Set α)) :\n    ⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G\n\ntheorem sInter_subset_sUnion_of_mem (α : Type) (F : Set (Set α)) (A : Set α)\n    (hA : A ∈ F) : ⋂₀ F ⊆ ⋃₀ F\n\ntheorem sInter_union_subset_left (α : Type) (F G : Set (Set α)) :\n    (⋂₀ (F ∪ G)) ⊆ (⋂₀ F)\n\ntheorem mem_inter_sUnion_iff (α : Type) (A : Set α) (F : Set (Set α)) (c : α) :\n    c ∈ A ∩ (⋃₀ F) ↔ ∃ (B : Set α), B ∈ F ∧ c ∈ A ∩ B\n\ntheorem mem_inter_sInter_iff (α : Type) (A : Set α) (F : Set (Set α)) (c : α) :\n    c ∈ A ∩ (⋂₀ F) ↔ c ∈ A ∧ ∀ (B : Set α), B ∈ F → c ∈ A ∩ B\n\ntheorem mem_sUnion_inter_of_mem (α : Type) (F G : Set (Set α)) (x : α)\n    (h : x ∈ ⋃₀ (F ∩ G)) : x ∈ (⋃₀ F) ∩ (⋃₀ G)\n\ntheorem mem_sUnion_of_subset (α : Type) (F G : Set (Set α)) (h : F ⊆ G) (x : α)\n    (hx : x ∈ ⋃₀ F) : x ∈ ⋃₀ G\n\ntheorem mem_sInter_of_subset (α : Type) (F G : Set (Set α)) (h : F ⊆ G) (x : α)\n    (hx : x ∈ ⋂₀ G) : x ∈ ⋂₀ F\n\ntheorem not_mem_sUnion_empty (α : Type) (x : α) : ¬ (x ∈ ⋃₀ ∅)"
+      },
+      "sections": [
+        {
+          "heading": "分配",
+          "kind": "list",
+          "items": [
+            "`⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G`：并族拆成两个并后再合并。",
+            "`c ∈ A ∩ ⋃₀ F` 等价于存在 `B ∈ F` 使 `c ∈ A ∩ B`。",
+            "`c ∈ A ∩ ⋂₀ F` 等价于 `c ∈ A` 且每个族成员都满足 `c ∈ A ∩ B`；`c ∈ A` 这一支不能省。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "`⋃₀ F ∩ ⋃₀ G ⊆ ⋃₀ (F ∩ G)` 不成立；取两个单点族就能看到右边可能是 `⋃∅`。",
+            "`F ⊆ G` 时 `⋃F ⊆ ⋃G`，而 `⋂G ⊆ ⋂F`。",
+            "空族并没有成员，空族交等于全论域。"
+          ]
+        }
+      ],
+      "source": "courses/set-theory/units/I.7/unit49-sUnion-algebra.sokonanoda:77 / :117 · units/I.7/unit71-inter-families.sokonanoda:90 / :101 · units/I.7/unit72-sUnion-inter.sokonanoda:90 / :121",
+      "tags": [
+        "sunion",
+        "inter-family",
+        "monotone",
+        "empty-family"
+      ],
+      "kps": [
+        "kp.i7.sunion",
+        "kp.i7.inter.family"
       ],
       "prereq": []
     }
