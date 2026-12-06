@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 45,
+  "version": 46,
   "updated": "2026-12-07",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -13814,6 +13814,132 @@
         "kp.i13.closure"
       ],
       "prereq": []
+    },
+    {
+      "id": "i13-well-founded",
+      "kicker": "卷 I · I.13 良基",
+      "title": "良基、极小元与保持 · IsWellFounded / HasMin",
+      "oneLiner": "良基是每个非空谓词都有极小元；子关系与严格化保持良基，良基又推出非自反。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsWellFounded (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ndef HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ndef HasLeast (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → r m y\n\ndef IsWellOrder (α : Type) (r : α → α → Prop) : Prop :=\n  IsLinearOrder α r ∧ ∀ (P : α → Prop), (∃ (x : α), P x) → HasLeast α r P\n\ndef strictOf (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∧ a ≠ b\n\ntheorem wellFounded_hasMin (α : Type) (r : Rel α α) (h : IsWellFounded α r)\n    (P : α → Prop) : (∃ (x : α), P x) → HasMin α r P\n\ntheorem isWellFounded_intro (α : Type) (r : α → α → Prop)\n    (h : ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P) : IsWellFounded α r\n\ntheorem hasMin_def (α : Type) (r : α → α → Prop) (P : α → Prop) :\n    HasMin α r P ↔ ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ntheorem hasMin_elim (α : Type) (r : α → α → Prop) (P : α → Prop)\n    (h : HasMin α r P) : ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ntheorem hasMin_witness (α : Type) (r : α → α → Prop) (P : α → Prop)\n    (h : HasMin α r P) : ∃ (m : α), P m\n\ntheorem wf_minimal_counterexample (α : Type) (r : Rel α α) (hwf : IsWellFounded α r)\n    (P : α → Prop) (h : ∃ (a : α), ¬ (P a)) :\n    ∃ (m : α), ¬ (P m) ∧ ∀ (y : α), ¬ (P y) → ¬ (r y m)\n\ntheorem wf_irreflexive (α : Type) (r : Rel α α) (hwf : IsWellFounded α r) :\n    Irreflexive α r\n\ntheorem wf_and_refl_empty (α : Type) (r : Rel α α)\n    (hwf : IsWellFounded α r) (hrefl : Reflexive α r) (a : α) : False\n\ntheorem wf_of_subrel (α : Type) (r r1 : Rel α α) (hwf : IsWellFounded α r)\n    (hsub : ∀ (a : α) (b : α), r1 a b → r a b) : IsWellFounded α r1\n\ntheorem wf_strictOf (α : Type) (r : Rel α α) (hwf : IsWellFounded α r) :\n    IsWellFounded α (strictOf α r)\n\ntheorem wf_empty (α : Type) : IsWellFounded α (fun (_ : α) (_ : α) => False)\n\ntheorem isWellFounded_def (α : Type) (r : α → α → Prop) :\n    IsWellFounded α r ↔ ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ntheorem hasMin_intro (α : Type) (r : α → α → Prop) (P : α → Prop) (m : α)\n    (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m)) : HasMin α r P\n\ntheorem strictOf_apply (α : Type) (r : Rel α α) (a b : α) :\n    strictOf α r a b ↔ r a b ∧ a ≠ b\n\ntheorem isStrictWellOrder_intro (α : Type) (r : α → α → Prop)\n    (hs : IsStrictOrder α r) (hwf : IsWellFounded α r) : IsStrictWellOrder α r"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "良基关系让每个非空谓词都有极小元。极小元 `m` 只需在 `P` 里，并且 `P` 中没有点排在它前面。"
+        },
+        {
+          "heading": "极小与最小",
+          "kind": "table",
+          "columns": [
+            "写法",
+            "要求",
+            "强度"
+          ],
+          "rows": [
+            [
+              "`HasMin α r P`",
+              "`m ∈ P`，且 `P` 中没有点排在 `m` 前面",
+              "较弱，只排除更小的元素"
+            ],
+            [
+              "`HasLeast α r P`",
+              "`m ∈ P`，且 `m` 排在所有 `P` 元素前面",
+              "较强，要求与每个元素可比"
+            ]
+          ]
+        },
+        {
+          "heading": "保持良基",
+          "kind": "list",
+          "items": [
+            "`wf_of_subrel` 说子关系保持良基，前提是 `∀ a b, r1 a b → r a b`。",
+            "`wf_strictOf` 说 `strictOf r` 仍良基，`wf_empty` 说空关系良基。",
+            "`wf_irreflexive` 说良基关系非自反，`wf_and_refl_empty` 说再加自反只剩空论域。",
+            "`wf_minimal_counterexample` 给出极小反例 `∃ m, ¬ P m ∧ ∀ y, ¬ P y → ¬ (r y m)`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "完全归纳原理要一次双重否定消去，本课没有把它证出来。",
+            "课程库没有 `Acc` 那套良基递归，所以只做到极小反例原理。",
+            "非严格良序必须配 `HasLeast`；配 `HasMin` 会与自反性冲突。"
+          ]
+        }
+      ],
+      "source": "units/I.13/unit41-well-founded.sokonanoda:47 / :53 / :72 / :93 / :127 / :139 / :153 / :161 / :171 / lib/Order.sokonanoda:92 / :99 / :103 / :107 / :236 / :283 / :297 / :303",
+      "tags": [
+        "well-founded",
+        "minimal-element",
+        "strict-order",
+        "well-order"
+      ],
+      "kps": [
+        "kp.i13.wf",
+        "kp.i13.wf.props",
+        "kp.i13.wf.boundary"
+      ],
+      "prereq": [
+        "well-founded-order"
+      ]
+    },
+    {
+      "id": "i13-single-valued",
+      "kicker": "卷 I · I.13 单值",
+      "title": "单值、全与函数图 · SingleValued / TotalRel / graph",
+      "oneLiner": "单值是同一个点最多一个像，全是每个点都有像，函数就是单值且全的关系。",
+      "definition": {
+        "lang": "lean",
+        "code": "def idRel (α : Type) : Rel α α :=\n  fun (a : α) (b : α) => a = b\n\ndef SingleValued (α β : Type) (r : Rel α β) : Prop :=\n  ∀ (a : α) (b : β) (b1 : β), r a b → r a b1 → b = b1\n\ndef TotalRel (α β : Type) (r : Rel α β) : Prop :=\n  ∀ (a : α), ∃ (b : β), r a b\n\ndef graph (α β : Type) (f : α → β) : Rel α β :=\n  fun (a : α) (b : β) => (f a) = b\n\ntheorem singleValued_apply (α β : Type) (r : Rel α β) (h : SingleValued α β r)\n    (a : α) (b b1 : β) (h1 : r a b) (h2 : r a b1) : b = b1\n\ntheorem totalRel_apply (α β : Type) (r : Rel α β) (h : TotalRel α β r) (a : α) :\n    ∃ (b : β), r a b\n\ntheorem graph_singleValued (α β : Type) (f : α → β) :\n    SingleValued α β (graph α β f)\n\ntheorem graph_totalRel (α β : Type) (f : α → β) :\n    TotalRel α β (graph α β f)\n\ntheorem singleValued_iff_inv_comp (α β : Type) (r : Rel α β) :\n    SingleValued α β r ↔ ∀ (b b1 : β), (r ⁻¹ • r) b b1 → (idRel β) b b1\n\ntheorem inv_singleValued_iff_comp_inv (α β : Type) (r : Rel α β) :\n    SingleValued β α (r ⁻¹) ↔ ∀ (a a1 : α), (r • r ⁻¹) a a1 → (idRel α) a a1\n\ntheorem singleValued_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : SingleValued α β r) (hs : SingleValued β γ s) :\n    SingleValued α γ (r • s)\n\ntheorem totalRel_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : TotalRel α β r) (hs : TotalRel β γ s) : TotalRel α γ (r • s)\n\ntheorem singleValued_idRel (α : Type) : SingleValued α α (idRel α)\n\ntheorem graph_comp (α β γ : Type) (f : α → β) (g : β → γ) (a : α) (c : γ) :\n    (graph α β f • graph β γ g) a c ↔ (g (f a)) = c"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "单值 `SingleValued α β r` 要求同一个点的两个像相等。全 `TotalRel α β r` 要求每个点都有像。"
+        },
+        {
+          "heading": "图与函数",
+          "kind": "paragraph",
+          "text": "函数 `f` 的图 `graph α β f` 把 `a` 与 `b` 配成 `f a = b`。图一定单值且全，反过来单值且全的关系就是函数。"
+        },
+        {
+          "heading": "两个旗舰",
+          "kind": "list",
+          "items": [
+            "`singleValued_iff_inv_comp` 把单值写成 `r ⁻¹ • r ⊆ idRel`。",
+            "`inv_singleValued_iff_comp_inv` 是对偶，把 `r ⁻¹` 的单值写成 `r • r ⁻¹ ⊆ idRel`。",
+            "`singleValued_comp` 与 `totalRel_comp` 说复合保持单值与全。",
+            "`graph_comp` 说图的复合等于复合函数的图。"
+          ]
+        },
+        {
+          "heading": "常用取用子",
+          "kind": "list",
+          "items": [
+            "`singleValued_apply` 把单值用到具体点：`r a b → r a b1 → b = b1`。",
+            "`totalRel_apply` 取出一个像：`TotalRel r → ∃ b, r a b`。",
+            "`graph_singleValued` 与 `graph_totalRel` 分别给出图的单值与全。"
+          ]
+        }
+      ],
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39 / :42 / :45 / :71 / :79 / :87 / :95 / :111 / :122 / :137 / :147 / :165",
+      "tags": [
+        "single-valued",
+        "total-relation",
+        "function-graph",
+        "relation"
+      ],
+      "kps": [
+        "kp.i13.single"
+      ],
+      "prereq": [
+        "i13-rel-comp"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 37,
+  "version": 38,
   "updated": "2026-12-07",
   "entries": [
     {
@@ -2546,6 +2546,46 @@
       "oneLiner": "把被函数送到同一个像点的两个点配成一对，`kernel f a b` 就是 `f a = f b`。",
       "code": "def kernel (α β : Type) (f : α → β) : Rel α α := fun a b => f a = f b",
       "source": "units/I.13/unit39-image-kernel.sokonanoda:49"
+    },
+    {
+      "id": "i13-well-founded",
+      "term": "良基关系",
+      "kind": "definition",
+      "oneLiner": "每个非空谓词都有极小元的关系，`IsWellFounded α r` 的展开就是这条性质。",
+      "code": "def IsWellFounded (α : Type) (r : α → α → Prop) : Prop := ∀ P, (∃ x, P x) → HasMin α r P",
+      "source": "lib/Order.sokonanoda:103"
+    },
+    {
+      "id": "i13-minimal-element",
+      "term": "极小元",
+      "kind": "definition",
+      "oneLiner": "在 `P` 里且 `P` 中没有点排在它前面的点，`HasMin α r P` 的见证就是它。",
+      "code": "def HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop := ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)",
+      "source": "lib/Order.sokonanoda:92"
+    },
+    {
+      "id": "i13-single-valued",
+      "term": "单值关系",
+      "kind": "definition",
+      "oneLiner": "同一个点的两个像一定相等的关系，`SingleValued α β r` 要求 `r a b → r a b1 → b = b1`。",
+      "code": "def SingleValued (α β : Type) (r : Rel α β) : Prop := ∀ a b b1, r a b → r a b1 → b = b1",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39"
+    },
+    {
+      "id": "i13-total-rel",
+      "term": "全关系",
+      "kind": "definition",
+      "oneLiner": "每个点都有像的关系，`TotalRel α β r` 要求 `∀ a, ∃ b, r a b`。",
+      "code": "def TotalRel (α β : Type) (r : Rel α β) : Prop := ∀ a, ∃ b, r a b",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:42"
+    },
+    {
+      "id": "i13-function-graph",
+      "term": "函数图",
+      "kind": "definition",
+      "oneLiner": "把输入与输出配成一对的关系，`graph α β f a b` 就是 `f a = b`。",
+      "code": "def graph (α β : Type) (f : α → β) : Rel α β := fun a b => f a = b",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:45"
     }
   ]
 }

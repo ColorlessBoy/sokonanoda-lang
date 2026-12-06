@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 68,
+  "version": 69,
   "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -50534,6 +50534,614 @@
       "prereq": [],
       "kps": [
         "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.wf-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 1,
+      "tags": [
+        "well-founded",
+        "minimal-element"
+      ],
+      "prompt": "`HasMin α r P` 的展开式是下面哪一条？",
+      "options": [
+        "`∃ m, P m ∧ ∀ y, P y → r m y`",
+        "`∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`∀ m, P m → ∃ y, ¬ (r y m)`",
+        "`∃ m, ∀ y, P y → ¬ (r y m)`"
+      ],
+      "answer": 2,
+      "why": "极小元要求 `m` 自己属于 `P`，并且 `P` 中没有点排在 `m` 前面。第一个选项写成了最小元。第四个选项丢掉了 `P m`，见证可能不在 `P` 里。",
+      "source": "lib/Order.sokonanoda:92",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 1,
+      "tags": [
+        "well-founded",
+        "well-founded-has-min"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hne : ∃ x, P x`，取极小元用哪条？",
+      "options": [
+        "`wellFounded_hasMin α r hwf P hne`",
+        "`isWellFounded_intro α r (fun P hne => ...)`",
+        "`hasMin_def α r P`",
+        "`strictOf_apply α r a b`"
+      ],
+      "answer": 1,
+      "why": "`wellFounded_hasMin` 把良基展开成「每个非空 `P` 都有极小元」，然后把 `P` 与非空见证交进去。`isWellFounded_intro` 方向相反，用来包装良基。`hasMin_def` 只展开 `HasMin`，不产生见证。",
+      "source": "lib/Order.sokonanoda:236",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "minimal-element",
+        "witness"
+      ],
+      "prompt": "下面哪条引理的结论恰好是 `∃ m, P m`？",
+      "options": [
+        "`hasMin_elim α r P h : ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`hasMin_intro α r P m hm hmin : HasMin α r P`",
+        "`hasMin_witness α r P h : ∃ m, P m`",
+        "`hasMin_def α r P : HasMin α r P ↔ ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`"
+      ],
+      "answer": 3,
+      "why": "`hasMin_witness` 只取出存在性，结论正好是 `∃ m, P m`。`hasMin_elim` 还带出极小性那一条合取。`hasMin_intro` 是构造方向，结论是 `HasMin` 本身。",
+      "source": "lib/Order.sokonanoda:297",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "introduction"
+      ],
+      "prompt": "要把 `h : ∀ P, (∃ x, P x) → HasMin α r P` 包装成 `IsWellFounded α r`，用哪条？",
+      "options": [
+        "`wellFounded_hasMin α r hwf P hne`",
+        "`isStrictWellOrder_intro α r hs hwf`",
+        "`isWellFounded_def α r`",
+        "`isWellFounded_intro α r h`"
+      ],
+      "answer": 4,
+      "why": "`isWellFounded_intro` 正是把逐条 `P` 的极小元性质收成 `IsWellFounded` 的构造子。`wellFounded_hasMin` 方向相反，从良基取出极小元。`isWellFounded_def` 只是展开等式，不负责包装。",
+      "source": "lib/Order.sokonanoda:303",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "minimal-counterexample"
+      ],
+      "prompt": "要证 `∃ m, ¬ P m ∧ ∀ y, ¬ P y → ¬ (r y m)`，应把 `hwf : IsWellFounded α r` 用在哪个谓词上？",
+      "options": [
+        "`fun x => ¬ P x`",
+        "`fun x => P x`",
+        "`fun x => x = a`",
+        "`fun x => r x a`"
+      ],
+      "answer": 1,
+      "why": "极小反例原理就是对反例谓词 `fun x => ¬ P x` 用良基。非空见证是 `h : ∃ a, ¬ P a`。极小性随后说没有更小的点仍是反例。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-6",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "irreflexive"
+      ],
+      "prompt": "`wf_irreflexive` 证明良基关系非自反。证明把良基用在哪个谓词上？",
+      "options": [
+        "`fun x => r x a`",
+        "`fun x => x = a`",
+        "`fun x => ¬ (r x a)`",
+        "`fun x => True`"
+      ],
+      "answer": 2,
+      "why": "取单点谓词 `fun x => x = a`，非空见证是 `a`。极小元 `m` 满足「任何等于 `a` 的点都不排在 `m` 前面」。若 `r a a`，再用 `m = a` 把 `r a a` 改成 `r a m`，与极小性冲突。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:127",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "subrelation"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hsub : ∀ a b, r1 a b → r a b`，要证 `IsWellFounded α r1`，用哪条？",
+      "options": [
+        "`wf_strictOf α r hwf`",
+        "`wf_empty α`",
+        "`wf_of_subrel α r r1 hwf hsub`",
+        "`wellFounded_hasMin α r hwf`"
+      ],
+      "answer": 3,
+      "why": "子关系保持良基：先在 `r` 下取极小元，再看 `r1 y m` 也能推出 `r y m`。`wf_strictOf` 只处理 `strictOf r` 这一特例。`wf_empty` 只处理空关系。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:153",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "strictOf"
+      ],
+      "prompt": "`strictOf α r a b` 展开成哪条？",
+      "options": [
+        "`r a b ∨ a = b`",
+        "`r a b ∧ a = b`",
+        "`r a b → a ≠ b`",
+        "`r a b ∧ a ≠ b`"
+      ],
+      "answer": 4,
+      "why": "`strictOf r` 把非严格序里相等的那一份切掉。剩下的是「`r a b` 成立且两点不相等」。第一个选项是 `nonstrictOf` 的展开，方向相反。",
+      "source": "lib/Order.sokonanoda:117",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "strictOf",
+        "subrelation"
+      ],
+      "prompt": "要把 `wf_strictOf` 归到 `wf_of_subrel`，需要交的子关系证明是哪条？",
+      "options": [
+        "`fun a b h => And.left h`",
+        "`fun a b h => And.right h`",
+        "`fun a b h => h`",
+        "`fun a b h => Or.inl h`"
+      ],
+      "answer": 1,
+      "why": "`strictOf α r a b` 的定义是 `r a b ∧ a ≠ b`。要把它当作 `r` 的子关系，只需从合取里取出左边的 `r a b`。右边那一支是 `a ≠ b`，类型不是 `r a b`。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:161",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "empty-relation"
+      ],
+      "prompt": "空关系 `fun _ _ => False` 上，为什么任意非空 `P` 的见证 `x` 都是极小元？",
+      "options": [
+        "空关系自反，所以每个点都小于自己，极小元一定不唯一。",
+        "`r y x` 恒为 `False`，拿到它就得到 `False`。",
+        "空关系的极小元必须唯一，所以这个见证不能算极小元。",
+        "非空 `P` 不存在，所以极小性那一支是空真。"
+      ],
+      "answer": 2,
+      "why": "空关系里没有任何一对点相关，所以 `r y x` 无法成立。极小性要证 `P y → ¬ (r y x)`，拿到 `r y x` 就直接得到 `False`。这条与 `P` 具体是什么无关。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:171",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "reflexive",
+        "irreflexive"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hrefl : Reflexive α r`，要证 `∀ a, False`，关键的两条证据是什么？",
+      "options": [
+        "`wf_empty α` 给出空关系良基，`hrefl a` 给出 `r a a`，所以矛盾。",
+        "`wf_of_subrel` 给出子关系良基，`hrefl a` 给出 `r a a`，所以矛盾。",
+        "`wf_irreflexive r hwf a` 给 `¬ (r a a)`，`hrefl a` 给 `r a a`。",
+        "`hasMin_witness` 给出极小元存在，`hrefl a` 给出 `r a a`，所以矛盾。"
+      ],
+      "answer": 3,
+      "why": "良基推出非自反，所以 `a` 不可能与自己相关。自反性却给出 `r a a`。两条证据合起来就是矛盾。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:139",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-6",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "subrelation"
+      ],
+      "prompt": "`wf_of_subrel` 的证明里，为什么 `r1` 下的极小性可以由 `r` 下的极小性推出？",
+      "options": [
+        "`r1` 与 `r` 必须有相同的非空子集，才能共享极小元。",
+        "良基性沿超关系保持，所以只要 `r ⊆ r1` 就够。",
+        "`r1` 必须自反，才能继承 `r` 的极小元。",
+        "任何 `r1 y m` 都蕴含 `r y m`，所以 `r` 的极小性排除它。"
+      ],
+      "answer": 4,
+      "why": "子关系假设给出 `r1 a b → r a b`。要证 `r1` 的极小性，就从 `r1 y m` 得到 `r y m`。再用 `r` 的极小性否定它。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:153",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "induction",
+        "boundary"
+      ],
+      "prompt": "本课从「非空子集有极小元」出发，要得到完全归纳原理，还缺哪个步骤？",
+      "options": [
+        "还缺一次双重否定消去。",
+        "还缺一条选择公理。",
+        "还缺一条函数外延。",
+        "还缺商类型的消去。"
+      ],
+      "answer": 1,
+      "why": "极小反例原理只给出「反例有极小元」。要把它变成「对所有点成立」，需要把「没有反例」转成「每个点都成立」。这一步是双重否定消去，本课把它标为边界。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:28",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "acc",
+        "boundary"
+      ],
+      "prompt": "本课为什么不用 `Acc` 写良基递归？",
+      "options": [
+        "`Acc` 需要选择公理才能构造。",
+        "库里没有 `Acc` 类型，本课只做到极小反例原理。",
+        "`Acc` 只适用于自然数。",
+        "`Acc` 与 `HasMin` 的定义重复。"
+      ],
+      "answer": 2,
+      "why": "课程库没有提供 `Acc` 那套良基递归。能构造性给出的是极小反例原理。完全归纳要的那一步留给边界记录。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:28",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "well-order",
+        "boundary"
+      ],
+      "prompt": "`IsWellOrder α r` 是非严格良序，含自反；`HasMin` 是极小版。为什么两者不能直接配对？",
+      "options": [
+        "`IsWellOrder` 不含传递性，所以不能与极小性配对。",
+        "`HasMin` 要求极小元唯一，而 `IsWellOrder` 没有这条要求。",
+        "取 `P := fun x => x = a`，自反给 `r a a`，极小性给 `¬ (r a a)`。",
+        "`IsWellOrder` 只定义在空关系上，所以任何类型都没有居民，配不上 `HasMin`。"
+      ],
+      "answer": 3,
+      "why": "单点谓词一定非空，所以良基会给它一个极小元。自反性让这个点与自己相关。极小性却禁止 `P` 里的点排在极小元前面，于是立刻矛盾。",
+      "source": "lib/Order.sokonanoda:107 lib/Order.sokonanoda:92",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "minimal-element",
+        "least-element",
+        "boundary"
+      ],
+      "prompt": "`HasLeast α r P` 与 `HasMin α r P` 的关键差别是什么？",
+      "options": [
+        "`HasLeast` 要求 `m` 唯一，`HasMin` 不要求。",
+        "`HasMin` 要求 `m` 与每个元素可比，`HasLeast` 不要求。",
+        "两者只在空论域上不同。",
+        "`HasLeast` 要求 `m` 排在所有 `P` 元素前面，`HasMin` 只要求没有更小的元素。"
+      ],
+      "answer": 4,
+      "why": "`HasLeast` 的结论是 `r m y`，对每个 `P` 里的 `y` 都成立。`HasMin` 的结论是 `¬ (r y m)`，只排除排在 `m` 前面的点。在偏序里前者更强，后者不要求可比。",
+      "source": "lib/Order.sokonanoda:92 lib/Order.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-order",
+        "empty-domain",
+        "boundary"
+      ],
+      "prompt": "若把 `HasMin` 直接配给含自反的 `IsWellOrder`，后果是什么？",
+      "options": [
+        "`IsWellOrder α r` 只在空论域上可满足。",
+        "`IsWellOrder α r` 与 `IsLinearOrder α r` 等价。",
+        "良序定理对每个非空类型都成立。",
+        "`HasMin` 自动变成 `HasLeast`。"
+      ],
+      "answer": 1,
+      "why": "自反性给出 `r a a`，极小性在单点 `P` 上禁止 `r a a`。两者对任何 `a` 都矛盾，所以论域不能有居民。这不是良序想要的语义，修法是改用 `HasLeast`。",
+      "source": "lib/Order.sokonanoda:96 lib/Order.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.single-1",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 1,
+      "tags": [
+        "single-valued",
+        "relation"
+      ],
+      "prompt": "`SingleValued α β r` 的展开式是下面哪一条？",
+      "options": [
+        "`∀ a, ∃ b, r a b`",
+        "`∀ a b b1, r a b → r a b1 → b = b1`",
+        "`∀ a b, r a b → r b a`",
+        "`∀ a b b1, r a b → r a b1 → a = b1`"
+      ],
+      "answer": 2,
+      "why": "单值说的是同一个点的两个像必须相等。两个前提都以同一个 `a` 为起点。第一个选项是全性，第三个是对称性。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-2",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 1,
+      "tags": [
+        "total-relation",
+        "relation"
+      ],
+      "prompt": "`TotalRel α β r` 的展开式是下面哪一条？",
+      "options": [
+        "`∀ a b b1, r a b → r a b1 → b = b1`",
+        "`∀ b, ∃ a, r a b`",
+        "`∀ a, ∃ b, r a b`",
+        "`∃ a, ∀ b, r a b`"
+      ],
+      "answer": 3,
+      "why": "全性要求定义域里每个点都有像。量词顺序是「对每个 `a`，存在一个 `b`」。第二个选项把方向反过来，问的是每个像点都有原像。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:42",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-3",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 2,
+      "tags": [
+        "function-graph",
+        "relation"
+      ],
+      "prompt": "`graph α β f a b` 展开后是哪条？",
+      "options": [
+        "`f a = b`",
+        "`a = f b`",
+        "`f b = a`",
+        "`a = b`"
+      ],
+      "answer": 1,
+      "why": "函数 `f` 的图把输入 `a` 与输出 `b` 配成一对。定义写成 `f a = b`。其余选项把函数作用的方向或两侧的类型弄反了。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-4",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 2,
+      "tags": [
+        "single-valued",
+        "elimination"
+      ],
+      "prompt": "已知 `h : SingleValued α β r`、`h1 : r a b`、`h2 : r a b1`，要得 `b = b1`，用哪条？",
+      "options": [
+        "`totalRel_apply α β r h a : ∃ b, r a b`",
+        "`graph_totalRel α β f : TotalRel α β (graph α β f)`",
+        "`singleValued_idRel α : SingleValued α α (idRel α)`",
+        "`singleValued_apply α β r h a b b1 h1 h2 : b = b1`"
+      ],
+      "answer": 4,
+      "why": "`singleValued_apply` 把单值性用到具体的 `a`、`b`、`b1` 上。两条证据 `h1` 与 `h2` 正好是同一个点的两个像。全性只给存在性，不给两个像相等。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:71",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-5",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 3,
+      "tags": [
+        "single-valued",
+        "algebraic",
+        "inverse"
+      ],
+      "prompt": "`SingleValued α β r` 与下面哪个包含式等价？",
+      "options": [
+        "`∀ a a1, (r • r ⁻¹) a a1 → (idRel α) a a1`",
+        "`∀ b b1, (r ⁻¹ • r) b b1 → (idRel β) b b1`",
+        "`∀ a b, r a b → (idRel α) a b`",
+        "`∀ b b1, (r • r) b b1 → (idRel β) b b1`"
+      ],
+      "answer": 2,
+      "why": "`(r ⁻¹ • r) b b1` 展开成 `∃ a, r a b ∧ r a b1`，正是同一个点的两个像。单值性把这两个像压成 `b = b1`。第一个选项对偶地刻画 `r ⁻¹` 的单值性，也就是单射。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-6",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 3,
+      "tags": [
+        "single-valued",
+        "injective",
+        "inverse"
+      ],
+      "prompt": "`SingleValued β α (r ⁻¹)` 与下面哪个包含式等价？",
+      "options": [
+        "`∀ b b1, (r ⁻¹ • r) b b1 → (idRel β) b b1`",
+        "`∀ a b, (r ⁻¹) b a → (idRel β) b a`",
+        "`∀ a a1, (r • r ⁻¹) a a1 → (idRel α) a a1`",
+        "`∀ a a1, (r • r) a a1 → (idRel α) a a1`"
+      ],
+      "answer": 3,
+      "why": "`(r • r ⁻¹) a a1` 展开成 `∃ b, r a b ∧ r a1 b`，即两个点有共同像。`r ⁻¹` 单值等于说这两个点相等。这正是「图是单射」的代数形态。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:122",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
       ]
     }
   ]

@@ -289,7 +289,7 @@ KP 波次是**出题顺序**（注册已在 C9.1 一次完成）：同一波次�
 | **B15 ✅** | I.11 | 50 | 全章 11 KP | ✅ 已落盘（2026-12-06）：I.11 红 11→0、绿 0→11、综合 0→7；详见 §2.1.6 |
 | **B16 ✅** | I.12 | 36 | 全章 8 KP | ✅ 已落盘（2026-12-06）：I.12 红 8→0、绿 0→8、综合 0→7；详见 §2.1.7 |
 | **B17 ✅** | I.13 | 40 | u36–u40（10 KP） | ✅ 已落盘（2026-12-07）：10 KP 全绿，I.13 红 14→4、绿 0→10、综合 7/7；详见 §2.1.8 |
-| B18 | I.13 | 23 | u41–u52（4 KP） | 同上；合入后 **I.13 0 红** |
+| **B18 ✅** | I.13 | 23 | u41/u45（4 KP） | ✅ 已落盘（2026-12-07）：I.13 红 4→0、绿 10→14；详见 §2.1.9 |
 
 #### 2.1.1 B8 已落盘实测（2026-12-03，待审）—— I.6 首波
 
@@ -461,6 +461,38 @@ source 落在五个单元的声明行与 `lib/Rel`、`lib/Order` 的定义行；
 5670 checked / 0 rejected / 0 solutions_open / 0 lib_open；
 `courses/set-theory/tools/check.py --json` 2191 checked / 0 rejected / 0 solutions_open。
 题库改动没有影响任何课程源。
+
+#### 2.1.9 B18 已落盘实测（2026-12-07）—— I.13 收口
+
+范围：I.13 的单元㊶㊺，新增 23 题（choice 23；L1 4 / L2 9 / L3 10；23 个
+`kps` 引用、综合题 0），覆盖良基与极小元、良基的保持、良基归纳的边界、单值性与
+函数图。2 张知识卡、5 条术语，2 个 lesson 的 `questionTotal` 同步为 17/6。
+`verify_batch.py --batch data/_staging-b18.json --chapter I.13 --sample 8`
+rc=0；预测 I.13 红 4→0、全库红 4→0。批次验收期间它拦下三条选项长度泄漏
+（`I.13.wfprops-4`、`I.13.wfprops-5`、`I.13.wfprops-6`）与一条选项超长，
+改写后复跑 rc=0。
+
+| 指标 | 前 | 后 |
+|---|---|---|
+| 题库（全库 / I.13） | 1844 / 40 | **1867 / 63** |
+| I.13 绿/黄/红 | 10 / 0 / 4 | **14 / 0 / 0** |
+| I.13 综合题 | 7 / 目标 7 | **7 / 7** |
+| 全库红 | 4 | **0** |
+| 全库绿 | 439 | **443** |
+| 知识卡 | 290 | **292** |
+| 术语 | 318 | **323** |
+
+source 落在两个单元的声明行与 `lib/Order`、`lib/Rel` 的定义行；23 道题的 source
+行号逐条核过，另按 level 分层复核 12 条答案与 why。正确项位置 6/6/6/5，不集中在
+同一选项位。卷 I 的 443 个 KP 至此全绿，`coverage.py` 的报告为 0 红。
+
+`validate.py`、`engine.py selftest`（55）、`simulate`、`text_lint.py`（0 errors /
+45 warnings，新 0）、`card-lint.py`（0 处违例）、`lesson-preflight.py --all`
+（0 blocker / 24 warnings，新 0）、`notation-lint.py`、`docs-lint.py`、
+`status-lint.py`、`check-budgets.py --layer attention`、`check-site.py` 的退出码都是 0；
+`text_audit.py` 对新题无新增条，`exercise-dataset build.py --check` clean。
+课程门禁：`courses/set-theory` 2191 checked / 0 rejected / 0 solutions_open；
+`courses/analysis` 5670 checked / 0 rejected / 0 solutions_open / 0 lib_open。
 
 
 **每章单条验收命令**（把 `I.4` / `b5` 换成实际章/批）：

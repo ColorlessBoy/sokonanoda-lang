@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 49,
+  "version": 50,
   "updated": "2026-12-07",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -2298,7 +2298,7 @@
       ],
       "intuition": "良基关系就是每个非空子集都有极小元的关系（`IsWellFounded α r`）。展开用的是 `isWellFounded_def`。`HasMin α r P` 的意思是：存在 `m` 在 `P` 里，而且 `P` 里没有点排在 `m` 前面。展开用 `hasMin_def`，其中那一支写作 `¬ (r y m)`。注意这是极小而不是最小，在偏序里不要求唯一。最平凡的例子是空关系，任何点都是它的极小元（`demo_wf_empty_hasMin`）。取用子 `wellFounded_hasMin` 给良基、具体的 `P` 与非空见证，得到 `HasMin α r P`。拿到后再用 `hasMin_elim` 展开成见证与极小性。反方向把每个非空 `P` 都有极小元包装成良基，用 `isWellFounded_intro`。本单元的正题是极小反例原理 `wf_minimal_counterexample`。若 `P` 有反例，就对 `¬ P` 用良基，得到任何更小的点都不是反例的极小反例。再往前一步是本单元的边界。把极小反例变成归纳原理要 `¬¬`-消去，属 G-74，本单元不证。本单元也不用 `Acc` 那套良基递归，只做到极小反例原理。旗舰一 `wf_irreflexive` 说良基关系一定非自反。把良基用在单点族 `fun x => x = a` 上，取到的极小元 `m` 满足 `¬ (r a m)`，再沿 `m = a` 得矛盾。旗舰二 `wf_and_refl_empty` 说良基且自反的关系只能定义在空论域上。非自反给出 `¬ (r a a)`，自反给出 `r a a`。这条同时是 L-07 库缺陷的证明：旧的非严格 `IsWellOrder` 含自反，配极小版 `HasMin` 就只留下空论域。保持三条。子关系保持良基（`wf_of_subrel`）。切掉相等那一份的 `strictOf r` 仍良基（`wf_strictOf`）。空关系良基（`wf_empty`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 17,
       "sources": [
         "units/I.13/unit41-well-founded.sokonanoda:1",
         "units/I.13/unit41-well-founded.sokonanoda:47"
@@ -2317,7 +2317,7 @@
       ],
       "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换可以用 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.13/unit45-single-valued.sokonanoda:1",
         "units/I.13/unit45-single-valued.sokonanoda:41"
