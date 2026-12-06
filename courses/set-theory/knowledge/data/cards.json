@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 42,
+  "version": 43,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -12865,6 +12865,397 @@
       ],
       "prereq": [
         "i10-kernel"
+      ]
+    },
+    {
+      "id": "i11-set-algebra",
+      "kicker": "卷 I · I.11 集合代数",
+      "title": "分配律、吸收律与差就是交补",
+      "oneLiner": "并交分配、吸收、逆否与差就是交补，合起来是集合幂集上的代数。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sdiff_eq_inter_compl (α : Type) (A B : Set α) :\n    A \\ B = A ∩ Bᶜ\n\ntheorem union_inter_distrib_right (α : Type) (A B C : Set α) :\n    (A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C)\n\ntheorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C)\n\ntheorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ\n\ntheorem compl_inter_subset (α : Type) (A B : Set α) :\n    Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ\n\ntheorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A\n\ntheorem inter_absorb (α : Type) (A B : Set α) :\n    A ∩ (A ∪ B) = A\n\ntheorem compl_subset_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) :\n    Bᶜ ⊆ Aᶜ"
+      },
+      "sections": [
+        {
+          "heading": "差与补",
+          "kind": "paragraph",
+          "text": "差的成员是 `x ∈ A ∧ ¬ (x ∈ B)`，所以 `A \\ B` 就是 `A ∩ Bᶜ`。"
+        },
+        {
+          "heading": "分配律",
+          "kind": "paragraph",
+          "text": "两向分配分别把交分进并、把并分进交。样板是 `(A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C)`。"
+        },
+        {
+          "heading": "De Morgan 的不对称",
+          "kind": "paragraph",
+          "text": "并的补能整条证；交的补只证到 `Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ`，反方向要排中律。"
+        },
+        {
+          "heading": "吸收与逆否",
+          "kind": "paragraph",
+          "text": "吸收律把 `A ∪ (A ∩ B)` 与 `A ∩ (A ∪ B)` 都化简成 `A`。逆否只给 `A ⊆ B → Bᶜ ⊆ Aᶜ`。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把 `(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ` 当成整条可证，忽略了反方向需要排中律。",
+            "把逆否写成 `Aᶜ ⊆ Bᶜ`，方向与 `A ⊆ B` 不符。",
+            "把吸收律与分配律混用，忘了吸收律只去掉多余的交或并。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "证集合等式时先用 `Set.ext` 化成逐点 `↔`，再按成员判据展开。",
+            "遇到差先改写成 `A ∩ Bᶜ`，再套分配律或 De Morgan。"
+          ]
+        }
+      ],
+      "source": "units/I.11/unit28-set-algebra.sokonanoda:59 / :73 / :96 / :117 / :125 / :135",
+      "tags": [
+        "set-algebra",
+        "distributive-law",
+        "de-morgan",
+        "absorption",
+        "contrapositive",
+        "sdiff"
+      ],
+      "kps": [
+        "kp.i11.distrib",
+        "kp.i11.absorption",
+        "kp.i11.sdiff.compl"
+      ],
+      "prereq": [
+        "set-ext",
+        "subset-lemmas"
+      ]
+    },
+    {
+      "id": "i11-sup",
+      "kicker": "卷 I · I.11 确界",
+      "title": "界、确界与唯一性",
+      "oneLiner": "上确界是最小上界，下确界是最大下界；两个上确界只差反对称那一步。",
+      "definition": {
+        "lang": "lean",
+        "code": "def UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r a b\n\ndef LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r b a\n\ndef IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c\n\ndef IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem upperBound_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    UpperBound α r A b ↔ ∀ (a : α), A a → r a b\n\ntheorem lowerBound_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    LowerBound α r A b ↔ ∀ (a : α), A a → r b a\n\ntheorem isSup_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    IsSup α r A b ↔ UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem isInf_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    IsInf α r A b ↔ LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem isSup_upper (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsSup α r A b) : UpperBound α r A b\n\ntheorem isSup_least (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsSup α r A b) : ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem isInf_lower (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsInf α r A b) : LowerBound α r A b\n\ntheorem isInf_greatest (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsInf α r A b) : ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem isSup_intro (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hub : UpperBound α r A b) (hleast : ∀ (c : α), UpperBound α r A c → r b c) :\n    IsSup α r A b\n\ntheorem isInf_intro (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hlb : LowerBound α r A b) (hgreatest : ∀ (c : α), LowerBound α r A c → r c b) :\n    IsInf α r A b"
+      },
+      "sections": [
+        {
+          "heading": "四个定义",
+          "kind": "paragraph",
+          "text": "上界 `b` 要求 `A` 的每个点都在 `b` 下面；下界把序方向反过来。"
+        },
+        {
+          "heading": "上确界的义务",
+          "kind": "paragraph",
+          "text": "上确界是上界里最小的那个，展开成上界与最小性的合取。"
+        },
+        {
+          "heading": "唯一性",
+          "kind": "paragraph",
+          "text": "两个上确界互相给出 `r b c` 与 `r c b`，再用反对称得到 `b = c`。"
+        },
+        {
+          "heading": "并交即确界",
+          "kind": "paragraph",
+          "text": "在 `(Set α, ⊆)` 里，`⋃₀ F` 是 `F` 的上确界，`⋂₀ F` 是下确界。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把上确界的最小性写成 `r c b`，方向正好相反。",
+            "以为上确界必须属于 `A`；广义并一般不在族里。",
+            "拿 `isSup_upper` 当最小性用，两个取用子各给一半。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "证 `IsSup` 时用 `isSup_intro`，先交上界证据，再交 `∀ c` 的最小性。",
+            "要比较两个上确界，把互相是上界这件事喂给对方的 `isSup_least`。"
+          ]
+        }
+      ],
+      "source": "lib/Order.sokonanoda:362 / :368 / units/I.11/unit29-sups.sokonanoda:94 / units/I.11/unit29-sups.sokonanoda:127",
+      "tags": [
+        "supremum",
+        "infimum",
+        "upper-bound",
+        "lower-bound",
+        "antisymmetry",
+        "complete-lattice"
+      ],
+      "kps": [
+        "kp.i11.bounds",
+        "kp.i11.sup.unique",
+        "kp.i11.sup.set"
+      ],
+      "prereq": [
+        "partial-order",
+        "antisymmetric"
+      ]
+    },
+    {
+      "id": "i11-lattice",
+      "kicker": "卷 I · I.11 格与对偶",
+      "title": "对偶、广义并交与退化的确界",
+      "oneLiner": "对偶把上确界翻成上界族的下确界，样板是 `sup_of_upperBounds_inf`。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem sup_of_upperBounds_inf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hb : IsInf α r (fun (u : α) => UpperBound α r A u) b) : IsSup α r A b\n\ntheorem inf_of_lowerBounds_sup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hb : IsSup α r (fun (l : α) => LowerBound α r A l) b) : IsInf α r A b\n\ntheorem sUnion_subset_iff (α : Type) (F : Set (Set α)) (C : Set α) :\n    (⋃₀ F) ⊆ C ↔ ∀ (A : Set α), A ∈ F → A ⊆ C\n\ntheorem subset_sInter_iff (α : Type) (F : Set (Set α)) (C : Set α) :\n    C ⊆ (⋂₀ F) ↔ ∀ (A : Set α), A ∈ F → C ⊆ A\n\ntheorem subset_sUnion_of_mem (α : Type) (F : Set (Set α)) (A : Set α) (hA : A ∈ F) :\n    A ⊆ (⋃₀ F)\n\ntheorem sup_empty_iff_bot (α : Type) (r : α → α → Prop) (b : α) :\n    IsSup α r (fun (_ : α) => False) b ↔ ∀ (c : α), r b c\n\ntheorem inf_empty_iff_top (α : Type) (r : α → α → Prop) (b : α) :\n    IsInf α r (fun (_ : α) => False) b ↔ ∀ (c : α), r c b\n\ntheorem isSup_singleton (α : Type) (r : α → α → Prop) (hrefl : Reflexive α r) (a : α) :\n    IsSup α r (fun (x : α) => x = a) a\n\ntheorem isInf_singleton (α : Type) (r : α → α → Prop) (hrefl : Reflexive α r) (a : α) :\n    IsInf α r (fun (x : α) => x = a) a"
+      },
+      "sections": [
+        {
+          "heading": "对偶",
+          "kind": "paragraph",
+          "text": "把上界与下界互换、最小与最大互换，就得到对偶语句。"
+        },
+        {
+          "heading": "泛性质",
+          "kind": "paragraph",
+          "text": "`⋃₀ F ⊆ C` 等价于每个成员都含于 `C`，`C ⊆ ⋂₀ F` 等价于每个成员都包含 `C`。"
+        },
+        {
+          "heading": "退化情形",
+          "kind": "paragraph",
+          "text": "空集没有成员，上界与下界条件都空真，只剩最小性或最大性。"
+        },
+        {
+          "heading": "单点",
+          "kind": "paragraph",
+          "text": "单点族的上确界与下确界都等于那个点，前提是关系自反。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把两条泛性质的包含方向写反。",
+            "以为空集的上确界不存在；在 `(Set α, ⊆)` 里它是 `∅`。",
+            "忘记单点确界要用自反性。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "证 `⋃₀ F ⊆ C` 时直接走 `sUnion_subset_iff`，逐个成员检查。",
+            "空集确界先展开 `IsSup`，用 `False.elim` 消掉空前提。"
+          ]
+        }
+      ],
+      "source": "units/I.11/unit30-lattices.sokonanoda:84 / :115 / :137 / :147",
+      "tags": [
+        "lattice",
+        "duality",
+        "sunion",
+        "sinter",
+        "empty-set",
+        "universal-property"
+      ],
+      "kps": [
+        "kp.i11.lattice",
+        "kp.i11.lattice.void"
+      ],
+      "prereq": [
+        "i11-sup",
+        "set-ext"
+      ]
+    },
+    {
+      "id": "i11-mono",
+      "kicker": "卷 I · I.11 单调与序同构",
+      "title": "单调、序反射与保上确界",
+      "oneLiner": "单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem monotone_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : Monotone α β r s f) (a b : α) (hab : r a b) : s (f a) (f b)\n\ntheorem reflecting_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : OrderReflecting α β r s f) (a b : α) (hab : s (f a) (f b)) : r a b\n\ntheorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))\n\ntheorem monotone_const (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (hrefl : Reflexive β s) (c : β) : Monotone α β r s (fun (_ : α) => c)\n\ntheorem orderReflecting_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : OrderReflecting α β r s f) (hg : OrderReflecting β γ s t g) :\n    OrderReflecting α γ r t (fun (a : α) => g (f a))\n\ntheorem orderIso_upper_bound_pullback (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hr : OrderReflecting α β r s f) (A : α → Prop) (c : β) (a0 : α)\n    (ha0 : (f a0) = c)\n    (hc : UpperBound β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) c) :\n    UpperBound α r A a0\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)"
+      },
+      "sections": [
+        {
+          "heading": "单调与反射",
+          "kind": "paragraph",
+          "text": "单调把原域的序送到像上，序反射把像上的序退回原域。"
+        },
+        {
+          "heading": "复合",
+          "kind": "paragraph",
+          "text": "单调复合时先用内层、再用外层；反射复合时先用外层、再用内层。"
+        },
+        {
+          "heading": "保上确界的三条假设",
+          "kind": "paragraph",
+          "text": "序同构要单调、序反射与满射三条，缺一不可。"
+        },
+        {
+          "heading": "为什么需要满射",
+          "kind": "paragraph",
+          "text": "像族的上界要拉回某个 `a0`，才能与原上确界的点比较。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为单调一条就够；没有满射与反射，最小性用不上。",
+            "把反射的复合顺序与单调的复合顺序混为一谈。",
+            "把 `OrderReflecting` 与反对称当成同一件事。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "把单调用在具体两点上时用 `monotone_apply`。",
+            "证 `orderIso_isSup` 时先用 `monotone_upper_bound` 交上界，再用 `orderIso_upper_bound_pullback` 交最小性。"
+          ]
+        }
+      ],
+      "source": "units/I.11/unit31-monotone.sokonanoda:68 / :93 / :158 / :174",
+      "tags": [
+        "monotone",
+        "order-reflecting",
+        "order-isomorphism",
+        "supremum",
+        "image"
+      ],
+      "kps": [
+        "kp.i11.mono"
+      ],
+      "prereq": [
+        "i11-sup",
+        "order-basics"
+      ]
+    },
+    {
+      "id": "i11-pointwise",
+      "kicker": "卷 I · I.11 逐点序",
+      "title": "函数空间上的逐点序",
+      "oneLiner": "逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。",
+      "definition": {
+        "lang": "lean",
+        "code": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_def (α β : Type) (r : β → β → Prop) (f g : α → β) :\n    PointwiseLe α β r f g ↔ ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_apply (α β : Type) (r : β → β → Prop) (f g : α → β)\n    (h : PointwiseLe α β r f g) (a : α) : r (f a) (g a)\n\ntheorem pointwiseLe_refl (α β : Type) (r : β → β → Prop) (hrefl : Reflexive β r)\n    (f : α → β) : PointwiseLe α β r f f\n\ntheorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r)\n    (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) :\n    PointwiseLe α β r f h\n\ntheorem pointwiseLe_const (α β : Type) (r : β → β → Prop) (c d : β) (a : α) :\n    PointwiseLe α β r (fun (_ : α) => c) (fun (_ : α) => d) ↔ r c d\n\ntheorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r)\n    (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) :\n    (f a) = (g a)\n\ntheorem pointwiseLe_of_pointwise_eq (α β : Type) (r : β → β → Prop) (hrefl : Reflexive β r)\n    (f g : α → β) (h : ∀ (a : α), (f a) = (g a)) : PointwiseLe α β r f g\n\ntheorem pointwiseLe_comp (α β γ : Type) (r : β → β → Prop) (s : γ → γ → Prop)\n    (k : β → γ) (hk : Monotone β γ r s k) (f g : α → β)\n    (hfg : PointwiseLe α β r f g) :\n    PointwiseLe α γ s (fun (a : α) => k (f a)) (fun (a : α) => k (g a))\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\ntheorem isInf_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsInf β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsInf (α → β) (PointwiseLe α β r) F h"
+      },
+      "sections": [
+        {
+          "heading": "逐点序",
+          "kind": "paragraph",
+          "text": "逐点序在每个坐标上分别比较，`f ≤ g` 就是 `∀ a, r (f a) (g a)`。"
+        },
+        {
+          "heading": "基本律",
+          "kind": "paragraph",
+          "text": "陪域自反则逐点序自反，陪域传递则逐点序传递。"
+        },
+        {
+          "heading": "反对称只到逐点",
+          "kind": "paragraph",
+          "text": "陪域反对称给出 `∀ a, f a = g a`，要得到 `f = g` 还需要函数外延。"
+        },
+        {
+          "heading": "逐点上确界",
+          "kind": "paragraph",
+          "text": "若每个坐标的上确界都存在，把它们拼起来就是函数族的逐点上确界。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把逐点相等直接当成函数相等。",
+            "在固定坐标之外比较 `f a` 与 `g b`，逐点序不提供这种关系。",
+            "以为逐点序一定满足反对称；它只在逐点意义上成立。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "展开逐点序用 `pointwiseLe_apply`。",
+            "证逐点上确界时对每个坐标用 `isSup_upper` 与 `isSup_least`。"
+          ]
+        }
+      ],
+      "source": "units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154",
+      "tags": [
+        "pointwise-order",
+        "function-space",
+        "supremum",
+        "monotone",
+        "antisymmetry"
+      ],
+      "kps": [
+        "kp.i11.pointwise"
+      ],
+      "prereq": [
+        "i11-sup",
+        "i11-mono"
+      ]
+    },
+    {
+      "id": "i11-symdiff",
+      "kicker": "卷 I · I.11 对称差",
+      "title": "对称差的成员与代数",
+      "oneLiner": "对称差取恰好落在一个集合里的点；自己与自己得到空集，全集给出补集。",
+      "definition": {
+        "lang": "lean",
+        "code": "def symmDiff (α : Type) (A B : Set α) : Set α :=\n  fun (x : α) => (A x ∧ ¬ (B x)) ∨ (B x ∧ ¬ (A x))\n\ntheorem mem_symmDiff (α : Type) (A B : Set α) (x : α) :\n    (symmDiff α A B) x ↔ ((A x ∧ ¬ (B x)) ∨ (B x ∧ ¬ (A x)))\n\ntheorem symmDiff_comm_apply (α : Type) (A B : Set α) (x : α) :\n    (symmDiff α A B) x ↔ (symmDiff α B A) x\n\ntheorem symmDiff_comm (α : Type) (A B : Set α) :\n    symmDiff α A B = symmDiff α B A\n\ntheorem symmDiff_self_apply (α : Type) (A : Set α) (x : α) :\n    ¬ ((symmDiff α A A) x)\n\ntheorem symmDiff_self (α : Type) (A : Set α) :\n    symmDiff α A A = (fun (_ : α) => False)\n\ntheorem symmDiff_empty_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (fun (_ : α) => False)) x ↔ A x\n\ntheorem symmDiff_univ_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (@Set.univ α)) x ↔ ¬ (A x)\n\ntheorem symmDiff_univ (α : Type) (A : Set α) :\n    symmDiff α A (@Set.univ α) = (fun (x : α) => ¬ (A x))\n\ntheorem symmDiff_subset_union (α : Type) (A B : Set α) :\n    (symmDiff α A B) ⊆ (A ∪ B)"
+      },
+      "sections": [
+        {
+          "heading": "成员刻画",
+          "kind": "paragraph",
+          "text": "`A △ B` 的点恰好落在一个里面，两个析取支分别对应两边。"
+        },
+        {
+          "heading": "代数",
+          "kind": "paragraph",
+          "text": "交换律先证逐点形态，再用 `Set.ext` 收成集合等式。"
+        },
+        {
+          "heading": "自己与空集",
+          "kind": "paragraph",
+          "text": "`A △ A = ∅`，`A △ ∅ = A`，`A △ univ = Aᶜ`。"
+        },
+        {
+          "heading": "与并的关系",
+          "kind": "paragraph",
+          "text": "对称差含在并里，两个支分别对应并的两个方向。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把对称差写成并在里面加交的部分。",
+            "忘记 `A △ A` 里的每个点都会要求 `A x` 与 `¬ (A x)` 同时成立。",
+            "把 `A △ univ` 当成 `A`；它其实是 `A` 的补。"
+          ]
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "证集合等式时先证逐点 `↔`，再用 `Set.ext`。",
+            "展开成员时用 `mem_symmDiff`，再按两支分别处理。"
+          ]
+        }
+      ],
+      "source": "units/I.11/unit46-symmetric-difference.sokonanoda:40 / :66 / :104 / :113 / :130",
+      "tags": [
+        "symmetric-difference",
+        "boolean-ring",
+        "set-algebra",
+        "membership"
+      ],
+      "kps": [
+        "kp.i11.symdiff"
+      ],
+      "prereq": [
+        "i11-set-algebra",
+        "set-ext"
       ]
     }
   ]

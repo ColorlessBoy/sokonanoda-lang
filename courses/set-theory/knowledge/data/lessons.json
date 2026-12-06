@@ -1862,7 +1862,7 @@
       ],
       "intuition": "差就是交补：`A \\ B = A ∩ Bᶜ`（`sdiff_eq_inter_compl`）。两个方向的分配律都用 `Set.ext` 收口，逐点拆 `∨` 与 `∧` 即可（`union_inter_distrib_right`、`inter_union_distrib_right`）。De Morgan 两条在构造性逻辑里不对称。`(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ` 整条能证（`compl_union`）。`(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ` 只有一个方向能证：`Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ`（`compl_inter_subset`）。另一个方向要排中律，本单元不排。吸收律是 `A ∪ (A ∩ B) = A` 与 `A ∩ (A ∪ B) = A`（`union_absorb`、`inter_absorb`）。逆否是 `A ⊆ B → Bᶜ ⊆ Aᶜ`（`compl_subset_of_subset`）。反方向同样要排中律。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 12,
       "sources": [
         "units/I.11/unit28-set-algebra.sokonanoda:1",
         "units/I.11/unit28-set-algebra.sokonanoda:35"
@@ -1891,7 +1891,7 @@
       ],
       "intuition": "上界展开是 `UpperBound α r A b ↔ ∀ a, A a → r a b`（`mem_upperBound`）。上确界是上界里最小的那个：`IsSup α r A b ↔ UpperBound α r A b ∧ ∀ c, UpperBound α r A c → r b c`（`mem_isSup`）。两条取用子对应两条义务。`isSup_upper` 给出它是上界，`isSup_least` 把最小性用在具体的上界 `c` 上（`sup_least_apply`）。下界的用法与上界对偶，下确界的两条取用子同理（`inf_lower_apply`）。两个上确界互相 `≤`，再由反对称得到相等（`sup_unique`、`sup_unique_of_antisymm`）。在 `(Set α, ⊆)` 里，`⋃₀ F` 是 `F` 的上确界（`sUnion_isSup`）。`⋂₀ F` 是 `F` 的下确界（`sInter_isInf`）。上确界对集合包含单调（`sup_mono`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 13,
       "sources": [
         "units/I.11/unit29-sups.sokonanoda:1",
         "units/I.11/unit29-sups.sokonanoda:36"
@@ -1915,7 +1915,7 @@
       ],
       "intuition": "单点的上确界就是那个点（`isSup_singleton`），下确界同理（`isInf_singleton`）。空集的上确界就是最小元：`IsSup α r (fun _ => False) b ↔ ∀ c, r b c`（`sup_empty_iff_bot`）。空集的下确界就是最大元（`inf_empty_iff_top`）。对偶原理把上界族的下确界翻成上确界。若 `b` 是「`A` 的所有上界」这一族的下确界，`b` 就是 `A` 的上确界（`sup_of_upperBounds_inf`）。反方向同样成立（`inf_of_lowerBounds_sup`）。广义并交的泛性质是两条 `↔`。`⋃₀ F ⊆ C ↔ ∀ A, A ∈ F → A ⊆ C`（`sUnion_subset_iff`）。`C ⊆ ⋂₀ F ↔ ∀ A, A ∈ F → C ⊆ A`（`subset_sInter_iff`）。族里成员含于广义并（`subset_sUnion_of_mem`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.11/unit30-lattices.sokonanoda:1",
         "units/I.11/unit30-lattices.sokonanoda:37"
@@ -1934,7 +1934,7 @@
       ],
       "intuition": "单调展开是 `∀ a b, r a b → s (f a) (f b)`（`monotone_def`）。序反射反过来：`s (f a) (f b) → r a b`（`orderReflecting_def`）。单调的合成还是单调（`monotone_comp`），常函数在陪域自反时单调（`monotone_const`）。单调把上界送到像族的上界上（`monotone_upper_bound`），下界同理（`monotone_lower_bound`）。单调的左逆给出反射：`g` 单调且 `g (f a) = a` 时 `f` 反射序（`orderReflecting_of_monotone_inverse`）。序同构需要三条假设：单调、反射、满射。单调把 `b` 的上界性带到 `f b`（`monotone_upper_bound`）。反射与满射把像族的上界拉回原域，才能用 `b` 的最小性。所以序同构把上确界送到上确界（`orderIso_isSup`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit31-monotone.sokonanoda:1",
         "units/I.11/unit31-monotone.sokonanoda:37"
@@ -1953,7 +1953,7 @@
       ],
       "intuition": "逐点序展开是 `PointwiseLe α β r f g ↔ ∀ a, r (f a) (g a)`（`pointwiseLe_def_apply`）。陪域自反则逐点序自反（`pointwiseLe_refl`）。陪域传递则逐点序传递（`pointwiseLe_trans`）。只要 `α` 有元素，常函数之间的逐点序就是值之间的序（`pointwiseLe_const`）。反对称本单元只证到逐点：`∀ a, f a = g a`（`pointwiseLe_antisymm_apply`）。再往前一步要函数外延，那一步在单元㊹里做。逐点相等给出逐点序要陪域自反（`pointwiseLe_of_pointwise_eq`）。单调函数逐点作用于两边（`pointwiseLe_comp`）。本单元的核心结论是逐点上确界：每个坐标的上确界都存在时，拼起来的函数就是函数族的上确界（`isSup_pointwise`）。下确界同理（`isInf_pointwise`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit32-pointwise.sokonanoda:1",
         "units/I.11/unit32-pointwise.sokonanoda:39"
@@ -1972,7 +1972,7 @@
       ],
       "intuition": "对称差 `symmDiff α A B` 的成员是「恰好落在一个里面」的点（`mem_symmDiff`）。交换律先证逐点形态（`symmDiff_comm_apply`），再用 `Set.ext` 收成方程（`symmDiff_comm`）。自己与自己没有元素（`symmDiff_self_apply`），所以 `A △ A = ∅`（`symmDiff_self`）。空集是单位元：`A △ ∅ = A`（`symmDiff_empty_apply`）。全集给出补：`A △ univ = Aᶜ`（`symmDiff_univ_apply`、`symmDiff_univ`）。对称差含在并里：`A △ B ⊆ A ∪ B`（`symmDiff_subset_union`）。集合相等写成方程时用 `Set.ext` 加一条逐点引理。别在 `Set.ext` 的 λ 里直接写 `Iff.intro`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.11/unit46-symmetric-difference.sokonanoda:1",
         "units/I.11/unit46-symmetric-difference.sokonanoda:40"
@@ -1991,7 +1991,7 @@
       ],
       "intuition": "分配律在本单元写成两个包含。一向是 `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`（`inter_union_subset`）。反向是 `(A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C)`（`union_inter_subset`）。两条合起来就是分配律。逐点形态把包含用在具体的点上（`inter_union_subset_apply`、`union_inter_subset_apply`）。并与交对子集关系单调：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∪ C ⊆ B ∪ D`（`union_subset_union`）。交的单调同理：`A ⊆ B` 与 `C ⊆ D` 给出 `A ∩ C ⊆ B ∩ D`（`inter_subset_inter`）。单调用在具体的点上也有取用子（`inter_subset_inter_apply`、`union_subset_union_apply`）。包含形态下交换律直接可证（`inter_comm_subset`、`union_comm_subset`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 2,
       "sources": [
         "units/I.11/unit50-distributivity.sokonanoda:1",
         "units/I.11/unit50-distributivity.sokonanoda:36"
