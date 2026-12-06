@@ -1,8 +1,8 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 67,
-  "updated": "2026-12-06",
+  "version": 68,
+  "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
     "I.1": "集合、子集与集合运算（单元①–④）",
@@ -17,7 +17,7 @@
     "I.10": "关系闭包与等价关系（单元㉔–㉗）",
     "I.11": "集合代数（单元㉘–㉜）",
     "I.12": "幂集与函数空间（单元㉝–㉟）",
-    "I.13": "关系的代数（单元㊱–㊳）",
+    "I.13": "关系的代数（单元㊱–㊶、㊺、52）",
     "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
     "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）",
     "II.3": "有理数的性质：序、绝对值、幂与间隙",
@@ -49458,6 +49458,1082 @@
       "kps": [
         "kp.i12.complete",
         "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.13.comp-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "composition"
+      ],
+      "prompt": "在关系代数里，`(r • s) a c` 展开后是下面哪一条？",
+      "options": [
+        "`∃ b, r a b ∧ s b c`",
+        "`∃ b, s b a ∧ r c b`",
+        "`∃ b, s a b ∧ r b c`",
+        "`∀ b, r a b → s b c`"
+      ],
+      "answer": 1,
+      "why": "复合的成员刻画是存在一个中间点 `b`，使 `r a b` 与 `s b c` 同时成立。把两条关系的终点与起点对调时类型接不上。只要求蕴含的选项丢掉了中间点的存在性。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "composition",
+        "associativity"
+      ],
+      "prompt": "下面哪一条是关系复合的结合律？",
+      "options": [
+        "`r • s = s • r`",
+        "`(r • s) • t = r • (s • t)`",
+        "`(r • s) • t = (s • r) • t`",
+        "`r • (s • t) = (r • t) • s`"
+      ],
+      "answer": 2,
+      "why": "结合律只改变括号的位置，三段关系的先后次序保持不变。交换律对复合一般不成立，因为两侧的类型不一定允许换顺序。把次序改掉的选项也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:101",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "composition"
+      ],
+      "prompt": "已知 `h : (r • s) a c`，要取出中间点以及两段证据，应该先把 `h` 用成什么形状？",
+      "options": [
+        "`∃ a, r a a ∧ s a c`",
+        "`∃ b, s b a ∧ r c b`",
+        "`∃ b, r a b ∧ s b c`",
+        "`r a c ∧ s a c`"
+      ],
+      "answer": 3,
+      "why": "`h` 的定义展开就是存在一个中间点 `b`，使 `r a b` 与 `s b c` 同时成立。见证点必须落在 `s` 的定义域里，不能换成 `a` 或 `c`。把复合当成两段在同一点上的合取也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-4",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "composition",
+        "associativity"
+      ],
+      "prompt": "要证 `(r • s) • t = r • (s • t)`，两个方向各展开一次嵌套的存在量词。下面哪种写法正确？",
+      "options": [
+        "把 `r`、`s`、`t` 都换成恒等关系后再证。",
+        "只用 `Eq.refl` 就能完成，因为两边定义上相同。",
+        "先证 `r • s = s • r`，再把交换律用两次。",
+        "分别取出两级中间点，再反向重新构造存在量词。"
+      ],
+      "answer": 4,
+      "why": "结合律的两个方向是把同一串三个中间点按不同括号重新分组，因此各自展开后要重新构造存在量词。两边不是定义相等，`Eq.refl` 判不过。复合一般不可交换，所以也不能靠交换律绕过去。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:101",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.inv-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "inverse"
+      ],
+      "prompt": "关系 `r : Rel A B` 的逆 `r ⁻¹` 在 `b`、`a` 两点上成立，等价于下面哪一条？",
+      "options": [
+        "`r a b`",
+        "`r b a`",
+        "`a = b`",
+        "`¬ r a b`"
+      ],
+      "answer": 1,
+      "why": "逆关系把两个点掉头，`(r ⁻¹) b a` 与 `r a b` 是同一个命题。`r b a` 把原关系的两个点也换了，类型通常不对。逆关系不是补集，所以否定式也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "下面哪个等式说明逆关系反穿过复合？",
+      "options": [
+        "`(r • s) ⁻¹ = r ⁻¹ • s ⁻¹`",
+        "`(r • s) ⁻¹ = s ⁻¹ • r ⁻¹`",
+        "`(r • s) ⁻¹ = s • r`",
+        "`(r • s) ⁻¹ = r • s`"
+      ],
+      "answer": 2,
+      "why": "逆穿过复合时两段的顺序要反过来，先走的那段在右边。写成 `r ⁻¹ • s ⁻¹` 就把类型顺序弄错了。把逆关系整个丢掉的选项也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "用 `Rel.ext` 证 `(r • s) ⁻¹ = s ⁻¹ • r ⁻¹` 时，逐点比较的两边分别展开成什么？",
+      "options": [
+        "左边是 `r a c`，右边是 `s c a`，两边的类型都不一样。",
+        "左边是 `∃ b, s b c ∧ r a b`，右边也是完全相同的一条。",
+        "左边是 `∃ b, r a b ∧ s b c`，右边是 `∃ b, s b c ∧ r a b`。",
+        "两边都是 `∀ b, r a b → s b c`，量词形式从头到尾一致。"
+      ],
+      "answer": 3,
+      "why": "逆关系把一对点掉头，复合又要求中间点接上两段，所以左边取出的是 `r a b` 与 `s b c`。右边多掉了一次头，合取的两个支顺序对调。两边因此只差 `∧` 两支的次序。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:86",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-4",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "为什么 `(r • s) ⁻¹` 不能写成 `r ⁻¹ • s ⁻¹`？",
+      "options": [
+        "两边只差一次 `Rel.ext`，类型没有问题。",
+        "可以这样写，两边在定义上相等。",
+        "只有 `r` 与 `s` 都是函数时才可以这样写。",
+        "`r ⁻¹` 的陪域是 `A`，`s ⁻¹` 的定义域是 `C`，两者接不上。"
+      ],
+      "answer": 4,
+      "why": "复合要求左边关系的陪域等于右边关系的定义域，而 `r ⁻¹` 的陪域是 `A`、`s ⁻¹` 的定义域是 `C`。把两段换回来才能接上，这正是逆穿过复合要反序的原因。复合的类型检查在书写阶段就会拒绝这种顺序。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.id-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "identity"
+      ],
+      "prompt": "恒等关系 `idRel α` 在 `a`、`b` 两点上成立，等价于下面哪一条？",
+      "options": [
+        "`a = b`",
+        "`a ≠ b`",
+        "`r a b`",
+        "`∀ x, x = a`"
+      ],
+      "answer": 1,
+      "why": "`idRel α` 的定义就是两个点相等，所以 `(idRel α) a b` 与 `a = b` 同义。恒等关系不涉及任意一条外部关系 `r`。要求所有点都等于 `a` 的那条也过强。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.id-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "identity",
+        "composition"
+      ],
+      "prompt": "等式 `idRel A • r = r` 说的是恒等关系满足哪条律？",
+      "options": [
+        "它是复合的右单位元。",
+        "它是复合的左单位元。",
+        "它满足复合的结合律。",
+        "它是自己关于复合的逆元。"
+      ],
+      "answer": 2,
+      "why": "恒等关系写在复合左边时被消化掉，所以是左单位元。右单位元那条等式是 `r • idRel B = r`。结合律与逆元是另外两条性质。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:156",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.id-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "identity",
+        "composition"
+      ],
+      "prompt": "证 `idRel A • r = r` 的正向时，要沿 `a = a1` 把 `r a1 b` 换成 `r a b`。下面哪种做法正确？",
+      "options": [
+        "用 `Rel.ext` 之后两个方向都不需要再证，直接结束。",
+        "直接用 `Eq.refl`，因为两个关系的定义完全相同。",
+        "用 `rel_subst_right`，把关系写成 `fun u v => r v b`。",
+        "先把 `r` 换成 `r • idRel B`，再用右单位元化掉。"
+      ],
+      "answer": 3,
+      "why": "证明的第一步要换关系的第一个坐标，而 `rel_subst_right` 固定前一槽、只换后一槽。把关系写成 `fun u v => r v b` 就能让第一个坐标落到可换的位置，等式方向要取 `Eq.symm`。两边不是定义相等，`Eq.refl` 判不过。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:156",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.char-1",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "reflexive",
+        "identity"
+      ],
+      "prompt": "自反性 `Reflexive α r` 用恒等关系写成下面哪条？",
+      "options": [
+        "`∀ a b, (idRel α) a b → (r • r) a b`",
+        "`∀ a b, r a b → (idRel α) a b`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a, (idRel α) a a → r a a`"
+      ],
+      "answer": 4,
+      "why": "自反性在每个点上给出 `r a a`，而恒等关系在 `a` 上恰好给出 `a = a`。这就是「恒等关系含于 `r`」的逐点读法。把方向反过来或加上否定的选项都不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:69",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-2",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "symmetric",
+        "inverse"
+      ],
+      "prompt": "对称性 `Symmetric α r` 用逆关系写成下面哪条？",
+      "options": [
+        "`∀ a b, (r ⁻¹) a b → r a b`",
+        "`∀ a b, (r ⁻¹) a b → (r • r) a b`",
+        "`∀ a, (r ⁻¹) a a → r a a`",
+        "`∀ a b, (r ⁻¹) a b → ¬ (r a b)`"
+      ],
+      "answer": 1,
+      "why": "`(r ⁻¹) a b` 的定义是 `r b a`，所以这条蕴含读作 `r b a → r a b`，正是对称性。要求掉头后的关系接上复合的选项不是对称性。把结论写成否定的选项也不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:79",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-3",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "transitive",
+        "composition"
+      ],
+      "prompt": "传递性 `Transitive α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a, (r • r) a a`",
+        "`∀ a c, (r • r) a c → r a c`",
+        "`∀ a c, r a c → (r • r) a c`",
+        "`∀ a c, (r ⁻¹) a c → r a c`"
+      ],
+      "answer": 2,
+      "why": "传递性把两段 `r a b` 与 `r b c` 合成 `r a c`，写成复合就是 `r • r ⊆ r`。反向包含 `r ⊆ r • r` 一般由自反性额外给出，不是传递性本身。逆关系那条刻画的是对称性。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:89",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-4",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "transitive",
+        "composition"
+      ],
+      "prompt": "已知 `h : Transitive α r` 与 `hac : (r • r) a c`，要得到 `r a c`，第一步应该做什么？",
+      "options": [
+        "先证 `r ⊆ r • r`，再沿包含关系反向走。",
+        "把 `hac` 直接交给 `h`，因为 `h` 接受一个复合证明。",
+        "把 `hac` 展开成 `∃ b, r a b ∧ r b c`，取出见证与两条证据。",
+        "用 `h` 在 `a`、`c` 上得到 `r a a` 与 `r c c`。"
+      ],
+      "answer": 3,
+      "why": "`h` 的结论是 `r a c`，前提却是两个分开的 `r` 证据，所以要先展开复合拿到中间点。`hac` 的类型是复合，不是 `r` 的直接证明，不能原样交给 `h`。`r ⊆ r • r` 通常要自反性，而且方向也不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:102",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-5",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 3,
+      "tags": [
+        "relation",
+        "equivalence",
+        "algebra"
+      ],
+      "prompt": "下面哪一组代数条件足以推出 `IsEquivalence α r`？",
+      "options": [
+        "`idRel ⊆ r` 且 `r ⊆ r ⁻¹` 且 `r • r ⊆ r`",
+        "`idRel ⊆ r` 且 `r ⊆ r ⁻¹` 且 `r ⊆ r • r`",
+        "`r ⊆ idRel` 且 `r ⁻¹ ⊆ r` 且 `r • r ⊆ r`",
+        "`idRel ⊆ r` 且 `r ⁻¹ ⊆ r` 且 `r • r ⊆ r`"
+      ],
+      "answer": 4,
+      "why": "三条正向包含分别是自反、对称、传递的代数形态。把最后一条写成 `r ⊆ r • r` 只说明复合变大，不能保证传递。把第一条写成 `r ⊆ idRel` 则要求每个点只与自己相关，方向反了。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:158",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char",
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-1",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "用 `isEquivalence_intro` 打包一个等价关系时，需要交出哪三条性质？",
+      "options": [
+        "自反性、对称性与传递性。",
+        "自反性、反对称性与传递性。",
+        "非自反性、对称性与传递性。",
+        "自反性、对称性与全性。"
+      ],
+      "answer": 1,
+      "why": "等价关系就是自反、对称、传递三条的合取。把对称换成反对称得到的是偏序。非自反与全性都不在等价关系的定义里。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:56",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-2",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "自反、对称、传递这三条代数条件合起来，恰好刻画了下面哪个概念？",
+      "options": [
+        "它们合起来恰好是偏序的定义。",
+        "它们合起来恰好是等价关系的定义。",
+        "它们合起来恰好是严格序的定义。",
+        "它们合起来恰好是全序的定义。"
+      ],
+      "answer": 2,
+      "why": "等价关系只要自反、对称、传递三条。偏序把对称换成反对称，严格序把自反换成非自反，全序还要再加全性。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-3",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 3,
+      "tags": [
+        "equivalence",
+        "composition",
+        "idempotent"
+      ],
+      "prompt": "当 `r` 是等价关系时，`r • r` 与 `r` 是什么关系？",
+      "options": [
+        "`r • r` 与 `r` 没有必然的包含关系。",
+        "`r • r` 严格大于 `r`，因为多走了一段。",
+        "两者互相包含，因此 `r • r = r`。",
+        "`r • r` 是空关系，因为等价类已经分开了。"
+      ],
+      "answer": 3,
+      "why": "传递性给出 `r • r ⊆ r`，自反性又给出 `r ⊆ r • r`。两条合起来就是 `r • r = r`，这叫自复合幂等。多走一段不会再产生新点，因为等价类内部两两相关。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:173",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv",
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.equiv-4",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "equivalence",
+        "symmetric",
+        "inverse"
+      ],
+      "prompt": "要从 `h2 : ∀ a b, (r ⁻¹) a b → r a b` 证 `Symmetric α r`，应该把 `h2` 用在哪一对点上？",
+      "options": [
+        "先用传递性，再用非自反性排除 `r b a`。",
+        "用 `h2` 在 `a`、`a` 上，得到 `r a a`。",
+        "用 `h2` 在 `a`、`b` 上，直接得到 `r a b`。",
+        "用 `h2` 在 `b`、`a` 上，把 `r a b` 变成 `r b a`。"
+      ],
+      "answer": 4,
+      "why": "`h2` 的前提是 `(r ⁻¹) b a`，它展开后正是 `r a b`。所以把 `h2` 用在 `b`、`a` 上就能得到 `r b a`。用反了会要求 `r b a` 先成立，那是要证的结论。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:79",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.order-1",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 1,
+      "tags": [
+        "order",
+        "antisymmetric",
+        "relation"
+      ],
+      "prompt": "反对称性 `Antisymmetric α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a b, r a b → (r ⁻¹) a b → (idRel α) a b`",
+        "`∀ a b, r a b → (r ⁻¹) a b → False`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a b, r a b → ¬ (r b a)`"
+      ],
+      "answer": 1,
+      "why": "反对称说两个方向都能排时两个点相等，所以结论落在 `idRel` 上。结论写成 `False` 得到的是非对称，条件更强。非自反与非对称是另外两条性质。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:88",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-2",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 1,
+      "tags": [
+        "order",
+        "irreflexive",
+        "relation"
+      ],
+      "prompt": "非自反性 `Irreflexive α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a, (idRel α) a a → r a a`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a b, r a b → (r ⁻¹) a b → (idRel α) a b`",
+        "`∀ a b, r a b → ¬ (r b a)`"
+      ],
+      "answer": 2,
+      "why": "非自反要求每个点都不与自己相关，而恒等关系在 `a` 上给出 `a = a`。把结论写成肯定的那条恰好是自反。另外两条分别是反对称与非对称。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:96",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-3",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 2,
+      "tags": [
+        "order",
+        "asymmetric",
+        "relation"
+      ],
+      "prompt": "非对称 `Asymmetric α r` 展开后是下面哪条？",
+      "options": [
+        "`∀ a b, r a b → (r ⁻¹) a b → a = b`",
+        "`∀ a b, r a b → r b a`",
+        "`∀ a b, r a b → ¬ (r b a)`",
+        "`∀ a, ¬ (r a a)`"
+      ],
+      "answer": 3,
+      "why": "非对称说一个方向成立就不允许另一个方向成立，因此答案取否定。允许两个方向同时成立并推出相等的是反对称。只要求每个点不与自己相关的是非自反，比非对称弱。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:42",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-4",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 2,
+      "tags": [
+        "order",
+        "partial-order"
+      ],
+      "prompt": "`IsPartialOrder α r` 展开后是哪三条性质的合取？",
+      "options": [
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Total α r`",
+        "`Reflexive α r ∧ Symmetric α r ∧ Transitive α r`",
+        "`Irreflexive α r ∧ Antisymmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r`"
+      ],
+      "answer": 4,
+      "why": "偏序是非严格的序，因此要有自反性，并用反对称排除真正的双向循环。对称那条给出的是等价关系，非自反那条给出严格序。全性属于全序，不是偏序的必要条件。",
+      "source": "lib/Order.sokonanoda:76",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-5",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 3,
+      "tags": [
+        "order",
+        "asymmetric",
+        "transitive"
+      ],
+      "prompt": "已知 `Irreflexive α r` 与 `Transitive α r`，要证 `Asymmetric α r`。下面哪一步是证明的关键？",
+      "options": [
+        "由 `r a b` 与 `r b a` 用传递性得到 `r a a`，再与非自反矛盾。",
+        "由 `r a b` 直接得到 `a = b`，再用反对称性。",
+        "先证 `r` 是等价关系，再用对称性掉头。",
+        "把 `r a b` 与 `r b a` 合取后直接用 `idRel` 的成员刻画。"
+      ],
+      "answer": 1,
+      "why": "传递性在 `a`、`b`、`a` 三点上把两条反向证据合成 `r a a`，这正是非自反禁止的。得到矛盾后就能否定第二个方向，从而证明非对称。这里不需要反对称或等价关系。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:125",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.image-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "relation",
+        "image"
+      ],
+      "prompt": "`b ∈ relImg r A` 的成员刻画是下面哪条？",
+      "options": [
+        "`∃ a, A a ∨ r a b`",
+        "`∃ a, A a ∧ r a b`",
+        "`∀ a, A a → r a b`",
+        "`∃ b, A b ∧ r a b`"
+      ],
+      "answer": 2,
+      "why": "像收集的是 `A` 里某个点在 `r` 下的像点，所以存在量词里要同时有 `A a` 与 `r a b`。把合取写成析取就允许只满足一半的点。把起点与终点位置弄混的选项类型不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.image-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "relation",
+        "preimage"
+      ],
+      "prompt": "`a ∈ relPre r B` 的成员刻画是下面哪条？",
+      "options": [
+        "`∀ b, B b → r a b`",
+        "`∃ b, B b ∨ r a b`",
+        "`∃ b, B b ∧ r a b`",
+        "`∃ a, B a ∧ r a b`"
+      ],
+      "answer": 3,
+      "why": "原像收集的是能走到 `B` 里某个点的起点，所以存在量词里要有 `B b` 与 `r a b`。析取版本会漏掉必须同时成立的要求。把起点与终点的类型弄混的选项也不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:63",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.image-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "function"
+      ],
+      "prompt": "函数 `f : α → β` 的等价核 `kernel f a b` 展开后是什么？",
+      "options": [
+        "`a ∈ relImg f univ`",
+        "`a = b`",
+        "`f a = b`",
+        "`f a = f b`"
+      ],
+      "answer": 4,
+      "why": "等价核只记录两个点被送到同一个像点，因此是 `f a = f b`。`a = b` 是恒等关系，比核更细。把函数值与点混在一起的选项类型不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:69",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.image-4",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "empty"
+      ],
+      "prompt": "把 `b ∈ relImg r (∅)` 展开后，为什么这条命题不成立？",
+      "options": [
+        "展开成 `∃ a, a ∈ ∅ ∧ r a b`，而 `a ∈ ∅` 无法满足。",
+        "展开成 `∀ a, a ∈ ∅ → r a b`，空集让它空真。",
+        "展开成 `b ∈ ∅`，与 `r` 无关。",
+        "展开成 `∃ a, r a b`，缺少起点。"
+      ],
+      "answer": 1,
+      "why": "像的展开要求在空集里找到一个起点，再让它与 `b` 相关。空集没有任何成员，所以这个存在量词取不到见证。空真属于全称量词，不适用于这里的 `∃`。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:117",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "relation",
+        "image",
+        "composition"
+      ],
+      "prompt": "关系的像如何穿过复合？下面哪个等式成立？",
+      "options": [
+        "`relImg (r • s) A = relImg r (relImg s A)`",
+        "`relImg (r • s) A = relImg s (relImg r A)`",
+        "`relImg (r • s) A = relImg r A ∪ relImg s A`",
+        "`relImg (r • s) A = relImg s A`"
+      ],
+      "answer": 2,
+      "why": "先沿 `r` 走一步，再沿 `s` 走一步，所以外层是 `s`、内层是 `r`。把两层写反就要求两条关系的类型顺序也反过来。像不会因为复合而变成两个像的并。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:132",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "relation",
+        "preimage",
+        "composition"
+      ],
+      "prompt": "关系的原像如何穿过复合？下面哪个等式成立？",
+      "options": [
+        "`relPre (r • s) C = relPre r C ∩ relPre s C`",
+        "`relPre (r • s) C = relPre s (relPre r C)`",
+        "`relPre (r • s) C = relPre r (relPre s C)`",
+        "`relPre (r • s) C = relPre r C`"
+      ],
+      "answer": 3,
+      "why": "原像的方向与像相反：先回到 `s` 的定义域，再回到 `r` 的定义域。所以外层是 `r`、内层是 `s`。复合的原像不是两个原像的交。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:140",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "composition"
+      ],
+      "prompt": "用 `Set.ext` 证 `relImg (r • s) A = relImg s (relImg r A)` 时，正向的见证顺序是什么？",
+      "options": [
+        "只用 `Eq.refl`，两个集合定义上相同。",
+        "先取出复合的中间点，再取出 `A` 里的起点，反向时顺序不变。",
+        "两个方向都只取一个见证，因为复合只有一个中间点。",
+        "先取 `A` 里的起点，再取中间点，反向时按相反顺序构造。"
+      ],
+      "answer": 4,
+      "why": "正向展开后有两层存在量词，外层是 `A` 里的点，内层是复合的中间点。反向证明时要从内层见证开始重新构造。两边的嵌套顺序不同，不能只取一个见证。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:132",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-4",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "identity"
+      ],
+      "prompt": "恒等关系的像 `relImg (idRel α) A` 等于什么？",
+      "options": [
+        "`A`",
+        "`∅`",
+        "`univ`",
+        "`relPre (idRel α) A`"
+      ],
+      "answer": 1,
+      "why": "像里的 `∃` 取出一个 `a ∈ A` 与 `a = b`，沿等式把 `A a` 换成 `A b`。反过来取 `b` 自己作见证即可。所以恒等关系的像把集合原样返回。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:151",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.image.comp"
+      ]
+    },
+    {
+      "id": "I.13.kernel-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "kernel",
+        "equivalence"
+      ],
+      "prompt": "为什么函数 `f` 的等价核 `kernel f` 是等价关系？",
+      "options": [
+        "因为 `f` 是单射，所以核只有对角线。",
+        "三条性质都来自 `f a = f b` 这条等式本身。",
+        "因为论域 `α` 非空，核才能自反。",
+        "因为核就是恒等关系，恒等关系当然等价。"
+      ],
+      "answer": 2,
+      "why": "对任意 `f`，`f a = f a` 给出自反，等式的对称与传递直接给出另外两条。单射是额外假设，核一般比对对角线粗。核也不是恒等关系，只有在 `f` 单射时才退化成它。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:165",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.kernel-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "injective",
+        "function"
+      ],
+      "prompt": "单射 `Function.Injective α β f` 用等价核写成下面哪条？",
+      "options": [
+        "`∀ a b, kernel f a b → r a b`",
+        "`∀ a b, (idRel α) a b → kernel f a b`",
+        "`∀ a b, kernel f a b → (idRel α) a b`",
+        "`IsEquivalence α (kernel f)`"
+      ],
+      "answer": 3,
+      "why": "单射说 `f a = f b` 只能推出 `a = b`，也就是核含于恒等关系。反方向 `idRel ⊆ kernel` 对每个函数都成立，不是单射的内容。只说明核是等价关系的那条对任意函数都真。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:177",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.kernel-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "kernel",
+        "symmetric",
+        "equality"
+      ],
+      "prompt": "要证 `kernel f` 的对称性，最直接的是把哪条等式性质用在 `f a`、`f b` 上？",
+      "options": [
+        "`Eq.subst`：把 `a` 换成 `b`。",
+        "`Eq.refl`：直接得到 `f a = f a`。",
+        "`Eq.trans`：把 `f a = f b` 与 `f b = f c` 串起来。",
+        "`Eq.symm`：由 `f a = f b` 得到 `f b = f a`。"
+      ],
+      "answer": 4,
+      "why": "核的成员就是 `f a = f b`，对称性要把两端对调，正好是 `Eq.symm`。`Eq.refl` 只给出自反，`Eq.trans` 给出传递。`Eq.subst` 处理的是沿等式替换，不负责掉头。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:165",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.closure-1",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "传递闭包 `Rel.transClosure α r` 的定义展开后是什么？",
+      "options": [
+        "在每条包含 `r` 的传递关系 `s` 里都成立。",
+        "在至少一条包含 `r` 的传递关系里成立。",
+        "把 `r` 与自己复合有限次得到的并。",
+        "包含 `r` 的最小等价关系。"
+      ],
+      "answer": 1,
+      "why": "本课用交集式定义：`r⁺ a b` 就是「每个传递的 `s ⊇ r` 都有 `s a b`」。把「每条」写成「至少一条」会得到完全不同的关系。闭包不是等价关系，也不靠有限次复合来定义。",
+      "source": "lib/Rel.sokonanoda:132",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-2",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "已知 `h : Rel.transClosure α r a b`，以及 `s` 传递、`r ⊆ s`。把 `h` 用在这两条前提上能得到什么？",
+      "options": [
+        "`r a b`",
+        "`s a b`",
+        "`Rel.transClosure α s a b`",
+        "`s b a`"
+      ],
+      "answer": 2,
+      "why": "闭包成员的定义允许把它用在任意一条包含 `r` 的传递关系上。两条前提正好满足，于是得到 `s a b`。这一步不反推 `r a b`，因为闭包比原关系大。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-3",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "下面哪条说明 `r` 的传递闭包是传递的？",
+      "options": [
+        "`∀ a b, r⁺ a b → r a b`",
+        "`∀ a b, r a b → r⁺ a b`",
+        "`∀ a b c, r⁺ a b → r⁺ b c → r⁺ a c`",
+        "`∀ a, r⁺ a a`"
+      ],
+      "answer": 3,
+      "why": "传递性要求在闭包上把两段合成一段。说明原关系落在闭包里的是含入，不是传递。把方向反过来的选项也不对，闭包一般比原关系大。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:84",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-4",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 3,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "`r` 传递，当且仅当下面哪条关于闭包的包含成立？",
+      "options": [
+        "`r⁺ ⊆ r • r`",
+        "`r ⊆ r⁺`",
+        "`r⁺ = r • r`",
+        "`r⁺ ⊆ r`"
+      ],
+      "answer": 4,
+      "why": "含入 `r ⊆ r⁺` 对每个关系都成立，所以不能作为传递的判据。传递时闭包不再增加新点，因此 `r⁺ ⊆ r`。合起来就是闭包不动，也就是 `r⁺ = r`。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:119",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
       ]
     }
   ]

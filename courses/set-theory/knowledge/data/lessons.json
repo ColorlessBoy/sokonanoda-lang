@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 48,
-  "updated": "2026-12-06",
+  "version": 49,
+  "updated": "2026-12-07",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -2178,7 +2178,7 @@
       ],
       "intuition": "复合的成员刻画带一个存在量词：`(r • s) a c` 就是存在中间点 `b`，使 `r a b` 与 `s b c` 同时成立（`Rel.comp_apply`）。逆关系把两个点掉头：`(r ⁻¹) b a` 就是 `r a b`（`Rel.inv_apply`）。关系相等可以写成 `=`，依据是库里的公理 `Rel.ext`：给出两个类型与两条关系，然后逐点证 `↔`。逆的对合 `(r ⁻¹) ⁻¹ = r`（`inv_inv`）逐点就是掉两次头回到原地（`Rel.inv_inv_apply`）。逆穿过复合要把顺序反过来：`(r • s) ⁻¹ = s ⁻¹ • r ⁻¹`（`inv_comp`）。左右两边逐点展开后只差合取两支的顺序，见证取同一个 `b` 即可。结合律 `(r • s) • t = r • (s • t)`（`comp_assoc`）两边都展成「存在两个中间点」。两个方向的差别只在两个 `∃` 的取用与构造顺序不同。嵌套超过两层时，把两个方向分成 `comp_assoc_fwd` 与 `comp_assoc_bwd` 两条辅助定理。单调性的做法是取出左式的见证，把指定的那一支换成更强的假设，然后用同一个点造回 `∃`（`comp_mono_left`、`comp_mono_right`）。逆对逐点蕴含也单调，因为 `⁻¹` 只是把两个点掉头（`inv_mono`）。恒等关系的成员刻画是 `(idRel α) a b ↔ a = b`（`idRel_apply`）。左单位元 `idRel • r = r`（`idRel_comp`）的正方向要沿 `a = a1` 改写第一坐标。改写第一坐标时 `rel_subst_right` 的关系取 `fun u v => r v b`，等式取 `Eq.symm`。右单位元 `r • idRel = r`（`comp_idRel`）改的是第二坐标，可以直接用 `rel_subst_right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.13/unit36-relation-algebra.sokonanoda:1",
         "units/I.13/unit36-relation-algebra.sokonanoda:37"
@@ -2202,7 +2202,7 @@
       ],
       "intuition": "自反、对称、传递都展开成逐点的 `∀` 条件，所以它们的代数刻画也写成逐点形态。自反 `Reflexive α r` 就是每个点都有 `r a a`。它等价于恒等关系含于 `r`：`Reflexive α r ↔ ∀ a, (idRel α) a a → r a a`（`refl_iff_idRel_subset`）。正方向在每个点上直接给出 `r a a`，反方向把假设用在 `a = a` 上。对称 `Symmetric α r` 是把每条关系证据掉头，它刻成 `∀ a b, (r ⁻¹) a b → r a b`（`symm_iff_inv_subset`）。注意两个方向里点的顺序要换。传递 `Transitive α r` 是把两点证据合出第三点，它刻成自复合含于 `r`：`Transitive α r ↔ ∀ a c, (r • r) a c → r a c`（`trans_iff_comp_subset`）。正方向先用 `Exists.elim` 取出见证 `b`，再用传递性在 `a`、`b`、`c` 三点上合出 `r a c`。取用子有 `comp_self_subset_of_trans`、`inv_subset_of_symm`、`idRel_subset_of_refl` 三条，分别把三条性质直接用在点与证据上。这些位置不要走 `Iff.mp` 或 `Iff.mpr`：实测那里解不出类型，直接重证一遍更稳。反方向由自反得到 `r` 含于自复合（`subset_comp_self_of_refl`），见证取起点自己。`idRel • r ⊆ r` 这一条要沿 `a = a1` 改写第一坐标（`comp_idRel_subset_of_refl`）。本单元的核心结论用 `isEquivalence_intro` 把三个代数条件打包成 `IsEquivalence α r`（`algebraic_is_equivalence`）。等价关系的自复合两个方向都消化得掉，答案写成逐点形态的合取（`equivalence_comp_idempotent`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.13/unit37-algebraic-characterizations.sokonanoda:1",
         "units/I.13/unit37-algebraic-characterizations.sokonanoda:38"
@@ -2221,7 +2221,7 @@
       ],
       "intuition": "序关系的几条性质也能写成代数式，用到的只有 `idRel`、`⁻¹`、`•` 三样与逐点蕴含。反对称 `Antisymmetric α r` 就是 `∀ a b, r a b → r b a → a = b`，即两个方向同时成立时两个点相等。它的代数形态把 `r b a` 读成 `(r ⁻¹) a b`，把结论读成 `(idRel α) a b`（`antisymm_algebraic`）。非自反 `Irreflexive α r` 就是每个点都不与自己相关：`∀ a, ¬ (r a a)`。它的代数形态把前提写成 `(idRel α) a a`，于是条件变成恒等关系那一份被排除（`irrefl_algebraic`）。非对称 `Asymmetric α r` 比反对称强：两个方向一律不允许同时成立（`asymmetric_iff`）。反对称允许两个方向同时成立时两边相等，非对称连这种情况也不允许。用在一对点上，非对称给出 `r a b → ¬ (r b a)`（`asymmetric_apply`）。把两个点取成同一个，就得到非自反（`asymmetric_imp_irreflexive`）。本单元的核心一步是非自反加传递推出非对称（`irrefl_trans_imp_asymmetric`）。设 `r a b` 与 `r b a`，用传递性在 `a`、`b`、`a` 三点上得到 `r a a`，与非自反冲突。偏序的三条代数条件分别是：恒等关系含于它（`partialOrder_refl_algebraic`）、两个方向给出相等（`partialOrder_antisymm_algebraic`）、自复合含于它（`partialOrder_trans_algebraic`）。反方向用 `isPartialOrder_intro` 把三条打包成 `IsPartialOrder α r`（`algebraic_is_partialOrder`）。严格序由 `strictOf α r` 切掉相等那一份得到，它一定非自反（`demo_strictOf_irreflexive`）；要保持传递，切之前要配反对称（`demo_strictOf_transitive`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.13/unit38-order-algebra.sokonanoda:1",
         "units/I.13/unit38-order-algebra.sokonanoda:37"
@@ -2250,7 +2250,7 @@
       ],
       "intuition": "关系的像 `relImg α β r A` 就是「从 `A` 里的点出发能到达的点」：`b ∈ relImg r A ↔ ∃ a, A a ∧ r a b`（`demo_mem_relImg`）。原像反过来，收的是「能一步走到 `B` 里的点」：`a ∈ relPre r B ↔ ∃ b, B b ∧ r a b`（`demo_mem_relPre`）。两者对集合单调：`A ⊆ B` 时 `relImg r A ⊆ relImg r B`（`relImg_mono`），原像同理（`relPre_mono`）。做法是取出 `∃` 的见证，把「在 `A` 里」换成「在 `B` 里」，其余照抄。像还对关系单调，逐点蕴含 `r ⊆ r1` 时 `relImg r A ⊆ relImg r1 A`（`relImg_mono_rel`）。全集与空集这两种边界情形要单独处理：全集上的像就是值域，`b ∈ relImg r univ ↔ ∃ a, r a b`（`relImg_univ_mem`）；空集上的像是空集，`¬ (b ∈ relImg r ∅)`（`relImg_empty`）。本单元的核心结论之一是像穿过复合：`relImg (r • s) A = relImg s (relImg r A)`（`relImg_comp`）。这是集合等式，要用 `Set.ext` 逐点证。两边都是「存在一条两步的路」，只是先取用哪个 `∃` 的顺序不同；嵌套超过两层时，就拆辅助定理。原像对偶且顺序相反：`relPre (r • s) C = relPre r (relPre s C)`（`relPre_comp`）。恒等关系的像是原集合：`relImg (idRel α) A = A`（`relImg_idRel`）。正方向沿 `a = b` 改写点的成员资格，用 `rel_subst_right`。函数的核 `kernel α β f a b` 就是 `f a = f b`（`demo_mem_kernel`）。三条性质分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出，打包成 `IsEquivalence α (kernel f)`（`kernel_is_equivalence`）。单射等价于核退化成恒等关系：`Function.Injective α β f ↔ ∀ a b, kernel f a b → (idRel α) a b`（`injective_iff_kernel`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.13/unit39-image-kernel.sokonanoda:1",
         "units/I.13/unit39-image-kernel.sokonanoda:40"
@@ -2269,7 +2269,7 @@
       ],
       "intuition": "传递闭包 `Rel.transClosure α r a b` 就是：在每个包含 `r` 的传递关系 `s` 里都有 `s a b`。定义是交集式的，不写反复复合；用取用子 `Rel.transClosure_elim` 时，给 `s` 的传递性与 `r ⊆ s`，就返回 `s a b`。反方向造一条闭包成员用 `transClosure_intro`：手里有对所有 `s` 都成立的假设，直接交出去。闭包两端是 `subset_transClosure`（`r a b` 给出 `r⁺ a b`）与 `transClosure_transitive`（`r⁺` 传递）；最小性是 `transClosure_least`（任何传递 `s ⊇ r` 都包含 `r⁺`）。取 `s := r⁺` 时，取用子要的传递性正是 `transClosure_transitive`。证 `transClosure_transitive` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别用取用子换成同一个 `s` 上的 `s a b`、`s b c`。再用 `s` 的传递性得 `s a c`。旗舰 `trans_iff_transClosure_subset` 说：`r` 传递，当且仅当每个 `r⁺ a b` 都能降回 `r a b`。左到右取 `s := r`，含入前提写恒等函数；右到左先由 `r a b` 得到 `r⁺ a b`，再用闭包传递性得到 `r⁺ a c`，最后降回。幂等 `transClosure_idempotent` 用 `Rel.ext` 逐点证两个方向，注意外层最小性的源关系是 `r⁺`。封闭性两条 `comp_transClosure_subset` 与 `transClosure_comp_subset` 都把 `∃` 展开出中间点，再用闭包传递性得到目标。单调 `transClosure_mono` 把含入前提先送到 `r1`、再送到 `r1⁺`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.13/unit40-transitive-closure.sokonanoda:1",
         "units/I.13/unit40-transitive-closure.sokonanoda:38"

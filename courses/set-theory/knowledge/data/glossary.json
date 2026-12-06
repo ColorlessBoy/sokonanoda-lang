@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 36,
-  "updated": "2026-12-06",
+  "version": 37,
+  "updated": "2026-12-07",
   "entries": [
     {
       "id": "type",
@@ -2506,6 +2506,46 @@
       "oneLiner": "先走 `g` 再走 `f` 回到原地：`f (g y) = y`。",
       "code": "-- RightInverse g f := ∀ y, f (g y) = y",
       "source": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda:39"
+    },
+    {
+      "id": "i13-rel-comp",
+      "term": "关系复合",
+      "kind": "definition",
+      "oneLiner": "把两条关系串起来：存在一个中间点，先满足前一条、再满足后一条。",
+      "code": "def Rel.comp {A B C : Type} (r : Rel A B) (s : Rel B C) : Rel A C := fun a c => ∃ b, r a b ∧ s b c",
+      "source": "lib/Rel.sokonanoda:64"
+    },
+    {
+      "id": "i13-rel-inv",
+      "term": "逆关系",
+      "kind": "definition",
+      "oneLiner": "把关系的两个点对调：`(r ⁻¹) b a` 与 `r a b` 同义。",
+      "code": "def Rel.inv (A B : Type) (r : Rel A B) : Rel B A := fun b a => r a b",
+      "source": "lib/Rel.sokonanoda:46"
+    },
+    {
+      "id": "i13-idrel",
+      "term": "恒等关系",
+      "kind": "definition",
+      "oneLiner": "`idRel α` 只在两个点相等时成立，是复合的左单位元与右单位元。",
+      "code": "def idRel (α : Type) : Rel α α := fun a b => a = b",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:37"
+    },
+    {
+      "id": "i13-trans-closure",
+      "term": "传递闭包",
+      "kind": "definition",
+      "oneLiner": "包含 `r` 的最小传递关系，用「每个传递的 `s ⊇ r` 都成立」来定义。",
+      "code": "def Rel.transClosure (α : Type) (r : Rel α α) : Rel α α := fun a b => ∀ s, Transitive s → (∀ x y, r x y → s x y) → s a b",
+      "source": "lib/Rel.sokonanoda:132"
+    },
+    {
+      "id": "i13-kernel",
+      "term": "等价核",
+      "kind": "definition",
+      "oneLiner": "把被函数送到同一个像点的两个点配成一对，`kernel f a b` 就是 `f a = f b`。",
+      "code": "def kernel (α β : Type) (f : α → β) : Rel α α := fun a b => f a = f b",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:49"
     }
   ]
 }
