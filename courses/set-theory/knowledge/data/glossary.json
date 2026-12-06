@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 33,
+  "version": 34,
   "updated": "2026-12-06",
   "entries": [
     {
@@ -2386,6 +2386,30 @@
       "oneLiner": "广义交：每个族成员都含 `x`。",
       "code": "-- def sInter (α : Type) (F : Set (Set α)) : Set α :=\n--   fun x => ∀ A, A ∈ F → x ∈ A",
       "source": "courses/set-theory/lib/SUnion.sokonanoda:31"
+    },
+    {
+      "id": "equiv-class",
+      "term": "等价类",
+      "kind": "concept",
+      "oneLiner": "与 `a` 相关的全部点的集合 `[a]`；在库中写作谓词 `Rel.EquivClass α r a`。",
+      "code": "-- [a] = fun c => r a c",
+      "source": "lib/Rel.sokonanoda:156"
+    },
+    {
+      "id": "quotient-set",
+      "term": "商集",
+      "kind": "concept",
+      "oneLiner": "一族等价类；在库中写作「是某个等价类」的性质 `Rel.Classes α r`。",
+      "code": "-- C ∈ Classes r ↔ ∃ a, ∀ c, C c ↔ r a c",
+      "source": "lib/Rel.sokonanoda:161"
+    },
+    {
+      "id": "partition",
+      "term": "划分",
+      "kind": "concept",
+      "oneLiner": "把论域分成非空块的族；每点落在某块，相交的两块逐点相同。",
+      "code": "-- P : (α → Prop) → Prop",
+      "source": "lib/Rel.sokonanoda:176"
     }
   ]
 }

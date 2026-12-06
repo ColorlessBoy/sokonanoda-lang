@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 60,
+  "version": 63,
   "updated": "2026-12-06",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -45240,6 +45240,1055 @@
         "左边真、右边假，因为找不到 `B`"
       ],
       "answer": 2
+    },
+    {
+      "id": "I.10.closure-1",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 1,
+      "tags": [
+        "closure",
+        "relation"
+      ],
+      "prompt": "`Rel.reflClosure α r a b` 展开后是哪条命题？",
+      "options": [
+        "`r a b ∧ a = b`",
+        "`r a b ∨ a = b`",
+        "`r a b ∨ r b a`",
+        "`∀ s, r a b → s a b`"
+      ],
+      "answer": 2,
+      "why": "自反闭包只多做一件事：允许两个点相等。`reflClosure_apply` 把它展开成 `r a b ∨ a = b`。合取会要求原关系与相等同时成立，另两项是别的闭包形状。",
+      "source": "units/I.10/unit24-closures.sokonanoda:36",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure"
+      ]
+    },
+    {
+      "id": "I.10.closure-2",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "relation"
+      ],
+      "prompt": "要从 `h : r a b` 得到 `Rel.reflClosure α r a b`，下面哪个证明项可用？",
+      "options": [
+        "`Or.inl h`",
+        "`Or.inr h`",
+        "`h`",
+        "`Or.elim h`"
+      ],
+      "answer": 1,
+      "why": "`Rel.reflClosure α r a b` 展开后是 `r a b ∨ a = b`，左支正是 `h`。`Or.inr` 要的是等式 `a = b`，而 `h` 的类型不是等式。直接交 `h` 会缺少一次 `Or.inl` 包装。",
+      "source": "units/I.10/unit24-closures.sokonanoda:62",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure"
+      ]
+    },
+    {
+      "id": "I.10.closure-3",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "relation"
+      ],
+      "prompt": "`Rel.symClosure α r a b` 展开后是哪条命题？",
+      "options": [
+        "`r a b ∨ a = b`",
+        "`r a b ∧ r b a`",
+        "`r b a`",
+        "`r a b ∨ r b a`"
+      ],
+      "answer": 4,
+      "why": "对称闭包把原关系与它的反向并列。`symClosure_apply` 给出 `r a b ∨ r b a`。只留 `r b a` 会丢掉原方向，合取则要求两个方向同时成立。",
+      "source": "units/I.10/unit24-closures.sokonanoda:41",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure"
+      ]
+    },
+    {
+      "id": "I.10.closure-4",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 3,
+      "tags": [
+        "closure",
+        "symmetry"
+      ],
+      "prompt": "为什么 `symClosure` 的定义用析取 `r a b ∨ r b a` 就能保证对称？",
+      "options": [
+        "因为 `r` 本身必须对称",
+        "因为析取运算满足结合律",
+        "因为 `a = b` 时析取自动为真",
+        "交换 `a`、`b` 后两个析取支互换，析取整体等价"
+      ],
+      "answer": 4,
+      "why": "`symClosure α r b a` 展开是 `r b a ∨ r a b`，正好是原式的两个析取支互换。析取交换律保证两者等价，所以对称性成立。这里不需要假设 `r` 对称；`r` 不对称时闭包仍然对称。",
+      "source": "units/I.10/unit24-closures.sokonanoda:116",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure"
+      ]
+    },
+    {
+      "id": "I.10.closure-min-1",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 1,
+      "tags": [
+        "closure",
+        "minimality"
+      ],
+      "prompt": "`reflClosure_min` 的结论里，`s` 与 `r⁼` 的关系是哪条？",
+      "options": [
+        "`r⁼ a b`，只要 `s a b`",
+        "`s a b ↔ r⁼ a b`",
+        "`s a b`，只要 `r⁼ a b`",
+        "`s = r⁼`"
+      ],
+      "answer": 3,
+      "why": "极小性说任何自反且包含 `r` 的关系 `s` 都包含整个自反闭包。前提是 `s` 自反与 `r ⊆ s`，目标是对所有 `a b`，`r⁼ a b` 推出 `s a b`。反向包含、双向等价与关系相等都不是这条定律。",
+      "source": "units/I.10/unit24-closures.sokonanoda:102",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.least"
+      ]
+    },
+    {
+      "id": "I.10.closure-min-2",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "minimality"
+      ],
+      "prompt": "证明 `reflClosure_min` 时，拿到 `h : Rel.reflClosure α r a b`，第一步应做什么？",
+      "options": [
+        "对 `h` 做析取消去，分成 `r a b` 与 `a = b` 两支",
+        "对 `s` 做归纳，逐个检查传递性",
+        "先证 `s` 对称，再用对称把结论换向",
+        "把 `h` 交给自反那条假设，直接得到 `s a b`"
+      ],
+      "answer": 1,
+      "why": "`Rel.reflClosure` 展开是析取。极小性要对两支分别给 `s a b`：左支交给 `r ⊆ s`，右支交给 `s` 的自反性。对 `s` 归纳或先证对称都不是这条证明的步骤。`Reflexive` 那条假设的类型是 `s a a`，不能直接吃 `h`。",
+      "source": "units/I.10/unit24-closures.sokonanoda:96",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.least"
+      ]
+    },
+    {
+      "id": "I.10.closure-min-3",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "minimality"
+      ],
+      "prompt": "证明 `symClosure_min` 时，右支 `h : r b a` 要得到 `s a b`，正确顺序是什么？",
+      "options": [
+        "先用 `s` 的对称得 `s a b`",
+        "直接把 `h` 交给 `r ⊆ s` 得 `s a b`",
+        "先用 `r ⊆ s` 得 `s b a`，再用 `s` 的对称得 `s a b`",
+        "先证 `s` 传递，再复合 `h`"
+      ],
+      "answer": 3,
+      "why": "`r ⊆ s` 只把 `r b a` 送到 `s b a`，不会自动换方向。要得到 `s a b`，还要用 `s` 的对称性把 `s b a` 换向。顺序反了就先缺 `s b a` 这个中间结果。传递性在这里没有用武之地。",
+      "source": "units/I.10/unit24-closures.sokonanoda:120",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.least"
+      ]
+    },
+    {
+      "id": "I.10.closure-min-4",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 3,
+      "tags": [
+        "closure",
+        "minimality",
+        "definition"
+      ],
+      "prompt": "为什么 `Rel.transClosure` 用「落在每个包含 `r` 的传递关系里」定义，而不写成反复复合？",
+      "options": [
+        "它把极小性直接写进定义，不必先造递归",
+        "它让 `r` 自己变成传递关系",
+        "它只对有限关系有定义",
+        "它取消了 `r a b` 这个前提"
+      ],
+      "answer": 1,
+      "why": "传递闭包要求最小的传递超关系。交集式定义直接量化所有传递超关系，于是极小性几乎由定义给出。反复复合需要递归，而本语言没有现成的递归构造。后三项都与定义不符：`r` 不必传递，定义对任意关系成立，原关系仍是前提。",
+      "source": "units/I.10/unit24-closures.sokonanoda:12",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure",
+        "kp.i10.closure.least"
+      ]
+    },
+    {
+      "id": "I.10.closure-min-5",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 3,
+      "tags": [
+        "closure",
+        "minimality"
+      ],
+      "prompt": "`transClosure_min` 为什么几乎是定义本身？",
+      "options": [
+        "`r⁺` 自动等于 `r`",
+        "任何二元关系都自动传递",
+        "`r⁺` 只用一次复合就够",
+        "`r⁺ a b` 就是「所有传递超关系都含 `a b`」"
+      ],
+      "answer": 4,
+      "why": "`Rel.transClosure α r a b` 的定义是：对每个传递的 `s`，只要 `r ⊆ s`，就有 `s a b`。把题目给的那个 `s` 与它的两条前提代进去，目标立刻出来。它不需要先证明闭包传递，也不要求 `r` 本身传递。",
+      "source": "units/I.10/unit24-closures.sokonanoda:150",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.least",
+        "kp.i10.closure"
+      ]
+    },
+    {
+      "id": "I.10.closure-idem-1",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "idempotent"
+      ],
+      "prompt": "证明 `transClosure_idem` 时，`transClosure_min` 的两个关键实参怎么取？",
+      "options": [
+        "`r := r`、`s := r`，传递性用 `r` 的传递性",
+        "`r := r⁺`、`s := r`，传递性用 `reflClosure_refl`",
+        "`r := r`、`s := r⁺⁺`，包含用 `subset_transClosure`",
+        "`r := r⁺`、`s := r⁺`，传递性用 `transClosure_trans`"
+      ],
+      "answer": 4,
+      "why": "幂等要证 `r⁺⁺ ⊆ r⁺`，也就是把 `transClosure_min` 用在原关系 `r⁺` 上。目标关系仍取 `r⁺`，它的传递性正是 `transClosure_trans`。包含前提是恒等 `r⁺ ⊆ r⁺`，不是 `r ⊆ r⁺`。",
+      "source": "units/I.10/unit24-closures.sokonanoda:167",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.idem"
+      ]
+    },
+    {
+      "id": "I.10.closure-idem-2",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 2,
+      "tags": [
+        "closure",
+        "idempotent"
+      ],
+      "prompt": "在 `transClosure_idem` 的证明里，`transClosure_min` 的 `hsub` 参数应写成什么？",
+      "options": [
+        "`subset_transClosure α r`，即 `r ⊆ r`",
+        "`fun a b h => h`，即 `r⁺ ⊆ r⁺` 的恒等包含",
+        "`transClosure_trans α r`",
+        "`fun a b h => Or.inl h`"
+      ],
+      "answer": 2,
+      "why": "`transClosure_min` 在这里的原关系是 `r⁺`。它的 `hsub` 要证 `r⁺ a b → r⁺ a b`，最简单的证明就是恒等函数。练习 3 的 `subset_transClosure` 证的是 `r ⊆ r⁺`，自变量是原关系 `r`，换成这里就对不上。`transClosure_trans` 给的是传递性，不是包含。",
+      "source": "units/I.10/unit24-closures.sokonanoda:165",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.idem"
+      ]
+    },
+    {
+      "id": "I.10.closure-idem-3",
+      "chapter": "I.10",
+      "unit": "㉔ 关系闭包",
+      "level": 3,
+      "tags": [
+        "closure",
+        "idempotent"
+      ],
+      "prompt": "如果证 `transClosure_idem` 时把 `hsub` 写成 `subset_transClosure α r`，会在哪一步卡住？",
+      "options": [
+        "它要求 `r` 传递，而 `r` 不传递",
+        "它给的是反向包含 `r⁺ ⊆ r`",
+        "它证的是 `r ⊆ r⁺`，这里却需要 `r⁺ ⊆ r⁺`",
+        "它只能用于自反闭包"
+      ],
+      "answer": 3,
+      "why": "`transClosure_idem` 要闭的是 `r⁺`，所以 `transClosure_min` 的原关系参数是 `r⁺`。`subset_transClosure α r` 的类型仍是 `r a b → r⁺ a b`，其中第一个 `r` 是原来的关系。两者参数类型不同，直接交出去会被类型检查拒绝。把它改成 `fun a b h => h` 才匹配。",
+      "source": "units/I.10/unit24-closures.sokonanoda:165",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.closure.idem"
+      ]
+    },
+    {
+      "id": "I.10.equiv-1",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 1,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "`IsEquivalence α r` 展开后是哪条合取？",
+      "options": [
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r`",
+        "`Symmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Symmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Symmetric α r`"
+      ],
+      "answer": 3,
+      "why": "等价关系恰好是自反、对称、传递三条的合取。`IsEquivalence` 在库里就是这三条。偏序才把对称换成反对称，少一条也不足以成为等价关系。",
+      "source": "lib/Order.sokonanoda:333",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.equiv"
+      ]
+    },
+    {
+      "id": "I.10.equiv-2",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 2,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "已知 `he : IsEquivalence α r` 与 `h : r a b`，要得到 `r b a`，下面哪个证明可用？",
+      "options": [
+        "`equivalence_symm α r he` 作用在 `h` 上",
+        "`equivalence_refl α r he` 作用在 `h` 上",
+        "`equivalence_trans α r he` 作用在 `h` 上",
+        "直接用 `h` 本身"
+      ],
+      "answer": 1,
+      "why": "从 `r a b` 到 `r b a` 用的是对称性。`equivalence_symm` 取出 `Symmetric α r`，它的展开正是 `r a b → r b a`。自反给的是 `r a a`，传递要两个前提，`h` 的方向也没有变。",
+      "source": "lib/Order.sokonanoda:346",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.equiv"
+      ]
+    },
+    {
+      "id": "I.10.equiv-3",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 3,
+      "tags": [
+        "equivalence",
+        "boundary"
+      ],
+      "prompt": "为什么 `IsEquivalence` 不能省掉自反那一条？",
+      "options": [
+        "对称加传递已经能推出自反",
+        "空关系在非空类型上对称且传递，却不自反",
+        "自反只对空类型有意义",
+        "传递关系一定自反"
+      ],
+      "answer": 2,
+      "why": "取非空类型上的空关系：没有 `r a b` 可证，所以对称与传递都空真成立。但 `r a a` 对任何 `a` 都不成立，自反失败。可见自反不能由另外两条推出，三条缺一不可。",
+      "source": "lib/Order.sokonanoda:329 / :333",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.equiv"
+      ]
+    },
+    {
+      "id": "I.10.class-1",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 1,
+      "tags": [
+        "equiv-class",
+        "quotient-set"
+      ],
+      "prompt": "`Rel.EquivClass α r a` 作为集合，它的成员怎么刻画？",
+      "options": [
+        "`fun c => r c a`",
+        "`fun c => a = c`",
+        "`fun c => r a c`",
+        "`fun c => r a c ∧ r c a`"
+      ],
+      "answer": 3,
+      "why": "等价类 `[a]` 是与 `a` 相关的那些点。库里 `Rel.EquivClass α r a` 直接就是 `fun c => r a c`。反向关系、相等关系或双向相关都不是同一个集合。`mem_equivClass` 把成员关系再翻回 `r a b`。",
+      "source": "lib/Rel.sokonanoda:156",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class"
+      ]
+    },
+    {
+      "id": "I.10.class-2",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 2,
+      "tags": [
+        "equiv-class",
+        "quotient-set"
+      ],
+      "prompt": "要证 `b ∈ Rel.EquivClass α r a`，展开后要证哪条？",
+      "options": [
+        "`r b a`",
+        "`a = b`",
+        "`r a b`",
+        "`Rel.Classes α r (Rel.EquivClass α r a)`"
+      ],
+      "answer": 3,
+      "why": "`b ∈ [a]` 就是 `Rel.EquivClass α r a b`。它的定义是 `r a b`，所以成员证明就是相关性证明。`r b a` 是反向关系，`a = b` 只是一个特例。最后一项是「`[a]` 是商集元素」，不是成员关系。",
+      "source": "lib/Rel.sokonanoda:156 / :164",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class"
+      ]
+    },
+    {
+      "id": "I.10.class-3",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 2,
+      "tags": [
+        "quotient-set",
+        "equiv-class"
+      ],
+      "prompt": "`Rel.Classes α r C` 展开后是哪条存在式？",
+      "options": [
+        "`∃ a, C a`",
+        "`∀ a c, C c ↔ r a c`",
+        "`∃ a, ∀ c, C c ↔ r a c`",
+        "`∀ c, ∃ a, C c ↔ r a c`"
+      ],
+      "answer": 3,
+      "why": "`Rel.Classes α r C` 读作「`C` 是某个等价类」。它要求存在一个代表元 `a`，使 `C` 的成员恰好是与 `a` 相关的点。只要求 `C` 非空会漏掉成员刻画，把代表元放进 `∀` 则要求所有点给出同一个类。最后一项把量词顺序换了，允许每个 `c` 用不同代表元。",
+      "source": "lib/Rel.sokonanoda:161 / :168",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class"
+      ]
+    },
+    {
+      "id": "I.10.class-4",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 3,
+      "tags": [
+        "quotient-set",
+        "predicate"
+      ],
+      "prompt": "在 `Rel.Classes α r C` 的定义里，为什么 `C` 的类型是 `α → Prop` 而不是一个新的商集类型？",
+      "options": [
+        "因为 `α → Prop` 一定可数",
+        "本课把集合写成谓词，商集就是一族这样的谓词",
+        "因为商集必须等于原类型",
+        "因为 `Quot` 不能作用于 `Prop`"
+      ],
+      "answer": 2,
+      "why": "本卷的集合就是一元谓词：`Set α` 等于 `α → Prop`。于是等价类写成谓词 `[a]`，商集写成「是某个等价类」这条性质，不需要新类型。这与 `Quot` 的商类型是两条不同的路线，后者在单元㉗单独讲。",
+      "source": "units/I.10/unit25-equivalence.sokonanoda:14",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class"
+      ]
+    },
+    {
+      "id": "I.10.class-eq-1",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 1,
+      "tags": [
+        "class-equality",
+        "equivalence"
+      ],
+      "prompt": "`class_eq_iff_rel` 给出哪条等价？",
+      "options": [
+        "`(∀ c, r a c ↔ r b c) ↔ r a b`",
+        "`(∀ c, r a c → r b c) ↔ r a b`",
+        "`(∀ c, r a c ↔ r b c) ↔ a = b`",
+        "`r a b ↔ a = b`"
+      ],
+      "answer": 1,
+      "why": "`class_eq_iff_rel` 说的是：两个点的相关点集逐点等价，恰好等价于它们相关。左边是逐点的 `↔`，不是单向蕴含。它也不把相关误写成相等，等价关系不是相等关系。",
+      "source": "units/I.10/unit25-equivalence.sokonanoda:104",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.eq"
+      ]
+    },
+    {
+      "id": "I.10.class-eq-2",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 2,
+      "tags": [
+        "class-equality",
+        "equivalence"
+      ],
+      "prompt": "证 `(∀ c, r a c ↔ r b c) → r a b` 时，把假设用在 `c := a` 上先得到什么？",
+      "options": [
+        "`r a b`，因为自反给出 `r b b`",
+        "`r b a`，因为自反给出 `r a a`",
+        "`r a a`，因为对称给出 `r b b`",
+        "`r b b`，因为传递给出 `r a b`"
+      ],
+      "answer": 2,
+      "why": "在 `c := a` 处，假设给出 `r a a ↔ r b a`。自反性给出 `r a a`，所以 `Iff.mp` 得到 `r b a`。再对 `r b a` 用一次对称，才得到目标 `r a b`。这里还不需要传递。",
+      "source": "units/I.10/unit25-equivalence.sokonanoda:90",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.eq"
+      ]
+    },
+    {
+      "id": "I.10.class-eq-3",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 2,
+      "tags": [
+        "class-equality",
+        "equivalence"
+      ],
+      "prompt": "证 `r a b → ∀ c, r a c ↔ r b c` 的正向时，从 `r a c` 到 `r b c` 要哪两步？",
+      "options": [
+        "先传递得 `r a b`，再对称",
+        "直接对 `r a c` 用对称",
+        "用自反把 `c` 换成 `a`",
+        "先对称得 `r b a`，再与 `r a c` 传递"
+      ],
+      "answer": 4,
+      "why": "手上有 `r a b` 与 `r a c`。先把 `r a b` 对称成 `r b a`，再用传递得到 `r b c`。若先传递，需要的是 `r b ?` 这种形状，手上没有；直接对 `r a c` 用对称只会得到 `r c a`。",
+      "source": "units/I.10/unit25-equivalence.sokonanoda:86",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.eq"
+      ]
+    },
+    {
+      "id": "I.10.equiv-4",
+      "chapter": "I.10",
+      "unit": "㉕ 等价关系与划分",
+      "level": 3,
+      "tags": [
+        "class-equality",
+        "equivalence",
+        "boundary"
+      ],
+      "prompt": "如果 `r` 只有自反与对称、缺少传递，`class_eq_iff_rel` 的哪一半会先失效？",
+      "options": [
+        "从逐点等价推 `r a b` 的那一半，因为它要传递",
+        "从 `r a b` 推逐点等价的那一半，因为它要传递",
+        "两半都不需要传递",
+        "两半都只需要对称"
+      ],
+      "answer": 2,
+      "why": "正向从 `r a b` 与 `r a c` 出发，先把 `r a b` 换向成 `r b a`，再靠传递得到 `r b c`。没有传递就拼不出 `r b c`。反向只用自反与对称：在 `c := a` 处拿到 `r b a`，再换向即可。",
+      "source": "units/I.10/unit25-equivalence.sokonanoda:80",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.class.eq",
+        "kp.i10.equiv"
+      ]
+    },
+    {
+      "id": "I.10.partition-1",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 1,
+      "tags": [
+        "partition",
+        "definition"
+      ],
+      "prompt": "`Rel.Partition α P` 的三条条件是什么？",
+      "options": [
+        "每块非空、每块单点、每两块不交",
+        "每块可空、每点落在某块、每两块相交",
+        "每块非空、每点只落一块、每两块相同",
+        "每块非空、每点落在某块、相交两块逐点相同"
+      ],
+      "answer": 4,
+      "why": "`Rel.Partition` 是三条的合取：每个块非空，每个点落在某个块里，有公共点的两个块逐点相同。块不必是单点，也不要求所有块相同。第三条比「互不相交」更强：相交的块必须完全重合。",
+      "source": "lib/Rel.sokonanoda:176",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition"
+      ]
+    },
+    {
+      "id": "I.10.partition-2",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 2,
+      "tags": [
+        "partition",
+        "definition"
+      ],
+      "prompt": "`Rel.ofPartition α P a b` 展开后是哪条存在式？",
+      "options": [
+        "`P a ∧ P b`",
+        "`∃ A, P A ∧ A a ∧ A b`",
+        "`∃ A, A a ∧ A b`",
+        "`∀ A, P A → A a`"
+      ],
+      "answer": 2,
+      "why": "「`a`、`b` 落在同一个块里」要求存在一个块 `A`，它属于 `P`，并且同时含 `a` 与 `b`。只给两个点或只给一个含两点的集合，都缺了「这个集合是划分的块」这一项。最后一项是覆盖条件的一半，不是同块关系。",
+      "source": "lib/Rel.sokonanoda:184 / :199",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition"
+      ]
+    },
+    {
+      "id": "I.10.partition-3",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 2,
+      "tags": [
+        "partition",
+        "of-partition"
+      ],
+      "prompt": "要从 `h : Rel.ofPartition α P a b` 取出那个块，下面哪个引理可用？",
+      "options": [
+        "`Rel.ofPartition_mem`",
+        "`Rel.partition_cover`",
+        "`Rel.partition_disjoint`",
+        "`Rel.mem_classes`"
+      ],
+      "answer": 1,
+      "why": "`Rel.ofPartition_mem` 把同块关系变成 `∃ A, P A ∧ A a ∧ A b`。`partition_cover` 给的是每个点落在某块，`partition_disjoint` 处理两块相交，`mem_classes` 讲的是商集成员。三者都不直接拆同块关系。",
+      "source": "lib/Rel.sokonanoda:369",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition"
+      ]
+    },
+    {
+      "id": "I.10.partition-4",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 3,
+      "tags": [
+        "partition",
+        "transitivity"
+      ],
+      "prompt": "为什么证明 `ofPartition_trans` 需要划分的「相交两块逐点相同」这一条？",
+      "options": [
+        "因为 `ofPartition` 不是自反关系",
+        "因为传递性只对单点块成立",
+        "因为 `P` 必须只含一个块",
+        "`a`、`b` 与 `b`、`c` 可能由不同的块见证，要先证两块相同"
+      ],
+      "answer": 4,
+      "why": "`ofPartition a b` 与 `ofPartition b c` 各给一个块，两个块都含 `b`。要得到同一个块同时含 `a` 与 `c`，必须先由相交条件推出两块逐点相同。没有这一条，`a ∈ A` 与 `c ∈ B` 仍在两个不同的块里，拼不出 `ofPartition a c`。",
+      "source": "units/I.10/unit26-partitions.sokonanoda:85",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition",
+        "kp.i10.partition.equiv"
+      ]
+    },
+    {
+      "id": "I.10.partition-eq-1",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 1,
+      "tags": [
+        "partition",
+        "equivalence"
+      ],
+      "prompt": "`equivalence_ofPartition` 的结论是什么？",
+      "options": [
+        "`Rel.Partition α (Rel.Classes α r)`",
+        "`IsEquivalence α P`",
+        "`Rel.ofPartition α P = P`",
+        "`IsEquivalence α (Rel.ofPartition α P)`"
+      ],
+      "answer": 4,
+      "why": "给定划分 `hP : Rel.Partition α P`，`equivalence_ofPartition` 证明同块关系是等价关系。结论的关系是 `Rel.ofPartition α P`，不是 `P` 本身。`P` 是一族块，类型也不是 `α → α → Prop`。",
+      "source": "units/I.10/unit26-partitions.sokonanoda:102",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition.equiv"
+      ]
+    },
+    {
+      "id": "I.10.partition-eq-2",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 2,
+      "tags": [
+        "partition",
+        "transitivity"
+      ],
+      "prompt": "在 `ofPartition_trans` 里，把 `partition_disjoint` 用在 `B`、`A` 上得到 `B c ↔ A c`，要把 `B c` 变成 `A c` 用哪一侧？",
+      "options": [
+        "`Iff.mpr`",
+        "`And.left`",
+        "`Iff.mp`",
+        "`Eq.mp`"
+      ],
+      "answer": 3,
+      "why": "当 `partition_disjoint` 的参数顺序是 `B`、`A` 时，返回的等价是 `B c ↔ A c`。从左边 `B c` 走到右边 `A c`，用的就是 `Iff.mp`。若参数顺序是 `A`、`B`，返回方向相反，才轮到 `Iff.mpr`。`And.left` 与 `Eq.mp` 处理的是合取与等式，不是这里的 iff。",
+      "source": "units/I.10/unit26-partitions.sokonanoda:85",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition.equiv"
+      ]
+    },
+    {
+      "id": "I.10.partition-eq-3",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 2,
+      "tags": [
+        "partition",
+        "set-ext"
+      ],
+      "prompt": "证明 `class_is_block` 时，为什么要把逐点等价先变成集合相等？",
+      "options": [
+        "逐点等价不能用于任何证明",
+        "集合相等比逐点等价弱",
+        "`P` 只接收单点集",
+        "`P` 接收的是集合，改写 `P A` 需要集合等式"
+      ],
+      "answer": 4,
+      "why": "`P : (α → Prop) → Prop` 作用在集合上。手上的逐点等价只说明两个谓词逐点相同，不能直接改写 `P A`。先用 `Set.ext` 把它升成集合等式，才能沿等式把 `P A` 换成 `P C`。这不是因为逐点等价无用，而是因为 `P` 的自变量是集合。",
+      "source": "units/I.10/unit26-partitions.sokonanoda:122",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition.equiv"
+      ]
+    },
+    {
+      "id": "I.10.partition-eq-4",
+      "chapter": "I.10",
+      "unit": "㉖ 划分：等价关系的反方向",
+      "level": 3,
+      "tags": [
+        "partition",
+        "roundtrip"
+      ],
+      "prompt": "`ofPartition_of_classes` 的往返恒等式说的是哪条？",
+      "options": [
+        "`Rel.Classes α r (Rel.ofPartition α P) ↔ P`",
+        "`Rel.ofPartition α (Rel.Classes α r) a b ↔ r a b`",
+        "`Rel.ofPartition α P a b ↔ a = b`",
+        "`Rel.Classes α r C ↔ C = r`"
+      ],
+      "answer": 2,
+      "why": "给定 `he : IsEquivalence α r`，把等价类族 `Rel.Classes α r` 当划分，再走 `ofPartition`，得到的正是原来的关系 `r`。这条等式把「等价关系 ⇒ 划分 ⇒ 关系」的往返收到 `r a b`。另外三项把类型或方向写错了，`P` 与 `r` 不能这样直接等同。",
+      "source": "units/I.10/unit26-partitions.sokonanoda:162",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.partition.equiv"
+      ]
+    },
+    {
+      "id": "I.10.quot-1",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 1,
+      "tags": [
+        "quotient",
+        "quot-sound"
+      ],
+      "prompt": "`Quot.sound` 从相关性给出什么结论？",
+      "options": [
+        "`Quot.mk a = Quot.mk b`",
+        "`r a b`",
+        "`a = b`",
+        "`Quot.lift f h (Quot.mk a) = f a`"
+      ],
+      "answer": 1,
+      "why": "`Quot.sound` 把「代表元相关」变成「商里的元素相等」。它的输入是 `r a b`，输出是 `Quot.mk a = Quot.mk b`。反向从商里相等回到相关性不是无条件可用的。第四项是 `Quot.lift` 的 iota 规则。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:40",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot"
+      ]
+    },
+    {
+      "id": "I.10.quot-2",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 1,
+      "tags": [
+        "quotient",
+        "quot-lift"
+      ],
+      "prompt": "`Quot.lift f h` 的第二个参数 `h`，它的类型是什么？",
+      "options": [
+        "`∀ a b, r a b → f a = f b`",
+        "`f a = f b`",
+        "`∀ a, f a = f a`",
+        "`r a b`"
+      ],
+      "answer": 1,
+      "why": "`Quot.lift` 要求代表元函数 `f` 在相关代表元上取同一个值。这条良定义义务写成 `∀ a b, r a b → f a = f b`。只给一对点的等式不够，只给自反的等式也没有跨代表元。`r a b` 是相关性前提，不是值相等的目标。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:8",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot"
+      ]
+    },
+    {
+      "id": "I.10.quot-3",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "quotient",
+        "quot-ind"
+      ],
+      "prompt": "要证商上每个元素都有性质 `C`，用哪条原语？",
+      "options": [
+        "`Quot.sound`",
+        "`Quot.ind`",
+        "`Quot.lift`",
+        "`Quot.exact`"
+      ],
+      "answer": 2,
+      "why": "`Quot.ind` 是商类型的消去规则，专门把对商上所有元素的证明降到代表元上。它的前提是每个代表元都满足 `C (Quot.mk a)`。`Quot.sound` 造相等，`Quot.lift` 造函数，`Quot.exact` 从相等还原相关性，都不负责这类证明。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:52",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot"
+      ]
+    },
+    {
+      "id": "I.10.quot-4",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 3,
+      "tags": [
+        "quotient",
+        "well-defined"
+      ],
+      "prompt": "为什么 `Quot.lift` 必须带良定义性证明，而 `Quot.mk` 不需要？",
+      "options": [
+        "`lift` 要在等价类上取值，必须保证换代表元不改结果",
+        "`mk` 也要良定义性，只是库里省略了",
+        "`lift` 只作用于 `Prop`，所以要求相等",
+        "`mk` 只能构造常量函数"
+      ],
+      "answer": 1,
+      "why": "`Quot.mk` 只是把代表元送进商，输出直接依赖输入，不需要额外义务。`Quot.lift f h` 要把代表元函数变成商上的函数；若相关的代表元给出不同的值，结果就依赖代表元而不是等价类。`h` 正是排除这种情形的那条证明。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:8",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot",
+        "kp.i10.welldef"
+      ]
+    },
+    {
+      "id": "I.10.quot-5",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "quotient",
+        "quot-lift",
+        "iota"
+      ],
+      "prompt": "`Quot.lift f h (Quot.mk a)` 的 iota 归约结果是什么？",
+      "options": [
+        "`Quot.mk (f a)`",
+        "`f a`",
+        "`a`",
+        "`h a a`"
+      ],
+      "answer": 2,
+      "why": "`Quot.lift` 的 iota 规则说：下降后的函数作用在 `Quot.mk a` 上，直接算成 `f a`。这条规则让商上的计算能回到代表元层。`Quot.mk (f a)` 多套了一层商构造子，`a` 与 `h a a` 的类型都不对。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:46",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.quot"
+      ]
+    },
+    {
+      "id": "I.10.welldef-1",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "well-defined",
+        "quot-lift"
+      ],
+      "prompt": "已知 `h : ∀ a b, r a b → f a = f b` 与 `hab : r a b`，要证 `lift f h (mk a) = lift f h (mk b)`，iota 之后目标变成什么？",
+      "options": [
+        "`a = b`",
+        "`r a b`",
+        "`f a = f b`",
+        "`mk a = mk b`"
+      ],
+      "answer": 3,
+      "why": "把两边的 `lift f h (mk …)` 各自按 iota 归约，左边变 `f a`，右边变 `f b`。目标于是变成 `f a = f b`，正好由 `h a b hab` 给出。`a = b` 与 `r a b` 都不是值等式，`mk a = mk b` 仍是商里的相等。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:60",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.welldef"
+      ]
+    },
+    {
+      "id": "I.10.welldef-2",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "well-defined",
+        "constant"
+      ],
+      "prompt": "常函数 `fun _ => b` 要下降到商上，良定义性义务用哪条证明？",
+      "options": [
+        "`Quot.sound`",
+        "`True.intro`",
+        "相关性的假设 `h`",
+        "`Eq.refl b`"
+      ],
+      "answer": 4,
+      "why": "常函数在两个代表元上都给 `b`，所以义务是 `b = b`。这条等式由 `Eq.refl b` 证明。它不需要相关性假设的内容，也不需要 `Quot.sound` 或 `True.intro`；后两者构造的是别的东西。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:75",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.welldef"
+      ]
+    },
+    {
+      "id": "I.10.welldef-3",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 2,
+      "tags": [
+        "well-defined",
+        "equality"
+      ],
+      "prompt": "按相等作商时，恒等函数尊重那个关系，它的良定义性证明是什么？",
+      "options": [
+        "`Eq.refl a`",
+        "`Quot.sound h`",
+        "假设 `h : a = b` 本身",
+        "对称性给出的 `b = a`"
+      ],
+      "answer": 3,
+      "why": "恒等函数把 `a` 送到 `a`、`b` 送到 `b`。良定义义务要求从 `h : a = b` 推出 `a = b`，这正好就是 `h` 本身。`Eq.refl a` 只给 `a = a`，`Quot.sound` 给商里的相等，方向都不对。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:95",
+      "difficulty": 0.0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.welldef"
+      ]
+    },
+    {
+      "id": "I.10.welldef-4",
+      "chapter": "I.10",
+      "unit": "㉗ 商类型与良定义性",
+      "level": 3,
+      "tags": [
+        "well-defined",
+        "quot-lift",
+        "uniqueness"
+      ],
+      "prompt": "证明 `quot_lift_unique` 时，`Quot.ind` 之后的代表元情形要证 `g (mk a) = lift f h (mk a)`；右边为什么能化成 `f a`？",
+      "options": [
+        "用 `Quot.lift` 的 iota 归约",
+        "用 `Quot.sound` 把 `mk a` 换成 `a`",
+        "用 `Quot.exact` 还原相关性",
+        "用 `Quot.ind` 再做一次归纳"
+      ],
+      "answer": 1,
+      "why": "`lift f h (mk a)` 是下降函数作用在构造子上的典型形状。iota 规则直接把它算成 `f a`，于是目标变成 `g (mk a) = f a`，正好是假设 `hg a`。`Quot.sound` 与 `Quot.exact` 处理的是相等与相关性，不能把商元素化成代表元。",
+      "source": "units/I.10/unit27-quotients.sokonanoda:146 / :152",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i10.welldef"
+      ]
     }
   ]
 }

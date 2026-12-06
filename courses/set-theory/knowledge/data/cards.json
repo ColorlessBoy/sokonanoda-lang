@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 39,
+  "version": 41,
   "updated": "2026-12-06",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -12306,6 +12306,280 @@
         "kp.i7.inter.family"
       ],
       "prereq": []
+    },
+    {
+      "id": "i10-closures",
+      "kicker": "卷 I · I.10 关系闭包",
+      "title": "三种闭包 · 包含与极小性",
+      "oneLiner": "自反闭包补上 `a = b`，对称闭包补上反向，传递闭包写成所有传递超关系的交集。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.reflClosure (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∨ a = b\n\ndef Rel.symClosure (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∨ r b a\n\ndef Rel.transClosure (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) =>\n    ∀ (s : Rel α α), (∀ x y z, s x y → s y z → s x z) →\n      (∀ x y, r x y → s x y) → s a b\n\ntheorem Rel.reflClosure_apply (α : Type) (r : Rel α α) (a b : α) :\n    Rel.reflClosure α r a b ↔ (r a b ∨ a = b)\n\ntheorem Rel.symClosure_apply (α : Type) (r : Rel α α) (a b : α) :\n    Rel.symClosure α r a b ↔ (r a b ∨ r b a)\n\ntheorem Rel.transClosure_elim (α : Type) (r s : Rel α α) (a b : α)\n    (h : Rel.transClosure α r a b)\n    (hs : ∀ x y z, s x y → s y z → s x z)\n    (hr : ∀ x y, r x y → s x y) : s a b\ntheorem reflClosure_refl (α : Type) (r : Rel α α) :\n    Reflexive α (Rel.reflClosure α r)\n\ntheorem subset_transClosure (α : Type) (r : Rel α α) :\n    ∀ (a b : α), r a b → Rel.transClosure α r a b\n\ntheorem transClosure_trans (α : Type) (r : Rel α α) :\n    Transitive α (Rel.transClosure α r)\n"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "三种闭包都是最小关系：它们各自补上不足的那一条。"
+        },
+        {
+          "heading": "两条定律",
+          "kind": "table",
+          "columns": [
+            "闭包",
+            "包含",
+            "极小性"
+          ],
+          "rows": [
+            [
+              "自反闭包 `r⁼`",
+              "`r a b → r⁼ a b`",
+              "任何自反超关系都含 `r⁼`"
+            ],
+            [
+              "对称闭包 `rˢ`",
+              "`r a b → rˢ a b`",
+              "任何对称超关系都含 `rˢ`"
+            ],
+            [
+              "传递闭包 `r⁺`",
+              "`r a b → r⁺ a b`",
+              "任何传递超关系都含 `r⁺`"
+            ]
+          ]
+        },
+        {
+          "heading": "幂等",
+          "kind": "list",
+          "items": [
+            "传递闭包再做一次还是它自己：`r⁺⁺ ⊆ r⁺`。",
+            "证明用 `transClosure_min`，原关系取 `r⁺`，传递性取 `transClosure_trans`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把「包含」与「极小性」当成同一条定律。",
+            "以为传递闭包要靠反复复合定义。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit24-closures.sokonanoda:36 / :102 / :150",
+      "tags": [
+        "closure",
+        "relation",
+        "minimality",
+        "transitive-closure"
+      ],
+      "kps": [
+        "kp.i10.closure",
+        "kp.i10.closure.least",
+        "kp.i10.closure.idem"
+      ],
+      "prereq": [
+        "rel"
+      ]
+    },
+    {
+      "id": "i10-equiv-classes",
+      "kicker": "卷 I · I.10 等价类与商集",
+      "title": "等价关系 · 等价类 · 商集",
+      "oneLiner": "等价关系就是自反、对称、传递三条同时成立；`[a]` 是与 `a` 相关的点。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Reflexive (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a : α), r a a\n\ndef Symmetric (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b : α), r a b → r b a\n\ndef Transitive (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b c : α), r a b → r b c → r a c\n\ndef IsEquivalence (α : Type) (r : α → α → Prop) : Prop :=\n  Reflexive α r ∧ Symmetric α r ∧ Transitive α r\n\ntheorem equivalence_refl (α : Type) (r : α → α → Prop) (h : IsEquivalence α r) :\n    Reflexive α r\n\ntheorem equivalence_symm (α : Type) (r : α → α → Prop) (h : IsEquivalence α r) :\n    Symmetric α r\n\ntheorem equivalence_trans (α : Type) (r : α → α → Prop) (h : IsEquivalence α r) :\n    Transitive α r\n\ndef Rel.EquivClass (α : Type) (r : Rel α α) (a : α) : α → Prop :=\n  fun (c : α) => r a c\n\ndef Rel.Classes (α : Type) (r : Rel α α) : (α → Prop) → Prop :=\n  fun (C : α → Prop) => ∃ (a : α), ∀ (c : α), C c ↔ r a c\n\ntheorem Rel.mem_equivClass (α : Type) (r : Rel α α) (a b : α) :\n    Rel.EquivClass α r a b ↔ r a b\n\ntheorem class_eq_iff_rel (α : Type) (r : Rel α α) (he : IsEquivalence α r) (a b : α) :\n    (∀ (c : α), r a c ↔ r b c) ↔ r a b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "等价类 `[a]` 是与 `a` 相关的全部点，商集收集这些类。"
+        },
+        {
+          "heading": "类什么时候相等",
+          "kind": "table",
+          "columns": [
+            "条件",
+            "读法",
+            "结论"
+          ],
+          "rows": [
+            [
+              "`r a b` 成立",
+              "两个点相关",
+              "`[a]` 与 `[b]` 逐点相同"
+            ],
+            [
+              "逐点等价成立",
+              "每个 `c` 同时相关",
+              "`r a b` 由 `class_eq_iff_rel` 给出"
+            ]
+          ]
+        },
+        {
+          "heading": "三条怎么取",
+          "kind": "list",
+          "items": [
+            "`equivalence_refl` 取出 `Reflexive α r`。",
+            "`equivalence_symm` 取出 `Symmetric α r`。",
+            "`equivalence_trans` 取出 `Transitive α r`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把等价关系当成相等关系。",
+            "以为 `Rel.Classes α r C` 只要求 `C` 非空。"
+          ]
+        }
+      ],
+      "source": "lib/Order.sokonanoda:333 / lib/Rel.sokonanoda:156 / units/I.10/unit25-equivalence.sokonanoda:104",
+      "tags": [
+        "equivalence",
+        "equiv-class",
+        "quotient-set",
+        "class-equality"
+      ],
+      "kps": [
+        "kp.i10.equiv",
+        "kp.i10.class",
+        "kp.i10.class.eq"
+      ],
+      "prereq": [
+        "rel"
+      ]
+    },
+    {
+      "id": "i10-partitions",
+      "kicker": "卷 I · I.10 划分",
+      "title": "划分 · 同块关系",
+      "oneLiner": "划分把论域分成非空块；每点落在某块，相交的两块逐点相同。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.Partition (α : Type) (P : (α → Prop) → Prop) : Prop :=\n  (∀ (A : α → Prop), P A → ∃ (a : α), A a) ∧\n  (∀ (a : α), ∃ (A : α → Prop), P A ∧ A a) ∧\n  (∀ (A B : α → Prop), P A → P B → (∃ (x : α), A x ∧ B x) →\n    ∀ (c : α), A c ↔ B c)\n\ndef Rel.ofPartition (α : Type) (P : (α → Prop) → Prop) (a b : α) : Prop :=\n  ∃ (A : α → Prop), P A ∧ A a ∧ A b\n\ntheorem Rel.partition_def (α : Type) (P : (α → Prop) → Prop) :\n    Rel.Partition α P ↔\n      (∀ (A : α → Prop), P A → ∃ (a : α), A a) ∧\n      (∀ (a : α), ∃ (A : α → Prop), P A ∧ A a) ∧\n      (∀ (A B : α → Prop), P A → P B → (∃ (x : α), A x ∧ B x) →\n        ∀ (c : α), A c ↔ B c)\n\ntheorem partition_nonempty (α : Type) (P : (α → Prop) → Prop) (h : Rel.Partition α P) :\n    ∀ (A : α → Prop), P A → ∃ (a : α), A a\n\ntheorem partition_cover (α : Type) (P : (α → Prop) → Prop) (h : Rel.Partition α P) :\n    ∀ (a : α), ∃ (A : α → Prop), P A ∧ A a\n\ntheorem partition_disjoint (α : Type) (P : (α → Prop) → Prop) (h : Rel.Partition α P) :\n    ∀ (A B : α → Prop), P A → P B → (∃ (x : α), A x ∧ B x) → ∀ (c : α), A c ↔ B c\n\ntheorem equivalence_ofPartition (α : Type) (P : (α → Prop) → Prop)\n    (hP : Rel.Partition α P) : IsEquivalence α (Rel.ofPartition α P)\n\ntheorem ofPartition_of_classes (α : Type) (r : Rel α α) (he : IsEquivalence α r) (a b : α) :\n    Rel.ofPartition α (Rel.Classes α r) a b ↔ r a b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "划分是一族非空块，两个块只在完全相同时才共享点。"
+        },
+        {
+          "heading": "三条判据",
+          "kind": "list",
+          "items": [
+            "`partition_nonempty`：每个块都非空。",
+            "`partition_cover`：每个点都落在某个块里。",
+            "`partition_disjoint`：相交的两块逐点相同。"
+          ]
+        },
+        {
+          "heading": "往返",
+          "kind": "list",
+          "items": [
+            "由划分造出的关系是 `Rel.ofPartition α P`。",
+            "由等价关系造出的类是 `Rel.Classes α r`。",
+            "`ofPartition_of_classes` 说明往返回到 `r a b`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把「互不相交」当成第三条：同一个块与自己当然相交。",
+            "忘了 `P` 接收的是集合，不是点。"
+          ]
+        }
+      ],
+      "source": "lib/Rel.sokonanoda:176 / :199 / units/I.10/unit26-partitions.sokonanoda:102",
+      "tags": [
+        "partition",
+        "of-partition",
+        "equivalence"
+      ],
+      "kps": [
+        "kp.i10.partition",
+        "kp.i10.partition.equiv"
+      ],
+      "prereq": [
+        "i10-equiv-classes"
+      ]
+    },
+    {
+      "id": "i10-quotients",
+      "kicker": "卷 I · I.10 商类型",
+      "title": "商类型 · 三条原语与良定义性",
+      "oneLiner": "商类型把代表元按 `r` 粘起来；`Quot.sound` 造相等，`Quot.lift` 造函数，`Quot.ind` 证性质。",
+      "definition": {
+        "lang": "lean",
+        "code": "Quot.sound : ∀ (a b : α), r a b → @Quot.mk α r a = @Quot.mk α r b\n\nQuot.lift : (f : α → β) →\n  (∀ (a b : α), r a b → f a = f b) → @Quot α r → β\n\nQuot.ind : (C : @Quot α r → Prop) →\n  (∀ (a : α), C (@Quot.mk α r a)) → ∀ (q : @Quot α r), C q\n\ntheorem demo_quot_lift_iota (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    @Quot.lift α r β f h (@Quot.mk α r a) = f a\n\ntheorem quot_lift_eq (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a b : α) (hab : r a b) :\n    @Quot.lift α r β f h (@Quot.mk α r a) = @Quot.lift α r β f h (@Quot.mk α r b)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "商类型把相关的代表元放进同一个类，`Quot.mk` 是构造子。"
+        },
+        {
+          "heading": "三件套",
+          "kind": "table",
+          "columns": [
+            "原语",
+            "输入",
+            "输出"
+          ],
+          "rows": [
+            [
+              "`Quot.sound`",
+              "相关性 `r a b`",
+              "商里的相等 `mk a = mk b`"
+            ],
+            [
+              "`Quot.lift`",
+              "代表元函数与良定义性",
+              "商上的函数"
+            ],
+            [
+              "`Quot.ind`",
+              "每个代表元都满足 `C`",
+              "每个商元素都满足 `C`"
+            ]
+          ]
+        },
+        {
+          "heading": "良定义性",
+          "kind": "list",
+          "items": [
+            "`Quot.lift f h` 的 `h` 要证相关代表元给同值。",
+            "iota 规则把 `Quot.lift f h (Quot.mk a)` 算成 `f a`。"
+          ]
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "以为 `Quot.sound` 能无条件反向还原相关性。",
+            "以为 `Quot.mk` 也要良定义性证明。"
+          ]
+        }
+      ],
+      "source": "units/I.10/unit27-quotients.sokonanoda:8 / :40 / :46 / :52",
+      "tags": [
+        "quotient",
+        "quot-sound",
+        "quot-lift",
+        "well-defined",
+        "quot-iota"
+      ],
+      "kps": [
+        "kp.i10.quot",
+        "kp.i10.welldef"
+      ],
+      "prereq": [
+        "i10-equiv-classes"
+      ]
     }
   ]
 }
