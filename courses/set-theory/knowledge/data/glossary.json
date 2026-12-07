@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 38,
+  "version": 39,
   "updated": "2026-12-07",
   "entries": [
     {
@@ -2586,6 +2586,38 @@
       "oneLiner": "把输入与输出配成一对的关系，`graph α β f a b` 就是 `f a = b`。",
       "code": "def graph (α β : Type) (f : α → β) : Rel α β := fun a b => f a = b",
       "source": "units/I.13/unit45-single-valued.sokonanoda:45"
+    },
+    {
+      "id": "i0-proof-term",
+      "term": "证明项",
+      "kind": "definition",
+      "oneLiner": "类型为 `P` 的项就是 `P` 的证明，例如 `True.intro` 证明 `True`。",
+      "code": "theorem true_is_true : True := True.intro",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:32"
+    },
+    {
+      "id": "i0-rfl",
+      "term": "rfl",
+      "kind": "definition",
+      "oneLiner": "`Eq.refl` 的简称：内核把等式两边算到相同值时，它就是这份相等的证明。",
+      "code": "def demo_refl : (2 + 2) = 4 := @Eq.refl.{1} Nat (2 + 2)",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40"
+    },
+    {
+      "id": "i0-sort",
+      "term": "宇宙",
+      "kind": "definition",
+      "oneLiner": "类型的类型所在的层级，`Prop` 是 `Sort 0`，数据住在 `Sort 1`。",
+      "code": "-- Nat : Sort 1\n-- Prop = Sort 0",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:13"
+    },
+    {
+      "id": "i0-by",
+      "term": "by 块",
+      "kind": "technique",
+      "oneLiner": "把证明写成一串 tactic 的语法，编译器据此搭出证明项。",
+      "code": "theorem demo_by_rfl : (1 + 1) = 2 := by rfl",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:9"
     }
   ]
 }

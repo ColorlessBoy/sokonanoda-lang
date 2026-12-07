@@ -1,11 +1,16 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 70,
+  "version": 71,
   "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
+    "I.0": "入门课：命题、等式、函数与宇宙（单元①–⑤）",
     "I.1": "集合、子集与集合运算（单元①–④）",
+    "I.10": "关系闭包与等价关系（单元㉔–㉗）",
+    "I.11": "集合代数（单元㉘–㉜）",
+    "I.12": "幂集与函数空间（单元㉝–㉟）",
+    "I.13": "关系的代数（单元㊱–㊶、㊺、52）",
     "I.2": "序对、关系与函数（单元⑤–⑦）",
     "I.3": "像、原像与基数（单元⑧–⑩）",
     "I.4": "论域、悖论与综合（单元⑪–⑫）",
@@ -14,10 +19,6 @@
     "I.7": "选择公理与 ZF（单元⑰–⑱）",
     "I.8": "基数与基数算术（单元⑲–⑳）",
     "I.9": "集族、广义并交与 n 元关系（单元㉑–㉓）",
-    "I.10": "关系闭包与等价关系（单元㉔–㉗）",
-    "I.11": "集合代数（单元㉘–㉜）",
-    "I.12": "幂集与函数空间（单元㉝–㉟）",
-    "I.13": "关系的代数（单元㊱–㊶、㊺、52）",
     "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
     "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）",
     "II.3": "有理数的性质：序、绝对值、幂与间隙",
@@ -51258,6 +51259,742 @@
       "kps": [
         "kp.ii2.rat.mul.wd",
         "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "I.0.not-unfold-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 1,
+      "tags": [
+        "not",
+        "unfold",
+        "function"
+      ],
+      "prompt": "已知 `h : ¬ a`，要把 `h` 当函数用，需要交给它什么？",
+      "options": [
+        "一份 `False` 的证明，`h` 会返回 `a`。",
+        "一份 `a` 的证明，`h` 会返回 `False`。",
+        "一份 `¬ a` 的证明，`h` 会返回 `a`。",
+        "一个 `Prop`，`h` 会返回它的证明。"
+      ],
+      "answer": 2,
+      "why": "`Not` 的定义是 `fun (a : Prop) => a → False`。所以 `¬ a` 就是 `a → False`，`h` 吃一份 `a` 的证明并吐出 `False`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:26",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.false-rec-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 1,
+      "tags": [
+        "false",
+        "elimination",
+        "argument-order"
+      ],
+      "prompt": "按单元① 声明的 `False.rec : (P : Prop) → False → P`，已知 `h : False`，哪个项能证出 `P`？",
+      "options": [
+        "`False.rec h P`，先给矛盾证明再给目标命题。",
+        "`h P`，把矛盾证明当函数作用到 `P` 上。",
+        "`False.rec P h`，先给目标命题再给矛盾证明。",
+        "`False.rec P`，`h` 会被内核自动找到。"
+      ],
+      "answer": 3,
+      "why": "`False.rec` 的签名是 `(P : Prop) → False → P`。目标命题在前、矛盾证明在后，所以要写 `False.rec P h`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:23",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop"
+      ]
+    },
+    {
+      "id": "I.0.and-intro-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 2,
+      "tags": [
+        "and",
+        "constructor",
+        "proof-term"
+      ],
+      "prompt": "目标 `a ∧ b`，上下文有 `ha : a` 与 `hb : b`，哪个项一步证完？",
+      "options": [
+        "`And.intro hb ha`，两份证明的顺序可以互换。",
+        "`And.left ha`，从左边那份证明取出合取。",
+        "`Or.inl ha`，先把 `a` 放进析取再收尾。",
+        "`And.intro ha hb`，按左、右顺序给两份证明。"
+      ],
+      "answer": 4,
+      "why": "`And.intro` 的字段顺序是先左后右。`ha` 证 `a`、`hb` 证 `b`，所以写成 `And.intro ha hb`；换序会得到 `b ∧ a`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.or-inl-apply-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 2,
+      "tags": [
+        "or",
+        "apply",
+        "tactic"
+      ],
+      "prompt": "目标是 `True ∨ False`，执行 `apply Or.inl` 后剩下的目标是什么？",
+      "options": [
+        "`True`，因为 `Or.inl` 只要左边的证明。",
+        "`False`，因为 `Or.inl` 只要右边的证明。",
+        "`True ∨ False`，目标不变，只换了写法。",
+        "`True ∧ False`，两个分支都要证。"
+      ],
+      "answer": 1,
+      "why": "`Or.inl` 的类型是 `a → a ∨ b`，它只要求左边的证明。把目标 `True ∨ False` 套上它，子目标就只剩 `True`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.and-not-absurd-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 3,
+      "tags": [
+        "and",
+        "not",
+        "false",
+        "application"
+      ],
+      "prompt": "上下文有 `h : a ∧ ¬ a`，目标是 `False`，关键一步是什么？",
+      "options": [
+        "把 `And.left h` 作用到 `And.right h` 上。",
+        "把 `And.right h` 作用到 `And.left h` 上。",
+        "对 `h` 用 `Or.elim`，分成左右两支。",
+        "对 `h` 用 `False.rec`，直接消去矛盾。"
+      ],
+      "answer": 2,
+      "why": "`And.right h` 的类型是 `¬ a`，展开后就是 `a → False`。`And.left h` 正好是 `a`，把前者作用到后者上就得到 `False`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.binder-arrow-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 3,
+      "tags": [
+        "binder",
+        "fun",
+        "arrow"
+      ],
+      "prompt": "同一个定理写成声明级 binder 与全箭头两种拼写，证明项要相应多写什么？",
+      "options": [
+        "两种写法完全一样，证明项一个字都不用改。",
+        "声明级 binder 写法要多写 `fun`，全箭头不用。",
+        "全箭头写法要按箭头层数补上对应的 `fun`。",
+        "全箭头写法要把构造子换成 `Eq.refl`。"
+      ],
+      "answer": 3,
+      "why": "声明级 binder 会自动包好一层层 `fun`，证明项里直接用名字。改成全箭头写法后，这些 `fun` 要自己按层补上。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.refl-compute-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 1,
+      "tags": [
+        "equality",
+        "rfl",
+        "computation"
+      ],
+      "prompt": "`@Eq.refl.{1} Nat (2 + 2)` 为什么能证明 `(2 + 2) = 4`？",
+      "options": [
+        "因为 `Eq.refl` 接受任意两个自然数。",
+        "因为 `4` 是 `Nat` 的字面量，字面量都相等。",
+        "因为等式是命题，命题都可以直接证明。",
+        "内核先把 `2 + 2` 算成 `4`，再比较两边。"
+      ],
+      "answer": 4,
+      "why": "`rfl` 不是咒语，它是 `Eq.refl` 函数。内核会把等式两边都算到最简，发现都是 `4`，于是 `Eq.refl` 成立。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.eq-symm-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 1,
+      "tags": [
+        "equality",
+        "symm"
+      ],
+      "prompt": "已知 `h : a = b`，要得到 `b = a`，prelude 里哪个项直接可用？",
+      "options": [
+        "`@Eq.symm.{1} Nat a b h`，对称律换方向。",
+        "`@Eq.trans.{1} Nat a b h`，传递律换方向。",
+        "`@Eq.refl.{1} Nat a`，自反律换方向。",
+        "`@Eq.subst.{1} Nat a b h`，替换律换方向。"
+      ],
+      "answer": 1,
+      "why": "`Eq.symm` 的结论正是把等号两边对调。`Eq.trans` 需要两条等式，`Eq.refl` 只给 `a = a`，都不够。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:55",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-pred-symm-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "subst",
+        "predicate"
+      ],
+      "prompt": "要从 `h : a = b` 证 `b = a`，对 `Eq.subst` 取的谓词 `p` 应该是哪个？",
+      "options": [
+        "`fun (x : Nat) => a = x`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => x = a`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => x = b`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => b = x`，替换后正好是 `b = a`。"
+      ],
+      "answer": 2,
+      "why": "`Eq.subst` 沿 `h : a = b` 把 `p a` 变成 `p b`。取 `p := fun x => x = a` 时，`p a` 是 `a = a`，`p b` 正是目标 `b = a`。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-pred-trans-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 3,
+      "tags": [
+        "equality",
+        "subst",
+        "trans"
+      ],
+      "prompt": "有 `h1 : a = b` 与 `h2 : b = c`，要对 `h2` 用 `Eq.subst` 证 `a = c`，谓词取哪个？",
+      "options": [
+        "`fun (x : Nat) => x = a`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => x = c`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => a = x`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => c = x`，`p b` 就是 `h1`。"
+      ],
+      "answer": 3,
+      "why": "对 `h2 : b = c` 用 `Eq.subst`，它把 `p b` 变成 `p c`。取 `p := fun x => a = x` 时 `p b` 就是 `h1`，而 `p c` 正是 `a = c`。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.reduce-proof-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "reduce",
+        "computation"
+      ],
+      "prompt": "`#reduce demo_refl` 会做什么？",
+      "options": [
+        "把等式两边算成数字 `4` 再打印。",
+        "打印命题 `(2 + 2) = 4` 本身。",
+        "报错，因为证明项不能参与计算。",
+        "把证明项算到最简形状再打印。"
+      ],
+      "answer": 4,
+      "why": "`#reduce` 对证明项也照算，会把 `demo_refl` 归约到最简形状。它不会把整个命题当成数字打印。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:42",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-arg-order-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "subst",
+        "signature"
+      ],
+      "prompt": "用 `Eq.subst` 从 `h : a = b` 与 `ha : p a` 得到 `p b`，两个显式参数按什么顺序给？",
+      "options": [
+        "先给等式 `h`，再给 `ha`。",
+        "先给 `ha`，再给等式 `h`。",
+        "只给 `h`，`ha` 由内核自动找。",
+        "只给 `ha`，等式由内核自动找。"
+      ],
+      "answer": 1,
+      "why": "`Eq.subst` 的签名是 `a = b → p a → p b`。等式在前、被替换的证明在后，两个都得给。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:27",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.fun-infer-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 1,
+      "tags": [
+        "function",
+        "inference",
+        "arrow"
+      ],
+      "prompt": "`def add1 : Nat → Nat := fun n => n + 1` 里，`n` 为什么可以不写类型？",
+      "options": [
+        "因为 `n` 是隐式参数，隐式参数不用写类型。",
+        "声明类型已给出参数是 `Nat`，编译器据此推断。",
+        "因为 `+` 会先推断 `n` 的类型。",
+        "不写类型时，`n` 默认是 `Prop`。"
+      ],
+      "answer": 2,
+      "why": "`add1` 的声明类型 `Nat → Nat` 已经说明参数是 `Nat`。函数体里的 `n` 与它对上，所以不必再写一遍。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:18",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.arrow-paren-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 1,
+      "tags": [
+        "function",
+        "arrow",
+        "precedence"
+      ],
+      "prompt": "类型 `(Nat → Nat) → Nat → Nat` 里的括号表示什么？",
+      "options": [
+        "表示把 `Nat → Nat` 应用到 `Nat` 上。",
+        "表示两个函数类型相乘。",
+        "把 `Nat → Nat` 括成一个整体，当参数类型。",
+        "括号多余，去掉后类型不变。"
+      ],
+      "answer": 3,
+      "why": "箭头是右结合的，括号用来分组。`(Nat → Nat)` 是 `twice` 的第一个参数类型，它本身就是一个函数。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:26",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.three-args-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "arrow",
+        "curry"
+      ],
+      "prompt": "写完 `three_args` 的三层 `fun` 后，最后一层目标与要交的项是什么？",
+      "options": [
+        "目标还是 `Nat → Nat`，要再写一层 `fun`。",
+        "目标是 `Nat`，交最后一个参数 `c`。",
+        "目标自动变成 `a`，用 `rfl` 收尾。",
+        "目标是 `Nat`，交上下文里的第一个参数 `a`。"
+      ],
+      "answer": 4,
+      "why": "`Nat → Nat → Nat → Nat` 有三个箭头，对应三层 `fun`。剥完三层后目标就是 `Nat`，题目要求交回第一个参数 `a`。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.twice-body-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "higher-order",
+        "application"
+      ],
+      "prompt": "`apply_twice` 要求把 `f` 连续作用两次，哪个项符合要求？",
+      "options": [
+        "`f (f n)`，先作用一次再作用一次。",
+        "`f n`，只作用一次。",
+        "`n`，原样返回参数。",
+        "`f`，把函数本身返回。"
+      ],
+      "answer": 1,
+      "why": "题目要求把 `f` 用两次。`f (f n)` 先对 `n` 用一次，再对结果用一次；`f n` 只用了一次。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.let-equiv-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "let",
+        "application"
+      ],
+      "prompt": "`let m : Nat := n + 2; m` 与下面哪个表达式等价？",
+      "options": [
+        "`n + 2 + m`，绑定后 `m` 仍在作用域里。",
+        "`(fun (m : Nat) => m) (n + 2)`，绑定就是函数应用。",
+        "`fun (m : Nat) => n + 2`，绑定变成函数。",
+        "`m + 2`，绑定值会再加一次。"
+      ],
+      "answer": 2,
+      "why": "`let` 的等价形式就是函数应用。`let x : T := v; body` 与 `(fun (x : T) => body) v` 完全相同。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.by-intro-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 1,
+      "tags": [
+        "by",
+        "intro",
+        "tactic"
+      ],
+      "prompt": "`by` 块里的 `intro a` 在证明项层面等价于什么？",
+      "options": [
+        "用 `exact a` 直接收尾。",
+        "把目标换成 `a`，不引入假设。",
+        "写一层 `fun (a : …) => …`。",
+        "调用 `And.intro` 构造合取。"
+      ],
+      "answer": 3,
+      "why": "`intro` 剥掉目标的一层箭头，把它变成假设。这与在证明项里写一层 `fun` 是同一件事。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:13",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-exact-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 1,
+      "tags": [
+        "by",
+        "exact",
+        "tactic"
+      ],
+      "prompt": "`exact e` 能结束当前目标，条件是什么？",
+      "options": [
+        "`e` 是上下文里的任意一个假设。",
+        "当前目标是 `True`。",
+        "`e` 必须写成 `fun` 形式。",
+        "`e` 的类型与当前目标相同。"
+      ],
+      "answer": 4,
+      "why": "`exact` 把项直接交给内核，由内核判定类型匹配。类型不一致时它不会接受这个项。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:14",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-apply-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 2,
+      "tags": [
+        "by",
+        "apply",
+        "tactic"
+      ],
+      "prompt": "已知 `f : A → B`，目标就是 `B`，`apply f` 会做什么？",
+      "options": [
+        "把目标换成 `A`，等着证 `A`。",
+        "把目标换成 `B`，目标不变。",
+        "引入一个新假设 `A`。",
+        "直接结束目标，不需要再证。"
+      ],
+      "answer": 1,
+      "why": "`apply f` 把目标 `B` 套上 `f`，子目标就变成 `f` 的参数类型 `A`。它不会引入假设，也不会直接收尾。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:16",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-cases-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 2,
+      "tags": [
+        "by",
+        "cases",
+        "or"
+      ],
+      "prompt": "对 `h : a ∨ b` 用 `cases h with | inl ha => … | inr hb => …`，两支各拿到什么？",
+      "options": [
+        "两支都拿到 `h : a ∨ b`。",
+        "`inl` 支拿到 `ha : a`，`inr` 支拿到 `hb : b`。",
+        "`inl` 支拿到 `hb : b`，`inr` 支拿到 `ha : a`。",
+        "两支都拿到 `a ∧ b`。"
+      ],
+      "answer": 2,
+      "why": "`Or` 有两个构造子 `inl` 与 `inr`。`cases` 按构造子分情况，每支拿到该构造子带的字段：左边是 `a`，右边是 `b`。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:22",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.constructor-vs-exact-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 3,
+      "tags": [
+        "by",
+        "constructor",
+        "exact",
+        "and"
+      ],
+      "prompt": "目标 `a ∧ b` 时，`constructor` 与 `exact And.intro ha hb` 有什么区别？",
+      "options": [
+        "`constructor` 只能用于析取，不能用于合取。",
+        "`exact` 会多出两个子目标，`constructor` 不会。",
+        "`constructor` 按字段出子目标，`exact` 一次给全。",
+        "两者完全等价，只是拼写不同。"
+      ],
+      "answer": 3,
+      "why": "`constructor` 从目标读出构造子，只留下字段当子目标。`exact And.intro ha hb` 则把两份证明一次交给内核，没有子目标。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.prop-sort0-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 1,
+      "tags": [
+        "universe",
+        "sort",
+        "prop"
+      ],
+      "prompt": "`Prop` 在宇宙阶梯上是哪一层？",
+      "options": [
+        "`Sort 1`，和 `Nat` 同一层。",
+        "`Type 0`，也就是 `Sort 1`。",
+        "`Sort 2`，比 `Nat` 高一层。",
+        "`Sort 0`，命题住在阶梯起点。"
+      ],
+      "answer": 4,
+      "why": "课程把宇宙写成阶梯，`Prop = Sort 0`。`Nat` 住在 `Sort 1`，比命题高一层。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:16",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.type0-sort1-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 1,
+      "tags": [
+        "universe",
+        "sort",
+        "type"
+      ],
+      "prompt": "`Type 0` 等于哪个宇宙写法？",
+      "options": [
+        "`Sort 1`，`Type n` 就是 `Sort (n + 1)`。",
+        "`Sort 0`，也就是 `Prop`。",
+        "`Sort 2`，比 `Sort 1` 高一层。",
+        "`Type 1`，两者是同一个宇宙。"
+      ],
+      "answer": 1,
+      "why": "`Type n` 的定义就是 `Sort (n + 1)`。取 `n = 0` 得到 `Type 0 = Sort 1`，所以它不是 `Prop`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:18",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.eq-level-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 2,
+      "tags": [
+        "universe",
+        "equality",
+        "level"
+      ],
+      "prompt": "数字上的等式为什么要把 `Eq.refl` 的宇宙参数写成 `.{1}`？",
+      "options": [
+        "因为 `.{1}` 表示只给第一个参数。",
+        "`Nat : Sort 1`，`Eq` 的类型参数在第 1 层。",
+        "因为数字上的等式落在 `Prop` 层。",
+        "因为 `Eq` 默认的宇宙层级就是 1。"
+      ],
+      "answer": 2,
+      "why": "`Eq` 的签名是 `{α : Sort u} → …`，宇宙层级由 `α` 决定。`Nat : Sort 1`，所以数字上的等式要写 `.{1}`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:37",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort",
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.check-type0-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 2,
+      "tags": [
+        "universe",
+        "check",
+        "type"
+      ],
+      "prompt": "`#check (Type 0)` 的输出里，`:` 右边是什么？",
+      "options": [
+        "`Type 0`，类型检查会原样返回。",
+        "`Sort 1`，`Type 0` 与 `Sort 1` 相等。",
+        "`Type 1`，因为 `Type 0` 住在上一层。",
+        "`Prop`，宇宙本身也是命题。"
+      ],
+      "answer": 3,
+      "why": "`Type 0` 等于 `Sort 1`，而 `Sort 1 : Sort 2`。`Sort 2` 又写成 `Type 1`，所以输出右边是 `Type 1`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.universe-poly-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 3,
+      "tags": [
+        "universe",
+        "polymorphism",
+        "subst"
+      ],
+      "prompt": "把单元②的对称证明推广到任意 `{α : Sort u}`，`Eq.subst` 的宇宙参数应写成什么？",
+      "options": [
+        "`.{1}`，因为数字等式都用第 1 层。",
+        "`.{0}`，因为 `Eq` 默认在 `Prop` 层。",
+        "不写宇宙参数，内核会自动选。",
+        "`.{u}`，跟着类型参数的层级走。"
+      ],
+      "answer": 4,
+      "why": "证明对任意宇宙层级成立，参数就要写成 `.{u}`。把 `Nat` 换成 `α`、把 `.{1}` 换成 `.{u}`，配方完全同构。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:80",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
       ]
     }
   ]
