@@ -1602,6 +1602,14 @@ test('class-notes: HTML and Markdown render ✓/×, why and the figure', () => {
 
   const html = renderNotesHtml(book)
   assert.match(html, /课堂笔记/)
+  assert.match(html, /\/sokonanoda-notes-asset\?path=injective\.png/, 'default assets stay root-absolute')
+  const remoteHtml = renderNotesHtml(book, { relativeAssets: true })
+  assert.match(remoteHtml, /sokonanoda-notes-asset\?path=injective\.png/)
+  assert.equal(/["']\/sokonanoda-notes-asset\?path=/.test(remoteHtml), false, 'remote mode must not emit root-absolute asset URLs')
+  assert.match(remoteHtml, /window\.fetch\('sokonanoda-notes\?meta=1'/,
+    'remote mode must poll the ledger through a document-relative URL')
+  assert.equal(remoteHtml.includes("window.fetch('/sokonanoda-notes?meta=1'"), false,
+    'remote mode must not poll the root-absolute ledger URL')
   assert.match(html, /单射 · Injective/)
   assert.match(html, /\/sokonanoda-notes-asset\?path=injective\.png/)
   assert.match(html, /data-state="correct"/)
@@ -1870,6 +1878,17 @@ test('GET /sokonanoda-notes*: every figure of a legacy ledger is served as image
     assert.equal(view.status, 200)
     assert.match(view.body, /\/sokonanoda-notes-asset\?path=thm-tikz-image-mono\.png/)
     assert.ok(!view.body.includes('retired.png'), 'no dead figure may reach the page')
+
+    /* Remote (tunnel / LAN) pages ask for relative assets so the iframe and
+     * its polling stay under the gated `/remote` channel instead of hitting
+     * the tunnel root with a 401. */
+    const remoteView = await callRouteUrl(routeOf(host, '/sokonanoda-notes-view'),
+      '/sokonanoda-notes-view?remote=1', OWNER)
+    assert.equal(remoteView.status, 200)
+    assert.match(remoteView.body, /sokonanoda-notes-asset\?path=thm-tikz-image-mono\.png/)
+    assert.equal(/["']\/sokonanoda-notes-asset\?path=/.test(remoteView.body), false,
+      'remote view must not emit root-absolute asset URLs')
+    assert.match(remoteView.body, /window\.fetch\('sokonanoda-notes\?meta=1'/)
   } finally {
     await host.disposeAll()
   }

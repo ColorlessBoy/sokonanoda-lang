@@ -91,8 +91,22 @@ window.__ModuleLoader__.load({
      * updatedAt itself, so the chat half never re-renders note content. */
     const NOTES_KIND = 'sokonanoda-notes'
     const NOTES_TYPE_ID = 'sokonanoda-dsh/class-notes'
-    const NOTES_VIEW_SRC = '/sokonanoda-notes-view'
-    const NOTES_META_SRC = '/sokonanoda-notes?meta=1'
+    /* Remote (tunnel / LAN) pages reach plugin routes through the gated
+     * `/remote` channel; the notes iframe must be rooted there or the Host
+     * route answers 401. Inside the frame every URL is document-relative, so
+     * it stays under the same prefix. */
+    function remoteChannelPrefix() {
+      try {
+        const host = String(window.location.hostname || '')
+        const local = host === '' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]'
+        return local ? '' : '/remote'
+      } catch {
+        return ''
+      }
+    }
+    const REMOTE_CHANNEL_PREFIX = remoteChannelPrefix()
+    const NOTES_VIEW_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-notes-view' + (REMOTE_CHANNEL_PREFIX === '' ? '' : '?remote=1')
+    const NOTES_META_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-notes?meta=1'
     const NOTES_SYNC_MS = 1500
     let notesWatcher = null
     let notesAutoOpenDone = false

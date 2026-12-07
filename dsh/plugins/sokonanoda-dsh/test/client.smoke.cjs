@@ -378,6 +378,28 @@ test('class-notes: right-sidebar page tab, guide entry and iframe body', () => {
   expect(injectedSlotNames.includes('sidebar.right.pane.tab.title'), 'notes chip must use the title slot')
 })
 
+test('class-notes: a remote page frames the view through /remote', () => {
+  const previousLocation = globalThis.window.location
+  const previousLoader = globalThis.window.__ModuleLoader__
+  const previousStyleCount = injectedStyles.length
+  let remoteLoaded = null
+  globalThis.window.location = { hostname: 'soko.example.test' }
+  globalThis.window.__ModuleLoader__ = { load: (mod) => { remoteLoaded = mod } }
+  try {
+    eval(source) // eslint-disable-line no-eval
+    const remotePlugin = remoteLoaded.factory(requireStub)
+    const rendered = render(h(remotePlugin.__test.ClassNotesPanel, { t: translator(zh) }))
+    const frame = nodesOf(rendered).find((node) => node.type === 'iframe')
+    expect(frame !== undefined, 'remote class-notes body must render an iframe')
+    expect(frame.props.src === '/remote/sokonanoda-notes-view?remote=1',
+      'remote iframe must route through /remote and ask for relative assets, got ' + frame.props.src)
+  } finally {
+    injectedStyles.length = previousStyleCount
+    globalThis.window.location = previousLocation
+    globalThis.window.__ModuleLoader__ = previousLoader
+  }
+})
+
 test('a late document-preview service still receives the sokonanoda body', () => {
   const previews = []
   const slots = []

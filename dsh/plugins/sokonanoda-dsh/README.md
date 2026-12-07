@@ -102,6 +102,9 @@ DSH 的发现入口是对应的
   - `GET /sokonanoda-notes.md`：Markdown 复制/导出；
   - `GET /sokonanoda-notes-asset?path=<name>.png`：图解，**只服务白名单文件**
     （`lib/class-notes-figures.mjs`），`..` / 其它后缀 / 白名单外一律拒绝。
+- **远程页面**（隧道 / LAN）的页面地址不是本机环回时，iframe 走 `/remote` 通道，
+  页内 meta 轮询与图解使用文档相对路径，不会落到隧道根路径被挡成 401；本机
+  `127.0.0.1` / `localhost` 仍用原来的根绝对路径。
 - 数据在 `$DSH_HOME/state/sokonanoda-dsh/notes/<course>.json`；图解源文件在
   `docs/figures/`（TikZ 源码 + 220 dpi PNG，生成命令见该目录 README）。
 

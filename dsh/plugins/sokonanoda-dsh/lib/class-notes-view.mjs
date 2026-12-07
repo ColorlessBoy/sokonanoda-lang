@@ -308,7 +308,7 @@ function pageScript(updatedAt) {
   function tick() {
     if (busy || typeof window.fetch !== 'function') return;
     busy = true;
-    window.fetch('/sokonanoda-notes?meta=1', { cache: 'no-store' })
+    window.fetch('sokonanoda-notes?meta=1', { cache: 'no-store' })
       .then(function (response) { return response.ok ? response.json() : null })
       .then(function (meta) {
         if (meta && meta.ok === true && meta.updatedAt && meta.updatedAt !== STAMP) {
@@ -611,7 +611,8 @@ code{font:11.5px/1.55 var(--cn-mono);background:var(--cn-inline-code);border-rad
  * Render the complete iframe document.
  * @param book - ledger snapshot.
  */
-export function renderNotesHtml(book) {
+export function renderNotesHtml(book, options = {}) {
+  const relativeAssets = options !== null && typeof options === 'object' && options.relativeAssets === true
   const notes = Array.isArray(book?.notes) ? book.notes : []
   const updatedAt = typeof book?.updatedAt === 'string' ? book.updatedAt : ''
   const course = typeof book?.course === 'string' && book.course !== '' ? book.course : 'set-theory'
@@ -622,7 +623,7 @@ export function renderNotesHtml(book) {
   const body = notes.length === 0
     ? `<section class="cn-empty"><h2>还没有课堂笔记</h2><p>做几道题，或点「不懂」看一张知识卡；看过的知识卡和答过的题会自动沉淀到这里，闲聊不会进来。</p></section>`
     : navHtml(groups) + groups.map(chapterGroupHtml).join('') + tocHtml(groups)
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="zh-CN" data-theme="light" data-updated-at="${escapeHtml(updatedAt)}">
 <head>
 <meta charset="utf-8">
@@ -643,6 +644,7 @@ export function renderNotesHtml(book) {
 ${pageScript(updatedAt)}
 </body>
 </html>`
+  return relativeAssets === true ? html.replaceAll('"/sokonanoda-notes-asset?', '"sokonanoda-notes-asset?') : html
 }
 
 /** Markdown rendering of the same ledger (copy/export route). */
