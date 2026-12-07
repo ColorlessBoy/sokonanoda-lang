@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 47,
+  "version": 48,
   "updated": "2026-12-07",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -14113,6 +14113,308 @@
       ],
       "kps": [
         "kp.i0.sort"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-induction",
+      "kicker": "入门课 · 归纳类型与递归",
+      "title": "归纳类型：构造子、消去子与归纳假设",
+      "oneLiner": "一个归纳类型由构造子和消去子组成，递归 `match` 的分支里会多出归纳假设 `ih`。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Nat : Type\nctor zero : Nat\nctor succ (n : Nat) : Nat\n-- Nat.rec : (motive : Nat → Sort u) → motive zero →\n--   ((n : Nat) → motive n → motive (succ n)) → (n : Nat) → motive n"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "归纳类型用构造子列举全部取值，消去子按构造子分情况。`Nat` 的两个构造子是 `zero` 与 `succ`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Nat.rec` 按 `motive`、`mz`、`ms`、`n` 的顺序给参数。",
+            "`mz` 是 `zero` 处的值，`ms` 吃前驱与归纳结果。",
+            "递归 `match` 的 `succ` 分支里，`ih` 的类型就是结果类型。",
+            "`match` 必须覆盖全部构造子，`Color` 要列 `red` 与 `green` 两支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`iota` 规则只把 `Nat.rec` 算到对应分支，`zero` 处返回 `mz`，`succ` 处才调用 `ms`。"
+        }
+      ],
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:21 / :24 / :29 ; courses/quick-start/unit7-induction-recursion-2.sokonanoda:72 / :95",
+      "tags": [
+        "inductive",
+        "constructor",
+        "eliminator",
+        "recursion",
+        "ih"
+      ],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-option-vec",
+      "kicker": "入门课 · 参数化与索引",
+      "title": "参数化与索引：Option 与 Vec",
+      "oneLiner": "`Option A` 带一个类型参数，`Vec A n` 还带一个随构造子变化的长度索引。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Option (A : Type) : Type\nctor none : Option A\nctor some (a : A) : Option A\n\ninductive Vec (A : Type) : Nat → Type\nctor vnil : Vec A zero\nctor vcons (a : A) (n : Nat) (v : Vec A n) : Vec A (succ n)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Option A` 的参数决定 `some` 里的元素类型，`none` 不带元素。`Vec A n` 的索引 `n` 是列表长度。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`none` 不带元素，`some a` 带一个 `A`。",
+            "`vcons` 把长度索引从 `n` 推到 `succ n`。",
+            "带索引的 `match` 在递归字段后给出 `ih`，类型随索引变化。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "索引由构造子决定，`Vec A zero` 只有 `vnil` 一个构造子。"
+        }
+      ],
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:43 / :60 / :121 / :127",
+      "tags": [
+        "option",
+        "vec",
+        "index",
+        "parameter"
+      ],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-quantifiers",
+      "kicker": "入门课 · 量词",
+      "title": "量词：∀ 写 fun，∃ 交证人与证据",
+      "oneLiner": "全称目标写成 `fun`，存在目标交给 `Exists.intro` 一个证人与一份证据。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem forall_demo (P : Person → Prop) : ∀ (x : Person), P x → P x :=\n  fun (x : Person) => fun (hx : P x) => hx\n\naxiom Exists.intro : (A : Type 0) → (p : A → Prop) → (w : A) → p w → Exists A p"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`∀ (x : A), P x` 的类型是函数，输入任意 `x`，输出 `P x` 的证明。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`∀` 的证明写一层 `fun`，消去 `∀` 就是把假设应用到具体个体。",
+            "`Exists.intro` 按论域、性质、证人、证据的顺序给四个参数。",
+            "`Exists.elim` 把存在命题交给一个函数，函数收到证人与证据。",
+            "消去存在命题时，结论不能提到证人。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Exists.elim` 的结论必须与证人无关，否则那条证明无法离开消去规则。"
+        }
+      ],
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49 / :98 / :99 / :100 / :110",
+      "tags": [
+        "forall",
+        "exists",
+        "quantifier",
+        "witness"
+      ],
+      "kps": [
+        "kp.i0.forall",
+        "kp.i0.exists"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-or-iff",
+      "kicker": "入门课 · 析取与等价",
+      "title": "Or 的消去与 Iff 定义",
+      "oneLiner": "`A ↔ B` 展开成一对反向箭头，`Or.rec` 按 `inl` 与 `inr` 两个构造子分情况。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Iff (A : Prop) (B : Prop) : Prop := (A → B) ∧ (B → A)\n\n-- Or.rec : (motive : Or A B → Sort u) →\n--   (A → motive (Or.inl a)) → (B → motive (Or.inr b)) →\n--   (h : Or A B) → motive h"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Iff` 是定义，展开后就是两个方向相反的箭头组成的合取。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`And.left h` 取正向 `A → B`，`And.right h` 取反向 `B → A`。",
+            "`Or.rec` 要 `motive` 与两个分支，左分支吃 `A`，右分支吃 `B`。",
+            "`Or.inl` 与 `Or.inr` 都要先写 `A`、`B` 两个命题参数。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Iff` 不是归纳类型，它的证明就是一份合取证明。"
+        }
+      ],
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:40 / :47 / :76 / :86",
+      "tags": [
+        "or",
+        "iff",
+        "eliminator",
+        "constructor"
+      ],
+      "kps": [
+        "kp.i0.oriff"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-inductive-rel",
+      "kicker": "入门课 · 归纳关系",
+      "title": "带索引的归纳关系：Le 与 Even",
+      "oneLiner": "`Le` 与 `Even` 是带索引的归纳关系，对它们的证明做归纳就是按构造子分情况。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Le : Nat → Nat → Prop\nctor le_refl (n : Nat) : Le n n\nctor le_succ (m n : Nat) : Le m n → Le m (Nat.succ n)\n\ninductive Even : Nat → Prop\nctor even_zero : Even Nat.zero\nctor even_succ (n : Nat) : Even n → Even (Nat.succ (Nat.succ n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Le` 有两个构造子，`le_refl` 给自反，`le_succ` 把上界加一。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Le.rec` 的 `le_refl` 分支没有归纳假设。",
+            "`Le.rec` 的 `le_succ` 分支多一个 `ih`，类型是对前驱证据的结论。",
+            "`Even.rec` 同样在 `even_succ` 分支给出 `ih`。",
+            "归纳时先选 `motive`，再给每个构造子的分支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Le` 的索引是两个自然数，`le_refl` 只覆盖两边相等的情况。"
+        }
+      ],
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:105 / :112 / :125 / :136 / :149",
+      "tags": [
+        "le",
+        "even",
+        "indexed",
+        "induction"
+      ],
+      "kps": [
+        "kp.i0.indrel"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-read-proofs",
+      "kicker": "入门课 · 读证明",
+      "title": "读证明：三问、翻译与评阅",
+      "oneLiner": "读证明时逐行问类型、依赖与构造子，被拒绝的证明先找漏掉的构造子。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem and_comm (A : Prop) (B : Prop) (h : A ∧ B) : B ∧ A :=\n  And.intro (And.right h) (And.left h)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "自解释三问分别问这一行为什么成立、用了前面哪一行、展开了哪个定义。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "读 `And.intro` 时先看目标 `B ∧ A`，再核对两个证明位。",
+            "`match` 被拒绝时先数构造子是否全部覆盖。",
+            "把非形式句翻成声明，先找量词与箭头，再定结论的联结词。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "评阅只看内核的判定，不看证明写得长不长。"
+        }
+      ],
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:27 / :28 / :29 / :41 / :93",
+      "tags": [
+        "reading",
+        "proof",
+        "review",
+        "match"
+      ],
+      "kps": [
+        "kp.i0.read"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-import",
+      "kicker": "入门课 · 模块与项目",
+      "title": "import 与项目闭包",
+      "oneLiner": "`import` 按点分模块名找文件，整个闭包在同一个环境里判定。",
+      "definition": {
+        "lang": "lean",
+        "code": "import Logic\n\n-- 模块根 = 最近的 sokonanoda.toml 所在目录\n-- 找不到清单时 = 入口文件所在目录"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`import Foo.Bar` 解析到模块根下的 `Foo/Bar.sokonanoda`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`import` 必须写在任何声明之前。",
+            "模块名每段必须是合法标识符，`-` 不能出现在模块名里。",
+            "找不到清单时，模块根就是入口文件所在目录。",
+            "被 import 的模块带 `sorry` 时，导入方收到 `import-has-open-exercises` 警告。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "两个模块声明同一个顶层名是 `import-name-collision`，正解是只声明一次。"
+        }
+      ],
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:41 / :55 / :75 / :86 / :93",
+      "tags": [
+        "import",
+        "module",
+        "project",
+        "closure"
+      ],
+      "kps": [
+        "kp.i0.import"
       ],
       "prereq": []
     }

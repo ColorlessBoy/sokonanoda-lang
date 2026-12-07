@@ -1,6 +1,6 @@
 {
   "schema": "soko.glossary/1",
-  "version": 39,
+  "version": 40,
   "updated": "2026-12-07",
   "entries": [
     {
@@ -2618,6 +2618,54 @@
       "oneLiner": "把证明写成一串 tactic 的语法，编译器据此搭出证明项。",
       "code": "theorem demo_by_rfl : (1 + 1) = 2 := by rfl",
       "source": "courses/quick-start/unit4-by-tactics.sokonanoda:9"
+    },
+    {
+      "id": "i0-inductive",
+      "term": "归纳类型",
+      "kind": "definition",
+      "oneLiner": "由构造子列举全部取值的类型，`Nat` 的构造子是 `zero` 与 `succ`。",
+      "code": "inductive Nat : Type\nctor zero : Nat\nctor succ (n : Nat) : Nat",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:21"
+    },
+    {
+      "id": "i0-eliminator",
+      "term": "消去子",
+      "kind": "definition",
+      "oneLiner": "按构造子分情况使用归纳类型的函数，`Nat.rec` 就是 `Nat` 的消去子。",
+      "code": "-- Nat.rec : (motive : Nat → Sort u) → motive zero →\n--   ((n : Nat) → motive n → motive (succ n)) → (n : Nat) → motive n",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24"
+    },
+    {
+      "id": "i0-ih",
+      "term": "归纳假设",
+      "kind": "definition",
+      "oneLiner": "递归分支里自动给出的假设，`ih` 的类型就是 `match` 的结果类型。",
+      "code": "def recDouble (n : Nat) : Nat := match n with\n| zero => zero\n| succ m => succ (succ ih)",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:147"
+    },
+    {
+      "id": "i0-forall",
+      "term": "全称量词",
+      "kind": "definition",
+      "oneLiner": "`∀ (x : A), P x` 读作对每个 `x` 都有 `P x`，证明写成 `fun`。",
+      "code": "theorem forall_demo (P : Person → Prop) : ∀ (x : Person), P x → P x :=\n  fun (x : Person) => fun (hx : P x) => hx",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49"
+    },
+    {
+      "id": "i0-exists",
+      "term": "存在量词",
+      "kind": "definition",
+      "oneLiner": "`∃ (x : A), P x` 读作存在满足 `P` 的 `x`，证明要给证人与证据。",
+      "code": "axiom Exists.intro : (A : Type 0) → (p : A → Prop) → (w : A) → p w → Exists A p",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:99"
+    },
+    {
+      "id": "i0-module-root",
+      "term": "模块根",
+      "kind": "definition",
+      "oneLiner": "解析 `import` 时使用的基准目录，取清单所在目录或入口文件所在目录。",
+      "code": "-- 从入口文件所在目录向上找最近的 sokonanoda.toml\n-- 找不到清单时，模块根 = 入口文件所在目录",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:75"
     }
   ]
 }

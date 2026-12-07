@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 51,
+  "version": 52,
   "updated": "2026-12-07",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -6796,6 +6796,145 @@
       "questionTotal": 5,
       "sources": [
         "courses/quick-start/unit5-universes-sort.sokonanoda:16"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "goal": "学完这一单元，你能够：说出 `inductive` 块的构造子、消去子与 iota 规则；用 `Nat.rec` 或递归 `match` 写 `double` 与 `add`；在 `Color` 上写全覆盖的 `match`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.inductive",
+          "title": "归纳类型：构造子、消去子与 iota 规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.recursion",
+          "title": "递归定义：motive、基础值与步进函数",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`Nat.rec` 吃 motive、zero 处的值与 succ 处的步进函数。递归 `match` 的 `succ` 分支会拿到 `ih`，它就是前驱上的结果。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24",
+        "courses/quick-start/unit6-induction-recursion-1.sokonanoda:135"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "goal": "学完这一单元，你能够：读参数化的 `Option`；在依赖 `match` 里用 `ih : P k` 完成归纳；用嵌套模式区分 `some zero` 与 `some (succ k)`；说出 `Vec` 的长度索引怎样随构造子变化。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.recursion",
+          "title": "递归定义：motive、基础值与步进函数",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.inductive",
+          "title": "归纳类型：构造子、消去子与 iota 规则",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "`Option A` 的参数决定 `some` 里的元素类型。`Vec A n` 的索引由构造子决定，`vcons` 把长度推到 `succ n`。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:43",
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:72",
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:121"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "goal": "学完这一单元，你能够：把 `∀` 目标写成 `fun`；把 `∀` 假设应用到具体个体；用 `Exists.intro` 交出证人与证据；用 `Exists.elim` 消去存在命题并说明结论为什么不能提证人。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.forall",
+          "title": "全称量词：引入写 fun，消去写应用",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.exists",
+          "title": "存在量词：证人与证据，消去时结论不能提证人",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`∀` 与箭头是同一类类型，证明写 `fun`。`∃` 要交出证人与证据，消去时证人由规则临时给出，结论里不能提到它。",
+      "cards": [],
+      "questionTotal": 8,
+      "sources": [
+        "courses/quick-start/unit8-quantifiers.sokonanoda:49",
+        "courses/quick-start/unit8-quantifiers.sokonanoda:99",
+        "courses/quick-start/unit8-quantifiers.sokonanoda:100"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "goal": "学完这一单元，你能够：用 `Or.rec` 或 `match` 从析取证明得到结论；把 `A ↔ B` 展开成一对反向箭头；对 `Le` 与 `Even` 的证明做归纳，并说出每个分支的归纳假设。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.oriff",
+          "title": "Or 的消去子与 Iff 定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.indrel",
+          "title": "带索引的归纳关系：Le 与 Even 的证据归纳",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`Iff` 是定义，展开就是 `(A → B) ∧ (B → A)`。`Le.rec` 与 `Even.rec` 按构造子分支，递归分支多一个 `ih`。",
+      "cards": [],
+      "questionTotal": 8,
+      "sources": [
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:47",
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:76",
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:136"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "goal": "学完这一单元，你能够：用自解释三问逐行读一条证明；把非形式命题翻成形式声明；在被内核拒绝的证明里找出漏掉的构造子或错配的证明；用 `let` 与 `match` 完成一道综合证明。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.read",
+          "title": "读证明：自解释三问与评阅",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "读证明先问这一行的类型与构造子，再问它用了前面哪一行。评阅被拒绝的证明时，先数构造子是否全部覆盖。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:27",
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:41",
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:93"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "goal": "学完这一单元，你能够：说出 `import` 必须写在声明之前；把 `import Foo.Bar` 对应到模块根下的路径；判断一个文件名能否作为模块名；说出 `sokonanoda.toml` 与零配置退路各把模块根定在哪里；认出项目闭包的重名、成环与依赖失败诊断。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.import",
+          "title": "import 与项目闭包：模块名、模块根与项目级诊断",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "模块名来自路径，点号分段对应目录层级。清单只标记项目根，找不到时模块根退回到入口文件所在目录。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit11-modules-projects.sokonanoda:41",
+        "courses/quick-start/unit11-modules-projects.sokonanoda:55",
+        "courses/quick-start/unit11-modules-projects.sokonanoda:84"
       ]
     }
   ]
