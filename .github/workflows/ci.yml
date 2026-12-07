@@ -1411,6 +1411,8 @@ jobs:
         # 不同 profile 的产物（`build_stamp` 里 profile 不同 ⇒ 戳不同 ✓）。
         # 只建 release ⇒ 那条复现件拿到"环境不齐"⇒ `exit 2` ⇒ `gap.py` 判红 ✗
         # （2026-10-11 CI 实测，本轮修）。debug 与 release 共用依赖缓存 ⇒ 增量很便宜。
+        # ⚠ **同步 `deep-ledger.yml` 的同名步**：它是独立的定时深跑，漏了 debug 那行
+        # ⇒ G-83 同样 `exit 2`（2026-12-07 实测：连红 10 周）。两份构建清单必须一致。
         run: |
           cargo build --release -p sokonanoda-cli -p sokonanoda-lsp --locked
           cargo build -p sokonanoda-cli --locked
