@@ -1137,7 +1137,14 @@ export async function apply(ctx, config = {}) {
     if (!requireOwner(response, peer)) return
     const method = readOnlyMethod(request, response)
     if (method === '') return
-    writeText(response, 200, 'text/html; charset=utf-8', renderNotesHtml(notes.book()), method)
+    let relativeAssets = false
+    try {
+      const url = new URL(String(request?.url || '/'), 'http://dsh.invalid')
+      relativeAssets = url.searchParams.get('remote') === '1'
+    } catch {
+      relativeAssets = false
+    }
+    writeText(response, 200, 'text/html; charset=utf-8', renderNotesHtml(notes.book(), { relativeAssets }), method)
   }
 
   /** GET /sokonanoda-notes.md — the same ledger for copy/export. */
