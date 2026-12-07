@@ -1,7 +1,7 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 69,
+  "version": 70,
   "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
@@ -51142,6 +51142,122 @@
       "prereq": [],
       "kps": [
         "kp.i13.single"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-cross-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "nat-mul",
+        "cancellation"
+      ],
+      "prompt": "把 `(a + b')·d = (a' + b)·d` 中的正因子 `d` 消掉，要用哪条引理？",
+      "options": [
+        "`mul_cancel_pos`",
+        "`mul_add_right`",
+        "`nat_add_cancel_right`",
+        "`mulRep_den`"
+      ],
+      "answer": 1,
+      "why": "`mul_cancel_pos` 的作用就是正因子消去：两边同乘正因子 `d = succ m` 时可以直接约掉。`mul_add_right` 只把乘积展开成加法。`nat_add_cancel_right` 消的是加法项，`mulRep_den` 只把 `mulRep` 化到规范形。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:690",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd",
+        "kp.ii2.nat.mul.cancel"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-chain-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "intRel",
+        "transitivity"
+      ],
+      "prompt": "`ratAddRep_wd` 把两段规范形等式连成一条 `intRel` 链，应该用哪条引理？",
+      "options": [
+        "`intRel_trans`",
+        "`intRel_symm`",
+        "`ratRel_trans`",
+        "`mulRep_den`"
+      ],
+      "answer": 1,
+      "why": "`intRel` 是整数代表元之间的传递关系，连接两段要用 `intRel_trans`。`intRel_symm` 只换方向。`ratRel_trans` 作用在有理数层，`mulRep_den` 只做规范化。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:738",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd",
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.rat-den-shared-1",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 1,
+      "tags": [
+        "rat-add",
+        "rat-mul",
+        "denominator",
+        "ratDenRep"
+      ],
+      "prompt": "`ratAddRep` 与 `ratMulRep` 的结果分母字段都由哪个函数算出？",
+      "options": [
+        "`ratDenRep`",
+        "`myMul`",
+        "`Nat.add`",
+        "`Nat.succ`"
+      ],
+      "answer": 1,
+      "why": "两个代表元公式的分母字段都写成 `ratDenRep (denOf x) (denOf y)`。`ratDenRep` 在单元㉖ 定义为 `m*n + m + n`，也就是把两个分母字段乘开再补齐。它的后继等于 `(m+1)(n+1)`，所以真正分母也由它决定。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624；courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1030",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den",
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-cross-1",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 3,
+      "tags": [
+        "rat-mul",
+        "well-definedness",
+        "ratRel",
+        "cross-multiply"
+      ],
+      "prompt": "`ratMulRep_wd` 开头用 `ratAdd_cross` 把 `x ~ x'` 化成哪个整数等式？",
+      "options": [
+        "`Nat.add a b' = Nat.add a' b`",
+        "`myMul a b' = myMul a' b`",
+        "`Nat.add a b = Nat.add a' b'`",
+        "`myMul a b = myMul a' b'`"
+      ],
+      "answer": 1,
+      "why": "`ratAdd_cross` 把 `ratRel (qrep a b m) (qrep a' b' m)` 化成 `a + b' = a' + b`。`ratRel` 展开是交叉相乘，前提是 `intRel` 的两个 `mulRep` 相等。其余选项把加法换成乘法，或把交叉的两项配错。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1130",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd",
+        "kp.ii2.rat.add.wd"
       ]
     }
   ]

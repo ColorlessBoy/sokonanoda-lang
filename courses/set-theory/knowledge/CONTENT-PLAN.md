@@ -1060,6 +1060,34 @@ glossary 术语。source 落在 unit62…68，逐条打开核过。
 | II.6 综合题 | — | **10 / 目标 6** |
 | 全库红 | 99（卷 I 待做） | **99（卷 I 的 I.4–I.13 仍无题）** |
 
+#### II.2 综合题收口（2026-12-07）—— **C9.3 最后一项验收缺口**
+
+复核 16 个分析章：每章都有 lesson 与至少 2 张卡，KP 全部 0 红；只有 II.2 的综合题
+是 **4 / 目标 7**，其余 15 章都达到或超过目标。补 4 道跨 KP 题后 II.2 为
+**8 / 目标 7**，全库综合题 336 → **340**。
+
+四道题分别连接加法良定义与 ℕ 正因子消去、加法良定义与整数相等传递、加法与乘法的
+公分母字段、乘法良定义与加法交叉引理：
+
+| 题 | 连接的知识点 | 考点 |
+|---|---|---|
+| `II.2.rat-add-cross-1` | rat.add.wd × nat.mul.cancel | `(a+b')·d = (a'+b)·d` 消去正因子 `d` |
+| `II.2.rat-add-chain-1` | rat.add.wd × intrel.trans | 两段 `intRel` 等式接成链 |
+| `II.2.rat-den-shared-1` | rat.add.den × rat.mul.rep | 两个代表元公式共用的分母字段 |
+| `II.2.rat-mul-cross-1` | rat.mul.wd × rat.add.wd | 乘法良定义开头的交叉和等式 |
+
+| 指标 | 本批前 | 本批后 |
+|---|---|---|
+| 题库（全库 / II.2） | 1867 / 56 | **1871 / 60** |
+| II.2 综合题 | 4 / 目标 7 | **8 / 目标 7** |
+| 全库综合题 | 336 | **340** |
+| II.2 三个 lesson 的 questionTotal | 16 / 4 / 4 | **18 / 5 / 5** |
+
+`verify_batch.py --batch data/_staging-ii2-int.json --chapter II.2 --sample 4` rc=0；
+`validate.py` 0 问题；`coverage.py` 443 绿 / 0 红；`text_lint.py` 0 errors / 45 warnings
+（新 0）；`card-lint.py` 0 违例；`lesson-preflight.py --all` 0 blocker。source 落在
+`unit26`–`unit28` 的 hint 行与定义行，逐条打开核过。
+
 ## 3. 第一批（B1）题目清单 —— I.1 饱和，40 题
 
 生成规则：每个 I.1 红 KP 先补齐 `saturation.min` 的三档缺口，再补到 `target`；
