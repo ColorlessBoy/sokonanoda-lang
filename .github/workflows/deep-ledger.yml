@@ -33,7 +33,17 @@ jobs:
         with:
           node-version: 20
       - name: Build CLI + LSP for the gap repros
-        run: cargo build --release -p sokonanoda-cli -p sokonanoda-lsp --locked
+        # **debug CLI 也要建**（2026-12-07）：G-83 的复现件写死
+        # `target/debug/sokonanoda`，只建 release ⇒ 它 `exit 2` ⇒ `gap.py` 判
+        # 「环境异常」⇒ 本 workflow 从 2026-10-04 起连续 10 周红，而它是**定时**跑，
+        # 没有 PR 事件提醒任何人。G-112 缺件时会按需补建，但 `ci.yml` 的 `ledger`
+        # job 在 2026-10-11 也为它补过同一行；本文件 2026-10-03 建时还没有那一行
+        # ⇒ 两处构建清单漂移。⚠ 改这里时同步看 `ci.yml` 的「Build CLI for the gap
+        # repros」——两边必须建同样两份 profile，否则长复现件拿到的是「环境不齐」
+        # 而不是判定结果。
+        run: |
+          cargo build --release -p sokonanoda-cli -p sokonanoda-lsp --locked
+          cargo build -p sokonanoda-cli --locked
       - name: Stage bundled CLI + LSP for the extension repros
         run: node editor/vscode/scripts/stage-lsp.js
       - name: Deep ledger（长复现件一起跑 ✓）
