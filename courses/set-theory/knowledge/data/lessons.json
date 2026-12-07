@@ -1,6 +1,6 @@
 {
   "schema": "soko.lessons/1",
-  "version": 50,
+  "version": 51,
   "updated": "2026-12-07",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
@@ -6686,6 +6686,116 @@
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:54",
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:87",
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "goal": "学完这一单元，你能够：认出目标命题该用哪个构造子或消去子；把 `¬ a` 展开成 `a → False`；分清声明级 binder 与全箭头写法的证明项差异。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.prop",
+          "title": "命题与证明项：证明就是类型为命题的项",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.connectives",
+          "title": "联结词的构造与消去：And、Or、Not 与 False.rec",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.fun",
+          "title": "箭头与函数：右结合、柯里化与 let",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "证明就是类型为命题的项。`And.intro` 造合取，`And.left` 取左半，`False.rec` 从矛盾推出任意命题。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit1-propositions-proofs.sokonanoda:23"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "goal": "学完这一单元，你能够：用 `rfl` 收尾能算出来的等式；为 `Eq.subst` 设计正确的谓词；说出 `Eq.refl.{1}` 里宇宙参数从哪来。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.eq",
+          "title": "等式：rfl 会计算，subst 要自己设计谓词",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`rfl` 不是咒语，它会先算再比。`Eq.subst` 要你自己选谓词：`p a` 好证，`p b` 正好是目标。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit2-equality-rfl.sokonanoda:27"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "goal": "学完这一单元，你能够：把一串箭头读成多层 `fun`；在剩余目标还是箭头时继续剥；用 `let` 给中间结果命名。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.fun",
+          "title": "箭头与函数：右结合、柯里化与 let",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "箭头右结合，`(Nat → Nat) → Nat → Nat` 的第一个参数本身就是函数。`let` 只是函数应用的另一种写法。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit3-functions-arrows.sokonanoda:18"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "goal": "学完这一单元，你能够：按目标形状选 `intro`、`exact`、`apply`、`constructor` 或 `cases`；说出每条 tactic 把目标变成了什么。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.by",
+          "title": "by 块：intro、exact、apply、constructor 与 cases 的分工",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.connectives",
+          "title": "联结词的构造与消去：And、Or、Not 与 False.rec",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`by` 块把证明写成一串命令，内核仍然判定同一个证明项。`intro` 等价于写一层 `fun`。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit4-by-tactics.sokonanoda:13"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "goal": "学完这一单元，你能够：读出 `Nat`、`Prop` 与 `Type n` 各自住在哪一层；解释数字等式为什么写 `Eq.refl.{1}`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.sort",
+          "title": "宇宙阶梯：Prop = Sort 0，Type n = Sort (n+1)",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.eq",
+          "title": "等式：rfl 会计算，subst 要自己设计谓词",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "宇宙是类型的类型：`Prop = Sort 0`，`Type n = Sort (n + 1)`，每一层都有上一层。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit5-universes-sort.sokonanoda:16"
       ]
     }
   ]

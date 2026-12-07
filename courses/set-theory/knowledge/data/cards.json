@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 46,
+  "version": 47,
   "updated": "2026-12-07",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
@@ -13940,6 +13940,181 @@
       "prereq": [
         "i13-rel-comp"
       ]
+    },
+    {
+      "id": "i0-proof-term",
+      "kicker": "入门课 · 命题与证明项",
+      "title": "证明就是项：True、False 与 And、Or",
+      "oneLiner": "证明 `P` 就是造一个类型为 `P` 的项，例如 `True.intro` 是 `True` 的构造子。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Not : Prop → Prop := fun (a : Prop) => a → False\n\naxiom False.rec : (P : Prop) → False → P\n\n-- And.intro : a → b → a ∧ b\n-- And.left  : a ∧ b → a\n-- And.right : a ∧ b → b\n-- Or.inl    : a → a ∨ b\n-- Or.inr    : b → a ∨ b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "命题的类型是 `Prop`，一个证明就是一个类型为该命题的项。`True.intro` 是 `True` 的构造子，`False` 没有构造子。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "目标形如 `a ∧ b` 时用 `And.intro ha hb`，顺序是先左后右。",
+            "手上有 `h : a ∧ b` 时用 `And.left h` 与 `And.right h` 取两半。",
+            "目标形如 `a ∨ b` 时用 `Or.inl` 或 `Or.inr` 先选一边。",
+            "手上有 `h : False` 时用 `False.rec P h` 得到任意 `P`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`False` 没有构造子，所以证不出来，它只能被消去。`¬ a` 不是新公理，它就是 `a → False`。"
+        }
+      ],
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:23 / :26 / :32",
+      "tags": [
+        "prop",
+        "proof-term",
+        "and",
+        "or",
+        "false"
+      ],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-equality",
+      "kicker": "入门课 · 等式",
+      "title": "等式：rfl 会计算，subst 要设计谓词",
+      "oneLiner": "`rfl` 在两边算出来相同时成立，`Eq.subst` 则要自己选一个谓词再沿等式替换。",
+      "definition": {
+        "lang": "lean",
+        "code": "def demo_refl : (2 + 2) = 4 := @Eq.refl.{1} Nat (2 + 2)\n\n-- Eq.subst : a = b → p a → p b\ntheorem eq_symm_nat (a b : Nat) (h : a = b) : b = a :=\n  @Eq.subst.{1} Nat (fun (x : Nat) => x = a) a b h (@Eq.refl.{1} Nat a)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "等式 `a = b` 是 `Eq` 家族的命题。`Eq.refl` 是自反基元，`Eq.subst` 沿等式替换谓词。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "目标是 `a = a` 或两边算出来相同：用 `rfl` 收尾。",
+            "要证 `b = a` 而手上有 `h : a = b`：取 `p := fun x => x = a` 再 subst。",
+            "要证 `a = c` 而有 `h1 : a = b`、`h2 : b = c`：对 `h2` 取 `p := fun x => a = x`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Eq.subst` 的谓词不能照抄目标，`p` 要让 `p a` 好证、`p b` 正好是目标。"
+        }
+      ],
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40 / :55 / :73 / :81",
+      "tags": [
+        "equality",
+        "rfl",
+        "subst",
+        "symm",
+        "trans"
+      ],
+      "kps": [
+        "kp.i0.eq"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-fun-by",
+      "kicker": "入门课 · 函数与 by",
+      "title": "箭头与 by：两种写法，同一份证明",
+      "oneLiner": "箭头对应 `fun`，`by` 块用 tactic 搭出同一份证明项。",
+      "definition": {
+        "lang": "lean",
+        "code": "def twice : (Nat → Nat) → Nat → Nat := fun (f : Nat → Nat) => fun (x : Nat) => f (f x)\n\ntheorem demo_by_constructor (a b : Prop) (ha : a) (hb : b) : a ∧ b := by\n  constructor\n  exact ha\n  exact hb"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Nat → Nat` 是函数类型，箭头右结合。`by` 块把证明写成一串 tactic，内核仍然判定同一个证明项。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`intro x` 剥一层箭头，等价于写一层 `fun`。",
+            "`exact e` 用类型与目标相同的项收尾。",
+            "`apply f` 把目标换成 `f` 的参数类型。",
+            "`constructor` 按构造子的字段出子目标，`cases` 按构造子分支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`apply` 要求目标正好是 `f` 的结论，目标形状不匹配时先换成对应的构造子。"
+        }
+      ],
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:18 / :26 / :56 ; courses/quick-start/unit4-by-tactics.sokonanoda:13 / :14 / :16 / :22 / :74",
+      "tags": [
+        "function",
+        "arrow",
+        "by",
+        "tactic",
+        "constructor"
+      ],
+      "kps": [
+        "kp.i0.fun",
+        "kp.i0.by"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-universe",
+      "kicker": "入门课 · 宇宙",
+      "title": "宇宙阶梯：Prop、Sort 与 Type",
+      "oneLiner": "每个类型都住在某一层 `Sort n`，`Prop` 是第 0 层，`Type n` 就是 `Sort (n + 1)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "-- Nat : Sort 1\n-- Prop = Sort 0\n-- Sort 1 : Sort 2\n-- Type 0 = Sort 1\n-- Type 1 = Sort 2"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "宇宙是类型的类型。`Prop` 是 `Sort 0`，数据与函数类型住在 `Sort 1`，每一层都有上一层。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Nat → Nat` 与 `Nat` 都住在 `Sort 1`。",
+            "`Type 0` 等于 `Sort 1`，`Type 1` 等于 `Sort 2`。",
+            "数字上的等式写 `Eq.refl.{1}`，因为 `Nat : Sort 1`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Type` 不带编号时默认 `Sort 1`，不要把 `Prop` 与 `Type 0` 混为一层。"
+        }
+      ],
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:16 / :18 / :37 / :56",
+      "tags": [
+        "universe",
+        "sort",
+        "type",
+        "prop"
+      ],
+      "kps": [
+        "kp.i0.sort"
+      ],
+      "prereq": []
     }
   ]
 }
