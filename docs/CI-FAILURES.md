@@ -110,4 +110,12 @@
 **预防**：这类计数器型 front 单测只在本机全量 `cargo test -p sokonanoda-front --lib` 下才覆盖并行路径；
 只改课程的批次遇到它先复跑、不急着改 Rust。
 
+## 2026-12-06 · `deep-ledger` 连续 10 周红 = 定时深跑只建 release，G-83 要 `target/debug/sokonanoda`
+
+`deep-ledger` 从 2026-10-04 到 2026-12-06 的 10 轮定时跑全红，最后一次是 run `47719459600`。唯一的硬错是 `G-83 fixed script 环境异常`，复现件原文写着 `G-83: 找不到 target/debug/sokonanoda`；G-112 缺件时会按需补建，所以病根只在 G-83 暴露。
+
+`deep-ledger.yml` 2026-10-03 建立时只建 release。`ci.yml` 的 `ledger` job 在 2026-10-11 为 G-112 补过 `cargo build -p sokonanoda-cli --locked`，但定时深跑是另一份文件，没有同步，两处构建清单就此漂移。定时 workflow 没有 PR 事件，红了也没有通知。
+
+修法是给 `deep-ledger.yml` 的构建步补 debug CLI，与 `ci.yml` 同口径。G-83 全量复现件本机跑出 `开放 899｜顶≡底 899｜顶≠底 0`（约 10 分钟，exit 1）；失败日志里除 G-83 外没有别的红项，本机没有跑完整的三小时定时工作流，下一轮周更由 GitHub 复核。以后改 `ci.yml` 的「Build CLI for the gap repros」时必须同步 `deep-ledger.yml` 的同名步，两处已经加了交叉注释；周更后要主动看 `gh run list --workflow deep-ledger.yml`。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）
