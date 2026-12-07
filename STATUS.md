@@ -1,8 +1,8 @@
 ## 当前快照（2026-12-08 · #256 P0：顺序出题路径）
 
-新增 `courses/set-theory/knowledge/learning_path.py`，按题库出现顺序把单元切成关卡（`params.path.levelSize`，默认 5），进度由 `history`/`skipped` 派生，不新增游标。`engine.py next --order-mode sequential` 在顺序模式下绕开校准/教学/primer/探针/代码题；`decision.path` 输出单元/关卡/题号进度；切模式时丢弃不在当前关卡的旧 `issued_qid`，`adaptive` 保持原算法。独立判据 `test_sequential.py` 与 `engine.py selftest` 的 `sequential-*` 用例覆盖路径切分、顺序出题、关卡推进、模式切换、错题复看与 CLI 往返。
+新增 `courses/set-theory/knowledge/learning_path.py`，按题库出现顺序切单元与关卡（`params.path.levelSize`，默认 5），进度由 `history`/`skipped` 派生，不新增游标。`engine.py next --order-mode sequential` 绕开校准/教学/primer/探针/代码题，`decision.path` 输出单元、关卡与题号进度；切模式时丢弃不在当前关卡的旧 `issued_qid`，`adaptive` 保持原算法。
 
-`test_sequential.py`（22 checks，0 failed）、`engine.py selftest`（63 PASS）、`validate`、`coverage`（457 绿 / 0 红，GREEN）、`check-budgets --layer attention` 均 rc=0。P1（闯关面板、卡片进度、DSH 与飞书共用进度）未开工。
+`test_sequential.py`（22 checks，0 failed）、`engine.py selftest`（63 PASS）、`validate`、`coverage`（457 绿 / 0 红）、`check-budgets --layer attention` 均 rc=0。P1（闯关面板、卡片进度、DSH 与飞书共用进度）未开工。
 
 ## 当前快照（2026-12-07 · deep-ledger 周更修复：补 debug CLI）
 
