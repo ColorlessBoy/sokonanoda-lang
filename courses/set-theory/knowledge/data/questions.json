@@ -1,11 +1,11 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 71,
+  "version": 72,
   "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
-    "I.0": "入门课：命题、等式、函数与宇宙（单元①–⑤）",
+    "I.0": "入门课：证明项、归纳、量词与模块（单元①–⑪）",
     "I.1": "集合、子集与集合运算（单元①–④）",
     "I.10": "关系闭包与等价关系（单元㉔–㉗）",
     "I.11": "集合代数（单元㉘–㉜）",
@@ -51995,6 +51995,1101 @@
       "prereq": [],
       "kps": [
         "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.inductive-nat-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 1,
+      "tags": [
+        "inductive",
+        "constructor",
+        "nat"
+      ],
+      "prompt": "单元⑥ 手写的 `Nat` 块里，构造子 `succ` 接受什么、返回什么？",
+      "options": [
+        "接受一个 `Nat`，返回 `zero`。",
+        "接受一个 `Nat`，返回它的后继。",
+        "接受两个 `Nat`，返回它们的和。",
+        "不接受参数，直接返回 `zero`。"
+      ],
+      "answer": 2,
+      "why": "`succ` 写在 `ctor` 行，是 `Nat` 的第二个构造子。它吃一个 `n : Nat`，返回 `succ n`。同一块里的 `Nat.rec` 才是消去子。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:23",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.iota-zero-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "iota",
+        "recursion",
+        "nat"
+      ],
+      "prompt": "`Nat.rec` 的 `iota zero` 规则把 `Nat.rec motive mz ms zero` 算成什么？",
+      "options": [
+        "算成 `ms zero mz`，先调用步进函数。",
+        "保留原式，等传入 `succ` 再算。",
+        "算成 `mz`，不再调用步进函数。",
+        "算成 `zero`，忽略 `mz` 与 `ms`。"
+      ],
+      "answer": 3,
+      "why": "`iota zero` 把目标落在 `zero` 处的值 `mz`。步进函数 `ms` 只在 `succ` 的情况出现。第 1 项把两种情况弄反了。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:29",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.rec-args-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "rec",
+        "argument-order",
+        "nat"
+      ],
+      "prompt": "用 `Nat.rec` 定义 `double` 时，四个显式参数按什么顺序给？",
+      "options": [
+        "先给被归纳的数 `n`，再给 `motive`。",
+        "先给两个分支，再给 `motive` 与 `n`。",
+        "先给 `motive`，再给 `n`，最后给分支。",
+        "先给 `motive`、`mz`、`ms`，最后给 `n`。"
+      ],
+      "answer": 4,
+      "why": "`Nat.rec` 的签名是 `motive → mz → ms → n`。最后那个参数才是被归纳的数，前三个决定递归的形状。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.double-step-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 3,
+      "tags": [
+        "recursion",
+        "step",
+        "double"
+      ],
+      "prompt": "`double` 的步进函数在 `succ k` 处拿到 `ih = double k`，应该返回什么？",
+      "options": [
+        "返回 `succ (succ ih)`，把结果再叠两层。",
+        "返回 `succ ih`，只多叠一层。",
+        "返回 `ih`，归纳结果已经是答案。",
+        "返回 `succ k`，把原来的数交回去。"
+      ],
+      "answer": 1,
+      "why": "`double (succ k)` 是 `succ k` 的两倍，等于 `double k` 再加二。`ih` 就是 `double k`，所以返回 `succ (succ ih)`。返回 `succ ih` 会少算一层。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.rec-ih-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "recursion",
+        "ih",
+        "match"
+      ],
+      "prompt": "`recDouble` 的 `succ m` 分支里，自动给出的 `ih` 类型是什么？",
+      "options": [
+        "`Nat → Nat`，因为递归函数还没喂参数。",
+        "`Nat`，它就是 `recDouble m` 的结果。",
+        "`Prop`，因为归纳假设总是命题。",
+        "`Even m`，因为 `m` 是递归字段。"
+      ],
+      "answer": 2,
+      "why": "`recDouble` 的结果类型是 `Nat`，递归 `match` 为该类型给出归纳假设。`ih` 就是 `recDouble m` 的结果，类型仍是 `Nat`。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:147",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.match-total-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "match",
+        "constructor",
+        "color"
+      ],
+      "prompt": "`Color` 只有 `red` 与 `green` 两个构造子，`swap` 用 `match` 写时至少要列几支？",
+      "options": [
+        "一支，只写 `red` 那一支。",
+        "三支，再加一个兜底分支。",
+        "两支，`red` 与 `green` 各一支。",
+        "零支，`match` 会自动补全。"
+      ],
+      "answer": 3,
+      "why": "`match` 必须覆盖全部构造子，否则内核拒绝这条声明。`Color` 有两个构造子，所以 `swap` 要写 `red` 与 `green` 两支。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:105",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.option-ctor-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "option",
+        "constructor",
+        "parameter"
+      ],
+      "prompt": "`Option (A : Type)` 的构造子 `none` 与 `some` 分别带什么？",
+      "options": [
+        "`none` 带一个 `A`，`some` 不带元素。",
+        "两者都带一个 `A` 的元素。",
+        "两者都不带元素，只是名字不同。",
+        "`none` 不带元素，`some` 带一个 `A`。"
+      ],
+      "answer": 4,
+      "why": "`none` 的声明是 `ctor none : Option A`，没有字段。`some` 的声明是 `ctor some (a : A) : Option A`，带一个元素。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:44",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.option-value-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 1,
+      "tags": [
+        "option",
+        "match",
+        "recursion"
+      ],
+      "prompt": "`valueOrZero (some a)` 在 `some` 分支里应该返回什么？",
+      "options": [
+        "返回 `a`，它是 `some` 带的 `Nat`。",
+        "返回 `zero`，因为默认值是零。",
+        "返回 `some a`，把值原样交回。",
+        "返回 `a + zero`，先做一次加法。"
+      ],
+      "answer": 1,
+      "why": "`valueOrZero` 的结果类型是 `Nat`，`some a` 里的 `a : Nat` 正是要取出的值。默认值 `zero` 只用于 `none` 分支。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.dep-ih-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "dependent-match",
+        "ih",
+        "induction"
+      ],
+      "prompt": "`nat_induction` 的 `succ k` 分支里，`ih` 的类型是什么？",
+      "options": [
+        "`P n`，就是目标命题本身。",
+        "`P k`，归纳假设正是递推前提。",
+        "`Nat`，归纳假设是一个自然数。",
+        "`P (succ k)`，结论已经给出。"
+      ],
+      "answer": 2,
+      "why": "依赖 `match` 在 `succ` 分支给出 `ih : P k`。递推 `hs` 需要 `k` 与 `P k`，所以把 `ih` 交给 `hs k`。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:72",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.nested-match-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 3,
+      "tags": [
+        "nested-pattern",
+        "match",
+        "order"
+      ],
+      "prompt": "`isZeroOpt (some zero)` 为什么返回 `succ zero`？",
+      "options": [
+        "只有 `none` 分支会返回 `succ zero`。",
+        "`some _` 排在前面，先命中通配分支。",
+        "第一支 `some zero` 先匹配，内层是零。",
+        "`zero` 不是构造子，所以落到兜底分支。"
+      ],
+      "answer": 3,
+      "why": "`match` 按分支顺序匹配，第一个命中的分支胜出。`some zero` 比 `some _` 更具体，所以内层是零时走第一支。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.vec-index-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 3,
+      "tags": [
+        "vec",
+        "index",
+        "constructor"
+      ],
+      "prompt": "`Vec A n` 的索引在构造子 `vcons` 处怎样变化？",
+      "options": [
+        "长度从 `n` 变成 `succ n`，每接一个头加一。",
+        "长度保持 `n` 不变，索引由调用者给。",
+        "长度从 `succ n` 变成 `n`，每接一个头减一。",
+        "长度固定是 `zero`，与元素个数无关。"
+      ],
+      "answer": 1,
+      "why": "`vcons` 的结论类型是 `Vec A (succ n)`，所以每接一个头，索引加一。`vnil` 的长度才是 `zero`。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:121",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.vec-head-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "vec",
+        "match",
+        "head"
+      ],
+      "prompt": "`vhead` 的 `vcons a m w` 分支要返回什么？",
+      "options": [
+        "返回 `d`，空表才用默认值。",
+        "返回 `a`，它就是表头元素。",
+        "返回 `w`，它是剩下的表尾。",
+        "返回 `succ m`，它是表的长度。"
+      ],
+      "answer": 2,
+      "why": "`vhead` 的结果类型是 `A`，`vcons` 把表头绑成 `a : A`。默认值 `d` 只在 `vnil` 分支使用。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:138",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.forall-intro-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 1,
+      "tags": [
+        "forall",
+        "intro",
+        "function"
+      ],
+      "prompt": "目标是 `∀ (x : Person), P x` 时，第一步写什么？",
+      "options": [
+        "写 `And.intro`，先把目标分成两半。",
+        "写 `Exists.intro`，先交出一个证人。",
+        "写 `fun (x : Person) => …`，引入任意个体。",
+        "写 `cases x`，对个体分情况讨论。"
+      ],
+      "answer": 3,
+      "why": "`∀` 的证明是函数，引入 `∀` 就是写一层 `fun`。`Exists.intro` 用于存在目标，`And.intro` 用于合取目标。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.forall-apply-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "forall",
+        "apply",
+        "elimination"
+      ],
+      "prompt": "有 `h : ∀ (x : Person), P x` 与 `w : Person`，怎样得到 `P w`？",
+      "options": [
+        "对 `h` 用 `And.left` 取左半。",
+        "对 `h` 用 `Exists.elim` 消去。",
+        "把 `w` 应用到 `h` 上，写成 `w h`。",
+        "把 `h` 应用到 `w` 上，写成 `h w`。"
+      ],
+      "answer": 4,
+      "why": "全称量词的消去就是函数应用。`h w` 把 `h` 用到具体的 `w` 上，结果类型是 `P w`。`And.left` 与 `Exists.elim` 都处理不了 `∀`。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.forall-and-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "forall",
+        "and",
+        "target-shape"
+      ],
+      "prompt": "要从 `h : ∀ x, P x ∧ Q x` 证 `(∀ x, P x) ∧ (∀ x, Q x)`，外层怎么拆？",
+      "options": [
+        "外层是合取，用 `And.intro` 出两个子目标。",
+        "外层是全称，先写 `fun (x : Person)`。",
+        "外层是存在，先交出证人 `someone`。",
+        "外层是箭头，先 `intro h` 引入假设。"
+      ],
+      "answer": 1,
+      "why": "结论的最外层是 `∧`，所以先用 `And.intro` 分成两个 `∀` 目标。每个 `∀` 目标里再写 `fun (x : Person)`。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:70",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.forall-and-split-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "forall",
+        "and",
+        "elimination"
+      ],
+      "prompt": "`and_forall` 拿到 `h : (∀ x, P x) ∧ (∀ x, Q x)` 后，第一步取什么？",
+      "options": [
+        "先写 `fun (x : Person)`，再取 `h` 的两半。",
+        "先用 `And.left` 与 `And.right` 取出两个 `∀`。",
+        "先对 `h` 用 `Exists.elim`，拿到证人。",
+        "先把 `h` 交给 `Or.inl`，选一个方向。"
+      ],
+      "answer": 2,
+      "why": "`h` 是合取，两个分量分别是对 `P` 与 `Q` 的全称断言。先取出这两个假设，后面才能把它们应用到同一个 `x` 上。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:77",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.exists-args-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 1,
+      "tags": [
+        "exists",
+        "intro",
+        "argument-order"
+      ],
+      "prompt": "要证 `∃ (x : Person), P x`，`Exists.intro` 的四个显式参数按什么顺序给？",
+      "options": [
+        "证人、`Person`、`P`、证明。",
+        "`P`、`Person`、证明、证人。",
+        "`Person`、`P`、证人、`P 证人` 的证明。",
+        "`Person`、证人、`P`、证明。"
+      ],
+      "answer": 3,
+      "why": "`Exists.intro` 的签名是 `(A : Type) → (p : A → Prop) → (w : A) → p w → Exists A p`。先给论域与性质，再给证人与证据。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:99",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.exists-scope-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "exists",
+        "elim",
+        "scope"
+      ],
+      "prompt": "为什么 `Exists.elim` 的结论 `Q` 不能提到证人 `w`？",
+      "options": [
+        "因为 `Q` 必须是 `Prop`，提到 `w` 会变成类型。",
+        "因为 `Exists.elim` 只适用于 `Person` 论域。",
+        "因为提到 `w` 会让证明变成循环论证。",
+        "因为 `w` 在结论里未知，结论要独立于证人。"
+      ],
+      "answer": 4,
+      "why": "消去存在命题时，证人由内核临时给出，调用者拿不到它。若结论提到 `w`，离开 `Exists.elim` 后就无法成立。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:100",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.exists-mono-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "exists",
+        "forall",
+        "mono"
+      ],
+      "prompt": "从 `h : ∃ x, P x` 与 `f : ∀ x, P x → Q x` 证 `∃ x, Q x`，关键顺序是什么？",
+      "options": [
+        "先用 `Exists.elim` 拿 `w` 与 `P w`，再用 `f w` 得 `Q w`。",
+        "先用 `f` 处理 `h`，再构造存在命题。",
+        "先证 `Q`，再找证人 `w`，最后合并两者。",
+        "先对 `h` 用 `And.left`，再用 `Exists.intro`。"
+      ],
+      "answer": 1,
+      "why": "`Exists.elim` 把 `h` 拆成证人 `w` 与证据 `P w`。把 `w` 和 `P w` 交给 `f` 得到 `Q w`，最后用 `Exists.intro` 交回存在命题。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:139",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists",
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.exists-use-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "exists",
+        "elim",
+        "witness"
+      ],
+      "prompt": "`exists_use_demo` 只证 `True`，为什么不把证人 `w` 写进结论？",
+      "options": [
+        "因为 `True` 比提到 `w` 的命题更容易证。",
+        "因为 `Exists.elim` 的结论必须与证人无关。",
+        "因为 `Person` 类型没有任何成员可用。",
+        "因为 `Exists.elim` 只能返回 `True`。"
+      ],
+      "answer": 2,
+      "why": "`Exists.elim` 交出的 `w` 只在它接收的函数里有效。结论一旦提到 `w`，函数返回后就没有这个证人，规则也不允许这样用。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:110",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.or-rec-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "or",
+        "rec",
+        "eliminator"
+      ],
+      "prompt": "用 `Or.rec` 从 `h : A ∨ B` 证 `C`，需要准备哪几样？",
+      "options": [
+        "证人、证据、`C` 的证明，最后给 `h`。",
+        "`A → B` 与 `B → A` 两个方向，最后给 `h`。",
+        "`motive`、左分支 `A → C`、右分支 `B → C`，最后给 `h`。",
+        "只需 `C` 的证明，构造子会自动选分支。"
+      ],
+      "answer": 3,
+      "why": "`Or.rec` 的形状与 `Nat.rec` 相同：`motive` 加每个构造子的分支。左分支吃 `A` 的证明，右分支吃 `B` 的证明，最后喂 `h`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:47",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.or-comm-arm-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "or",
+        "constructor",
+        "orientation"
+      ],
+      "prompt": "证 `A ∨ B → B ∨ A` 时，`inl a` 分支该交什么？",
+      "options": [
+        "交 `Or.inl B A a`，把证据放到左边。",
+        "交 `Or.inr A B a`，参数顺序与结论无关。",
+        "交 `a`，直接把证据交出去。",
+        "交 `Or.inr B A a`，把证据放到右边。"
+      ],
+      "answer": 4,
+      "why": "结论是 `B ∨ A`，`a : A` 属于右边。构造子先写两个命题参数 `B`、`A`，再把 `a` 交给 `Or.inr`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:40",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.iff-def-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 1,
+      "tags": [
+        "iff",
+        "definition",
+        "unfold"
+      ],
+      "prompt": "`A ↔ B` 展开后是什么？",
+      "options": [
+        "`(A → B) ∧ (B → A)`，一对反向箭头。",
+        "`A ∧ B`，两个命题同时成立。",
+        "`A ∨ B`，两个命题至少一个成立。",
+        "`A → B`，只保留正向一个箭头。"
+      ],
+      "answer": 1,
+      "why": "`Iff` 在单元⑨ 里定义成 `(A → B) ∧ (B → A)`。所以一份 `A ↔ B` 的证明就是一对函数，正向与反向各一个。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:76",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.iff-mp-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "iff",
+        "and",
+        "projection"
+      ],
+      "prompt": "有 `h : A ↔ B`，要得到 `A → B`，该取出展开后的哪一半？",
+      "options": [
+        "用 `And.right h`，取展开后的右半。",
+        "用 `And.left h`，取展开后的左半。",
+        "用 `Or.inl h`，把 `h` 装进析取。",
+        "用 `Iff.mp h`，因为 `Iff` 是归纳类型。"
+      ],
+      "answer": 2,
+      "why": "内核把 `A ↔ B` 展开成 `(A → B) ∧ (B → A)`，正向在左半。所以 `And.left h` 就是 `A → B`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:86",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.le-rec-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "le",
+        "rec",
+        "induction"
+      ],
+      "prompt": "`Le.rec` 按构造子分成哪几个分支？",
+      "options": [
+        "只有 `le_refl` 一支，`le_succ` 不参与归纳。",
+        "`le_refl` 与 `le_succ` 各两支，共四支。",
+        "`le_refl` 一支，`le_succ` 一支且多一个 `ih`。",
+        "没有分支，`Le.rec` 直接返回目标。"
+      ],
+      "answer": 3,
+      "why": "`Le` 有两个构造子，所以消去子也有两个分支。`le_succ` 分支多一个对递归证据的归纳假设 `ih`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:112",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel",
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.le-zero-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "le",
+        "induction",
+        "ih"
+      ],
+      "prompt": "证 `Le Nat.zero n` 时，`succ k` 分支手里有什么？",
+      "options": [
+        "`ih : Le Nat.zero (succ k)`，目标已经给出。",
+        "`h : Le k (succ k)`，可以直接交出去。",
+        "没有任何假设，直接用 `le_refl`。",
+        "`ih : Le Nat.zero k`，再用 `le_succ` 抬一层。"
+      ],
+      "answer": 4,
+      "why": "对 `n` 归纳时，`succ` 分支的归纳假设是 `ih : Le Nat.zero k`。把它交给 `le_succ` 就得到 `Le Nat.zero (succ k)`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:125",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.even-su-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 1,
+      "tags": [
+        "even",
+        "constructor",
+        "index"
+      ],
+      "prompt": "`even_succ` 的结论类型是什么？",
+      "options": [
+        "`Even (Nat.succ (Nat.succ n))`，长度加二。",
+        "`Even (Nat.succ n)`，长度加一。",
+        "`Even n`，保持原来的长度。",
+        "`Even Nat.zero`，归到零的情况。"
+      ],
+      "answer": 1,
+      "why": "`even_succ` 的前提是 `Even n`，结论是 `Even (Nat.succ (Nat.succ n))`。它一次把偶数往后推两步，所以 `even_two` 从零叠一次就得到 2。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:149",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.le-trans-ih-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "le",
+        "trans",
+        "ih"
+      ],
+      "prompt": "`le_trans` 对 `h2` 归纳，`le_succ` 分支的 `ih` 在收到 `h1` 后给出什么？",
+      "options": [
+        "`Le m (Nat.succ b)`，直接就是目标。",
+        "`Le m b`，于是用 `le_succ` 再抬一层。",
+        "`Le b m`，方向与目标相反。",
+        "`Le n k`，与原证据相同。"
+      ],
+      "answer": 2,
+      "why": "归纳假设针对前驱的结论 `Le m b`。把它交给 `le_succ` 就得到 `Le m (Nat.succ b)`，这正是目标。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:136",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.read-three-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 1,
+      "tags": [
+        "reading",
+        "self-explanation",
+        "type"
+      ],
+      "prompt": "自解释三问里，第一问要求读者回答什么？",
+      "options": [
+        "这一行在文件里排第几行。",
+        "这一行是谁写的，写于哪一年。",
+        "这一行为什么成立，类型与构造子是什么。",
+        "这一行有没有更短的写法。"
+      ],
+      "answer": 3,
+      "why": "第一问盯着这一行的类型：它由哪条规则或构造子造出。第二问才看它用到前面哪一行，第三问看它展开了哪个定义。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read"
+      ]
+    },
+    {
+      "id": "I.0.read-and-comm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "and",
+        "constructor"
+      ],
+      "prompt": "`and_comm` 的证明 `And.intro (And.right h) (And.left h)` 里，两个实参分别是什么？",
+      "options": [
+        "先 `A` 的证明，后 `B` 的证明。",
+        "两个都是 `h`，顺序无关。",
+        "先命题 `A`，后命题 `B`。",
+        "先 `B` 的证明，后 `A` 的证明。"
+      ],
+      "answer": 4,
+      "why": "目标是 `B ∧ A`，`And.intro` 先要左边 `B` 再要右边 `A`。`And.right h` 给 `B`，`And.left h` 给 `A`。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:41",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.read-missing-arm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 3,
+      "tags": [
+        "reading",
+        "match",
+        "or",
+        "review"
+      ],
+      "prompt": "注释里的 `or_comm_wrong` 只写了 `inl` 分支，内核为什么拒绝？",
+      "options": [
+        "`match` 漏了 `inr` 分支，没有覆盖全部构造子。",
+        "`Or.inr` 的参数顺序写反了。",
+        "`inl` 分支里的 `a` 类型不对。",
+        "定理不能写 `match`，只能写 `fun`。"
+      ],
+      "answer": 1,
+      "why": "`Or` 有 `inl` 与 `inr` 两个构造子，`match` 必须全部覆盖。只写 `inl` 分支时，`inr b` 的输入没有对应分支。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.read-wrong-arm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "or",
+        "review"
+      ],
+      "prompt": "`or_right_wrong` 把 `b : B` 交给 `Or.inl A B`，错在哪？",
+      "options": [
+        "`Or.inl` 要 `B` 的证明，参数顺序写反。",
+        "`Or.inl` 要 `A` 的证明，而 `b` 是 `B` 的证明。",
+        "`Or.inl` 只接受命题，不接受证明。",
+        "没有错，内核会接受这个证明。"
+      ],
+      "answer": 2,
+      "why": "`Or.inl` 的类型是 `A → A ∨ B`，它要 `A` 的证明。`b` 的类型是 `B`，应该交给 `Or.inr B A b`。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:104",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read"
+      ]
+    },
+    {
+      "id": "I.0.read-let-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 3,
+      "tags": [
+        "reading",
+        "let",
+        "match",
+        "distribution"
+      ],
+      "prompt": "证 `A ∧ (B ∨ C) → (A ∧ B) ∨ (A ∧ C)` 时，`let bc := And.right h` 的作用是什么？",
+      "options": [
+        "把整个合取 `h` 复制一份，方便后面使用。",
+        "把目标从析取换成合取，减少分支。",
+        "把 `B ∨ C` 单独命名，方便对它分情况。",
+        "证明 `B ∨ C` 不成立，从而用矛盾收尾。"
+      ],
+      "answer": 3,
+      "why": "`h : A ∧ (B ∨ C)` 的右半正是 `B ∨ C`。用 `let` 命名后，`match bc` 的两个分支分别处理 `B` 与 `C`，再各自与 `A` 打包。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:124",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.read-iff-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "translation",
+        "iff"
+      ],
+      "prompt": "「A 推出 B 且 B 推出 A 则 A 与 B 等价」翻成形式声明，结论写成什么？",
+      "options": [
+        "`A ∧ B`，两个命题同时成立。",
+        "`A ∨ B`，两个命题至少一个成立。",
+        "`A → B`，只保留正向一个箭头。",
+        "`A ↔ B`，展开后正好是一对箭头。"
+      ],
+      "answer": 4,
+      "why": "「等价」在课程里就是 `Iff`，记作 `A ↔ B`。它的展开是 `(A → B) ∧ (B → A)`，正好对应两条前提。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:70",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.import-order-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 1,
+      "tags": [
+        "import",
+        "syntax",
+        "order"
+      ],
+      "prompt": "`import Logic` 在文件里必须放在哪里？",
+      "options": [
+        "任何声明之前，通常就是第一行。",
+        "文件末尾，先写证明再导入。",
+        "可以放在任意一行，位置无关。",
+        "只能放在 `theorem` 内部。"
+      ],
+      "answer": 1,
+      "why": "`import` 是命令关键字，必须出现在任何声明之前。放到声明后面会报 `import-must-precede-declarations`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-path-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 1,
+      "tags": [
+        "import",
+        "module",
+        "path"
+      ],
+      "prompt": "`import Foo.Bar` 解析到哪个文件？",
+      "options": [
+        "`<模块根>/Foo.Bar.sokonanoda`，整串当一个文件名。",
+        "`<模块根>/Foo/Bar.sokonanoda`，点号分层对应目录。",
+        "`<入口目录>/Bar.sokonanoda`，忽略 `Foo` 这一段。",
+        "`<模块根>/Foo/Bar/`，模块是一个目录。"
+      ],
+      "answer": 2,
+      "why": "模块名的点号分段对应路径的层级，最后一段是文件名。`Foo.Bar` 就是 `Foo/Bar.sokonanoda`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:55",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-hyphen-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 2,
+      "tags": [
+        "import",
+        "module-name",
+        "identifier"
+      ],
+      "prompt": "为什么 `unit1-propositions-proofs.sokonanoda` 不能被 import？",
+      "options": [
+        "文件太长，超过 `import` 的长度上限。",
+        "文件里没有 `sokonanoda.toml` 清单。",
+        "文件名含 `-`，不是合法的标识符分段。",
+        "它没有导出任何 `theorem` 声明。"
+      ],
+      "answer": 3,
+      "why": "模块名每段必须是合法标识符，`-` 不在标识符字符里。写 `import unit1-propositions-proofs` 会报 `import-not-a-valid-module-name`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-root-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 2,
+      "tags": [
+        "import",
+        "module-root",
+        "toml"
+      ],
+      "prompt": "项目里找不到 `sokonanoda.toml` 时，模块根是什么？",
+      "options": [
+        "仓库根目录，程序总是向上找 `.git`。",
+        "系统的当前工作目录。",
+        "不存在，必须建清单才能判卷。",
+        "入口文件自己的目录，这是零配置退路。"
+      ],
+      "answer": 4,
+      "why": "清单只是可选的项目标记。找不到时走零配置退路，模块根等于入口文件所在目录，所以同目录的两个文件仍能互相 `import`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:75",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-collision-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 3,
+      "tags": [
+        "import",
+        "collision",
+        "closure"
+      ],
+      "prompt": "两个模块都声明了 `and_comm`，项目判卷会在哪里报错？",
+      "options": [
+        "报 `import-name-collision`，并点名两个来源模块。",
+        "只报后一个模块的本地重复声明。",
+        "静默选用先编译的那一份，不报错。",
+        "报 `import-cycle`，因为名字成环。"
+      ],
+      "answer": 1,
+      "why": "闭包里的顶层名字全局可见，跨模块重名就是错误。诊断是 `import-name-collision`，消息会给出两个来源模块。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:86",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-open-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 3,
+      "tags": [
+        "import",
+        "sorry",
+        "warning"
+      ],
+      "prompt": "被 import 的模块里还有 `sorry`，导入方会看到什么？",
+      "options": [
+        "整个项目判卷失败，导入方一条声明也不可用。",
+        "一条 `import-has-open-exercises` 警告，那些名字用不了。",
+        "没有任何提示，`sorry` 会被自动补全。",
+        "报 `import-dependency-failed`，依赖算编译失败。"
+      ],
+      "answer": 2,
+      "why": "洞不进环境，所以带 `sorry` 的声明不能被导入方使用。其余声明照常可用，只有一条 `import-has-open-exercises` 警告。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
       ]
     }
   ]
