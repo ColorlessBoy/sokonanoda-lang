@@ -1,3 +1,9 @@
+## 当前快照（2026-12-07 · #256 P0：顺序出题路径）
+
+新增 `courses/set-theory/knowledge/learning_path.py`，按题库出现顺序把单元切成关卡（`params.path.levelSize`，默认 5），进度由 `history`/`skipped` 派生，不新增游标。`engine.py next --order-mode sequential` 在顺序模式下绕开校准/教学/primer/探针/代码题；`decision.path` 输出单元/关卡/题号进度；切模式时丢弃不在当前关卡的旧 `issued_qid`，`adaptive` 保持原算法。独立判据 `test_sequential.py` 与 `engine.py selftest` 的 `sequential-*` 用例覆盖路径切分、顺序出题、关卡推进、模式切换、错题复看与 CLI 往返。
+
+`test_sequential.py`（22 checks，0 failed）、`engine.py selftest`（63 PASS）、`validate`、`coverage`（457 绿 / 0 红，GREEN）、`check-budgets --layer attention` 均 rc=0。P1（闯关面板、卡片进度、DSH 与飞书共用进度）未开工。
+
 ## 当前快照（2026-12-07 · DSH 课堂笔记远程 401 修复（#249））
 
 课堂笔记在隧道 / LAN 页面改用 `/remote` 通道：iframe 指向 `/remote/sokonanoda-notes-view?remote=1`，页内 meta 轮询与图解改文档相对路径；本地环回仍走根绝对路径。新增 host 相对 / 绝对资源与 `?remote=1` 路由断言、client 远程 iframe 断言。
@@ -9,9 +15,3 @@
 入门课补齐单元⑥–⑪，新增 8 个 KP、40 道 choice（L1 9 / L2 18 / L3 13；53 个 `kps` 引用、12 道综合题），并补 7 张知识卡、6 条术语、6 个 lesson。全库 1898 → 1938 题，KP 449 → 457、绿 457 / 红 0，综合题 346 → 358；I.0 章 14 个 KP 全绿、67 道题、综合题 18 / 目标 7。
 
 `validate`、`coverage`（457 绿 / 0 红）、`text_lint`（0 errors / 45 warnings，新 0）、`card-lint`（0 违例）、`lesson-preflight --all`（0 blocker）、`engine selftest` / `simulate`、`dataset build --check` 与 `check`、`notation-lint`、`docs-lint`、`status-lint`、`budgets`、`check-site` 均 rc=0。
-
-## 当前快照（2026-12-07 · C9.2 I.0：入门课首批 27 题）
-
-入门课第一次进题库，新增 **I.0** 章（单元①–⑤），含 6 个 KP、27 道 choice（L1 10 / L2 12 / L3 5；33 个 `kps` 引用）。全库 1871 → 1898 题，KP 443 → 449、绿 449 / 红 0，综合题 340 → 346。4 张知识卡、4 条术语、5 个 lesson，`chapters["I.0"]` 的标题是「入门课：命题、等式、函数与宇宙（单元①–⑤）」。
-
-`validate`、`coverage`（449 绿 / 0 红）、`text_lint`（0 errors / 45 warnings，新 0）、`card-lint`（0）、`lesson-preflight --all`（0 blocker）、`engine selftest` / `simulate`、课程门禁 2191/0 与 5670/0、`dataset build --check`、`notation-lint`、`docs-lint`、`status-lint`、`budgets`、`check-site` 均 rc=0。

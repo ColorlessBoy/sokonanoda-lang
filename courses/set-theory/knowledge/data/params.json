@@ -1,7 +1,7 @@
 {
   "schema": "soko.learn-params/1",
-  "version": 7,
-  "updated": "2026-11-28",
+  "version": 8,
+  "updated": "2026-12-07",
   "eta": 0.3,
   "theta_init": 0.0,
   "theta_bounds": [
@@ -38,6 +38,10 @@
   "coverage_target_per_chapter": 3,
   "variant_bonus": 0.2,
   "same_tag_streak_penalty": 0.15,
+  "path": {
+    "levelSize": 5,
+    "note": "顺序模式（#256）每关题数，默认 5；路径由题库出现顺序派生，不新增持久化游标。"
+  },
   "flow": {
     "codeEvery": 0,
     "primerCards": false,

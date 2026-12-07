@@ -4,6 +4,7 @@
 CLI（插件 Host 半通过子进程调用；stdout 永远是一个 JSON 对象）：
 
     python3 engine.py next   --state <state.json> [--chapter I.2] [--seed 7]
+    python3 engine.py next   --state <state.json> --order-mode sequential
     python3 engine.py answer --state <state.json> --qid I.2.strict-1 --choice 2
     python3 engine.py state  --state <state.json>
     python3 engine.py selftest
@@ -22,6 +23,8 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+import learning_path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA_DIR = ROOT / "data"
@@ -236,6 +239,7 @@ def new_state(session: str = "") -> dict:
         "taught": {},
         "code_done": {},
         "kp_theta": {},
+        "order_mode": "adaptive",
     }
 
 
@@ -812,14 +816,29 @@ def issue_question(state: dict, question: dict) -> None:
 
 
 def next_step(state: dict, data: dict, advance: bool = False, chapter: str = None, no_lesson: bool = False,
-              ignore_probe: bool = False, level: int = None, kp: str = None) -> dict:
+              ignore_probe: bool = False, level: int = None, kp: str = None,
+              order_mode: str = None) -> dict:
     """客户端取卡：默认**恢复已发出的卡**（刷新不换题）；advance=True 才推进。
 
     返回 {"kind": "question"|"card", ...}；调用方负责持久化 state。
     `chapter`/`level`/`kp` 是显式钻取过滤（数据驱动，不硬编码章节）：给了就跳过
     校准/教学/探针，直接按过滤选题。
+    `order_mode="sequential"` 走题库顺序关卡（issue #256）；显式钻取仍走自适应。
     """
     drill = level is not None or kp is not None
+    mode = state.get("order_mode") or "adaptive"
+    if order_mode in ("adaptive", "sequential") and order_mode != mode:
+        path = learning_path.build(data, exclude=excluded_ids(data))
+        previous = state.get("issued_qid")
+        keep = bool(order_mode == "sequential" and previous
+                    and previous in learning_path.current_level_questions(path, state))
+        state["order_mode"] = order_mode
+        if not keep:
+            state["issued_qid"] = None
+            state["issued_at"] = None
+        state["after_primer_qid"] = None
+        state["after_lesson_qid"] = None
+        mode = order_mode
     if advance:
         previous = state.get("issued_qid")
         if previous:
@@ -855,10 +874,39 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
         answered = any(entry.get("qid") == issued_qid for entry in state["history"])
         if question is not None and not answered:
             issue_question(state, question)
+            if mode == "sequential" and not drill and chapter is None:
+                path = learning_path.build(data, exclude=excluded_ids(data))
+                info = learning_path.info_for(path, state, question["id"], reason="resume")
+                return {"kind": "question", "question": question,
+                        "decision": {"qid": question["id"], "reason": "resume",
+                                     "p": round(expected(state, data, question), 3), "path": info}}
             return {"kind": "question", "question": question,
                     "decision": {"qid": question["id"], "reason": "resume", "p": round(expected(state, data, question), 3)}}
         state["issued_qid"] = None
         state["issued_at"] = None
+    # b2) 顺序模式：严格按题库顺序走关卡，绕开校准/教学/primer/探针/代码题。
+    #     显式钻取仍走自适应（用户明确要某个章节/level/KP）。
+    if mode == "sequential" and not drill and chapter is None:
+        tag = state.get("pending_card")
+        if tag:
+            card = data["card_by_tag"].get(tag)
+            if card is not None:
+                state["pending_card"] = None
+                state["issued_card"] = {"cardId": card["id"], "tag": tag}
+                state["cards_shown"][card["id"]] = state["cards_shown"].get(card["id"], 0) + 1
+                return {"kind": "card", "card": card,
+                        "decision": {"kind": "card", "tag": tag, "reason": "wrong-twice"}}
+            state["pending_card"] = None
+        path = learning_path.build(data, exclude=excluded_ids(data))
+        info = learning_path.next_question(path, state)
+        question = data["by_id"].get(info.get("qid") or "")
+        if question is None:
+            return {"kind": "none",
+                    "decision": {"kind": "none", "reason": "sequential-empty", "path": info}}
+        issue_question(state, question)
+        return {"kind": "question", "question": question,
+                "decision": {"qid": question["id"], "reason": info.get("reason", "sequential"),
+                             "p": round(expected(state, data, question), 3), "path": info}}
     # c) 校准阶梯（题库推导；显式钻取时跳过，不改 calibration 状态）
     if not drill and not state.get("calibration", {}).get("done"):
         picked = calibration_question(state, data)
@@ -1926,16 +1974,18 @@ def format_map(snapshot: dict, data: dict) -> list:
 
 
 def cmd_next(state_path: Path, data: dict, chapter: str, seed: int, advance: bool,
-             no_lesson: bool = False, level: int = None, kp: str = None) -> int:
+             no_lesson: bool = False, level: int = None, kp: str = None,
+             order_mode: str = None) -> int:
     state = load_state(state_path)
     step = next_step(state, data, advance=advance, chapter=chapter, no_lesson=no_lesson,
-                     level=level, kp=kp)
+                     level=level, kp=kp, order_mode=order_mode)
     state["last_decision"] = step.get("decision")
     save_state(state_path, state)
     payload = {"ok": True, **step, "progress": progress_snapshot(state, data),
                "positive": positive_snapshot(state, data),
                "mastery": mastery_snapshot(state, data),
-               "calibration": state.get("calibration")}
+               "calibration": state.get("calibration"),
+               "orderMode": state.get("order_mode")}
     target = step.get("question")
     if isinstance(target, dict):
         payload["position"] = position_of(data, target)
@@ -2011,6 +2061,7 @@ def cmd_state(state_path: Path, data: dict) -> int:
                       "pending_card": state.get("pending_card"),
                       "issued_qid": state.get("issued_qid"),
                       "issued_at": state.get("issued_at"),
+                      "order_mode": state.get("order_mode"),
                       "calibration": state.get("calibration"),
                       "flow": state.get("flow"),
                       "afterPrimer": state.get("after_primer_qid"),
@@ -2526,6 +2577,69 @@ def cmd_selftest(data: dict) -> int:
               same_gain > 0 and other_gain == 0 and gain_after == 0,
               str((gain_key, same_gain, other_gain, gain_after)))
 
+        # 22) 顺序模式（#256）：路径切分、顺序出题、关卡推进、模式切换、整条路径复看
+        path = learning_path.build(data, exclude=excluded_ids(data))
+        servable = [q["id"] for q in data["questions"] if q["id"] not in excluded_ids(data)]
+        check("sequential-path-first",
+              path["levels"][0]["questions"][0] == servable[0],
+              str(path["levels"][0]["questions"][0]))
+        check("sequential-path-level-size", path["levelSize"] == learning_path.level_size(data),
+              str(path["levelSize"]))
+        s_seq = new_state()
+        seq_first = next_step(s_seq, data, order_mode="sequential")
+        seq_info = (seq_first.get("decision") or {}).get("path") or {}
+        check("sequential-first",
+              seq_first.get("kind") == "question"
+              and seq_first["question"]["id"] == servable[0]
+              and seq_info.get("mode") == "sequential"
+              and seq_info.get("level") == 1 and seq_info.get("levelDone") == 0
+              and seq_info.get("questionIndex") == 1,
+              str((seq_first.get("kind"), (seq_first.get("question") or {}).get("id"), seq_info)))
+        first_unit = path["units"][0]
+        check("sequential-first-unit-served", first_unit["questions"][0] == seq_first["question"]["id"],
+              str(first_unit["questions"][0]))
+        target_index = next(index for index, unit in enumerate(path["units"]) if len(unit["levels"]) >= 2)
+        target_unit = path["units"][target_index]
+        before = [qid for unit in path["units"][:target_index] for qid in unit["questions"]]
+        before += list(target_unit["levels"][0])
+        s_level = new_state()
+        s_level["history"] = [
+            {"qid": qid, "choice": 1, "correct": True,
+             "at": "2026-12-07T00:00:00Z", "decision": "sequential"} for qid in before]
+        seq_next = next_step(s_level, data, order_mode="sequential")
+        next_info = (seq_next.get("decision") or {}).get("path") or {}
+        check("sequential-level-advance",
+              seq_next.get("kind") == "question" and next_info.get("level") == 2
+              and seq_next["question"]["id"] == target_unit["levels"][1][0],
+              str((seq_next.get("kind"), next_info.get("level"), next_info.get("qid"))))
+        s_switch = new_state()
+        s_switch["issued_qid"] = path["levels"][-1]["questions"][0]
+        s_switch["issued_at"] = "2026-12-07T00:00:00Z"
+        switched = next_step(s_switch, data, order_mode="sequential")
+        check("sequential-switch-drops-issued",
+              s_switch.get("order_mode") == "sequential"
+              and switched.get("question", {}).get("id") == servable[0],
+              str((s_switch.get("order_mode"), (switched.get("question") or {}).get("id"))))
+        s_back = new_state()
+        s_back["order_mode"] = "sequential"
+        s_back["issued_qid"] = servable[0]
+        back = next_step(s_back, data, order_mode="adaptive")
+        check("sequential-switch-back",
+              s_back.get("order_mode") == "adaptive"
+              and back.get("kind") == "question" and "path" not in (back.get("decision") or {}),
+              str((s_back.get("order_mode"), back.get("kind"))))
+        s_done = new_state()
+        s_done["history"] = [
+            {"qid": qid, "choice": 1, "correct": True,
+             "at": "2026-12-07T00:00:00Z", "decision": "sequential"} for qid in servable]
+        s_done["history"][0]["correct"] = False
+        review = next_step(s_done, data, order_mode="sequential")
+        check("sequential-review",
+              review.get("kind") == "question"
+              and (review.get("decision") or {}).get("reason") == "sequential-review"
+              and review["question"]["id"] == servable[0],
+              str((review.get("kind"), (review.get("decision") or {}).get("reason"))))
+
         del cfg
 
     if failures:
@@ -2604,6 +2718,9 @@ def main() -> int:
     p_next.add_argument("--advance", action="store_true", help="推进到下一张（默认恢复已发出的卡）")
     p_next.add_argument("--no-lesson", action="store_true", dest="no_lesson",
                         help="不要教学环节卡：直接给题（「下一题」用这个）")
+    p_next.add_argument("--order-mode", choices=("adaptive", "sequential"), default=None,
+                        dest="order_mode",
+                        help="选题模式：adaptive（默认）/ sequential（题库顺序关卡，#256）")
 
     p_answer = sub.add_parser("answer")
     p_answer.add_argument("--state", required=True)
@@ -2663,7 +2780,8 @@ def main() -> int:
     if args.command == "next":
         return cmd_next(Path(args.state).expanduser(), data, args.chapter, args.seed, args.advance,
                         no_lesson=getattr(args, "no_lesson", False),
-                        level=getattr(args, "level", None), kp=getattr(args, "kp", None))
+                        level=getattr(args, "level", None), kp=getattr(args, "kp", None),
+                        order_mode=getattr(args, "order_mode", None))
     if args.command == "answer":
         return cmd_answer(Path(args.state).expanduser(), data, args.qid, args.choice, args.text,
                           dry_run=getattr(args, "dry_run", False),
