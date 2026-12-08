@@ -176,10 +176,10 @@
       "tier": "spec"
     },
     "docs/design/goals-payload-slimming.md": {
-      "expires": "2026-12-08",
-      "renewed": "2026-10-09",
+      "expires": "2027-12-09",
+      "renewed": "2026-12-09",
       "tier": "spec",
-      "reason": "新增设计档（goal 口径载荷瘦身）：到期复审是否已实现或该归档"
+      "reason": "候选 B（runs:false）已落地，本档仍是 docs/protocol.md 该契约的设计依据（protocol.md:478 按此路径引用）；候选 A/C 的负测量也留作不再走弯路的证据"
     },
     "docs/design/guard-recursion-anchors.md": {
       "expires": "2027-10-20",
