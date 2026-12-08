@@ -25,9 +25,10 @@
 --   （四件套）与 `IsStrictWellOrder`（严格版），`IsWellOrder := IsLinearOrder ∧ HasLeast` ✓
 --   本练习仍然是**这个事实的证明**（在旧定义下它证的就是矛盾）✓
 --
--- ⚠ **另一条如实标注的边界**：**良基归纳原理本身**（`(∀ a, (∀ b, r b a → P b) → P a) → ∀ a, P a`）
---   **证不出来** —— 从"非空子集有极小元"出发要 `¬¬`-消去（**G-74**）；本语言也没有 `Acc`
---   （**G-56**）⇒ 本单元只做**极小反例原理**那一半（练习 3）✓
+-- ⚠ **另一条边界（本单元不展开）**：**良基归纳原理本身**
+--   （`(∀ a, (∀ b, r b a → P b) → P a) → ∀ a, P a`）可以用 `Classical.em`
+--   做古典证明（G-74 已修），也可以走 `Acc` 版（单元106）；
+--   本单元只做**极小反例原理**那一半（练习 3）✓
 --
 -- **本单元只允许用**：`intro` / `exact` / `apply` / `constructor` / `cases` / `have`，
 --   加 `import` 进来的库引理。**解答一律项风格**。
@@ -87,9 +88,9 @@ theorem wf_of_hasMin (α : Type) (r : Rel α α)
 -- soko:hint 目标形态：`IsWellFounded r → (∃ a, ¬ P a) → ∃ m, ¬ P m ∧ ∀ y, ¬ P y → ¬ (r y m)`。
 -- soko:hint 关键件：练习 1（或库里的 `wellFounded_hasMin`）· 目标写成 `∃` 形态
 --   （`HasMin` 是**定义头** ⇒ 别硬套）✓
---   ⚠ **再往前一步做不了**：把"极小反例"变成**归纳原理**
---   （`(∀ a, (∀ b, r b a → P b) → P a) → ∀ a, P a`）要 `¬¬`-消去 ⇒ **G-74**；
---   本语言也没有 `Acc`（**G-56**）⇒ 本单元到此为止，如实写在这里 ✓
+--   ⚠ **再往前一步（本单元不做）**：把"极小反例"变成**归纳原理**
+--   （`(∀ a, (∀ b, r b a → P b) → P a) → ∀ a, P a`）要古典反证
+--   （`Classical.em`，G-74 已修）或 `Acc` 版（单元106）；本单元只做极小反例那一半 ✓
 theorem wf_minimal_counterexample (α : Type) (r : Rel α α) (hwf : IsWellFounded α r)
     (P : α → Prop) (h : ∃ (a : α), ¬ (P a)) :
     ∃ (m : α), ¬ (P m) ∧ ∀ (y : α), ¬ (P y) → ¬ (r y m) := by

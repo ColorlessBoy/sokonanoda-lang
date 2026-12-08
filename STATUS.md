@@ -1,3 +1,9 @@
+## 当前快照（2026-12-09 · G-56/G-58/G-74 旧边界表述清理）
+
+课程源里「本语言没有 `Acc`」一类旧说法已随 G-56/G-58 修复过期，本轮回写 `lib/Order`、`lib/ZF`、`lib/Ordinal` 与单元⑭㊶ 的文件头/提示；单元㊶ 的「良基归纳证不出来」改为「可用 `Classical.em` 做古典证明（G-74 已修），或走 `Acc` 版（单元106）」，不再把可证命题写成边界。只改注释，不动声明与练习；`build.py` 重算 2135 道题 / 321 单元，`--check` 干净。
+
+analysis 课程门禁 556 目标 / 5670 checked、set-theory 258 目标 / 2191 checked，均 0 rejected / 0 solutions_open / 0 lib_open；`notation-lint` 两门课 rc=0，`docs-lint` rc=0；`style_lint` 对修改文件新增 0 处（基线 22 → 21，目录本身仍有既有项）。
+
 ## 当前快照（2026-12-08 · #256 P1：右侧栏闯关面板）
 
 右侧栏默认页改为「闯关」：Host 新增只读 `/sokonanoda-path-data`、`/sokonanoda-path-view`；`path_snapshot.py` 从题库与 `quiz/` 状态生成快照，`path-view.html` 渲染章节、S 形关卡、进度环、锁、宝箱与详情；「继续做题」复制口令。DSH 默认 `orderMode=sequential`，题卡带关卡进度，`adaptive` 可回滚。
@@ -9,9 +15,3 @@
 新增 `courses/set-theory/knowledge/learning_path.py`，按题库出现顺序切单元与关卡（`params.path.levelSize`，默认 5），进度由 `history`/`skipped` 派生，不新增游标。`engine.py next --order-mode sequential` 绕开校准/教学/primer/探针/代码题，`decision.path` 输出单元、关卡与题号进度；切模式时丢弃不在当前关卡的旧 `issued_qid`，`adaptive` 保持原算法。
 
 `test_sequential.py` 22 checks、`engine.py selftest` 63 PASS、`validate`、`coverage`（457 绿 / 0 红）、`check-budgets --layer attention` 均 rc=0；P1 未开工。
-
-## 当前快照（2026-12-07 · deep-ledger 周更修复：补 debug CLI）
-
-`deep-ledger.yml` 的构建步只建 release，而 G-83 复现件要 `target/debug/sokonanoda` ⇒ 定时深跑从 2026-10-04 起连续 10 周红（最后 run 47719459600，唯一硬错是 G-83「环境异常」）。构建步补 `cargo build -p sokonanoda-cli --locked`，与 `ci.yml` 的 ledger job 同口径；两处加交叉注释。G-83 全量复现件本机跑出 `开放 899｜顶≡底 899｜顶≠底 0`（exit 1，约 10 分钟）。
-
-`gap.py selftest`、`check-ci-wiring.py --layer coverage` 与 `--selftest`、`docs-lint`、`check-budgets --layer attention`、`check-site`、`style_lint --selftest` 与新增散文抽检均 rc=0。`gap.py check --strict` 本机 4 条环境异常（后台 shell 的 PATH 没有 cargo，G-09/G-35/G-50/G-86），与本次改动无关；CI 日志里唯一的红项是 G-83。
