@@ -85,6 +85,32 @@ def test_path_shape() -> None:
     check("path-flat-levels", len(path["levels"]) == 5, str(len(path["levels"])))
 
 
+def test_interleaved_units() -> None:
+    """题库按知识点排列，同一单元的题往往被别的单元隔开；
+    `(chapter, unit)` 必须先聚成一个单元，否则关卡边界会碎成一题一关。"""
+    data = demo_data()
+    interleaved = []
+    a_questions = [q for q in data["questions"] if q["id"].startswith("A")]
+    b_questions = [q for q in data["questions"] if q["id"].startswith("B")]
+    for index in range(max(len(a_questions), len(b_questions))):
+        if index < len(a_questions):
+            interleaved.append(a_questions[index])
+        if index < len(b_questions):
+            interleaved.append(b_questions[index])
+    data["questions"] = interleaved
+    path = learning_path.build(data)
+    check("interleaved-unit-count", len(path["units"]) == 2, str(len(path["units"])))
+    check("interleaved-first-unit",
+          path["units"][0]["unit"] == "① 模拟单元"
+          and [q for q in path["units"][0]["questions"]] == [q["id"] for q in a_questions],
+          str(path["units"][0]["questions"]))
+    check("interleaved-first-level", path["levels"][0]["questions"] == ["A1", "A2", "A3"],
+          str(path["levels"][0]["questions"]))
+    check("interleaved-question-index",
+          path["byQid"]["A3"]["questionIndex"] == 3 and path["byQid"]["A3"]["questionTotal"] == 7,
+          str(path["byQid"]["A3"]))
+
+
 def test_sequential_order() -> None:
     data = demo_data()
     state = engine.new_state()
@@ -215,7 +241,7 @@ def test_cli() -> None:
 
 
 def main() -> int:
-    for test in (test_path_shape, test_sequential_order, test_advance_skips,
+    for test in (test_path_shape, test_interleaved_units, test_sequential_order, test_advance_skips,
                  test_mode_switch, test_path_complete, test_exclude_and_size, test_cli):
         test()
     if FAILURES:

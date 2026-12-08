@@ -26,10 +26,12 @@ def build(data: dict, exclude=None) -> dict:
     """把题库顺序切成 `units → levels`，并给每题建索引。
 
     `units` 只含可服务题（去掉了 `exclude`）；单元顺序 = 题库首次出现顺序，
-    关卡顺序 = 单元内出现顺序。返回值是纯数据，可安全缓存。
+    关卡顺序 = 单元内出现顺序。同一 `(chapter, unit)` 散落在题库各处时聚成一个
+    单元（题库按知识点排列，同一单元往往不连续）；返回值是纯数据，可安全缓存。
     """
     excluded = set(exclude or [])
     units = []
+    unit_by_key = {}
     for question in data.get("questions") or []:
         if not isinstance(question, dict):
             continue
@@ -42,14 +44,17 @@ def build(data: dict, exclude=None) -> dict:
             continue
         if not isinstance(unit, str) or not unit:
             continue
-        if not units or units[-1]["chapter"] != chapter or units[-1]["unit"] != unit:
-            units.append({"chapter": chapter, "unit": unit, "questions": []})
-        units[-1]["questions"].append(qid)
+        key = (chapter, unit)
+        if key not in unit_by_key:
+            unit_by_key[key] = {"chapter": chapter, "unit": unit, "questions": []}
+            units.append(unit_by_key[key])
+        unit_by_key[key]["questions"].append(qid)
 
     size = level_size(data)
     levels = []
     level_by_qid = {}
     for unit_index, unit in enumerate(units):
+        unit["unitIndex"] = unit_index + 1
         unit["levels"] = [unit["questions"][i:i + size] for i in range(0, len(unit["questions"]), size)]
         for level_index, qids in enumerate(unit["levels"]):
             level = {

@@ -108,6 +108,26 @@ DSH 的发现入口是对应的
 - 数据在 `$DSH_HOME/state/sokonanoda-dsh/notes/<course>.json`；图解源文件在
   `docs/figures/`（TikZ 源码 + 220 dpi PNG，生成命令见该目录 README）。
 
+## 闯关面板（右侧栏的默认学习页，#256 P1）
+
+右侧栏默认 tab 是 **闯关**，不再默认弹课堂笔记。面板按题库顺序显示章节、单元与关卡，
+当前关卡带进度环，已通关带对勾，未解锁带锁；点节点看本关进度，底部 sheet 可以直接
+把「继续」复制到剪贴板。页内每 5 秒读一次只读快照，进度变化时重绘并保持当前关卡。
+
+- 数据入口：`GET /sokonanoda-path-data`，由 `courses/set-theory/knowledge/path_snapshot.py`
+  从题库、`params.path.levelSize` 与 `quiz/` 状态目录现算；不新增游标，不写用户状态。
+- 页面入口：`GET /sokonanoda-path-view`，自包含 HTML（`lib/path-view.html`）。远程页面
+  和课堂笔记一样走 `/remote`，页内资源全部用文档相对路径。
+- 顺序模式默认开启：quiz service 每次 `next` 都带 `--order-mode sequential`，绕开
+  校准、教学卡、primer、探针与代码题插队。题卡会多一行「第 x/y 关 · 本关 a/b 题」。
+  回滚到自适应：配置里写 `"orderMode": "adaptive"`，或给服务设
+  `QUIZ_PROXY_ORDER_MODE=adaptive`。回滚不删探针代码。
+- 课堂笔记的账本、view 与图解路由保留（旧页面还能用），但**默认不再注册 tab**；
+  等闯关面板稳定后再按 #256 的收口项归档。
+- 判据：`node test/run.mjs` 覆盖 host 快照读取/渲染与 client tab/iframes；课程侧
+  `python3 courses/set-theory/knowledge/test_sequential.py` 与
+  `python3 courses/set-theory/knowledge/test_path_snapshot.py` 覆盖路径切分与快照。
+
 ## 数据目录（唯一位置）
 
 ```
@@ -273,6 +293,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `decisionsLimit` | `20` | `sokonanoda_fast_think status` 默认返回条数 |
 | `cards` | `true` | 让 quiz service 产出卡片 payload；关闭则退回纯文本快路径 |
 | `notesCourse` | `set-theory` | 课堂笔记账本的课程键（`notes/<course>.json`） |
+| `pathCourse` | `set-theory` | 闯关面板读的课程题库（与 quiz service 的课程一致） |
+| `orderMode` | `sequential` | 出题顺序；`adaptive` 回滚到原探针/自适应算法 |
 | `notesFiguresDir` | `<plugin>/docs/figures` | 白名单图解 PNG 所在目录（测试可指到临时目录） |
 
 ## 排障（先看这张表）
@@ -315,7 +337,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 40 + client 46
+node test/run.mjs     # host 59 + client 55
 ```
 
 ## 迁移与清理（一次性，2026-11-23）

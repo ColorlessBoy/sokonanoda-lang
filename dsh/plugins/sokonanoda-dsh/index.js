@@ -37,6 +37,8 @@ import {
 import { createClassNotes } from './lib/class-notes.mjs'
 import { allowedFigureFiles, FIGURE_ROUTE } from './lib/class-notes-figures.mjs'
 import { renderNotesHtml, renderNotesMarkdown } from './lib/class-notes-view.mjs'
+import { loadPathSnapshot } from './lib/path-data.mjs'
+import { renderPathHtml } from './lib/path-view.mjs'
 
 export const name = 'sokonanoda-dsh'
 
@@ -86,6 +88,8 @@ const NOTES_ROUTE = '/sokonanoda-notes'
 const NOTES_VIEW_ROUTE = '/sokonanoda-notes-view'
 const NOTES_MARKDOWN_ROUTE = '/sokonanoda-notes.md'
 const NOTES_ASSET_ROUTE = FIGURE_ROUTE
+const PATH_ROUTE = '/sokonanoda-path-data'
+const PATH_VIEW_ROUTE = '/sokonanoda-path-view'
 
 /**
  * Repository root: the nearest ancestor that still contains the course engine.
@@ -155,6 +159,12 @@ export function normalizeConfig(config = {}, fileConfig = {}) {
   const notesCourse = typeof merged.notesCourse === 'string' && /^[a-z0-9-]+$/.test(merged.notesCourse.trim())
     ? merged.notesCourse.trim()
     : 'set-theory'
+  const orderMode = typeof merged.orderMode === 'string' && merged.orderMode.trim().toLowerCase() === 'adaptive'
+    ? 'adaptive'
+    : 'sequential'
+  const pathCourse = typeof merged.pathCourse === 'string' && /^[a-z0-9-]+$/.test(merged.pathCourse.trim())
+    ? merged.pathCourse.trim()
+    : 'set-theory'
   const notesFiguresDir = typeof merged.notesFiguresDir === 'string' && merged.notesFiguresDir.trim() !== ''
     ? path.resolve(merged.notesFiguresDir.trim())
     : path.join(HERE, 'docs', 'figures')
@@ -164,6 +174,8 @@ export function normalizeConfig(config = {}, fileConfig = {}) {
     repoRoot,
     sokoPath,
     notesCourse,
+    pathCourse,
+    orderMode,
     notesFiguresDir,
     historyPath: path.join(dataDir, 'history', 'decisions.jsonl'),
     sessionsPath: path.join(dataDir, 'sessions.json'),
@@ -1199,6 +1211,44 @@ export async function apply(ctx, config = {}) {
     } catch { /* the socket is already gone */ }
   }
 
+  /** GET /sokonanoda-path-data — one read-only learning-path snapshot. */
+  const handlePathDataRequest = async (request, response, peer) => {
+    if (!requireOwner(response, peer)) return
+    const method = readOnlyMethod(request, response)
+    if (method === '') return
+    try {
+      const snapshot = await loadPathSnapshot({
+        repoRoot: settings.repoRoot,
+        stateDir: settings.quizStateDir,
+        course: settings.pathCourse,
+      })
+      writeJson(response, 200, snapshot)
+    } catch (error) {
+      writeJson(response, 503, {
+        ok: false,
+        error: { code: 'path-unavailable', message: String((error && error.message) || error).slice(0, 300) },
+      })
+    }
+  }
+
+  /** GET /sokonanoda-path-view — the self-contained page the 闯关 tab frames. */
+  const handlePathViewRequest = async (request, response, peer) => {
+    if (!requireOwner(response, peer)) return
+    const method = readOnlyMethod(request, response)
+    if (method === '') return
+    try {
+      const snapshot = await loadPathSnapshot({
+        repoRoot: settings.repoRoot,
+        stateDir: settings.quizStateDir,
+        course: settings.pathCourse,
+      })
+      writeText(response, 200, 'text/html; charset=utf-8', renderPathHtml(snapshot), method)
+    } catch (error) {
+      writeText(response, 503, 'text/plain; charset=utf-8',
+        '闯关面板暂时不可用：' + String((error && error.message) || error).slice(0, 200), method)
+    }
+  }
+
   const registerWebRoutes = (server) => {
     if (server === null || server === undefined || typeof server.register !== 'function') return
     ctx.effect(() => server.register({
@@ -1288,6 +1338,33 @@ export async function apply(ctx, config = {}) {
       auth: 'required',
       handler: (request, response, peer) => handleNotesAssetRequest(request, response, peer),
     }), 'sokonanoda-dsh: class-notes figure route')
+    ctx.effect(() => server.register({
+      kind: 'exact',
+      path: PATH_ROUTE,
+      auth: 'required',
+      handler: (request, response, peer) => {
+        handlePathDataRequest(request, response, peer).catch(() => {
+          try {
+            if (!response.headersSent) writeJson(response, 503, { ok: false, error: { code: 'path-unavailable', message: '路径快照不可用' } })
+          } catch { /* the socket is already gone */ }
+        })
+      },
+    }), 'sokonanoda-dsh: learning path data route')
+    ctx.effect(() => server.register({
+      kind: 'exact',
+      path: PATH_VIEW_ROUTE,
+      auth: 'required',
+      handler: (request, response, peer) => {
+        handlePathViewRequest(request, response, peer).catch(() => {
+          try {
+            if (!response.headersSent) {
+              response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' })
+              response.end('闯关面板暂时不可用')
+            }
+          } catch { /* the socket is already gone */ }
+        })
+      },
+    }), 'sokonanoda-dsh: learning path view route')
   }
 
   if (webServer !== undefined && webServer !== null && typeof webServer.register === 'function') {
@@ -1311,6 +1388,7 @@ export async function apply(ctx, config = {}) {
       stateDir: settings.quizStateDir,
       runDir: path.join(settings.logDir, 'quiz-proxy'),
       cardsMode: settings.cards === false ? 'off' : 'learn',
+      orderMode: settings.orderMode,
     })
     service.url = started.url
     service.close = started.close

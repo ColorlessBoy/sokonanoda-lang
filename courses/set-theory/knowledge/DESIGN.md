@@ -161,11 +161,13 @@ v2 只改**调度与展示**，不改内核判定与题库内容：
 
 探针式自适应会在单元与知识点之间跳；用户要「多邻国式闯关」，即按题库顺序一关一关做。顺序模式只改调度，不改题库、内核判定与现有自适应路径。
 
-路径由 `learning_path.py` 从 `questions.json` 的出现顺序派生；单元 = `(chapter, unit)`，关卡 = 单元内每 `params.path.levelSize` 题一组（默认 5）；被 `params.selection.exclude` 排除的题不进路径，与自适应同口径。进度不另存游标：当前关卡 = 第一个还有未做题（`history` ∪ `skipped`）的关卡，一关做完才进下一关，整条路径做完后先复看第一道最近答错的题；若它正是刚作答的那道且还有别的错题，则先换一道。
+路径由 `learning_path.py` 从 `questions.json` 的出现顺序派生；单元 = `(chapter, unit)`，同一单元被其它知识点隔开时也聚成一个单元（2026-12-08 修，之前按相邻段切会把单元碎成一题一关）；关卡 = 单元内每 `params.path.levelSize` 题一组（默认 5）；被 `params.selection.exclude` 排除的题不进路径，与自适应同口径。进度不另存游标：当前关卡 = 第一个还有未做题（`history` ∪ `skipped`）的关卡，一关做完才进下一关，整条路径做完后先复看第一道最近答错的题；若它正是刚作答的那道且还有别的错题，则先换一道。
 
 出题入口是 `engine.py next --order-mode sequential`，或状态里的 `order_mode = "sequential"`。顺序路径绕开校准、教学卡、primer、探针与代码题插队；显式钻取（`--chapter` / `--level` / `--kp`）仍走自适应，避免过滤条件被模式吞掉。`decision.path` 给 `{mode, chapter, unit, unitIndex, unitTotal, level, levelTotal, levelDone, levelSize, questionIndex, questionTotal}`；刷新恢复的题也带同一份路径。
 
-`state.order_mode` 支持 `adaptive` / `sequential`。切到顺序模式时，旧的 `issued_qid` 若不在当前关卡就丢掉，防止恢复旧探针题；切回 `adaptive` 保留原有算法。P0 只到调度与接口；闯关面板、卡片进度、错题两段式与复习队列不在本切片。
+`state.order_mode` 支持 `adaptive` / `sequential`。切到顺序模式时，旧的 `issued_qid` 若不在当前关卡就丢掉，防止恢复旧探针题；切回 `adaptive` 保留原有算法。
+
+P1（2026-12-08）把顺序模式接进 DSH：quiz service 默认每次 `next` 带 `--order-mode sequential`，配置 `orderMode: "adaptive"` 可回滚；题卡多一行关卡进度。`path_snapshot.py` 从题库与 `quiz/` 状态目录生成只读快照（章节 / 单元 / 关卡 / 当前进度），DSH 右侧栏「闯关」tab 渲染 S 形节点路径与底部详情。P2（错题复习队列、连续天数 / XP、全路径节点图）仍未开工。
 
 ### 3.3 遗忘与复习
 
