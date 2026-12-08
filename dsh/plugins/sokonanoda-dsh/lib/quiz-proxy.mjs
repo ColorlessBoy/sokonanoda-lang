@@ -596,6 +596,17 @@ function cardCallsAllowed(body, toolName) {
  * ask_user_question 点选卡片（legacy）；其它/默认 → off（纯文本快路径）。
  * options.cardsMode 可在测试里显式指定；options.cards === false 强制 off。
  */
+/**
+ * 顺序学习路径（#256）：默认 sequential；显式 `orderMode: 'adaptive'`
+ * 或环境变量 `QUIZ_PROXY_ORDER_MODE=adaptive` 可回滚到探针算法。
+ */
+export function resolveOrderMode(options = {}) {
+  const explicit = typeof options.orderMode === 'string' ? options.orderMode.trim().toLowerCase() : '';
+  const raw = explicit !== '' ? explicit : String(process.env.QUIZ_PROXY_ORDER_MODE || '').trim().toLowerCase();
+  if (raw === 'adaptive' || raw === 'probe' || raw === 'off') return 'adaptive';
+  return 'sequential';
+}
+
 export function resolveCardsMode(options = {}) {
   if (options && options.cards === false) return 'off';
   const explicit = typeof (options && options.cardsMode) === 'string' ? options.cardsMode.trim().toLowerCase() : '';
@@ -778,7 +789,7 @@ export function buildLearnCardToolCall(kind, payload) {
  *  options:[{key,text}]}。`code` = 引擎题号（= state.issued_qid），客户端在卡片首行渲染；
  * 缺了它用户就看不到 `I.9.family-3` 这类编号（issue #161）。
  */
-export function buildLearnQuestionCard(question, position = null) {
+export function buildLearnQuestionCard(question, position = null, pathInfo = null) {
   const q = question || {};
   const pos = position && typeof position === 'object' ? position : {};
   const options = (Array.isArray(q.options) ? q.options : []).filter(
@@ -798,6 +809,21 @@ export function buildLearnQuestionCard(question, position = null) {
   };
   const questionKind = String(q.kind || 'choice');
   if (questionKind !== 'choice') payload.questionKind = questionKind;
+  if (pathInfo && typeof pathInfo === 'object' && pathInfo.mode === 'sequential') {
+    payload.path = {
+      mode: 'sequential',
+      chapter: pathInfo.chapter,
+      unit: pathInfo.unit,
+      unitIndex: pathInfo.unitIndex,
+      unitTotal: pathInfo.unitTotal,
+      level: pathInfo.level,
+      levelTotal: pathInfo.levelTotal,
+      levelDone: pathInfo.levelDone,
+      levelSize: pathInfo.levelSize,
+      questionIndex: pathInfo.questionIndex,
+      questionTotal: pathInfo.questionTotal,
+    };
+  }
   for (const key of Object.keys(payload)) {
     if (payload[key] === undefined) delete payload[key];
   }
@@ -939,6 +965,10 @@ async function engineNext(app, stateFile, advance, noLesson = false) {
   if (advance) args.push('--advance');
   /* 「下一题」= 我就要题目：跳过教学环节卡与 primer 卡，否则连出两张课/卡很烦。 */
   if (noLesson) args.push('--no-lesson');
+  /* 顺序模式（#256）由引擎切换并持久化；每轮都传，保证状态与配置一致。 */
+  if (app.orderMode === 'adaptive' || app.orderMode === 'sequential') {
+    args.push('--order-mode', app.orderMode);
+  }
   return runEngine(app, args);
 }
 
@@ -1440,6 +1470,13 @@ export function formatCodeFeedback(exercise, result, extras = {}) {
   return lines.join('\n');
 }
 
+/** One line that tells the learner where this question sits in the path. */
+export function formatPathLine(pathInfo) {
+  if (!pathInfo || pathInfo.mode !== 'sequential') return '';
+  const unit = pathInfo.unitTotal ? ` · 单元 ${pathInfo.unitIndex}/${pathInfo.unitTotal}` : '';
+  return `第 ${pathInfo.level}/${pathInfo.levelTotal} 关 · 本关 ${pathInfo.levelDone}/${pathInfo.levelSize} 题${unit}`;
+}
+
 export function formatFeedback(answer) {
   const value = answer || {};
   const feedback = value.feedback || {};
@@ -1494,6 +1531,8 @@ async function nextBlocks(app, stateFile, fingerprint, { advance, heading, noLes
       rememberQuestionHandle(app, stateKeyOf(app, fingerprint), question); // I2：屏幕上的题 = qid+nonce
       const probeLine = formatProbeLine((step.decision || {}).probe);
       if (probeLine !== '') blocks.push(probeLine);
+      const pathLine = formatPathLine((step.decision || {}).path);
+      if (pathLine !== '') blocks.push(pathLine);
       blocks.push(formatQuestion(question, heading, step.position, step.lemmas));
       return blocks;
     }
@@ -1961,7 +2000,8 @@ async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = 
       });
       rememberQuestionHandle(app, stateKey, question); // I2：屏幕上的题 = qid+nonce
       rememberRecentQuestion(app, stateKey, question, step.position || null);
-      return { blocks, question, position: step.position || null };
+      return { blocks, question, position: step.position || null,
+               path: (step.decision && step.decision.path) || null };
     }
     if (step.kind === 'card') {
       if (learn) {
@@ -1997,7 +2037,7 @@ function cardReplyFromNext(app, stateKey, stateFile, next, leadingText, kind, he
   } else if (next.question) {
     if (isCardQuestion(next.question) || (learn && !isChoiceQuestion(next.question))) {
       toolCall = learn
-        ? buildLearnQuestionCard(next.question, next.position)
+        ? buildLearnQuestionCard(next.question, next.position, next.path)
         : buildQuestionCard(app, stateKey, stateFile, next.question);
     } else {
       blocks.push(formatQuestion(next.question, heading || '📝 题目', next.position));
@@ -3422,6 +3462,7 @@ export function createQuizProxy(options = {}) {
     // off = 纯文本快路径（**默认**，DSH 不认 tool_call 时的安全档）。
     cardsMode,
     cardsEnabled: cardsMode !== 'off',
+    orderMode: resolveOrderMode(options),
     /* I2/I3：默认单学习流（stateKey='default'）；perConversation 供隔离/调试用。 */
     perConversation: options.perConversation === true,
     questionHandles: new Map(), // stateKey → { qid, nonce, issueId, at }（屏幕上的题）
