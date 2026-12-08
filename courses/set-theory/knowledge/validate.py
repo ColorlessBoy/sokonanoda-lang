@@ -364,6 +364,10 @@ if not isinstance(min_probes, int) or isinstance(min_probes, bool) or min_probes
 bonus = params_data.get("unit_continuity_bonus")
 if not isinstance(bonus, (int, float)) or isinstance(bonus, bool) or bonus < 0:
     fail("params.json: unit_continuity_bonus must be a non-negative number")
+path_params = params_data.get("path") or {}
+level_size = path_params.get("levelSize")
+if not isinstance(level_size, int) or isinstance(level_size, bool) or level_size < 1:
+    fail("params.json: path.levelSize must be a positive integer")
 
 # ---------- 代码练习库 ----------
 code_path = ROOT / "data" / "code-exercises.json"
