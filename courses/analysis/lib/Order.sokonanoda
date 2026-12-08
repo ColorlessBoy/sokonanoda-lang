@@ -19,7 +19,7 @@
 --       def IsStrictOrder  (r : Rel α α) := Irreflexive r ∧ Transitive r
 --       def IsLinearOrder  (r : Rel α α) := IsPartialOrder r ∧ Total r
 --       def IsWellOrder    (r : Rel α α) := IsStrictOrder r ∧ WellFounded r   （严格版）
---   ⚠ **三处有意的偏离**（理由写在各自定义处）：
+--   ⚠ **两处有意的偏离**（理由写在各自定义处）：
 --   ① 参数表写成**显式** `(α : Type) (r : Rel α α)` —— 与本课程既有的
 --      `Function.Injective (α β : Type) (f : α → β)`、集合的包含谓词那一条 一致
 --      （点名调用不靠隐式反解，学习者的报错更可读）✓
@@ -84,7 +84,7 @@ def IsStrictOrder (α : Type) (r : α → α → Prop) : Prop :=
 def IsLinearOrder (α : Type) (r : α → α → Prop) : Prop :=
   IsPartialOrder α r ∧ Total α r
 
--- ── 良基与良序（**集合论形式**，见文件头偏离 ③）──────────────────────────────
+-- ── 良基与良序（**集合论形式**：非空子集有极小元）──────────────────────────────
 
 -- `m` 是 `P` 的 `r`-**最小元**：`m ∈ P`，且没有 `P` 里的元素排在 `m` 前面。
 -- ⚠ 注意这是"**极小**"（没有更小的），不是"**最小**"（比谁都小）——

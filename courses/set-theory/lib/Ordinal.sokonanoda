@@ -32,8 +32,8 @@
 --
 -- ⚠ **依赖**：`lib.Order`（`IsWellFounded` 与它的取用子/智能构造子都出自那里；
 --   ST8 原式自带的 `HasLeast`/`EWellFounded`/`ETrans` 与它**重复**，已删 ✓）。
--- ⚠ **本档不碰 `rank`/超限递归**：那要良基递归（G-56）**与**大消去（G-58），
---   两条都是本版不修的 kernel 不足 ⇒ ST7/ST9 留给内核不足清单 ✓。
+-- ⚠ **本档不碰 `rank`/超限递归**：那要良基递归 **与**大消去，两墙都已修
+--   （G-56/G-58），但超出本档的 L2 边界 ⇒ ST7/ST9 另做 ✓。
 import lib.Logic
 import lib.Exists
 import lib.Order
