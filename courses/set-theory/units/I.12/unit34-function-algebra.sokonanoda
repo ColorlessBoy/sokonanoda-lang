@@ -132,8 +132,8 @@ theorem injective_of_comp_injective (α β γ : Type) (f : α → β) (g : β �
 -- soko:hint 思路：给定 `c`，复合的满射性给出 `a` 使 `g (f a) = c` ⇒ 见证取 `f a`。
 -- soko:hint 目标形态：`Surjective (fun a => g (f a)) → Surjective g`。
 -- soko:hint 关键件：`Exists.elim`/`Exists.intro`（前导实参写全）· 复合的满射假设先 λ 绑定 ✓
---   ⚠ **反过来（`g ∘ f` 满射 ⇒ `f` 满射）是假的** —— 而举反例要区分构造子，本语言证不出来
---   （**G-58**）✓
+--   ⚠ **反过来（`g ∘ f` 满射 ⇒ `f` 满射）是假的** —— 而举反例要区分构造子；
+--   G-58 已修，判别谓词写得出来（`Bool.rec.{1}`）✓
 theorem surjective_of_comp_surjective (α β γ : Type) (f : α → β) (g : β → γ)
     (h : Function.Surjective α γ (fun (a : α) => g (f a))) :
     Function.Surjective β γ g := by
