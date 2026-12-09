@@ -14,7 +14,10 @@
 判据：
   ① 所有 workflow 能被**严格 loader**（禁重复键）解析 ✓；
   ② 每个 job 至少有一步、每步有 `run` 或 `uses` ✓；
-  ③ 每个 job 的 `steps` 是列表且非空 ✓。
+  ③ 每个 job 的 `steps` 是列表且非空 ✓；
+  ④ job 的 `timeout-minutes` 不小于它自己 step 的 `timeout-minutes` ✓
+     （2026-12-09：75 分钟的 job 里放着 90 分钟的 analysis 步骤 ⇒ 步骤预算到不了，
+     main run 48204824333 因此在 75 分钟被取消；见 `docs/CI-FAILURES.md`）。
 
 退出码：0 = 通过 / 1 = 判红 / 2 = 用法或环境错。
 """
@@ -72,6 +75,24 @@ def check_workflow(text: str, label: str) -> list:
                 bad.append(f"{label} 的 job `{job_name}` 第 {i+1} 步不是映射 ✗")
             elif "run" not in st and "uses" not in st:
                 bad.append(f"{label} 的 job `{job_name}` 第 {i+1} 步既无 run 也无 uses ✗")
+        # ④ job 上限必须装得下它自己的 step 上限，否则那个 step 的预算永远到不了：
+        #    GitHub 先到 job 上限就整 job `cancelled`，step 的 `timeout-minutes` 还没生效。
+        #    只比较两侧都是数字的情形；表达式（`${{ … }}`）量不出来，留给运行时。
+        job_timeout = (job or {}).get("timeout-minutes")
+        if isinstance(job_timeout, (int, float)) and not isinstance(job_timeout, bool):
+            for i, st in enumerate(steps):
+                if not isinstance(st, dict):
+                    continue
+                step_timeout = st.get("timeout-minutes")
+                if (isinstance(step_timeout, (int, float))
+                        and not isinstance(step_timeout, bool)
+                        and step_timeout > job_timeout):
+                    name = st.get("name") or f"第 {i+1} 步"
+                    bad.append(
+                        f"{label} 的 job `{job_name}` 上限 {job_timeout} 分钟，"
+                        f"`{name}` 要 {step_timeout} 分钟 ⇒ 步骤预算到不了"
+                        "（job 会先被取消）"
+                    )
     return bad
 
 
@@ -107,6 +128,19 @@ def selftest() -> int:
         ("step 不是映射（是字符串）",
          "name: t\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
          "    steps:\n      - echo hi\n", 1),
+        # ⭐ ④ 的负向夹具用 2026-12-09 事故的**真实形状**（job 75 / analysis step 90）：
+        #    这条判据必须能咬住那份已经存在的坏输入，否则等于没有。
+        ("job 上限 75 < step 上限 90（步骤预算到不了）",
+         "name: t\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+         "    timeout-minutes: 75\n    steps:\n      - run: echo hi\n"
+         "        timeout-minutes: 90\n", 1),
+        ("job 上限 100 ≥ step 上限 90（正对照）",
+         "name: t\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+         "    timeout-minutes: 100\n    steps:\n      - run: echo hi\n"
+         "        timeout-minutes: 90\n", 0),
+        ("job 不设上限、step 有上限（默认 360 分钟，放行）",
+         "name: t\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+         "    steps:\n      - run: echo hi\n        timeout-minutes: 90\n", 0),
     ]
     bad = 0
     for label, text, want in cases:
@@ -157,7 +191,7 @@ def main(argv=None) -> int:
         return 1
     n_jobs = sum(len((yaml.load(f.read_text(encoding='utf-8'), Loader=StrictLoader)
                       .get("jobs") or {})) for f in files)
-    print(f"ci-yml-lint ✓ {len(files)} 个 workflow · {n_jobs} 个 job · 无重复键 ✓")
+    print(f"ci-yml-lint ✓ {len(files)} 个 workflow · {n_jobs} 个 job · 无重复键 ✓ · timeout 预算 ✓")
     return 0
 
 
