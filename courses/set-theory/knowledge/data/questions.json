@@ -15096,7 +15096,7 @@
       ],
       "answer": 1,
       "why": "`¬ (∀ x, P x)` 是 `(∀ x, P x) → False`，先 intro 全称假设 `h`，再把它按点用在 `a` 上得到 `P a`。`hna` 吃掉 `P a` 就得到 `False`。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:55",
+      "source": "units/I.4/unit55-refutation.sokonanoda:54",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15124,7 +15124,7 @@
       ],
       "answer": 2,
       "why": "`Set.notMem_empty a` 的类型正是 `¬ (a ∈ ∅)`，可以直接交给反例总纲。`Set.mem_empty_iff_false` 给的是 `↔`，还要再配一次 `Iff.mp` 才得到否定。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:79",
+      "source": "units/I.4/unit55-refutation.sokonanoda:78",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15152,7 +15152,7 @@
       ],
       "answer": 3,
       "why": "`¬ (∀ x, x ∈ ∅)` 只需要一个点 `a` 与 `¬ (a ∈ ∅)`，而空集没有成员这一点对任意 `a` 都成立。`univ ⊆ ∅` 本身是假的，也不是这里的见证。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:75",
+      "source": "units/I.4/unit55-refutation.sokonanoda:74",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15180,7 +15180,7 @@
       ],
       "answer": 2,
       "why": "`A ⊆ B` 展开后吃一个点与 `a ∈ A`，于是 `h a ha : a ∈ B`。把它交给 `hna` 就得到 `False`。反方向的包含给不出 `a ∈ B`。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:66",
+      "source": "units/I.4/unit55-refutation.sokonanoda:65",
       "kps": [
         "kp.i4.refute.subset"
       ]
@@ -15208,7 +15208,7 @@
       ],
       "answer": 3,
       "why": "要驳倒 `univ ⊆ ∅`，见证必须先在 `univ` 里、再不在 `∅` 里。`Set.mem_univ a` 给第一半，`Set.notMem_empty a` 给第二半。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:89",
+      "source": "units/I.4/unit55-refutation.sokonanoda:88",
       "kps": [
         "kp.i4.refute.subset"
       ]
@@ -15264,7 +15264,7 @@
       ],
       "answer": 2,
       "why": "`A ⊆ B` 按 `Set.subset_def` 展开就是 `∀ x, x ∈ A → x ∈ B`，而 `not_subset_of_witness` 交的是这条断言在 `a` 处的否定。方向反过来是 `B ⊆ A`，与本题的见证无关。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:41 · units/I.4/unit55-refutation.sokonanoda:66",
+      "source": "units/I.4/unit55-refutation.sokonanoda:40 · units/I.4/unit55-refutation.sokonanoda:65",
       "kps": [
         "kp.i4.refute.forall",
         "kp.i4.refute.subset"
@@ -15293,7 +15293,7 @@
       ],
       "answer": 1,
       "why": "`¬ (∃ x, P x)` 先 intro 存在假设，再用 `Exists.elim` 取出见证 `x` 与 `P x`。把 `h x` 用在 `P x` 上得到 `False`，所以动机位写 `False` 是合法的。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:58",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:59",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15321,7 +15321,7 @@
       ],
       "answer": 4,
       "why": "`not_exists_of_all_not` 要一条 `∀ x, ¬ (x ∈ ∅)`，`Set.notMem_empty x` 正好提供每个点的否定。`Set.mem_empty_iff_false` 给的是 `↔`，还要再取一次 `Iff.mp`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:65",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:66",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15350,7 +15350,7 @@
       ],
       "answer": 1,
       "why": "「动机位只放肯定命题」是 `Or.elim` 专有的限制，`Exists.elim` 不受它约束。这里的目标就是 `False`，所以把动机位写成 `False` 没有问题。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:54 · units/I.4/unit56-refutation2.sokonanoda:56",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:55 · units/I.4/unit56-refutation2.sokonanoda:57",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15379,7 +15379,7 @@
       ],
       "answer": 4,
       "why": "`∃ x, P x` 的证明项取出后是一个见证 `x` 与它满足谓词的证据 `hx : P x`。否定那半由 `h x hx` 现场得到，不是取出来的。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:48",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:49",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15407,7 +15407,7 @@
       ],
       "answer": 1,
       "why": "`mem_of_eq_of_mem` 的签名是 `A = B → a ∈ A → a ∈ B`，正好按 `heq` 与 `ha` 的顺序吃。`Eq.symm` 会把方向反过来，`ne_of_mem_not_mem` 要的是不在 `B` 里的证据。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:81",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:82",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15435,7 +15435,7 @@
       ],
       "answer": 4,
       "why": "`ne_of_mem_not_mem` 直接把 `ha` 与 `hna` 变成 `¬ (A = B)`：假设等式后用 `mem_of_eq_of_mem` 把 `ha` 送到 `B`，与 `hna` 冲突。`not_eq_empty_of_mem` 否的是 `A = ∅`，不是 `A = B`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:92",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:93",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15463,7 +15463,7 @@
       ],
       "answer": 2,
       "why": "要证 `¬ (A = ∅)`，把 `ne_of_mem_not_mem` 的 `B` 取成 `∅`，再用 `Set.notMem_empty a` 提供 `¬ (a ∈ ∅)`。其他取值都得不到 `¬ (a ∈ B)`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:99",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:100",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15491,7 +15491,7 @@
       ],
       "answer": 3,
       "why": "`hna : ¬ (a ∈ B)` 的类型是 `a ∈ B → False`，而目标 `¬ (A = B)` 的类型是 `A = B → False`。要接上还得先用等式把 `ha` 变成 `a ∈ B`，所以不能直接交 `hna`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:86",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:87",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15689,7 +15689,7 @@
       ],
       "answer": 2,
       "why": "`a ∈ A \\ B` 展开是 `a ∈ A ∧ ¬ (a ∈ B)`，正好是驳倒 `A = B` 需要的「只在一边」的见证。`ne_of_mem_not_mem` 直接吃这两项。",
-      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit56-refutation2.sokonanoda:92",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit56-refutation2.sokonanoda:93",
       "kps": [
         "kp.i4.refute.eq",
         "kp.i4.refute.sdiff"
