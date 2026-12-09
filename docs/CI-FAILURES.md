@@ -122,7 +122,7 @@
 
 **事实**：合并 #261 后的 main run 在 `gates-course` 到点被标 `cancelled`；当时 `Course gate (analysis, G1–G6)` 已跑 70m47s，job 从 01:28:33 到 02:43:58 共 75m25s。同一棵树在 PR run 48195119670 上跑完 analysis 用了 56m16s。
 
-**根因**：job 的 `timeout-minutes: 75` 小于 analysis 步骤自己的 `timeout-minutes: 90`，步骤预算永远到不了；冷跑超过 75 分钟就被当作取消，而不是让步骤按 90 分钟收尾。2026-11-26 把 45 抬到 75 时分析课还是 175 单元，现在 197 单元 / 556 目标，冷跑已经贴着 75 分钟。
+**根因**：job 的 `timeout-minutes: 75` 小于 analysis 步骤自己的 `timeout-minutes: 90`，步骤预算永远到不了；冷跑超过 75 分钟就被当作取消，而不是让步骤按 90 分钟收尾。2026-11-26 把 45 抬到 75 时分析课还是 175 单元，现在 198 单元 / 556 目标，冷跑已经贴着 75 分钟。
 
 **修**：`gates-course` 的 job 上限抬到 100 分钟（90 + release 构建与前序步骤约 4 分钟）。没有走缓存：`courses/analysis/.sokonanoda` 本机实测 22 GB（compiled 19 GB），超过 GitHub 缓存 10 GB 上限，set-theory 那套 59 MB 的缓存搬不过来。
 
