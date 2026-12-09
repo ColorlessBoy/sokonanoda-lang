@@ -20,7 +20,7 @@
 - [Analysis](courses/analysis/README.md) — 卷 II–IV《从集合论到实分析》，198/198 单元；M6 已收口，0.99.0/0.100.0 已发布
 - [Documentation](docs/README.md) — 架构 / 协议 / 测试地图 / 发布手册
 - [Agent Skills](skills/README.md) — 给 code agent 的教学与开发技能
-- [DSH plugin](dsh/plugins/sokonanoda-dsh/README.md) — 本地做题卡 + 2022 道代码题真内核判卷
+- [DSH plugin](dsh/plugins/sokonanoda-dsh/README.md) — 本地做题卡 + 2135 道代码题真内核判卷
 
 An independent, self-contained Lean-4 teaching stack built **on top of** the
 [sokonanoda](https://github.com/intgrah/sokonanoda) kernel.
