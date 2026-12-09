@@ -118,4 +118,14 @@
 
 修法是给 `deep-ledger.yml` 的构建步补 debug CLI，与 `ci.yml` 同口径。G-83 全量复现件本机跑出 `开放 899｜顶≡底 899｜顶≠底 0`（约 10 分钟，exit 1）；失败日志里除 G-83 外没有别的红项，本机没有跑完整的三小时定时工作流，下一轮周更由 GitHub 复核。以后改 `ci.yml` 的「Build CLI for the gap repros」时必须同步 `deep-ledger.yml` 的同名步，两处已经加了交叉注释；周更后要主动看 `gh run list --workflow deep-ledger.yml`。
 
+## 2026-12-09 · main run 48204824333 `gates-course` 在 75 分钟被取消 = analysis 步骤的 90 分钟预算不可达
+
+**事实**：合并 #261 后的 main run 在 `gates-course` 到点被标 `cancelled`；当时 `Course gate (analysis, G1–G6)` 已跑 70m47s，job 从 01:28:33 到 02:43:58 共 75m25s。同一棵树在 PR run 48195119670 上跑完 analysis 用了 56m16s。
+
+**根因**：job 的 `timeout-minutes: 75` 小于 analysis 步骤自己的 `timeout-minutes: 90`，步骤预算永远到不了；冷跑超过 75 分钟就被当作取消，而不是让步骤按 90 分钟收尾。2026-11-26 把 45 抬到 75 时分析课还是 175 单元，现在 197 单元 / 556 目标，冷跑已经贴着 75 分钟。
+
+**修**：`gates-course` 的 job 上限抬到 100 分钟（90 + release 构建与前序步骤约 4 分钟）。没有走缓存：`courses/analysis/.sokonanoda` 本机实测 22 GB（compiled 19 GB），超过 GitHub 缓存 10 GB 上限，set-theory 那套 59 MB 的缓存搬不过来。
+
+**预防**：`scripts/ci-yml-lint.py` 新增判据 ④，job 的 `timeout-minutes` 必须不小于它自己任何 step 的 `timeout-minutes`（步骤预算不可达 = 判红），自检用改前的 75/90 形状做负向夹具；正对照 100/90 放行。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）
