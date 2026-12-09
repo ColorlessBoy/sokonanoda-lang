@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-09 · G-58/G-74 旧边界表述清理（第二批））
 
-单元 6、16、19、28、33、34、43、55–57 的旧边界注释按 0.81.0 的实际能力回写。G-74 已修（`Classical.em` 可用），G-58 已修（`Bool.rec.{1}` 能造判别谓词）。只改注释，不动声明、练习与答案；重建 dataset（2135 题 / 321 单元），`--check` 干净。
+单元 6、16、19、28、33、34、43、55–57 的旧边界注释按 0.81.0 的实际能力回写。G-74 已修（`Classical.em` 可用），G-58 已修（`Bool.rec.{1}` 能造判别谓词）。只改注释，不动声明、练习与答案；同步 knowledge 数据的 source 行号，重建 dataset（2135 题 / 321 单元），`--check` 干净。
 
 set-theory 258 目标 / 2191 checked、analysis 556 目标 / 5670 checked，均 0 rejected / 0 solutions_open / 0 lib_open；`notation-lint`、`docs-lint`、`status-lint`、`budgets`、`check-site`、dataset `--check` 均 rc=0；`style_lint` 新增 0 处。
 
