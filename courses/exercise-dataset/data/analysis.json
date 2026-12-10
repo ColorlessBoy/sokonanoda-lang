@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:d446add16e0f4f4b77ac9f9fc2ef8216930ef38d119ca6bb2664b33254efe723",
+  "source_fingerprint": "sha256:afc03f7af46b497306872fef931812c38a1bdddb4c36fd1d13adb09bf05c4698",
   "counts": {
-    "units": 198,
-    "units_with_exercises": 198,
-    "exercises": 1159,
-    "hints": 3422,
-    "solutions": 1159,
-    "prompt": 856
+    "units": 200,
+    "units_with_exercises": 200,
+    "exercises": 1166,
+    "hints": 3444,
+    "solutions": 1166,
+    "prompt": 858
   },
   "units": [
     {
@@ -2190,6 +2190,28 @@
       "file": "courses/analysis/units/IV.3/unit198-real-lub.sokonanoda",
       "exercises": 5,
       "hints": 17
+    },
+    {
+      "id": "analysis/IV.4/unit199-real-evt-bounded",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": 199,
+      "title": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "title_en": "Unit 199 — Extreme Value Theorem I: Images, Boundedness, and Suprema on a Closed Interval",
+      "file": "courses/analysis/units/IV.4/unit199-real-evt-bounded.sokonanoda",
+      "exercises": 4,
+      "hints": 13
+    },
+    {
+      "id": "analysis/IV.4/unit200-real-evt-attained",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": 200,
+      "title": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+      "title_en": "Unit 200 — Extreme Value Theorem II: A Continuous Function Attains Its Maximum on a Closed Interval",
+      "file": "courses/analysis/units/IV.4/unit200-real-evt-attained.sokonanoda",
+      "exercises": 3,
+      "hints": 9
     }
   ],
   "exercises": [
@@ -56696,6 +56718,458 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.3/unit198-real-lub-solution.sokonanoda",
         "line": 57
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit199-real-evt-bounded/u199_image_good",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "unit_index": 199,
+      "kind": "theorem",
+      "name": "u199_image_good",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "prompt": "单元199 极值定理 I：闭区间上的像、有界性与上确界\n\nM7-B2 的上半片（#187 的 B2）：闭区间 `[a,b]` 上连续函数的像有界——极值定理 的前半：先保证像不是无界的，才能谈上确界与取到。\n\n路线（见 `courses/analysis/ROUTE.md` §9.12）：区间像 `EvtImageOn` 的代数； 若像无界则二分出「像无界」的嵌套区间，端点交点的连续性给局部上界，矛盾。\n\n不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "像里的值由某个 Good 点上的 Good 函数值给出。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`EvtImageOn f a b l u y → Good y`。"
+        },
+        {
+          "label": "关键件",
+          "body": "evtImage_good。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u199_image_good (f : Real → Real) (a b l u y : Real)\n    (h : EvtImageOn f a b l u y) : Good y :=\n  sorry",
+      "solution": "theorem u199_image_good (f : Real → Real) (a b l u y : Real)\n    (h : EvtImageOn f a b l u y) : Good y :=\n  evtImage_good f a b l u y h",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit199-real-evt-bounded.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit199-real-evt-bounded-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit199-real-evt-bounded/u199_image_restrict",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "unit_index": 199,
+      "kind": "theorem",
+      "name": "u199_image_restrict",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u199_image_restrict",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "像在基准区间上取限制，只保留 `a ≤ x ≤ b` 两个分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`EvtImageOn f a b l u y → EvtImageOn f a b a b y`。"
+        },
+        {
+          "label": "关键件",
+          "body": "evtImage_restrict。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u199_image_restrict (f : Real → Real) (a b l u y : Real)\n    (h : EvtImageOn f a b l u y) : EvtImageOn f a b a b y :=\n  sorry",
+      "solution": "theorem u199_image_restrict (f : Real → Real) (a b l u y : Real)\n    (h : EvtImageOn f a b l u y) : EvtImageOn f a b a b y :=\n  evtImage_restrict f a b l u y h",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit199-real-evt-bounded.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit199-real-evt-bounded-solution.sokonanoda",
+        "line": 34
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit199-real-evt-bounded/u199_image_extend",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "unit_index": 199,
+      "kind": "theorem",
+      "name": "u199_image_extend",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u199_image_extend",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "区间扩大 `l ≤ a`、`b ≤ u` 时像集变大：换掉两个端点分量。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`l ≤ a → b ≤ u → EvtImageOn f a b a b y → EvtImageOn f a b l u y`。"
+        },
+        {
+          "label": "关键件",
+          "body": "evtImage_extend。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u199_image_extend (f : Real → Real) (a b l u y : Real)\n    (hla : realLe l a) (hbu : realLe b u)\n    (h : EvtImageOn f a b a b y) : EvtImageOn f a b l u y :=\n  sorry",
+      "solution": "theorem u199_image_extend (f : Real → Real) (a b l u y : Real)\n    (hla : realLe l a) (hbu : realLe b u)\n    (h : EvtImageOn f a b a b y) : EvtImageOn f a b l u y :=\n  evtImage_extend f a b l u y hla hbu h",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit199-real-evt-bounded.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit199-real-evt-bounded-solution.sokonanoda",
+        "line": 38
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit199-real-evt-bounded/u199_bounded",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+      "unit_index": 199,
+      "kind": "theorem",
+      "name": "u199_bounded",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u199_bounded",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "反证；若像无界，二分「像无界」的嵌套区间，端点交点的连续性"
+        },
+        {
+          "label": "提示",
+          "body": "给局部上界（取 ε = 1），与无界矛盾。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good b → a ≤ b → 闭区间连续 → ∃ B, 像 ≤ B`。"
+        },
+        {
+          "label": "关键件",
+          "body": "evtBounded。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u199_bounded (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=\n  sorry",
+      "solution": "theorem u199_bounded (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=\n  evtBounded f a b ha hb hab hcont",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit199-real-evt-bounded.sokonanoda",
+        "line": 62
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit199-real-evt-bounded-solution.sokonanoda",
+        "line": 43
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit200-real-evt-attained/u200_lub",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+      "unit_index": 200,
+      "kind": "theorem",
+      "name": "u200_lub",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+      "prompt": "单元200 极值定理 II：闭区间上的连续函数取到最大值\n\nM7-B2 的下半片（#187 的 B2）：单元199 已证像有界；本单元用 `realLUB` 取像的 上确界 `M`，再二分出「上确界仍为 M」的嵌套区间，交点 `c` 由左端点集合的上确界 给出；连续性把 `f c` 逼到 `M`（极限保序 + 反对称），于是 `f c = M` 是最大值。\n\n不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "非空有上界的实数集有上确界（B1 的 `realLUB`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`非空 → 有上界 → ∃ M, Good M ∧ IsSup Real realLe S M`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realLUB。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u200_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)\n    (hB : ∃ (M : Real), UpperBound Real realLe S M) :\n    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=\n  sorry",
+      "solution": "theorem u200_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)\n    (hB : ∃ (M : Real), UpperBound Real realLe S M) :\n    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=\n  realLUB S hne hB",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit200-real-evt-attained.sokonanoda",
+        "line": 37
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit200-real-evt-attained-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit200-real-evt-attained/u200_evt",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+      "unit_index": 200,
+      "kind": "theorem",
+      "name": "u200_evt",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u200_evt",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "闭区间连续函数取到最大值（EVT）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealEVTStatement`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realEVT。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u200_evt : RealEVTStatement :=\n  sorry",
+      "solution": "theorem u200_evt : RealEVTStatement :=\n  realEVT",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit200-real-evt-attained.sokonanoda",
+        "line": 45
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit200-real-evt-attained-solution.sokonanoda",
+        "line": 33
+      }
+    },
+    {
+      "id": "analysis/IV.4/unit200-real-evt-attained/u200_max_on",
+      "course": "analysis",
+      "chapter": "IV.4",
+      "chapter_title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+      "unit": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+      "unit_index": 200,
+      "kind": "theorem",
+      "name": "u200_max_on",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u200_max_on",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "把 EVT 的结论展开成「最大值点」：落在区间里、处处不超过它。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good b → a ≤ b → 闭区间连续 → ∃ x, RealIsMaxOn f a b x`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realEVT / RealIsMaxOn。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealOrderTotal",
+        "import lib.RealLUBSeq",
+        "import lib.RealLUB",
+        "import lib.RealOps",
+        "import lib.RealCont",
+        "import lib.RealBisect",
+        "import lib.RealIntervalImage",
+        "import lib.RealEVT"
+      ],
+      "template": "theorem u200_max_on (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    ∃ (x : Real), RealIsMaxOn f a b x :=\n  sorry",
+      "solution": "theorem u200_max_on (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    ∃ (x : Real), RealIsMaxOn f a b x :=\n  realEVT f a b ha hb hab hcont",
+      "source": {
+        "file": "courses/analysis/units/IV.4/unit200-real-evt-attained.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.4/unit200-real-evt-attained-solution.sokonanoda",
+        "line": 36
       }
     }
   ]

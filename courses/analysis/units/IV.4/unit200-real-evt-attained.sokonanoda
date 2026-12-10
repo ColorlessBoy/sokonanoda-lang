@@ -1,0 +1,55 @@
+-- 单元200 极值定理 II：闭区间上的连续函数取到最大值
+--
+-- M7-B2 的下半片（#187 的 B2）：单元199 已证像有界；本单元用 `realLUB` 取像的
+-- 上确界 `M`，再二分出「上确界仍为 M」的嵌套区间，交点 `c` 由左端点集合的上确界
+-- 给出；连续性把 `f c` 逼到 `M`（极限保序 + 反对称），于是 `f c = M` 是最大值。
+--
+-- 不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.RealOps
+import lib.RealCont
+import lib.RealBisect
+import lib.RealIntervalImage
+import lib.RealEVT
+
+-- soko:hint 思路：非空有上界的实数集有上确界（B1 的 `realLUB`）。
+-- soko:hint 目标形态：`非空 → 有上界 → ∃ M, Good M ∧ IsSup Real realLe S M`。
+-- soko:hint 关键件：realLUB。
+theorem u200_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  sorry
+
+-- soko:hint 思路：闭区间连续函数取到最大值（EVT）。
+-- soko:hint 目标形态：`RealEVTStatement`。
+-- soko:hint 关键件：realEVT。
+theorem u200_evt : RealEVTStatement :=
+  sorry
+
+-- soko:hint 思路：把 EVT 的结论展开成「最大值点」：落在区间里、处处不超过它。
+-- soko:hint 目标形态：`Good a → Good b → a ≤ b → 闭区间连续 → ∃ x, RealIsMaxOn f a b x`。
+-- soko:hint 关键件：realEVT / RealIsMaxOn。
+theorem u200_max_on (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (x : Real), RealIsMaxOn f a b x :=
+  sorry

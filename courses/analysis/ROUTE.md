@@ -314,3 +314,14 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
   上确界（`realLUB`）→ 取到（上确界不变的二分 + 连续性）」。
 - **剩余**：EVT 主证明（有界性、取到最值）与 `EVTStatement`；随后 B3（Rolle /
   MVT，Fermat + EVT + 辅助函数）；对应课程单元与单元组、全量门禁与 CI。
+
+### 9.13 M7-B2 完成记录（2026-12-10，#187）
+
+- **交付**：`lib.RealEVT`（105 declarations checked）：二分谓词 `EvtUnbPred`/`EvtSupPred`、
+  并的上确界拆分、二分一步与 Nat.rec 不变量（全参数辅助对象避免部分应用）、
+  `evtBounded`（像有界）、`evtMax_attained`（取到最大值）、`RealIsMaxOn` 与
+  `RealEVTStatement` / `realEVT`。课程单元 199（像与有界）、200（取到最大值）
+  及其解答（章 IV.4），`lib.Demo` 三条自检。
+- **口径**：不新增公理；EVT 与探针 `probes/p6-real-calculus.sokonanoda` 的
+  `EVTStatement` 同形。
+- **剩余**：M7-B3 Rolle / MVT（Fermat + EVT + 辅助函数）、对应单元与全量门禁。

@@ -1,0 +1,1888 @@
+-- 课程库：M7-B2 极值定理（EVT）的引擎（#187 第二片）
+--
+-- 目标（与 `probes/p6-real-calculus.sokonanoda` 的 `EVTStatement` 同形）：
+-- 闭区间 `[a,b]`（`a ≤ b`、两端 Good）上的连续函数取到最大值。
+--
+-- 路线（ROUTE §9.4 结论三）：
+--   ① 有界性：若像无界，二分出「像无界」的嵌套区间；交点 `c` 的连续性给出
+--      局部上界，与「像无界」矛盾。
+--   ② 上确界：有界非空 ⇒ `realLUB` 给 `M = sup` 像。
+--   ③ 取到：再二分出「像的上确界仍为 M」的嵌套区间；交点 `c` 由左端点的
+--      上确界给出，连续性把 `f c` 逼到 `M`（极限保序 + 反对称）。
+--
+-- 二分地基在 `lib.RealBisect`，区间像代数在 `lib.RealIntervalImage`。
+--
+-- **已完成（2026-12-10）**：`evtBounded`（像有界）、`evtMax_attained`（取到最值）、
+-- `RealIsMaxOn` / `RealEVTStatement` / `realEVT` 全部 0 open、0 diagnostic；
+-- 课程单元 199/200（章 IV.4）。下一片 M7-B3 是 Rolle / 中值定理。
+--
+-- 边界：只用已批准公理 `Classical.em`（B10）与 `lib.Choice` 的
+-- `Exists.choose`（A0）；不新增 axiom、不碰 kernel/front、0 `sorry`。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatClose
+import lib.RatHalf
+import lib.RatRing
+import lib.RatSub
+import lib.RatGroup
+import lib.RatAssoc
+import lib.RatMulOrder
+import lib.RatMulSign
+import lib.RatCancel
+import lib.RatArch
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealLeAdd
+import lib.RealHalf
+import lib.RealLimBasic
+import lib.RealMul
+import lib.RealSubRel
+import lib.RealAddAssoc
+import lib.RealAddLaws
+import lib.RealAdd
+import lib.RealLt
+import lib.RealSign
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealArch
+import lib.RealComplete
+import lib.RealSeq
+import lib.LimitClass
+import lib.LimitClassComplete
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.LimitLe
+import lib.RealCloseR
+import lib.RealOps
+import lib.RealTotal
+import lib.RealPos
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealAbs
+import lib.RealBisect
+import lib.RealIntervalImage
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、无界像与上确界的二分谓词
+-- ─────────────────────────────────────────────────────────────
+
+def EvtUnbPred (f : Real → Real) (a b : Real) :
+    ratRep → ratRep → Prop :=
+  fun (l d : ratRep) =>
+    ¬ (∃ (B0 : Real),
+      UpperBound Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (ratAddRep l d)))) B0)
+
+def EvtSupPred (f : Real → Real) (a b M : Real) :
+    ratRep → ratRep → Prop :=
+  fun (l d : ratRep) =>
+    IsSup Real realLe
+      (EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d)))) M
+
+
+
+-- 谓词沿端点等式的搬运。
+theorem evtUnbPred_l (f : Real → Real) (a b : Real) (l l' : ratRep)
+    (d : ratRep) (h : l = l') :
+    EvtUnbPred f a b l d → EvtUnbPred f a b l' d :=
+  fun (hh : EvtUnbPred f a b l d) =>
+    @Eq.subst.{1} ratRep (fun (z : ratRep) => EvtUnbPred f a b z d)
+      l l' h hh
+
+theorem evtUnbPred_d (f : Real → Real) (a b : Real) (l : ratRep)
+    (d d' : ratRep) (h : d = d') :
+    EvtUnbPred f a b l d → EvtUnbPred f a b l d' :=
+  fun (hh : EvtUnbPred f a b l d) =>
+    @Eq.subst.{1} ratRep (fun (z : ratRep) => EvtUnbPred f a b l z)
+      d d' h hh
+
+theorem evtSupPred_l (f : Real → Real) (a b M : Real)
+    (l l' : ratRep) (d : ratRep) (h : l = l') :
+    EvtSupPred f a b M l d → EvtSupPred f a b M l' d :=
+  fun (hh : EvtSupPred f a b M l d) =>
+    @Eq.subst.{1} ratRep
+      (fun (z : ratRep) => EvtSupPred f a b M z d) l l' h hh
+
+theorem evtSupPred_d (f : Real → Real) (a b M : Real)
+    (l : ratRep) (d d' : ratRep) (h : d = d') :
+    EvtSupPred f a b M l d → EvtSupPred f a b M l d' :=
+  fun (hh : EvtSupPred f a b M l d) =>
+    @Eq.subst.{1} ratRep
+      (fun (z : ratRep) => EvtSupPred f a b M l z) d d' h hh
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、并的上确界、端点相等与二分一步
+-- ─────────────────────────────────────────────────────────────
+
+theorem isSup_union_of_split (A B C : Real → Prop) (M : Real)
+    (hforward : ∀ (y : Real), C y → A y ∨ B y)
+    (hback : ∀ (y : Real), A y ∨ B y → C y)
+    (hC : IsSup Real realLe C M) :
+    IsSup Real realLe (fun (y : Real) => A y ∨ B y) M :=
+  And.intro
+    (fun (y : Real) (hy : A y ∨ B y) =>
+      isSup_upper Real realLe C M hC y (hback y hy))
+    (fun (W : Real)
+        (hW : UpperBound Real realLe (fun (y : Real) => A y ∨ B y) W) =>
+      isSup_least Real realLe C M hC W
+        (fun (y : Real) (hy : C y) => hW y (hforward y hy)))
+
+theorem isSup_of_union_A_empty (A B : Real → Prop) (M : Real)
+    (hnA : ¬ (∃ (y : Real), A y))
+    (hU : IsSup Real realLe (fun (y : Real) => A y ∨ B y) M) :
+    IsSup Real realLe B M :=
+  And.intro
+    (fun (y : Real) (hy : B y) =>
+      isSup_upper Real realLe (fun (z : Real) => A z ∨ B z) M hU y
+        (or_right (A y) (B y) hy))
+    (fun (W : Real) (hW : UpperBound Real realLe B W) =>
+      isSup_least Real realLe (fun (z : Real) => A z ∨ B z) M hU W
+        (fun (y : Real) (hy : A y ∨ B y) =>
+          @Or.elim (A y) (B y) (realLe y W)
+            (fun (ha : A y) => False.elim (hnA (Exists.intro y ha)))
+            (fun (hb : B y) => hW y hb) hy))
+
+theorem isSup_of_union_B_empty (A B : Real → Prop) (M : Real)
+    (hnB : ¬ (∃ (y : Real), B y))
+    (hU : IsSup Real realLe (fun (y : Real) => A y ∨ B y) M) :
+    IsSup Real realLe A M :=
+  And.intro
+    (fun (y : Real) (hy : A y) =>
+      isSup_upper Real realLe (fun (z : Real) => A z ∨ B z) M hU y
+        (or_left (A y) (B y) hy))
+    (fun (W : Real) (hW : UpperBound Real realLe A W) =>
+      isSup_least Real realLe (fun (z : Real) => A z ∨ B z) M hU W
+        (fun (y : Real) (hy : A y ∨ B y) =>
+          @Or.elim (A y) (B y) (realLe y W)
+            (fun (ha : A y) => hW y ha)
+            (fun (hb : B y) => False.elim (hnB (Exists.intro y hb))) hy))
+
+theorem sup_dichotomy2 (A B : Real → Prop) (M : Real) (hM : Good M)
+    (hU : IsSup Real realLe (fun (y : Real) => A y ∨ B y) M) :
+    IsSup Real realLe A M ∨ IsSup Real realLe B M :=
+  @Or.elim (∃ (y : Real), A y) (¬ (∃ (y : Real), A y))
+    (IsSup Real realLe A M ∨ IsSup Real realLe B M)
+    (fun (hA : ∃ (y : Real), A y) =>
+      @Or.elim (∃ (y : Real), B y) (¬ (∃ (y : Real), B y))
+        (IsSup Real realLe A M ∨ IsSup Real realLe B M)
+        (fun (hB : ∃ (y : Real), B y) => sup_dichotomy A B M hA hB hU)
+        (fun (hnB : ¬ (∃ (y : Real), B y)) =>
+          or_left (IsSup Real realLe A M) (IsSup Real realLe B M)
+            (isSup_of_union_B_empty A B M hnB hU))
+        (Classical.em (∃ (y : Real), B y)))
+    (fun (hnA : ¬ (∃ (y : Real), A y)) =>
+      or_right (IsSup Real realLe A M) (IsSup Real realLe B M)
+        (isSup_of_union_A_empty A B M hnA hU))
+    (Classical.em (∃ (y : Real), A y))
+
+theorem evtSup_nonempty (A : Real → Prop) (M : Real)
+    (h : IsSup Real realLe A M) (hM : Good M) : ∃ (y : Real), A y :=
+  @Or.elim (∃ (y : Real), A y) (¬ (∃ (y : Real), A y))
+    (∃ (y : Real), A y)
+    (fun (hne : ∃ (y : Real), A y) => hne)
+    (fun (hn : ¬ (∃ (y : Real), A y)) =>
+      False.elim
+        ((realLt_not_le (realSub M realOne) M
+          (realLt_add_of_pos (realSub M realOne) realOne M realLt_zero_one
+            (addRel_comm realOne (realSub M realOne) M
+              (subRel_add M realOne (realSub M realOne)
+                (realSub_spec M realOne hM good_one)))))
+          (isSup_least Real realLe A M h (realSub M realOne)
+            (fun (y : Real) (hy : A y) =>
+              False.elim (hn (Exists.intro y hy))))))
+    (Classical.em (∃ (y : Real), A y))
+
+theorem ratRel_add_end (l d : ratRep) :
+    ratRel (ratAddRep l d) (ratAddRep (BisectMid l d) (ratHalf d)) :=
+  ratRel_trans_gen (ratAddRep l d)
+    (ratAddRep l (ratAddRep (ratHalf d) (ratHalf d)))
+    (ratAddRep (BisectMid l d) (ratHalf d))
+    (ratAddRep_wd_snd_gen l d (ratAddRep (ratHalf d) (ratHalf d))
+      (ratRel_symm (ratAddRep (ratHalf d) (ratHalf d)) d
+        (ratHalf_add_self d)))
+    (ratRel_symm (ratAddRep (ratAddRep l (ratHalf d)) (ratHalf d))
+      (ratAddRep l (ratAddRep (ratHalf d) (ratHalf d)))
+      (ratAdd_assoc l (ratHalf d) (ratHalf d)))
+
+theorem const_real_eq_add_end (l d : ratRep) :
+    Real.mk (constSeq (ratAddRep l d)) =
+      Real.mk (constSeq (ratAddRep (BisectMid l d) (ratHalf d))) :=
+  const_real_eq (ratAddRep l d) (ratAddRep (BisectMid l d) (ratHalf d))
+    (ratRel_add_end l d)
+
+-- 分解像的薄包装（投影不能带额外位置实参）。
+theorem evtImage_split_fwd (f : Real → Real) (a b : Real)
+    (l d : ratRep) (hd : ratLtRep ratZeroRep d) (y : Real)
+    (hy : EvtImageOn f a b (Real.mk (constSeq l))
+      (Real.mk (constSeq (ratAddRep l d))) y) :
+    EvtImageOn f a b (Real.mk (constSeq l))
+      (Real.mk (constSeq (BisectMid l d))) y ∨
+      EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d))) y :=
+  let hfwd : ∀ (y : Real),
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d))) y →
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d))) y ∨
+        EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d))) y :=
+    And.left (evtImage_split f a b l d hd);
+  hfwd y hy
+
+theorem evtImage_split_back (f : Real → Real) (a b : Real)
+    (l d : ratRep) (hd : ratLtRep ratZeroRep d) (y : Real)
+    (hy : EvtImageOn f a b (Real.mk (constSeq l))
+      (Real.mk (constSeq (BisectMid l d))) y ∨
+      EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d))) y) :
+    EvtImageOn f a b (Real.mk (constSeq l))
+      (Real.mk (constSeq (ratAddRep l d))) y :=
+  let hback : ∀ (y : Real),
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d))) y ∨
+        EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d))) y →
+      EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d))) y :=
+    And.right (evtImage_split f a b l d hd);
+  hback y hy
+
+theorem evtUnb_step (f : Real → Real) (a b : Real) (l d : ratRep)
+    (hd : ratLtRep ratZeroRep d) (hInv : EvtUnbPred f a b l d) :
+    EvtUnbPred f a b l (ratHalf d) ∨
+      EvtUnbPred f a b (BisectMid l d) (ratHalf d) :=
+  @Or.elim
+    (¬ (∃ (B1 : Real),
+      UpperBound Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (BisectMid l d)))) B1))
+    (¬ (∃ (B2 : Real),
+      UpperBound Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d)))) B2))
+    (EvtUnbPred f a b l (ratHalf d) ∨
+      EvtUnbPred f a b (BisectMid l d) (ratHalf d))
+    (fun (hnA : ¬ (∃ (B1 : Real),
+        UpperBound Real realLe
+          (EvtImageOn f a b (Real.mk (constSeq l))
+            (Real.mk (constSeq (BisectMid l d)))) B1)) =>
+      or_left (EvtUnbPred f a b l (ratHalf d))
+        (EvtUnbPred f a b (BisectMid l d) (ratHalf d)) hnA)
+    (fun (hnB : ¬ (∃ (B2 : Real),
+        UpperBound Real realLe
+          (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+            (Real.mk (constSeq (ratAddRep l d)))) B2)) =>
+      or_right (EvtUnbPred f a b l (ratHalf d))
+        (EvtUnbPred f a b (BisectMid l d) (ratHalf d))
+        (fun (hb : ∃ (B2 : Real),
+            UpperBound Real realLe
+              (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+                (Real.mk (constSeq
+                  (ratAddRep (BisectMid l d) (ratHalf d))))) B2) =>
+          hnB
+            (Exists.elim hb
+              (fun (B2 : Real)
+                  (hB2 : UpperBound Real realLe
+                    (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+                      (Real.mk (constSeq
+                        (ratAddRep (BisectMid l d) (ratHalf d))))) B2) =>
+                Exists.intro B2
+                  (fun (y : Real)
+                      (hy : EvtImageOn f a b
+                        (Real.mk (constSeq (BisectMid l d)))
+                        (Real.mk (constSeq (ratAddRep l d))) y) =>
+                    hB2 y
+                      (evtImage_eq_upper f a b
+                        (Real.mk (constSeq (BisectMid l d)))
+                        (Real.mk (constSeq (ratAddRep l d)))
+                        (Real.mk (constSeq
+                          (ratAddRep (BisectMid l d) (ratHalf d))))
+                        (const_real_eq_add_end l d) y hy))))))
+    (unbounded_or
+      (EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d))))
+      (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d))))
+      (fun (hb : ∃ (B0 : Real),
+          UpperBound Real realLe
+            (fun (y : Real) =>
+              EvtImageOn f a b (Real.mk (constSeq l))
+                (Real.mk (constSeq (BisectMid l d))) y ∨
+              EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+                (Real.mk (constSeq (ratAddRep l d))) y) B0) =>
+        hInv
+          (Exists.elim hb
+            (fun (B0 : Real)
+                (hB0 : UpperBound Real realLe
+                  (fun (y : Real) =>
+                    EvtImageOn f a b (Real.mk (constSeq l))
+                      (Real.mk (constSeq (BisectMid l d))) y ∨
+                    EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+                      (Real.mk (constSeq (ratAddRep l d))) y) B0) =>
+              Exists.intro B0
+                (fun (y : Real)
+                    (hy : EvtImageOn f a b (Real.mk (constSeq l))
+                      (Real.mk (constSeq (ratAddRep l d))) y) =>
+                  hB0 y
+                    (evtImage_split_fwd f a b l d hd y hy))))))
+
+theorem evtUnb_step_right (f : Real → Real) (a b : Real)
+    (l d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (hInv : EvtUnbPred f a b l d)
+    (hnLeft : ¬ EvtUnbPred f a b l (ratHalf d)) :
+    EvtUnbPred f a b (BisectMid l d) (ratHalf d) :=
+  @Or.elim (EvtUnbPred f a b l (ratHalf d))
+    (EvtUnbPred f a b (BisectMid l d) (ratHalf d))
+    (EvtUnbPred f a b (BisectMid l d) (ratHalf d))
+    (fun (hLeft : EvtUnbPred f a b l (ratHalf d)) =>
+      False.elim (hnLeft hLeft))
+    (fun (hRight : EvtUnbPred f a b (BisectMid l d) (ratHalf d)) =>
+      hRight)
+    (evtUnb_step f a b l d hd hInv)
+
+theorem evtSup_step (f : Real → Real) (a b M : Real) (hM : Good M)
+    (l d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (hInv : EvtSupPred f a b M l d) :
+    EvtSupPred f a b M l (ratHalf d) ∨
+      EvtSupPred f a b M (BisectMid l d) (ratHalf d) :=
+  @Or.elim
+    (IsSup Real realLe
+      (EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d)))) M)
+    (IsSup Real realLe
+      (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d)))) M)
+    (EvtSupPred f a b M l (ratHalf d) ∨
+      EvtSupPred f a b M (BisectMid l d) (ratHalf d))
+    (fun (hA : IsSup Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (BisectMid l d)))) M) =>
+      or_left (EvtSupPred f a b M l (ratHalf d))
+        (EvtSupPred f a b M (BisectMid l d) (ratHalf d)) hA)
+    (fun (hB : IsSup Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d)))) M) =>
+      or_right (EvtSupPred f a b M l (ratHalf d))
+        (EvtSupPred f a b M (BisectMid l d) (ratHalf d))
+        (@Eq.subst.{1} Real
+          (fun (z : Real) =>
+            IsSup Real realLe
+              (EvtImageOn f a b
+                (Real.mk (constSeq (BisectMid l d))) z) M)
+          (Real.mk (constSeq (ratAddRep l d)))
+          (Real.mk (constSeq
+            (ratAddRep (BisectMid l d) (ratHalf d))))
+          (const_real_eq_add_end l d) hB))
+    (sup_dichotomy2
+      (EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (BisectMid l d))))
+      (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+        (Real.mk (constSeq (ratAddRep l d))))
+      M hM
+      (isSup_union_of_split
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (BisectMid l d))))
+        (EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+          (Real.mk (constSeq (ratAddRep l d))))
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (ratAddRep l d))))
+        M
+        (fun (y : Real)
+            (hy : EvtImageOn f a b (Real.mk (constSeq l))
+              (Real.mk (constSeq (ratAddRep l d))) y) =>
+          evtImage_split_fwd f a b l d hd y hy)
+        (fun (y : Real)
+            (hy : EvtImageOn f a b (Real.mk (constSeq l))
+                (Real.mk (constSeq (BisectMid l d))) y ∨
+              EvtImageOn f a b (Real.mk (constSeq (BisectMid l d)))
+                (Real.mk (constSeq (ratAddRep l d))) y) =>
+          evtImage_split_back f a b l d hd y hy)
+        hInv))
+
+theorem evtSup_step_right (f : Real → Real) (a b M : Real) (hM : Good M)
+    (l d : ratRep) (hd : ratLtRep ratZeroRep d)
+    (hInv : EvtSupPred f a b M l d)
+    (hnLeft : ¬ EvtSupPred f a b M l (ratHalf d)) :
+    EvtSupPred f a b M (BisectMid l d) (ratHalf d) :=
+  @Or.elim (EvtSupPred f a b M l (ratHalf d))
+    (EvtSupPred f a b M (BisectMid l d) (ratHalf d))
+    (EvtSupPred f a b M (BisectMid l d) (ratHalf d))
+    (fun (hLeft : EvtSupPred f a b M l (ratHalf d)) =>
+      False.elim (hnLeft hLeft))
+    (fun (hRight : EvtSupPred f a b M (BisectMid l d) (ratHalf d)) => hRight)
+    (evtSup_step f a b M hM l d hd hInv)
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、二分不变量
+-- ─────────────────────────────────────────────────────────────
+
+theorem evtUnb_inv (f : Real → Real) (a b : Real) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (hInv0 : EvtUnbPred f a b l0 d0)
+    (n : Nat) :
+    EvtUnbPred f a b
+      (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 n) (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 n) :=
+  Nat.rec
+    (fun (n : Nat) =>
+      EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 n) (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 n))
+    hInv0
+    (fun (m : Nat)
+        (ih : EvtUnbPred f a b
+          (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)) =>
+      @Or.elim
+        (EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+          (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)))
+        (¬ EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+          (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)))
+        (EvtUnbPred f a b
+          (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+          (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m)))
+        (fun (hLeft : EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m)) z)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+            (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+            (@Eq.symm ratRep (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+              (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+              (bisectD_succ_of_left (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m hLeft))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                EvtUnbPred f a b z (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)))
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+              (@Eq.symm ratRep (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+                (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+                (bisectL_succ_of_left (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m hLeft))
+              hLeft))
+        (fun (hnLeft : ¬ EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m)) z)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+            (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+            (@Eq.symm ratRep (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+              (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+              (bisectD_succ_of_right (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m hnLeft))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                EvtUnbPred f a b z (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)))
+              (BisectMid (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+              (@Eq.symm ratRep (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 (Nat.succ m))
+                (BisectMid (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m))
+                (bisectL_succ_of_right (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m hnLeft))
+              (evtUnb_step_right f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+                (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+                (bisectD_pos (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 hd0 m) ih hnLeft)))
+        (Classical.em
+          (EvtUnbPred f a b (bisectL (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d)) l0 d0 m)))))
+    n
+
+theorem evtUnb_nonempty (f : Real → Real) (a b : Real) (l u : Real)
+    (h : ¬ (∃ (B0 : Real),
+      UpperBound Real realLe (EvtImageOn f a b l u) B0)) :
+    ∃ (y : Real), EvtImageOn f a b l u y :=
+  @Or.elim (∃ (y : Real), EvtImageOn f a b l u y)
+    (¬ (∃ (y : Real), EvtImageOn f a b l u y))
+    (∃ (y : Real), EvtImageOn f a b l u y)
+    (fun (hne : ∃ (y : Real), EvtImageOn f a b l u y) => hne)
+    (fun (hn : ¬ (∃ (y : Real), EvtImageOn f a b l u y)) =>
+      False.elim
+        (h (Exists.intro realZero (evtImage_empty_bounded f a b l u hn))))
+    (Classical.em (∃ (y : Real), EvtImageOn f a b l u y))
+
+theorem evtSup_inv (f : Real → Real) (a b M : Real) (hM : Good M)
+    (l0 d0 : ratRep) (hd0 : ratLtRep ratZeroRep d0)
+    (hInv0 : EvtSupPred f a b M l0 d0) (n : Nat) :
+    EvtSupPred f a b M
+      (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 n) (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 n) :=
+  Nat.rec
+    (fun (n : Nat) =>
+      EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 n) (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 n))
+    hInv0
+    (fun (m : Nat)
+        (ih : EvtSupPred f a b M
+          (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)) =>
+      @Or.elim
+        (EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+          (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)))
+        (¬ EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+          (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)))
+        (EvtSupPred f a b M
+          (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+          (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m)))
+        (fun (hLeft : EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m)) z)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+            (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+            (@Eq.symm ratRep (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+              (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+              (bisectD_succ_of_left (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m hLeft))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                EvtSupPred f a b M z (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)))
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+              (@Eq.symm ratRep (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+                (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+                (bisectL_succ_of_left (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m hLeft))
+              hLeft))
+        (fun (hnLeft : ¬ EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))) =>
+          @Eq.subst.{1} ratRep
+            (fun (z : ratRep) =>
+              EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m)) z)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+            (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+            (@Eq.symm ratRep (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+              (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+              (bisectD_succ_of_right (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m hnLeft))
+            (@Eq.subst.{1} ratRep
+              (fun (z : ratRep) =>
+                EvtSupPred f a b M z (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)))
+              (BisectMid (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+              (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+              (@Eq.symm ratRep (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 (Nat.succ m))
+                (BisectMid (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m) (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m))
+                (bisectL_succ_of_right (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m hnLeft))
+              (evtSup_step_right f a b M hM (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+                (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+                (bisectD_pos (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 hd0 m) ih hnLeft)))
+        (Classical.em
+          (EvtSupPred f a b M (bisectL (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)
+            (ratHalf (bisectD (fun (l : ratRep) (d : ratRep) => EvtSupPred f a b M l (ratHalf d)) l0 d0 m)))))
+    n
+
+theorem evtSupOn_nonempty (f : Real → Real) (a b M : Real)
+    (hM : Good M) (l u : Real)
+    (h : IsSup Real realLe (EvtImageOn f a b l u) M) :
+    ∃ (y : Real), EvtImageOn f a b l u y :=
+  evtSup_nonempty (EvtImageOn f a b l u) M h hM
+
+def evtLowerRat (a : Real) (ha : Good a) : ratRep :=
+  Exists.choose ratRep
+    (fun (l : ratRep) => realLt (Real.mk (constSeq l)) a)
+    (lubLower a ha)
+
+theorem evtLowerRat_spec (a : Real) (ha : Good a) :
+    realLt (Real.mk (constSeq (evtLowerRat a ha))) a :=
+  Exists.choose_spec ratRep
+    (fun (l : ratRep) => realLt (Real.mk (constSeq l)) a)
+    (lubLower a ha)
+
+def evtUpperRat (b : Real) (hb : Good b) : ratRep :=
+  Exists.choose ratRep
+    (fun (u : ratRep) => realLt b (Real.mk (constSeq u)))
+    (lubUpper b hb)
+
+theorem evtUpperRat_spec (b : Real) (hb : Good b) :
+    realLt b (Real.mk (constSeq (evtUpperRat b hb))) :=
+  Exists.choose_spec ratRep
+    (fun (u : ratRep) => realLt b (Real.mk (constSeq u)))
+    (lubUpper b hb)
+
+def evtImageX (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : Real :=
+  Exists.choose Real
+    (fun (x : Real) => Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+      realLe x b ∧ f x = y ∧ Good y) h
+
+theorem evtImageX_spec (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) :
+    Good (evtImageX f a b l u y h) ∧
+      realLe l (evtImageX f a b l u y h) ∧
+      realLe (evtImageX f a b l u y h) u ∧
+      realLe a (evtImageX f a b l u y h) ∧
+      realLe (evtImageX f a b l u y h) b ∧
+      f (evtImageX f a b l u y h) = y ∧ Good y :=
+  Exists.choose_spec Real
+    (fun (x : Real) => Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+      realLe x b ∧ f x = y ∧ Good y) h
+
+def evtImageY (f : Real → Real) (a b l u : Real)
+    (h : ∃ (y : Real), EvtImageOn f a b l u y) : Real :=
+  Exists.choose Real (fun (y : Real) => EvtImageOn f a b l u y) h
+
+theorem evtImageY_spec (f : Real → Real) (a b l u : Real)
+    (h : ∃ (y : Real), EvtImageOn f a b l u y) :
+    EvtImageOn f a b l u (evtImageY f a b l u h) :=
+  Exists.choose_spec Real (fun (y : Real) => EvtImageOn f a b l u y) h
+
+def evtSupC (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) : Real :=
+  Exists.choose Real
+    (fun (c : Real) => Good c ∧ IsSup Real realLe (BisectLeftSet Q l0 d0) c)
+    (bisectLeftSup_exists Q l0 d0 hd0)
+
+theorem evtSupC_good (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) : Good (evtSupC Q l0 d0 hd0) :=
+  And.left
+    (Exists.choose_spec Real
+      (fun (c : Real) =>
+        Good c ∧ IsSup Real realLe (BisectLeftSet Q l0 d0) c)
+      (bisectLeftSup_exists Q l0 d0 hd0))
+
+theorem evtSupC_isSup (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) :
+    IsSup Real realLe (BisectLeftSet Q l0 d0) (evtSupC Q l0 d0 hd0) :=
+  And.right
+    (Exists.choose_spec Real
+      (fun (c : Real) =>
+        Good c ∧ IsSup Real realLe (BisectLeftSet Q l0 d0) c)
+      (bisectLeftSup_exists Q l0 d0 hd0))
+
+def evtDelta (f : Real → Real) (c : Real)
+    (h : RealContinuousAt f c) : Real :=
+  Exists.choose Real
+    (fun (d : Real) => realLt realZero d ∧
+      ∀ (x : Real), Good x → closeR x c d →
+        closeR (f x) (f c) realOne)
+    (h realOne realLt_zero_one)
+
+theorem evtDelta_pos (f : Real → Real) (c : Real)
+    (h : RealContinuousAt f c) : realLt realZero (evtDelta f c h) :=
+  And.left
+    (Exists.choose_spec Real
+      (fun (d : Real) => realLt realZero d ∧
+        ∀ (x : Real), Good x → closeR x c d →
+          closeR (f x) (f c) realOne)
+      (h realOne realLt_zero_one))
+
+theorem evtDelta_spec (f : Real → Real) (c : Real)
+    (h : RealContinuousAt f c) (x : Real) (hx : Good x)
+    (hclose : closeR x c (evtDelta f c h)) :
+    closeR (f x) (f c) realOne :=
+  (And.right
+    (Exists.choose_spec Real
+      (fun (d : Real) => realLt realZero d ∧
+        ∀ (x : Real), Good x → closeR x c d →
+          closeR (f x) (f c) realOne)
+      (h realOne realLt_zero_one))) x hx hclose
+
+def evtDeltaOf (f : Real → Real) (c eps : Real)
+    (h : RealContinuousAt f c) (heps : realLt realZero eps) : Real :=
+  Exists.choose Real
+    (fun (d : Real) => realLt realZero d ∧
+      ∀ (x : Real), Good x → closeR x c d →
+        closeR (f x) (f c) eps)
+    (h eps heps)
+
+theorem evtDeltaOf_pos (f : Real → Real) (c eps : Real)
+    (h : RealContinuousAt f c) (heps : realLt realZero eps) :
+    realLt realZero (evtDeltaOf f c eps h heps) :=
+  And.left
+    (Exists.choose_spec Real
+      (fun (d : Real) => realLt realZero d ∧
+        ∀ (x : Real), Good x → closeR x c d →
+          closeR (f x) (f c) eps)
+      (h eps heps))
+
+theorem evtDeltaOf_spec (f : Real → Real) (c eps : Real)
+    (h : RealContinuousAt f c) (heps : realLt realZero eps)
+    (x : Real) (hx : Good x)
+    (hclose : closeR x c (evtDeltaOf f c eps h heps)) :
+    closeR (f x) (f c) eps :=
+  (And.right
+    (Exists.choose_spec Real
+      (fun (d : Real) => realLt realZero d ∧
+        ∀ (x : Real), Good x → closeR x c d →
+          closeR (f x) (f c) eps)
+      (h eps heps))) x hx hclose
+
+def evtWidthN (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) : Nat :=
+  Exists.choose Nat
+    (fun (n : Nat) => ratLtRep (bisectD Q l0 d0 n) eps)
+    (bisectD_lt Q l0 d0 hd0 eps heps)
+
+theorem evtWidthN_spec (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (eps : ratRep)
+    (heps : ratLtRep ratZeroRep eps) :
+    ratLtRep (bisectD Q l0 d0 (evtWidthN Q l0 d0 hd0 eps heps)) eps :=
+  Exists.choose_spec Nat
+    (fun (n : Nat) => ratLtRep (bisectD Q l0 d0 n) eps)
+    (bisectD_lt Q l0 d0 hd0 eps heps)
+
+def evtRatBelow (eps : Real) (h : realLt realZero eps) : ratRep :=
+  Exists.choose ratRep
+    (fun (q : ratRep) =>
+      ratLtRep ratZeroRep q ∧ realLt (Real.mk (constSeq q)) eps)
+    (realLt_zero_exists_rat eps h)
+
+theorem evtRatBelow_pos (eps : Real) (h : realLt realZero eps) :
+    ratLtRep ratZeroRep (evtRatBelow eps h) :=
+  And.left
+    (Exists.choose_spec ratRep
+      (fun (q : ratRep) =>
+        ratLtRep ratZeroRep q ∧ realLt (Real.mk (constSeq q)) eps)
+      (realLt_zero_exists_rat eps h))
+
+theorem evtRatBelow_lt (eps : Real) (h : realLt realZero eps) :
+    realLt (Real.mk (constSeq (evtRatBelow eps h))) eps :=
+  And.right
+    (Exists.choose_spec ratRep
+      (fun (q : ratRep) =>
+        ratLtRep ratZeroRep q ∧ realLt (Real.mk (constSeq q)) eps)
+      (realLt_zero_exists_rat eps h))
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、区间端点与交点的界
+-- ─────────────────────────────────────────────────────────────
+
+theorem ub_apply (A : Real → Prop) (B : Real)
+    (h : UpperBound Real realLe A B) (y : Real) (hy : A y) :
+    realLe y B :=
+  h y hy
+
+theorem realLe_le_add_of_sub (x y d : Real) (hx : Good x) (hy : Good y)
+    (hd : Good d) (h : realLe (realSub x y) d) :
+    realLe x (realAdd y d) :=
+  realLe_add_left (realSub x y) d y x (realAdd y d) h
+    (subRel_add x y (realSub x y) (realSub_spec x y hx hy))
+    (realAdd_spec y d hy hd)
+
+theorem realLe_sub_le_sub_right (a b c : Real) (h : realLe b c)
+    (ha : Good a) (hb : Good b) (hc : Good c) :
+    realLe (realSub a c) (realSub a b) :=
+  realLe_add_left (Real.neg c) (Real.neg b) a
+    (realSub a c) (realSub a b) (realLe_neg b c h)
+    (realSub_spec a c ha hc) (realSub_spec a b ha hb)
+
+theorem realLe_sub_le_sub_left (a b c : Real) (h : realLe a b)
+    (ha : Good a) (hb : Good b) (hc : Good c) :
+    realLe (realSub a c) (realSub b c) :=
+  realLe_add_right a b (Real.neg c) (realSub a c) (realSub b c) h
+    (realSub_spec a c ha hc) (realSub_spec b c hb hc)
+
+theorem realLe_add_le_add_right (c d e : Real) (h : realLe d e)
+    (hc : Good c) (hd : Good d) (he : Good e) :
+    realLe (realAdd c d) (realAdd c e) :=
+  realLe_add_left d e c (realAdd c d) (realAdd c e) h
+    (realAdd_spec c d hc hd) (realAdd_spec c e hc he)
+
+-- `Uₙ ≤ c + dₙ`。
+theorem evtU_le_c_add_d (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (c : Real) (hc_good : Good c)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c) (n : Nat) :
+    realLe (Real.mk (constSeq (bisectU Q l0 d0 n)))
+      (realAdd c (Real.mk (constSeq (bisectD Q l0 d0 n)))) :=
+  let L : Real := Real.mk (constSeq (bisectL Q l0 d0 n));
+  let U : Real := Real.mk (constSeq (bisectU Q l0 d0 n));
+  let D : Real := Real.mk (constSeq (bisectD Q l0 d0 n));
+  let hLc : realLe L c := bisectLeftSup_lower Q l0 d0 c hc n;
+  let hLU : realLe L U := realLe_const_of_ratLe (bisectL Q l0 d0 n)
+    (bisectU Q l0 d0 n) (bisectL_le_U Q l0 d0 hd0 n);
+  let h1 : realLe (realSub U c) (realSub U L) :=
+    realLe_sub_le_sub_right U L c hLc (realLe_good_snd L U hLU)
+      (realLe_good_fst L c hLc) hc_good;
+  let h2 : realLe (realSub U L) D :=
+    @Eq.subst.{1} Real
+      (fun (z : Real) => realLe z D)
+      (Real.mk (constSeq (ratSubRep (bisectU Q l0 d0 n)
+        (bisectL Q l0 d0 n))))
+      (realSub U L)
+      (Eq.symm (realSub_const (bisectU Q l0 d0 n) (bisectL Q l0 d0 n)))
+      (realLe_const_of_ratLe (ratSubRep (bisectU Q l0 d0 n)
+          (bisectL Q l0 d0 n)) (bisectD Q l0 d0 n)
+        (ratLeRep_of_ratRel (ratSubRep (bisectU Q l0 d0 n)
+            (bisectL Q l0 d0 n)) (bisectD Q l0 d0 n)
+          (bisectWidth Q l0 d0 n)));
+  realLe_le_add_of_sub U c D (realLe_good_snd L U hLU) hc_good
+    (good_mk (constSeq (bisectD Q l0 d0 n))
+      (cauchy_const (bisectD Q l0 d0 n)))
+    (realLe_trans (realSub U c) (realSub U L) D h1 h2)
+
+-- `c ≤ x + dₙ`。
+theorem evtC_le_x_add_d (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (c : Real) (hc_good : Good c)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c)
+    (n : Nat) (x : Real) (hx_good : Good x)
+    (hLx : realLe (Real.mk (constSeq (bisectL Q l0 d0 n))) x) :
+    realLe c (realAdd x (Real.mk (constSeq (bisectD Q l0 d0 n)))) :=
+  let L : Real := Real.mk (constSeq (bisectL Q l0 d0 n));
+  let U : Real := Real.mk (constSeq (bisectU Q l0 d0 n));
+  let D : Real := Real.mk (constSeq (bisectD Q l0 d0 n));
+  let hLc : realLe L c := bisectLeftSup_lower Q l0 d0 c hc n;
+  let hcU : realLe c U := bisectLeftSup_upper Q l0 d0 hd0 c hc n;
+  let h1 : realLe (realSub c x) (realSub c L) :=
+    realLe_sub_le_sub_right c L x hLx hc_good
+      (realLe_good_fst L x hLx) hx_good;
+  let h2 : realLe (realSub c L) (realSub U L) :=
+    realLe_sub_le_sub_left c U L hcU hc_good
+      (realLe_good_snd c U hcU) (realLe_good_fst L x hLx);
+  let h3 : realLe (realSub U L) D :=
+    @Eq.subst.{1} Real
+      (fun (z : Real) => realLe z D)
+      (Real.mk (constSeq (ratSubRep (bisectU Q l0 d0 n)
+        (bisectL Q l0 d0 n))))
+      (realSub U L)
+      (Eq.symm (realSub_const (bisectU Q l0 d0 n) (bisectL Q l0 d0 n)))
+      (realLe_const_of_ratLe (ratSubRep (bisectU Q l0 d0 n)
+          (bisectL Q l0 d0 n)) (bisectD Q l0 d0 n)
+        (ratLeRep_of_ratRel (ratSubRep (bisectU Q l0 d0 n)
+            (bisectL Q l0 d0 n)) (bisectD Q l0 d0 n)
+          (bisectWidth Q l0 d0 n)));
+  realLe_le_add_of_sub c x D hc_good hx_good
+    (good_mk (constSeq (bisectD Q l0 d0 n))
+      (cauchy_const (bisectD Q l0 d0 n)))
+    (realLe_trans (realSub c x) (realSub c L) D h1
+      (realLe_trans (realSub c L) (realSub U L) D h2 h3))
+
+-- 区间像里的点满足 `a ≤ Uₙ`。
+theorem evtA_le_U (f : Real → Real) (a b : Real)
+    (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) (n : Nat)
+    (hne : ∃ (y : Real), EvtImageOn f a b
+      (Real.mk (constSeq (bisectL Q l0 d0 n)))
+      (Real.mk (constSeq (bisectU Q l0 d0 n))) y) :
+    realLe a (Real.mk (constSeq (bisectU Q l0 d0 n))) :=
+  let y : Real := evtImageY f a b
+    (Real.mk (constSeq (bisectL Q l0 d0 n)))
+    (Real.mk (constSeq (bisectU Q l0 d0 n))) hne;
+  let hy : EvtImageOn f a b
+    (Real.mk (constSeq (bisectL Q l0 d0 n)))
+    (Real.mk (constSeq (bisectU Q l0 d0 n))) y :=
+    evtImageY_spec f a b
+      (Real.mk (constSeq (bisectL Q l0 d0 n)))
+      (Real.mk (constSeq (bisectU Q l0 d0 n))) hne;
+  let x : Real := evtImageX f a b
+    (Real.mk (constSeq (bisectL Q l0 d0 n)))
+    (Real.mk (constSeq (bisectU Q l0 d0 n))) y hy;
+  let hx : Good x ∧ realLe (Real.mk (constSeq (bisectL Q l0 d0 n))) x ∧
+      realLe x (Real.mk (constSeq (bisectU Q l0 d0 n))) ∧
+      realLe a x ∧ realLe x b ∧ f x = y ∧ Good y :=
+    evtImageX_spec f a b
+      (Real.mk (constSeq (bisectL Q l0 d0 n)))
+      (Real.mk (constSeq (bisectU Q l0 d0 n))) y hy;
+  realLe_trans a x (Real.mk (constSeq (bisectU Q l0 d0 n)))
+    (And.left (And.right (And.right (And.right hx))))
+    (And.left (And.right (And.right hx)))
+
+-- 交点不超过 `b`。
+theorem evtC_le_b (f : Real → Real) (a b : Real)
+    (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) (evtSupC Q l0 d0 hd0))
+    (hne : ∀ (n : Nat), ∃ (y : Real), EvtImageOn f a b
+      (Real.mk (constSeq (bisectL Q l0 d0 n)))
+      (Real.mk (constSeq (bisectU Q l0 d0 n))) y) :
+    realLe (evtSupC Q l0 d0 hd0) b :=
+  isSup_least Real realLe (BisectLeftSet Q l0 d0)
+    (evtSupC Q l0 d0 hd0) hc b
+    (fun (y : Real) (hy : BisectLeftSet Q l0 d0 y) =>
+      Exists.elim hy
+        (fun (n : Nat)
+            (hyn : y = Real.mk (constSeq (bisectL Q l0 d0 n))) =>
+          @Eq.subst.{1} Real
+            (fun (z : Real) => realLe z b)
+            (Real.mk (constSeq (bisectL Q l0 d0 n))) y (Eq.symm hyn)
+            (let yv : Real := evtImageY f a b
+                (Real.mk (constSeq (bisectL Q l0 d0 n)))
+                (Real.mk (constSeq (bisectU Q l0 d0 n))) (hne n);
+             let hyv : EvtImageOn f a b
+                (Real.mk (constSeq (bisectL Q l0 d0 n)))
+                (Real.mk (constSeq (bisectU Q l0 d0 n))) yv :=
+                evtImageY_spec f a b
+                  (Real.mk (constSeq (bisectL Q l0 d0 n)))
+                  (Real.mk (constSeq (bisectU Q l0 d0 n))) (hne n);
+             let xv : Real := evtImageX f a b
+                (Real.mk (constSeq (bisectL Q l0 d0 n)))
+                (Real.mk (constSeq (bisectU Q l0 d0 n))) yv hyv;
+             let hxv : Good xv ∧
+                realLe (Real.mk (constSeq (bisectL Q l0 d0 n))) xv ∧
+                realLe xv (Real.mk (constSeq (bisectU Q l0 d0 n))) ∧
+                realLe a xv ∧ realLe xv b ∧ f xv = yv ∧ Good yv :=
+                evtImageX_spec f a b
+                  (Real.mk (constSeq (bisectL Q l0 d0 n)))
+                  (Real.mk (constSeq (bisectU Q l0 d0 n))) yv hyv;
+             realLe_trans (Real.mk (constSeq (bisectL Q l0 d0 n))) xv b
+               (And.left (And.right hxv))
+               (And.left (And.right (And.right (And.right
+                 (And.right hxv))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 六、半段加法与「c + (a−c)/2 < a」
+-- ─────────────────────────────────────────────────────────────
+
+def evtAssocMid (c eps s1 s2 : Real) (h1 : addRel c eps s1)
+    (h2 : addRel s1 eps s2) : Real :=
+  Exists.choose Real (fun (u : Real) => addRel eps eps u ∧ addRel c u s2)
+    (addRel_assoc c eps eps s1 s2 h1 h2)
+
+theorem evtAssocMid_spec (c eps s1 s2 : Real) (h1 : addRel c eps s1)
+    (h2 : addRel s1 eps s2) :
+    addRel eps eps (evtAssocMid c eps s1 s2 h1 h2) ∧
+      addRel c (evtAssocMid c eps s1 s2 h1 h2) s2 :=
+  Exists.choose_spec Real
+    (fun (u : Real) => addRel eps eps u ∧ addRel c u s2)
+    (addRel_assoc c eps eps s1 s2 h1 h2)
+
+-- `c + (a − c)/2 < a`（`a − c > 0`）。
+theorem evt_c_add_half_lt (a c : Real) (ha : Good a) (hc : Good c)
+    (hpos : realLt realZero (realSub a c)) :
+    realLt (realAdd c (realHalfOf (realSub a c) hpos)) a :=
+  let s : Real := realSub a c;
+  let eps : Real := realHalfOf s hpos;
+  let heps : realLt realZero eps := realLt_zero_mul_half s hpos;
+  let hepsg : Good eps := realLt_zero_good eps heps;
+  let s1 : Real := realAdd c eps;
+  let s2 : Real := realAdd s1 eps;
+  let hsum : addRel eps eps s := realHalfMul_add_self s hpos;
+  let hcs : addRel c s a :=
+    subRel_add a c s (realSub_spec a c ha hc);
+  let h1 : addRel c eps s1 := realAdd_spec c eps hc hepsg;
+  let h2 : addRel s1 eps s2 :=
+    realAdd_spec s1 eps (realAdd_good c eps hc hepsg) hepsg;
+  let u : Real := evtAssocMid c eps s1 s2 h1 h2;
+  let hu : addRel eps eps u ∧ addRel c u s2 :=
+    evtAssocMid_spec c eps s1 s2 h1 h2;
+  let hu_eq : u = s :=
+    addRel_unique eps eps u s (And.left hu) hsum;
+  let hcu : addRel c s s2 :=
+    @Eq.subst.{1} Real (fun (z : Real) => addRel c z s2) u s hu_eq
+      (And.right hu);
+  let hs2 : s2 = a := addRel_unique c s s2 a hcu hcs;
+  let hlt : realLt s1 s2 := realLt_add_of_pos s1 eps s2 heps h2;
+  realLt_congr_snd s1 s2 a hs2 hlt
+
+-- ─────────────────────────────────────────────────────────────
+-- 七、closeR 的上界与像的扩张
+-- ─────────────────────────────────────────────────────────────
+
+theorem closeR_le_add_right (y z eps : Real) (hz : Good z) (heps : Good eps)
+    (h : closeR y z eps) : realLe y (realAdd z eps) :=
+  Exists.elim (And.left h)
+    (fun (u : Real) (hu : addRel z eps u ∧ realLe y u) =>
+      let hu_eq : u = realAdd z eps :=
+        addRel_unique z eps u (realAdd z eps) (And.left hu)
+          (realAdd_spec z eps hz heps);
+      @Eq.subst.{1} Real (fun (w : Real) => realLe y w) u
+        (realAdd z eps) hu_eq (And.right hu))
+
+-- 区间扩大（`l ≤ a`、`b ≤ u`）时像集变大。
+theorem evtImage_extend (f : Real → Real) (a b l u y : Real)
+    (hla : realLe l a) (hbu : realLe b u)
+    (h : EvtImageOn f a b a b y) : EvtImageOn f a b l u y :=
+  Exists.elim h
+    (fun (x : Real)
+        (hx : Good x ∧ realLe a x ∧ realLe x b ∧ realLe a x ∧
+          realLe x b ∧ f x = y ∧ Good y) =>
+      Exists.intro x
+        (And.intro (And.left hx)
+          (And.intro
+            (realLe_trans l a x hla (And.left (And.right hx)))
+            (And.intro
+              (realLe_trans x b u
+                (And.left (And.right (And.right hx))) hbu)
+              (And.intro (And.left (And.right hx))
+                (And.intro
+                  (And.left (And.right (And.right hx)))
+                  (And.intro
+                    (And.left (And.right (And.right (And.right
+                      (And.right (And.right hx))))))
+                    (And.right (And.right (And.right (And.right
+                      (And.right (And.right hx)))))))))))))
+
+-- 点态等价的两个集合有同一个上确界。
+theorem isSup_image_congr (A B : Real → Prop) (M : Real)
+    (hAB : ∀ (y : Real), A y → B y)
+    (hBA : ∀ (y : Real), B y → A y)
+    (h : IsSup Real realLe A M) : IsSup Real realLe B M :=
+  And.intro
+    (fun (y : Real) (hy : B y) =>
+      isSup_upper Real realLe A M h y (hBA y hy))
+    (fun (W : Real) (hW : UpperBound Real realLe B W) =>
+      isSup_least Real realLe A M h W
+        (fun (y : Real) (hy : A y) => hW y (hAB y hy)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 八、像的上确界（`realLUB`）
+-- ─────────────────────────────────────────────────────────────
+
+def evtSupM (A : Real → Prop) (hne : ∃ (y : Real), A y)
+    (hB : ∃ (B : Real), UpperBound Real realLe A B) : Real :=
+  Exists.choose Real (fun (M : Real) => Good M ∧ IsSup Real realLe A M)
+    (realLUB A hne hB)
+
+theorem evtSupM_good (A : Real → Prop) (hne : ∃ (y : Real), A y)
+    (hB : ∃ (B : Real), UpperBound Real realLe A B) :
+    Good (evtSupM A hne hB) :=
+  And.left
+    (Exists.choose_spec Real
+      (fun (M : Real) => Good M ∧ IsSup Real realLe A M)
+      (realLUB A hne hB))
+
+theorem evtSupM_isSup (A : Real → Prop) (hne : ∃ (y : Real), A y)
+    (hB : ∃ (B : Real), UpperBound Real realLe A B) :
+    IsSup Real realLe A (evtSupM A hne hB) :=
+  And.right
+    (Exists.choose_spec Real
+      (fun (M : Real) => Good M ∧ IsSup Real realLe A M)
+      (realLUB A hne hB))
+
+-- ─────────────────────────────────────────────────────────────
+-- 九、交点 `c` 不小于 `a`
+-- ─────────────────────────────────────────────────────────────
+
+theorem evtC_ge_a (a : Real) (ha : Good a)
+    (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
+    (hd0 : ratLtRep ratZeroRep d0) (c : Real) (hc_good : Good c)
+    (hc : IsSup Real realLe (BisectLeftSet Q l0 d0) c)
+    (hne_a : ∀ (n : Nat),
+      realLe a (Real.mk (constSeq (bisectU Q l0 d0 n)))) :
+    realLe a c :=
+  @Or.elim (realLe a c) (¬ realLe a c) (realLe a c)
+    (fun (h : realLe a c) => h)
+    (fun (hnot : ¬ realLe a c) =>
+      False.elim
+        (let hca : realLe c a :=
+        @Or.elim (realLe c a) (realLe a c) (realLe c a)
+          (fun (h : realLe c a) => h)
+          (fun (h : realLe a c) => False.elim (hnot h))
+          (realLe_total_of_good c a hc_good ha);
+      let hlt : realLt c a := realLt_of_le_not_le c a hca hnot;
+      let s : Real := realSub a c;
+      let hpos : realLt realZero s :=
+        realLt_pos_of_add c s a
+          (subRel_add a c s (realSub_spec a c ha hc_good)) hlt;
+      let eps : Real := realHalfOf s hpos;
+      let heps : realLt realZero eps := realLt_zero_mul_half s hpos;
+      let q : ratRep := evtRatBelow eps heps;
+      let hq : ratLtRep ratZeroRep q := evtRatBelow_pos eps heps;
+      let hmkq : realLt (Real.mk (constSeq q)) eps :=
+        evtRatBelow_lt eps heps;
+      let n : Nat := evtWidthN Q l0 d0 hd0 q hq;
+      let hdn : ratLtRep (bisectD Q l0 d0 n) q :=
+        evtWidthN_spec Q l0 d0 hd0 q hq;
+      let hdn_eps : realLt (Real.mk (constSeq (bisectD Q l0 d0 n))) eps :=
+        realLt_trans (Real.mk (constSeq (bisectD Q l0 d0 n)))
+          (Real.mk (constSeq q)) eps
+          (realLt_const_of_ratLt (bisectD Q l0 d0 n) q hdn) hmkq;
+      let hU : realLe a (Real.mk (constSeq (bisectU Q l0 d0 n))) :=
+        hne_a n;
+      let hU2 : realLe (Real.mk (constSeq (bisectU Q l0 d0 n)))
+          (realAdd c (Real.mk (constSeq (bisectD Q l0 d0 n)))) :=
+        evtU_le_c_add_d Q l0 d0 hd0 c hc_good hc n;
+      let hU3 : realLe
+          (realAdd c (Real.mk (constSeq (bisectD Q l0 d0 n))))
+          (realAdd c eps) :=
+        realLe_add_le_add_right c
+          (Real.mk (constSeq (bisectD Q l0 d0 n))) eps
+          (realLt_le (Real.mk (constSeq (bisectD Q l0 d0 n))) eps hdn_eps)
+          hc_good
+          (good_mk (constSeq (bisectD Q l0 d0 n))
+            (cauchy_const (bisectD Q l0 d0 n)))
+          (realLt_zero_good eps heps);
+      let hlt2 : realLt (realAdd c eps) a :=
+        evt_c_add_half_lt a c ha hc_good hpos;
+      (realLt_not_le (realAdd c eps) a hlt2)
+        (realLe_trans a (Real.mk (constSeq (bisectU Q l0 d0 n)))
+          (realAdd c eps) hU
+          (realLe_trans (Real.mk (constSeq (bisectU Q l0 d0 n)))
+            (realAdd c (Real.mk (constSeq (bisectD Q l0 d0 n))))
+            (realAdd c eps) hU2 hU3))))
+    (Classical.em (realLe a c))
+
+-- 区间像在基准区间 `[a,b]` 上的限制。
+theorem evtImage_restrict (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : EvtImageOn f a b a b y :=
+  Exists.elim h
+    (fun (x : Real)
+        (hx : Good x ∧ realLe l x ∧ realLe x u ∧ realLe a x ∧
+          realLe x b ∧ f x = y ∧ Good y) =>
+      Exists.intro x
+        (And.intro (And.left hx)
+          (And.intro (And.left (And.right (And.right (And.right hx))))
+            (And.intro (And.left (And.right (And.right (And.right
+              (And.right hx)))))
+              (And.intro (And.left (And.right (And.right (And.right hx))))
+                (And.intro (And.left (And.right (And.right (And.right
+                  (And.right hx)))))
+                  (And.intro
+                    (And.left (And.right (And.right (And.right
+                      (And.right (And.right hx))))))
+                    (And.right (And.right (And.right (And.right
+                      (And.right (And.right hx)))))))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 十、像有界
+-- ─────────────────────────────────────────────────────────────
+
+-- 「像无界 + 给出上界」直接矛盾。
+theorem evtUnb_of_bound (f : Real → Real) (a b : Real) (l d : ratRep)
+    (hInv : ¬ (∃ (B0 : Real),
+      UpperBound Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq l))
+          (Real.mk (constSeq (ratAddRep l d)))) B0))
+    (B : Real)
+    (hB : UpperBound Real realLe
+      (EvtImageOn f a b (Real.mk (constSeq l))
+        (Real.mk (constSeq (ratAddRep l d)))) B) :
+    False :=
+  hInv (Exists.intro B hB)
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 十、全参数辅助对象（避免部分应用与类型位置的 let 混用）
+-- ─────────────────────────────────────────────────────────────
+
+theorem EvtHlt (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) :
+    ratLtRep (evtLowerRat a ha) (evtUpperRat b hb) :=
+  Iff.mp (realLt_const_iff (evtLowerRat a ha) (evtUpperRat b hb))
+    (realLt_trans (Real.mk (constSeq (evtLowerRat a ha))) a
+      (Real.mk (constSeq (evtUpperRat b hb)))
+      (evtLowerRat_spec a ha)
+      (realLt_of_le_not_le a (Real.mk (constSeq (evtUpperRat b hb)))
+        (realLe_trans a b (Real.mk (constSeq (evtUpperRat b hb))) hab
+          (realLt_le b (Real.mk (constSeq (evtUpperRat b hb)))
+            (evtUpperRat_spec b hb)))
+        (fun (hback : realLe (Real.mk (constSeq (evtUpperRat b hb))) a) =>
+          realLt_not_le b (Real.mk (constSeq (evtUpperRat b hb)))
+            (evtUpperRat_spec b hb)
+            (realLe_trans (Real.mk (constSeq (evtUpperRat b hb))) a b
+              hback hab))))
+
+def EvtD0 (a b : Real) (ha : Good a) (hb : Good b) : ratRep :=
+  ratSubRep (evtUpperRat b hb) (evtLowerRat a ha)
+
+theorem EvtHd0 (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) :
+    ratLtRep ratZeroRep (EvtD0 a b ha hb) :=
+  ratLtRep_sub_pos (evtUpperRat b hb) (evtLowerRat a ha)
+    (EvtHlt a b ha hb hab)
+
+theorem EvtHla (a : Real) (ha : Good a) :
+    realLe (Real.mk (constSeq (evtLowerRat a ha))) a :=
+  realLt_le (Real.mk (constSeq (evtLowerRat a ha))) a
+    (evtLowerRat_spec a ha)
+
+theorem EvtHRel (a b : Real) (ha : Good a) (hb : Good b) :
+    ratRel (evtUpperRat b hb)
+      (ratAddRep (evtLowerRat a ha) (EvtD0 a b ha hb)) :=
+  ratRel_trans_gen (evtUpperRat b hb)
+    (ratAddRep (EvtD0 a b ha hb) (evtLowerRat a ha))
+    (ratAddRep (evtLowerRat a ha) (EvtD0 a b ha hb))
+    (ratRel_symm (ratAddRep (EvtD0 a b ha hb) (evtLowerRat a ha))
+      (evtUpperRat b hb)
+      (ratSubRep_add_self (evtUpperRat b hb) (evtLowerRat a ha)))
+    (ratAdd_comm (EvtD0 a b ha hb) (evtLowerRat a ha))
+
+theorem EvtHbu (a b : Real) (ha : Good a) (hb : Good b) :
+    realLe b (Real.mk (constSeq
+      (ratAddRep (evtLowerRat a ha) (EvtD0 a b ha hb)))) :=
+  realLe_congr_snd b (Real.mk (constSeq (evtUpperRat b hb)))
+    (Real.mk (constSeq (ratAddRep (evtLowerRat a ha) (EvtD0 a b ha hb))))
+    (const_real_eq (evtUpperRat b hb)
+      (ratAddRep (evtLowerRat a ha) (EvtD0 a b ha hb))
+      (EvtHRel a b ha hb))
+    (realLt_le b (Real.mk (constSeq (evtUpperRat b hb)))
+      (evtUpperRat_spec b hb))
+
+def EvtC (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) : Real :=
+  evtSupC (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtC_good (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) : Good (EvtC f a b ha hb hab) :=
+  evtSupC_good (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtC_isSup (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) :
+    IsSup Real realLe
+      (BisectLeftSet (fun (l : ratRep) (d : ratRep) =>
+        EvtUnbPred f a b l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb))
+      (EvtC f a b ha hb hab) :=
+  evtSupC_isSup (fun (l : ratRep) (d : ratRep) =>
+      EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtHInv0 (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) :
+    EvtUnbPred f a b (evtLowerRat a ha) (EvtD0 a b ha hb) :=
+  fun (hb0 : ∃ (B0 : Real), UpperBound Real realLe
+      (EvtImageOn f a b (Real.mk (constSeq (evtLowerRat a ha)))
+        (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+          (EvtD0 a b ha hb))))) B0) =>
+    hno
+      (Exists.elim hb0
+        (fun (B0 : Real)
+            (hB0 : UpperBound Real realLe
+              (EvtImageOn f a b (Real.mk (constSeq (evtLowerRat a ha)))
+                (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+                  (EvtD0 a b ha hb))))) B0) =>
+          @Exists.intro Real
+            (fun (B : Real) =>
+              UpperBound Real realLe (EvtImageOn f a b a b) B)
+            B0
+            (fun (y : Real) (hy : EvtImageOn f a b a b y) =>
+              hB0 y
+                (evtImage_extend f a b
+                  (Real.mk (constSeq (evtLowerRat a ha)))
+                  (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+                    (EvtD0 a b ha hb)))) y
+                  (EvtHla a ha) (EvtHbu a b ha hb) hy))))
+
+theorem EvtHNe (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) (n : Nat) :
+    ∃ (y : Real), EvtImageOn f a b
+      (Real.mk (constSeq (bisectL
+        (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+      (Real.mk (constSeq (bisectU
+        (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n))) y :=
+  evtUnb_nonempty f a b
+    (Real.mk (constSeq (bisectL
+      (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+    (Real.mk (constSeq (bisectU
+      (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+    (evtUnb_inv f a b (evtLowerRat a ha) (EvtD0 a b ha hb)
+      (EvtHd0 a b ha hb hab) (EvtHInv0 f a b ha hb hab hno) n)
+
+theorem EvtHNeA (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) (n : Nat) :
+    realLe a (Real.mk (constSeq (bisectU
+      (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n))) :=
+  evtA_le_U f a b
+    (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) n
+    (EvtHNe f a b ha hb hab hno n)
+
+theorem EvtCLeb (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) :
+    realLe (EvtC f a b ha hb hab) b :=
+  evtC_le_b f a b
+    (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+    (EvtC_isSup f a b ha hb hab)
+    (fun (n : Nat) => EvtHNe f a b ha hb hab hno n)
+
+theorem EvtCGea (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) (f : Real → Real)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) :
+    realLe a (EvtC f a b ha hb hab) :=
+  evtC_ge_a a ha
+    (fun (l : ratRep) (d : ratRep) => EvtUnbPred f a b l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+    (EvtC f a b ha hb hab) (EvtC_good f a b ha hb hab)
+    (EvtC_isSup f a b ha hb hab)
+    (fun (n : Nat) => EvtHNeA f a b ha hb hab hno n)
+
+theorem EvtContC (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b)
+    (hno : ¬ (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B)) :
+    RealContinuousAt f (EvtC f a b ha hb hab) :=
+  hcont (EvtC f a b ha hb hab) (EvtC_good f a b ha hb hab)
+    (EvtCGea a b ha hb hab f hno) (EvtCLeb f a b ha hb hab hno)
+
+theorem evtBounded (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=
+  @Or.elim (∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B)
+    (¬ (∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B))
+    (∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B)
+    (fun (h : ∃ (B : Real),
+        UpperBound Real realLe (EvtImageOn f a b a b) B) => h)
+    (fun (hno : ¬ (∃ (B : Real),
+        UpperBound Real realLe (EvtImageOn f a b a b) B)) =>
+      False.elim
+        (let delta : Real :=
+           evtDelta f (EvtC f a b ha hb hab)
+             (EvtContC f a b ha hb hab hcont hno);
+         let hdelta : realLt realZero delta :=
+           evtDelta_pos f (EvtC f a b ha hb hab)
+             (EvtContC f a b ha hb hab hcont hno);
+         let q : ratRep := evtRatBelow delta hdelta;
+         let hq : ratLtRep ratZeroRep q := evtRatBelow_pos delta hdelta;
+         let hmkq : realLt (Real.mk (constSeq q)) delta :=
+           evtRatBelow_lt delta hdelta;
+         let n : Nat :=
+           evtWidthN
+             (fun (l : ratRep) (d : ratRep) =>
+               EvtUnbPred f a b l (ratHalf d))
+             (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+             q hq;
+         let hdn : ratLtRep
+             (bisectD (fun (l : ratRep) (d : ratRep) =>
+               EvtUnbPred f a b l (ratHalf d))
+               (evtLowerRat a ha) (EvtD0 a b ha hb) n) q :=
+           evtWidthN_spec
+             (fun (l : ratRep) (d : ratRep) =>
+               EvtUnbPred f a b l (ratHalf d))
+             (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+             q hq;
+         let hdn_delta : realLt (Real.mk (constSeq
+             (bisectD (fun (l : ratRep) (d : ratRep) =>
+               EvtUnbPred f a b l (ratHalf d))
+               (evtLowerRat a ha) (EvtD0 a b ha hb) n))) delta :=
+           realLt_trans
+             (Real.mk (constSeq
+               (bisectD (fun (l : ratRep) (d : ratRep) =>
+                 EvtUnbPred f a b l (ratHalf d))
+                 (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+             (Real.mk (constSeq q)) delta
+             (realLt_const_of_ratLt
+               (bisectD (fun (l : ratRep) (d : ratRep) =>
+                 EvtUnbPred f a b l (ratHalf d))
+                 (evtLowerRat a ha) (EvtD0 a b ha hb) n) q hdn)
+             hmkq;
+         let L : ratRep :=
+           bisectL (fun (l : ratRep) (d : ratRep) =>
+             EvtUnbPred f a b l (ratHalf d))
+             (evtLowerRat a ha) (EvtD0 a b ha hb) n;
+         let D : ratRep :=
+           bisectD (fun (l : ratRep) (d : ratRep) =>
+             EvtUnbPred f a b l (ratHalf d))
+             (evtLowerRat a ha) (EvtD0 a b ha hb) n;
+         let fc_good : Good (f (EvtC f a b ha hb hab)) :=
+           realContinuousAt_good_value f (EvtC f a b ha hb hab)
+             (EvtContC f a b ha hb hab hcont hno)
+             (EvtC_good f a b ha hb hab);
+         let hB_ub : UpperBound Real realLe
+             (EvtImageOn f a b (Real.mk (constSeq L))
+               (Real.mk (constSeq (ratAddRep L D))))
+             (realAdd (f (EvtC f a b ha hb hab)) realOne) :=
+           fun (y : Real)
+               (hy : EvtImageOn f a b (Real.mk (constSeq L))
+                 (Real.mk (constSeq (ratAddRep L D))) y) =>
+             let x : Real := evtImageX f a b (Real.mk (constSeq L))
+               (Real.mk (constSeq (ratAddRep L D))) y hy;
+             let hx : Good x ∧ realLe (Real.mk (constSeq L)) x ∧
+                 realLe x (Real.mk (constSeq (ratAddRep L D))) ∧
+                 realLe a x ∧ realLe x b ∧ f x = y ∧ Good y :=
+               evtImageX_spec f a b (Real.mk (constSeq L))
+                 (Real.mk (constSeq (ratAddRep L D))) y hy;
+             let hx_good : Good x := And.left hx;
+             let hLx : realLe (Real.mk (constSeq L)) x :=
+               And.left (And.right hx);
+             let hxU : realLe x
+                 (Real.mk (constSeq (ratAddRep L D))) :=
+               And.left (And.right (And.right hx));
+             let hU_le : realLe (Real.mk (constSeq (ratAddRep L D)))
+                 (realAdd (EvtC f a b ha hb hab) (Real.mk (constSeq D))) :=
+               evtU_le_c_add_d
+                 (fun (l : ratRep) (d : ratRep) =>
+                   EvtUnbPred f a b l (ratHalf d))
+                 (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+                 (EvtC f a b ha hb hab) (EvtC_good f a b ha hb hab)
+                 (EvtC_isSup f a b ha hb hab) n;
+             let hD_le : realLe (Real.mk (constSeq D)) delta :=
+               realLt_le (Real.mk (constSeq D)) delta hdn_delta;
+             let hcD : realLe (realAdd (EvtC f a b ha hb hab)
+                 (Real.mk (constSeq D)))
+                 (realAdd (EvtC f a b ha hb hab) delta) :=
+               realLe_add_le_add_right (EvtC f a b ha hb hab)
+                 (Real.mk (constSeq D)) delta hD_le
+                 (EvtC_good f a b ha hb hab)
+                 (good_mk (constSeq D) (cauchy_const D))
+                 (realLt_zero_good delta hdelta);
+             let hx_le : realLe x
+                 (realAdd (EvtC f a b ha hb hab) delta) :=
+               realLe_trans x (Real.mk (constSeq (ratAddRep L D)))
+                 (realAdd (EvtC f a b ha hb hab) delta) hxU
+                 (realLe_trans (Real.mk (constSeq (ratAddRep L D)))
+                   (realAdd (EvtC f a b ha hb hab) (Real.mk (constSeq D)))
+                   (realAdd (EvtC f a b ha hb hab) delta) hU_le hcD);
+             let hc_le_xdn : realLe (EvtC f a b ha hb hab)
+                 (realAdd x (Real.mk (constSeq D))) :=
+               evtC_le_x_add_d
+                 (fun (l : ratRep) (d : ratRep) =>
+                   EvtUnbPred f a b l (ratHalf d))
+                 (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+                 (EvtC f a b ha hb hab) (EvtC_good f a b ha hb hab)
+                 (EvtC_isSup f a b ha hb hab) n x hx_good hLx;
+             let hc_le_xd : realLe (EvtC f a b ha hb hab)
+                 (realAdd x delta) :=
+               realLe_trans (EvtC f a b ha hb hab)
+                 (realAdd x (Real.mk (constSeq D))) (realAdd x delta)
+                 hc_le_xdn
+                 (realLe_add_le_add_right x (Real.mk (constSeq D)) delta
+                   hD_le hx_good
+                   (good_mk (constSeq D) (cauchy_const D))
+                   (realLt_zero_good delta hdelta));
+             let hclose : closeR x (EvtC f a b ha hb hab) delta :=
+               And.intro
+                 (Exists.intro
+                   (realAdd (EvtC f a b ha hb hab) delta)
+                   (And.intro
+                     (realAdd_spec (EvtC f a b ha hb hab) delta
+                       (EvtC_good f a b ha hb hab)
+                       (realLt_zero_good delta hdelta))
+                     hx_le))
+                 (Exists.intro (realAdd x delta)
+                   (And.intro
+                     (realAdd_spec x delta hx_good
+                       (realLt_zero_good delta hdelta))
+                     hc_le_xd));
+             let hfclose : closeR (f x) (f (EvtC f a b ha hb hab)) realOne :=
+               evtDelta_spec f (EvtC f a b ha hb hab)
+                 (EvtContC f a b ha hb hab hcont hno) x hx_good hclose;
+             let hle : realLe (f x)
+                 (realAdd (f (EvtC f a b ha hb hab)) realOne) :=
+               closeR_le_add_right (f x) (f (EvtC f a b ha hb hab)) realOne
+                 fc_good good_one hfclose;
+             let hxy : f x = y :=
+               And.left (And.right (And.right (And.right (And.right
+                 (And.right hx)))));
+             @Eq.subst.{1} Real
+               (fun (z : Real) =>
+                 realLe z (realAdd (f (EvtC f a b ha hb hab)) realOne))
+               (f x) y hxy hle;
+         evtUnb_of_bound f a b L D
+           (evtUnb_inv f a b (evtLowerRat a ha) (EvtD0 a b ha hb)
+             (EvtHd0 a b ha hb hab) (EvtHInv0 f a b ha hb hab hno) n)
+           (realAdd (f (EvtC f a b ha hb hab)) realOne) hB_ub))
+    (Classical.em (∃ (B : Real),
+      UpperBound Real realLe (EvtImageOn f a b a b) B))
+
+-- 十一、`M ≤ c + ε` 对所有 `ε > 0` ⇒ `M ≤ c`
+-- ─────────────────────────────────────────────────────────────
+
+theorem evt_le_of_add_le (M c : Real) (hMg : Good M) (hc_good : Good c)
+    (h : ∀ (eps : Real), realLt realZero eps → realLe M (realAdd c eps)) :
+    realLe M c :=
+  @Or.elim (realLe M c) (¬ realLe M c) (realLe M c)
+    (fun (hle : realLe M c) => hle)
+    (fun (hnot : ¬ realLe M c) =>
+      False.elim
+        (let hcM : realLe c M :=
+          @Or.elim (realLe c M) (realLe M c) (realLe c M)
+            (fun (h : realLe c M) => h)
+            (fun (h : realLe M c) => False.elim (hnot h))
+            (realLe_total_of_good c M hc_good hMg);
+         let hlt : realLt c M := realLt_of_le_not_le c M hcM hnot;
+         let s : Real := realSub M c;
+         let hpos : realLt realZero s :=
+           realLt_pos_of_add c s M
+             (subRel_add M c s (realSub_spec M c hMg hc_good)) hlt;
+         let eps : Real := realHalfOf s hpos;
+         let heps : realLt realZero eps := realLt_zero_mul_half s hpos;
+         let hle : realLe M (realAdd c eps) := h eps heps;
+         let hlt2 : realLt (realAdd c eps) M :=
+           evt_c_add_half_lt M c hMg hc_good hpos;
+         (realLt_not_le (realAdd c eps) M hlt2) hle))
+    (Classical.em (realLe M c))
+
+-- ─────────────────────────────────────────────────────────────
+-- 十二、最值取到与 EVT 语句
+-- ─────────────────────────────────────────────────────────────
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 十二、最值取到：上确界对象与全参数辅助
+-- ─────────────────────────────────────────────────────────────
+
+theorem EvtHNe0 (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    ∃ (y : Real), EvtImageOn f a b a b y :=
+  Exists.intro (f a)
+    (Exists.intro a
+      (And.intro ha
+        (And.intro (realLe_refl_of_good a ha)
+          (And.intro hab
+            (And.intro (realLe_refl_of_good a ha)
+              (And.intro hab
+                (And.intro (Eq.refl (f a))
+                  (realContinuousAt_good_value f a
+                    (hcont a ha (realLe_refl_of_good a ha) hab)
+                    ha))))))))
+
+theorem EvtHBs (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=
+  evtBounded f a b ha hb hab hcont
+
+def EvtM (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) (hcont : RealContinuousOn f a b) : Real :=
+  evtSupM (EvtImageOn f a b a b)
+    (EvtHNe0 f a b ha hb hab hcont)
+    (EvtHBs f a b ha hb hab hcont)
+
+theorem EvtM_good (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    Good (EvtM f a b ha hb hab hcont) :=
+  evtSupM_good (EvtImageOn f a b a b)
+    (EvtHNe0 f a b ha hb hab hcont)
+    (EvtHBs f a b ha hb hab hcont)
+
+theorem EvtM_isSup (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    IsSup Real realLe (EvtImageOn f a b a b)
+      (EvtM f a b ha hb hab hcont) :=
+  evtSupM_isSup (EvtImageOn f a b a b)
+    (EvtHNe0 f a b ha hb hab hcont)
+    (EvtHBs f a b ha hb hab hcont)
+
+theorem EvtHInvS0 (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    EvtSupPred f a b (EvtM f a b ha hb hab hcont)
+      (evtLowerRat a ha) (EvtD0 a b ha hb) :=
+  isSup_image_congr (EvtImageOn f a b a b)
+    (EvtImageOn f a b (Real.mk (constSeq (evtLowerRat a ha)))
+      (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+        (EvtD0 a b ha hb)))))
+    (EvtM f a b ha hb hab hcont)
+    (fun (y : Real) (hy : EvtImageOn f a b a b y) =>
+      evtImage_extend f a b (Real.mk (constSeq (evtLowerRat a ha)))
+        (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+          (EvtD0 a b ha hb)))) y
+        (EvtHla a ha) (EvtHbu a b ha hb) hy)
+    (fun (y : Real)
+        (hy : EvtImageOn f a b (Real.mk (constSeq (evtLowerRat a ha)))
+          (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+            (EvtD0 a b ha hb)))) y) =>
+      evtImage_restrict f a b (Real.mk (constSeq (evtLowerRat a ha)))
+        (Real.mk (constSeq (ratAddRep (evtLowerRat a ha)
+          (EvtD0 a b ha hb)))) y hy)
+    (EvtM_isSup f a b ha hb hab hcont)
+
+def EvtSC (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) (hcont : RealContinuousOn f a b) : Real :=
+  evtSupC (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtSC_good (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    Good (EvtSC f a b ha hb hab hcont) :=
+  evtSupC_good (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtSC_isSup (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    IsSup Real realLe
+      (BisectLeftSet (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb))
+      (EvtSC f a b ha hb hab hcont) :=
+  evtSupC_isSup (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+
+theorem EvtSNe (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b)
+    (n : Nat) :
+    ∃ (y : Real), EvtImageOn f a b
+      (Real.mk (constSeq (bisectL
+        (fun (l : ratRep) (d : ratRep) =>
+          EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+      (Real.mk (constSeq (bisectU
+        (fun (l : ratRep) (d : ratRep) =>
+          EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n))) y :=
+  evtSupOn_nonempty f a b (EvtM f a b ha hb hab hcont)
+    (EvtM_good f a b ha hb hab hcont)
+    (Real.mk (constSeq (bisectL
+      (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+    (Real.mk (constSeq (bisectU
+      (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+    (evtSup_inv f a b (EvtM f a b ha hb hab hcont)
+      (EvtM_good f a b ha hb hab hcont)
+      (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+      (EvtHInvS0 f a b ha hb hab hcont) n)
+
+theorem EvtSNeA (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b)
+    (n : Nat) :
+    realLe a (Real.mk (constSeq (bisectU
+      (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+      (evtLowerRat a ha) (EvtD0 a b ha hb) n))) :=
+  evtA_le_U f a b
+    (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) n
+    (EvtSNe f a b ha hb hab hcont n)
+
+theorem EvtSCleb (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    realLe (EvtSC f a b ha hb hab hcont) b :=
+  evtC_le_b f a b
+    (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+    (EvtSC_isSup f a b ha hb hab hcont)
+    (fun (n : Nat) => EvtSNe f a b ha hb hab hcont n)
+
+theorem EvtSCGea (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) (f : Real → Real) (hcont : RealContinuousOn f a b) :
+    realLe a (EvtSC f a b ha hb hab hcont) :=
+  evtC_ge_a a ha
+    (fun (l : ratRep) (d : ratRep) =>
+      EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+    (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+    (EvtSC f a b ha hb hab hcont)
+    (EvtSC_good f a b ha hb hab hcont)
+    (EvtSC_isSup f a b ha hb hab hcont)
+    (fun (n : Nat) => EvtSNeA f a b ha hb hab hcont n)
+
+theorem EvtSContC (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    RealContinuousAt f (EvtSC f a b ha hb hab hcont) :=
+  hcont (EvtSC f a b ha hb hab hcont)
+    (EvtSC_good f a b ha hb hab hcont)
+    (EvtSCGea a b ha hb hab f hcont)
+    (EvtSCleb f a b ha hb hab hcont)
+
+theorem EvtSMem (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    EvtImageOn f a b a b (f (EvtSC f a b ha hb hab hcont)) :=
+  Exists.intro (EvtSC f a b ha hb hab hcont)
+    (And.intro (EvtSC_good f a b ha hb hab hcont)
+      (And.intro (EvtSCGea a b ha hb hab f hcont)
+        (And.intro (EvtSCleb f a b ha hb hab hcont)
+          (And.intro (EvtSCGea a b ha hb hab f hcont)
+            (And.intro (EvtSCleb f a b ha hb hab hcont)
+              (And.intro (Eq.refl (f (EvtSC f a b ha hb hab hcont)))
+                (realContinuousAt_good_value f
+                  (EvtSC f a b ha hb hab hcont)
+                  (EvtSContC f a b ha hb hab hcont)
+                  (EvtSC_good f a b ha hb hab hcont))))))))
+
+theorem EvtSFCleM (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    realLe (f (EvtSC f a b ha hb hab hcont))
+      (EvtM f a b ha hb hab hcont) :=
+  isSup_upper Real realLe (EvtImageOn f a b a b)
+    (EvtM f a b ha hb hab hcont)
+    (EvtM_isSup f a b ha hb hab hcont)
+    (f (EvtSC f a b ha hb hab hcont))
+    (EvtSMem f a b ha hb hab hcont)
+
+theorem EvtSMleFC (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    realLe (EvtM f a b ha hb hab hcont)
+      (f (EvtSC f a b ha hb hab hcont)) :=
+  evt_le_of_add_le (EvtM f a b ha hb hab hcont)
+    (f (EvtSC f a b ha hb hab hcont))
+    (EvtM_good f a b ha hb hab hcont)
+    (realContinuousAt_good_value f (EvtSC f a b ha hb hab hcont)
+      (EvtSContC f a b ha hb hab hcont)
+      (EvtSC_good f a b ha hb hab hcont))
+    (fun (eps : Real) (heps : realLt realZero eps) =>
+      let c : Real := EvtSC f a b ha hb hab hcont;
+      let hcg : Good c := EvtSC_good f a b ha hb hab hcont;
+      let hcont_c : RealContinuousAt f c :=
+        EvtSContC f a b ha hb hab hcont;
+      let delta : Real := evtDeltaOf f c eps hcont_c heps;
+      let hdelta : realLt realZero delta :=
+        evtDeltaOf_pos f c eps hcont_c heps;
+      let q : ratRep := evtRatBelow delta hdelta;
+      let hq : ratLtRep ratZeroRep q := evtRatBelow_pos delta hdelta;
+      let hmkq : realLt (Real.mk (constSeq q)) delta :=
+        evtRatBelow_lt delta hdelta;
+      let n : Nat :=
+        evtWidthN (fun (l : ratRep) (d : ratRep) =>
+          EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+          (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+          q hq;
+      let hdn : ratLtRep
+          (bisectD (fun (l : ratRep) (d : ratRep) =>
+            EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+            (evtLowerRat a ha) (EvtD0 a b ha hb) n) q :=
+        evtWidthN_spec (fun (l : ratRep) (d : ratRep) =>
+            EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+          (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+          q hq;
+      let hdn_delta : realLt (Real.mk (constSeq
+          (bisectD (fun (l : ratRep) (d : ratRep) =>
+            EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+            (evtLowerRat a ha) (EvtD0 a b ha hb) n))) delta :=
+        realLt_trans
+          (Real.mk (constSeq (bisectD (fun (l : ratRep) (d : ratRep) =>
+            EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+            (evtLowerRat a ha) (EvtD0 a b ha hb) n)))
+          (Real.mk (constSeq q)) delta
+          (realLt_const_of_ratLt (bisectD (fun (l : ratRep) (d : ratRep) =>
+            EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+            (evtLowerRat a ha) (EvtD0 a b ha hb) n) q hdn) hmkq;
+      let L : ratRep := bisectL (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n;
+      let D : ratRep := bisectD (fun (l : ratRep) (d : ratRep) =>
+        EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+        (evtLowerRat a ha) (EvtD0 a b ha hb) n;
+      let fc_good : Good (f c) := realContinuousAt_good_value f c hcont_c hcg;
+      let hstep : IsSup Real realLe
+          (EvtImageOn f a b (Real.mk (constSeq L))
+            (Real.mk (constSeq (ratAddRep L D))))
+          (EvtM f a b ha hb hab hcont) :=
+        evtSup_inv f a b (EvtM f a b ha hb hab hcont)
+          (EvtM_good f a b ha hb hab hcont)
+          (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+          (EvtHInvS0 f a b ha hb hab hcont) n;
+      let hB_ub : UpperBound Real realLe
+          (EvtImageOn f a b (Real.mk (constSeq L))
+            (Real.mk (constSeq (ratAddRep L D))))
+          (realAdd (f c) eps) :=
+        fun (y : Real)
+            (hy : EvtImageOn f a b (Real.mk (constSeq L))
+              (Real.mk (constSeq (ratAddRep L D))) y) =>
+          let x : Real := evtImageX f a b (Real.mk (constSeq L))
+            (Real.mk (constSeq (ratAddRep L D))) y hy;
+          let hx : Good x ∧ realLe (Real.mk (constSeq L)) x ∧
+              realLe x (Real.mk (constSeq (ratAddRep L D))) ∧
+              realLe a x ∧ realLe x b ∧ f x = y ∧ Good y :=
+            evtImageX_spec f a b (Real.mk (constSeq L))
+              (Real.mk (constSeq (ratAddRep L D))) y hy;
+          let hx_good : Good x := And.left hx;
+          let hLx : realLe (Real.mk (constSeq L)) x :=
+            And.left (And.right hx);
+          let hxU : realLe x (Real.mk (constSeq (ratAddRep L D))) :=
+            And.left (And.right (And.right hx));
+          let hU_le : realLe (Real.mk (constSeq (ratAddRep L D)))
+              (realAdd c (Real.mk (constSeq D))) :=
+            evtU_le_c_add_d (fun (l : ratRep) (d : ratRep) =>
+                EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+              (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+              c hcg (EvtSC_isSup f a b ha hb hab hcont) n;
+          let hD_le : realLe (Real.mk (constSeq D)) delta :=
+            realLt_le (Real.mk (constSeq D)) delta hdn_delta;
+          let hcD : realLe (realAdd c (Real.mk (constSeq D)))
+              (realAdd c delta) :=
+            realLe_add_le_add_right c (Real.mk (constSeq D)) delta hD_le hcg
+              (good_mk (constSeq D) (cauchy_const D))
+              (realLt_zero_good delta hdelta);
+          let hx_le : realLe x (realAdd c delta) :=
+            realLe_trans x (Real.mk (constSeq (ratAddRep L D)))
+              (realAdd c delta) hxU
+              (realLe_trans (Real.mk (constSeq (ratAddRep L D)))
+                (realAdd c (Real.mk (constSeq D)))
+                (realAdd c delta) hU_le hcD);
+          let hc_le_xdn : realLe c (realAdd x (Real.mk (constSeq D))) :=
+            evtC_le_x_add_d (fun (l : ratRep) (d : ratRep) =>
+                EvtSupPred f a b (EvtM f a b ha hb hab hcont) l (ratHalf d))
+              (evtLowerRat a ha) (EvtD0 a b ha hb) (EvtHd0 a b ha hb hab)
+              c hcg (EvtSC_isSup f a b ha hb hab hcont) n x hx_good hLx;
+          let hc_le_xd : realLe c (realAdd x delta) :=
+            realLe_trans c (realAdd x (Real.mk (constSeq D)))
+              (realAdd x delta) hc_le_xdn
+              (realLe_add_le_add_right x (Real.mk (constSeq D)) delta
+                hD_le hx_good
+                (good_mk (constSeq D) (cauchy_const D))
+                (realLt_zero_good delta hdelta));
+          let hclose : closeR x c delta :=
+            And.intro
+              (Exists.intro (realAdd c delta)
+                (And.intro
+                  (realAdd_spec c delta hcg (realLt_zero_good delta hdelta))
+                  hx_le))
+              (Exists.intro (realAdd x delta)
+                (And.intro
+                  (realAdd_spec x delta hx_good
+                    (realLt_zero_good delta hdelta))
+                  hc_le_xd));
+          let hfclose : closeR (f x) (f c) eps :=
+            evtDeltaOf_spec f c eps hcont_c heps x hx_good hclose;
+          let hle : realLe (f x) (realAdd (f c) eps) :=
+            closeR_le_add_right (f x) (f c) eps fc_good
+              (realLt_zero_good eps heps) hfclose;
+          let hxy : f x = y :=
+            And.left (And.right (And.right (And.right (And.right
+              (And.right hx)))));
+          @Eq.subst.{1} Real
+            (fun (z : Real) => realLe z (realAdd (f c) eps))
+            (f x) y hxy hle;
+      isSup_least Real realLe
+        (EvtImageOn f a b (Real.mk (constSeq L))
+          (Real.mk (constSeq (ratAddRep L D))))
+        (EvtM f a b ha hb hab hcont) hstep (realAdd (f c) eps) hB_ub)
+
+theorem EvtMeq (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hab : realLe a b) (hcont : RealContinuousOn f a b) :
+    EvtM f a b ha hb hab hcont = f (EvtSC f a b ha hb hab hcont) :=
+  realLe_antisymm (EvtM f a b ha hb hab hcont)
+    (f (EvtSC f a b ha hb hab hcont))
+    (EvtSMleFC f a b ha hb hab hcont)
+    (EvtSFCleM f a b ha hb hab hcont)
+
+theorem evtMax_attained (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (x : Real), realLe a x ∧ realLe x b ∧
+      ∀ (y : Real), realLe a y → realLe y b → realLe (f y) (f x) :=
+  Exists.intro (EvtSC f a b ha hb hab hcont)
+    (And.intro (EvtSCGea a b ha hb hab f hcont)
+      (And.intro (EvtSCleb f a b ha hb hab hcont)
+        (fun (y : Real) (hay : realLe a y) (hyb : realLe y b) =>
+          let hy_good : Good y := realLe_good_snd a y hay;
+          let hfy_good : Good (f y) :=
+            realContinuousAt_good_value f y
+              (hcont y hy_good hay hyb) hy_good;
+          let hfy_mem : EvtImageOn f a b a b (f y) :=
+            Exists.intro y
+              (And.intro hy_good
+                (And.intro hay
+                  (And.intro hyb
+                    (And.intro hay
+                      (And.intro hyb
+                        (And.intro (Eq.refl (f y)) hfy_good))))));
+          let hle : realLe (f y) (EvtM f a b ha hb hab hcont) :=
+            isSup_upper Real realLe (EvtImageOn f a b a b)
+              (EvtM f a b ha hb hab hcont)
+              (EvtM_isSup f a b ha hb hab hcont) (f y) hfy_mem;
+          realLe_congr_snd (f y) (EvtM f a b ha hb hab hcont)
+            (f (EvtSC f a b ha hb hab hcont))
+            (EvtMeq f a b ha hb hab hcont) hle)))
+
+def RealIsMaxOn (f : Real → Real) (a b x : Real) : Prop :=
+  realLe a x ∧ realLe x b ∧
+    ∀ (y : Real), realLe a y → realLe y b → realLe (f y) (f x)
+
+def RealEVTStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLe a b →
+    RealContinuousOn f a b → ∃ (x : Real), RealIsMaxOn f a b x
+
+theorem realEVT : RealEVTStatement :=
+  fun (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+      (hab : realLe a b) (hcont : RealContinuousOn f a b) =>
+    evtMax_attained f a b ha hb hab hcont

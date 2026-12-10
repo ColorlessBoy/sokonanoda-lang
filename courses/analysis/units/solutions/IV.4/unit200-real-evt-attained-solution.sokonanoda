@@ -1,0 +1,40 @@
+-- 单元200 极值定理 II 的解答（引擎调用）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.RealOps
+import lib.RealCont
+import lib.RealBisect
+import lib.RealIntervalImage
+import lib.RealEVT
+
+theorem u200_lub (S : Real → Prop) (hne : ∃ (x : Real), S x)
+    (hB : ∃ (M : Real), UpperBound Real realLe S M) :
+    ∃ (M : Real), Good M ∧ IsSup Real realLe S M :=
+  realLUB S hne hB
+
+theorem u200_evt : RealEVTStatement :=
+  realEVT
+
+theorem u200_max_on (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (x : Real), RealIsMaxOn f a b x :=
+  realEVT f a b ha hb hab hcont
