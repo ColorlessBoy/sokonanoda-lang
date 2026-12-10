@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-10 · #267 重放四块：闯关 V3 / 版本快照+预检 --qid / vibe proof）
 
-按 #267 在 main 上按功能重放：① **闯关 V3**（过关门槛+错题重出；`snapshot()` 带 levelDone/levelNeed/levelAsked/levelPassed，`map_snapshot` 带 `path`）；② **进度卡闯关行**（`buildProgressCardPayload.path` + client `dslc-path`）；③ **内容版本快照+预检 `--qid`**（`learn/snapshot.py`、已知 qid 精确校验/未知 exit 3、插件对账 fail-open）；④ **vibe proof 快路径**（中文证明步→tactic→真内核判卷→proof/goal 卡）。本仓库无 `learn/` 后端 ⇒ `/health` 与 worker 自愈无落点。
+按 #267 重放：① **闯关 V3**（过关门槛+错题重出；`snapshot()` 带 levelDone/levelNeed/levelAsked/levelPassed）；② **进度卡闯关行**（`buildProgressCardPayload.path` + client `dslc-path`）；③ **内容版本快照+预检 `--qid`**（`learn/snapshot.py`、已知 qid 精确校验/未知 exit 3、插件对账 fail-open）；④ **vibe proof 快路径**（中文证明步→tactic→真内核判卷→proof/goal 卡）。本仓库无 `learn/` 后端。
 
 判据：engine/test_sequential/test_path_snapshot selftest · 新 unit test（10+3）· lesson-preflight --selftest（19）+`--all` · 插件 run.mjs 全绿 · docs-lint/status-lint rc=0；真内核 vibe e2e 通过。
 
