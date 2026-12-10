@@ -1,0 +1,56 @@
+-- 单元205 段宽与矩形和：把台阶变成面积
+--
+-- 有了分割，下一步给每一段一个**常数高度**（台阶），再把「高 × 宽」按段数
+-- 加起来，得到这块阶梯形状的面积——**矩形和**。
+--
+--   · 第 i 段的宽 `rSegLen p i = p(i+1) − p i`。相邻切点严格上升，所以宽
+--     是**正的**（`realLt_zero_realSub`）；两个切点都 Good，所以宽也 **Good**。
+--   · 矩形和 `rStepSum p h = Σ h(i)·宽(i)`：高度只对存在的段有义务，
+--     因此 Good 的前提也只在 `i < 段数` 上；逐项弱序（`c i ≤ d i`）经
+--     「乘正宽不改变不等号」与有限和保序，收成整条矩形和的弱序——这正是
+--     上下和比较要用的单调性。
+--
+-- 边界：只做同一个分割上的矩形和；不新增公理，也不碰 kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+-- soko:hint 思路：段宽是 `p(i+1) − p i`，相邻切点严格上升；
+-- soko:hint       `realLt_zero_realSub` 把「y < x」翻成「0 < x − y」。
+-- soko:hint 目标形态：`realLt realZero (rSegLen p i)`。
+-- soko:hint 关键件：rSegLen_pos。
+theorem u205_seg_len_pos (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt realZero (rSegLen p i) :=
+  sorry
+
+-- soko:hint 思路：两个切点都 Good，减法输出 Good（`realSub_good`）。
+-- soko:hint 目标形态：`Good (rSegLen p i)`。
+-- soko:hint 关键件：rSegLen_good。
+theorem u205_seg_len_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=
+  sorry
+
+-- soko:hint 思路：对段数归纳；零项和是零，后继用 `realAdd_good`，
+-- soko:hint       每项由 `realMul_good`（高度与段宽都 Good）。
+-- soko:hint 目标形态：高度在存在的段上 Good ⇒ 矩形和 Good。
+-- soko:hint 关键件：rStepSum_good。
+theorem u205_step_sum_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (h : Nat → Real)
+    (hh : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (h i)) :
+    Good (rStepSum p h) :=
+  sorry
+
+-- soko:hint 思路：每段乘正宽不改变不等号（`realLe_mul_nonneg_right`），
+-- soko:hint       再交给有限和保序（`realSumTo_le`）。
+-- soko:hint 目标形态：逐项 `realLe` ⇒ 矩形和 `realLe`。
+-- soko:hint 关键件：rStepSum_mono。
+theorem u205_step_sum_mono (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (c d : Nat → Real)
+    (hcd : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+      realLe (c i) (d i)) :
+    realLe (rStepSum p c) (rStepSum p d) :=
+  sorry

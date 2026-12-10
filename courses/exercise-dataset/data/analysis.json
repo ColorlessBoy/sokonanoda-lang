@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:5d70542ebdad17f13d36f4e8b0fa75aed0d35a461487692d16b8870e9914b124",
+  "source_fingerprint": "sha256:b1b59b5a555cfd940aebf44fcb37ab85d4306d008b52b83d2e9acd4826aefbf9",
   "counts": {
-    "units": 202,
-    "units_with_exercises": 202,
-    "exercises": 1174,
-    "hints": 3469,
-    "solutions": 1174,
-    "prompt": 860
+    "units": 208,
+    "units_with_exercises": 208,
+    "exercises": 1201,
+    "hints": 3559,
+    "solutions": 1201,
+    "prompt": 866
   },
   "units": [
     {
@@ -2234,6 +2234,72 @@
       "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
       "exercises": 5,
       "hints": 15
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": 203,
+      "title": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "title_en": "Unit 203 — Finite Sums on the Reals: Lifting sumTo to ℝ",
+      "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+      "exercises": 5,
+      "hints": 16
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": 204,
+      "title": "单元204 实数层的分割：段数、切点与严格上升",
+      "title_en": "Unit 204 — Partitions on the Reals: Segment Count, Points, and Strict Increase",
+      "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+      "exercises": 5,
+      "hints": 16
+    },
+    {
+      "id": "analysis/IV.6/unit205-real-step-sum",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": 205,
+      "title": "单元205 段宽与矩形和：把台阶变成面积",
+      "title_en": "Unit 205 — Segment Widths and Rectangle Sums: Turning Steps into Area",
+      "file": "courses/analysis/units/IV.6/unit205-real-step-sum.sokonanoda",
+      "exercises": 4,
+      "hints": 15
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": 206,
+      "title": "单元206 面积值：把上下和钉在同一个数上",
+      "title_en": "Unit 206 — The Integral Value: Pinning Upper and Lower Sums to One Number",
+      "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+      "exercises": 5,
+      "hints": 16
+    },
+    {
+      "id": "analysis/IV.7/unit207-real-mvt-segment",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": 207,
+      "title": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "title_en": "Unit 207 — The Mean Value Theorem Segment by Segment: Endpoint Difference Equals Derivative Times Width",
+      "file": "courses/analysis/units/IV.7/unit207-real-mvt-segment.sokonanoda",
+      "exercises": 4,
+      "hints": 13
+    },
+    {
+      "id": "analysis/IV.7/unit208-real-newton-leibniz",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": 208,
+      "title": "单元208 Newton–Leibniz：端点差就是面积值",
+      "title_en": "Unit 208 — Newton–Leibniz: The Endpoint Difference Is the Integral",
+      "file": "courses/analysis/units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+      "exercises": 4,
+      "hints": 14
     }
   ],
   "exercises": [
@@ -57788,6 +57854,1226 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
         "line": 67
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum/u203_zero",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "unit_index": 203,
+      "kind": "theorem",
+      "name": "u203_zero",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元203 实数层的有限和：把「前 n 项和」抬到 ℝ",
+      "prompt": "单元203 实数层的有限和：把「前 n 项和」抬到 ℝ\n\nM7-C1 的第一件工具是**有限和**。ratRep 层的 `sumTo` 不能再用了：`Real` 的 加法是部分关系 `addRel`（只在 Good 输入上有输出），而积分里的和要对任意 分割的段求和，需要一个处处有定义的全函数版本。`lib.RealOps` 的 `realAdd` 正是这条全函数版加法，于是把前 n 项和重新立成：\n\n`realSumTo f 0 = 0`，`realSumTo f (n+1) = realSumTo f n + f n`。\n\n本单元读五条计算律：零项、后继、Good（和是 Good 要每一项都 Good）、 逐项保序（上下和比较要用）、以及**望远镜求和** `Σ (g(k+1) − g(k)) = g(n) − g(0)`——Newton–Leibniz 正是靠它把端点差 拆成每段的差。\n\n边界：只做有限和，不进无限项/级数；不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "零项和按定义是 `realZero`，定义性展开直接给出。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realSumTo f Nat.zero = realZero`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSumTo_zero。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum"
+      ],
+      "template": "theorem u203_zero (f : Nat → Real) : realSumTo f Nat.zero = realZero :=\n  sorry",
+      "solution": "theorem u203_zero (f : Nat → Real) : realSumTo f Nat.zero = realZero :=\n  realSumTo_zero f",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+        "line": 23
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit203-real-sum-solution.sokonanoda",
+        "line": 8
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum/u203_succ",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "unit_index": 203,
+      "kind": "theorem",
+      "name": "u203_succ",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u203_succ",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "后继项数按定义等于「前 n 项 + 第 n 项」。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSumTo_succ。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum"
+      ],
+      "template": "theorem u203_succ (f : Nat → Real) (n : Nat) :\n    realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n) :=\n  sorry",
+      "solution": "theorem u203_succ (f : Nat → Real) (n : Nat) :\n    realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n) :=\n  realSumTo_succ f n",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+        "line": 29
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit203-real-sum-solution.sokonanoda",
+        "line": 11
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum/u203_good",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "unit_index": 203,
+      "kind": "theorem",
+      "name": "u203_good",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u203_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对项数归纳；零项和是 `realZero`，后继用 `realAdd_good`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`(∀ k, Good (f k)) → Good (realSumTo f n)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSumTo_good。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum"
+      ],
+      "template": "theorem u203_good (f : Nat → Real) (h : ∀ (k : Nat), Good (f k))\n    (n : Nat) : Good (realSumTo f n) :=\n  sorry",
+      "solution": "theorem u203_good (f : Nat → Real) (h : ∀ (k : Nat), Good (f k))\n    (n : Nat) : Good (realSumTo f n) :=\n  realSumTo_good f h n",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit203-real-sum-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum/u203_le",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "unit_index": 203,
+      "kind": "theorem",
+      "name": "u203_le",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u203_le",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对项数归纳；后继把两条逐项弱序交给加法保序 `realLe_add_add`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "逐项 `realLe` ⇒ 和 `realLe`（下标条件同 ratRep 层）。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSumTo_le。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum"
+      ],
+      "template": "theorem u203_le (f g : Nat → Real) (n : Nat)\n    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) :\n    realLe (realSumTo f n) (realSumTo g n) :=\n  sorry",
+      "solution": "theorem u203_le (f g : Nat → Real) (n : Nat)\n    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) :\n    realLe (realSumTo f n) (realSumTo g n) :=\n  realSumTo_le f g n h",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+        "line": 43
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit203-real-sum-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit203-real-sum/u203_telescope",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+      "unit_index": 203,
+      "kind": "theorem",
+      "name": "u203_telescope",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u203_telescope",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对项数归纳；后继把 `g(n+1) − g(n)` 接在 `g(n) − g(0)` 后面，"
+        },
+        {
+          "label": "提示",
+          "body": "由差的三段相加收成 `g(n+1) − g(0)`（`realAdd_realSub_chain`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Σ (g(k+1) − g(k)) = g(n) − g(0)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realSumTo_telescope。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum"
+      ],
+      "template": "theorem u203_telescope (g : Nat → Real) (hg : ∀ (k : Nat), Good (g k))\n    (n : Nat) :\n    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n\n      = realSub (g n) (g Nat.zero) :=\n  sorry",
+      "solution": "theorem u203_telescope (g : Nat → Real) (hg : ∀ (k : Nat), Good (g k))\n    (n : Nat) :\n    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n\n      = realSub (g n) (g Nat.zero) :=\n  realSumTo_telescope g hg n",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit203-real-sum.sokonanoda",
+        "line": 52
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit203-real-sum-solution.sokonanoda",
+        "line": 24
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition/u204_left",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元204 实数层的分割：段数、切点与严格上升",
+      "unit_index": 204,
+      "kind": "theorem",
+      "name": "u204_left",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元204 实数层的分割：段数、切点与严格上升",
+      "prompt": "单元204 实数层的分割：段数、切点与严格上升\n\n要谈「曲线下的面积」，先把区间切成有限段。分割由**段数**与**切点函数**组成； 合格的分割要满足四件事：第一个切点是 `a`、最后一个切点是 `b`、相邻切点 **严格上升**，并且每个切点都是 **Good**（`Real := Quot realRel` 的商里有 杂点，分析只在真正的实数上做，见 ROUTE §9.2）。\n\n本单元读四件事与一条几何事实：两条端点等式、相邻的严格上升、切点的 Good，以及**每个切点都落在闭区间 `[a,b]` 里**。最后这条靠切点序的传递性 （`rPoint_mono`：`i ≤ j` 时第 i 个切点不超过第 j 个切点）。\n\n边界：只谈切点与端点，不谈段宽与上下和；不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "分割是四个合取项，第一个就是「第一个切点是 a」。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`rPartPoint p Nat.zero = a`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsPartition_left。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u204_left (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) : rPartPoint p Nat.zero = a :=\n  sorry",
+      "solution": "theorem u204_left (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) : rPartPoint p Nat.zero = a :=\n  realIsPartition_left a b p h",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+        "line": 21
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit204-real-partition-solution.sokonanoda",
+        "line": 9
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition/u204_right",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元204 实数层的分割：段数、切点与严格上升",
+      "unit_index": 204,
+      "kind": "theorem",
+      "name": "u204_right",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u204_right",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第二个合取项是「最后一个切点是 b」。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`rPartPoint p (rPartCount p) = b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsPartition_right。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u204_right (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) : rPartPoint p (rPartCount p) = b :=\n  sorry",
+      "solution": "theorem u204_right (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) : rPartPoint p (rPartCount p) = b :=\n  realIsPartition_right a b p h",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+        "line": 28
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit204-real-partition-solution.sokonanoda",
+        "line": 13
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition/u204_step",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元204 实数层的分割：段数、切点与严格上升",
+      "unit_index": 204,
+      "kind": "theorem",
+      "name": "u204_step",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u204_step",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第三个合取项：存在的段（`i+1 ≤ 段数`）上切点严格上升。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt (rPartPoint p i) (rPartPoint p (Nat.succ i))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsPartition_step。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u204_step (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i)) :=\n  sorry",
+      "solution": "theorem u204_step (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i)) :=\n  realIsPartition_step a b p h i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+        "line": 35
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit204-real-partition-solution.sokonanoda",
+        "line": 17
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition/u204_point_good",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元204 实数层的分割：段数、切点与严格上升",
+      "unit_index": 204,
+      "kind": "theorem",
+      "name": "u204_point_good",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u204_point_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "第四个合取项：`i ≤ 段数` 的切点是 Good。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (rPartPoint p i)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realIsPartition_pointGood。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u204_point_good (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat i (rPartCount p)) : Good (rPartPoint p i) :=\n  sorry",
+      "solution": "theorem u204_point_good (a b : Real) (p : RealPartition)\n    (h : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat i (rPartCount p)) : Good (rPartPoint p i) :=\n  realIsPartition_pointGood a b p h i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+        "line": 44
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit204-real-partition-solution.sokonanoda",
+        "line": 23
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit204-real-partition/u204_point_in_closed",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元204 实数层的分割：段数、切点与严格上升",
+      "unit_index": 204,
+      "kind": "theorem",
+      "name": "u204_point_in_closed",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u204_point_in_closed",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "左端由 `point 0 = a` 换掉 `point 0 ≤ point i`，"
+        },
+        {
+          "label": "提示",
+          "body": "右端由 `point n = b` 换掉 `point i ≤ point n`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealInClosed a b (rPartPoint p i)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "rPoint_in_closed。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u204_point_in_closed (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat i (rPartCount p)) :\n    RealInClosed a b (rPartPoint p i) :=\n  sorry",
+      "solution": "theorem u204_point_in_closed (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat i (rPartCount p)) :\n    RealInClosed a b (rPartPoint p i) :=\n  rPoint_in_closed a b p hp i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit204-real-partition.sokonanoda",
+        "line": 53
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit204-real-partition-solution.sokonanoda",
+        "line": 28
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit205-real-step-sum/u205_seg_len_pos",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元205 段宽与矩形和：把台阶变成面积",
+      "unit_index": 205,
+      "kind": "theorem",
+      "name": "u205_seg_len_pos",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元205 段宽与矩形和：把台阶变成面积",
+      "prompt": "单元205 段宽与矩形和：把台阶变成面积\n\n有了分割，下一步给每一段一个**常数高度**（台阶），再把「高 × 宽」按段数 加起来，得到这块阶梯形状的面积——**矩形和**。\n\n· 第 i 段的宽 `rSegLen p i = p(i+1) − p i`。相邻切点严格上升，所以宽 是**正的**（`realLt_zero_realSub`）；两个切点都 Good，所以宽也 **Good**。 · 矩形和 `rStepSum p h = Σ h(i)·宽(i)`：高度只对存在的段有义务， 因此 Good 的前提也只在 `i < 段数` 上；逐项弱序（`c i ≤ d i`）经 「乘正宽不改变不等号」与有限和保序，收成整条矩形和的弱序——这正是 上下和比较要用的单调性。\n\n边界：只做同一个分割上的矩形和；不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "段宽是 `p(i+1) − p i`，相邻切点严格上升；"
+        },
+        {
+          "label": "提示",
+          "body": "`realLt_zero_realSub` 把「y < x」翻成「0 < x − y」。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt realZero (rSegLen p i)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "rSegLen_pos。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u205_seg_len_pos (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    realLt realZero (rSegLen p i) :=\n  sorry",
+      "solution": "theorem u205_seg_len_pos (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    realLt realZero (rSegLen p i) :=\n  rSegLen_pos a b p hp i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit205-real-step-sum.sokonanoda",
+        "line": 23
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit205-real-step-sum-solution.sokonanoda",
+        "line": 9
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit205-real-step-sum/u205_seg_len_good",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元205 段宽与矩形和：把台阶变成面积",
+      "unit_index": 205,
+      "kind": "theorem",
+      "name": "u205_seg_len_good",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u205_seg_len_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "两个切点都 Good，减法输出 Good（`realSub_good`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good (rSegLen p i)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "rSegLen_good。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u205_seg_len_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=\n  sorry",
+      "solution": "theorem u205_seg_len_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=\n  rSegLen_good a b p hp i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit205-real-step-sum.sokonanoda",
+        "line": 32
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit205-real-step-sum-solution.sokonanoda",
+        "line": 15
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit205-real-step-sum/u205_step_sum_good",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元205 段宽与矩形和：把台阶变成面积",
+      "unit_index": 205,
+      "kind": "theorem",
+      "name": "u205_step_sum_good",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u205_step_sum_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对段数归纳；零项和是零，后继用 `realAdd_good`，"
+        },
+        {
+          "label": "提示",
+          "body": "每项由 `realMul_good`（高度与段宽都 Good）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "高度在存在的段上 Good ⇒ 矩形和 Good。"
+        },
+        {
+          "label": "关键件",
+          "body": "rStepSum_good。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u205_step_sum_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (h : Nat → Real)\n    (hh : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (h i)) :\n    Good (rStepSum p h) :=\n  sorry",
+      "solution": "theorem u205_step_sum_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (h : Nat → Real)\n    (hh : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (h i)) :\n    Good (rStepSum p h) :=\n  rStepSum_good a b p hp h hh",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit205-real-step-sum.sokonanoda",
+        "line": 41
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit205-real-step-sum-solution.sokonanoda",
+        "line": 20
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit205-real-step-sum/u205_step_sum_mono",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元205 段宽与矩形和：把台阶变成面积",
+      "unit_index": 205,
+      "kind": "theorem",
+      "name": "u205_step_sum_mono",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u205_step_sum_mono",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "每段乘正宽不改变不等号（`realLe_mul_nonneg_right`），"
+        },
+        {
+          "label": "提示",
+          "body": "再交给有限和保序（`realSumTo_le`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "逐项 `realLe` ⇒ 矩形和 `realLe`。"
+        },
+        {
+          "label": "关键件",
+          "body": "rStepSum_mono。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u205_step_sum_mono (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (c d : Nat → Real)\n    (hcd : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →\n      realLe (c i) (d i)) :\n    realLe (rStepSum p c) (rStepSum p d) :=\n  sorry",
+      "solution": "theorem u205_step_sum_mono (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (c d : Nat → Real)\n    (hcd : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →\n      realLe (c i) (d i)) :\n    realLe (rStepSum p c) (rStepSum p d) :=\n  rStepSum_mono a b p hp c d hcd",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit205-real-step-sum.sokonanoda",
+        "line": 51
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit205-real-step-sum-solution.sokonanoda",
+        "line": 26
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value/u206_integrable",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元206 面积值：把上下和钉在同一个数上",
+      "unit_index": 206,
+      "kind": "theorem",
+      "name": "u206_integrable",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元206 面积值：把上下和钉在同一个数上",
+      "prompt": "单元206 面积值：把上下和钉在同一个数上\n\n可积性说「上和与下和能靠得任意近」，可是「这块面积是多少」还没有答案： 一个候选值 `I` 要同时满足三件事—— ① 不低于任何分割的下和；② 不高于任何分割的上和；③ 曲线确实可积。 前两条把它钉在所有分割之间，第三条保证这些分割之间的缝能任意窄。\n\n这样的 `I` 至多有一个：可积性给一个缝比 ε 窄的分割，两个候选同时被这个 分割夹住，它们的差就不超过 ε（`I − J ≤ U − J ≤ U − L < ε`，随后由「对 每个正 ε 都小于 ε ⇒ 不大于」收成 `I ≤ J`）。面积值的**存在性**不在本 单元断言：C2 的 Newton–Leibniz 会把「端点差」直接证明成这个值。\n\n边界：`Real` 层的面积值是 `RealHasIntegral`（与 ratRep 层同形，但 ε 与 上下和都是 Real）；不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "面积值是三件事的合取，可积性排在最后一块（两块 `And.right`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealIntegrable a b f`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasIntegral_integrable。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u206_integrable (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) : RealIntegrable a b f :=\n  sorry",
+      "solution": "theorem u206_integrable (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) : RealIntegrable a b f :=\n  realHasIntegral_integrable a b f I h",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+        "line": 23
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit206-real-integral-value-solution.sokonanoda",
+        "line": 9
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value/u206_lower",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元206 面积值：把上下和钉在同一个数上",
+      "unit_index": 206,
+      "kind": "theorem",
+      "name": "u206_lower",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u206_lower",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "下界那条是第一块合取，交给 `And.left`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe L I`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasIntegral_lower。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u206_lower (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) (p : RealPartition) (L : Real)\n    (hp : RealIsPartition a b p) (hL : RLowerSum a b p f L) :\n    realLe L I :=\n  sorry",
+      "solution": "theorem u206_lower (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) (p : RealPartition) (L : Real)\n    (hp : RealIsPartition a b p) (hL : RLowerSum a b p f L) :\n    realLe L I :=\n  realHasIntegral_lower a b f I h p L hp hL",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+        "line": 30
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit206-real-integral-value-solution.sokonanoda",
+        "line": 13
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value/u206_upper",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元206 面积值：把上下和钉在同一个数上",
+      "unit_index": 206,
+      "kind": "theorem",
+      "name": "u206_upper",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u206_upper",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "上界那条是第二块合取。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLe I U`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasIntegral_upper。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u206_upper (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) (p : RealPartition) (U : Real)\n    (hp : RealIsPartition a b p) (hU : RUpperSum a b p f U) :\n    realLe I U :=\n  sorry",
+      "solution": "theorem u206_upper (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) (p : RealPartition) (U : Real)\n    (hp : RealIsPartition a b p) (hU : RUpperSum a b p f U) :\n    realLe I U :=\n  realHasIntegral_upper a b f I h p U hp hU",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+        "line": 39
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit206-real-integral-value-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value/u206_good",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元206 面积值：把上下和钉在同一个数上",
+      "unit_index": 206,
+      "kind": "theorem",
+      "name": "u206_good",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u206_good",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "可积性取一个窄分割的上和，值不超过它就是 Good。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good I`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasIntegral_good。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u206_good (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) : Good I :=\n  sorry",
+      "solution": "theorem u206_good (a b : Real) (f : Real → Real) (I : Real)\n    (h : RealHasIntegral a b f I) : Good I :=\n  realHasIntegral_good a b f I h",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+        "line": 48
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit206-real-integral-value-solution.sokonanoda",
+        "line": 25
+      }
+    },
+    {
+      "id": "analysis/IV.6/unit206-real-integral-value/u206_unique",
+      "course": "analysis",
+      "chapter": "IV.6",
+      "chapter_title": "M7-C1 实数层的积分：分割、上下和与面积值",
+      "unit": "单元206 面积值：把上下和钉在同一个数上",
+      "unit_index": 206,
+      "kind": "theorem",
+      "name": "u206_unique",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u206_unique",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "可积性给的窄分割同时夹住两个候选：`I − J ≤ U − L < ε`，"
+        },
+        {
+          "label": "提示",
+          "body": "对每个正 ε 成立 ⇒ `I ≤ J`（`realLe_of_forall_pos_lt_zero`）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "两个面积值候选 `realLe I J`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realHasIntegral_unique。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealSum",
+        "import lib.RealIntegral"
+      ],
+      "template": "theorem u206_unique (a b : Real) (f : Real → Real) (I J : Real)\n    (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :\n    realLe I J :=\n  sorry",
+      "solution": "theorem u206_unique (a b : Real) (f : Real → Real) (I J : Real)\n    (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :\n    realLe I J :=\n  realHasIntegral_unique a b f I J hI hJ",
+      "source": {
+        "file": "courses/analysis/units/IV.6/unit206-real-integral-value.sokonanoda",
+        "line": 56
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.6/unit206-real-integral-value-solution.sokonanoda",
+        "line": 29
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit207-real-mvt-segment/u207_lt_of_lt_le",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "unit_index": 207,
+      "kind": "theorem",
+      "name": "u207_lt_of_lt_le",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "prompt": "单元207 中值定理逐段：端点差 = 导数 × 段宽\n\nM7-C2 的第一步：把「端点差」按分割拆成每段的差，再用**中值定理**（#187 的 `lib.RealMVT`）把每段的差写成「某点的导数 × 段宽」。\n\n区间上的连续与内部可导要先沿**子区间限制**：若 `f` 在 `[a,b]` 上连续、 在 `(a,b)` 内可导，而 `[l,u]` 落在 `[a,b]` 里，那么 `f` 在 `[l,u]` 上也 连续、在 `(l,u)` 内也可导（弱序与严格序的传递）。然后对每个存在的段 `[p i, p(i+1)]` 用中值定理：得到点 `c`、导数 `L` 与两条关系；导数值的 唯一性把 `L` 认成 `f c`，减法/乘法关系的唯一性再把关系认成全函数 `realSub` / `realMul`，收成**每段的等式** `F(p(i+1)) − F(p i) = f(c)·(p(i+1) − p i)`。\n\n边界：只做每段的中值定理；望远镜与夹逼在单元208；不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "`a < b` 与 `b ≤ c` 合成 `a < c`：弱序传递，反向用严格序否掉。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`realLt a b → realLe b c → realLt a c`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlLt_of_lt_le。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealDerivAlg",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u207_lt_of_lt_le (a b c : Real) (hab : realLt a b) (hbc : realLe b c) :\n    realLt a c :=\n  sorry",
+      "solution": "theorem u207_lt_of_lt_le (a b c : Real) (hab : realLt a b) (hbc : realLe b c) :\n    realLt a c :=\n  nlLt_of_lt_le a b c hab hbc",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit207-real-mvt-segment.sokonanoda",
+        "line": 28
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit207-real-mvt-segment-solution.sokonanoda",
+        "line": 13
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit207-real-mvt-segment/u207_restrict_cont",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "unit_index": 207,
+      "kind": "theorem",
+      "name": "u207_restrict_cont",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u207_restrict_cont",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "子区间里的点先由左端 `a ≤ l ≤ x`、右端 `x ≤ u ≤ b` 落回 `[a,b]`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealContinuousOn f a b → a ≤ l → u ≤ b → RealContinuousOn f l u`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlContinuousOn_restrict。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealDerivAlg",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u207_restrict_cont (f : Real → Real) (a b l u : Real)\n    (h : RealContinuousOn f a b) (hl : realLe a l) (hu : realLe u b) :\n    RealContinuousOn f l u :=\n  sorry",
+      "solution": "theorem u207_restrict_cont (f : Real → Real) (a b l u : Real)\n    (h : RealContinuousOn f a b) (hl : realLe a l) (hu : realLe u b) :\n    RealContinuousOn f l u :=\n  nlContinuousOn_restrict f a b l u h hl hu",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit207-real-mvt-segment.sokonanoda",
+        "line": 35
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit207-real-mvt-segment-solution.sokonanoda",
+        "line": 17
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit207-real-mvt-segment/u207_restrict_diff",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "unit_index": 207,
+      "kind": "theorem",
+      "name": "u207_restrict_diff",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u207_restrict_diff",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "内部点 `l < x < u` 要落回 `(a,b)`：`a ≤ l < x` 与 `x < u ≤ b`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealDifferentiableOn f a b → a ≤ l → u ≤ b → RealDifferentiableOn f l u`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlDifferentiableOn_restrict。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealDerivAlg",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u207_restrict_diff (f : Real → Real) (a b l u : Real)\n    (h : RealDifferentiableOn f a b) (hl : realLe a l) (hu : realLe u b) :\n    RealDifferentiableOn f l u :=\n  sorry",
+      "solution": "theorem u207_restrict_diff (f : Real → Real) (a b l u : Real)\n    (h : RealDifferentiableOn f a b) (hl : realLe a l) (hu : realLe u b) :\n    RealDifferentiableOn f l u :=\n  nlDifferentiableOn_restrict f a b l u h hl hu",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit207-real-mvt-segment.sokonanoda",
+        "line": 43
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit207-real-mvt-segment-solution.sokonanoda",
+        "line": 22
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit207-real-mvt-segment/u207_seg",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+      "unit_index": 207,
+      "kind": "theorem",
+      "name": "u207_seg",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u207_seg",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对第 i 段用中值定理（先沿子区间限制连续/可导），"
+        },
+        {
+          "label": "提示",
+          "body": "导数值唯一性认成 `f c`，两条关系的唯一性认成全函数 `realSub`/`realMul`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "存在段内点 `c`，使 `F(p(i+1)) − F(p i) = f(c)·(段宽)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlSeg。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealDerivAlg",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u207_seg (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    ∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧\n      realLt c (rPartPoint p (Nat.succ i)) ∧\n      realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))\n        = realMul (f c) (rSegLen p i) :=\n  sorry",
+      "solution": "theorem u207_seg (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p) (i : Nat)\n    (hi : LeNat (Nat.succ i) (rPartCount p)) :\n    ∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧\n      realLt c (rPartPoint p (Nat.succ i)) ∧\n      realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))\n        = realMul (f c) (rSegLen p i) :=\n  nlSeg F f a b ha hb hab hcont hdiff hderiv p hp i hi",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit207-real-mvt-segment.sokonanoda",
+        "line": 52
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit207-real-mvt-segment-solution.sokonanoda",
+        "line": 27
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit208-real-newton-leibniz/u208_part_good",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元208 Newton–Leibniz：端点差就是面积值",
+      "unit_index": 208,
+      "kind": "theorem",
+      "name": "u208_part_good",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元208 Newton–Leibniz：端点差就是面积值",
+      "prompt": "单元208 Newton–Leibniz：端点差就是面积值\n\nM7 的收口单元。单元207 把端点差拆成每段的「导数 × 段宽」，接下来：\n\n① **望远镜求和**：把每段的差 `F(p(i+1)) − F(p i)` 加起来，按段数归纳 收成 `F(p n) − F(p 0) = F(b) − F(a)`（`lib.RealSum` 的望远镜律）； ② **两面包夹**：每段的中值点 `c` 落在段里，所以任意上界台阶 `u` 有 `f(c) ≤ u(i)`、任意下界台阶 `l` 有 `l(i) ≤ f(c)`；乘正宽求和得 「任何下和 ≤ 端点差 ≤ 任何上和」； ③ **面积值唯一性**（单元206）：可积性保证面积值存在且唯一，端点差夹在 所有上下和之间，于是它就是面积值：\n\n`∫a..b f = F(b) − F(a)`。\n\n**两套微积分的边界（明写）**：M5b 的 FTC-1（ratRep 层面积函数可导，单元 173/175）停在有理代表元层，那里的「面积函数」是 `F x = ∫a..x f`；本单元 走的是**原函数版 FTC-2**：`F` 是可导的原函数、`f = F′`，结论是端点差。 两层并不矛盾：ratRep 层的通用版不成立（√2 两侧取 0/1 的 `F` 每点 `F′=0`， 但 `F(b)−F(a)=1` 而 `∫f=0`）；抬到 ℝ 层，跳变点在 ℝ 上不可导，反例消失。 同一件事在 ℝ 层的「面积函数可导」（FTC-1）与「连续 ⇒ 可积」（Heine–Cantor） 不在本切片：本单元的 `FTC-2` 与 Tao《Analysis I》11.9.4 同口径，以 `f` **可积**为显式假设。\n\n边界：不新增公理，也不碰 kernel/front。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对项数归纳；每项乘正宽的 Good 由 `realMul_good` 给。"
+        },
+        {
+          "label": "目标形态",
+          "body": "部分和 `Σ_{i<m} u(i)·段宽(i)` 是 Good。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlPartGood。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u208_part_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (u : Nat → Real)\n    (hu : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (u i))\n    (m : Nat) (hm : LeNat m (rPartCount p)) :\n    Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=\n  sorry",
+      "solution": "theorem u208_part_good (a b : Real) (p : RealPartition)\n    (hp : RealIsPartition a b p) (u : Nat → Real)\n    (hu : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (u i))\n    (m : Nat) (hm : LeNat m (rPartCount p)) :\n    Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=\n  nlPartGood a b p hp u hu m hm",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+        "line": 36
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit208-real-newton-leibniz-solution.sokonanoda",
+        "line": 12
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit208-real-newton-leibniz/u208_upper_le",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元208 Newton–Leibniz：端点差就是面积值",
+      "unit_index": 208,
+      "kind": "theorem",
+      "name": "u208_upper_le",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u208_upper_le",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "对段数归纳：第 m 段用单元207 的等式与上界台阶 `u m`，"
+        },
+        {
+          "label": "提示",
+          "body": "乘正宽后与归纳假设相加，望远镜等式收成端点差。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`F(b) − F(a) ≤ 任何上和`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlUpperLe。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u208_upper_le (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p)\n    (u : Nat → Real) (hu : RUpperStep a b p f u) :\n    realLe (realSub (F b) (F a)) (rStepSum p u) :=\n  sorry",
+      "solution": "theorem u208_upper_le (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p)\n    (u : Nat → Real) (hu : RUpperStep a b p f u) :\n    realLe (realSub (F b) (F a)) (rStepSum p u) :=\n  nlUpperLe F f a b ha hb hab hcont hdiff hderiv p hp u hu",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+        "line": 47
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit208-real-newton-leibniz-solution.sokonanoda",
+        "line": 19
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit208-real-newton-leibniz/u208_lower_le",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元208 Newton–Leibniz：端点差就是面积值",
+      "unit_index": 208,
+      "kind": "theorem",
+      "name": "u208_lower_le",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u208_lower_le",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "与上界侧对偶：下界台阶 `l m ≤ f(c)`，乘正宽再与归纳假设相加。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`任何下和 ≤ F(b) − F(a)`。"
+        },
+        {
+          "label": "关键件",
+          "body": "nlLowerLe。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u208_lower_le (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p)\n    (l : Nat → Real) (hl : RLowerStep a b p f l) :\n    realLe (rStepSum p l) (realSub (F b) (F a)) :=\n  sorry",
+      "solution": "theorem u208_lower_le (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (p : RealPartition) (hp : RealIsPartition a b p)\n    (l : Nat → Real) (hl : RLowerStep a b p f l) :\n    realLe (rStepSum p l) (realSub (F b) (F a)) :=\n  nlLowerLe F f a b ha hb hab hcont hdiff hderiv p hp l hl",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+        "line": 61
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit208-real-newton-leibniz-solution.sokonanoda",
+        "line": 30
+      }
+    },
+    {
+      "id": "analysis/IV.7/unit208-real-newton-leibniz/u208_newton_leibniz",
+      "course": "analysis",
+      "chapter": "IV.7",
+      "chapter_title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+      "unit": "单元208 Newton–Leibniz：端点差就是面积值",
+      "unit_index": 208,
+      "kind": "theorem",
+      "name": "u208_newton_leibniz",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u208_newton_leibniz",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "端点差同时夹在所有下和与所有上和之间，且 `f` 可积"
+        },
+        {
+          "label": "提示",
+          "body": "⇒ 端点差满足面积值的三条规格，即它就是面积值。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealHasIntegral a b f (realSub (F b) (F a))`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realNewtonLeibniz。"
+        }
+      ],
+      "imports": [
+        "import lib.RealGoodBasic",
+        "import lib.RealCont",
+        "import lib.RealMVT",
+        "import lib.RealSum",
+        "import lib.RealIntegral",
+        "import lib.RealNewtonLeibniz"
+      ],
+      "template": "theorem u208_newton_leibniz (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (hint : RealIntegrable a b f) :\n    RealHasIntegral a b f (realSub (F b) (F a)) :=\n  sorry",
+      "solution": "theorem u208_newton_leibniz (F f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn F a b)\n    (hdiff : RealDifferentiableOn F a b)\n    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →\n      RealHasDerivAt F x (f x))\n    (hint : RealIntegrable a b f) :\n    RealHasIntegral a b f (realSub (F b) (F a)) :=\n  realNewtonLeibniz F f a b ha hb hab hcont hdiff hderiv hint",
+      "source": {
+        "file": "courses/analysis/units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+        "line": 76
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.7/unit208-real-newton-leibniz-solution.sokonanoda",
+        "line": 41
       }
     }
   ]

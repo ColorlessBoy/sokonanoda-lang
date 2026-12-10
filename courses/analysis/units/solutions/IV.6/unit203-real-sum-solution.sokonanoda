@@ -1,0 +1,28 @@
+-- 单元203 实数层的有限和（解答）
+--
+-- 引擎在 `lib.RealSum`；本解答是引擎调用。
+
+import lib.RealGoodBasic
+import lib.RealSum
+
+theorem u203_zero (f : Nat → Real) : realSumTo f Nat.zero = realZero :=
+  realSumTo_zero f
+
+theorem u203_succ (f : Nat → Real) (n : Nat) :
+    realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n) :=
+  realSumTo_succ f n
+
+theorem u203_good (f : Nat → Real) (h : ∀ (k : Nat), Good (f k))
+    (n : Nat) : Good (realSumTo f n) :=
+  realSumTo_good f h n
+
+theorem u203_le (f g : Nat → Real) (n : Nat)
+    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) :
+    realLe (realSumTo f n) (realSumTo g n) :=
+  realSumTo_le f g n h
+
+theorem u203_telescope (g : Nat → Real) (hg : ∀ (k : Nat), Good (g k))
+    (n : Nat) :
+    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+      = realSub (g n) (g Nat.zero) :=
+  realSumTo_telescope g hg n

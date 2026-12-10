@@ -1,0 +1,64 @@
+-- 单元207 中值定理逐段：端点差 = 导数 × 段宽
+--
+-- M7-C2 的第一步：把「端点差」按分割拆成每段的差，再用**中值定理**（#187 的
+-- `lib.RealMVT`）把每段的差写成「某点的导数 × 段宽」。
+--
+-- 区间上的连续与内部可导要先沿**子区间限制**：若 `f` 在 `[a,b]` 上连续、
+-- 在 `(a,b)` 内可导，而 `[l,u]` 落在 `[a,b]` 里，那么 `f` 在 `[l,u]` 上也
+-- 连续、在 `(l,u)` 内也可导（弱序与严格序的传递）。然后对每个存在的段
+-- `[p i, p(i+1)]` 用中值定理：得到点 `c`、导数 `L` 与两条关系；导数值的
+-- 唯一性把 `L` 认成 `f c`，减法/乘法关系的唯一性再把关系认成全函数
+-- `realSub` / `realMul`，收成**每段的等式**
+-- `F(p(i+1)) − F(p i) = f(c)·(p(i+1) − p i)`。
+--
+-- 边界：只做每段的中值定理；望远镜与夹逼在单元208；不新增公理，也不碰
+-- kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealCont
+import lib.RealDerivAlg
+import lib.RealMVT
+import lib.RealSum
+import lib.RealIntegral
+import lib.RealNewtonLeibniz
+
+-- soko:hint 思路：`a < b` 与 `b ≤ c` 合成 `a < c`：弱序传递，反向用严格序否掉。
+-- soko:hint 目标形态：`realLt a b → realLe b c → realLt a c`。
+-- soko:hint 关键件：nlLt_of_lt_le。
+theorem u207_lt_of_lt_le (a b c : Real) (hab : realLt a b) (hbc : realLe b c) :
+    realLt a c :=
+  sorry
+
+-- soko:hint 思路：子区间里的点先由左端 `a ≤ l ≤ x`、右端 `x ≤ u ≤ b` 落回 `[a,b]`。
+-- soko:hint 目标形态：`RealContinuousOn f a b → a ≤ l → u ≤ b → RealContinuousOn f l u`。
+-- soko:hint 关键件：nlContinuousOn_restrict。
+theorem u207_restrict_cont (f : Real → Real) (a b l u : Real)
+    (h : RealContinuousOn f a b) (hl : realLe a l) (hu : realLe u b) :
+    RealContinuousOn f l u :=
+  sorry
+
+-- soko:hint 思路：内部点 `l < x < u` 要落回 `(a,b)`：`a ≤ l < x` 与 `x < u ≤ b`。
+-- soko:hint 目标形态：`RealDifferentiableOn f a b → a ≤ l → u ≤ b → RealDifferentiableOn f l u`。
+-- soko:hint 关键件：nlDifferentiableOn_restrict。
+theorem u207_restrict_diff (f : Real → Real) (a b l u : Real)
+    (h : RealDifferentiableOn f a b) (hl : realLe a l) (hu : realLe u b) :
+    RealDifferentiableOn f l u :=
+  sorry
+
+-- soko:hint 思路：对第 i 段用中值定理（先沿子区间限制连续/可导），
+-- soko:hint       导数值唯一性认成 `f c`，两条关系的唯一性认成全函数 `realSub`/`realMul`。
+-- soko:hint 目标形态：存在段内点 `c`，使 `F(p(i+1)) − F(p i) = f(c)·(段宽)`。
+-- soko:hint 关键件：nlSeg。
+theorem u207_seg (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    ∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+      realLt c (rPartPoint p (Nat.succ i)) ∧
+      realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+        = realMul (f c) (rSegLen p i) :=
+  sorry
