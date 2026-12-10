@@ -78,7 +78,7 @@ theorem realIsPartition_pointGood (a b : Real) (p : RealPartition)
   (And.right (And.right (And.right h))) i hi
 
 -- `m ≤ n` 可以从 `m+1 ≤ n` 得到（先 `m ≤ m+1`，再传递）。
-theorem leNat_of_succ_le (m n : Nat) (h : LeNat (Nat.succ m) n) : LeNat m n :=
+theorem realLeNat_of_succ_le (m n : Nat) (h : LeNat (Nat.succ m) n) : LeNat m n :=
   leNat_trans m (Nat.succ m) n (le_succ m m (le_refl m)) h
 
 -- 切点按「往前走 k 段」弱升：对 k 归纳；后继用传递性把前一段的弱序与
@@ -206,7 +206,7 @@ theorem rSegLen_good (a b : Real) (p : RealPartition)
     (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=
   realSub_good (rPartPoint p (Nat.succ i)) (rPartPoint p i)
     (realIsPartition_pointGood a b p hp (Nat.succ i) hi)
-    (realIsPartition_pointGood a b p hp i (leNat_of_succ_le i (rPartCount p) hi))
+    (realIsPartition_pointGood a b p hp i (realLeNat_of_succ_le i (rPartCount p) hi))
 
 -- 阶梯函数的矩形和：每段的高度乘宽，再把段数那么多项加起来。
 def rStepSum (p : RealPartition) (h : Nat → Real) : Real :=
@@ -228,7 +228,7 @@ theorem rStepSum_good (a b : Real) (p : RealPartition)
       realAdd_good (realSumTo
           (fun (i : Nat) => realMul (h i) (rSegLen p i)) m)
         (realMul (h m) (rSegLen p m))
-        (ih (leNat_of_succ_le m (rPartCount p) hm))
+        (ih (realLeNat_of_succ_le m (rPartCount p) hm))
         (realMul_good (h m) (rSegLen p m) (hh m hm)
           (rSegLen_good a b p hp m hm)))
     (rPartCount p) (le_refl (rPartCount p))

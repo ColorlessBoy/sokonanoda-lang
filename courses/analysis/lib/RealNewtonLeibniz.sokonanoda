@@ -98,11 +98,11 @@ theorem nlSeg (F f : Real → Real) (a b : Real)
         = realMul (f c) (rSegLen p i) :=
   let hpi : Good (rPartPoint p i) :=
     realIsPartition_pointGood a b p hp i
-      (leNat_of_succ_le i (rPartCount p) hi);
+      (realLeNat_of_succ_le i (rPartCount p) hi);
   let hpj : Good (rPartPoint p (Nat.succ i)) :=
     realIsPartition_pointGood a b p hp (Nat.succ i) hi;
   let hcli : RealInClosed a b (rPartPoint p i) :=
-    rPoint_in_closed a b p hp i (leNat_of_succ_le i (rPartCount p) hi);
+    rPoint_in_closed a b p hp i (realLeNat_of_succ_le i (rPartCount p) hi);
   let hclj : RealInClosed a b (rPartPoint p (Nat.succ i)) :=
     rPoint_in_closed a b p hp (Nat.succ i) hi;
   let hcont' : RealContinuousOn F (rPartPoint p i)
@@ -253,7 +253,7 @@ theorem nlPartGood (a b : Real) (p : RealPartition)
       realAdd_good (realSumTo
           (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
         (realMul (u m) (rSegLen p m))
-        (ih (leNat_of_succ_le m (rPartCount p) hm))
+        (ih (realLeNat_of_succ_le m (rPartCount p) hm))
         (realMul_good (u m) (rSegLen p m) (hu m hm)
           (rSegLen_good a b p hp m hm)))
     m hm
@@ -310,7 +310,7 @@ theorem nlUpperPartial (F f : Real → Real) (a b : Real)
               (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m))
         (hm : LeNat (Nat.succ m) (rPartCount p)) =>
       let hprev : LeNat m (rPartCount p) :=
-        leNat_of_succ_le m (rPartCount p) hm;
+        realLeNat_of_succ_le m (rPartCount p) hm;
       let hIH : Good (realSumTo
           (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) ∧
             realLe (realSub (F (rPartPoint p m))
@@ -532,7 +532,7 @@ theorem nlLowerPartial (F f : Real → Real) (a b : Real)
                 (F (rPartPoint p Nat.zero))))
         (hm : LeNat (Nat.succ m) (rPartCount p)) =>
       let hprev : LeNat m (rPartCount p) :=
-        leNat_of_succ_le m (rPartCount p) hm;
+        realLeNat_of_succ_le m (rPartCount p) hm;
       let hIH : Good (realSumTo
           (fun (i : Nat) => realMul (l i) (rSegLen p i)) m) ∧
             realLe (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
