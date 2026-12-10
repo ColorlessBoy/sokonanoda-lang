@@ -325,3 +325,14 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
 - **口径**：不新增公理；EVT 与探针 `probes/p6-real-calculus.sokonanoda` 的
   `EVTStatement` 同形。
 - **剩余**：M7-B3 Rolle / MVT（Fermat + EVT + 辅助函数）、对应单元与全量门禁。
+
+### 9.14 M7-B3 上半：Rolle 定理（2026-12-10，#187）
+
+- **交付**：`lib/RealMVT`（首段）：`RealDifferentiableOn`、`RealIsMinOn`、
+  `RealRolleStatement`；`realRolle`（EVT 极值点 + Fermat；内部极值 / 常函数两情形）。
+  课程单元 201（Rolle）及解答（章 IV.5），`lib.Demo` 一条自检。
+- **口径**：不新增公理；语句与探针 `probes/p6-real-calculus.sokonanoda` 的
+  `RolleStatement` 同形。
+- **未完成**：中值定理（MVT）。本地 WIP 已有辅助函数骨架（连续/可导代数、端点
+  相等），但对 `realMVT` 的整文件冷判卷出现异常耗时（>15 分钟未收口）⇒ 需先把
+  证明拆小（把端点代数与导数等式拆成独立引理）再重跑；#187 保持开启。

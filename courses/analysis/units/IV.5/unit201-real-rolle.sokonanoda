@@ -1,0 +1,68 @@
+-- 单元201 Rolle 定理：端点等值 ⇒ 内部驻点
+--
+-- M7-B3 的上半片（#187 的 B3）：闭区间上连续、内部可导的函数在端点取同值时，
+-- 内部某点导数为零。证明用 EVT（B2）取极值点 + Fermat（M7-A3）。
+--
+-- 不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealOps
+import lib.RealTotal
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealFermat
+import lib.RealLUB
+import lib.RealBisect
+import lib.RealEVT
+import lib.RealMVT
+
+-- soko:hint 思路：内部每点都有导数（存在某个 L）。
+-- soko:hint 目标形态：`∀x, Good x → a<x → x<b → ∃L, RealHasDerivAt f x L`。
+-- soko:hint 关键件：RealDifferentiableOn。
+theorem u201_differentiable_on_def (f : Real → Real) (a b : Real)
+    (h : RealDifferentiableOn f a b) (x : Real) (hx : Good x)
+    (hax : realLt a x) (hxb : realLt x b) :
+    ∃ (L : Real), RealHasDerivAt f x L :=
+  sorry
+
+-- soko:hint 思路：EVT 取最大值点；最大点在内部时 Fermat 给导数为零；否则取
+-- soko:hint       「负函数的最大值」得最小值点；两端都是极值点 ⇒ 函数为常。
+-- soko:hint 目标形态：`Good a → Good b → a<b → 闭区间连续 → 内部可导 → f a=f b → 结论`。
+-- soko:hint 关键件：realRolle。
+theorem u201_rolle (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b)
+    (heq : f a = f b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  sorry
+
+-- soko:hint 思路：命题形式，直接调用引擎。
+-- soko:hint 目标形态：`RealRolleStatement`。
+-- soko:hint 关键件：realRolleStatement。
+theorem u201_rolle_statement : RealRolleStatement :=
+  sorry

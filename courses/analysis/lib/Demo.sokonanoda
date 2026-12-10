@@ -134,6 +134,7 @@ import lib.RealLUB
 import lib.RealBisect
 import lib.RealIntervalImage
 import lib.RealEVT
+import lib.RealMVT
 
 theorem demo_lib_closure : True := True.intro
 
@@ -981,3 +982,10 @@ theorem demo_lib_evt_max_on (f : Real → Real) (a b : Real)
     (hcont : RealContinuousOn f a b) :
     ∃ (x : Real), RealIsMaxOn f a b x :=
   realEVT f a b ha hb hab hcont
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-B3 Rolle
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_rolle : RealRolleStatement :=
+  realRolleStatement
