@@ -1521,6 +1521,35 @@
               "unit": 198
             }
           ]
+        },
+        {
+          "id": "IV.4",
+          "title": "M7-B2 极值定理：闭区间上连续函数取到最大值",
+          "prereqs": [
+            "IV.3"
+          ],
+          "tags": [
+            "real-layer",
+            "evt",
+            "compactness"
+          ],
+          "quota": {
+            "exercises": 7
+          },
+          "units": [
+            {
+              "file": "units/IV.4/unit199-real-evt-bounded.sokonanoda",
+              "title": "单元199 极值定理 I：闭区间上的像、有界性与上确界",
+              "title_en": "Unit 199 — Extreme Value Theorem I: Images, Boundedness, and Suprema on a Closed Interval",
+              "unit": 199
+            },
+            {
+              "file": "units/IV.4/unit200-real-evt-attained.sokonanoda",
+              "title": "单元200 极值定理 II：闭区间上的连续函数取到最大值",
+              "title_en": "Unit 200 — Extreme Value Theorem II: A Continuous Function Attains Its Maximum on a Closed Interval",
+              "unit": 200
+            }
+          ]
         }
       ]
     }
