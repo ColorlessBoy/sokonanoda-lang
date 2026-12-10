@@ -1,0 +1,88 @@
+-- 单元202 中值定理：导数 × 区间长 = 端点差
+--
+-- M7-B3 的下半片（#187 的 B3）：用辅助函数
+-- `g x = (f x − f a)·(b−a) − (f b − f a)·(x−a)` 把中值定理化归到 Rolle。
+--
+-- 不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealOps
+import lib.RealTotal
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealFermat
+import lib.RealLUB
+import lib.RealBisect
+import lib.RealEVT
+import lib.RealMVT
+
+-- soko:hint 思路：辅助函数在区间连续（乘常数 + 加法 + 取负的连续性代数）。
+-- soko:hint 目标形态：`a ≤ b → 闭区间连续 → RealContinuousOn (MvtAux …) a b`。
+-- soko:hint 关键件：mvtAuxContinuousOn。
+theorem u202_aux_continuous (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    RealContinuousOn (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  sorry
+
+-- soko:hint 思路：辅助函数在内部可导（导数代数：乘常数、加法、取负）。
+-- soko:hint 目标形态：`a ≤ b → 闭区间连续 → 内部可导 → RealDifferentiableOn (MvtAux …) a b`。
+-- soko:hint 关键件：mvtAuxDifferentiableOn。
+theorem u202_aux_differentiable (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    RealDifferentiableOn
+      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  sorry
+
+-- soko:hint 思路：辅助函数两端相等（都是 0，由「加负为零」「乘零」）。
+-- soko:hint 目标形态：`MvtAux … a = MvtAux … b`。
+-- soko:hint 关键件：mvtAuxAB。
+theorem u202_aux_endpoints (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont a
+      = MvtAux f a b ha hb hle hcont b :=
+  sorry
+
+-- soko:hint 思路：Rolle 用在辅助函数上，得 `dab·f'(c) = f b − f a`。
+-- soko:hint 目标形态：`∃c∈(a,b), ∃L, HasDerivAt f c L ∧ subRel b a dab ∧ … mulRel L dab d`。
+-- soko:hint 关键件：realMVT。
+theorem u202_mvt (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), RealHasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d :=
+  sorry
+
+-- soko:hint 思路：命题形式，直接调用引擎。
+-- soko:hint 目标形态：`RealMVTStatement`。
+-- soko:hint 关键件：realMVTStatement。
+theorem u202_mvt_statement : RealMVTStatement :=
+  sorry

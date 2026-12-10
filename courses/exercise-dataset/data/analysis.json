@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:d149f329c55065821c0ab7a211280ed4bf73e5008a9ba1b7f62638aaa0780afd",
+  "source_fingerprint": "sha256:5d70542ebdad17f13d36f4e8b0fa75aed0d35a461487692d16b8870e9914b124",
   "counts": {
-    "units": 201,
-    "units_with_exercises": 201,
-    "exercises": 1169,
-    "hints": 3454,
-    "solutions": 1169,
-    "prompt": 859
+    "units": 202,
+    "units_with_exercises": 202,
+    "exercises": 1174,
+    "hints": 3469,
+    "solutions": 1174,
+    "prompt": 860
   },
   "units": [
     {
@@ -2223,6 +2223,17 @@
       "file": "courses/analysis/units/IV.5/unit201-real-rolle.sokonanoda",
       "exercises": 3,
       "hints": 10
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": 202,
+      "title": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "title_en": "Unit 202 — Mean Value Theorem: Derivative Times Interval Length Equals Endpoint Difference",
+      "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+      "exercises": 5,
+      "hints": 15
     }
   ],
   "exercises": [
@@ -57407,6 +57418,376 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.5/unit201-real-rolle-solution.sokonanoda",
         "line": 52
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt/u202_aux_continuous",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "unit_index": 202,
+      "kind": "theorem",
+      "name": "u202_aux_continuous",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "prompt": "单元202 中值定理：导数 × 区间长 = 端点差\n\nM7-B3 的下半片（#187 的 B3）：用辅助函数 `g x = (f x − f a)·(b−a) − (f b − f a)·(x−a)` 把中值定理化归到 Rolle。\n\n不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "辅助函数在区间连续（乘常数 + 加法 + 取负的连续性代数）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`a ≤ b → 闭区间连续 → RealContinuousOn (MvtAux …) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mvtAuxContinuousOn。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u202_aux_continuous (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    RealContinuousOn (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=\n  sorry",
+      "solution": "theorem u202_aux_continuous (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    RealContinuousOn (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=\n  mvtAuxContinuousOn f a b ha hb hle hcont",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
+        "line": 38
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt/u202_aux_differentiable",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "unit_index": 202,
+      "kind": "theorem",
+      "name": "u202_aux_differentiable",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u202_aux_differentiable",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "辅助函数在内部可导（导数代数：乘常数、加法、取负）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`a ≤ b → 闭区间连续 → 内部可导 → RealDifferentiableOn (MvtAux …) a b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mvtAuxDifferentiableOn。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u202_aux_differentiable (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :\n    RealDifferentiableOn\n      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=\n  sorry",
+      "solution": "theorem u202_aux_differentiable (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :\n    RealDifferentiableOn\n      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=\n  mvtAuxDifferentiableOn f a b ha hb hle hcont hdiff",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+        "line": 55
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
+        "line": 44
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt/u202_aux_endpoints",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "unit_index": 202,
+      "kind": "theorem",
+      "name": "u202_aux_endpoints",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u202_aux_endpoints",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "辅助函数两端相等（都是 0，由「加负为零」「乘零」）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`MvtAux … a = MvtAux … b`。"
+        },
+        {
+          "label": "关键件",
+          "body": "mvtAuxAB。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u202_aux_endpoints (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    MvtAux f a b ha hb hle hcont a\n      = MvtAux f a b ha hb hle hcont b :=\n  sorry",
+      "solution": "theorem u202_aux_endpoints (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hle : realLe a b)\n    (hcont : RealContinuousOn f a b) :\n    MvtAux f a b ha hb hle hcont a\n      = MvtAux f a b ha hb hle hcont b :=\n  mvtAuxAB f a b ha hb hle hcont",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+        "line": 65
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
+        "line": 51
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt/u202_mvt",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "unit_index": 202,
+      "kind": "theorem",
+      "name": "u202_mvt",
+      "anonymous": false,
+      "exercise_no": 4,
+      "title": "u202_mvt",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "Rolle 用在辅助函数上，得 `dab·f'(c) = f b − f a`。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∃c∈(a,b), ∃L, HasDerivAt f c L ∧ subRel b a dab ∧ … mulRel L dab d`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realMVT。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u202_mvt (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :\n    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧\n      ∃ (L : Real), RealHasDerivAt f c L ∧\n        ∃ (dab : Real), subRel b a dab ∧\n          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d :=\n  sorry",
+      "solution": "theorem u202_mvt (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :\n    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧\n      ∃ (L : Real), RealHasDerivAt f c L ∧\n        ∃ (dab : Real), subRel b a dab ∧\n          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d :=\n  realMVT f a b ha hb hab hcont hdiff",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+        "line": 75
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
+        "line": 58
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit202-real-mvt/u202_mvt_statement",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元202 中值定理：导数 × 区间长 = 端点差",
+      "unit_index": 202,
+      "kind": "theorem",
+      "name": "u202_mvt_statement",
+      "anonymous": false,
+      "exercise_no": 5,
+      "title": "u202_mvt_statement",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "命题形式，直接调用引擎。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealMVTStatement`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realMVTStatement。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u202_mvt_statement : RealMVTStatement :=\n  sorry",
+      "solution": "theorem u202_mvt_statement : RealMVTStatement :=\n  realMVTStatement",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit202-real-mvt.sokonanoda",
+        "line": 87
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit202-real-mvt-solution.sokonanoda",
+        "line": 67
       }
     }
   ]

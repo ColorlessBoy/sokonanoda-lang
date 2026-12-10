@@ -989,3 +989,17 @@ theorem demo_lib_evt_max_on (f : Real → Real) (a b : Real)
 
 theorem demo_lib_rolle : RealRolleStatement :=
   realRolleStatement
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-B3 中值定理
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_mvt : RealMVTStatement :=
+  realMVTStatement
+
+theorem demo_lib_mvt_aux (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont a
+      = MvtAux f a b ha hb hle hcont b :=
+  mvtAuxAB f a b ha hb hle hcont
