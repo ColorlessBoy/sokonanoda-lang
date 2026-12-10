@@ -1,0 +1,417 @@
+-- 课程库：ℝ 层的分割、上下和与可积性（M7-C1 的引擎，2026-12-10，#188）
+--
+-- M7-C1 把 Riemann 积分抬到实数层：段宽、台阶高度、上下和都是 `Real`。
+-- 与 ratRep 层（`lib.Integral*`）的区别有两处硬差别：
+--   · `Real` 是商类型，带杂点 ⇒ 分割的每个切点必须显式 `Good`（收进
+--     `RealIsPartition` 的第四个合取项），台阶函数的比较也只对 Good 点陈述；
+--   · 算术是 `realAdd` / `realSub` / `realMul` 这三条全函数（`lib.RealOps`），
+--     它们在 Good 输入上与关系一致，故每条引理都带 `Good` 前提的推论。
+--
+-- 本模块照 `lib.Integral` / `IntegralRect` / `IntegralStep` / `IntegralSum` /
+-- `IntegralValue` 的证明蓝本，只保留 Newton–Leibniz 真正需要的那一层：
+--
+--   · 分割与切点序：`RealPartition`、`RealIsPartition`、`rPoint_le_add` /
+--     `rPoint_mono` / `rPoint_in_closed`；
+--   · 段宽与矩形和：`rSegLen`、`rStepSum` 及其正性 / Good / 逐项保序；
+--   · 上界与下界两摞台阶：`RUpperStep` / `RLowerStep`；
+--   · 上和、下和与可积性：`RUpperSum` / `RLowerSum` / `RealIntegrable`；
+--   · 面积值：`RealHasIntegral`，以及**值唯一**（`realHasIntegral_unique`）。
+--
+-- 边界：只谈可积性与面积值，不构造具体积分（C2 的 Newton–Leibniz 用
+-- 中值定理 + 上/下和夹逼直接给出值）；不做函数的加法 / 取负 / 加细；
+-- 不新增公理、不碰 kernel/front，0 `sorry`。
+
+import lib.Rat
+import lib.RealGoodBasic
+import lib.RealOps
+import lib.RealAddRel
+import lib.RealNegAdd
+import lib.RealSubRel
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealDerivAlg
+import lib.RealSum
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、分割：段数、切点、端点与严格上升
+-- ─────────────────────────────────────────────────────────────
+
+-- 分割由段数与切点函数组成；切点只在 0..n 这些下标上有义务。
+def RealPartition : Type := Prod Nat (Nat → Real)
+
+def rPartCount (p : RealPartition) : Nat := Prod.fst Nat (Nat → Real) p
+
+def rPartPoint (p : RealPartition) (i : Nat) : Real :=
+  Prod.snd Nat (Nat → Real) p i
+
+-- 落在闭区间 `[a,b]` 里：两条弱序同时成立。
+def RealInClosed (a b x : Real) : Prop := realLe a x ∧ realLe x b
+
+-- 分割：第一个切点是 a、最后一个是 b、相邻切点严格上升，且每个切点 Good
+-- （`Real` 的杂点不能进分析，见 ROUTE §9.2 的 Good 口径）。
+def RealIsPartition (a b : Real) (p : RealPartition) : Prop :=
+  rPartPoint p Nat.zero = a ∧
+  rPartPoint p (rPartCount p) = b ∧
+  (∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i))) ∧
+  (∀ (i : Nat), LeNat i (rPartCount p) → Good (rPartPoint p i))
+
+theorem realIsPartition_left (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p Nat.zero = a :=
+  And.left h
+
+theorem realIsPartition_right (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p (rPartCount p) = b :=
+  And.left (And.right h)
+
+theorem realIsPartition_step (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i)) :=
+  (And.left (And.right (And.right h))) i hi
+
+theorem realIsPartition_pointGood (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) : Good (rPartPoint p i) :=
+  (And.right (And.right (And.right h))) i hi
+
+-- `m ≤ n` 可以从 `m+1 ≤ n` 得到（先 `m ≤ m+1`，再传递）。
+theorem realLeNat_of_succ_le (m n : Nat) (h : LeNat (Nat.succ m) n) : LeNat m n :=
+  leNat_trans m (Nat.succ m) n (le_succ m m (le_refl m)) h
+
+-- 切点按「往前走 k 段」弱升：对 k 归纳；后继用传递性把前一段的弱序与
+-- 相邻切点的严格上升接起来。
+theorem rPoint_le_add (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i k : Nat)
+    (h : LeNat (Nat.add i k) (rPartCount p)) :
+    realLe (rPartPoint p i) (rPartPoint p (Nat.add i k)) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      LeNat (Nat.add i k) (rPartCount p) →
+        realLe (rPartPoint p i) (rPartPoint p (Nat.add i k)))
+    (fun (_h : LeNat (Nat.add i Nat.zero) (rPartCount p)) =>
+      realLe_refl_of_good (rPartPoint p i)
+        (realIsPartition_pointGood a b p hp i _h))
+    (fun (k : Nat)
+        (ih : LeNat (Nat.add i k) (rPartCount p) →
+          realLe (rPartPoint p i) (rPartPoint p (Nat.add i k)))
+        (hsk : LeNat (Nat.add i (Nat.succ k)) (rPartCount p)) =>
+      realLe_trans (rPartPoint p i) (rPartPoint p (Nat.add i k))
+        (rPartPoint p (Nat.succ (Nat.add i k)))
+        (ih (leNat_trans (Nat.add i k) (Nat.succ (Nat.add i k))
+          (rPartCount p)
+          (le_succ (Nat.add i k) (Nat.add i k) (le_refl (Nat.add i k))) hsk))
+        (realLt_le (rPartPoint p (Nat.add i k))
+          (rPartPoint p (Nat.succ (Nat.add i k)))
+          (realIsPartition_step a b p hp (Nat.add i k) hsk)))
+    k h
+
+-- `i ≤ j` 时第 i 个切点不超过第 j 个切点：把 j 写成 i+k。
+theorem rPoint_mono (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i j : Nat) (hij : LeNat i j)
+    (hj : LeNat j (rPartCount p)) :
+    realLe (rPartPoint p i) (rPartPoint p j) :=
+  Exists.elim (leNat_exists_add i j hij)
+    (fun (k : Nat) (hk : j = Nat.add i k) =>
+      @Eq.subst.{1} Nat
+        (fun (z : Nat) => realLe (rPartPoint p i) (rPartPoint p z))
+        (Nat.add i k) j (Eq.symm hk)
+        (rPoint_le_add a b p hp i k
+          (@Eq.subst.{1} Nat
+            (fun (z : Nat) => LeNat z (rPartCount p))
+            j (Nat.add i k) hk hj)))
+
+-- 每个切点都落在闭区间 `[a,b]` 里：左端用 `point 0 = a`，右端用
+-- `point n = b` 把两条弱序换掉。
+theorem rPoint_in_closed (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) :
+    RealInClosed a b (rPartPoint p i) :=
+  And.intro
+    (@Eq.subst.{1} Real
+      (fun (z : Real) => realLe z (rPartPoint p i))
+      (rPartPoint p Nat.zero) a
+      (realIsPartition_left a b p hp)
+      (rPoint_mono a b p hp Nat.zero i (leNat_zero_le i) hi))
+    (@Eq.subst.{1} Real
+      (fun (z : Real) => realLe (rPartPoint p i) z)
+      (rPartPoint p (rPartCount p)) b
+      (realIsPartition_right a b p hp)
+      (rPoint_mono a b p hp i (rPartCount p) hi (le_refl (rPartCount p))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、段宽与矩形和
+-- ─────────────────────────────────────────────────────────────
+
+-- 第 i 段的宽：右切点减左切点。
+def rSegLen (p : RealPartition) (i : Nat) : Real :=
+  realSub (rPartPoint p (Nat.succ i)) (rPartPoint p i)
+
+-- 一个重要小件：`(X − c) + c = X`（夹逼与严格正性都要用它）。
+theorem realAdd_realSub_self (X c : Real) (hX : Good X) (hc : Good c) :
+    realAdd (realSub X c) c = X :=
+  Eq.trans
+    (realAdd_congr (realSub X c) (realAdd X (Real.neg c)) c c
+      (realSub_eq_add_neg X c hX hc) (Eq.refl c))
+    (Eq.trans
+      (realAdd_assoc X (Real.neg c) c hX (good_neg c hc) hc)
+      (Eq.trans
+        (realAdd_congr X X (realAdd (Real.neg c) c) realZero (Eq.refl X)
+          (Eq.trans
+            (realAdd_comm (Real.neg c) c (good_neg c hc) hc)
+            (realAdd_neg_right_fn c hc)))
+        (realAdd_zero_right X hX)))
+
+-- `Y < X ⇒ 0 < X − Y`：弱序由 `realLe_zero_realSub` 给，反向用
+-- 「`X−Y ≤ 0` ⇒ `X ≤ Y`」挤出矛盾。
+theorem realLt_zero_realSub (x y : Real) (h : realLt y x) :
+    realLt realZero (realSub x y) :=
+  And.intro
+    (realLe_zero_realSub y x (realLt_le y x h))
+    (fun (hz : realLe (realSub x y) realZero) =>
+      let hy : Good y := realLe_good_fst y x (realLt_le y x h);
+      let hxy : Good x := realLe_good_snd y x (realLt_le y x h);
+      let hsubgood : Good (realSub x y) := realSub_good x y hxy hy;
+      let hadded : realLe (realAdd (realSub x y) y) (realAdd realZero y) :=
+        realLe_add_right (realSub x y) realZero y
+          (realAdd (realSub x y) y) (realAdd realZero y) hz
+          (realAdd_spec (realSub x y) y hsubgood hy)
+          (realAdd_spec realZero y good_zero hy);
+      let haddedy : realLe (realAdd (realSub x y) y) y :=
+        @Eq.subst.{1} Real
+          (fun (z : Real) => realLe (realAdd (realSub x y) y) z)
+          (realAdd realZero y) y (realAdd_zero_left y hy) hadded;
+      realLt_not_le y x h
+        (realLe_trans x (realAdd (realSub x y) y) y
+          (@Eq.subst.{1} Real
+            (fun (z : Real) => realLe z (realAdd (realSub x y) y))
+            (realAdd (realSub x y) y) x
+            (realAdd_realSub_self x y hxy hy)
+            (realLe_refl_of_good (realAdd (realSub x y) y)
+              (realAdd_good (realSub x y) y hsubgood hy)))
+          haddedy))
+-- 段宽为正：相邻切点严格上升，由 `realLt_zero_realSub` 直接读。
+theorem rSegLen_pos (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt realZero (rSegLen p i) :=
+  realLt_zero_realSub (rPartPoint p (Nat.succ i)) (rPartPoint p i)
+    (realIsPartition_step a b p hp i hi)
+
+-- 段宽是 Good：两个切点都 Good。
+theorem rSegLen_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=
+  realSub_good (rPartPoint p (Nat.succ i)) (rPartPoint p i)
+    (realIsPartition_pointGood a b p hp (Nat.succ i) hi)
+    (realIsPartition_pointGood a b p hp i (realLeNat_of_succ_le i (rPartCount p) hi))
+
+-- 阶梯函数的矩形和：每段的高度乘宽，再把段数那么多项加起来。
+def rStepSum (p : RealPartition) (h : Nat → Real) : Real :=
+  realSumTo (fun (i : Nat) => realMul (h i) (rSegLen p i)) (rPartCount p)
+
+-- 矩形和是 Good：只对**存在的段**要求高度 Good。
+theorem rStepSum_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (h : Nat → Real)
+    (hh : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (h i)) :
+    Good (rStepSum p h) :=
+  Nat.rec
+    (fun (m : Nat) => LeNat m (rPartCount p) → Good (realSumTo
+      (fun (i : Nat) => realMul (h i) (rSegLen p i)) m))
+    (fun (_h : LeNat Nat.zero (rPartCount p)) => good_zero)
+    (fun (m : Nat)
+        (ih : LeNat m (rPartCount p) → Good (realSumTo
+          (fun (i : Nat) => realMul (h i) (rSegLen p i)) m))
+        (hm : LeNat (Nat.succ m) (rPartCount p)) =>
+      realAdd_good (realSumTo
+          (fun (i : Nat) => realMul (h i) (rSegLen p i)) m)
+        (realMul (h m) (rSegLen p m))
+        (ih (realLeNat_of_succ_le m (rPartCount p) hm))
+        (realMul_good (h m) (rSegLen p m) (hh m hm)
+          (rSegLen_good a b p hp m hm)))
+    (rPartCount p) (le_refl (rPartCount p))
+
+-- 逐项弱序 ⇒ 矩形和弱序：每段乘正宽不改变不等号，再交给有限和保序。
+theorem rStepSum_mono (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (c d : Nat → Real)
+    (hcd : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+      realLe (c i) (d i)) :
+    realLe (rStepSum p c) (rStepSum p d) :=
+  realSumTo_le
+    (fun (i : Nat) => realMul (c i) (rSegLen p i))
+    (fun (i : Nat) => realMul (d i) (rSegLen p i))
+    (rPartCount p)
+    (fun (i : Nat) (hi : LeNat (Nat.succ i) (rPartCount p)) =>
+      realLe_mul_nonneg_right (c i) (d i) (rSegLen p i)
+        (hcd i hi)
+        (realLt_le realZero (rSegLen p i) (rSegLen_pos a b p hp i hi)))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、上界与下界两摞台阶
+-- ─────────────────────────────────────────────────────────────
+
+-- 第 i 段上的常数 `u i` 压住这一段的每个 Good 函数值。
+def RUpperStep (a b : Real) (p : RealPartition) (f : Real → Real)
+    (u : Nat → Real) : Prop :=
+  ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+    ∀ (x : Real), Good x →
+      RealInClosed (rPartPoint p i) (rPartPoint p (Nat.succ i)) x →
+        realLe (f x) (u i)
+
+-- 下界的方向相反。
+def RLowerStep (a b : Real) (p : RealPartition) (f : Real → Real)
+    (l : Nat → Real) : Prop :=
+  ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+    ∀ (x : Real), Good x →
+      RealInClosed (rPartPoint p i) (rPartPoint p (Nat.succ i)) x →
+        realLe (l i) (f x)
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、上和、下和与可积性
+-- ─────────────────────────────────────────────────────────────
+
+-- 上和：有一摞上界，它的矩形和就是 U。
+def RUpperSum (a b : Real) (p : RealPartition) (f : Real → Real)
+    (U : Real) : Prop :=
+  ∃ (u : Nat → Real), RUpperStep a b p f u ∧ U = rStepSum p u
+
+-- 下和：从一摞下界出发，取它的矩形和。
+def RLowerSum (a b : Real) (p : RealPartition) (f : Real → Real)
+    (L : Real) : Prop :=
+  ∃ (l : Nat → Real), RLowerStep a b p f l ∧ L = rStepSum p l
+
+-- 可积：每个正 ε 都有分割，使这个分割的上和与下和之差小于 ε。
+def RealIntegrable (a b : Real) (f : Real → Real) : Prop :=
+  ∀ (eps : Real), realLt realZero eps →
+    ∃ (p : RealPartition), RealIsPartition a b p ∧
+      ∃ (L : Real), ∃ (U : Real),
+        RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+          realLt (realSub U L) eps
+
+-- 面积值：夹在所有分割的上下和之间，且曲线确实可积。
+def RealHasIntegral (a b : Real) (f : Real → Real) (I : Real) : Prop :=
+  (∀ (p : RealPartition) (L : Real),
+    RealIsPartition a b p → RLowerSum a b p f L → realLe L I) ∧
+  (∀ (p : RealPartition) (U : Real),
+    RealIsPartition a b p → RUpperSum a b p f U → realLe I U) ∧
+  RealIntegrable a b f
+
+theorem realHasIntegral_integrable (a b : Real) (f : Real → Real)
+    (I : Real) (h : RealHasIntegral a b f I) : RealIntegrable a b f :=
+  And.right (And.right h)
+
+theorem realHasIntegral_lower (a b : Real) (f : Real → Real)
+    (I : Real) (h : RealHasIntegral a b f I) (p : RealPartition) (L : Real)
+    (hp : RealIsPartition a b p) (hL : RLowerSum a b p f L) :
+    realLe L I :=
+  (And.left h) p L hp hL
+
+theorem realHasIntegral_upper (a b : Real) (f : Real → Real)
+    (I : Real) (h : RealHasIntegral a b f I) (p : RealPartition) (U : Real)
+    (hp : RealIsPartition a b p) (hU : RUpperSum a b p f U) :
+    realLe I U :=
+  (And.left (And.right h)) p U hp hU
+
+-- 面积值本身是 Good：从可积性取一个分割的上和，值不超过它就是 Good。
+theorem realHasIntegral_good (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) : Good I :=
+  Exists.elim
+    (realHasIntegral_integrable a b f I h realOne realLt_zero_one)
+    (fun (p : RealPartition)
+        (hp : RealIsPartition a b p ∧
+          ∃ (L : Real), ∃ (U : Real),
+            RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+              realLt (realSub U L) realOne) =>
+      Exists.elim (And.right hp)
+        (fun (L : Real)
+            (hL : ∃ (U : Real),
+              RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+                realLt (realSub U L) realOne) =>
+          Exists.elim hL
+            (fun (U : Real)
+                (hU : RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+                  realLt (realSub U L) realOne) =>
+              realLe_good_fst I U
+                (realHasIntegral_upper a b f I h p U (And.left hp)
+                  (And.left (And.right hU))))))
+
+-- `a ≤ b` 与 `c < d` ⇒ `a < c`（弱序先合成弱序，反向由严格序的反向否掉）。
+theorem realLt_of_le_lt (a b c : Real) (hab : realLe a b) (hbc : realLt b c) :
+    realLt a c :=
+  And.intro
+    (realLe_trans a b c hab (realLt_le b c hbc))
+    (fun (hca : realLe c a) =>
+      realLt_not_le b c hbc
+        (realLe_trans c a b hca hab))
+
+-- 每个正 ε 都有 `x − y < ε` ⇒ `x ≤ y`：反设 `y < x`，取 ε = x − y 得
+-- `x − y < x − y`，与严格序的反自反矛盾。
+theorem realLe_of_forall_pos_lt_zero (x y : Real) (hx : Good x) (hy : Good y)
+    (h : ∀ (eps : Real), realLt realZero eps → realLt (realSub x y) eps) :
+    realLe x y :=
+  Or.elim
+    (fun (hxy : realLe x y) => hxy)
+    (fun (hn : ¬ realLe x y) =>
+      False.elim
+        (Or.elim
+          (fun (hxy : realLe x y) => hn hxy)
+          (fun (hyx : realLe y x) =>
+            realLt_irrefl (realSub x y)
+              (h (realSub x y)
+                (realLt_zero_realSub x y
+                  (realLt_of_le_not_le y x hyx hn))))
+          (realLe_total_of_good x y hx hy)))
+    (Classical.em (realLe x y))
+
+-- 面积值唯一：两个候选都夹在同样的上下和之间，可积性给出的窄分割
+-- 把它们的差压到 ε 以下。`I − J ≤ U − J ≤ U − L < ε`：第一条来自 `I ≤ U`
+-- （右加 `−J`），第二条来自 `L ≤ J`（左加 `U`，负号翻向）。
+theorem realHasIntegral_unique (a b : Real) (f : Real → Real) (I J : Real)
+    (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :
+    realLe I J :=
+  realLe_of_forall_pos_lt_zero I J
+    (realHasIntegral_good a b f I hI)
+    (realHasIntegral_good a b f J hJ)
+    (fun (eps : Real) (heps : realLt realZero eps) =>
+      Exists.elim
+        (realHasIntegral_integrable a b f J hJ eps heps)
+        (fun (p : RealPartition)
+            (hp : RealIsPartition a b p ∧
+              ∃ (L : Real), ∃ (U : Real),
+                RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+                  realLt (realSub U L) eps) =>
+          Exists.elim (And.right hp)
+            (fun (L : Real)
+                (hL : ∃ (U : Real),
+                  RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+                    realLt (realSub U L) eps) =>
+              Exists.elim hL
+                (fun (U : Real)
+                    (hU : RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
+                      realLt (realSub U L) eps) =>
+                  let hIU : realLe I U :=
+                    realHasIntegral_upper a b f I hI p U (And.left hp)
+                      (And.left (And.right hU));
+                  let hLJ : realLe L J :=
+                    realHasIntegral_lower a b f J hJ p L (And.left hp)
+                      (And.left hU);
+                  let hIg : Good I := realLe_good_fst I U hIU;
+                  let hUg : Good U := realLe_good_snd I U hIU;
+                  let hLg : Good L := realLe_good_fst L J hLJ;
+                  let hJg : Good J := realLe_good_snd L J hLJ;
+                  let hsub1 : realLe (realSub I J) (realSub U J) :=
+                    realLe_add_right I U (Real.neg J) (realSub I J)
+                      (realSub U J) hIU (realSub_spec I J hIg hJg)
+                      (realSub_spec U J hUg hJg);
+                  let hsub2 : realLe (realSub U J) (realSub U L) :=
+                    realLe_add_left (Real.neg J) (Real.neg L) U
+                      (realSub U J) (realSub U L)
+                      (realLe_neg L J hLJ)
+                      (realSub_spec U J hUg hJg)
+                      (realSub_spec U L hUg hLg);
+                  realLt_of_le_lt (realSub I J) (realSub U L) eps
+                    (realLe_trans (realSub I J) (realSub U J)
+                      (realSub U L) hsub1 hsub2)
+                    (And.right (And.right hU))))))

@@ -135,6 +135,9 @@ import lib.RealBisect
 import lib.RealIntervalImage
 import lib.RealEVT
 import lib.RealMVT
+import lib.RealSum
+import lib.RealIntegral
+import lib.RealNewtonLeibniz
 
 theorem demo_lib_closure : True := True.intro
 
@@ -1003,3 +1006,38 @@ theorem demo_lib_mvt_aux (f : Real → Real) (a b : Real)
     MvtAux f a b ha hb hle hcont a
       = MvtAux f a b ha hb hle hcont b :=
   mvtAuxAB f a b ha hb hle hcont
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-C1 实数层的积分
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_realSumTo_telescope (g : Nat → Real)
+    (hg : ∀ (k : Nat), Good (g k)) (n : Nat) :
+    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+      = realSub (g n) (g Nat.zero) :=
+  realSumTo_telescope g hg n
+
+theorem demo_lib_rSegLen_pos (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt realZero (rSegLen p i) :=
+  rSegLen_pos a b p hp i hi
+
+theorem demo_lib_realHasIntegral_unique (a b : Real) (f : Real → Real)
+    (I J : Real) (hI : RealHasIntegral a b f I)
+    (hJ : RealHasIntegral a b f J) : realLe I J :=
+  realHasIntegral_unique a b f I J hI hJ
+
+-- ─────────────────────────────────────────────────────────────
+-- M7-C2 Newton–Leibniz（原函数版 FTC-2）
+-- ─────────────────────────────────────────────────────────────
+
+theorem demo_lib_newton_leibniz (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (hint : RealIntegrable a b f) :
+    RealHasIntegral a b f (realSub (F b) (F a)) :=
+  realNewtonLeibniz F f a b ha hb hab hcont hdiff hderiv hint
