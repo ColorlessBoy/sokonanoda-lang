@@ -70,6 +70,12 @@ import { NOTE_FIGURES, allowedFigureFiles, figuresForNote } from '../lib/class-n
 const core = await loadQuizCore()
 const REPO = findRepoRoot()
 
+/* 本机 `~/.dsh/state/sokonanoda-dsh/config.json` 可能配了 `backendUrl`（learn 后端）。
+ * host 测试必须与开发机的真实配置/进度隔离，否则「笔记挂历史」这类用例会读到真库
+ * （实测：真库 3 条历史 vs 夹具 1 条）。需要验证 `SOKO_DSH_DATA` 自己的两条用例用
+ * `withEnv` 临时覆盖，结束后恢复。 */
+process.env.SOKO_DSH_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-test-home-'))
+
 const text = (value) => [{ type: 'text', text: value }]
 const systemMsg = (value = 'SYS') => ({ role: 'system', source: { kind: 'system-prompt' }, content: text(value) })
 const userMsg = (value) => ({ role: 'user', source: { kind: 'user' }, content: text(value) })
@@ -258,6 +264,85 @@ test('in-process quiz service + fence reply + letter grading', async () => {
     const progressCard = JSON.parse(progressFence[1])
     assert.equal(progressCard.kind, 'progress')
     assert.ok(progressCard.payload.summary.asked >= 1)
+  } finally {
+    await service.close()
+  }
+})
+
+test('stale guard self-heals a diverged issued question instead of looping (#270)', async () => {
+  /* 2026-12-10 实测 #270：本地状态里 `issued_qid` 的题已在历史里答过 ⇒ 引擎恢复时把它
+   * 换掉（reason 不是 resume）⇒ 判分守卫判 stale ⇒ 回「这道题已更新」并重发 ⇒ 再答再
+   * stale（无限循环）。守卫必须：清掉旧 issued、发一次「状态已重置」+ 新题，且**下一次
+   * 作答必须判分成功**；同一个 issued 连续第二次仍拿不到 resume ⇒ 响亮失败，不许再 stale。 */
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-stale-'))
+  const service = await core.startQuizService({
+    repoRoot: REPO,
+    stateDir: path.join(dataDir, 'quiz'),
+    runDir: path.join(dataDir, 'logs'),
+    cardsMode: 'learn',
+  })
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  const writeState = (state) => fs.writeFileSync(stateFile, JSON.stringify(state))
+  const bank = JSON.parse(fs.readFileSync(
+    path.join(REPO, 'courses/set-theory/knowledge/data/questions.json'), 'utf8'))
+  const letterOf = (qid) => {
+    const question = bank.questions.find((item) => item.id === qid)
+    assert.ok(question !== undefined, 'issued question must exist in the bank: ' + qid)
+    return 'ABCD'[Number(question.answer) - 1]
+  }
+  let history = [systemMsg()]
+  const send = async (text) => {
+    history = [...history, userMsg(text)]
+    const reply = composeReplyText(await callProxy({
+      proxyUrl: `${service.url}/v1/chat/completions`,
+      timeoutMs: 20000,
+    }, {
+      model: 'quiz-auto', stream: false, tools: [LEARN_CARD_TOOL_DECLARATION],
+      messages: toProxyMessages({ sessionId: 'stale-guard', messages: history }, core),
+    }, undefined))
+    history = [...history, assistantMsg(reply)]
+    return reply
+  }
+  try {
+    const start = await send('开始做题')
+    assert.match(start, /```learn-card\n/, 'the first turn must issue a question card')
+    const firstQid = readState().issued_qid
+    assert.equal(typeof firstQid, 'string', 'the first question must be issued')
+    const graded = await send(letterOf(firstQid))
+    assert.match(graded, /✅/, 'the correct letter must be graded: ' + graded.slice(0, 200))
+    assert.doesNotMatch(graded, /这道题已更新/, 'the fresh question must not be stale')
+    let state = readState()
+    assert.ok(state.history.some((entry) => entry.qid === firstQid), 'the answer must be recorded')
+
+    /* 旧状态分叉：issued 指回一道**已答过**的题（正是 #270 的现场）。 */
+    state.issued_qid = firstQid
+    writeState(state)
+    const reset = await send('A')
+    assert.match(reset, /状态已重置/, 'a diverged issued question must be reset once: ' + reset.slice(0, 200))
+    assert.doesNotMatch(reset, /这道题已更新/, 'the stale text must not be the recovery path')
+    const stateAfterReset = readState()
+    const retryQid = stateAfterReset.issued_qid
+    assert.equal(typeof retryQid, 'string', 'the reset must issue a fresh question')
+    assert.notEqual(retryQid, firstQid, 'the fresh question must replace the answered one')
+
+    /* 同一个 issued 连续第二次拿不到 resume ⇒ 响亮失败（禁止两轮以上同一句 stale 文案）。 */
+    const divergedAgain = { ...stateAfterReset, issued_qid: firstQid }
+    writeState(divergedAgain)
+    const loud = await send('A')
+    assert.match(loud, /没能自动恢复/, 'a repeated divergence must fail loudly: ' + loud.slice(0, 200))
+    assert.doesNotMatch(loud, /状态已重置/, 'the reset notice must appear at most once per divergence')
+
+    /* 自愈后的**第二次作答必须判分成功**（修复前这里仍会 stale）。 */
+    writeState(stateAfterReset)
+    const gradedAfterReset = await send(letterOf(retryQid))
+    assert.doesNotMatch(gradedAfterReset, /这道题已更新/, 'the answer after a reset must be graded, not stale: '
+      + gradedAfterReset.slice(0, 200))
+    assert.match(gradedAfterReset, /✅/, 'the answer after a reset must advance: '
+      + gradedAfterReset.slice(0, 200))
+    const finalState = readState()
+    assert.ok(finalState.history.filter((entry) => entry.qid === retryQid).length === 1,
+      'the post-reset answer must be recorded exactly once')
   } finally {
     await service.close()
   }

@@ -92,6 +92,12 @@ const CARD_REPLY_CACHE_LIMIT = 200;
 const CARD_PENDING_LIMIT = 100;
 /** I2：题目已更新（句柄对不上）时的固定提示。 */
 const STALE_QUESTION_TEXT = '这道题已更新，请按屏幕上的题重答。';
+/** #270：引擎把状态里的 issued 题换掉（旧状态分叉）时的自愈提示；全程最多一次。 */
+const STALE_RESET_TEXT = '状态已重置，这是新题（刚才那题的作答没有记上）。';
+/** #270：同一 issued 连续第二次拿不到 resume ⇒ 状态无法自愈，响亮失败而不是无限 stale。 */
+const STALE_RESET_FAIL_TEXT = '本地做题状态没能自动恢复（引擎连续两次换掉了当前题）：先回「开始做题」重新发一题；还不行就重启 dsh web 后再试。';
+/** 连续重置的判定窗口：窗口内没有一次成功判分就再次重置 ⇒ 算「连续」。 */
+const STALE_RESET_WINDOW_MS = 10 * 60 * 1000;
 /** 句柄/判分幂等缓存的容量上限。 */
 const HANDLE_LIMIT = 500;
 const GRADE_CACHE_LIMIT = 200;
@@ -324,6 +330,11 @@ export function stateKeyOf(app, fingerprint) {
 }
 
 export function stateFileOf(app, fingerprint) {
+  /* backend 模式：读共享的 learn state（只读；写走 learn/server.py 的 `/engine`）。
+   * 单用户下所有会话共用一份游标；stateKey 仍用于卡片句柄/串行锁。 */
+  if (app && app.backend && typeof app.backend.stateFile === 'string' && app.backend.stateFile !== '') {
+    return app.backend.stateFile;
+  }
   return path.join(app.stateDir, stateKeyOf(app, fingerprint) + '.json');
 }
 
@@ -394,19 +405,29 @@ export function extractRequestHandle(req, body) {
   return qid !== '' && nonce !== '' ? { qid, nonce, explicit: true } : null;
 }
 
-/** 引擎当前 issued 题（不推进）：{ question, position } | null。 */
-async function currentIssuedQuestion(app, stateFile) {
+/**
+ * 引擎当前 issued 题的探测（不推进）：`{ kind, question, position, reason, error }`。
+ * `reason` 原样保留 —— `resume` 之外的值说明引擎把已发出的题换掉了（#270 的现场）。
+ */
+async function probeIssuedQuestion(app, stateFile) {
   let step = null;
   try {
     step = await engineNext(app, stateFile, false);
   } catch {
-    return null;
+    return { kind: '', question: null, position: null, reason: '', error: true };
   }
-  if (!step || step.kind !== 'question' || !step.question) return null;
-  /* resume = 引擎恢复「已发出但未答」的题；其它 reason 说明引擎顺手换了题，
-   * 不算「当前 issued」（调用方会按 stale/无题处理，绝不误判）。 */
-  if (!(step.decision && step.decision.reason === 'resume')) return null;
-  return { question: step.question, position: step.position || null };
+  const reason = step && step.decision && typeof step.decision.reason === 'string'
+    ? step.decision.reason
+    : '';
+  const question = step && step.kind === 'question' && step.question ? step.question : null;
+  return { kind: step ? step.kind : '', question, position: (step && step.position) || null, reason, error: false };
+}
+
+/** 引擎当前 issued 题（不推进）：{ question, position } | null。 */
+async function currentIssuedQuestion(app, stateFile) {
+  const probe = await probeIssuedQuestion(app, stateFile);
+  if (!probe.question || probe.reason !== 'resume') return null;
+  return { question: probe.question, position: probe.position || null };
 }
 
 /**
@@ -421,14 +442,19 @@ async function resolveGradeTarget(app, stateKey, stateFile, requestHandle) {
     return { ok: false, reason: 'no-question', question: null, position: null };
   }
   const issued = String(state.issued_qid);
-  const current = await currentIssuedQuestion(app, stateFile);
+  const probe = await probeIssuedQuestion(app, stateFile);
+  const current = probe.question && probe.reason === 'resume'
+    ? { question: probe.question, position: probe.position }
+    : null;
   if (!current || String((current.question || {}).id || '') !== issued) {
     return {
       ok: false,
       reason: 'stale',
-      question: current ? current.question : null,
-      position: current ? current.position : null,
+      question: current ? current.question : (probe.question || null),
+      position: current ? current.position : (probe.position || null),
       issued,
+      engineReason: probe.reason,
+      engineErrored: probe.error === true,
     };
   }
   const nonce = questionNonce(current.question);
@@ -445,6 +471,8 @@ async function resolveGradeTarget(app, stateKey, stateFile, requestHandle) {
     return { ok: false, reason: 'stale', question: current.question, position: current.position, issued };
   }
   const handle = rememberQuestionHandle(app, stateKey, current.question);
+  /* 判分成功 = 状态自愈成功；清掉「连续重置」计数，让下一次真漂移仍有一次自愈机会。 */
+  if (app.staleResets) app.staleResets.delete(stateKey);
   return { ok: true, question: current.question, position: current.position, qid: issued, nonce, handle };
 }
 
@@ -491,6 +519,68 @@ async function buildStaleQuestionReply(app, stateKey, stateFile, resolved, cardM
     lines.push('回「开始做题」重新发一题吧。');
   }
   return { kind: 'stale', text: lines.join('\n\n'), toolCall, handle, stale: true };
+}
+
+/**
+ * #270：stale 是否属于「旧状态分叉」可自愈的一类。
+ * 判据 = 引擎对 `next --advance=false` 给出**非 resume、非空**的 reason ⇒ 它已经把
+ * 发出的题换成了别的步骤（旧本地状态里 issued 的题已答过就是这种形状）。
+ * 句柄对不上但引擎仍 resume（用户点了旧卡）不算 —— 那条保持原来的 stale 重发。
+ */
+function staleLooksResettable(resolved) {
+  return Boolean(resolved)
+    && resolved.reason === 'stale'
+    && resolved.engineErrored !== true
+    && typeof resolved.engineReason === 'string'
+    && resolved.engineReason !== ''
+    && resolved.engineReason !== 'resume';
+}
+
+/**
+ * #270 自愈：清掉本地对旧 issued 的句柄/待答卡，推进一次并持久化新 issued，
+ * 发一次「状态已重置，这是新题」+ 新题。**两次重置之间必须有一次成功判分**；窗口内
+ * 没等到判分又 stale ⇒ 返回响亮失败（`stale-unrecoverable`），禁止连续两轮以上同一句
+ * （哪怕引擎每轮换了不同 issued —— 只按 stateKey 计连续，不按 qid 放行）。
+ */
+async function buildResetQuestionReply(app, stateKey, stateFile, resolved, cardMode, fingerprint = '') {
+  const issued = String(resolved.issued || '');
+  const resets = (app.staleResets ||= new Map());
+  const now = Date.now();
+  const last = resets.get(stateKey);
+  const streak = last && now - last.at <= STALE_RESET_WINDOW_MS ? last.count + 1 : 1;
+  resets.set(stateKey, { issued, at: now, count: streak });
+  if (streak > 1) {
+    app.log(`stale-unrecoverable fp-less key=${stateKey} qid=${issued} streak=${streak}`);
+    return { kind: 'stale-unrecoverable', text: STALE_RESET_FAIL_TEXT, toolCall: null, stale: true, unrecoverable: true };
+  }
+  app.questionHandles.delete(stateKey);
+  if (app.issuedKinds) app.issuedKinds.delete(stateKey);
+  try {
+    if (cardMode) {
+      const next = await cardNextQuestion(app, stateFile, stateKey, { advance: true });
+      const reply = cardReplyFromNext(app, stateKey, stateFile, next, STALE_RESET_TEXT, 'reset', '📝 题目');
+      return reply;
+    }
+    const blocks = await nextBlocks(app, stateFile, fingerprint, { advance: true, heading: '' });
+    return { kind: 'reset', text: [STALE_RESET_TEXT, ...blocks].join('\n\n') };
+  } catch (error) {
+    app.log(`stale-reset-error key=${stateKey} qid=${issued} ${String((error && error.message) || error)}`);
+    return {
+      kind: 'stale-unrecoverable',
+      text: STALE_RESET_FAIL_TEXT + '（' + String((error && error.message) || error) + '）',
+      toolCall: null,
+      stale: true,
+      unrecoverable: true,
+    };
+  }
+}
+
+/** stale 的两条出路：可自愈 ⇒ 重置一次 + 新题；其余保持原来的「按屏幕重答」。 */
+async function staleOrResetReply(app, stateKey, stateFile, resolved, cardMode, fingerprint = '') {
+  if (staleLooksResettable(resolved)) {
+    return buildResetQuestionReply(app, stateKey, stateFile, resolved, cardMode, fingerprint);
+  }
+  return buildStaleQuestionReply(app, stateKey, stateFile, resolved, cardMode);
 }
 
 /**
@@ -940,7 +1030,61 @@ const engineEnv = (() => {
   return env;
 })();
 
+/**
+ * backend 模式的 token：优先用已读到的值，否则读 `backendTokenFile`（`learn/server.py`
+ * 生成的 `$SOKO_LEARN_HOME/token`，0600）。读不到就返回 '' —— 调用方**响亮报错**，
+ * 绝不静默退回本地状态（那会写出第二份游标，正是 #270 的现场）。
+ */
+function backendToken(backend) {
+  if (backend && typeof backend.token === 'string' && backend.token !== '') return backend.token;
+  if (backend && typeof backend.tokenFile === 'string' && backend.tokenFile !== '') {
+    try {
+      backend.token = fs.readFileSync(backend.tokenFile, 'utf8').trim();
+    } catch {
+      backend.token = '';
+    }
+  }
+  return backend && typeof backend.token === 'string' ? backend.token : '';
+}
+
+/**
+ * backend 模式：把同一组 engine 参数转给 `learn/server.py` 的 `POST /engine`
+ * （一个后端 · N 前端，见 `docs/notes/learn-backend-split.md`）。
+ * 返回体与本地 `engine.py --json` 同形，所以卡片/流程代码不用改。
+ */
+export async function runEngineBackend(app, args) {
+  const backend = app && app.backend;
+  if (!backend || typeof backend.url !== 'string' || backend.url === '') {
+    throw new Error('learn backend 未配置');
+  }
+  const token = backendToken(backend);
+  if (token === '') {
+    throw new Error('learn backend token 缺失：' + String(backend.tokenFile || ''));
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), app.engineTimeoutMs || 30_000);
+  try {
+    const response = await fetch(backend.url.replace(/\/$/, '') + '/engine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ args }),
+      signal: controller.signal,
+    });
+    let parsed = null;
+    try { parsed = await response.json(); } catch { parsed = null; }
+    if (!response.ok || parsed === null || parsed.ok !== true) {
+      throw new Error('learn backend /engine 失败：'
+        + String((parsed && (parsed.error || parsed.error?.message)) || response.status));
+    }
+    return parsed;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function runEngine(app, args) {
+  /* backend 模式：所有 engine 命令走同一个入口，插件侧不 spawn 引擎、不写本地游标。 */
+  if (app && app.backend) return runEngineBackend(app, args);
   const { stdout } = await execFileAsync('python3', [app.enginePath, ...args], {
     cwd: app.repoRoot,
     timeout: app.engineTimeoutMs,
@@ -1774,7 +1918,7 @@ async function answerFlow(app, fingerprint, stateFile, letter, requestHandle = n
   /* I2：判分前先把「屏幕上的题（句柄）」和 engine 当前 issued 题对齐；对不上就不记分。 */
   const resolved = await resolveGradeTarget(app, stateKey, stateFile, requestHandle);
   if (!resolved.ok) {
-    return buildStaleQuestionReply(app, stateKey, stateFile, resolved, false);
+    return staleOrResetReply(app, stateKey, stateFile, resolved, false, fingerprint);
   }
   const kind = resolved.question.kind || 'choice';
   if (kind !== 'choice') {
@@ -2355,7 +2499,7 @@ async function cardAnswerByLetterFlow(app, stateKey, stateFile, letter, requestH
   /* I2：句柄校验（卡片模式下屏幕上的题 = learn_card/ask 卡里的那道）。 */
   const resolved = await resolveGradeTarget(app, stateKey, stateFile, requestHandle);
   if (!resolved.ok) {
-    return buildStaleQuestionReply(app, stateKey, stateFile, resolved, true);
+    return staleOrResetReply(app, stateKey, stateFile, resolved, true);
   }
   const kind = resolved.question.kind || 'choice';
   if (kind !== 'choice') {
@@ -2512,7 +2656,7 @@ async function cardAnswerFromToolFlow(app, stateKey, stateFile, cardAnswer) {
   /* I2：点击路径同样校验「屏幕上的卡」= engine 当前 issued 题；对不上不记分。 */
   const resolved = await resolveGradeTarget(app, stateKey, stateFile, null);
   if (!resolved.ok || resolved.qid !== qid) {
-    const staleReply = await buildStaleQuestionReply(app, stateKey, stateFile, resolved, true);
+    const staleReply = await staleOrResetReply(app, stateKey, stateFile, resolved, true);
     rememberCardReply(app, cacheKey, staleReply);
     return staleReply;
   }
@@ -3476,6 +3620,23 @@ function withFingerprintLock(app, fingerprint, fn) {
  *  - preflightTimeoutMs   预检子进程超时（默认 15s）
  *  - log                  (line:string)=>void 日志函数（默认写 stderr）
  */
+/**
+ * backend 模式配置（`startQuizService({backend})` → `app.backend`）。
+ * 空/非法值 = legacy（插件自己 spawn `engine.py`、写 `quiz/*.json`）。
+ */
+function normalizeBackendOption(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) return null;
+  if (typeof value.url !== 'string' || value.url.trim() === '') return null;
+  return {
+    url: value.url.trim().replace(/\/$/, ''),
+    token: typeof value.token === 'string' ? value.token : '',
+    tokenFile: typeof value.tokenFile === 'string' ? value.tokenFile : '',
+    stateFile: typeof value.stateFile === 'string' ? value.stateFile : '',
+    learner: typeof value.learner === 'string' && value.learner !== '' ? value.learner : 'me',
+  };
+}
+
 export function createQuizProxy(options = {}) {
   const repoRoot = resolveRepoRoot(options.repoRoot);
   const enginePath = path.join(repoRoot, ENGINE_REL);
@@ -3498,6 +3659,8 @@ export function createQuizProxy(options = {}) {
     runDir: options.runDir || path.join(repoRoot, '.cache', 'quiz-proxy', 'run'),
     buildRev: buildRev(__filename),
     enginePath,
+    /* backend 模式：engine 命令转给 learn/server.py 的 /engine；null = legacy。 */
+    backend: normalizeBackendOption(options.backend),
     stateDir,
     upstream:
       options.upstream || process.env.QUIZ_PROXY_UPSTREAM || DEFAULT_UPSTREAM,

@@ -88,13 +88,16 @@
 
 ## 调研与笔记（`docs/notes/`）
 
-> **2026-09-30 激进删档后只剩 1 篇** ✓：`dsh-project-assets.md`
+> 现存五篇（2026-12-11 实测）：`dsh-project-assets.md`
 > —— **DeepSeek Harness 源码勘察记录**（技能根 / 斜杠命令 / LSP 能力 / patch 形状 /
 > hooks / 子 agent，逐条 `path:line`），被 `crates/cli/tests/dsh.rs` 的**契约测试**钉住 ✓
-> （配套设计 `docs/design/deepseek-harness.md`）。
+> （配套设计 `docs/design/deepseek-harness.md`）；`HANDOFF-kernel.md`（Lean 4 对照的
+> 第二落点）；`PLAN-align-lean4.md`（9 行墓碑）；`PLAN-cli-editor-perf.md`（CLI/编辑器
+> 下一条体验线的执行纲领）；`learn-backend-split.md`（learn 后端 · DSH 插件的状态源决策
+> 与 stale 守卫，#270）。
 >
-> 其余笔记**全删**（结论已升格进 `docs/design/`，底稿属过程记录 ✗）：`course-lean-style/` 三篇、
-> 顶层九篇、`settheory-survey/` 十篇 —— 原文 ⇒ `git log --all -- docs/notes/<路径>` ✓。
+> 其余旧笔记**已升格或删除**（结论进 `docs/design/`，底稿属过程记录 ✗）：`course-lean-style/`
+> 三篇、顶层九篇、`settheory-survey/` 十篇 —— 原文 ⇒ `git log --all -- docs/notes/<路径>` ✓。
 
 ## 归档（`docs/archive/`）—— **归档 ≠ 销毁** ✓
 
