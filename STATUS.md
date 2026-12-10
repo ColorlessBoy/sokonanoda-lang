@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-11 · M7 收口后的现状读数对齐）
 
-`README.md`、`ROADMAP.md` §10.2 与分析课 README 把现状统一到 M6 与 M7 均已收口，分析课 208 单元。2026-12-11 全量课程门禁复跑：583 个目标 / 6032 checked / 0 rejected / 0 solutions_open / 0 lib_open；`docs-lint`、`status-lint`、`check-site`（10/10）、`notation-lint` 与数据集 `build.py --check` 均 rc=0。
+`README.md`、`ROADMAP.md` §10.2、分析课 README 与 ROUTE 把现状统一到 M6 与 M7 均已收口，分析课 208 单元。2026-12-11 全量课程门禁复跑：583 个目标 / 6032 checked / 0 rejected / 0 solutions_open / 0 lib_open；`docs-lint`、`status-lint`、`check-site`（10/10）、`notation-lint` 与数据集 `build.py --check` 均 rc=0。
 
 ## 当前快照（2026-12-11 · 修 #270 stale 死循环：引擎 resume 重出题 + 插件 stale 自愈 + backend 传输恢复）
 
