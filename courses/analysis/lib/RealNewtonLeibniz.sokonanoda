@@ -49,6 +49,14 @@ theorem nlLt_of_lt_le (a b c : Real) (hab : realLt a b) (hbc : realLe b c) :
     (fun (hca : realLe c a) =>
       realLt_not_le a b hab (realLe_trans b c a hbc hca))
 
+-- `a ≤ b`、`b < c` ⇒ `a < c`（弱序先合成弱序，反向由严格序否掉）。
+theorem nlLt_of_le_lt (a b c : Real) (hab : realLe a b) (hbc : realLt b c) :
+    realLt a c :=
+  And.intro
+    (realLe_trans a b c hab (realLt_le b c hbc))
+    (fun (hca : realLe c a) =>
+      realLt_not_le b c hbc (realLe_trans c a b hca hab))
+
 -- 闭区间上的连续沿子区间限制。
 theorem nlContinuousOn_restrict (f : Real → Real) (a b l u : Real)
     (h : RealContinuousOn f a b) (hl : realLe a l) (hu : realLe u b) :

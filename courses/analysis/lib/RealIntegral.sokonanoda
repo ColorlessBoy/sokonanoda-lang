@@ -166,8 +166,10 @@ theorem realAdd_realSub_self (X c : Real) (hX : Good X) (hc : Good c) :
 
 -- `Y < X ⇒ 0 < X − Y`：弱序由 `realLe_zero_realSub` 给，反向用
 -- 「`X−Y ≤ 0` ⇒ `X ≤ Y`」挤出矛盾。
+theorem realLt_zero_realSub (x y : Real) (h : realLt y x) :
+    realLt realZero (realSub x y) :=
   And.intro
-    (realLe_zero_realSub x y (realLt_le y x h))
+    (realLe_zero_realSub y x (realLt_le y x h))
     (fun (hz : realLe (realSub x y) realZero) =>
       let hy : Good y := realLe_good_fst y x (realLt_le y x h);
       let hxy : Good x := realLe_good_snd y x (realLt_le y x h);
@@ -333,7 +335,7 @@ theorem realHasIntegral_good (a b : Real) (f : Real → Real) (I : Real)
                   realLt (realSub U L) realOne) =>
               realLe_good_fst I U
                 (realHasIntegral_upper a b f I h p U (And.left hp)
-                  (And.left (And.right (And.right hU)))))))
+                  (And.left (And.right hU))))))
 
 -- `a ≤ b` 与 `c < d` ⇒ `a < c`（弱序先合成弱序，反向由严格序的反向否掉）。
 theorem realLt_of_le_lt (a b c : Real) (hab : realLe a b) (hbc : realLt b c) :
@@ -391,7 +393,7 @@ theorem realHasIntegral_unique (a b : Real) (f : Real → Real) (I J : Real)
                       realLt (realSub U L) eps) =>
                   let hIU : realLe I U :=
                     realHasIntegral_upper a b f I hI p U (And.left hp)
-                      (And.left (And.right (And.right hU)));
+                      (And.left (And.right hU));
                   let hLJ : realLe L J :=
                     realHasIntegral_lower a b f J hJ p L (And.left hp)
                       (And.left hU);
@@ -412,4 +414,4 @@ theorem realHasIntegral_unique (a b : Real) (f : Real → Real) (I J : Real)
                   realLt_of_le_lt (realSub I J) (realSub U L) eps
                     (realLe_trans (realSub I J) (realSub U J)
                       (realSub U L) hsub1 hsub2)
-                    (And.right (And.right (And.right hU)))))))
+                    (And.right (And.right hU))))))
