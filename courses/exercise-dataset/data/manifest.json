@@ -30,21 +30,21 @@
       "id": "analysis",
       "title": "从集合论到实分析",
       "file": "data/analysis.json",
-      "source_fingerprint": "sha256:afc03f7af46b497306872fef931812c38a1bdddb4c36fd1d13adb09bf05c4698",
-      "units": 200,
-      "units_with_exercises": 200,
-      "exercises": 1166,
-      "hints": 3444,
-      "solutions": 1166,
-      "prompt": 858
+      "source_fingerprint": "sha256:5d70542ebdad17f13d36f4e8b0fa75aed0d35a461487692d16b8870e9914b124",
+      "units": 202,
+      "units_with_exercises": 202,
+      "exercises": 1174,
+      "hints": 3469,
+      "solutions": 1174,
+      "prompt": 860
     }
   ],
   "totals": {
-    "units": 323,
-    "units_with_exercises": 323,
-    "exercises": 2142,
-    "hints": 5393,
-    "solutions": 2142,
-    "prompt": 1812
+    "units": 325,
+    "units_with_exercises": 325,
+    "exercises": 2150,
+    "hints": 5418,
+    "solutions": 2150,
+    "prompt": 1814
   }
 }
