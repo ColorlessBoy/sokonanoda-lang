@@ -1,17 +1,17 @@
-## 当前快照（2026-12-06 · C9.2 B15：I.11收口 11 KP / 50题）
+## 当前快照（2026-12-10 · CONTENT-PLAN 分析课读数对齐）
 
-卷 I.11 七个单元㉘㉙㉚㉛㉜㊻㊿收口，落 50 道 choice（L1 12 / L2 22 / L3 16；57 个 `kps` 引用、综合题 7），覆盖分配律、确界、对偶、单调保上确界、逐点序与对称差。I.11 11 绿 / 0 红、综合 7/6；全库红 33 → 22，绿 410 → 421。6 张知识卡，7 个 lesson 的 `questionTotal` 同步。
+`courses/analysis/README.md` 把逐章读数指向 `courses/set-theory/knowledge/CONTENT-PLAN.md` §2.2，但那张表停在 2026-11-26 的规划值：II.6 只记 B2，II.2 记 56 题。本轮按 `coverage.py` 实测改为 II.2 60 题、II.6 88 题 / 22 KP，并补收口实测（282 KP / 1148 题、综合题 242 / 目标 145）与 177 单元的范围注记。
 
-验证：`validate.py` 0 问题 · `coverage.py` I.11 0 红 / 11 绿 · `text_lint` 0 errors / 45 warnings（新 0）· `card-lint` 0 违例 · `lesson-preflight --all` 0 blocker · `engine.py selftest` / `simulate` rc=0 · 课程 2191 checked / 0 rejected · dataset clean · `notation-lint` / `docs-lint` / `status-lint` / `budgets` / `check-site` rc=0。
+`validate.py`、`coverage.py`、`build.py --check`、`docs-lint`、`status-lint`、`check-budgets --layer attention`、`check-site` 均 rc=0；无 `.sokonanoda` 改动。
 
-## 当前快照（2026-12-06 · C9.2 B14：I.10 收口 6 KP / 32 题）
+## 当前快照（2026-12-10 · 分析课选择题库文档收口）
 
-卷 I.10 单元㉗㊸76/77/79/84/85/86 落 32 道 choice（L1 3 / L2 17 / L3 12；35 个 `kps` 引用、综合题 3），覆盖商类型边界、类的代数、核关系、商上函数与核单射。I.10 16 绿 / 0 红、综合 8/8；全库红 39 → 33，绿 404 → 410。6 张知识卡、4 条术语，8 个 lesson 的 `questionTotal` 已同步。
+`courses/analysis/README.md` 的选择题库段停在 II.1 的 34 KP / 143 题，与题库现状不符。`coverage.py` 实测分析课 16 章（II.1–III.9）已有 282 个知识点、1148 道选择题，0 红 / 0 黄，每章综合题达到目标；本段按实测改写，示例判据从只查 II.1 改成全库 `coverage.py --json`。
 
-验证：`validate.py` 0 问题 · `coverage.py` I.10 0 红 / 16 绿 · `text_lint` 0 errors / 45 warnings（新 0）· `card-lint` 0 违例 · `lesson-preflight --all` 0 blocker · `engine.py selftest` / `simulate` rc=0 · dataset clean · `notation-lint` / `docs-lint` / `status-lint` / `budgets` / `check-site` rc=0。
+`validate.py` rc=0（457 KP / 280 lessons / 2311 kps 引用）、`coverage.py` rc=0（全库 457 绿 / 0 黄 / 0 红、358 道综合题；分析课 282 绿 / 1148 题）、`build.py --check` rc=0（4 个文件干净）、`docs-lint`、`status-lint`、`check-budgets --layer attention`、`check-site` 均 rc=0；本轮无 `.sokonanoda` 改动。
 
-## 当前快照（2026-12-06 · C9.2 B13：I.10 首波 10 KP / 40 题）
+## 当前快照（2026-12-10 · 文档读数对齐题库与数据集）
 
-卷 I.10 单元㉔㉕㉖㉗ 落 40 道 choice（L1 9 / L2 20 / L3 11；45 个 `kps` 引用、综合题 5），覆盖三种闭包、等价类、划分与商类型。I.10 10 绿 / 6 红（B14 收口），综合 5/8；全库红 49 → 39，绿 394 → 404。4 张知识卡、3 条术语，4 个 lesson 的 `questionTotal` 同步（12/11/8/9）。
+题库 1938 题 / 457 个知识点（457 绿，9 题排除 ⇒ 1929 可服务），代码题 2135 道 / 321 单元（入门课 11/66、集合论 112/910、实分析 198/1159）。README、DSH 文档、备课与教学技能、数据集 README、站点与 `llms.txt` 的旧读数（2022 道 / 298 单元、893 / 884、286 个、197 单元）已按实测回写；`launch/` 与 v0.100.0 的 CHANGELOG 保持发布时快照。
 
-验证：`validate.py` 0 问题 · `coverage.py` I.10 10 绿 / 6 红（预期，B14 收口）· `text_lint` 0 errors / 45 warnings（新 0）· `card-lint` 0 违例 · `lesson-preflight --all` 0 blocker · `engine.py selftest` / `simulate` rc=0 · dataset clean · `notation-lint` / `docs-lint` / `status-lint` / `budgets` / `check-site` rc=0。
+`build.py --check`、`validate.py`、`coverage.py`、set-theory 门禁（258 目标 / 2191 checked，0 rejected / 0 open）、`docs-lint`、`status-lint`、`check-budgets --layer attention`、`check-site` 均 rc=0；本轮无 `.sokonanoda` 改动。

@@ -411,7 +411,7 @@ L0 的正确形态是一个**能被任何调用方（CLI、LSP、agent、测试�
 
 #### C8 —— 分析课（M6：卷 II/III 的 QA、文档、站点与发布）✅ 已完成
 
-卷 II/III《从集合论到实分析》M5 的 21 个单元在 2026-11-19 落盘，M5b/M5c 补到 177 个单元；M7 的 A1–A3 又落了卷 IV 的 20 个单元，现有 197 个单元（卷 II 72、卷 III 105、卷 IV 20），全部在 `main`。全量课程门禁 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0。M6 的 QA、文档与站点已收口：站点入口指向 `main`，零 cargo 启动器实测可判卷，发版预检覆盖分析课。LKA 门禁已解除，0.99.0（master@9867c5929）与 0.100.0（master@30e64c1b2）均通过。M7 的 B/C（极值/Rolle/中值、Newton–Leibniz）由 #187/#188 推进。书页媒介与双语范围待用户拍板，尚未开工。路线、单元表与风险见 `courses/analysis/ROUTE.md`，逐单元记录见 `courses/analysis/README.md`。
+卷 II/III《从集合论到实分析》M5 的 21 个单元在 2026-11-19 落盘，M5b/M5c 补到 177 个单元；M7 的 A1–A3 落了卷 IV 的 20 个单元，B1 再落单元198，现有 198 个单元（卷 II 72、卷 III 105、卷 IV 21），全部在 `main`。全量课程门禁 0 rejected、0 solutions_open、0 lib_open，`notation-lint` rc=0。M6 的 QA、文档与站点已收口：站点入口指向 `main`，零 cargo 启动器实测可判卷，发版预检覆盖分析课。LKA 门禁已解除，0.99.0（master@9867c5929）与 0.100.0（master@30e64c1b2）均通过。M7 的 B/C（极值/Rolle/中值、Newton–Leibniz）由 #187/#188 推进。书页媒介与双语范围待用户拍板，尚未开工。路线、单元表与风险见 `courses/analysis/ROUTE.md`，逐单元记录见 `courses/analysis/README.md`。
 
 #### I14 —— DeepSeek Harness 适配（**H0–H4 ✅ 已落地；H6-E = backlog**）
 

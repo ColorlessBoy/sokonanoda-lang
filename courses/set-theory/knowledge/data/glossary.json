@@ -1,7 +1,7 @@
 {
   "schema": "soko.glossary/1",
-  "version": 35,
-  "updated": "2026-12-06",
+  "version": 40,
+  "updated": "2026-12-07",
   "entries": [
     {
       "id": "type",
@@ -2442,6 +2442,230 @@
       "oneLiner": "从商里相等还原代表元相关，条件是 `r` 为等价关系。",
       "code": "-- Quot.exact 需要 r 的自反、对称、传递",
       "source": "courses/set-theory/units/I.10/unit27-quotients.sokonanoda:17"
+    },
+    {
+      "id": "powerset",
+      "term": "幂集",
+      "kind": "concept",
+      "oneLiner": "`𝒫 A` 是 `A` 的所有子集组成的集合，成员关系就是 `⊆`。",
+      "code": "-- C ∈ 𝒫 A ↔ C ⊆ A",
+      "source": "courses/set-theory/units/I.12/unit33-powerset.sokonanoda:68"
+    },
+    {
+      "id": "char-set",
+      "term": "特征函数",
+      "kind": "concept",
+      "oneLiner": "`charSet α f` 收集 `f` 取真值的点，只做从函数到集合的方向。",
+      "code": "-- x ∈ charSet α f ↔ f x = Bool.true",
+      "source": "courses/set-theory/units/I.12/unit33-powerset.sokonanoda:38"
+    },
+    {
+      "id": "funext",
+      "term": "函数外延",
+      "kind": "concept",
+      "oneLiner": "逐点相等的两个函数相等，这条公理的取用子是 `funext_spec`。",
+      "code": "-- (∀ x, f x = g x) → f = g",
+      "source": "courses/set-theory/units/I.12/unit44-extensionality.sokonanoda:42"
+    },
+    {
+      "id": "propext",
+      "term": "命题外延",
+      "kind": "concept",
+      "oneLiner": "逻辑等价的命题相等，这条公理的取用子是 `propext_spec`。",
+      "code": "-- (a ↔ b) → a = b",
+      "source": "courses/set-theory/units/I.12/unit44-extensionality.sokonanoda:46"
+    },
+    {
+      "id": "pointwise-order",
+      "term": "逐点序",
+      "kind": "concept",
+      "oneLiner": "在每个坐标上分别比较得到的函数序：`∀ a, r (f a) (g a)`。",
+      "code": "-- PointwiseLe α β r f g := ∀ a, r (f a) (g a)",
+      "source": "courses/set-theory/lib/Order.sokonanoda:450"
+    },
+    {
+      "id": "complete-lattice",
+      "term": "完备格",
+      "kind": "concept",
+      "oneLiner": "任意族都有上确界与下确界，且结果留在结构内部的序。",
+      "code": "-- 𝒫 A 在 ⊆ 下是完备格",
+      "source": "courses/set-theory/units/I.12/unit68-powerset-complete.sokonanoda:5"
+    },
+    {
+      "id": "left-inverse",
+      "term": "左逆",
+      "kind": "concept",
+      "oneLiner": "先走 `f` 再走 `g` 回到原地：`g (f x) = x`。",
+      "code": "-- LeftInverse g f := ∀ x, g (f x) = x",
+      "source": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda:34"
+    },
+    {
+      "id": "right-inverse",
+      "term": "右逆",
+      "kind": "concept",
+      "oneLiner": "先走 `g` 再走 `f` 回到原地：`f (g y) = y`。",
+      "code": "-- RightInverse g f := ∀ y, f (g y) = y",
+      "source": "courses/set-theory/units/I.12/unit35-inverses.sokonanoda:39"
+    },
+    {
+      "id": "i13-rel-comp",
+      "term": "关系复合",
+      "kind": "definition",
+      "oneLiner": "把两条关系串起来：存在一个中间点，先满足前一条、再满足后一条。",
+      "code": "def Rel.comp {A B C : Type} (r : Rel A B) (s : Rel B C) : Rel A C := fun a c => ∃ b, r a b ∧ s b c",
+      "source": "lib/Rel.sokonanoda:64"
+    },
+    {
+      "id": "i13-rel-inv",
+      "term": "逆关系",
+      "kind": "definition",
+      "oneLiner": "把关系的两个点对调：`(r ⁻¹) b a` 与 `r a b` 同义。",
+      "code": "def Rel.inv (A B : Type) (r : Rel A B) : Rel B A := fun b a => r a b",
+      "source": "lib/Rel.sokonanoda:46"
+    },
+    {
+      "id": "i13-idrel",
+      "term": "恒等关系",
+      "kind": "definition",
+      "oneLiner": "`idRel α` 只在两个点相等时成立，是复合的左单位元与右单位元。",
+      "code": "def idRel (α : Type) : Rel α α := fun a b => a = b",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:37"
+    },
+    {
+      "id": "i13-trans-closure",
+      "term": "传递闭包",
+      "kind": "definition",
+      "oneLiner": "包含 `r` 的最小传递关系，用「每个传递的 `s ⊇ r` 都成立」来定义。",
+      "code": "def Rel.transClosure (α : Type) (r : Rel α α) : Rel α α := fun a b => ∀ s, Transitive s → (∀ x y, r x y → s x y) → s a b",
+      "source": "lib/Rel.sokonanoda:132"
+    },
+    {
+      "id": "i13-kernel",
+      "term": "等价核",
+      "kind": "definition",
+      "oneLiner": "把被函数送到同一个像点的两个点配成一对，`kernel f a b` 就是 `f a = f b`。",
+      "code": "def kernel (α β : Type) (f : α → β) : Rel α α := fun a b => f a = f b",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:49"
+    },
+    {
+      "id": "i13-well-founded",
+      "term": "良基关系",
+      "kind": "definition",
+      "oneLiner": "每个非空谓词都有极小元的关系，`IsWellFounded α r` 的展开就是这条性质。",
+      "code": "def IsWellFounded (α : Type) (r : α → α → Prop) : Prop := ∀ P, (∃ x, P x) → HasMin α r P",
+      "source": "lib/Order.sokonanoda:103"
+    },
+    {
+      "id": "i13-minimal-element",
+      "term": "极小元",
+      "kind": "definition",
+      "oneLiner": "在 `P` 里且 `P` 中没有点排在它前面的点，`HasMin α r P` 的见证就是它。",
+      "code": "def HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop := ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)",
+      "source": "lib/Order.sokonanoda:92"
+    },
+    {
+      "id": "i13-single-valued",
+      "term": "单值关系",
+      "kind": "definition",
+      "oneLiner": "同一个点的两个像一定相等的关系，`SingleValued α β r` 要求 `r a b → r a b1 → b = b1`。",
+      "code": "def SingleValued (α β : Type) (r : Rel α β) : Prop := ∀ a b b1, r a b → r a b1 → b = b1",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39"
+    },
+    {
+      "id": "i13-total-rel",
+      "term": "全关系",
+      "kind": "definition",
+      "oneLiner": "每个点都有像的关系，`TotalRel α β r` 要求 `∀ a, ∃ b, r a b`。",
+      "code": "def TotalRel (α β : Type) (r : Rel α β) : Prop := ∀ a, ∃ b, r a b",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:42"
+    },
+    {
+      "id": "i13-function-graph",
+      "term": "函数图",
+      "kind": "definition",
+      "oneLiner": "把输入与输出配成一对的关系，`graph α β f a b` 就是 `f a = b`。",
+      "code": "def graph (α β : Type) (f : α → β) : Rel α β := fun a b => f a = b",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:45"
+    },
+    {
+      "id": "i0-proof-term",
+      "term": "证明项",
+      "kind": "definition",
+      "oneLiner": "类型为 `P` 的项就是 `P` 的证明，例如 `True.intro` 证明 `True`。",
+      "code": "theorem true_is_true : True := True.intro",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:32"
+    },
+    {
+      "id": "i0-rfl",
+      "term": "rfl",
+      "kind": "definition",
+      "oneLiner": "`Eq.refl` 的简称：内核把等式两边算到相同值时，它就是这份相等的证明。",
+      "code": "def demo_refl : (2 + 2) = 4 := @Eq.refl.{1} Nat (2 + 2)",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40"
+    },
+    {
+      "id": "i0-sort",
+      "term": "宇宙",
+      "kind": "definition",
+      "oneLiner": "类型的类型所在的层级，`Prop` 是 `Sort 0`，数据住在 `Sort 1`。",
+      "code": "-- Nat : Sort 1\n-- Prop = Sort 0",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:13"
+    },
+    {
+      "id": "i0-by",
+      "term": "by 块",
+      "kind": "technique",
+      "oneLiner": "把证明写成一串 tactic 的语法，编译器据此搭出证明项。",
+      "code": "theorem demo_by_rfl : (1 + 1) = 2 := by rfl",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:9"
+    },
+    {
+      "id": "i0-inductive",
+      "term": "归纳类型",
+      "kind": "definition",
+      "oneLiner": "由构造子列举全部取值的类型，`Nat` 的构造子是 `zero` 与 `succ`。",
+      "code": "inductive Nat : Type\nctor zero : Nat\nctor succ (n : Nat) : Nat",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:21"
+    },
+    {
+      "id": "i0-eliminator",
+      "term": "消去子",
+      "kind": "definition",
+      "oneLiner": "按构造子分情况使用归纳类型的函数，`Nat.rec` 就是 `Nat` 的消去子。",
+      "code": "-- Nat.rec : (motive : Nat → Sort u) → motive zero →\n--   ((n : Nat) → motive n → motive (succ n)) → (n : Nat) → motive n",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24"
+    },
+    {
+      "id": "i0-ih",
+      "term": "归纳假设",
+      "kind": "definition",
+      "oneLiner": "递归分支里自动给出的假设，`ih` 的类型就是 `match` 的结果类型。",
+      "code": "def recDouble (n : Nat) : Nat := match n with\n| zero => zero\n| succ m => succ (succ ih)",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:147"
+    },
+    {
+      "id": "i0-forall",
+      "term": "全称量词",
+      "kind": "definition",
+      "oneLiner": "`∀ (x : A), P x` 读作对每个 `x` 都有 `P x`，证明写成 `fun`。",
+      "code": "theorem forall_demo (P : Person → Prop) : ∀ (x : Person), P x → P x :=\n  fun (x : Person) => fun (hx : P x) => hx",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49"
+    },
+    {
+      "id": "i0-exists",
+      "term": "存在量词",
+      "kind": "definition",
+      "oneLiner": "`∃ (x : A), P x` 读作存在满足 `P` 的 `x`，证明要给证人与证据。",
+      "code": "axiom Exists.intro : (A : Type 0) → (p : A → Prop) → (w : A) → p w → Exists A p",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:99"
+    },
+    {
+      "id": "i0-module-root",
+      "term": "模块根",
+      "kind": "definition",
+      "oneLiner": "解析 `import` 时使用的基准目录，取清单所在目录或入口文件所在目录。",
+      "code": "-- 从入口文件所在目录向上找最近的 sokonanoda.toml\n-- 找不到清单时，模块根 = 入口文件所在目录",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:75"
     }
   ]
 }

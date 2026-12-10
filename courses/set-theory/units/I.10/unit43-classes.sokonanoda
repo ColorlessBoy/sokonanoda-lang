@@ -141,8 +141,9 @@ theorem related_equivClass_subset (α : Type) (r : Rel α α) (h : IsEquivalence
 -- soko:hint 目标形态：`IsEquivalence r → (∃ c, [a] c ∧ [b] c) → ∀ c, [a] c ↔ [b] c`。
 -- soko:hint 关键件：`Exists.elim`（前导实参写全）· 传递性假设**先 λ 绑定再应用**（**三次**）·
 --   `equivalence_symm`（掉头时两个点对调）· `And.left`/`And.right` ✓
---   ⚠ **为什么不做成"要么相同要么不相交"的析取**：那需要**排中**（判断"有没有公共点"）
---   ⇒ **G-74** 挡住；本语言只能给出**有公共点 ⇒ 相同**这一半 ✓ 如实记在这里 ✓
+--   ⚠ **为什么不做成"要么相同要么不相交"的析取**：那需要**排中**（判断"有没有公共点"）；
+--   G-74 已修，`Classical.em` 可用，但本单元仍只给出**有公共点 ⇒ 相同**这一半，
+--   析取版未排 ✓ 如实记在这里 ✓
 theorem equivClass_inter_nonempty_imp_eq (α : Type) (r : Rel α α) (h : IsEquivalence α r)
     (a b : α) (hne : ∃ (c : α), Rel.EquivClass α r a c ∧ Rel.EquivClass α r b c) :
     ∀ (c : α), Rel.EquivClass α r a c ↔ Rel.EquivClass α r b c := by

@@ -61,14 +61,14 @@ python3 courses/set-theory/knowledge/engine.py simulate --questions 50
   `kps` 是否指向真实知识点。
 - **卡片/课**：`cards.json`、`lessons.json` 的 tags/prereq/source 与 KP 是否对齐。
 
-题库现状（2026-12-04，全库）：965 题、956 可服务（choice 948 / short 5 / explain 3），
-304 个 KP（230 绿 / 74 红；红 = I.4/I.6/I.7/I.10–I.13 的预期欠账）。优先补 short/explain/proof
-与 red KP，而不是继续堆同构选择题。
+题库现状（2026-12-10，全库）：1938 题、1929 可服务（choice 1930 / short 5 / explain 3；
+9 题被调度排除），457 个 KP（457 绿 / 0 红）。优先补 short/explain/proof 的题型覆盖，
+而不是继续堆同构选择题。
 
 ## 2.5 代码题数据集（派生，勿手改）
 
 课程画布/解答里带 `sorry` 的声明会同时派生到 `courses/exercise-dataset/`
-（当前 2022 道 / 298 单元，三门课）。改过任何课程源后：
+（当前 2135 道 / 321 单元，三门课）。改过任何课程源后：
 
 ```bash
 python3 courses/exercise-dataset/build.py --check   # 提交的数据必须等于重新生成

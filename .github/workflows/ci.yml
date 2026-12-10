@@ -1165,12 +1165,15 @@ jobs:
     needs: [changes, lint-fmt, lint-clippy, gates-fast]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.courses == 'true'
     runs-on: ubuntu-24.04
-    # **45 → 75 分钟**（2026-11-26 实测）：45 分钟到点时 `Course gate (analysis, G1–G6)`
-    # 还在跑 ⇒ job `cancelled`（不是判负）。同一棵树在主分支暖缓存下是 36m38s；
-    # 只改 `knowledge/**` 也会让下面的 artifact cache 落冷（旧 key 含整个
-    # `courses/set-theory/**`）⇒ 冷跑 + analysis 175 单元越过 45。analysis 那一步
-    # 自己留了 90 分钟 ⇒ job 上限对齐到 75（只抬上限，绿跑耗时不变）；key 也同时收窄。
-    timeout-minutes: 75
+    # **45 → 75 → 100 分钟**（2026-12-09 实测）：合并 #261 的 main run 48204824333
+    # 在 75 分钟到点被取消，当时 `Course gate (analysis, G1–G6)` 已跑 70m47s 还没完；
+    # 同一棵树在 PR run 48195119670 上跑完 analysis 用了 56m16s。analysis 步骤自己
+    # 写着 90 分钟，而 job 上限只有 75 ⇒ **那 90 分钟预算根本到不了**，冷跑被当成
+    # 取消。上限抬到 100（90 + release 构建与前序步骤约 4 分钟），让冷跑按自己的
+    # 预算收尾；判据见 `scripts/ci-yml-lint.py` 的 ④（job 上限必须 ≥ 它自己的
+    # step 上限）。**不走缓存**：analysis 的 `.sokonanoda` 本机实测 22 GB
+    # （compiled 19 GB），超过 GitHub 缓存 10 GB 上限，set-theory 那套搬不过来。
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v5
       - name: Install Rust
@@ -1230,11 +1233,15 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/lesson-preflight.py" --selftest
           python3 "$GITHUB_WORKSPACE/scripts/lesson-preflight.py" --all
 
-      - name: 知识卡匹配引擎自检（explain_for 的 kp/IDF 评分）
+      - name: 知识库引擎自检（explain_for 评分 + 顺序路径）
         # #142：`explain_for` 的评分改由 `engine.py selftest` 里的一组 explain-*
-        # 判据钉住（kp 优先 / 通用标签反例 / 破平不依赖 cards.json 顺序）。纯
-        # python3、实测 0.2s ⇒ 接进 `gates-course`，UI 面向的匹配回归不用等人工看。
-        run: python3 "$GITHUB_WORKSPACE/courses/set-theory/knowledge/engine.py" selftest
+        # 判据钉住（kp 优先 / 通用标签反例 / 破平不依赖 cards.json 顺序）。
+        # #256 P0：顺序路径在同一份 selftest 里钉住，test_sequential.py 另跑
+        # 独立判据（路径切分 / 模式切换 / 关卡推进 / CLI 往返）。纯 python3、
+        # 秒级 ⇒ 接进 `gates-course`，UI 面向的调度回归不用等人工看。
+        run: |
+          python3 "$GITHUB_WORKSPACE/courses/set-theory/knowledge/engine.py" selftest
+          python3 "$GITHUB_WORKSPACE/courses/set-theory/knowledge/test_sequential.py"
 
       - name: 课程题目集数据集（构建 + 校验 + 自检）
         # C9.0（#98）：数据集是课程源的派生物 —— `--check` 判源文件漂移，`check.py`
@@ -1429,6 +1436,8 @@ jobs:
         # 不同 profile 的产物（`build_stamp` 里 profile 不同 ⇒ 戳不同 ✓）。
         # 只建 release ⇒ 那条复现件拿到"环境不齐"⇒ `exit 2` ⇒ `gap.py` 判红 ✗
         # （2026-10-11 CI 实测，本轮修）。debug 与 release 共用依赖缓存 ⇒ 增量很便宜。
+        # ⚠ **同步 `deep-ledger.yml` 的同名步**：它是独立的定时深跑，漏了 debug 那行
+        # ⇒ G-83 同样 `exit 2`（2026-12-07 实测：连红 10 周）。两份构建清单必须一致。
         run: |
           cargo build --release -p sokonanoda-cli -p sokonanoda-lsp --locked
           cargo build -p sokonanoda-cli --locked

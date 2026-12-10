@@ -1,5 +1,7 @@
 # 课堂笔记：自动沉淀知识点 / 题目 / 图解的右侧栏闭环
 
+> 2026-12-08（#256 P1）：右侧栏默认 tab 已换成「闯关」；本文描述的 class-notes tab 与路由保留，但默认不再注册。等闯关面板稳定后再按 #256 的收口项归档。
+
 状态：**已实现**（2026-11-27，issue #126）。设计目标只有一个——**聊天是上课，笔记是复习副本**：
 看过的知识卡、做过的题、卡片图解自动沉淀，闲聊不进笔记。
 
@@ -97,6 +99,11 @@
 | `/sokonanoda-notes-view` | 自包含 HTML（iframe 用） | 文本全部 HTML-escape |
 | `/sokonanoda-notes.md` | Markdown 导出 | — |
 | `/sokonanoda-notes-asset?path=` | 图解 | 只接受**白名单 basename + `.png`**；`..` / `/` / 非白名单 400/403/404；不允许任意路径 |
+
+远程页面（隧道 / LAN）不改这四条路由契约：客户端把 iframe 指向
+`/remote/sokonanoda-notes-view?remote=1`，Host 解析 `remote=1` 后把图解 URL 改成
+文档相对路径；页内 meta 轮询也始终用相对路径。本地环回页面仍发根绝对路径，
+输出与之前一致。
 
 数据在用户目录，不在仓库；`SOKO_DSH_DATA` 可整体搬走。页面不引用外部资源。
 

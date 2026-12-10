@@ -1,8 +1,8 @@
 {
   "schema": "soko.knowledge-cards/1",
   "title": "卷 I–III 知识卡片库（集合论 / 分析）",
-  "version": 43,
-  "updated": "2026-12-06",
+  "version": 48,
+  "updated": "2026-12-07",
   "policy": "内容（文本）是唯一资产：cards.json 与 data/questions.json 固化、可评审、可逐渐优化；PNG/聊天卡片/未来 UI 都只是同一份数据的渲染器。",
   "cards": [
     {
@@ -2982,7 +2982,7 @@
           ]
         }
       ],
-      "source": "units/I.4/unit55-refutation.sokonanoda:47 / units/I.4/unit56-refutation2.sokonanoda:46 / units/I.4/unit57-refutation3.sokonanoda:44",
+      "source": "units/I.4/unit55-refutation.sokonanoda:46 / units/I.4/unit56-refutation2.sokonanoda:47 / units/I.4/unit57-refutation3.sokonanoda:44",
       "tags": [
         "i4-refutation",
         "i4-sdiff"
@@ -13257,6 +13257,1166 @@
         "i11-set-algebra",
         "set-ext"
       ]
+    },
+    {
+      "id": "i12-powerset",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集代数：交与并",
+      "oneLiner": "幂集把交完全保留下来，对并只保留一半。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_powerset_iff (α : Type) (A B : Set α) :\n    A ∈ (𝒫 B) ↔ A ⊆ B\n\ntheorem powerset_inter (α : Type) (A B : Set α) :\n    𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B\n\ntheorem powerset_union_subset (α : Type) (A B : Set α) :\n    (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)\n\ntheorem mem_powerset_inter_iff (α : Type) (A B C : Set α) :\n    C ∈ (𝒫 A ∩ 𝒫 B) ↔ C ∈ 𝒫 (A ∩ B)"
+      },
+      "sections": [
+        {
+          "heading": "成员刻画",
+          "kind": "paragraph",
+          "text": "`A ∈ 𝒫 B` 等价于 `A ⊆ B`，幂集的问题先化成包含问题。"
+        },
+        {
+          "heading": "对交",
+          "kind": "paragraph",
+          "text": "`C ⊆ A ∩ B` 等价于 `C ⊆ A` 且 `C ⊆ B`，所以 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B`。"
+        },
+        {
+          "heading": "对并",
+          "kind": "paragraph",
+          "text": "`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)` 只有一半，反方向为假。"
+        },
+        {
+          "heading": "常见误区",
+          "kind": "list",
+          "items": [
+            "把并对幂集也当成等式。",
+            "忘记反方向的反例需要区分 `Bool` 的两个构造子。"
+          ]
+        }
+      ],
+      "source": "units/I.12/unit33-powerset.sokonanoda:68 / :78 / :87 / units/I.12/unit70-powerset-membership.sokonanoda:79",
+      "tags": [
+        "powerset",
+        "inter",
+        "union",
+        "set-algebra"
+      ],
+      "kps": [
+        "kp.i12.powerset"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-char",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "特征函数：从函数到集合",
+      "oneLiner": "特征函数只做一个方向：从 `α → Bool` 取出它取真值的点。",
+      "definition": {
+        "lang": "lean",
+        "code": "def charSet (α : Type) (f : α → Bool) : Set α :=\n  fun (x : α) => f x = Bool.true\n\ntheorem mem_charSet (α : Type) (f : α → Bool) (x : α) :\n    x ∈ charSet α f ↔ f x = Bool.true\n\ntheorem charSet_true (α : Type) (f : α → Bool) (x : α)\n    (h : f x = Bool.true) : x ∈ charSet α f\n\ntheorem charSet_eq_of_eq (α : Type) (f g : α → Bool)\n    (h : ∀ a, f a = g a) (x : α) :\n    x ∈ charSet α f → x ∈ charSet α g"
+      },
+      "sections": [
+        {
+          "heading": "定义",
+          "kind": "paragraph",
+          "text": "`charSet α f` 是 `fun x => f x = Bool.true`，所以成员关系就是 `f x = true`。"
+        },
+        {
+          "heading": "逐点相等",
+          "kind": "paragraph",
+          "text": "若 `∀ a, f a = g a`，则两个函数给出同一个集合，用传递律改写即可。"
+        },
+        {
+          "heading": "单调",
+          "kind": "paragraph",
+          "text": "逐点蕴含 `f x = true → g x = true` 给出 `charSet α f ⊆ charSet α g`。"
+        },
+        {
+          "heading": "另一个方向",
+          "kind": "paragraph",
+          "text": "从集合造特征函数要对每个点判定成员关系，这需要可判定性，本课没有。"
+        }
+      ],
+      "source": "units/I.12/unit33-powerset.sokonanoda:38 / :117 / :125 / :133 / :142",
+      "tags": [
+        "char-set",
+        "membership",
+        "decidability"
+      ],
+      "kps": [
+        "kp.i12.char"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-comp",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数合成：计算律与消去律",
+      "oneLiner": "合成先走内层再走外层，基本律都按逐点形态写。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Function.comp (g : β → γ) (f : α → β) : α → γ :=\n  fun a => g (f a)\n\ntheorem injective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Injective α β f) (hg : Function.Injective β γ g) :\n    Function.Injective α γ (fun a => g (f a))\n\ntheorem surjective_comp (α β γ : Type) (f : α → β) (g : β → γ)\n    (hf : Function.Surjective α β f) (hg : Function.Surjective β γ g) :\n    Function.Surjective α γ (fun a => g (f a))\n\ntheorem injective_of_comp_injective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Injective α γ (fun a => g (f a))) :\n    Function.Injective α β f\n\ntheorem surjective_of_comp_surjective (α β γ : Type) (f : α → β) (g : β → γ)\n    (h : Function.Surjective α γ (fun a => g (f a))) :\n    Function.Surjective β γ g"
+      },
+      "sections": [
+        {
+          "heading": "计算",
+          "kind": "paragraph",
+          "text": "`(fun a => g (f a)) x` 计算成 `g (f x)`。"
+        },
+        {
+          "heading": "传递",
+          "kind": "paragraph",
+          "text": "两个单射的合成仍是单射，两个满射的合成仍是满射，两个双射的合成仍是双射。"
+        },
+        {
+          "heading": "消去",
+          "kind": "paragraph",
+          "text": "`g ∘ f` 单射只推出 `f` 单射；`g ∘ f` 满射只推出 `g` 满射。"
+        },
+        {
+          "heading": "等式形态",
+          "kind": "paragraph",
+          "text": "结合律与恒等律的等式形态要函数外延，放在单元㊹。"
+        }
+      ],
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:58 / :88 / :126 / :137",
+      "tags": [
+        "composition",
+        "injective",
+        "surjective",
+        "cancellation"
+      ],
+      "kps": [
+        "kp.i12.comp"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-inverse",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "逆函数：左逆、右逆与双边逆",
+      "oneLiner": "逆是调用者交进来的数据，不从满射的存在性里取。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Function.LeftInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ x, g (f x) = x\n\ndef Function.RightInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ y, f (g y) = y\n\ndef Function.Inverse (α β : Type) (f : α → β) (g : β → α) : Prop :=\n  LeftInverse α β g f ∧ RightInverse α β g f\n\ntheorem injective_of_leftInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.LeftInverse α β g f) : Function.Injective α β f\n\ntheorem surjective_of_rightInverse (α β : Type) (g : β → α) (f : α → β)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f\n\ntheorem inverse_unique_apply (α β : Type) (f : α → β) (g g1 : β → α)\n    (hl : Function.LeftInverse α β g f) (hr : Function.RightInverse α β g1 f) (y : β) :\n    g y = g1 y"
+      },
+      "sections": [
+        {
+          "heading": "三种逆",
+          "kind": "paragraph",
+          "text": "左逆满足 `g (f x) = x`，右逆满足 `f (g y) = y`，双边逆是两条同时成立。"
+        },
+        {
+          "heading": "单射与满射",
+          "kind": "paragraph",
+          "text": "有左逆则 `f` 单射；有右逆则 `f` 满射。"
+        },
+        {
+          "heading": "唯一",
+          "kind": "paragraph",
+          "text": "同一个 `f` 的左逆与右逆逐点相等，函数等式要再用外延。"
+        },
+        {
+          "heading": "合成",
+          "kind": "paragraph",
+          "text": "左逆与右逆都在合成下保持，见证按相反顺序组合。"
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "满射推出存在右逆要选择公理，本课不做。"
+        }
+      ],
+      "source": "units/I.12/unit35-inverses.sokonanoda:87 / :95 / :117 / :145",
+      "tags": [
+        "inverse",
+        "injective",
+        "surjective",
+        "composition"
+      ],
+      "kps": [
+        "kp.i12.inverse"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-funext",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数外延与命题外延",
+      "oneLiner": "`funext` 管函数相等，`propext` 管命题相等。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem funext_spec (α : Type) (β : α → Type)\n    (f g : (x : α) → β x) (h : ∀ x, f x = g x) :\n    f = g\n\ntheorem propext_spec (a b : Prop) (h : a ↔ b) : a = b\n\ntheorem funext_apply (α β : Type) (f g : α → β)\n    (h : ∀ a, f a = g a) : f = g\n\ntheorem set_ext_of_funext (α : Type) (A B : Set α)\n    (h : ∀ x, A x ↔ B x) : A = B"
+      },
+      "sections": [
+        {
+          "heading": "函数外延",
+          "kind": "paragraph",
+          "text": "`funext_spec` 从 `∀ x, f x = g x` 推出 `f = g`。"
+        },
+        {
+          "heading": "命题外延",
+          "kind": "paragraph",
+          "text": "`propext_spec` 从 `a ↔ b` 推出 `a = b`。"
+        },
+        {
+          "heading": "非依赖写法",
+          "kind": "paragraph",
+          "text": "证 `α → β` 的两个函数相等时，族参数写常值 `fun _ => β`。"
+        },
+        {
+          "heading": "集合外延",
+          "kind": "paragraph",
+          "text": "先对每个点用 `propext_spec`，再用 `funext_spec` 收成集合相等。"
+        }
+      ],
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42 / :46 / :60 / :144",
+      "tags": [
+        "funext",
+        "propext",
+        "extensionality"
+      ],
+      "kps": [
+        "kp.i12.funext"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-pointwise",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "函数空间上的逐点序",
+      "oneLiner": "逐点序在每个坐标上比较，反对称要靠函数外延收口。",
+      "definition": {
+        "lang": "lean",
+        "code": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ a, r (f a) (g a)\n\ntheorem pointwiseLe_def (α β : Type) (r : β → β → Prop) (f g : α → β) :\n    PointwiseLe α β r f g ↔ ∀ a, r (f a) (g a)\n\ntheorem pointwiseLe_antisymm (α β : Type) (r : Rel β β) (h : IsPartialOrder β r) :\n    Antisymmetric (α → β) (PointwiseLe α β r)\n\ntheorem pointwiseLe_isPartialOrder (α β : Type) (r : Rel β β)\n    (h : IsPartialOrder β r) :\n    IsPartialOrder (α → β) (PointwiseLe α β r)\n\ntheorem funext_spec (α : Type) (β : α → Type)\n    (f g : (x : α) → β x) (h : ∀ x, f x = g x) : f = g"
+      },
+      "sections": [
+        {
+          "heading": "定义",
+          "kind": "paragraph",
+          "text": "`PointwiseLe α β r f g` 展开是 `∀ a, r (f a) (g a)`。"
+        },
+        {
+          "heading": "偏序",
+          "kind": "paragraph",
+          "text": "陪域的自反与传递逐点给出，反对称先得逐点相等再用 `funext_spec`。"
+        },
+        {
+          "heading": "历史",
+          "kind": "paragraph",
+          "text": "单元㉜ 曾判成做不到，原因是漏了 `import`，不是缺公理。"
+        },
+        {
+          "heading": "用法",
+          "kind": "paragraph",
+          "text": "逐点序的证明通常先 `intro a`，再对坐标用陪域性质。"
+        }
+      ],
+      "source": "units/I.12/unit44-extensionality.sokonanoda:102 / :109 / :119 / lib/Order.sokonanoda:453",
+      "tags": [
+        "pointwise-order",
+        "partial-order",
+        "funext"
+      ],
+      "kps": [
+        "kp.i12.pointwise.order"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-lattice",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集的格性质",
+      "oneLiner": "`C ∈ 𝒫 A` 等价于 `C ⊆ A`，格性质都从这条成员刻画出发。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem mem_powerset_mp (α : Type) (A C : Set α) (hC : C ∈ 𝒫 A) : C ⊆ A\n\ntheorem mem_powerset_mpr (α : Type) (A C : Set α) (h : C ⊆ A) : C ∈ 𝒫 A\n\ntheorem powerset_mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B)\n    (C : Set α) (hC : C ∈ 𝒫 A) : C ∈ 𝒫 B\n\ntheorem subset_inter_intro (α : Type) (A B C : Set α)\n    (hA : C ⊆ A) (hB : C ⊆ B) : C ⊆ A ∩ B"
+      },
+      "sections": [
+        {
+          "heading": "成员",
+          "kind": "paragraph",
+          "text": "`C ∈ 𝒫 A` 折成 `C ⊆ A`，两个方向分别用 `Iff.mp` 与 `Iff.mpr`。"
+        },
+        {
+          "heading": "单调",
+          "kind": "paragraph",
+          "text": "`A ⊆ B` 与 `C ∈ 𝒫 A` 给出 `C ∈ 𝒫 B`，子集链要显式复合。"
+        },
+        {
+          "heading": "交",
+          "kind": "paragraph",
+          "text": "含在交里就含在两边；两条包含也能用 `And.intro` 拼回交。"
+        },
+        {
+          "heading": "写法纪律",
+          "kind": "paragraph",
+          "text": "λ 绑定的注解只放简单变元，复合项写进目标或假设。"
+        }
+      ],
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:54 / :75 / :130 / :17",
+      "tags": [
+        "powerset",
+        "lattice",
+        "subset",
+        "intersection"
+      ],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i12-complete",
+      "kicker": "卷 I · I.12 幂集与函数空间",
+      "title": "幂集是完备格",
+      "oneLiner": "`𝒫 A` 里的任意族都有并和交，结果仍在 `𝒫 A` 里。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem empty_subset (α : Type) (A : Set α) : (∅) ⊆ A\n\ntheorem powerset_self_mem (α : Type) (A : Set α) : A ∈ (𝒫 A)\n\ntheorem sUnion_powerset_subset (α : Type) (A : Set α) :\n    (⋃₀ (𝒫 A)) ⊆ A\n\ntheorem subset_sUnion_powerset (α : Type) (A : Set α) :\n    A ⊆ (⋃₀ (𝒫 A))\n\ntheorem sInter_powerset_subset (α : Type) (A : Set α) :\n    (⋂₀ (𝒫 A)) ⊆ A"
+      },
+      "sections": [
+        {
+          "heading": "最小与最大",
+          "kind": "paragraph",
+          "text": "`∅` 是最小元，`A` 是最大元。"
+        },
+        {
+          "heading": "广义并",
+          "kind": "paragraph",
+          "text": "`⋃₀ (𝒫 A) = A`：正向拆出成员 `B ⊆ A`，反向用 `A` 自己当见证。"
+        },
+        {
+          "heading": "广义交",
+          "kind": "paragraph",
+          "text": "`⋂₀ (𝒫 A) ⊆ A`：把交的取用子用在 `A` 自己身上。"
+        },
+        {
+          "heading": "参数顺序",
+          "kind": "paragraph",
+          "text": "`Set.mem_sInter_elim` 的第四位是目标命题 `C : Prop`，不是集合。"
+        }
+      ],
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:57 / :63 / :73 / :95",
+      "tags": [
+        "powerset",
+        "complete-lattice",
+        "sUnion",
+        "sInter"
+      ],
+      "kps": [
+        "kp.i12.complete"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-rel-comp",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系的复合、逆与恒等",
+      "oneLiner": "关系有复合 `r • s`、逆 `r ⁻¹` 与恒等关系 `idRel`，逆穿过复合时两段的顺序要反过来。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.comp {A B C : Type} (r : Rel A B) (s : Rel B C) : Rel A C :=\n  fun (a : A) (c : C) => ∃ (b : B), r a b ∧ s b c\n\ntheorem Rel.comp_apply {A B C : Type} (r : Rel A B) (s : Rel B C) (a : A) (c : C) :\n    (r • s) a c ↔ ∃ (b : B), r a b ∧ s b c\n\ntheorem inv_inv (A B : Type) (r : Rel A B) : ((r ⁻¹) ⁻¹) = r\n\ntheorem inv_comp (A B C : Type) (r : Rel A B) (s : Rel B C) :\n    ((r • s) ⁻¹) = (s ⁻¹ • r ⁻¹)\n\ntheorem comp_assoc (A B C D : Type) (r : Rel A B) (s : Rel B C) (t : Rel C D) :\n    ((r • s) • t) = (r • (s • t))\n\ntheorem idRel_apply (α : Type) (a b : α) :\n    (idRel α) a b ↔ a = b\n\ntheorem idRel_comp (A B : Type) (r : Rel A B) : (idRel A • r) = r\n\ntheorem comp_idRel (A B : Type) (r : Rel A B) : (r • idRel B) = r\n\ntheorem rel_subst_right (α : Type) (r : α → α → Prop) (a b c : α) (h : b = c) :\n    r a b → r a c"
+      },
+      "sections": [
+        {
+          "heading": "成员刻画",
+          "kind": "paragraph",
+          "text": "`(r • s) a c` 展开成 `∃ b, r a b ∧ s b c`，中间点必须同时接上两段。"
+        },
+        {
+          "heading": "逆与单位",
+          "kind": "list",
+          "items": [
+            "`(r ⁻¹) b a` 与 `r a b` 同义，双逆回到原关系。",
+            "`idRel A • r = r` 与 `r • idRel B = r` 分别是左单位元与右单位元。"
+          ]
+        },
+        {
+          "heading": "写法",
+          "kind": "paragraph",
+          "text": "结合律要展开嵌套的存在量词再重新构造，两边不是定义相等，不能用 `Eq.refl`。"
+        }
+      ],
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78 / :101 / :144",
+      "tags": [
+        "relation",
+        "composition",
+        "inverse",
+        "identity"
+      ],
+      "kps": [
+        "kp.i13.comp",
+        "kp.i13.inv",
+        "kp.i13.id"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-rel-char",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系性质的代数形态",
+      "oneLiner": "自反、对称、传递分别写成 `idRel ⊆ r`、`r ⁻¹ ⊆ r`、`r • r ⊆ r`，三条合起来就是等价关系。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem refl_iff_idRel_subset (α : Type) (r : Rel α α) :\n    Reflexive α r ↔ ∀ (a : α), (idRel α) a a → r a a\n\ntheorem symm_iff_inv_subset (α : Type) (r : Rel α α) :\n    Symmetric α r ↔ ∀ (a : α) (b : α), (r ⁻¹) a b → r a b\n\ntheorem trans_iff_comp_subset (α : Type) (r : Rel α α) :\n    Transitive α r ↔ ∀ (a : α) (c : α), (r • r) a c → r a c\n\ntheorem algebraic_is_equivalence (α : Type) (r : Rel α α)\n    (h1 : ∀ (a : α), (idRel α) a a → r a a)\n    (h2 : ∀ (a : α) (b : α), (r ⁻¹) a b → r a b)\n    (h3 : ∀ (a : α) (c : α), (r • r) a c → r a c) :\n    IsEquivalence α r\n\ntheorem equivalence_comp_idempotent (α : Type) (r : Rel α α) (h : IsEquivalence α r) :\n    (∀ (a : α) (c : α), (r • r) a c → r a c) ∧\n      (∀ (a : α) (c : α), r a c → (r • r) a c)"
+      },
+      "sections": [
+        {
+          "heading": "三个翻译",
+          "kind": "list",
+          "items": [
+            "自反性等价于恒等关系含于 `r`。",
+            "对称性等价于逆关系含于 `r`。",
+            "传递性等价于自复合含于 `r`。"
+          ]
+        },
+        {
+          "heading": "合成",
+          "kind": "paragraph",
+          "text": "三条代数条件合起来足以推出 `IsEquivalence α r`，反方向由定义直接给出。"
+        },
+        {
+          "heading": "幂等",
+          "kind": "paragraph",
+          "text": "等价关系满足 `r • r = r`，传递性给出一个包含，自反性给出另一个包含。"
+        }
+      ],
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:69 / :79 / :89 / :158",
+      "tags": [
+        "relation",
+        "equivalence",
+        "reflexive",
+        "symmetric",
+        "transitive"
+      ],
+      "kps": [
+        "kp.i13.char",
+        "kp.i13.char.equiv"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-order-algebra",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "序关系的代数形态",
+      "oneLiner": "反对称、非自反与非对称都有代数写法，偏序由自反、反对称、传递三条合成。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Reflexive (α : Type) (r : α → α → Prop) : Prop := ∀ (a : α), r a a\n\ndef Irreflexive (α : Type) (r : α → α → Prop) : Prop := ∀ (a : α), ¬ (r a a)\n\ndef Symmetric (α : Type) (r : α → α → Prop) : Prop := ∀ (a b : α), r a b → r b a\n\ndef Antisymmetric (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b : α), r a b → r b a → a = b\n\ndef Transitive (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b c : α), r a b → r b c → r a c\n\ndef Total (α : Type) (r : α → α → Prop) : Prop := ∀ (a b : α), r a b ∨ r b a\n\ndef IsPartialOrder (α : Type) (r : α → α → Prop) : Prop :=\n  Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r\n\ntheorem antisymm_algebraic (α : Type) (r : Rel α α) :\n    Antisymmetric α r ↔ ∀ (a : α) (b : α), r a b → (r ⁻¹) a b → (idRel α) a b\n\ntheorem irrefl_algebraic (α : Type) (r : Rel α α) :\n    Irreflexive α r ↔ ∀ (a : α), (idRel α) a a → ¬ (r a a)\n\ntheorem irrefl_trans_imp_asymmetric (α : Type) (r : Rel α α)\n    (hirr : Irreflexive α r) (htrans : Transitive α r) : Asymmetric α r\n\ntheorem algebraic_is_partialOrder (α : Type) (r : Rel α α)\n    (h1 : ∀ (a : α), (idRel α) a a → r a a)\n    (h2 : ∀ (a : α) (b : α), r a b → (r ⁻¹) a b → (idRel α) a b)\n    (h3 : ∀ (a : α) (c : α), (r • r) a c → r a c) :\n    IsPartialOrder α r"
+      },
+      "sections": [
+        {
+          "heading": "反对称",
+          "kind": "paragraph",
+          "text": "两个方向同时成立时推出 `a = b`，结论落在恒等关系上。"
+        },
+        {
+          "heading": "非自反与非对称",
+          "kind": "paragraph",
+          "text": "非自反排除 `r a a`；非对称排除两个方向同时成立。非自反加上传递可以推出非对称。"
+        },
+        {
+          "heading": "偏序",
+          "kind": "paragraph",
+          "text": "偏序是自反、反对称、传递的合取，三条都写成逐点形态就能对接序的定义。"
+        }
+      ],
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:88 / :96 / :125 / :176",
+      "tags": [
+        "order",
+        "partial-order",
+        "asymmetric"
+      ],
+      "kps": [
+        "kp.i13.order"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-image-kernel",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "关系像、原像与等价核",
+      "oneLiner": "像与原像穿过复合时分居内外两层，函数的等价核把满足 `f a = f b` 的点配成一对。",
+      "definition": {
+        "lang": "lean",
+        "code": "def relImg (α β : Type) (r : Rel α β) (A : Set α) : Set β :=\n  fun (b : β) => ∃ (a : α), A a ∧ r a b\n\ndef relPre (α β : Type) (r : Rel α β) (B : Set β) : Set α :=\n  fun (a : α) => ∃ (b : β), B b ∧ r a b\n\ndef kernel (α β : Type) (f : α → β) : Rel α α :=\n  fun (a : α) (b : α) => (f a) = (f b)\n\ntheorem relImg_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ) (A : Set α) :\n    relImg α γ (r • s) A = relImg β γ s (relImg α β r A)\n\ntheorem relPre_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ) (C : Set γ) :\n    relPre α γ (r • s) C = relPre α β r (relPre β γ s C)\n\ntheorem relImg_univ_mem (α β : Type) (r : Rel α β) (b : β) :\n    b ∈ (relImg α β r (@Set.univ α)) ↔ ∃ (a : α), r a b\n\ntheorem relImg_empty (α β : Type) (r : Rel α β) (b : β) :\n    ¬ (b ∈ (relImg α β r (∅)))\n\ntheorem kernel_is_equivalence (α β : Type) (f : α → β) :\n    IsEquivalence α (kernel α β f)\n\ntheorem injective_iff_kernel (α β : Type) (f : α → β) :\n    Function.Injective α β f ↔ ∀ (a : α) (b : α), kernel α β f a b → (idRel α) a b"
+      },
+      "sections": [
+        {
+          "heading": "像与原像",
+          "kind": "list",
+          "items": [
+            "`b ∈ relImg r A` 展开成 `∃ a, A a ∧ r a b`。",
+            "`a ∈ relPre r B` 展开成 `∃ b, B b ∧ r a b`。"
+          ]
+        },
+        {
+          "heading": "穿过复合",
+          "kind": "paragraph",
+          "text": "像的外层是后走的关系，原像的外层是先走的关系，两层的顺序正好相反。"
+        },
+        {
+          "heading": "等价核",
+          "kind": "paragraph",
+          "text": "核 `kernel f` 是等价关系；单射等价于核含于恒等关系。核的商就是单元㉗ 的商构造的来源。"
+        }
+      ],
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:57 / :132 / :165 / :177",
+      "tags": [
+        "relation",
+        "image",
+        "preimage",
+        "kernel",
+        "injective"
+      ],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.image.comp",
+        "kp.i13.kernel"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-trans-closure",
+      "kicker": "卷 I · I.13 关系的代数",
+      "title": "传递闭包",
+      "oneLiner": "传递闭包是包含 `r` 的最小传递关系，用「每个传递的 `s ⊇ r` 都成立」来定义。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Rel.transClosure (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a : α) (b : α) =>\n    ∀ (s : Rel α α), (∀ (x : α) (y : α) (z : α), s x y → s y z → s x z) →\n      (∀ (x : α) (y : α), r x y → s x y) → s a b\n\ntheorem transClosure_intro (α : Type) (r : Rel α α) (a b : α)\n    (h : ∀ (s : Rel α α), (∀ (x : α) (y : α) (z : α), s x y → s y z → s x z) →\n      (∀ (x : α) (y : α), r x y → s x y) → s a b) :\n    Rel.transClosure α r a b\n\ntheorem subset_transClosure (α : Type) (r : Rel α α) :\n    ∀ (a : α) (b : α), r a b → Rel.transClosure α r a b\n\ntheorem transClosure_transitive (α : Type) (r : Rel α α) :\n    Transitive α (Rel.transClosure α r)\n\ntheorem transClosure_least (α : Type) (r s : Rel α α)\n    (hs : Transitive α s) (hr : ∀ (x : α) (y : α), r x y → s x y) :\n    ∀ (a : α) (b : α), Rel.transClosure α r a b → s a b\n\ntheorem trans_iff_transClosure_subset (α : Type) (r : Rel α α) :\n    Transitive α r ↔ ∀ (a : α) (b : α), Rel.transClosure α r a b → r a b\n\ntheorem transClosure_idempotent (α : Type) (r : Rel α α) :\n    Rel.transClosure α (Rel.transClosure α r) = Rel.transClosure α r\n\ntheorem comp_transClosure_subset (α : Type) (r : Rel α α) :\n    ∀ (a : α) (c : α),\n      (r • Rel.transClosure α r) a c → Rel.transClosure α r a c"
+      },
+      "sections": [
+        {
+          "heading": "两端",
+          "kind": "list",
+          "items": [
+            "`r ⊆ r⁺`：原关系落在闭包里。",
+            "`r⁺` 传递，任何传递的 `s ⊇ r` 都包含 `r⁺`。"
+          ]
+        },
+        {
+          "heading": "不动点",
+          "kind": "paragraph",
+          "text": "`r` 传递当且仅当 `r⁺ ⊆ r`，此时闭包等于原关系。"
+        },
+        {
+          "heading": "封闭性",
+          "kind": "paragraph",
+          "text": "闭包满足 `r • r⁺ ⊆ r⁺` 与 `r⁺ • r⁺ ⊆ r⁺`，再走一步不会离开闭包。"
+        }
+      ],
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:74 / :84 / :119 / :130",
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "kps": [
+        "kp.i13.closure"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i13-well-founded",
+      "kicker": "卷 I · I.13 良基",
+      "title": "良基、极小元与保持 · IsWellFounded / HasMin",
+      "oneLiner": "良基是每个非空谓词都有极小元；子关系与严格化保持良基，良基又推出非自反。",
+      "definition": {
+        "lang": "lean",
+        "code": "def IsWellFounded (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ndef HasMin (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ndef HasLeast (α : Type) (r : α → α → Prop) (P : α → Prop) : Prop :=\n  ∃ (m : α), P m ∧ ∀ (y : α), P y → r m y\n\ndef IsWellOrder (α : Type) (r : α → α → Prop) : Prop :=\n  IsLinearOrder α r ∧ ∀ (P : α → Prop), (∃ (x : α), P x) → HasLeast α r P\n\ndef strictOf (α : Type) (r : Rel α α) : Rel α α :=\n  fun (a b : α) => r a b ∧ a ≠ b\n\ntheorem wellFounded_hasMin (α : Type) (r : Rel α α) (h : IsWellFounded α r)\n    (P : α → Prop) : (∃ (x : α), P x) → HasMin α r P\n\ntheorem isWellFounded_intro (α : Type) (r : α → α → Prop)\n    (h : ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P) : IsWellFounded α r\n\ntheorem hasMin_def (α : Type) (r : α → α → Prop) (P : α → Prop) :\n    HasMin α r P ↔ ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ntheorem hasMin_elim (α : Type) (r : α → α → Prop) (P : α → Prop)\n    (h : HasMin α r P) : ∃ (m : α), P m ∧ ∀ (y : α), P y → ¬ (r y m)\n\ntheorem hasMin_witness (α : Type) (r : α → α → Prop) (P : α → Prop)\n    (h : HasMin α r P) : ∃ (m : α), P m\n\ntheorem wf_minimal_counterexample (α : Type) (r : Rel α α) (hwf : IsWellFounded α r)\n    (P : α → Prop) (h : ∃ (a : α), ¬ (P a)) :\n    ∃ (m : α), ¬ (P m) ∧ ∀ (y : α), ¬ (P y) → ¬ (r y m)\n\ntheorem wf_irreflexive (α : Type) (r : Rel α α) (hwf : IsWellFounded α r) :\n    Irreflexive α r\n\ntheorem wf_and_refl_empty (α : Type) (r : Rel α α)\n    (hwf : IsWellFounded α r) (hrefl : Reflexive α r) (a : α) : False\n\ntheorem wf_of_subrel (α : Type) (r r1 : Rel α α) (hwf : IsWellFounded α r)\n    (hsub : ∀ (a : α) (b : α), r1 a b → r a b) : IsWellFounded α r1\n\ntheorem wf_strictOf (α : Type) (r : Rel α α) (hwf : IsWellFounded α r) :\n    IsWellFounded α (strictOf α r)\n\ntheorem wf_empty (α : Type) : IsWellFounded α (fun (_ : α) (_ : α) => False)\n\ntheorem isWellFounded_def (α : Type) (r : α → α → Prop) :\n    IsWellFounded α r ↔ ∀ (P : α → Prop), (∃ (x : α), P x) → HasMin α r P\n\ntheorem hasMin_intro (α : Type) (r : α → α → Prop) (P : α → Prop) (m : α)\n    (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m)) : HasMin α r P\n\ntheorem strictOf_apply (α : Type) (r : Rel α α) (a b : α) :\n    strictOf α r a b ↔ r a b ∧ a ≠ b\n\ntheorem isStrictWellOrder_intro (α : Type) (r : α → α → Prop)\n    (hs : IsStrictOrder α r) (hwf : IsWellFounded α r) : IsStrictWellOrder α r"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "良基关系让每个非空谓词都有极小元。极小元 `m` 只需在 `P` 里，并且 `P` 中没有点排在它前面。"
+        },
+        {
+          "heading": "极小与最小",
+          "kind": "table",
+          "columns": [
+            "写法",
+            "要求",
+            "强度"
+          ],
+          "rows": [
+            [
+              "`HasMin α r P`",
+              "`m ∈ P`，且 `P` 中没有点排在 `m` 前面",
+              "较弱，只排除更小的元素"
+            ],
+            [
+              "`HasLeast α r P`",
+              "`m ∈ P`，且 `m` 排在所有 `P` 元素前面",
+              "较强，要求与每个元素可比"
+            ]
+          ]
+        },
+        {
+          "heading": "保持良基",
+          "kind": "list",
+          "items": [
+            "`wf_of_subrel` 说子关系保持良基，前提是 `∀ a b, r1 a b → r a b`。",
+            "`wf_strictOf` 说 `strictOf r` 仍良基，`wf_empty` 说空关系良基。",
+            "`wf_irreflexive` 说良基关系非自反，`wf_and_refl_empty` 说再加自反只剩空论域。",
+            "`wf_minimal_counterexample` 给出极小反例 `∃ m, ¬ P m ∧ ∀ y, ¬ P y → ¬ (r y m)`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "list",
+          "items": [
+            "完全归纳原理要一次双重否定消去，本课没有把它证出来。",
+            "课程库没有 `Acc` 那套良基递归，所以只做到极小反例原理。",
+            "非严格良序必须配 `HasLeast`；配 `HasMin` 会与自反性冲突。"
+          ]
+        }
+      ],
+      "source": "units/I.13/unit41-well-founded.sokonanoda:47 / :53 / :72 / :93 / :127 / :139 / :153 / :161 / :171 / lib/Order.sokonanoda:92 / :99 / :103 / :107 / :236 / :283 / :297 / :303",
+      "tags": [
+        "well-founded",
+        "minimal-element",
+        "strict-order",
+        "well-order"
+      ],
+      "kps": [
+        "kp.i13.wf",
+        "kp.i13.wf.props",
+        "kp.i13.wf.boundary"
+      ],
+      "prereq": [
+        "well-founded-order"
+      ]
+    },
+    {
+      "id": "i13-single-valued",
+      "kicker": "卷 I · I.13 单值",
+      "title": "单值、全与函数图 · SingleValued / TotalRel / graph",
+      "oneLiner": "单值是同一个点最多一个像，全是每个点都有像，函数就是单值且全的关系。",
+      "definition": {
+        "lang": "lean",
+        "code": "def idRel (α : Type) : Rel α α :=\n  fun (a : α) (b : α) => a = b\n\ndef SingleValued (α β : Type) (r : Rel α β) : Prop :=\n  ∀ (a : α) (b : β) (b1 : β), r a b → r a b1 → b = b1\n\ndef TotalRel (α β : Type) (r : Rel α β) : Prop :=\n  ∀ (a : α), ∃ (b : β), r a b\n\ndef graph (α β : Type) (f : α → β) : Rel α β :=\n  fun (a : α) (b : β) => (f a) = b\n\ntheorem singleValued_apply (α β : Type) (r : Rel α β) (h : SingleValued α β r)\n    (a : α) (b b1 : β) (h1 : r a b) (h2 : r a b1) : b = b1\n\ntheorem totalRel_apply (α β : Type) (r : Rel α β) (h : TotalRel α β r) (a : α) :\n    ∃ (b : β), r a b\n\ntheorem graph_singleValued (α β : Type) (f : α → β) :\n    SingleValued α β (graph α β f)\n\ntheorem graph_totalRel (α β : Type) (f : α → β) :\n    TotalRel α β (graph α β f)\n\ntheorem singleValued_iff_inv_comp (α β : Type) (r : Rel α β) :\n    SingleValued α β r ↔ ∀ (b b1 : β), (r ⁻¹ • r) b b1 → (idRel β) b b1\n\ntheorem inv_singleValued_iff_comp_inv (α β : Type) (r : Rel α β) :\n    SingleValued β α (r ⁻¹) ↔ ∀ (a a1 : α), (r • r ⁻¹) a a1 → (idRel α) a a1\n\ntheorem singleValued_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : SingleValued α β r) (hs : SingleValued β γ s) :\n    SingleValued α γ (r • s)\n\ntheorem totalRel_comp (α β γ : Type) (r : Rel α β) (s : Rel β γ)\n    (hr : TotalRel α β r) (hs : TotalRel β γ s) : TotalRel α γ (r • s)\n\ntheorem singleValued_idRel (α : Type) : SingleValued α α (idRel α)\n\ntheorem graph_comp (α β γ : Type) (f : α → β) (g : β → γ) (a : α) (c : γ) :\n    (graph α β f • graph β γ g) a c ↔ (g (f a)) = c"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "单值 `SingleValued α β r` 要求同一个点的两个像相等。全 `TotalRel α β r` 要求每个点都有像。"
+        },
+        {
+          "heading": "图与函数",
+          "kind": "paragraph",
+          "text": "函数 `f` 的图 `graph α β f` 把 `a` 与 `b` 配成 `f a = b`。图一定单值且全，反过来单值且全的关系就是函数。"
+        },
+        {
+          "heading": "两个旗舰",
+          "kind": "list",
+          "items": [
+            "`singleValued_iff_inv_comp` 把单值写成 `r ⁻¹ • r ⊆ idRel`。",
+            "`inv_singleValued_iff_comp_inv` 是对偶，把 `r ⁻¹` 的单值写成 `r • r ⁻¹ ⊆ idRel`。",
+            "`singleValued_comp` 与 `totalRel_comp` 说复合保持单值与全。",
+            "`graph_comp` 说图的复合等于复合函数的图。"
+          ]
+        },
+        {
+          "heading": "常用取用子",
+          "kind": "list",
+          "items": [
+            "`singleValued_apply` 把单值用到具体点：`r a b → r a b1 → b = b1`。",
+            "`totalRel_apply` 取出一个像：`TotalRel r → ∃ b, r a b`。",
+            "`graph_singleValued` 与 `graph_totalRel` 分别给出图的单值与全。"
+          ]
+        }
+      ],
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39 / :42 / :45 / :71 / :79 / :87 / :95 / :111 / :122 / :137 / :147 / :165",
+      "tags": [
+        "single-valued",
+        "total-relation",
+        "function-graph",
+        "relation"
+      ],
+      "kps": [
+        "kp.i13.single"
+      ],
+      "prereq": [
+        "i13-rel-comp"
+      ]
+    },
+    {
+      "id": "i0-proof-term",
+      "kicker": "入门课 · 命题与证明项",
+      "title": "证明就是项：True、False 与 And、Or",
+      "oneLiner": "证明 `P` 就是造一个类型为 `P` 的项，例如 `True.intro` 是 `True` 的构造子。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Not : Prop → Prop := fun (a : Prop) => a → False\n\naxiom False.rec : (P : Prop) → False → P\n\n-- And.intro : a → b → a ∧ b\n-- And.left  : a ∧ b → a\n-- And.right : a ∧ b → b\n-- Or.inl    : a → a ∨ b\n-- Or.inr    : b → a ∨ b"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "命题的类型是 `Prop`，一个证明就是一个类型为该命题的项。`True.intro` 是 `True` 的构造子，`False` 没有构造子。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "目标形如 `a ∧ b` 时用 `And.intro ha hb`，顺序是先左后右。",
+            "手上有 `h : a ∧ b` 时用 `And.left h` 与 `And.right h` 取两半。",
+            "目标形如 `a ∨ b` 时用 `Or.inl` 或 `Or.inr` 先选一边。",
+            "手上有 `h : False` 时用 `False.rec P h` 得到任意 `P`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`False` 没有构造子，所以证不出来，它只能被消去。`¬ a` 不是新公理，它就是 `a → False`。"
+        }
+      ],
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:23 / :26 / :32",
+      "tags": [
+        "prop",
+        "proof-term",
+        "and",
+        "or",
+        "false"
+      ],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-equality",
+      "kicker": "入门课 · 等式",
+      "title": "等式：rfl 会计算，subst 要设计谓词",
+      "oneLiner": "`rfl` 在两边算出来相同时成立，`Eq.subst` 则要自己选一个谓词再沿等式替换。",
+      "definition": {
+        "lang": "lean",
+        "code": "def demo_refl : (2 + 2) = 4 := @Eq.refl.{1} Nat (2 + 2)\n\n-- Eq.subst : a = b → p a → p b\ntheorem eq_symm_nat (a b : Nat) (h : a = b) : b = a :=\n  @Eq.subst.{1} Nat (fun (x : Nat) => x = a) a b h (@Eq.refl.{1} Nat a)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "等式 `a = b` 是 `Eq` 家族的命题。`Eq.refl` 是自反基元，`Eq.subst` 沿等式替换谓词。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "目标是 `a = a` 或两边算出来相同：用 `rfl` 收尾。",
+            "要证 `b = a` 而手上有 `h : a = b`：取 `p := fun x => x = a` 再 subst。",
+            "要证 `a = c` 而有 `h1 : a = b`、`h2 : b = c`：对 `h2` 取 `p := fun x => a = x`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Eq.subst` 的谓词不能照抄目标，`p` 要让 `p a` 好证、`p b` 正好是目标。"
+        }
+      ],
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40 / :55 / :73 / :81",
+      "tags": [
+        "equality",
+        "rfl",
+        "subst",
+        "symm",
+        "trans"
+      ],
+      "kps": [
+        "kp.i0.eq"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-fun-by",
+      "kicker": "入门课 · 函数与 by",
+      "title": "箭头与 by：两种写法，同一份证明",
+      "oneLiner": "箭头对应 `fun`，`by` 块用 tactic 搭出同一份证明项。",
+      "definition": {
+        "lang": "lean",
+        "code": "def twice : (Nat → Nat) → Nat → Nat := fun (f : Nat → Nat) => fun (x : Nat) => f (f x)\n\ntheorem demo_by_constructor (a b : Prop) (ha : a) (hb : b) : a ∧ b := by\n  constructor\n  exact ha\n  exact hb"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Nat → Nat` 是函数类型，箭头右结合。`by` 块把证明写成一串 tactic，内核仍然判定同一个证明项。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`intro x` 剥一层箭头，等价于写一层 `fun`。",
+            "`exact e` 用类型与目标相同的项收尾。",
+            "`apply f` 把目标换成 `f` 的参数类型。",
+            "`constructor` 按构造子的字段出子目标，`cases` 按构造子分支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`apply` 要求目标正好是 `f` 的结论，目标形状不匹配时先换成对应的构造子。"
+        }
+      ],
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:18 / :26 / :56 ; courses/quick-start/unit4-by-tactics.sokonanoda:13 / :14 / :16 / :22 / :74",
+      "tags": [
+        "function",
+        "arrow",
+        "by",
+        "tactic",
+        "constructor"
+      ],
+      "kps": [
+        "kp.i0.fun",
+        "kp.i0.by"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-universe",
+      "kicker": "入门课 · 宇宙",
+      "title": "宇宙阶梯：Prop、Sort 与 Type",
+      "oneLiner": "每个类型都住在某一层 `Sort n`，`Prop` 是第 0 层，`Type n` 就是 `Sort (n + 1)`。",
+      "definition": {
+        "lang": "lean",
+        "code": "-- Nat : Sort 1\n-- Prop = Sort 0\n-- Sort 1 : Sort 2\n-- Type 0 = Sort 1\n-- Type 1 = Sort 2"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "宇宙是类型的类型。`Prop` 是 `Sort 0`，数据与函数类型住在 `Sort 1`，每一层都有上一层。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Nat → Nat` 与 `Nat` 都住在 `Sort 1`。",
+            "`Type 0` 等于 `Sort 1`，`Type 1` 等于 `Sort 2`。",
+            "数字上的等式写 `Eq.refl.{1}`，因为 `Nat : Sort 1`。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Type` 不带编号时默认 `Sort 1`，不要把 `Prop` 与 `Type 0` 混为一层。"
+        }
+      ],
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:16 / :18 / :37 / :56",
+      "tags": [
+        "universe",
+        "sort",
+        "type",
+        "prop"
+      ],
+      "kps": [
+        "kp.i0.sort"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-induction",
+      "kicker": "入门课 · 归纳类型与递归",
+      "title": "归纳类型：构造子、消去子与归纳假设",
+      "oneLiner": "一个归纳类型由构造子和消去子组成，递归 `match` 的分支里会多出归纳假设 `ih`。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Nat : Type\nctor zero : Nat\nctor succ (n : Nat) : Nat\n-- Nat.rec : (motive : Nat → Sort u) → motive zero →\n--   ((n : Nat) → motive n → motive (succ n)) → (n : Nat) → motive n"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "归纳类型用构造子列举全部取值，消去子按构造子分情况。`Nat` 的两个构造子是 `zero` 与 `succ`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Nat.rec` 按 `motive`、`mz`、`ms`、`n` 的顺序给参数。",
+            "`mz` 是 `zero` 处的值，`ms` 吃前驱与归纳结果。",
+            "递归 `match` 的 `succ` 分支里，`ih` 的类型就是结果类型。",
+            "`match` 必须覆盖全部构造子，`Color` 要列 `red` 与 `green` 两支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`iota` 规则只把 `Nat.rec` 算到对应分支，`zero` 处返回 `mz`，`succ` 处才调用 `ms`。"
+        }
+      ],
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:21 / :24 / :29 ; courses/quick-start/unit7-induction-recursion-2.sokonanoda:72 / :95",
+      "tags": [
+        "inductive",
+        "constructor",
+        "eliminator",
+        "recursion",
+        "ih"
+      ],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-option-vec",
+      "kicker": "入门课 · 参数化与索引",
+      "title": "参数化与索引：Option 与 Vec",
+      "oneLiner": "`Option A` 带一个类型参数，`Vec A n` 还带一个随构造子变化的长度索引。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Option (A : Type) : Type\nctor none : Option A\nctor some (a : A) : Option A\n\ninductive Vec (A : Type) : Nat → Type\nctor vnil : Vec A zero\nctor vcons (a : A) (n : Nat) (v : Vec A n) : Vec A (succ n)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Option A` 的参数决定 `some` 里的元素类型，`none` 不带元素。`Vec A n` 的索引 `n` 是列表长度。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`none` 不带元素，`some a` 带一个 `A`。",
+            "`vcons` 把长度索引从 `n` 推到 `succ n`。",
+            "带索引的 `match` 在递归字段后给出 `ih`，类型随索引变化。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "索引由构造子决定，`Vec A zero` 只有 `vnil` 一个构造子。"
+        }
+      ],
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:43 / :60 / :121 / :127",
+      "tags": [
+        "option",
+        "vec",
+        "index",
+        "parameter"
+      ],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-quantifiers",
+      "kicker": "入门课 · 量词",
+      "title": "量词：∀ 写 fun，∃ 交证人与证据",
+      "oneLiner": "全称目标写成 `fun`，存在目标交给 `Exists.intro` 一个证人与一份证据。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem forall_demo (P : Person → Prop) : ∀ (x : Person), P x → P x :=\n  fun (x : Person) => fun (hx : P x) => hx\n\naxiom Exists.intro : (A : Type 0) → (p : A → Prop) → (w : A) → p w → Exists A p"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`∀ (x : A), P x` 的类型是函数，输入任意 `x`，输出 `P x` 的证明。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`∀` 的证明写一层 `fun`，消去 `∀` 就是把假设应用到具体个体。",
+            "`Exists.intro` 按论域、性质、证人、证据的顺序给四个参数。",
+            "`Exists.elim` 把存在命题交给一个函数，函数收到证人与证据。",
+            "消去存在命题时，结论不能提到证人。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Exists.elim` 的结论必须与证人无关，否则那条证明无法离开消去规则。"
+        }
+      ],
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49 / :98 / :99 / :100 / :110",
+      "tags": [
+        "forall",
+        "exists",
+        "quantifier",
+        "witness"
+      ],
+      "kps": [
+        "kp.i0.forall",
+        "kp.i0.exists"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-or-iff",
+      "kicker": "入门课 · 析取与等价",
+      "title": "Or 的消去与 Iff 定义",
+      "oneLiner": "`A ↔ B` 展开成一对反向箭头，`Or.rec` 按 `inl` 与 `inr` 两个构造子分情况。",
+      "definition": {
+        "lang": "lean",
+        "code": "def Iff (A : Prop) (B : Prop) : Prop := (A → B) ∧ (B → A)\n\n-- Or.rec : (motive : Or A B → Sort u) →\n--   (A → motive (Or.inl a)) → (B → motive (Or.inr b)) →\n--   (h : Or A B) → motive h"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Iff` 是定义，展开后就是两个方向相反的箭头组成的合取。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`And.left h` 取正向 `A → B`，`And.right h` 取反向 `B → A`。",
+            "`Or.rec` 要 `motive` 与两个分支，左分支吃 `A`，右分支吃 `B`。",
+            "`Or.inl` 与 `Or.inr` 都要先写 `A`、`B` 两个命题参数。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Iff` 不是归纳类型，它的证明就是一份合取证明。"
+        }
+      ],
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:40 / :47 / :76 / :86",
+      "tags": [
+        "or",
+        "iff",
+        "eliminator",
+        "constructor"
+      ],
+      "kps": [
+        "kp.i0.oriff"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-inductive-rel",
+      "kicker": "入门课 · 归纳关系",
+      "title": "带索引的归纳关系：Le 与 Even",
+      "oneLiner": "`Le` 与 `Even` 是带索引的归纳关系，对它们的证明做归纳就是按构造子分情况。",
+      "definition": {
+        "lang": "lean",
+        "code": "inductive Le : Nat → Nat → Prop\nctor le_refl (n : Nat) : Le n n\nctor le_succ (m n : Nat) : Le m n → Le m (Nat.succ n)\n\ninductive Even : Nat → Prop\nctor even_zero : Even Nat.zero\nctor even_succ (n : Nat) : Even n → Even (Nat.succ (Nat.succ n))"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`Le` 有两个构造子，`le_refl` 给自反，`le_succ` 把上界加一。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`Le.rec` 的 `le_refl` 分支没有归纳假设。",
+            "`Le.rec` 的 `le_succ` 分支多一个 `ih`，类型是对前驱证据的结论。",
+            "`Even.rec` 同样在 `even_succ` 分支给出 `ih`。",
+            "归纳时先选 `motive`，再给每个构造子的分支。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "`Le` 的索引是两个自然数，`le_refl` 只覆盖两边相等的情况。"
+        }
+      ],
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:105 / :112 / :125 / :136 / :149",
+      "tags": [
+        "le",
+        "even",
+        "indexed",
+        "induction"
+      ],
+      "kps": [
+        "kp.i0.indrel"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-read-proofs",
+      "kicker": "入门课 · 读证明",
+      "title": "读证明：三问、翻译与评阅",
+      "oneLiner": "读证明时逐行问类型、依赖与构造子，被拒绝的证明先找漏掉的构造子。",
+      "definition": {
+        "lang": "lean",
+        "code": "theorem and_comm (A : Prop) (B : Prop) (h : A ∧ B) : B ∧ A :=\n  And.intro (And.right h) (And.left h)"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "自解释三问分别问这一行为什么成立、用了前面哪一行、展开了哪个定义。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "读 `And.intro` 时先看目标 `B ∧ A`，再核对两个证明位。",
+            "`match` 被拒绝时先数构造子是否全部覆盖。",
+            "把非形式句翻成声明，先找量词与箭头，再定结论的联结词。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "评阅只看内核的判定，不看证明写得长不长。"
+        }
+      ],
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:27 / :28 / :29 / :41 / :93",
+      "tags": [
+        "reading",
+        "proof",
+        "review",
+        "match"
+      ],
+      "kps": [
+        "kp.i0.read"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "i0-import",
+      "kicker": "入门课 · 模块与项目",
+      "title": "import 与项目闭包",
+      "oneLiner": "`import` 按点分模块名找文件，整个闭包在同一个环境里判定。",
+      "definition": {
+        "lang": "lean",
+        "code": "import Logic\n\n-- 模块根 = 最近的 sokonanoda.toml 所在目录\n-- 找不到清单时 = 入口文件所在目录"
+      },
+      "sections": [
+        {
+          "heading": "它是什么",
+          "kind": "paragraph",
+          "text": "`import Foo.Bar` 解析到模块根下的 `Foo/Bar.sokonanoda`。"
+        },
+        {
+          "heading": "怎么用",
+          "kind": "list",
+          "items": [
+            "`import` 必须写在任何声明之前。",
+            "模块名每段必须是合法标识符，`-` 不能出现在模块名里。",
+            "找不到清单时，模块根就是入口文件所在目录。",
+            "被 import 的模块带 `sorry` 时，导入方收到 `import-has-open-exercises` 警告。"
+          ]
+        },
+        {
+          "heading": "边界",
+          "kind": "paragraph",
+          "text": "两个模块声明同一个顶层名是 `import-name-collision`，正解是只声明一次。"
+        }
+      ],
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:41 / :55 / :75 / :86 / :93",
+      "tags": [
+        "import",
+        "module",
+        "project",
+        "closure"
+      ],
+      "kps": [
+        "kp.i0.import"
+      ],
+      "prereq": []
     }
   ]
 }

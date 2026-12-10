@@ -1,11 +1,16 @@
 {
   "schema": "soko.choice-bank/1",
   "title": "卷 I–III 选择题题库（集合论 / 分析）",
-  "version": 66,
-  "updated": "2026-12-06",
+  "version": 72,
+  "updated": "2026-12-07",
   "policy": "每题的 answer 必须能由课程源（Standard Library 或单元原文）核验；source 给出可复查的出处。题目按 chapter/unit/level 抽用；kps 引用 data/knowledge-points.json 的知识点，一道题可挂多个（≥2 个算综合题），禁止凭印象改答案。",
   "chapters": {
+    "I.0": "入门课：证明项、归纳、量词与模块（单元①–⑪）",
     "I.1": "集合、子集与集合运算（单元①–④）",
+    "I.10": "关系闭包与等价关系（单元㉔–㉗）",
+    "I.11": "集合代数（单元㉘–㉜）",
+    "I.12": "幂集与函数空间（单元㉝–㉟）",
+    "I.13": "关系的代数（单元㊱–㊶、㊺、52）",
     "I.2": "序对、关系与函数（单元⑤–⑦）",
     "I.3": "像、原像与基数（单元⑧–⑩）",
     "I.4": "论域、悖论与综合（单元⑪–⑫）",
@@ -14,10 +19,6 @@
     "I.7": "选择公理与 ZF（单元⑰–⑱）",
     "I.8": "基数与基数算术（单元⑲–⑳）",
     "I.9": "集族、广义并交与 n 元关系（单元㉑–㉓）",
-    "I.10": "关系闭包与等价关系（单元㉔–㉗）",
-    "I.11": "集合代数（单元㉘–㉜）",
-    "I.12": "幂集与函数空间（单元㉝–㉟）",
-    "I.13": "关系的代数（单元㊱–㊳）",
     "II.1": "整数：从 ℕ 到 ℤ（单元①–⑲）",
     "II.2": "有理数：从 ℤ 到 ℚ（单元⑳–㉘）",
     "II.3": "有理数的性质：序、绝对值、幂与间隙",
@@ -15095,7 +15096,7 @@
       ],
       "answer": 1,
       "why": "`¬ (∀ x, P x)` 是 `(∀ x, P x) → False`，先 intro 全称假设 `h`，再把它按点用在 `a` 上得到 `P a`。`hna` 吃掉 `P a` 就得到 `False`。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:55",
+      "source": "units/I.4/unit55-refutation.sokonanoda:54",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15123,7 +15124,7 @@
       ],
       "answer": 2,
       "why": "`Set.notMem_empty a` 的类型正是 `¬ (a ∈ ∅)`，可以直接交给反例总纲。`Set.mem_empty_iff_false` 给的是 `↔`，还要再配一次 `Iff.mp` 才得到否定。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:79",
+      "source": "units/I.4/unit55-refutation.sokonanoda:78",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15151,7 +15152,7 @@
       ],
       "answer": 3,
       "why": "`¬ (∀ x, x ∈ ∅)` 只需要一个点 `a` 与 `¬ (a ∈ ∅)`，而空集没有成员这一点对任意 `a` 都成立。`univ ⊆ ∅` 本身是假的，也不是这里的见证。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:75",
+      "source": "units/I.4/unit55-refutation.sokonanoda:74",
       "kps": [
         "kp.i4.refute.forall"
       ]
@@ -15179,7 +15180,7 @@
       ],
       "answer": 2,
       "why": "`A ⊆ B` 展开后吃一个点与 `a ∈ A`，于是 `h a ha : a ∈ B`。把它交给 `hna` 就得到 `False`。反方向的包含给不出 `a ∈ B`。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:66",
+      "source": "units/I.4/unit55-refutation.sokonanoda:65",
       "kps": [
         "kp.i4.refute.subset"
       ]
@@ -15207,7 +15208,7 @@
       ],
       "answer": 3,
       "why": "要驳倒 `univ ⊆ ∅`，见证必须先在 `univ` 里、再不在 `∅` 里。`Set.mem_univ a` 给第一半，`Set.notMem_empty a` 给第二半。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:89",
+      "source": "units/I.4/unit55-refutation.sokonanoda:88",
       "kps": [
         "kp.i4.refute.subset"
       ]
@@ -15263,7 +15264,7 @@
       ],
       "answer": 2,
       "why": "`A ⊆ B` 按 `Set.subset_def` 展开就是 `∀ x, x ∈ A → x ∈ B`，而 `not_subset_of_witness` 交的是这条断言在 `a` 处的否定。方向反过来是 `B ⊆ A`，与本题的见证无关。",
-      "source": "units/I.4/unit55-refutation.sokonanoda:41 · units/I.4/unit55-refutation.sokonanoda:66",
+      "source": "units/I.4/unit55-refutation.sokonanoda:40 · units/I.4/unit55-refutation.sokonanoda:65",
       "kps": [
         "kp.i4.refute.forall",
         "kp.i4.refute.subset"
@@ -15292,7 +15293,7 @@
       ],
       "answer": 1,
       "why": "`¬ (∃ x, P x)` 先 intro 存在假设，再用 `Exists.elim` 取出见证 `x` 与 `P x`。把 `h x` 用在 `P x` 上得到 `False`，所以动机位写 `False` 是合法的。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:58",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:59",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15320,7 +15321,7 @@
       ],
       "answer": 4,
       "why": "`not_exists_of_all_not` 要一条 `∀ x, ¬ (x ∈ ∅)`，`Set.notMem_empty x` 正好提供每个点的否定。`Set.mem_empty_iff_false` 给的是 `↔`，还要再取一次 `Iff.mp`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:65",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:66",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15349,7 +15350,7 @@
       ],
       "answer": 1,
       "why": "「动机位只放肯定命题」是 `Or.elim` 专有的限制，`Exists.elim` 不受它约束。这里的目标就是 `False`，所以把动机位写成 `False` 没有问题。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:54 · units/I.4/unit56-refutation2.sokonanoda:56",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:55 · units/I.4/unit56-refutation2.sokonanoda:57",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15378,7 +15379,7 @@
       ],
       "answer": 4,
       "why": "`∃ x, P x` 的证明项取出后是一个见证 `x` 与它满足谓词的证据 `hx : P x`。否定那半由 `h x hx` 现场得到，不是取出来的。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:48",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:49",
       "kps": [
         "kp.i4.refute.exists"
       ]
@@ -15406,7 +15407,7 @@
       ],
       "answer": 1,
       "why": "`mem_of_eq_of_mem` 的签名是 `A = B → a ∈ A → a ∈ B`，正好按 `heq` 与 `ha` 的顺序吃。`Eq.symm` 会把方向反过来，`ne_of_mem_not_mem` 要的是不在 `B` 里的证据。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:81",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:82",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15434,7 +15435,7 @@
       ],
       "answer": 4,
       "why": "`ne_of_mem_not_mem` 直接把 `ha` 与 `hna` 变成 `¬ (A = B)`：假设等式后用 `mem_of_eq_of_mem` 把 `ha` 送到 `B`，与 `hna` 冲突。`not_eq_empty_of_mem` 否的是 `A = ∅`，不是 `A = B`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:92",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:93",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15462,7 +15463,7 @@
       ],
       "answer": 2,
       "why": "要证 `¬ (A = ∅)`，把 `ne_of_mem_not_mem` 的 `B` 取成 `∅`，再用 `Set.notMem_empty a` 提供 `¬ (a ∈ ∅)`。其他取值都得不到 `¬ (a ∈ B)`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:99",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:100",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15490,7 +15491,7 @@
       ],
       "answer": 3,
       "why": "`hna : ¬ (a ∈ B)` 的类型是 `a ∈ B → False`，而目标 `¬ (A = B)` 的类型是 `A = B → False`。要接上还得先用等式把 `ha` 变成 `a ∈ B`，所以不能直接交 `hna`。",
-      "source": "units/I.4/unit56-refutation2.sokonanoda:86",
+      "source": "units/I.4/unit56-refutation2.sokonanoda:87",
       "kps": [
         "kp.i4.refute.eq"
       ]
@@ -15688,7 +15689,7 @@
       ],
       "answer": 2,
       "why": "`a ∈ A \\ B` 展开是 `a ∈ A ∧ ¬ (a ∈ B)`，正好是驳倒 `A = B` 需要的「只在一边」的见证。`ne_of_mem_not_mem` 直接吃这两项。",
-      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit56-refutation2.sokonanoda:92",
+      "source": "units/I.4/unit57-refutation3.sokonanoda:34 · units/I.4/unit56-refutation2.sokonanoda:93",
       "kps": [
         "kp.i4.refute.eq",
         "kp.i4.refute.sdiff"
@@ -48492,6 +48493,4603 @@
       "prereq": [],
       "kps": [
         "kp.i11.distrib"
+      ]
+    },
+    {
+      "id": "I.12.powerset-1",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 1,
+      "tags": [
+        "powerset",
+        "membership"
+      ],
+      "prompt": "在本课程里，`A ∈ 𝒫 B` 与下面哪条命题等价？",
+      "options": [
+        "`A ⊆ B`",
+        "`B ⊆ A`",
+        "`A = B`",
+        "`∀ x, x ∈ A ∧ x ∈ B`"
+      ],
+      "answer": 1,
+      "why": "幂集的成员刻画是 `A ∈ 𝒫 B ↔ A ⊆ B`。`B ⊆ A` 只在两个集合相等时才一起成立。`A = B` 比包含更强，`𝒫 B` 的成员不必等于 `B`。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:68",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-2",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "inter",
+        "set-algebra"
+      ],
+      "prompt": "下面哪个幂集等式在整个集合论里成立？",
+      "options": [
+        "`𝒫 (A ∪ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B`",
+        "`𝒫 (A ∩ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A \\ B) = 𝒫 A \\ 𝒫 B`"
+      ],
+      "answer": 2,
+      "why": "幂集对交完全交换，因为 `C ⊆ A ∩ B` 等价于 `C ⊆ A` 且 `C ⊆ B`。对并只有 `𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)` 这一半。等式对并不成立，对差也不成立。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-3",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "union",
+        "subset"
+      ],
+      "prompt": "关于 `𝒫 (A ∪ B)` 与 `𝒫 A ∪ 𝒫 B`，本课程能证明哪条？",
+      "options": [
+        "`𝒫 (A ∪ B) ⊆ 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 (A ∪ B) = 𝒫 A ∪ 𝒫 B`",
+        "`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)`",
+        "`𝒫 (A ∪ B) ⊆ 𝒫 A ∩ 𝒫 B`"
+      ],
+      "answer": 3,
+      "why": "并的幂集只有一半：`𝒫 A ∪ 𝒫 B ⊆ 𝒫 (A ∪ B)`。反方向为假，取 `A = {0}`、`B = {1}` 时 `{0,1}` 在右边却不在任何一边。等式也不成立，交集那边只会更小。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-4",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 3,
+      "tags": [
+        "powerset",
+        "union",
+        "boundary"
+      ],
+      "prompt": "为什么本课程不证明 `𝒫 (A ∪ B) ⊆ 𝒫 A ∪ 𝒫 B`？",
+      "options": [
+        "这条命题是真的，只是库里的引理名字还没起好",
+        "幂集没有成员刻画，无法把成员关系改写",
+        "并集不可交换，两边的集合并不相同",
+        "这条命题是假的，举反例要区分两个 `Bool` 构造子"
+      ],
+      "answer": 4,
+      "why": "这条包含的反方向在集合论里为假：`A = {0}`、`B = {1}` 时 `{0,1}` 属于左边的幂集，却不属于右边的并。要在本语言里形式化这个反例，需要造出在 `true` 与 `false` 上取值不同的谓词。本语言的递归子只有 `Prop` 动机，连 `true ≠ false` 都证不出来。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:13",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.powerset-5",
+      "chapter": "I.12",
+      "unit": "70 幂集对交并的分配",
+      "level": 3,
+      "tags": [
+        "powerset",
+        "inter",
+        "membership"
+      ],
+      "prompt": "`C ∈ 𝒫 A ∩ 𝒫 B` 与下面哪条等价？",
+      "options": [
+        "`C ∈ 𝒫 (A ∩ B)`",
+        "`C ∈ 𝒫 (A ∪ B)`",
+        "`A ∩ B ∈ C`",
+        "`C ⊆ A ∪ B`"
+      ],
+      "answer": 1,
+      "why": "幂集对交分配，成员层级也是 `C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`。右边要求 `C ⊆ A ∩ B`，等价于同时有 `C ⊆ A` 与 `C ⊆ B`。并的那条只有单向包含，不是等价。",
+      "source": "units/I.12/unit70-powerset-membership.sokonanoda:79",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.char-1",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 1,
+      "tags": [
+        "char-set",
+        "membership"
+      ],
+      "prompt": "`x ∈ charSet α f` 展开成哪条命题？",
+      "options": [
+        "`f x = Bool.false`",
+        "`f x = Bool.true`",
+        "`x = f x`",
+        "`∀ y, f y = Bool.true`"
+      ],
+      "answer": 2,
+      "why": "`charSet α f` 定义为 `fun x => f x = Bool.true`，所以成员关系就是这条等式。`f x = Bool.false` 是对立的情形，不是成员条件。最后一项把单个点扩大成了所有点。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:117",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-2",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "char-set",
+        "membership"
+      ],
+      "prompt": "已知 `h : f x = Bool.true`，要证 `x ∈ charSet α f`，最直接的做法是什么？",
+      "options": [
+        "先用 `Eq.symm` 把 `h` 掉头，再交给成员关系",
+        "先证明 `f` 是单射，再用单射把 `x` 送回原像",
+        "把 `h` 直接当作成员关系的证明，因为两者是同一个命题",
+        "先对 `f` 做函数外延，把 `f x` 改写成常函数"
+      ],
+      "answer": 3,
+      "why": "成员刻画给出 `x ∈ charSet α f ↔ f x = Bool.true`，两个方向展开后是同一个命题。`h` 已经是右边，直接交出去就完成。掉头、单射与外延都多引了不相干的工具。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:125",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-3",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 2,
+      "tags": [
+        "char-set",
+        "pointwise-equality"
+      ],
+      "prompt": "若 `h : ∀ a, f a = g a`，要证 `x ∈ charSet α f → x ∈ charSet α g`，关键用哪条？",
+      "options": [
+        "对 `f` 与 `g` 分别做一次 `propext`",
+        "先证 `charSet α f = charSet α g`，再对等式做一次改写",
+        "对 `x` 做 `cases`，分别讨论它是否在 `charSet α f` 里",
+        "用 `h x` 把 `f x` 改写成 `g x`，再用一次传递律"
+      ],
+      "answer": 4,
+      "why": "`h x` 给出 `f x = g x`，成员条件给出 `f x = true`。用等式的传递律就得到 `g x = true`。`propext` 处理命题相等，不能把两个函数值直接换成相等。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:133",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.char-4",
+      "chapter": "I.12",
+      "unit": "㉝ 幂集代数与特征函数",
+      "level": 3,
+      "tags": [
+        "char-set",
+        "decidability",
+        "boundary"
+      ],
+      "prompt": "为什么本课程不做从 `𝒫 α` 到 `α → Bool` 的特征函数？",
+      "options": [
+        "要给每个点判定成员关系，本语言没有可判定性",
+        "因为 `α → Bool` 不是函数类型，无法写出定义",
+        "因为特征函数只对有限集合存在，无限集合没有对应",
+        "因为 `charSet` 已经覆盖了这个方向，不需要再写一次"
+      ],
+      "answer": 1,
+      "why": "从集合造特征函数，要对每个点回答「在不在集合里」。这需要 `Decidable` 或排中律，本语言没有这条能力。`charSet` 只做反方向，把 `α → Bool` 变成集合。",
+      "source": "units/I.12/unit33-powerset.sokonanoda:16",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.char"
+      ]
+    },
+    {
+      "id": "I.12.comp-1",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "computation"
+      ],
+      "prompt": "`(fun a => g (f a)) x` 计算成什么？",
+      "options": [
+        "`f (g x)`",
+        "`g (f x)`",
+        "`fun a => g (f x)`",
+        "`g x`"
+      ],
+      "answer": 2,
+      "why": "把 `x` 代进 λ 体，内层先算 `f x`，外层再算 `g`，得到 `g (f x)`。第二个选项把两个函数的顺序颠倒了。第三个选项还留着一个没有应用的 λ。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:58",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-2",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 2,
+      "tags": [
+        "composition",
+        "injective"
+      ],
+      "prompt": "要证 `g ∘ f` 是单射，已知 `g (f a) = g (f b)`，第一步应该做什么？",
+      "options": [
+        "用 `f` 的单射得到 `a = b`，再用 `g` 的单射处理外层",
+        "先用 `g` 的满射取出原像，再对原像用 `f` 的单射",
+        "用 `g` 的单射得到 `f a = f b`，再用 `f` 的单射得到 `a = b`",
+        "先证 `g ∘ f` 是满射，再由满射推出单射"
+      ],
+      "answer": 3,
+      "why": "等式的两边是 `g` 的两个像点，所以先消去外层的 `g`（`g` 单射），得到 `f a = f b`。再消去内层的 `f`，才得到 `a = b`。满射不提供这条等式，两件事不能混用。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:88",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-3",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 3,
+      "tags": [
+        "composition",
+        "injective",
+        "cancellation"
+      ],
+      "prompt": "从 `g ∘ f` 单射能推出下面哪条？",
+      "options": [
+        "函数 `g` 是单射",
+        "函数 `f` 是满射",
+        "函数 `g` 是满射",
+        "函数 `f` 是单射"
+      ],
+      "answer": 4,
+      "why": "复合单射只能消去左边：设 `f a = f b`，把 `g` 作用在两边，再用复合的单射性得到 `a = b`。`g` 不必单射，它可以把两个不同的点映到同一个值。满射更是另一条性质，不能从单射推出。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:126",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.comp-4",
+      "chapter": "I.12",
+      "unit": "㉞ 函数代数：合成与单满射",
+      "level": 3,
+      "tags": [
+        "composition",
+        "surjective",
+        "cancellation"
+      ],
+      "prompt": "从 `g ∘ f` 满射能推出下面哪条？",
+      "options": [
+        "函数 `g` 是满射",
+        "函数 `f` 是满射",
+        "函数 `g` 是单射",
+        "函数 `f` 是单射"
+      ],
+      "answer": 1,
+      "why": "复合满射只能消去右边：给定 `c`，复合的满射性给出 `a` 使 `g (f a) = c`，所以 `f a` 就是 `g` 的原像。`f` 不必满射，它的像可以比陪域小。单射是另一条性质，方向也不对。",
+      "source": "units/I.12/unit34-function-algebra.sokonanoda:137",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.comp"
+      ]
+    },
+    {
+      "id": "I.12.inverse-1",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "injective"
+      ],
+      "prompt": "有左逆 `g` 时，证明 `f` 单射的关键一步是什么？",
+      "options": [
+        "把 `f` 作用在 `a = b` 两边，再用右逆把两头换回来",
+        "把 `g` 作用在等式两边，再用左逆换成 `a = b`",
+        "对 `f` 用满射性，取出两个原像再做比较",
+        "先证 `g` 是双射，再把双射的单射分量交给 `f`"
+      ],
+      "answer": 2,
+      "why": "左逆给出 `g (f x) = x`。从 `f a = f b` 出发，把 `g` 作用在两边得到 `g (f a) = g (f b)`，再把这两项换成 `a` 与 `b`。这条链只用左逆，不需要 `g` 的双射性。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:87",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.inverse-2",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "surjective"
+      ],
+      "prompt": "有右逆 `g` 时，要证 `f` 满射，给定 `y` 应该取哪个见证？",
+      "options": [
+        "取 `y` 自己，因为假设已经保证 `f y = y`",
+        "取 `f y`，再用左逆把它换回 `y`",
+        "取 `g y`，因为右逆正好给出 `f (g y) = y`",
+        "用满射的定义直接宣布存在，不写出见证"
+      ],
+      "answer": 3,
+      "why": "满射要求对每个 `y` 给出 `x` 使 `f x = y`。右逆的展开是 `f (g y) = y`，所以 `g y` 就是现成的见证。取 `y` 自己要有 `f y = y`，这不是假设。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:95",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.inverse-3",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 3,
+      "tags": [
+        "inverse",
+        "funext",
+        "uniqueness"
+      ],
+      "prompt": "同一个 `f` 的左逆 `g` 与右逆 `g1`，本课程先证到哪一步？",
+      "options": [
+        "直接得到函数等式 `g = g1`，不需要任何外延",
+        "只能证明 `g` 与 `g1` 都是单射，不能比较它们的值",
+        "两者的存在性都要选择公理，所以本课程不写这条",
+        "逐点相等 `∀ y, g y = g1 y`，函数等式要再用外延"
+      ],
+      "answer": 4,
+      "why": "单元㉟ 只证逐点形态：对每个 `y` 有 `g y = g1 y`。把它升成 `g = g1` 需要函数外延，这一步放在单元㊹ 的 `inverse_unique_eq`。存在性不是问题：两个逆都是题目给定的参数。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:145",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.inverse-4",
+      "chapter": "I.12",
+      "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+      "level": 2,
+      "tags": [
+        "inverse",
+        "composition"
+      ],
+      "prompt": "两个左逆 `g`（对 `f`）与 `g1`（对 `f1`）合成后，谁是 `f1 ∘ f` 的左逆？",
+      "options": [
+        "`fun c => g (g1 c)`",
+        "`fun a => f1 (f a)`",
+        "`fun c => g1 (g c)`",
+        "`fun a => f (f1 a)`"
+      ],
+      "answer": 1,
+      "why": "左逆要在复合之后回到原地：先走 `f` 再走 `f1`，回来时先走 `g1` 再走 `g`。所以见证是 `fun c => g (g1 c)`。第二个选项是原复合本身，不是它的左逆。",
+      "source": "units/I.12/unit35-inverses.sokonanoda:117",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.inverse"
+      ]
+    },
+    {
+      "id": "I.12.funext-1",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "funext",
+        "function-equality"
+      ],
+      "prompt": "`funext_spec` 从逐点相等推出什么？",
+      "options": [
+        "命题相等 `a = b`",
+        "函数相等 `f = g`",
+        "逐点相等本身，不再推出新结论",
+        "两个函数的复合等于恒等"
+      ],
+      "answer": 2,
+      "why": "`funext_spec` 的结论是 `f = g`：逐点相等就足以判定两个函数相等。命题相等是 `propext_spec` 的结论。复合等于恒等是逆函数的性质，与这条公理无关。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-2",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "propext",
+        "proposition-equality"
+      ],
+      "prompt": "`propext_spec` 从 `a ↔ b` 推出什么？",
+      "options": [
+        "函数相等 `f = g`",
+        "`a` 与 `b` 都是真命题",
+        "命题相等 `a = b`",
+        "`a → b` 与 `b → a` 中只有一个成立"
+      ],
+      "answer": 3,
+      "why": "`propext_spec` 把逻辑等价升成命题相等：`a ↔ b` 给出 `a = b`。它不判断 `a` 与 `b` 各自的真假，也不处理函数。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:46",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-3",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "funext",
+        "dependent-type"
+      ],
+      "prompt": "要用依赖版 `funext_spec` 证 `f = g`（两边都是 `α → β`），族参数应该怎么写？",
+      "options": [
+        "`fun x => α`，因为论域是 `α`",
+        "`fun x => Prop`，因为函数相等是命题",
+        "`β` 本身，直接把类型当作族",
+        "`fun _ => β`，把常值族交给 `funext_spec`"
+      ],
+      "answer": 4,
+      "why": "非依赖的函数空间 `α → β` 可以看成常值族 `fun _ => β`。这样 `funext_spec α (fun _ => β) f g` 的类型就对上了。把族写成 `α` 或 `Prop` 都换了陪域，类型检查过不去。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:60",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-4",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "funext",
+        "propext",
+        "extensionality"
+      ],
+      "prompt": "从 `∀ x, A x ↔ B x` 推 `A = B`，两条公理各用在哪一步？",
+      "options": [
+        "先对每个点用 `propext_spec` 得到逐点相等，再用 `funext_spec` 收成函数相等",
+        "先对每个点用 `funext_spec` 得到逐点相等，再用 `propext_spec` 收成函数相等",
+        "只用 `funext_spec` 就够了，命题等价与命题相等是同一件事",
+        "只用 `propext_spec` 就够了，集合相等不涉及函数"
+      ],
+      "answer": 1,
+      "why": "集合是谓词 `α → Prop`，所以先在每个点上把 `↔` 升成 `=`（`propext_spec`）。再用函数外延把这些逐点等式收成 `A = B`（`funext_spec`）。两条公理各管一层，顺序不能反。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:144",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.funext-5",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 3,
+      "tags": [
+        "funext",
+        "propext",
+        "axiom"
+      ],
+      "prompt": "`funext` 与 `propext` 的差别，下面哪种说法准确？",
+      "options": [
+        "两者都管函数相等，只是 `propext` 多了依赖类型",
+        "`funext` 管函数相等，`propext` 管命题相等，两者处理的对象不同",
+        "两者都管命题相等，只是 `funext` 要求论域非空",
+        "`funext` 可以从 `propext` 推出，所以库里的两条公理重复了"
+      ],
+      "answer": 2,
+      "why": "`funext` 把逐点相等的函数判为相等，`propext` 把逻辑等价的命题判为相等。它们处理的对象一个是函数、一个是命题，不能互相替代。库把两条都列为公理，并没有重复。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:42 / units/I.12/unit44-extensionality.sokonanoda:46",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-1",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 1,
+      "tags": [
+        "pointwise-order",
+        "definition"
+      ],
+      "prompt": "`PointwiseLe α β r f g` 展开成什么？",
+      "options": [
+        "`∀ a, f a = g a`",
+        "`∃ a, r (f a) (g a)`",
+        "`∀ a, r (f a) (g a)`",
+        "`r (f a) (g a)` 对某个固定的 `a` 成立"
+      ],
+      "answer": 3,
+      "why": "逐点序在每个坐标上分别比较，展开就是 `∀ a, r (f a) (g a)`。`∀ a, f a = g a` 是逐点相等，比序更强。存在一个坐标或固定一个坐标都不足以定义逐点序。",
+      "source": "lib/Order.sokonanoda:453",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-2",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "pointwise-order",
+        "antisymmetry",
+        "funext"
+      ],
+      "prompt": "要证逐点序的反对称 `PointwiseLe f g → PointwiseLe g f → f = g`，最后缺的那一步是什么？",
+      "options": [
+        "对每个坐标用陪域的自反性，直接把两个函数判为相等",
+        "先用满射性取出原像，再对原像用陪域的反对称",
+        "逐点相等已经就是函数相等，不需要再加任何一步",
+        "每个坐标用陪域反对称得逐点相等，再用外延收成 `f = g`"
+      ],
+      "answer": 4,
+      "why": "陪域的反对称只能逐点给出 `f a = g a`。函数相等要求整条函数相等，所以还要一次函数外延。少了外延，结论只停在逐点形态。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:109",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-3",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 2,
+      "tags": [
+        "pointwise-order",
+        "partial-order",
+        "funext"
+      ],
+      "prompt": "打包 `IsPartialOrder (α → β) (PointwiseLe α β r)` 时，自反、反对称、传递三条分别从哪里来？",
+      "options": [
+        "自反与传递逐点用陪域性质，反对称再加一次外延",
+        "三条都直接来自陪域，反对称不需要函数外延",
+        "自反与反对称逐点给，传递要用满射性",
+        "三条都要先证 `β` 是完备格，否则拼不起来"
+      ],
+      "answer": 1,
+      "why": "逐点序的三条性质都在每个坐标上验证：自反与传递直接用陪域的同名性质。反对称先得到逐点相等，再用 `funext_spec` 收成函数相等。完备格是更强的结构，这里不需要。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:119",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.pointwise-4",
+      "chapter": "I.12",
+      "unit": "㊹ 两条外延公理的应用",
+      "level": 3,
+      "tags": [
+        "pointwise-order",
+        "history",
+        "boundary"
+      ],
+      "prompt": "单元㉜ 曾把「逐点序是偏序」判成做不到，后来靠什么补上？",
+      "options": [
+        "内核新增了一条函数外延公理，旧版本的语言里确实没有",
+        "`funext` 与 `propext` 一直在库里，只是当时没 import",
+        "把逐点序改成了集合之间的包含关系，绕开了函数相等",
+        "放弃了反对称，只证自反与传递两条"
+      ],
+      "answer": 2,
+      "why": "`lib/Extensionality` 里一直有 `funext` 与 `propext`，单元㉜ 只是没有 import 它。补上 import 后，逐点相等可以升成函数相等，反对称就通了。这不是内核新增能力，也不需要绕开函数相等。",
+      "source": "units/I.12/unit44-extensionality.sokonanoda:11",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.pointwise.order",
+        "kp.i12.funext"
+      ]
+    },
+    {
+      "id": "I.12.lattice-1",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 2,
+      "tags": [
+        "powerset",
+        "monotone",
+        "subset"
+      ],
+      "prompt": "已知 `h : A ⊆ B` 与 `hC : C ∈ 𝒫 A`，要证 `C ∈ 𝒫 B`，中间那条包含关系怎么复合？",
+      "options": [
+        "`h (hCA)`，把两条包含关系当作函数直接应用",
+        "`fun x => h x`，省略 `hCA` 那一步",
+        "`fun x hx => h x (hCA x hx)`，其中 `hCA : C ⊆ A` 由 `hC` 折出",
+        "`fun x hx => hCA x (h x hx)`，先过 `h` 再过 `hCA`"
+      ],
+      "answer": 3,
+      "why": "`hC` 先折成 `hCA : C ⊆ A`（`Set.mem_powerset_iff`）。对每个 `x ∈ C`，`hCA x hx` 给出 `x ∈ A`，再交给 `h` 得到 `x ∈ B`。包含关系不能整体当函数应用，所以要显式写 `fun x hx =>`。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:75",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice",
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.lattice-2",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 2,
+      "tags": [
+        "intersection",
+        "subset",
+        "membership"
+      ],
+      "prompt": "已知 `hA : C ⊆ A` 与 `hB : C ⊆ B`，要证 `C ⊆ A ∩ B`，最后一步用什么？",
+      "options": [
+        "对每个 `x`，用 `Or.inl` 选择左边，再交给交集",
+        "先用 `Set.mem_powerset_iff` 折成成员关系，再用 `Eq.refl`",
+        "先证 `A ⊆ B`，再用包含的传递性消去 `C`",
+        "每个 `x` 与 `hx`，用 `And.intro` 合并两个合取支"
+      ],
+      "answer": 4,
+      "why": "交集在成员层级就是合取：`x ∈ A ∩ B` 等价于 `x ∈ A ∧ x ∈ B`。两个假设各自给出一个合取支，用 `And.intro` 合并即可。`Or.inl` 处理并集，方向不对。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:130",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ]
+    },
+    {
+      "id": "I.12.lattice-3",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 3,
+      "tags": [
+        "lambda",
+        "type-annotation",
+        "boundary"
+      ],
+      "prompt": "单元51 记下一条写法纪律：λ 绑定的类型注解里只放什么？",
+      "options": [
+        "只放简单变元；写 `A ∩ B` 这样的复合项会判红",
+        "任意复合表达式，只要它与目标类型相等",
+        "只能放 `Prop`，因为集合就是谓词",
+        "只能放 `Set α`，不能放单个集合名"
+      ],
+      "answer": 1,
+      "why": "注解里出现 `A ∩ B` 这类复合项会判红（G-73 第十八例）。把注解写成简单变元 `C`，复合关系留在目标或假设里。这样 λ 的形状才对得上。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:17",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice"
+      ]
+    },
+    {
+      "id": "I.12.lattice-4",
+      "chapter": "I.12",
+      "unit": "51 幂集的格性质",
+      "level": 3,
+      "tags": [
+        "subset",
+        "composition",
+        "boundary"
+      ],
+      "prompt": "证 `powerset_mem_of_subset` 时，为什么不能把 `h : A ⊆ B` 与 `hCA : C ⊆ A` 直接写成 `h hCA`？",
+      "options": [
+        "`h` 与 `hCA` 的类型不同，`hCA` 的结果是命题不是集合",
+        "`⊆` 不是函数应用，要先 `fun x hx => h x (hCA x hx)` 逐点复合",
+        "`h hCA` 能通过，但会丢掉 `x` 的具体取值",
+        "必须先证 `C = A`，否则两条包含关系不能复合"
+      ],
+      "answer": 2,
+      "why": "包含关系展开是 `∀ x, x ∈ C → x ∈ B`，不是 `C → B` 的函数。所以要对每个 `x` 与 `hx` 分别应用，写成 `fun x hx => h x (hCA x hx)`。直接应用会把证明项的类型搞错。",
+      "source": "units/I.12/unit51-powerset-lattice.sokonanoda:19",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.powerset.lattice",
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.12.complete-1",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 1,
+      "tags": [
+        "complete-lattice",
+        "bottom",
+        "empty-set"
+      ],
+      "prompt": "在 `𝒫 A` 里，`⊆` 的最小元（bottom）是哪个集合？",
+      "options": [
+        "`A`",
+        "`𝒫 A`",
+        "`∅`",
+        "`univ`"
+      ],
+      "answer": 3,
+      "why": "`∅ ⊆ A` 对任何 `A` 成立，所以 `∅` 落在 `𝒫 A` 里并且是最小的。`A` 是最大元（top），不是最小元。`𝒫 A` 与 `univ` 都比 `𝒫 A` 里的单个集合大。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-2",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 1,
+      "tags": [
+        "complete-lattice",
+        "top",
+        "powerset"
+      ],
+      "prompt": "在 `𝒫 A` 里，`⊆` 的最大元（top）是哪个集合？",
+      "options": [
+        "`∅`",
+        "`univ`",
+        "`𝒫 A`",
+        "`A`"
+      ],
+      "answer": 4,
+      "why": "每个 `C ∈ 𝒫 A` 都满足 `C ⊆ A`，所以 `A` 自己在 `𝒫 A` 里并且是最大的。`∅` 是最小元。`univ` 通常比 `A` 大，不属于 `𝒫 A`。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:63",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-3",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 2,
+      "tags": [
+        "complete-lattice",
+        "sUnion",
+        "subset"
+      ],
+      "prompt": "`⋃₀ (𝒫 A) = A` 的左边包含于右边，打开广义并后拿到什么？",
+      "options": [
+        "某个 `B ∈ 𝒫 A` 使 `x ∈ B`，再由 `B ⊆ A` 把 `x` 送进 `A`",
+        "某个 `B ⊆ A` 使 `A ⊆ B`，再由传递性得到 `x ∈ A`",
+        "直接得到 `x ∈ A`，不需要取族成员",
+        "得到 `∀ B, B ∈ 𝒫 A → x ∈ B`，再取 `B = ∅`"
+      ],
+      "answer": 1,
+      "why": "广义并的成员刻画给出族成员 `B` 与 `x ∈ B`。`B ∈ 𝒫 A` 折成 `B ⊆ A`，把 `x` 送进 `A`。不需要反向包含，也不需要取空集。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-4",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 2,
+      "tags": [
+        "complete-lattice",
+        "sInter",
+        "membership"
+      ],
+      "prompt": "要证 `⋂₀ (𝒫 A) ⊆ A`，把 `Set.mem_sInter_elim` 用在哪个族成员上？",
+      "options": [
+        "`∅`，因为空集属于每个幂集",
+        "`A` 自己，因为 `A ∈ 𝒫 A`",
+        "任意一个 `B ∈ 𝒫 A`，取哪个都一样",
+        "`𝒫 A` 自己，因为它也是集合"
+      ],
+      "answer": 2,
+      "why": "交集要求点落在每个族成员里。`A` 自己就是 `𝒫 A` 的一个成员（`powerset_self_mem`），所以把取用子用在 `A` 上就得到 `x ∈ A`。取空集只能得到 `x ∈ ∅`，与目标无关。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:95",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-5",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 3,
+      "tags": [
+        "sInter",
+        "argument-order",
+        "boundary"
+      ],
+      "prompt": "`Set.mem_sInter_elim` 的第四个参数是什么？",
+      "options": [
+        "族 `F : Set (Set α)`",
+        "点 `x : α`",
+        "目标命题 `C : Prop`，不是集合",
+        "某个族成员 `A : Set α`"
+      ],
+      "answer": 3,
+      "why": "`Set.mem_sInter_elim` 的形状是 `(α) (F) (x) (C : Prop) (h) (k)`，第四位是目标命题。族、点、成员分别在前三位与后面的参数里。把第四位传成集合会类型不符。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:15",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete"
+      ]
+    },
+    {
+      "id": "I.12.complete-6",
+      "chapter": "I.12",
+      "unit": "68 幂集是完备格",
+      "level": 3,
+      "tags": [
+        "complete-lattice",
+        "arbitrary-union",
+        "powerset"
+      ],
+      "prompt": "说 `𝒫 A` 在 `⊆` 下是完备格，最准确的意思是哪条？",
+      "options": [
+        "`𝒫 A` 里只有有限个集合，所以上下确界都存在",
+        "`𝒫 A` 的每个成员都有补集，因此是布尔代数",
+        "`𝒫 A` 与 `A` 等势，所以可以当成同一个对象",
+        "`𝒫 A` 里的任意族都有并和交，且结果仍在 `𝒫 A` 里"
+      ],
+      "answer": 4,
+      "why": "完备格要求任意族（不限于有限族）都有上确界与下确界，并且在 `𝒫 A` 内收口。有限个集合是更弱的条件，不能覆盖任意族。有补集是布尔代数的性质，不是完备格的定义。",
+      "source": "units/I.12/unit68-powerset-complete.sokonanoda:7",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i12.complete",
+        "kp.i12.powerset"
+      ]
+    },
+    {
+      "id": "I.13.comp-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "composition"
+      ],
+      "prompt": "在关系代数里，`(r • s) a c` 展开后是下面哪一条？",
+      "options": [
+        "`∃ b, r a b ∧ s b c`",
+        "`∃ b, s b a ∧ r c b`",
+        "`∃ b, s a b ∧ r b c`",
+        "`∀ b, r a b → s b c`"
+      ],
+      "answer": 1,
+      "why": "复合的成员刻画是存在一个中间点 `b`，使 `r a b` 与 `s b c` 同时成立。把两条关系的终点与起点对调时类型接不上。只要求蕴含的选项丢掉了中间点的存在性。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:45",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "composition",
+        "associativity"
+      ],
+      "prompt": "下面哪一条是关系复合的结合律？",
+      "options": [
+        "`r • s = s • r`",
+        "`(r • s) • t = r • (s • t)`",
+        "`(r • s) • t = (s • r) • t`",
+        "`r • (s • t) = (r • t) • s`"
+      ],
+      "answer": 2,
+      "why": "结合律只改变括号的位置，三段关系的先后次序保持不变。交换律对复合一般不成立，因为两侧的类型不一定允许换顺序。把次序改掉的选项也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:101",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "composition"
+      ],
+      "prompt": "已知 `h : (r • s) a c`，要取出中间点以及两段证据，应该先把 `h` 用成什么形状？",
+      "options": [
+        "`∃ a, r a a ∧ s a c`",
+        "`∃ b, s b a ∧ r c b`",
+        "`∃ b, r a b ∧ s b c`",
+        "`r a c ∧ s a c`"
+      ],
+      "answer": 3,
+      "why": "`h` 的定义展开就是存在一个中间点 `b`，使 `r a b` 与 `s b c` 同时成立。见证点必须落在 `s` 的定义域里，不能换成 `a` 或 `c`。把复合当成两段在同一点上的合取也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.comp-4",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "composition",
+        "associativity"
+      ],
+      "prompt": "要证 `(r • s) • t = r • (s • t)`，两个方向各展开一次嵌套的存在量词。下面哪种写法正确？",
+      "options": [
+        "把 `r`、`s`、`t` 都换成恒等关系后再证。",
+        "只用 `Eq.refl` 就能完成，因为两边定义上相同。",
+        "先证 `r • s = s • r`，再把交换律用两次。",
+        "分别取出两级中间点，再反向重新构造存在量词。"
+      ],
+      "answer": 4,
+      "why": "结合律的两个方向是把同一串三个中间点按不同括号重新分组，因此各自展开后要重新构造存在量词。两边不是定义相等，`Eq.refl` 判不过。复合一般不可交换，所以也不能靠交换律绕过去。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:101",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.comp"
+      ]
+    },
+    {
+      "id": "I.13.inv-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "inverse"
+      ],
+      "prompt": "关系 `r : Rel A B` 的逆 `r ⁻¹` 在 `b`、`a` 两点上成立，等价于下面哪一条？",
+      "options": [
+        "`r a b`",
+        "`r b a`",
+        "`a = b`",
+        "`¬ r a b`"
+      ],
+      "answer": 1,
+      "why": "逆关系把两个点掉头，`(r ⁻¹) b a` 与 `r a b` 是同一个命题。`r b a` 把原关系的两个点也换了，类型通常不对。逆关系不是补集，所以否定式也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:50",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "下面哪个等式说明逆关系反穿过复合？",
+      "options": [
+        "`(r • s) ⁻¹ = r ⁻¹ • s ⁻¹`",
+        "`(r • s) ⁻¹ = s ⁻¹ • r ⁻¹`",
+        "`(r • s) ⁻¹ = s • r`",
+        "`(r • s) ⁻¹ = r • s`"
+      ],
+      "answer": 2,
+      "why": "逆穿过复合时两段的顺序要反过来，先走的那段在右边。写成 `r ⁻¹ • s ⁻¹` 就把类型顺序弄错了。把逆关系整个丢掉的选项也不对。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "用 `Rel.ext` 证 `(r • s) ⁻¹ = s ⁻¹ • r ⁻¹` 时，逐点比较的两边分别展开成什么？",
+      "options": [
+        "左边是 `r a c`，右边是 `s c a`，两边的类型都不一样。",
+        "左边是 `∃ b, s b c ∧ r a b`，右边也是完全相同的一条。",
+        "左边是 `∃ b, r a b ∧ s b c`，右边是 `∃ b, s b c ∧ r a b`。",
+        "两边都是 `∀ b, r a b → s b c`，量词形式从头到尾一致。"
+      ],
+      "answer": 3,
+      "why": "逆关系把一对点掉头，复合又要求中间点接上两段，所以左边取出的是 `r a b` 与 `s b c`。右边多掉了一次头，合取的两个支顺序对调。两边因此只差 `∧` 两支的次序。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:86",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.inv-4",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "inverse",
+        "composition"
+      ],
+      "prompt": "为什么 `(r • s) ⁻¹` 不能写成 `r ⁻¹ • s ⁻¹`？",
+      "options": [
+        "两边只差一次 `Rel.ext`，类型没有问题。",
+        "可以这样写，两边在定义上相等。",
+        "只有 `r` 与 `s` 都是函数时才可以这样写。",
+        "`r ⁻¹` 的陪域是 `A`，`s ⁻¹` 的定义域是 `C`，两者接不上。"
+      ],
+      "answer": 4,
+      "why": "复合要求左边关系的陪域等于右边关系的定义域，而 `r ⁻¹` 的陪域是 `A`、`s ⁻¹` 的定义域是 `C`。把两段换回来才能接上，这正是逆穿过复合要反序的原因。复合的类型检查在书写阶段就会拒绝这种顺序。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:78",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.inv"
+      ]
+    },
+    {
+      "id": "I.13.id-1",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 1,
+      "tags": [
+        "relation",
+        "identity"
+      ],
+      "prompt": "恒等关系 `idRel α` 在 `a`、`b` 两点上成立，等价于下面哪一条？",
+      "options": [
+        "`a = b`",
+        "`a ≠ b`",
+        "`r a b`",
+        "`∀ x, x = a`"
+      ],
+      "answer": 1,
+      "why": "`idRel α` 的定义就是两个点相等，所以 `(idRel α) a b` 与 `a = b` 同义。恒等关系不涉及任意一条外部关系 `r`。要求所有点都等于 `a` 的那条也过强。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:37",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.id-2",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 2,
+      "tags": [
+        "relation",
+        "identity",
+        "composition"
+      ],
+      "prompt": "等式 `idRel A • r = r` 说的是恒等关系满足哪条律？",
+      "options": [
+        "它是复合的右单位元。",
+        "它是复合的左单位元。",
+        "它满足复合的结合律。",
+        "它是自己关于复合的逆元。"
+      ],
+      "answer": 2,
+      "why": "恒等关系写在复合左边时被消化掉，所以是左单位元。右单位元那条等式是 `r • idRel B = r`。结合律与逆元是另外两条性质。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:156",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.id-3",
+      "chapter": "I.13",
+      "unit": "㊱ 关系的代数",
+      "level": 3,
+      "tags": [
+        "relation",
+        "identity",
+        "composition"
+      ],
+      "prompt": "证 `idRel A • r = r` 的正向时，要沿 `a = a1` 把 `r a1 b` 换成 `r a b`。下面哪种做法正确？",
+      "options": [
+        "用 `Rel.ext` 之后两个方向都不需要再证，直接结束。",
+        "直接用 `Eq.refl`，因为两个关系的定义完全相同。",
+        "用 `rel_subst_right`，把关系写成 `fun u v => r v b`。",
+        "先把 `r` 换成 `r • idRel B`，再用右单位元化掉。"
+      ],
+      "answer": 3,
+      "why": "证明的第一步要换关系的第一个坐标，而 `rel_subst_right` 固定前一槽、只换后一槽。把关系写成 `fun u v => r v b` 就能让第一个坐标落到可换的位置，等式方向要取 `Eq.symm`。两边不是定义相等，`Eq.refl` 判不过。",
+      "source": "units/I.13/unit36-relation-algebra.sokonanoda:156",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.id"
+      ]
+    },
+    {
+      "id": "I.13.char-1",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "reflexive",
+        "identity"
+      ],
+      "prompt": "自反性 `Reflexive α r` 用恒等关系写成下面哪条？",
+      "options": [
+        "`∀ a b, (idRel α) a b → (r • r) a b`",
+        "`∀ a b, r a b → (idRel α) a b`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a, (idRel α) a a → r a a`"
+      ],
+      "answer": 4,
+      "why": "自反性在每个点上给出 `r a a`，而恒等关系在 `a` 上恰好给出 `a = a`。这就是「恒等关系含于 `r`」的逐点读法。把方向反过来或加上否定的选项都不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:69",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-2",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "symmetric",
+        "inverse"
+      ],
+      "prompt": "对称性 `Symmetric α r` 用逆关系写成下面哪条？",
+      "options": [
+        "`∀ a b, (r ⁻¹) a b → r a b`",
+        "`∀ a b, (r ⁻¹) a b → (r • r) a b`",
+        "`∀ a, (r ⁻¹) a a → r a a`",
+        "`∀ a b, (r ⁻¹) a b → ¬ (r a b)`"
+      ],
+      "answer": 1,
+      "why": "`(r ⁻¹) a b` 的定义是 `r b a`，所以这条蕴含读作 `r b a → r a b`，正是对称性。要求掉头后的关系接上复合的选项不是对称性。把结论写成否定的选项也不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:79",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-3",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "transitive",
+        "composition"
+      ],
+      "prompt": "传递性 `Transitive α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a, (r • r) a a`",
+        "`∀ a c, (r • r) a c → r a c`",
+        "`∀ a c, r a c → (r • r) a c`",
+        "`∀ a c, (r ⁻¹) a c → r a c`"
+      ],
+      "answer": 2,
+      "why": "传递性把两段 `r a b` 与 `r b c` 合成 `r a c`，写成复合就是 `r • r ⊆ r`。反向包含 `r ⊆ r • r` 一般由自反性额外给出，不是传递性本身。逆关系那条刻画的是对称性。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:89",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-4",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "transitive",
+        "composition"
+      ],
+      "prompt": "已知 `h : Transitive α r` 与 `hac : (r • r) a c`，要得到 `r a c`，第一步应该做什么？",
+      "options": [
+        "先证 `r ⊆ r • r`，再沿包含关系反向走。",
+        "把 `hac` 直接交给 `h`，因为 `h` 接受一个复合证明。",
+        "把 `hac` 展开成 `∃ b, r a b ∧ r b c`，取出见证与两条证据。",
+        "用 `h` 在 `a`、`c` 上得到 `r a a` 与 `r c c`。"
+      ],
+      "answer": 3,
+      "why": "`h` 的结论是 `r a c`，前提却是两个分开的 `r` 证据，所以要先展开复合拿到中间点。`hac` 的类型是复合，不是 `r` 的直接证明，不能原样交给 `h`。`r ⊆ r • r` 通常要自反性，而且方向也不对。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:102",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.char-5",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 3,
+      "tags": [
+        "relation",
+        "equivalence",
+        "algebra"
+      ],
+      "prompt": "下面哪一组代数条件足以推出 `IsEquivalence α r`？",
+      "options": [
+        "`idRel ⊆ r` 且 `r ⊆ r ⁻¹` 且 `r • r ⊆ r`",
+        "`idRel ⊆ r` 且 `r ⊆ r ⁻¹` 且 `r ⊆ r • r`",
+        "`r ⊆ idRel` 且 `r ⁻¹ ⊆ r` 且 `r • r ⊆ r`",
+        "`idRel ⊆ r` 且 `r ⁻¹ ⊆ r` 且 `r • r ⊆ r`"
+      ],
+      "answer": 4,
+      "why": "三条正向包含分别是自反、对称、传递的代数形态。把最后一条写成 `r ⊆ r • r` 只说明复合变大，不能保证传递。把第一条写成 `r ⊆ idRel` 则要求每个点只与自己相关，方向反了。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:158",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char",
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-1",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 1,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "用 `isEquivalence_intro` 打包一个等价关系时，需要交出哪三条性质？",
+      "options": [
+        "自反性、对称性与传递性。",
+        "自反性、反对称性与传递性。",
+        "非自反性、对称性与传递性。",
+        "自反性、对称性与全性。"
+      ],
+      "answer": 1,
+      "why": "等价关系就是自反、对称、传递三条的合取。把对称换成反对称得到的是偏序。非自反与全性都不在等价关系的定义里。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:56",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-2",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "equivalence",
+        "relation"
+      ],
+      "prompt": "自反、对称、传递这三条代数条件合起来，恰好刻画了下面哪个概念？",
+      "options": [
+        "它们合起来恰好是偏序的定义。",
+        "它们合起来恰好是等价关系的定义。",
+        "它们合起来恰好是严格序的定义。",
+        "它们合起来恰好是全序的定义。"
+      ],
+      "answer": 2,
+      "why": "等价关系只要自反、对称、传递三条。偏序把对称换成反对称，严格序把自反换成非自反，全序还要再加全性。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.equiv-3",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 3,
+      "tags": [
+        "equivalence",
+        "composition",
+        "idempotent"
+      ],
+      "prompt": "当 `r` 是等价关系时，`r • r` 与 `r` 是什么关系？",
+      "options": [
+        "`r • r` 与 `r` 没有必然的包含关系。",
+        "`r • r` 严格大于 `r`，因为多走了一段。",
+        "两者互相包含，因此 `r • r = r`。",
+        "`r • r` 是空关系，因为等价类已经分开了。"
+      ],
+      "answer": 3,
+      "why": "传递性给出 `r • r ⊆ r`，自反性又给出 `r ⊆ r • r`。两条合起来就是 `r • r = r`，这叫自复合幂等。多走一段不会再产生新点，因为等价类内部两两相关。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:173",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv",
+        "kp.i13.char"
+      ]
+    },
+    {
+      "id": "I.13.equiv-4",
+      "chapter": "I.13",
+      "unit": "㊲ 关系的代数刻画",
+      "level": 2,
+      "tags": [
+        "equivalence",
+        "symmetric",
+        "inverse"
+      ],
+      "prompt": "要从 `h2 : ∀ a b, (r ⁻¹) a b → r a b` 证 `Symmetric α r`，应该把 `h2` 用在哪一对点上？",
+      "options": [
+        "先用传递性，再用非自反性排除 `r b a`。",
+        "用 `h2` 在 `a`、`a` 上，得到 `r a a`。",
+        "用 `h2` 在 `a`、`b` 上，直接得到 `r a b`。",
+        "用 `h2` 在 `b`、`a` 上，把 `r a b` 变成 `r b a`。"
+      ],
+      "answer": 4,
+      "why": "`h2` 的前提是 `(r ⁻¹) b a`，它展开后正是 `r a b`。所以把 `h2` 用在 `b`、`a` 上就能得到 `r b a`。用反了会要求 `r b a` 先成立，那是要证的结论。",
+      "source": "units/I.13/unit37-algebraic-characterizations.sokonanoda:79",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.char.equiv"
+      ]
+    },
+    {
+      "id": "I.13.order-1",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 1,
+      "tags": [
+        "order",
+        "antisymmetric",
+        "relation"
+      ],
+      "prompt": "反对称性 `Antisymmetric α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a b, r a b → (r ⁻¹) a b → (idRel α) a b`",
+        "`∀ a b, r a b → (r ⁻¹) a b → False`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a b, r a b → ¬ (r b a)`"
+      ],
+      "answer": 1,
+      "why": "反对称说两个方向都能排时两个点相等，所以结论落在 `idRel` 上。结论写成 `False` 得到的是非对称，条件更强。非自反与非对称是另外两条性质。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:88",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-2",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 1,
+      "tags": [
+        "order",
+        "irreflexive",
+        "relation"
+      ],
+      "prompt": "非自反性 `Irreflexive α r` 的代数形态是下面哪条？",
+      "options": [
+        "`∀ a, (idRel α) a a → r a a`",
+        "`∀ a, (idRel α) a a → ¬ (r a a)`",
+        "`∀ a b, r a b → (r ⁻¹) a b → (idRel α) a b`",
+        "`∀ a b, r a b → ¬ (r b a)`"
+      ],
+      "answer": 2,
+      "why": "非自反要求每个点都不与自己相关，而恒等关系在 `a` 上给出 `a = a`。把结论写成肯定的那条恰好是自反。另外两条分别是反对称与非对称。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:96",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-3",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 2,
+      "tags": [
+        "order",
+        "asymmetric",
+        "relation"
+      ],
+      "prompt": "非对称 `Asymmetric α r` 展开后是下面哪条？",
+      "options": [
+        "`∀ a b, r a b → (r ⁻¹) a b → a = b`",
+        "`∀ a b, r a b → r b a`",
+        "`∀ a b, r a b → ¬ (r b a)`",
+        "`∀ a, ¬ (r a a)`"
+      ],
+      "answer": 3,
+      "why": "非对称说一个方向成立就不允许另一个方向成立，因此答案取否定。允许两个方向同时成立并推出相等的是反对称。只要求每个点不与自己相关的是非自反，比非对称弱。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:42",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-4",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 2,
+      "tags": [
+        "order",
+        "partial-order"
+      ],
+      "prompt": "`IsPartialOrder α r` 展开后是哪三条性质的合取？",
+      "options": [
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Total α r`",
+        "`Reflexive α r ∧ Symmetric α r ∧ Transitive α r`",
+        "`Irreflexive α r ∧ Antisymmetric α r ∧ Transitive α r`",
+        "`Reflexive α r ∧ Antisymmetric α r ∧ Transitive α r`"
+      ],
+      "answer": 4,
+      "why": "偏序是非严格的序，因此要有自反性，并用反对称排除真正的双向循环。对称那条给出的是等价关系，非自反那条给出严格序。全性属于全序，不是偏序的必要条件。",
+      "source": "lib/Order.sokonanoda:76",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.order-5",
+      "chapter": "I.13",
+      "unit": "㊳ 序关系的关系代数视角",
+      "level": 3,
+      "tags": [
+        "order",
+        "asymmetric",
+        "transitive"
+      ],
+      "prompt": "已知 `Irreflexive α r` 与 `Transitive α r`，要证 `Asymmetric α r`。下面哪一步是证明的关键？",
+      "options": [
+        "由 `r a b` 与 `r b a` 用传递性得到 `r a a`，再与非自反矛盾。",
+        "由 `r a b` 直接得到 `a = b`，再用反对称性。",
+        "先证 `r` 是等价关系，再用对称性掉头。",
+        "把 `r a b` 与 `r b a` 合取后直接用 `idRel` 的成员刻画。"
+      ],
+      "answer": 1,
+      "why": "传递性在 `a`、`b`、`a` 三点上把两条反向证据合成 `r a a`，这正是非自反禁止的。得到矛盾后就能否定第二个方向，从而证明非对称。这里不需要反对称或等价关系。",
+      "source": "units/I.13/unit38-order-algebra.sokonanoda:125",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.order"
+      ]
+    },
+    {
+      "id": "I.13.image-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "relation",
+        "image"
+      ],
+      "prompt": "`b ∈ relImg r A` 的成员刻画是下面哪条？",
+      "options": [
+        "`∃ a, A a ∨ r a b`",
+        "`∃ a, A a ∧ r a b`",
+        "`∀ a, A a → r a b`",
+        "`∃ b, A b ∧ r a b`"
+      ],
+      "answer": 2,
+      "why": "像收集的是 `A` 里某个点在 `r` 下的像点，所以存在量词里要同时有 `A a` 与 `r a b`。把合取写成析取就允许只满足一半的点。把起点与终点位置弄混的选项类型不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:57",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.image-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "relation",
+        "preimage"
+      ],
+      "prompt": "`a ∈ relPre r B` 的成员刻画是下面哪条？",
+      "options": [
+        "`∀ b, B b → r a b`",
+        "`∃ b, B b ∨ r a b`",
+        "`∃ b, B b ∧ r a b`",
+        "`∃ a, B a ∧ r a b`"
+      ],
+      "answer": 3,
+      "why": "原像收集的是能走到 `B` 里某个点的起点，所以存在量词里要有 `B b` 与 `r a b`。析取版本会漏掉必须同时成立的要求。把起点与终点的类型弄混的选项也不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:63",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.image-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "function"
+      ],
+      "prompt": "函数 `f : α → β` 的等价核 `kernel f a b` 展开后是什么？",
+      "options": [
+        "`a ∈ relImg f univ`",
+        "`a = b`",
+        "`f a = b`",
+        "`f a = f b`"
+      ],
+      "answer": 4,
+      "why": "等价核只记录两个点被送到同一个像点，因此是 `f a = f b`。`a = b` 是恒等关系，比核更细。把函数值与点混在一起的选项类型不对。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:69",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.image-4",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "empty"
+      ],
+      "prompt": "把 `b ∈ relImg r (∅)` 展开后，为什么这条命题不成立？",
+      "options": [
+        "展开成 `∃ a, a ∈ ∅ ∧ r a b`，而 `a ∈ ∅` 无法满足。",
+        "展开成 `∀ a, a ∈ ∅ → r a b`，空集让它空真。",
+        "展开成 `b ∈ ∅`，与 `r` 无关。",
+        "展开成 `∃ a, r a b`，缺少起点。"
+      ],
+      "answer": 1,
+      "why": "像的展开要求在空集里找到一个起点，再让它与 `b` 相关。空集没有任何成员，所以这个存在量词取不到见证。空真属于全称量词，不适用于这里的 `∃`。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:117",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "relation",
+        "image",
+        "composition"
+      ],
+      "prompt": "关系的像如何穿过复合？下面哪个等式成立？",
+      "options": [
+        "`relImg (r • s) A = relImg r (relImg s A)`",
+        "`relImg (r • s) A = relImg s (relImg r A)`",
+        "`relImg (r • s) A = relImg r A ∪ relImg s A`",
+        "`relImg (r • s) A = relImg s A`"
+      ],
+      "answer": 2,
+      "why": "先沿 `r` 走一步，再沿 `s` 走一步，所以外层是 `s`、内层是 `r`。把两层写反就要求两条关系的类型顺序也反过来。像不会因为复合而变成两个像的并。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:132",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "relation",
+        "preimage",
+        "composition"
+      ],
+      "prompt": "关系的原像如何穿过复合？下面哪个等式成立？",
+      "options": [
+        "`relPre (r • s) C = relPre r C ∩ relPre s C`",
+        "`relPre (r • s) C = relPre s (relPre r C)`",
+        "`relPre (r • s) C = relPre r (relPre s C)`",
+        "`relPre (r • s) C = relPre r C`"
+      ],
+      "answer": 3,
+      "why": "原像的方向与像相反：先回到 `s` 的定义域，再回到 `r` 的定义域。所以外层是 `r`、内层是 `s`。复合的原像不是两个原像的交。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:140",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "composition"
+      ],
+      "prompt": "用 `Set.ext` 证 `relImg (r • s) A = relImg s (relImg r A)` 时，正向的见证顺序是什么？",
+      "options": [
+        "只用 `Eq.refl`，两个集合定义上相同。",
+        "先取出复合的中间点，再取出 `A` 里的起点，反向时顺序不变。",
+        "两个方向都只取一个见证，因为复合只有一个中间点。",
+        "先取 `A` 里的起点，再取中间点，反向时按相反顺序构造。"
+      ],
+      "answer": 4,
+      "why": "正向展开后有两层存在量词，外层是 `A` 里的点，内层是复合的中间点。反向证明时要从内层见证开始重新构造。两边的嵌套顺序不同，不能只取一个见证。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:132",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image.comp"
+      ]
+    },
+    {
+      "id": "I.13.imgcomp-4",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "relation",
+        "image",
+        "identity"
+      ],
+      "prompt": "恒等关系的像 `relImg (idRel α) A` 等于什么？",
+      "options": [
+        "`A`",
+        "`∅`",
+        "`univ`",
+        "`relPre (idRel α) A`"
+      ],
+      "answer": 1,
+      "why": "像里的 `∃` 取出一个 `a ∈ A` 与 `a = b`，沿等式把 `A a` 换成 `A b`。反过来取 `b` 自己作见证即可。所以恒等关系的像把集合原样返回。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:151",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.image",
+        "kp.i13.image.comp"
+      ]
+    },
+    {
+      "id": "I.13.kernel-1",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 1,
+      "tags": [
+        "kernel",
+        "equivalence"
+      ],
+      "prompt": "为什么函数 `f` 的等价核 `kernel f` 是等价关系？",
+      "options": [
+        "因为 `f` 是单射，所以核只有对角线。",
+        "三条性质都来自 `f a = f b` 这条等式本身。",
+        "因为论域 `α` 非空，核才能自反。",
+        "因为核就是恒等关系，恒等关系当然等价。"
+      ],
+      "answer": 2,
+      "why": "对任意 `f`，`f a = f a` 给出自反，等式的对称与传递直接给出另外两条。单射是额外假设，核一般比对对角线粗。核也不是恒等关系，只有在 `f` 单射时才退化成它。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:165",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel",
+        "kp.i13.image"
+      ]
+    },
+    {
+      "id": "I.13.kernel-2",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 2,
+      "tags": [
+        "kernel",
+        "injective",
+        "function"
+      ],
+      "prompt": "单射 `Function.Injective α β f` 用等价核写成下面哪条？",
+      "options": [
+        "`∀ a b, kernel f a b → r a b`",
+        "`∀ a b, (idRel α) a b → kernel f a b`",
+        "`∀ a b, kernel f a b → (idRel α) a b`",
+        "`IsEquivalence α (kernel f)`"
+      ],
+      "answer": 3,
+      "why": "单射说 `f a = f b` 只能推出 `a = b`，也就是核含于恒等关系。反方向 `idRel ⊆ kernel` 对每个函数都成立，不是单射的内容。只说明核是等价关系的那条对任意函数都真。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:177",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.kernel-3",
+      "chapter": "I.13",
+      "unit": "㊴ 关系的像、原像与等价核",
+      "level": 3,
+      "tags": [
+        "kernel",
+        "symmetric",
+        "equality"
+      ],
+      "prompt": "要证 `kernel f` 的对称性，最直接的是把哪条等式性质用在 `f a`、`f b` 上？",
+      "options": [
+        "`Eq.subst`：把 `a` 换成 `b`。",
+        "`Eq.refl`：直接得到 `f a = f a`。",
+        "`Eq.trans`：把 `f a = f b` 与 `f b = f c` 串起来。",
+        "`Eq.symm`：由 `f a = f b` 得到 `f b = f a`。"
+      ],
+      "answer": 4,
+      "why": "核的成员就是 `f a = f b`，对称性要把两端对调，正好是 `Eq.symm`。`Eq.refl` 只给出自反，`Eq.trans` 给出传递。`Eq.subst` 处理的是沿等式替换，不负责掉头。",
+      "source": "units/I.13/unit39-image-kernel.sokonanoda:165",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.kernel"
+      ]
+    },
+    {
+      "id": "I.13.closure-1",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 1,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "传递闭包 `Rel.transClosure α r` 的定义展开后是什么？",
+      "options": [
+        "在每条包含 `r` 的传递关系 `s` 里都成立。",
+        "在至少一条包含 `r` 的传递关系里成立。",
+        "把 `r` 与自己复合有限次得到的并。",
+        "包含 `r` 的最小等价关系。"
+      ],
+      "answer": 1,
+      "why": "本课用交集式定义：`r⁺ a b` 就是「每个传递的 `s ⊇ r` 都有 `s a b`」。把「每条」写成「至少一条」会得到完全不同的关系。闭包不是等价关系，也不靠有限次复合来定义。",
+      "source": "lib/Rel.sokonanoda:132",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-2",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "已知 `h : Rel.transClosure α r a b`，以及 `s` 传递、`r ⊆ s`。把 `h` 用在这两条前提上能得到什么？",
+      "options": [
+        "`r a b`",
+        "`s a b`",
+        "`Rel.transClosure α s a b`",
+        "`s b a`"
+      ],
+      "answer": 2,
+      "why": "闭包成员的定义允许把它用在任意一条包含 `r` 的传递关系上。两条前提正好满足，于是得到 `s a b`。这一步不反推 `r a b`，因为闭包比原关系大。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:38",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-3",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 2,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "下面哪条说明 `r` 的传递闭包是传递的？",
+      "options": [
+        "`∀ a b, r⁺ a b → r a b`",
+        "`∀ a b, r a b → r⁺ a b`",
+        "`∀ a b c, r⁺ a b → r⁺ b c → r⁺ a c`",
+        "`∀ a, r⁺ a a`"
+      ],
+      "answer": 3,
+      "why": "传递性要求在闭包上把两段合成一段。说明原关系落在闭包里的是含入，不是传递。把方向反过来的选项也不对，闭包一般比原关系大。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:84",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.closure-4",
+      "chapter": "I.13",
+      "unit": "㊵ 传递闭包的代数刻画",
+      "level": 3,
+      "tags": [
+        "relation",
+        "closure",
+        "transitive"
+      ],
+      "prompt": "`r` 传递，当且仅当下面哪条关于闭包的包含成立？",
+      "options": [
+        "`r⁺ ⊆ r • r`",
+        "`r ⊆ r⁺`",
+        "`r⁺ = r • r`",
+        "`r⁺ ⊆ r`"
+      ],
+      "answer": 4,
+      "why": "含入 `r ⊆ r⁺` 对每个关系都成立，所以不能作为传递的判据。传递时闭包不再增加新点，因此 `r⁺ ⊆ r`。合起来就是闭包不动，也就是 `r⁺ = r`。",
+      "source": "units/I.13/unit40-transitive-closure.sokonanoda:119",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.closure"
+      ]
+    },
+    {
+      "id": "I.13.wf-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 1,
+      "tags": [
+        "well-founded",
+        "minimal-element"
+      ],
+      "prompt": "`HasMin α r P` 的展开式是下面哪一条？",
+      "options": [
+        "`∃ m, P m ∧ ∀ y, P y → r m y`",
+        "`∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`∀ m, P m → ∃ y, ¬ (r y m)`",
+        "`∃ m, ∀ y, P y → ¬ (r y m)`"
+      ],
+      "answer": 2,
+      "why": "极小元要求 `m` 自己属于 `P`，并且 `P` 中没有点排在 `m` 前面。第一个选项写成了最小元。第四个选项丢掉了 `P m`，见证可能不在 `P` 里。",
+      "source": "lib/Order.sokonanoda:92",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 1,
+      "tags": [
+        "well-founded",
+        "well-founded-has-min"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hne : ∃ x, P x`，取极小元用哪条？",
+      "options": [
+        "`wellFounded_hasMin α r hwf P hne`",
+        "`isWellFounded_intro α r (fun P hne => ...)`",
+        "`hasMin_def α r P`",
+        "`strictOf_apply α r a b`"
+      ],
+      "answer": 1,
+      "why": "`wellFounded_hasMin` 把良基展开成「每个非空 `P` 都有极小元」，然后把 `P` 与非空见证交进去。`isWellFounded_intro` 方向相反，用来包装良基。`hasMin_def` 只展开 `HasMin`，不产生见证。",
+      "source": "lib/Order.sokonanoda:236",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "minimal-element",
+        "witness"
+      ],
+      "prompt": "下面哪条引理的结论恰好是 `∃ m, P m`？",
+      "options": [
+        "`hasMin_elim α r P h : ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`",
+        "`hasMin_intro α r P m hm hmin : HasMin α r P`",
+        "`hasMin_witness α r P h : ∃ m, P m`",
+        "`hasMin_def α r P : HasMin α r P ↔ ∃ m, P m ∧ ∀ y, P y → ¬ (r y m)`"
+      ],
+      "answer": 3,
+      "why": "`hasMin_witness` 只取出存在性，结论正好是 `∃ m, P m`。`hasMin_elim` 还带出极小性那一条合取。`hasMin_intro` 是构造方向，结论是 `HasMin` 本身。",
+      "source": "lib/Order.sokonanoda:297",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "introduction"
+      ],
+      "prompt": "要把 `h : ∀ P, (∃ x, P x) → HasMin α r P` 包装成 `IsWellFounded α r`，用哪条？",
+      "options": [
+        "`wellFounded_hasMin α r hwf P hne`",
+        "`isStrictWellOrder_intro α r hs hwf`",
+        "`isWellFounded_def α r`",
+        "`isWellFounded_intro α r h`"
+      ],
+      "answer": 4,
+      "why": "`isWellFounded_intro` 正是把逐条 `P` 的极小元性质收成 `IsWellFounded` 的构造子。`wellFounded_hasMin` 方向相反，从良基取出极小元。`isWellFounded_def` 只是展开等式，不负责包装。",
+      "source": "lib/Order.sokonanoda:303",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "minimal-counterexample"
+      ],
+      "prompt": "要证 `∃ m, ¬ P m ∧ ∀ y, ¬ P y → ¬ (r y m)`，应把 `hwf : IsWellFounded α r` 用在哪个谓词上？",
+      "options": [
+        "`fun x => ¬ P x`",
+        "`fun x => P x`",
+        "`fun x => x = a`",
+        "`fun x => r x a`"
+      ],
+      "answer": 1,
+      "why": "极小反例原理就是对反例谓词 `fun x => ¬ P x` 用良基。非空见证是 `h : ∃ a, ¬ P a`。极小性随后说没有更小的点仍是反例。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wf-6",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "irreflexive"
+      ],
+      "prompt": "`wf_irreflexive` 证明良基关系非自反。证明把良基用在哪个谓词上？",
+      "options": [
+        "`fun x => r x a`",
+        "`fun x => x = a`",
+        "`fun x => ¬ (r x a)`",
+        "`fun x => True`"
+      ],
+      "answer": 2,
+      "why": "取单点谓词 `fun x => x = a`，非空见证是 `a`。极小元 `m` 满足「任何等于 `a` 的点都不排在 `m` 前面」。若 `r a a`，再用 `m = a` 把 `r a a` 改成 `r a m`，与极小性冲突。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:127",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "subrelation"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hsub : ∀ a b, r1 a b → r a b`，要证 `IsWellFounded α r1`，用哪条？",
+      "options": [
+        "`wf_strictOf α r hwf`",
+        "`wf_empty α`",
+        "`wf_of_subrel α r r1 hwf hsub`",
+        "`wellFounded_hasMin α r hwf`"
+      ],
+      "answer": 3,
+      "why": "子关系保持良基：先在 `r` 下取极小元，再看 `r1 y m` 也能推出 `r y m`。`wf_strictOf` 只处理 `strictOf r` 这一特例。`wf_empty` 只处理空关系。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:153",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "strict-order",
+        "strictOf"
+      ],
+      "prompt": "`strictOf α r a b` 展开成哪条？",
+      "options": [
+        "`r a b ∨ a = b`",
+        "`r a b ∧ a = b`",
+        "`r a b → a ≠ b`",
+        "`r a b ∧ a ≠ b`"
+      ],
+      "answer": 4,
+      "why": "`strictOf r` 把非严格序里相等的那一份切掉。剩下的是「`r a b` 成立且两点不相等」。第一个选项是 `nonstrictOf` 的展开，方向相反。",
+      "source": "lib/Order.sokonanoda:117",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "strictOf",
+        "subrelation"
+      ],
+      "prompt": "要把 `wf_strictOf` 归到 `wf_of_subrel`，需要交的子关系证明是哪条？",
+      "options": [
+        "`fun a b h => And.left h`",
+        "`fun a b h => And.right h`",
+        "`fun a b h => h`",
+        "`fun a b h => Or.inl h`"
+      ],
+      "answer": 1,
+      "why": "`strictOf α r a b` 的定义是 `r a b ∧ a ≠ b`。要把它当作 `r` 的子关系，只需从合取里取出左边的 `r a b`。右边那一支是 `a ≠ b`，类型不是 `r a b`。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:161",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "empty-relation"
+      ],
+      "prompt": "空关系 `fun _ _ => False` 上，为什么任意非空 `P` 的见证 `x` 都是极小元？",
+      "options": [
+        "空关系自反，所以每个点都小于自己，极小元一定不唯一。",
+        "`r y x` 恒为 `False`，拿到它就得到 `False`。",
+        "空关系的极小元必须唯一，所以这个见证不能算极小元。",
+        "非空 `P` 不存在，所以极小性那一支是空真。"
+      ],
+      "answer": 2,
+      "why": "空关系里没有任何一对点相关，所以 `r y x` 无法成立。极小性要证 `P y → ¬ (r y x)`，拿到 `r y x` 就直接得到 `False`。这条与 `P` 具体是什么无关。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:171",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "reflexive",
+        "irreflexive"
+      ],
+      "prompt": "已知 `hwf : IsWellFounded α r` 与 `hrefl : Reflexive α r`，要证 `∀ a, False`，关键的两条证据是什么？",
+      "options": [
+        "`wf_empty α` 给出空关系良基，`hrefl a` 给出 `r a a`，所以矛盾。",
+        "`wf_of_subrel` 给出子关系良基，`hrefl a` 给出 `r a a`，所以矛盾。",
+        "`wf_irreflexive r hwf a` 给 `¬ (r a a)`，`hrefl a` 给 `r a a`。",
+        "`hasMin_witness` 给出极小元存在，`hrefl a` 给出 `r a a`，所以矛盾。"
+      ],
+      "answer": 3,
+      "why": "良基推出非自反，所以 `a` 不可能与自己相关。自反性却给出 `r a a`。两条证据合起来就是矛盾。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:139",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfprops-6",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "subrelation"
+      ],
+      "prompt": "`wf_of_subrel` 的证明里，为什么 `r1` 下的极小性可以由 `r` 下的极小性推出？",
+      "options": [
+        "`r1` 与 `r` 必须有相同的非空子集，才能共享极小元。",
+        "良基性沿超关系保持，所以只要 `r ⊆ r1` 就够。",
+        "`r1` 必须自反，才能继承 `r` 的极小元。",
+        "任何 `r1 y m` 都蕴含 `r y m`，所以 `r` 的极小性排除它。"
+      ],
+      "answer": 4,
+      "why": "子关系假设给出 `r1 a b → r a b`。要证 `r1` 的极小性，就从 `r1 y m` 得到 `r y m`。再用 `r` 的极小性否定它。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:153",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.props"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-1",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "induction",
+        "boundary"
+      ],
+      "prompt": "本课从「非空子集有极小元」出发，要得到完全归纳原理，还缺哪个步骤？",
+      "options": [
+        "还缺一次双重否定消去。",
+        "还缺一条选择公理。",
+        "还缺一条函数外延。",
+        "还缺商类型的消去。"
+      ],
+      "answer": 1,
+      "why": "极小反例原理只给出「反例有极小元」。要把它变成「对所有点成立」，需要把「没有反例」转成「每个点都成立」。这一步是双重否定消去，本课把它标为边界。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:28",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-2",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 2,
+      "tags": [
+        "well-founded",
+        "acc",
+        "boundary"
+      ],
+      "prompt": "本课为什么不用 `Acc` 写良基递归？",
+      "options": [
+        "`Acc` 需要选择公理才能构造。",
+        "库里没有 `Acc` 类型，本课只做到极小反例原理。",
+        "`Acc` 只适用于自然数。",
+        "`Acc` 与 `HasMin` 的定义重复。"
+      ],
+      "answer": 2,
+      "why": "课程库没有提供 `Acc` 那套良基递归。能构造性给出的是极小反例原理。完全归纳要的那一步留给边界记录。",
+      "source": "units/I.13/unit41-well-founded.sokonanoda:28",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-3",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-founded",
+        "well-order",
+        "boundary"
+      ],
+      "prompt": "`IsWellOrder α r` 是非严格良序，含自反；`HasMin` 是极小版。为什么两者不能直接配对？",
+      "options": [
+        "`IsWellOrder` 不含传递性，所以不能与极小性配对。",
+        "`HasMin` 要求极小元唯一，而 `IsWellOrder` 没有这条要求。",
+        "取 `P := fun x => x = a`，自反给 `r a a`，极小性给 `¬ (r a a)`。",
+        "`IsWellOrder` 只定义在空关系上，所以任何类型都没有居民，配不上 `HasMin`。"
+      ],
+      "answer": 3,
+      "why": "单点谓词一定非空，所以良基会给它一个极小元。自反性让这个点与自己相关。极小性却禁止 `P` 里的点排在极小元前面，于是立刻矛盾。",
+      "source": "lib/Order.sokonanoda:107 lib/Order.sokonanoda:92",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-4",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "minimal-element",
+        "least-element",
+        "boundary"
+      ],
+      "prompt": "`HasLeast α r P` 与 `HasMin α r P` 的关键差别是什么？",
+      "options": [
+        "`HasLeast` 要求 `m` 唯一，`HasMin` 不要求。",
+        "`HasMin` 要求 `m` 与每个元素可比，`HasLeast` 不要求。",
+        "两者只在空论域上不同。",
+        "`HasLeast` 要求 `m` 排在所有 `P` 元素前面，`HasMin` 只要求没有更小的元素。"
+      ],
+      "answer": 4,
+      "why": "`HasLeast` 的结论是 `r m y`，对每个 `P` 里的 `y` 都成立。`HasMin` 的结论是 `¬ (r y m)`，只排除排在 `m` 前面的点。在偏序里前者更强，后者不要求可比。",
+      "source": "lib/Order.sokonanoda:92 lib/Order.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.wfboundary-5",
+      "chapter": "I.13",
+      "unit": "㊶ 良基关系（极小元原理）",
+      "level": 3,
+      "tags": [
+        "well-order",
+        "empty-domain",
+        "boundary"
+      ],
+      "prompt": "若把 `HasMin` 直接配给含自反的 `IsWellOrder`，后果是什么？",
+      "options": [
+        "`IsWellOrder α r` 只在空论域上可满足。",
+        "`IsWellOrder α r` 与 `IsLinearOrder α r` 等价。",
+        "良序定理对每个非空类型都成立。",
+        "`HasMin` 自动变成 `HasLeast`。"
+      ],
+      "answer": 1,
+      "why": "自反性给出 `r a a`，极小性在单点 `P` 上禁止 `r a a`。两者对任何 `a` 都矛盾，所以论域不能有居民。这不是良序想要的语义，修法是改用 `HasLeast`。",
+      "source": "lib/Order.sokonanoda:96 lib/Order.sokonanoda:99",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.wf.boundary"
+      ]
+    },
+    {
+      "id": "I.13.single-1",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 1,
+      "tags": [
+        "single-valued",
+        "relation"
+      ],
+      "prompt": "`SingleValued α β r` 的展开式是下面哪一条？",
+      "options": [
+        "`∀ a, ∃ b, r a b`",
+        "`∀ a b b1, r a b → r a b1 → b = b1`",
+        "`∀ a b, r a b → r b a`",
+        "`∀ a b b1, r a b → r a b1 → a = b1`"
+      ],
+      "answer": 2,
+      "why": "单值说的是同一个点的两个像必须相等。两个前提都以同一个 `a` 为起点。第一个选项是全性，第三个是对称性。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:39",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-2",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 1,
+      "tags": [
+        "total-relation",
+        "relation"
+      ],
+      "prompt": "`TotalRel α β r` 的展开式是下面哪一条？",
+      "options": [
+        "`∀ a b b1, r a b → r a b1 → b = b1`",
+        "`∀ b, ∃ a, r a b`",
+        "`∀ a, ∃ b, r a b`",
+        "`∃ a, ∀ b, r a b`"
+      ],
+      "answer": 3,
+      "why": "全性要求定义域里每个点都有像。量词顺序是「对每个 `a`，存在一个 `b`」。第二个选项把方向反过来，问的是每个像点都有原像。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:42",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-3",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 2,
+      "tags": [
+        "function-graph",
+        "relation"
+      ],
+      "prompt": "`graph α β f a b` 展开后是哪条？",
+      "options": [
+        "`f a = b`",
+        "`a = f b`",
+        "`f b = a`",
+        "`a = b`"
+      ],
+      "answer": 1,
+      "why": "函数 `f` 的图把输入 `a` 与输出 `b` 配成一对。定义写成 `f a = b`。其余选项把函数作用的方向或两侧的类型弄反了。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:45",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-4",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 2,
+      "tags": [
+        "single-valued",
+        "elimination"
+      ],
+      "prompt": "已知 `h : SingleValued α β r`、`h1 : r a b`、`h2 : r a b1`，要得 `b = b1`，用哪条？",
+      "options": [
+        "`totalRel_apply α β r h a : ∃ b, r a b`",
+        "`graph_totalRel α β f : TotalRel α β (graph α β f)`",
+        "`singleValued_idRel α : SingleValued α α (idRel α)`",
+        "`singleValued_apply α β r h a b b1 h1 h2 : b = b1`"
+      ],
+      "answer": 4,
+      "why": "`singleValued_apply` 把单值性用到具体的 `a`、`b`、`b1` 上。两条证据 `h1` 与 `h2` 正好是同一个点的两个像。全性只给存在性，不给两个像相等。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:71",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-5",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 3,
+      "tags": [
+        "single-valued",
+        "algebraic",
+        "inverse"
+      ],
+      "prompt": "`SingleValued α β r` 与下面哪个包含式等价？",
+      "options": [
+        "`∀ a a1, (r • r ⁻¹) a a1 → (idRel α) a a1`",
+        "`∀ b b1, (r ⁻¹ • r) b b1 → (idRel β) b b1`",
+        "`∀ a b, r a b → (idRel α) a b`",
+        "`∀ b b1, (r • r) b b1 → (idRel β) b b1`"
+      ],
+      "answer": 2,
+      "why": "`(r ⁻¹ • r) b b1` 展开成 `∃ a, r a b ∧ r a b1`，正是同一个点的两个像。单值性把这两个像压成 `b = b1`。第一个选项对偶地刻画 `r ⁻¹` 的单值性，也就是单射。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:111",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "I.13.single-6",
+      "chapter": "I.13",
+      "unit": "㊺ 关系的单值性与函数的图",
+      "level": 3,
+      "tags": [
+        "single-valued",
+        "injective",
+        "inverse"
+      ],
+      "prompt": "`SingleValued β α (r ⁻¹)` 与下面哪个包含式等价？",
+      "options": [
+        "`∀ b b1, (r ⁻¹ • r) b b1 → (idRel β) b b1`",
+        "`∀ a b, (r ⁻¹) b a → (idRel β) b a`",
+        "`∀ a a1, (r • r ⁻¹) a a1 → (idRel α) a a1`",
+        "`∀ a a1, (r • r) a a1 → (idRel α) a a1`"
+      ],
+      "answer": 3,
+      "why": "`(r • r ⁻¹) a a1` 展开成 `∃ b, r a b ∧ r a1 b`，即两个点有共同像。`r ⁻¹` 单值等于说这两个点相等。这正是「图是单射」的代数形态。",
+      "source": "units/I.13/unit45-single-valued.sokonanoda:122",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i13.single"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-cross-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "nat-mul",
+        "cancellation"
+      ],
+      "prompt": "把 `(a + b')·d = (a' + b)·d` 中的正因子 `d` 消掉，要用哪条引理？",
+      "options": [
+        "`mul_cancel_pos`",
+        "`mul_add_right`",
+        "`nat_add_cancel_right`",
+        "`mulRep_den`"
+      ],
+      "answer": 1,
+      "why": "`mul_cancel_pos` 的作用就是正因子消去：两边同乘正因子 `d = succ m` 时可以直接约掉。`mul_add_right` 只把乘积展开成加法。`nat_add_cancel_right` 消的是加法项，`mulRep_den` 只把 `mulRep` 化到规范形。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:690",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd",
+        "kp.ii2.nat.mul.cancel"
+      ]
+    },
+    {
+      "id": "II.2.rat-add-chain-1",
+      "chapter": "II.2",
+      "unit": "㉖ 有理数加法的代表元公式与良定义性",
+      "level": 2,
+      "tags": [
+        "rat-add",
+        "well-definedness",
+        "intRel",
+        "transitivity"
+      ],
+      "prompt": "`ratAddRep_wd` 把两段规范形等式连成一条 `intRel` 链，应该用哪条引理？",
+      "options": [
+        "`intRel_trans`",
+        "`intRel_symm`",
+        "`ratRel_trans`",
+        "`mulRep_den`"
+      ],
+      "answer": 1,
+      "why": "`intRel` 是整数代表元之间的传递关系，连接两段要用 `intRel_trans`。`intRel_symm` 只换方向。`ratRel_trans` 作用在有理数层，`mulRep_den` 只做规范化。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:738",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.wd",
+        "kp.ii2.intrel.trans"
+      ]
+    },
+    {
+      "id": "II.2.rat-den-shared-1",
+      "chapter": "II.2",
+      "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+      "level": 1,
+      "tags": [
+        "rat-add",
+        "rat-mul",
+        "denominator",
+        "ratDenRep"
+      ],
+      "prompt": "`ratAddRep` 与 `ratMulRep` 的结果分母字段都由哪个函数算出？",
+      "options": [
+        "`ratDenRep`",
+        "`myMul`",
+        "`Nat.add`",
+        "`Nat.succ`"
+      ],
+      "answer": 1,
+      "why": "两个代表元公式的分母字段都写成 `ratDenRep (denOf x) (denOf y)`。`ratDenRep` 在单元㉖ 定义为 `m*n + m + n`，也就是把两个分母字段乘开再补齐。它的后继等于 `(m+1)(n+1)`，所以真正分母也由它决定。",
+      "source": "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:624；courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1030",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.add.den",
+        "kp.ii2.rat.mul.rep"
+      ]
+    },
+    {
+      "id": "II.2.rat-mul-cross-1",
+      "chapter": "II.2",
+      "unit": "㉘ 有理数乘法的良定义性",
+      "level": 3,
+      "tags": [
+        "rat-mul",
+        "well-definedness",
+        "ratRel",
+        "cross-multiply"
+      ],
+      "prompt": "`ratMulRep_wd` 开头用 `ratAdd_cross` 把 `x ~ x'` 化成哪个整数等式？",
+      "options": [
+        "`Nat.add a b' = Nat.add a' b`",
+        "`myMul a b' = myMul a' b`",
+        "`Nat.add a b = Nat.add a' b'`",
+        "`myMul a b = myMul a' b'`"
+      ],
+      "answer": 1,
+      "why": "`ratAdd_cross` 把 `ratRel (qrep a b m) (qrep a' b' m)` 化成 `a + b' = a' + b`。`ratRel` 展开是交叉相乘，前提是 `intRel` 的两个 `mulRep` 相等。其余选项把加法换成乘法，或把交叉的两项配错。",
+      "source": "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1130",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.ii2.rat.mul.wd",
+        "kp.ii2.rat.add.wd"
+      ]
+    },
+    {
+      "id": "I.0.not-unfold-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 1,
+      "tags": [
+        "not",
+        "unfold",
+        "function"
+      ],
+      "prompt": "已知 `h : ¬ a`，要把 `h` 当函数用，需要交给它什么？",
+      "options": [
+        "一份 `False` 的证明，`h` 会返回 `a`。",
+        "一份 `a` 的证明，`h` 会返回 `False`。",
+        "一份 `¬ a` 的证明，`h` 会返回 `a`。",
+        "一个 `Prop`，`h` 会返回它的证明。"
+      ],
+      "answer": 2,
+      "why": "`Not` 的定义是 `fun (a : Prop) => a → False`。所以 `¬ a` 就是 `a → False`，`h` 吃一份 `a` 的证明并吐出 `False`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:26",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.false-rec-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 1,
+      "tags": [
+        "false",
+        "elimination",
+        "argument-order"
+      ],
+      "prompt": "按单元① 声明的 `False.rec : (P : Prop) → False → P`，已知 `h : False`，哪个项能证出 `P`？",
+      "options": [
+        "`False.rec h P`，先给矛盾证明再给目标命题。",
+        "`h P`，把矛盾证明当函数作用到 `P` 上。",
+        "`False.rec P h`，先给目标命题再给矛盾证明。",
+        "`False.rec P`，`h` 会被内核自动找到。"
+      ],
+      "answer": 3,
+      "why": "`False.rec` 的签名是 `(P : Prop) → False → P`。目标命题在前、矛盾证明在后，所以要写 `False.rec P h`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:23",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop"
+      ]
+    },
+    {
+      "id": "I.0.and-intro-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 2,
+      "tags": [
+        "and",
+        "constructor",
+        "proof-term"
+      ],
+      "prompt": "目标 `a ∧ b`，上下文有 `ha : a` 与 `hb : b`，哪个项一步证完？",
+      "options": [
+        "`And.intro hb ha`，两份证明的顺序可以互换。",
+        "`And.left ha`，从左边那份证明取出合取。",
+        "`Or.inl ha`，先把 `a` 放进析取再收尾。",
+        "`And.intro ha hb`，按左、右顺序给两份证明。"
+      ],
+      "answer": 4,
+      "why": "`And.intro` 的字段顺序是先左后右。`ha` 证 `a`、`hb` 证 `b`，所以写成 `And.intro ha hb`；换序会得到 `b ∧ a`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.or-inl-apply-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 2,
+      "tags": [
+        "or",
+        "apply",
+        "tactic"
+      ],
+      "prompt": "目标是 `True ∨ False`，执行 `apply Or.inl` 后剩下的目标是什么？",
+      "options": [
+        "`True`，因为 `Or.inl` 只要左边的证明。",
+        "`False`，因为 `Or.inl` 只要右边的证明。",
+        "`True ∨ False`，目标不变，只换了写法。",
+        "`True ∧ False`，两个分支都要证。"
+      ],
+      "answer": 1,
+      "why": "`Or.inl` 的类型是 `a → a ∨ b`，它只要求左边的证明。把目标 `True ∨ False` 套上它，子目标就只剩 `True`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:32",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.and-not-absurd-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 3,
+      "tags": [
+        "and",
+        "not",
+        "false",
+        "application"
+      ],
+      "prompt": "上下文有 `h : a ∧ ¬ a`，目标是 `False`，关键一步是什么？",
+      "options": [
+        "把 `And.left h` 作用到 `And.right h` 上。",
+        "把 `And.right h` 作用到 `And.left h` 上。",
+        "对 `h` 用 `Or.elim`，分成左右两支。",
+        "对 `h` 用 `False.rec`，直接消去矛盾。"
+      ],
+      "answer": 2,
+      "why": "`And.right h` 的类型是 `¬ a`，展开后就是 `a → False`。`And.left h` 正好是 `a`，把前者作用到后者上就得到 `False`。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.binder-arrow-1",
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "level": 3,
+      "tags": [
+        "binder",
+        "fun",
+        "arrow"
+      ],
+      "prompt": "同一个定理写成声明级 binder 与全箭头两种拼写，证明项要相应多写什么？",
+      "options": [
+        "两种写法完全一样，证明项一个字都不用改。",
+        "声明级 binder 写法要多写 `fun`，全箭头不用。",
+        "全箭头写法要按箭头层数补上对应的 `fun`。",
+        "全箭头写法要把构造子换成 `Eq.refl`。"
+      ],
+      "answer": 3,
+      "why": "声明级 binder 会自动包好一层层 `fun`，证明项里直接用名字。改成全箭头写法后，这些 `fun` 要自己按层补上。",
+      "source": "courses/quick-start/unit1-propositions-proofs.sokonanoda:76",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.prop",
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.refl-compute-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 1,
+      "tags": [
+        "equality",
+        "rfl",
+        "computation"
+      ],
+      "prompt": "`@Eq.refl.{1} Nat (2 + 2)` 为什么能证明 `(2 + 2) = 4`？",
+      "options": [
+        "因为 `Eq.refl` 接受任意两个自然数。",
+        "因为 `4` 是 `Nat` 的字面量，字面量都相等。",
+        "因为等式是命题，命题都可以直接证明。",
+        "内核先把 `2 + 2` 算成 `4`，再比较两边。"
+      ],
+      "answer": 4,
+      "why": "`rfl` 不是咒语，它是 `Eq.refl` 函数。内核会把等式两边都算到最简，发现都是 `4`，于是 `Eq.refl` 成立。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:40",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.eq-symm-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 1,
+      "tags": [
+        "equality",
+        "symm"
+      ],
+      "prompt": "已知 `h : a = b`，要得到 `b = a`，prelude 里哪个项直接可用？",
+      "options": [
+        "`@Eq.symm.{1} Nat a b h`，对称律换方向。",
+        "`@Eq.trans.{1} Nat a b h`，传递律换方向。",
+        "`@Eq.refl.{1} Nat a`，自反律换方向。",
+        "`@Eq.subst.{1} Nat a b h`，替换律换方向。"
+      ],
+      "answer": 1,
+      "why": "`Eq.symm` 的结论正是把等号两边对调。`Eq.trans` 需要两条等式，`Eq.refl` 只给 `a = a`，都不够。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:55",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-pred-symm-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "subst",
+        "predicate"
+      ],
+      "prompt": "要从 `h : a = b` 证 `b = a`，对 `Eq.subst` 取的谓词 `p` 应该是哪个？",
+      "options": [
+        "`fun (x : Nat) => a = x`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => x = a`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => x = b`，替换后正好是 `b = a`。",
+        "`fun (x : Nat) => b = x`，替换后正好是 `b = a`。"
+      ],
+      "answer": 2,
+      "why": "`Eq.subst` 沿 `h : a = b` 把 `p a` 变成 `p b`。取 `p := fun x => x = a` 时，`p a` 是 `a = a`，`p b` 正是目标 `b = a`。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:73",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-pred-trans-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 3,
+      "tags": [
+        "equality",
+        "subst",
+        "trans"
+      ],
+      "prompt": "有 `h1 : a = b` 与 `h2 : b = c`，要对 `h2` 用 `Eq.subst` 证 `a = c`，谓词取哪个？",
+      "options": [
+        "`fun (x : Nat) => x = a`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => x = c`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => a = x`，`p b` 就是 `h1`。",
+        "`fun (x : Nat) => c = x`，`p b` 就是 `h1`。"
+      ],
+      "answer": 3,
+      "why": "对 `h2 : b = c` 用 `Eq.subst`，它把 `p b` 变成 `p c`。取 `p := fun x => a = x` 时 `p b` 就是 `h1`，而 `p c` 正是 `a = c`。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:81",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.reduce-proof-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "reduce",
+        "computation"
+      ],
+      "prompt": "`#reduce demo_refl` 会做什么？",
+      "options": [
+        "把等式两边算成数字 `4` 再打印。",
+        "打印命题 `(2 + 2) = 4` 本身。",
+        "报错，因为证明项不能参与计算。",
+        "把证明项算到最简形状再打印。"
+      ],
+      "answer": 4,
+      "why": "`#reduce` 对证明项也照算，会把 `demo_refl` 归约到最简形状。它不会把整个命题当成数字打印。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:42",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.subst-arg-order-1",
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "level": 2,
+      "tags": [
+        "equality",
+        "subst",
+        "signature"
+      ],
+      "prompt": "用 `Eq.subst` 从 `h : a = b` 与 `ha : p a` 得到 `p b`，两个显式参数按什么顺序给？",
+      "options": [
+        "先给等式 `h`，再给 `ha`。",
+        "先给 `ha`，再给等式 `h`。",
+        "只给 `h`，`ha` 由内核自动找。",
+        "只给 `ha`，等式由内核自动找。"
+      ],
+      "answer": 1,
+      "why": "`Eq.subst` 的签名是 `a = b → p a → p b`。等式在前、被替换的证明在后，两个都得给。",
+      "source": "courses/quick-start/unit2-equality-rfl.sokonanoda:27",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.fun-infer-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 1,
+      "tags": [
+        "function",
+        "inference",
+        "arrow"
+      ],
+      "prompt": "`def add1 : Nat → Nat := fun n => n + 1` 里，`n` 为什么可以不写类型？",
+      "options": [
+        "因为 `n` 是隐式参数，隐式参数不用写类型。",
+        "声明类型已给出参数是 `Nat`，编译器据此推断。",
+        "因为 `+` 会先推断 `n` 的类型。",
+        "不写类型时，`n` 默认是 `Prop`。"
+      ],
+      "answer": 2,
+      "why": "`add1` 的声明类型 `Nat → Nat` 已经说明参数是 `Nat`。函数体里的 `n` 与它对上，所以不必再写一遍。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:18",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.arrow-paren-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 1,
+      "tags": [
+        "function",
+        "arrow",
+        "precedence"
+      ],
+      "prompt": "类型 `(Nat → Nat) → Nat → Nat` 里的括号表示什么？",
+      "options": [
+        "表示把 `Nat → Nat` 应用到 `Nat` 上。",
+        "表示两个函数类型相乘。",
+        "把 `Nat → Nat` 括成一个整体，当参数类型。",
+        "括号多余，去掉后类型不变。"
+      ],
+      "answer": 3,
+      "why": "箭头是右结合的，括号用来分组。`(Nat → Nat)` 是 `twice` 的第一个参数类型，它本身就是一个函数。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:26",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.three-args-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "arrow",
+        "curry"
+      ],
+      "prompt": "写完 `three_args` 的三层 `fun` 后，最后一层目标与要交的项是什么？",
+      "options": [
+        "目标还是 `Nat → Nat`，要再写一层 `fun`。",
+        "目标是 `Nat`，交最后一个参数 `c`。",
+        "目标自动变成 `a`，用 `rfl` 收尾。",
+        "目标是 `Nat`，交上下文里的第一个参数 `a`。"
+      ],
+      "answer": 4,
+      "why": "`Nat → Nat → Nat → Nat` 有三个箭头，对应三层 `fun`。剥完三层后目标就是 `Nat`，题目要求交回第一个参数 `a`。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:48",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.twice-body-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "higher-order",
+        "application"
+      ],
+      "prompt": "`apply_twice` 要求把 `f` 连续作用两次，哪个项符合要求？",
+      "options": [
+        "`f (f n)`，先作用一次再作用一次。",
+        "`f n`，只作用一次。",
+        "`n`，原样返回参数。",
+        "`f`，把函数本身返回。"
+      ],
+      "answer": 1,
+      "why": "题目要求把 `f` 用两次。`f (f n)` 先对 `n` 用一次，再对结果用一次；`f n` 只用了一次。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.let-equiv-1",
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "level": 2,
+      "tags": [
+        "function",
+        "let",
+        "application"
+      ],
+      "prompt": "`let m : Nat := n + 2; m` 与下面哪个表达式等价？",
+      "options": [
+        "`n + 2 + m`，绑定后 `m` 仍在作用域里。",
+        "`(fun (m : Nat) => m) (n + 2)`，绑定就是函数应用。",
+        "`fun (m : Nat) => n + 2`，绑定变成函数。",
+        "`m + 2`，绑定值会再加一次。"
+      ],
+      "answer": 2,
+      "why": "`let` 的等价形式就是函数应用。`let x : T := v; body` 与 `(fun (x : T) => body) v` 完全相同。",
+      "source": "courses/quick-start/unit3-functions-arrows.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.fun"
+      ]
+    },
+    {
+      "id": "I.0.by-intro-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 1,
+      "tags": [
+        "by",
+        "intro",
+        "tactic"
+      ],
+      "prompt": "`by` 块里的 `intro a` 在证明项层面等价于什么？",
+      "options": [
+        "用 `exact a` 直接收尾。",
+        "把目标换成 `a`，不引入假设。",
+        "写一层 `fun (a : …) => …`。",
+        "调用 `And.intro` 构造合取。"
+      ],
+      "answer": 3,
+      "why": "`intro` 剥掉目标的一层箭头，把它变成假设。这与在证明项里写一层 `fun` 是同一件事。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:13",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-exact-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 1,
+      "tags": [
+        "by",
+        "exact",
+        "tactic"
+      ],
+      "prompt": "`exact e` 能结束当前目标，条件是什么？",
+      "options": [
+        "`e` 是上下文里的任意一个假设。",
+        "当前目标是 `True`。",
+        "`e` 必须写成 `fun` 形式。",
+        "`e` 的类型与当前目标相同。"
+      ],
+      "answer": 4,
+      "why": "`exact` 把项直接交给内核，由内核判定类型匹配。类型不一致时它不会接受这个项。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:14",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-apply-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 2,
+      "tags": [
+        "by",
+        "apply",
+        "tactic"
+      ],
+      "prompt": "已知 `f : A → B`，目标就是 `B`，`apply f` 会做什么？",
+      "options": [
+        "把目标换成 `A`，等着证 `A`。",
+        "把目标换成 `B`，目标不变。",
+        "引入一个新假设 `A`。",
+        "直接结束目标，不需要再证。"
+      ],
+      "answer": 1,
+      "why": "`apply f` 把目标 `B` 套上 `f`，子目标就变成 `f` 的参数类型 `A`。它不会引入假设，也不会直接收尾。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:16",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.by-cases-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 2,
+      "tags": [
+        "by",
+        "cases",
+        "or"
+      ],
+      "prompt": "对 `h : a ∨ b` 用 `cases h with | inl ha => … | inr hb => …`，两支各拿到什么？",
+      "options": [
+        "两支都拿到 `h : a ∨ b`。",
+        "`inl` 支拿到 `ha : a`，`inr` 支拿到 `hb : b`。",
+        "`inl` 支拿到 `hb : b`，`inr` 支拿到 `ha : a`。",
+        "两支都拿到 `a ∧ b`。"
+      ],
+      "answer": 2,
+      "why": "`Or` 有两个构造子 `inl` 与 `inr`。`cases` 按构造子分情况，每支拿到该构造子带的字段：左边是 `a`，右边是 `b`。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:22",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by"
+      ]
+    },
+    {
+      "id": "I.0.constructor-vs-exact-1",
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "level": 3,
+      "tags": [
+        "by",
+        "constructor",
+        "exact",
+        "and"
+      ],
+      "prompt": "目标 `a ∧ b` 时，`constructor` 与 `exact And.intro ha hb` 有什么区别？",
+      "options": [
+        "`constructor` 只能用于析取，不能用于合取。",
+        "`exact` 会多出两个子目标，`constructor` 不会。",
+        "`constructor` 按字段出子目标，`exact` 一次给全。",
+        "两者完全等价，只是拼写不同。"
+      ],
+      "answer": 3,
+      "why": "`constructor` 从目标读出构造子，只留下字段当子目标。`exact And.intro ha hb` 则把两份证明一次交给内核，没有子目标。",
+      "source": "courses/quick-start/unit4-by-tactics.sokonanoda:74",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.by",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.prop-sort0-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 1,
+      "tags": [
+        "universe",
+        "sort",
+        "prop"
+      ],
+      "prompt": "`Prop` 在宇宙阶梯上是哪一层？",
+      "options": [
+        "`Sort 1`，和 `Nat` 同一层。",
+        "`Type 0`，也就是 `Sort 1`。",
+        "`Sort 2`，比 `Nat` 高一层。",
+        "`Sort 0`，命题住在阶梯起点。"
+      ],
+      "answer": 4,
+      "why": "课程把宇宙写成阶梯，`Prop = Sort 0`。`Nat` 住在 `Sort 1`，比命题高一层。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:16",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.type0-sort1-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 1,
+      "tags": [
+        "universe",
+        "sort",
+        "type"
+      ],
+      "prompt": "`Type 0` 等于哪个宇宙写法？",
+      "options": [
+        "`Sort 1`，`Type n` 就是 `Sort (n + 1)`。",
+        "`Sort 0`，也就是 `Prop`。",
+        "`Sort 2`，比 `Sort 1` 高一层。",
+        "`Type 1`，两者是同一个宇宙。"
+      ],
+      "answer": 1,
+      "why": "`Type n` 的定义就是 `Sort (n + 1)`。取 `n = 0` 得到 `Type 0 = Sort 1`，所以它不是 `Prop`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:18",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.eq-level-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 2,
+      "tags": [
+        "universe",
+        "equality",
+        "level"
+      ],
+      "prompt": "数字上的等式为什么要把 `Eq.refl` 的宇宙参数写成 `.{1}`？",
+      "options": [
+        "因为 `.{1}` 表示只给第一个参数。",
+        "`Nat : Sort 1`，`Eq` 的类型参数在第 1 层。",
+        "因为数字上的等式落在 `Prop` 层。",
+        "因为 `Eq` 默认的宇宙层级就是 1。"
+      ],
+      "answer": 2,
+      "why": "`Eq` 的签名是 `{α : Sort u} → …`，宇宙层级由 `α` 决定。`Nat : Sort 1`，所以数字上的等式要写 `.{1}`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:37",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort",
+        "kp.i0.eq"
+      ]
+    },
+    {
+      "id": "I.0.check-type0-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 2,
+      "tags": [
+        "universe",
+        "check",
+        "type"
+      ],
+      "prompt": "`#check (Type 0)` 的输出里，`:` 右边是什么？",
+      "options": [
+        "`Type 0`，类型检查会原样返回。",
+        "`Sort 1`，`Type 0` 与 `Sort 1` 相等。",
+        "`Type 1`，因为 `Type 0` 住在上一层。",
+        "`Prop`，宇宙本身也是命题。"
+      ],
+      "answer": 3,
+      "why": "`Type 0` 等于 `Sort 1`，而 `Sort 1 : Sort 2`。`Sort 2` 又写成 `Type 1`，所以输出右边是 `Type 1`。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.universe-poly-1",
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "level": 3,
+      "tags": [
+        "universe",
+        "polymorphism",
+        "subst"
+      ],
+      "prompt": "把单元②的对称证明推广到任意 `{α : Sort u}`，`Eq.subst` 的宇宙参数应写成什么？",
+      "options": [
+        "`.{1}`，因为数字等式都用第 1 层。",
+        "`.{0}`，因为 `Eq` 默认在 `Prop` 层。",
+        "不写宇宙参数，内核会自动选。",
+        "`.{u}`，跟着类型参数的层级走。"
+      ],
+      "answer": 4,
+      "why": "证明对任意宇宙层级成立，参数就要写成 `.{u}`。把 `Nat` 换成 `α`、把 `.{1}` 换成 `.{u}`，配方完全同构。",
+      "source": "courses/quick-start/unit5-universes-sort.sokonanoda:80",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.sort"
+      ]
+    },
+    {
+      "id": "I.0.inductive-nat-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 1,
+      "tags": [
+        "inductive",
+        "constructor",
+        "nat"
+      ],
+      "prompt": "单元⑥ 手写的 `Nat` 块里，构造子 `succ` 接受什么、返回什么？",
+      "options": [
+        "接受一个 `Nat`，返回 `zero`。",
+        "接受一个 `Nat`，返回它的后继。",
+        "接受两个 `Nat`，返回它们的和。",
+        "不接受参数，直接返回 `zero`。"
+      ],
+      "answer": 2,
+      "why": "`succ` 写在 `ctor` 行，是 `Nat` 的第二个构造子。它吃一个 `n : Nat`，返回 `succ n`。同一块里的 `Nat.rec` 才是消去子。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:23",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.iota-zero-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "iota",
+        "recursion",
+        "nat"
+      ],
+      "prompt": "`Nat.rec` 的 `iota zero` 规则把 `Nat.rec motive mz ms zero` 算成什么？",
+      "options": [
+        "算成 `ms zero mz`，先调用步进函数。",
+        "保留原式，等传入 `succ` 再算。",
+        "算成 `mz`，不再调用步进函数。",
+        "算成 `zero`，忽略 `mz` 与 `ms`。"
+      ],
+      "answer": 3,
+      "why": "`iota zero` 把目标落在 `zero` 处的值 `mz`。步进函数 `ms` 只在 `succ` 的情况出现。第 1 项把两种情况弄反了。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:29",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.rec-args-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "rec",
+        "argument-order",
+        "nat"
+      ],
+      "prompt": "用 `Nat.rec` 定义 `double` 时，四个显式参数按什么顺序给？",
+      "options": [
+        "先给被归纳的数 `n`，再给 `motive`。",
+        "先给两个分支，再给 `motive` 与 `n`。",
+        "先给 `motive`，再给 `n`，最后给分支。",
+        "先给 `motive`、`mz`、`ms`，最后给 `n`。"
+      ],
+      "answer": 4,
+      "why": "`Nat.rec` 的签名是 `motive → mz → ms → n`。最后那个参数才是被归纳的数，前三个决定递归的形状。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.double-step-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 3,
+      "tags": [
+        "recursion",
+        "step",
+        "double"
+      ],
+      "prompt": "`double` 的步进函数在 `succ k` 处拿到 `ih = double k`，应该返回什么？",
+      "options": [
+        "返回 `succ (succ ih)`，把结果再叠两层。",
+        "返回 `succ ih`，只多叠一层。",
+        "返回 `ih`，归纳结果已经是答案。",
+        "返回 `succ k`，把原来的数交回去。"
+      ],
+      "answer": 1,
+      "why": "`double (succ k)` 是 `succ k` 的两倍，等于 `double k` 再加二。`ih` 就是 `double k`，所以返回 `succ (succ ih)`。返回 `succ ih` 会少算一层。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:66",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.rec-ih-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "recursion",
+        "ih",
+        "match"
+      ],
+      "prompt": "`recDouble` 的 `succ m` 分支里，自动给出的 `ih` 类型是什么？",
+      "options": [
+        "`Nat → Nat`，因为递归函数还没喂参数。",
+        "`Nat`，它就是 `recDouble m` 的结果。",
+        "`Prop`，因为归纳假设总是命题。",
+        "`Even m`，因为 `m` 是递归字段。"
+      ],
+      "answer": 2,
+      "why": "`recDouble` 的结果类型是 `Nat`，递归 `match` 为该类型给出归纳假设。`ih` 就是 `recDouble m` 的结果，类型仍是 `Nat`。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:147",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.match-total-1",
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "level": 2,
+      "tags": [
+        "match",
+        "constructor",
+        "color"
+      ],
+      "prompt": "`Color` 只有 `red` 与 `green` 两个构造子，`swap` 用 `match` 写时至少要列几支？",
+      "options": [
+        "一支，只写 `red` 那一支。",
+        "三支，再加一个兜底分支。",
+        "两支，`red` 与 `green` 各一支。",
+        "零支，`match` 会自动补全。"
+      ],
+      "answer": 3,
+      "why": "`match` 必须覆盖全部构造子，否则内核拒绝这条声明。`Color` 有两个构造子，所以 `swap` 要写 `red` 与 `green` 两支。",
+      "source": "courses/quick-start/unit6-induction-recursion-1.sokonanoda:105",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.option-ctor-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "option",
+        "constructor",
+        "parameter"
+      ],
+      "prompt": "`Option (A : Type)` 的构造子 `none` 与 `some` 分别带什么？",
+      "options": [
+        "`none` 带一个 `A`，`some` 不带元素。",
+        "两者都带一个 `A` 的元素。",
+        "两者都不带元素，只是名字不同。",
+        "`none` 不带元素，`some` 带一个 `A`。"
+      ],
+      "answer": 4,
+      "why": "`none` 的声明是 `ctor none : Option A`，没有字段。`some` 的声明是 `ctor some (a : A) : Option A`，带一个元素。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:44",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.option-value-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 1,
+      "tags": [
+        "option",
+        "match",
+        "recursion"
+      ],
+      "prompt": "`valueOrZero (some a)` 在 `some` 分支里应该返回什么？",
+      "options": [
+        "返回 `a`，它是 `some` 带的 `Nat`。",
+        "返回 `zero`，因为默认值是零。",
+        "返回 `some a`，把值原样交回。",
+        "返回 `a + zero`，先做一次加法。"
+      ],
+      "answer": 1,
+      "why": "`valueOrZero` 的结果类型是 `Nat`，`some a` 里的 `a : Nat` 正是要取出的值。默认值 `zero` 只用于 `none` 分支。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:60",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.dep-ih-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "dependent-match",
+        "ih",
+        "induction"
+      ],
+      "prompt": "`nat_induction` 的 `succ k` 分支里，`ih` 的类型是什么？",
+      "options": [
+        "`P n`，就是目标命题本身。",
+        "`P k`，归纳假设正是递推前提。",
+        "`Nat`，归纳假设是一个自然数。",
+        "`P (succ k)`，结论已经给出。"
+      ],
+      "answer": 2,
+      "why": "依赖 `match` 在 `succ` 分支给出 `ih : P k`。递推 `hs` 需要 `k` 与 `P k`，所以把 `ih` 交给 `hs k`。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:72",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.nested-match-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 3,
+      "tags": [
+        "nested-pattern",
+        "match",
+        "order"
+      ],
+      "prompt": "`isZeroOpt (some zero)` 为什么返回 `succ zero`？",
+      "options": [
+        "只有 `none` 分支会返回 `succ zero`。",
+        "`some _` 排在前面，先命中通配分支。",
+        "第一支 `some zero` 先匹配，内层是零。",
+        "`zero` 不是构造子，所以落到兜底分支。"
+      ],
+      "answer": 3,
+      "why": "`match` 按分支顺序匹配，第一个命中的分支胜出。`some zero` 比 `some _` 更具体，所以内层是零时走第一支。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:95",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.vec-index-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 3,
+      "tags": [
+        "vec",
+        "index",
+        "constructor"
+      ],
+      "prompt": "`Vec A n` 的索引在构造子 `vcons` 处怎样变化？",
+      "options": [
+        "长度从 `n` 变成 `succ n`，每接一个头加一。",
+        "长度保持 `n` 不变，索引由调用者给。",
+        "长度从 `succ n` 变成 `n`，每接一个头减一。",
+        "长度固定是 `zero`，与元素个数无关。"
+      ],
+      "answer": 1,
+      "why": "`vcons` 的结论类型是 `Vec A (succ n)`，所以每接一个头，索引加一。`vnil` 的长度才是 `zero`。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:121",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.inductive",
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.vec-head-1",
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "level": 2,
+      "tags": [
+        "vec",
+        "match",
+        "head"
+      ],
+      "prompt": "`vhead` 的 `vcons a m w` 分支要返回什么？",
+      "options": [
+        "返回 `d`，空表才用默认值。",
+        "返回 `a`，它就是表头元素。",
+        "返回 `w`，它是剩下的表尾。",
+        "返回 `succ m`，它是表的长度。"
+      ],
+      "answer": 2,
+      "why": "`vhead` 的结果类型是 `A`，`vcons` 把表头绑成 `a : A`。默认值 `d` 只在 `vnil` 分支使用。",
+      "source": "courses/quick-start/unit7-induction-recursion-2.sokonanoda:138",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.recursion"
+      ]
+    },
+    {
+      "id": "I.0.forall-intro-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 1,
+      "tags": [
+        "forall",
+        "intro",
+        "function"
+      ],
+      "prompt": "目标是 `∀ (x : Person), P x` 时，第一步写什么？",
+      "options": [
+        "写 `And.intro`，先把目标分成两半。",
+        "写 `Exists.intro`，先交出一个证人。",
+        "写 `fun (x : Person) => …`，引入任意个体。",
+        "写 `cases x`，对个体分情况讨论。"
+      ],
+      "answer": 3,
+      "why": "`∀` 的证明是函数，引入 `∀` 就是写一层 `fun`。`Exists.intro` 用于存在目标，`And.intro` 用于合取目标。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:49",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.forall-apply-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "forall",
+        "apply",
+        "elimination"
+      ],
+      "prompt": "有 `h : ∀ (x : Person), P x` 与 `w : Person`，怎样得到 `P w`？",
+      "options": [
+        "对 `h` 用 `And.left` 取左半。",
+        "对 `h` 用 `Exists.elim` 消去。",
+        "把 `w` 应用到 `h` 上，写成 `w h`。",
+        "把 `h` 应用到 `w` 上，写成 `h w`。"
+      ],
+      "answer": 4,
+      "why": "全称量词的消去就是函数应用。`h w` 把 `h` 用到具体的 `w` 上，结果类型是 `P w`。`And.left` 与 `Exists.elim` 都处理不了 `∀`。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:63",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.forall-and-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "forall",
+        "and",
+        "target-shape"
+      ],
+      "prompt": "要从 `h : ∀ x, P x ∧ Q x` 证 `(∀ x, P x) ∧ (∀ x, Q x)`，外层怎么拆？",
+      "options": [
+        "外层是合取，用 `And.intro` 出两个子目标。",
+        "外层是全称，先写 `fun (x : Person)`。",
+        "外层是存在，先交出证人 `someone`。",
+        "外层是箭头，先 `intro h` 引入假设。"
+      ],
+      "answer": 1,
+      "why": "结论的最外层是 `∧`，所以先用 `And.intro` 分成两个 `∀` 目标。每个 `∀` 目标里再写 `fun (x : Person)`。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:70",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.forall-and-split-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "forall",
+        "and",
+        "elimination"
+      ],
+      "prompt": "`and_forall` 拿到 `h : (∀ x, P x) ∧ (∀ x, Q x)` 后，第一步取什么？",
+      "options": [
+        "先写 `fun (x : Person)`，再取 `h` 的两半。",
+        "先用 `And.left` 与 `And.right` 取出两个 `∀`。",
+        "先对 `h` 用 `Exists.elim`，拿到证人。",
+        "先把 `h` 交给 `Or.inl`，选一个方向。"
+      ],
+      "answer": 2,
+      "why": "`h` 是合取，两个分量分别是对 `P` 与 `Q` 的全称断言。先取出这两个假设，后面才能把它们应用到同一个 `x` 上。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:77",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.exists-args-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 1,
+      "tags": [
+        "exists",
+        "intro",
+        "argument-order"
+      ],
+      "prompt": "要证 `∃ (x : Person), P x`，`Exists.intro` 的四个显式参数按什么顺序给？",
+      "options": [
+        "证人、`Person`、`P`、证明。",
+        "`P`、`Person`、证明、证人。",
+        "`Person`、`P`、证人、`P 证人` 的证明。",
+        "`Person`、证人、`P`、证明。"
+      ],
+      "answer": 3,
+      "why": "`Exists.intro` 的签名是 `(A : Type) → (p : A → Prop) → (w : A) → p w → Exists A p`。先给论域与性质，再给证人与证据。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:99",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.exists-scope-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "exists",
+        "elim",
+        "scope"
+      ],
+      "prompt": "为什么 `Exists.elim` 的结论 `Q` 不能提到证人 `w`？",
+      "options": [
+        "因为 `Q` 必须是 `Prop`，提到 `w` 会变成类型。",
+        "因为 `Exists.elim` 只适用于 `Person` 论域。",
+        "因为提到 `w` 会让证明变成循环论证。",
+        "因为 `w` 在结论里未知，结论要独立于证人。"
+      ],
+      "answer": 4,
+      "why": "消去存在命题时，证人由内核临时给出，调用者拿不到它。若结论提到 `w`，离开 `Exists.elim` 后就无法成立。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:100",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.exists-mono-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 3,
+      "tags": [
+        "exists",
+        "forall",
+        "mono"
+      ],
+      "prompt": "从 `h : ∃ x, P x` 与 `f : ∀ x, P x → Q x` 证 `∃ x, Q x`，关键顺序是什么？",
+      "options": [
+        "先用 `Exists.elim` 拿 `w` 与 `P w`，再用 `f w` 得 `Q w`。",
+        "先用 `f` 处理 `h`，再构造存在命题。",
+        "先证 `Q`，再找证人 `w`，最后合并两者。",
+        "先对 `h` 用 `And.left`，再用 `Exists.intro`。"
+      ],
+      "answer": 1,
+      "why": "`Exists.elim` 把 `h` 拆成证人 `w` 与证据 `P w`。把 `w` 和 `P w` 交给 `f` 得到 `Q w`，最后用 `Exists.intro` 交回存在命题。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:139",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists",
+        "kp.i0.forall"
+      ]
+    },
+    {
+      "id": "I.0.exists-use-1",
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "level": 2,
+      "tags": [
+        "exists",
+        "elim",
+        "witness"
+      ],
+      "prompt": "`exists_use_demo` 只证 `True`，为什么不把证人 `w` 写进结论？",
+      "options": [
+        "因为 `True` 比提到 `w` 的命题更容易证。",
+        "因为 `Exists.elim` 的结论必须与证人无关。",
+        "因为 `Person` 类型没有任何成员可用。",
+        "因为 `Exists.elim` 只能返回 `True`。"
+      ],
+      "answer": 2,
+      "why": "`Exists.elim` 交出的 `w` 只在它接收的函数里有效。结论一旦提到 `w`，函数返回后就没有这个证人，规则也不允许这样用。",
+      "source": "courses/quick-start/unit8-quantifiers.sokonanoda:110",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.exists"
+      ]
+    },
+    {
+      "id": "I.0.or-rec-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "or",
+        "rec",
+        "eliminator"
+      ],
+      "prompt": "用 `Or.rec` 从 `h : A ∨ B` 证 `C`，需要准备哪几样？",
+      "options": [
+        "证人、证据、`C` 的证明，最后给 `h`。",
+        "`A → B` 与 `B → A` 两个方向，最后给 `h`。",
+        "`motive`、左分支 `A → C`、右分支 `B → C`，最后给 `h`。",
+        "只需 `C` 的证明，构造子会自动选分支。"
+      ],
+      "answer": 3,
+      "why": "`Or.rec` 的形状与 `Nat.rec` 相同：`motive` 加每个构造子的分支。左分支吃 `A` 的证明，右分支吃 `B` 的证明，最后喂 `h`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:47",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.or-comm-arm-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "or",
+        "constructor",
+        "orientation"
+      ],
+      "prompt": "证 `A ∨ B → B ∨ A` 时，`inl a` 分支该交什么？",
+      "options": [
+        "交 `Or.inl B A a`，把证据放到左边。",
+        "交 `Or.inr A B a`，参数顺序与结论无关。",
+        "交 `a`，直接把证据交出去。",
+        "交 `Or.inr B A a`，把证据放到右边。"
+      ],
+      "answer": 4,
+      "why": "结论是 `B ∨ A`，`a : A` 属于右边。构造子先写两个命题参数 `B`、`A`，再把 `a` 交给 `Or.inr`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:40",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.iff-def-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 1,
+      "tags": [
+        "iff",
+        "definition",
+        "unfold"
+      ],
+      "prompt": "`A ↔ B` 展开后是什么？",
+      "options": [
+        "`(A → B) ∧ (B → A)`，一对反向箭头。",
+        "`A ∧ B`，两个命题同时成立。",
+        "`A ∨ B`，两个命题至少一个成立。",
+        "`A → B`，只保留正向一个箭头。"
+      ],
+      "answer": 1,
+      "why": "`Iff` 在单元⑨ 里定义成 `(A → B) ∧ (B → A)`。所以一份 `A ↔ B` 的证明就是一对函数，正向与反向各一个。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:76",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.iff-mp-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "iff",
+        "and",
+        "projection"
+      ],
+      "prompt": "有 `h : A ↔ B`，要得到 `A → B`，该取出展开后的哪一半？",
+      "options": [
+        "用 `And.right h`，取展开后的右半。",
+        "用 `And.left h`，取展开后的左半。",
+        "用 `Or.inl h`，把 `h` 装进析取。",
+        "用 `Iff.mp h`，因为 `Iff` 是归纳类型。"
+      ],
+      "answer": 2,
+      "why": "内核把 `A ↔ B` 展开成 `(A → B) ∧ (B → A)`，正向在左半。所以 `And.left h` 就是 `A → B`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:86",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.le-rec-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "le",
+        "rec",
+        "induction"
+      ],
+      "prompt": "`Le.rec` 按构造子分成哪几个分支？",
+      "options": [
+        "只有 `le_refl` 一支，`le_succ` 不参与归纳。",
+        "`le_refl` 与 `le_succ` 各两支，共四支。",
+        "`le_refl` 一支，`le_succ` 一支且多一个 `ih`。",
+        "没有分支，`Le.rec` 直接返回目标。"
+      ],
+      "answer": 3,
+      "why": "`Le` 有两个构造子，所以消去子也有两个分支。`le_succ` 分支多一个对递归证据的归纳假设 `ih`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:112",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel",
+        "kp.i0.inductive"
+      ]
+    },
+    {
+      "id": "I.0.le-zero-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 2,
+      "tags": [
+        "le",
+        "induction",
+        "ih"
+      ],
+      "prompt": "证 `Le Nat.zero n` 时，`succ k` 分支手里有什么？",
+      "options": [
+        "`ih : Le Nat.zero (succ k)`，目标已经给出。",
+        "`h : Le k (succ k)`，可以直接交出去。",
+        "没有任何假设，直接用 `le_refl`。",
+        "`ih : Le Nat.zero k`，再用 `le_succ` 抬一层。"
+      ],
+      "answer": 4,
+      "why": "对 `n` 归纳时，`succ` 分支的归纳假设是 `ih : Le Nat.zero k`。把它交给 `le_succ` 就得到 `Le Nat.zero (succ k)`。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:125",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.even-su-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 1,
+      "tags": [
+        "even",
+        "constructor",
+        "index"
+      ],
+      "prompt": "`even_succ` 的结论类型是什么？",
+      "options": [
+        "`Even (Nat.succ (Nat.succ n))`，长度加二。",
+        "`Even (Nat.succ n)`，长度加一。",
+        "`Even n`，保持原来的长度。",
+        "`Even Nat.zero`，归到零的情况。"
+      ],
+      "answer": 1,
+      "why": "`even_succ` 的前提是 `Even n`，结论是 `Even (Nat.succ (Nat.succ n))`。它一次把偶数往后推两步，所以 `even_two` 从零叠一次就得到 2。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:149",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.le-trans-ih-1",
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "level": 3,
+      "tags": [
+        "le",
+        "trans",
+        "ih"
+      ],
+      "prompt": "`le_trans` 对 `h2` 归纳，`le_succ` 分支的 `ih` 在收到 `h1` 后给出什么？",
+      "options": [
+        "`Le m (Nat.succ b)`，直接就是目标。",
+        "`Le m b`，于是用 `le_succ` 再抬一层。",
+        "`Le b m`，方向与目标相反。",
+        "`Le n k`，与原证据相同。"
+      ],
+      "answer": 2,
+      "why": "归纳假设针对前驱的结论 `Le m b`。把它交给 `le_succ` 就得到 `Le m (Nat.succ b)`，这正是目标。",
+      "source": "courses/quick-start/unit9-relations-connectives.sokonanoda:136",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.indrel"
+      ]
+    },
+    {
+      "id": "I.0.read-three-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 1,
+      "tags": [
+        "reading",
+        "self-explanation",
+        "type"
+      ],
+      "prompt": "自解释三问里，第一问要求读者回答什么？",
+      "options": [
+        "这一行在文件里排第几行。",
+        "这一行是谁写的，写于哪一年。",
+        "这一行为什么成立，类型与构造子是什么。",
+        "这一行有没有更短的写法。"
+      ],
+      "answer": 3,
+      "why": "第一问盯着这一行的类型：它由哪条规则或构造子造出。第二问才看它用到前面哪一行，第三问看它展开了哪个定义。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:27",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read"
+      ]
+    },
+    {
+      "id": "I.0.read-and-comm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "and",
+        "constructor"
+      ],
+      "prompt": "`and_comm` 的证明 `And.intro (And.right h) (And.left h)` 里，两个实参分别是什么？",
+      "options": [
+        "先 `A` 的证明，后 `B` 的证明。",
+        "两个都是 `h`，顺序无关。",
+        "先命题 `A`，后命题 `B`。",
+        "先 `B` 的证明，后 `A` 的证明。"
+      ],
+      "answer": 4,
+      "why": "目标是 `B ∧ A`，`And.intro` 先要左边 `B` 再要右边 `A`。`And.right h` 给 `B`，`And.left h` 给 `A`。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:41",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.read-missing-arm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 3,
+      "tags": [
+        "reading",
+        "match",
+        "or",
+        "review"
+      ],
+      "prompt": "注释里的 `or_comm_wrong` 只写了 `inl` 分支，内核为什么拒绝？",
+      "options": [
+        "`match` 漏了 `inr` 分支，没有覆盖全部构造子。",
+        "`Or.inr` 的参数顺序写反了。",
+        "`inl` 分支里的 `a` 类型不对。",
+        "定理不能写 `match`，只能写 `fun`。"
+      ],
+      "answer": 1,
+      "why": "`Or` 有 `inl` 与 `inr` 两个构造子，`match` 必须全部覆盖。只写 `inl` 分支时，`inr b` 的输入没有对应分支。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.read-wrong-arm-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "or",
+        "review"
+      ],
+      "prompt": "`or_right_wrong` 把 `b : B` 交给 `Or.inl A B`，错在哪？",
+      "options": [
+        "`Or.inl` 要 `B` 的证明，参数顺序写反。",
+        "`Or.inl` 要 `A` 的证明，而 `b` 是 `B` 的证明。",
+        "`Or.inl` 只接受命题，不接受证明。",
+        "没有错，内核会接受这个证明。"
+      ],
+      "answer": 2,
+      "why": "`Or.inl` 的类型是 `A → A ∨ B`，它要 `A` 的证明。`b` 的类型是 `B`，应该交给 `Or.inr B A b`。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:104",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read"
+      ]
+    },
+    {
+      "id": "I.0.read-let-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 3,
+      "tags": [
+        "reading",
+        "let",
+        "match",
+        "distribution"
+      ],
+      "prompt": "证 `A ∧ (B ∨ C) → (A ∧ B) ∨ (A ∧ C)` 时，`let bc := And.right h` 的作用是什么？",
+      "options": [
+        "把整个合取 `h` 复制一份，方便后面使用。",
+        "把目标从析取换成合取，减少分支。",
+        "把 `B ∨ C` 单独命名，方便对它分情况。",
+        "证明 `B ∨ C` 不成立，从而用矛盾收尾。"
+      ],
+      "answer": 3,
+      "why": "`h : A ∧ (B ∨ C)` 的右半正是 `B ∨ C`。用 `let` 命名后，`match bc` 的两个分支分别处理 `B` 与 `C`，再各自与 `A` 打包。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:124",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff",
+        "kp.i0.connectives"
+      ]
+    },
+    {
+      "id": "I.0.read-iff-1",
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "level": 2,
+      "tags": [
+        "reading",
+        "translation",
+        "iff"
+      ],
+      "prompt": "「A 推出 B 且 B 推出 A 则 A 与 B 等价」翻成形式声明，结论写成什么？",
+      "options": [
+        "`A ∧ B`，两个命题同时成立。",
+        "`A ∨ B`，两个命题至少一个成立。",
+        "`A → B`，只保留正向一个箭头。",
+        "`A ↔ B`，展开后正好是一对箭头。"
+      ],
+      "answer": 4,
+      "why": "「等价」在课程里就是 `Iff`，记作 `A ↔ B`。它的展开是 `(A → B) ∧ (B → A)`，正好对应两条前提。",
+      "source": "courses/quick-start/unit10-reading-proofs.sokonanoda:70",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.read",
+        "kp.i0.oriff"
+      ]
+    },
+    {
+      "id": "I.0.import-order-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 1,
+      "tags": [
+        "import",
+        "syntax",
+        "order"
+      ],
+      "prompt": "`import Logic` 在文件里必须放在哪里？",
+      "options": [
+        "任何声明之前，通常就是第一行。",
+        "文件末尾，先写证明再导入。",
+        "可以放在任意一行，位置无关。",
+        "只能放在 `theorem` 内部。"
+      ],
+      "answer": 1,
+      "why": "`import` 是命令关键字，必须出现在任何声明之前。放到声明后面会报 `import-must-precede-declarations`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:41",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-path-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 1,
+      "tags": [
+        "import",
+        "module",
+        "path"
+      ],
+      "prompt": "`import Foo.Bar` 解析到哪个文件？",
+      "options": [
+        "`<模块根>/Foo.Bar.sokonanoda`，整串当一个文件名。",
+        "`<模块根>/Foo/Bar.sokonanoda`，点号分层对应目录。",
+        "`<入口目录>/Bar.sokonanoda`，忽略 `Foo` 这一段。",
+        "`<模块根>/Foo/Bar/`，模块是一个目录。"
+      ],
+      "answer": 2,
+      "why": "模块名的点号分段对应路径的层级，最后一段是文件名。`Foo.Bar` 就是 `Foo/Bar.sokonanoda`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:55",
+      "difficulty": -1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-hyphen-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 2,
+      "tags": [
+        "import",
+        "module-name",
+        "identifier"
+      ],
+      "prompt": "为什么 `unit1-propositions-proofs.sokonanoda` 不能被 import？",
+      "options": [
+        "文件太长，超过 `import` 的长度上限。",
+        "文件里没有 `sokonanoda.toml` 清单。",
+        "文件名含 `-`，不是合法的标识符分段。",
+        "它没有导出任何 `theorem` 声明。"
+      ],
+      "answer": 3,
+      "why": "模块名每段必须是合法标识符，`-` 不在标识符字符里。写 `import unit1-propositions-proofs` 会报 `import-not-a-valid-module-name`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:56",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-root-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 2,
+      "tags": [
+        "import",
+        "module-root",
+        "toml"
+      ],
+      "prompt": "项目里找不到 `sokonanoda.toml` 时，模块根是什么？",
+      "options": [
+        "仓库根目录，程序总是向上找 `.git`。",
+        "系统的当前工作目录。",
+        "不存在，必须建清单才能判卷。",
+        "入口文件自己的目录，这是零配置退路。"
+      ],
+      "answer": 4,
+      "why": "清单只是可选的项目标记。找不到时走零配置退路，模块根等于入口文件所在目录，所以同目录的两个文件仍能互相 `import`。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:75",
+      "difficulty": 0,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-collision-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 3,
+      "tags": [
+        "import",
+        "collision",
+        "closure"
+      ],
+      "prompt": "两个模块都声明了 `and_comm`，项目判卷会在哪里报错？",
+      "options": [
+        "报 `import-name-collision`，并点名两个来源模块。",
+        "只报后一个模块的本地重复声明。",
+        "静默选用先编译的那一份，不报错。",
+        "报 `import-cycle`，因为名字成环。"
+      ],
+      "answer": 1,
+      "why": "闭包里的顶层名字全局可见，跨模块重名就是错误。诊断是 `import-name-collision`，消息会给出两个来源模块。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:86",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
+      ]
+    },
+    {
+      "id": "I.0.import-open-1",
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "level": 3,
+      "tags": [
+        "import",
+        "sorry",
+        "warning"
+      ],
+      "prompt": "被 import 的模块里还有 `sorry`，导入方会看到什么？",
+      "options": [
+        "整个项目判卷失败，导入方一条声明也不可用。",
+        "一条 `import-has-open-exercises` 警告，那些名字用不了。",
+        "没有任何提示，`sorry` 会被自动补全。",
+        "报 `import-dependency-failed`，依赖算编译失败。"
+      ],
+      "answer": 2,
+      "why": "洞不进环境，所以带 `sorry` 的声明不能被导入方使用。其余声明照常可用，只有一条 `import-has-open-exercises` 警告。",
+      "source": "courses/quick-start/unit11-modules-projects.sokonanoda:93",
+      "difficulty": 1.5,
+      "variants": [],
+      "prereq": [],
+      "kps": [
+        "kp.i0.import"
       ]
     }
   ]

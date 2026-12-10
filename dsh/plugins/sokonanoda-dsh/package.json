@@ -29,7 +29,10 @@
     "skills",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "lib/path-data.mjs",
+    "lib/path-view.mjs",
+    "lib/path-view.html"
   ],
   "dsh": {
     "bundle": {

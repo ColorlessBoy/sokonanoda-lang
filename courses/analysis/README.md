@@ -8,14 +8,14 @@
 本课程的知识点与选择题和其它课程共用一份题库：
 `courses/set-theory/knowledge/data/`（`soko.choice-bank/1` / `soko.knowledge-points/1`）。
 卷 II/III 的题目 `source` 写仓库根相对路径 `courses/analysis/units/…:行号`，`unit` 取
-本文件 `course.json` 的单元标题去掉「单元」前缀。2026-11-26 起按
-`courses/set-theory/knowledge/CONTENT-PLAN.md` §2.2 的 16 章 / 30 批计划推进；
-**II.1 全部单元①–⑲** 已落盘 34 KP / 143 题（II.1 覆盖 0 红、综合题 31）。
+本文件 `course.json` 的单元标题去掉「单元」前缀。分析课的选择题已于 2026-12-07 收口：
+16 章（II.1–III.9）共 282 个知识点、1148 道选择题，覆盖率全绿（0 红 / 0 黄），每章
+综合题达到目标；逐章批次与读数见 `courses/set-theory/knowledge/CONTENT-PLAN.md` §2.2。
 
 ```bash
 cd courses/set-theory/knowledge
 python3 validate.py
-python3 coverage.py --json | python3 -c 'import json,sys; c=json.load(sys.stdin)["chapters"]["II.1"]; print(c); sys.exit(0 if c["red"]==0 else 1)'
+python3 coverage.py --json          # 全库 457 个知识点；任一红则 exit 1
 python3 engine.py selftest
 python3 engine.py simulate --questions 50
 ```

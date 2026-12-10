@@ -1,7 +1,7 @@
 {
   "schema": "soko.knowledge-points/1",
-  "version": 30,
-  "updated": "2026-12-06",
+  "version": 32,
+  "updated": "2026-12-07",
   "saturation_policy": {
     "min": "每种 kind 的最低题目数（gate，低于即红）",
     "target": "饱和目标（达到即绿；min 与 target 之间为黄）",
@@ -8424,6 +8424,254 @@
         "target": 4
       },
       "keyPoint": "用常数台阶把面积差压到 `(B+eta)·|x−c|`，取足够小的 `delta` 得 `ContinuousAt F c`。"
+    },
+    {
+      "id": "kp.i0.prop",
+      "chapter": "I.0",
+      "title": "命题与证明项：证明就是类型为命题的项",
+      "kind": "definition",
+      "prereq": [],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "看到目标命题时，能判断该交出一个什么形状的项：构造子、消去子还是函数。"
+    },
+    {
+      "id": "kp.i0.connectives",
+      "chapter": "I.0",
+      "title": "联结词的构造与消去：And、Or、Not 与 False.rec",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.prop"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "从目标与上下文认出该用哪个构造子或消去子，并说出它的参数顺序。"
+    },
+    {
+      "id": "kp.i0.eq",
+      "chapter": "I.0",
+      "title": "等式：rfl 会计算，subst 要自己设计谓词",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.prop"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "判断一条等式该用 rfl 直接收尾，还是用 Eq.subst 并给出正确的谓词。"
+    },
+    {
+      "id": "kp.i0.fun",
+      "chapter": "I.0",
+      "title": "箭头与函数：右结合、柯里化与 let",
+      "kind": "definition",
+      "prereq": [],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把一串箭头读成多层函数，并在剩余目标仍是箭头时继续写 fun。"
+    },
+    {
+      "id": "kp.i0.by",
+      "chapter": "I.0",
+      "title": "by 块：intro、exact、apply、constructor 与 cases 的分工",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.fun",
+        "kp.i0.connectives"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "按目标形状选择 tactic，并说出它把目标变成了什么。"
+    },
+    {
+      "id": "kp.i0.sort",
+      "chapter": "I.0",
+      "title": "宇宙阶梯：Prop = Sort 0，Type n = Sort (n+1)",
+      "kind": "definition",
+      "prereq": [
+        "kp.i0.fun"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "给定一个类型，读出它住在哪一层，并解释等式证明里的宇宙参数。"
+    },
+    {
+      "id": "kp.i0.inductive",
+      "chapter": "I.0",
+      "title": "归纳类型：构造子、消去子与 iota 规则",
+      "kind": "definition",
+      "prereq": [
+        "kp.i0.prop"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "给定一个归纳类型的声明，指出它的构造子、消去子与 iota 规则各自做什么。"
+    },
+    {
+      "id": "kp.i0.recursion",
+      "chapter": "I.0",
+      "title": "递归定义：motive、基础值与步进函数",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.inductive"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `Nat.rec` 或递归 `match` 写函数时，选对 motive、基础值与步进函数，并说出 `succ` 分支的 `ih` 是什么。"
+    },
+    {
+      "id": "kp.i0.forall",
+      "chapter": "I.0",
+      "title": "全称量词：引入写 fun，消去写应用",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.fun"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "看到 `∀` 目标时写 `fun`，手上有 `∀` 假设时把它应用到具体的个体上。"
+    },
+    {
+      "id": "kp.i0.exists",
+      "chapter": "I.0",
+      "title": "存在量词：证人与证据，消去时结论不能提证人",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.forall"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "用 `Exists.intro` 时按论域、性质、证人、证据的顺序给参数，并说明 `Exists.elim` 的结论为什么不能提证人。"
+    },
+    {
+      "id": "kp.i0.oriff",
+      "chapter": "I.0",
+      "title": "Or 的消去子与 Iff 定义",
+      "kind": "definition",
+      "prereq": [
+        "kp.i0.connectives"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "把 `A ↔ B` 展开成两个方向，并用 `Or.rec` 或 `match` 从析取证明得到结论。"
+    },
+    {
+      "id": "kp.i0.indrel",
+      "chapter": "I.0",
+      "title": "带索引的归纳关系：Le 与 Even 的证据归纳",
+      "kind": "technique",
+      "prereq": [
+        "kp.i0.inductive"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "对 `Le` 或 `Even` 的证明做归纳时，说出消去子的分支与归纳假设分别是什么。"
+    },
+    {
+      "id": "kp.i0.read",
+      "chapter": "I.0",
+      "title": "读证明：自解释三问与评阅",
+      "kind": "integration",
+      "prereq": [
+        "kp.i0.by",
+        "kp.i0.connectives"
+      ],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 5
+      },
+      "keyPoint": "逐行说出一个证明项的构造子来源，并在内核拒绝时指出漏掉的构造子或错配的证明。"
+    },
+    {
+      "id": "kp.i0.import",
+      "chapter": "I.0",
+      "title": "import 与项目闭包：模块名、模块根与项目级诊断",
+      "kind": "definition",
+      "prereq": [],
+      "saturation": {
+        "min": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 1
+        },
+        "target": 4
+      },
+      "keyPoint": "判断一个文件能否被 import，并说出项目闭包里重名、成环与依赖失败各在哪一层报错。"
     }
   ]
 }

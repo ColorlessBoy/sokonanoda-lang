@@ -1,7 +1,7 @@
 {
   "schema": "soko.lessons/1",
-  "version": 47,
-  "updated": "2026-12-06",
+  "version": 52,
+  "updated": "2026-12-07",
   "note": "课级「教学环节」数据：由题库的单元/知识点/知识卡自动归并而成（内容源自课程库，不引入新事实）。",
   "lessons": [
     {
@@ -679,7 +679,7 @@
       "questionTotal": 7,
       "sources": [
         "units/I.4/unit55-refutation.sokonanoda:1",
-        "units/I.4/unit55-refutation.sokonanoda:36"
+        "units/I.4/unit55-refutation.sokonanoda:35"
       ]
     },
     {
@@ -703,7 +703,7 @@
       "questionTotal": 8,
       "sources": [
         "units/I.4/unit56-refutation2.sokonanoda:1",
-        "units/I.4/unit56-refutation2.sokonanoda:35"
+        "units/I.4/unit56-refutation2.sokonanoda:36"
       ]
     },
     {
@@ -2015,7 +2015,7 @@
       ],
       "intuition": "幂集的成员刻画是 `A ∈ 𝒫 B ↔ A ⊆ B`（`Set.mem_powerset_iff`）。处理幂集等式时先把它折成包含关系，再按点展开。`𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两方向都是逐点拆合取（`powerset_inter`）。用 `Set.ext` 收口时要写全论域与两个集合。并只有一半：`(𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B)`（`powerset_union_subset`）。反方向为假：举反例要能区分 `Bool` 的两个构造子，本语言证不出来。`⋃₀ (𝒫 A) = A` 的正向用 `Set.mem_sUnion_elim` 拆出见证 `B ⊆ A`，反向用 `A` 自己当见证（`sUnion_powerset`）。特征函数方向只做 `α → Bool` 到 `𝒫 α`：`charSet α f` 就是「`f` 取真值的点」。它的成员刻画是 `x ∈ charSet α f ↔ f x = true`（`mem_charSet`）。逐点相等的两个函数给出同样的集合（`charSet_eq_of_eq`），逐点蕴含给出包含（`charSet_mono`）。反方向要从集合造特征函数，需要对每个点判定成员关系。这需要可判定性，本课不做。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 8,
       "sources": [
         "units/I.12/unit33-powerset.sokonanoda:1",
         "units/I.12/unit33-powerset.sokonanoda:38"
@@ -2049,7 +2049,7 @@
       ],
       "intuition": "单射展开是「像相等 ⇒ 原像相等」：`(f a) = (f b) → a = b`（`Function.injective_def`）。满射展开是「每个点都有原像」：`∀ y, ∃ x, f x = y`（`Function.surjective_def`）。双射展开成单射与满射的合取（`Function.bijective_def`）。复合的计算律是 `((fun a => g (f a)) x) = g (f x)`（`comp_apply_apply`）。结合律与恒等律本单元只写逐点形态（`comp_assoc_apply`、`id_comp_apply`）；等式形态要函数外延，见单元㊹。两个单射的复合是单射：`g (f a) = g (f b)` 先用 `g` 的单射，再用 `f` 的单射（`injective_comp`）。两个满射的复合是满射：先取 `b` 使 `g b = c`，再取 `a` 使 `f a = b`（`surjective_comp`）。把 `g` 作用在等式两边可以用搬运引理 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。消去律只在一个方向成立：`g ∘ f` 单射 ⇒ `f` 单射（`injective_of_comp_injective`）。`g ∘ f` 满射 ⇒ `g` 满射（`surjective_of_comp_surjective`）；反过来 `f` 满射是假的。双射的两条取用子是 `bijective_injective` 与 `bijective_surjective`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit34-function-algebra.sokonanoda:1",
         "units/I.12/unit34-function-algebra.sokonanoda:39"
@@ -2068,7 +2068,7 @@
       ],
       "intuition": "左逆 `g` 的展开是「先 `f` 再 `g` 回到原地」：`(g (f x)) = x`（`leftInverse_apply`）。右逆反过来：`(f (g y)) = y`。双边逆就是左逆与右逆的合取（`Function.inverse_def`）。有左逆 ⇒ 单射：设 `f a = f b`，把 `g` 作用在两边得 `g (f a) = g (f b)`，再用左逆换成 `a = b`（`injective_of_leftInverse`）。有右逆 ⇒ 满射：给定 `y`，见证直接取 `g y`（`surjective_of_rightInverse`）。双边逆 ⇒ 双射：拆出两条逆，分别交给上两条（`bijective_of_inverse`）。逆在合成下保持：先内层左逆把 `g1 (f1 (f a))` 换成 `f a`，再用外层左逆（`leftInverse_comp`）。右逆的合成同理，只是搬运关系换成 `f1` 两边相等（`rightInverse_comp`）。同一个 `f` 的左逆与右逆逐点相等（`inverse_unique_apply`）。证明时用 `rel_subst_left` 把 `y` 换成 `f (g1 y)`，方向反了会判红。再往前一步是函数相等 `g = g1`，要函数外延，见单元㊹的 `inverse_unique_eq`。满射 ⇒ 存在右逆做不了，因为这条要选择公理。`Exists` 的大消去只到 `Prop`，所以函数见证造得出但取不出来。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit35-inverses.sokonanoda:1",
         "units/I.12/unit35-inverses.sokonanoda:40"
@@ -2092,7 +2092,7 @@
       ],
       "intuition": "函数外延的取用子是 `funext_spec`：结论是 `(∀ x, f x = g x) → f = g`。非依赖情形把族参数写成常值 `fun _ => β`（`funext_apply`）。命题外延的取用子是 `propext_spec`：结论是 `(a ↔ b) → a = b`（`propext_apply`）。有了这两条，「逐点相等」与「函数相等」之间只差一次外延。合成结合律与恒等律的等式形态由此成立（`comp_assoc_eq`、`comp_id_eq`、`id_comp_eq`）。逐点序的反对称：每个坐标用陪域的反对称得逐点相等，再用外延收成函数相等（`pointwiseLe_antisymm`）。自反与传递逐点给，三条一起打包成 `IsPartialOrder (α → β) (PointwiseLe α β r)`（`pointwiseLe_isPartialOrder`）。单元㉜ 当时把这一条判成「做不到」。那是误报：`funext` 与 `propext` 一直在库里，只是没 import（G-77 已改正）。集合外延：`Set α` 就是 `α → Prop`，先对每个点用命题外延，再用函数外延收成集合相等（`set_ext_of_funext`）。关系外延是同样的两步做两次（`rel_ext_of_funext`）。双边逆唯一也从逐点升级成函数等式（`inverse_unique_eq`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.12/unit44-extensionality.sokonanoda:1",
         "units/I.12/unit44-extensionality.sokonanoda:42"
@@ -2111,7 +2111,7 @@
       ],
       "intuition": "`𝒫 A` 上的格性质都化到成员与包含上：`C ∈ 𝒫 A` 就是 `C ⊆ A`（`Set.mem_powerset_iff`）。于是幂集单调写成 `A ⊆ B → C ∈ 𝒫 A → C ∈ 𝒫 B`（`powerset_mem_of_subset`）。证明分两步：先把 `C ∈ 𝒫 A` 拆成 `C ⊆ A`，再与 `A ⊆ B` 显式复合。子集链要显式复合：`fun x hx => h x (hCA x hx)`，不能一次应用。每个集合都是自己幂集的成员（`powerset_subset_self`），也都落在论域的幂集里（`powerset_univ_mem`）。交的取用子来自 `Set.mem_inter_iff`：`(A ∩ B) x ↔ A x ∧ B x`。所以取左半用 `And.left`（`inter_apply_left`），取右半用 `And.right`（`inter_apply_right`）。含在交里就含在两边（`subset_inter_left`、`subset_inter_right`）；反过来两条包含也能拼回含在交里（`subset_inter_intro`）。三条合起来就是 `𝒫 (A ∩ B) = 𝒫 A ∩ 𝒫 B` 的两半（见单元㉝）。证明里 λ 绑定注解只放简单变元，写 `A ∩ B` 这种复合项会判红（G-73 第十八例）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.12/unit51-powerset-lattice.sokonanoda:1",
         "units/I.12/unit51-powerset-lattice.sokonanoda:39"
@@ -2130,7 +2130,7 @@
       ],
       "intuition": "完备格的意思是：`𝒫 A` 里的任意族都有并和交，且结果仍落在 `𝒫 A` 里。本课把它拆成可证的点态式：bottom 是 `∅ ⊆ A`（`empty_subset`），top 是 `A ∈ 𝒫 A`（`powerset_self_mem`）。`⋃₀ (𝒫 A) ⊆ A`：拆广义并拿到族成员 `B`，`B ∈ 𝒫 A` 给出 `B ⊆ A`，再把点送进 `A`（`sUnion_powerset_subset`）。反方向 `A ⊆ ⋃₀ (𝒫 A)` 的见证直接取 `A` 自己（`subset_sUnion_powerset`）。两半合起来就是 `⋃₀ (𝒫 A) = A`。`⋂₀ (𝒫 A) ⊆ A`：把「在每个族成员里」用在成员 `A` 自己上（`sInter_powerset_subset`）。`Set.mem_sInter_elim` 的第四位是目标命题 `C`，不是集合，传错会判红。`𝒫`、`⋃`、`⋂` 在本课源文件里没有记法，源文件一律写 `Set.powerset`、`Set.sUnion`、`Set.sInter`。幂集单调：`A ⊆ B` 时 `C ∈ 𝒫 A` 给出 `C ∈ 𝒫 B`（`powerset_mono`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.12/unit68-powerset-complete.sokonanoda:1",
         "units/I.12/unit68-powerset-complete.sokonanoda:33"
@@ -2149,7 +2149,7 @@
       ],
       "intuition": "本单元全部在成员层级做。把 `C ∈ 𝒫 A` 折成 `C ⊆ A`，对每个 `c ∈ C` 用一次取用子，再折回 `C ∈ 𝒫 (A ∩ B)`。于是幂集对交分配：`C ∈ 𝒫 A ∩ 𝒫 B ↔ C ∈ 𝒫 (A ∩ B)`（`mem_powerset_inter_iff`）。并只有一半：`C ∈ 𝒫 A ∪ 𝒫 B → C ∈ 𝒫 (A ∪ B)`（`mem_powerset_union_of_mem`）。反方向为假：取 `A = {0}`、`B = {1}` 时 `{0,1} ∈ 𝒫 (A ∪ B)` 却不在任何一边。成员层级是教学选择，不是引擎所迫：`⊆` 记法在这一层今天也能用。幂等：`C ∈ 𝒫 A ∩ 𝒫 A ↔ C ∈ 𝒫 A`（`mem_powerset_inter_self`）。幂集里只有空集：`C ∈ 𝒫 ∅ ↔ ∀ c, c ∉ C`（`mem_powerset_empty_iff`）。收尾那条的反方向要用 `False.elim`，并且把目标写全。交的取用子来自 `Set.mem_inter_iff`，取左用 `And.left`、取右用 `And.right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 1,
       "sources": [
         "units/I.12/unit70-powerset-membership.sokonanoda:1",
         "units/I.12/unit70-powerset-membership.sokonanoda:36"
@@ -2178,7 +2178,7 @@
       ],
       "intuition": "复合的成员刻画带一个存在量词：`(r • s) a c` 就是存在中间点 `b`，使 `r a b` 与 `s b c` 同时成立（`Rel.comp_apply`）。逆关系把两个点掉头：`(r ⁻¹) b a` 就是 `r a b`（`Rel.inv_apply`）。关系相等可以写成 `=`，依据是库里的公理 `Rel.ext`：给出两个类型与两条关系，然后逐点证 `↔`。逆的对合 `(r ⁻¹) ⁻¹ = r`（`inv_inv`）逐点就是掉两次头回到原地（`Rel.inv_inv_apply`）。逆穿过复合要把顺序反过来：`(r • s) ⁻¹ = s ⁻¹ • r ⁻¹`（`inv_comp`）。左右两边逐点展开后只差合取两支的顺序，见证取同一个 `b` 即可。结合律 `(r • s) • t = r • (s • t)`（`comp_assoc`）两边都展成「存在两个中间点」。两个方向的差别只在两个 `∃` 的取用与构造顺序不同。嵌套超过两层时，把两个方向分成 `comp_assoc_fwd` 与 `comp_assoc_bwd` 两条辅助定理。单调性的做法是取出左式的见证，把指定的那一支换成更强的假设，然后用同一个点造回 `∃`（`comp_mono_left`、`comp_mono_right`）。逆对逐点蕴含也单调，因为 `⁻¹` 只是把两个点掉头（`inv_mono`）。恒等关系的成员刻画是 `(idRel α) a b ↔ a = b`（`idRel_apply`）。左单位元 `idRel • r = r`（`idRel_comp`）的正方向要沿 `a = a1` 改写第一坐标。改写第一坐标时 `rel_subst_right` 的关系取 `fun u v => r v b`，等式取 `Eq.symm`。右单位元 `r • idRel = r`（`comp_idRel`）改的是第二坐标，可以直接用 `rel_subst_right`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.13/unit36-relation-algebra.sokonanoda:1",
         "units/I.13/unit36-relation-algebra.sokonanoda:37"
@@ -2202,7 +2202,7 @@
       ],
       "intuition": "自反、对称、传递都展开成逐点的 `∀` 条件，所以它们的代数刻画也写成逐点形态。自反 `Reflexive α r` 就是每个点都有 `r a a`。它等价于恒等关系含于 `r`：`Reflexive α r ↔ ∀ a, (idRel α) a a → r a a`（`refl_iff_idRel_subset`）。正方向在每个点上直接给出 `r a a`，反方向把假设用在 `a = a` 上。对称 `Symmetric α r` 是把每条关系证据掉头，它刻成 `∀ a b, (r ⁻¹) a b → r a b`（`symm_iff_inv_subset`）。注意两个方向里点的顺序要换。传递 `Transitive α r` 是把两点证据合出第三点，它刻成自复合含于 `r`：`Transitive α r ↔ ∀ a c, (r • r) a c → r a c`（`trans_iff_comp_subset`）。正方向先用 `Exists.elim` 取出见证 `b`，再用传递性在 `a`、`b`、`c` 三点上合出 `r a c`。取用子有 `comp_self_subset_of_trans`、`inv_subset_of_symm`、`idRel_subset_of_refl` 三条，分别把三条性质直接用在点与证据上。这些位置不要走 `Iff.mp` 或 `Iff.mpr`：实测那里解不出类型，直接重证一遍更稳。反方向由自反得到 `r` 含于自复合（`subset_comp_self_of_refl`），见证取起点自己。`idRel • r ⊆ r` 这一条要沿 `a = a1` 改写第一坐标（`comp_idRel_subset_of_refl`）。本单元的核心结论用 `isEquivalence_intro` 把三个代数条件打包成 `IsEquivalence α r`（`algebraic_is_equivalence`）。等价关系的自复合两个方向都消化得掉，答案写成逐点形态的合取（`equivalence_comp_idempotent`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 9,
       "sources": [
         "units/I.13/unit37-algebraic-characterizations.sokonanoda:1",
         "units/I.13/unit37-algebraic-characterizations.sokonanoda:38"
@@ -2221,7 +2221,7 @@
       ],
       "intuition": "序关系的几条性质也能写成代数式，用到的只有 `idRel`、`⁻¹`、`•` 三样与逐点蕴含。反对称 `Antisymmetric α r` 就是 `∀ a b, r a b → r b a → a = b`，即两个方向同时成立时两个点相等。它的代数形态把 `r b a` 读成 `(r ⁻¹) a b`，把结论读成 `(idRel α) a b`（`antisymm_algebraic`）。非自反 `Irreflexive α r` 就是每个点都不与自己相关：`∀ a, ¬ (r a a)`。它的代数形态把前提写成 `(idRel α) a a`，于是条件变成恒等关系那一份被排除（`irrefl_algebraic`）。非对称 `Asymmetric α r` 比反对称强：两个方向一律不允许同时成立（`asymmetric_iff`）。反对称允许两个方向同时成立时两边相等，非对称连这种情况也不允许。用在一对点上，非对称给出 `r a b → ¬ (r b a)`（`asymmetric_apply`）。把两个点取成同一个，就得到非自反（`asymmetric_imp_irreflexive`）。本单元的核心一步是非自反加传递推出非对称（`irrefl_trans_imp_asymmetric`）。设 `r a b` 与 `r b a`，用传递性在 `a`、`b`、`a` 三点上得到 `r a a`，与非自反冲突。偏序的三条代数条件分别是：恒等关系含于它（`partialOrder_refl_algebraic`）、两个方向给出相等（`partialOrder_antisymm_algebraic`）、自复合含于它（`partialOrder_trans_algebraic`）。反方向用 `isPartialOrder_intro` 把三条打包成 `IsPartialOrder α r`（`algebraic_is_partialOrder`）。严格序由 `strictOf α r` 切掉相等那一份得到，它一定非自反（`demo_strictOf_irreflexive`）；要保持传递，切之前要配反对称（`demo_strictOf_transitive`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 5,
       "sources": [
         "units/I.13/unit38-order-algebra.sokonanoda:1",
         "units/I.13/unit38-order-algebra.sokonanoda:37"
@@ -2250,7 +2250,7 @@
       ],
       "intuition": "关系的像 `relImg α β r A` 就是「从 `A` 里的点出发能到达的点」：`b ∈ relImg r A ↔ ∃ a, A a ∧ r a b`（`demo_mem_relImg`）。原像反过来，收的是「能一步走到 `B` 里的点」：`a ∈ relPre r B ↔ ∃ b, B b ∧ r a b`（`demo_mem_relPre`）。两者对集合单调：`A ⊆ B` 时 `relImg r A ⊆ relImg r B`（`relImg_mono`），原像同理（`relPre_mono`）。做法是取出 `∃` 的见证，把「在 `A` 里」换成「在 `B` 里」，其余照抄。像还对关系单调，逐点蕴含 `r ⊆ r1` 时 `relImg r A ⊆ relImg r1 A`（`relImg_mono_rel`）。全集与空集这两种边界情形要单独处理：全集上的像就是值域，`b ∈ relImg r univ ↔ ∃ a, r a b`（`relImg_univ_mem`）；空集上的像是空集，`¬ (b ∈ relImg r ∅)`（`relImg_empty`）。本单元的核心结论之一是像穿过复合：`relImg (r • s) A = relImg s (relImg r A)`（`relImg_comp`）。这是集合等式，要用 `Set.ext` 逐点证。两边都是「存在一条两步的路」，只是先取用哪个 `∃` 的顺序不同；嵌套超过两层时，就拆辅助定理。原像对偶且顺序相反：`relPre (r • s) C = relPre r (relPre s C)`（`relPre_comp`）。恒等关系的像是原集合：`relImg (idRel α) A = A`（`relImg_idRel`）。正方向沿 `a = b` 改写点的成员资格，用 `rel_subst_right`。函数的核 `kernel α β f a b` 就是 `f a = f b`（`demo_mem_kernel`）。三条性质分别由 `Eq.refl`、`Eq.symm`、`Eq.trans` 给出，打包成 `IsEquivalence α (kernel f)`（`kernel_is_equivalence`）。单射等价于核退化成恒等关系：`Function.Injective α β f ↔ ∀ a b, kernel f a b → (idRel α) a b`（`injective_iff_kernel`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 11,
       "sources": [
         "units/I.13/unit39-image-kernel.sokonanoda:1",
         "units/I.13/unit39-image-kernel.sokonanoda:40"
@@ -2269,7 +2269,7 @@
       ],
       "intuition": "传递闭包 `Rel.transClosure α r a b` 就是：在每个包含 `r` 的传递关系 `s` 里都有 `s a b`。定义是交集式的，不写反复复合；用取用子 `Rel.transClosure_elim` 时，给 `s` 的传递性与 `r ⊆ s`，就返回 `s a b`。反方向造一条闭包成员用 `transClosure_intro`：手里有对所有 `s` 都成立的假设，直接交出去。闭包两端是 `subset_transClosure`（`r a b` 给出 `r⁺ a b`）与 `transClosure_transitive`（`r⁺` 传递）；最小性是 `transClosure_least`（任何传递 `s ⊇ r` 都包含 `r⁺`）。取 `s := r⁺` 时，取用子要的传递性正是 `transClosure_transitive`。证 `transClosure_transitive` 时，把 `r⁺ a b` 与 `r⁺ b c` 分别用取用子换成同一个 `s` 上的 `s a b`、`s b c`。再用 `s` 的传递性得 `s a c`。旗舰 `trans_iff_transClosure_subset` 说：`r` 传递，当且仅当每个 `r⁺ a b` 都能降回 `r a b`。左到右取 `s := r`，含入前提写恒等函数；右到左先由 `r a b` 得到 `r⁺ a b`，再用闭包传递性得到 `r⁺ a c`，最后降回。幂等 `transClosure_idempotent` 用 `Rel.ext` 逐点证两个方向，注意外层最小性的源关系是 `r⁺`。封闭性两条 `comp_transClosure_subset` 与 `transClosure_comp_subset` 都把 `∃` 展开出中间点，再用闭包传递性得到目标。单调 `transClosure_mono` 把含入前提先送到 `r1`、再送到 `r1⁺`。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 4,
       "sources": [
         "units/I.13/unit40-transitive-closure.sokonanoda:1",
         "units/I.13/unit40-transitive-closure.sokonanoda:38"
@@ -2298,7 +2298,7 @@
       ],
       "intuition": "良基关系就是每个非空子集都有极小元的关系（`IsWellFounded α r`）。展开用的是 `isWellFounded_def`。`HasMin α r P` 的意思是：存在 `m` 在 `P` 里，而且 `P` 里没有点排在 `m` 前面。展开用 `hasMin_def`，其中那一支写作 `¬ (r y m)`。注意这是极小而不是最小，在偏序里不要求唯一。最平凡的例子是空关系，任何点都是它的极小元（`demo_wf_empty_hasMin`）。取用子 `wellFounded_hasMin` 给良基、具体的 `P` 与非空见证，得到 `HasMin α r P`。拿到后再用 `hasMin_elim` 展开成见证与极小性。反方向把每个非空 `P` 都有极小元包装成良基，用 `isWellFounded_intro`。本单元的正题是极小反例原理 `wf_minimal_counterexample`。若 `P` 有反例，就对 `¬ P` 用良基，得到任何更小的点都不是反例的极小反例。再往前一步是本单元的边界。把极小反例变成归纳原理要 `¬¬`-消去，属 G-74，本单元不证。本单元也不用 `Acc` 那套良基递归，只做到极小反例原理。旗舰一 `wf_irreflexive` 说良基关系一定非自反。把良基用在单点族 `fun x => x = a` 上，取到的极小元 `m` 满足 `¬ (r a m)`，再沿 `m = a` 得矛盾。旗舰二 `wf_and_refl_empty` 说良基且自反的关系只能定义在空论域上。非自反给出 `¬ (r a a)`，自反给出 `r a a`。这条同时是 L-07 库缺陷的证明：旧的非严格 `IsWellOrder` 含自反，配极小版 `HasMin` 就只留下空论域。保持三条。子关系保持良基（`wf_of_subrel`）。切掉相等那一份的 `strictOf r` 仍良基（`wf_strictOf`）。空关系良基（`wf_empty`）。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 17,
       "sources": [
         "units/I.13/unit41-well-founded.sokonanoda:1",
         "units/I.13/unit41-well-founded.sokonanoda:47"
@@ -2317,7 +2317,7 @@
       ],
       "intuition": "单值 `SingleValued α β r` 就是每个点最多一个像。全 `TotalRel α β r` 就是每个点都有像。全性这个名字不叫 `Total`，因为 `lib/Order` 已经用 `Total` 表示序的全性（`∀ a b, r a b ∨ r b a`）。函数 `f` 的图 `graph α β f` 就是满足 `(f a) = b` 的关系。图一定单值（`graph_singleValued`）且全（`graph_totalRel`），反过来函数就是单值且全的关系。旗舰一 `singleValued_iff_inv_comp` 把单值写成复合的包含。`(r ⁻¹ • r) b b1` 逐点展开是 `∃ a, r a b ∧ r a b1`，即同一个点 `a` 的两个像。单值正好保证 `b = b1`，也就是 `(idRel β) b b1`。旗舰二 `inv_singleValued_iff_comp_inv` 是对偶。`(r • r ⁻¹) a a1` 展开是有共同像，`r ⁻¹` 单值等于说图是单射。这里最容易写反：`⁻¹` 在左边管单值，在右边管单射。证复合保持单值用 `singleValued_comp`。两条 `(r • s) a c` 的成员各展开出中间点 `b`、`b1`。先用 `r` 的单值性得 `b = b1`。再用 `rel_subst_right` 把 `s b c` 改成 `s b1 c`，关系取翻过来的 `fun u v => s v c`。最后用 `s` 的单值性收尾。全性复合用 `totalRel_comp`，两次取像即可。图的复合 `graph_comp` 读作 `(graph α β f • graph β γ g) a c` 等价于 `(g (f a)) = c`。那一步替换可以用 `rel_subst_right`，也可以直接用 `congrArg`，但要把宇宙层级写全。",
       "cards": [],
-      "questionTotal": 0,
+      "questionTotal": 6,
       "sources": [
         "units/I.13/unit45-single-valued.sokonanoda:1",
         "units/I.13/unit45-single-valued.sokonanoda:41"
@@ -2940,7 +2940,7 @@
         }
       ],
       "cards": [],
-      "questionTotal": 16,
+      "questionTotal": 18,
       "sources": [
         "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:1",
         "courses/analysis/units/II.2/unit26-rat-add.sokonanoda:775"
@@ -2959,7 +2959,7 @@
         }
       ],
       "cards": [],
-      "questionTotal": 4,
+      "questionTotal": 5,
       "sources": [
         "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1",
         "courses/analysis/units/II.2/unit27-rat-mul.sokonanoda:1074"
@@ -2978,7 +2978,7 @@
         }
       ],
       "cards": [],
-      "questionTotal": 4,
+      "questionTotal": 5,
       "sources": [
         "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1",
         "courses/analysis/units/II.2/unit28-rat-mul-wd.sokonanoda:1146"
@@ -6686,6 +6686,255 @@
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:54",
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:87",
         "courses/analysis/units/III.9/unit177-area-continuity.sokonanoda:103"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "① 命题与证明项",
+      "goal": "学完这一单元，你能够：认出目标命题该用哪个构造子或消去子；把 `¬ a` 展开成 `a → False`；分清声明级 binder 与全箭头写法的证明项差异。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.prop",
+          "title": "命题与证明项：证明就是类型为命题的项",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.connectives",
+          "title": "联结词的构造与消去：And、Or、Not 与 False.rec",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.fun",
+          "title": "箭头与函数：右结合、柯里化与 let",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "证明就是类型为命题的项。`And.intro` 造合取，`And.left` 取左半，`False.rec` 从矛盾推出任意命题。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit1-propositions-proofs.sokonanoda:23"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "② 等式与 rfl",
+      "goal": "学完这一单元，你能够：用 `rfl` 收尾能算出来的等式；为 `Eq.subst` 设计正确的谓词；说出 `Eq.refl.{1}` 里宇宙参数从哪来。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.eq",
+          "title": "等式：rfl 会计算，subst 要自己设计谓词",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`rfl` 不是咒语，它会先算再比。`Eq.subst` 要你自己选谓词：`p a` 好证，`p b` 正好是目标。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit2-equality-rfl.sokonanoda:27"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "③ 函数与箭头",
+      "goal": "学完这一单元，你能够：把一串箭头读成多层 `fun`；在剩余目标还是箭头时继续剥；用 `let` 给中间结果命名。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.fun",
+          "title": "箭头与函数：右结合、柯里化与 let",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "箭头右结合，`(Nat → Nat) → Nat → Nat` 的第一个参数本身就是函数。`let` 只是函数应用的另一种写法。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit3-functions-arrows.sokonanoda:18"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "④ by 写法：tactic 证明",
+      "goal": "学完这一单元，你能够：按目标形状选 `intro`、`exact`、`apply`、`constructor` 或 `cases`；说出每条 tactic 把目标变成了什么。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.by",
+          "title": "by 块：intro、exact、apply、constructor 与 cases 的分工",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.connectives",
+          "title": "联结词的构造与消去：And、Or、Not 与 False.rec",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`by` 块把证明写成一串命令，内核仍然判定同一个证明项。`intro` 等价于写一层 `fun`。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit4-by-tactics.sokonanoda:13"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑤ 宇宙：函数类型的类型",
+      "goal": "学完这一单元，你能够：读出 `Nat`、`Prop` 与 `Type n` 各自住在哪一层；解释数字等式为什么写 `Eq.refl.{1}`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.sort",
+          "title": "宇宙阶梯：Prop = Sort 0，Type n = Sort (n+1)",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.eq",
+          "title": "等式：rfl 会计算，subst 要自己设计谓词",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "宇宙是类型的类型：`Prop = Sort 0`，`Type n = Sort (n + 1)`，每一层都有上一层。",
+      "cards": [],
+      "questionTotal": 5,
+      "sources": [
+        "courses/quick-start/unit5-universes-sort.sokonanoda:16"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑥ 归纳与递归 Ⅰ",
+      "goal": "学完这一单元，你能够：说出 `inductive` 块的构造子、消去子与 iota 规则；用 `Nat.rec` 或递归 `match` 写 `double` 与 `add`；在 `Color` 上写全覆盖的 `match`。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.inductive",
+          "title": "归纳类型：构造子、消去子与 iota 规则",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.recursion",
+          "title": "递归定义：motive、基础值与步进函数",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`Nat.rec` 吃 motive、zero 处的值与 succ 处的步进函数。递归 `match` 的 `succ` 分支会拿到 `ih`，它就是前驱上的结果。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit6-induction-recursion-1.sokonanoda:24",
+        "courses/quick-start/unit6-induction-recursion-1.sokonanoda:135"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑦ 归纳与递归 Ⅱ",
+      "goal": "学完这一单元，你能够：读参数化的 `Option`；在依赖 `match` 里用 `ih : P k` 完成归纳；用嵌套模式区分 `some zero` 与 `some (succ k)`；说出 `Vec` 的长度索引怎样随构造子变化。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.recursion",
+          "title": "递归定义：motive、基础值与步进函数",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.inductive",
+          "title": "归纳类型：构造子、消去子与 iota 规则",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "`Option A` 的参数决定 `some` 里的元素类型。`Vec A n` 的索引由构造子决定，`vcons` 把长度推到 `succ n`。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:43",
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:72",
+        "courses/quick-start/unit7-induction-recursion-2.sokonanoda:121"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑧ 量词：forall 与 exists",
+      "goal": "学完这一单元，你能够：把 `∀` 目标写成 `fun`；把 `∀` 假设应用到具体个体；用 `Exists.intro` 交出证人与证据；用 `Exists.elim` 消去存在命题并说明结论为什么不能提证人。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.forall",
+          "title": "全称量词：引入写 fun，消去写应用",
+          "kind": "technique"
+        },
+        {
+          "id": "kp.i0.exists",
+          "title": "存在量词：证人与证据，消去时结论不能提证人",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`∀` 与箭头是同一类类型，证明写 `fun`。`∃` 要交出证人与证据，消去时证人由规则临时给出，结论里不能提到它。",
+      "cards": [],
+      "questionTotal": 8,
+      "sources": [
+        "courses/quick-start/unit8-quantifiers.sokonanoda:49",
+        "courses/quick-start/unit8-quantifiers.sokonanoda:99",
+        "courses/quick-start/unit8-quantifiers.sokonanoda:100"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑨ 关系与联结词",
+      "goal": "学完这一单元，你能够：用 `Or.rec` 或 `match` 从析取证明得到结论；把 `A ↔ B` 展开成一对反向箭头；对 `Le` 与 `Even` 的证明做归纳，并说出每个分支的归纳假设。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.oriff",
+          "title": "Or 的消去子与 Iff 定义",
+          "kind": "definition"
+        },
+        {
+          "id": "kp.i0.indrel",
+          "title": "带索引的归纳关系：Le 与 Even 的证据归纳",
+          "kind": "technique"
+        }
+      ],
+      "intuition": "`Iff` 是定义，展开就是 `(A → B) ∧ (B → A)`。`Le.rec` 与 `Even.rec` 按构造子分支，递归分支多一个 `ih`。",
+      "cards": [],
+      "questionTotal": 8,
+      "sources": [
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:47",
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:76",
+        "courses/quick-start/unit9-relations-connectives.sokonanoda:136"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑩ 读证明与综合",
+      "goal": "学完这一单元，你能够：用自解释三问逐行读一条证明；把非形式命题翻成形式声明；在被内核拒绝的证明里找出漏掉的构造子或错配的证明；用 `let` 与 `match` 完成一道综合证明。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.read",
+          "title": "读证明：自解释三问与评阅",
+          "kind": "integration"
+        }
+      ],
+      "intuition": "读证明先问这一行的类型与构造子，再问它用了前面哪一行。评阅被拒绝的证明时，先数构造子是否全部覆盖。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:27",
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:41",
+        "courses/quick-start/unit10-reading-proofs.sokonanoda:93"
+      ]
+    },
+    {
+      "chapter": "I.0",
+      "unit": "⑪ 模块与项目",
+      "goal": "学完这一单元，你能够：说出 `import` 必须写在声明之前；把 `import Foo.Bar` 对应到模块根下的路径；判断一个文件名能否作为模块名；说出 `sokonanoda.toml` 与零配置退路各把模块根定在哪里；认出项目闭包的重名、成环与依赖失败诊断。",
+      "knowledgePoints": [
+        {
+          "id": "kp.i0.import",
+          "title": "import 与项目闭包：模块名、模块根与项目级诊断",
+          "kind": "definition"
+        }
+      ],
+      "intuition": "模块名来自路径，点号分段对应目录层级。清单只标记项目根，找不到时模块根退回到入口文件所在目录。",
+      "cards": [],
+      "questionTotal": 6,
+      "sources": [
+        "courses/quick-start/unit11-modules-projects.sokonanoda:41",
+        "courses/quick-start/unit11-modules-projects.sokonanoda:55",
+        "courses/quick-start/unit11-modules-projects.sokonanoda:84"
       ]
     }
   ]
