@@ -7,10 +7,10 @@ plugin graph.
 - While the page is visible it re-reads the Host's current boot graph from the
   page HTML (`?__dsh_graph_probe=<ts>`, `cache: no-store`) every 30 s.
 - When the two differ it shows a small notice in `conversation.composer.dock`:
-  "有新版本，点此刷新".
-- Optional auto reload (`config.autoReload`, default `true`) only fires when:
-  the composer textarea is empty, the document is visible, no reload happened
-  in the last 60 s, and the notice is not dismissed.
+  "有新版本，刷新以加载".
+- Auto reload (on by default) only fires when: the composer textarea is empty,
+  the document is visible, no reload happened in the last 60 s, and the notice
+  is not dismissed.
 - Cross-release changes (`ctx.modules.entries.releaseChange`) also show the
   notice; the official settings page keeps its own banner.
 
