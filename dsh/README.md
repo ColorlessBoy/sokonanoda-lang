@@ -54,6 +54,7 @@ dsh plugin --profile web add "$PWD/dsh/plugins/dsh-inline-image"
 | `/sokonanoda-update`、`/sokonanoda-doctor` | ✅ 零配置 | **人工**运维命令（`disable-model-invocation`）：刷新缓存 / 只读就绪诊断。DSH 命令名不允许 `/`，所以 opencode 的 `/sokonanoda/update` 在这里写作 `/sokonanoda-update`。`update` 的退出码有语义：`0` = 缓存写成了，**`3` = 缓存没写成**（stderr 给 `download:` 原因，即使有可用回退也照报）——DSH 的沙箱常让 `~/.local/share` 不可写，这时按 `skills/sokonanoda-update/SKILL.md` 的"常见失败"处置 |
 | **多页画册 `dsh-images`（翻页 / 放大 / 移动端）** | ✅ 装插件 | `dsh/plugins/dsh-inline-image`：把一组同画布的图渲染成可左右滑动的画册，点页开全屏 lightbox（双指/滚轮缩放、拖拽、`Esc`），首屏只 eager 第一页、相邻页预加载，失败保留路径并可重试。规范见 `sokonanoda-figure` §9，回归测试 `node test/run.mjs` |
 | **做题卡 + 代码题真内核判卷** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`（`dsh plugin --profile web add …`）：本地题库出选择题卡；代码题贴围栏 ⇒ `compose.py` + `scripts/soko grade --json`。开关是按会话的 `/sokonanoda-fast-think on`，默认关闭 |
+| **vibe proof 快路径（自然语言证明步 → 真内核判卷）** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`：聊天说「证明题」出 proof 卡，用中文写一步（「先 intro 拆开目标」「用 exact 交出去」），host 侧辅助模型翻成 tactic、**真内核判卷**后回 goal 卡（阶段 / 已落 tactic / 剩余目标 / 诊断）；回合内不产生 tool call、不写工作区。状态在 `~/.dsh/state/sokonanoda-dsh/vibe/`，卡契约见插件 docs 子目录的 `vibe-proof-cards.md` |
 | 模型的 `lsp` 工具 hover `.sokonanoda` | ✅ 需 `--patch` | hover 文本来自内核 pretty printer（真类型/真目标态） |
 | 跳定义 / 找引用 / 找实现 | ✅ 需 `--patch` | 比纯文本 grep 精确 |
 | **编辑器内诊断（`publishDiagnostics`）** | ❌ | DSH 的 LSP host 明确忽略服务端通知（`packages/lsp/lsp-stdio/src/connection.ts`） |

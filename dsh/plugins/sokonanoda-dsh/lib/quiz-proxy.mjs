@@ -2008,6 +2008,8 @@ export async function buildProgressCardPayload(app, stateFile) {
     heatRows,
     hotspots,
     recent,
+    /* 闯关视角（learning_path.snapshot 同源）：当前单元/关卡/本关过关进度。 */
+    path: mapSnapshot.path !== null && typeof mapSnapshot.path === 'object' ? mapSnapshot.path : null,
   };
 }
 

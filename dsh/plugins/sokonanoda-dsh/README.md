@@ -17,7 +17,7 @@
                                                 │ 普通 assistant/message（字符流不变）
                  ┌──────────────────────────────▼──── DSH Web（本插件 client 半）──────┐
                  │ conversation.chat.markdown.fence                                  │
-                 │   key=learn-card → question / knowledge / lesson / code 卡片       │
+                 │   key=learn-card → question / knowledge / lesson / code / proof / goal 卡片 │
                  │   key=lean / sokonanoda → 自定义语法高亮                           │
                  │ 右栏 page tab（sokonanoda-exercise）→ 编辑器 + 运行 + 真内核结果   │
                  └───────────────────────────────────────────────────────────────────┘
@@ -128,6 +128,26 @@ DSH 的发现入口是对应的
   `python3 courses/set-theory/knowledge/test_sequential.py` 与
   `python3 courses/set-theory/knowledge/test_path_snapshot.py` 覆盖路径切分与快照。
 
+## vibe proof 快路径（自然语言证明步 → tactic → 真内核判卷）
+
+聊天里说「证明题」出一张 **proof 卡**（题面 + 当前目标 + 可用引理）；之后直接用中文
+写这一步想做什么（「先 intro 拆开目标」「用 exact 把假设交出去」），host 侧辅助模型把它
+翻成 tactic、**真内核判卷**，回一张 **goal 卡**（阶段、已落 tactic、剩余目标、诊断）。
+点卡片右上角 ⌖ 阶段 tag 只把「题号 · 阶段 N」插进输入框（不发送），可回退重来。
+
+- 整个回合**不产生 tool call、不写工作区**，聊天里不会出现「已编辑 N 个文件」；
+  与 quiz 快路径同一形状（`llm/stream` 里 yield 一张 learn-card 围栏）。
+- 状态机在 `lib/vibe-proof.mjs`，会话级状态落 `~/.dsh/state/sokonanoda-dsh/vibe/<session>/`
+  （`problem.json` / `current.sokonanoda` / `stages/` / `index.json` / `done.json`），
+  内核判卷走 `lib/soko-run.mjs` → `scripts/soko grade --json`；翻译失败/内核拒绝 ⇒
+  回 rejected 卡且**不前进阶段**（不会静默改文件）。
+- 题库：`data/vibe-proof-problems.json`（8 道已预检证明题；solution 不下发）。
+- 设计档在本插件 `docs` 子目录：`vibe-proof-cards.md`（卡契约）·
+  `vibe-proof-fastpath.md`（快路径落点）· `vibe-proof-framework.md`（proof 作为第 4 条引擎轨道）。
+- 判据：`node test/vibe.test.mjs`（11 条：分类 / 阶段机 / 非法 tactic 不建阶段 /
+  翻译失败 rejected / 回退）与 `node test/client.smoke.cjs` 的 proof/goal + autoTag 断言；
+  真内核链路另用 `createVibeProof` + 注入翻译桩跑 start → 一步 open → 闭合写 done.json → rewind 0。
+
 ## 数据目录（唯一位置）
 
 ```
@@ -136,6 +156,7 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 ├── sessions.json                     # /sokonanoda-fast-think on 的会话白名单（默认空）
 ├── quiz/                             # 课程引擎状态（等价旧 quiz-proxy/state/）
 ├── notes/set-theory.json             # 课堂笔记账本（知识点 / 题目 / 易错 / 图解）
+├── vibe/<session>/                   # vibe proof 状态机（problem/current/stages/index/done）
 ├── history/
 │   └── decisions.jsonl               # 快/回落/开关决策 + sokonanoda_fast_think 调用记录
 └── logs/quiz-proxy/                  # 进程内 quiz service 的运行日志

@@ -119,7 +119,7 @@ window.__ModuleLoader__.load({
     let pathAutoOpenDone = false
 
     const NS = 'dshLearnCard'
-    const KINDS = ['question', 'knowledge', 'lesson', 'progress', 'code']
+    const KINDS = ['question', 'knowledge', 'lesson', 'progress', 'code', 'proof', 'goal']
     const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
     /* --------------------------------------------------------------- styles */
@@ -209,6 +209,37 @@ window.__ModuleLoader__.load({
       '.dslc-opt[data-pickable="1"]{cursor:pointer}',
       '.dslc-opt[data-picked="1"]{border-color:var(--dsw-alias-state-business-primary,#0b57d0);background:rgba(11,87,208,0.08)}',
       '.dslc-opt:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      /* vibe proof cards: proof / goal (hypotheses + ⊢ + stage tag). */
+      '.dslc-proof-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}',
+      '.dslc-proof-id{font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;color:var(--dsw-alias-label-tertiary,#6b7280)}',
+      '.dslc-proof-source{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
+      '.dslc-chip{display:inline-flex;align-items:center;padding:0 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-secondary,#4b5563);font-size:10.5px;line-height:17px;white-space:nowrap}',
+      '.dslc-chip-proof{color:var(--dsw-alias-state-business-primary,#0b57d0);border-color:var(--dsw-alias-state-business-primary,#0b57d0)}',
+      '.dslc-chip-open{color:var(--dsw-alias-state-warn-primary,#9a5b00);border-color:var(--dsw-alias-state-warn-primary,#9a5b00)}',
+      '.dslc-chip-ok{color:var(--dsw-alias-state-success-primary,#0f7b4a);border-color:var(--dsw-alias-state-success-primary,#0f7b4a)}',
+      '.dslc-chip-bad{color:var(--dsw-alias-state-error-primary,#c4553d);border-color:var(--dsw-alias-state-error-primary,#c4553d)}',
+      '.dslc-tag{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:0 9px;margin-left:auto;border:1px dashed var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font-family:inherit;font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}',
+      '.dslc-tag:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10));color:var(--dsw-alias-label-primary,#15171a)}',
+      '.dslc-tag:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      '.dslc-goal-section{display:flex;flex-direction:column;gap:4px;min-width:0}',
+      '.dslc-goal{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 0}',
+      '.dslc-goal+.dslc-goal{border-top:1px dashed var(--dsw-alias-border-l1,#e6e8ec)}',
+      '.dslc-goal-head{margin:0;font-size:10.5px;font-weight:700;color:var(--dsw-alias-label-tertiary,#6b7280)}',
+      '.dslc-hyps{display:flex;flex-direction:column;gap:1px;min-width:0}',
+      '.dslc-hyp{display:flex;gap:5px;min-width:0;align-items:baseline;overflow-wrap:anywhere}',
+      '.dslc-hyp-name{flex:none;font-weight:600}',
+      '.dslc-hyp-sep{flex:none;color:var(--dsw-alias-label-tertiary,#6b7280)}',
+      '.dslc-hyp-ty{min-width:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12px;overflow-wrap:anywhere}',
+      '.dslc-goal-text{display:flex;gap:5px;min-width:0;align-items:baseline}',
+      '.dslc-turnstile{flex:none;color:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-goal-ty{min-width:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12px;font-weight:600;overflow-wrap:anywhere}',
+      '.dslc-tactics{display:flex;flex-direction:column;gap:4px;min-width:0}',
+      '.dslc-diagnostics{display:flex;flex-direction:column;gap:5px;min-width:0}',
+      '.dslc-diag{display:flex;flex-direction:column;gap:2px;margin:0;padding:7px 10px;border:1px solid var(--dsw-alias-state-error-primary,#c4553d);border-radius:8px;background:rgba(196,85,61,.07);min-width:0}',
+      '.dslc-diag-code{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:10.5px;line-height:1.45;color:var(--dsw-alias-state-error-primary,#c4553d);overflow-wrap:anywhere}',
+      '.dslc-diag-msg{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);overflow-wrap:anywhere}',
+      '.dslc-goal-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      '.dslc-goal-empty{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-fast-row{display:flex;justify-content:flex-end;margin:0 0 -6px}',
       '.dslc-fast-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));background:var(--dsw-alias-bg-base,rgba(127,127,127,0.08));white-space:nowrap}',
       '.dslc-open-hint{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,0.06));color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
@@ -342,6 +373,12 @@ window.__ModuleLoader__.load({
       progressLevel2: '有点感觉',
       progressLevel3: '比较稳',
       progressLevel4: '很熟',
+      progressPathTitle: '闯关',
+      progressPathLevel: '关',
+      progressPathDone: '本关',
+      progressPathNeed: '过关需',
+      progressPathUnit: '本单元',
+      progressPathQuestion: '题',
       progressMapTitle: '学习地图',
       progressMapSolved: '已解',
       progressMapProbing: '探针中',
@@ -408,6 +445,23 @@ window.__ModuleLoader__.load({
       sourceCopyFailed: '复制失败',
       sourceEmpty: '空文件（0 行）',
       sourceToolbarLabel: 'Lean · 只读',
+      proofChip: '证明题',
+      proofInitialGoal: '当前目标',
+      proofAvailable: '可用',
+      proofTag: '从题面改',
+      tagStatement: '题面',
+      goalTactics: '已落 tactic',
+      goalStage: '阶段 {n}',
+      goalStatusOpen: '还差 {n} 个目标',
+      goalStatusClosed: '证明闭合',
+      goalStatusRejected: '这一步内核不认',
+      goalTag: '从阶段 {n} 改',
+      tagStage: '阶段 {n}',
+      goalTagHint: '把这个阶段的 tag 放进输入框（不发送）；打完你的操作再一起发',
+      goalClosedNote: '没有剩余目标。',
+      goalDiagnostics: '诊断',
+      goalLine: '第 {n} 行',
+      goalIndex: '目标',
     }
 
     const en = {
@@ -435,6 +489,12 @@ window.__ModuleLoader__.load({
       progressLevel2: 'getting it',
       progressLevel3: 'solid',
       progressLevel4: 'strong',
+      progressPathTitle: 'Path',
+      progressPathLevel: 'level',
+      progressPathDone: 'this level',
+      progressPathNeed: 'pass needs',
+      progressPathUnit: 'unit',
+      progressPathQuestion: 'questions',
       progressMapTitle: 'Learning map',
       progressMapSolved: 'solved',
       progressMapProbing: 'probing',
@@ -501,6 +561,23 @@ window.__ModuleLoader__.load({
       sourceCopyFailed: 'Copy failed',
       sourceEmpty: 'Empty file (0 lines)',
       sourceToolbarLabel: 'Lean · read-only',
+      proofChip: 'Proof',
+      proofInitialGoal: 'Current goal',
+      proofAvailable: 'Available',
+      proofTag: 'Edit from the statement',
+      tagStatement: 'Statement',
+      goalTactics: 'Tactics so far',
+      goalStage: 'Stage {n}',
+      goalStatusOpen: '{n} goal(s) left',
+      goalStatusClosed: 'Proof closed',
+      goalStatusRejected: 'The kernel rejected this step',
+      goalTag: 'Edit from stage {n}',
+      tagStage: 'Stage {n}',
+      goalTagHint: 'Insert this stage tag into the composer (no send); type the operation, then send together',
+      goalClosedNote: 'No goals left.',
+      goalDiagnostics: 'Diagnostics',
+      goalLine: 'line {n}',
+      goalIndex: 'Goal',
     }
 
     /* -------------------------------------------------------------- helpers */
@@ -800,6 +877,34 @@ window.__ModuleLoader__.load({
       sourceTurnstile: { flex: 'none', color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       sourceGoalTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', fontWeight: 600, overflowWrap: 'anywhere' },
       sourceDiag: { margin: 0, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
+      /* vibe proof cards: proof / goal, with the per-card stage tag. */
+      proofHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 },
+      proofId: { fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
+      proofSource: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
+      chip: { display: 'inline-flex', alignItems: 'center', padding: '0 7px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1,#e6e8ec)', background: 'var(--dsw-alias-bg-base,#fff)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '10.5px', lineHeight: '17px', whiteSpace: 'nowrap' },
+      chipProof: { color: 'var(--dsw-alias-state-business-primary,#0b57d0)', borderColor: 'var(--dsw-alias-state-business-primary,#0b57d0)' },
+      chipOpen: { color: 'var(--dsw-alias-state-warn-primary,#9a5b00)', borderColor: 'var(--dsw-alias-state-warn-primary,#9a5b00)' },
+      chipOk: { color: 'var(--dsw-alias-state-success-primary,#0f7b4a)', borderColor: 'var(--dsw-alias-state-success-primary,#0f7b4a)' },
+      chipBad: { color: 'var(--dsw-alias-state-error-primary,#c4553d)', borderColor: 'var(--dsw-alias-state-error-primary,#c4553d)' },
+      tag: { display: 'inline-flex', alignItems: 'center', minHeight: '24px', boxSizing: 'border-box', padding: '0 9px', marginLeft: 'auto', border: '1px dashed var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
+      goalSection: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
+      goalBlock: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, padding: '6px 0' },
+      goalHead: { margin: 0, fontSize: '10.5px', fontWeight: 700, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
+      hyps: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 },
+      hyp: { display: 'flex', gap: '5px', minWidth: 0, alignItems: 'baseline', overflowWrap: 'anywhere' },
+      hypName: { flex: 'none', fontWeight: 600 },
+      hypSep: { flex: 'none', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
+      hypTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', overflowWrap: 'anywhere' },
+      goalText: { display: 'flex', gap: '5px', minWidth: 0, alignItems: 'baseline' },
+      turnstile: { flex: 'none', color: 'var(--dsw-alias-label-secondary,#4b5563)' },
+      goalTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', fontWeight: 600, overflowWrap: 'anywhere' },
+      tactics: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
+      diagnostics: { display: 'flex', flexDirection: 'column', gap: '5px', minWidth: 0 },
+      diag: { display: 'flex', flexDirection: 'column', gap: '2px', margin: 0, padding: '7px 10px', border: '1px solid var(--dsw-alias-state-error-primary,#c4553d)', borderRadius: '8px', background: 'rgba(196,85,61,0.07)', minWidth: 0 },
+      diagCode: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '10.5px', lineHeight: 1.45, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
+      diagMsg: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-primary,#15171a)', overflowWrap: 'anywhere' },
+      goalNote: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      goalEmpty: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       progressHead: { display: 'flex', flexDirection: 'column', gap: '4px' },
       statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: '8px' },
       stat: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px 4px', border: '1px solid rgba(127,127,127,0.25)', borderRadius: '10px', background: 'rgba(127,127,127,0.06)', minWidth: 0 },
@@ -1112,6 +1217,20 @@ window.__ModuleLoader__.load({
         ? h('p', { className: 'dslc-map', key: 'map', style: S.mapLine },
           t('progressMapTitle', '学习地图') + '：' + mapParts.join(' · '))
         : null
+      /* 闯关视角（C9.6）：当前单元 / 关卡 / 本关过关进度，来自 learning_path.snapshot。 */
+      const pathSnap = isRecord(payload.path) ? payload.path : null
+      const pathLine = pathSnap !== null && textOf(pathSnap.unit) !== '' && pathSnap.pathDone !== true
+        ? h('p', { className: 'dslc-path', key: 'path', style: S.mapLine },
+          t('progressPathTitle', '闯关') + '：' + [
+            textOf(pathSnap.unit),
+            (Number(pathSnap.level) || 1) + '/' + (Number(pathSnap.levelTotal) || 1) + ' ' + t('progressPathLevel', '关'),
+            t('progressPathDone', '本关') + ' ' + (Number(pathSnap.levelDone) || 0) + '/'
+              + (Number(pathSnap.levelSize) || 0) + '（' + t('progressPathNeed', '过关需') + ' '
+              + (Number(pathSnap.levelNeed) || 0) + '）',
+            t('progressPathUnit', '本单元') + ' ' + (Number(pathSnap.questionIndex) || 0) + '/'
+              + (Number(pathSnap.questionTotal) || 0) + ' ' + t('progressPathQuestion', '题'),
+          ].join(' · '))
+        : null
       return cardShell('progress', [
         h('div', { className: 'dslc-progress-head', key: 'head', style: S.progressHead },
           h('p', { className: 'dslc-heading', style: S.heading }, '📈 ' + t('progressTitle', '学习进展')),
@@ -1123,6 +1242,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dslc-stat-value', style: S.statValue }, String(stat.value)),
             h('span', { className: 'dslc-stat-label', style: S.statLabel }, stat.label)))),
         mapLine,
+        pathLine,
         chapters.length > 0
           ? h('div', { className: 'dslc-chapters', key: 'chapters', style: S.chapterList },
             h('p', { className: 'dslc-sheading', style: S.sheading }, t('progressChapters', '章节进展')),
@@ -1578,6 +1698,274 @@ window.__ModuleLoader__.load({
     }
 
 
+    /* --------------------------------------- vibe proof cards: proof / goal */
+
+    /** Fill `{name}` placeholders in a card label (plain replacement, no ICU). */
+    function fillVars(text, vars) {
+      return String(text).replace(/\{(\w+)\}/g, function (whole, name) {
+        return isRecord(vars) && vars[name] !== undefined ? String(vars[name]) : whole
+      })
+    }
+
+    /* Auto tag: a freshly landed proof / open-goal card inserts its own stage
+     * tag into an EMPTY composer, once per (problem, stage). History cards keep
+     * the flag, so localStorage remembers what was inserted and a re-render or
+     * a reload never duplicates a tag. */
+    const AUTO_TAG_STORAGE = 'sokonanoda-dsh.auto-tag.v1'
+
+    function autoTagStorage() {
+      try {
+        if (typeof window === 'undefined') return null
+        const storage = window.localStorage
+        if (storage === null || storage === undefined) return null
+        return storage
+      } catch (error) {
+        return null
+      }
+    }
+
+    function autoTagKeyOf(payload) {
+      if (!isRecord(payload)) return ''
+      const problem = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
+      if (problem === '') return ''
+      const stage = Number(payload.stage)
+      return problem + '|' + (Number.isInteger(stage) && stage >= 0 ? 'stage-' + stage : 'statement')
+    }
+
+    function autoTagTextOf(payload, t) {
+      if (!isRecord(payload)) return ''
+      const problem = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
+      const prefix = problem !== '' ? problem + ' · ' : ''
+      const stage = Number(payload.stage)
+      if (Number.isInteger(stage) && stage >= 0) {
+        return prefix + fillVars(t('tagStage', '阶段 {n}'), { n: stage })
+      }
+      return prefix + t('tagStatement', '题面')
+    }
+
+    function autoTagSeen(key) {
+      const storage = autoTagStorage()
+      if (storage === null) return false
+      try {
+        const seen = JSON.parse(storage.getItem(AUTO_TAG_STORAGE) ?? '{}')
+        return isRecord(seen) && seen[key] === true
+      } catch (error) {
+        return false
+      }
+    }
+
+    function autoTagRemember(key) {
+      const storage = autoTagStorage()
+      if (storage === null) return
+      try {
+        const seen = JSON.parse(storage.getItem(AUTO_TAG_STORAGE) ?? '{}')
+        const next = isRecord(seen) ? seen : {}
+        next[key] = true
+        storage.setItem(AUTO_TAG_STORAGE, JSON.stringify(next))
+      } catch (error) { /* private mode: no persistence */ }
+    }
+
+    /**
+     * Mount-only auto tag. Renders nothing; inserts one tag block into an empty
+     * plain composer. Cards without the composer seat simply do nothing.
+     */
+    function AutoTagSeat(props) {
+      const done = React.useRef(false)
+      const useInput = isRecord(props) && typeof props.useInput === 'function' ? props.useInput : null
+      const input = useInput !== null ? useInput(function (state) { return state }) : null
+      React.useEffect(function () {
+        if (done.current === true) return
+        done.current = true
+        const payload = isRecord(props) ? props.payload : null
+        const inputActions = isRecord(props) ? props.inputActions : undefined
+        if (payload === null || !isRecord(inputActions) || typeof inputActions.insertQuote !== 'function') return
+        if (input !== null && (input.phase !== 'plain' || textOf(input.draft) !== '')) return
+        const key = autoTagKeyOf(payload)
+        const text = autoTagTextOf(payload, typeof props.t === 'function' ? props.t : makeT(null))
+        if (key === '' || text === '') return
+        if (autoTagSeen(key)) return
+        let inserted = false
+        try { inserted = inputActions.insertQuote(text) === true } catch (error) { inserted = false }
+        if (inserted) autoTagRemember(key)
+      }, [])
+      return null
+    }
+
+    /**
+     * Stage tag: one small button that inserts an ATOMIC tag block into the
+     * composer (a quote chip) and never sends anything by itself. The learner
+     * then types the operation and sends one message; the tag travels with it
+     * as a Markdown blockquote (`> ⌖ 阶段 N`). Cards stay display-only: without
+     * a composer insertion seat the button is not rendered (never a dead
+     * control).
+     * @param t - locale-bound translator.
+     * @param payload - card payload; only `coach` cards get a tag.
+     * @param inputActions - composer seat; `insertQuote` is the tag block.
+     * @param label - filled button label (without the ⌖ prefix).
+     * @param tagText - exact text carried by the inserted tag block.
+     * @returns the button element, or null when the card is not interactive.
+     */
+    function stageTag(t, payload, inputActions, label, tagText) {
+      if (!isRecord(payload) || payload.coach !== true) return null
+      if (!isRecord(inputActions)) return null
+      const hasQuote = typeof inputActions.insertQuote === 'function'
+      const hasDraft = typeof inputActions.setDraft === 'function'
+      if (!hasQuote && !hasDraft) return null
+      const insert = function () {
+        try {
+          if (hasQuote && inputActions.insertQuote(tagText) === true) return
+          if (hasDraft) inputActions.setDraft(tagText)
+        } catch (error) { /* composer unavailable: stay display-only */ }
+      }
+      return h('button', {
+        type: 'button',
+        className: 'dslc-tag',
+        style: S.tag,
+        'data-action': 'vibe-proof-tag',
+        title: t('goalTagHint', '把这个阶段的 tag 放进输入框（不发送）；打完你的操作再一起发'),
+        onClick: insert,
+      }, '⌖ ' + label)
+    }
+
+    /** Kernel goal objects → hypotheses + ⊢ blocks (same runs as the sidebar panel). */
+    function goalBlocks(t, rawGoals) {
+      const goals = Array.isArray(rawGoals) ? rawGoals.filter(isRecord) : []
+      return goals.map(function (goal, index) {
+        const binders = Array.isArray(goal.binders) ? goal.binders.filter(isRecord) : []
+        return h('div', { className: 'dslc-goal', key: 'goal-' + index, 'data-goal-index': index, style: S.goalBlock },
+          goals.length > 1
+            ? h('p', { className: 'dslc-goal-head', key: 'head', style: S.goalHead },
+              t('goalIndex', '目标') + ' ' + (index + 1) + '/' + goals.length)
+            : null,
+          binders.length > 0
+            ? h('div', { className: 'dslc-hyps', key: 'hyps', style: S.hyps },
+              binders.map(function (binder, binderIndex) {
+                return h('div', { className: 'dslc-hyp', key: 'hyp-' + binderIndex, style: S.hyp },
+                  h('span', { className: 'dslc-hyp-name', style: S.hypName }, String(binder.name || '')),
+                  h('span', { className: 'dslc-hyp-sep', style: S.hypSep }, ' : '),
+                  h('span', { className: 'dslc-hyp-ty', style: S.hypTy },
+                    semanticRuns(binder.ty_runs, binder.ty)))
+              }))
+            : null,
+          h('div', { className: 'dslc-goal-text', key: 'goal-text', style: S.goalText },
+            h('span', { className: 'dslc-turnstile', style: S.turnstile }, '⊢ '),
+            h('span', { className: 'dslc-goal-ty', style: S.goalTy },
+              semanticRuns(goal.goal_runs, goal.goal))))
+      })
+    }
+
+    /** 做题卡：题目、题源、声明、初始目标；阶段 0（题面）可打 tag。 */
+    function proofCard(t, payload, inputActions) {
+      const id = textOf(payload.id)
+      const source = textOf(payload.source)
+      const title = textOf(payload.title)
+      const gloss = textOf(payload.gloss)
+      const statement = textOf(payload.statement)
+      const ask = textOf(payload.ask)
+      const available = normalizePoints(payload.available)
+      const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
+      const tag = stageTag(t, payload, inputActions,
+        t('proofTag', '从题面改'),
+        (id !== '' ? id + ' · ' : '') + t('tagStatement', '题面'))
+      return cardShell('proof', [
+        h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
+          h('span', { className: 'dslc-chip dslc-chip-proof', key: 'kind', style: Object.assign({}, S.chip, S.chipProof) },
+            t('proofChip', '证明题')),
+          id !== '' ? h('span', { className: 'dslc-proof-id', key: 'id', style: S.proofId }, id) : null,
+          tag),
+        source !== ''
+          ? h('p', { className: 'dslc-proof-source', key: 'source', style: S.proofSource },
+            t('sourceLabel', '出处') + '：' + source)
+          : null,
+        title !== '' ? h('p', { className: 'dslc-heading', key: 'title', style: S.heading }, inlineNodes(title)) : null,
+        gloss !== '' ? h('p', { className: 'dslc-plain', key: 'gloss', style: S.plain }, inlineNodes(gloss)) : null,
+        statement !== ''
+          ? h('pre', { className: 'dslc-def dslc-statement', key: 'statement', style: S.def },
+            h('code', {}, highlightLean(statement)))
+          : null,
+        goals.length > 0
+          ? h('div', { className: 'dslc-goal-section', key: 'goals', style: S.goalSection },
+            h('p', { className: 'dslc-sheading', key: 'goals-head', style: S.sheading },
+              t('proofInitialGoal', '当前目标')),
+            goalBlocks(t, goals))
+          : null,
+        available.length > 0
+          ? h('p', { className: 'dslc-goal-note', key: 'available', style: S.goalNote },
+            t('proofAvailable', '可用') + '：' + available.join(' · '))
+          : null,
+        ask !== '' ? h('p', { className: 'dslc-code-hint', key: 'ask', style: S.codeHint }, ask) : null,
+      ])
+    }
+
+    /** 目标卡：阶段判决、累计落子、剩余目标、诊断；每个阶段都可打 tag。 */
+    function goalCard(t, payload, inputActions) {
+      const status = textOf(payload.status)
+      const stage = Number(payload.stage)
+      const hasStage = Number.isInteger(stage) && stage >= 0
+      const tactics = normalizePoints(payload.tactics)
+      const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
+      const diagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
+      const note = textOf(payload.note)
+      const statusText = status === 'closed'
+        ? t('goalStatusClosed', '证明闭合')
+        : status === 'rejected'
+          ? t('goalStatusRejected', '这一步内核不认')
+          : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
+      const statusStyle = status === 'closed'
+        ? Object.assign({}, S.chip, S.chipOk)
+        : status === 'rejected'
+          ? Object.assign({}, S.chip, S.chipBad)
+          : Object.assign({}, S.chip, S.chipOpen)
+      const problemId = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
+      const stageText = hasStage ? fillVars(t('goalStage', '阶段 {n}'), { n: stage }) : ''
+      /* The card header and the composer tag name the same anchor: "<problem> · 阶段 N". */
+      const stageDisplay = (problemId !== '' ? problemId + ' · ' : '') + stageText
+      const tag = hasStage
+        ? stageTag(t, payload, inputActions,
+          fillVars(t('goalTag', '从阶段 {n} 改'), { n: stage }),
+          stageDisplay)
+        : null
+      return cardShell('goal', [
+        h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
+          h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
+          stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null,
+          tag),
+        tactics.length > 0
+          ? h('div', { className: 'dslc-tactics', key: 'tactics', style: S.tactics },
+            h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
+              t('goalTactics', '已落 tactic')),
+            h('pre', { className: 'dslc-def dslc-tactics-code', key: 'tactics-code', style: S.def },
+              h('code', {}, highlightLean(tactics.join('\n')))))
+          : null,
+        goals.length > 0
+          ? h('div', { className: 'dslc-goal-section', key: 'goals', style: S.goalSection }, goalBlocks(t, goals))
+          : (status === 'closed'
+            ? h('p', { className: 'dslc-goal-empty', key: 'empty', style: S.goalEmpty },
+              t('goalClosedNote', '没有剩余目标。'))
+            : null),
+        diagnostics.length > 0
+          ? h('div', { className: 'dslc-diagnostics', key: 'diagnostics', style: S.diagnostics },
+            h('p', { className: 'dslc-sheading', key: 'diag-head', style: S.sheading },
+              t('goalDiagnostics', '诊断')),
+            diagnostics.map(function (diagnostic, index) {
+              const code = textOf(diagnostic.code)
+              const message = textOf(diagnostic.message)
+              const line = Number(diagnostic.line)
+              return h('div', { className: 'dslc-diag', key: 'diag-' + index, style: S.diag },
+                code !== ''
+                  ? h('p', { className: 'dslc-diag-code', key: 'code', style: S.diagCode },
+                    code + (Number.isFinite(line) && line > 0
+                      ? ' · ' + fillVars(t('goalLine', '第 {n} 行'), { n: line })
+                      : ''))
+                  : null,
+                message !== ''
+                  ? h('p', { className: 'dslc-diag-msg', key: 'message', style: S.diagMsg }, inlineNodes(message))
+                  : null)
+            }))
+          : null,
+        note !== '' ? h('p', { className: 'dslc-goal-note', key: 'note', style: S.goalNote }, inlineNodes(note)) : null,
+      ])
+    }
     function placeholderCard(t, phase, unsupportedKind) {
       const message = unsupportedKind !== undefined
         ? t('unsupportedKind', '未知卡片类型') + ' · ' + unsupportedKind
@@ -1733,18 +2121,31 @@ window.__ModuleLoader__.load({
             : card.kind === 'lesson' ? lessonCard(t, card.payload)
               : card.kind === 'progress' ? progressCard(t, card.payload)
                 : card.kind === 'code' ? codeCard(t, card.payload)
-                  : placeholderCard(t, '', card.unsupportedKind)
+                  : card.kind === 'proof' ? proofCard(t, card.payload, inputActions)
+                    : card.kind === 'goal' ? goalCard(t, card.payload, inputActions)
+                      : placeholderCard(t, '', card.unsupportedKind)
       } catch (error) {
         report('render-error', 'kind=' + encodeURIComponent(card.kind) + '&message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
         return children === undefined ? null : children
       }
-      const badge = h('div', { className: 'dslc-fast-row', key: 'fast-row', style: S.fastRow },
+      /* ⚡ marks the local fast path only; coach-authored cards carry no badge. */
+      const coachCard = isRecord(card.payload) && card.payload.coach === true
+      const badge = coachCard ? null : h('div', { className: 'dslc-fast-row', key: 'fast-row', style: S.fastRow },
         h('span', {
           className: 'dslc-fast-badge',
           key: 'fast-badge',
           style: S.fastBadge,
           title: 'sokonanoda 本地快思考（/sokonanoda-fast-think off 关闭）',
         }, '⚡ ' + t('fastBadge', '快思考')))
+      const autoTagSeat = isRecord(card.payload) && card.payload.autoTag === true
+        ? h(AutoTagSeat, {
+          key: 'auto-tag',
+          payload: card.payload,
+          inputActions,
+          useInput: isRecord(props) ? props.useInput : undefined,
+          t,
+        })
+        : null
       const content = h('div', {
         className: 'dslc-fence',
         'data-learn-card-fence': card.kind,
@@ -1760,7 +2161,7 @@ window.__ModuleLoader__.load({
           } catch (error) { /* diagnostics */ }
           report('ref-attached', 'key=' + encodeURIComponent(card.kind) + ';cards=' + count)
         },
-      }, [badge, body])
+      }, [badge, body, autoTagSeat])
       if (FenceBoundary !== null) {
         return h(FenceBoundary, { fallback: children === undefined ? null : children }, content)
       }
