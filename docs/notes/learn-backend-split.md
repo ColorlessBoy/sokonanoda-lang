@@ -52,8 +52,9 @@
   `next --advance=false` 的 `reason` 非空且 ≠ `resume`）。
 * **处置**：清掉本地对旧 issued 的句柄/待答卡 → `next --advance` 持久化新 issued →
   回**一次**「状态已重置，这是新题」+ 新题；下一次作答必须正常判分。
-* **上限**：同一个 issued 连续第二次仍拿不到 `resume` ⇒ **响亮失败**
-  （「本地做题状态没能自动恢复…重启 dsh web 后再试」），禁止两轮以上同一句 stale 文案。
+* **上限**：两次重置之间必须有**一次成功判分**；窗口内没等到判分又 stale ⇒ **响亮失败**
+  （「本地做题状态没能自动恢复…重启 dsh web 后再试」），禁止连续两轮以上同一句文案 /
+  反复「状态已重置」（连续次数按 stateKey 计，不按 qid —— 引擎每轮换不同 issued 也不放行）。
 * **反向（不许把正常路径改成重置）**：句柄对不上但引擎仍 `resume`（用户点了旧卡）⇒
   保持原来的「这道题已更新，请按屏幕上的题重答」；未作答的 issued 照常 `resume`。
 * **回归**：`test/host.test.mjs` 的 `stale guard self-heals a diverged issued question

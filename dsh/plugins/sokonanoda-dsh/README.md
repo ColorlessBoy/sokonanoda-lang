@@ -333,7 +333,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；冷编译慢就调大 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
 | 设置了 `backendUrl` 却报「learn backend … 失败 / token 缺失」 | backend 模式硬失败（设计） | 先起后端（`python3 learn/server.py start`）；token 在 `$SOKO_LEARN_HOME/token`；不想要后端就清空 `backendUrl`（或 `backendMode:false`）重启 |
-| 答完题回「这道题已更新，请按屏幕上的题重答」 | 本地状态与题库分叉（#270） | 修好后第一次会回「状态已重置」+ 新题并自愈；仍重复就重启 `dsh web`；backend 模式请重启 learn 后端让 worker 重载 |
+| 答完题回「这道题已更新，请按屏幕上的题重答」 | 本地状态与题库分叉（#270） | 修好后第一次会回「状态已重置」+ 新题并自愈（两次重置之间必须有成功判分）；仍重复就重启 `dsh web`；backend 模式请重启 learn 后端让 worker 重载 |
 | `dsh plugin add` 失败 | 路径 / 包结构 | 目标目录必须有 `package.json` 与 `dsh.bundle.patch`；本地安装不需要网络 |
 | 引擎 / 题库报路径错 | 仓库根 | 从仓库目录启动 `dsh web`（或设 `repoRoot`）；插件向上找 `courses/set-theory/knowledge/engine.py` |
 

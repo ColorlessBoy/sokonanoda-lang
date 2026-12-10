@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-11 · 修 #270 stale 死循环：引擎 resume 重出题 + 插件 stale 自愈 + backend 传输恢复）
 
-`#270` 两层根因：顺序模式「错题重出」的题已答过 ⇒ 引擎恢复分支清 issued（reason ≠ resume）⇒ 插件判 stale ⇒ 重发 ⇒ 死循环；合并 main 后插件丢 backend 传输 ⇒ 本地状态与 learn 后端分叉。修：引擎对「`next_question` 正是 issued 那道重出题」允许 `resume`；插件恢复 `backendUrl` 传输（`runEngineBackend` / `stateFileOf` / `config.backend`，backend 缺席 = 响亮报错）；stale 守卫清 issued + advance 一次 + 回一次「状态已重置」+ 新题，同一 issued 连续第二次仍无 `resume` ⇒ 响亮失败。状态源决策见 `docs/notes/learn-backend-split.md`（选 A）。
+`#270` 两层根因：顺序模式「错题重出」的题已答过 ⇒ 引擎恢复分支清 issued（reason ≠ resume）⇒ 插件判 stale ⇒ 重发 ⇒ 死循环；合并 main 后插件丢 backend 传输 ⇒ 本地状态与 learn 后端分叉。修：引擎对「`next_question` 正是 issued 那道重出题」允许 `resume`；插件恢复 `backendUrl` 传输（`runEngineBackend` / `stateFileOf` / `config.backend`，backend 缺席 = 响亮报错）；stale 守卫清 issued + advance 一次 + 回一次「状态已重置」+ 新题，两次重置之间必须有成功判分，否则响亮失败。状态源决策见 `docs/notes/learn-backend-split.md`（选 A）。
 
 判据（现跑）：`test_sequential.py` 新增 `test_resume_retry_question`（修前红 / 修后绿 + 两条反向）· 插件 `test/run.mjs` host 56 + client 53 绿（新增 stale 自愈回归）· `docs-lint` / `docs-expiry-check` rc=0。无 `.sokonanoda` 改动。
 

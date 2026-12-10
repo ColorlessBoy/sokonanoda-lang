@@ -96,7 +96,7 @@ const STALE_QUESTION_TEXT = '这道题已更新，请按屏幕上的题重答。
 const STALE_RESET_TEXT = '状态已重置，这是新题（刚才那题的作答没有记上）。';
 /** #270：同一 issued 连续第二次拿不到 resume ⇒ 状态无法自愈，响亮失败而不是无限 stale。 */
 const STALE_RESET_FAIL_TEXT = '本地做题状态没能自动恢复（引擎连续两次换掉了当前题）：先回「开始做题」重新发一题；还不行就重启 dsh web 后再试。';
-/** 连续重置的判定窗口：同一 issued 在这个窗口内再次 stale 才算「连续」。 */
+/** 连续重置的判定窗口：窗口内没有一次成功判分就再次重置 ⇒ 算「连续」。 */
 const STALE_RESET_WINDOW_MS = 10 * 60 * 1000;
 /** 句柄/判分幂等缓存的容量上限。 */
 const HANDLE_LIMIT = 500;
@@ -538,17 +538,16 @@ function staleLooksResettable(resolved) {
 
 /**
  * #270 自愈：清掉本地对旧 issued 的句柄/待答卡，推进一次并持久化新 issued，
- * 发一次「状态已重置，这是新题」+ 新题。同一个 issued 连续第二次仍拿不到 resume ⇒
- * 返回响亮失败（`stale-unrecoverable`），**禁止**连续两轮以上同一句 stale 文案。
+ * 发一次「状态已重置，这是新题」+ 新题。**两次重置之间必须有一次成功判分**；窗口内
+ * 没等到判分又 stale ⇒ 返回响亮失败（`stale-unrecoverable`），禁止连续两轮以上同一句
+ * （哪怕引擎每轮换了不同 issued —— 只按 stateKey 计连续，不按 qid 放行）。
  */
 async function buildResetQuestionReply(app, stateKey, stateFile, resolved, cardMode, fingerprint = '') {
   const issued = String(resolved.issued || '');
   const resets = (app.staleResets ||= new Map());
   const now = Date.now();
   const last = resets.get(stateKey);
-  const streak = last && last.issued === issued && now - last.at <= STALE_RESET_WINDOW_MS
-    ? last.count + 1
-    : 1;
+  const streak = last && now - last.at <= STALE_RESET_WINDOW_MS ? last.count + 1 : 1;
   resets.set(stateKey, { issued, at: now, count: streak });
   if (streak > 1) {
     app.log(`stale-unrecoverable fp-less key=${stateKey} qid=${issued} streak=${streak}`);
