@@ -104,7 +104,9 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
 > 入口单 #185；子单 #186（实数层基础）/ #187（EVT + Rolle/MVT）/ #188（通用 FTC）。
 > **落地进度（2026-12-02）**：M7-A1–A3 已完成（单元178–197，见 README 记录）；
 > **M7-B1（上确界）已完成**：引擎 `lib/RealLUBSeq` + `lib/RealLUB`、单元198，
-> 读数 0 open / 0 diagnostic；B2（EVT）/ B3（Rolle·MVT）待做。
+> 读数 0 open / 0 diagnostic。**M7-B2 地基（2026-12-07）**：`lib.RealBisect`
+> （有理端点二分 + 宽度→0 + 左端点上确界）与 `lib.RealIntervalImage`（区间像
+> 代数）已进库、0 open；EVT 定理本身与 B3（Rolle·MVT）待做。
 > 本单只交设计与探针，**不写课程单元**。设计文档按 #185 的 fallback 并入本文件：`docs/design/`
 > 的 design 类字节预算实测只剩 34 B（`584966/585000`，`scripts/docs-lint.py --json`），
 > 新开 `docs/design/real-calculus.md` 会判红，故写进本文件（`courses/` 不在 docs-lint 预算内）。
@@ -297,3 +299,18 @@ M7 的风险单独列在 §9.7（`Good` 前提负担、乘法良定义、LUB 长
   `Real.sup` 全函数、不做 Dedekind 切割。
 - **剩余**：M7-B2（EVT：闭区间上连续函数取到最值）与 M7-B3（Rolle / 中值定理）
   仍待实现；本片的极限保序与取半定理即它们的地基。
+
+### 9.12 M7-B2 地基落地记录（2026-12-07，#187）
+
+- **交付**：`lib.RealBisect`（49 decls checked）：`realLt_zero_exists_rat`；
+  `bisectStep`/`bisectPair`/`bisectL`/`bisectD`/`bisectU`；`bisectD_iter`
+  （宽度 = `ratHalfIter n d0`）、`bisectD_lt`（宽度 → 0）；`bisectL_mono`、
+  `bisectU_anti`、`bisectL_le_U_gen`；`bisectLeftSup_exists` 与两条界。
+  `lib.RealIntervalImage`（27 decls checked）：`EvtImageOn` 及像代数
+  （`evtImage_good`、`evtImage_bound_good`、`evtImage_empty_bounded`、
+  `evtImage_mono`、`evtImage_union_mem`/`evtImage_union_back`、
+  `evtImage_split`、端点相等时的像不变）。`lib.Demo` 同步三条自检。
+- **口径**：不新增公理；EVT 的证明路线仍是「有界性（无界像二分 + 连续性矛盾）→
+  上确界（`realLUB`）→ 取到（上确界不变的二分 + 连续性）」。
+- **剩余**：EVT 主证明（有界性、取到最值）与 `EVTStatement`；随后 B3（Rolle /
+  MVT，Fermat + EVT + 辅助函数）；对应课程单元与单元组、全量门禁与 CI。
