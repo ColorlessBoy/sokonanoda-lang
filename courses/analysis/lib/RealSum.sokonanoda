@@ -1,0 +1,167 @@
+-- 课程库：ℝ 值有限和（M7-C1 的引擎，2026-12-10，#188）
+--
+-- M7-C1 要在实数层重做 Riemann 积分的上下和：段宽是 `Real`、高度是 `Real`、
+-- 每段「高 × 宽」再对段数求和。ratRep 层的 `lib.Sum` 的 `sumTo` 不能再用了
+-- ——它的和停在有理代表元层，而 `Real` 的加法是**部分关系** `addRel`，需要一个
+-- 处处有定义的全函数版本。`lib.RealOps` 已给出全函数 `realAdd`，本模块就在
+-- 它上面把有限和重新立起来：
+--
+--   · `realSumTo` —— 前 n 项和（对项数递归）；
+--   · `realSumTo_zero` / `realSumTo_succ` —— 两条计算规则；
+--   · `realSumTo_good` —— 每一项都 Good 时和也 Good（全函数加法需要它，
+--     否则 `realAdd` 在杂点上的取值不进任何定理）；
+--   · `realSumTo_congr` —— 逐项相等则和相等；
+--   · `realSumTo_le` —— 逐项弱序则和弱序（上下和比较要用）；
+--   · `realAdd_realSub_chain` —— 差的三段相加：`(X−Z) + (Z−Y) = X−Y`
+--     （望远镜求和的每一步）；
+--   · `realSumTo_telescope` —— 望远镜求和：
+--     `Σ (g(k+1) − g(k)) = g(n) − g(0)`
+--     ——这正是 Newton–Leibniz 的「端点差按分割拆成每段的差」。
+--
+-- 边界：只做有限和，不进入无限项/级数；`Real` 的加法仍是全函数 `realAdd`，
+-- 与 `addRel` 的一致性在 Good 输入上由 `realAdd_spec` 保证（本模块每条定理
+-- 都只在该范围里用）。不新增公理、不碰 kernel/front，0 `sorry`。
+
+import lib.RealGoodBasic
+import lib.RealOps
+import lib.RealAddRel
+import lib.RealNegAdd
+import lib.RealSubRel
+import lib.RealOrderLaws
+import lib.RealLimAlg
+import lib.RealDerivAlg
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、前 n 项和
+-- ─────────────────────────────────────────────────────────────
+
+-- 前 n 项和：零项是零，后继把「前 n 项」与第 n 项（下标从 0 起）相加。
+def realSumTo (f : Nat → Real) : Nat → Real :=
+  Nat.rec (fun (_ : Nat) => Real) realZero
+    (fun (k : Nat) (acc : Real) => realAdd acc (f k))
+
+-- 零项和是零（定义性展开）。
+theorem realSumTo_zero (f : Nat → Real) : realSumTo f Nat.zero = realZero :=
+  Eq.refl realZero
+
+-- 后继项数的计算规则（定义性展开）。
+theorem realSumTo_succ (f : Nat → Real) (n : Nat) :
+    realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n) :=
+  Eq.refl (realAdd (realSumTo f n) (f n))
+
+-- 每一项都 Good ⇒ 和 Good。对项数归纳：零项和是 `realZero`，后继用
+-- `realAdd_good`（它的两个前提正是归纳假设与 `h n`）。
+theorem realSumTo_good (f : Nat → Real) (h : ∀ (k : Nat), Good (f k))
+    (n : Nat) : Good (realSumTo f n) :=
+  Nat.rec
+    (fun (n : Nat) => Good (realSumTo f n))
+    good_zero
+    (fun (n : Nat) (ih : Good (realSumTo f n)) =>
+      realAdd_good (realSumTo f n) (f n) ih (h n))
+    n
+
+-- 逐项相等则和相等。对项数归纳：零项和两边都是零；后继沿 `realAdd_congr`
+-- （两个分量各换一次）。
+theorem realSumTo_congr (f g : Nat → Real) (n : Nat)
+    (h : ∀ (k : Nat), f k = g k) :
+    realSumTo f n = realSumTo g n :=
+  Nat.rec
+    (fun (n : Nat) => realSumTo f n = realSumTo g n)
+    (Eq.refl realZero)
+    (fun (n : Nat) (ih : realSumTo f n = realSumTo g n) =>
+      realAdd_congr (realSumTo f n) (realSumTo g n) (f n) (g n)
+        ih (h n))
+    n
+
+-- 逐项弱序则和弱序。前提像 ratRep 层一样带「第 k 项还在和里」的下标条件；
+-- 归纳步用 `realLe_add_add`（两分量各自弱序 ⇒ 和弱序）。
+theorem realSumTo_le (f g : Nat → Real) (n : Nat)
+    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) :
+    realLe (realSumTo f n) (realSumTo g n) :=
+  Nat.rec
+    (fun (n : Nat) =>
+      (∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) →
+        realLe (realSumTo f n) (realSumTo g n))
+    (fun (_h : ∀ (k : Nat), LeNat (Nat.succ k) Nat.zero →
+        realLe (f k) (g k)) =>
+      realLe_refl_of_good realZero good_zero)
+    (fun (n : Nat)
+        (ih : (∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) →
+          realLe (realSumTo f n) (realSumTo g n))
+        (hh : ∀ (k : Nat), LeNat (Nat.succ k) (Nat.succ n) →
+          realLe (f k) (g k)) =>
+      realLe_add_add (realSumTo f n) (f n) (realSumTo g n) (g n)
+        (ih (fun (k : Nat) (hk : LeNat (Nat.succ k) n) =>
+          hh k (leNat_trans (Nat.succ k) n (Nat.succ n) hk
+            (le_succ n n (le_refl n)))))
+        (hh n (le_refl (Nat.succ n))))
+    n h
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、差的三段相加与望远镜求和
+-- ─────────────────────────────────────────────────────────────
+
+-- `x + (−x) = 0`（全函数版）。
+theorem realAdd_neg_right_fn (x : Real) (hx : Good x) :
+    realAdd x (Real.neg x) = realZero :=
+  addRel_unique x (Real.neg x) (realAdd x (Real.neg x)) realZero
+    (realAdd_spec x (Real.neg x) hx (good_neg x hx))
+    (addRel_neg_right x hx)
+
+-- `x − x = 0`（全函数版）。
+theorem realSub_self_fn (x : Real) (hx : Good x) : realSub x x = realZero :=
+  subRel_unique x x (realSub x x) realZero
+    (realSub_spec x x hx hx)
+    (addRel_neg_right x hx)
+
+-- 差的三段相加：`(X − Z) + (Z − Y) = X − Y`。
+-- 先把 `realSub_add_add` 的左右两边对调：它给出
+-- `(X+Z) − (Z+Y) = (X−Z) + (Z−Y)`；再把 `(Z+Y)` 用交换律换成 `(Y+Z)`，
+-- 最后 `realSub_shift` 认出 `(X+Z) − (Y+Z) = X−Y`。
+theorem realAdd_realSub_chain (X Y Z : Real)
+    (hX : Good X) (hY : Good Y) (hZ : Good Z) :
+    realAdd (realSub X Z) (realSub Z Y) = realSub X Y :=
+  Eq.trans
+    (Eq.symm (realSub_add_add X Z Z Y hX hZ hZ hY))
+    (Eq.trans
+      (realSub_congr (realAdd X Z) (realAdd X Z) (realAdd Z Y)
+        (realAdd Y Z)
+        (Eq.refl (realAdd X Z))
+        (realAdd_comm Z Y hZ hY))
+      (realSub_shift X Y Z hX hY hZ))
+
+-- 望远镜求和：`Σ_{k<n} (g(k+1) − g(k)) = g(n) − g(0)`。
+-- 零项和是零，而 `g(0) − g(0) = 0`（`realSub_self_fn`）；后继把归纳假设
+-- `Σ_n = g(n) − g(0)` 与最后一项 `g(n+1) − g(n)` 交给差的三段相加。
+theorem realSumTo_telescope (g : Nat → Real) (hg : ∀ (k : Nat), Good (g k))
+    (n : Nat) :
+    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+      = realSub (g n) (g Nat.zero) :=
+  Nat.rec
+    (fun (n : Nat) =>
+      realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+        = realSub (g n) (g Nat.zero))
+    (Eq.trans
+      (realSumTo_zero (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)))
+      (Eq.symm (realSub_self_fn (g Nat.zero) (hg Nat.zero))))
+    (fun (n : Nat)
+        (ih : realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+          = realSub (g n) (g Nat.zero)) =>
+      Eq.trans
+        (realSumTo_succ (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n)
+        (Eq.trans
+          (realAdd_congr
+            (realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n)
+            (realSub (g n) (g Nat.zero))
+            (realSub (g (Nat.succ n)) (g n))
+            (realSub (g (Nat.succ n)) (g n))
+            ih (Eq.refl (realSub (g (Nat.succ n)) (g n))))
+          (Eq.trans
+            (realAdd_comm (realSub (g n) (g Nat.zero))
+              (realSub (g (Nat.succ n)) (g n))
+              (realSub_good (g n) (g Nat.zero) (hg n) (hg Nat.zero))
+              (realSub_good (g (Nat.succ n)) (g n)
+                (hg (Nat.succ n)) (hg n)))
+            (realAdd_realSub_chain (g (Nat.succ n)) (g Nat.zero) (g n)
+              (hg (Nat.succ n)) (hg Nat.zero) (hg n)))))
+    n

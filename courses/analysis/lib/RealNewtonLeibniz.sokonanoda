@@ -1,0 +1,722 @@
+-- 课程库：ℝ 层的 Newton–Leibniz（原函数版 FTC-2，M7-C2，2026-12-10，#188）
+--
+-- 目标（与 `courses/analysis/ROUTE.md` §9.5 的 M7-C2 同口径）：设
+--   · `F` 在 `[a,b]` 上连续、在 `(a,b)` 内可导，且 `F′ = f`（每点 `RealHasDerivAt F x (f x)`）；
+--   · `f` 在 `[a,b]` 上**可积**（与 Tao《Analysis I》11.9.4 的假设同口径）；
+-- 则 `∫a..b f = F(b) − F(a)`。
+--
+-- 路线（#185 设计的「等价路线」，比面积函数路线短，且不需要重做 ratRep 层
+-- 的 FTC-1）：**中值定理逐段 + 上下和夹逼 + 面积值唯一性**。
+--   · 对任意分割的每一段 `[p i, p(i+1)]`，`lib.RealMVT` 给点 `c` 使
+--     `F(p(i+1)) − F(p i) = f(c)·(p(i+1) − p i)`；
+--   · 望远镜求和把端点差拆成每段差之和：`F(b) − F(a) = Σ f(c_i)·Δ_i`；
+--   · 每个 `c_i` 落在第 i 段里，所以任意上界台阶 `u` 有 `f(c_i) ≤ u i`、
+--     任意下界台阶 `l` 有 `l i ≤ f(c_i)`；乘正宽再求和得
+--     `Σ l_i·Δ_i ≤ F(b) − F(a) ≤ Σ u_i·Δ_i`，即端点差夹在所有上下和之间；
+--   · `lib.RealIntegral` 的 `RealHasIntegral` 正好是「夹在所有上下和之间 + 可积」，
+--     唯一性（`realHasIntegral_unique`）把端点差与积分值收成相等。
+--
+-- 边界：与面积函数版 FTC-1 的分工见 `courses/analysis/README.md`：ratRep 层的
+-- 面积函数（单元173/175）仍是「面积函数可导」的第一遍；ℝ 层本模块直接证
+-- 原函数版 FTC-2，**连续 ⇒ 可积（Heine–Cantor）不在本切片**，可积性作为定理的
+-- 显式假设（Tao 11.9.4 同口径）。ratRep 层的 √2 两侧 0/1 反例说明通用版在那一层
+-- 不成立，本模块只在 ℝ 层陈述。不新增公理、不碰 kernel/front，0 `sorry`。
+
+import lib.Rat
+import lib.RealGoodBasic
+import lib.RealOps
+import lib.RealOrderLaws
+import lib.RealLt
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealDerivAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealFermat
+import lib.RealMVT
+import lib.RealSum
+import lib.RealIntegral
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、区间限制与严格序的组合
+-- ─────────────────────────────────────────────────────────────
+
+-- `a < b`、`b ≤ c` ⇒ `a < c`。
+theorem nlLt_of_lt_le (a b c : Real) (hab : realLt a b) (hbc : realLe b c) :
+    realLt a c :=
+  And.intro
+    (realLe_trans a b c (realLt_le a b hab) hbc)
+    (fun (hca : realLe c a) =>
+      realLt_not_le a b hab (realLe_trans b c a hbc hca))
+
+-- 闭区间上的连续沿子区间限制。
+theorem nlContinuousOn_restrict (f : Real → Real) (a b l u : Real)
+    (h : RealContinuousOn f a b) (hl : realLe a l) (hu : realLe u b) :
+    RealContinuousOn f l u :=
+  fun (x : Real) (hx : Good x) (hlx : realLe l x) (hxu : realLe x u) =>
+    h x hx (realLe_trans a l x hl hlx) (realLe_trans x u b hxu hu)
+
+-- 内部可导沿子区间限制。
+theorem nlDifferentiableOn_restrict (f : Real → Real) (a b l u : Real)
+    (h : RealDifferentiableOn f a b) (hl : realLe a l) (hu : realLe u b) :
+    RealDifferentiableOn f l u :=
+  fun (x : Real) (hx : Good x) (hlx : realLt l x) (hxu : realLt x u) =>
+    h x hx (nlLt_of_le_lt a l x hl hlx) (nlLt_of_lt_le x u b hxu hu)
+
+-- 区间里的点处函数值是 Good（连续点值的 Good 由 `lib.RealCont` 给）。
+theorem nlGoodValue (f : Real → Real) (a b x : Real)
+    (h : RealContinuousOn f a b) (hx : Good x)
+    (hax : realLe a x) (hxb : realLe x b) : Good (f x) :=
+  realContinuousAt_good_value f x (h x hx hax hxb) hx
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、每段上的中值定理：端点差 = 导数 × 段宽
+-- ─────────────────────────────────────────────────────────────
+
+-- 第 i 段上有一点 `c`，使 `F(p(i+1)) − F(p i) = f(c)·(段宽)`。
+-- MVT 给的是「某点的导数 × 段宽 = 端点差」，导数值唯一性把该导数认成 `f c`，
+-- 两条关系的唯一性再把 `dab`、`d` 认成全函数 `realSub`。
+theorem nlSeg (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    ∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+      realLt c (rPartPoint p (Nat.succ i)) ∧
+      realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+        = realMul (f c) (rSegLen p i) :=
+  let hpi : Good (rPartPoint p i) :=
+    realIsPartition_pointGood a b p hp i
+      (leNat_of_succ_le i (rPartCount p) hi);
+  let hpj : Good (rPartPoint p (Nat.succ i)) :=
+    realIsPartition_pointGood a b p hp (Nat.succ i) hi;
+  let hcli : RealInClosed a b (rPartPoint p i) :=
+    rPoint_in_closed a b p hp i (leNat_of_succ_le i (rPartCount p) hi);
+  let hclj : RealInClosed a b (rPartPoint p (Nat.succ i)) :=
+    rPoint_in_closed a b p hp (Nat.succ i) hi;
+  let hcont' : RealContinuousOn F (rPartPoint p i)
+      (rPartPoint p (Nat.succ i)) :=
+    nlContinuousOn_restrict F a b (rPartPoint p i) (rPartPoint p (Nat.succ i))
+      hcont (And.left hcli) (And.right hclj);
+  let hdiff' : RealDifferentiableOn F (rPartPoint p i)
+      (rPartPoint p (Nat.succ i)) :=
+    nlDifferentiableOn_restrict F a b (rPartPoint p i)
+      (rPartPoint p (Nat.succ i)) hdiff (And.left hcli) (And.right hclj);
+  let hFpi : Good (F (rPartPoint p i)) :=
+    nlGoodValue F a b (rPartPoint p i) hcont hpi (And.left hcli)
+      (And.right hcli);
+  let hFpj : Good (F (rPartPoint p (Nat.succ i))) :=
+    nlGoodValue F a b (rPartPoint p (Nat.succ i)) hcont hpj (And.left hclj)
+      (And.right hclj);
+  @Exists.elim Real
+    (fun (c : Real) => Good c ∧ realLt (rPartPoint p i) c ∧
+      realLt c (rPartPoint p (Nat.succ i)) ∧
+        ∃ (L : Real), RealHasDerivAt F c L ∧
+          ∃ (dab : Real), subRel (rPartPoint p (Nat.succ i))
+            (rPartPoint p i) dab ∧
+            ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+              (F (rPartPoint p i)) d ∧ mulRel L dab d)
+    (∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+      realLt c (rPartPoint p (Nat.succ i)) ∧
+      realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+        = realMul (f c) (rSegLen p i))
+    (realMVT F (rPartPoint p i) (rPartPoint p (Nat.succ i)) hpi hpj
+      (realIsPartition_step a b p hp i hi) hcont' hdiff')
+    (fun (c : Real)
+        (hc : Good c ∧ realLt (rPartPoint p i) c ∧
+          realLt c (rPartPoint p (Nat.succ i)) ∧
+            ∃ (L : Real), RealHasDerivAt F c L ∧
+              ∃ (dab : Real), subRel (rPartPoint p (Nat.succ i))
+                (rPartPoint p i) dab ∧
+                ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+                  (F (rPartPoint p i)) d ∧ mulRel L dab d) =>
+      let hcgood : Good c := And.left hc;
+      let hlti : realLt (rPartPoint p i) c :=
+        And.left (And.right hc);
+      let hltj : realLt c (rPartPoint p (Nat.succ i)) :=
+        And.left (And.right (And.right hc));
+      let hderc : RealHasDerivAt F c (f c) :=
+        hderiv c hcgood (nlLt_of_le_lt a (rPartPoint p i) c (And.left hcli) hlti)
+          (nlLt_of_lt_le c (rPartPoint p (Nat.succ i)) b hltj (And.right hclj));
+      let hfcgood : Good (f c) :=
+        realHasDerivAt_good_out F c (f c) hderc hcgood;
+      @Exists.elim Real
+        (fun (L : Real) => RealHasDerivAt F c L ∧
+          ∃ (dab : Real), subRel (rPartPoint p (Nat.succ i))
+            (rPartPoint p i) dab ∧
+            ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+              (F (rPartPoint p i)) d ∧ mulRel L dab d)
+        (∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+          realLt c (rPartPoint p (Nat.succ i)) ∧
+          realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+            = realMul (f c) (rSegLen p i))
+        (And.right (And.right (And.right hc)))
+        (fun (L : Real)
+            (hL : RealHasDerivAt F c L ∧
+              ∃ (dab : Real), subRel (rPartPoint p (Nat.succ i))
+                (rPartPoint p i) dab ∧
+                ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+                  (F (rPartPoint p i)) d ∧ mulRel L dab d) =>
+          let hLfc : L = f c :=
+            realHasDerivAt_unique F c L (f c) hcgood (And.left hL) hderc;
+          @Exists.elim Real
+            (fun (dab : Real) => subRel (rPartPoint p (Nat.succ i))
+              (rPartPoint p i) dab ∧
+              ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+                (F (rPartPoint p i)) d ∧ mulRel L dab d)
+            (∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+              realLt c (rPartPoint p (Nat.succ i)) ∧
+              realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+                = realMul (f c) (rSegLen p i))
+            (And.right hL)
+            (fun (dab : Real)
+                (hdab : subRel (rPartPoint p (Nat.succ i))
+                  (rPartPoint p i) dab ∧
+                  ∃ (d : Real), subRel (F (rPartPoint p (Nat.succ i)))
+                    (F (rPartPoint p i)) d ∧ mulRel L dab d) =>
+              let hdabeq : dab = rSegLen p i :=
+                subRel_unique (rPartPoint p (Nat.succ i)) (rPartPoint p i)
+                  dab (realSub (rPartPoint p (Nat.succ i)) (rPartPoint p i))
+                  (And.left hdab)
+                  (realSub_spec (rPartPoint p (Nat.succ i)) (rPartPoint p i)
+                    hpj hpi);
+              @Exists.elim Real
+                (fun (d : Real) => subRel (F (rPartPoint p (Nat.succ i)))
+                  (F (rPartPoint p i)) d ∧ mulRel L dab d)
+                (∃ (c : Real), Good c ∧ realLt (rPartPoint p i) c ∧
+                  realLt c (rPartPoint p (Nat.succ i)) ∧
+                  realSub (F (rPartPoint p (Nat.succ i))) (F (rPartPoint p i))
+                    = realMul (f c) (rSegLen p i))
+                (And.right hdab)
+                (fun (d : Real)
+                    (hd : subRel (F (rPartPoint p (Nat.succ i)))
+                      (F (rPartPoint p i)) d ∧ mulRel L dab d) =>
+                  let hdeq : d = realSub (F (rPartPoint p (Nat.succ i)))
+                      (F (rPartPoint p i)) :=
+                    subRel_unique (F (rPartPoint p (Nat.succ i)))
+                      (F (rPartPoint p i)) d
+                      (realSub (F (rPartPoint p (Nat.succ i)))
+                        (F (rPartPoint p i)))
+                      (And.left hd) (realSub_spec (F (rPartPoint p (Nat.succ i)))
+                        (F (rPartPoint p i)) hFpj hFpi);
+                  let hdab' : dab = realSub (rPartPoint p (Nat.succ i))
+                      (rPartPoint p i) := hdabeq;
+                  let hL' : L = f c := hLfc;
+                  let hmul1 : mulRel (f c) dab d :=
+                    @Eq.subst.{1} Real (fun (z : Real) => mulRel z dab d)
+                      L (f c) hL' (And.right hd);
+                  let hmul2 : mulRel (f c) (rSegLen p i) d :=
+                    @Eq.subst.{1} Real
+                      (fun (z : Real) => mulRel (f c) z d)
+                      dab (rSegLen p i) hdab' hmul1;
+                  let hdel : d = realMul (f c) (rSegLen p i) :=
+                    mulRel_unique (f c) (rSegLen p i) d
+                      (realMul (f c) (rSegLen p i)) hmul2
+                      (realMul_spec (f c) (rSegLen p i) hfcgood
+                        (rSegLen_good a b p hp i hi));
+                  Exists.intro c
+                    (And.intro hcgood
+                      (And.intro hlti
+                        (And.intro hltj
+                          (Eq.trans (Eq.symm hdeq) hdel))))))))
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、望远镜求和的部分和
+-- ─────────────────────────────────────────────────────────────
+
+-- 部分和（前 m 项）是 Good：每项乘正宽后的 Good 由 `realMul_good` 给。
+theorem nlPartGood (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (u : Nat → Real)
+    (hu : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (u i))
+    (m : Nat) (hm : LeNat m (rPartCount p)) :
+    Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=
+  Nat.rec
+    (fun (m : Nat) =>
+      LeNat m (rPartCount p) →
+        Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m))
+    (fun (_h : LeNat Nat.zero (rPartCount p)) => good_zero)
+    (fun (m : Nat)
+        (ih : LeNat m (rPartCount p) →
+          Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m))
+        (hm : LeNat (Nat.succ m) (rPartCount p)) =>
+      realAdd_good (realSumTo
+          (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+        (realMul (u m) (rSegLen p m))
+        (ih (leNat_of_succ_le m (rPartCount p) hm))
+        (realMul_good (u m) (rSegLen p m) (hu m hm)
+          (rSegLen_good a b p hp m hm)))
+    m hm
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、上界侧：端点差 ≤ 任何上和
+-- ─────────────────────────────────────────────────────────────
+
+-- 对每个 m ≤ n，`F(p m) − F(p 0)` 不超过前 m 项的上界矩形和。
+-- 归纳步：第 m 段用 `nlSeg` 的等式与上界台阶 `u m` 的压住关系，
+-- 乘正宽后与归纳假设相加；望远镜等式由 `realAdd_realSub_chain` 给。
+theorem nlUpperPartial (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (u : Nat → Real) (hu : RUpperStep a b p f u) (m : Nat)
+    (hm : LeNat m (rPartCount p)) :
+    Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) ∧
+      realLe (realSub (F (rPartPoint p m)) (F (rPartPoint p Nat.zero)))
+        (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=
+  let hp0 : Good (rPartPoint p Nat.zero) :=
+    realIsPartition_pointGood a b p hp Nat.zero
+      (leNat_zero_le (rPartCount p));
+  let hcl0 : RealInClosed a b (rPartPoint p Nat.zero) :=
+    rPoint_in_closed a b p hp Nat.zero (leNat_zero_le (rPartCount p));
+  let hFp0 : Good (F (rPartPoint p Nat.zero)) :=
+    nlGoodValue F a b (rPartPoint p Nat.zero) hcont hp0 (And.left hcl0)
+      (And.right hcl0);
+  Nat.rec
+    (fun (m : Nat) =>
+      LeNat m (rPartCount p) →
+        Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) ∧
+          realLe (realSub (F (rPartPoint p m))
+            (F (rPartPoint p Nat.zero)))
+            (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m))
+    (fun (_h : LeNat Nat.zero (rPartCount p)) =>
+      And.intro good_zero
+        (@Eq.subst.{1} Real
+          (fun (z : Real) =>
+            realLe z (realSumTo
+              (fun (i : Nat) => realMul (u i) (rSegLen p i)) Nat.zero))
+          realZero (realSub (F (rPartPoint p Nat.zero))
+            (F (rPartPoint p Nat.zero)))
+          (Eq.symm (realSub_self_fn (F (rPartPoint p Nat.zero)) hFp0))
+          (realLe_refl_of_good realZero good_zero)))
+    (fun (m : Nat)
+        (ih : LeNat m (rPartCount p) →
+          Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) ∧
+            realLe (realSub (F (rPartPoint p m))
+              (F (rPartPoint p Nat.zero)))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m))
+        (hm : LeNat (Nat.succ m) (rPartCount p)) =>
+      let hprev : LeNat m (rPartCount p) :=
+        leNat_of_succ_le m (rPartCount p) hm;
+      let hIH : Good (realSumTo
+          (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) ∧
+            realLe (realSub (F (rPartPoint p m))
+              (F (rPartPoint p Nat.zero)))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=
+        ih hprev;
+      let hpm : Good (rPartPoint p m) :=
+        realIsPartition_pointGood a b p hp m hprev;
+      let hpmj : Good (rPartPoint p (Nat.succ m)) :=
+        realIsPartition_pointGood a b p hp (Nat.succ m) hm;
+      let hclm : RealInClosed a b (rPartPoint p m) :=
+        rPoint_in_closed a b p hp m hprev;
+      let hclmj : RealInClosed a b (rPartPoint p (Nat.succ m)) :=
+        rPoint_in_closed a b p hp (Nat.succ m) hm;
+      let hFpm : Good (F (rPartPoint p m)) :=
+        nlGoodValue F a b (rPartPoint p m) hcont hpm (And.left hclm)
+          (And.right hclm);
+      let hFpmj : Good (F (rPartPoint p (Nat.succ m))) :=
+        nlGoodValue F a b (rPartPoint p (Nat.succ m)) hcont hpmj
+          (And.left hclmj) (And.right hclmj);
+      @Exists.elim Real
+        (fun (c : Real) => Good c ∧ realLt (rPartPoint p m) c ∧
+          realLt c (rPartPoint p (Nat.succ m)) ∧
+          realSub (F (rPartPoint p (Nat.succ m))) (F (rPartPoint p m))
+            = realMul (f c) (rSegLen p m))
+        (Good (realSumTo
+            (fun (i : Nat) => realMul (u i) (rSegLen p i)) (Nat.succ m)) ∧
+          realLe (realSub (F (rPartPoint p (Nat.succ m)))
+            (F (rPartPoint p Nat.zero)))
+            (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+              (Nat.succ m)))
+        (nlSeg F f a b ha hb hab hcont hdiff hderiv p hp m hm)
+        (fun (c : Real)
+            (hc : Good c ∧ realLt (rPartPoint p m) c ∧
+              realLt c (rPartPoint p (Nat.succ m)) ∧
+              realSub (F (rPartPoint p (Nat.succ m))) (F (rPartPoint p m))
+                = realMul (f c) (rSegLen p m)) =>
+          let hcgood : Good c := And.left hc;
+          let hlti : realLt (rPartPoint p m) c :=
+            And.left (And.right hc);
+          let hltj : realLt c (rPartPoint p (Nat.succ m)) :=
+            And.left (And.right (And.right hc));
+          let hseq : realSub (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p m)) = realMul (f c) (rSegLen p m) :=
+            And.right (And.right (And.right hc));
+          let hccl : RealInClosed (rPartPoint p m)
+              (rPartPoint p (Nat.succ m)) c :=
+            And.intro (realLt_le (rPartPoint p m) c hlti)
+              (realLt_le c (rPartPoint p (Nat.succ m)) hltj);
+          let hfcle : realLe (f c) (u m) := hu m hm c hcgood hccl;
+          let hsegnonneg : realLe realZero (rSegLen p m) :=
+            realLt_le realZero (rSegLen p m) (rSegLen_pos a b p hp m hm);
+          let hprod : realLe (realMul (f c) (rSegLen p m))
+              (realMul (u m) (rSegLen p m)) :=
+            realLe_mul_nonneg_right (f c) (u m) (rSegLen p m) hfcle
+              hsegnonneg;
+          let hterm : realLe (realSub (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p m))) (realMul (u m) (rSegLen p m)) :=
+            @Eq.subst.{1} Real
+              (fun (z : Real) => realLe z (realMul (u m) (rSegLen p m)))
+              (realMul (f c) (rSegLen p m))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              (Eq.symm hseq) hprod;
+          let humgood : Good (u m) := realLe_good_snd (f c) (u m) hfcle;
+          let hmm : Good (realMul (u m) (rSegLen p m)) :=
+            realMul_good (u m) (rSegLen p m) humgood
+              (rSegLen_good a b p hp m hm);
+          let hadd : realLe
+              (realAdd (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))
+                (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero))))
+              (realAdd (realMul (u m) (rSegLen p m))
+                (realSumTo
+                  (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)) :=
+            realLe_add_add (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero)))
+              (realMul (u m) (rSegLen p m))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+              hterm (And.right hIH);
+          let hchain : realAdd
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero)))
+              = realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)) :=
+            realAdd_realSub_chain (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p Nat.zero)) (F (rPartPoint p m))
+              hFpmj hFp0 hFpm;
+          let hcomm : realAdd (realMul (u m) (rSegLen p m))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+              = realAdd (realSumTo
+                  (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+                (realMul (u m) (rSegLen p m)) :=
+            realAdd_comm (realMul (u m) (rSegLen p m))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+              hmm (And.left hIH);
+          let hstep1 : realLe
+              (realAdd (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))
+                (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero))))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+                (Nat.succ m)) :=
+            realLe_congr_snd
+              (realAdd (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))
+                (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero))))
+              (realAdd (realMul (u m) (rSegLen p m))
+                (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+                  m))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+                (Nat.succ m))
+              hcomm hadd;
+          let hstep2 : realLe
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+                (Nat.succ m)) :=
+            realLe_congr_fst
+              (realAdd (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))
+                (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero))))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)))
+              (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+                (Nat.succ m))
+              hchain hstep1;
+          And.intro
+            (realAdd_good (realSumTo
+                (fun (i : Nat) => realMul (u i) (rSegLen p i)) m)
+              (realMul (u m) (rSegLen p m)) (And.left hIH) hmm)
+            hstep2))
+    m hm
+
+-- 端点差不超过任何上和：把 `nlUpperPartial` 用在 m = n 上，并把端点
+-- 用分割的两条端点等式换掉。
+theorem nlUpperLe (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (u : Nat → Real) (hu : RUpperStep a b p f u) :
+    realLe (realSub (F b) (F a)) (rStepSum p u) :=
+  let h : realLe (realSub (F (rPartPoint p (rPartCount p)))
+      (F (rPartPoint p Nat.zero)))
+      (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i))
+        (rPartCount p)) :=
+    And.right
+      (nlUpperPartial F f a b ha hb hab hcont hdiff hderiv p hp u hu
+        (rPartCount p) (le_refl (rPartCount p)));
+  let h1 : realLe (realSub (F b) (F (rPartPoint p Nat.zero)))
+      (rStepSum p u) :=
+    @Eq.subst.{1} Real
+      (fun (z : Real) => realLe (realSub (F z)
+        (F (rPartPoint p Nat.zero))) (rStepSum p u))
+      (rPartPoint p (rPartCount p)) b
+      (realIsPartition_right a b p hp) h;
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLe (realSub (F b) (F z)) (rStepSum p u))
+    (rPartPoint p Nat.zero) a (realIsPartition_left a b p hp) h1
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、下界侧：任何下和 ≤ 端点差
+-- ─────────────────────────────────────────────────────────────
+
+-- 对每个 m ≤ n，前 m 项的下界矩形和不超过 `F(p m) − F(p 0)`。
+theorem nlLowerPartial (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (l : Nat → Real) (hl : RLowerStep a b p f l) (m : Nat)
+    (hm : LeNat m (rPartCount p)) :
+    Good (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m) ∧
+      realLe (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+        (realSub (F (rPartPoint p m)) (F (rPartPoint p Nat.zero))) :=
+  let hp0 : Good (rPartPoint p Nat.zero) :=
+    realIsPartition_pointGood a b p hp Nat.zero
+      (leNat_zero_le (rPartCount p));
+  let hcl0 : RealInClosed a b (rPartPoint p Nat.zero) :=
+    rPoint_in_closed a b p hp Nat.zero (leNat_zero_le (rPartCount p));
+  let hFp0 : Good (F (rPartPoint p Nat.zero)) :=
+    nlGoodValue F a b (rPartPoint p Nat.zero) hcont hp0 (And.left hcl0)
+      (And.right hcl0);
+  Nat.rec
+    (fun (m : Nat) =>
+      LeNat m (rPartCount p) →
+        Good (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m) ∧
+          realLe (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+            (realSub (F (rPartPoint p m))
+              (F (rPartPoint p Nat.zero))))
+    (fun (_h : LeNat Nat.zero (rPartCount p)) =>
+      And.intro good_zero
+        (@Eq.subst.{1} Real
+          (fun (z : Real) =>
+            realLe (realSumTo
+              (fun (i : Nat) => realMul (l i) (rSegLen p i)) Nat.zero) z)
+          realZero (realSub (F (rPartPoint p Nat.zero))
+            (F (rPartPoint p Nat.zero)))
+          (Eq.symm (realSub_self_fn (F (rPartPoint p Nat.zero)) hFp0))
+          (realLe_refl_of_good realZero good_zero)))
+    (fun (m : Nat)
+        (ih : LeNat m (rPartCount p) →
+          Good (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m) ∧
+            realLe (realSumTo
+              (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero))))
+        (hm : LeNat (Nat.succ m) (rPartCount p)) =>
+      let hprev : LeNat m (rPartCount p) :=
+        leNat_of_succ_le m (rPartCount p) hm;
+      let hIH : Good (realSumTo
+          (fun (i : Nat) => realMul (l i) (rSegLen p i)) m) ∧
+            realLe (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero))) :=
+        ih hprev;
+      let hpm : Good (rPartPoint p m) :=
+        realIsPartition_pointGood a b p hp m hprev;
+      let hpmj : Good (rPartPoint p (Nat.succ m)) :=
+        realIsPartition_pointGood a b p hp (Nat.succ m) hm;
+      let hFpm : Good (F (rPartPoint p m)) :=
+        nlGoodValue F a b (rPartPoint p m) hcont hpm
+          (And.left (rPoint_in_closed a b p hp m hprev))
+          (And.right (rPoint_in_closed a b p hp m hprev));
+      let hFpmj : Good (F (rPartPoint p (Nat.succ m))) :=
+        nlGoodValue F a b (rPartPoint p (Nat.succ m)) hcont hpmj
+          (And.left (rPoint_in_closed a b p hp (Nat.succ m) hm))
+          (And.right (rPoint_in_closed a b p hp (Nat.succ m) hm));
+      @Exists.elim Real
+        (fun (c : Real) => Good c ∧ realLt (rPartPoint p m) c ∧
+          realLt c (rPartPoint p (Nat.succ m)) ∧
+          realSub (F (rPartPoint p (Nat.succ m))) (F (rPartPoint p m))
+            = realMul (f c) (rSegLen p m))
+        (Good (realSumTo
+            (fun (i : Nat) => realMul (l i) (rSegLen p i)) (Nat.succ m)) ∧
+          realLe (realSumTo
+              (fun (i : Nat) => realMul (l i) (rSegLen p i)) (Nat.succ m))
+            (realSub (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p Nat.zero)))
+        (nlSeg F f a b ha hb hab hcont hdiff hderiv p hp m hm)
+        (fun (c : Real)
+            (hc : Good c ∧ realLt (rPartPoint p m) c ∧
+              realLt c (rPartPoint p (Nat.succ m)) ∧
+              realSub (F (rPartPoint p (Nat.succ m))) (F (rPartPoint p m))
+                = realMul (f c) (rSegLen p m)) =>
+          let hcgood : Good c := And.left hc;
+          let hlti : realLt (rPartPoint p m) c :=
+            And.left (And.right hc);
+          let hltj : realLt c (rPartPoint p (Nat.succ m)) :=
+            And.left (And.right (And.right hc));
+          let hseq : realSub (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p m)) = realMul (f c) (rSegLen p m) :=
+            And.right (And.right (And.right hc));
+          let hccl : RealInClosed (rPartPoint p m)
+              (rPartPoint p (Nat.succ m)) c :=
+            And.intro (realLt_le (rPartPoint p m) c hlti)
+              (realLt_le c (rPartPoint p (Nat.succ m)) hltj);
+          let hlfcle : realLe (l m) (f c) := hl m hm c hcgood hccl;
+          let hsegnonneg : realLe realZero (rSegLen p m) :=
+            realLt_le realZero (rSegLen p m) (rSegLen_pos a b p hp m hm);
+          let hprod : realLe (realMul (l m) (rSegLen p m))
+              (realMul (f c) (rSegLen p m)) :=
+            realLe_mul_nonneg_right (l m) (f c) (rSegLen p m) hlfcle
+              hsegnonneg;
+          let hterm : realLe (realMul (l m) (rSegLen p m))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m))) :=
+            @Eq.subst.{1} Real
+              (fun (z : Real) => realLe (realMul (l m) (rSegLen p m)) z)
+              (realMul (f c) (rSegLen p m))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              (Eq.symm hseq) hprod;
+          let hlgood : Good (l m) := realLe_good_fst (l m) (f c) hlfcle;
+          let hmm : Good (realMul (l m) (rSegLen p m)) :=
+            realMul_good (l m) (rSegLen p m) hlgood
+              (rSegLen_good a b p hp m hm);
+          let htermgood : Good (realSub (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p m))) :=
+            realSub_good (F (rPartPoint p (Nat.succ m)))
+              (F (rPartPoint p m)) hFpmj hFpm;
+          let hVgood : Good (realSub (F (rPartPoint p m))
+              (F (rPartPoint p Nat.zero))) :=
+            realSub_good (F (rPartPoint p m))
+              (F (rPartPoint p Nat.zero)) hFpm hFp0;
+          let hadd : realLe
+              (realAdd (realSumTo
+                  (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+                (realMul (l m) (rSegLen p m)))
+              (realAdd (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero)))
+                (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))) :=
+            realLe_add_add
+              (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+              (realMul (l m) (rSegLen p m))
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero)))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              (And.right hIH) hterm;
+          let hchain : realAdd
+              (realSub (F (rPartPoint p m))
+                (F (rPartPoint p Nat.zero)))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p m)))
+              = realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)) :=
+            Eq.trans
+              (realAdd_comm (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero)))
+                (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m)))
+                hVgood htermgood)
+              (realAdd_realSub_chain (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)) (F (rPartPoint p m))
+                hFpmj hFp0 hFpm);
+          let hstep : realLe
+              (realAdd (realSumTo
+                  (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+                (realMul (l m) (rSegLen p m)))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero))) :=
+            realLe_congr_snd
+              (realAdd (realSumTo
+                  (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+                (realMul (l m) (rSegLen p m)))
+              (realAdd (realSub (F (rPartPoint p m))
+                  (F (rPartPoint p Nat.zero)))
+                (realSub (F (rPartPoint p (Nat.succ m)))
+                  (F (rPartPoint p m))))
+              (realSub (F (rPartPoint p (Nat.succ m)))
+                (F (rPartPoint p Nat.zero)))
+              hchain hadd;
+          And.intro
+            (realAdd_good (realSumTo
+                (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
+              (realMul (l m) (rSegLen p m)) (And.left hIH) hmm)
+            hstep)))
+    m hm
+
+-- 任何下和不超过端点差：把 `nlLowerPartial` 用在 m = n 上，并把端点换掉。
+theorem nlLowerLe (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (l : Nat → Real) (hl : RLowerStep a b p f l) :
+    realLe (rStepSum p l) (realSub (F b) (F a)) :=
+  let h : realLe (realSumTo (fun (i : Nat) => realMul (l i) (rSegLen p i))
+      (rPartCount p))
+      (realSub (F (rPartPoint p (rPartCount p)))
+        (F (rPartPoint p Nat.zero))) :=
+    And.right
+      (nlLowerPartial F f a b ha hb hab hcont hdiff hderiv p hp l hl
+        (rPartCount p) (le_refl (rPartCount p)));
+  let h1 : realLe (rStepSum p l) (realSub (F b)
+      (F (rPartPoint p Nat.zero))) :=
+    @Eq.subst.{1} Real
+      (fun (z : Real) => realLe (rStepSum p l) (realSub (F z)
+        (F (rPartPoint p Nat.zero))))
+      (rPartPoint p (rPartCount p)) b
+      (realIsPartition_right a b p hp) h;
+  @Eq.subst.{1} Real
+    (fun (z : Real) => realLe (rStepSum p l) (realSub (F b) (F z)))
+    (rPartPoint p Nat.zero) a (realIsPartition_left a b p hp) h1
+
+-- ─────────────────────────────────────────────────────────────
+-- 六、Newton–Leibniz（原函数版 FTC-2）
+-- ─────────────────────────────────────────────────────────────
+
+-- 端点差同时夹在所有下和与所有上和之间，且 `f` 可积 ⇒ 它就是面积值。
+theorem realNewtonLeibniz (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (hint : RealIntegrable a b f) :
+    RealHasIntegral a b f (realSub (F b) (F a)) :=
+  And.intro
+    (fun (p : RealPartition) (L : Real) (hp : RealIsPartition a b p)
+        (hL : RLowerSum a b p f L) =>
+      Exists.elim hL
+        (fun (l : Nat → Real) (hll : RLowerStep a b p f l ∧
+          L = rStepSum p l) =>
+          @Eq.subst.{1} Real
+            (fun (z : Real) => realLe z (realSub (F b) (F a)))
+            (rStepSum p l) L (Eq.symm (And.right hll))
+            (nlLowerLe F f a b ha hb hab hcont hdiff hderiv p hp l
+              (And.left hll))))
+    (And.intro
+      (fun (p : RealPartition) (U : Real) (hp : RealIsPartition a b p)
+          (hU : RUpperSum a b p f U) =>
+        Exists.elim hU
+          (fun (u : Nat → Real) (huu : RUpperStep a b p f u ∧
+            U = rStepSum p u) =>
+            @Eq.subst.{1} Real
+              (fun (z : Real) => realLe (realSub (F b) (F a)) z)
+              (rStepSum p u) U (And.right huu)
+              (nlUpperLe F f a b ha hb hab hcont hdiff hderiv p hp u
+                (And.left huu))))
+      hint)
