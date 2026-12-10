@@ -1,0 +1,66 @@
+-- 单元199 极值定理 I：闭区间上的像、有界性与上确界
+--
+-- M7-B2 的上半片（#187 的 B2）：闭区间 `[a,b]` 上连续函数的像有界——极值定理
+-- 的前半：先保证像不是无界的，才能谈上确界与取到。
+--
+-- 路线（见 `courses/analysis/ROUTE.md` §9.12）：区间像 `EvtImageOn` 的代数；
+-- 若像无界则二分出「像无界」的嵌套区间，端点交点的连续性给局部上界，矛盾。
+--
+-- 不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.RealOps
+import lib.RealCont
+import lib.RealBisect
+import lib.RealIntervalImage
+import lib.RealEVT
+
+-- soko:hint 思路：像里的值由某个 Good 点上的 Good 函数值给出。
+-- soko:hint 目标形态：`EvtImageOn f a b l u y → Good y`。
+-- soko:hint 关键件：evtImage_good。
+theorem u199_image_good (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : Good y :=
+  sorry
+
+-- soko:hint 思路：像在基准区间上取限制，只保留 `a ≤ x ≤ b` 两个分量。
+-- soko:hint 目标形态：`EvtImageOn f a b l u y → EvtImageOn f a b a b y`。
+-- soko:hint 关键件：evtImage_restrict。
+theorem u199_image_restrict (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : EvtImageOn f a b a b y :=
+  sorry
+
+-- soko:hint 思路：区间扩大 `l ≤ a`、`b ≤ u` 时像集变大：换掉两个端点分量。
+-- soko:hint 目标形态：`l ≤ a → b ≤ u → EvtImageOn f a b a b y → EvtImageOn f a b l u y`。
+-- soko:hint 关键件：evtImage_extend。
+theorem u199_image_extend (f : Real → Real) (a b l u y : Real)
+    (hla : realLe l a) (hbu : realLe b u)
+    (h : EvtImageOn f a b a b y) : EvtImageOn f a b l u y :=
+  sorry
+
+-- soko:hint 思路：反证；若像无界，二分「像无界」的嵌套区间，端点交点的连续性
+-- soko:hint       给局部上界（取 ε = 1），与无界矛盾。
+-- soko:hint 目标形态：`Good a → Good b → a ≤ b → 闭区间连续 → ∃ B, 像 ≤ B`。
+-- soko:hint 关键件：evtBounded。
+theorem u199_bounded (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=
+  sorry

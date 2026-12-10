@@ -1,0 +1,47 @@
+-- 单元199 极值定理 I 的解答（引擎调用）。
+--
+-- 引擎在 `lib.RealEVT` / `lib.RealBisect` / `lib.RealIntervalImage`。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealOrderTotal
+import lib.RealLUBSeq
+import lib.RealLUB
+import lib.RealOps
+import lib.RealCont
+import lib.RealBisect
+import lib.RealIntervalImage
+import lib.RealEVT
+
+theorem u199_image_good (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : Good y :=
+  evtImage_good f a b l u y h
+
+theorem u199_image_restrict (f : Real → Real) (a b l u y : Real)
+    (h : EvtImageOn f a b l u y) : EvtImageOn f a b a b y :=
+  evtImage_restrict f a b l u y h
+
+theorem u199_image_extend (f : Real → Real) (a b l u y : Real)
+    (hla : realLe l a) (hbu : realLe b u)
+    (h : EvtImageOn f a b a b y) : EvtImageOn f a b l u y :=
+  evtImage_extend f a b l u y hla hbu h
+
+theorem u199_bounded (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    ∃ (B : Real), UpperBound Real realLe (EvtImageOn f a b a b) B :=
+  evtBounded f a b ha hb hab hcont
