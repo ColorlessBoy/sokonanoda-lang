@@ -1579,6 +1579,77 @@
               "unit": 202
             }
           ]
+        },
+        {
+          "id": "IV.6",
+          "title": "M7-C1 实数层的积分：分割、上下和与面积值",
+          "prereqs": [
+            "IV.2"
+          ],
+          "tags": [
+            "real-layer",
+            "integral",
+            "darboux"
+          ],
+          "quota": {
+            "exercises": 19
+          },
+          "units": [
+            {
+              "file": "units/IV.6/unit203-real-sum.sokonanoda",
+              "title": "单元203 实数层的有限和：把 sumTo 抬到 ℝ",
+              "title_en": "Unit 203 — Finite Sums on the Reals: Lifting sumTo to ℝ",
+              "unit": 203
+            },
+            {
+              "file": "units/IV.6/unit204-real-partition.sokonanoda",
+              "title": "单元204 实数层的分割：段数、切点与严格上升",
+              "title_en": "Unit 204 — Partitions on the Reals: Segment Count, Points, and Strict Increase",
+              "unit": 204
+            },
+            {
+              "file": "units/IV.6/unit205-real-step-sum.sokonanoda",
+              "title": "单元205 段宽与矩形和：把台阶变成面积",
+              "title_en": "Unit 205 — Segment Widths and Rectangle Sums: Turning Steps into Area",
+              "unit": 205
+            },
+            {
+              "file": "units/IV.6/unit206-real-integral-value.sokonanoda",
+              "title": "单元206 面积值：把上下和钉在同一个数上",
+              "title_en": "Unit 206 — The Integral Value: Pinning Upper and Lower Sums to One Number",
+              "unit": 206
+            }
+          ]
+        },
+        {
+          "id": "IV.7",
+          "title": "M7-C2 Newton–Leibniz：原函数版 FTC-2",
+          "prereqs": [
+            "IV.6",
+            "IV.5"
+          ],
+          "tags": [
+            "real-layer",
+            "newton-leibniz",
+            "ftc-2"
+          ],
+          "quota": {
+            "exercises": 8
+          },
+          "units": [
+            {
+              "file": "units/IV.7/unit207-real-mvt-segment.sokonanoda",
+              "title": "单元207 中值定理逐段：端点差 = 导数 × 段宽",
+              "title_en": "Unit 207 — The Mean Value Theorem Segment by Segment: Endpoint Difference Equals Derivative Times Width",
+              "unit": 207
+            },
+            {
+              "file": "units/IV.7/unit208-real-newton-leibniz.sokonanoda",
+              "title": "单元208 Newton–Leibniz：端点差就是面积值",
+              "title_en": "Unit 208 — Newton–Leibniz: The Endpoint Difference Is the Integral",
+              "unit": 208
+            }
+          ]
         }
       ]
     }

@@ -1,0 +1,31 @@
+-- 单元205 段宽与矩形和（解答）
+--
+-- 引擎在 `lib.RealIntegral`；本解答是引擎调用。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+theorem u205_seg_len_pos (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt realZero (rSegLen p i) :=
+  rSegLen_pos a b p hp i hi
+
+theorem u205_seg_len_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) : Good (rSegLen p i) :=
+  rSegLen_good a b p hp i hi
+
+theorem u205_step_sum_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (h : Nat → Real)
+    (hh : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (h i)) :
+    Good (rStepSum p h) :=
+  rStepSum_good a b p hp h hh
+
+theorem u205_step_sum_mono (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (c d : Nat → Real)
+    (hcd : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) →
+      realLe (c i) (d i)) :
+    realLe (rStepSum p c) (rStepSum p d) :=
+  rStepSum_mono a b p hp c d hcd

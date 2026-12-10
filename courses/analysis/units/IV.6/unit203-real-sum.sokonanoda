@@ -1,0 +1,56 @@
+-- 单元203 实数层的有限和：把「前 n 项和」抬到 ℝ
+--
+-- M7-C1 的第一件工具是**有限和**。ratRep 层的 `sumTo` 不能再用了：`Real` 的
+-- 加法是部分关系 `addRel`（只在 Good 输入上有输出），而积分里的和要对任意
+-- 分割的段求和，需要一个处处有定义的全函数版本。`lib.RealOps` 的 `realAdd`
+-- 正是这条全函数版加法，于是把前 n 项和重新立成：
+--
+--   `realSumTo f 0 = 0`，`realSumTo f (n+1) = realSumTo f n + f n`。
+--
+-- 本单元读五条计算律：零项、后继、Good（和是 Good 要每一项都 Good）、
+-- 逐项保序（上下和比较要用）、以及**望远镜求和**
+-- `Σ (g(k+1) − g(k)) = g(n) − g(0)`——Newton–Leibniz 正是靠它把端点差
+-- 拆成每段的差。
+--
+-- 边界：只做有限和，不进无限项/级数；不新增公理，也不碰 kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealSum
+
+-- soko:hint 思路：零项和按定义是 `realZero`，定义性展开直接给出。
+-- soko:hint 目标形态：`realSumTo f Nat.zero = realZero`。
+-- soko:hint 关键件：realSumTo_zero。
+theorem u203_zero (f : Nat → Real) : realSumTo f Nat.zero = realZero :=
+  sorry
+
+-- soko:hint 思路：后继项数按定义等于「前 n 项 + 第 n 项」。
+-- soko:hint 目标形态：`realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n)`。
+-- soko:hint 关键件：realSumTo_succ。
+theorem u203_succ (f : Nat → Real) (n : Nat) :
+    realSumTo f (Nat.succ n) = realAdd (realSumTo f n) (f n) :=
+  sorry
+
+-- soko:hint 思路：对项数归纳；零项和是 `realZero`，后继用 `realAdd_good`。
+-- soko:hint 目标形态：`(∀ k, Good (f k)) → Good (realSumTo f n)`。
+-- soko:hint 关键件：realSumTo_good。
+theorem u203_good (f : Nat → Real) (h : ∀ (k : Nat), Good (f k))
+    (n : Nat) : Good (realSumTo f n) :=
+  sorry
+
+-- soko:hint 思路：对项数归纳；后继把两条逐项弱序交给加法保序 `realLe_add_add`。
+-- soko:hint 目标形态：逐项 `realLe` ⇒ 和 `realLe`（下标条件同 ratRep 层）。
+-- soko:hint 关键件：realSumTo_le。
+theorem u203_le (f g : Nat → Real) (n : Nat)
+    (h : ∀ (k : Nat), LeNat (Nat.succ k) n → realLe (f k) (g k)) :
+    realLe (realSumTo f n) (realSumTo g n) :=
+  sorry
+
+-- soko:hint 思路：对项数归纳；后继把 `g(n+1) − g(n)` 接在 `g(n) − g(0)` 后面，
+-- soko:hint       由差的三段相加收成 `g(n+1) − g(0)`（`realAdd_realSub_chain`）。
+-- soko:hint 目标形态：`Σ (g(k+1) − g(k)) = g(n) − g(0)`。
+-- soko:hint 关键件：realSumTo_telescope。
+theorem u203_telescope (g : Nat → Real) (hg : ∀ (k : Nat), Good (g k))
+    (n : Nat) :
+    realSumTo (fun (k : Nat) => realSub (g (Nat.succ k)) (g k)) n
+      = realSub (g n) (g Nat.zero) :=
+  sorry

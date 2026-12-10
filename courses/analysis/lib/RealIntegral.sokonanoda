@@ -166,43 +166,30 @@ theorem realAdd_realSub_self (X c : Real) (hX : Good X) (hc : Good c) :
 
 -- `Y < X ⇒ 0 < X − Y`：弱序由 `realLe_zero_realSub` 给，反向用
 -- 「`X−Y ≤ 0` ⇒ `X ≤ Y`」挤出矛盾。
-theorem realLt_zero_realSub (x y : Real) (h : realLt y x) :
-    realLt realZero (realSub x y) :=
   And.intro
     (realLe_zero_realSub x y (realLt_le y x h))
     (fun (hz : realLe (realSub x y) realZero) =>
+      let hy : Good y := realLe_good_fst y x (realLt_le y x h);
+      let hxy : Good x := realLe_good_snd y x (realLt_le y x h);
+      let hsubgood : Good (realSub x y) := realSub_good x y hxy hy;
+      let hadded : realLe (realAdd (realSub x y) y) (realAdd realZero y) :=
+        realLe_add_right (realSub x y) realZero y
+          (realAdd (realSub x y) y) (realAdd realZero y) hz
+          (realAdd_spec (realSub x y) y hsubgood hy)
+          (realAdd_spec realZero y good_zero hy);
+      let haddedy : realLe (realAdd (realSub x y) y) y :=
+        @Eq.subst.{1} Real
+          (fun (z : Real) => realLe (realAdd (realSub x y) y) z)
+          (realAdd realZero y) y (realAdd_zero_left y hy) hadded;
       realLt_not_le y x h
-        (realLe_trans x y (realAdd realZero y)
-          (realLe_trans x (realAdd (realSub x y) y) y
-            (@Eq.subst.{1} Real
-              (fun (z : Real) => realLe z (realAdd (realSub x y) y))
-              (realAdd (realSub x y) y) x
-              (realAdd_realSub_self x y
-                (realLe_good_snd y x (realLt_le y x h))
-                (realLe_good_fst y x (realLt_le y x h)))
-              (realLe_refl_of_good (realAdd (realSub x y) y)
-                (realAdd_good (realSub x y) y
-                  (realSub_good x y
-                    (realLe_good_snd y x (realLt_le y x h))
-                    (realLe_good_fst y x (realLt_le y x h)))
-                  (realLe_good_fst y x (realLt_le y x h)))))
-            (realLe_add_right (realSub x y) realZero y
-              (realAdd (realSub x y) y) (realAdd realZero y) hz
-              (realAdd_spec (realSub x y) y
-                (realSub_good x y
-                  (realLe_good_snd y x (realLt_le y x h))
-                  (realLe_good_fst y x (realLt_le y x h)))
-                (realLe_good_fst y x (realLt_le y x h)))
-              (realAdd_spec realZero y good_zero
-                (realLe_good_fst y x (realLt_le y x h)))))
+        (realLe_trans x (realAdd (realSub x y) y) y
           (@Eq.subst.{1} Real
-            (fun (z : Real) => realLe (realAdd realZero y) z)
-            (realAdd realZero y) y
-            (realAdd_zero_left y (realLe_good_fst y x (realLt_le y x h)))
-            (realLe_refl_of_good (realAdd realZero y)
-              (realAdd_good realZero y good_zero
-                (realLe_good_fst y x (realLt_le y x h)))))))
-
+            (fun (z : Real) => realLe z (realAdd (realSub x y) y))
+            (realAdd (realSub x y) y) x
+            (realAdd_realSub_self x y hxy hy)
+            (realLe_refl_of_good (realAdd (realSub x y) y)
+              (realAdd_good (realSub x y) y hsubgood hy)))
+          haddedy))
 -- 段宽为正：相邻切点严格上升，由 `realLt_zero_realSub` 直接读。
 theorem rSegLen_pos (a b : Real) (p : RealPartition)
     (hp : RealIsPartition a b p) (i : Nat)
@@ -336,30 +323,17 @@ theorem realHasIntegral_good (a b : Real) (f : Real → Real) (I : Real)
             RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
               realLt (realSub U L) realOne) =>
       Exists.elim (And.right hp)
-        (fun (L : Real) =>
-          Exists.elim
-            (fun (U : Real) =>
+        (fun (L : Real)
+            (hL : ∃ (U : Real),
               RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
-                realLt (realSub U L) realOne)
+                realLt (realSub U L) realOne) =>
+          Exists.elim hL
             (fun (U : Real)
                 (hU : RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
                   realLt (realSub U L) realOne) =>
               realLe_good_fst I U
                 (realHasIntegral_upper a b f I h p U (And.left hp)
                   (And.left (And.right (And.right hU)))))))
-
--- `a ≤ b` 且 `c ≤ d` ⇒ `a − c ≤ b − d`。
-theorem realLe_realSub_of (a b c d : Real)
-    (hac : realLe a b) (hdb : realLe c d) :
-    realLe (realSub a c) (realSub b d) :=
-  realLe_trans (realSub a c) (realSub b c) (realSub b d)
-    (realLe_add_right a b (Real.neg c) (realSub a c) (realSub b c) hac
-      (realSub_spec a c (realLe_good_fst a b hac) (realLe_good_fst c d hdb))
-      (realSub_spec b c (realLe_good_snd a b hac) (realLe_good_fst c d hdb)))
-    (realLe_add_left (Real.neg c) (Real.neg d) b (realSub b c) (realSub b d)
-      (realLe_neg c d hdb)
-      (realSub_spec b c (realLe_good_snd a b hac) (realLe_good_fst c d hdb))
-      (realSub_spec b d (realLe_good_snd a b hac) (realLe_good_snd c d hdb)))
 
 -- `a ≤ b` 与 `c < d` ⇒ `a < c`（弱序先合成弱序，反向由严格序的反向否掉）。
 theorem realLt_of_le_lt (a b c : Real) (hab : realLe a b) (hbc : realLt b c) :
@@ -375,20 +349,23 @@ theorem realLt_of_le_lt (a b c : Real) (hab : realLe a b) (hbc : realLt b c) :
 theorem realLe_of_forall_pos_lt_zero (x y : Real) (hx : Good x) (hy : Good y)
     (h : ∀ (eps : Real), realLt realZero eps → realLt (realSub x y) eps) :
     realLe x y :=
-  Or.elim (Classical.em (realLe x y))
+  Or.elim
     (fun (hxy : realLe x y) => hxy)
     (fun (hn : ¬ realLe x y) =>
       False.elim
-        (Or.elim (realLe_total_of_good x y hx hy)
+        (Or.elim
           (fun (hxy : realLe x y) => hn hxy)
           (fun (hyx : realLe y x) =>
             realLt_irrefl (realSub x y)
               (h (realSub x y)
                 (realLt_zero_realSub x y
-                  (realLt_of_le_not_le y x hyx hn))))))
+                  (realLt_of_le_not_le y x hyx hn))))
+          (realLe_total_of_good x y hx hy)))
+    (Classical.em (realLe x y))
 
 -- 面积值唯一：两个候选都夹在同样的上下和之间，可积性给出的窄分割
--- 把它们的差压到 ε 以下。
+-- 把它们的差压到 ε 以下。`I − J ≤ U − J ≤ U − L < ε`：第一条来自 `I ≤ U`
+-- （右加 `−J`），第二条来自 `L ≤ J`（左加 `U`，负号翻向）。
 theorem realHasIntegral_unique (a b : Real) (f : Real → Real) (I J : Real)
     (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :
     realLe I J :=
@@ -404,18 +381,35 @@ theorem realHasIntegral_unique (a b : Real) (f : Real → Real) (I J : Real)
                 RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
                   realLt (realSub U L) eps) =>
           Exists.elim (And.right hp)
-            (fun (L : Real) =>
-              Exists.elim
-                (fun (U : Real) =>
+            (fun (L : Real)
+                (hL : ∃ (U : Real),
                   RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
-                    realLt (realSub U L) eps)
+                    realLt (realSub U L) eps) =>
+              Exists.elim hL
                 (fun (U : Real)
                     (hU : RLowerSum a b p f L ∧ RUpperSum a b p f U ∧
                       realLt (realSub U L) eps) =>
+                  let hIU : realLe I U :=
+                    realHasIntegral_upper a b f I hI p U (And.left hp)
+                      (And.left (And.right (And.right hU)));
+                  let hLJ : realLe L J :=
+                    realHasIntegral_lower a b f J hJ p L (And.left hp)
+                      (And.left hU);
+                  let hIg : Good I := realLe_good_fst I U hIU;
+                  let hUg : Good U := realLe_good_snd I U hIU;
+                  let hLg : Good L := realLe_good_fst L J hLJ;
+                  let hJg : Good J := realLe_good_snd L J hLJ;
+                  let hsub1 : realLe (realSub I J) (realSub U J) :=
+                    realLe_add_right I U (Real.neg J) (realSub I J)
+                      (realSub U J) hIU (realSub_spec I J hIg hJg)
+                      (realSub_spec U J hUg hJg);
+                  let hsub2 : realLe (realSub U J) (realSub U L) :=
+                    realLe_add_left (Real.neg J) (Real.neg L) U
+                      (realSub U J) (realSub U L)
+                      (realLe_neg L J hLJ)
+                      (realSub_spec U J hUg hJg)
+                      (realSub_spec U L hUg hLg);
                   realLt_of_le_lt (realSub I J) (realSub U L) eps
-                    (realLe_realSub_of I J U L
-                      (realHasIntegral_upper a b f I hI p U (And.left hp)
-                        (And.left (And.right (And.right hU))))
-                      (realHasIntegral_lower a b f J hJ p L (And.left hp)
-                        (And.left hU)))
+                    (realLe_trans (realSub I J) (realSub U J)
+                      (realSub U L) hsub1 hsub2)
                     (And.right (And.right (And.right hU)))))))

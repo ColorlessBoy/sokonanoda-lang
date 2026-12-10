@@ -1,0 +1,32 @@
+-- 单元206 面积值（解答）
+--
+-- 引擎在 `lib.RealIntegral`；本解答是引擎调用。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+theorem u206_integrable (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) : RealIntegrable a b f :=
+  realHasIntegral_integrable a b f I h
+
+theorem u206_lower (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) (p : RealPartition) (L : Real)
+    (hp : RealIsPartition a b p) (hL : RLowerSum a b p f L) :
+    realLe L I :=
+  realHasIntegral_lower a b f I h p L hp hL
+
+theorem u206_upper (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) (p : RealPartition) (U : Real)
+    (hp : RealIsPartition a b p) (hU : RUpperSum a b p f U) :
+    realLe I U :=
+  realHasIntegral_upper a b f I h p U hp hU
+
+theorem u206_good (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) : Good I :=
+  realHasIntegral_good a b f I h
+
+theorem u206_unique (a b : Real) (f : Real → Real) (I J : Real)
+    (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :
+    realLe I J :=
+  realHasIntegral_unique a b f I J hI hJ
