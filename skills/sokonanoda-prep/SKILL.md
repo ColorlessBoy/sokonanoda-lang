@@ -68,7 +68,7 @@ python3 courses/set-theory/knowledge/engine.py simulate --questions 50
 ## 2.5 代码题数据集（派生，勿手改）
 
 课程画布/解答里带 `sorry` 的声明会同时派生到 `courses/exercise-dataset/`
-（当前 2150 道 / 325 单元，三门课）。改过任何课程源后：
+（当前 2177 道 / 331 单元，三门课）。改过任何课程源后：
 
 ```bash
 python3 courses/exercise-dataset/build.py --check   # 提交的数据必须等于重新生成

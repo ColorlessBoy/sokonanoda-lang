@@ -295,7 +295,7 @@ question 卡渲染，判卷反馈与下一题也以卡片/文本返回。
 - **题目集入口（只读）**：选择题库 `courses/set-theory/knowledge/data/questions.json`
   （1938 道 / 1929 可服务；同时服务卷 I、卷 II 与卷 III）、知识点
   `courses/set-theory/knowledge/data/knowledge-points.json`（457 个；457 绿 / 0 红）、
-  代码题 `courses/exercise-dataset/data/*.json`（2150 道 / 325 单元）。课程源是唯一真相，
+  代码题 `courses/exercise-dataset/data/*.json`（2177 道 / 331 单元）。课程源是唯一真相，
   题库/数据集都是派生 —— **教学会话里不要改它们**；
   要扩题/补覆盖转 `sokonanoda-prep`（`validate.py` / `coverage.py` /
   `build.py --check`）。代码题判卷依赖 `python3` + `compose.py` + `scripts/soko`；
