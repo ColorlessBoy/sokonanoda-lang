@@ -872,7 +872,13 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
     if issued_qid:
         question = data["by_id"].get(issued_qid)
         answered = any(entry.get("qid") == issued_qid for entry in state["history"])
-        if question is not None and not answered:
+        # 顺序模式的「错题重出」会再发一道**已答过但对错是错**的题；此时 issued 仍应可恢复
+        # （否则 resume 判不出来 ⇒ 插件判 stale ⇒ 死循环，2026-12-10 实测 #270 的现场）。
+        resume_retry = False
+        if answered and mode == "sequential" and not drill and chapter is None:
+            path = learning_path.build(data, exclude=excluded_ids(data))
+            resume_retry = learning_path.next_question(path, state).get("qid") == issued_qid
+        if question is not None and (not answered or resume_retry):
             issue_question(state, question)
             if mode == "sequential" and not drill and chapter is None:
                 path = learning_path.build(data, exclude=excluded_ids(data))

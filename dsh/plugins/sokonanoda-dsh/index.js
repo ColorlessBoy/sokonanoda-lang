@@ -161,6 +161,24 @@ export function normalizeConfig(config = {}, fileConfig = {}) {
   const notesFiguresDir = typeof merged.notesFiguresDir === 'string' && merged.notesFiguresDir.trim() !== ''
     ? path.resolve(merged.notesFiguresDir.trim())
     : path.join(HERE, 'docs', 'figures')
+  /* 可选 backend 模式（#270 · 一个后端 · N 前端）：做题游标/历史交给
+   * `learn/server.py`，插件只做前端。`backendUrl` 为空 = legacy（插件自己写
+   * `quiz/*.json`）；非空但后端不可用 ⇒ engine 命令抛错（响亮失败，不静默退回
+   * 本地状态 —— 那会写出第二份游标，2026-12-10 实测的 #270 现场）。 */
+  const learnHome = process.env.SOKO_LEARN_HOME || path.join(os.homedir(), '.soko-learn')
+  const backendUrl = typeof merged.backendUrl === 'string' ? merged.backendUrl.trim() : ''
+  const backend = backendUrl === '' || merged.backendMode === false || merged.backendMode === 'off'
+    ? null
+    : {
+        url: backendUrl,
+        tokenFile: typeof merged.backendTokenFile === 'string' && merged.backendTokenFile.trim() !== ''
+          ? path.resolve(merged.backendTokenFile.trim())
+          : path.join(learnHome, 'token'),
+        stateFile: typeof merged.backendStateFile === 'string' && merged.backendStateFile.trim() !== ''
+          ? path.resolve(merged.backendStateFile.trim())
+          : path.join(learnHome, 'store', 'state.json'),
+        learner: typeof merged.learner === 'string' && merged.learner.trim() !== '' ? merged.learner.trim() : 'me',
+      }
   return {
     enabled: merged.enabled !== false,
     dataDir,
@@ -169,6 +187,7 @@ export function normalizeConfig(config = {}, fileConfig = {}) {
     notesCourse,
     orderMode,
     notesFiguresDir,
+    backend,
     historyPath: path.join(dataDir, 'history', 'decisions.jsonl'),
     sessionsPath: path.join(dataDir, 'sessions.json'),
     quizStateDir: path.join(dataDir, 'quiz'),
@@ -603,9 +622,11 @@ export function lastAssistantQuestionCard(options, helpers) {
  * @param stateDir - quiz state directory (`settings.quizStateDir`).
  * @returns the issued code id, or ''.
  */
-export function readIssuedCode(stateDir) {
+export function readIssuedCode(stateDirOrFile) {
+  const target = String(stateDirOrFile || '')
   try {
-    const state = JSON.parse(fs.readFileSync(path.join(stateDir, 'default.json'), 'utf8'))
+    const file = target.endsWith('.json') ? target : path.join(target, 'default.json')
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'))
     return state !== null && typeof state === 'object' && typeof state.issued_code === 'string'
       ? state.issued_code
       : ''
@@ -957,7 +978,10 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
           return { ok: false, action, error: 'quiz service not started', enabled: settings.enabled }
         }
         const core = await loadQuizCore()
-        const card = await core.buildProgressCardPayload(service.app, path.join(settings.quizStateDir, 'default.json'))
+        const card = await core.buildProgressCardPayload(
+          service.app,
+          settings.backend?.stateFile || path.join(settings.quizStateDir, 'default.json'),
+        )
         return { ok: true, action, payload: card, enabled: settings.enabled }
       }
       let proxy = { ok: false }
@@ -998,7 +1022,10 @@ export async function apply(ctx, config = {}) {
   const notes = createClassNotes({
     dataDir: settings.dataDir,
     repoRoot: settings.repoRoot,
-    quizStateDir: settings.quizStateDir,
+    /* backend 模式：历史在 learn 的 state.json 所在目录；legacy 用插件 quiz/。 */
+    quizStateDir: settings.backend
+      ? path.dirname(settings.backend.stateFile)
+      : settings.quizStateDir,
     course: settings.notesCourse,
   })
   try {
@@ -1316,6 +1343,7 @@ export async function apply(ctx, config = {}) {
       runDir: path.join(settings.logDir, 'quiz-proxy'),
       cardsMode: settings.cards === false ? 'off' : 'learn',
       orderMode: settings.orderMode,
+      backend: settings.backend,
     })
     service.url = started.url
     service.close = started.close
@@ -1342,7 +1370,7 @@ export async function apply(ctx, config = {}) {
         /* 只有「已发出代码题 + 围栏代码」才读状态；普通消息不付这次 I/O。 */
         const lastUser = core.extractConversation(options.messages).lastUserText
         const codeIssued = typeof lastUser === 'string' && lastUser.includes('```')
-          ? readIssuedCode(settings.quizStateDir) !== ''
+          ? readIssuedCode(settings.backend?.stateFile || settings.quizStateDir) !== ''
           : false
         decision = decideFast(options, core, { codeIssued })
         if (decision === null) {

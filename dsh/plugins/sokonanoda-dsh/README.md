@@ -298,6 +298,28 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `notesCourse` | `set-theory` | 课堂笔记账本的课程键（`notes/<course>.json`） |
 | `orderMode` | `sequential` | 出题顺序；`adaptive` 回滚到原探针/自适应算法 |
 | `notesFiguresDir` | `<plugin>/docs/figures` | 白名单图解 PNG 所在目录（测试可指到临时目录） |
+| `backendUrl` | `""`（legacy） | 非空即启用 backend 模式：engine 命令转给 learn 后端的 `POST /engine`，插件不再 spawn 引擎、不写 `quiz/*.json`（#270） |
+| `backendMode` | 自动（`backendUrl` 非空即开） | `false` / `"off"` 强制 legacy；只用于回滚 |
+| `backendTokenFile` | `$SOKO_LEARN_HOME/token`（默认 `~/.soko-learn/token`） | 后端 Bearer token；由 `learn/server.py` 生成（0600） |
+| `backendStateFile` | `$SOKO_LEARN_HOME/store/state.json` | backend 模式下只读共享的游标/历史（**写只走** `/engine`） |
+| `learner` | `me` | 单用户 learner 键；多前端时后端按 learner 分库 |
+
+### backend 模式（一个后端 · N 前端，#270）
+
+默认 legacy：插件自己 spawn `engine.py`、写 `$DSH_HOME/state/sokonanoda-dsh/quiz/`。
+把 `backendUrl` 指向 learn 后端（例如 `http://127.0.0.1:8791`）后：
+
+- `lib/quiz-proxy.mjs` 的 `runEngine()` 把同一组 engine 参数 POST 给后端的 `/engine`
+  （Bearer token 读 `backendTokenFile`），返回体与本地 `engine.py --json` 同形，
+  卡片/流程代码不改；
+- `stateFileOf()` 指向 `backendStateFile`（只读），所以「讲解 / 进度 / 回看」看到的是
+  同一个游标；插件不再写本地 `quiz/*.json`；
+- **backend 模式必须显式声明**：`backendUrl` 非空但后端不可用（连不上 / token 缺失 /
+  `/engine` 报错）⇒ engine 命令**响亮报错**，**绝不**静默退回本地状态 —— 那会写出
+  第二份游标、两边进度分叉（2026-12-10 实测 #270 的死循环现场）；
+- 回滚：`backendMode: false` 或清空 `backendUrl`，重启 `dsh web`；旧 `quiz/*.json` 保持冻结。
+
+状态源决策与契约见 [`docs/notes/learn-backend-split.md`](../../../docs/notes/learn-backend-split.md)。
 
 ## 排障（先看这张表）
 
@@ -310,6 +332,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | 判卷通过但进度没变 | 数据目录权限 | `mark-code` 写失败**不改变内核判定**；检查 `$DSH_HOME/state/sokonanoda-dsh/quiz/` 可写 |
 | goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；冷编译慢就调大 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
+| 设置了 `backendUrl` 却报「learn backend … 失败 / token 缺失」 | backend 模式硬失败（设计） | 先起后端（`python3 learn/server.py start`）；token 在 `$SOKO_LEARN_HOME/token`；不想要后端就清空 `backendUrl`（或 `backendMode:false`）重启 |
+| 答完题回「这道题已更新，请按屏幕上的题重答」 | 本地状态与题库分叉（#270） | 修好后第一次会回「状态已重置」+ 新题并自愈（两次重置之间必须有成功判分）；仍重复就重启 `dsh web`；backend 模式请重启 learn 后端让 worker 重载 |
 | `dsh plugin add` 失败 | 路径 / 包结构 | 目标目录必须有 `package.json` 与 `dsh.bundle.patch`；本地安装不需要网络 |
 | 引擎 / 题库报路径错 | 仓库根 | 从仓库目录启动 `dsh web`（或设 `repoRoot`）；插件向上找 `courses/set-theory/knowledge/engine.py` |
 
@@ -322,7 +346,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 |---|---|
 | `index.js` | Host 半：数据目录、进程内 quiz service、`llm/stream` 快路径、`sokonanoda_fast_think` 工具、只读 `GET /sokonanoda-state` |
 | `client.js` | Client 半：`learn-card` / `lean` / `sokonanoda` 三个 fence 层 + 卡片表面 CSS + `.sokonanoda` 只读预览（光标行 / goal 面板） |
-| `lib/quiz-proxy.mjs` | 从旧 `quiz-proxy/server.mjs` 迁入的本地题库服务（`startQuizService` 在进程内起 loopback 端口）；保留 I2/I3/I4 正确性不变量 |
+| `lib/quiz-proxy.mjs` | 从旧 `quiz-proxy/server.mjs` 迁入的本地题库服务（`startQuizService` 在进程内起 loopback 端口）；保留 I2/I3/I4 正确性不变量；`app.backend` 存在时 `runEngine()` 走 learn 后端 `POST /engine`，stale 守卫按「可自愈 / 响亮失败」两档处置（#270） |
 | `lib/code-grade.mjs` | C9.4 判卷桥：围栏提取 / 只取证明体贴回可信签名 / `scripts/soko grade --json` 事件判定；失败抛 `code` 交调用方 fail-open |
 | `lib/exercise-panel.mjs` | C9.7 面板的 Host 桥：可信题目解析（数据集 / 引擎小题库，白名单不含答案）、两条 loopback 路由、请求体上限；判卷复用 `code-grade.mjs` |
 | `lib/class-notes.mjs` | 课堂笔记账本：知识卡提取/upsert、quiz history 对账、标签匹配、原子写 |
@@ -339,7 +363,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 55 + client 53
+node test/run.mjs     # host 56 + client 53
 ```
 
 ## 迁移与清理（一次性，2026-11-23）

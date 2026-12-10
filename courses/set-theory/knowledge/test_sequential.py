@@ -205,6 +205,55 @@ def test_path_complete() -> None:
           str(moved["question"]["id"]))
 
 
+def test_resume_retry_question() -> None:
+    """错题重出的是**已答过**的题：issued 指向它时必须仍能 resume（#270 死循环的根因）。
+
+    修前：`next_step` 的恢复分支只看 `answered` ⇒ 清掉 issued、落到顺序模式又发同一道题，
+    `reason` 变成 `sequential-review` ⇒ 插件的「恢复题 = 已发出的题 + reason=resume」守卫判
+    stale，而 stale 会把同一道题再发一遍 ⇒ 作答永远 stale（2026-12-10 实测 #270）。
+    """
+    data = demo_data()
+    # 全部答过，只有 A5 答错 ⇒ 整条路径走完后 `_first_retry` 会重出 A5。
+    state = engine.new_state()
+    state["history"] = [
+        {"qid": question["id"], "choice": 1, "correct": True,
+         "at": "2026-12-07T00:00:00Z", "decision": "sequential", "_tags": ["fixture"]}
+        for question in data["questions"]
+    ]
+    state["order_mode"] = "sequential"
+    state["history"][4]["correct"] = False
+    state["issued_qid"] = "A5"
+    resumed = engine.next_step(state, data, order_mode="sequential")
+    check("retry-issued-resumes",
+          resumed.get("question", {}).get("id") == "A5"
+          and (resumed.get("decision") or {}).get("reason") == "resume",
+          str((resumed.get("question", {}).get("id"), (resumed.get("decision") or {}).get("reason"))))
+    # 反向（不许把正常路径改成 resume）：issued 已答过、但**不是**重出目标 ⇒ 仍按顺序换题。
+    other = engine.new_state()
+    other["history"] = [
+        {"qid": question["id"], "choice": 1, "correct": True,
+         "at": "2026-12-07T00:00:00Z", "decision": "sequential", "_tags": ["fixture"]}
+        for question in data["questions"]
+    ]
+    other["order_mode"] = "sequential"
+    other["history"][4]["correct"] = False
+    other["issued_qid"] = "A1"
+    moved = engine.next_step(other, data, order_mode="sequential")
+    check("retry-other-issued-not-resumed",
+          moved.get("question", {}).get("id") == "A5"
+          and (moved.get("decision") or {}).get("reason") == "sequential-review",
+          str((moved.get("question", {}).get("id"), (moved.get("decision") or {}).get("reason"))))
+    # 反向（未作答的 issued 照常 resume）。
+    fresh = engine.new_state()
+    fresh["order_mode"] = "sequential"
+    fresh["issued_qid"] = "A2"
+    normal = engine.next_step(fresh, data, order_mode="sequential")
+    check("unanswered-issued-resumes",
+          normal.get("question", {}).get("id") == "A2"
+          and (normal.get("decision") or {}).get("reason") == "resume",
+          str((normal.get("question", {}).get("id"), (normal.get("decision") or {}).get("reason"))))
+
+
 def test_exclude_and_size() -> None:
     data = demo_data(level_size=2)
     data["params"]["selection"]["exclude"] = ["A1", "A2"]
@@ -242,7 +291,8 @@ def test_cli() -> None:
 
 def main() -> int:
     for test in (test_path_shape, test_interleaved_units, test_sequential_order, test_advance_skips,
-                 test_mode_switch, test_path_complete, test_exclude_and_size, test_cli):
+                 test_mode_switch, test_path_complete, test_resume_retry_question,
+                 test_exclude_and_size, test_cli):
         test()
     if FAILURES:
         print("sequential: %d failed" % len(FAILURES), file=sys.stderr)
