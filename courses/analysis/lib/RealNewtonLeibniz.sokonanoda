@@ -561,7 +561,7 @@ theorem nlLowerPartial (F f : Real → Real) (a b : Real)
           realLe (realSumTo
               (fun (i : Nat) => realMul (l i) (rSegLen p i)) (Nat.succ m))
             (realSub (F (rPartPoint p (Nat.succ m)))
-              (F (rPartPoint p Nat.zero)))
+              (F (rPartPoint p Nat.zero))))
         (nlSeg F f a b ha hb hab hcont hdiff hderiv p hp m hm)
         (fun (c : Real)
             (hc : Good c ∧ realLt (rPartPoint p m) c ∧
@@ -661,7 +661,7 @@ theorem nlLowerPartial (F f : Real → Real) (a b : Real)
             (realAdd_good (realSumTo
                 (fun (i : Nat) => realMul (l i) (rSegLen p i)) m)
               (realMul (l m) (rSegLen p m)) (And.left hIH) hmm)
-            hstep)))
+            hstep))
     m hm
 
 -- 任何下和不超过端点差：把 `nlLowerPartial` 用在 m = n 上，并把端点换掉。
@@ -724,7 +724,7 @@ theorem realNewtonLeibniz (F f : Real → Real) (a b : Real)
             U = rStepSum p u) =>
             @Eq.subst.{1} Real
               (fun (z : Real) => realLe (realSub (F b) (F a)) z)
-              (rStepSum p u) U (And.right huu)
+              (rStepSum p u) U (Eq.symm (And.right huu))
               (nlUpperLe F f a b ha hb hab hcont hdiff hderiv p hp u
                 (And.left huu))))
       hint)
