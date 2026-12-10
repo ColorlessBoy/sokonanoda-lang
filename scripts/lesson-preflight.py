@@ -528,6 +528,16 @@ def pending_questions(engine, data: dict, state: dict, limit: int,
     return picked
 
 
+def target_question(data: dict, qid: str) -> dict:
+    """`--qid` 模式：按 id 精确取题；取不到就报前提缺失（不猜、不静默跳过）。"""
+    question = (data.get("by_id") or {}).get(qid)
+    if question is None:
+        raise PreconditionError(
+            "题库里没有这道题 %s（后端与磁盘题库可能不一致：重启 learn backend 或刷新 data）"
+            % qid)
+    return question
+
+
 # ── content 模式：全库扫描 ────────────────────────────────────────────────────
 
 
@@ -702,13 +712,26 @@ def run_selftest() -> int:
     else:
         failures.append("基线棘轮：已修条目没收紧必须判红")
 
+    # `--qid` 模式：按 id 精确取题（不靠猜下一题）；取不到必须报前提缺失，不许静默返回空。
+    fixture = {"questions": [{"id": "q-known"}], "by_id": {"q-known": {"id": "q-known"}}}
+    if target_question(fixture, "q-known")["id"] == "q-known":
+        passed += 1
+    else:
+        failures.append("--qid 模式：按 id 应精确取到题目")
+    try:
+        target_question(fixture, "q-missing")
+    except PreconditionError:
+        passed += 1
+    else:
+        failures.append("--qid 模式：题库里没有的题必须报前提缺失（exit 3），不许静默空过")
+
     if failures:
         print("SELFTEST FAIL")
         for failure in failures:
             print("  -", failure)
         print("（%d 条对照通过，%d 条失败）" % (passed, len(failures)))
         return 1
-    print("SELFTEST OK（%d 条对照；红/绿 fixtures + 声明解析 + 词表 + 基线棘轮）" % passed)
+    print("SELFTEST OK（%d 条对照；红/绿 fixtures + 声明解析 + 词表 + 基线棘轮 + --qid 取题）" % passed)
     return 0
 
 
@@ -726,6 +749,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="学习者 state 路径（默认自动找 fast path 的 state）")
     parser.add_argument("--data-dir", default=str(DATA), metavar="DIR",
                         help="题库数据目录（默认课程 knowledge/data）")
+    parser.add_argument("--qid", default=None, metavar="QID",
+                        help="只校验这一道题（learner 模式按 id 精确查；不猜「下一题」，也不读 state）")
     parser.add_argument("--limit", type=int, default=3, metavar="N",
                         help="learner 模式预检接下来多少题（默认 3）")
     parser.add_argument("--chapter", default=None, metavar="CH",
@@ -775,8 +800,15 @@ def run(args) -> int:
     candidates, _namespaces = collect_declarations(COURSE)
     card_lint_path, card_source = _resolve_card_source(args)
 
-    state_path = None if args.all else resolve_state_path(args.state)
-    mode = "content" if state_path is None else "learner"
+    target = (args.qid or "").strip()
+    if target:
+        # 已知 qid：直接校验这道题。**不**走 pending_questions 的「猜下一题」——
+        # 那要求预检进程与跑着的 backend 用同一份 engine 代码/题库/游标，实测会漂。
+        state_path = None
+        mode = "question"
+    else:
+        state_path = None if args.all else resolve_state_path(args.state)
+        mode = "content" if state_path is None else "learner"
     degraded: list[str] = []
     card_by_qid: dict[str, list[dict]] | None = None
 
@@ -795,7 +827,19 @@ def run(args) -> int:
     if not hasattr(text_lint, "question_text_units"):
         degraded.append("text_lint 缺少 question_text_units：自建 prompt/why/options 单元")
 
-    if mode == "content":
+    snapshot_info = None
+    try:
+        sys.path.insert(0, str(REPO / "learn"))
+        import snapshot as snapshot_mod  # noqa: PLC0415
+        snapshot_info = snapshot_mod.snapshot()
+    except Exception as exc:  # noqa: BLE001 - 预检不能因为版本号算不出就整个挂掉
+        degraded.append("snapshot 不可用：%s" % exc)
+
+    if mode == "question":
+        question = target_question(data, target)
+        checked = [check_question(engine, data, text_lint, terms, card_by_qid,
+                                  candidates, question)]
+    elif mode == "content":
         questions = content_questions(data, args.chapter)
         checked = [check_question(engine, data, text_lint, terms, card_by_qid,
                                   candidates, question) for question in questions]
@@ -832,6 +876,8 @@ def run(args) -> int:
         "mode": mode,
         "state": str(state_path) if state_path else None,
         "data_dir": str(data_dir),
+        "qid": target or None,
+        "snapshot": snapshot_info,
         "limit": None if mode == "content" else max(1, args.limit),
         "chapter": args.chapter,
         "checked": len(checked),
