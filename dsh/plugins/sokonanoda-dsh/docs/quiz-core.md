@@ -355,7 +355,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs                 # host 24 + client 22
+node test/run.mjs                 # host 24 + client 22（2026-11-23 当时；现读数见插件 README）
 node --test test/host.test.mjs    # 或只跑一半
 ```
 

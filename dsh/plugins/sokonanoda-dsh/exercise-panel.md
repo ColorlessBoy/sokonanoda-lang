@@ -60,7 +60,7 @@
 
 ## 判据
 
-- `node dsh/plugins/sokonanoda-dsh/test/run.mjs`：Host 33 / client 45。
+- `node dsh/plugins/sokonanoda-dsh/test/run.mjs`：Host 33 / client 45（2026-11-27 切片当时；现读数见插件 README）。
 - Host 单测覆盖：可信题目解析（含路径穿越拒绝）、白名单不含 solution、
   **真内核**错误/正确两次判卷、路由 200/400/404/405/415、`apply()` 注册两条
   路由。

@@ -107,6 +107,13 @@ DSH 的发现入口是对应的
   `127.0.0.1` / `localhost` 仍用原来的根绝对路径。
 - 数据在 `$DSH_HOME/state/sokonanoda-dsh/notes/<course>.json`；图解源文件在
   `docs/figures/`（TikZ 源码 + 220 dpi PNG，生成命令见该目录 README）。
+- **归属与消费者（#269 复核）**：课堂笔记的**唯一实现就在本仓**——账本
+  `lib/class-notes.mjs`、视图 `lib/class-notes-view.mjs`、白名单图解
+  `lib/class-notes-figures.mjs`，以及上面四条只读路由；`sokonanoda-app/plugin-frontend`
+  只维护「闯关」面板，其 `client.js` 是 2026-12-08 的上游快照（仅作参考），**不维护
+  课堂笔记** ⇒ 没有第二份实现、无需去重。页签仍默认不注册 ⇒ **本仓内没有页签消费者**：
+  账本与只读路由作为 host 能力保留，外部消费方（如 app）直接读
+  `GET /sokonanoda-notes` / `GET /sokonanoda-notes-view` 即可。
 
 ## 右侧栏面板（已移除，#268）
 
@@ -353,7 +360,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 59 + client 55
+node test/run.mjs     # host 55 + client 53
 ```
 
 ## 迁移与清理（一次性，2026-11-23）
