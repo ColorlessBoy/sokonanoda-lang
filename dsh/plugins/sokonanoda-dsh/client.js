@@ -111,13 +111,6 @@ window.__ModuleLoader__.load({
     let notesWatcher = null
     let notesAutoOpenDone = false
 
-    /* 闯关面板（#256 P1）：右侧栏的默认学习页。iframe 由 Host 渲染，
-     * 页内自己轮询路径快照；聊天侧只负责注册 tab 与 frame。 */
-    const PATH_KIND = 'sokonanoda-path'
-    const PATH_TYPE_ID = 'sokonanoda-dsh/learning-path'
-    const PATH_VIEW_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-path-view' + (REMOTE_CHANNEL_PREFIX === '' ? '' : '?remote=1')
-    let pathAutoOpenDone = false
-
     const NS = 'dshLearnCard'
     const KINDS = ['question', 'knowledge', 'lesson', 'progress', 'code']
     const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
@@ -287,9 +280,6 @@ window.__ModuleLoader__.load({
       /* Class-notes page tab: one same-origin iframe owns the scroll and polling. */
       '.dslc-notes-body{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--dsw-alias-bg-base,#fff)}',
       '.dslc-notes-frame{display:block;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;border:0;background:transparent}',
-      '.dslc-path-body{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--dsw-alias-bg-base,#fff)}',
-      '.dslc-path-chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.dslc-path-frame{display:block;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;border:0;background:transparent}',
       '.dslc-notes-chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     ]
 
@@ -382,8 +372,6 @@ window.__ModuleLoader__.load({
       whyLabel: '解析',
       notesTabTitle: '课堂笔记',
       notesFrameTitle: '课堂笔记',
-      pathTabTitle: '闯关',
-      pathFrameTitle: '闯关',
       notesGuideTitle: '课堂笔记',
       notesGuideDescription: '看过的知识卡 · 做过的题 · 易错',
       stateLine: '第 {line} 行',
@@ -475,8 +463,6 @@ window.__ModuleLoader__.load({
       whyLabel: 'Why',
       notesTabTitle: 'Class notes',
       notesFrameTitle: 'Class notes',
-      pathTabTitle: 'Path',
-      pathFrameTitle: 'Path',
       notesGuideTitle: 'Class notes',
       notesGuideDescription: 'Knowledge cards you opened · questions you answered · mistakes',
       stateLine: 'Line {line}',
@@ -1696,11 +1682,6 @@ window.__ModuleLoader__.load({
       /* 卡片选项可直接发送字母：走和打字完全相同的 composer 提交路径。 */
       const inputActions = isRecord(props) ? props.inputActions : undefined
       const isReviewCard = isRecord(card.payload) && card.payload.review === true
-      if (card.kind === 'question' && !isReviewCard && !pathAutoOpenDone) {
-        /* 不在 render 里直接开 tab：放到下一拍，避免 React 渲染期更新外部 store。 */
-        if (typeof setTimeout === 'function') setTimeout(maybeOpenPathTab, 0)
-        else maybeOpenPathTab()
-      }
       const canSend = card.kind === 'question' && !isReviewCard && picked === null
         && inputActions !== undefined
         && typeof inputActions.setDraft === 'function'
@@ -2423,132 +2404,6 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'dslc-notes-chip' }, t('notesTabTitle', '课堂笔记'))
     }
 
-    /* ---------------------------------------------------- learning path tab
-     * The page owns its own data poll and scroll, so this component stays a
-     * frame. It is the default right-sidebar learning page; the class-notes
-     * tab type stays in code but is no longer registered by default. */
-
-    function PathPanel(props) {
-      const t = makeT(props)
-      return h('div', {
-        className: 'dslc-path-body',
-        style: {
-          display: 'flex',
-          flexDirection: 'column',
-          flex: '1 1 auto',
-          width: '100%',
-          height: '100%',
-          minHeight: 0,
-          background: 'var(--dsw-alias-bg-base,#fff)',
-        },
-      },
-        h('iframe', {
-          className: 'dslc-path-frame',
-          src: PATH_VIEW_SRC,
-          title: t('pathFrameTitle', '闯关'),
-          loading: 'eager',
-          referrerPolicy: 'no-referrer',
-          allow: '',
-          style: {
-            display: 'block',
-            flex: '1 1 auto',
-            width: '100%',
-            height: '100%',
-            minWidth: 0,
-            minHeight: 0,
-            border: 0,
-            background: 'transparent',
-          },
-        }))
-    }
-
-    function PathPanelTitle(props) {
-      const t = makeT(props)
-      return h('span', { className: 'dslc-path-chip' }, t('pathTabTitle', '闯关'))
-    }
-
-    /** Whether this session already shows the path tab. */
-    function pathTabOpen() {
-      if (sidebarRight === null || typeof sidebarRight !== 'object') return false
-      try {
-        const inventory = sidebarRight.openTabs
-        const tabs = inventory !== null && inventory !== undefined && typeof inventory.getSnapshot === 'function'
-          ? inventory.getSnapshot()
-          : null
-        if (!Array.isArray(tabs)) return false
-        const mounted = sidebarRight.mounted !== null && sidebarRight.mounted !== undefined
-          && typeof sidebarRight.mounted.getSnapshot === 'function'
-          ? sidebarRight.mounted.getSnapshot()
-          : undefined
-        return tabs.some(function (tab) {
-          return tab !== null && tab !== undefined && tab.kind === PATH_KIND
-            && (mounted === undefined || mounted === null || tab.sessionId === mounted)
-        })
-      } catch (error) {
-        return false
-      }
-    }
-
-    /** Re-open the path tab at most once per page, and only after the learner
-     * has interacted; replaying old chat history on load must not steal focus. */
-    let pathLastActivityAt = 0
-    function markPathActivity() { pathLastActivityAt = Date.now() }
-    function maybeOpenPathTab() {
-      if (pathAutoOpenDone) return
-      if (sidebarRight === null || typeof sidebarRight.openTab !== 'function') return
-      if (Date.now() - pathLastActivityAt > 120000) return
-      pathAutoOpenDone = true
-      if (pathTabOpen()) return
-      try {
-        sidebarRight.openTab(PATH_KIND)
-        report('path-open', 'key=auto')
-      } catch (error) {
-        report('path-open-error', 'message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
-      }
-    }
-
-    /** Register the page type, its guide entry and the frame/title seats. */
-    function registerPathPanel(ctx) {
-      let tabs = null
-      try { tabs = ctx.sidebarRightTabs !== undefined ? ctx.sidebarRightTabs : null } catch (error) { tabs = null }
-      if (tabs === null || tabs === undefined) {
-        try { tabs = typeof ctx.get === 'function' ? ctx.get('sidebarRightTabs') : undefined } catch (error) { tabs = null }
-      }
-      if (tabs === null || tabs === undefined || typeof tabs.register !== 'function') {
-        report('path-panel', 'key=no-tabs')
-        return
-      }
-      try {
-        ctx.effect(function () {
-          return tabs.register({
-            id: PATH_TYPE_ID,
-            kind: PATH_KIND,
-            keepMounted: true,
-            title: function () { return '闯关' },
-            guide: [{
-              id: 'open',
-              order: 110,
-              title: function () { return '闯关' },
-              description: function () { return '按课程顺序一关一关做；看单元、关卡与本关进度' },
-            }],
-          })
-        }, 'sokonanoda-dsh: learning path tab type')
-        ctx.effect(function () {
-          return ctx.slots.inject('sidebar.right.pane.tab', function () {
-            return ctx.slots.register({ name: 'sidebar.right.pane.tab', key: PATH_TYPE_ID, locale: NS }, PathPanel)
-          })
-        }, 'sokonanoda-dsh: learning path body')
-        ctx.effect(function () {
-          return ctx.slots.inject('sidebar.right.pane.tab.title', function () {
-            return ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: PATH_TYPE_ID, locale: NS }, PathPanelTitle)
-          })
-        }, 'sokonanoda-dsh: learning path chip title')
-        report('path-panel', 'key=registered')
-      } catch (error) {
-        report('path-panel-error', 'message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
-      }
-    }
-
     /** Whether this session already shows the notes tab (avoid a focus steal). */
     function notesTabOpen() {
       if (sidebarRight === null || typeof sidebarRight !== 'object') return false
@@ -2673,12 +2528,6 @@ window.__ModuleLoader__.load({
         } catch (error) { /* service not available */ }
       }
       report('sidebar-right', 'key=' + (sidebarRight === null ? 'missing' : 'ok'))
-      try {
-        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-          window.addEventListener('pointerdown', markPathActivity, true)
-          window.addEventListener('keydown', markPathActivity, true)
-        }
-      } catch (error) { /* non-browser test context */ }
       let documentPreviews = null
       try {
         if (ctx.documentPreviews !== undefined && ctx.documentPreviews !== null) documentPreviews = ctx.documentPreviews
@@ -2780,7 +2629,6 @@ window.__ModuleLoader__.load({
       ctx.effect(function () {
         return ctx.locale.register(NS, { zh: zh, en: en })
       }, 'sokonanoda-dsh: dictionaries')
-      registerPathPanel(ctx)
       /**
        * Register one language layer on the Chat Markdown fence hoc slot.
        * @param key - lowercased fence language.
@@ -2838,20 +2686,10 @@ window.__ModuleLoader__.load({
         startClassNotesWatcher: startClassNotesWatcher,
         notesTabOpen: notesTabOpen,
         NOTES_KIND: NOTES_KIND,
-        PathPanel: PathPanel,
-        PathPanelTitle: PathPanelTitle,
-        registerPathPanel: registerPathPanel,
-        pathTabOpen: pathTabOpen,
-        maybeOpenPathTab: maybeOpenPathTab,
-        markPathActivity: markPathActivity,
-        PATH_KIND: PATH_KIND,
-        PATH_TYPE_ID: PATH_TYPE_ID,
         resetSidebarRight: function () {
           sidebarRight = null
           hostCtx = null
           notesAutoOpenDone = false
-          pathAutoOpenDone = false
-          pathLastActivityAt = 0
           if (notesWatcher !== null) clearInterval(notesWatcher)
           notesWatcher = null
         },

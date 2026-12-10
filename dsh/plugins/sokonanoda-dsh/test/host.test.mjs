@@ -66,13 +66,6 @@ import {
 } from '../lib/class-notes.mjs'
 import { localDay, noteMatchesFilters, renderNotesHtml, renderNotesMarkdown } from '../lib/class-notes-view.mjs'
 import { NOTE_FIGURES, allowedFigureFiles, figuresForNote } from '../lib/class-notes-figures.mjs'
-import {
-  PATH_SNAPSHOT_SCHEMA,
-  clearPathSnapshotCache,
-  loadPathSnapshot,
-  parsePathSnapshot,
-} from '../lib/path-data.mjs'
-import { pathDataLiteral, renderPathHtml } from '../lib/path-view.mjs'
 
 const core = await loadQuizCore()
 const REPO = findRepoRoot()
@@ -118,7 +111,6 @@ test('normalizeConfig: config.json is a base, the bundle row wins, paths are der
   assert.equal(settings.historyPath, path.join(path.resolve('/tmp/base-data'), 'history', 'decisions.jsonl'))
   assert.equal(settings.quizStateDir, path.join(path.resolve('/tmp/base-data'), 'quiz'))
   assert.equal(settings.cards, true)
-  assert.equal(settings.pathCourse, 'set-theory', 'the path reads the quiz course by default')
   assert.equal(settings.orderMode, 'sequential', 'the path mode is the default')
   assert.equal(normalizeConfig({ orderMode: 'adaptive' }).orderMode, 'adaptive', 'adaptive is the rollback')
 })
@@ -1463,8 +1455,8 @@ function writeLegacyLedger(dataDir) {
   return file
 }
 
-test('GET /sokonanoda-path-*: owner-only snapshot and framed page', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-path-route-'))
+test('path panel routes stay unregistered (#268)', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-path-gone-'))
   const host = captureHost({})
   await apply(host.ctx, {
     dataDir: path.join(root, 'data'),
@@ -1473,29 +1465,9 @@ test('GET /sokonanoda-path-*: owner-only snapshot and framed page', async () => 
     orderMode: 'adaptive',
   })
   try {
-    const dataRoute = host.webServer.routes.find((candidate) => candidate.path === '/sokonanoda-path-data')
-    const viewRoute = host.webServer.routes.find((candidate) => candidate.path === '/sokonanoda-path-view')
-    assert.ok(dataRoute !== undefined, 'the path data route must register')
-    assert.ok(viewRoute !== undefined, 'the path view route must register')
-    assert.equal(dataRoute.auth, 'required')
-    assert.equal(viewRoute.auth, 'required')
-    const owner = { principal: { kind: 'owner' } }
-    const denied = await callRouteUrl(dataRoute, '/sokonanoda-path-data', { principal: { kind: 'guest' } })
-    assert.equal(denied.status, 403, 'only the Host owner may read the path')
-
-    const data = await callRouteUrl(dataRoute, '/sokonanoda-path-data', owner)
-    assert.equal(data.status, 200)
-    const snapshot = JSON.parse(data.body)
-    assert.equal(snapshot.schema, PATH_SNAPSHOT_SCHEMA)
-    assert.ok(snapshot.levels.length > 0)
-    assert.ok(snapshot.current !== null)
-
-    const view = await callRouteUrl(viewRoute, '/sokonanoda-path-view', owner)
-    assert.equal(view.status, 200)
-    assert.ok(String(view.headers['content-type']).startsWith('text/html'))
-    assert.ok(view.body.includes('闯关'), 'the page must render the 闯关 panel')
-    assert.ok(!view.body.includes('__PATH_DATA__'), 'the page must embed its snapshot')
-    assert.ok(view.body.includes(String(snapshot.overall.questionTotal)), 'the page must carry real counts')
+    const paths = host.webServer.routes.map((candidate) => candidate.path)
+    assert.ok(!paths.includes('/sokonanoda-path-data'), 'the path data route must not be registered')
+    assert.ok(!paths.includes('/sokonanoda-path-view'), 'the path view route must not be registered')
   } finally {
     await host.disposeAll()
     fs.rmSync(root, { recursive: true, force: true })
@@ -2140,98 +2112,4 @@ test('preflight: 真脚本 + 真 state 跑通（#151 接口），缺脚本时诚
   } finally {
     await service.close()
   }
-})
-
-
-test('learning path: the framed page embeds one escaped snapshot', () => {
-  const snapshot = {
-    ok: true,
-    schema: PATH_SNAPSHOT_SCHEMA,
-    course: 'set-theory',
-    updatedAt: '',
-    levelSize: 5,
-    chapters: [{ chapter: 'I.1', unitTotal: 1, levelTotal: 1, levelDone: 0, state: 'current' }],
-    units: [{ chapter: 'I.1', unit: '① 集合与隶属', unitIndex: 1, unitTotal: 1, levelTotal: 1, total: 5, done: 0, state: 'current' }],
-    levels: [{ chapter: 'I.1', unit: '① 集合与隶属', unitIndex: 1, unitTotal: 1, level: 1, levelTotal: 1, levelDone: 0, levelSize: 5, total: 5, state: 'current' }],
-    current: { chapter: 'I.1', unit: '① 集合与隶属', unitIndex: 1, unitTotal: 1, level: 1, levelTotal: 1, levelDone: 0, levelSize: 5, total: 5, state: 'current', questionStart: 1 },
-    overall: { levelTotal: 1, levelDone: 0, questionTotal: 5, questionDone: 0 },
-  }
-  const html = renderPathHtml(snapshot)
-  assert.ok(html.includes('闯关'), 'the page must carry the 闯关 title')
-  assert.ok(!html.includes('__PATH_DATA__'), 'the data placeholder must be replaced')
-  assert.ok(html.includes('"schema":"' + PATH_SNAPSHOT_SCHEMA + '"'), 'the snapshot must be embedded')
-  assert.ok(html.includes('id="path"') && html.includes('sokonanoda-path-data'), 'the page must poll its data route')
-
-  const evil = renderPathHtml({ ...snapshot, course: '</script><script>alert(1)</script>' })
-  assert.ok(evil.includes('\\u003c/script>'), 'a closing script tag must be escaped')
-  assert.ok(!evil.includes('</script><script>alert(1)'), 'raw script injection must not survive')
-  const literal = pathDataLiteral({ text: '</script>' })
-  assert.ok(literal.includes('\\u003c/script>'), 'pathDataLiteral must escape <')
-})
-
-test('learning path: snapshot parsing rejects a wrong payload instead of rendering it', () => {
-  assert.throws(() => parsePathSnapshot('not json'), /不是 JSON/)
-  assert.throws(() => parsePathSnapshot('{}'), /返回失败|schema/)
-  assert.throws(() => parsePathSnapshot(JSON.stringify({ ok: true, schema: 'other' })), /schema/)
-})
-
-test('learning path: loads the real course path and caches the snapshot', async () => {
-  clearPathSnapshotCache()
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'soko-path-'))
-  try {
-    const first = await loadPathSnapshot({ repoRoot: REPO, stateDir })
-    assert.equal(first.schema, PATH_SNAPSHOT_SCHEMA)
-    assert.ok(first.levels.length > 0, 'the real bank must yield levels')
-    assert.ok(first.overall.questionTotal > 0, 'the real bank must yield questions')
-    assert.ok(first.current !== null, 'an empty state still has a current level')
-    assert.equal(first.current.chapter, first.chapters[0].chapter, 'the first level is in the first chapter')
-    const second = await loadPathSnapshot({ repoRoot: REPO, stateDir })
-    assert.equal(second, first, 'the short cache must return the same snapshot')
-    clearPathSnapshotCache()
-    const third = await loadPathSnapshot({ repoRoot: REPO, stateDir })
-    assert.notEqual(third, first, 'clearing the cache must force a fresh read')
-    assert.deepEqual(third.overall, first.overall, 'a fresh read sees the same bank')
-  } finally {
-    clearPathSnapshotCache()
-    fs.rmSync(stateDir, { recursive: true, force: true })
-  }
-})
-
-test('learning path: runner injection and malformed output are observable', async () => {
-  clearPathSnapshotCache()
-  const snapshot = {
-    ok: true,
-    schema: PATH_SNAPSHOT_SCHEMA,
-    chapters: [],
-    units: [],
-    levels: [],
-  }
-  let calls = 0
-  const loaded = await loadPathSnapshot({
-    repoRoot: REPO,
-    stateDir: path.join(os.tmpdir(), 'soko-path-fixture'),
-    course: 'fixture',
-    runner: async () => { calls += 1; return JSON.stringify(snapshot) },
-  })
-  assert.equal(loaded.schema, PATH_SNAPSHOT_SCHEMA)
-  assert.equal(calls, 1, 'the injected runner must run once')
-  await loadPathSnapshot({
-    repoRoot: REPO,
-    stateDir: path.join(os.tmpdir(), 'soko-path-fixture'),
-    course: 'fixture',
-    runner: async () => { calls += 1; return JSON.stringify(snapshot) },
-  })
-  assert.equal(calls, 1, 'the second load must hit the cache')
-
-  clearPathSnapshotCache()
-  await assert.rejects(
-    () => loadPathSnapshot({
-      repoRoot: REPO,
-      stateDir: path.join(os.tmpdir(), 'soko-path-fixture'),
-      course: 'broken',
-      runner: async () => '{not json',
-    }),
-    /不是 JSON/,
-  )
-  clearPathSnapshotCache()
 })
