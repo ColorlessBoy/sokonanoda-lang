@@ -183,7 +183,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
 **题目集与代码题（C9）**：插件不内置题目，只读仓库里的两份派生物——
 选择题库 `courses/set-theory/knowledge/data/questions.json`（1938 道 / 1929 可服务，
 同时服务卷 I、卷 II 与卷 III）与代码题数据集 `courses/exercise-dataset/data/*.json`
-（2145 道 / 324 单元，三门课程门禁判过的练习）。课程源是唯一真相：改题改课程源，
+（2177 道 / 331 单元，三门课程门禁判过的练习）。课程源是唯一真相：改题改课程源，
 再跑 `build.py --check` / `validate.py`；插件从不写回仓库。代码题提交只取**证明体**
 并贴回课程模板的可信签名，判卷结论只有内核的 `decl.checked` / `exercise.open` /
 `diagnostic`。数据入口与校验命令见 `courses/exercise-dataset/README.md` 与
