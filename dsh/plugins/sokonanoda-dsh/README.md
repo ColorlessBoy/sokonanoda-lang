@@ -250,7 +250,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 |---|---|---|
 | 选择题 / 问答题 | `courses/set-theory/knowledge/data/questions.json`（`engine.py` 调度） | 1938 道（1929 可服务；choice 1930 / short 5 / explain 3） |
 | 知识点 | `courses/set-theory/knowledge/data/knowledge-points.json` | 457 个（457 绿 / 0 红） |
-| 代码题 | `courses/exercise-dataset/data/*.json`（`compose.py` 组装） | 2135 道 / 321 单元（三门课门禁判过的练习，解答 100%） |
+| 代码题 | `courses/exercise-dataset/data/*.json`（`compose.py` 组装） | 2142 道 / 323 单元（三门课门禁判过的练习，解答 100%） |
 
 - 选择题库同时服务卷 I、卷 II 与卷 III（分析课）；章节覆盖 I.0–I.13、II.1–II.7 与 III.1–III.9。
 - **改题改课程源**：数据集/题库都是派生物。改完课程画布/解答后跑
