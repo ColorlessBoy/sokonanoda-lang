@@ -1,0 +1,57 @@
+-- 单元204 实数层的分割：段数、切点与严格上升
+--
+-- 要谈「曲线下的面积」，先把区间切成有限段。分割由**段数**与**切点函数**组成；
+-- 合格的分割要满足四件事：第一个切点是 `a`、最后一个切点是 `b`、相邻切点
+-- **严格上升**，并且每个切点都是 **Good**（`Real := Quot realRel` 的商里有
+-- 杂点，分析只在真正的实数上做，见 ROUTE §9.2）。
+--
+-- 本单元读四件事与一条几何事实：两条端点等式、相邻的严格上升、切点的
+-- Good，以及**每个切点都落在闭区间 `[a,b]` 里**。最后这条靠切点序的传递性
+-- （`rPoint_mono`：`i ≤ j` 时第 i 个切点不超过第 j 个切点）。
+--
+-- 边界：只谈切点与端点，不谈段宽与上下和；不新增公理，也不碰 kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+-- soko:hint 思路：分割是四个合取项，第一个就是「第一个切点是 a」。
+-- soko:hint 目标形态：`rPartPoint p Nat.zero = a`。
+-- soko:hint 关键件：realIsPartition_left。
+theorem u204_left (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p Nat.zero = a :=
+  sorry
+
+-- soko:hint 思路：第二个合取项是「最后一个切点是 b」。
+-- soko:hint 目标形态：`rPartPoint p (rPartCount p) = b`。
+-- soko:hint 关键件：realIsPartition_right。
+theorem u204_right (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p (rPartCount p) = b :=
+  sorry
+
+-- soko:hint 思路：第三个合取项：存在的段（`i+1 ≤ 段数`）上切点严格上升。
+-- soko:hint 目标形态：`realLt (rPartPoint p i) (rPartPoint p (Nat.succ i))`。
+-- soko:hint 关键件：realIsPartition_step。
+theorem u204_step (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i)) :=
+  sorry
+
+-- soko:hint 思路：第四个合取项：`i ≤ 段数` 的切点是 Good。
+-- soko:hint 目标形态：`Good (rPartPoint p i)`。
+-- soko:hint 关键件：realIsPartition_pointGood。
+theorem u204_point_good (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) : Good (rPartPoint p i) :=
+  sorry
+
+-- soko:hint 思路：左端由 `point 0 = a` 换掉 `point 0 ≤ point i`，
+-- soko:hint       右端由 `point n = b` 换掉 `point i ≤ point n`。
+-- soko:hint 目标形态：`RealInClosed a b (rPartPoint p i)`。
+-- soko:hint 关键件：rPoint_in_closed。
+theorem u204_point_in_closed (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) :
+    RealInClosed a b (rPartPoint p i) :=
+  sorry

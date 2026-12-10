@@ -48,7 +48,7 @@
 
 # 开工单（现在在哪 / 唯一队列 / 判据 / 纪律）
 
-> 快照：**2026-10-01 · 第 523 轮**（`v0.79.0` 已发布并闭环）。
+> 快照：以 `STATUS.md`（最近 3 轮 + 未决项）为准；版本以 `Cargo.toml` 为准。
 > **权威顺序**：用户口头要求 > `REQUIREMENTS.md` §9 > 本文件 > 其它。
 > ⚠ 本文件的"队列"是**唯一**的一份：`STATUS.md` 只记快照与未决项，`ROADMAP.md` §10 只记**验收口径** ✓。
 
@@ -105,15 +105,15 @@
 
 ## 2. 计划/提案类文档索引（**一个入口查全部**；新计划**不许**再开新文件 ⇒ 写进本文件）
 
-| 文档 | 讲什么 | 状态（2026-09-30） | 什么时候读 |
+| 文档 | 讲什么 | 状态（2026-12-11 复核） | 什么时候读 |
 |---|---|---|---|
-| `docs/design/e2-plan.md` | E2 计划**现行契约 + 收口索引**（§0 三条硬约束 · §1 阶段总览 · §13 一行一条清单）；逐字原文 ⇒ `git log --all -- docs/design/e2-plan.md` | **E2 阶段 A–E 全收口**；**批次 N 25/28**（`plan.py` 总进度 **63/66**，剩 T-N13/T-N14/T-N15 ⇒ `plan.py next` 权威） | 做批次 N 前（先跑 `plan.py next`） |
-| **`docs/design/tactic-docs.md`** | **tactic 文档体系**（hover 摘要 · F12 跳文档 · `reference/tactics/**` 完整介绍）· **覆盖基线 = 全部 14 条**（§1.1 清单，含 `match` 这条特殊项）· **四层防漏项机制**（表派生 + `include_str!` + 手写清单判据 + 独立源码 lint，§4.2）· 八阶段 P0–P7 的交付物与**可执行判据** · **26 条风险** · **§4.5 14 条摘要已定稿** · §4.6 物化路径与 `clean` 的关系 · **§4.7 页面模板 + 判绿样板** · §1.3 错误消息逐条喂内核抄回 · **§7 边界 9：`apply` 行为修复已改派 `d9a701e4`，不归本文档** · **§4.9 D10：文档随插件打包（两条通道一份源 · 五档解析 · 四个装配线接线点 · 打包/漂移判据）** · **§12 设计自审（六条）+ 四道机械自查** · **§4.7.4 正文文风**（用户 2026-10-10 拍板：**说人话、教材式连贯叙述**，示例逐个喂真内核判绿）· **评审确认三条**（语言关键字 hover 单独立项本轮不做 · `apply` 文档以修复线 `d9a701e4` 落地当天行为为准 · `exact?` 未实现 ⇒ 不进基线、文档不写假话）· **无遗留待决项** | **设计 ✓ 已评审 · P1（机制层）已落地（2026-10-10）· P2–P7 待做**（P1 = 单一真相表 + 四层防漏项门禁 + 14 篇骨架；读数见 `STATUS.md`） | 动 tactic 关键字名单 / `tactic_goal_hover` / `goto_definition` / 写 tactic 文档前 |
+| `docs/design/e2-plan.md` | E2 计划**现行契约 + 收口索引**（§0 三条硬约束 · §1 阶段总览 · §13 一行一条清单）；逐字原文 ⇒ `git log --all -- docs/design/e2-plan.md` | **E2 全部收口**：`plan.py list` = **66/66**（`plan.py check` rc=0），批次 N 的 T-N13/T-N14/T-N15 已勾；`plan.py next` 报「执行清单已全部勾完」 | 查 E2 契约 / 复看批次 N 的收口记录前 |
+| **`docs/design/tactic-docs.md`**（**原文已归档** ⇒ `docs/archive/tactic-docs-removed-2026-10-17.md.gz`；活文件只剩 stub） | tactic 文档体系：hover 摘要 · F12 跳文档 · `reference/tactics/**` 完整介绍 · 覆盖基线 14 条 · 四层防漏项机制 · 八阶段 P0–P7 的交付物与判据 · 正文文风（用户 2026-10-10 拍板：说人话、教材式连贯叙述） | **机制层 P1 已落地（2026-10-10）**；原文 2026-10-17 归档（`docs-lint` ① 收紧），读内容用 `gunzip -c` 或 `git log --all -- docs/design/tactic-docs.md` | 写 tactic 文档 / 查 14 条覆盖基线前 |
 | **`docs/design/metavar-engine.md`** | **IA-4 元参数引擎**：现状/差距（含「合一不解 G-48」的更正）· 引擎设计（接口/算法/集成点/sort-kind/报错契约/性能纪律）· 缺口面与边界 · **切片 M0–M4 + HO1–HO4** · **决策点 D1–D12** | **M1–M4 ✓（默认 engine）· #16 设计 ✓ ⇒ `metavar-pattern.md`** | 开 IA-4 线 / 动 `solve_prefix`、`unify_extract`、`fill_pending_by_shape` 前 |
 | `docs/design/module-artifacts.md` | 模块级产物三块（内核环境 / 前端表 / 报告）· per-module Merkle 键 · §8 产物落盘 · §9 一个 builder 贯穿全场 | **切片 1 已收口**（`build_one(…, precomputed)` + `PassTables`）；**仍未做** = 产物落盘（P3 可下载 cache） | 做**模块级产物 / 结果复用**那条线前 |
-| `docs/design/notation-subset.md` | 用户自定义记法子集（`infix:N` 族 + 零元 `notation`）的边界与第二刀清单；§17 是 E19 行 | 第一刀 0.59.0 落地；**E19 已收口（`v0.79.0`）**；后继 = `metavar-engine.md`（IA-4） | 动记法 / 做 IA-4 前 |
-| `docs/design/v077-kernel-deficiencies.md` | 未做完的四章（ST6/7/9/11）的**根因定位**（G-56/58/59） | **仍是 E19 的取证材料** | 开 E19 前 |
-| **`courses/analysis/ROUTE.md` §9**（M7 设计） | M7 实数层微积分：载体与函数、ε-δ 口径、完备性（LUB）路线、里程碑切片（#186–#188）、与 ratRep 层的关系 + 风险表；探针 `courses/analysis/probes/p6-real-calculus.sokonanoda` | **设计 + 探针完成（2026-11-30，#185）；实现未开始** | 做 M7 / 评审 M7 设计前 |
+| `docs/design/notation-subset.md`（**原文已归档** ⇒ `docs/archive/notation-subset-removed-2026-10-17.md.gz`） | 用户自定义记法子集（`infix:N` 族 + 零元 `notation`）的边界与第二刀清单；§17 是 E19 行 | 第一刀 0.59.0 落地；**E19 已收口（`v0.79.0`）**；原文 2026-10-17 归档，后继 = `metavar-engine.md`（IA-4） | 动记法 / 做 IA-4 前 |
+| `docs/design/v077-kernel-deficiencies.md` | v0.77.0 验收产出的四章（ST6/7/9/11）**根因定位**（G-56/58/59） | **已收口**：G-56/58/59 在 `docs/gaps/ledger.jsonl` 均为 `fixed`（2026-12-11 复核）；本文留作复现与根因的历史取证 | 查 G-56/58/59 的原始复现与根因前 |
+| **`courses/analysis/ROUTE.md` §9**（M7 设计与落地） | M7 实数层微积分：载体与函数、ε-δ 口径、完备性（LUB）路线、里程碑切片（#186–#188）、与 ratRep 层的关系 + 风险表，以及 §9.10–§9.15 的落地记录；探针 `courses/analysis/probes/p6-real-calculus.sokonanoda` | **已完成**：设计 + 探针 2026-11-30（#185）；实现 178–208 落库、#186–#188 关闭（2026-12-10），§9.13–§9.15 是收口记录 | 做 M7 / 评审 M7 设计前 |
 | `STATUS.md`（未决项 + 最近 3 轮） | 轮次流水 · **当前未决项**（**不含队列**） | 每轮收尾更新 | 每次开工 + 收尾记账 |
 | `scripts/docs-gc.py` | **文档清理机制**（报告式）：零引用 / 不在权威链 / ≥30 天没动 ⇒ 报候选，**不自删** | 机制已就位 | 每次"文档又堆了"的反馈后 |
 | `crates/front/tests/judge_inplace{,_on,_wide,_by,_by_reverse}.rs` | 三个档位（+ `by` 两档）的**判据模式**（照抄即可） | 在跑 | 加新接线点时 |

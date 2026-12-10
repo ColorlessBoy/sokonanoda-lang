@@ -1,0 +1,32 @@
+-- 单元204 实数层的分割（解答）
+--
+-- 引擎在 `lib.RealIntegral`；本解答是引擎调用。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+theorem u204_left (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p Nat.zero = a :=
+  realIsPartition_left a b p h
+
+theorem u204_right (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) : rPartPoint p (rPartCount p) = b :=
+  realIsPartition_right a b p h
+
+theorem u204_step (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat (Nat.succ i) (rPartCount p)) :
+    realLt (rPartPoint p i) (rPartPoint p (Nat.succ i)) :=
+  realIsPartition_step a b p h i hi
+
+theorem u204_point_good (a b : Real) (p : RealPartition)
+    (h : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) : Good (rPartPoint p i) :=
+  realIsPartition_pointGood a b p h i hi
+
+theorem u204_point_in_closed (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (i : Nat)
+    (hi : LeNat i (rPartCount p)) :
+    RealInClosed a b (rPartPoint p i) :=
+  rPoint_in_closed a b p hp i hi

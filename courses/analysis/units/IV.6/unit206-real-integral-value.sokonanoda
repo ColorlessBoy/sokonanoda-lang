@@ -1,0 +1,59 @@
+-- 单元206 面积值：把上下和钉在同一个数上
+--
+-- 可积性说「上和与下和能靠得任意近」，可是「这块面积是多少」还没有答案：
+-- 一个候选值 `I` 要同时满足三件事——
+--   ① 不低于任何分割的下和；② 不高于任何分割的上和；③ 曲线确实可积。
+-- 前两条把它钉在所有分割之间，第三条保证这些分割之间的缝能任意窄。
+--
+-- 这样的 `I` 至多有一个：可积性给一个缝比 ε 窄的分割，两个候选同时被这个
+-- 分割夹住，它们的差就不超过 ε（`I − J ≤ U − J ≤ U − L < ε`，随后由「对
+-- 每个正 ε 都小于 ε ⇒ 不大于」收成 `I ≤ J`）。面积值的**存在性**不在本
+-- 单元断言：C2 的 Newton–Leibniz 会把「端点差」直接证明成这个值。
+--
+-- 边界：`Real` 层的面积值是 `RealHasIntegral`（与 ratRep 层同形，但 ε 与
+-- 上下和都是 Real）；不新增公理，也不碰 kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealSum
+import lib.RealIntegral
+
+-- soko:hint 思路：面积值是三件事的合取，可积性排在最后一块（两块 `And.right`）。
+-- soko:hint 目标形态：`RealIntegrable a b f`。
+-- soko:hint 关键件：realHasIntegral_integrable。
+theorem u206_integrable (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) : RealIntegrable a b f :=
+  sorry
+
+-- soko:hint 思路：下界那条是第一块合取，交给 `And.left`。
+-- soko:hint 目标形态：`realLe L I`。
+-- soko:hint 关键件：realHasIntegral_lower。
+theorem u206_lower (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) (p : RealPartition) (L : Real)
+    (hp : RealIsPartition a b p) (hL : RLowerSum a b p f L) :
+    realLe L I :=
+  sorry
+
+-- soko:hint 思路：上界那条是第二块合取。
+-- soko:hint 目标形态：`realLe I U`。
+-- soko:hint 关键件：realHasIntegral_upper。
+theorem u206_upper (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) (p : RealPartition) (U : Real)
+    (hp : RealIsPartition a b p) (hU : RUpperSum a b p f U) :
+    realLe I U :=
+  sorry
+
+-- soko:hint 思路：可积性取一个窄分割的上和，值不超过它就是 Good。
+-- soko:hint 目标形态：`Good I`。
+-- soko:hint 关键件：realHasIntegral_good。
+theorem u206_good (a b : Real) (f : Real → Real) (I : Real)
+    (h : RealHasIntegral a b f I) : Good I :=
+  sorry
+
+-- soko:hint 思路：可积性给的窄分割同时夹住两个候选：`I − J ≤ U − L < ε`，
+-- soko:hint       对每个正 ε 成立 ⇒ `I ≤ J`（`realLe_of_forall_pos_lt_zero`）。
+-- soko:hint 目标形态：两个面积值候选 `realLe I J`。
+-- soko:hint 关键件：realHasIntegral_unique。
+theorem u206_unique (a b : Real) (f : Real → Real) (I J : Real)
+    (hI : RealHasIntegral a b f I) (hJ : RealHasIntegral a b f J) :
+    realLe I J :=
+  sorry

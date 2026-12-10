@@ -1,0 +1,84 @@
+-- 单元208 Newton–Leibniz：端点差就是面积值
+--
+-- M7 的收口单元。单元207 把端点差拆成每段的「导数 × 段宽」，接下来：
+--
+--   ① **望远镜求和**：把每段的差 `F(p(i+1)) − F(p i)` 加起来，按段数归纳
+--      收成 `F(p n) − F(p 0) = F(b) − F(a)`（`lib.RealSum` 的望远镜律）；
+--   ② **两面包夹**：每段的中值点 `c` 落在段里，所以任意上界台阶 `u` 有
+--      `f(c) ≤ u(i)`、任意下界台阶 `l` 有 `l(i) ≤ f(c)`；乘正宽求和得
+--      「任何下和 ≤ 端点差 ≤ 任何上和」；
+--   ③ **面积值唯一性**（单元206）：可积性保证面积值存在且唯一，端点差夹在
+--      所有上下和之间，于是它就是面积值：
+--
+--        `∫a..b f = F(b) − F(a)`。
+--
+-- **两套微积分的边界（明写）**：M5b 的 FTC-1（ratRep 层面积函数可导，单元
+-- 173/175）停在有理代表元层，那里的「面积函数」是 `F x = ∫a..x f`；本单元
+-- 走的是**原函数版 FTC-2**：`F` 是可导的原函数、`f = F′`，结论是端点差。
+-- 两层并不矛盾：ratRep 层的通用版不成立（√2 两侧取 0/1 的 `F` 每点 `F′=0`，
+-- 但 `F(b)−F(a)=1` 而 `∫f=0`）；抬到 ℝ 层，跳变点在 ℝ 上不可导，反例消失。
+-- 同一件事在 ℝ 层的「面积函数可导」（FTC-1）与「连续 ⇒ 可积」（Heine–Cantor）
+-- 不在本切片：本单元的 `FTC-2` 与 Tao《Analysis I》11.9.4 同口径，以 `f`
+-- **可积**为显式假设。
+--
+-- 边界：不新增公理，也不碰 kernel/front。
+
+import lib.RealGoodBasic
+import lib.RealCont
+import lib.RealMVT
+import lib.RealSum
+import lib.RealIntegral
+import lib.RealNewtonLeibniz
+
+-- soko:hint 思路：对项数归纳；每项乘正宽的 Good 由 `realMul_good` 给。
+-- soko:hint 目标形态：部分和 `Σ_{i<m} u(i)·段宽(i)` 是 Good。
+-- soko:hint 关键件：nlPartGood。
+theorem u208_part_good (a b : Real) (p : RealPartition)
+    (hp : RealIsPartition a b p) (u : Nat → Real)
+    (hu : ∀ (i : Nat), LeNat (Nat.succ i) (rPartCount p) → Good (u i))
+    (m : Nat) (hm : LeNat m (rPartCount p)) :
+    Good (realSumTo (fun (i : Nat) => realMul (u i) (rSegLen p i)) m) :=
+  sorry
+
+-- soko:hint 思路：对段数归纳：第 m 段用单元207 的等式与上界台阶 `u m`，
+-- soko:hint       乘正宽后与归纳假设相加，望远镜等式收成端点差。
+-- soko:hint 目标形态：`F(b) − F(a) ≤ 任何上和`。
+-- soko:hint 关键件：nlUpperLe。
+theorem u208_upper_le (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (u : Nat → Real) (hu : RUpperStep a b p f u) :
+    realLe (realSub (F b) (F a)) (rStepSum p u) :=
+  sorry
+
+-- soko:hint 思路：与上界侧对偶：下界台阶 `l m ≤ f(c)`，乘正宽再与归纳假设相加。
+-- soko:hint 目标形态：`任何下和 ≤ F(b) − F(a)`。
+-- soko:hint 关键件：nlLowerLe。
+theorem u208_lower_le (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (p : RealPartition) (hp : RealIsPartition a b p)
+    (l : Nat → Real) (hl : RLowerStep a b p f l) :
+    realLe (rStepSum p l) (realSub (F b) (F a)) :=
+  sorry
+
+-- soko:hint 思路：端点差同时夹在所有下和与所有上和之间，且 `f` 可积
+-- soko:hint       ⇒ 端点差满足面积值的三条规格，即它就是面积值。
+-- soko:hint 目标形态：`RealHasIntegral a b f (realSub (F b) (F a))`。
+-- soko:hint 关键件：realNewtonLeibniz。
+theorem u208_newton_leibniz (F f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn F a b)
+    (hdiff : RealDifferentiableOn F a b)
+    (hderiv : ∀ (x : Real), Good x → realLt a x → realLt x b →
+      RealHasDerivAt F x (f x))
+    (hint : RealIntegrable a b f) :
+    RealHasIntegral a b f (realSub (F b) (F a)) :=
+  sorry
