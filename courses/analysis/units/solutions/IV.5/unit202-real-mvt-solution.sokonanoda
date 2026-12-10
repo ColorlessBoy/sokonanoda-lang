@@ -1,0 +1,68 @@
+-- 单元202 中值定理的解答（引擎调用）。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealOps
+import lib.RealTotal
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealFermat
+import lib.RealLUB
+import lib.RealBisect
+import lib.RealEVT
+import lib.RealMVT
+
+theorem u202_aux_continuous (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    RealContinuousOn (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  mvtAuxContinuousOn f a b ha hb hle hcont
+
+theorem u202_aux_differentiable (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    RealDifferentiableOn
+      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  mvtAuxDifferentiableOn f a b ha hb hle hcont hdiff
+
+theorem u202_aux_endpoints (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont a
+      = MvtAux f a b ha hb hle hcont b :=
+  mvtAuxAB f a b ha hb hle hcont
+
+theorem u202_mvt (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), RealHasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d :=
+  realMVT f a b ha hb hab hcont hdiff
+
+theorem u202_mvt_statement : RealMVTStatement :=
+  realMVTStatement

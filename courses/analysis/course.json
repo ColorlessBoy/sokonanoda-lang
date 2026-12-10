@@ -1571,6 +1571,12 @@
               "title": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
               "title_en": "Unit 201 — Rolle's Theorem: Equal Endpoints Imply an Interior Critical Point",
               "unit": 201
+            },
+            {
+              "file": "units/IV.5/unit202-real-mvt.sokonanoda",
+              "title": "单元202 中值定理：导数 × 区间长 = 端点差",
+              "title_en": "Unit 202 — Mean Value Theorem: Derivative Times Interval Length Equals Endpoint Difference",
+              "unit": 202
             }
           ]
         }

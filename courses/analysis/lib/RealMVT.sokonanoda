@@ -615,3 +615,539 @@ theorem realRolleStatement : RealRolleStatement :=
       (hdiff : RealDifferentiableOn f a b) (heq : f a = f b) =>
     realRolle f a b ha hb hab hcont hdiff heq
 
+-- ─────────────────────────────────────────────────────────────
+-- 六、中值定理
+-- ─────────────────────────────────────────────────────────────
+
+-- `a + (−a) = 0`。
+theorem mvtAddNegSelf (a : Real) (ha : Good a) :
+    realAdd a (Real.neg a) = realZero :=
+  addRel_unique a (Real.neg a) (realAdd a (Real.neg a)) realZero
+    (realAdd_spec a (Real.neg a) ha (good_neg a ha))
+    (addRel_neg_right a ha)
+
+-- `0 · a = 0` 与 `a · 0 = 0`。
+theorem mvtMulZeroLeft (a : Real) (ha : Good a) :
+    realMul realZero a = realZero :=
+  mulRel_unique realZero a (realMul realZero a) realZero
+    (realMul_spec realZero a good_zero ha)
+    (mulRel_zero_left a ha)
+
+theorem mvtMulZeroRight (a : Real) (ha : Good a) :
+    realMul a realZero = realZero :=
+  Eq.trans (realMul_comm a realZero ha good_zero) (mvtMulZeroLeft a ha)
+
+-- 导数值是 Good。
+theorem realHasDerivAt_good_out (f : Real → Real) (a L : Real)
+    (h : RealHasDerivAt f a L) (ha : Good a) : Good L :=
+  @Exists.elim (Real → Real)
+    (fun (q : Real → Real) => RealIsSlope f a q ∧ RealTendsToAt q a L)
+    (Good L)
+    h
+    (fun (q : Real → Real)
+        (hp : RealIsSlope f a q ∧ RealTendsToAt q a L) =>
+      realTendsToAt_good_value q a L ha (And.right hp))
+
+-- 导数值的搬运。
+theorem realHasDerivAt_congr_value (f : Real → Real) (a L M : Real)
+    (h : RealHasDerivAt f a L) (heq : L = M) : RealHasDerivAt f a M :=
+  @Eq.subst.{1} Real (fun (z : Real) => RealHasDerivAt f a z) L M heq h
+
+-- 辅助量：`b − a` 与 `f b − f a`。
+def MvtDab (a b : Real) (ha : Good a) (hb : Good b) : Real :=
+  realSub b a
+
+theorem MvtDab_good (a b : Real) (ha : Good a) (hb : Good b) :
+    Good (MvtDab a b ha hb) :=
+  realSub_good b a hb ha
+
+def MvtL0 (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) : Real :=
+  realSub (f b) (f a)
+
+theorem mvtGoodFB (f : Real → Real) (a b : Real) (hb : Good b)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) : Good (f b) :=
+  realContinuousAt_good_value f b
+    (hcont b hb hle (realLe_refl_of_good b hb)) hb
+
+theorem MvtL0_good (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    Good (MvtL0 f a b ha hb hle hcont) :=
+  realSub_good (f b) (f a)
+    (mvtGoodFB f a b hb hle hcont)
+    (mvtGoodFA f a b ha hle hcont)
+
+-- 辅助函数 `g x = (f x + (−f a))·dab + (−(L0·(x + (−a))))`。
+def MvtAux (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) (x : Real) : Real :=
+  realAdd
+    (realMul (MvtDab a b ha hb)
+            (realAdd (f x) (Real.neg (f a))))
+    (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+      (realAdd x (Real.neg a))))
+
+-- 连续函数与任意常数之和（取负形式）仍连续。
+theorem mvtContinuousAtAddConst (f : Real → Real) (C : Real) (hC : Good C)
+    (x : Real) (hx : Good x) (h : RealContinuousAt f x) :
+    RealContinuousAt (fun (y : Real) => realAdd (f y) (Real.neg C)) x :=
+  realContinuousAt_add f (fun (_y : Real) => Real.neg C) x hx h
+    (realContinuousAt_const (Real.neg C) x (good_neg C hC))
+
+-- `x ↦ x + (−a)` 连续。
+theorem mvtContinuousAtIdAddNeg (a : Real) (ha : Good a) :
+    RealContinuousAt (fun (y : Real) => realAdd y (Real.neg a)) a :=
+  realContinuousAt_add (fun (y : Real) => y) (fun (_y : Real) => Real.neg a)
+    a ha (realContinuousAt_id a)
+    (realContinuousAt_const (Real.neg a) a (good_neg a ha))
+
+-- `x ↦ x + (−a)` 的导数是 `1`。
+theorem mvtHasDerivAtIdAddNeg (a : Real) (ha : Good a) :
+    RealHasDerivAt (fun (y : Real) => realAdd y (Real.neg a)) a realOne :=
+  realHasDerivAt_congr_value (fun (y : Real) => realAdd y (Real.neg a)) a
+    (realAdd realOne realZero) realOne
+    (realHasDerivAt_add (fun (y : Real) => y)
+      (fun (_y : Real) => Real.neg a) a realOne realZero ha
+      (realHasDerivAt_id a ha)
+      (realHasDerivAt_const (Real.neg a) a (good_neg a ha) ha))
+    (realAdd_zero_right realOne good_one)
+
+-- `x ↦ x + (−a)` 在任意点 `x` 的连续性（常数是 a，不是点 x）。
+theorem mvtContinuousAtIdAddNegC (a : Real) (ha : Good a) (x : Real)
+    (hx : Good x) :
+    RealContinuousAt (fun (y : Real) => realAdd y (Real.neg a)) x :=
+  realContinuousAt_add (fun (y : Real) => y)
+    (fun (_y : Real) => Real.neg a) x hx (realContinuousAt_id x)
+    (realContinuousAt_const (Real.neg a) x (good_neg a ha))
+
+-- `x ↦ x + (−a)` 在任意点的导数是 `1`。
+theorem mvtHasDerivAtIdAddNegC (a : Real) (ha : Good a) (x : Real)
+    (hx : Good x) :
+    RealHasDerivAt (fun (y : Real) => realAdd y (Real.neg a)) x realOne :=
+  realHasDerivAt_congr_value (fun (y : Real) => realAdd y (Real.neg a)) x
+    (realAdd realOne realZero) realOne
+    (realHasDerivAt_add (fun (y : Real) => y)
+      (fun (_y : Real) => Real.neg a) x realOne realZero hx
+      (realHasDerivAt_id x hx)
+      (realHasDerivAt_const (Real.neg a) x (good_neg a ha) hx))
+    (realAdd_zero_right realOne good_one)
+
+-- 可导函数与常数之和的导数是 `L`（常数项取负形式）。
+theorem mvtHasDerivAtAddConst (f : Real → Real) (C : Real) (hC : Good C)
+    (x L : Real) (hx : Good x) (h : RealHasDerivAt f x L) :
+    RealHasDerivAt (fun (y : Real) => realAdd (f y) (Real.neg C)) x L :=
+  realHasDerivAt_congr_value
+    (fun (y : Real) => realAdd (f y) (Real.neg C)) x
+    (realAdd L realZero) L
+    (realHasDerivAt_add f (fun (_y : Real) => Real.neg C) x L realZero hx
+      h (realHasDerivAt_const (Real.neg C) x (good_neg C hC) hx))
+    (realAdd_zero_right L (realHasDerivAt_good_out f x L h hx))
+
+-- 辅助函数在区间上连续。
+theorem mvtAuxContinuousOn (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) :
+    RealContinuousOn (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  fun (x : Real) (hx : Good x) (hax : realLe a x) (hxb : realLe x b) =>
+    let hcx : RealContinuousAt f x := hcont x hx hax hxb;
+    let hfa : Good (f a) := mvtGoodFA f a b ha hle hcont;
+    let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+    let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+      MvtL0_good f a b ha hb hle hcont;
+    let t1 : RealContinuousAt
+        (fun (y : Real) =>
+          realMul (MvtDab a b ha hb)
+            (realAdd (f y) (Real.neg (f a)))) x :=
+      mvtContinuousAtConstMul (MvtDab a b ha hb) hdab
+        (fun (y : Real) => realAdd (f y) (Real.neg (f a))) x hx
+        (mvtContinuousAtAddConst f (f a) hfa x hx hcx);
+    let t2 : RealContinuousAt
+        (fun (y : Real) =>
+          realMul (MvtL0 f a b ha hb hle hcont)
+            (realAdd y (Real.neg a))) x :=
+      mvtContinuousAtConstMul (MvtL0 f a b ha hb hle hcont) hL0
+        (fun (y : Real) => realAdd y (Real.neg a)) x hx
+        (mvtContinuousAtIdAddNegC a ha x hx);
+    realContinuousAt_add
+      (fun (y : Real) =>
+        realMul (MvtDab a b ha hb)
+            (realAdd (f y) (Real.neg (f a))))
+      (fun (y : Real) =>
+        Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+          (realAdd y (Real.neg a)))) x hx t1
+      (mvtContinuousAtNeg
+        (fun (y : Real) =>
+          realMul (MvtL0 f a b ha hb hle hcont)
+            (realAdd y (Real.neg a))) x t2)
+
+-- 辅助函数在内部可导。
+theorem mvtAuxDifferentiableOn (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    RealDifferentiableOn
+      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+  fun (x : Real) (hx : Good x) (hax : realLt a x) (hxb : realLt x b) =>
+    @Exists.elim Real
+      (fun (L : Real) => RealHasDerivAt f x L)
+      (∃ (L2 : Real),
+        RealHasDerivAt
+          (fun (y : Real) => MvtAux f a b ha hb hle hcont y) x L2)
+      (hdiff x hx hax hxb)
+      (fun (L : Real) (hL : RealHasDerivAt f x L) =>
+        let hfa : Good (f a) := mvtGoodFA f a b ha hle hcont;
+        let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+        let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+          MvtL0_good f a b ha hb hle hcont;
+        let hLg : Good L := realHasDerivAt_good_out f x L hL hx;
+        let d1 : RealHasDerivAt
+            (fun (y : Real) =>
+              realMul (MvtDab a b ha hb)
+            (realAdd (f y) (Real.neg (f a)))) x
+            (realMul (MvtDab a b ha hb) L) :=
+          realHasDerivAt_const_mul (MvtDab a b ha hb) hdab
+            (fun (y : Real) => realAdd (f y) (Real.neg (f a))) x L hx
+            (mvtHasDerivAtAddConst f (f a) hfa x L hx hL);
+        let d2 : RealHasDerivAt
+            (fun (y : Real) =>
+              realMul (MvtL0 f a b ha hb hle hcont)
+                (realAdd y (Real.neg a))) x
+            (realMul (MvtL0 f a b ha hb hle hcont) realOne) :=
+          realHasDerivAt_const_mul (MvtL0 f a b ha hb hle hcont) hL0
+            (fun (y : Real) => realAdd y (Real.neg a)) x realOne hx
+            (mvtHasDerivAtIdAddNegC a ha x hx);
+        Exists.intro
+          (realAdd (realMul (MvtDab a b ha hb) L)
+            (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne)))
+          (realHasDerivAt_add
+            (fun (y : Real) =>
+              realMul (MvtDab a b ha hb)
+            (realAdd (f y) (Real.neg (f a))))
+            (fun (y : Real) =>
+              Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+                (realAdd y (Real.neg a)))) x
+            (realMul (MvtDab a b ha hb) L)
+            (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne))
+            hx d1
+            (realHasDerivAt_neg
+              (fun (y : Real) =>
+                realMul (MvtL0 f a b ha hb hle hcont)
+                  (realAdd y (Real.neg a))) x
+              (realMul (MvtL0 f a b ha hb hle hcont) realOne) hx d2)))
+
+-- 辅助函数在 `a` 处为零。
+theorem mvtAuxAtA (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont a = realZero :=
+  let hfa : Good (f a) := mvtGoodFA f a b ha hle hcont;
+  let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+  let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+    MvtL0_good f a b ha hb hle hcont;
+  let h1 : realAdd (f a) (Real.neg (f a)) = realZero :=
+    mvtAddNegSelf (f a) hfa;
+  let h2 : realAdd a (Real.neg a) = realZero := mvtAddNegSelf a ha;
+  let e1 : realMul (MvtDab a b ha hb) (realAdd (f a) (Real.neg (f a)))
+      = realMul (MvtDab a b ha hb) realZero :=
+    congrArg (fun (z : Real) => realMul (MvtDab a b ha hb) z) h1;
+  let e2 : realMul (MvtL0 f a b ha hb hle hcont) (realAdd a (Real.neg a))
+      = realMul (MvtL0 f a b ha hb hle hcont) realZero :=
+    congrArg (fun (z : Real) => realMul (MvtL0 f a b ha hb hle hcont) z) h2;
+  let e3 : realMul (MvtDab a b ha hb) realZero = realZero :=
+    mvtMulZeroRight (MvtDab a b ha hb) hdab;
+  let e4 : realMul (MvtL0 f a b ha hb hle hcont) realZero = realZero :=
+    mvtMulZeroRight (MvtL0 f a b ha hb hle hcont) hL0;
+  let s1 : MvtAux f a b ha hb hle hcont a
+      = realAdd (realMul (MvtDab a b ha hb) realZero)
+          (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realZero)) :=
+    Eq.trans
+      (congrArg (fun (z : Real) =>
+          realAdd z (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+            (realAdd a (Real.neg a))))) e1)
+      (congrArg (fun (z : Real) =>
+          realAdd (realMul (MvtDab a b ha hb) realZero) (Real.neg z)) e2);
+  let s2 : realAdd (realMul (MvtDab a b ha hb) realZero)
+        (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realZero))
+      = realAdd realZero (Real.neg realZero) :=
+    Eq.trans
+      (congrArg (fun (z : Real) =>
+          realAdd z (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+            realZero))) e3)
+      (congrArg (fun (z : Real) => realAdd realZero (Real.neg z)) e4);
+  Eq.trans s1 (Eq.trans s2 (mvtAddNegSelf realZero good_zero))
+
+-- 辅助函数在 `b` 处为零。
+theorem mvtAuxAtB (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont b = realZero :=
+  let hfa : Good (f a) := mvtGoodFA f a b ha hle hcont;
+  let hfb : Good (f b) := mvtGoodFB f a b hb hle hcont;
+  let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+  let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+    MvtL0_good f a b ha hb hle hcont;
+  let e5 : realAdd (f b) (Real.neg (f a)) = realSub (f b) (f a) :=
+    Eq.symm (realSub_eq_add_neg (f b) (f a) hfb hfa);
+  let e6 : realAdd b (Real.neg a) = realSub b a :=
+    Eq.symm (realSub_eq_add_neg b a hb ha);
+  let e7 : realMul (MvtDab a b ha hb) (realAdd (f b) (Real.neg (f a)))
+      = realMul (MvtDab a b ha hb) (MvtL0 f a b ha hb hle hcont) :=
+    Eq.trans
+      (congrArg (fun (z : Real) => realMul (MvtDab a b ha hb) z) e5)
+      (Eq.refl (realMul (MvtDab a b ha hb)
+        (MvtL0 f a b ha hb hle hcont)));
+  let e8 : realMul (MvtL0 f a b ha hb hle hcont) (realAdd b (Real.neg a))
+      = realMul (MvtL0 f a b ha hb hle hcont) (MvtDab a b ha hb) :=
+    Eq.trans
+      (congrArg (fun (z : Real) =>
+          realMul (MvtL0 f a b ha hb hle hcont) z) e6)
+      (Eq.refl (realMul (MvtL0 f a b ha hb hle hcont)
+        (MvtDab a b ha hb)));
+  let e9 : realMul (MvtL0 f a b ha hb hle hcont) (MvtDab a b ha hb)
+      = realMul (MvtDab a b ha hb) (MvtL0 f a b ha hb hle hcont) :=
+    realMul_comm (MvtL0 f a b ha hb hle hcont) (MvtDab a b ha hb) hL0 hdab;
+  let s1 : MvtAux f a b ha hb hle hcont b
+      = realAdd (realMul (MvtDab a b ha hb) (MvtL0 f a b ha hb hle hcont))
+          (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+            (MvtDab a b ha hb))) :=
+    Eq.trans
+      (congrArg (fun (z : Real) =>
+          realAdd z (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+            (realAdd b (Real.neg a))))) e7)
+      (congrArg (fun (z : Real) =>
+          realAdd (realMul (MvtDab a b ha hb)
+            (MvtL0 f a b ha hb hle hcont)) (Real.neg z)) e8);
+  let s2 : realAdd (realMul (MvtDab a b ha hb) (MvtL0 f a b ha hb hle hcont))
+        (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) (MvtDab a b ha hb)))
+      = realAdd (realMul (MvtDab a b ha hb) (MvtL0 f a b ha hb hle hcont))
+          (Real.neg (realMul (MvtDab a b ha hb)
+            (MvtL0 f a b ha hb hle hcont))) :=
+    congrArg (fun (z : Real) =>
+        realAdd (realMul (MvtDab a b ha hb)
+          (MvtL0 f a b ha hb hle hcont)) (Real.neg z)) e9;
+  Eq.trans s1
+    (Eq.trans s2
+      (mvtAddNegSelf (realMul (MvtDab a b ha hb)
+        (MvtL0 f a b ha hb hle hcont))
+        (realMul_good (MvtDab a b ha hb)
+          (MvtL0 f a b ha hb hle hcont) hdab hL0)))
+
+-- 辅助函数的两个端点相等。
+theorem mvtAuxAB (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    MvtAux f a b ha hb hle hcont a = MvtAux f a b ha hb hle hcont b :=
+  Eq.trans (mvtAuxAtA f a b ha hb hle hcont)
+    (Eq.symm (mvtAuxAtB f a b ha hb hle hcont))
+
+-- ─────────────────────────────────────────────────────────────
+-- 七、MVT 定理
+-- ─────────────────────────────────────────────────────────────
+
+-- 辅助函数在内部点的导数（显式形式，供 MVT 主证明复用）。
+theorem mvtAuxDerivAt (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) (c L : Real) (cgood : Good c)
+    (hL : RealHasDerivAt f c L) :
+    RealHasDerivAt (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c
+      (realAdd (realMul (MvtDab a b ha hb) L)
+        (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne))) :=
+  let hfa : Good (f a) := mvtGoodFA f a b ha hle hcont;
+  let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+  let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+    MvtL0_good f a b ha hb hle hcont;
+  let d1 : RealHasDerivAt
+      (fun (y : Real) =>
+        realMul (MvtDab a b ha hb)
+          (realAdd (f y) (Real.neg (f a)))) c
+      (realMul (MvtDab a b ha hb) L) :=
+    realHasDerivAt_const_mul (MvtDab a b ha hb) hdab
+      (fun (y : Real) => realAdd (f y) (Real.neg (f a))) c L cgood
+      (mvtHasDerivAtAddConst f (f a) hfa c L cgood hL);
+  let d2 : RealHasDerivAt
+      (fun (y : Real) =>
+        realMul (MvtL0 f a b ha hb hle hcont)
+          (realAdd y (Real.neg a))) c
+      (realMul (MvtL0 f a b ha hb hle hcont) realOne) :=
+    realHasDerivAt_const_mul (MvtL0 f a b ha hb hle hcont) hL0
+      (fun (y : Real) => realAdd y (Real.neg a)) c realOne cgood
+      (mvtHasDerivAtIdAddNegC a ha c cgood);
+  realHasDerivAt_add
+    (fun (y : Real) =>
+      realMul (MvtDab a b ha hb) (realAdd (f y) (Real.neg (f a))))
+    (fun (y : Real) =>
+      Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+        (realAdd y (Real.neg a)))) c
+    (realMul (MvtDab a b ha hb) L)
+    (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne))
+    cgood d1
+    (realHasDerivAt_neg
+      (fun (y : Real) =>
+        realMul (MvtL0 f a b ha hb hle hcont) (realAdd y (Real.neg a))) c
+      (realMul (MvtL0 f a b ha hb hle hcont) realOne) cgood d2)
+
+-- 由「辅助函数导数为零」得 `dab·L = L0`（加法消去与乘一归一）。
+theorem mvtMulEqOfDerivZero (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hle : realLe a b)
+    (hcont : RealContinuousOn f a b) (c L : Real) (cgood : Good c)
+    (Lgood : Good L)
+    (heqDeriv : realAdd (realMul (MvtDab a b ha hb) L)
+        (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne))
+      = realZero) :
+    realMul (MvtDab a b ha hb) L = MvtL0 f a b ha hb hle hcont :=
+  let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+  let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+    MvtL0_good f a b ha hb hle hcont;
+  let hmult : Good (realMul (MvtDab a b ha hb) L) :=
+    realMul_good (MvtDab a b ha hb) L hdab Lgood;
+  let heq1 : realAdd (realMul (MvtDab a b ha hb) L)
+      (Real.neg (MvtL0 f a b ha hb hle hcont)) = realZero :=
+    @Eq.subst.{1} Real
+      (fun (z : Real) =>
+        realAdd (realMul (MvtDab a b ha hb) L) (Real.neg z) = realZero)
+      (realMul (MvtL0 f a b ha hb hle hcont) realOne)
+      (MvtL0 f a b ha hb hle hcont)
+      (realMul_one_right (MvtL0 f a b ha hb hle hcont) hL0)
+      heqDeriv;
+  let step1 : realAdd
+      (realAdd (realMul (MvtDab a b ha hb) L)
+        (Real.neg (MvtL0 f a b ha hb hle hcont)))
+      (MvtL0 f a b ha hb hle hcont)
+      = realAdd realZero (MvtL0 f a b ha hb hle hcont) :=
+    congrArg (fun (z : Real) => realAdd z (MvtL0 f a b ha hb hle hcont)) heq1;
+  let step2 : realAdd realZero (MvtL0 f a b ha hb hle hcont)
+      = MvtL0 f a b ha hb hle hcont :=
+    realAdd_zero_left (MvtL0 f a b ha hb hle hcont) hL0;
+  let step3 : realAdd
+      (realAdd (realMul (MvtDab a b ha hb) L)
+        (Real.neg (MvtL0 f a b ha hb hle hcont)))
+      (MvtL0 f a b ha hb hle hcont)
+      = realAdd (realMul (MvtDab a b ha hb) L)
+        (realAdd (Real.neg (MvtL0 f a b ha hb hle hcont))
+          (MvtL0 f a b ha hb hle hcont)) :=
+    realAdd_assoc (realMul (MvtDab a b ha hb) L)
+      (Real.neg (MvtL0 f a b ha hb hle hcont))
+      (MvtL0 f a b ha hb hle hcont) hmult
+      (good_neg (MvtL0 f a b ha hb hle hcont) hL0) hL0;
+  let step4 : realAdd (Real.neg (MvtL0 f a b ha hb hle hcont))
+      (MvtL0 f a b ha hb hle hcont) = realZero :=
+    Eq.trans
+      (realAdd_comm (Real.neg (MvtL0 f a b ha hb hle hcont))
+        (MvtL0 f a b ha hb hle hcont)
+        (good_neg (MvtL0 f a b ha hb hle hcont) hL0) hL0)
+      (mvtAddNegSelf (MvtL0 f a b ha hb hle hcont) hL0);
+  let step5 : realAdd (realMul (MvtDab a b ha hb) L) realZero
+      = realMul (MvtDab a b ha hb) L :=
+    realAdd_zero_right (realMul (MvtDab a b ha hb) L) hmult;
+  Eq.trans (Eq.symm step5)
+    (Eq.trans
+      (congrArg (fun (z : Real) =>
+          realAdd (realMul (MvtDab a b ha hb) L) z) (Eq.symm step4))
+      (Eq.trans (Eq.symm step3) (Eq.trans step1 step2)))
+
+theorem realMVT (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), RealHasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d :=
+  let hle : realLe a b := realLt_le a b hab;
+  let hdab : Good (MvtDab a b ha hb) := MvtDab_good a b ha hb;
+  let hL0 : Good (MvtL0 f a b ha hb hle hcont) :=
+    MvtL0_good f a b ha hb hle hcont;
+  let hgc : RealContinuousOn
+      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+    mvtAuxContinuousOn f a b ha hb hle hcont;
+  let hgd : RealDifferentiableOn
+      (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a b :=
+    mvtAuxDifferentiableOn f a b ha hb hle hcont hdiff;
+  let hgab : (fun (x : Real) => MvtAux f a b ha hb hle hcont x) a
+      = (fun (x : Real) => MvtAux f a b ha hb hle hcont x) b :=
+    mvtAuxAB f a b ha hb hle hcont;
+  @Exists.elim Real
+    (fun (c : Real) => Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt
+        (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c realZero)
+    (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), RealHasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d)
+    (realRolle (fun (x : Real) => MvtAux f a b ha hb hle hcont x)
+      a b ha hb hab hgc hgd hgab)
+    (fun (c : Real)
+        (hc : Good c ∧ realLt a c ∧ realLt c b ∧
+          RealHasDerivAt
+            (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c realZero) =>
+      let cgood : Good c := And.left hc;
+      let hca : realLt a c := And.left (And.right hc);
+      let hcb : realLt c b := And.left (And.right (And.right hc));
+      let hgderiv : RealHasDerivAt
+          (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c realZero :=
+        And.right (And.right (And.right hc));
+      @Exists.elim Real
+        (fun (L : Real) => RealHasDerivAt f c L)
+        (∃ (c2 : Real), Good c2 ∧ realLt a c2 ∧ realLt c2 b ∧
+          ∃ (L : Real), RealHasDerivAt f c2 L ∧
+            ∃ (dab : Real), subRel b a dab ∧
+              ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d)
+        (hdiff c cgood hca hcb)
+        (fun (L : Real) (hL : RealHasDerivAt f c L) =>
+          let Lgood : Good L := realHasDerivAt_good_out f c L hL cgood;
+          let hg2 : RealHasDerivAt
+              (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c
+              (realAdd (realMul (MvtDab a b ha hb) L)
+                (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+                  realOne))) :=
+            mvtAuxDerivAt f a b ha hb hle hcont c L cgood hL;
+          let heqDeriv : realAdd (realMul (MvtDab a b ha hb) L)
+              (Real.neg (realMul (MvtL0 f a b ha hb hle hcont) realOne))
+              = realZero :=
+            realHasDerivAt_unique
+              (fun (x : Real) => MvtAux f a b ha hb hle hcont x) c
+              (realAdd (realMul (MvtDab a b ha hb) L)
+                (Real.neg (realMul (MvtL0 f a b ha hb hle hcont)
+                  realOne)))
+              realZero cgood hg2 hgderiv;
+          let hmul : realMul (MvtDab a b ha hb) L
+              = MvtL0 f a b ha hb hle hcont :=
+            mvtMulEqOfDerivZero f a b ha hb hle hcont c L cgood Lgood
+              heqDeriv;
+          let hw1 : subRel b a (MvtDab a b ha hb) :=
+            realSub_spec b a hb ha;
+          let hw2 : subRel (f b) (f a) (MvtL0 f a b ha hb hle hcont) :=
+            realSub_spec (f b) (f a)
+              (mvtGoodFB f a b hb hle hcont)
+              (mvtGoodFA f a b ha hle hcont);
+          let hw3 : mulRel L (MvtDab a b ha hb)
+              (MvtL0 f a b ha hb hle hcont) :=
+            mulRel_comm (MvtDab a b ha hb) L
+              (MvtL0 f a b ha hb hle hcont)
+              (@Eq.subst.{1} Real
+                (fun (z : Real) => mulRel (MvtDab a b ha hb) L z)
+                (realMul (MvtDab a b ha hb) L)
+                (MvtL0 f a b ha hb hle hcont) hmul
+                (realMul_spec (MvtDab a b ha hb) L hdab Lgood));
+          let hbodyD : ∃ (d : Real),
+              subRel (f b) (f a) d ∧
+                mulRel L (MvtDab a b ha hb) d :=
+            Exists.intro (MvtL0 f a b ha hb hle hcont)
+              (And.intro hw2 hw3);
+          let hbodyDab : ∃ (dab : Real), subRel b a dab ∧
+              ∃ (d : Real), subRel (f b) (f a) d ∧
+                mulRel L dab d :=
+            Exists.intro (MvtDab a b ha hb) (And.intro hw1 hbodyD);
+          let hbodyL : ∃ (L2 : Real), RealHasDerivAt f c L2 ∧
+              ∃ (dab : Real), subRel b a dab ∧
+                ∃ (d : Real), subRel (f b) (f a) d ∧
+                  mulRel L2 dab d :=
+            Exists.intro L (And.intro hL hbodyDab);
+          let hbodyAll : Good c ∧ realLt a c ∧ realLt c b ∧
+              ∃ (L2 : Real), RealHasDerivAt f c L2 ∧
+                ∃ (dab : Real), subRel b a dab ∧
+                  ∃ (d : Real), subRel (f b) (f a) d ∧
+                    mulRel L2 dab d :=
+            And.intro cgood (And.intro hca (And.intro hcb hbodyL));
+          Exists.intro c hbodyAll))
+
+-- 命题形式。
+theorem realMVTStatement : RealMVTStatement :=
+  fun (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+      (hab : realLt a b) (hcont : RealContinuousOn f a b)
+      (hdiff : RealDifferentiableOn f a b) =>
+    realMVT f a b ha hb hab hcont hdiff
