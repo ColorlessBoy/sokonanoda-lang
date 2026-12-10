@@ -3,14 +3,14 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:afc03f7af46b497306872fef931812c38a1bdddb4c36fd1d13adb09bf05c4698",
+  "source_fingerprint": "sha256:d149f329c55065821c0ab7a211280ed4bf73e5008a9ba1b7f62638aaa0780afd",
   "counts": {
-    "units": 200,
-    "units_with_exercises": 200,
-    "exercises": 1166,
-    "hints": 3444,
-    "solutions": 1166,
-    "prompt": 858
+    "units": 201,
+    "units_with_exercises": 201,
+    "exercises": 1169,
+    "hints": 3454,
+    "solutions": 1169,
+    "prompt": 859
   },
   "units": [
     {
@@ -2212,6 +2212,17 @@
       "file": "courses/analysis/units/IV.4/unit200-real-evt-attained.sokonanoda",
       "exercises": 3,
       "hints": 9
+    },
+    {
+      "id": "analysis/IV.5/unit201-real-rolle",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": 201,
+      "title": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
+      "title_en": "Unit 201 — Rolle's Theorem: Equal Endpoints Imply an Interior Critical Point",
+      "file": "courses/analysis/units/IV.5/unit201-real-rolle.sokonanoda",
+      "exercises": 3,
+      "hints": 10
     }
   ],
   "exercises": [
@@ -57170,6 +57181,232 @@
       "solution_source": {
         "file": "courses/analysis/units/solutions/IV.4/unit200-real-evt-attained-solution.sokonanoda",
         "line": 36
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit201-real-rolle/u201_differentiable_on_def",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
+      "unit_index": 201,
+      "kind": "theorem",
+      "name": "u201_differentiable_on_def",
+      "anonymous": false,
+      "exercise_no": 1,
+      "title": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
+      "prompt": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点\n\nM7-B3 的上半片（#187 的 B3）：闭区间上连续、内部可导的函数在端点取同值时， 内部某点导数为零。证明用 EVT（B2）取极值点 + Fermat（M7-A3）。\n\n不新增公理（只用 `Classical.em` 与 `lib.Choice` 的 `Exists.choose`）。",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "内部每点都有导数（存在某个 L）。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`∀x, Good x → a<x → x<b → ∃L, RealHasDerivAt f x L`。"
+        },
+        {
+          "label": "关键件",
+          "body": "RealDifferentiableOn。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u201_differentiable_on_def (f : Real → Real) (a b : Real)\n    (h : RealDifferentiableOn f a b) (x : Real) (hx : Good x)\n    (hax : realLt a x) (hxb : realLt x b) :\n    ∃ (L : Real), RealHasDerivAt f x L :=\n  sorry",
+      "solution": "theorem u201_differentiable_on_def (f : Real → Real) (a b : Real)\n    (h : RealDifferentiableOn f a b) (x : Real) (hx : Good x)\n    (hax : realLt a x) (hxb : realLt x b) :\n    ∃ (L : Real), RealHasDerivAt f x L :=\n  h x hx hax hxb",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit201-real-rolle.sokonanoda",
+        "line": 46
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit201-real-rolle-solution.sokonanoda",
+        "line": 38
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit201-real-rolle/u201_rolle",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
+      "unit_index": 201,
+      "kind": "theorem",
+      "name": "u201_rolle",
+      "anonymous": false,
+      "exercise_no": 2,
+      "title": "u201_rolle",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "EVT 取最大值点；最大点在内部时 Fermat 给导数为零；否则取"
+        },
+        {
+          "label": "提示",
+          "body": "「负函数的最大值」得最小值点；两端都是极值点 ⇒ 函数为常。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`Good a → Good b → a<b → 闭区间连续 → 内部可导 → f a=f b → 结论`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realRolle。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u201_rolle (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b)\n    (heq : f a = f b) :\n    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧\n      RealHasDerivAt f c realZero :=\n  sorry",
+      "solution": "theorem u201_rolle (f : Real → Real) (a b : Real)\n    (ha : Good a) (hb : Good b) (hab : realLt a b)\n    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b)\n    (heq : f a = f b) :\n    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧\n      RealHasDerivAt f c realZero :=\n  realRolle f a b ha hb hab hcont hdiff heq",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit201-real-rolle.sokonanoda",
+        "line": 56
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit201-real-rolle-solution.sokonanoda",
+        "line": 44
+      }
+    },
+    {
+      "id": "analysis/IV.5/unit201-real-rolle/u201_rolle_statement",
+      "course": "analysis",
+      "chapter": "IV.5",
+      "chapter_title": "M7-B3 Rolle 与中值定理",
+      "unit": "单元201 Rolle 定理：端点等值 ⇒ 内部驻点",
+      "unit_index": 201,
+      "kind": "theorem",
+      "name": "u201_rolle_statement",
+      "anonymous": false,
+      "exercise_no": 3,
+      "title": "u201_rolle_statement",
+      "prompt": "",
+      "hints": [
+        {
+          "label": "思路",
+          "body": "命题形式，直接调用引擎。"
+        },
+        {
+          "label": "目标形态",
+          "body": "`RealRolleStatement`。"
+        },
+        {
+          "label": "关键件",
+          "body": "realRolleStatement。"
+        }
+      ],
+      "imports": [
+        "import lib.Rat",
+        "import lib.RatAbs",
+        "import lib.RatAbsOrder",
+        "import lib.RatHalf",
+        "import lib.Order",
+        "import lib.Sup",
+        "import lib.Choice",
+        "import lib.Exists",
+        "import lib.RealOrder",
+        "import lib.RealOrderTrans",
+        "import lib.RealOrderLift",
+        "import lib.RealOrderLaws",
+        "import lib.RealAddRel",
+        "import lib.RealNeg",
+        "import lib.RealNegAdd",
+        "import lib.RealLeAdd",
+        "import lib.RealLt",
+        "import lib.RealGoodBasic",
+        "import lib.RealGoodClosure",
+        "import lib.RealOrderTotal",
+        "import lib.RealOps",
+        "import lib.RealTotal",
+        "import lib.RealCloseR",
+        "import lib.RealHalf",
+        "import lib.RealLimAt",
+        "import lib.RealLimAlg",
+        "import lib.RealCont",
+        "import lib.RealSlope",
+        "import lib.RealDerivAlg",
+        "import lib.RealFermat",
+        "import lib.RealLUB",
+        "import lib.RealBisect",
+        "import lib.RealEVT",
+        "import lib.RealMVT"
+      ],
+      "template": "theorem u201_rolle_statement : RealRolleStatement :=\n  sorry",
+      "solution": "theorem u201_rolle_statement : RealRolleStatement :=\n  realRolleStatement",
+      "source": {
+        "file": "courses/analysis/units/IV.5/unit201-real-rolle.sokonanoda",
+        "line": 67
+      },
+      "solution_source": {
+        "file": "courses/analysis/units/solutions/IV.5/unit201-real-rolle-solution.sokonanoda",
+        "line": 52
       }
     }
   ]

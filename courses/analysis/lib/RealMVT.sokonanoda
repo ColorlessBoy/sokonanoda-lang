@@ -1,0 +1,617 @@
+-- 课程库：M7-B3 Rolle / 中值定理的引擎（#187 第三片）
+--
+-- 目标（与 `probes/p6-real-calculus.sokonanoda` 的 `RolleStatement` / `MVTStatement`
+-- 同形）：闭区间上连续、内部可导的函数：Rolle 给内部驻点；中值定理给
+-- 「某点的导数 × 区间长 = 端点差」。
+--
+-- 路线（ROUTE §9.4 结论三、§9.13）：
+--   · Rolle：EVT（B2）取最大值点；最大点在端点时用「负函数的最大值」取最小值点；
+--     内部极值点用 Fermat（M7-A3）给导数为零；两端都是极值点 ⇒ 函数在区间上为常，
+--     取内部点用 Fermat 得导数为零。
+--   · MVT：辅助函数 `g x = (f x − f a)·dab − L0·(x − a)`（`dab = b − a`、
+--     `L0 = f b − f a`），`g a = g b = 0`，Rolle 给 `g' c = 0`，即 `dab·f'(c) = L0`；
+--     换乘法方向即 `mulRel L dab d`。
+--
+-- 边界：只用已批准公理 `Classical.em`（B10）与 `lib.Choice` 的 `Exists.choose`（A0）；
+-- 不新增 axiom、不碰 kernel/front、0 `sorry`。
+
+import lib.Rat
+import lib.RatAbs
+import lib.RatAbsOrder
+import lib.RatHalf
+import lib.Order
+import lib.Sup
+import lib.Choice
+import lib.Exists
+import lib.RealOrder
+import lib.RealOrderTrans
+import lib.RealOrderLift
+import lib.RealOrderLaws
+import lib.RealAddRel
+import lib.RealNeg
+import lib.RealNegAdd
+import lib.RealLeAdd
+import lib.RealLt
+import lib.RealGoodBasic
+import lib.RealGoodClosure
+import lib.RealOrderTotal
+import lib.RealOps
+import lib.RealMul
+import lib.RealMulRel
+import lib.RealSeq
+import lib.LimitOrder
+import lib.RealTotal
+import lib.RealCloseR
+import lib.RealHalf
+import lib.RealLimAt
+import lib.RealLimAlg
+import lib.RealCont
+import lib.RealSlope
+import lib.RealDerivAlg
+import lib.RealFermat
+import lib.RealLUB
+import lib.RealBisect
+import lib.RealEVT
+
+-- ─────────────────────────────────────────────────────────────
+-- 一、可导性、Rolle / MVT 的语句
+-- ─────────────────────────────────────────────────────────────
+
+def RealDifferentiableOn (f : Real → Real) (a b : Real) : Prop :=
+  ∀ (x : Real), Good x → realLt a x → realLt x b →
+    ∃ (L : Real), RealHasDerivAt f x L
+
+def RealRolleStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLt a b →
+    RealContinuousOn f a b → RealDifferentiableOn f a b →
+    f a = f b → ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero
+
+def RealMVTStatement : Prop :=
+  ∀ (f : Real → Real) (a b : Real), Good a → Good b → realLt a b →
+    RealContinuousOn f a b → RealDifferentiableOn f a b →
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      ∃ (L : Real), RealHasDerivAt f c L ∧
+        ∃ (dab : Real), subRel b a dab ∧
+          ∃ (d : Real), subRel (f b) (f a) d ∧ mulRel L dab d
+
+-- 区间上的最小值点（与 `RealIsMaxOn` 对偶）。
+def RealIsMinOn (f : Real → Real) (a b x : Real) : Prop :=
+  realLe a x ∧ realLe x b ∧
+    ∀ (y : Real), realLe a y → realLe y b → realLe (f x) (f y)
+
+-- ─────────────────────────────────────────────────────────────
+-- 二、小工具
+-- ─────────────────────────────────────────────────────────────
+
+theorem mvtLtGoodSnd (a b : Real) (h : realLt a b) : Good b :=
+  realLe_good_snd a b (realLt_le a b h)
+
+theorem mvtLtGoodFst (a b : Real) (h : realLt a b) : Good a :=
+  realLe_good_fst a b (realLt_le a b h)
+
+-- `a ≤ b` 且不是严格小于 ⇒ `b ≤ a`。
+theorem mvtLeOfLeNotLt (a b : Real) (ha : Good a) (hb : Good b)
+    (hab : realLe a b) (h : ¬ realLt a b) : realLe b a :=
+  @Or.elim (realLe b a) (¬ realLe b a) (realLe b a)
+    (fun (hba : realLe b a) => hba)
+    (fun (hnba : ¬ realLe b a) =>
+      False.elim (h (realLt_of_le_not_le a b hab hnba)))
+    (Classical.em (realLe b a))
+
+theorem mvtAddSubCancel (a b : Real) (ha : Good a) (hb : Good b) :
+    realAdd a (realSub b a) = b :=
+  addRel_unique a (realSub b a) (realAdd a (realSub b a)) b
+    (realAdd_spec a (realSub b a) ha (realSub_good b a hb ha))
+    (subRel_add b a (realSub b a) (realSub_spec b a hb ha))
+
+-- 连续 ⇒ 极限 ⇒ 连续（补上 `x = a` 点）。
+theorem mvtContinuousAtOfTendsToAt (f : Real → Real) (a : Real)
+    (ha : Good a) (h : RealTendsToAt f a (f a)) : RealContinuousAt f a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    @Exists.elim Real
+      (fun (delta : Real) => realLt realZero delta ∧
+        ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+          closeR (f x) (f a) eps)
+      (∃ (delta : Real), realLt realZero delta ∧
+        ∀ (x : Real), Good x → closeR x a delta →
+          closeR (f x) (f a) eps)
+      (h eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → x ≠ a → closeR x a delta →
+              closeR (f x) (f a) eps) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
+              @Or.elim (x = a) (¬ x = a) (closeR (f x) (f a) eps)
+                (fun (hxeq : x = a) =>
+                  @Eq.subst.{1} Real (fun (z : Real) => closeR z (f a) eps)
+                    (f a) (f x)
+                    (Eq.symm (congrArg (fun (w : Real) => f w) hxeq))
+                    (closeR_refl_of_good (f a) eps
+                      (realTendsToAt_good_value f a (f a) ha h)
+                      (realLt_zero_good eps hpos)
+                      (realLt_le realZero eps hpos)))
+                (fun (hne : ¬ x = a) =>
+                  (And.right hd) x hx hne hc)
+                (Classical.em (x = a)))))
+
+-- 连续函数取负仍连续。
+theorem mvtContinuousAtNeg (f : Real → Real) (a : Real)
+    (h : RealContinuousAt f a) :
+    RealContinuousAt (fun (x : Real) => Real.neg (f x)) a :=
+  fun (eps : Real) (hpos : realLt realZero eps) =>
+    @Exists.elim Real
+      (fun (delta : Real) => realLt realZero delta ∧
+        ∀ (x : Real), Good x → closeR x a delta →
+          closeR (f x) (f a) eps)
+      (∃ (delta : Real), realLt realZero delta ∧
+        ∀ (x : Real), Good x → closeR x a delta →
+          closeR (Real.neg (f x)) (Real.neg (f a)) eps)
+      (h eps hpos)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (x : Real), Good x → closeR x a delta →
+              closeR (f x) (f a) eps) =>
+        Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
+              closeR_neg (f x) (f a) eps ((And.right hd) x hx hc))))
+
+-- 连续函数乘常数仍连续。
+theorem mvtContinuousAtConstMul (c : Real) (hc : Good c)
+    (f : Real → Real) (a : Real) (ha : Good a) (h : RealContinuousAt f a) :
+    RealContinuousAt (fun (x : Real) => realMul c (f x)) a :=
+  mvtContinuousAtOfTendsToAt (fun (x : Real) => realMul c (f x)) a ha
+    (realTendsToAt_const_mul c hc f a (f a)
+      (realContinuousAt_tendsToAt f a h))
+
+theorem mvtContinuousOnNeg (f : Real → Real) (a b : Real)
+    (h : RealContinuousOn f a b) :
+    RealContinuousOn (fun (x : Real) => Real.neg (f x)) a b :=
+  fun (x : Real) (hx : Good x) (hax : realLe a x) (hxb : realLe x b) =>
+    mvtContinuousAtNeg f x (h x hx hax hxb)
+
+theorem mvtContinuousOnConstMul (c : Real) (hc : Good c)
+    (f : Real → Real) (a b : Real) (h : RealContinuousOn f a b) :
+    RealContinuousOn (fun (x : Real) => realMul c (f x)) a b :=
+  fun (x : Real) (hx : Good x) (hax : realLe a x) (hxb : realLe x b) =>
+    mvtContinuousAtConstMul c hc f x hx (h x hx hax hxb)
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 三、区间内的接近性与内部极值
+-- ─────────────────────────────────────────────────────────────
+
+-- `a < x < b` ⇒ `x` 的某个正邻域落在 `[a,b]` 里（取到较小的正数）。
+theorem mvtCloseInInterval (a b x : Real) (ha : Good a) (hb : Good b)
+    (hx : Good x) (hax : realLt a x) (hxb : realLt x b) :
+    ∃ (delta : Real), realLt realZero delta ∧
+      ∀ (y : Real), Good y → closeR y x delta →
+        realLe a y ∧ realLe y b :=
+  @Exists.elim Real
+    (fun (t : Real) => realLt realZero t ∧
+      realLe t (realSub x a) ∧ realLe t (realSub b x))
+    (∃ (delta : Real), realLt realZero delta ∧
+      ∀ (y : Real), Good y → closeR y x delta →
+        realLe a y ∧ realLe y b)
+    (realPos_min_exists (realSub x a) (realSub b x)
+      (realLt_pos_of_add a (realSub x a) x
+        (subRel_add x a (realSub x a) (realSub_spec x a hx ha)) hax)
+      (realLt_pos_of_add x (realSub b x) b
+        (subRel_add b x (realSub b x) (realSub_spec b x hb hx)) hxb))
+    (fun (t : Real)
+        (ht : realLt realZero t ∧
+          realLe t (realSub x a) ∧ realLe t (realSub b x)) =>
+      let htgood : Good t := realLt_zero_good t (And.left ht);
+      let ht1 : realLe t (realSub x a) := And.left (And.right ht);
+      let ht2 : realLe t (realSub b x) := And.right (And.right ht);
+      let h_at_x : realLe (realAdd a t) x :=
+        realLe_congr_snd (realAdd a t) (realAdd a (realSub x a)) x
+          (mvtAddSubCancel a x ha hx)
+          (realLe_add_add a t a (realSub x a)
+            (realLe_refl_of_good a ha) ht1);
+      let h_xt_b : realLe (realAdd x t) b :=
+        realLe_congr_snd (realAdd x t) (realAdd x (realSub b x)) b
+          (mvtAddSubCancel x b hx hb)
+          (realLe_add_add x t x (realSub b x)
+            (realLe_refl_of_good x hx) ht2);
+      Exists.intro t
+        (And.intro (And.left ht)
+          (fun (y : Real) (hy : Good y) (hc : closeR y x t) =>
+            let h_y_le : realLe y (realAdd x t) :=
+              closeR_le_add_right y x t hx htgood hc;
+            let h_x_le : realLe x (realAdd y t) :=
+              closeR_le_add_right x y t hy htgood (closeR_symm y x t hc);
+            let h_a_t_le_y_t : realLe (realAdd a t) (realAdd y t) :=
+              realLe_trans (realAdd a t) x (realAdd y t) h_at_x h_x_le;
+            let h_a_le_y : realLe a y :=
+              realLe_of_add_right_le a y t (realAdd a t) (realAdd y t)
+                (realAdd_spec a t ha htgood)
+                (realAdd_spec y t hy htgood) h_a_t_le_y_t;
+            let h_y_le_b : realLe y b :=
+              realLe_trans y (realAdd x t) b h_y_le h_xt_b;
+            And.intro h_a_le_y h_y_le_b)))
+
+-- 闭区间最大值点在内部时是局部最大值。
+theorem mvtLocalMaxOfMaxOn (f : Real → Real) (a b x : Real)
+    (ha : Good a) (hb : Good b) (hax : realLt a x) (hxb : realLt x b)
+    (hmax : RealIsMaxOn f a b x) : RealIsLocalMax f x :=
+  let hx : Good x := realLe_good_snd a x (And.left hmax);
+  @Exists.elim Real
+    (fun (delta : Real) => realLt realZero delta ∧
+      ∀ (y : Real), Good y → closeR y x delta →
+        realLe a y ∧ realLe y b)
+    (RealIsLocalMax f x)
+    (mvtCloseInInterval a b x ha hb hx hax hxb)
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (y : Real), Good y → closeR y x delta →
+            realLe a y ∧ realLe y b) =>
+      And.intro hx
+        (Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (y : Real) (hy : Good y) (hc : closeR y x delta) =>
+              let hbnd : realLe a y ∧ realLe y b :=
+                (And.right hd) y hy hc;
+              (And.right (And.right hmax)) y
+                (And.left hbnd) (And.right hbnd)))))
+
+-- 闭区间最小值点在内部时是局部最小值。
+theorem mvtLocalMinOfMinOn (f : Real → Real) (a b x : Real)
+    (ha : Good a) (hb : Good b) (hax : realLt a x) (hxb : realLt x b)
+    (hmin : RealIsMinOn f a b x) : RealIsLocalMin f x :=
+  let hx : Good x := realLe_good_snd a x (And.left hmin);
+  @Exists.elim Real
+    (fun (delta : Real) => realLt realZero delta ∧
+      ∀ (y : Real), Good y → closeR y x delta →
+        realLe a y ∧ realLe y b)
+    (RealIsLocalMin f x)
+    (mvtCloseInInterval a b x ha hb hx hax hxb)
+    (fun (delta : Real)
+        (hd : realLt realZero delta ∧
+          ∀ (y : Real), Good y → closeR y x delta →
+            realLe a y ∧ realLe y b) =>
+      And.intro hx
+        (Exists.intro delta
+          (And.intro (And.left hd)
+            (fun (y : Real) (hy : Good y) (hc : closeR y x delta) =>
+              let hbnd : realLe a y ∧ realLe y b :=
+                (And.right hd) y hy hc;
+              (And.right (And.right hmin)) y
+                (And.left hbnd) (And.right hbnd)))))
+
+-- 负函数的最大值点给出原函数的最小值点。
+theorem mvtMinOnOfMaxOnNeg (f : Real → Real) (a b m : Real)
+    (h : RealIsMaxOn (fun (x : Real) => Real.neg (f x)) a b m) :
+    RealIsMinOn f a b m :=
+  And.intro (And.left h)
+    (And.intro (And.left (And.right h))
+      (fun (y : Real) (hay : realLe a y) (hyb : realLe y b) =>
+        let hle : realLe (Real.neg (f y)) (Real.neg (f m)) :=
+          (And.right (And.right h)) y hay hyb;
+        let hle2 : realLe (Real.neg (Real.neg (f m)))
+            (Real.neg (Real.neg (f y))) :=
+          realLe_neg (Real.neg (f y)) (Real.neg (f m)) hle;
+        realLe_congr_fst (Real.neg (Real.neg (f m))) (f m) (f y)
+          (realNeg_neg (f m))
+          (realLe_congr_snd (Real.neg (Real.neg (f m)))
+            (Real.neg (Real.neg (f y))) (f y) (realNeg_neg (f y)) hle2)))
+
+-- 连续点 `a` 的函数值是 Good。
+theorem mvtGoodFA (f : Real → Real) (a b : Real) (ha : Good a)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) : Good (f a) :=
+  realContinuousAt_good_value f a
+    (hcont a ha (realLe_refl_of_good a ha) hle) ha
+
+-- ─────────────────────────────────────────────────────────────
+-- 四、极值点与 Rolle
+-- ─────────────────────────────────────────────────────────────
+
+def MvtMaxPt (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) : Real :=
+  Exists.choose Real (fun (x : Real) => RealIsMaxOn f a b x)
+    (realEVT f a b ha hb hle hcont)
+
+theorem MvtMaxPt_spec (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    RealIsMaxOn f a b (MvtMaxPt f a b ha hb hle hcont) :=
+  Exists.choose_spec Real (fun (x : Real) => RealIsMaxOn f a b x)
+    (realEVT f a b ha hb hle hcont)
+
+def MvtMinPt (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+    (hle : realLe a b) (hcont : RealContinuousOn f a b) : Real :=
+  Exists.choose Real
+    (fun (x : Real) => RealIsMaxOn (fun (z : Real) => Real.neg (f z)) a b x)
+    (realEVT (fun (z : Real) => Real.neg (f z)) a b ha hb hle
+      (mvtContinuousOnNeg f a b hcont))
+
+theorem MvtMinPt_spec (f : Real → Real) (a b : Real) (ha : Good a)
+    (hb : Good b) (hle : realLe a b) (hcont : RealContinuousOn f a b) :
+    RealIsMinOn f a b (MvtMinPt f a b ha hb hle hcont) :=
+  mvtMinOnOfMaxOnNeg f a b (MvtMinPt f a b ha hb hle hcont)
+    (Exists.choose_spec Real
+      (fun (x : Real) =>
+        RealIsMaxOn (fun (z : Real) => Real.neg (f z)) a b x)
+      (realEVT (fun (z : Real) => Real.neg (f z)) a b ha hb hle
+        (mvtContinuousOnNeg f a b hcont)))
+
+-- 内部最大值点给 Rolle 的结论。
+theorem mvtRolleMaxInterior (f : Real → Real) (a b x : Real)
+    (ha : Good a) (hb : Good b) (hax : realLt a x) (hxb : realLt x b)
+    (hmax : RealIsMaxOn f a b x) (hdiff : RealDifferentiableOn f a b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  let hx : Good x := realLe_good_snd a x (And.left hmax);
+  @Exists.elim Real
+    (fun (L : Real) => RealHasDerivAt f x L)
+    (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero)
+    (hdiff x hx hax hxb)
+    (fun (L : Real) (hL : RealHasDerivAt f x L) =>
+      Exists.intro x
+        (And.intro hx
+          (And.intro hax
+            (And.intro hxb
+              (@Eq.subst.{1} Real (fun (z : Real) => RealHasDerivAt f x z)
+                L realZero
+                (realFermat_max f x L hL
+                  (mvtLocalMaxOfMaxOn f a b x ha hb hax hxb hmax))
+                hL)))))
+
+-- 内部最小值点给 Rolle 的结论。
+theorem mvtRolleMinInterior (f : Real → Real) (a b x : Real)
+    (ha : Good a) (hb : Good b) (hax : realLt a x) (hxb : realLt x b)
+    (hmin : RealIsMinOn f a b x) (hdiff : RealDifferentiableOn f a b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  let hx : Good x := realLe_good_snd a x (And.left hmin);
+  @Exists.elim Real
+    (fun (L : Real) => RealHasDerivAt f x L)
+    (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero)
+    (hdiff x hx hax hxb)
+    (fun (L : Real) (hL : RealHasDerivAt f x L) =>
+      Exists.intro x
+        (And.intro hx
+          (And.intro hax
+            (And.intro hxb
+              (@Eq.subst.{1} Real (fun (z : Real) => RealHasDerivAt f x z)
+                L realZero
+                (realFermat_min f x L hL
+                  (mvtLocalMinOfMinOn f a b x ha hb hax hxb hmin))
+                hL)))))
+
+-- 端点极值点时，最大值点的函数值等于 `f a`。
+theorem mvtMaxValueEq (f : Real → Real) (a b x : Real)
+    (ha : Good a) (hb : Good b) (hmax : RealIsMaxOn f a b x)
+    (heq : f a = f b)
+    (hnotint : ¬ (realLt a x ∧ realLt x b)) :
+    f x = f a :=
+  @Or.elim (realLt a x) (¬ realLt a x) (f x = f a)
+    (fun (hax : realLt a x) =>
+      let hnxb : ¬ realLt x b :=
+        fun (hh : realLt x b) => hnotint (And.intro hax hh);
+      let hxb_le : realLe x b := And.left (And.right hmax);
+      let hxgood : Good x := realLe_good_snd a x (And.left hmax);
+      let hb_x : realLe b x :=
+        mvtLeOfLeNotLt x b hxgood hb hxb_le hnxb;
+      let hxb_eq : x = b :=
+        realLe_antisymm x b hxb_le hb_x;
+      Eq.trans (congrArg (fun (w : Real) => f w) hxb_eq) (Eq.symm heq))
+    (fun (hna : ¬ realLt a x) =>
+      let hax_le : realLe a x := And.left hmax;
+      let hxgood : Good x := realLe_good_snd a x hax_le;
+      let hxa : realLe x a := mvtLeOfLeNotLt a x ha hxgood hax_le hna;
+      let hxeq : x = a := realLe_antisymm x a hxa hax_le;
+      congrArg (fun (w : Real) => f w) hxeq)
+    (Classical.em (realLt a x))
+
+-- 端点极值点时，最小值点的函数值等于 `f a`。
+theorem mvtMinValueEq (f : Real → Real) (a b m : Real)
+    (ha : Good a) (hb : Good b) (hmin : RealIsMinOn f a b m)
+    (heq : f a = f b)
+    (hnotint : ¬ (realLt a m ∧ realLt m b)) :
+    f m = f a :=
+  @Or.elim (realLt a m) (¬ realLt a m) (f m = f a)
+    (fun (ham : realLt a m) =>
+      let hnmb : ¬ realLt m b :=
+        fun (hh : realLt m b) => hnotint (And.intro ham hh);
+      let hmb_le : realLe m b := And.left (And.right hmin);
+      let hmgood : Good m := realLe_good_snd a m (And.left hmin);
+      let hb_m : realLe b m :=
+        mvtLeOfLeNotLt m b hmgood hb hmb_le hnmb;
+      let hmb_eq : m = b := realLe_antisymm m b hmb_le hb_m;
+      Eq.trans (congrArg (fun (w : Real) => f w) hmb_eq) (Eq.symm heq))
+    (fun (hnm2 : ¬ realLt a m) =>
+      let ham_le : realLe a m := And.left hmin;
+      let hmgood : Good m := realLe_good_snd a m ham_le;
+      let hma : realLe m a :=
+        mvtLeOfLeNotLt a m ha hmgood ham_le hnm2;
+      let hmeq : m = a := realLe_antisymm m a hma ham_le;
+      congrArg (fun (w : Real) => f w) hmeq)
+    (Classical.em (realLt a m))
+
+-- 两端极值点 ⇒ 区间上函数恒等于 `f a`。
+theorem mvtConstantOn (f : Real → Real) (a b x m : Real)
+    (ha : Good a) (hb : Good b) (hmax : RealIsMaxOn f a b x)
+    (hmin : RealIsMinOn f a b m) (hfx : f x = f a) (hfm : f m = f a) :
+    ∀ (y : Real), realLe a y → realLe y b → f y = f a :=
+  fun (y : Real) (hay : realLe a y) (hyb : realLe y b) =>
+    let h1 : realLe (f y) (f x) :=
+      (And.right (And.right hmax)) y hay hyb;
+    let h1' : realLe (f y) (f a) :=
+      realLe_congr_snd (f y) (f x) (f a) hfx h1;
+    let h2 : realLe (f m) (f y) :=
+      (And.right (And.right hmin)) y hay hyb;
+    let h2' : realLe (f a) (f y) :=
+      realLe_congr_fst (f m) (f a) (f y) hfm h2;
+    realLe_antisymm (f y) (f a) h1' h2'
+
+
+-- 常函数情形：取内部点，局部最大成立，Fermat 给导数为零。
+theorem mvtRolleConstFn (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b)
+    (hconst : ∀ (y : Real), realLe a y → realLe y b → f y = f a) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  let hle : realLe a b := realLt_le a b hab;
+  let fagood : Good (f a) := mvtGoodFA f a b ha hle hcont;
+  let s : Real := realSub b a;
+  let hpos : realLt realZero s :=
+    realLt_pos_of_add a s b
+      (subRel_add b a s (realSub_spec b a hb ha)) hab;
+  let e : Real := realHalfOf s hpos;
+  let hepos : realLt realZero e := realLt_zero_mul_half s hpos;
+  let egood : Good e := realLt_zero_good e hepos;
+  let c : Real := realAdd a e;
+  let cgood : Good c := realAdd_good a e ha egood;
+  let hac : realLt a c :=
+    realLt_add_of_pos a e c hepos (realAdd_spec a e ha egood);
+  let hcb : realLt c b := evt_c_add_half_lt b a hb ha hpos;
+  let hca : realLe a c := realLt_le a c hac;
+  let hcb_le : realLe c b := realLt_le c b hcb;
+  let hfc : f c = f a := hconst c hca hcb_le;
+  let hclocalmax : RealIsLocalMax f c :=
+    @Exists.elim Real
+      (fun (delta : Real) => realLt realZero delta ∧
+        ∀ (y : Real), Good y → closeR y c delta →
+          realLe a y ∧ realLe y b)
+      (RealIsLocalMax f c)
+      (mvtCloseInInterval a b c ha hb cgood hac hcb)
+      (fun (delta : Real)
+          (hd : realLt realZero delta ∧
+            ∀ (y : Real), Good y → closeR y c delta →
+              realLe a y ∧ realLe y b) =>
+        And.intro cgood
+          (Exists.intro delta
+            (And.intro (And.left hd)
+              (fun (y : Real) (hy : Good y) (hc : closeR y c delta) =>
+                let hbnd : realLe a y ∧ realLe y b :=
+                  (And.right hd) y hy hc;
+                let hfy : f y = f a :=
+                  hconst y (And.left hbnd) (And.right hbnd);
+                let hle0 : realLe (f a) (f a) :=
+                  realLe_refl_of_good (f a) fagood;
+                let h1 : realLe (f y) (f a) :=
+                  realLe_congr_fst (f a) (f y) (f a) (Eq.symm hfy) hle0;
+                realLe_congr_snd (f y) (f a) (f c) (Eq.symm hfc) h1))));
+  @Exists.elim Real
+    (fun (L : Real) => RealHasDerivAt f c L)
+    (∃ (c2 : Real), Good c2 ∧ realLt a c2 ∧ realLt c2 b ∧
+      RealHasDerivAt f c2 realZero)
+    (hdiff c cgood hac hcb)
+    (fun (L : Real) (hL : RealHasDerivAt f c L) =>
+      Exists.intro c
+        (And.intro cgood
+          (And.intro hac
+            (And.intro hcb
+              (@Eq.subst.{1} Real (fun (z : Real) => RealHasDerivAt f c z)
+                L realZero
+                (realFermat_max f c L hL hclocalmax) hL)))))
+
+-- 两端极值点情形：先由端点性得 `f x = f a = f m`，再用常函数情形。
+theorem mvtRolleConstant (f : Real → Real) (a b x m : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b) (hdiff : RealDifferentiableOn f a b)
+    (heq : f a = f b) (hmax : RealIsMaxOn f a b x)
+    (hmin : RealIsMinOn f a b m)
+    (hnx : ¬ (realLt a x ∧ realLt x b))
+    (hnm : ¬ (realLt a m ∧ realLt m b)) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  mvtRolleConstFn f a b ha hb hab hcont hdiff
+    (mvtConstantOn f a b x m ha hb hmax hmin
+      (mvtMaxValueEq f a b x ha hb hmax heq hnx)
+      (mvtMinValueEq f a b m ha hb hmin heq hnm))
+
+-- ─────────────────────────────────────────────────────────────
+-- 五、Rolle 定理
+-- ─────────────────────────────────────────────────────────────
+
+theorem realRolle (f : Real → Real) (a b : Real)
+    (ha : Good a) (hb : Good b) (hab : realLt a b)
+    (hcont : RealContinuousOn f a b)
+    (hdiff : RealDifferentiableOn f a b) (heq : f a = f b) :
+    ∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero :=
+  let hle : realLe a b := realLt_le a b hab;
+  let x : Real := MvtMaxPt f a b ha hb hle hcont;
+  let hxmax : RealIsMaxOn f a b x :=
+    MvtMaxPt_spec f a b ha hb hle hcont;
+  let m : Real := MvtMinPt f a b ha hb hle hcont;
+  let hmmin : RealIsMinOn f a b m :=
+    MvtMinPt_spec f a b ha hb hle hcont;
+  @Or.elim (realLt a x) (¬ realLt a x)
+    (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+      RealHasDerivAt f c realZero)
+    (fun (hax : realLt a x) =>
+      @Or.elim (realLt x b) (¬ realLt x b)
+        (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+          RealHasDerivAt f c realZero)
+        (fun (hxb : realLt x b) =>
+          mvtRolleMaxInterior f a b x ha hb hax hxb hxmax hdiff)
+        (fun (hnxb : ¬ realLt x b) =>
+          @Or.elim (realLt a m) (¬ realLt a m)
+            (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+              RealHasDerivAt f c realZero)
+            (fun (ham : realLt a m) =>
+              @Or.elim (realLt m b) (¬ realLt m b)
+                (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+                  RealHasDerivAt f c realZero)
+                (fun (hmb : realLt m b) =>
+                  mvtRolleMinInterior f a b m ha hb ham hmb hmmin hdiff)
+                (fun (hnmb : ¬ realLt m b) =>
+                  mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
+                    hxmax hmmin
+                    (fun (hh : realLt a x ∧ realLt x b) =>
+                      hnxb (And.right hh))
+                    (fun (hh : realLt a m ∧ realLt m b) =>
+                      hnmb (And.right hh)))
+                (Classical.em (realLt m b)))
+            (fun (hnm : ¬ realLt a m) =>
+              mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
+                hxmax hmmin
+                (fun (hh : realLt a x ∧ realLt x b) =>
+                  hnxb (And.right hh))
+                (fun (hh : realLt a m ∧ realLt m b) =>
+                  hnm (And.left hh)))
+            (Classical.em (realLt a m)))
+        (Classical.em (realLt x b)))
+    (fun (hnx : ¬ realLt a x) =>
+      @Or.elim (realLt a m) (¬ realLt a m)
+        (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+          RealHasDerivAt f c realZero)
+        (fun (ham : realLt a m) =>
+          @Or.elim (realLt m b) (¬ realLt m b)
+            (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
+              RealHasDerivAt f c realZero)
+            (fun (hmb : realLt m b) =>
+              mvtRolleMinInterior f a b m ha hb ham hmb hmmin hdiff)
+            (fun (hnmb : ¬ realLt m b) =>
+              mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
+                hxmax hmmin
+                (fun (hh : realLt a x ∧ realLt x b) =>
+                  hnx (And.left hh))
+                (fun (hh : realLt a m ∧ realLt m b) =>
+                  hnmb (And.right hh)))
+            (Classical.em (realLt m b)))
+        (fun (hnm : ¬ realLt a m) =>
+          mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
+            hxmax hmmin
+            (fun (hh : realLt a x ∧ realLt x b) =>
+              hnx (And.left hh))
+            (fun (hh : realLt a m ∧ realLt m b) =>
+              hnm (And.left hh)))
+        (Classical.em (realLt a m)))
+    (Classical.em (realLt a x))
+
+-- 命题形式。
+theorem realRolleStatement : RealRolleStatement :=
+  fun (f : Real → Real) (a b : Real) (ha : Good a) (hb : Good b)
+      (hab : realLt a b) (hcont : RealContinuousOn f a b)
+      (hdiff : RealDifferentiableOn f a b) (heq : f a = f b) =>
+    realRolle f a b ha hb hab hcont hdiff heq
+
