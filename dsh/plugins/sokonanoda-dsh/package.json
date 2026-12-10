@@ -30,9 +30,6 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
-    "lib/path-data.mjs",
-    "lib/path-view.mjs",
-    "lib/path-view.html",
     "lib/soko-run.mjs",
     "lib/vibe-proof.mjs",
     "data/vibe-proof-problems.json"

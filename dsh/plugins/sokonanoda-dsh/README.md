@@ -89,9 +89,9 @@ DSH 的发现入口是对应的
   留在「易错」——先错后对的题显示 ✓，同时仍出现在「易错」。
 - 归属是**标签启发式**（与 `engine.py explain_for` 同规则：≥2 个共享标签，或至少
   1 个非通用标签）；匹配不到的题跳过，不硬塞。
-- 右侧栏是 page tab `sokonanoda-notes`（guide 里也有入口）。body 是 same-origin iframe，
-  内部每秒轮询账本 `updatedAt`；变化时保留滚动位置重载。账本第一次变化时**自动打开**
-  一次（每个页面加载最多一次，用户关掉后不再抢焦点）。
+- 右侧栏的 page tab `sokonanoda-notes` 与其自动打开逻辑**保留在代码里但默认不注册**
+  （#256 P1 起；#268 后本插件不再注册任何右侧栏 tab）。body 是 same-origin iframe，
+  内部每秒轮询账本 `updatedAt`；变化时保留滚动位置重载。
 - **结构化导航（方案 A，#159）**：页内 sticky 导航条 = 章节 chips（带知识点计数）+
   搜索 + `只看有错题` / `今天更新` + `目录` 抽屉（章 → 笔记两级锚点）+ `显示 N / M`；
   正文按章分组、章头 `N 个知识点 · M 题 · K 错` 可折叠；每条笔记标「上次复习」；
@@ -108,25 +108,21 @@ DSH 的发现入口是对应的
 - 数据在 `$DSH_HOME/state/sokonanoda-dsh/notes/<course>.json`；图解源文件在
   `docs/figures/`（TikZ 源码 + 220 dpi PNG，生成命令见该目录 README）。
 
-## 闯关面板（右侧栏的默认学习页，#256 P1）
+## 右侧栏面板（已移除，#268）
 
-右侧栏默认 tab 是 **闯关**，不再默认弹课堂笔记。面板按题库顺序显示章节、单元与关卡，
-当前关卡带进度环，已通关带对勾，未解锁带锁；点节点看本关进度，底部 sheet 可以直接
-把「继续」复制到剪贴板。页内每 5 秒读一次只读快照，进度变化时重绘并保持当前关卡。
+右侧栏的「闯关」面板已从本插件**移除**（2026-12-10，#268）：不再注册 path tab，
+删掉 `GET /sokonanoda-path-data` / `GET /sokonanoda-path-view` 两条路由、`lib/path-*`
+页面与对应测试，也删掉 `pathCourse` 配置。面板方向（多邻国式闯关）**移交
+`sokonanoda-app` 维护**，不在本仓库继续；不要再恢复 path 路由或 tab —— 需要面板请去
+app 仓库。
 
-- 数据入口：`GET /sokonanoda-path-data`，由 `courses/set-theory/knowledge/path_snapshot.py`
-  从题库、`params.path.levelSize` 与 `quiz/` 状态目录现算；不新增游标，不写用户状态。
-- 页面入口：`GET /sokonanoda-path-view`，自包含 HTML（`lib/path-view.html`）。远程页面
-  和课堂笔记一样走 `/remote`，页内资源全部用文档相对路径。
-- 顺序模式默认开启：quiz service 每次 `next` 都带 `--order-mode sequential`，绕开
-  校准、教学卡、primer、探针与代码题插队。题卡会多一行「第 x/y 关 · 本关 a/b 题」。
-  回滚到自适应：配置里写 `"orderMode": "adaptive"`，或给服务设
-  `QUIZ_PROXY_ORDER_MODE=adaptive`。回滚不删探针代码。
-- 课堂笔记的账本、view 与图解路由保留（旧页面还能用），但**默认不再注册 tab**；
-  等闯关面板稳定后再按 #256 的收口项归档。
-- 判据：`node test/run.mjs` 覆盖 host 快照读取/渲染与 client tab/iframes；课程侧
-  `python3 courses/set-theory/knowledge/test_sequential.py` 与
-  `python3 courses/set-theory/knowledge/test_path_snapshot.py` 覆盖路径切分与快照。
+保留的部分与面板无关：
+
+- 引擎的顺序出题：quiz service 每次 `next` 都带 `--order-mode sequential`，绕开校准、
+  教学卡、primer、探针与代码题插队；配置里写 `"orderMode": "adaptive"` 可回滚。
+  题卡会多一行「第 x/y 关 · 本关 a/b 题」。
+- 课堂笔记的账本与只读路由保留（见上一节），但同样**默认不注册 tab**。
+- 课程侧 `path_snapshot.py` 只读快照脚本与其测试保留，供 app 侧复用。
 
 ## vibe proof 快路径（自然语言证明步 → tactic → 真内核判卷）
 
@@ -314,7 +310,6 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `decisionsLimit` | `20` | `sokonanoda_fast_think status` 默认返回条数 |
 | `cards` | `true` | 让 quiz service 产出卡片 payload；关闭则退回纯文本快路径 |
 | `notesCourse` | `set-theory` | 课堂笔记账本的课程键（`notes/<course>.json`） |
-| `pathCourse` | `set-theory` | 闯关面板读的课程题库（与 quiz service 的课程一致） |
 | `orderMode` | `sequential` | 出题顺序；`adaptive` 回滚到原探针/自适应算法 |
 | `notesFiguresDir` | `<plugin>/docs/figures` | 白名单图解 PNG 所在目录（测试可指到临时目录） |
 
