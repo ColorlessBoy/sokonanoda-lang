@@ -320,3 +320,21 @@ export JSONL → 引擎状态落盘 → **启动日志无 `JsonSchemaError`/whit
 2. 引擎参数漂移：所有参数进 `params.json` + 版本号，评测报告随版本存；
 3. 题库覆盖不足（当前 45 题）：P0 先补到 ≥80 题（I.1–I.3 各 25+），否则"推荐"会反复召回同几题；
 4. 难度标注主观：用模拟学习者 + 实际作答校准（p 偏差 > 0.2 的题进校准队列）。
+
+## 10. 闯关路径 V3（2026-12-09）
+
+`learning_path.py` 的顺序模式在 V2「答过就推进」之上加了**过关门槛**（用户需求「一起改」）：
+
+- 每关按 `params.path.levelSize`（默认 5）切；**答对 ≥ `ceil(0.8×关卡题数)` 才算过**
+  （5 题关 = 4 对，2 题关 = 2 对；`params.path.passCorrect` 可显式覆盖）；
+- 一关没过：先补**没答过**的题，再把**答错的题重出一次**（`params.path.retry` 默认 1）；
+- 重出用完仍没过 ⇒ 记这关没过、继续下一关（不卡死、不无限重试）；跳过题不再出、
+  也不计过关分子；
+- 锚点仍是「已见题里课程位置最靠后的单元」，不回退；
+- `snapshot()` 现在带 `levelDone/levelNeed/levelAsked/levelSize/levelPassed`，
+  题卡和进度卡共用（`engine.map_snapshot` 也带 `path`）。
+
+判据：`python3 -m unittest courses/set-theory/knowledge/test_learning_path.py`（10 条：
+4/5 过关、3/5 重出错题、重出答对过关、重出仍错不卡死、整关跳过、2 题关需全对、
+全路径 pathDone、`engine.map_snapshot` 带 path、错题重出可 resume）；`engine.py selftest` 的
+`sequential-anchor-advances` 覆盖锚点推进。
