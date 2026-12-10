@@ -209,8 +209,6 @@ plugin.apply(pluginApplyCtx)
 
 const ClassNotesPanel = plugin.__test.ClassNotesPanel
 const ClassNotesPanelTitle = plugin.__test.ClassNotesPanelTitle
-const PathPanel = plugin.__test.PathPanel
-const PathPanelTitle = plugin.__test.PathPanelTitle
 const LearnCardFence = plugin.__test.LearnCardFence
 const LeanFence = plugin.__test.LeanFence
 const highlightLean = plugin.__test.highlightLean
@@ -348,73 +346,15 @@ test('module id + package manifest match what the profile loader expects', () =>
   expect(patch.includes('name: sokonanoda-dsh'), 'cordis.patch.yml must insert sokonanoda-dsh')
 })
 
-test('learning path: right-sidebar page tab, guide entry and iframe body', () => {
-  const kind = plugin.__test.PATH_KIND
-  expect(kind === 'sokonanoda-path', 'path kind must be sokonanoda-path')
-  const definition = tabRegistrations.find((entry) => entry !== null && entry.kind === kind)
-  expect(definition !== undefined, 'learning-path page type must be registered')
-  expect(definition.id === 'sokonanoda-dsh/learning-path', 'path type id must be stable')
-  expect(definition.keepMounted === true, 'the path page should survive tab hiding')
-  expect(Array.isArray(definition.guide) && definition.guide.length === 1,
-    'the right-sidebar guide must list one 闯关 entry')
-  expect(definition.guide[0].id === 'open', 'guide entry id must be open')
-  expect(typeof definition.guide[0].title === 'function' && definition.guide[0].title() === '闯关',
-    'guide entry title must be 闯关')
-
-  const rendered = render(h(PathPanel, { t: translator(zh) }))
-  const frame = nodesOf(rendered).find((node) => node.type === 'iframe')
-  expect(frame !== undefined, 'path body must render an iframe')
-  expect(frame.props.src === '/sokonanoda-path-view', 'iframe must point at the Host view route')
-  expect(frame.props.title === '闯关', 'iframe needs an accessible title')
-  expect(frame.props.className === 'dslc-path-frame', 'iframe must carry the path panel class')
-
-  const title = render(h(PathPanelTitle, { t: translator(zh) }))
-  expect(textOf(title) === '闯关', 'chip title must be 闯关')
-  const moved = render(h(PathPanel, { t: translator(en) }))
-  const movedFrame = nodesOf(moved).find((node) => node.type === 'iframe')
-  expect(movedFrame.props.title === 'Path', 'English frame title must follow the dictionary')
-
-  const css = cssRule('.dslc-path-frame')
-  expect(css.includes('width:100%') && css.includes('height:100%'), 'iframe CSS must fill the pane')
-  expect(cssRule('.dslc-path-body').includes('height:100%'), 'path body CSS must fill the pane')
-  expect(injectedSlotNames.includes('sidebar.right.pane.tab'), 'path body must use the sidebar tab slot')
-  expect(injectedSlotNames.includes('sidebar.right.pane.tab.title'), 'path chip must use the title slot')
+test('path panel: the sidebar tab is gone and no other tab is added (#268)', () => {
+  expect(plugin.__test.PathPanel === undefined, 'the path panel body must be removed')
+  expect(plugin.__test.PathPanelTitle === undefined, 'the path panel chip must be removed')
+  expect(plugin.__test.PATH_KIND === undefined, 'the path tab kind must be removed')
+  expect(plugin.__test.PATH_TYPE_ID === undefined, 'the path tab type id must be removed')
+  expect(tabRegistrations.some((entry) => entry !== null && entry.kind === 'sokonanoda-path') === false,
+    'no sokonanoda-path page type may be registered')
   expect(tabRegistrations.some((entry) => entry !== null && entry.kind === plugin.__test.NOTES_KIND) === false,
-    'the old class-notes tab must not be registered by default')
-})
-
-test('learning path: a remote page frames the view through /remote', () => {
-  const previousLocation = globalThis.window.location
-  const previousLoader = globalThis.window.__ModuleLoader__
-  const previousStyleCount = injectedStyles.length
-  let remoteLoaded = null
-  globalThis.window.location = { hostname: 'soko.example.test' }
-  globalThis.window.__ModuleLoader__ = { load: (mod) => { remoteLoaded = mod } }
-  try {
-    eval(source) // eslint-disable-line no-eval
-    const remotePlugin = remoteLoaded.factory(requireStub)
-    const rendered = render(h(remotePlugin.__test.PathPanel, { t: translator(zh) }))
-    const frame = nodesOf(rendered).find((node) => node.type === 'iframe')
-    expect(frame !== undefined, 'remote path body must render an iframe')
-    expect(frame.props.src === '/remote/sokonanoda-path-view?remote=1',
-      'remote iframe must route through /remote, got ' + frame.props.src)
-  } finally {
-    injectedStyles.length = previousStyleCount
-    globalThis.window.location = previousLocation
-    globalThis.window.__ModuleLoader__ = previousLoader
-  }
-})
-
-test('learning path: a live question opens the tab once', () => {
-  const before = openedTabs.length
-  plugin.__test.markPathActivity()
-  plugin.__test.maybeOpenPathTab()
-  expect(openedTabs.length === before + 1, 'the first live question must open the path tab')
-  expect(openedTabs[openedTabs.length - 1].kind === plugin.__test.PATH_KIND,
-    'auto-open must target the path tab')
-  plugin.__test.markPathActivity()
-  plugin.__test.maybeOpenPathTab()
-  expect(openedTabs.length === before + 1, 'a second card must not steal focus again')
+    'the old class-notes tab must still not be registered by default')
 })
 
 test('a late document-preview service still receives the sokonanoda body', () => {
