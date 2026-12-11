@@ -1,0 +1,267 @@
+{
+ "schema": "soko.proof-exercises/1",
+ "course": "set-theory",
+ "note": "vibe proof 题库（派生自卷 I 课程单元与解答；solution 只用于预检与回归，不进聊天）",
+ "exercises": [
+  {
+   "id": "proof.p01-subset-refl",
+   "chapter": "I.1",
+   "unit": "单元② subsets-empty",
+   "title": "子集自反",
+   "gloss": "A ⊆ A：把目标展开成 ∀ x, x ∈ A → x ∈ A，假设原样交出去。",
+   "prompt": "A ⊆ A：把目标展开成 ∀ x, x ∈ A → x ∈ A，假设原样交出去。",
+   "difficulty": 1,
+   "source": "卷 I · 单元② subsets-empty（units/I.1/unit02-subsets-empty.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem subset_refl (α : Type) (A : Set α) : A ⊆ A := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p01：子集自反（难度 1）\nimport lib.Rel\nimport lib.Set\n\ntheorem subset_refl (α : Type) (A : Set α) : A ⊆ A := by\n  intro x hx\n  exact hx\n",
+   "initial_goal": {
+    "goal": "A ⊆ A",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p02-inter-subset-left",
+   "chapter": "I.1",
+   "unit": "单元③ union-inter-powerset",
+   "title": "交集含于左项",
+   "gloss": "A ∩ B ⊆ A：成员条件是一个合取，取它的左支。",
+   "prompt": "A ∩ B ⊆ A：成员条件是一个合取，取它的左支。",
+   "difficulty": 1,
+   "source": "卷 I · 单元③ union-inter-powerset（units/I.1/unit03-union-inter-powerset.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem inter_subset_left (α : Type) (A B : Set α) : A ∩ B ⊆ A := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p02：交集含于左项（难度 1）\nimport lib.Rel\nimport lib.Set\n\ntheorem inter_subset_left (α : Type) (A B : Set α) : A ∩ B ⊆ A := by\n  intro x h\n  exact And.left h\n",
+   "initial_goal": {
+    "goal": "A ∩ B ⊆ A",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p03-subset-trans",
+   "chapter": "I.1",
+   "unit": "单元② subsets-empty",
+   "title": "子集传递",
+   "gloss": "A ⊆ B 且 B ⊆ C 推出 A ⊆ C：把元素先喂给 h1，再把结果喂给 h2。",
+   "prompt": "A ⊆ B 且 B ⊆ C 推出 A ⊆ C：把元素先喂给 h1，再把结果喂给 h2。",
+   "difficulty": 1,
+   "source": "卷 I · 单元② subsets-empty（units/I.1/unit02-subsets-empty.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem subset_trans (α : Type) (A B C : Set α)\n    (h1 : A ⊆ B) (h2 : B ⊆ C) : A ⊆ C := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p03：子集传递（难度 1）\nimport lib.Rel\nimport lib.Set\n\ntheorem subset_trans (α : Type) (A B C : Set α)\n    (h1 : A ⊆ B) (h2 : B ⊆ C) : A ⊆ C := by\n  intro x hx\n  apply h2\n  apply h1\n  exact hx\n",
+   "initial_goal": {
+    "goal": "A ⊆ C",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     },
+     {
+      "name": "C",
+      "ty": "Set α"
+     },
+     {
+      "name": "h1",
+      "ty": "A ⊆ B"
+     },
+     {
+      "name": "h2",
+      "ty": "B ⊆ C"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p04-subset-antisymm",
+   "chapter": "I.1",
+   "unit": "单元② subsets-empty",
+   "title": "双向包含推出相等",
+   "gloss": "A ⊆ B 与 B ⊆ A 推出 A = B：用 Set.ext 把相等拆成逐点的双向蕴含。",
+   "prompt": "A ⊆ B 与 B ⊆ A 推出 A = B：用 Set.ext 把相等拆成逐点的双向蕴含。",
+   "difficulty": 2,
+   "source": "卷 I · 单元② subsets-empty（units/I.1/unit02-subsets-empty.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem subset_antisymm (α : Type) (A B : Set α)\n    (h1 : A ⊆ B) (h2 : B ⊆ A) : A = B := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p04：双向包含推出相等（难度 2）\nimport lib.Rel\nimport lib.Set\n\ntheorem subset_antisymm (α : Type) (A B : Set α)\n    (h1 : A ⊆ B) (h2 : B ⊆ A) : A = B := by\n  apply Set.ext\n  intro x\n  constructor\n  apply h1 x\n  apply h2 x\n",
+   "initial_goal": {
+    "goal": "A = B",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     },
+     {
+      "name": "h1",
+      "ty": "A ⊆ B"
+     },
+     {
+      "name": "h2",
+      "ty": "B ⊆ A"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p05-union-absorb",
+   "chapter": "I.11",
+   "unit": "单元㉘ 集合代数",
+   "title": "并的吸收律",
+   "gloss": "A ∪ (A ∩ B) = A：左方向对析取分情况，右方向把证据放进并的左边。",
+   "prompt": "A ∪ (A ∩ B) = A：左方向对析取分情况，右方向把证据放进并的左边。",
+   "difficulty": 2,
+   "source": "卷 I · 单元㉘ 集合代数（units/I.11/unit28-set-algebra.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p05：并的吸收律（难度 2）\nimport lib.Rel\nimport lib.Set\n\ntheorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim (fun ha => ha) (fun hab => And.left hab) h\n  intro ha\n  exact Or.inl ha\n",
+   "initial_goal": {
+    "goal": "A ∪ A ∩ B = A",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p06-sdiff-inter-compl",
+   "chapter": "I.11",
+   "unit": "单元㉘ 集合代数",
+   "title": "差就是交补",
+   "gloss": "A \\ B = A ∩ Bᶜ：两边的成员条件都是「在 A 且不在 B」，逐点交出来。",
+   "prompt": "A \\ B = A ∩ Bᶜ：两边的成员条件都是「在 A 且不在 B」，逐点交出来。",
+   "difficulty": 2,
+   "source": "卷 I · 单元㉘ 集合代数（units/I.11/unit28-set-algebra.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem sdiff_eq_inter_compl (α : Type) (A B : Set α) :\n    A \\ B = A ∩ Bᶜ := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p06：差就是交补（难度 2）\nimport lib.Rel\nimport lib.Set\n\ntheorem sdiff_eq_inter_compl (α : Type) (A B : Set α) :\n    A \\ B = A ∩ Bᶜ := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.intro (And.left h) (And.right h)\n  intro h\n  exact And.intro (And.left h) (And.right h)\n",
+   "initial_goal": {
+    "goal": "A \\ B = A ∩ B ᶜ",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p07-de-morgan-union",
+   "chapter": "I.11",
+   "unit": "单元㉘ 集合代数",
+   "title": "De Morgan 律（并的补）",
+   "gloss": "(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ：否定与析取互动，两个方向都要处理 Or 的分支。",
+   "prompt": "(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ：否定与析取互动，两个方向都要处理 Or 的分支。",
+   "difficulty": 3,
+   "source": "卷 I · 单元㉘ 集合代数（units/I.11/unit28-set-algebra.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p07：De Morgan 律（并的补，难度 3）\nimport lib.Rel\nimport lib.Set\n\ntheorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.intro (fun ha => h (Or.inl ha)) (fun hb => h (Or.inr hb))\n  intro h\n  exact fun hab => Or.elim (And.left h) (And.right h) hab\n",
+   "initial_goal": {
+    "goal": "(A ∪ B) ᶜ = A ᶜ ∩ B ᶜ",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     }
+    ]
+   }
+  },
+  {
+   "id": "proof.p08-inter-union-distrib",
+   "chapter": "I.11",
+   "unit": "单元㉘ 集合代数",
+   "title": "交对并的分配律",
+   "gloss": "(A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C)：左方向拆析取，右方向做双重分情况。",
+   "prompt": "(A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C)：左方向拆析取，右方向做双重分情况。",
+   "difficulty": 3,
+   "source": "卷 I · 单元㉘ 集合代数（units/I.11/unit28-set-algebra.sokonanoda）",
+   "kps": [],
+   "template": "import lib.Rel\nimport lib.Set\n\ntheorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) := by\n  sorry\n",
+   "solution": "-- vibe-proof 题库 p08：交对并的分配律（难度 3）\nimport lib.Rel\nimport lib.Set\n\ntheorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim\n    (fun hab => And.intro (Or.inl (And.left hab)) (Or.inl (And.right hab)))\n    (fun hc => And.intro (Or.inr hc) (Or.inr hc))\n    h\n  intro h\n  exact Or.elim\n    (fun ha => Or.elim\n      (fun hb => Or.inl (And.intro ha hb))\n      (fun hc => Or.inr hc)\n      (And.right h))\n    (fun hc => Or.inr hc)\n    (And.left h)\n",
+   "initial_goal": {
+    "goal": "A ∩ B ∪ C = (A ∪ C) ∩ (B ∪ C)",
+    "binders": [
+     {
+      "name": "α",
+      "ty": "Type"
+     },
+     {
+      "name": "A",
+      "ty": "Set α"
+     },
+     {
+      "name": "B",
+      "ty": "Set α"
+     },
+     {
+      "name": "C",
+      "ty": "Set α"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -28,6 +28,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { createVibeProof } from './lib/vibe-proof.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -41,7 +42,7 @@ import { renderNotesHtml, renderNotesMarkdown } from './lib/class-notes-view.mjs
 export const name = 'sokonanoda-dsh'
 
 /** Only the tool registry is a hard dependency; the llm event is root-scoped. */
-export const inject = ['tools', 'commands']
+export const inject = ['tools', 'commands', 'llm']
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const QUIZ_CORE_FILE = path.join(HERE, 'lib', 'quiz-proxy.mjs')
@@ -1420,6 +1421,24 @@ export async function apply(ctx, config = {}) {
   const invokeProxy = config !== null && typeof config === 'object' && typeof config.proxyCall === 'function'
     ? config.proxyCall
     : callProxy
+  /* vibe proof: one state machine per Session; translation uses the same model
+   * route as the intercepted request and never shows up as a chat turn. */
+  const vibeServices = new Map()
+  function vibeFor(sessionId) {
+    let service = vibeServices.get(sessionId)
+    if (service === undefined) {
+      service = createVibeProof({
+        dataDir: settings.dataDir,
+        repoRoot: settings.repoRoot,
+        sokoPath: settings.sokoPath,
+        sessionId,
+        llmStream: (request) => ctx.llm.stream(request),
+        log: (event, data) => record({ event, sessionId, ...(data !== null && typeof data === 'object' ? data : {}) }),
+      })
+      vibeServices.set(sessionId, service)
+    }
+    return service
+  }
 
   ctx.effect(() => ctx.on('llm/stream', (options, next) => {
     if (!settings.enabled || service.url === '' || typeof options?.sessionId !== 'string'
@@ -1436,6 +1455,33 @@ export async function apply(ctx, config = {}) {
         core = await loadQuizCore()
         /* 只有「已发出代码题 + 围栏代码」才读状态；普通消息不付这次 I/O。 */
         const lastUser = core.extractConversation(options.messages).lastUserText
+        /* vibe proof turns are answered entirely on the Host: translate, grade,
+         * snapshot, one card. No tool call and no workspace write, so the chat
+         * stays clean (same shape as quiz cards). */
+        let vibeText = null
+        try {
+          vibeText = await vibeFor(options.sessionId).maybeHandle({
+            text: lastUser,
+            provider: options.provider,
+            model: options.model,
+            signal: options.signal,
+          })
+        } catch (error) {
+          record({ event: 'vibe-error', sessionId: options.sessionId, message: String(error?.message || error) })
+          vibeText = null
+        }
+        if (typeof vibeText === 'string' && vibeText !== '') {
+          record({
+            event: 'fast',
+            mode: 'fast',
+            rule: 'vibe',
+            sessionId: options.sessionId,
+            chars: vibeText.length,
+            text: typeof lastUser === 'string' ? lastUser.slice(0, 80) : '',
+          })
+          yield* synthesizeChunks(vibeText)
+          return
+        }
         const codeIssued = typeof lastUser === 'string' && lastUser.includes('```')
           ? readIssuedCode(settings.backend?.stateFile || settings.quizStateDir) !== ''
           : false

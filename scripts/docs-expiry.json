@@ -349,6 +349,12 @@
       "tier": "process",
       "reason": "下一轮 CLI/编辑器体验 + front 缓存线的唯一执行纲领（P1–P7 逐条归因 + 15 条任务 + 可执行判据 + 依赖排期）；执行完即复审/归档"
     },
+    "docs/notes/content-version-snapshot.md": {
+      "expires": "2027-03-10",
+      "renewed": "2026-12-10",
+      "tier": "record",
+      "reason": "记录内容版本快照（snapshot id + 三方校验）的实现契约与判据，供后续维护者改 worker/预检/插件时对照"
+    },
     "docs/notes/dsh-project-assets.md": {
       "expires": "2026-12-29",
       "reason": "初始登记（第 512 轮）：清理后存活的活文档按性质分档（分档 record = 90 天）",

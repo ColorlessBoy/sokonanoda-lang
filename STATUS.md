@@ -2,7 +2,7 @@
 
 `#284`：做题回合（出题/判分/换题/跳过/回看/代码题）快路径超时、失败或空回复时**不再** `next()`（模型会自编同号不同面的题卡 ⇒ 判分错位/换题），改为只读恢复：按 state 的 `issued_qid` 从最近题缓存（缺失查静态题库）重发**同一道引擎题**，不判分/不 advance/不写 history；日志 `event=fallback mode=recover`。只读回合（进度/讲解）仍 fail-open。
 
-判据：插件 host 58 + client 53 绿；清空 `QUIZ_TURN_TYPES` 的两条 #284 回归会红（已反向验证）。
+判据：插件 host 58 + client 62 + vibe 11 + preflight 4 绿；清空 `QUIZ_TURN_TYPES` 的两条 #284 回归会红（已反向验证）。
 
 ## 当前快照（2026-12-11 · M7 收口后的现状读数对齐）
 
