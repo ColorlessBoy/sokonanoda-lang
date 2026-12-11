@@ -65,3 +65,6 @@ dsh-ci-time-*.md
 #   仓库里任何一层的 `.owner` 一起忽略 ✗（那可能是真文件）。
 /.owner
 dist/book/
+
+# vibe proof 演示状态（开发脚手架，不进仓库）
+.vibe/

@@ -1116,6 +1116,70 @@ async function engineNext(app, stateFile, advance, noLesson = false) {
   return runEngine(app, args);
 }
 
+// ───────────────────── 内容版本（issue #151 跟进） ─────────────────────
+/**
+ * 内容版本号的意义：backend 的 worker 是常驻进程（缓存 engine 代码 + 题库），
+ * 预检/插件每次新起进程读磁盘。两边一旦漂移，预检算出的题与实际发出的题就对不上
+ * （2026-12-09 实测：预检猜 I.11.distrib-3，实际发 I.1.singleton-1）。
+ *
+ * `learn/snapshot.py` 给两边同一个确定性 id（code + data 内容哈希）。这里只做
+ * 「backend /health 的 loaded snapshot ⇄ 预检输出的 disk snapshot」比对：不一致就
+ * 给一行可执行警告（重启 backend）；数据漂移由 worker 自愈（worker.py 的
+ * ensure_fresh）。不改变判卷，也不阻塞出题。
+ */
+let backendHealthCache = null;
+
+/** Backend `/health`（免 token），60s 缓存；不可用时返回 null。 */
+export async function backendHealthOf(app, { fresh = false } = {}) {
+  const backend = app && app.backend;
+  if (!backend || typeof backend.url !== 'string' || backend.url === '') return null;
+  const now = Date.now();
+  if (!fresh && backendHealthCache !== null && now - backendHealthCache.at < 60_000) {
+    return backendHealthCache.value;
+  }
+  let value = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch(backend.url.replace(/\/$/, '') + '/health', { signal: controller.signal });
+      if (response.ok) {
+        const payload = await response.json().catch(() => null);
+        if (payload !== null && typeof payload === 'object') value = payload;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (error) {
+    value = null;
+  }
+  backendHealthCache = { at: now, value };
+  return value;
+}
+
+/**
+ * Compare the backend's loaded snapshot with the preflight's disk snapshot.
+ * @returns '' when consistent/unknown, otherwise one actionable line.
+ */
+export function contentVersionMismatch(backendHealth, preflightSnapshot) {
+  const loaded = backendHealth !== null && typeof backendHealth === 'object'
+    ? backendHealth.snapshot : null;
+  if (loaded === null || typeof loaded !== 'object') return '';
+  if (preflightSnapshot === null || typeof preflightSnapshot !== 'object') return '';
+  const loadedId = String(loaded.id ?? '');
+  const diskId = String(preflightSnapshot.id ?? '');
+  if (loadedId === '' || diskId === '' || loadedId === diskId) return '';
+  const loadedCounts = loaded.data !== null && typeof loaded.data === 'object' ? loaded.data.counts : null;
+  const diskCounts = preflightSnapshot.data !== null && typeof preflightSnapshot.data === 'object'
+    ? preflightSnapshot.data.counts : null;
+  const count = (counts) => (counts !== null && Number.isFinite(Number(counts.questions))
+    ? String(counts.questions) + ' 题' : '题数未知');
+  return '内容版本不一致：backend ' + loadedId + '（' + count(loadedCounts) + '）≠ 磁盘 '
+    + diskId + '（' + count(diskCounts) + '）；重启 learn backend 让 worker 重载代码/题库';
+}
+
+let contentMismatchShown = '';
+
 // ───────────────────────── 会话预检（issue #151） ─────────────────────────
 /**
  * 出题前对「即将发出的这道题」跑 `scripts/lesson-preflight.py`（#151）：
@@ -1185,7 +1249,7 @@ export function normalizePreflightResult(result, qid = '') {
   };
 }
 
-/** 起 python3 跑 `scripts/lesson-preflight.py --json --limit 1 --state S` 并解析。 */
+/** 起 python3 跑 `scripts/lesson-preflight.py --json --qid Q --limit 1 --state S` 并解析。 */
 async function spawnLessonPreflight(app, stateFile, qid) {
   const script = app.preflightScript;
   if (!script || !fs.existsSync(script)) {
@@ -1200,7 +1264,13 @@ async function spawnLessonPreflight(app, stateFile, qid) {
   try {
     const result = await execFileAsync(
       'python3',
-      [script, '--json', '--limit', '1', '--state', stateFile],
+      /* issue #151 跟进：已知 qid 就直接校验这道题——**不要**靠「猜下一题」。
+       * 猜要求预检进程与跑着的 backend 用同一份 engine 代码 / 题库快照 / 游标；
+       * backend 的 worker 是常驻进程（worker.py 缓存 data 与已 import 的模块），
+       * 而预检每次都起新 python 读磁盘 ⇒ 两边会漂（实测 2026-12-09：预检猜
+       * I.11.distrib-3，实际发 I.1.singleton-1）。--qid 只查这一道题的内容规则
+       * （文本规则 + 卡片覆盖 + 无卡兜底），与顺序/游标/state 无关。 */
+      [script, '--json', '--limit', '1', '--qid', qid, '--state', stateFile],
       {
         cwd: app.repoRoot,
         timeout: app.preflightTimeoutMs,
@@ -1234,6 +1304,17 @@ async function spawnLessonPreflight(app, stateFile, qid) {
   } catch {
     return { ok: false, blocked: [], warnings: [], degraded: 'preflight 输出不是 JSON' };
   }
+  /* 版本对账：backend 的 loaded snapshot vs 预检的 disk snapshot。
+   * 同一个 mismatch 只提示一次/进程；重启 backend 后自动恢复。 */
+  const mismatch = contentVersionMismatch(await backendHealthOf(app), payload && payload.snapshot);
+  if (mismatch !== '') {
+    if (contentMismatchShown === mismatch) {
+      return { ok: true, blocked: [], warnings: [], degraded: '' };
+    }
+    contentMismatchShown = mismatch;
+    return { ok: false, blocked: [], warnings: [], degraded: mismatch };
+  }
+  contentMismatchShown = '';
   const questions = Array.isArray(payload && payload.questions) ? payload.questions : [];
   const entry = questions.find((item) => item && String(item.qid) === qid);
   if (!entry) {
@@ -2071,6 +2152,8 @@ export async function buildProgressCardPayload(app, stateFile) {
     heatRows,
     hotspots,
     recent,
+    /* 闯关视角（learning_path.snapshot 同源）：当前单元/关卡/本关过关进度。 */
+    path: mapSnapshot.path !== null && typeof mapSnapshot.path === 'object' ? mapSnapshot.path : null,
   };
 }
 

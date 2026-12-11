@@ -1915,6 +1915,7 @@ def map_snapshot(state: dict, data: dict, course: str = "set-theory") -> dict:
         "unitTotal": len(rows),
         "unitDone": done_units,
         "currentUnit": (current_unit[1] if current_unit[1] else ""),
+        "path": learning_path.snapshot(state, data),
         "chapters": [chapter_rows[chapter] for chapter in seen_chapters],
         "kps": kp["summary"],
         "thresholds": kp["thresholds"],

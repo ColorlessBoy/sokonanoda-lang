@@ -11,3 +11,4 @@
 ## 当前快照（2026-12-11 · main 清理复核：#269 已知红 / 读数 / 归属）
 
 `#269` 复核：第 1 项由 #279 落地（host 55 + client 53、两条 `/sokonanoda-path-*` 路由不再注册）；第 3 项两处已知红在现行 main 不复现（`courses/exercise-dataset/build.py --check` rc=0 · `courses/set-theory/tools/check.py` rc=0）；第 4 项在 `cfed508a` 干净 checkout 复核 `queue-frozen-proof` / `check-guard-bite --check --all` rc=0；第 6 项 PNG 13 张已跟踪，远程分支清理待 owner。`docs-lint` / `status-lint` rc=0。
+
