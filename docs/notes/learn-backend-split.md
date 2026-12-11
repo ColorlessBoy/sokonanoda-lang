@@ -64,7 +64,7 @@
 ## 5. 判据（现跑）
 
 ```bash
-node dsh/plugins/sokonanoda-dsh/test/run.mjs          # host 56 + client 53
+node dsh/plugins/sokonanoda-dsh/test/run.mjs          # host 58 + client 62 + vibe 11 + preflight 4
 python3 courses/set-theory/knowledge/test_sequential.py
 python3 courses/set-theory/knowledge/engine.py selftest
 python3 scripts/docs-lint.py
