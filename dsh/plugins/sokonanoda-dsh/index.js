@@ -785,6 +785,62 @@ export function composeReplyText(payload) {
   return blocks.join('\n\n')
 }
 
+/**
+ * #284：这次快路径决策是不是「做题回合」（出题 / 判分 / 换题 / 跳过 / 回看 / 代码题）。
+ * 做题回合出错时**绝不**交给慢模型：模型会自己编一张「题号相同、题面不同」的卡片，
+ * 而判分仍读真题库 ⇒ 判分错位/换题。
+ * @param decision - `decideFast` 结果。
+ * @param core - quiz-core（提供 `isQuizTurnType`）。
+ * @returns 是否做题回合。
+ */
+export function isQuizTurnDecision(decision, core) {
+  if (decision === null || decision === undefined || typeof decision !== 'object') return false
+  const fast = decision.fast
+  const type = fast !== null && typeof fast === 'object' ? fast.type : ''
+  return core !== null && core !== undefined && typeof core.isQuizTurnType === 'function'
+    ? core.isQuizTurnType(type)
+    : false
+}
+
+/**
+ * #284：做题回合在快路径超时/失败/空回复时的恢复回复（只读引擎状态：不判分、
+ * 不换题、不写 history）。非做题回合返回 null，调用方照旧 `yield* next()` ——
+ * 「进度 / 讲解」这类只读回合仍可 fail-open 给模型。
+ *
+ * 恢复文本由 quiz-core 的 `buildEngineFallbackReply` 生成（重发引擎当前题卡），
+ * 这里只负责把它变成 Host 流式文本；连它都失败时用固定安全文案，绝不因此放模型进来。
+ *
+ * @returns `{ text, qid, card }` 或 null。
+ */
+export function quizFallbackRecovery(core, service, decision, messages) {
+  if (!isQuizTurnDecision(decision, core)) return null
+  const fast = decision.fast
+  const type = fast !== null && typeof fast === 'object' && typeof fast.type === 'string' ? fast.type : ''
+  const app = service !== null && service !== undefined ? service.app : undefined
+  try {
+    if (app !== undefined && app !== null && typeof core.buildEngineFallbackReply === 'function') {
+      const reply = core.buildEngineFallbackReply(app, messages, { type })
+      const message = { content: typeof reply.text === 'string' ? reply.text : '' }
+      if (reply.toolCall !== null && reply.toolCall !== undefined) message.tool_calls = [reply.toolCall]
+      const text = composeReplyText({ choices: [{ message }] })
+      if (text.trim() !== '') {
+        return {
+          text,
+          qid: typeof reply.qid === 'string' ? reply.qid : '',
+          card: reply.card === true,
+        }
+      }
+    }
+  } catch { /* 组不出恢复回复 ⇒ 退到固定安全文案，仍然不放模型进来 */ }
+  return {
+    text: typeof core.QUIZ_FALLBACK_SAFE_TEXT === 'string' && core.QUIZ_FALLBACK_SAFE_TEXT !== ''
+      ? core.QUIZ_FALLBACK_SAFE_TEXT
+      : '这一步没判上（本地题库引擎没有按时回复），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。',
+    qid: '',
+    card: false,
+  }
+}
+
 /** One JSONL decision line. Never let logging break a turn. */
 export function makeRecorder(logPath) {
   let disabled = false
@@ -863,7 +919,10 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
           for (const entry of entries.slice(-5)) {
             const rule = entry && typeof entry === 'object' && typeof entry.rule === 'string' ? entry.rule : (entry?.mode || '?')
             const ms = entry && typeof entry === 'object' && Number.isFinite(entry.ms) ? `${entry.ms}ms` : ''
-            lines.push(`- ${rule}${ms !== '' ? ` ${ms}` : ''}${entry?.mode === 'fallback' ? '（回落慢路径）' : ''}`)
+            const modeNote = entry?.mode === 'fallback'
+              ? '（回落慢路径）'
+              : entry?.mode === 'recover' ? '（已收回引擎当前题）' : ''
+            lines.push(`- ${rule}${ms !== '' ? ` ${ms}` : ''}${modeNote}`)
           }
         } else if (data.action === 'explain') {
           lines.push(`分类：${data.rule || '（不命中快路径）'}；${data.candidate === true ? '是快路径候选（字母/继续等还需已有 quiz 会话）' : '不是快路径候选'}`)
@@ -1357,6 +1416,11 @@ export async function apply(ctx, config = {}) {
     return function () { if (typeof service.close === 'function') void service.close() }
   }, 'sokonanoda-dsh: quiz service lifetime')
 
+  /* 测试注入点（生产不设：config.json / bundle 行里放不了函数）。做法同 quiz-proxy 的
+   * `preflightRunner` —— 用来确定性地模拟「引擎超时 / 空回复」，不必真的等超时。 */
+  const invokeProxy = config !== null && typeof config === 'object' && typeof config.proxyCall === 'function'
+    ? config.proxyCall
+    : callProxy
   /* vibe proof: one state machine per Session; translation uses the same model
    * route as the intercepted request and never shows up as a chat turn. */
   const vibeServices = new Map()
@@ -1381,12 +1445,14 @@ export async function apply(ctx, config = {}) {
       || !enabledSessions.has(options.sessionId)) return next()
     return (async function* fastPath() {
       let decision = null
+      let core = null
+      let proxyMessages = null
       try {
         if (!(await isAgentLoopRequestCompat(options))) {
           yield* next()
           return
         }
-        const core = await loadQuizCore()
+        core = await loadQuizCore()
         /* 只有「已发出代码题 + 围栏代码」才读状态；普通消息不付这次 I/O。 */
         const lastUser = core.extractConversation(options.messages).lastUserText
         /* vibe proof turns are answered entirely on the Host: translate, grade,
@@ -1427,14 +1493,16 @@ export async function apply(ctx, config = {}) {
         const startedAt = Date.now()
         /* 代码题要 compose + 真内核判卷，超时比普通问答宽（仍由 codeTimeoutMs 兜住）。 */
         const codeTurn = decision.fast.type === 'code' || decision.fast.type === 'code-next'
-        const payload = await callProxy({
+        /* 恢复时要用**同一组** messages 复算 fingerprint/stateFile，所以先算好复用。 */
+        proxyMessages = toProxyMessages(options, core)
+        const payload = await invokeProxy({
           ...settings,
           timeoutMs: codeTurn ? settings.codeTimeoutMs : settings.timeoutMs,
           proxyUrl: `${service.url}/v1/chat/completions`,
         }, {
           model: 'quiz-auto',
           stream: false,
-          messages: toProxyMessages(options, core),
+          messages: proxyMessages,
           tools: [LEARN_CARD_TOOL_DECLARATION],
         }, options.signal)
         const text = composeReplyText(payload)
@@ -1448,6 +1516,21 @@ export async function apply(ctx, config = {}) {
           record({ event: 'notes-error', phase: 'reply', message: String(error?.message || error) })
         }
         if (text.trim() === '') {
+          /* #284：空回复也属于「引擎没答上」——做题回合改为恢复引擎当前题，绝不放模型进来编题。 */
+          const recovered = quizFallbackRecovery(core, service, decision, proxyMessages)
+          if (recovered !== null) {
+            record({
+              event: 'fallback',
+              mode: 'recover',
+              reason: 'empty-reply',
+              rule: decision.fast.type,
+              sessionId: options.sessionId,
+              qid: recovered.qid,
+              card: recovered.card,
+            })
+            yield* synthesizeChunks(recovered.text)
+            return
+          }
           record({ event: 'miss', mode: 'fallback', reason: 'empty-reply', rule: decision.fast.type, sessionId: options.sessionId })
           yield* next()
           return
@@ -1463,12 +1546,36 @@ export async function apply(ctx, config = {}) {
         })
         yield* synthesizeChunks(text)
       } catch (error) {
+        const sessionId = options !== null && typeof options === 'object' && typeof options.sessionId === 'string'
+          ? options.sessionId
+          : null
+        const rule = decision !== null ? decision.fast.type : null
+        /* 用户主动停止/取消这一轮：不要恢复回复、也不要再走模型。 */
+        if (options !== null && typeof options === 'object' && options.signal !== null && typeof options.signal === 'object'
+          && options.signal.aborted === true) return
+        /* #284：做题回合（出题/判分/换题/代码题）绝不回落模型 —— 模型会自己编题卡，
+         * 判分却读真题库 ⇒ 判分错位/换题。改为只读恢复：重发引擎当前题。 */
+        const recovered = quizFallbackRecovery(core, service, decision, proxyMessages)
+        if (recovered !== null) {
+          record({
+            event: 'fallback',
+            mode: 'recover',
+            reason: 'error',
+            rule,
+            sessionId,
+            qid: recovered.qid,
+            card: recovered.card,
+            message: String(error?.message || error),
+          })
+          yield* synthesizeChunks(recovered.text)
+          return
+        }
         record({
           event: 'fallback',
           mode: 'fallback',
           reason: 'error',
-          rule: decision !== null ? decision.fast.type : null,
-          sessionId: options !== null && typeof options === 'object' ? options.sessionId : null,
+          rule,
+          sessionId,
           message: String(error?.message || error),
         })
         yield* next()

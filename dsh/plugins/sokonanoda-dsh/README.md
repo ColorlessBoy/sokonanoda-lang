@@ -24,7 +24,10 @@
 ```
 
 - **快路径不换模型、不新增 provider**：同一 provider/model，前缀 cache 不受影响；
-  命中时无需模型调用，失败/超时/空回复一律回落 `next()`。
+  命中时无需模型调用。**做题回合**（出题/判分/换题/跳过/回看/代码题）失败、超时或
+  空回复 ⇒ 回「这道题没判上，题目以引擎为准」并**重发引擎当前题**，**绝不**交给慢
+  模型（否则模型会自己编一张同号不同面的题卡 ⇒ 判分错位/换题，#284）；只读回合
+  （进度/讲解）仍回落 `next()`。
 - **卡片是纯展示**：不注册工具、不加 tool call / tool result；交互仍然是在输入框打字。
   底层字符流（assistant 文本）就是卡片数据的来源，历史重放、fork、复制都按文本走。
 - **数据不进仓库**：配置、做题进度、决策历史全部在用户目录（见下）。
@@ -161,7 +164,7 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 ├── notes/set-theory.json             # 课堂笔记账本（知识点 / 题目 / 易错 / 图解）
 ├── vibe/<session>/                   # vibe proof 状态机（problem/current/stages/index/done）
 ├── history/
-│   └── decisions.jsonl               # 快/回落/开关决策 + sokonanoda_fast_think 调用记录
+│   └── decisions.jsonl               # 快/回落/恢复/开关决策 + sokonanoda_fast_think 调用记录
 └── logs/quiz-proxy/                  # 进程内 quiz service 的运行日志
 ```
 
@@ -201,7 +204,8 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   `decl.checked`、无 `exercise.open`、无 `diagnostic` 才显示「通过」；否则显示首条
   内核诊断并可**同题重试**。「跳过这道代码题」调 `engine.py skip-code` 记 skipped。
   通过后调 `engine.py mark-code --solved` 记进度。用户代码/诊断**不写日志**；判卷
-  超时、缺 `compose.py`/`scripts/soko` 时 503 让 Host 回落 `next()`。
+  超时、缺 `compose.py`/`scripts/soko` 时 503，Host 侧按 #284 给**文本恢复**（重发
+  代码题卡/提示重试），不把做题回合交给模型。
 - **侧栏做题面板（C9.7）**：代码练习卡的「在侧栏面板中打开」在右栏开一个
   `sokonanoda-exercise` page tab（题目 + 提示 + 编辑器 + 运行）。面板只把
   `exerciseId` 交给 Host，签名/模板由 Host 从仓库题目集取（**答案从不下发**），
@@ -298,8 +302,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
    才显示「通过」并记 `mark-code`；否则显示首条内核诊断，可同题重试。
 
 判卷需要 `python3`、`courses/exercise-dataset/compose.py` 与 `scripts/soko`
-（都在仓库里）。超时（默认 45s）或工具缺失会 503 回落当前模型，**不会**把基础
-设施失败伪装成「没过」。
+（都在仓库里）。超时（默认 45s）或工具缺失会 503；Host 给**文本恢复**
+（#284：不回落模型、**不会**把基础设施失败伪装成「没过」）。
 
 ## 配置
 
@@ -310,8 +314,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `enabled` | `true` | 总开关（关闭后全部 `next()`） |
 | `dataDir` | `$DSH_HOME/state/sokonanoda-dsh/`（默认 `~/.dsh/...`） | 数据根目录 |
 | `repoRoot` | 自动向上查找 | 含 `courses/set-theory/knowledge/engine.py` 的目录 |
-| `timeoutMs` | `8000` | 快路径超时（超时回落慢路径） |
-| `codeTimeoutMs` | `45000` | 代码题快路径超时（compose + 真内核判卷；超时回落 `next()`） |
+| `timeoutMs` | `8000` | 快路径超时（做题回合超时 ⇒ 重发引擎当前题；只读回合回落慢路径） |
+| `codeTimeoutMs` | `45000` | 代码题快路径超时（compose + 真内核判卷；超时给文本恢复，绝不伪造成「没过」/交给模型） |
 | `stateTimeoutMs` | `3000` | 只读 goal 面板调 `query state` 的超时（冷编译可调大；超时显示「查询超时」） |
 | `sokoPath` | `<repoRoot>/scripts/soko` | 只读 goal 面板与代码题判卷共用的启动器路径 |
 | `decisionsLimit` | `20` | `sokonanoda_fast_think status` 默认返回条数 |
@@ -349,7 +353,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | 说了「开始做题」但模型直接回答 | 会话开关 | `sokonanoda_fast_think status`；`/sokonanoda-fast-think on`。普通/新会话默认关闭是设计 |
 | 卡片、工具都找不到 | 插件行是否挂上 | `dsh --profile web --dump-config \| grep sokonanoda-dsh`；没装就重跑安装；改过 Host 半要重启 `dsh web` |
 | 卡片出现但选项点不动 / 样式丢失 | client 半未加载 | 刷新页面；`client.js` 改动靠 HMR 或页面重载 |
-| 代码题总是回落模型 | 判卷依赖 | `scripts/soko doctor --json`；`python3 courses/exercise-dataset/compose.py --help`；缓存过期跑 `scripts/soko update`；必要时调大 `codeTimeoutMs` |
+| 代码题提交后只回「这次代码没判上」 | 判卷依赖 / 超时 | `scripts/soko doctor --json`；`python3 courses/exercise-dataset/compose.py --help`；缓存过期跑 `scripts/soko update`；必要时调大 `codeTimeoutMs`（#284 后判卷失败**不再**回落模型） |
+| 答题回合超时后回「这道题没判上 … 题目以引擎为准」 | 引擎慢 / 超时（`decisions.jsonl` 的 `event=fallback mode=recover`） | 这是**恢复**不是故障：卡上是引擎当前题，这轮没判分、没换题，按卡再答一次；频繁出现就调大 `timeoutMs` 或查引擎耗时 |
 | 判卷通过但进度没变 | 数据目录权限 | `mark-code` 写失败**不改变内核判定**；检查 `$DSH_HOME/state/sokonanoda-dsh/quiz/` 可写 |
 | goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；冷编译慢就调大 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
