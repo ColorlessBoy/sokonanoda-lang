@@ -108,11 +108,11 @@ A. …  B. …  C. …  D. …
 （回复字母作答：A / B / C / D）
 ```
 
-## 正确性不变量（I2 题目句柄 / I3 幂等与单一写者 / I4 模型不自作题）
+## 正确性不变量（I2 题目句柄 / I3 幂等与单一写者 / I4 模型不自作题 / I5 兜底不出题）
 
 背景事故：代理把「出题」和「判分」拆成两次请求，屏幕上的题、engine 的
 `state.issued_qid`、模型上下文里的题可能不是同一道 ⇒ 用户看到 A 题却被记到 B 题。
-现在用三条不变量堵住：
+现在用四条不变量堵住：
 
 ### I2 题目句柄（qid + nonce）
 
@@ -141,6 +141,24 @@ A. …  B. …  C. …  D. …
   日志 `guard:model-question`，响应头 `x-quiz-guard: model-question`。
 - 只有有未答题时生效；流式慢回复此路径会先缓冲再判定（正确性优先）。
 - 判定刻意保守（至少两个独立选项行 + ≥8 字非选项文字），普通解释里的列表不会误拦。
+
+### I5 快路径兜底不得出题 / 换题（#284）
+
+- 2026-12-11 现场：做题回合快路径超时（`event=fallback mode=fallback reason=error`，
+  `The operation was aborted due to timeout`）⇒ 回合交给慢模型 ⇒ 模型在「接着做题」
+  上下文里**自己编了一张题卡**（`I.1.sdiff-3`，与题库**同号不同面**）。判分仍读
+  真题库 ⇒ 玩家答对却「❌ 不对」并换题（判分错位；该次作答没有写 history）。
+- 现口径：**做题回合**（`answer` / `next` / `skip` / `open` / `back` / `code` /
+  `code-next` / `code-skip`）超时、失败或空回复时**绝不** `next()`，改为**只读恢复**：
+  读出本地 state 的 `issued_qid`，用进程内「最近发出的题」缓存（缺失时查静态题库）
+  **重发同一道引擎题**，日志 `event=fallback mode=recover`（带 `qid` / `card`）。
+  不判分、不 advance、不写 history、不再起引擎（再起一次正是会超时的那一步）。
+- 非做题回合（`map` 进度 / `explain` 讲解）仍是 fail-open：超时回落 `next()`。
+- 判定集合的唯一出处：`QUIZ_TURN_TYPES` / `isQuizTurnType()`；Host 侧还有
+  `isQuizTurnDecision()` 与 `quizFallbackRecovery()`（`index.js`）。
+- 回归：`test/host.test.mjs` 的 #284 两条（做题回合超时/空回复 ⇒ 无模型调用 +
+  重发同一 qid + 不 advance/不写 history；非做题回合仍 fail-open）。把
+  `isQuizTurnType` 的集合清空会红（反向验证过）。
 
 ## 卡片模式（真卡片插件 `@local/dsh-learn-card`）
 
@@ -364,10 +382,10 @@ node --test test/host.test.mjs    # 或只跑一半
 x-opencode 头）、上游错误映射、坏 JSON / 缺 messages / 请求体超限 / 缺 key / 上游超时、
 credentials 解析（断言日志不泄露 key）；**卡片模式**的 learn_card 真卡片（payload 形状、
 tool_call_id 回显认领、knowledge/lesson 卡、字母判卷 + 下一张卡、默认 off 回归）；
-**正确性不变量**（I2 句柄 / I3 幂等 / I4 模型不自作题）；以及 **C9.4 代码题**：
+**正确性不变量**（I2 句柄 / I3 幂等 / I4 模型不自作题 / I5 兜底不出题）；以及 **C9.4 代码题**：
 `代码题` 命令发数据集题卡（带 `sorry` 模板、无 solution）、错误提交显示内核诊断且
 `issued_code` 不变、同题重试用数据集 solution 通过并 `mark-code` 记进度、`skip-code`
-记 skipped、判卷基础设施失败返回 503 让 Host 回落 `next()`。
+记 skipped、判卷基础设施失败返回 503（Host 侧按 I5 改为文本恢复，不再交给模型）。
 
 ## 排错
 

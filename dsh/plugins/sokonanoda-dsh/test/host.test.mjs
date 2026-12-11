@@ -33,6 +33,8 @@ import {
   callProxy,
   composeReplyText,
   isLoopRequestShape,
+  isQuizTurnDecision,
+  quizFallbackRecovery,
   apply,
   findRepoRoot,
   parseFileResource,
@@ -934,6 +936,172 @@ test('apply(): /sokonanoda-fast-think gates the fast path per session; quiz hits
     assert.ok(Array.isArray(progressTool.payload.heatRows) && progressTool.payload.heatRows.length > 0, 'progress heat rows missing')
     assert.ok(progressTool.payload.summary !== null && typeof progressTool.payload.summary === 'object', 'progress summary missing')
     assert.ok(progressTool.payload.summary.unitTotal >= 1, 'progress tool must see the course units')
+  } finally {
+    await host.disposeAll()
+  }
+})
+
+/* ------------------------------------------------- #284 fallback recovery */
+
+test('#284: quiz turns are engine-owned; the fallback reissues the engine current question without advancing', async () => {
+  /* 做题回合（出题/判分/换题/跳过/回看/代码题）一律引擎所有；进度/讲解仍可 fail-open。 */
+  for (const type of ['answer', 'next', 'skip', 'open', 'back', 'code', 'code-next', 'code-skip']) {
+    assert.equal(core.isQuizTurnType(type), true, type + ' must be a quiz turn')
+    assert.equal(isQuizTurnDecision({ fast: { type } }, core), true, type)
+  }
+  for (const type of ['map', 'explain', '', undefined, 'unknown']) {
+    assert.equal(core.isQuizTurnType(type), false, String(type))
+  }
+  assert.equal(isQuizTurnDecision(null, core), false)
+  assert.equal(isQuizTurnDecision({ fast: { type: 'map' } }, core), false)
+
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-recover-'))
+  const service = await core.startQuizService({
+    repoRoot: REPO,
+    stateDir: path.join(dataDir, 'quiz'),
+    runDir: path.join(dataDir, 'logs'),
+    cardsMode: 'learn',
+  })
+  try {
+    /* 模拟「Host 重启过、进程内最近题缓存是空的」：恢复只能靠本地 state + 静态题库，
+     * 不许再起一次引擎（那正是会超时的那一步）。 */
+    const bank = JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses/set-theory/knowledge/data/questions.json'), 'utf8'))
+    const question = (Array.isArray(bank) ? bank : bank.questions).find((item) => item.id === 'I.1.sdiff-3')
+    assert.ok(question !== undefined, 'fixture question missing: I.1.sdiff-3')
+    const stateDir = path.join(dataDir, 'quiz')
+    const stateFile = path.join(stateDir, 'default.json')
+    fs.mkdirSync(stateDir, { recursive: true })
+    fs.writeFileSync(stateFile, JSON.stringify({ version: 1, issued_qid: question.id, history: [] }))
+    const messages = toProxyMessages({ sessionId: 'recover-test', messages: [systemMsg(), userMsg('继续')] }, core)
+
+    const reply = core.buildEngineFallbackReply(service.app, messages, { type: 'answer' })
+    assert.match(reply.text, /没判上/, 'the recovery text must say the turn was not graded')
+    assert.match(reply.text, /以引擎为准/, 'the recovery text must defer to the engine')
+    assert.equal(reply.qid, question.id)
+    assert.equal(reply.card, true, 'a choice question must be re-issued as a card')
+    const card = JSON.parse(reply.toolCall.function.arguments)
+    assert.equal(card.kind, 'question')
+    assert.equal(card.payload.code, question.id, 'the card qid must be the engine issued qid')
+    assert.equal(card.payload.stem, question.prompt, 'the card must carry the real bank stem')
+    assert.deepEqual(card.payload.options.map((option) => option.text), question.options,
+      'the card options must be the real bank options (answer key must stay aligned)')
+
+    const after = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    assert.equal(after.issued_qid, question.id, 'the recovery must not advance the engine question')
+    assert.deepEqual(after.history, [], 'the recovery must not write quiz history')
+
+    /* Host 半：做题回合得到恢复文本（含 learn-card 围栏），非做题回合得到 null（照旧走模型）。 */
+    const recovered = quizFallbackRecovery(core, service, { fast: { type: 'answer' } }, messages)
+    assert.ok(recovered !== null)
+    assert.match(recovered.text, /```learn-card\n/)
+    assert.equal(recovered.qid, question.id)
+    assert.equal(quizFallbackRecovery(core, service, { fast: { type: 'map' } }, messages), null)
+    assert.equal(quizFallbackRecovery(core, service, { fast: { type: 'explain' } }, messages), null)
+
+    /* 代码回合：没有进程内代码题缓存时只给文本恢复（不重发选择题卡、更不交给模型）。 */
+    const codeReply = core.buildEngineFallbackReply(service.app, messages, { type: 'code' })
+    assert.equal(codeReply.card, false)
+    assert.equal(codeReply.toolCall, null)
+    assert.match(codeReply.text, /没判上/)
+  } finally {
+    await service.close()
+  }
+})
+
+test('apply(): a timed-out quiz turn recovers to the engine current question, never the model (#284)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-284-'))
+  const host = captureHost()
+  let proxyMode = 'pass'
+  await apply(host.ctx, {
+    dataDir,
+    timeoutMs: 20000,
+    /* 确定性模拟引擎超时/空回复（生产不设：config.json/bundle 里放不了函数）。 */
+    proxyCall: async (settings, body, signal) => {
+      if (proxyMode === 'timeout') throw new Error('The operation was aborted due to timeout')
+      if (proxyMode === 'empty') return { choices: [{ message: { content: '', tool_calls: [] } }] }
+      return callProxy(settings, body, signal)
+    },
+  })
+  const sessionId = 'fallback-284'
+  const request = (messages) => Object.freeze({
+    provider: 'opencode-go-7', model: 'deepseek-v4.1-flash', messages, sessionId,
+    signal: new AbortController().signal,
+  })
+  const textOfChunks = (chunks) => chunks
+    .filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('')
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    const startText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('开始做题')]), slowStream())))
+    assert.match(startText, /```learn-card\n/)
+    const startCard = JSON.parse(startText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(startCard.kind, 'question')
+    const qid = startCard.payload.code
+    assert.ok(qid !== '', 'the start turn must carry the engine qid')
+    const before = readState()
+    assert.equal(before.issued_qid, qid)
+
+    const bank = JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses/set-theory/knowledge/data/questions.json'), 'utf8'))
+    const question = (Array.isArray(bank) ? bank : bank.questions).find((item) => item.id === qid)
+    assert.ok(question !== undefined, 'issued question must exist in the bank: ' + qid)
+    const letter = 'ABCD'[Number(question.answer) - 1]
+
+    const conversation = (...msgs) => request([systemMsg(), userMsg('开始做题'), ...msgs])
+
+    /* 1) 做题回合超时 ⇒ 不许模型兜底；重发引擎当前题（同一 qid/题面/选项），不判分不换题。 */
+    proxyMode = 'timeout'
+    const fallbackSlow = slowStream()
+    const fallbackText = textOfChunks(await collect(host.listeners[0](
+      conversation(userMsg(letter)), fallbackSlow)))
+    assert.equal(fallbackSlow.called, false, 'a timed-out quiz turn must NOT fall through to the model')
+    assert.doesNotMatch(fallbackText, /SLOW/)
+    assert.match(fallbackText, /没判上/)
+    assert.match(fallbackText, /以引擎为准/)
+    const recoveredCard = JSON.parse(fallbackText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(recoveredCard.kind, 'question')
+    assert.equal(recoveredCard.payload.code, qid, 'the recovery card must be the engine current question')
+    assert.equal(recoveredCard.payload.stem, question.prompt, 'the recovery card must carry the real bank stem')
+    const afterTimeout = readState()
+    assert.equal(afterTimeout.issued_qid, qid, 'the fallback must not advance the question')
+    assert.equal(afterTimeout.history.length, before.history.length, 'the fallback must not record history')
+    const decisions = fs.readFileSync(path.join(dataDir, 'history', 'decisions.jsonl'), 'utf8')
+    assert.match(decisions, /"event":"fallback"/)
+    assert.match(decisions, /"mode":"recover"/)
+    assert.match(decisions, /"rule":"answer"/)
+    assert.ok(decisions.includes('"qid":"' + qid + '"'), 'the fallback log must name the engine qid')
+
+    /* 2) 空回复同样恢复（不判分、不换题、不回落模型）。 */
+    proxyMode = 'empty'
+    const emptySlow = slowStream()
+    const emptyText = textOfChunks(await collect(host.listeners[0](
+      conversation(assistantMsg(fallbackText), userMsg(letter)), emptySlow)))
+    assert.equal(emptySlow.called, false, 'an empty engine reply must not fall through to the model')
+    const emptyCard = JSON.parse(emptyText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(emptyCard.payload.code, qid)
+
+    /* 3) 超时之后继续作答仍能正常判分：题号/题面/答案键三者一致，答对会推进。 */
+    proxyMode = 'pass'
+    const gradeSlow = slowStream()
+    const gradeText = textOfChunks(await collect(host.listeners[0](
+      conversation(assistantMsg(emptyText), userMsg(letter)), gradeSlow)))
+    assert.equal(gradeSlow.called, false, 'a quiz answer must be graded locally')
+    assert.match(gradeText, /对了|正确答案/)
+    const graded = readState()
+    assert.ok(graded.history.some((entry) => entry && entry.qid === qid),
+      'the answer must be recorded against the engine qid')
+    assert.notEqual(graded.issued_qid, qid, 'a correct answer must advance to the next question')
+
+    /* 4) 非做题回合（进度）仍然 fail-open 给模型 —— 边界不能被修过头。 */
+    proxyMode = 'timeout'
+    const mapSlow = slowStream()
+    const mapText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('进度')]), mapSlow)))
+    assert.equal(mapSlow.called, true, 'read-only turns must keep failing open to the model')
+    assert.equal(mapText, 'SLOW')
   } finally {
     await host.disposeAll()
   }

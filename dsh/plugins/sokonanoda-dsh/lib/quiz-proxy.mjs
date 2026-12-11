@@ -102,6 +102,22 @@ const STALE_RESET_WINDOW_MS = 10 * 60 * 1000;
 const HANDLE_LIMIT = 500;
 const GRADE_CACHE_LIMIT = 200;
 
+/**
+ * #284：快路径里「做题回合」的类型 —— 出题、判分、换题、跳过、回看都必须由题库
+ * 引擎回答。这些回合在引擎超时/出错时**绝不**交给慢模型：模型会自己编一张「题号
+ * 相同、题面不同」的卡片（题库里那个题号是另一道题），判分仍读真题库 ⇒ 判分错位/
+ * 换题。其它回合（进度/讲解）仍可 fail-open 给模型。
+ */
+export const QUIZ_TURN_TYPES = Object.freeze([
+  'answer', 'next', 'skip', 'open', 'back', 'code', 'code-next', 'code-skip',
+]);
+const QUIZ_TURN_TYPE_SET = new Set(QUIZ_TURN_TYPES);
+
+/** 这个 `fast.type` 是否属于「做题回合」（#284：兜底时不许模型出题）。 */
+export function isQuizTurnType(type) {
+  return QUIZ_TURN_TYPE_SET.has(String(type === undefined || type === null ? '' : type));
+}
+
 /** 用户输入归一化：去 markdown 代码标记/空白，全角字母转半角，甲乙丙丁映射。 */
 export function normalizeUserText(raw) {
   if (typeof raw !== 'string') return '';
@@ -519,6 +535,110 @@ async function buildStaleQuestionReply(app, stateKey, stateFile, resolved, cardM
     lines.push('回「开始做题」重新发一题吧。');
   }
   return { kind: 'stale', text: lines.join('\n\n'), toolCall, handle, stale: true };
+}
+
+/** #284：做题回合引擎超时/空回复时的恢复文案（**不判分、不换题、不落 history**）。 */
+export const QUIZ_FALLBACK_RECOVERY_TEXT = '这一步**没判上**：本地题库引擎没在时限内回话（超时），所以这轮没有判分，也没有换题。题目一律以引擎为准 —— 下面这张卡就是引擎当前题，按它再答一次就行。';
+/** #284：引擎里根本没有已发出的题时的恢复文案（同样不交给模型）。 */
+export const QUIZ_FALLBACK_NO_QUESTION_TEXT = '这一步**没判上**：本地题库引擎没在时限内回话（超时），这轮没有判分。引擎现在没有已发出的题 —— 回「开始做题」重新来一题。';
+/** #284：代码题判卷超时/出错时的恢复文案（不伪造「没过」，也不交给模型）。 */
+export const CODE_FALLBACK_RECOVERY_TEXT = '这次代码**没判上**：判卷/引擎没在时限内回话（超时），这轮**没有记任何结果**。把完整声明再贴一次重试；想放弃就回「跳过这道代码题」。';
+/** #284：连恢复回复都组不出来时的兜底文案 —— 仍然绝不把做题回合交给模型。 */
+export const QUIZ_FALLBACK_SAFE_TEXT = '这一步**没判上**（本地题库引擎没有按时回复），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。';
+
+/**
+ * #284：快路径引擎超时/空回复时的恢复回复（**首选修法**）。
+ *
+ * 只读，不跑引擎、不推进 `issued`、不写 history：从本地 state 读出引擎当前
+ * `issued_qid`，用进程内「最近发出的题」缓存重建**同一道**引擎题（缓存没有时
+ * 查静态题库）；代码回合则重发当前代码练习卡。这样玩家看到的题号/题面/答案键
+ * 始终来自引擎，慢模型没有机会自己编题。
+ *
+ * @param app - quiz service app (`startQuizService().app`).
+ * @param messages - 与快路径发给 quiz service 的 messages 完全一致（指纹/stateFile 由此复算）。
+ * @param options - `{ type }`：decideFast 的 `fast.type`。
+ * @returns `{ kind, text, toolCall, qid, card }`（`card` 为 true 表示重发了一张卡）。
+ */
+export function buildEngineFallbackReply(app, messages, options = {}) {
+  const fingerprint = fingerprintOf(Array.isArray(messages) ? messages : []);
+  const stateKey = stateKeyOf(app, fingerprint);
+  const stateFile = stateFileOf(app, fingerprint);
+  const type = String(options && options.type !== undefined && options.type !== null ? options.type : '');
+  const state = readStateJson(stateFile) || {};
+  const issued = typeof state.issued_qid === 'string' ? state.issued_qid : '';
+
+  if (type === 'code' || type === 'code-next' || type === 'code-skip') {
+    const exercise = app.issuedCode instanceof Map ? app.issuedCode.get(stateKey) : null;
+    if (exercise !== null && exercise !== undefined && typeof exercise.id === 'string' && exercise.id !== '') {
+      const card = app.cardsMode === 'learn';
+      return {
+        kind: 'fallback-recover',
+        text: CODE_FALLBACK_RECOVERY_TEXT,
+        toolCall: card ? buildLearnCardToolCall('code', codeCardPayload(exercise)) : null,
+        qid: exercise.id,
+        card,
+      };
+    }
+    return {
+      kind: 'fallback-recover',
+      text: CODE_FALLBACK_RECOVERY_TEXT,
+      toolCall: null,
+      qid: typeof state.issued_code === 'string' ? state.issued_code : '',
+      card: false,
+    };
+  }
+
+  let question = null;
+  let position = null;
+  let pathInfo = null;
+  if (issued !== '') {
+    const recent = app.recentQuestions instanceof Map ? app.recentQuestions.get(stateKey) || [] : [];
+    for (let index = recent.length - 1; index >= 0; index -= 1) {
+      const entry = recent[index];
+      if (entry !== null && entry !== undefined && entry.qid === issued) {
+        question = entry.question || null;
+        position = entry.position || null;
+        pathInfo = entry.path || null;
+        break;
+      }
+    }
+    if (question === null) {
+      const bank = questionBankOf(app);
+      question = bank !== null && bank !== undefined && bank.byId instanceof Map
+        ? bank.byId.get(issued) || null
+        : null;
+    }
+  }
+  if (question === null) {
+    return {
+      kind: 'fallback-recover',
+      text: issued === ''
+        ? QUIZ_FALLBACK_NO_QUESTION_TEXT
+        : QUIZ_FALLBACK_RECOVERY_TEXT + '\n\n（引擎当前题号：`' + issued + '`）',
+      toolCall: null,
+      qid: issued,
+      card: false,
+    };
+  }
+  const handle = rememberQuestionHandle(app, stateKey, question);
+  if (app.cardsMode === 'learn' && (isCardQuestion(question) || !isChoiceQuestion(question))) {
+    return {
+      kind: 'fallback-recover',
+      text: QUIZ_FALLBACK_RECOVERY_TEXT,
+      toolCall: buildLearnQuestionCard(question, position, pathInfo),
+      qid: issued,
+      card: true,
+      handle,
+    };
+  }
+  return {
+    kind: 'fallback-recover',
+    text: QUIZ_FALLBACK_RECOVERY_TEXT + '\n\n' + formatQuestion(question, '📝 当前题', position),
+    toolCall: null,
+    qid: issued,
+    card: false,
+    handle,
+  };
 }
 
 /**
@@ -2143,7 +2263,8 @@ async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = 
         kind: question.kind || 'choice',
       });
       rememberQuestionHandle(app, stateKey, question); // I2：屏幕上的题 = qid+nonce
-      rememberRecentQuestion(app, stateKey, question, step.position || null);
+      rememberRecentQuestion(app, stateKey, question, step.position || null,
+        (step.decision && step.decision.path) || null);
       return { blocks, question, position: step.position || null,
                path: (step.decision && step.decision.path) || null };
     }
@@ -2641,13 +2762,14 @@ async function cardAnswerFromToolFlow(app, stateKey, stateFile, cardAnswer) {
   return reply;
 }
 
-/** 记下最近发出的题目对象（回看用；引擎状态里的 last_decision 在校准阶段没有 continuity）。 */
-function rememberRecentQuestion(app, stateKey, question, position) {
+/** 记下最近发出的题目对象（回看用；引擎状态里的 last_decision 在校准阶段没有 continuity）。
+ *  `path` 也一并留着：#284 的兜底恢复卡要重发「同一张卡」，带进度路径才不丢档位。 */
+function rememberRecentQuestion(app, stateKey, question, position, pathInfo = null) {
   if (!question || typeof question.id !== 'string' || question.id === '') return;
   const list = app.recentQuestions.get(stateKey) || [];
   const last = list[list.length - 1];
   if (!last || last.qid !== question.id) {
-    list.push({ qid: question.id, question, position: position || null, at: Date.now() });
+    list.push({ qid: question.id, question, position: position || null, path: pathInfo || null, at: Date.now() });
     if (list.length > 16) list.splice(0, list.length - 16);
     app.recentQuestions.set(stateKey, list);
   }
