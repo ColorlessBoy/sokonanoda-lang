@@ -152,7 +152,7 @@ app 仓库。
   仓库里没有生成物时退回插件包 `data/vibe-proof-problems.json` 的精选 8 道。
 - 设计档在本插件 `docs` 子目录：`vibe-proof-cards.md`（卡契约）·
   `vibe-proof-fastpath.md`（快路径落点）· `vibe-proof-framework.md`（proof 作为第 4 条引擎轨道）。
-- 判据：`node test/vibe.test.mjs`（11 条：分类 / 阶段机 / 非法 tactic 不建阶段 /
+- 判据：`node test/vibe.test.mjs`（13 条：分类 / 阶段机 / 非法 tactic 不建阶段 /
   翻译失败 rejected / 回退）与 `node test/client.smoke.cjs` 的 proof/goal + autoTag 断言；
   真内核链路另用 `createVibeProof` + 注入翻译桩跑 start → 一步 open → 闭合写 done.json → rewind 0。
 

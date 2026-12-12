@@ -26,7 +26,7 @@ vibe proof 的输入是自然语言（「先把 h 拆开，左边直接喂给…
   "kind": "proof",
   "payload": {
     "coach": true,                 // 教练卡：不显示 ⚡ 快思考徽标
-    "id": "vibe-01",               // 题号（可选）
+    "id": "proof.p07-de-morgan-union", // 题号（可选）
     "source": "卷 I · 单元㉘",       // 题源（可选）
     "title": "并的补 = 补的交",
     "statement": "theorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ",
@@ -44,7 +44,7 @@ vibe proof 的输入是自然语言（「先把 h 拆开，左边直接喂给…
   "kind": "goal",
   "payload": {
     "coach": true,
-    "problem": "vibe-02",          // 题目编号：卡片头行与 composer tag 都用它
+    "problem": "proof.p07-de-morgan-union", // 题目编号：卡片头行与 composer tag 都用它
     "stage": 2,                    // 阶段号（题面 = 0）
     "status": "open",              // open | closed | rejected
     "tactics": ["apply Set.ext", "intro x"],   // 累计落子（含本轮）
@@ -64,10 +64,10 @@ vibe proof 的输入是自然语言（「先把 h 拆开，左边直接喂给…
 - 点它**不发送任何东西**：它往输入框里插入一个**原子 tag 块**
   （`inputActions.insertQuote`，显示成可删的引用块，不提交），然后把焦点交给输入框。
   学习者接着打自己的操作，最后点发送——tag 随这条消息一起到教练，
-  消息里是 `> vibe-02 · 题面` / `> vibe-02 · 阶段 N`（题目编号 + 阶段，
+  消息里是 `> proof.p07-de-morgan-union · 题面` / `> proof.p07-de-morgan-union · 阶段 N`（题目编号 + 阶段，
   与目标卡头行同一串；没有题目编号时退化为 `阶段 N`）。
 - 教练读消息开头的 tag，把后台文件回滚到该阶段快照
-  （`.vibe/history/stage-<N>.sokonanoda`），回一张该阶段的目标卡，然后按这条
+  （`stages/stage-<N>.sokonanoda`，目录见 fastpath §4），回一张该阶段的目标卡，然后按这条
   消息后半段的操作从那里接。失败的一步、译错的 tactic 都因此可以重来。
 - 为什么用输入框里的原子块而不是按钮直接发：卡片是 display-only，交互仍然
   是「打字 + 发送」这一条路；tag 是这条消息的元信息，跟着消息走，历史里也看得见。
@@ -92,7 +92,7 @@ vibe proof 的输入是自然语言（「先把 h 拆开，左边直接喂给…
   发出的**那条消息**、教练卡无 ⚡、坏 JSON fail open、CSS 规则存在。
 - 真浏览器：`client.js` 本身就是发布产物，保存后 Host 的 bundle 轮询
   （`dsh-client-hmr`，500ms）会把该插件热换掉，不需要重启 DSH。
-- 内核侧：`.vibe/goal.py` 只读 `grade --json` / `query state`，不重算判定。
+- 内核侧：host 的 `lib/vibe-proof.mjs` 只调 `scripts/soko grade --json` / `query state`，不重算判定。
 
 ## 6. 不做
 

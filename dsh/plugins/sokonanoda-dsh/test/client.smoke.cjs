@@ -1118,7 +1118,7 @@ test('code card without a sidebar service or exercise id keeps the chat-only pat
 
 const VIBE_PROOF = {
   coach: true,
-  id: 'vibe-01',
+  id: 'proof.p07-de-morgan-union',
   source: '卷 I · 单元㉘',
   title: '并的补 = 补的交',
   gloss: 'De Morgan：并的补等于补的交。',
@@ -1134,7 +1134,7 @@ const VIBE_PROOF = {
 
 const VIBE_GOAL = {
   coach: true,
-  problem: 'vibe-02',
+  problem: 'proof.p07-de-morgan-union',
   stage: 2,
   status: 'open',
   tactics: ['apply Set.ext', 'intro x'],
@@ -1164,7 +1164,7 @@ test('proof card: statement, source, initial goal and the statement-level tag', 
   })))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
-  for (const needle of ['证明题', 'vibe-01', '卷 I · 单元㉘', '并的补 = 补的交', 'De Morgan',
+  for (const needle of ['证明题', 'proof.p07-de-morgan-union', '卷 I · 单元㉘', '并的补 = 补的交', 'De Morgan',
     'theorem compl_union', 'A ∪ B', '⊢', 'lib.Set', '用中文说你的证明步骤']) {
     expect(text.includes(needle), 'proof card missing ' + needle)
   }
@@ -1173,7 +1173,7 @@ test('proof card: statement, source, initial goal and the statement-level tag', 
   const tag = oneByClass(view, 'dslc-tag')
   expect(textOf(tag).includes('从题面改'), 'proof tag label missing, got ' + textOf(tag))
   tag.props.onClick()
-  expect(JSON.stringify(inserted) === JSON.stringify(['vibe-01 · 题面']),
+  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 题面']),
     'the proof tag must name the problem and the statement, got ' + JSON.stringify(inserted))
 })
 
@@ -1187,7 +1187,7 @@ test('goal card: stage, cumulative tactics, goals with hypotheses, and the stage
   })))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
-  for (const needle of ['还差 2 个目标', 'vibe-02 · 阶段 2', '已落 tactic', 'apply Set.ext', 'intro x',
+  for (const needle of ['还差 2 个目标', 'proof.p07-de-morgan-union · 阶段 2', '已落 tactic', 'apply Set.ext', 'intro x',
     'x ∈ (A ∪ B)ᶜ', '第一步落下']) {
     expect(text.includes(needle), 'goal card missing ' + needle)
   }
@@ -1197,7 +1197,7 @@ test('goal card: stage, cumulative tactics, goals with hypotheses, and the stage
   const tag = oneByClass(view, 'dslc-tag')
   expect(textOf(tag).includes('从阶段 2 改'), 'goal tag label missing, got ' + textOf(tag))
   tag.props.onClick()
-  expect(JSON.stringify(inserted) === JSON.stringify(['vibe-02 · 阶段 2']),
+  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']),
     'the stage tag must name the problem and the stage, got ' + JSON.stringify(inserted))
 })
 
@@ -1210,7 +1210,7 @@ test('stage tag falls back to the draft when the composer has no quote seat, sti
     },
   })))
   oneByClass(view, 'dslc-tag').props.onClick()
-  expect(JSON.stringify(drafted) === JSON.stringify(['vibe-02 · 阶段 2']), 'draft fallback lost the tag, got ' + JSON.stringify(drafted))
+  expect(JSON.stringify(drafted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']), 'draft fallback lost the tag, got ' + JSON.stringify(drafted))
 })
 
 test('goal card: closed proof still offers the stage tag (revise a finished proof)', () => {
@@ -1252,7 +1252,7 @@ test('auto-tag card inserts its stage tag exactly once into an empty composer', 
     useInput: () => ({ phase: 'plain', draft: '' }),
   })
   render(LearnCardFence(props()))
-  expect(JSON.stringify(inserted) === JSON.stringify(['vibe-02 · 阶段 2']),
+  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']),
     'auto-tag must insert the problem + stage block, got ' + JSON.stringify(inserted))
   render(LearnCardFence(props()))
   expect(inserted.length === 1, 'a re-rendered card must not insert the tag again')
@@ -1265,7 +1265,7 @@ test('auto-tag keeps a non-empty composer and un-flagged cards untouched', () =>
     useInput: () => ({ phase: 'plain', draft: '我已经打了一半' }),
   })))
   expect(inserted.length === 0, 'auto-tag must not disturb typed text')
-  render(LearnCardFence(fenceProps('goal', Object.assign({}, VIBE_GOAL, { problem: 'vibe-99' }), {
+  render(LearnCardFence(fenceProps('goal', Object.assign({}, VIBE_GOAL, { problem: 'proof.p08-inter-union-distrib' }), {
     inputActions: { insertQuote: (text) => { inserted.push(text); return true } },
     useInput: () => ({ phase: 'plain', draft: '' }),
   })))
