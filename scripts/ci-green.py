@@ -124,6 +124,10 @@ ALWAYS = [
     # —— 形状与上面三个 lint job 同；按定义被 skip 就是异常 ⇒ 进 ALWAYS
     # （⇒ 被 skip 判**假绿** ✓，不是放宽 ✗）。
     "dsh-inline-image-tests",
+    # 2026-12-04（#215/#217 页面更新提示）：同形的**无 `if:` 独立测试 job**
+    # （`dsh-update-notice-tests`）—— 不分类会让每一轮都 exit 3（"ci.yml 有新 job
+    # 未分类"）✗ ⇒ 同样进 ALWAYS。
+    "dsh-update-notice-tests",
 ]
 
 # 按设计可合法 skip

@@ -1,0 +1,4 @@
+# One row: the Host half is a no-op; the Client half mounts the update notice.
+- insert:
+    - id: dsh-update-notice
+      name: 'dsh-update-notice'

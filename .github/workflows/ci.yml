@@ -120,6 +120,24 @@ jobs:
       - name: 画册 host + client 回归（7 页样例）
         run: node dsh/plugins/dsh-inline-image/test/run.mjs
 
+  # `dsh/plugins/dsh-update-notice` 的页面更新提示契约测试。
+  #
+  # **为什么是独立 job、不设 `if:`**：与上面的 dsh-inline-image-tests 同形 ——
+  # 只碰 `dsh/plugins/**` 的推送不会命中 `changes` 的 rust/courses 过滤器 ⇒
+  # 挂在 `gates-fast` 里就**永远不跑** ✗。单次 node 启动、无依赖、秒级 ⇒ 永远跑 ✓。
+  #
+  # 判据：manifest/patch 形状、boot rev 解析、自动刷新决策表（含**冷却期与
+  # 定时器到点重判** —— 延迟期间用户开始打字必须取消刷新）、host rev 探测 URL、
+  # dock 注册，以及「探测必须读**当前**模块表 rev（HMR 已推进的页面不算旧）」。
+  dsh-update-notice-tests:
+    name: dsh-update-notice（更新提示 client 契约）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: 页面更新提示 client 契约
+        run: node dsh/plugins/dsh-update-notice/test/run.mjs
+
   # `scripts/tactic-docs-lint.py`（**L4**，设计 `docs/design/tactic-docs.md` §4.2）：
   # tactic 清单的**三处一致** —— 表（`crates/front/src/tactics.rs` 的 `name:`）↔
   # parser 的 tactic 臂（`parser.rs::parse_tactic_inner` 的 `kw == "…"`）↔

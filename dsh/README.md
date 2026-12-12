@@ -31,6 +31,17 @@ dsh plugin --profile web add "$PWD/dsh/plugins/dsh-inline-image"
 聊天里发 `dsh-images` JSON 即可左右翻页；点页开全屏，双指/滚轮缩放、拖拽、
 `Esc` 关闭。用法、7 页样例与回归测试见 `dsh/plugins/dsh-inline-image/README.md`。
 
+**页面更新提示另装**（可选：Host 的插件图 rev 变了就提示刷新；与上面两个插件互不依赖）：
+
+```bash
+dsh plugin --profile web add "$PWD/dsh/plugins/dsh-update-notice"
+```
+
+页面可见时每 30s 探测 Host 当前 boot graph rev，与页面已应用的 rev 不同就在输入框
+上方显示「有新版本，刷新以加载」；跨 release 的 `entries.releaseChange` 同样触发。
+自动刷新只在页面可见 + 输入框为空 + 未 dismiss + 60s 冷却外执行（探测失败
+fail-open，不刷新）。契约与测试见 `dsh/plugins/dsh-update-notice/README.md`。
+
 完整安装、开关、数据目录、代码题提交与排障见
 `dsh/plugins/sokonanoda-dsh/README.md`（干净机器一条路）。
 
@@ -53,6 +64,7 @@ dsh plugin --profile web add "$PWD/dsh/plugins/dsh-inline-image"
 | `/sokonanoda-teacher`、`/sokonanoda-dev`、`/sokonanoda-ci` | ✅ 零配置 | 技能名的斜杠命令；模型目录也能自动发现 |
 | `/sokonanoda-update`、`/sokonanoda-doctor` | ✅ 零配置 | **人工**运维命令（`disable-model-invocation`）：刷新缓存 / 只读就绪诊断。DSH 命令名不允许 `/`，所以 opencode 的 `/sokonanoda/update` 在这里写作 `/sokonanoda-update`。`update` 的退出码有语义：`0` = 缓存写成了，**`3` = 缓存没写成**（stderr 给 `download:` 原因，即使有可用回退也照报）——DSH 的沙箱常让 `~/.local/share` 不可写，这时按 `skills/sokonanoda-update/SKILL.md` 的"常见失败"处置 |
 | **多页画册 `dsh-images`（翻页 / 放大 / 移动端）** | ✅ 装插件 | `dsh/plugins/dsh-inline-image`：把一组同画布的图渲染成可左右滑动的画册，点页开全屏 lightbox（双指/滚轮缩放、拖拽、`Esc`），首屏只 eager 第一页、相邻页预加载，失败保留路径并可重试。规范见 `sokonanoda-figure` §9，回归测试 `node test/run.mjs` |
+| **页面更新提示 `dsh-update-notice`（可选）** | ✅ 装插件 | `dsh/plugins/dsh-update-notice`：Host 插件图 rev 变了（跨 release / HMR 没接上）就在输入框上方提示「有新版本，刷新以加载」；自动刷新受控（页面可见 + 输入框为空 + 未 dismiss + 60s 冷却外），探测失败 fail-open。回归测试 `node test/run.mjs` |
 | **做题卡 + 代码题真内核判卷** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`（`dsh plugin --profile web add …`）：本地题库出选择题卡；代码题贴围栏 ⇒ `compose.py` + `scripts/soko grade --json`。开关是按会话的 `/sokonanoda-fast-think on`，默认关闭 |
 | **vibe proof 快路径（自然语言证明步 → 真内核判卷）** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`：聊天说「证明题」出 proof 卡，用中文写一步（「先 intro 拆开目标」「用 exact 交出去」），host 侧辅助模型翻成 tactic、**真内核判卷**后回 goal 卡（阶段 / 已落 tactic / 剩余目标 / 诊断）；回合内不产生 tool call、不写工作区。状态在 `~/.dsh/state/sokonanoda-dsh/vibe/`，卡契约见插件 docs 子目录的 `vibe-proof-cards.md` |
 | 模型的 `lsp` 工具 hover `.sokonanoda` | ✅ 需 `--patch` | hover 文本来自内核 pretty printer（真类型/真目标态） |
