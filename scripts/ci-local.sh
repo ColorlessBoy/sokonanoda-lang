@@ -309,6 +309,11 @@ run "gates：知识卡覆盖（选项点名引理 ⊆ 推送卡）" "gates" pyth
 run "gates：会话预检（出题前文本 + 卡片覆盖 + 兜底）" "gates" python3 scripts/lesson-preflight.py --all
 run "gates：STATUS 瘦身（用户 2026-09-26 ✓）" "gates" python3 scripts/status-lint.py
 run "gates：文档预算（用户 2026-09-26 ✓）" "gates" python3 scripts/docs-lint.py
+# ⭐ #289 **证明题题库**是派生数据（题目集数据集 -> `knowledge/data/proof-exercises.json`）⇒
+# 派生对拍接进**本地自动面**（`check-guard-bite.py` 的 C12 双面：CI 面在 `gates-course` 的
+# 新步骤里，本地面就在这里 ✓）。`--check` 纯 python、约 0.2s ⇒ `--fast` 也跑 ✓；
+# 真内核的逐题预检（`--precheck`，约 1m45s）只在 `scripts/soko gate`（非 `--fast`）与 CI 跑。
+run "gates：证明题题库派生对拍（#289）" "gates-course" python3 scripts/build-proof-exercises.py --check
 # **冻结余量**（2026-10-16 · 洞 `CI-FAILURES-FROZEN-BUDGET-BLOCKS-MANDATORY-APPEND` ✓）：
 # `AGENTS.md` 要求「每次 CI 红了在 `docs/CI-FAILURES.md` **追加一条**」，而它被冻结在 749 行、
 # 实测也 749 行 ⇒ **余量 0** ⇒ 下一次追加**必然**撞判据 ④（只许减不许增 ✗）；抬上限被用户
