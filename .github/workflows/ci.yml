@@ -1251,6 +1251,9 @@ jobs:
           python3 "$GITHUB_WORKSPACE/courses/exercise-dataset/build.py" --check
           python3 "$GITHUB_WORKSPACE/courses/exercise-dataset/check.py"
           python3 "$GITHUB_WORKSPACE/courses/exercise-dataset/check.py" --selftest
+          # #289 证明题题库同样是派生数据：纯 python 的派生对拍放在这条早期步骤里，
+          # 数据集一漂就先红（内核预检在 release 引擎编好之后的那条步骤里）。
+          python3 "$GITHUB_WORKSPACE/scripts/build-proof-exercises.py" --check
 
       # 课程门禁（卷 I《集合论》）：判据 G1–G5，**与规模无关**（不锁计数——课程还在长）。
       # 唯一真相是课程自己的 check.py（硬规则 6：课程线零 cargo），它内部只认
@@ -1312,6 +1315,24 @@ jobs:
           else
             echo "course artifacts absent"
           fi
+      - name: 证明题题库门禁（派生对拍 + 内核预检 + 反向自检，#289）
+        # #289：proof 卡题库是**派生数据** —— `scripts/build-proof-exercises.py` 从题目集
+        # 数据集生成 `courses/set-theory/knowledge/data/proof-exercises.json`（题源仍是课程
+        # 画布，不手写内容）。这一步做内核侧两件事（`--check` 已在上面的数据集步里跑）：
+        #   * `--selftest`：故意改坏一道 template/solution，要求 `--check` 与 `--precheck`
+        #     两边都判红 —— 守卫必须咬得住已知的坏样本；
+        #   * `--precheck`：逐题判 template ⇒ `exercise.open`、solution ⇒ `decl.checked`，
+        #     且 0 diagnostic（用当轮 release 引擎，与课程门禁同一个二进制）。
+        # 放在课程产物缓存 restore 之后：临时判卷文件以 `--root courses/set-theory` 判，
+        # 命中 `.sokonanoda` 内容寻址产物时 import 闭包是热的。
+        # 实测（M 系、暖模块缓存）约 2 分钟；CI 2 核按 ×3 留余量。
+        timeout-minutes: 20
+        env:
+          SOKONANODA_BIN: ${{ github.workspace }}/target/release/sokonanoda
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/build-proof-exercises.py" --selftest
+          python3 "$GITHUB_WORKSPACE/scripts/build-proof-exercises.py" --precheck
       - name: Course gate (set-theory, G1–G5)
         # **上限 20 → 40 分钟**（2026-09-28，v0.77.0 发版轮实测 ✓）：
         # 本步在 CI 上**跑完了且结果正确**（`43 个目标 —— 375 checked · 99 open ·

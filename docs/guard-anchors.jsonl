@@ -79,3 +79,5 @@
 {"kind": "guard", "guard": "scripts/audit-strict-paths.py", "class": "B", "anchors": ["A-REPORT-TRUTH"], "why": "严格档的**文本 oracle 棘轮**（P3-a）：三个文本入口的调用点只许减不许增，`--strict-only` 的 strict 专属项必须 0 —— 量「strict 有没有偷偷变成第二套判定」（§9.39/§9.40 的 print→parse 禁令）。已进 `scripts/soko gate` + CI，自带 `--self-test` ⇒ 独立判据、B 类。"}
 {"kind": "guard", "guard": "scripts/card-lint.py", "class": "A", "anchors": ["A-COURSE-TEXT"], "why": "读题库选项与知识卡文本：选项点名的引理必须出现在实际推送的知识卡里"}
 {"kind": "guard", "guard": "scripts/lesson-preflight.py", "class": "A", "anchors": ["A-COURSE-TEXT"], "why": "出题前预检：X11=blocker + 卡片覆盖 + 无卡兜底"}
+{"kind": "anchor", "id": "A-PROOF-BANK", "strength": "direct", "site": "DSH 聊天里说「证明题」发出来的 proof 卡", "action": "出一道证明题并按步骤做下去", "reading": "卡里的题来自课程画布练习且内核可判（template 判 exercise.open、solution 判 decl.checked），不是手写/过期内容"}
+{"kind": "guard", "guard": "scripts/build-proof-exercises.py", "class": "A", "anchors": ["A-PROOF-BANK"], "why": "量 proof 卡题库本体：生成物必须与题目集数据集逐字节对拍（--check）、每道 template/solution 由内核对拍（--precheck）、且 --selftest 反向验证改坏一道必红；预检在 scripts/soko gate 与 CI 两处都跑"}

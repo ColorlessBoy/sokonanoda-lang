@@ -1870,6 +1870,63 @@ async function main(argv) {
         }
         if ((course.status ?? 3) !== 0) return course.status ?? 3
       }
+      // **证明题题库门禁**（#289）：派生题库 `courses/set-theory/knowledge/data/`
+      // `proof-exercises.json` 由 `scripts/build-proof-exercises.py` 从题目集数据集
+      // (`courses/exercise-dataset`) 生成 —— 题源仍是课程源，不手写题目内容。
+      // 两层判据：
+      //   * `--check`（纯 python + 数据集对拍，毫秒–秒级 ⇒ `--fast` 也跑）：派生字段/
+      //     顺序/计数必须与数据集逐字节一致，且记录的 source_fingerprint 必须等于当前
+      //     数据集 ⇒ 课程源变过就必须重新生成（重建会再跑内核预检）；
+      //   * `--precheck`（真内核，完整 gate 才跑，`--fast` 跳过以保住内环速度）：每道
+      //     template 必须判成 `exercise.open`、每道 solution 必须 `decl.checked`，
+      //     且 0 diagnostic。`--selftest` 故意改坏一道，要求 `--check` 与 `--precheck`
+      //     两边都判红（咬不住的守卫等于没有）。
+      const proofBank = path.join(REPO, 'scripts', 'build-proof-exercises.py')
+      if (!existsSync(proofBank)) {
+        process.stderr.write(
+          `scripts/soko gate: 找不到 ${path.relative(REPO, proofBank)} —— 证明题题库无法判定（exit 3）。\n`,
+        )
+        return 3
+      }
+      const proofCheck = spawnSync(python.cmd, [...python.args, proofBank, '--check'], {
+        stdio: 'inherit',
+        cwd: REPO,
+      })
+      if (proofCheck.error) {
+        process.stderr.write(`scripts/soko gate: failed to run ${proofBank}: ${proofCheck.error.message}\n`)
+        return 3
+      }
+      if ((proofCheck.status ?? 3) !== 0) return proofCheck.status ?? 3
+      if (!fast) {
+        const proofEnv = {
+          ...process.env,
+          // 与课程门禁同一个引擎与持久缓存（预检要对几百个临时文件判卷）。
+          SOKONANODA_BIN: found.path,
+          SOKONANODA_CACHE_DIR:
+            process.env.SOKONANODA_CACHE_DIR || path.join(REPO, 'target', 'gate-cache'),
+        }
+        const proofSelf = spawnSync(python.cmd, [...python.args, proofBank, '--selftest'], {
+          stdio: 'inherit',
+          cwd: REPO,
+          env: proofEnv,
+        })
+        if (proofSelf.error || (proofSelf.status ?? 3) !== 0) {
+          process.stderr.write(
+            `scripts/soko gate: ${path.relative(REPO, proofBank)} --selftest 失败 —— 证明题题库门禁咬不住（exit 3）。\n`,
+          )
+          return 3
+        }
+        const proofPre = spawnSync(python.cmd, [...python.args, proofBank, '--precheck'], {
+          stdio: 'inherit',
+          cwd: REPO,
+          env: proofEnv,
+        })
+        if (proofPre.error) {
+          process.stderr.write(`scripts/soko gate: failed to run ${proofBank} --precheck: ${proofPre.error.message}\n`)
+          return 3
+        }
+        if ((proofPre.status ?? 3) !== 0) return proofPre.status ?? 3
+      }
       // Notation rule (2026-09-21): the course tree must use Lean 4 notation
       // everywhere (lib + body + intro course + playground). The checker is
       // scripts/notation-lint.py; a missing interpreter was already refused
