@@ -73,17 +73,22 @@ stages/stage-<n>.sokonanoda   # 每个判过的好状态（stage 0 = 题面）
    `rejected` 卡并提示「换个说法/点 tag 回到某阶段」。
 5. 回复 = 一张 `goal`/`proof` 卡的围栏文本；没有任何其它行。
 
-## 6. 题库（优化题目）
+## 6. 题库
 
-- 位置：插件包 `data/vibe-proof-problems.json`（自包含、随插件分发），
-  每条带 `source` 指回课程文件，便于溯源；**课程仍是唯一真相**，题库是派生物。
-- 每条字段：`id / title / gloss / source / difficulty(1–3) / statement /
-  tactics_solution / initial_goal`。`tactics_solution` 只用于出题前的可解性
-  预检与回归判据，**不进聊天、不给学习者**。
-- 预检（照 issue #151 的口径）：出题前对目标跑一次判卷，`checked` 才发；
-  题库整体有回归脚本逐题 `grade`，红一条就不许发布。
-- 选题：8 道起，由易到难，覆盖 ⊆ / ∩ / ∪ / \ / ᶜ / 吸收 / 分配 / 子集传递；
-  难度按「需要几段自然语言推理」定，不按 tactic 条数。
+- 仓库内主库是 `courses/set-theory/knowledge/data/proof-exercises.json`
+  （`soko.proof-exercises/1`，519 道生成题，由 `scripts/build-proof-exercises.py`
+  从题目集数据集生成）。插件按仓库根读它，再与精选 8 道按「声明名 + 章」去重，
+  实际可服务 517 道。
+- 独立安装、仓库里没有生成物时，退回插件包 `data/vibe-proof-problems.json`
+  的 8 道精选。两条来源的每条都带 `source` 指回课程文件，课程仍是唯一真相。
+- 每条字段：`id / chapter / unit / title / prompt / gloss / difficulty /
+  source / kps / template / solution / initial_goal`。`template` 是带 `sorry`
+  的题面，服务端用它起题；`solution` 只用于预检与回归判据，**不进聊天、不给学习者**。
+- 预检照 issue #151 的口径：生成时对模板和解答逐题跑内核（`--precheck`），
+  `checked` 才发；`--check` 对派生字段与数据集逐字节对拍，`--selftest`
+  反向验证改坏一道必红。
+- 选题按难度从全库抽，最易者先发，覆盖 I.1–I.13；难度由章节映射表给出，
+  不按 tactic 条数。
 
 ## 7. 判据
 
@@ -140,7 +145,8 @@ stages/stage-<n>.sokonanoda   # 每个判过的好状态（stage 0 = 题面）
 - `lib/soko-run.mjs`：`scripts/soko` 的共用执行器（超时/失败即数据）。
 - `index.js`：`inject` 加 `llm`；`llm/stream` 在 `decideFast` 前调
   `maybeHandle`，命中就只 yield 一张卡的围栏文本（无 tool call、无工作区写）。
-- `data/vibe-proof-problems.json`：8 道已预检题（`solution` 不进客户端）。
+- `data/vibe-proof-problems.json`：8 道精选（独立安装时的兜底；仓库内主库见 §6；
+  `solution` 不进客户端）。
 - `client.js`：`proof` / `goal` 卡 + 阶段 tag 按钮 + `autoTag`（新卡/半做的
   卡在**空输入框**里自动插入 `vibe-xx · 题面` / `· 阶段 N`，localStorage 去重）。
 - 触发词：`证明题` / `出证明题`、`下一题`、`跳过`、tag 行；其余自然语言在

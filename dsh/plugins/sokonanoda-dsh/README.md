@@ -147,7 +147,9 @@ app 仓库。
   （`problem.json` / `current.sokonanoda` / `stages/` / `index.json` / `done.json`），
   内核判卷走 `lib/soko-run.mjs` → `scripts/soko grade --json`；翻译失败/内核拒绝 ⇒
   回 rejected 卡且**不前进阶段**（不会静默改文件）。
-- 题库：`data/vibe-proof-problems.json`（8 道已预检证明题；solution 不下发）。
+- 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（519 道生成题），
+  与精选 8 道按「声明名 + 章」去重后是 517 道可服务；`solution` 不下发。独立安装、
+  仓库里没有生成物时退回插件包 `data/vibe-proof-problems.json` 的精选 8 道。
 - 设计档在本插件 `docs` 子目录：`vibe-proof-cards.md`（卡契约）·
   `vibe-proof-fastpath.md`（快路径落点）· `vibe-proof-framework.md`（proof 作为第 4 条引擎轨道）。
 - 判据：`node test/vibe.test.mjs`（11 条：分类 / 阶段机 / 非法 tactic 不建阶段 /
