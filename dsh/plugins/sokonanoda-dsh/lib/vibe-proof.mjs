@@ -115,7 +115,7 @@ export function goalCardPayload({ problem, stage, status, tactics, goals, diagno
 /* ------------------------------------------------------------ message parse */
 
 /**
- * Read the composer tag block: `> vibe-07 · 阶段 2` / `> vibe-07 · 题面`.
+ * Read the composer tag block: `> proof.p05-union-absorb · 阶段 2` / `> proof.p05-union-absorb · 题面`.
  * Returns the anchor plus the remaining instruction text.
  */
 export function parseTag(text) {

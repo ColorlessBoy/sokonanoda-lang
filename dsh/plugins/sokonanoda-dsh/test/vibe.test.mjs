@@ -106,11 +106,11 @@ function makeService(t, script) {
 /* ------------------------------------------------------------------- pure */
 
 test('parseTag reads the composer tag and leaves the instruction', () => {
-  const tag = parseTag('> vibe-04 · 阶段 2\n\n先用外延')
-  assert.equal(tag.problem, 'vibe-04')
+  const tag = parseTag('> proof.p05-union-absorb · 阶段 2\n\n先用外延')
+  assert.equal(tag.problem, 'proof.p05-union-absorb')
   assert.equal(tag.stage, 2)
   assert.equal(tag.rest, '先用外延')
-  assert.equal(parseTag('> vibe-04 · 题面').stage, 0)
+  assert.equal(parseTag('> proof.p05-union-absorb · 题面').stage, 0)
   assert.equal(parseTag('没有 tag'), null)
 })
 
@@ -120,8 +120,8 @@ test('classifyVibe routes controls, tags and steps', () => {
   assert.equal(classifyVibe('跳过这道证明题', false), null)
   assert.equal(classifyVibe('下一题', true).kind, 'next')
   assert.equal(classifyVibe('跳过这道证明题', true).kind, 'skip')
-  assert.equal(classifyVibe('> vibe-04 · 阶段 1', true).kind, 'tag')
-  assert.equal(classifyVibe('> vibe-04 · 阶段 1', false), null)
+  assert.equal(classifyVibe('> proof.p05-union-absorb · 阶段 1', true).kind, 'tag')
+  assert.equal(classifyVibe('> proof.p05-union-absorb · 阶段 1', false), null)
   assert.equal(classifyVibe('先用外延性', true).kind, 'step')
   assert.equal(classifyVibe('先用外延性', false), null)
   assert.equal(classifyVibe('进度', true), null)

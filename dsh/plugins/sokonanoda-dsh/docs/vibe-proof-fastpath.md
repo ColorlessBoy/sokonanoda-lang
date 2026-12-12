@@ -17,7 +17,7 @@
 | 学习者说 | 谁处理 | 回什么 |
 |---|---|---|
 | `证明题` / `出一题` | 本地（题库 + 内核取初始 goal） | `proof` 做题卡（含初始目标） |
-| `> vibe-07 · 阶段 2` + 一段自然语言 | host 状态机 + 一次**辅助模型调用**翻译 | `goal` 目标卡（新阶段）或 `rejected` 卡 |
+| `> proof.p05-union-absorb · 阶段 2` + 一段自然语言 | host 状态机 + 一次**辅助模型调用**翻译 | `goal` 目标卡（新阶段）或 `rejected` 卡 |
 | `下一题` / `换一题` | 本地 | 下一张 `proof` 卡 |
 | `进度` / `不懂` | 本地（沿用 quiz 服务） | 原有卡片 |
 
@@ -53,7 +53,7 @@ stages/stage-<n>.sokonanoda   # 每个判过的好状态（stage 0 = 题面）
   tag 指最后一个好阶段）。
 - **回退**：收到 `> <problem> · 阶段 N` 时把 `stages/stage-N` 复制回
   `current`，出该阶段目标卡；后续操作从那里接。
-- 会话之间互不影响；题目 id 形如 `vibe-07`，同时写进卡片 payload 的
+- 会话之间互不影响；题目 id 形如 `proof.p05-union-absorb`，同时写进卡片 payload 的
   `problem`/`stage`，供 tag 显示。
 
 ## 5. 一次翻译的完整闭环
@@ -123,9 +123,8 @@ stages/stage-<n>.sokonanoda   # 每个判过的好状态（stage 0 = 题面）
   `/[^A-Za-z0-9_-]/g → '_'`。「未完成题」扫各 `history/index.json` 末条即可。
 - **聊天干净的两个结构性前提**（实测）：
   1. 本回合**不写工作区 git 树**——「已编辑 N 个文件」是每轮 `workspace/changes`
-     的 git diff 卡，不是工具行；host 直接写 `~/.dsh/state/…` 不触发，写仓库
-     （含未跟踪的 `.vibe/`）一定触发。仓库里的 `.vibe/` 演示目录要么搬出去，
-     要么进 `.gitignore`。
+     的 git diff 卡，不是工具行；host 只写 `~/.dsh/state/sokonanoda-dsh/vibe/<sessionId>/`，
+     不碰仓库，所以不会触发。
   2. 回复文本只含围栏；**不要**复用 `composeReplyText`。
 - **客户端**已有 `proof` / `goal` 卡与 tag（`client.js` 112 / 1675–1855 行），
   这一步不需要改；`index.js` 改动需重启 `dsh web`（client 走 bundle 轮询热换）。
@@ -148,9 +147,9 @@ stages/stage-<n>.sokonanoda   # 每个判过的好状态（stage 0 = 题面）
 - `data/vibe-proof-problems.json`：8 道精选（独立安装时的兜底；仓库内主库见 §6；
   `solution` 不进客户端）。
 - `client.js`：`proof` / `goal` 卡 + 阶段 tag 按钮 + `autoTag`（新卡/半做的
-  卡在**空输入框**里自动插入 `vibe-xx · 题面` / `· 阶段 N`，localStorage 去重）。
+  卡在**空输入框**里自动插入 `<题目 id> · 题面` / `· 阶段 N`，localStorage 去重）。
 - 触发词：`证明题` / `出证明题`、`下一题`、`跳过`、tag 行；其余自然语言在
   有进行中证明题时按一步翻译。
-- 测试：`test/vibe.test.mjs`（11 条）+ `client.smoke.cjs`（62 条）。
+- 测试：`test/vibe.test.mjs`（13 条）+ `client.smoke.cjs`（62 条）。
 - **未做**：选择题 ↔ 证明题的引擎穿插（`proof-exercises` 轨道）是下一片；
   V1 的证明题是 on-demand 出题。
