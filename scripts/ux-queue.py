@@ -7231,10 +7231,26 @@ def selftest_release_cut_gate(expect) -> None:
             # ⑥ merge commit 的内容锚（`PR-MERGE-REF-BOARD-SELFTEST`，2026-11-04）：
             #    旧 `git show <merge>` 不印 diff ⇒ `_patch_id` 返回 None ⇒ CI 的 PR
             #    merge ref 上 ③/⑤ 假红。断言「第一父 diff 的 patch-id」非空且等于
-            #    同 tree 的 HEAD 的 patch-id（普通提交与 merge ref 两种形状都成立）。
+            #    同 tree 的 HEAD 的 patch-id（普通提交与 **干净** merge ref 都成立）。
+            #  ⚠ **HEAD 自己是「带 combined-diff 的 merge」时不能比相等**（2026-12-12
+            #    实测：#217 合入后 main 的 merge commit 对同一文件（`dsh/README.md`）的
+            #    三方合并解出两侧都没有的内容 ⇒ `git show HEAD` 印 combined diff ⇒
+            #    `_patch_id(HEAD)` 按设计取 combined diff，与夹具的「第一父 diff」**本就
+            #    不同** ⇒ 旧断言在 main 上假红 ✗（这不是 `_patch_id` 的回归，夹具 merge
+            #    是干净 merge）。⇒ 相等断言只对非此形状成立；「非 None」那条对所有形状
+            #    都保留（旧 bug 的靶子仍在 ✓）。
             if merge:
-                expect("⑥ merge commit 的 patch-id 取第一父 diff（不再 None）",
-                       _patch_id(merge) is not None and _patch_id(merge) == _patch_id(real_sha))
+                _got = _patch_id(merge)
+                expect("⑥ merge commit 的 patch-id 取第一父 diff（不再 None）", _got is not None)
+                _head_parents = _git_text(["rev-list", "--parents", "-n", "1", real_sha]).stdout.split()[1:]
+                # 「HEAD 的 `git show` 能不能算出一个 patch-id」= `_patch_id(real_sha)` 是否走
+                # 了第一父回退；只看 `git show` 输出非空是错的（它总印 commit 头 ✓）。
+                _head_show = _git_text(["show", real_sha]).stdout
+                _head_combined = (len(_head_parents) > 1
+                                  and bool(_git_text(["patch-id", "--stable"], stdin=_head_show).stdout.strip()))
+                if not _head_combined:
+                    expect("⑥ 且与同 tree 的 HEAD 的 patch-id 一致（非 combined-diff merge 形状）",
+                           _got == _patch_id(real_sha))
         finally:
             EVENTS, EXTRAS, INDEX, GAPS_LEDGER = saved[0], saved[1], saved[2], saved[3]
             globals()["lock_file"] = saved[4]

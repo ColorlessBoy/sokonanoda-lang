@@ -128,4 +128,14 @@
 
 **预防**：`scripts/ci-yml-lint.py` 新增判据 ④，job 的 `timeout-minutes` 必须不小于它自己任何 step 的 `timeout-minutes`（步骤预算不可达 = 判红），自检用改前的 75/90 形状做负向夹具；正对照 100/90 放行。
 
+## 2026-12-12 · main `board`/`budgets` 双红 = 合入长寿分支 #217 后两个簿记判据的输入形状变了（main run 48931789764 · `845260e3`）
+
+**事实**：`board` 红在 `scripts/ux-queue.py --selftest` 的 ⑥「merge commit 的 patch-id 取第一父 diff（不再 None）」；`budgets` 红在 attention ratchet 空转（第 12 轮基点 `97e25276` 之后 89 笔 > 80 未开轮）。同 run 只有这两个 job 红。
+
+**真因**：① #217 的 merge commit `845260e3` 对 `dsh/README.md` 是「两侧都改同一文件」的三方合并 ⇒ `git show` 印 combined diff ⇒ `_patch_id(merge)` 按设计取 combined diff，而自检夹具是干净 merge（第一父 diff）⇒ 旧断言「两者相等」在 main 这种形状上不成立（不是 `_patch_id` 回归：PR head 的 CI 与 `6414e60` 一直是绿的）。② #217 分支带进 13 笔分支历史 ⇒「基点后提交数」76 → 89，越过开轮上限 80。
+
+**修 ✓**：⑥ 拆成「非 None」对**所有** merge 形状 + 「与同 tree 的 HEAD 的 patch-id 一致」只对非 combined-diff merge（`git show` 算不出 patch-id 即走第一父回退的那种）；原 bug 的靶子仍咬 —— 暂撤销修复后在同一 main 上 `rc=1` 且 `FAIL ⑥`（反向验证）。ratchet 开第 **12 → 13** 轮：比值 0.73 → 0.71 · 占比 24.4% → 23.4%（均严格下降），红线 7.0 → 6.0，用户面读数 `node editor/vscode/test-extension-host.js ⇒ 82/82 passed`。读数：`ux-queue --selftest` 在 `845260e3`（combined-diff merge）/ `6414e60`（干净 merge）/ 普通提交三种 HEAD 形状都 `rc=0`；board 与 budgets 两 job 的其余步骤本机 `rc=0`。
+
+**预防 ⭐**：① 合入「分支曾 merge 过旧 main、且与 main 改同一文件」的长寿 PR 后，main 的新 merge commit 可能带 combined diff —— 凡拿 `git show HEAD` / `patch-id` 做等价断言的守卫，要区分「干净 merge」与「combined-diff merge」；② 合入分支历史较长的 PR 前先跑 `check-budgets --layer attention`，接近 80 笔就先开轮。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）

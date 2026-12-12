@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "round": 12,
-  "head": "97e25276bf1c095170aba35bf0ff502535a010dd",
-  "at": "2026-12-09T04:20:27+00:00",
+  "round": 13,
+  "head": "845260e3b1db863c5fbe860bf528ad63663e6e80",
+  "at": "2026-12-12T04:45:56+00:00",
   "caps": {
-    "ratio_max": 7.0,
-    "ratio_warn": 5.0,
+    "ratio_max": 6.0,
+    "ratio_warn": 4.0,
     "share_max": 0.4,
     "share_warn": 0.37
   },
@@ -281,6 +281,27 @@
         "gen_lines": 290012
       },
       "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed",
+      "user_case": "playground.sokonanoda"
+    },
+    {
+      "round": 13,
+      "head": "845260e3b1db863c5fbe860bf528ad63663e6e80",
+      "at": "2026-12-12T04:45:56+00:00",
+      "caps": {
+        "ratio_max": 6.0,
+        "ratio_warn": 4.0,
+        "share_max": 0.4,
+        "share_warn": 0.37
+      },
+      "reading": {
+        "ratio": 0.7135488282739333,
+        "share": 0.23424878836833601,
+        "commits": 1857,
+        "bookkeeping_commits": 435,
+        "product_lines": 406537,
+        "gen_lines": 290084
+      },
+      "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主；合入 #217 后复核）",
       "user_case": "playground.sokonanoda"
     }
   ]
