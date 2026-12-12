@@ -23,6 +23,8 @@ import { runSoko as defaultRunSoko } from './soko-run.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DEFAULT_BANK = path.join(HERE, '..', 'data', 'vibe-proof-problems.json')
+/** Derived bytes of the course bank, relative to the repository root. */
+const COURSE_BANK = ['courses', 'set-theory', 'knowledge', 'data', 'proof-exercises.json']
 const TRANSLATE_TIMEOUT_MS = 20000
 
 const TACTIC_LINES = [
@@ -250,6 +252,34 @@ export function loadBank(file = DEFAULT_BANK) {
     }))
 }
 
+/** Path of the generated course bank (single source of truth) under a repo root. */
+export function courseBankPath(repoRoot) {
+  return path.join(String(repoRoot ?? '.'), ...COURSE_BANK)
+}
+
+/**
+ * Merge the curated featured list with the generated course bank.
+ * The curated eight keep their `proof.p0x` ids (so existing solved/skipped
+ * progress stays valid) and win over the generated exercise with the same
+ * declaration name in the same chapter.
+ */
+export function mergeBanks(featured, generated) {
+  const keyOf = (exercise) => declNameOf(exercise.statement) + '|' + String(exercise.chapter ?? '')
+  const curated = new Set(featured.map(keyOf))
+  return [...featured, ...generated.filter((exercise) => !curated.has(keyOf(exercise)))]
+}
+
+/**
+ * The bank the proof track serves: the generated course bank when the
+ * repository ships one, else the packaged curated eight (standalone plugin).
+ */
+export function loadDefaultBank(repoRoot) {
+  const featured = loadBank(DEFAULT_BANK)
+  const generated = courseBankPath(repoRoot)
+  if (!fs.existsSync(generated)) return featured
+  return mergeBanks(featured, loadBank(generated))
+}
+
 /** First unsolved problem by difficulty, then by bank order. */
 export function pickProblem(bank, done = {}) {
   const solved = done.solved ?? []
@@ -310,7 +340,11 @@ export function createVibeProof(options = {}) {
 
   let bankCache = null
   const bank = () => {
-    if (bankCache === null) bankCache = loadBank(options.bankPath ?? DEFAULT_BANK)
+    if (bankCache === null) {
+      bankCache = typeof options.bankPath === 'string' && options.bankPath !== ''
+        ? loadBank(options.bankPath)
+        : loadDefaultBank(repoRoot)
+    }
     return bankCache
   }
 

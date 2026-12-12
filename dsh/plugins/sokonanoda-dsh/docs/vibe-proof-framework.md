@@ -1,8 +1,10 @@
 # 证明题进题库：与选择题穿插的框架（草案）
 
-状态：**草案**（2026-12-09）；host 侧 V1 已实现（见 `vibe-proof-fastpath.md` §10），引擎轨道与穿插待做。范围：把 vibe proof 的证明题做成题库里**一类
-item**，和选择题一样由课程引擎（`courses/set-theory/knowledge/engine.py`）
-调度、由快速路径发卡、由同一份状态记进度。判定仍只走内核。
+状态：**草案**（2026-12-09）；host 侧 V1 已实现（见 `vibe-proof-fastpath.md` §10）；
+**证明题题库已落地（#289，519 道，见 §2）**；引擎第 4 轨与穿插待做（另开）。
+范围：把 vibe proof 的证明题做成题库里**一类 item**，和选择题一样由课程引擎
+（`courses/set-theory/knowledge/engine.py`）调度、由快速路径发卡、由同一份状态记进度。
+判定仍只走内核。
 
 ## 1. 现状：引擎里已经有三条 item 轨道
 
@@ -18,39 +20,56 @@ item**，和选择题一样由课程引擎（`courses/set-theory/knowledge/engin
 `code_next_step` 负责恢复/发下一道，`mark-code` 记完成。证明题照这条轨道加，
 不另造一套会话。
 
-## 2. 数据模型：`proof-exercises.json`
+## 2. 数据模型：`proof-exercises.json`（**已落地，#289**）
 
-与 `code-exercises.json` **同构**（多两个字段），作为课程派生数据：
+与 `code-exercises.json` 同构（多几个字段），作为课程派生数据：
 
-```jsonc
-{
-  "schema": "soko.proof-exercises/1",
-  "course": "set-theory",
-  "exercises": [{
-    "id": "proof.i11.sdiff-inter-compl",
-    "chapter": "I.11",
-    "unit": "㉘ 集合代数",
-    "title": "差就是交补",
-    "gloss": "两边逐点都是「在 A 且不在 B」。",   // 中文一句话，卡片上显示
-    "prompt": "证明：A \\ B = A ∩ Bᶜ。",
-    "kps": ["kp.i11.sdiff"],                        // 与选择题共用知识点
-    "difficulty": 2,
-    "source": "units/I.11/unit28-set-algebra.sokonanoda:57",
-    "hints": ["…"],                                 // 可选，按需给
-    "template": "import lib.Set\n\ntheorem … := by\n  sorry\n", // 出题文件（公开）
-    "solution": "import lib.Set\n\ntheorem … := by\n  …\n",      // 只给预检/回归，绝不发客户端
-    "initial_goal": {"goal": "A \\ B = A ∩ Bᶜ", "binders": [ … ]}   // 见 §5
-  }]
-}
-```
+- **单一事实源**：`courses/set-theory/knowledge/data/proof-exercises.json`
+  （`soko.proof-exercises/1`），插件按仓库根读它。它是**派生数据，不手写题目内容**；
+  唯一来源链是
+  `courses/set-theory/units/**` + `units/solutions/**`
+  → `courses/exercise-dataset/build.py` → `courses/exercise-dataset/data/set-theory.json`
+  → `scripts/build-proof-exercises.py` → 本文件。
+- **生成**：`python3 scripts/build-proof-exercises.py`（一次约 6–7 分钟，全是内核对拍）。
+  选题由**内核预检**决定，不是人工挑：题目须是 `theorem` + `:= by` 模板且恰好一个
+  `sorry`，且
+  `imports + template` 单独判卷是 `exercise.open`、`imports + solution` 单独判卷是
+  `decl.checked`，两边都 0 diagnostic。**单独**是关键：host 把 `template` 写成工作文件
+  后用 `--root courses/set-theory` 判卷，**没有单元前缀**可用 ⇒ 依赖同单元前序声明的题
+  被自动滤掉（所以题库比数据集小，这是预检口径不是漏题）。当前规模：
+  **910 道题源 → 899 道静态可选 → template 自包含 723 → solution 自包含 519 → 收入 519 道**
+  （难度 1/2/3 = 90/243/186，13 个章节都有题）。
+- **难度映射**（写死、无随机；表同时写进生成物 `difficulty_by_chapter`）：
 
-- **来源**：从 `courses/set-theory/units/**` 的练习 + `units/solutions/**` 派生；
-  课程源仍是唯一真相，这份是派生物（`initial_goal` 由 `query state` 生成）。
-- **预检**：入题库前逐题跑 `scripts/soko grade --root courses/set-theory <solution>`，
-  `decl.checked` 且 0 diagnostic 才收；`template` 判卷必须是 `exercise.open`。
-  这就是 issue #151 的「出题预检」口径，套在证明题上。
-- V1 先落 **8–12 道**（已有 8 道见 `.vibe/problems/`），够验证穿插节奏；
-  之后按单元补齐。
+  | 难度 | 含义 | 章节 |
+  |---|---|---|
+  | 1 | 基础 | I.1 集合/子集/运算 · I.2 序对/关系/函数 |
+  | 2 | 进阶 | I.3 像/原像/基数 · I.4 论域/悖论 · I.5 序/良序 · I.9 集族/广义并交 · I.10 闭包/等价 · I.11 集合代数 |
+  | 3 | 深水 | I.6 序数 · I.7 选择公理/ZF · I.8 基数算术 · I.12 幂集/函数空间 · I.13 关系代数 |
+
+  新增章节必须在脚本的 `DIFFICULTY_BY_CHAPTER` 里有条目，否则生成直接报错（不会
+  静默给默认值）。
+- **字段**：`id`（题目集 id，如 `set-theory/I.1/unit02-subsets-empty/subset_refl`）·
+  `chapter`/`unit`/`title`/`prompt` · `gloss`（由 prompt 去掉「练习 N（T/L 类）：」标签
+  生成的一句话）· `difficulty` · `source`（单元文件:行号）· `kps`（V1 空表：题源数据集
+  没有 KP 标注，留给出题穿插）· `template`（imports + 带 `sorry` 的声明，可**直接判卷**）·
+  `solution`（imports + 解答；只服务预检/回归，**绝不发客户端**）· `initial_goal`
+  （生成时用 `query state` 在 `sorry` 处取的 `{goal, binders}`；host 现在仍现场算，
+  字段为后续出题轨道预留）。
+- **门禁**（两层，进 `scripts/soko gate` 与 CI）：
+  - `python3 scripts/build-proof-exercises.py --check`（纯 python、约 0.1s，`gate --fast`
+    也跑）：派生字段/顺序/计数与数据集逐字节对拍，且记录的 `source_fingerprint` 必须
+    等于当前数据集 ⇒ 课程源动过就必须重新生成；
+  - `python3 scripts/build-proof-exercises.py --precheck`（真内核，完整 gate 与 CI 跑，
+    本机约 1 分 45 秒）：逐题判 `template` ⇒ `exercise.open`、`solution` ⇒
+    `decl.checked`、0 diagnostic；`--selftest` 故意改坏一道，要求 `--check` 与
+    `--precheck` 两边都判红（咬不住的守卫等于没有）；
+  - 预检二进制：`--bin` / `$SOKONANODA_BIN`，否则退回 `scripts/soko`（与课程门禁同一条路）。
+- **插件消费**：`lib/vibe-proof.mjs` 的 `loadDefaultBank(repoRoot)` 优先读这份生成物；
+  仓库里没有（独立安装）时退回打包的 `data/vibe-proof-problems.json`。**精选 8 道保留**，
+  按「声明名 + 章」去重且精选优先：`proof.p0x` id 不变 ⇒ 老进度不丢，新题接在精选之后。
+- **不做**：不改 `questions.json`（选择题库）、不改 `exercise-dataset` 源（它继续是派生
+  数据）、难度映射不与选择题 theta 耦合。
 
 ## 3. 引擎：第四条轨道 = `proof`
 
@@ -121,8 +140,10 @@ item**，和选择题一样由课程引擎（`courses/set-theory/knowledge/engin
 - **引擎**：`python3 courses/set-theory/knowledge/engine.py selftest` +
   `simulate`；新增单测钉住：穿插序列（N 题里恰好一次练习、绕开冷却时不插）、
   `proof_next_step` 恢复、`mark-proof` 记 stage/solved、历史条目形状。
-- **题库**：逐题 `scripts/soko grade` → `decl.checked`；`template` → `exercise.open`；
-  预检脚本进 CI（红一道不发）。
+- **题库**：`scripts/build-proof-exercises.py --check`（派生对拍）+
+  `--precheck`（逐题 `scripts/soko grade`：`template` → `exercise.open`、
+  `solution` → `decl.checked`、0 diagnostic）+ `--selftest`（故意改坏一道必须判红）；
+  两条都进 `scripts/soko gate` 与 CI（红一道不发）。
 - **host**：分类（有证明题在途 ⇒ vibe）、阶段机、非法 tactic 不记 solved、
   翻译失败出 rejected 卡、回复只含一张卡。
 - **真机**：选择题 → 证明题 → 选择题 的穿插可见；证明题做一半退出再回来能续；
@@ -130,6 +151,6 @@ item**，和选择题一样由课程引擎（`courses/set-theory/knowledge/engin
 
 ## 8. 不做（V1）
 
-- 不自动生成题库（先人工/半自动收 8–12 道）；
+- 题库已自动生成（#289，519 道）；V1 仍不做 proof 出题穿插（引擎第 4 轨另开）；
 - 不给证明题做 theta/难度自适应（先记 solved/skipped/stage，后续再入画像）；
 - 不改 kernel、不改课程源；证明题的 `solution` 只服务预检，不进聊天。

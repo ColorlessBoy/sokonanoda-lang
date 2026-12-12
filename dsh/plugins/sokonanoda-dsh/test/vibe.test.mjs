@@ -11,17 +11,25 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   classifyVibe,
+  courseBankPath,
   createVibeProof,
+  declNameOf,
   learnCardFence,
+  loadBank,
+  loadDefaultBank,
   parseTag,
   pickProblem,
   splitProof,
   statementOf,
   tacticsOf,
 } from '../lib/vibe-proof.mjs'
+
+const TEST_DIR = path.dirname(fileURLToPath(import.meta.url))
+const REPO_ROOT = path.join(TEST_DIR, '..', '..', '..', '..')
 
 const TEMPLATE_A = 'import lib.Rel\nimport lib.Set\n\ntheorem probe_a (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  sorry\n'
 const TEMPLATE_B = 'import lib.Set\n\ntheorem probe_b (α : Type) (A : Set α) :\n    A ⊆ A := by\n  sorry\n'
@@ -126,6 +134,45 @@ test('proof file helpers split the statement and keep bullets', () => {
   assert.deepEqual(split.body, ['  sorry', ''])
   assert.deepEqual(tacticsOf('x := by\n  apply Set.ext\n  constructor\n    · exact h\n    · sorry\n'),
     ['apply Set.ext', 'constructor', '· exact h'])
+})
+
+test('the generated course bank feeds the proof track (ids, difficulties, no repeats)', () => {
+  const bankPath = courseBankPath(REPO_ROOT)
+  assert.ok(fs.existsSync(bankPath), 'the derived bank must be committed: ' + bankPath)
+  const generated = loadBank(bankPath)
+  assert.ok(generated.length >= 100, 'bank must serve at least 100 real exercises, got ' + generated.length)
+  const ids = generated.map((exercise) => exercise.id)
+  assert.equal(new Set(ids).size, ids.length, 'bank ids must be unique')
+  assert.ok(
+    ids.includes('set-theory/I.1/unit02-subsets-empty/subset_refl'),
+    'bank must expose dataset exercise ids',
+  )
+  for (const exercise of generated) {
+    assert.ok(exercise.statement.length > 0, exercise.id + ': statement comes from the template')
+    assert.ok([1, 2, 3].includes(exercise.difficulty), exercise.id + ': difficulty is 1/2/3')
+    assert.ok(exercise.template.includes('sorry'), exercise.id + ': template keeps the hole')
+    assert.ok(exercise.template.includes(':= by'), exercise.id + ': template is a tactic proof')
+    const goals = exercise.initial_goal
+    assert.ok(goals !== null && typeof goals === 'object', exercise.id + ': initial_goal')
+    assert.ok(String(goals.goal ?? '').length > 0, exercise.id + ': initial_goal.goal')
+  }
+  // 难度递增：先出最简单的，做过一道之后不重复、不降级
+  const first = pickProblem(generated, {})
+  assert.equal(first.difficulty, 1)
+  const second = pickProblem(generated, { solved: [first.id] })
+  assert.notEqual(second.id, first.id)
+  assert.ok(second.difficulty >= first.difficulty)
+})
+
+test('the curated featured bank wins over the generated duplicate', () => {
+  const merged = loadDefaultBank(REPO_ROOT)
+  assert.ok(merged.some((exercise) => exercise.id === 'proof.p01-subset-refl'))
+  assert.ok(merged.length > 8, 'featured eight + generated exercises must merge')
+  const subsetRefl = merged.filter(
+    (exercise) => exercise.chapter === 'I.1' && declNameOf(exercise.statement) === 'subset_refl',
+  )
+  assert.equal(subsetRefl.length, 1, 'same declaration+chapter must appear once (curated wins)')
+  assert.equal(subsetRefl[0].id, 'proof.p01-subset-refl')
 })
 
 test('pickProblem prefers the lowest difficulty and skips solved ones', () => {

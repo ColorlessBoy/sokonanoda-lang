@@ -17,6 +17,7 @@
 | `data/knowledge-points.json` | **知识点注册表**（`soko.knowledge-points/1`；kind/chapter/prereq/`saturation.min,target`/keyPoint） |
 | `data/questions.json` | 题库（`soko.choice-bank/1`；卷 I + 卷 II/III；choice/short/explain/proof；含 difficulty/variants/prereq/**kps**） |
 | `data/cards.json` | 知识卡（`soko.knowledge-cards/1`；含 tags/prereq/**kps**（可选：命中题目 kps 时优先匹配）） |
+| `data/proof-exercises.json` | **证明题题库**（`soko.proof-exercises/1`；**派生数据，勿手改**：由 `python3 scripts/build-proof-exercises.py` 从题目集数据集 生成，选题经内核对拍模板/解答；`--check`/`--precheck`/`--selftest` 见 `#289`） |
 | `data/params.json` | L2 调度参数（`soko.learn-params/1`：eta/权重/阈值；`unit_probe_target`/`probe_min_questions` 是调度 v2 的单元连续与三题探针门槛；`map.solved_accuracy_above`+`map.min_probes` 是学习地图的已解/探针中/薄弱分界；`path.levelSize` 是顺序模式每关题数） |
 | `engine.py` | **L2 引擎**：掌握度（Elo）+ 推荐式召回 + 去重/变式/复习/知识卡触发（`explain_for` 按 **kp 优先 + IDF 稀有标签加权** 选卡）+ **学习地图/指标**（`map`/`state`）；校准阶梯与钻取过滤都由题库数据推导；含 `selftest`/`simulate` |
 | `learning_path.py` | **顺序路径**（#256）：把题库出现顺序切成 `单元 → 关卡`（`params.path.levelSize`，默认 5），同一 `(chapter, unit)` 聚合，进度由 `history`/`skipped` 派生；供 `engine.py next --order-mode sequential` 使用 |
