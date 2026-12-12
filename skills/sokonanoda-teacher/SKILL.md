@@ -62,7 +62,7 @@ scripts/soko doctor --json    # 就绪诊断，0=就绪 3=未就绪
 scripts/soko grade playground.sokonanoda        # 人类可读
 scripts/soko grade playground.sokonanoda --json # JSON 事件（全量事件流）
 scripts/soko course "$PWD/courses/set-theory/course.json" --json  # 整门课进度（每单元一行 + summary）
-scripts/soko course "$PWD/courses/analysis/course.json" --json    # 卷 II/III：171 单元 + summary
+scripts/soko course "$PWD/courses/analysis/course.json" --json    # 卷 II–IV：208 单元 + summary
 ```
 
 - `course` 的**有 `import` 的单元**走项目闭包（与 `grade`/`query check` 同一份闭包、
