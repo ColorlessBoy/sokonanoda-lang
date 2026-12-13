@@ -11,9 +11,9 @@
  *     display-only; the chat character stream stays the source of truth);
  *   - a settled `learn-card` fence renders the same real card as before
  *     (question with 4 options, knowledge with highlighted definition, lesson);
- *   - vibe proof cards (`proof` / `goal`) render the kernel goal state and the
- *     per-stage tag button inserts one atomic composer tag block without sending;
- *   - autoTag inserts that stage tag once into an empty composer (localStorage memory);
+ *   - proof cards (`proof` / `goal`) render the kernel goal state and expose only
+ *     explicit controls: the in-card step input + 提交这一步 / 提示 / 跳过 / 换题,
+ *     and per-tactic rewind buttons; chat free text never becomes a proof step (#299);
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
  *   - the card surface, Lean block and token CSS rules exist.
@@ -1153,25 +1153,27 @@ test('code card without a sidebar service or exercise id keeps the chat-only pat
     'a card without an exercise id must not offer the panel')
 })
 
-const VIBE_PROOF = {
+const PROOF_CARD = {
   coach: true,
-  id: 'proof.p07-de-morgan-union',
-  source: '卷 I · 单元㉘',
-  title: '并的补 = 补的交',
-  gloss: 'De Morgan：并的补等于补的交。',
-  statement: 'theorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ',
+  id: 'set-theory/I.1/unit01-sets-membership/mem_of_subset',
+  source: '卷 I · 单元① 集合与隶属',
+  title: '元素落在子集里。',
+  gloss: '把 h : A ⊆ B 当函数用。',
+  statement: 'theorem mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α) :\n    a ∈ A → a ∈ B',
+  stage: 0,
+  tactics: [],
   goals: [{
-    goal: '(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ',
-    goal_runs: [{ text: '(A ∪ B)ᶜ' }, { text: ' = ' }, { text: 'Aᶜ ∩ Bᶜ' }],
+    goal: 'a ∈ A → a ∈ B',
+    goal_runs: [{ text: 'a ∈ A' }, { text: ' → ' }, { text: 'a ∈ B' }],
     binders: [{ name: 'α', ty: 'Type' }, { name: 'A', ty: 'Set α' }],
   }],
-  available: ['intro / exact / apply / constructor / cases', 'lib.Set'],
-  ask: '用中文说你的证明步骤；我逐条落成 tactic，再回一张目标卡。',
+  available: ['intro / exact / apply / constructor', 'lib.Set'],
+  ask: '在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】。',
 }
 
-const VIBE_GOAL = {
+const PROOF_GOAL = {
   coach: true,
-  problem: 'proof.p07-de-morgan-union',
+  problem: 'set-theory/I.1/unit01-sets-membership/mem_of_subset',
   stage: 2,
   status: 'open',
   tactics: ['apply Set.ext', 'intro x'],
@@ -1187,140 +1189,161 @@ const VIBE_GOAL = {
       binders: [{ name: 'x', ty: 'α' }],
     },
   ],
+  hints: [{ label: '思路', body: '先把目标展开成逐点命题。' }],
   diagnostics: [],
   note: '第一步落下，目标从等式变成逐点 ↔。',
 }
 
-test('proof card: statement, source, initial goal and the statement-level tag', () => {
-  const inserted = []
-  const view = render(LearnCardFence(fenceProps('proof', VIBE_PROOF, {
-    inputActions: {
-      insertQuote: (text) => { inserted.push(text); return true },
-      submit: () => { throw new Error('the tag must not send by itself') },
-    },
-  })))
+function actionNodes(view, action) {
+  return nodesOf(view).filter((node) => node.props?.['data-action'] === action)
+}
+
+function composerSeat() {
+  const drafted = []
+  const sent = []
+  const inputActions = {
+    setDraft: (value) => { drafted.push(value) },
+    submit: () => { sent.push(drafted[drafted.length - 1]) },
+  }
+  return { drafted, sent, inputActions }
+}
+
+test('proof card: statement, goal, in-card input and explicit controls', () => {
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions })))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
-  for (const needle of ['证明题', 'proof.p07-de-morgan-union', '卷 I · 单元㉘', '并的补 = 补的交', 'De Morgan',
-    'theorem compl_union', 'A ∪ B', '⊢', 'lib.Set', '用中文说你的证明步骤']) {
+  for (const needle of ['证明题', PROOF_CARD.id, '卷 I · 单元① 集合与隶属', '元素落在子集里。',
+    'theorem mem_of_subset', '⊢', 'lib.Set', '提交这一步', '提示', '跳过', '换题']) {
     expect(text.includes(needle), 'proof card missing ' + needle)
   }
   expect(byClass(view, 'dslc-goal').length === 1, 'proof card must show the initial goal')
   expect(byClass(view, 'dslc-fast-badge').length === 0, 'coach cards must not carry the fast-path badge')
-  const tag = oneByClass(view, 'dslc-tag')
-  expect(textOf(tag).includes('从题面改'), 'proof tag label missing, got ' + textOf(tag))
-  tag.props.onClick()
-  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 题面']),
-    'the proof tag must name the problem and the statement, got ' + JSON.stringify(inserted))
+  const inputs = actionNodes(view, 'proof-step-input')
+  expect(inputs.length === 1, 'proof card must carry exactly one in-card step input')
+  expect(typeof inputs[0].props.onChange === 'function', 'the step input must be editable')
+  for (const action of ['proof-submit', 'proof-hint', 'proof-skip', 'proof-swap']) {
+    expect(actionNodes(view, action).length === 1, 'proof card missing control ' + action)
+  }
+  expect(actionNodes(view, 'proof-submit')[0].props.disabled === true,
+    'submit must stay disabled while the step input is empty')
+  /* typing then clicking submit is the ONLY way a step reaches the proof track */
+  actionNodes(view, 'proof-hint')[0].props.onClick()
+  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示', 'hint must send the explicit hint tag, got ' + sent[0])
 })
 
-test('goal card: stage, cumulative tactics, goals with hypotheses, and the stage tag', () => {
-  const inserted = []
-  const view = render(LearnCardFence(fenceProps('goal', VIBE_GOAL, {
-    inputActions: {
-      insertQuote: (text) => { inserted.push(text); return true },
-      submit: () => { throw new Error('the tag must not send by itself') },
-    },
-  })))
+test('proof card: a prefilled step + 提交这一步 sends one tagged step message', () => {
+  const { sent, inputActions } = composerSeat()
+  const payload = Object.assign({}, PROOF_CARD, { draft: '先 intro 掉假设，再 exact h a ha' })
+  const view = render(LearnCardFence(fenceProps('proof', payload, { inputActions })))
+  const input = actionNodes(view, 'proof-step-input')[0]
+  expect(input.props.value === '先 intro 掉假设，再 exact h a ha', 'the rejected/kept step text must be preserved')
+  actionNodes(view, 'proof-submit')[0].props.onClick()
+  expect(sent.length === 1, 'submit must send exactly one message')
+  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\n先 intro 掉假设，再 exact h a ha',
+    'submit must send the action tag + the step text, got ' + sent[0])
+})
+
+test('goal card: numbered tactics with rewind control, hints, goals and explicit controls', () => {
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions })))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
-  for (const needle of ['还差 2 个目标', 'proof.p07-de-morgan-union · 阶段 2', '已落 tactic', 'apply Set.ext', 'intro x',
-    'x ∈ (A ∪ B)ᶜ', '第一步落下']) {
+  for (const needle of ['还差 2 个目标', 'set-theory/I.1/unit01-sets-membership/mem_of_subset · 阶段 2',
+    '已落 tactic', 'apply Set.ext', 'intro x', 'x ∈ (A ∪ B)ᶜ', '第一步落下',
+    '课程提示', '先把目标展开成逐点命题。']) {
     expect(text.includes(needle), 'goal card missing ' + needle)
   }
   expect(byClass(view, 'dslc-goal').length === 2, 'expected two goal blocks')
   expect(byClass(view, 'dslc-hyp').length === 2, 'expected one hypothesis per goal')
   expect(byClass(view, 'dslc-fast-badge').length === 0, 'coach cards must not carry the fast-path badge')
-  const tag = oneByClass(view, 'dslc-tag')
-  expect(textOf(tag).includes('从阶段 2 改'), 'goal tag label missing, got ' + textOf(tag))
-  tag.props.onClick()
-  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']),
-    'the stage tag must name the problem and the stage, got ' + JSON.stringify(inserted))
+  const rewinds = actionNodes(view, 'proof-rewind')
+  expect(rewinds.length === 1, 'only earlier tactics can be rewound to, got ' + rewinds.length)
+  expect(rewinds[0].props['data-keep'] === 1, 'first tactic must rewind to step 1')
+  rewinds[0].props.onClick()
+  expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 回到第 1 步',
+    'rewind must send the explicit tag, got ' + sent[0])
+  for (const action of ['proof-submit', 'proof-hint', 'proof-skip', 'proof-swap', 'proof-undo']) {
+    expect(actionNodes(view, action).length === 1, 'goal card missing control ' + action)
+  }
 })
 
-test('stage tag falls back to the draft when the composer has no quote seat, still without sending', () => {
-  const drafted = []
-  const view = render(LearnCardFence(fenceProps('goal', VIBE_GOAL, {
-    inputActions: {
-      setDraft: (value) => drafted.push(value),
-      submit: () => { throw new Error('the tag must not send by itself') },
-    },
-  })))
-  oneByClass(view, 'dslc-tag').props.onClick()
-  expect(JSON.stringify(drafted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']), 'draft fallback lost the tag, got ' + JSON.stringify(drafted))
-})
-
-test('goal card: closed proof still offers the stage tag (revise a finished proof)', () => {
-  const view = render(LearnCardFence(fenceProps('goal', {
-    coach: true, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
-  }, { inputActions: { setDraft() {}, submit() {} } })))
-  const text = textOf(view)
-  expect(text.includes('证明闭合'), 'closed card must say the proof is closed')
-  expect(text.includes('没有剩余目标'), 'closed card must say no goals are left')
-  expect(byClass(view, 'dslc-tag').length === 1, 'a closed proof must still be revisable from its stage')
-})
-
-test('goal card: a rejected step shows diagnostics and the last good stage tag', () => {
+test('goal card: rejected step keeps diagnostics and the rejected text for one more try', () => {
+  const { sent, inputActions } = composerSeat()
   const view = render(LearnCardFence(fenceProps('goal', {
     coach: true,
-    stage: 2,
+    problem: PROOF_GOAL.problem,
+    stage: 1,
     status: 'rejected',
     tactics: ['apply Set.ext'],
     goals: [{ goal: 'x ∈ A ᶜ', binders: [] }],
-    diagnostics: [{ code: 'elab-tactic-failed', line: 13, message: '类型不匹配：期望 False，实际是 False' }],
-  }, { inputActions: { setDraft() {}, submit() {} } })))
+    diagnostics: [{ code: 'elab-tactic-failed', line: 13, message: '类型不匹配' }],
+    draft: '乱写一个',
+  }, { inputActions })))
   const text = textOf(view)
   for (const needle of ['这一步内核不认', 'elab-tactic-failed', '第 13 行', '类型不匹配']) {
     expect(text.includes(needle), 'rejected card missing ' + needle)
   }
   expect(byClass(view, 'dslc-diag').length === 1, 'expected one diagnostic row')
-  expect(byClass(view, 'dslc-tag').length === 1, 'a rejected step must still offer the last good stage')
+  const input = actionNodes(view, 'proof-step-input')[0]
+  expect(input.props.value === '乱写一个', 'the rejected text must be preserved in the in-card input')
+  actionNodes(view, 'proof-submit')[0].props.onClick()
+  expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 提交这一步\n乱写一个',
+    'resubmitting must carry the preserved text, got ' + sent[0])
 })
 
-test('vibe cards without a composer stay display-only (no dead tag button)', () => {
-  const view = render(LearnCardFence(fenceProps('goal', VIBE_GOAL)))
-  expect(byClass(view, 'dslc-tag').length === 0, 'without inputActions there must be no tag button')
+test('goal card: closed proof drops the input and offers another exercise', () => {
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
+  }, { inputActions })))
+  const text = textOf(view)
+  expect(text.includes('证明闭合'), 'closed card must say the proof is closed')
+  expect(text.includes('没有剩余目标'), 'closed card must say no goals are left')
+  expect(actionNodes(view, 'proof-step-input').length === 0, 'closed proof must not accept another step')
+  expect(actionNodes(view, 'proof-submit').length === 0, 'closed proof must not offer submit')
+  expect(actionNodes(view, 'proof-swap').length === 1, 'closed proof must still offer another exercise')
 })
 
-test('auto-tag card inserts its stage tag exactly once into an empty composer', () => {
-  const inserted = []
-  const props = () => fenceProps('goal', Object.assign({}, VIBE_GOAL, { autoTag: true }), {
-    inputActions: { insertQuote: (text) => { inserted.push(text); return true } },
-    useInput: () => ({ phase: 'plain', draft: '' }),
-  })
-  render(LearnCardFence(props()))
-  expect(JSON.stringify(inserted) === JSON.stringify(['proof.p07-de-morgan-union · 阶段 2']),
-    'auto-tag must insert the problem + stage block, got ' + JSON.stringify(inserted))
-  render(LearnCardFence(props()))
-  expect(inserted.length === 1, 'a re-rendered card must not insert the tag again')
+test('goal card: skipped / note cards stay explicit cards (no free chat)', () => {
+  const { inputActions } = composerSeat()
+  const skipped = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
+    note: '已跳过这道证明题。说「证明题」再来一道。',
+  }, { inputActions })))
+  expect(textOf(skipped).includes('已跳过这道题'), 'skipped card must show its status')
+  expect(actionNodes(skipped, 'proof-step-input').length === 0, 'skipped card must not accept steps')
+  const note = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 1, status: 'note', tactics: ['apply Set.ext'],
+    goals: [], note: '这一步没翻成可执行的 tactic：没有判分、也没有改状态。', draft: '讲讲',
+  }, { inputActions })))
+  expect(textOf(note).includes('这一步没落成 tactic'), 'note card must show its status')
+  expect(actionNodes(note, 'proof-step-input').length === 1, 'note card keeps the step input for another try')
 })
 
-test('auto-tag keeps a non-empty composer and un-flagged cards untouched', () => {
-  const inserted = []
-  render(LearnCardFence(fenceProps('goal', Object.assign({}, VIBE_GOAL, { autoTag: true }), {
-    inputActions: { insertQuote: (text) => { inserted.push(text); return true } },
-    useInput: () => ({ phase: 'plain', draft: '我已经打了一半' }),
-  })))
-  expect(inserted.length === 0, 'auto-tag must not disturb typed text')
-  render(LearnCardFence(fenceProps('goal', Object.assign({}, VIBE_GOAL, { problem: 'proof.p08-inter-union-distrib' }), {
-    inputActions: { insertQuote: (text) => { inserted.push(text); return true } },
-    useInput: () => ({ phase: 'plain', draft: '' }),
-  })))
-  expect(inserted.length === 0, 'cards without autoTag stay display-only')
+test('proof cards without a composer stay display-only (no dead controls)', () => {
+  const proofView = render(LearnCardFence(fenceProps('proof', PROOF_CARD)))
+  const goalView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL)))
+  const actions = nodesOf(proofView).concat(nodesOf(goalView))
+    .filter((node) => typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+  expect(actions.length === 0, 'without inputActions there must be no proof controls')
 })
 
-test('vibe card CSS rules and locale keys exist', () => {
-  for (const selector of ['.dslc-tag{', '.dslc-chip{', '.dslc-goal{', '.dslc-hyp{', '.dslc-diag{']) {
+test('proof card CSS rules and locale keys exist', () => {
+  for (const selector of ['.dslc-chip{', '.dslc-goal{', '.dslc-hyp{', '.dslc-diag{',
+    '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
   for (const dict of [zh, en]) {
-    for (const key of ['proofChip', 'proofInitialGoal', 'proofTag', 'tagStatement', 'goalTactics',
-      'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected', 'goalTag',
-      'tagStage', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
+    for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
+      'proofSwap', 'proofUndo', 'proofRewindTo', 'proofStepPlaceholder', 'proofHintsTitle',
+      'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
+      'goalStatusNote', 'goalStatusSkipped', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)
     }
   }
 })
+
 
 test('progress fence renders summary, chapter bars, heat cells, hotspots and recent dots', () => {
   const view = render(LearnCardFence({

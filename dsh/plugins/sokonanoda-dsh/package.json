@@ -2,7 +2,7 @@
   "name": "sokonanoda-dsh",
   "version": "0.1.0",
   "private": true,
-  "description": "Unified DeepSeek Harness language-service plugin for sokonanoda: an automatic local fast path for quiz turns (llm/stream, no model provider), display-only learn cards rendered from Markdown fences (question / knowledge / lesson / progress / code / proof / goal), real-kernel grading for code exercises both in chat and in a right-sidebar exercise panel, Lean syntax highlighting, and host-side vibe proof (natural-language proof steps translated to tactics, graded by the real kernel, answered with proof/goal cards). Runtime config, quiz progress and history live in ~/.dsh/state/sokonanoda-dsh/, never in the repository.",
+  "description": "Unified DeepSeek Harness language-service plugin for sokonanoda: an automatic local fast path for quiz turns (llm/stream, no model provider), display-only learn cards rendered from Markdown fences (question / knowledge / lesson / progress / code / proof / goal), real-kernel grading for code exercises both in chat and in a right-sidebar exercise panel, Lean syntax highlighting, and the engine-owned proof track (#299: explicit card controls, one engine state, kernel-judged append-only steps). Runtime config, quiz progress and history live in ~/.dsh/state/sokonanoda-dsh/, never in the repository.",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -31,8 +31,7 @@
     "icon.svg",
     "README.md",
     "lib/soko-run.mjs",
-    "lib/vibe-proof.mjs",
-    "data/vibe-proof-problems.json"
+    "lib/proof-flow.mjs"
   ],
   "dsh": {
     "bundle": {

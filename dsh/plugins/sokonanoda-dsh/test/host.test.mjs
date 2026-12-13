@@ -376,7 +376,7 @@ test('question tag: 点编号插入的那行只做 anchor，不吞正常分类',
   assert.deepEqual(
     core.parseQuestionTag('> I.1.sdiff-3 · 题面'),
     { qid: 'I.1.sdiff-3', rest: '' },
-    'vibe proof 的「题号 · 题面」tag 也是题号 anchor',
+    '题号 tag（`> <题号> · 题面`）也是题号 anchor（#297）',
   )
   assert.equal(core.parseQuestionTag('随便聊聊'), null, 'plain text is not a tag')
   assert.equal(core.parseQuestionTag('> 引用一段文字'), null, '普通引用不是题目 tag')

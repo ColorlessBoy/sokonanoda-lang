@@ -28,7 +28,6 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { createVibeProof } from './lib/vibe-proof.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -58,7 +57,7 @@ export const LEARN_CARD_TOOL_DECLARATION = {
     parameters: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: ['question', 'knowledge', 'lesson', 'progress', 'code'] },
+        kind: { type: 'string', enum: ['question', 'knowledge', 'lesson', 'progress', 'code', 'proof', 'goal'] },
         payload: { type: 'object', additionalProperties: true },
       },
       required: ['kind', 'payload'],
@@ -623,6 +622,69 @@ export function lastAssistantQuestionCard(options, helpers) {
  * @param stateDir - quiz state directory (`settings.quizStateDir`).
  * @returns the issued code id, or ''.
  */
+export function readIssuedProof(stateDirOrFile) {
+  const target = String(stateDirOrFile || '')
+  try {
+    const file = target.endsWith('.json') ? target : path.join(target, 'default.json')
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'))
+    return state !== null && typeof state === 'object' && typeof state.issued_proof === 'string'
+      ? state.issued_proof
+      : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * #299：证明题翻译适配器。quiz service 的 proof flow 决定「什么时候翻、翻什么」，
+ * 但 LLM 调用只能在 Host 侧 —— 这里只把一次翻译请求变成流式文本（purpose 非空，
+ * 不会被 `isAgentLoopRequestCompat` 当成普通回合拦截），结果不进聊天。
+ * @param ctx - Host plugin context (`ctx.llm.stream`).
+ * @returns `async (request) => string`.
+ */
+export function createProofTranslator(ctx) {
+  return async function translateProofStep(request) {
+    const provider = request !== null && typeof request === 'object' ? request.provider : undefined
+    const model = request !== null && typeof request === 'object' ? request.model : undefined
+    if (typeof provider !== 'string' || provider === '' || typeof model !== 'string' || model === '') {
+      throw new Error('proof-translate-route-missing')
+    }
+    const timeoutMs = request !== null && typeof request === 'object' && Number.isFinite(request.timeoutMs)
+      ? Math.max(1000, Number(request.timeoutMs))
+      : 22000
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    const signals = [controller.signal]
+    if (request.signal !== null && typeof request.signal === 'object'
+      && typeof request.signal.aborted === 'boolean') signals.push(request.signal)
+    let text = ''
+    try {
+      const stream = ctx.llm.stream({
+        provider,
+        model,
+        system: typeof request.system === 'string' ? request.system : '',
+        messages: Array.isArray(request.messages) ? request.messages : [],
+        temperature: 0,
+        sessionId: typeof request.sessionId === 'string' ? request.sessionId : undefined,
+        purpose: typeof request.purpose === 'string' && request.purpose !== ''
+          ? request.purpose
+          : 'proof-translate',
+        signal: signals.length === 1 ? signals[0] : AbortSignal.any(signals),
+      })
+      for await (const chunk of stream) {
+        if (chunk !== null && typeof chunk === 'object' && chunk.type === 'text-delta'
+          && typeof chunk.text === 'string') {
+          text += chunk.text
+        }
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+    if (text.trim() === '') throw new Error('proof-translate-empty')
+    return text
+  }
+}
+
 export function readIssuedCode(stateDirOrFile) {
   const target = String(stateDirOrFile || '')
   try {
@@ -668,6 +730,13 @@ export function decideFast(options, helpers, extras = {}) {
     return null
   }
   const priorStart = hasPriorStart(messages, helpers)
+  /* #299：证明题动作是卡片显式动作（只有卡片会发这些 tag），且「证明题」是显式开局命令；
+   * 有进行中的证明题时放行动作，没有时只放「证明题」开局。 */
+  const proofTurn = typeof fast.type === 'string' && fast.type.startsWith('proof-')
+  if (proofTurn) {
+    if (fast.type !== 'proof-next' && extras.proofIssued !== true) return null
+    return { fast, text, conversation }
+  }
   if (fast.type === 'next') {
     if (!START_ONLY_RE.test(helpers.normalizeUserText(text)) && !priorStart) return null
   } else if (!priorStart && fast.type !== 'map' && fast.type !== 'code-next') {
@@ -1404,6 +1473,10 @@ export async function apply(ctx, config = {}) {
       cardsMode: settings.cards === false ? 'off' : 'learn',
       orderMode: settings.orderMode,
       backend: settings.backend,
+      /* #299：证明题翻译是 proof flow 内部的一次辅助模型调用 —— LLM 只能在 Host
+       * 侧，所以这里注入一个「收集流式文本」的适配器；quiz service 自己不知道
+       * provider/route 从哪来（每轮由请求体带 proofRoute）。 */
+      proofTranslator: createProofTranslator(ctx),
     })
     service.url = started.url
     service.close = started.close
@@ -1421,25 +1494,6 @@ export async function apply(ctx, config = {}) {
   const invokeProxy = config !== null && typeof config === 'object' && typeof config.proxyCall === 'function'
     ? config.proxyCall
     : callProxy
-  /* vibe proof: one state machine per Session; translation uses the same model
-   * route as the intercepted request and never shows up as a chat turn. */
-  const vibeServices = new Map()
-  function vibeFor(sessionId) {
-    let service = vibeServices.get(sessionId)
-    if (service === undefined) {
-      service = createVibeProof({
-        dataDir: settings.dataDir,
-        repoRoot: settings.repoRoot,
-        sokoPath: settings.sokoPath,
-        sessionId,
-        llmStream: (request) => ctx.llm.stream(request),
-        log: (event, data) => record({ event, sessionId, ...(data !== null && typeof data === 'object' ? data : {}) }),
-      })
-      vibeServices.set(sessionId, service)
-    }
-    return service
-  }
-
   ctx.effect(() => ctx.on('llm/stream', (options, next) => {
     if (!settings.enabled || service.url === '' || typeof options?.sessionId !== 'string'
       || !enabledSessions.has(options.sessionId)) return next()
@@ -1453,57 +1507,46 @@ export async function apply(ctx, config = {}) {
           return
         }
         core = await loadQuizCore()
-        /* 只有「已发出代码题 + 围栏代码」才读状态；普通消息不付这次 I/O。 */
         const lastUser = core.extractConversation(options.messages).lastUserText
-        /* vibe proof turns are answered entirely on the Host: translate, grade,
-         * snapshot, one card. No tool call and no workspace write, so the chat
-         * stays clean (same shape as quiz cards). */
-        let vibeText = null
-        try {
-          vibeText = await vibeFor(options.sessionId).maybeHandle({
-            text: lastUser,
-            provider: options.provider,
-            model: options.model,
-            signal: options.signal,
-          })
-        } catch (error) {
-          record({ event: 'vibe-error', sessionId: options.sessionId, message: String(error?.message || error) })
-          vibeText = null
-        }
-        if (typeof vibeText === 'string' && vibeText !== '') {
-          record({
-            event: 'fast',
-            mode: 'fast',
-            rule: 'vibe',
-            sessionId: options.sessionId,
-            chars: vibeText.length,
-            text: typeof lastUser === 'string' ? lastUser.slice(0, 80) : '',
-          })
-          yield* synthesizeChunks(vibeText)
-          return
-        }
+        /* #299：证明题不再在 decideFast 之前拦截 —— 它是 quiz service 的第 4 条轨道，
+         * 只由卡片显式动作（或显式「证明题」命令）触发；真假判断交给分类表。 */
         const codeIssued = typeof lastUser === 'string' && lastUser.includes('```')
           ? readIssuedCode(settings.backend?.stateFile || settings.quizStateDir) !== ''
           : false
-        decision = decideFast(options, core, { codeIssued })
+        const proofIssued = lastUser !== null && typeof lastUser === 'string'
+          && (lastUser.startsWith('>') || lastUser.includes('证明题'))
+          ? readIssuedProof(settings.backend?.stateFile || settings.quizStateDir) !== ''
+          : false
+        decision = decideFast(options, core, { codeIssued, proofIssued })
         if (decision === null) {
           yield* next()
           return
         }
         const startedAt = Date.now()
-        /* 代码题要 compose + 真内核判卷，超时比普通问答宽（仍由 codeTimeoutMs 兜住）。 */
-        const codeTurn = decision.fast.type === 'code' || decision.fast.type === 'code-next'
+        /* 代码题/证明题要 compose + 真内核判卷（证明题还多一次辅助翻译），
+         * 超时比普通问答宽（仍由 codeTimeoutMs 兜住）。 */
+        const fastType = String(decision.fast.type || '')
+        const codeTurn = fastType === 'code' || fastType === 'code-next'
+        const proofTurn = fastType.startsWith('proof-')
         /* 恢复时要用**同一组** messages 复算 fingerprint/stateFile，所以先算好复用。 */
         proxyMessages = toProxyMessages(options, core)
         const payload = await invokeProxy({
           ...settings,
-          timeoutMs: codeTurn ? settings.codeTimeoutMs : settings.timeoutMs,
+          timeoutMs: codeTurn || proofTurn ? settings.codeTimeoutMs : settings.timeoutMs,
           proxyUrl: `${service.url}/v1/chat/completions`,
         }, {
           model: 'quiz-auto',
           stream: false,
           messages: proxyMessages,
           tools: [LEARN_CARD_TOOL_DECLARATION],
+          /* #299：证明题翻译由 quiz service 内的 proof flow 发起，但 LLM 调用必须
+           * 在 Host —— 把本轮的 route 带过去（不含任何对话内容）。 */
+          ...(proofTurn
+            ? {
+              proofRoute: { provider: options.provider, model: options.model },
+              proofSessionId: options.sessionId,
+            }
+            : {}),
         }, options.signal)
         const text = composeReplyText(payload)
         /* The chat reply is the lesson; the notes ledger is the review copy.

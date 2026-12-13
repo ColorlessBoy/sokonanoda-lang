@@ -1,0 +1,9 @@
+{"time":"2026-12-13T15:25:19.382Z","event":"service-start","url":"http://127.0.0.1:62787","dataDir":"/tmp/proofcap/data-before"}
+{"time":"2026-12-13T15:25:37.564Z","event":"session","mode":"on","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","via":"command"}
+{"time":"2026-12-13T15:25:39.661Z","event":"vibe-start","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","id":"proof.p01-subset-refl","goals":1}
+{"time":"2026-12-13T15:25:39.661Z","event":"fast","mode":"fast","rule":"vibe","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","chars":830,"text":"证明题"}
+{"time":"2026-12-13T15:25:44.275Z","event":"vibe-stage","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","id":"proof.p01-subset-refl","stage":1}
+{"time":"2026-12-13T15:25:44.434Z","event":"fast","mode":"fast","rule":"vibe","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","chars":623,"text":"给我提示"}
+{"time":"2026-12-13T15:25:50.316Z","event":"vibe-stage","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","id":"proof.p01-subset-refl","stage":2}
+{"time":"2026-12-13T15:25:50.451Z","event":"fast","mode":"fast","rule":"vibe","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","chars":549,"text":"退出证明卡"}
+{"time":"2026-12-13T15:25:55.695Z","event":"fast","mode":"fast","rule":"vibe","sessionId":"session-a350ba40-cbcd-4d00-838b-e9eae1d3704d","chars":537,"text":"> proof.p01-subset-refl · 阶段 2\n\n先 intro 拆开目标，再 exact 把假设交出去"}

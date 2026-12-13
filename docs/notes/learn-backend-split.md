@@ -33,6 +33,7 @@
 | token | `backendTokenFile`（默认 `$SOKO_LEARN_HOME/token`，默认 `~/.soko-learn/token`，0600） |
 | 游标 | `stateFileOf()` → `backendStateFile`（默认 `$SOKO_LEARN_HOME/store/state.json`，**只读**） |
 | 写路径 | 只走 `POST {backendUrl}/engine`：`{"args": ["next" \| "answer" \| "state" \| "map" \| …]}`，响应与 `engine.py --json` 同形 |
+| 证明题（#299） | `proof-next` / `proof-save` / `mark-proof` / `skip-proof` / `proof-rewind` / `proof-hint` 也走同一 `runEngine` 传输，后端须跑同一版 `engine.py`；缺命令时 proof flow 回可读提示，**绝不**静默退回本地状态（否则又分叉）。 |
 | 失败语义 | **backend 模式缺席 = 配置错误**：`backendUrl` 非空但 token 缺失 / 连不上 / `/engine` 报错 ⇒ engine 命令**响亮报错**，**禁止**静默退回本地状态（那会写第二份游标 ⇒ 分叉，正是 #270 现场） |
 
 ## 3. 实现位置（main 仓的边界，如实）
@@ -64,7 +65,7 @@
 ## 5. 判据（现跑）
 
 ```bash
-node dsh/plugins/sokonanoda-dsh/test/run.mjs          # host 61 + client 63 + vibe 13 + preflight 4
+node dsh/plugins/sokonanoda-dsh/test/run.mjs          # host 61 + client 62 + proof 7 + preflight 4
 python3 courses/set-theory/knowledge/test_sequential.py
 python3 courses/set-theory/knowledge/engine.py selftest
 python3 scripts/docs-lint.py

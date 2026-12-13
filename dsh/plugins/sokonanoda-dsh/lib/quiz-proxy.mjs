@@ -28,6 +28,9 @@ import {
   extractFencedCode,
   gradeCodeSubmission,
 } from './code-grade.mjs';
+/* #299：证明题第 4 条轨道 —— 显式卡片动作的分类与流程（引擎命令/判卷/卡片）。
+ * 翻译由 Host 注入（LLM 只在 Host 侧），本文件不持有任何证明题状态。 */
+import { PROOF_ACTION_TYPES, classifyProofFast, createProofFlow } from './proof-flow.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -110,6 +113,8 @@ const GRADE_CACHE_LIMIT = 200;
  */
 export const QUIZ_TURN_TYPES = Object.freeze([
   'answer', 'next', 'skip', 'open', 'back', 'code', 'code-next', 'code-skip',
+  /* #299：证明题卡片显式动作也是「做题回合」——失败绝不回落模型（#284 守卫）。 */
+  ...PROOF_ACTION_TYPES,
 ]);
 const QUIZ_TURN_TYPE_SET = new Set(QUIZ_TURN_TYPES);
 
@@ -567,6 +572,17 @@ export function buildEngineFallbackReply(app, messages, options = {}) {
   const state = readStateJson(stateFile) || {};
   const issued = typeof state.issued_qid === 'string' ? state.issued_qid : '';
 
+  if (PROOF_ACTION_TYPES.includes(type)) {
+    /* 证明题回合超时/出错：不判分、不改状态、也绝不交给模型；给一句可重试的说明。 */
+    return {
+      kind: 'fallback-recover',
+      text: '这一步**没判上**：本地引擎/判卷没在时限内回话，这轮没有判分、也没有改状态。'
+        + '点【提交这一步】重试，或点【提示】。',
+      toolCall: null,
+      qid: typeof state.issued_proof === 'string' ? state.issued_proof : '',
+      card: false,
+    };
+  }
   if (type === 'code' || type === 'code-next' || type === 'code-skip') {
     const exercise = app.issuedCode instanceof Map ? app.issuedCode.get(stateKey) : null;
     if (exercise !== null && exercise !== undefined && typeof exercise.id === 'string' && exercise.id !== '') {
@@ -1890,6 +1906,10 @@ async function nextBlocks(app, stateFile, fingerprint, { advance, heading, noLes
       blocks.push(formatCodeExercise(step.exercise));
       return blocks;
     }
+    if (step.kind === 'proof') {
+      blocks.push(app.proofFlow.textOf(step));
+      return blocks;
+    }
     throw new Error('engine.py 返回了未知步骤：' + String(step && step.kind));
   }
   throw new Error('engine.py 连续返回非题目步骤');
@@ -2199,6 +2219,8 @@ export async function buildProgressCardPayload(app, stateFile) {
         weak: Number(mapRow.kpsWeak) || 0,
         codeSolved: Number(mapRow.codeSolved) || 0,
         codeTotal: Number(mapRow.codeTotal) || 0,
+        proofSolved: Number(mapRow.proofSolved) || 0,
+        proofTotal: Number(mapRow.proofTotal) || 0,
       };
     })
     .sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -2240,6 +2262,7 @@ export async function buildProgressCardPayload(app, stateFile) {
   }));
   const mapKps = (mapSnapshot.kps && typeof mapSnapshot.kps === 'object') ? mapSnapshot.kps : {};
   const mapCode = (mapSnapshot.code && typeof mapSnapshot.code === 'object') ? mapSnapshot.code : {};
+  const mapProof = (mapSnapshot.proof && typeof mapSnapshot.proof === 'object') ? mapSnapshot.proof : {};
   return {
     generatedAt: new Date().toISOString(),
     summary: {
@@ -2267,6 +2290,10 @@ export async function buildProgressCardPayload(app, stateFile) {
       codeSolved: Number(mapCode.solved) || 0,
       codeSkipped: Number(mapCode.skipped) || 0,
       codeTotal: Number(mapCode.total) || 0,
+      /* #299：证明题进度（与代码题并列；来源 engine.py map 的同一份快照） */
+      proofSolved: Number(mapProof.solved) || 0,
+      proofSkipped: Number(mapProof.skipped) || 0,
+      proofTotal: Number(mapProof.total) || 0,
     },
     chapters,
     heatRows,
@@ -2368,6 +2395,11 @@ async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = 
       if (!learn) blocks.push(formatCodeExercise(step.exercise));
       return { blocks, question: null, position: step.position || null, codeExercise: step.exercise };
     }
+    if (step.kind === 'proof') {
+      /* #299：引擎在穿插时发证明题 —— 与选择题/代码题同一条出题链，卡片由证明轨道给。 */
+      const proofReply = await app.proofFlow.cardFromStep(stateFile, step);
+      return { blocks, question: null, position: step.position || null, proofReply };
+    }
     throw new Error('engine.py 返回了未知步骤：' + String(step && step.kind));
   }
   throw new Error('engine.py 连续返回非题目步骤');
@@ -2394,6 +2426,8 @@ function cardReplyFromNext(app, stateKey, stateFile, next, leadingText, kind, he
     }
   } else if (learn && next.codeExercise) {
     toolCall = buildLearnCardToolCall('code', codeCardPayload(next.codeExercise));
+  } else if (learn && next.proofReply) {
+    toolCall = next.proofReply.toolCall;
   } else if (learn && next.knowledgeCard) {
     toolCall = buildLearnCardToolCall('knowledge', next.knowledgeCard);
   } else if (learn && next.lessonObject) {
@@ -2961,6 +2995,8 @@ async function cardReviewFlow(app, stateKey, stateFile) {
 async function cardFastReply(app, fingerprint, fast, requestHandle = null) {
   const stateKey = stateKeyOf(app, fingerprint);
   const stateFile = stateFileOf(app, fingerprint);
+  /* #299：证明题卡片动作（状态全在引擎；翻译由 host 注入的 translator 完成） */
+  if (PROOF_ACTION_TYPES.includes(fast.type)) return app.proofFlow.handle(stateFile, fast);
   if (fast.type === 'explain') return cardExplainFlow(app, stateKey, stateFile, fast.qid || '');
   if (fast.type === 'map') return cardMapFlow(app, stateKey, stateFile);
   if (fast.type === 'next') {
@@ -2988,6 +3024,9 @@ async function skipFlow(app, stateFile, fingerprint) {
 
 async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) {
   const stateFile = stateFileOf(app, fingerprint);
+  if (fast !== null && PROOF_ACTION_TYPES.includes(fast.type)) {
+    return app.proofFlow.handle(stateFile, fast);
+  }
   if (fast === null) {
     /* 不是命令也不是字母：若当前是开放题，这段文字就是它的回答 —— 本地 rubric 判分，
      * 绝不再把这轮交给慢模型（否则模型会自己「编」下一题，displayed ≠ issued）。 */
@@ -3018,7 +3057,7 @@ async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) 
 
 /**
  * 题卡左上角编号的 tag（#297）：点击插入的是引用块，模型看到的消息首行是
- * `> <题号>`（可带 `· 题面`，见 vibe proof 的题面 tag）。这里把 tag 行剥掉、
+ * `> <题号>`（可带 `· 题面`，见 #297 的题面 tag）。这里把 tag 行剥掉、
  * 留下 anchor，让分类只看学习者自己写的那部分。
  * @param text - 用户消息原文。
  * @returns `{ qid, rest }`；不是题目 tag ⇒ null。`rest` 是 tag 之后的正文本。
@@ -3037,6 +3076,10 @@ export function parseQuestionTag(text) {
 export function classifyFast(model, lastUserText) {
   if (typeof lastUserText !== 'string') return null;
   if (model && model !== QUIZ_MODEL) return null; // 其它 model 一律直连转发
+  /* #299：证明题只认**卡片显式动作**（`> <id> · 提交这一步` 等）和显式「证明题」命令；
+   * 普通自然语言永远落到 null（交主模型），不猜意图、不全局拦截。 */
+  const proofFast = classifyProofFast(model, lastUserText);
+  if (proofFast !== null) return proofFast;
   const tag = parseQuestionTag(lastUserText);
   const body = tag !== null ? tag.rest : lastUserText;
   /* 只发了 tag（点编号后直接发送）：按「讲讲这道题」处理，anchor = 那道题。 */
@@ -3500,6 +3543,12 @@ async function handleChat(req, res, app) {
     cardCallsAllowed(body, cardsMode === 'learn' ? LEARN_CARD_TOOL_NAME : ASK_TOOL_NAME);
   const conversation = extractConversation(messages);
   const fast = endsWithTool ? null : classifyFast(model, conversation.lastUserText);
+  /* #299：证明题翻译要走到 Host 的辅助模型调用 —— 路由由 Host 随请求带过来，
+   * 这里只转交给 proof flow（proof flow 自己不知道 LLM 从哪来）。 */
+  if (fast !== null && PROOF_ACTION_TYPES.includes(fast.type)) {
+    if (body.proofRoute !== null && typeof body.proofRoute === 'object') fast.proofRoute = body.proofRoute;
+    if (typeof body.proofSessionId === 'string') fast.proofSessionId = body.proofSessionId;
+  }
   const includeUsage = Boolean(body.stream_options && body.stream_options.include_usage);
   const preview = String(conversation.lastUserText || '').replace(/\s+/g, ' ').slice(0, 60);
   const route = learnCardEcho
@@ -3879,6 +3928,18 @@ export function createQuizProxy(options = {}) {
     recentQuestions: new Map(),
     log: typeof options.log === 'function' ? options.log : defaultLogger,
   };
+  /* #299：证明题轨道的唯一入口。证明题状态全在引擎 state；host 只注入翻译器
+   * （LLM 只能在 host 侧），不再有第二套状态机/阶段/分类。 */
+  app.proofTranslator = typeof options.proofTranslator === 'function' ? options.proofTranslator : null;
+  app.proofFlow = createProofFlow({
+    repoRoot,
+    cardMode: cardsMode === 'learn',
+    runEngine: (args) => runEngine(app, args),
+    readState: readStateJson,
+    cardToolCall: buildLearnCardToolCall,
+    getTranslator: () => app.proofTranslator,
+    log: (line) => app.log(line),
+  });
 
   const server = http.createServer((req, res) => {
     handleRequest(req, res, app).catch((error) => {

@@ -11,7 +11,7 @@ const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const entries = [
   ['host', join(TEST_DIR, 'host.test.mjs')],
   ['client smoke', join(TEST_DIR, 'client.smoke.cjs')],
-  ['vibe', join(TEST_DIR, 'vibe.test.mjs')],
+  ['proof', join(TEST_DIR, 'proof.test.mjs')],
   ['preflight', join(TEST_DIR, 'preflight.test.mjs')],
 ]
 

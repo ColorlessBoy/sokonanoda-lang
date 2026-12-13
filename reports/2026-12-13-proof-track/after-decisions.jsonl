@@ -1,0 +1,5 @@
+{"time":"2026-12-13T15:30:51.446Z","event":"service-start","url":"http://127.0.0.1:64253","dataDir":"/tmp/proofcap/data-after"}
+{"time":"2026-12-13T15:31:03.833Z","event":"session","mode":"on","sessionId":"session-2d753d86-2986-4444-b7b5-40de6b15cc6c","via":"command"}
+{"time":"2026-12-13T15:31:07.089Z","event":"fast","mode":"fast","rule":"proof-next","sessionId":"session-2d753d86-2986-4444-b7b5-40de6b15cc6c","ms":1253,"chars":1686,"text":"证明题"}
+{"time":"2026-12-13T15:31:15.065Z","event":"fast","mode":"fast","rule":"proof-step","sessionId":"session-2d753d86-2986-4444-b7b5-40de6b15cc6c","ms":6320,"chars":1054,"text":"> set-theory/I.1/unit01-sets-membership/mem_of_subset · 提交这一步\n先把箭头拆开，intro 掉假设"}
+{"time":"2026-12-13T15:31:31.918Z","event":"fast","mode":"fast","rule":"proof-hint","sessionId":"session-2d753d86-2986-4444-b7b5-40de6b15cc6c","ms":1827,"chars":1243,"text":"> set-theory/I.1/unit01-sets-membership/mem_of_subset · 提示"}
