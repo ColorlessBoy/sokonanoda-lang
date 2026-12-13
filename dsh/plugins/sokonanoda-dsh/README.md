@@ -391,7 +391,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 58 + client 62 + vibe 11 + preflight 4
+node test/run.mjs     # host 58 + client 62 + vibe 13 + preflight 4
 ```
 
 ## 迁移与清理（一次性，2026-11-23）
