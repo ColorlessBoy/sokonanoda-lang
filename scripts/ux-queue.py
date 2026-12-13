@@ -2401,11 +2401,24 @@ def _patch_id(commit: str) -> str | None:
     见 `_GIT_TEXT` 的说明 —— `replace` 会把 diff 里的非法字节折成 U+FFFD ⇒ 两个**内容不同**
     的 commit 得到**同一个** patch-id ⇒ 第 2 关假绿 ✗。逐字节保真后与 git 自己的
     `patch-id --stable` **逐位一致** ✓（两个读数见 `.cache/ux/fix-utf8E/VERDICT.md`）。
+
+    ⚠ **`core.abbrev` 必须钉死（`PATCH-ID-DEPENDS-ON-CLONE-SIZE`，2026-12-13 · #269 §4 实测 ✗）**：
+    `git patch-id` 会**吃掉**文本 hunk 的 `index <旧>..<新> <mode>` 行，但**二进制** hunk 的
+    `index <旧>..<新>` 行**没有 mode 后缀** ⇒ 它原样进哈希（合成两行 patch 实测：7 位 / 8 位
+    得到**不同** patch-id）。而 `core.abbrev` 的**默认值按仓里对象数自动放大** ⇒ 同一个 commit
+    在**主 checkout**（对象多、自动 9 位）与**新鲜 clone**（自动 8 位）里算出**不同的** patch-id，
+    而审计字段是**写入那一刻**的读数 ⇒ 读侧复查在另一种 clone 里**假红**「指针被事后换过」✗。
+    实测本仓 228 条既有审计值：`core.abbrev=8` 下 **228/228** 全中；其中 3 条历史收口
+    （`b2b006ad` / `81681a90` / `c82097fe`，都新增了 `.gz`）在 7/9/40 位各算出**别的**值 ⇒
+    大 clone 里 `--check` 长期红 3 条，而 CI 的新鲜 clone 是绿的。⇒ 判定侧把
+    `core.abbrev=8` 钉成**与 clone 大小无关的常量**（现有 228 条读数全是 8 位那套 ⇒ **零迁移**；
+    改 `--full-index` 会作废全部存量锚，那是另一件事 ✗）。
     """
     if commit not in _PATCH_ID_CACHE:
         _PATCH_ID_CACHE[commit] = None
         def _from_show(*args: str) -> str | None:
-            show = _git_text(["show", *args, commit])
+            # ⚠ `-c core.abbrev=8` 是**判据的一部分**，不是优化（见 docstring 上一条）✗。
+            show = _git_text(["-c", "core.abbrev=8", "show", *args, commit])
             if show.returncode != 0:
                 return None
             probe = _git_text(["patch-id", "--stable"], stdin=show.stdout)

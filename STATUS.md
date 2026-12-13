@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-13 · #269 §4 冻结证明内容锚）
 
-`#269` 第 4 项：`docs/ux-queue-events.jsonl` 里 3 条历史收口的 `patch_id` 与现历史不符，`ux-queue.py --check` 判红 3 条，拖红 `queue-frozen-proof` 与 `check-guard-bite` 两条 pass 臂。按同指针回填只追加 3 条 `repoint` 刷内容锚（`commit`/`old` 不动，旧锚留 `old_patch_id`），两条 pass 臂改钉 `5674deb60`。`ux-queue --check`/`--selftest`、冻结证明、`check-guard-bite --check --all`、`check-queue-integrity` 均 rc=0。
+`#269` 第 4 项：3 条历史收口的 `patch_id` 在主 checkout 判红，根因是 `git patch-id` 不归一化二进制 `index` 行、缩写随 clone 对象数变 ⇒ 上一轮按 9 位回填把 CI 弄红。修法：`_patch_id()` 钉 `core.abbrev=8`（228 条审计值全中）+ 同指针补 3 条 `repoint`，两条冻结证明 pass 臂改钉含它们的提交。实测 `ux-queue --check`/`--selftest`、冻结证明、`check-guard-bite --all`、四道本地门禁 rc=0。
 
 ## 当前快照（2026-12-13 · 商单元 funext 表述与两课库对齐）
 
