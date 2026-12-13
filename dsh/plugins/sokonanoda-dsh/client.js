@@ -129,6 +129,8 @@ window.__ModuleLoader__.load({
       '.dslc-plain{margin:0;font-size:13px;line-height:1.55;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       /* Card id line: engine question id / knowledge card id, first line of the card. */
       '.dslc-code-line{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
+      /* 题号按钮（#297）：沿用 `.dslc-code-line` 的字/色，只去掉 button chrome。 */
+      '.dslc-code-tag{align-self:flex-start;cursor:pointer;background:transparent;border:0;padding:0;text-align:left;border-radius:4px}',
       '.dslc-path-line{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary,#6b7280);font-variant-numeric:tabular-nums}',
       '.dslc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:1px 4px;border-radius:5px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);overflow-wrap:anywhere}',
       '.dslc-bold{font-weight:700}',
@@ -377,6 +379,7 @@ window.__ModuleLoader__.load({
       progressMapCode: '代码',
       fastBadge: '快思考',
       openAnswerHint: '直接在输入框写下你的回答，不用选字母。',
+      questionTagTitle: '点一下，把这道题的 tag 插到输入框（只插入，不发送）',
       codeLabel: '代码练习',
       codeTemplateLabel: '模板',
       codeSubmitHint: '把完整声明贴回来（从 theorem/def 那行到证明结束），我用真内核判卷；想放弃回「跳过这道代码题」。',
@@ -491,6 +494,7 @@ window.__ModuleLoader__.load({
       progressMapCode: 'code',
       fastBadge: 'fast path',
       openAnswerHint: 'Type your answer in the composer — no letter needed.',
+      questionTagTitle: 'Click to insert this question tag into the composer (insert only, no send)',
       codeLabel: 'Code exercise',
       codeTemplateLabel: 'Template',
       codeSubmitHint: 'Paste the full declaration back (from the theorem/def line to the end of the proof); the real kernel grades it. Say 「跳过这道代码题」 to skip.',
@@ -804,6 +808,9 @@ window.__ModuleLoader__.load({
       plain: { margin: 0, fontSize: '13px', lineHeight: 1.55, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
       codeLine: { margin: 0, fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
       pathLine: { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-secondary,#6b7280)', fontVariantNumeric: 'tabular-nums' },
+      /* 题号按钮：外观与 `.dslc-code-line` 纯文本一致（不改字号/字体/颜色），
+       * 只把默认的 button chrome 去掉、给指针；不撑满整行（点的是编号本身）。 */
+      codeTag: { alignSelf: 'flex-start', cursor: 'pointer', background: 'transparent', border: 0, padding: 0, textAlign: 'left', borderRadius: '4px' },
       code: { fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.92em', padding: '1px 4px', borderRadius: '5px', background: 'rgba(127,127,127,0.10)', overflowWrap: 'anywhere' },
       bold: { fontWeight: 700 },
       list: { display: 'flex', flexDirection: 'column', gap: '6px', margin: 0, padding: 0, listStyle: 'none' },
@@ -966,7 +973,7 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------------------------------------- renderers */
 
-    function questionCard(payload, onPick, picked, t, onSkip) {
+    function questionCard(payload, onPick, picked, t, onSkip, inputActions) {
       const code = textOf(payload.code)
       const stem = textOf(payload.stem) !== '' ? textOf(payload.stem) : textOf(payload.prompt)
       const plain = textOf(payload.plain)
@@ -989,8 +996,33 @@ window.__ModuleLoader__.load({
         ? h('p', { className: 'dslc-open-hint', key: 'open-hint', style: S.openHint },
           t !== undefined && typeof t === 'function' ? t('openAnswerHint', '直接在输入框写下你的回答，不用选字母。') : '直接在输入框写下你的回答，不用选字母。')
         : null
+      /* 题号 = 题目 tag 按钮（#297）：点一下只往输入框插一行 `> <题号>`（composer 的
+       * quote 座位负责 `> ` 前缀，模型看到的就是 `> <题号>`），**不发送**。没有 composer
+       * 座位时保持纯文本（卡片仍是 display-only，不出现死控件）。 */
+      const tagSeat = isRecord(inputActions) && typeof inputActions.insertQuote === 'function'
+      const canTag = code !== '' && tagSeat
+      const tagTitle = t !== undefined && typeof t === 'function'
+        ? t('questionTagTitle', '点一下，把这道题的 tag 插到输入框（只插入，不发送）')
+        : '点一下，把这道题的 tag 插到输入框（只插入，不发送）'
+      const codeNode = code === ''
+        ? null
+        : canTag
+          ? h('button', {
+            className: 'dslc-code-line dslc-code-tag',
+            key: 'code',
+            type: 'button',
+            title: tagTitle,
+            'aria-label': tagTitle,
+            'data-tag': 'question',
+            style: Object.assign({}, S.codeLine, S.codeTag),
+            onClick: () => {
+              /* insertQuote 自己会加 Markdown 引用前缀；传题号本身，不传 `> `。 */
+              try { inputActions.insertQuote(code) } catch (error) { /* composer unavailable: stay display-only */ }
+            },
+          }, code)
+          : h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine }, code)
       return cardShell('question', [
-        code !== '' ? h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine }, code) : null,
+        codeNode,
         pathText !== '' ? h('p', { className: 'dslc-path-line', key: 'path', style: S.pathLine }, pathText) : null,
         stem !== '' ? h('p', { className: 'dslc-stem', key: 'stem', style: S.stem }, inlineNodes(stem)) : null,
         plain !== '' ? h('p', { className: 'dslc-plain', key: 'plain', style: S.plain }, inlineNodes(plain)) : null,
@@ -2097,7 +2129,7 @@ window.__ModuleLoader__.load({
         : null
       let body
       try {
-        body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onSkip)
+        body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onSkip, inputActions)
           : card.kind === 'knowledge' ? knowledgeCard(t, card.payload)
             : card.kind === 'lesson' ? lessonCard(t, card.payload)
               : card.kind === 'progress' ? progressCard(t, card.payload)

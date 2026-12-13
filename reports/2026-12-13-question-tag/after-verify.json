@@ -1,0 +1,47 @@
+{
+  "phase": "after",
+  "capturedAt": "2026-12-13T10:58:57.555Z",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "colorScheme": "light",
+  "card": {
+    "kind": "question",
+    "cardText": "I.1.subset-1\n\n第 1/5 关 · 本关 0/5 题 · 单元 1/275\n\nA ⊆ B 展开后是什么命题？\n\nA\n∀ (x : α), x ∈ A → x ∈ B\nB\n∀ (x : α), x ∈ B → x ∈ A\nC\n∃ (x : α), x ∈ A ∧ x ∈ B\nD\nA = B\n?\n我不知道",
+    "codeLine": {
+      "tag": "BUTTON",
+      "className": "dslc-code-line dslc-code-tag",
+      "text": "I.1.subset-1",
+      "title": "点一下，把这道题的 tag 插到输入框（只插入，不发送）",
+      "ariaLabel": "点一下，把这道题的 tag 插到输入框（只插入，不发送）",
+      "rect": [
+        360,
+        295,
+        87,
+        17
+      ]
+    },
+    "codeTagCount": 1,
+    "quoteCount": 0,
+    "composerText": "",
+    "cardCount": 1
+  },
+  "click": {
+    "composerText": "I.1.subset-1\n ",
+    "composerHtml": "<p dir=\"auto\"><span data-composer-quote=\"\" contenteditable=\"false\" data-lexical-decorator=\"true\"><span class=\"RAbzIa_root RAbzIa_inline\"><span class=\"MGp06G_quote\" data-quote-preview=\"\" data-removable=\"\"><button type=\"button\" class=\"MGp06G_remove\" aria-label=\"移除引用\"><svg width=\"16\" height=\"16\" class=\"MGp06G_quoteMark\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><g transform=\"translate(6.8 2.4)\"><path d=\"M2.8125 0.583008L3.2002 1.16602C2.43912 1.6713 1.88491 2.41238 1.60547 3.25684H2.98926V6.70605H0V4.52148C1.96593e-05 2.70313 0.9109 1.00575 2.42578 0L2.8125 0.583008Z\" fill=\"currentColor\"></path><path d=\"M7.50781 0.583008L7.89551 1.16602C7.13443 1.6713 6.58022 2.41238 6.30078 3.25684H7.68457V6.70605H4.69531V4.52148C4.69533 2.70313 5.60621 1.00575 7.12109 0L7.50781 0.583008Z\" fill=\"currentColor\"></path></g></svg><svg width=\"12\" height=\"12\" class=\"MGp06G_closeMark\" data-icon=\"dsw-icon-close-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-close-outline-regular\"></use></svg></button><span class=\"MGp06G_source\" data-quote-preview-text=\"\">I.1.subset-1</span></span></span></span><span data-lexical-text=\"true\"> </span></p>",
+    "quoteCount": 1,
+    "quoteText": "I.1.subset-1",
+    "cardCount": 1,
+    "bodyTail": "ast-think\n本会话快思考已开启：做题消息会由本地课程引擎直接回答，其它消息仍走当前模型。\n开始做题\n18:58\n已完成\n已完成，用时 3秒\n⚡ 快思考\nI.1.subset-1\n\n第 1/5 关 · 本关 0/5 题 · 单元 1/275\n\nA ⊆ B 展开后是什么命题？\n\nA\n∀ (x : α), x ∈ A → x ∈ B\nB\n∀ (x : α), x ∈ B → x ∈ A\nC\n∃ (x : α), x ∈ A ∧ x ∈ B\nD\nA = B\n?\n我不知道\n18:58\n\nI.1.subset-1\n \n\n工作区内修改\ndeepseek-v4.1-flash\nHigh\n1 轮 1 步"
+  },
+  "send": {
+    "gotKnowledge": true,
+    "knowledgeText": "知识卡 subset-lemmas\n\n子集代数：refl / trans / antisymm / 交并的包含\n\n⊆ 自反、传递、反对称；交与并的包含用 union_subset_iff、inter_subset_inter、inter_subset_left。\n\ntheorem subset_refl (α : Type) (A : Set α) : A ⊆ A\n\ntheorem subset_trans (α : Type) (A B C : Set α) (h1 : A ⊆ B) (h2 : B ⊆ C) : A ⊆ C\n\ntheorem subset_antisymm (α : Type) (A B : Set α) (h1 : A ⊆ B) (h2 : B ⊆ A) : A = B\n\ntheorem union_subset_iff (α : Type) (A B C : Set α) :\n    A ∪ B ⊆ C ↔ (A ⊆ C ∧ B ⊆ C)\n\ntheorem inter_subset_inter (α : Type) (A B C D : Set α)\n    (h1 : A ⊆ C) (h2 : B ⊆ D) : A ∩ B ⊆ C ∩ D\n\ntheorem inter_subset_left (α : Type) (A B : Set α) : A ∩ B",
+    "questionCardCount": 1,
+    "cardCount": 2,
+    "composerText": ""
+  },
+  "issuedQid": "I.1.subset-1",
+  "historyLength": 0
+}

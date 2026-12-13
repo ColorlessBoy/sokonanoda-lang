@@ -12,12 +12,15 @@
  *     to `next()` for everything else;
  *   - `apply()` registers exactly one fast-path listener and one `sokonanoda_fast_think`
  *     tool, and never breaks Host startup when the engine/service is missing;
- *   - the learner command and the agent tool share one per-session switch.
+ *   - the learner command and the agent tool share one per-session switch;
+ *   - the question card id tag (`> <qid>`) anchors explain/grading without
+ *     swallowing the learner's own text (#297).
  *
  *   node --test test/host.test.mjs
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -361,6 +364,163 @@ test('classifyFast: 上一题 is a read-only review request', () => {
   for (const text of ['上一题', '回到刚才那道题', '回看上一题']) {
     const fast = core.classifyFast('quiz-auto', text)
     assert.equal(fast.type, 'back', text + ' must route to review')
+  }
+})
+
+test('question tag: 点编号插入的那行只做 anchor，不吞正常分类', () => {
+  assert.deepEqual(core.parseQuestionTag('> I.1.sdiff-3'), { qid: 'I.1.sdiff-3', rest: '' })
+  assert.deepEqual(
+    core.parseQuestionTag('> I.1.sdiff-3\n\n这题为什么选 B？'),
+    { qid: 'I.1.sdiff-3', rest: '这题为什么选 B？' },
+  )
+  assert.deepEqual(
+    core.parseQuestionTag('> I.1.sdiff-3 · 题面'),
+    { qid: 'I.1.sdiff-3', rest: '' },
+    'vibe proof 的「题号 · 题面」tag 也是题号 anchor',
+  )
+  assert.equal(core.parseQuestionTag('随便聊聊'), null, 'plain text is not a tag')
+  assert.equal(core.parseQuestionTag('> 引用一段文字'), null, '普通引用不是题目 tag')
+
+  const onlyTag = core.classifyFast('quiz-auto', '> I.1.sdiff-3')
+  assert.deepEqual(onlyTag, { type: 'explain', qid: 'I.1.sdiff-3' }, '只发 tag 等于讲讲这道题')
+
+  const explain = core.classifyFast('quiz-auto', '> I.1.sdiff-3\n\n讲讲这题')
+  assert.equal(explain.type, 'explain')
+  assert.equal(explain.qid, 'I.1.sdiff-3', 'explain must anchor the tagged question')
+
+  const answer = core.classifyFast('quiz-auto', '> I.1.sdiff-3\n\nB')
+  assert.equal(answer.type, 'answer')
+  assert.equal(answer.letter, 'B', 'tag must not stop a normal letter answer')
+
+  assert.equal(core.classifyFast('quiz-auto', '> I.1.sdiff-3\n\n随便聊聊'), null,
+    'tag + 普通闲聊仍交给模型')
+})
+
+async function reachChoiceQuestionCard(ask, fenceOf) {
+  let reply = await ask(['开始做题'])
+  for (let round = 0; round < 8; round += 1) {
+    const card = fenceOf(reply)
+    if (card !== null && card.kind === 'question' && Array.isArray(card.payload.options) && card.payload.options.length > 0) {
+      return card
+    }
+    reply = await ask(['继续'])
+  }
+  return null
+}
+
+test('question tag: 只发 tag 出知识卡（不换题/不写 history），tag+字母照常判分', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-tag-'))
+  const service = await core.startQuizService({
+    repoRoot: REPO,
+    stateDir: path.join(dataDir, 'quiz'),
+    runDir: path.join(dataDir, 'logs'),
+    cardsMode: 'learn',
+  })
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  const fenceOf = (reply) => {
+    const match = reply.match(/```learn-card\n([\s\S]*?)\n```/)
+    return match === null ? null : JSON.parse(match[1])
+  }
+  const ask = async (texts) => composeReplyText(await callProxy({
+    proxyUrl: `${service.url}/v1/chat/completions`, timeoutMs: 20000,
+  }, {
+    model: 'quiz-auto', stream: false, tools: [LEARN_CARD_TOOL_DECLARATION],
+    messages: toProxyMessages({ sessionId: 'tag-test', messages: [systemMsg(), ...texts.map((text) => userMsg(text))] }, core),
+  }, undefined))
+  try {
+    const card = await reachChoiceQuestionCard(ask, fenceOf)
+    assert.ok(card !== null, 'quiz should reach a choice question card')
+    const qid = card.payload.code
+    assert.match(qid, /^I\./, 'question card must carry its engine id')
+    const before = readState()
+    assert.equal(before.issued_qid, qid)
+
+    /* 只发 tag：出这道题的知识卡，anchor 是 tag 里的题号；不推进、不写 history。 */
+    const explainCard = fenceOf(await ask(['> ' + qid]))
+    assert.ok(explainCard !== null && explainCard.kind === 'knowledge',
+      '只发 tag 必须回知识卡，got ' + JSON.stringify(explainCard && explainCard.kind))
+    const afterExplain = readState()
+    assert.equal(afterExplain.issued_qid, before.issued_qid, '讲解不得换题')
+    assert.equal(afterExplain.history.length, before.history.length, '讲解不得写 history')
+
+    /* anchor = tag 里的题号：换一道**别的**题号，出的必须是那道题的知识卡
+     * （拿引擎 explain 的同一份输出当 oracle），且 issued 题不变。 */
+    const otherQid = 'I.9.family-3'
+    assert.notEqual(otherQid, qid)
+    const expectedOther = JSON.parse(execFileSync('python3', [
+      path.join(REPO, 'courses', 'set-theory', 'knowledge', 'engine.py'),
+      'explain', '--state', stateFile, '--qid', otherQid,
+    ], { encoding: 'utf8' }))
+    assert.equal(expectedOther.ok, true, 'engine must be able to explain ' + otherQid)
+    const otherCard = fenceOf(await ask(['> ' + otherQid]))
+    assert.ok(otherCard !== null && otherCard.kind === 'knowledge',
+      'tag 另一个题号必须回知识卡')
+    assert.equal(otherCard.payload.id, expectedOther.card.id,
+      'tag explain 的 anchor 必须是 tag 里的题号，不是当前 issued 题')
+    const afterOther = readState()
+    assert.equal(afterOther.issued_qid, before.issued_qid, 'tag 讲别的题不得换当前题')
+    assert.equal(afterOther.history.length, before.history.length, 'tag 讲别的题不得写 history')
+
+    /* tag + 正确字母：照常判分（不吞 tag、不吞答案）。 */
+    const bank = JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses', 'set-theory', 'knowledge', 'data', 'questions.json'), 'utf8',
+    ))
+    const question = (bank.questions || bank).find((entry) => entry.id === qid)
+    assert.ok(question !== undefined, 'the issued question must exist in the bank: ' + qid)
+    const letter = 'ABCD'[Number(question.answer) - 1]
+    const answerReply = await ask(['> ' + qid + '\n' + letter])
+    assert.ok(!answerReply.includes('再想一次'), 'a correct tagged answer must grade, not hint')
+    const afterAnswer = readState()
+    assert.equal(afterAnswer.history.length, before.history.length + 1,
+      'tag + letter must be recorded as a normal answer')
+    assert.ok(afterAnswer.issued_qid !== qid || fenceOf(answerReply) !== null,
+      'normal answer must advance or re-issue a question')
+  } finally {
+    await service.close()
+  }
+})
+
+test('question tag: tag + 其它文字交给模型，不在本地当开放题作答', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-tag-model-'))
+  const service = await core.startQuizService({
+    repoRoot: REPO,
+    stateDir: path.join(dataDir, 'quiz'),
+    runDir: path.join(dataDir, 'logs'),
+    cardsMode: 'learn',
+    upstream: 'http://127.0.0.1:1/v1/chat/completions', // 立刻 ECONNREFUSED ⇒ 慢路径 502
+  })
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  const fenceOf = (reply) => {
+    const match = reply.match(/```learn-card\n([\s\S]*?)\n```/)
+    return match === null ? null : JSON.parse(match[1])
+  }
+  const ask = async (texts) => composeReplyText(await callProxy({
+    proxyUrl: `${service.url}/v1/chat/completions`, timeoutMs: 20000,
+  }, {
+    model: 'quiz-auto', stream: false, tools: [LEARN_CARD_TOOL_DECLARATION],
+    messages: toProxyMessages({ sessionId: 'tag-model-test', messages: [systemMsg(), ...texts.map((text) => userMsg(text))] }, core),
+  }, undefined))
+  try {
+    const card = await reachChoiceQuestionCard(ask, fenceOf)
+    assert.ok(card !== null, 'quiz should reach a choice question card')
+    const qid = card.payload.code
+    const before = readState()
+    let forwarded = null
+    try {
+      await ask(['> ' + qid + '\n随便聊聊'])
+      forwarded = false
+    } catch (error) {
+      forwarded = error
+    }
+    assert.ok(forwarded !== null && forwarded !== false && /502/.test(String(forwarded.message)),
+      'tag + 其它文字必须交给慢模型（这里上游不可达 ⇒ 502），got ' + String(forwarded))
+    const after = readState()
+    assert.equal(after.issued_qid, before.issued_qid, 'tag + 其它文字不得判分/换题')
+    assert.equal(after.history.length, before.history.length, 'tag + 其它文字不得写 history')
+  } finally {
+    await service.close()
   }
 })
 

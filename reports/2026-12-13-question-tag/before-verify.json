@@ -1,0 +1,41 @@
+{
+  "phase": "before",
+  "capturedAt": "2026-12-13T10:57:35.834Z",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "colorScheme": "light",
+  "card": {
+    "kind": "question",
+    "cardText": "I.1.subset-1\n\n第 1/5 关 · 本关 0/5 题 · 单元 1/275\n\nA ⊆ B 展开后是什么命题？\n\nA\n∀ (x : α), x ∈ A → x ∈ B\nB\n∀ (x : α), x ∈ B → x ∈ A\nC\n∃ (x : α), x ∈ A ∧ x ∈ B\nD\nA = B\n?\n我不知道",
+    "codeLine": {
+      "tag": "P",
+      "className": "dslc-code-line",
+      "text": "I.1.subset-1",
+      "title": null,
+      "ariaLabel": null,
+      "rect": [
+        360,
+        295,
+        708,
+        17
+      ]
+    },
+    "codeTagCount": 0,
+    "quoteCount": 0,
+    "composerText": "",
+    "cardCount": 1
+  },
+  "click": {
+    "composerText": "",
+    "composerHtml": "",
+    "quoteCount": 0,
+    "quoteText": null,
+    "cardCount": 1,
+    "bodyTail": "本会话快思考已开启：做题消息会由本地课程引擎直接回答，其它消息仍走当前模型。\n开始做题\n18:57\n已完成\n已完成，用时 3秒\n⚡ 快思考\n\nI.1.subset-1\n\n第 1/5 关 · 本关 0/5 题 · 单元 1/275\n\nA ⊆ B 展开后是什么命题？\n\nA\n∀ (x : α), x ∈ A → x ∈ B\nB\n∀ (x : α), x ∈ B → x ∈ A\nC\n∃ (x : α), x ∈ A ∧ x ∈ B\nD\nA = B\n?\n我不知道\n18:57\n发消息或创建任务, / 调用指令, @ 文件或对话\n工作区内修改\ndeepseek-v4.1-flash\nHigh\n1 轮 1 步"
+  },
+  "send": null,
+  "issuedQid": "I.1.subset-1",
+  "historyLength": 0
+}

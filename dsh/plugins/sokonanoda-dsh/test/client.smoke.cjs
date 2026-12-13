@@ -4,6 +4,7 @@
  * It pins the user-visible rendering contract:
  *   - module id/package manifest match the profile loader;
  *   - question options send their letter as a normal composer message on click;
+ *     the question id is a tag button that inserts (never sends) `> <id>` (#297);
  *     knowledge / lesson / progress cards stay display-only;
  *   - exactly three Markdown fence layers (`learn-card`, `lean`, `sokonanoda`)
  *     are registered, and no tool view / no tool is registered (cards are
@@ -575,6 +576,42 @@ test('question fence: option rows render, and a click sends the letter through t
   letterOptions[0].props.onClick()
   expect(JSON.stringify(letterCalls) === JSON.stringify([['setDraft', 'A'], ['submit']]),
     'a click must send exactly the option letter as a normal composer message, got ' + JSON.stringify(letterCalls))
+})
+
+test('question card: 点左上角编号往输入框插题目 tag（只插入，不发送）', () => {
+  const inserted = []
+  const calls = []
+  const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
+    code: 'I.1.sdiff-3',
+  }), {
+    inputActions: {
+      /* DSH 的 quote 座位负责 `> ` 前缀（formatQuoteText）；这里只该收到题号本身，
+       * 否则消息会变成 `> > I.1.sdiff-3`，host 就认不出 tag 了。 */
+      insertQuote: (text) => { inserted.push(text); return true },
+      setDraft: (value) => calls.push(['setDraft', value]),
+      submit: () => calls.push(['submit']),
+    },
+    useInput: () => ({ phase: 'plain', draft: '' }),
+  })))
+  const chip = oneByClass(view, 'dslc-code-tag')
+  expect(chip.props.type === 'button', '编号必须是可点的按钮')
+  expect(textOf(chip).includes('I.1.sdiff-3'), '编号文字不能丢，got ' + textOf(chip))
+  expect(typeof chip.props.title === 'string' && chip.props.title.includes('不发送'),
+    '按钮要有「只插入不发送」的提示，got ' + String(chip.props.title))
+  chip.props.onClick()
+  expect(JSON.stringify(inserted) === JSON.stringify(['I.1.sdiff-3']),
+    'click must insert exactly the question id (the composer adds the quote prefix), got ' + JSON.stringify(inserted))
+  expect(calls.length === 0, 'insert must not send the message, got ' + JSON.stringify(calls))
+  const css = cssRule('.dslc-code-tag')
+  expect(css.includes('cursor:pointer'), '.dslc-code-tag must look clickable')
+  expect(css.includes('align-self:flex-start'), '.dslc-code-tag must hug the id, not stretch the row')
+
+  const quiet = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
+    code: 'I.1.sdiff-3',
+  }))))
+  const quietLine = oneByClass(quiet, 'dslc-code-line')
+  expect(quietLine.props.onClick === undefined, '没有 composer 座位时编号只显示不可点')
+  expect(byClass(quiet, 'dslc-code-tag').length === 0, '没有 composer 座位时不要按钮')
 })
 
 test('question card shows where the question sits in the sequential path', () => {

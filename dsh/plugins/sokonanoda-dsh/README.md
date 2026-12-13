@@ -195,6 +195,13 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 - **卡片首行显示编号**：题卡 = 引擎题号（= `state.issued_qid`，如 `I.9.family-3`），
   知识卡 = 「知识卡 <id>」。编号随 payload 走（`question.code` / `knowledge.id`），
   复习卡与手工 `learn-card` 围栏同样生效；长编号用等宽小字换行、不截断、不撑破卡片。
+- **编号可点**（#297）：点一下题卡左上角编号 = 往输入框插入一行题目 tag `> <题号>`
+  （composer 的 quote 座位负责 `> ` 前缀；只插入、不发送）。语义：只发 tag ⇒ 讲讲
+  **那道题**（anchor 是 tag 里的题号，不是当前 issued 题；不推进、不写 history）；
+  tag + 字母 ⇒ 照常作答；tag + 其它文字 ⇒ 交给模型（tag 只做 anchor，不把那段文字当
+  开放题作答）。实现：客户端 `questionCard` 的编号按钮 + `lib/quiz-proxy.mjs` 的
+  `parseQuestionTag` / `classifyFast`（`qid` 透传到 `explainReply` / `cardExplainFlow`）。
+  没有 composer 座位时编号保持纯文本（卡片仍是 display-only，不出现死控件）。
 - 「进度/学习地图」是只读快照：已开启会话里直接出进展热点卡；未开启会话走模型
   （模型可通过 `sokonanoda_fast_think` 工具读取同一份 payload）。C9.5 起卡的摘要行
   显示学习地图的**已解 / 探针中 / 待做 / 薄弱**知识点数与代码题 `已解/总数`（作答 1–2 题的 KP
@@ -391,7 +398,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 58 + client 62 + vibe 13 + preflight 4
+node test/run.mjs     # host 61 + client 63 + vibe 13 + preflight 4
 ```
 
 ## 迁移与清理（一次性，2026-11-23）
