@@ -10,8 +10,8 @@
 -- 把商上的全称命题降成代表元上的命题。`Quot.lift` 还有 iota 归约：下降后的函数
 -- 作用在 `mk a` 上算得动。
 --
--- 唯一性在本单元写成逐点形态。函数外延 `funext` 在 `lib.Extensionality` 里，是由
--- `Quot.sound` 证出的定理；本单元没有 `import` 它，所以不写函数相等。
+-- 唯一性在本单元写成逐点形态。函数外延 `funext` 在 `lib.Extensionality` 里，以公理形式
+-- 提供（`axiom funext`）；本单元没有 `import` 它，所以不写函数相等。
 --
 -- 本单元要认清三条边界。第一，`Quot.exact` 有 sound 版本：当 `r` 是等价关系时，
 -- 交出自反、对称、传递三条证明，`mk a = mk b` 就可以还原成 `r a b`。无条件的版本
@@ -78,8 +78,8 @@ theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α
       (@Quot.mk.{1} α r a) = b := by
   sorry
 
--- 练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本语言没有函数外延，
--- 所以"函数相等"一律写成 `∀ a, …`）。
+-- 练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本单元不 import
+-- `lib.Extensionality`，所以"函数相等"一律写成 `∀ a, …`；要函数相等可 import 后用 `funext`）。
 -- soko:hint 思路：把那个 `λ q` 作用在 `mk a` 上，剩下的就是 iota ⇒ 自反。
 -- soko:hint 目标形态：`(fun q => lift f h q) (mk a) = f a`。
 -- soko:hint 关键件：`Eq.refl`（写全宇宙层级与论域）。

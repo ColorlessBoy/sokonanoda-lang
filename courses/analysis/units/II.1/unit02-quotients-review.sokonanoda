@@ -78,8 +78,8 @@ theorem quot_lift_const (α β : Type) (r : α → α → Prop) (b : β) (a : α
       (@Quot.mk.{1} α r a) = b := by
   sorry
 
--- 练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本语言没有函数外延，
--- 所以"函数相等"一律写成 `∀ a, …`）。
+-- 练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本单元不 import
+-- `lib.Extensionality`，所以"函数相等"一律写成 `∀ a, …`；要函数相等可 import 后用 `funext`）。
 -- soko:hint 思路：把那个 `λ q` 作用在 `mk a` 上，剩下的就是 iota ⇒ 自反。
 -- soko:hint 目标形态：`(fun q => lift f h q) (mk a) = f a`。
 -- soko:hint 关键件：`Eq.refl`（写全宇宙层级与论域）。
