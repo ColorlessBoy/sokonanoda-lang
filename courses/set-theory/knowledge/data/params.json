@@ -1,7 +1,7 @@
 {
   "schema": "soko.learn-params/1",
-  "version": 8,
-  "updated": "2026-12-07",
+  "version": 9,
+  "updated": "2026-12-13",
   "eta": 0.3,
   "theta_init": 0.0,
   "theta_bounds": [
@@ -60,5 +60,10 @@
       "I.3.cb-3"
     ],
     "excludeNote": "纯背名字/演示名、以及只讲课程进度（之前/之后/本课）不讲知识点的题目；由 2026-11-22 用户反馈加入。 2026-11-23：I.1.mem-* 由有序序列 I.1.mem-s1..s5 取代。"
+  },
+  "proof": {
+    "minChoicePerKp": 3,
+    "exerciseEvery": 8,
+    "note": "证明题穿插（#299 拍板）：同一 KP 至少被 N 道已答选择题覆盖、且距上次练习（代码/证明）≥ exerciseEvery 个条目才插一道证明题收口；exerciseEvery=0 关闭穿插（显式「证明题」入口仍可用）。"
   }
 }
