@@ -3,7 +3,7 @@
   "course": "analysis",
   "title": "从集合论到实分析",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:b1b59b5a555cfd940aebf44fcb37ab85d4306d008b52b83d2e9acd4826aefbf9",
+  "source_fingerprint": "sha256:a104435fb83ac04e543892b3a00ca8de0ac0693efdb40bd2028c34d5f29d990c",
   "counts": {
     "units": 208,
     "units_with_exercises": 208,
@@ -2566,8 +2566,8 @@
       "name": "quot_lift_comp",
       "anonymous": false,
       "exercise_no": 3,
-      "title": "**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本语言没有函数外延， 所以\"函数相等\"一律写成 `∀ a, …`）。",
-      "prompt": "练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本语言没有函数外延， 所以\"函数相等\"一律写成 `∀ a, …`）。",
+      "title": "**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本单元不 import `lib.Extensionality`，所以\"函数相等\"一律写成 `∀ a, …`；要函数相等可 import 后用 `funext`）。",
+      "prompt": "练习 3（L 类）：**下降函数与 `mk` 复合回到原函数**（逐点形态 —— 本单元不 import `lib.Extensionality`，所以\"函数相等\"一律写成 `∀ a, …`；要函数相等可 import 后用 `funext`）。",
       "hints": [
         {
           "label": "思路",
