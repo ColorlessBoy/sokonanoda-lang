@@ -2286,14 +2286,16 @@ async function cardMapFlow(app, stateKey, stateFile) {
   return { kind: 'map', text: '', toolCall: buildLearnCardToolCall('progress', payload) };
 }
 
-async function explainReply(app, stateFile) {
+async function explainReply(app, stateFile, qidOverride = '') {
   let state = {};
   try {
     state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
   } catch (error) {
     state = {};
   }
-  const qid = typeof state.issued_qid === 'string' && state.issued_qid !== '' ? state.issued_qid : '';
+  const qid = typeof qidOverride === 'string' && qidOverride !== ''
+    ? qidOverride
+    : (typeof state.issued_qid === 'string' && state.issued_qid !== '' ? state.issued_qid : '');
   if (qid === '') {
     return { kind: 'explain', text: '现在还没有正在做的题目。回我「开始做题」我就给你出第一题 😊' };
   }
@@ -2700,10 +2702,12 @@ async function currentQuestionCard(app, stateKey, stateFile) {
   return null;
 }
 
-/** 当前 issued 题的 engine explain 原始输出（含 card 对象），取不到返回 null。 */
-async function explainCardObject(app, stateFile) {
+/** 指定题（默认当前 issued 题）的 engine explain 原始输出（含 card 对象），取不到返回 null。 */
+async function explainCardObject(app, stateFile, qidOverride = '') {
   const state = readStateJson(stateFile) || {};
-  const qid = typeof state.issued_qid === 'string' && state.issued_qid !== '' ? state.issued_qid : '';
+  const qid = typeof qidOverride === 'string' && qidOverride !== ''
+    ? qidOverride
+    : (typeof state.issued_qid === 'string' && state.issued_qid !== '' ? state.issued_qid : '');
   if (qid === '') return null;
   try {
     const output = await runEngine(app, ['explain', '--state', stateFile, '--qid', qid]);
@@ -2713,19 +2717,22 @@ async function explainCardObject(app, stateFile) {
   }
 }
 
-/** 「不懂/讲讲」：输出知识卡（不判卷、不换题）。 */
-async function cardExplainFlow(app, stateKey, stateFile) {
+/**
+ * 「不懂/讲讲」：输出知识卡（不判卷、不换题）。
+ * @param qidOverride - 题目 tag 指的题号；空串 = 当前 issued 题（#297）。
+ */
+async function cardExplainFlow(app, stateKey, stateFile, qidOverride = '') {
   if (app.cardsMode === 'learn') {
     /* learn_card：知识卡也走真卡片（engine 的 card 对象原样透传），content 留空。 */
-    const card = await explainCardObject(app, stateFile);
+    const card = await explainCardObject(app, stateFile, qidOverride);
     if (card) {
       return { kind: 'explain', text: '', toolCall: buildLearnCardToolCall('knowledge', card) };
     }
-    const explain = await explainReply(app, stateFile);
+    const explain = await explainReply(app, stateFile, qidOverride);
     return { kind: 'explain', text: explain.text, toolCall: null };
   }
   /* legacy ask 模式：知识卡文本 + 同一道题再发一张点选卡片。 */
-  const explain = await explainReply(app, stateFile);
+  const explain = await explainReply(app, stateFile, qidOverride);
   const toolCall = await currentQuestionCard(app, stateKey, stateFile);
   return { kind: 'explain', text: explain.text, toolCall };
 }
@@ -2954,7 +2961,7 @@ async function cardReviewFlow(app, stateKey, stateFile) {
 async function cardFastReply(app, fingerprint, fast, requestHandle = null) {
   const stateKey = stateKeyOf(app, fingerprint);
   const stateFile = stateFileOf(app, fingerprint);
-  if (fast.type === 'explain') return cardExplainFlow(app, stateKey, stateFile);
+  if (fast.type === 'explain') return cardExplainFlow(app, stateKey, stateFile, fast.qid || '');
   if (fast.type === 'map') return cardMapFlow(app, stateKey, stateFile);
   if (fast.type === 'next') {
     return cardNextFlow(app, stateKey, stateFile, fast.noLesson === true, fast.forceNext === true);
@@ -3000,7 +3007,7 @@ async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) 
   }
   if (fast.type === 'skip') return skipFlow(app, stateFile, fingerprint);
   if (fast.type === 'map') return mapReply(app, stateFile);
-  if (fast.type === 'explain') return explainReply(app, stateFile);
+  if (fast.type === 'explain') return explainReply(app, stateFile, fast.qid || '');
   if (fast.type === 'code-next') {
     const reply = await codeNextFlow(app, stateKeyOf(app, fingerprint), stateFile, false);
     return { kind: 'code', text: reply.text };
@@ -3009,12 +3016,34 @@ async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) 
   return answerFlow(app, fingerprint, stateFile, fast.letter, requestHandle);
 }
 
+/**
+ * 题卡左上角编号的 tag（#297）：点击插入的是引用块，模型看到的消息首行是
+ * `> <题号>`（可带 `· 题面`，见 vibe proof 的题面 tag）。这里把 tag 行剥掉、
+ * 留下 anchor，让分类只看学习者自己写的那部分。
+ * @param text - 用户消息原文。
+ * @returns `{ qid, rest }`；不是题目 tag ⇒ null。`rest` 是 tag 之后的正文本。
+ */
+export function parseQuestionTag(text) {
+  if (typeof text !== 'string') return null;
+  const trimmed = text.replace(/^\s+/, '');
+  const breakAt = trimmed.indexOf('\n');
+  const firstLine = breakAt === -1 ? trimmed : trimmed.slice(0, breakAt);
+  const rest = breakAt === -1 ? '' : trimmed.slice(breakAt + 1).trim();
+  const match = /^>\s*([A-Za-z0-9][A-Za-z0-9._\/-]*)\s*(?:·\s*题面)?\s*$/.exec(firstLine);
+  if (match === null) return null;
+  return { qid: match[1], rest };
+}
+
 export function classifyFast(model, lastUserText) {
   if (typeof lastUserText !== 'string') return null;
   if (model && model !== QUIZ_MODEL) return null; // 其它 model 一律直连转发
-  const choice = parseChoiceLetter(lastUserText);
+  const tag = parseQuestionTag(lastUserText);
+  const body = tag !== null ? tag.rest : lastUserText;
+  /* 只发了 tag（点编号后直接发送）：按「讲讲这道题」处理，anchor = 那道题。 */
+  if (tag !== null && body === '') return { type: 'explain', qid: tag.qid };
+  const choice = parseChoiceLetter(body);
   if (choice >= 1) return { type: 'answer', letter: 'ABCD'[choice - 1], index: choice };
-  const normalized = normalizeUserText(lastUserText);
+  const normalized = normalizeUserText(body);
   if (START_RE.test(normalized)) {
     /* 「下一题 / 换一题」= 我就要题：跳过教学环节与 primer 卡；
      * 「开始做题 / 继续」= 允许先上课（教学环节是设计的一部分）。 */
@@ -3029,7 +3058,7 @@ export function classifyFast(model, lastUserText) {
   if (CODE_SKIP_RE.test(normalized)) return { type: 'code-skip' };
   if (SKIP_RE.test(normalized)) return { type: 'skip' };
   if (MAP_RE.test(normalized)) return { type: 'map' };
-  if (EXPLAIN_RE.test(normalized)) return { type: 'explain' };
+  if (EXPLAIN_RE.test(normalized)) return tag !== null ? { type: 'explain', qid: tag.qid } : { type: 'explain' };
   return null;
 }
 
@@ -3597,8 +3626,12 @@ async function handleChat(req, res, app) {
   }
 
   /* 非命令、非字母：如果当前 issued 题是开放题，这段文字就是它的回答 —— 本地判分，
-   * 不交给慢模型（否则模型会自己编下一题，displayed ≠ issued）。 */
-  if (fast === null && quizModel && !endsWithTool) {
+   * 不交给慢模型（否则模型会自己编下一题，displayed ≠ issued）。
+   * #297：消息带题目 tag、tag 后面还有正文时，正文是对**那道题**的提问，不是当前
+   * issued 题的作答 ⇒ 不本地判分，交给模型（tag 只做 anchor）。 */
+  const taggedBody = endsWithTool ? null : parseQuestionTag(conversation.lastUserText);
+  const taggedQuestion = taggedBody !== null && taggedBody.rest !== '';
+  if (fast === null && quizModel && !endsWithTool && !taggedQuestion) {
     const fingerprint = fingerprintOf(messages);
     const stateKey = stateKeyOf(app, fingerprint);
     const handleBefore = app.questionHandles.get(stateKey) || null;
