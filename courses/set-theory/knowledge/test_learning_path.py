@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -174,6 +175,28 @@ class LearningPathV3Test(unittest.TestCase):
         self.assertEqual(nxt["kind"], "question")
         self.assertEqual(nxt["question"]["id"], next_level["questions"][0],
                          "重出答对后应进下一关（不是同一道题）")
+
+    def test_public_proof_exercise_hides_hints(self) -> None:
+        """卡片公开字段不许带提示：题库 title/gloss 混着「思路/关键件」⇒ 只能由 proof-hint 给。"""
+        import engine  # noqa: PLC0415
+
+        payload = engine.public_proof_exercise({
+            "id": "set-theory/I.1/unit104-classical/not_forall_imp_exists",
+            "title": "练习 6（L 类，**旗舰二**）：**见证提取**（¬∀¬⇒∃）。 思路：用 Classical.byContradiction；关键件：Exists.intro",
+            "prompt": "练习 6：… 思路：…",
+            "gloss": "练习 6：… 关键件：…",
+            "template": "theorem not_forall_imp_exists : True := by\n  sorry",
+            "initial_goal": {"goal": "True", "binders": []},
+            "difficulty": 1,
+            "source": "courses/set-theory/units/I.1/unit104-classical.sokonanoda:65",
+        })
+        self.assertNotIn("prompt", payload)
+        self.assertNotIn("gloss", payload)
+        blob = json.dumps(payload, ensure_ascii=False)
+        self.assertNotIn("思路", blob)
+        self.assertNotIn("关键件", blob)
+        self.assertNotIn("Classical.byContradiction", blob)
+        self.assertEqual(payload["title"], "**见证提取**（¬∀¬⇒∃）")
 
     def test_engine_map_carries_the_path_snapshot(self) -> None:
         import engine  # noqa: PLC0415

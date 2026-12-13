@@ -1232,6 +1232,21 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示', 'hint must send the explicit hint tag, got ' + sent[0])
 })
 
+test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions })))
+  for (const action of ['proof-submit', 'proof-hint', 'proof-skip', 'proof-swap']) {
+    const button = actionNodes(view, action)[0]
+    expect(button !== undefined, 'proof card missing control ' + action)
+    const icons = nodesOf(button).filter((node) => node.type === 'svg')
+    expect(icons.length === 1, action + ' must carry one inline <svg> icon, got ' + icons.length)
+  }
+  const text = textOf(view)
+  for (const emoji of ['✅', '💡', '⏭️', '🔄', '↩️', '📐']) {
+    expect(!text.includes(emoji), 'proof card must not use emoji ' + emoji)
+  }
+})
+
 test('proof card: a prefilled step + 提交这一步 sends one tagged step message', () => {
   const { sent, inputActions } = composerSeat()
   const payload = Object.assign({}, PROOF_CARD, { draft: '先 intro 掉假设，再 exact h a ha' })
