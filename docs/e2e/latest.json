@@ -2,13 +2,13 @@
   "schema": "soko.e2e/1",
   "kind": "vscode-integration",
   "version": "0.100.0",
-  "commit": "b71cb7af4a5fa193ad8d34e557002b6ecfe8b604",
+  "commit": "e7fa64a71473d56039411c43c4a7f38dab3db55b",
   "dirty": false,
-  "date": "2026-12-13T04:26:54Z",
+  "date": "2026-12-13T10:06:54Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
-    "release": "7.0.0-1020-azure"
+    "release": "7.0.0-1018-aws"
   },
   "vscode": "1.138.0",
   "tests": {
@@ -19,9 +19,9 @@
     "failing_details": ""
   },
   "exit": 0,
-  "server": "0.100.0 (pid 3092) == 扩展 v0.100.0 (source=bundled)",
+  "server": "0.100.0 (pid 3135) == 扩展 v0.100.0 (source=bundled)",
   "lsp_sha256_16": "a3a9a643c854cf12",
-  "log": "docs/e2e/logs/2026-12-13-b71cb7a-vc1.138.0.log",
+  "log": "docs/e2e/logs/2026-12-13-e7fa64a-vc1.138.0.log",
   "profile": "release",
   "grep": null,
   "log_pruned": "CI artifact 即权威（`docs-lint` ①：日志进仓库每轮约 +80 KB，会顶格）"
