@@ -213,7 +213,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 - **正文留空**：题目/知识都在 `payload` 里，`content` 只放判卷反馈（避免和卡片重复）。
 - **回显认领靠 `tool_call_id`**，不解析 tool result 的 content（那只是 Host `render()` 的一行说明）。
 - **回退**：`tools` 里没有 `learn_card` ⇒ 自动退回纯文本快路径；state 里没有 issued 题目时
-  「不懂」给文本引导；简答/证明题仍走文本（learn_card 只渲染选择题）。
+  「不懂」给文本引导；简答/解释走文本（learn_card 只渲染选择题）；证明题是本服务第 4 条轨（`proof-track.md`（本目录），卡片显式动作，不走文本作答）。
 - 日志：`route=card:*`、`route=card:echo`、`cards=learn learn=1`、`card echo call=…`；
   `/health` 的 `cards` / `cardsMode` 可确认开关。
 
@@ -405,8 +405,8 @@ tool_call_id 回显认领、knowledge/lesson 卡、字母判卷 + 下一张卡�
 
 ## 已知限制
 
-- 快路径只处理**选择题字母**与几个出题口令；简答/解释/证明题会被提示「直接写回答」，
-  随后由慢路径的 opencode-go 接手（不做本地判分）。
+- 快路径处理**选择题字母**、出题口令与证明题卡片动作；简答/解释会被提示「直接写回答」，
+  随后由慢路径的 opencode-go 接手（不做本地判分）。证明题见 `proof-track.md`（本目录）。
 - 不做工具调用（tools / function calling）转发加工；慢路径为纯透传。
 - 状态目录按 fingerprint 累积，长期使用可定期清理 `state/`（不影响 DSH 对话历史）。
 - 本服务只做本地中转：无鉴权、无 TLS，**只应监听 127.0.0.1**。

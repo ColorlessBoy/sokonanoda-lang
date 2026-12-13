@@ -134,27 +134,31 @@ app 仓库。
 - 课堂笔记的账本与只读路由保留（见上一节），但同样**默认不注册 tab**。
 - 课程侧 `path_snapshot.py` 只读快照脚本与其测试保留，供 app 侧复用。
 
-## vibe proof 快路径（自然语言证明步 → tactic → 真内核判卷）
+## 证明题轨道（引擎第 4 条轨，显式卡片动作）
 
-聊天里说「证明题」出一张 **proof 卡**（题面 + 当前目标 + 可用引理）；之后直接用中文
-写这一步想做什么（「先 intro 拆开目标」「用 exact 把假设交出去」），host 侧辅助模型把它
-翻成 tactic、**真内核判卷**，回一张 **goal 卡**（阶段、已落 tactic、剩余目标、诊断）。
-点卡片右上角 ⌖ 阶段 tag 只把「题号 · 阶段 N」插进输入框（不发送），可回退重来。
+证明题与选择题/知识卡/代码题并列，由课程引擎调度、由快速路径发卡、由**同一份引擎 state**
+记进度（`#299`）：说「证明题」出一张 **proof 卡**（题面 + 当前目标 + 卡片内步骤输入框）；
+在卡片里写下这一步（「先 intro 拆开目标」「用 exact 把假设交出去」）后点【提交这一步】，
+host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal 卡**（阶段、已接受步骤、
+剩余目标、课程提示、诊断）。「提示 / 跳过 / 换题 / 撤销一步 / 回到第 N 步」都是卡片按钮；
+**聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤。
 
 - 整个回合**不产生 tool call、不写工作区**，聊天里不会出现「已编辑 N 个文件」；
   与 quiz 快路径同一形状（`llm/stream` 里 yield 一张 learn-card 围栏）。
-- 状态机在 `lib/vibe-proof.mjs`，会话级状态落 `~/.dsh/state/sokonanoda-dsh/vibe/<session>/`
-  （`problem.json` / `current.sokonanoda` / `stages/` / `index.json` / `done.json`），
-  内核判卷走 `lib/soko-run.mjs` → `scripts/soko grade --json`；翻译失败/内核拒绝 ⇒
-  回 rejected 卡且**不前进阶段**（不会静默改文件）。
-- 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（519 道生成题），
-  与精选 8 道按「声明名 + 章」去重后是 517 道可服务；`solution` 不下发。独立安装、
-  仓库里没有生成物时退回插件包 `data/vibe-proof-problems.json` 的精选 8 道。
-- 设计档在本插件 `docs` 子目录：`vibe-proof-cards.md`（卡契约）·
-  `vibe-proof-fastpath.md`（快路径落点）· `vibe-proof-framework.md`（proof 作为第 4 条引擎轨道）。
-- 判据：`node test/vibe.test.mjs`（13 条：分类 / 阶段机 / 非法 tactic 不建阶段 /
-  翻译失败 rejected / 回退）与 `node test/client.smoke.cjs` 的 proof/goal + autoTag 断言；
-  真内核链路另用 `createVibeProof` + 注入翻译桩跑 start → 一步 open → 闭合写 done.json → rewind 0。
+- 状态在**引擎 state**（`issued_proof` / `proof_body` / `proof_done` / `proof_stage` /
+  `proof_skipped`；`quiz/<key>.json`），没有第二套会话/阶段目录；引擎命令见
+  `courses/set-theory/knowledge/README.md` 与插件 docs 子目录的 `proof-track.md`。
+- 只追加：翻译器只能追加一步；空 step / 候选与原证明体相同 ⇒ **不落账、不涨阶段**；
+  内核 diagnostics ⇒ rejected 卡且证明体保持不变（不会静默改文件）。判卷只用系统临时目录。
+- 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
+  时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
+  `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
+- 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（519 道派生题，
+  `solution` 永不下发）；课程 hint 由引擎按题号从题目集数据集懒加载，无 hint 回退 gloss。
+- 设计/契约档：插件 docs 子目录的 `proof-track.md`（数据/引擎/交互/卡片/不变量与判据）。
+- 判据：`node test/proof.test.mjs`（分类只认显式动作 / 自由文字与 tool 续轮交回模型 /
+  真内核链路：发题 → 追加一步 → 空 step 不涨阶段 → diagnostics 不落账 → 闭合写 history →
+  提示/回退/跳过；判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言。
 
 ## 数据目录（唯一位置）
 
@@ -164,7 +168,6 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 ├── sessions.json                     # /sokonanoda-fast-think on 的会话白名单（默认空）
 ├── quiz/                             # 课程引擎状态（等价旧 quiz-proxy/state/）
 ├── notes/set-theory.json             # 课堂笔记账本（知识点 / 题目 / 易错 / 图解）
-├── vibe/<session>/                   # vibe proof 状态机（problem/current/stages/index/done）
 ├── history/
 │   └── decisions.jsonl               # 快/回落/恢复/开关决策 + sokonanoda_fast_think 调用记录
 └── logs/quiz-proxy/                  # 进程内 quiz service 的运行日志
@@ -383,6 +386,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `client.js` | Client 半：`learn-card` / `lean` / `sokonanoda` 三个 fence 层 + 卡片表面 CSS + `.sokonanoda` 只读预览（光标行 / goal 面板） |
 | `lib/quiz-proxy.mjs` | 从旧 `quiz-proxy/server.mjs` 迁入的本地题库服务（`startQuizService` 在进程内起 loopback 端口）；保留 I2/I3/I4 正确性不变量；`app.backend` 存在时 `runEngine()` 走 learn 后端 `POST /engine`，stale 守卫按「可自愈 / 响亮失败」两档处置（#270） |
 | `lib/code-grade.mjs` | C9.4 判卷桥：围栏提取 / 只取证明体贴回可信签名 / `scripts/soko grade --json` 事件判定；失败抛 `code` 交调用方 fail-open |
+| `lib/proof-flow.mjs` | #299 证明题轨道：显式动作分类 / 引擎命令 / 临时文件判卷 + `query state` 取目标 / 卡片 payload；翻译由 Host 注入（LLM 只在 Host 侧） |
 | `lib/exercise-panel.mjs` | C9.7 面板的 Host 桥：可信题目解析（数据集 / 引擎小题库，白名单不含答案）、两条 loopback 路由、请求体上限；判卷复用 `code-grade.mjs` |
 | `lib/class-notes.mjs` | 课堂笔记账本：知识卡提取/upsert、quiz history 对账、标签匹配、原子写 |
 | `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染、iframe 轮询与主题镜像 |
@@ -390,6 +394,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe |
+| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、判卷不写工作区 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |
 | `docs/` 下的 `cards-research.md` | 卡片渲染方案调研（fence 层、action-cards、槽位） |
 | `exercise-panel.md`（插件目录根） | C9.7 侧栏面板：表面、两条路由、信任边界、结果状态、已知限制 |
@@ -398,7 +403,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 61 + client 63 + vibe 13 + preflight 4
+node test/run.mjs     # host 61 + client 62 + proof 7 + preflight 4
 ```
 
 ## 迁移与清理（一次性，2026-11-23）

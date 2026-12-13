@@ -1,0 +1,280 @@
+{
+  "url": "http://127.0.0.1:3988/?token=K0VlUcrrJkAMwz8wuROm2xwhsZZIoZJoGi24ZdCX0iU",
+  "steps": [
+    {
+      "name": "after-welcome",
+      "note": "same welcome screen",
+      "cards": [],
+      "lastCard": null,
+      "composer": ""
+    },
+    {
+      "name": "after-fast-on",
+      "note": "after /sokonanoda-fast-think on",
+      "cards": [],
+      "lastCard": null,
+      "composer": ""
+    },
+    {
+      "name": "after-proof-card",
+      "note": "proof card: in-card step input + explicit controls (no autoTag)",
+      "cards": [
+        "proof"
+      ],
+      "lastCard": {
+        "kind": "proof",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": true
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": ""
+          }
+        ],
+        "text": "证明题\nset-theory/I.1/unit01-sets-membership/mem_of_subset\n\n出处：courses/set-theory/units/I.1/unit01-sets-membership.sokonanoda:44\n\n元素落在子集里。\n\n元素落在子集里。\n\ntheorem mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α) :\n    a ∈ A → a ∈ B\n\n当前目标\n\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\n⊢\na ∈ A → a ∈ B\n\n可用：tactic：intro / exact / apply / constructor / have / cases / rw / rfl / sorry · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    },
+    {
+      "name": "after-step-typed",
+      "note": "step written in the CARD input (chat composer untouched)",
+      "cards": [
+        "proof"
+      ],
+      "lastCard": {
+        "kind": "proof",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": false
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": "先把箭头拆开，intro 掉假设"
+          }
+        ],
+        "text": "证明题\nset-theory/I.1/unit01-sets-membership/mem_of_subset\n\n出处：courses/set-theory/units/I.1/unit01-sets-membership.sokonanoda:44\n\n元素落在子集里。\n\n元素落在子集里。\n\ntheorem mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α) :\n    a ∈ A → a ∈ B\n\n当前目标\n\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\n⊢\na ∈ A → a ∈ B\n\n可用：tactic：intro / exact / apply / constructor / have / cases / rw / rfl / sorry · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    },
+    {
+      "name": "after-submit-clicked",
+      "note": "right after clicking 提交这一步",
+      "cards": [
+        "proof"
+      ],
+      "lastCard": {
+        "kind": "proof",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": true
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": ""
+          }
+        ],
+        "text": "证明题\nset-theory/I.1/unit01-sets-membership/mem_of_subset\n\n出处：courses/set-theory/units/I.1/unit01-sets-membership.sokonanoda:44\n\n元素落在子集里。\n\n元素落在子集里。\n\ntheorem mem_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α) :\n    a ∈ A → a ∈ B\n\n当前目标\n\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\n⊢\na ∈ A → a ∈ B\n\n可用：tactic：intro / exact / apply / constructor / have / cases / rw / rfl / sorry · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    },
+    {
+      "name": "after-goal-card",
+      "note": "goal card after the accepted step: numbered tactics + rewind + explicit controls",
+      "cards": [
+        "proof",
+        "goal"
+      ],
+      "lastCard": {
+        "kind": "goal",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": true
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          },
+          {
+            "action": "proof-undo",
+            "text": "↩️ 撤销一步",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": ""
+          }
+        ],
+        "text": "还差 1 个目标\nset-theory/I.1/unit01-sets-membership/mem_of_subset · 阶段 1\n\n已落 tactic\n\n1\nintro hA\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\nhA\n:\na ∈ A\n⊢\na ∈ B\n\n用 intro 拆开蕴含，把前提 a ∈ A 命名为 hA。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n↩️ 撤销一步\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    },
+    {
+      "name": "after-free-text",
+      "note": "free chat text goes to the tutor model; no new proof card, no stage change",
+      "cards": [
+        "proof",
+        "goal"
+      ],
+      "lastCard": {
+        "kind": "goal",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": true
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          },
+          {
+            "action": "proof-undo",
+            "text": "↩️ 撤销一步",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": ""
+          }
+        ],
+        "text": "还差 1 个目标\nset-theory/I.1/unit01-sets-membership/mem_of_subset · 阶段 1\n\n已落 tactic\n\n1\nintro hA\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\nhA\n:\na ∈ A\n⊢\na ∈ B\n\n用 intro 拆开蕴含，把前提 a ∈ A 命名为 hA。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n↩️ 撤销一步\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    },
+    {
+      "name": "after-hint",
+      "note": "hint card from the explicit 提示 control (course hints, no answer)",
+      "cards": [
+        "proof",
+        "goal",
+        "goal"
+      ],
+      "lastCard": {
+        "kind": "goal",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "✅ 提交这一步",
+            "disabled": true
+          },
+          {
+            "action": "proof-hint",
+            "text": "💡 提示",
+            "disabled": false
+          },
+          {
+            "action": "proof-skip",
+            "text": "⏭️ 跳过",
+            "disabled": false
+          },
+          {
+            "action": "proof-swap",
+            "text": "🔄 换题",
+            "disabled": false
+          },
+          {
+            "action": "proof-undo",
+            "text": "↩️ 撤销一步",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "cls": "dslc-proof-input",
+            "value": ""
+          }
+        ],
+        "text": "还差 1 个目标\nset-theory/I.1/unit01-sets-membership/mem_of_subset · 阶段 1\n\n已落 tactic\n\n1\nintro hA\nα\n:\nType\nA\n:\nSet α\nB\n:\nSet α\nh\n:\nA ⊆ B\na\n:\nα\nhA\n:\na ∈ A\n⊢\na ∈ B\n\n提示：别去展开 ⊆ 的定义，直接把 h 当函数用。h 的类型是 A ⊆ B，本身就能吃一个元素 a、吐出一个「a ∈ A → a ∈ B」；把 a 和 hA 一起喂给它：exact h a hA。\n\n✅ 提交这一步\n💡 提示\n⏭️ 跳过\n🔄 换题\n↩️ 撤销一步\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。"
+      },
+      "composer": ""
+    }
+  ],
+  "cardsBeforeFreeText": 2,
+  "cardsAfterFreeText": 2
+}

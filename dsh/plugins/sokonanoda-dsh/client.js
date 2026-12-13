@@ -204,7 +204,7 @@ window.__ModuleLoader__.load({
       '.dslc-opt[data-pickable="1"]{cursor:pointer}',
       '.dslc-opt[data-picked="1"]{border-color:var(--dsw-alias-state-business-primary,#0b57d0);background:rgba(11,87,208,0.08)}',
       '.dslc-opt:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
-      /* vibe proof cards: proof / goal (hypotheses + ⊢ + stage tag). */
+      /* proof cards (#299): explicit controls, in-card step input, rewind rows. */
       '.dslc-proof-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}',
       '.dslc-proof-id{font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;color:var(--dsw-alias-label-tertiary,#6b7280)}',
       '.dslc-proof-source{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
@@ -213,9 +213,8 @@ window.__ModuleLoader__.load({
       '.dslc-chip-open{color:var(--dsw-alias-state-warn-primary,#9a5b00);border-color:var(--dsw-alias-state-warn-primary,#9a5b00)}',
       '.dslc-chip-ok{color:var(--dsw-alias-state-success-primary,#0f7b4a);border-color:var(--dsw-alias-state-success-primary,#0f7b4a)}',
       '.dslc-chip-bad{color:var(--dsw-alias-state-error-primary,#c4553d);border-color:var(--dsw-alias-state-error-primary,#c4553d)}',
-      '.dslc-tag{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:0 9px;margin-left:auto;border:1px dashed var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font-family:inherit;font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}',
-      '.dslc-tag:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10));color:var(--dsw-alias-label-primary,#15171a)}',
-      '.dslc-tag:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      '.dslc-chip-note{color:var(--dsw-alias-label-secondary,#4b5563);border-color:var(--dsw-alias-border-l2,#d5d8dd);background:var(--dsw-alias-bg-layer-2,#f7f8fa)}',
+      '.dslc-chip-skip{color:var(--dsw-alias-label-secondary,#4b5563);border-color:var(--dsw-alias-border-l2,#d5d8dd)}',
       '.dslc-goal-section{display:flex;flex-direction:column;gap:4px;min-width:0}',
       '.dslc-goal{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 0}',
       '.dslc-goal+.dslc-goal{border-top:1px dashed var(--dsw-alias-border-l1,#e6e8ec)}',
@@ -229,6 +228,23 @@ window.__ModuleLoader__.load({
       '.dslc-turnstile{flex:none;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-goal-ty{min-width:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12px;font-weight:600;overflow-wrap:anywhere}',
       '.dslc-tactics{display:flex;flex-direction:column;gap:4px;min-width:0}',
+      '.dslc-tactic-list{display:flex;flex-direction:column;gap:3px;min-width:0}',
+      '.dslc-tactic-row{display:flex;gap:6px;align-items:flex-start;min-width:0}',
+      '.dslc-tactic-no{flex:none;min-width:16px;text-align:right;color:var(--dsw-alias-label-tertiary,#6b7280);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.6}',
+      '.dslc-tactic-btn{flex:none;margin-left:auto;min-height:24px;padding:0 8px;border:1px dashed var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font-family:inherit;font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}',
+      '.dslc-tactic-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-tactic-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      '.dslc-proof-actions{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:2px}',
+      '.dslc-proof-input{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#15171a);font:inherit;font-size:13px;line-height:1.45}',
+      '.dslc-proof-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:1px}',
+      '.dslc-proof-buttons{display:flex;flex-wrap:wrap;gap:6px}',
+      '.dslc-proof-btn{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box;padding:0 10px;border:1px solid var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary,#15171a);font-family:inherit;font-size:12px;line-height:1.4;cursor:pointer;white-space:nowrap}',
+      '.dslc-proof-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-proof-btn:disabled{opacity:.45;cursor:not-allowed}',
+      '.dslc-proof-btn-primary{border-color:var(--dsw-alias-state-business-primary,#0b57d0);color:var(--dsw-alias-state-business-primary,#0b57d0)}',
+      '.dslc-proof-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      '.dslc-proof-hints{display:flex;flex-direction:column;gap:4px;min-width:0}',
+      '.dslc-proof-hint{margin:0;padding:6px 9px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,.06));font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
       '.dslc-diagnostics{display:flex;flex-direction:column;gap:5px;min-width:0}',
       '.dslc-diag{display:flex;flex-direction:column;gap:2px;margin:0;padding:7px 10px;border:1px solid var(--dsw-alias-state-error-primary,#c4553d);border-radius:8px;background:rgba(196,85,61,.07);min-width:0}',
       '.dslc-diag-code{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:10.5px;line-height:1.45;color:var(--dsw-alias-state-error-primary,#c4553d);overflow-wrap:anywhere}',
@@ -360,6 +376,7 @@ window.__ModuleLoader__.load({
       progressHeat: '掌握热力（单元）',
       progressHotspots: '建议关注',
       progressRecent: '最近',
+      progressMapProof: '证明',
       progressLevel0: '未接触',
       progressLevel1: '刚起步',
       progressLevel2: '有点感觉',
@@ -439,16 +456,29 @@ window.__ModuleLoader__.load({
       proofChip: '证明题',
       proofInitialGoal: '当前目标',
       proofAvailable: '可用',
-      proofTag: '从题面改',
-      tagStatement: '题面',
+      proofStage: '阶段 {n}',
+      proofSubmit: '提交这一步',
+      proofSubmitHint: '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步',
+      proofHint: '提示',
+      proofHintHint: '看这道题的课程提示（不含答案）',
+      proofSkip: '跳过',
+      proofSkipHint: '放弃这道证明题，记为跳过',
+      proofSwap: '换题',
+      proofSwapHint: '换一道证明题',
+      proofUndo: '撤销一步',
+      proofUndoHint: '删掉最后一步（不存快照）',
+      proofRewindTo: '回到第 {n} 步',
+      proofRewindHint: '截断到这一步（不存快照）',
+      proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic）',
+      proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
+      proofHintsTitle: '课程提示',
       goalTactics: '已落 tactic',
       goalStage: '阶段 {n}',
       goalStatusOpen: '还差 {n} 个目标',
       goalStatusClosed: '证明闭合',
       goalStatusRejected: '这一步内核不认',
-      goalTag: '从阶段 {n} 改',
-      tagStage: '阶段 {n}',
-      goalTagHint: '把这个阶段的 tag 放进输入框（不发送）；打完你的操作再一起发',
+      goalStatusNote: '这一步没落成 tactic',
+      goalStatusSkipped: '已跳过这道题',
       goalClosedNote: '没有剩余目标。',
       goalDiagnostics: '诊断',
       goalLine: '第 {n} 行',
@@ -475,6 +505,7 @@ window.__ModuleLoader__.load({
       progressHeat: 'Mastery heat (units)',
       progressHotspots: 'Focus',
       progressRecent: 'Recent',
+      progressMapProof: 'Proof',
       progressLevel0: 'new',
       progressLevel1: 'starting',
       progressLevel2: 'getting it',
@@ -554,16 +585,29 @@ window.__ModuleLoader__.load({
       proofChip: 'Proof',
       proofInitialGoal: 'Current goal',
       proofAvailable: 'Available',
-      proofTag: 'Edit from the statement',
-      tagStatement: 'Statement',
+      proofStage: 'Stage {n}',
+      proofSubmit: 'Submit this step',
+      proofSubmitHint: 'Send this step to the kernel; a rejection keeps the last good body',
+      proofHint: 'Hint',
+      proofHintHint: 'Show this exercise course hints (no answer)',
+      proofSkip: 'Skip',
+      proofSkipHint: 'Give up this proof exercise and record it as skipped',
+      proofSwap: 'Another one',
+      proofSwapHint: 'Switch to another proof exercise',
+      proofUndo: 'Undo last step',
+      proofUndoHint: 'Drop the last accepted step (no snapshots)',
+      proofRewindTo: 'Back to step {n}',
+      proofRewindHint: 'Truncate to this step (no snapshots)',
+      proofStepPlaceholder: 'Describe this step (Chinese or one tactic)',
+      proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
+      proofHintsTitle: 'Course hints',
       goalTactics: 'Tactics so far',
       goalStage: 'Stage {n}',
       goalStatusOpen: '{n} goal(s) left',
       goalStatusClosed: 'Proof closed',
       goalStatusRejected: 'The kernel rejected this step',
-      goalTag: 'Edit from stage {n}',
-      tagStage: 'Stage {n}',
-      goalTagHint: 'Insert this stage tag into the composer (no send); type the operation, then send together',
+      goalStatusNote: 'This step did not become a tactic',
+      goalStatusSkipped: 'This proof was skipped',
       goalClosedNote: 'No goals left.',
       goalDiagnostics: 'Diagnostics',
       goalLine: 'line {n}',
@@ -870,7 +914,7 @@ window.__ModuleLoader__.load({
       sourceTurnstile: { flex: 'none', color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       sourceGoalTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', fontWeight: 600, overflowWrap: 'anywhere' },
       sourceDiag: { margin: 0, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
-      /* vibe proof cards: proof / goal, with the per-card stage tag. */
+      /* proof cards (#299): explicit controls, in-card step input, rewind rows. */
       proofHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 },
       proofId: { fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
       proofSource: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
@@ -879,7 +923,8 @@ window.__ModuleLoader__.load({
       chipOpen: { color: 'var(--dsw-alias-state-warn-primary,#9a5b00)', borderColor: 'var(--dsw-alias-state-warn-primary,#9a5b00)' },
       chipOk: { color: 'var(--dsw-alias-state-success-primary,#0f7b4a)', borderColor: 'var(--dsw-alias-state-success-primary,#0f7b4a)' },
       chipBad: { color: 'var(--dsw-alias-state-error-primary,#c4553d)', borderColor: 'var(--dsw-alias-state-error-primary,#c4553d)' },
-      tag: { display: 'inline-flex', alignItems: 'center', minHeight: '24px', boxSizing: 'border-box', padding: '0 9px', marginLeft: 'auto', border: '1px dashed var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
+      chipNote: { color: 'var(--dsw-alias-label-secondary,#4b5563)', borderColor: 'var(--dsw-alias-border-l2,#d5d8dd)', background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)' },
+      chipSkip: { color: 'var(--dsw-alias-label-secondary,#4b5563)', borderColor: 'var(--dsw-alias-border-l2,#d5d8dd)' },
       goalSection: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
       goalBlock: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, padding: '6px 0' },
       goalHead: { margin: 0, fontSize: '10.5px', fontWeight: 700, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
@@ -892,6 +937,17 @@ window.__ModuleLoader__.load({
       turnstile: { flex: 'none', color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       goalTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', fontWeight: 600, overflowWrap: 'anywhere' },
       tactics: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
+      tacticList: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 },
+      tacticRow: { display: 'flex', gap: '6px', alignItems: 'flex-start', minWidth: 0 },
+      tacticNo: { flex: 'none', minWidth: '16px', textAlign: 'right', color: 'var(--dsw-alias-label-tertiary,#6b7280)', fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', lineHeight: 1.6 },
+      tacticButton: { flex: 'none', marginLeft: 'auto', minHeight: '24px', padding: '0 8px', border: '1px dashed var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
+      proofActionsWrap: { display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, marginTop: '2px' },
+      proofInput: { width: '100%', boxSizing: 'border-box', resize: 'vertical', minHeight: '44px', padding: '8px 10px', border: '1px solid var(--dsw-alias-border-l1,#e6e8ec)', borderRadius: '8px', background: 'var(--dsw-alias-bg-base,#fff)', color: 'var(--dsw-alias-label-primary,#15171a)', fontFamily: 'inherit', fontSize: '13px', lineHeight: 1.45 },
+      proofButtons: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
+      proofButton: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', boxSizing: 'border-box', padding: '0 10px', border: '1px solid var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-primary,#15171a)', fontFamily: 'inherit', fontSize: '12px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
+      proofButtonPrimary: { display: 'inline-flex', alignItems: 'center', minHeight: '28px', boxSizing: 'border-box', padding: '0 10px', border: '1px solid var(--dsw-alias-state-business-primary,#0b57d0)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-state-business-primary,#0b57d0)', fontFamily: 'inherit', fontSize: '12px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
+      hints: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
+      hint: { margin: 0, padding: '6px 9px', borderRadius: '8px', border: '1px dashed var(--dsw-alias-border-l1,#e6e8ec)', background: 'var(--dsw-alias-bg-base,rgba(127,127,127,.06))', fontSize: '12.5px', lineHeight: 1.5, overflowWrap: 'anywhere' },
       diagnostics: { display: 'flex', flexDirection: 'column', gap: '5px', minWidth: 0 },
       diag: { display: 'flex', flexDirection: 'column', gap: '2px', margin: 0, padding: '7px 10px', border: '1px solid var(--dsw-alias-state-error-primary,#c4553d)', borderRadius: '8px', background: 'rgba(196,85,61,0.07)', minWidth: 0 },
       diagCode: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '10.5px', lineHeight: 1.45, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
@@ -1230,6 +1286,10 @@ window.__ModuleLoader__.load({
       if (Number(summary.codeTotal) > 0) {
         mapParts.push(t('progressMapCode', '代码') + ' ' + (Number(summary.codeSolved) || 0)
           + '/' + Number(summary.codeTotal))
+      }
+      if (Number(summary.proofTotal) > 0) {
+        mapParts.push(t('progressMapProof', '证明') + ' ' + (Number(summary.proofSolved) || 0)
+          + '/' + Number(summary.proofTotal))
       }
       const mapLine = showMap
         ? h('p', { className: 'dslc-map', key: 'map', style: S.mapLine },
@@ -1716,7 +1776,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    /* --------------------------------------- vibe proof cards: proof / goal */
+    /* ------------------------------------ proof cards: proof / goal (#299) */
 
     /** Fill `{name}` placeholders in a card label (plain replacement, no ICU). */
     function fillVars(text, vars) {
@@ -1725,124 +1785,122 @@ window.__ModuleLoader__.load({
       })
     }
 
-    /* Auto tag: a freshly landed proof / open-goal card inserts its own stage
-     * tag into an EMPTY composer, once per (problem, stage). History cards keep
-     * the flag, so localStorage remembers what was inserted and a re-render or
-     * a reload never duplicates a tag. */
-    const AUTO_TAG_STORAGE = 'sokonanoda-dsh.auto-tag.v1'
-
-    function autoTagStorage() {
-      try {
-        if (typeof window === 'undefined') return null
-        const storage = window.localStorage
-        if (storage === null || storage === undefined) return null
-        return storage
-      } catch (error) {
-        return null
-      }
-    }
-
-    function autoTagKeyOf(payload) {
+    /** Engine exercise id carried by a proof/goal card. */
+    function proofAnchorOf(payload) {
       if (!isRecord(payload)) return ''
-      const problem = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
-      if (problem === '') return ''
-      const stage = Number(payload.stage)
-      return problem + '|' + (Number.isInteger(stage) && stage >= 0 ? 'stage-' + stage : 'statement')
+      const problem = textOf(payload.problem)
+      return problem !== '' ? problem : textOf(payload.id)
     }
 
-    function autoTagTextOf(payload, t) {
-      if (!isRecord(payload)) return ''
-      const problem = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
-      const prefix = problem !== '' ? problem + ' · ' : ''
-      const stage = Number(payload.stage)
-      if (Number.isInteger(stage) && stage >= 0) {
-        return prefix + fillVars(t('tagStage', '阶段 {n}'), { n: stage })
-      }
-      return prefix + t('tagStatement', '题面')
-    }
-
-    function autoTagSeen(key) {
-      const storage = autoTagStorage()
-      if (storage === null) return false
+    /**
+     * Send one explicit proof action through the composer seat (the same path a
+     * typed message takes). Cards stay display-only: without the seat nothing is
+     * rendered (never a dead control).
+     */
+    function sendProofAction(inputActions, text) {
+      if (!isRecord(inputActions)) return false
+      if (typeof inputActions.setDraft !== 'function' || typeof inputActions.submit !== 'function') return false
       try {
-        const seen = JSON.parse(storage.getItem(AUTO_TAG_STORAGE) ?? '{}')
-        return isRecord(seen) && seen[key] === true
+        inputActions.setDraft(text)
+        inputActions.submit()
+        return true
       } catch (error) {
         return false
       }
     }
 
-    function autoTagRemember(key) {
-      const storage = autoTagStorage()
-      if (storage === null) return
-      try {
-        const seen = JSON.parse(storage.getItem(AUTO_TAG_STORAGE) ?? '{}')
-        const next = isRecord(seen) ? seen : {}
-        next[key] = true
-        storage.setItem(AUTO_TAG_STORAGE, JSON.stringify(next))
-      } catch (error) { /* private mode: no persistence */ }
-    }
-
-    /**
-     * Mount-only auto tag. Renders nothing; inserts one tag block into an empty
-     * plain composer. Cards without the composer seat simply do nothing.
-     */
-    function AutoTagSeat(props) {
-      const done = React.useRef(false)
-      const useInput = isRecord(props) && typeof props.useInput === 'function' ? props.useInput : null
-      const input = useInput !== null ? useInput(function (state) { return state }) : null
-      React.useEffect(function () {
-        if (done.current === true) return
-        done.current = true
-        const payload = isRecord(props) ? props.payload : null
-        const inputActions = isRecord(props) ? props.inputActions : undefined
-        if (payload === null || !isRecord(inputActions) || typeof inputActions.insertQuote !== 'function') return
-        if (input !== null && (input.phase !== 'plain' || textOf(input.draft) !== '')) return
-        const key = autoTagKeyOf(payload)
-        const text = autoTagTextOf(payload, typeof props.t === 'function' ? props.t : makeT(null))
-        if (key === '' || text === '') return
-        if (autoTagSeen(key)) return
-        let inserted = false
-        try { inserted = inputActions.insertQuote(text) === true } catch (error) { inserted = false }
-        if (inserted) autoTagRemember(key)
-      }, [])
-      return null
-    }
-
-    /**
-     * Stage tag: one small button that inserts an ATOMIC tag block into the
-     * composer (a quote chip) and never sends anything by itself. The learner
-     * then types the operation and sends one message; the tag travels with it
-     * as a Markdown blockquote (`> ⌖ 阶段 N`). Cards stay display-only: without
-     * a composer insertion seat the button is not rendered (never a dead
-     * control).
-     * @param t - locale-bound translator.
-     * @param payload - card payload; only `coach` cards get a tag.
-     * @param inputActions - composer seat; `insertQuote` is the tag block.
-     * @param label - filled button label (without the ⌖ prefix).
-     * @param tagText - exact text carried by the inserted tag block.
-     * @returns the button element, or null when the card is not interactive.
-     */
-    function stageTag(t, payload, inputActions, label, tagText) {
-      if (!isRecord(payload) || payload.coach !== true) return null
-      if (!isRecord(inputActions)) return null
-      const hasQuote = typeof inputActions.insertQuote === 'function'
-      const hasDraft = typeof inputActions.setDraft === 'function'
-      if (!hasQuote && !hasDraft) return null
-      const insert = function () {
-        try {
-          if (hasQuote && inputActions.insertQuote(tagText) === true) return
-          if (hasDraft) inputActions.setDraft(tagText)
-        } catch (error) { /* composer unavailable: stay display-only */ }
-      }
+    function proofActionButton(label, title, action, onClick) {
       return h('button', {
         type: 'button',
-        className: 'dslc-tag',
-        style: S.tag,
-        'data-action': 'vibe-proof-tag',
-        title: t('goalTagHint', '把这个阶段的 tag 放进输入框（不发送）；打完你的操作再一起发'),
-        onClick: insert,
-      }, '⌖ ' + label)
+        key: action,
+        className: 'dslc-proof-btn',
+        style: S.proofButton,
+        'data-action': action,
+        title: title,
+        onClick: onClick,
+      }, label)
+    }
+
+    /**
+     * In-card step input + explicit action buttons.
+     *
+     * #299: the chat composer's free text is never interpreted as a proof step
+     * (it goes to the main model). The learner writes the step HERE and clicks
+     * 【提交这一步】; the click sends one tagged user message, exactly like
+     * typing, so the character stream stays the single source of truth.
+     */
+    function ProofActions(props) {
+      const t = props.t
+      const payload = isRecord(props.payload) ? props.payload : {}
+      const inputActions = props.inputActions
+      const anchor = proofAnchorOf(payload)
+      const status = textOf(payload.status) || 'open'
+      const closed = status === 'closed'
+      const skipped = status === 'skipped'
+      const canSend = isRecord(inputActions)
+        && typeof inputActions.setDraft === 'function'
+        && typeof inputActions.submit === 'function'
+      const draftValue = textOf(payload.draft)
+      const [draft, setDraft] = React.useState(draftValue)
+      React.useEffect(function () { setDraft(draftValue) }, [draftValue])
+      if (!canSend || anchor === '') return null
+      const send = function (suffix) { return sendProofAction(inputActions, '> ' + anchor + ' · ' + suffix) }
+      const buttons = []
+      if (!closed && !skipped) {
+        const submit = function () {
+          const step = String(draft).trim()
+          if (step === '') return
+          if (sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + step)) setDraft('')
+        }
+        buttons.push(h('button', {
+          type: 'button',
+          key: 'submit',
+          className: 'dslc-proof-btn dslc-proof-btn-primary',
+          style: S.proofButtonPrimary,
+          'data-action': 'proof-submit',
+          disabled: String(draft).trim() === '',
+          title: t('proofSubmitHint', '提交这一步交给内核判卷；判不过会回诊断，证明体保持在上一步'),
+          onClick: submit,
+        }, '✅ ' + t('proofSubmit', '提交这一步')))
+        buttons.push(proofActionButton('💡 ' + t('proofHint', '提示'),
+          t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
+          function () { send('提示') }))
+        buttons.push(proofActionButton('⏭️ ' + t('proofSkip', '跳过'),
+          t('proofSkipHint', '放弃这道证明题，记为跳过'), 'proof-skip',
+          function () { send('跳过') }))
+      }
+      buttons.push(proofActionButton('🔄 ' + t('proofSwap', '换题'),
+        t('proofSwapHint', '换一道证明题'), 'proof-swap',
+        function () { send('换题') }))
+      if (!closed && !skipped && Number(payload.stage) > 0) {
+        buttons.push(proofActionButton('↩️ ' + t('proofUndo', '撤销一步'),
+          t('proofUndoHint', '删掉最后一步（不存快照）'), 'proof-undo',
+          function () { send('撤销一步') }))
+      }
+      const inputRow = (!closed && !skipped)
+        ? h('textarea', {
+          className: 'dslc-proof-input',
+          key: 'input',
+          style: S.proofInput,
+          rows: 2,
+          value: draft,
+          'data-action': 'proof-step-input',
+          placeholder: t('proofStepPlaceholder', '在这里写这一步想做什么（中文或一条 tactic）'),
+          onChange: function (event) {
+            setDraft(event !== null && event !== undefined && event.target ? String(event.target.value) : '')
+          },
+        })
+        : null
+      return h('div', {
+        className: 'dslc-proof-actions',
+        'data-action': 'proof-actions',
+        style: S.proofActionsWrap,
+      }, [
+        inputRow,
+        h('div', { className: 'dslc-proof-buttons', key: 'buttons', style: S.proofButtons }, buttons),
+        h('p', { className: 'dslc-goal-note', key: 'hint', style: S.goalNote },
+          t('proofActionHint', '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。')),
+      ])
     }
 
     /** Kernel goal objects → hypotheses + ⊢ blocks (same runs as the sidebar panel). */
@@ -1872,7 +1930,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    /** 做题卡：题目、题源、声明、初始目标；阶段 0（题面）可打 tag。 */
+    /** 做题卡：题面、初始目标、显式动作（输入框 + 提交/提示/跳过/换题）。 */
     function proofCard(t, payload, inputActions) {
       const id = textOf(payload.id)
       const source = textOf(payload.source)
@@ -1881,16 +1939,19 @@ window.__ModuleLoader__.load({
       const statement = textOf(payload.statement)
       const ask = textOf(payload.ask)
       const available = normalizePoints(payload.available)
+      const tactics = normalizePoints(payload.tactics)
       const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
-      const tag = stageTag(t, payload, inputActions,
-        t('proofTag', '从题面改'),
-        (id !== '' ? id + ' · ' : '') + t('tagStatement', '题面'))
+      const stage = Number(payload.stage)
+      const hasStage = Number.isInteger(stage) && stage > 0
       return cardShell('proof', [
         h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
           h('span', { className: 'dslc-chip dslc-chip-proof', key: 'kind', style: Object.assign({}, S.chip, S.chipProof) },
             t('proofChip', '证明题')),
           id !== '' ? h('span', { className: 'dslc-proof-id', key: 'id', style: S.proofId }, id) : null,
-          tag),
+          hasStage
+            ? h('span', { className: 'dslc-chip dslc-chip-open', key: 'stage', style: Object.assign({}, S.chip, S.chipOpen) },
+              fillVars(t('proofStage', '阶段 {n}'), { n: stage }))
+            : null),
         source !== ''
           ? h('p', { className: 'dslc-proof-source', key: 'source', style: S.proofSource },
             t('sourceLabel', '出处') + '：' + source)
@@ -1900,6 +1961,13 @@ window.__ModuleLoader__.load({
         statement !== ''
           ? h('pre', { className: 'dslc-def dslc-statement', key: 'statement', style: S.def },
             h('code', {}, highlightLean(statement)))
+          : null,
+        tactics.length > 0
+          ? h('div', { className: 'dslc-tactics', key: 'tactics', style: S.tactics },
+            h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
+              t('goalTactics', '已落 tactic')),
+            h('pre', { className: 'dslc-def dslc-tactics-code', key: 'tactics-code', style: S.def },
+              h('code', {}, highlightLean(tactics.join('\n')))))
           : null,
         goals.length > 0
           ? h('div', { className: 'dslc-goal-section', key: 'goals', style: S.goalSection },
@@ -1912,52 +1980,99 @@ window.__ModuleLoader__.load({
             t('proofAvailable', '可用') + '：' + available.join(' · '))
           : null,
         ask !== '' ? h('p', { className: 'dslc-code-hint', key: 'ask', style: S.codeHint }, ask) : null,
+        h(ProofActions, {
+          key: 'actions',
+          t: t,
+          payload: Object.assign({}, payload, { problem: id, status: textOf(payload.status) || 'open' }),
+          inputActions: inputActions,
+        }),
       ])
     }
 
-    /** 目标卡：阶段判决、累计落子、剩余目标、诊断；每个阶段都可打 tag。 */
+    /** 目标卡：阶段判决、已接受步骤（带回退）、剩余目标、提示、诊断、显式动作。 */
     function goalCard(t, payload, inputActions) {
-      const status = textOf(payload.status)
+      const status = textOf(payload.status) || 'open'
       const stage = Number(payload.stage)
       const hasStage = Number.isInteger(stage) && stage >= 0
       const tactics = normalizePoints(payload.tactics)
       const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
       const diagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
+      const hints = Array.isArray(payload.hints) ? payload.hints.filter(isRecord) : []
       const note = textOf(payload.note)
-      const statusText = status === 'closed'
+      const problemId = proofAnchorOf(payload)
+      const closed = status === 'closed'
+      const canSend = isRecord(inputActions)
+        && typeof inputActions.setDraft === 'function'
+        && typeof inputActions.submit === 'function'
+      const statusText = closed
         ? t('goalStatusClosed', '证明闭合')
         : status === 'rejected'
           ? t('goalStatusRejected', '这一步内核不认')
-          : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
-      const statusStyle = status === 'closed'
+          : status === 'note'
+            ? t('goalStatusNote', '这一步没落成 tactic')
+            : status === 'skipped'
+              ? t('goalStatusSkipped', '已跳过这道题')
+              : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
+      const statusStyle = closed
         ? Object.assign({}, S.chip, S.chipOk)
         : status === 'rejected'
           ? Object.assign({}, S.chip, S.chipBad)
-          : Object.assign({}, S.chip, S.chipOpen)
-      const problemId = textOf(payload.problem) !== '' ? textOf(payload.problem) : textOf(payload.id)
+          : status === 'note'
+            ? Object.assign({}, S.chip, S.chipNote)
+            : status === 'skipped'
+              ? Object.assign({}, S.chip, S.chipSkip)
+              : Object.assign({}, S.chip, S.chipOpen)
       const stageText = hasStage ? fillVars(t('goalStage', '阶段 {n}'), { n: stage }) : ''
-      /* The card header and the composer tag name the same anchor: "<problem> · 阶段 N". */
       const stageDisplay = (problemId !== '' ? problemId + ' · ' : '') + stageText
-      const tag = hasStage
-        ? stageTag(t, payload, inputActions,
-          fillVars(t('goalTag', '从阶段 {n} 改'), { n: stage }),
-          stageDisplay)
+      const sendLine = function (suffix) {
+        return sendProofAction(inputActions, '> ' + problemId + ' · ' + suffix)
+      }
+      const tacticsBlock = tactics.length > 0
+        ? h('div', { className: 'dslc-tactics', key: 'tactics', style: S.tactics },
+          h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
+            t('goalTactics', '已落 tactic')),
+          h('div', { className: 'dslc-tactic-list', key: 'tactics-list', style: S.tacticList },
+            tactics.map(function (line, index) {
+              const keep = index + 1
+              const showRewind = canSend && !closed && keep < tactics.length
+              return h('div', { className: 'dslc-tactic-row', key: 'tactic-' + index, style: S.tacticRow },
+                h('span', { className: 'dslc-tactic-no', style: S.tacticNo }, String(keep)),
+                h('pre', { className: 'dslc-def dslc-tactics-code', key: 'code', style: S.def },
+                  h('code', {}, highlightLean(line))),
+                showRewind
+                  ? h('button', {
+                    type: 'button',
+                    className: 'dslc-tactic-btn',
+                    style: S.tacticButton,
+                    'data-action': 'proof-rewind',
+                    'data-keep': keep,
+                    title: t('proofRewindHint', '截断到这一步（不存快照）'),
+                    onClick: function () { sendLine('回到第 ' + keep + ' 步') },
+                  }, fillVars(t('proofRewindTo', '回到第 {n} 步'), { n: keep }))
+                  : null)
+            })))
+        : null
+      const hintsBlock = hints.length > 0
+        ? h('div', { className: 'dslc-proof-hints', key: 'hints', style: S.hints },
+          h('p', { className: 'dslc-sheading', key: 'hints-head', style: S.sheading },
+            t('proofHintsTitle', '课程提示')),
+          hints.map(function (hint, index) {
+            const label = textOf(hint.label)
+            const body = textOf(hint.body)
+            if (body === '') return null
+            return h('p', { className: 'dslc-proof-hint', key: 'hint-' + index, style: S.hint },
+              (label !== '' ? '【' + label + '】' : '') + body)
+          }))
         : null
       return cardShell('goal', [
         h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
           h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
-          stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null,
-          tag),
-        tactics.length > 0
-          ? h('div', { className: 'dslc-tactics', key: 'tactics', style: S.tactics },
-            h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
-              t('goalTactics', '已落 tactic')),
-            h('pre', { className: 'dslc-def dslc-tactics-code', key: 'tactics-code', style: S.def },
-              h('code', {}, highlightLean(tactics.join('\n')))))
-          : null,
+          stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null),
+        tacticsBlock,
+        hintsBlock,
         goals.length > 0
           ? h('div', { className: 'dslc-goal-section', key: 'goals', style: S.goalSection }, goalBlocks(t, goals))
-          : (status === 'closed'
+          : (closed
             ? h('p', { className: 'dslc-goal-empty', key: 'empty', style: S.goalEmpty },
               t('goalClosedNote', '没有剩余目标。'))
             : null),
@@ -1982,8 +2097,15 @@ window.__ModuleLoader__.load({
             }))
           : null,
         note !== '' ? h('p', { className: 'dslc-goal-note', key: 'note', style: S.goalNote }, inlineNodes(note)) : null,
+        h(ProofActions, {
+          key: 'actions',
+          t: t,
+          payload: Object.assign({}, payload, { problem: problemId }),
+          inputActions: inputActions,
+        }),
       ])
     }
+
     function placeholderCard(t, phase, unsupportedKind) {
       const message = unsupportedKind !== undefined
         ? t('unsupportedKind', '未知卡片类型') + ' · ' + unsupportedKind
@@ -2150,15 +2272,6 @@ window.__ModuleLoader__.load({
           style: S.fastBadge,
           title: 'sokonanoda 本地快思考（/sokonanoda-fast-think off 关闭）',
         }, '⚡ ' + t('fastBadge', '快思考')))
-      const autoTagSeat = isRecord(card.payload) && card.payload.autoTag === true
-        ? h(AutoTagSeat, {
-          key: 'auto-tag',
-          payload: card.payload,
-          inputActions,
-          useInput: isRecord(props) ? props.useInput : undefined,
-          t,
-        })
-        : null
       const content = h('div', {
         className: 'dslc-fence',
         'data-learn-card-fence': card.kind,
@@ -2174,7 +2287,7 @@ window.__ModuleLoader__.load({
           } catch (error) { /* diagnostics */ }
           report('ref-attached', 'key=' + encodeURIComponent(card.kind) + ';cards=' + count)
         },
-      }, [badge, body, autoTagSeat])
+      }, [badge, body])
       if (FenceBoundary !== null) {
         return h(FenceBoundary, { fallback: children === undefined ? null : children }, content)
       }

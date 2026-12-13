@@ -1,9 +1,9 @@
 /**
- * Shared `scripts/soko` runner for host-side kernel work (code grading, vibe proof).
+ * Shared `scripts/soko` runner for host-side kernel work (code grading, proof track).
  *
  * The launcher is a Node script, so it is executed with the current Node binary.
  * Failures are data, not exceptions: callers decide whether a non-zero exit or a
- * timeout degrades gracefully (see `code-grade.mjs` and `vibe-proof.mjs`).
+ * timeout degrades gracefully (see `code-grade.mjs` and `proof-flow.mjs`).
  */
 import { execFile } from 'node:child_process'
 

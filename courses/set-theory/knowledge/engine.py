@@ -18,6 +18,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import tempfile
 import time
@@ -42,6 +43,7 @@ def load_data(data_dir: Path) -> dict:
     lessons = json.loads(lessons_path.read_text(encoding="utf-8")) if lessons_path.exists() else {"lessons": []}
     code_path = data_dir / "code-exercises.json"
     code_bank = json.loads(code_path.read_text(encoding="utf-8")) if code_path.exists() else {"exercises": []}
+    proof_exercises = load_proof_exercises(data_dir)
     cards = json.loads((data_dir / "cards.json").read_text(encoding="utf-8"))
     kp_path = data_dir / "knowledge-points.json"
     knowledge_points = json.loads(kp_path.read_text(encoding="utf-8")) if kp_path.exists() else {"kps": []}
@@ -58,6 +60,7 @@ def load_data(data_dir: Path) -> dict:
         "lemma_by_name": {item.get("name"): item for item in lemmas.get("lemmas", []) if isinstance(item, dict)},
         "lesson_by_unit": {(item.get("chapter"), item.get("unit")): item for item in lessons.get("lessons", [])},
         "code_exercises": code_bank.get("exercises", []),
+        "proof_exercises": proof_exercises,
         "params": params,
         "by_id": {q["id"]: q for q in questions["questions"]},
         "card_by_tag": {},
@@ -155,6 +158,314 @@ def code_next_step(state: dict, data: dict, course: str = "set-theory") -> dict:
             "decision": {"reason": "code-next", "exerciseId": exercise["id"]}}
 
 
+# ───────────────────────── 证明题（#299：第 4 条轨道） ─────────────────────────
+# 题源是课程派生题库 `data/proof-exercises.json`（#289）：每道带 template（判卷时
+# 拼「header + 已接受步骤 + sorry」）与 initial_goal；solution 永不下发。
+# 状态只有引擎 state 一份（issued_proof / proof_body / proof_done / proof_stage /
+# proof_skipped）；host 侧不再维护第二套会话/阶段（#299 根因 1）。
+PROOF_UNIT_RE = re.compile(r"units/([A-Za-z0-9.]+)/unit(\d+)")
+_PROOF_UNIT_KPS_CACHE = {}
+_PROOF_HINT_INDEX = None
+
+
+def load_proof_exercises(data_dir: Path) -> list:
+    """读课程派生的证明题题库；缺文件/坏文件返回空表（证明轨道自动关闭）。"""
+    path = data_dir / "proof-exercises.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    exercises = payload.get("exercises") if isinstance(payload, dict) else None
+    if not isinstance(exercises, list):
+        return []
+    return [exercise for exercise in exercises
+            if isinstance(exercise, dict) and isinstance(exercise.get("id"), str)]
+
+
+def find_proof_exercise(data: dict, exercise_id: str):
+    """按 id 找证明题（题库已随 load_data 读入，不另起进程）。"""
+    if not isinstance(exercise_id, str) or exercise_id == "":
+        return None
+    for exercise in data.get("proof_exercises") or []:
+        if exercise.get("id") == exercise_id:
+            return exercise
+    return None
+
+
+def public_proof_exercise(exercise: dict) -> dict:
+    """给插件/卡片的公开字段：**绝不**带 solution（同 public_code_exercise 口径）。"""
+    keys = ("id", "chapter", "unit", "title", "prompt", "gloss", "difficulty",
+            "source", "template", "initial_goal")
+    public = {key: exercise.get(key) for key in keys if exercise.get(key) is not None}
+    return public
+
+
+def proof_unit_key(source: str):
+    """课程 source → (章, 单元号)。
+
+    证明题库的 `kps` 是空表（#289 的派生链没有 KP 标注），而选择题带 `kps` 且
+    `source` 指回同一批单元文件 ⇒ 加载时按「同一单元文件」派生关联（#299 §2）。
+    同时兼容 `units/solutions/<章>/unitNN-solution.sokonanoda`。
+    """
+    match = PROOF_UNIT_RE.search(str(source or ""))
+    if match is None:
+        return None
+    return (match.group(1), int(match.group(2)))
+
+
+def proof_unit_kps(data: dict) -> dict:
+    """(章, 单元号) → 该单元选择题覆盖到的 KP 并集（懒计算、进程内缓存）。"""
+    cached = _PROOF_UNIT_KPS_CACHE.get(id(data))
+    if cached is not None:
+        return cached
+    mapping = {}
+    for question in data.get("questions") or []:
+        unit = proof_unit_key(question.get("source"))
+        if unit is None:
+            continue
+        kps = question.get("kps") or []
+        if kps:
+            mapping.setdefault(unit, set()).update(kps)
+    _PROOF_UNIT_KPS_CACHE[id(data)] = mapping
+    return mapping
+
+
+def proof_exercise_kps(data: dict, exercise: dict) -> set:
+    """证明题的 KP 关联：题库字段优先，否则按同单元的选择题派生。"""
+    explicit = exercise.get("kps") or []
+    if explicit:
+        return set(explicit)
+    unit = proof_unit_key(exercise.get("source"))
+    if unit is None:
+        return set()
+    return set(proof_unit_kps(data).get(unit) or set())
+
+
+def load_proof_hints(exercise_id: str) -> list:
+    """按 id 从题目集数据集懒加载课程 hint（思路/目标形态/关键件，不含答案）。"""
+    global _PROOF_HINT_INDEX
+    if _PROOF_HINT_INDEX is None:
+        index = {}
+        for exercise in load_course_code_exercises("set-theory"):
+            hints = exercise.get("hints")
+            if isinstance(hints, list) and isinstance(exercise.get("id"), str):
+                index[exercise["id"]] = [
+                    {"label": str(item.get("label", "")), "body": str(item.get("body", ""))}
+                    for item in hints if isinstance(item, dict)
+                ]
+        _PROOF_HINT_INDEX = index
+    return list(_PROOF_HINT_INDEX.get(str(exercise_id or "")) or [])
+
+
+def proof_cfg(data: dict) -> dict:
+    """穿插参数（全部进 `params.json`，数据侧可调可关；#299 拍板默认 3 / 8）。"""
+    cfg = params(data).get("proof") or {}
+    return {
+        "min_choice_per_kp": max(1, int(cfg.get("minChoicePerKp", 3))),
+        "exercise_every": max(0, int(cfg.get("exerciseEvery", 8))),
+    }
+
+
+def _answered_kp_counts(state: dict, data: dict) -> dict:
+    """已答选择题覆盖到的 KP → 次数（只看题库里能查到的选择题 history）。"""
+    counts = {}
+    for entry in state.get("history") or []:
+        question = data["by_id"].get(entry.get("qid"))
+        if not question:
+            continue
+        for kp in question.get("kps") or []:
+            counts[kp] = counts.get(kp, 0) + 1
+    return counts
+
+
+def _answered_chapter_counts(state: dict, data: dict) -> dict:
+    counts = {}
+    for entry in state.get("history") or []:
+        question = data["by_id"].get(entry.get("qid"))
+        if not question:
+            continue
+        chapter = question.get("chapter", "")
+        counts[chapter] = counts.get(chapter, 0) + 1
+    return counts
+
+
+def _proof_solved_kps(state: dict, data: dict) -> set:
+    covered = set()
+    for proof_id in (state.get("proof_done") or {}):
+        exercise = find_proof_exercise(data, proof_id)
+        if exercise is not None:
+            covered |= proof_exercise_kps(data, exercise)
+    return covered
+
+
+def _current_position(state: dict, data: dict):
+    """当前（或最近作答的）选择题的 (章, 单元)，用来给穿插候选排序。"""
+    issued = data["by_id"].get(state.get("issued_qid") or "")
+    question = issued
+    if question is None:
+        for entry in reversed(state.get("history") or []):
+            question = data["by_id"].get(entry.get("qid"))
+            if question is not None:
+                break
+    if question is None:
+        return (None, None)
+    return (question.get("chapter"), question.get("unit"))
+
+
+def proof_candidates(state: dict, data: dict) -> list:
+    """按 #299 §3 的规则列出可发证明题（确定性排序：同章 > 难度 > id）。"""
+    cfg = proof_cfg(data)
+    kp_counts = _answered_kp_counts(state, data)
+    chapter_counts = _answered_chapter_counts(state, data)
+    solved_kps = _proof_solved_kps(state, data)
+    done = state.get("proof_done") or {}
+    skipped = set(state.get("proof_skipped") or [])
+    chapter = _current_position(state, data)[0]
+    candidates = []
+    for exercise in data.get("proof_exercises") or []:
+        proof_id = exercise.get("id")
+        if not isinstance(proof_id, str) or done.get(proof_id) or proof_id in skipped:
+            continue
+        kps = proof_exercise_kps(data, exercise)
+        if kps:
+            ready = any(kp_counts.get(kp, 0) >= cfg["min_choice_per_kp"] and kp not in solved_kps
+                        for kp in kps)
+        else:
+            # 57 道挂不上 KP 的题：按章覆盖兜底（同样要够 minChoicePerKp 道）。
+            ready = chapter_counts.get(exercise.get("chapter", ""), 0) >= cfg["min_choice_per_kp"]
+        if not ready:
+            continue
+        same_chapter = 0 if (chapter is not None and exercise.get("chapter") == chapter) else 1
+        candidates.append((same_chapter, int(exercise.get("difficulty") or 2), proof_id, exercise))
+    candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [item[3] for item in candidates]
+
+
+def pick_proof_exercise(state: dict, data: dict):
+    """按候选序取第一道未做/未跳过的证明题；没有返回 None。"""
+    candidates = proof_candidates(state, data)
+    if candidates:
+        return candidates[0]
+    # 兜底：还没有任何选择题覆盖（刚开局/全部覆盖但未做）时，仍给最简单的题。
+    cfg = proof_cfg(data)
+    done = state.get("proof_done") or {}
+    skipped = set(state.get("proof_skipped") or [])
+    pool = [exercise for exercise in (data.get("proof_exercises") or [])
+            if isinstance(exercise.get("id"), str)
+            and not done.get(exercise.get("id")) and exercise.get("id") not in skipped]
+    if not pool:
+        return None
+    pool.sort(key=lambda item: (int(item.get("difficulty") or 2), item["id"]))
+    return pool[0]
+
+
+def proof_next_step(state: dict, data: dict, exercise_id: str = None) -> dict:
+    """恢复进行中的证明题，否则按候选序发下一道（显式 --id 优先）。"""
+    bank = data.get("proof_exercises") or []
+    if not bank:
+        return {"kind": "none", "decision": {"reason": "no-proof-bank"}}
+    done = state.get("proof_done") or {}
+    if isinstance(exercise_id, str) and exercise_id != "":
+        exercise = find_proof_exercise(data, exercise_id)
+        if exercise is None:
+            return {"kind": "none", "decision": {"reason": "unknown-proof", "proofId": exercise_id}}
+        if state.get("issued_proof") != exercise_id:
+            state["issued_proof"] = exercise_id
+            state["proof_body"] = []
+        body = list(state.get("proof_body") or [])
+        return {"kind": "proof", "exercise": public_proof_exercise(exercise), "body": body,
+                "stage": len(body),
+                "decision": {"reason": "proof-next-id", "proofId": exercise_id}}
+    issued = state.get("issued_proof")
+    if issued and not done.get(issued):
+        exercise = find_proof_exercise(data, issued)
+        if exercise is not None:
+            body = list(state.get("proof_body") or [])
+            return {"kind": "proof", "exercise": public_proof_exercise(exercise), "body": body,
+                    "stage": len(body),
+                    "decision": {"reason": "resume-proof", "proofId": issued}}
+        state["issued_proof"] = None
+        state["proof_body"] = []
+    exercise = pick_proof_exercise(state, data)
+    if exercise is None:
+        return {"kind": "none", "decision": {"reason": "no-unsolved-proof"}}
+    state["issued_proof"] = exercise["id"]
+    state["proof_body"] = []
+    return {"kind": "proof", "exercise": public_proof_exercise(exercise), "body": [],
+            "stage": 0,
+            "decision": {"reason": "proof-next", "proofId": exercise["id"]}}
+
+
+def _answered_question_count(state: dict, data: dict) -> int:
+    return sum(1 for entry in state.get("history") or []
+               if data["by_id"].get(entry.get("qid")))
+
+
+def proof_due_step(state: dict, data: dict):
+    """穿插判断：距上次练习的**已答选择题数**够了 + KP 覆盖够了 ⇒ 发一道证明题。
+
+    用「已答选择题数」做冷却（而不是 `flow.served`）：adaptive 与 sequential 两种
+    出题模式共用同一条判据，默认的 sequential（闯关）模式也能穿插（#299 拍板默认开启）。
+    """
+    cfg = proof_cfg(data)
+    if cfg["exercise_every"] < 1:
+        return None
+    flow = state.setdefault("flow", {"served": 0})
+    answered = _answered_question_count(state, data)
+    last = int(flow.get("lastExercise") or 0)
+    if answered - last < cfg["exercise_every"]:
+        return None
+    # 穿插只发「KP 已被选择题覆盖够」的候选；覆盖率不够就不插（显式入口才兜底给题）。
+    candidates = proof_candidates(state, data)
+    if not candidates:
+        return None
+    exercise = candidates[0]
+    state["issued_proof"] = exercise["id"]
+    state["proof_body"] = []
+    flow["lastExercise"] = answered
+    return {"kind": "proof", "exercise": public_proof_exercise(exercise), "body": [],
+            "stage": 0,
+            "decision": {"reason": "interleave-proof", "proofId": exercise["id"]}}
+
+
+def proof_progress(state: dict, data: dict) -> dict:
+    """证明题进度（进度卡/地图与选择题、代码题并列）。"""
+    bank = data.get("proof_exercises") or []
+    done = state.get("proof_done") or {}
+    skipped = set(state.get("proof_skipped") or [])
+    by_chapter = {}
+    for exercise in bank:
+        chapter = exercise.get("chapter", "")
+        row = by_chapter.setdefault(chapter, {"chapter": chapter, "total": 0,
+                                              "solved": 0, "skipped": 0})
+        row["total"] += 1
+    solved = 0
+    skipped_count = 0
+    for exercise in bank:
+        proof_id = exercise.get("id")
+        chapter = exercise.get("chapter", "")
+        row = by_chapter.get(chapter)
+        if done.get(proof_id):
+            solved += 1
+            if row is not None:
+                row["solved"] += 1
+        elif proof_id in skipped:
+            skipped_count += 1
+            if row is not None:
+                row["skipped"] += 1
+    staged = {proof_id: int(stage) for proof_id, stage in (state.get("proof_stage") or {}).items()
+              if isinstance(stage, int) and stage > 0}
+    return {
+        "solved": solved,
+        "skipped": skipped_count,
+        "total": len(bank),
+        "inFlight": state.get("issued_proof") or None,
+        "stage": len(state.get("proof_body") or []),
+        "staged": len(staged),
+        "chapters": [by_chapter[key] for key in sorted(by_chapter)],
+    }
+
+
 def params(data: dict) -> dict:
     return data["params"]
 
@@ -238,6 +549,11 @@ def new_state(session: str = "") -> dict:
         "after_primer_qid": None,
         "taught": {},
         "code_done": {},
+        "issued_proof": None,
+        "proof_body": [],
+        "proof_done": {},
+        "proof_stage": {},
+        "proof_skipped": [],
         "kp_theta": {},
         "order_mode": "adaptive",
     }
@@ -860,7 +1176,18 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
             return {"kind": "card", "card": card,
                     "decision": {"kind": "card", "tag": issued_card.get("tag"), "reason": "resume"}}
         state["issued_card"] = None
-    # a2) 恢复已发出但未完成的代码练习（数据集 id 也认；懒加载）
+    # a2) 恢复进行中的证明题（#299：与 code 同一条恢复链，进行中的证明题优先）
+    issued_proof = state.get("issued_proof")
+    if issued_proof and not state.get("proof_done", {}).get(issued_proof):
+        exercise = find_proof_exercise(data, issued_proof)
+        if exercise is not None:
+            body = list(state.get("proof_body") or [])
+            return {"kind": "proof", "exercise": public_proof_exercise(exercise),
+                    "body": body, "stage": len(body),
+                    "decision": {"reason": "resume-proof", "proofId": issued_proof}}
+        state["issued_proof"] = None
+        state["proof_body"] = []
+    # a2.5) 恢复已发出但未完成的代码练习（数据集 id 也认；懒加载）
     issued_code = state.get("issued_code")
     if issued_code and not state.get("code_done", {}).get(issued_code):
         exercise = find_code_exercise(data, issued_code)
@@ -903,6 +1230,11 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
                 return {"kind": "card", "card": card,
                         "decision": {"kind": "card", "tag": tag, "reason": "wrong-twice"}}
             state["pending_card"] = None
+        # #299：默认的顺序（闯关）模式也要穿插证明题；判据与 adaptive 共用
+        # 「已答选择题数 + KP 覆盖」，一次只插一道。
+        proof_step = proof_due_step(state, data)
+        if proof_step is not None:
+            return proof_step
         path = learning_path.build(data, exclude=excluded_ids(data))
         info = learning_path.next_question(path, state)
         question = data["by_id"].get(info.get("qid") or "")
@@ -1008,6 +1340,13 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
                     "decision": {"qid": question["id"], "reason": "probe",
                                  "probe": probed["probe"],
                                  "p": round(expected(state, data, question), 3)}}
+
+    # d5) 证明题穿插（#299 §3）：KP 覆盖够 + 冷却到 ⇒ 插一道证明题收口。
+    #     同一次只插一道（与代码题共用 flow.lastExercise）；显式钻取不插。
+    if not drill and state.get("calibration", {}).get("done"):
+        due_proof = proof_due_step(state, data)
+        if due_proof is not None:
+            return due_proof
 
     # e) 自适应选题（确定性，无随机）
     picked = pick(state, data, chapter=chapter, level=level, kp=kp)
@@ -1364,7 +1703,9 @@ def metrics_snapshot(state: dict, data: dict, course: str = "set-theory") -> dic
 
     **绝对毫秒只用于展示与排序，不设任何通过/失败判据**（仓库纪律：结构计数优先）。
     """
-    history = state.get("history", [])
+    # #299：证明题收口条目与选择题同表，但只统计能查到题库的条目（口径不变）。
+    history = [entry for entry in state.get("history", [])
+               if data["by_id"].get(entry.get("qid"))]
     by_level = {}
     by_chapter = {}
     elapsed = []
@@ -1392,6 +1733,7 @@ def metrics_snapshot(state: dict, data: dict, course: str = "set-theory") -> dic
     correct = sum(1 for entry in history if entry.get("correct") is True)
     kp = kp_status(state, data)["summary"]
     code = code_progress(state, data, course=course)
+    proof = proof_progress(state, data)
     return {
         "answers": asked,
         "correct": correct,
@@ -1402,11 +1744,15 @@ def metrics_snapshot(state: dict, data: dict, course: str = "set-theory") -> dic
         "kp": kp,
         "code": {"solved": code["solved"], "skipped": code["skipped"],
                  "total": code["total"], "otherCourse": code["otherCourse"]},
+        "proof": {"solved": proof["solved"], "skipped": proof["skipped"],
+                  "total": proof["total"]},
     }
 
 
 def progress_snapshot(state: dict, data: dict) -> dict:
-    history = state["history"]
+    # #299：history 里现在也有 kind="proof" 的收口条目 —— 只把题库里能查到的选择题
+    # 计入「答题数/正确率」，证明题进度单独成块（同一张进度卡展示）。
+    history = [entry for entry in state["history"] if data["by_id"].get(entry.get("qid"))]
     asked = len(history)
     correct = sum(1 for entry in history if entry.get("correct"))
     tags = set()
@@ -1423,6 +1769,7 @@ def progress_snapshot(state: dict, data: dict) -> dict:
         "cards_shown": sum(state.get("cards_shown", {}).values()),
         "wrong": [{"qid": qid, "count": count} for qid, count in sorted(state.get("wrong", {}).items(), key=lambda kv: -kv[1])][:20],
         "due_tags": sorted(review_due(state, data)),
+        "proof": proof_progress(state, data),
     }
 
 
@@ -1782,6 +2129,139 @@ def cmd_code_next(state_path: Path, data: dict, course: str) -> int:
     return 0
 
 
+# ───────────────────────── 证明题命令（#299） ─────────────────────────
+def _resolve_proof_id(state: dict, exercise: str) -> str:
+    proof_id = exercise if isinstance(exercise, str) and exercise != "" else ""
+    if proof_id == "":
+        proof_id = state.get("issued_proof") or ""
+    return proof_id if isinstance(proof_id, str) else ""
+
+
+def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None) -> int:
+    """显式要一道证明题（不穿插手也能要；--id 指定题号，不用改题库/重启）。"""
+    state = load_state(state_path)
+    step = proof_next_step(state, data, exercise_id=exercise_id)
+    state["last_decision"] = step.get("decision")
+    save_state(state_path, state)
+    progress = proof_progress(state, data)
+    print(json.dumps({"ok": True, **step, "proofDone": progress["solved"],
+                      "proofTotal": progress["total"]}, ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str) -> int:
+    """落一条已经过内核判卷的步骤（不写 history；收口走 mark-proof）。"""
+    state = load_state(state_path)
+    proof_id = _resolve_proof_id(state, exercise)
+    if find_proof_exercise(data, proof_id) is None:
+        print(json.dumps({"ok": False, "error": "题库里没有这道证明题：" + str(proof_id)}, ensure_ascii=False))
+        return 1
+    try:
+        parsed = json.loads(body) if isinstance(body, str) else body
+    except Exception:
+        parsed = None
+    if not isinstance(parsed, list):
+        print(json.dumps({"ok": False, "error": "proof-save 需要 --body 是 JSON 字符串数组"}, ensure_ascii=False))
+        return 1
+    clean = [item for item in parsed if isinstance(item, str) and item.strip() != ""]
+    state["issued_proof"] = proof_id
+    state["proof_body"] = clean
+    state.setdefault("proof_stage", {})[proof_id] = len(clean)
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "body": clean, "stage": len(clean)},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_mark_proof(state_path: Path, data: dict, exercise: str, solved: bool, skipped: bool,
+                   stage: int = None) -> int:
+    """证明题收口：记 done/skipped + stage，并把一条 kind="proof" 写进 history。"""
+    state = load_state(state_path)
+    proof_id = _resolve_proof_id(state, exercise)
+    if find_proof_exercise(data, proof_id) is None:
+        print(json.dumps({"ok": False, "error": "题库里没有这道证明题：" + str(proof_id)}, ensure_ascii=False))
+        return 1
+    if not solved and not skipped:
+        print(json.dumps({"ok": False, "error": "mark-proof 需要 --solved 或 --skipped"}, ensure_ascii=False))
+        return 2
+    body_stage = len(state.get("proof_body") or [])
+    previous = int((state.get("proof_stage") or {}).get(proof_id, 0) or 0)
+    stage_value = stage if isinstance(stage, int) and stage >= 0 else body_stage
+    if solved:
+        stage_value = max(stage_value, previous)
+    state.setdefault("proof_stage", {})[proof_id] = stage_value
+    skipped_list = state.setdefault("proof_skipped", [])
+    if not isinstance(skipped_list, list):
+        skipped_list = state["proof_skipped"] = []
+    if skipped or not solved:
+        if proof_id not in skipped_list:
+            skipped_list.append(proof_id)
+        (state.get("proof_done") or {}).pop(proof_id, None)
+        skipped_flag = True
+        solved_flag = False
+    else:
+        state.setdefault("proof_done", {})[proof_id] = True
+        if proof_id in skipped_list:
+            skipped_list.remove(proof_id)
+        skipped_flag = False
+        solved_flag = True
+    state["history"].append({
+        "qid": proof_id, "kind": "proof", "stage": stage_value,
+        "solved": solved_flag, "at": now_iso(), "decision": "mark-proof",
+    })
+    if state.get("issued_proof") == proof_id:
+        state["issued_proof"] = None
+        state["proof_body"] = []
+    save_state(state_path, state)
+    progress = proof_progress(state, data)
+    print(json.dumps({"ok": True, "proof": proof_id, "solved": solved_flag,
+                      "skipped": skipped_flag, "stage": stage_value,
+                      "proofDone": progress["solved"],
+                      "proofSkipped": progress["skipped"],
+                      "proofTotal": progress["total"]}, ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_rewind(state_path: Path, data: dict, exercise: str, stage: int) -> int:
+    """把证明体截断到第 stage 步（撤销一步 = len-1；不存快照）。"""
+    state = load_state(state_path)
+    proof_id = _resolve_proof_id(state, exercise)
+    if find_proof_exercise(data, proof_id) is None:
+        print(json.dumps({"ok": False, "error": "题库里没有这道证明题：" + str(proof_id)}, ensure_ascii=False))
+        return 1
+    body = list(state.get("proof_body") or [])
+    target = max(0, min(int(stage), len(body)))
+    body = body[:target]
+    state["issued_proof"] = proof_id
+    state["proof_body"] = body
+    state.setdefault("proof_stage", {})[proof_id] = target
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": target, "body": body},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_hint(state_path: Path, data: dict, exercise: str) -> int:
+    """返回该题的课程 hints（只读；无 hint 回退 gloss）。"""
+    state = load_state(state_path)
+    proof_id = _resolve_proof_id(state, exercise)
+    exercise_data = find_proof_exercise(data, proof_id)
+    if exercise_data is None:
+        print(json.dumps({"ok": False, "error": "题库里没有这道证明题：" + str(proof_id)}, ensure_ascii=False))
+        return 1
+    hints = load_proof_hints(proof_id)
+    print(json.dumps({
+        "ok": True,
+        "proof": proof_id,
+        "hints": hints,
+        "fallback": not hints,
+        "gloss": exercise_data.get("gloss", ""),
+        "title": exercise_data.get("title", ""),
+        "stage": len(state.get("proof_body") or []),
+    }, ensure_ascii=False))
+    return 0
+
+
 # ───────────────────────── CLI 命令 ─────────────────────────
 LEMMA_NAME_RE = None
 
@@ -1824,6 +2304,8 @@ def map_snapshot(state: dict, data: dict, course: str = "set-theory") -> dict:
     kp_rows = {row["id"]: row for row in kp["kps"]}
     code = code_progress(state, data, course=course)
     code_by_chapter = {row["chapter"]: row for row in code["chapters"]}
+    proof = proof_progress(state, data)
+    proof_by_chapter = {row["chapter"]: row for row in proof["chapters"]}
     history = state.get("history", [])
     answered = {}
     touched_by_unit = {}
@@ -1882,6 +2364,8 @@ def map_snapshot(state: dict, data: dict, course: str = "set-theory") -> dict:
             "kpsTodo": unit_counts["todo"],
             "codeSolved": (code_by_chapter.get(chapter) or {}).get("solved", 0),
             "codeTotal": (code_by_chapter.get(chapter) or {}).get("total", 0),
+            "proofSolved": (proof_by_chapter.get(chapter) or {}).get("solved", 0),
+            "proofTotal": (proof_by_chapter.get(chapter) or {}).get("total", 0),
         })
         chapter_row = chapter_rows.setdefault(chapter, {
             "chapter": chapter, "units": 0, "unitDone": 0,
@@ -1906,6 +2390,9 @@ def map_snapshot(state: dict, data: dict, course: str = "set-theory") -> dict:
         code_row = code_by_chapter.get(chapter) or {}
         chapter_row["codeSolved"] = code_row.get("solved", 0)
         chapter_row["codeTotal"] = code_row.get("total", 0)
+        proof_row = proof_by_chapter.get(chapter) or {}
+        chapter_row["proofSolved"] = proof_row.get("solved", 0)
+        chapter_row["proofTotal"] = proof_row.get("total", 0)
         chapter_row["unitTotal"] = chapter_row.pop("units")
     done_units = sum(1 for row in rows if row["status"] == "稳")
     weak_kps = sorted((row for row in kp["kps"] if row["weak"]),
@@ -1925,6 +2412,9 @@ def map_snapshot(state: dict, data: dict, course: str = "set-theory") -> dict:
         "code": {"solved": code["solved"], "skipped": code["skipped"],
                  "total": code["total"], "course": code["course"],
                  "otherCourse": code["otherCourse"]},
+        "proof": {"solved": proof["solved"], "skipped": proof["skipped"],
+                  "total": proof["total"], "inFlight": proof["inFlight"],
+                  "stage": proof["stage"]},
     }
 
 
@@ -1957,6 +2447,8 @@ def format_map(snapshot: dict, data: dict) -> list:
                 extra.get("kpsTodo", 0), extra.get("kpsWeak", 0)))
             if extra.get("codeTotal", 0) > 0:
                 parts.append("代码 %d/%d" % (extra.get("codeSolved", 0), extra.get("codeTotal", 0)))
+            if extra.get("proofTotal", 0) > 0:
+                parts.append("证明 %d/%d" % (extra.get("proofSolved", 0), extra.get("proofTotal", 0)))
         lines.append("%s  %s   （%s）" % (chapter, " ".join(marks), " · ".join(parts)))
     weak = snapshot.get("weakKps") or []
     if weak:
@@ -1969,6 +2461,12 @@ def format_map(snapshot: dict, data: dict) -> list:
         skipped = code.get("skipped", 0)
         lines.append("代码题：已解 %d / 共 %d%s" % (
             code.get("solved", 0), code.get("total", 0),
+            "（跳过 %d）" % skipped if skipped else ""))
+    proof = snapshot.get("proof") or {}
+    if proof and (proof.get("total", 0) > 0 or proof.get("solved", 0) > 0):
+        skipped = proof.get("skipped", 0)
+        lines.append("证明题：已解 %d / 共 %d%s" % (
+            proof.get("solved", 0), proof.get("total", 0),
             "（跳过 %d）" % skipped if skipped else ""))
     lines.append("")
     lines.append("图例：✅ 稳　◐ 在学　◔ 刚起步　· 未碰　▶ 当前")
@@ -2073,6 +2571,11 @@ def cmd_state(state_path: Path, data: dict) -> int:
                       "flow": state.get("flow"),
                       "afterPrimer": state.get("after_primer_qid"),
                       "codeDone": sorted(state.get("code_done", {}).keys()),
+                      "issuedProof": state.get("issued_proof"),
+                      "proofBody": state.get("proof_body") or [],
+                      "proofStage": state.get("proof_stage", {}),
+                      "proofDone": sorted((state.get("proof_done") or {}).keys()),
+                      "proofSkipped": state.get("proof_skipped") or [],
                       "confusions": state.get("confusions", {}),
                       "last_decision": state.get("last_decision")}, ensure_ascii=False))
     return 0
@@ -2082,6 +2585,9 @@ def cmd_state(state_path: Path, data: dict) -> int:
 def cmd_selftest(data: dict) -> int:
     cfg = params(data)
     failures = []
+    # #299：证明题穿插默认开启；本函数的既有调度用例按「不穿插」跑，穿插有独立用例。
+    data.setdefault("params", {})["proof"] = dict(
+        (data.get("params") or {}).get("proof") or {}, exerciseEvery=0)
 
     def check(name, condition, detail=""):
         if condition:
@@ -2428,6 +2934,111 @@ def cmd_selftest(data: dict) -> int:
             sim = {"error": "%s: %s" % (type(exc).__name__, exc)}
         check("simulate-open-kinds", simulate_ok, str(sim.get("error") or sim.get("accuracy")))
 
+        # 16a) 证明题第 4 条轨道（#299）：
+        #   题库加载 / public 白名单不带 solution / 发题与恢复 / --id 指定 /
+        #   mark-proof 记 stage+solved+history 形状 / rewind 截断 / 穿插的 KP 与冷却闸门。
+        bank = data.get("proof_exercises") or []
+        check("proof-bank-loaded", len(bank) > 0, str(len(bank)))
+        if bank:
+            sample_public = public_proof_exercise(bank[0])
+            check("proof-public-no-solution",
+                  "solution" not in sample_public and bool(sample_public.get("template")),
+                  str(sorted(sample_public.keys())))
+            s_proof = new_state()
+            first_proof = proof_next_step(s_proof, data)
+            check("proof-next-issues",
+                  first_proof.get("kind") == "proof" and first_proof.get("stage") == 0
+                  and first_proof["exercise"].get("id") == s_proof.get("issued_proof"),
+                  str(first_proof.get("decision")))
+            proof_id = s_proof.get("issued_proof")
+            resumed = proof_next_step(s_proof, data)
+            check("proof-next-resumes",
+                  resumed.get("decision", {}).get("reason") == "resume-proof"
+                  and resumed["exercise"]["id"] == proof_id,
+                  str(resumed.get("decision")))
+            picked_id = bank[-1]["id"]
+            explicit = proof_next_step(s_proof, data, exercise_id=picked_id)
+            check("proof-next-explicit-id",
+                  explicit["exercise"]["id"] == picked_id
+                  and s_proof.get("issued_proof") == picked_id,
+                  str(explicit.get("decision")))
+            mark_path = tmp / "proof-state.json"
+            s_proof["proof_body"] = ["intro x", "exact hx"]
+            s_proof.setdefault("proof_stage", {})[picked_id] = 2
+            save_state(mark_path, s_proof)
+            rc_mark = cmd_mark_proof(mark_path, data, picked_id, True, False, 2)
+            marked = load_state(mark_path)
+            entry = (marked.get("history") or [{}])[-1]
+            check("mark-proof-records",
+                  rc_mark == 0
+                  and (marked.get("proof_done") or {}).get(picked_id) is True
+                  and (marked.get("proof_stage") or {}).get(picked_id) == 2
+                  and marked.get("issued_proof") is None
+                  and entry.get("kind") == "proof" and entry.get("solved") is True
+                  and entry.get("qid") == picked_id,
+                  str(entry))
+            rewind_path = tmp / "proof-rewind.json"
+            s_rw = new_state()
+            s_rw["issued_proof"] = picked_id
+            s_rw["proof_body"] = ["a", "b", "c"]
+            save_state(rewind_path, s_rw)
+            rc_rewind = cmd_proof_rewind(rewind_path, data, picked_id, 1)
+            rw_state = load_state(rewind_path)
+            check("proof-rewind-command", rc_rewind == 0 and rw_state.get("proof_body") == ["a"],
+                  str(rw_state.get("proof_body")))
+            # 穿插闸门：先找一道「同单元选择题覆盖 ≥3 个 KP」的证明题。
+            interleave_pick = None
+            interleave_kp = ""
+            interleave_cover = []
+            for exercise in bank:
+                for kp in proof_exercise_kps(data, exercise):
+                    cover = [q for q in data["questions"]
+                             if kp in (q.get("kps") or []) and q.get("kind") != "proof"]
+                    if len(cover) >= 3:
+                        interleave_pick, interleave_kp, interleave_cover = exercise, kp, cover[:3]
+                        break
+                if interleave_pick is not None:
+                    break
+            check("proof-kp-derived", interleave_pick is not None, interleave_kp)
+            data["params"]["proof"] = {"minChoicePerKp": 3, "exerciseEvery": 2}
+            cover_history = [{"qid": q["id"], "choice": 1, "correct": True,
+                              "at": "2020-01-01T00:00:00Z", "decision": "selftest"}
+                             for q in interleave_cover]
+            s_flow = new_state()
+            s_flow["calibration"] = {"step": 6, "done": True}
+            s_flow["taught"] = {"|".join(key): True for key in (data.get("lesson_by_unit") or {})}
+            s_flow["history"] = list(cover_history)
+            s_flow["flow"] = {"served": 0, "lastExercise": 0}
+            flow_step = next_step(s_flow, data, advance=True, no_lesson=True, ignore_probe=True)
+            check("proof-interleave-issues", flow_step.get("kind") == "proof",
+                  str(flow_step.get("decision")))
+            # 默认（顺序/闯关）模式同样要穿插：同一判据
+            s_seq = new_state()
+            s_seq["history"] = list(cover_history)
+            s_seq["flow"] = {"served": 0, "lastExercise": 0}
+            seq_step = next_step(s_seq, data, advance=True, no_lesson=True,
+                                 order_mode="sequential")
+            check("proof-interleave-sequential", seq_step.get("kind") == "proof",
+                  str(seq_step.get("decision")))
+            s_cool = new_state()
+            s_cool["calibration"] = {"step": 6, "done": True}
+            s_cool["taught"] = {"|".join(key): True for key in (data.get("lesson_by_unit") or {})}
+            s_cool["history"] = list(cover_history)
+            s_cool["flow"] = {"served": 0, "lastExercise": 2}  # 3-2=1 < 2 ⇒ 未到冷却
+            cool_step = next_step(s_cool, data, advance=True, no_lesson=True, ignore_probe=True)
+            check("proof-interleave-cooldown", cool_step.get("kind") != "proof",
+                  str(cool_step.get("kind")))
+            # KP 覆盖不够：已答 2 题（<minChoicePerKp=3）⇒ 不插
+            s_cov = new_state()
+            s_cov["calibration"] = {"step": 6, "done": True}
+            s_cov["taught"] = {"|".join(key): True for key in (data.get("lesson_by_unit") or {})}
+            s_cov["history"] = cover_history[:2]
+            s_cov["flow"] = {"served": 0, "lastExercise": 0}
+            cov_step = next_step(s_cov, data, advance=True, no_lesson=True, ignore_probe=True)
+            check("proof-interleave-needs-kp-coverage", cov_step.get("kind") != "proof",
+                  str(cov_step.get("kind")))
+            data["params"]["proof"] = {"minChoicePerKp": 3, "exerciseEvery": 0}
+
         # 16) 状态文件坏文件降级
         bad = tmp / "bad.json"
         bad.write_text("{not json", encoding="utf-8")
@@ -2770,6 +3381,38 @@ def main() -> int:
                              choices=list(CODE_COURSES),
                              help="题目集数据集课程（默认 set-theory）")
 
+    # #299：证明题第 4 条轨道（状态与选择题/代码题同一份 state）
+    p_proof_next = sub.add_parser("proof-next")
+    p_proof_next.add_argument("--state", required=True)
+    p_proof_next.add_argument("--id", dest="proof_id", default=None,
+                              help="指定题号（不传则恢复进行中/按候选序发下一道）")
+
+    p_proof_save = sub.add_parser("proof-save")
+    p_proof_save.add_argument("--state", required=True)
+    p_proof_save.add_argument("--proof", default=None)
+    p_proof_save.add_argument("--body", required=True,
+                              help='已接受步骤的 JSON 字符串数组，如 ["intro x", "exact hx"]')
+
+    p_mark_proof = sub.add_parser("mark-proof")
+    p_mark_proof.add_argument("--state", required=True)
+    p_mark_proof.add_argument("--proof", default=None)
+    p_mark_proof.add_argument("--solved", action="store_true")
+    p_mark_proof.add_argument("--skipped", action="store_true")
+    p_mark_proof.add_argument("--stage", type=int, default=None)
+
+    p_skip_proof = sub.add_parser("skip-proof")
+    p_skip_proof.add_argument("--state", required=True)
+    p_skip_proof.add_argument("--proof", default=None)
+
+    p_proof_rewind = sub.add_parser("proof-rewind")
+    p_proof_rewind.add_argument("--state", required=True)
+    p_proof_rewind.add_argument("--proof", default=None)
+    p_proof_rewind.add_argument("--stage", type=int, required=True)
+
+    p_proof_hint = sub.add_parser("proof-hint")
+    p_proof_hint.add_argument("--state", required=True)
+    p_proof_hint.add_argument("--proof", default=None)
+
     sub.add_parser("selftest")
 
     p_sim = sub.add_parser("simulate")
@@ -2826,6 +3469,21 @@ def main() -> int:
         return cmd_skip_code(Path(args.state).expanduser(), data, args.exercise)
     if args.command == "code-next":
         return cmd_code_next(Path(args.state).expanduser(), data, args.course)
+    if args.command == "proof-next":
+        return cmd_proof_next(Path(args.state).expanduser(), data, getattr(args, "proof_id", None))
+    if args.command == "proof-save":
+        return cmd_proof_save(Path(args.state).expanduser(), data, args.proof, args.body)
+    if args.command == "mark-proof":
+        return cmd_mark_proof(Path(args.state).expanduser(), data, args.proof,
+                              getattr(args, "solved", False), getattr(args, "skipped", False),
+                              getattr(args, "stage", None))
+    if args.command == "skip-proof":
+        return cmd_mark_proof(Path(args.state).expanduser(), data, args.proof,
+                              False, True, None)
+    if args.command == "proof-rewind":
+        return cmd_proof_rewind(Path(args.state).expanduser(), data, args.proof, args.stage)
+    if args.command == "proof-hint":
+        return cmd_proof_hint(Path(args.state).expanduser(), data, args.proof)
     if args.command == "selftest":
         return cmd_selftest(data)
     if args.command == "simulate":
