@@ -42,6 +42,18 @@ dsh plugin --profile web add "$PWD/dsh/plugins/dsh-update-notice"
 自动刷新只在页面可见 + 输入框为空 + 未 dismiss + 60s 冷却外执行（探测失败
 fail-open，不刷新）。契约与测试见 `dsh/plugins/dsh-update-notice/README.md`。
 
+**标准重启插件另装**（可选：重启前让在跑的会话收尾、重启后自动续跑被中断的会话；与上面三个插件互不依赖）：
+
+```bash
+dsh plugin --profile web add "$PWD/dsh/plugins/dsh-restart"
+```
+
+装完重启一次生效；之后在聊天框用 `/restart`（`status` / `now` / `cancel` 子命令），
+或对进程发 `kill -USR2 <pid>`，或在 loopback 上调 `/dsh-restart/api/*`。对
+dsh-superagent 工单要配 `restartCommand` 并让 `resumeExclude` 继续排除
+`worker-*`/`orchestrator-*`（工单由 superagent 自己续跑）。机制、配置表与边界
+（崩溃/`kill -9` 不在覆盖范围、后台 job 不续跑）见 `dsh/plugins/dsh-restart/README.md`。
+
 完整安装、开关、数据目录、代码题提交与排障见
 `dsh/plugins/sokonanoda-dsh/README.md`（干净机器一条路）。
 
@@ -64,6 +76,7 @@ fail-open，不刷新）。契约与测试见 `dsh/plugins/dsh-update-notice/REA
 | `/sokonanoda-teacher`、`/sokonanoda-dev`、`/sokonanoda-ci` | ✅ 零配置 | 技能名的斜杠命令；模型目录也能自动发现 |
 | `/sokonanoda-update`、`/sokonanoda-doctor` | ✅ 零配置 | **人工**运维命令（`disable-model-invocation`）：刷新缓存 / 只读就绪诊断。DSH 命令名不允许 `/`，所以 opencode 的 `/sokonanoda/update` 在这里写作 `/sokonanoda-update`。`update` 的退出码有语义：`0` = 缓存写成了，**`3` = 缓存没写成**（stderr 给 `download:` 原因，即使有可用回退也照报）——DSH 的沙箱常让 `~/.local/share` 不可写，这时按 `skills/sokonanoda-update/SKILL.md` 的"常见失败"处置 |
 | **多页画册 `dsh-images`（翻页 / 放大 / 移动端）** | ✅ 装插件 | `dsh/plugins/dsh-inline-image`：把一组同画布的图渲染成可左右滑动的画册，点页开全屏 lightbox（双指/滚轮缩放、拖拽、`Esc`），首屏只 eager 第一页、相邻页预加载，失败保留路径并可重试。规范见 `sokonanoda-figure` §9，回归测试 `node test/run.mjs` |
+| **标准重启 `dsh-restart`（可选）** | ✅ 装插件 | `dsh/plugins/dsh-restart`：`/restart`/loopback API/SIGUSR2 三入口；重启前给在跑会话注入收尾通知并等 turn 边界，写下重启清单；重启后 `appReady` 时续跑被中断的会话（稳定消息 id，重试不重复）。对 superagent 工单用 `resumeExclude` 让 superagent 自己续跑。回归测试 `node test/run.mjs` |
 | **页面更新提示 `dsh-update-notice`（可选）** | ✅ 装插件 | `dsh/plugins/dsh-update-notice`：Host 插件图 rev 变了（跨 release / HMR 没接上）就在输入框上方提示「有新版本，刷新以加载」；自动刷新受控（页面可见 + 输入框为空 + 未 dismiss + 60s 冷却外），探测失败 fail-open。回归测试 `node test/run.mjs` |
 | **做题卡 + 代码题真内核判卷** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`（`dsh plugin --profile web add …`）：本地题库出选择题卡；代码题贴围栏 ⇒ `compose.py` + `scripts/soko grade --json`。开关是按会话的 `/sokonanoda-fast-think on`，默认关闭 |
 | **vibe proof 快路径（自然语言证明步 → 真内核判卷）** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`：聊天说「证明题」出 proof 卡，用中文写一步（「先 intro 拆开目标」「用 exact 交出去」），host 侧辅助模型翻成 tactic、**真内核判卷**后回 goal 卡（阶段 / 已落 tactic / 剩余目标 / 诊断）；回合内不产生 tool call、不写工作区。状态在 `~/.dsh/state/sokonanoda-dsh/vibe/`，卡契约见插件 docs 子目录的 `vibe-proof-cards.md` |

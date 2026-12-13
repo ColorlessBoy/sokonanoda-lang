@@ -1,0 +1,15 @@
+# dsh-restart: one Host row that adds a standard, coordinated restart.
+#
+# The row has no config on purpose: every field has a safe default (see
+# README.md "Configuration"). Override `config:` in the profile's own
+# cordis.patch.yml, e.g.
+#
+#   - id: dsh-restart
+#     config:
+#       restartCommand: 'cd /Users/me/src/dsh-superagent && scripts/dsh-superagent restart'
+#
+# The plugin needs no Client half: `/restart` is a Host command, and the
+# restart status/trigger API is served on loopback by the existing Web server.
+- insert:
+    - id: dsh-restart
+      name: 'dsh-restart'
