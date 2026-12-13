@@ -128,6 +128,10 @@ ALWAYS = [
     # （`dsh-update-notice-tests`）—— 不分类会让每一轮都 exit 3（"ci.yml 有新 job
     # 未分类"）✗ ⇒ 同样进 ALWAYS。
     "dsh-update-notice-tests",
+    # 2026-12-13（标准重启 dsh-restart）：同形的**无 `if:` 独立测试 job**
+    # （`dsh-restart-tests`）—— 不分类会让每一轮都 exit 3（"ci.yml 有新 job
+    # 未分类"）✗ ⇒ 同样进 ALWAYS。
+    "dsh-restart-tests",
 ]
 
 # 按设计可合法 skip
