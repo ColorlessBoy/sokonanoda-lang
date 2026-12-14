@@ -1,0 +1,18 @@
+-- issue #303：`apply` 的**显式 binder 由目标反解**（Lean 4 合法）。
+--
+-- 判据（repro_expect = clean）：裸 `apply Classical.byContradiction`（不写 `p` 的
+-- 实参）必须像 Lean 4 一样把 `p` 由目标合一成 `∃ (x : α), P x`、留下子目标
+-- `¬ (∃ x, P x) → False`，整条链判绿（`decl.checked`、0 diagnostic、exit 0）。
+--
+-- 修前必红：`elab-tactic-failed`「`apply` 的目标不匹配：`Classical.byContradiction`
+-- 的结果是 `p`，无法对齐当前目标 `∃ (x : α), P x`」。反向验证：同一二进制加
+-- `SOKO_APPLY_CONCLUSION=0` ⇒ 旧诊断回来（见 `crates/cli/tests/apply_conclusion_layer.rs`）。
+import lib.Exists
+
+theorem apply_infers_the_explicit_binder
+    (α : Type) (P : α → Prop) (h : ¬ (∀ (x : α), ¬ (P x))) : ∃ (x : α), P x := by
+  apply Classical.byContradiction
+  intro hne
+  apply h
+  intro x hpx
+  exact hne (Exists.intro x hpx)

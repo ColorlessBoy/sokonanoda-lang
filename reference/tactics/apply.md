@@ -95,6 +95,17 @@ example : MyTrueAlias := by
 `a ∈ ({a})` 与 `Eq.refl a` 的结论 `a = a` 之间隔着好几层展开，今天这几层走得完，
 `apply Eq.refl a` 直接过。
 
+还有一种形状：引理的结论**本身就是它的一个参数** —— 比如
+`Classical.byContradiction : (p : Prop) -> (Not p -> False) -> p` 的结论是 `p`：
+`apply` 会用**目标**把这个参数定下来（`p := P`），剩下的 `Not p → False` 变成子目标；
+手写 `apply Classical.byContradiction P` 也仍然可以（两种写法等价）：
+
+```sokonanoda
+example (P : Prop) (h : ¬ ¬ P) : P := by
+  apply Classical.byContradiction
+  exact h
+```
+
 ## 常见错误与出路
 
 | 你看到的 | 意思是 | 下一步 |

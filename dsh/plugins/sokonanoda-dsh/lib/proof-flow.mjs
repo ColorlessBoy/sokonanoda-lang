@@ -397,10 +397,6 @@ export function createProofFlow(deps = {}) {
       '3) 只能用这些 tactic：intro / exact / apply / assumption / constructor / have / cases / · / sorry / rfl / rw，',
       '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext）与 Classical.byContradiction / Classical.em（已提供）。',
       '4) 已知限制：`cases ... with` 不能作为 by 块最后一步（需要时改用 Or.elim 项，或放进 have）。',
-      '4b) **显式 binder 的引理必须写全实参**（本子集的 `apply` 不能由目标反解显式参数，见 issue #303）：',
-      '    反证写 `apply Classical.byContradiction (∃ (x : α), P x)`（把当前目标原样贴上）；',
-      '    矛盾消去写 `exact False.elim <目标命题> h`；`Or.elim` 的动机位也写全。',
-      '    学习者只说「反证」「apply byContradiction」时，也必须补上这个实参。',
       '5) 如果学习者这句话不是一个可执行的证明步骤（求提示/聊天/退出/问题），step 返回空字符串，并在 note 里说明原因。',
     ].join('\n')
     const goalText = goals.length === 0
