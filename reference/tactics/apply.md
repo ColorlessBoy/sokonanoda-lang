@@ -101,7 +101,7 @@ example : MyTrueAlias := by
 手写 `apply Classical.byContradiction P` 也仍然可以（两种写法等价）：
 
 ```sokonanoda
-example (P : Prop) (h : Not (Not P)) : P := by
+example (P : Prop) (h : ¬ ¬ P) : P := by
   apply Classical.byContradiction
   exact h
 ```
