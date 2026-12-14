@@ -1865,9 +1865,6 @@ window.__ModuleLoader__.load({
         buttons.push(proofActionButton([proofIcon('hint'), ' ' + t('proofHint', '提示')],
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
           function () { send('提示') }))
-        buttons.push(proofActionButton([proofIcon('skip'), ' ' + t('proofSkip', '跳过')],
-          t('proofSkipHint', '放弃这道证明题，记为跳过'), 'proof-skip',
-          function () { send('跳过') }))
       }
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',

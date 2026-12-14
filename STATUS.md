@@ -2,7 +2,7 @@
 
 ## 当前快照（2026-12-14 · 证明卡不剧透 + 图标去 emoji）
 
-证明卡两处修复（用户反馈）：① 卡面不再泄漏提示——`public_proof_exercise` 去掉 `prompt`/`gloss`，标题用 `proof_display_title` 截到第一句，提示只走显式【提示】动作；② 按钮/文本行去 emoji，改内联 SVG 图标。判据：`test_learning_path.py` 11 OK、插件套件 host 61 · client 63 · proof 8 · vibe 4 · preflight 4 全绿、`engine.py selftest` 通过。
+证明卡两处修复（用户反馈）：① 卡面不再泄漏提示——`public_proof_exercise` 去掉 `prompt`/`gloss`，标题用 `proof_display_title` 截到第一句，提示只走显式【提示】动作；② 按钮/文本行去 emoji，改内联 SVG 图标；卡片去掉与「换题」重复的「跳过」按钮（引擎语义相同）。判据：`test_learning_path.py` 11 OK、插件套件 host 61 · client 63 · proof 8 · vibe 4 · preflight 4 全绿、`engine.py selftest` 通过。
 
 ## 当前快照（2026-12-13 · #299 证明题并入引擎 proof 轨道）
 
