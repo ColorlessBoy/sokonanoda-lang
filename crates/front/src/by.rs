@@ -2778,9 +2778,9 @@ fn apply_tactic<'a>(
                 // （`exact_tactic` 已把节点标成 `Closed` 并弹了 worklist ✓）。
                 return Ok(());
             }
-            // **部分应用**（issue #10）：目标本身是 `→`/`∀` 链 ⇒ 见 `apply_partial`。
-            // 同样只在失败边 ⇒ 今天能过的输入逐字节不变 ✓。
-            match crate::apply_partial::match_partial(&layers, &codomain, &goal, defs) {
+            // **失败边两档**（只放宽接受面）：部分应用（issue #10）与结论层反解
+            // （issue #303：显式 binder 由目标赋值，如 `apply Classical.byContradiction`）。
+            match crate::apply_conclusion::match_apply_tail(&layers, &codomain, &goal, defs) {
                 Some((used, sigma)) => (sigma, used),
                 None => {
                     return Err(CompileError::elab(

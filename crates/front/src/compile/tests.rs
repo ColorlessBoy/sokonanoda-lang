@@ -12377,6 +12377,47 @@ fn apply_eq_symm_then_exact_closes_the_declaration() {
     );
 }
 
+/// **issue #303**：`apply Classical.byContradiction`（结论是**显式 binder** `p : Prop`）
+/// 必须像 Lean 4 一样由目标反解 `p := P`，留下子目标 `¬ P → False`。
+///
+/// 修前：`by.rs::apply_tactic` 剥完 Pi 链后只做 `unify_spine(codomain, goal)`，而
+/// codomain 是层变量 `p`（没有可合一的头结构）⇒ `elab-tactic-failed`
+/// 「`apply` 的目标不匹配：`Classical.byContradiction` 的结果是 `p`」。
+/// 修法 = 失败边加「结论是层变量、域是 `Prop`」一档（`apply_conclusion.rs`）：
+/// `p := goal`，余下 `(Not p -> False)` 按既有规则变成子目标；判定仍交内核。
+#[test]
+fn apply_by_contradiction_infers_the_explicit_binder_from_the_goal() {
+    let src = concat!(
+        "theorem by_contra_open (P : Prop) (h : Not (Not P)) : P := by\n",
+        "  apply Classical.byContradiction\n",
+        "  sorry\n",
+    );
+    let report = check_document(&parse(src).expect("parse"));
+    assert!(
+        report.errors.is_empty(),
+        "裸 apply 必须过：{:?}",
+        report.errors
+    );
+    let open: Vec<_> = report
+        .decls
+        .iter()
+        .filter(|d| d.status == DeclStatus::Open)
+        .collect();
+    assert_eq!(open.len(), 1, "exactly one open exercise: {open:?}");
+    let d = open[0];
+    assert_eq!(d.by_steps.len(), 2, "one state per tactic: {d:?}");
+    assert_eq!(
+        d.by_steps[0]
+            .goals
+            .iter()
+            .map(|g| g.ty.as_str())
+            .collect::<Vec<_>>(),
+        vec!["¬ P → False"],
+        "`apply Classical.byContradiction` 必须留下 `¬ (∃ x, P x) → False`：{:?}",
+        d.by_steps[0].goals
+    );
+}
+
 /// **命名实参 + 隐式前缀的二次反解**（2026-10-21）：`apply Eq.subst (p := …) h`
 /// 里 `p` 是命名实参，`α/a/b` 三个隐式前缀只能从位置实参 `h : a = b` 反解。
 ///
