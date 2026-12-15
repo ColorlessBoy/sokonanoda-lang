@@ -90,14 +90,24 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 2. 组临时文件：`header + body + 新步骤 + sorry`，`query state` 取当前剩余目标；
 3. Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助调用、不进聊天）
    产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/不是步骤 ⇒ note 卡，
-   **不改 state**（提示词规则 4b：`h : A ∨ B` 写 `apply Or.elim h` 拆两支 —— `Or.elim` 已按 Lean 4 序 `h` 在前，#309）；
-4. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；
-5. `grade --json`：有 diagnostic ⇒ rejected 卡（code/行/message 原样、正文回填卡片输入框、
-   证明体保持不变）；无 diagnostic ⇒ `proof-save`；
-6. `decl.checked` ⇒ `mark-proof --solved`（闭合卡）；否则 `query state` 取新目标出目标卡。
+   **不改 state**。请求降档 `reasoningEffort:'low'`（会话默认 `max` 太慢；模型不支持 effort
+   时 `createProofTranslator` 自动回退不传），单次超时 30s，超时/空回复同 prompt 重试一次。
+   **提示词规则**：16 条 tactic 白名单 + Lean-only 黑名单（`h.elim`/`obtain`/`rcases`/`simp`/
+   `rw`/`intros` 等）；**只做学习者指定的这一步，绝不抢答**——说「分情况讨论 / 用 Or.elim
+   分类讨论 h」时**只输出分解行** `apply Or.elim h`（#309 后 `Or.elim` 参数序 = Lean 4 的
+   `h` 在前，恰好留下 2 个分支目标 `a → c`、`b → c`），不写分支内容、不包 `have hgoal`；
+   只有明说「把两支都证完 / 帮我做完 / 收尾」才写完整块。课程提示（`proof-hint`）只喂给
+   翻译器当策略参考，不发给用户。
+4. **确定性预检** `precheckStep`：交内核前先扫 Lean-4-only 写法（`subset-dot-elim` /
+   `subset-lean-only` / `subset-rename`）与未获许可的 `sorry` 占位（`subset-sorry`）。
+5. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；
+6. `grade --json`：有 diagnostic ⇒ **诊断驱动自查重写**——把「上一轮 step + 诊断」喂回翻译器
+   重写，最多再修 2 次（`MAX_REPAIRS`）；仍不过才出 rejected 卡（code/行/message 原样、正文
+   回填卡片输入框、证明体保持不变，note 说明已自动修 2 次）；无 diagnostic ⇒ `proof-save`；
+7. `decl.checked` ⇒ `mark-proof --solved`（闭合卡）；否则 `query state` 取新目标出目标卡。
 
-**失败语义**：翻译超时/失败、引擎/判卷超时 ⇒ 说明卡（不改 state、不判分）；证明动作类型
-属于 `QUIZ_TURN_TYPES` ⇒ 沿用 #284「做题回合绝不回落模型」守卫。补卡只在服务层做：
+**失败语义**：翻译超时/失败（已重试一次）、引擎/判卷超时 ⇒ 说明卡（不改 state、不判分）；
+证明动作类型属于 `QUIZ_TURN_TYPES` ⇒ 沿用 #284「做题回合绝不回落模型」守卫。补卡只在服务层做：
 `cardNextQuestion`/`cardReplyFromNext` 处理引擎穿插发出的 `kind:"proof"`。
 
 ## 5. 卡片（client.js）
@@ -120,5 +130,63 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 | 第二套状态机 | 证明题状态只在引擎 state；host 无 vibe 目录/分类/阶段 | 服务用例直接读写引擎 state 断言 |
 | 不写工作区 | 判卷只用系统临时目录 | 「no workspace files are written」 |
 
+**#310（2026-12-15 用户反馈）新增的守卫**：
+
+| 现场 bug | 结构上如何避免 | 回归件 |
+|---|---|---|
+| `h.elim` 等 Lean 4 写法直交内核 ⇒ `unknown identifier h.elim` | `precheckStep` 白名单外写法 + Lean-only 黑名单在**交内核前**转诊断；prompt 改 16 条 tactic 白名单 | `precheckStep` 正/反例 |
+| 翻译被拒一次就停，不读自己的报错 | 翻译 → 预检/判卷 → 被拒把「上一轮 step + 诊断」喂回重写（最多 2 次）；仍失败 note 说明已自动修 | 「翻译出错时先按诊断自查重写」「自动修 2 次仍然失败」 |
+| 翻译 22s 撞超时（会话默认 effort=max） | 翻译请求 `reasoningEffort:'low'`（不支持时回退不传）；超时 30s；同 prompt 重试一次 | 「降档到 reasoningEffort=low」「同 prompt 重试一次」「两次都没返回」 |
+| `cases … sorry` 占位冒充「分情况讨论」 | `precheckStep` 的 `subset-sorry`（学习者明说占位才放行） | 「sorry 占位会被拦」 |
+| 抢答：学习者只让「用 Or.elim 分类讨论 h」，翻译器把两支 + 收尾全证完 | prompt「只做指定这一步 / 分解只输出 `apply Or.elim h`」；e2e 默认场景钉死第 3 步 `open` + 2 个目标 | 单元「Or.elim 分解只留 2 个分支目标」；闭环 `test/e2e-live.mjs` |
+
 引擎自检：`python3 courses/set-theory/knowledge/engine.py selftest`（含题库加载/public 白名单/
 发题恢复/`--id`/收口 history/rewind/穿插 KP 与冷却闸门）。
+
+## 7. 闭环检测环境（live e2e · 用户 2026-12-15 要求）
+
+两层，各管一件事：
+
+| 层 | 入口 | 翻译器 | 覆盖 | 何时跑 |
+|---|---|---|---|---|
+| **单元层** | `node test/run.mjs`（或 `npm test`） | 注入的假函数（脚本化） | 路由判定 / 状态机 / 预检与自查重写 / 判卷 / 卡片 payload / 错误语义 | 每次改代码；CI 的 `gates-fast`（已 `cargo build` 当轮内核后跑） |
+| **闭环层** | `node test/e2e-live.mjs`（或 `npm run test:e2e`） | **宿主里注入的真模型**（`ctx.llm.stream`，purpose=`proof-translate`） | 「自然语言 → 翻译 → 真内核 → 引擎 state → 卡片」整条链；路由用 `decideFast` 本地复核 | 改翻译器/prompt/超时后，或用户报「翻不出来」时 |
+
+闭环脚本做的事：
+
+1. 从 `~/.dsh/state/sokonanoda-dsh/history/decisions.jsonl` 找**正在跑的宿主**最后一条
+   `service-start` 地址（也可 `--url`）；找不到就先确认宿主在跑。
+2. **快照** `quiz/default.json`，把目标证明题重置到第 0 步（`issued_proof` / `proof_body=[]` /
+   删 `proof_stage[id]`）；跑完**还原**（失败也还原；`--keep-state` 可保留现场看效果）。
+3. 向 quiz service 的 `/v1/chat/completions` 发与快速路径**同一份 body**：
+   `model:quiz-auto` + `tools:[learn_card]` + `messages` + `proofRoute`（provider/model/effort）。
+   先 `证明题 <id>` 发卡，再逐条发 `> <id> · 提交这一步\n<自然语言>`。
+4. 每条打印：`route=proof-step`（`decideFast` 复核）、耗时、是否被内核接受、最后一条 tactic、
+   诊断；`--json` 出完整报告。任一步 rejected/note 或状态/目标数不符 ⇒ 退出码 1。
+
+```bash
+cd dsh/plugins/sokonanoda-dsh
+node test/e2e-live.mjs                                   # 默认场景：I.11 compl_inter_subset 3 步
+node test/e2e-live.mjs --steps "intro x hx|对 h 分情况讨论"
+node test/e2e-live.mjs --proof set-theory/I.1/unit104-classical/not_forall_imp_exists --steps "先反证"
+node test/e2e-live.mjs --json                            # 机读报告
+```
+
+默认场景（`open → open → open`，目标数 `1 → 1 → 2`）：
+
+| 步 | 学习者这句话 | 期望 |
+|---|---|---|
+| 1 | `intro x hx` | `open` · 1 个目标 |
+| 2 | `have h : x ∈ Aᶜ ∨ x ∈ Bᶜ := hx` | `open` · 1 个目标 |
+| 3 | `用 Or.elim 来分类讨论 h` | `open` · **2 个目标**（只输出 `apply Or.elim h`；#309 已把 `Or.elim` 对齐 Lean 4 的 `h` 在前） |
+
+第 3 步检验三件事：翻译器是否产出可执行 tactic、是否**只分解不抢答**（抢答会 `closed` ⇒
+`WRONG_STATE`）、是否不用 `sorry` 占位。旧 `apply @Or.elim (a)(b)(c)` 写法在 #309 后留下
+**3 个目标**（`a ∨ b` 在前），`goals: 2` 会判 `WRONG_STATE`。
+
+**不覆盖**（由别的层守）：`llm/stream` 拦截本身（`test/host.test.mjs` 的 apply + 手动聊天）、
+GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调的是同一端点、同一 body，
+所以翻译/判卷/状态这段没有第二套实现。
+
+**已知限制**：真实翻译耗时随 relay 波动（低档 `low` effort 下秒级到十几秒；超时会重试一次，
+两次失败给 note 不改状态）；脚本需要宿主在跑，不能进 CI（CI 跑单元层）。
