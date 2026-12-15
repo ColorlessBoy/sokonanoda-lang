@@ -523,6 +523,9 @@ test('question tag: tag + 其它文字交给模型，不在本地当开放题作
     runDir: path.join(dataDir, 'logs'),
     cardsMode: 'learn',
     upstream: 'http://127.0.0.1:1/v1/chat/completions', // 立刻 ECONNREFUSED ⇒ 慢路径 502
+    /* CI 干净机上没有 ~/.dsh/.credentials.yaml；不给个占位 key，慢路径会在
+     * `if (!app.apiKey)` 直接 500（missing_api_key），到不了 fetch ⇒ 502。 */
+    apiKey: 'test-key',
   })
   const stateFile = path.join(dataDir, 'quiz', 'default.json')
   const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
