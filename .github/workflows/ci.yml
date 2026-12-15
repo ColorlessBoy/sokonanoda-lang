@@ -761,6 +761,7 @@ jobs:
       rust: ${{ steps.f.outputs.rust }}
       editor: ${{ steps.f.outputs.editor }}
       courses: ${{ steps.f.outputs.courses }}
+      dsh: ${{ steps.f.outputs.dsh }}
     steps:
       - uses: actions/checkout@v5
       # ① 取回「上一个已验证点」标记（只在 main 的 push 上；PR 走 paths-filter 自己的 PR 分支 ✓）。
@@ -831,6 +832,12 @@ jobs:
               # 归到 `courses` 的理由与 `playground.sokonanoda` 那条**逐字相同**：
               # 它就是课程语料 ✓（且比塞进 `rust` 便宜 —— 不会顺带拉起 4 路 crate 矩阵 ✓）。
               - "examples/**"
+            # `sokonanoda-dsh` 的证明卡/快路径回归（`node dsh/plugins/sokonanoda-dsh/test/run.mjs`）：
+            # 只改插件（含 `test/e2e-live.mjs` / `docs/proof-track.md`）时 `rust`/`courses` 都不命中
+            # ⇒ 挂在 `gates-fast` 里的那一步会永远 skipped ⇒ 守卫空转 ✗。独立一组，门控
+            # `gates-fast`（它已经 `cargo build` 出当轮内核，插件单测直接消费）。
+            dsh:
+              - "dsh/plugins/sokonanoda-dsh/**"
       # ④ **接缝对账**（验证设计纪律 ③ ✓）：本脚本（可本地单测的那份 ✓）的读数 vs paths-filter
       # 的读数。**危险方向**（脚本说该跑重活、它说干净 ⇒ 洞还在 ✗）**判红** ✗；
       # 安全方向（脚本干净、它说脏 ⇒ 只是多跑）只 `::warning::` ✓ —— 不制造假红 ✓。
@@ -840,9 +847,11 @@ jobs:
           SOKO_RANGE_RUST: ${{ steps.base.outputs.rust }}
           SOKO_RANGE_COURSES: ${{ steps.base.outputs.courses }}
           SOKO_RANGE_EDITOR: ${{ steps.base.outputs.editor }}
+          SOKO_RANGE_DSH: ${{ steps.base.outputs.dsh }}
           SOKO_DORNY_RUST: ${{ steps.f.outputs.rust }}
           SOKO_DORNY_COURSES: ${{ steps.f.outputs.courses }}
           SOKO_DORNY_EDITOR: ${{ steps.f.outputs.editor }}
+          SOKO_DORNY_DSH: ${{ steps.f.outputs.dsh }}
         run: python3 scripts/ci-push-range.py --cross-check
 
   # ⭐ **记下「已验证点」**（2026-10-15，`PUSH-RANGE-HIDES-RELEASE` 的另一半 ✓）：
@@ -862,7 +871,7 @@ jobs:
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && !contains(needs.*.result, 'failure')
       && !contains(needs.*.result, 'cancelled')
-      && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.courses == 'true' || needs.changes.outputs.editor == 'true')
+      && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.courses == 'true' || needs.changes.outputs.editor == 'true' || needs.changes.outputs.dsh == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1087,7 +1096,7 @@ jobs:
   gates-fast:
     name: gates-fast（课程语料 + 契约，debug 路径）
     needs: changes
-    if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.courses == 'true'
+    if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.courses == 'true' || needs.changes.outputs.dsh == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     # **拆成两条并行路径**（2026-09-25 用户要求 ✓："gates 要跑 16 分钟…完全阻碍了前期开发" ✓）：
@@ -1171,6 +1180,13 @@ jobs:
           python3 scripts/check-progress.py --layer cadence --selftest
       - name: Course layer is guarded (canvases, solutions, course.json)
         run: cargo test -p sokonanoda-cli --test course --locked
+      - name: DSH proof-card plugin tests (host + client + proof + preflight)
+        # `dsh/plugins/sokonanoda-dsh/test/run.mjs` 的单元层：单元测试里的翻译器是注入的假函数，
+        # 判卷/目标查询走真内核（`scripts/soko` 解析上一步 `cargo build` 的 `target/debug/sokonanoda`）。
+        # 闭环层 `test/e2e-live.mjs` 需要正在跑的宿主 + 真模型，不进 CI（见 `docs/proof-track.md` §7）。
+        # 只改 `dsh/plugins/sokonanoda-dsh/**` 时也跑（`changes` 的 `dsh` 组）。
+        timeout-minutes: 10
+        run: node dsh/plugins/sokonanoda-dsh/test/run.mjs
   gates-course:
     # ⚠ **分片试过、实测无效 ⇒ 已回退**（2026-09-29，用户 14:45「如果分片没用那就改回去」）：
     # 曾做成 4 片矩阵（`check.py --shard i/N`），但**决定性测量**否掉了它 ——
