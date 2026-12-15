@@ -120,6 +120,7 @@ def cmd_profile(args) -> int:
 def cmd_next(args) -> int:
     if use_server(args):
         body = {"advance": bool(args.advance), "noLesson": bool(args.no_lesson),
+                "noProof": bool(getattr(args, "no_proof", False)),
                 "chapter": args.chapter}
         code, payload = _remote(getattr(args, "server", DEFAULT_SERVER), "POST", "/next", body)
         print(json.dumps(payload, ensure_ascii=False))
@@ -133,6 +134,8 @@ def cmd_next(args) -> int:
         argv.append("--advance")
     if args.no_lesson:
         argv.append("--no-lesson")
+    if getattr(args, "no_proof", False):
+        argv.append("--no-proof")
     if args.chapter:
         argv += ["--chapter", args.chapter]
     with store.locked("write"):
@@ -216,6 +219,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("next", help="出下一题", parents=[common])
     p.add_argument("--advance", action="store_true")
     p.add_argument("--no-lesson", action="store_true", dest="no_lesson")
+    p.add_argument("--no-proof", action="store_true", dest="no_proof",
+                   help="只走选择题/教学路径：不恢复也不穿插证明题（#307）")
     p.add_argument("--chapter")
     p.set_defaults(func=cmd_next)
 

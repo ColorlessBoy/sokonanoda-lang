@@ -250,6 +250,7 @@ class ServerTest(unittest.TestCase):
             ("POST", "/skip", {"qid": "q-any"}),
             ("POST", "/review", {"qid": "q-any"}),
             ("POST", "/engine", {"args": ["state"]}),
+            ("POST", "/engine", {"args": ["proof-next"]}),
             ("GET", "/history", None), ("GET", "/map", None),
         ]
         for method, path, body in cases:
@@ -494,6 +495,331 @@ class IssueTokenTest(unittest.TestCase):
         old = self.call("POST", "/answer",
                         {"qid": qid, "issueId": issue_id, "choice": 1})
         self.assertTrue(old[1].get("stale"), old[1])
+
+
+class ProofTrackTest(unittest.TestCase):
+    """#307：公开 HTTP 的 proof 推进面（/engine proof 动作 + /next noProof + /skip 兼容）。
+
+    干净 state + 顺序（闯关）模式：前 8 道是 choice，第 9 次 `/next` 穿插 `kind:"proof"`
+    （与 issue #307 的复现同一条路径；engine 的 adaptive 模式走探针，不在本判据里）。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="soko-proof-")
+        os.environ["SOKO_LEARN_HOME"] = cls.tmp
+        import server
+        import store
+
+        cls.server, cls.store = server, store
+        store.state_path().parent.mkdir(parents=True, exist_ok=True)
+        cls.httpd = server.make_server(port=0)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.token = server.ensure_token()
+        cls.base = "http://127.0.0.1:%d" % cls.port
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        os.environ.pop("SOKO_LEARN_HOME", None)
+
+    def setUp(self):
+        self.store.state_path().write_text(
+            json.dumps({"order_mode": "sequential"}) + "\n", encoding="utf-8")
+
+    def call(self, method: str, path: str, body=None):
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        req = urllib.request.Request(self.base + path, data=data, method=method)
+        req.add_header("Authorization", "Bearer " + self.token)
+        req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status, json.loads(resp.read())
+        except urllib.error.HTTPError as exc:
+            raw = exc.read()
+            exc.close()
+            return exc.code, json.loads(raw)
+
+    def engine(self, *args):
+        return self.call("POST", "/engine", {"args": list(args)})
+
+    def next_payload(self, **extra):
+        body = {"advance": True, "noLesson": True, "full": True, **extra}
+        code, payload = self.call("POST", "/next", body)
+        self.assertEqual(code, 200, payload)
+        return payload
+
+    def answer_choice(self, payload):
+        self.assertEqual(payload.get("kind"), "question", payload)
+        question = payload["question"]
+        self.assertEqual(question.get("kind") or "choice", "choice", question.get("id"))
+        self.assertIn("answer", question, "full=true 应带答案：%s" % question.get("id"))
+        code, result = self.call("POST", "/answer",
+                                 {"qid": question["id"],
+                                  "issueId": payload.get("issueId", ""),
+                                  "choice": int(question["answer"])})
+        self.assertEqual(code, 200, result)
+        self.assertTrue(result.get("correct"), result)
+        return question["id"]
+
+    def answer_any(self, payload):
+        """答掉 /next 给的任意 kind=question（choice 用正确选项；开放题交文本）。"""
+        self.assertEqual(payload.get("kind"), "question", payload)
+        question = payload["question"]
+        qid = question["id"]
+        if (question.get("kind") or "choice") == "choice":
+            body = {"qid": qid, "issueId": payload.get("issueId", ""),
+                    "choice": int(question["answer"])}
+        else:
+            body = {"qid": qid, "issueId": payload.get("issueId", ""),
+                    "text": "sorry"}
+        code, result = self.call("POST", "/answer", body)
+        self.assertEqual(code, 200, result)
+        return qid
+
+    def reach_proof(self):
+        """8 道 choice 后第 9 次 /next 必须返回 proof；返回 (payload, seen_qids)。"""
+        seen = []
+        for _ in range(14):
+            payload = self.next_payload()
+            if payload.get("kind") == "proof":
+                self.assertGreaterEqual(len(seen), 8,
+                                        "proof 应在 ≥8 道 choice 之后穿插：%r" % (seen,))
+                exercise = payload.get("exercise") or {}
+                self.assertTrue(exercise.get("id"), payload)
+                self.assertNotIn("solution", exercise, "public proof 不能下发 solution")
+                self.assertEqual(payload.get("stage"), 0)
+                self.assertEqual(payload.get("body"), [])
+                return payload, seen
+            seen.append(self.answer_choice(payload))
+        self.fail("14 次 /next 内没有遇到 kind=proof：%r" % (seen,))
+
+    # —— 1. 六类 proof 动作都能经 /engine 推进/收口 ——
+    def test_engine_proof_actions_and_next_resume(self):
+        proof, seen = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        self.assertEqual(proof.get("decision", {}).get("reason"), "interleave-proof")
+
+        # 现象复现：不推进/换动作时，advance=true 的 /next 仍 resume 同一道 proof
+        again = self.next_payload()
+        self.assertEqual(again.get("kind"), "proof")
+        self.assertEqual(again["exercise"]["id"], pid)
+        self.assertEqual(again.get("decision", {}).get("reason"), "resume-proof")
+
+        # proof-hint：课程 hints（只读、不含 solution）
+        code, hint = self.engine("proof-hint", "--proof", pid)
+        self.assertEqual(code, 200, hint)
+        self.assertTrue(hint.get("ok"), hint)
+        self.assertEqual(hint.get("proof"), pid)
+        self.assertIsInstance(hint.get("hints"), list)
+        self.assertNotIn("solution", hint)
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("issuedProof"), pid)
+        self.assertEqual(state.get("proofBody"), [])
+
+        # proof-save：落已判步骤；/next 恢复带 body/stage
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(["intro x", "exact hx"]))
+        self.assertEqual(code, 200, saved)
+        self.assertEqual(saved.get("stage"), 2, saved)
+        self.assertEqual(saved.get("body"), ["intro x", "exact hx"])
+        resumed = self.next_payload()
+        self.assertEqual(resumed.get("kind"), "proof")
+        self.assertEqual(resumed["exercise"]["id"], pid)
+        self.assertEqual(resumed.get("stage"), 2)
+        self.assertEqual(resumed.get("body"), ["intro x", "exact hx"])
+
+        # proof-rewind：回退到第 N 步（截断）
+        code, rewound = self.engine("proof-rewind", "--proof", pid, "--stage", "1")
+        self.assertEqual(code, 200, rewound)
+        self.assertEqual(rewound.get("stage"), 1)
+        self.assertEqual(rewound.get("body"), ["intro x"])
+
+        # proof-next --id：取题/恢复指定题
+        code, picked = self.engine("proof-next", "--id", pid)
+        self.assertEqual(code, 200, picked)
+        self.assertEqual(picked.get("kind"), "proof")
+        self.assertEqual(picked["exercise"]["id"], pid)
+        self.assertEqual(picked.get("stage"), 1)
+
+        # mark-proof --skipped：收口 + history 记 kind=proof；下一次 /next 回到下一道 choice
+        code, closed = self.engine("mark-proof", "--proof", pid, "--skipped")
+        self.assertEqual(code, 200, closed)
+        self.assertFalse(closed.get("solved"))
+        self.assertTrue(closed.get("skipped"))
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("issuedProof"))
+        self.assertIn(pid, state.get("proofSkipped") or [])
+        last = (json.loads(self.store.state_path().read_text(encoding="utf-8"))
+                .get("history") or [])[-1]
+        self.assertEqual(last.get("kind"), "proof")
+        self.assertEqual(last.get("qid"), pid)
+        self.assertFalse(last.get("solved"))
+        after = self.next_payload()
+        self.assertEqual(after.get("kind"), "question", after)
+        qid = (after.get("question") or {}).get("id")
+        self.assertTrue(qid)
+        self.assertNotEqual(qid, pid)
+        self.assertNotIn(qid, seen)
+
+    def test_proof_save_then_mark_solved_and_skip_proof_alias(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        code, saved = self.engine("proof-save", "--proof", pid, "--body", json.dumps(["intro x"]))
+        self.assertEqual(code, 200, saved)
+        code, solved = self.engine("mark-proof", "--proof", pid, "--solved", "--stage", "1")
+        self.assertEqual(code, 200, solved)
+        self.assertTrue(solved.get("solved"))
+        self.assertFalse(solved.get("skipped"))
+        state = self.engine("state")[1]
+        self.assertIn(pid, state.get("proofDone") or [])
+        self.assertIsNone(state.get("issuedProof"))
+        last = (json.loads(self.store.state_path().read_text(encoding="utf-8"))
+                .get("history") or [])[-1]
+        self.assertEqual(last.get("kind"), "proof")
+        self.assertTrue(last.get("solved"))
+        self.assertEqual(last.get("stage"), 1)
+
+        # skip-proof 别名 + proof-next 无 --id：取下一条候选并跳过
+        code, another = self.engine("proof-next")
+        self.assertEqual(code, 200, another)
+        self.assertEqual(another.get("kind"), "proof")
+        pid2 = another["exercise"]["id"]
+        self.assertNotEqual(pid2, pid)
+        code, skipped = self.engine("skip-proof", "--proof", pid2)
+        self.assertEqual(code, 200, skipped)
+        self.assertTrue(skipped.get("skipped"))
+        self.assertIn(pid2, self.engine("state")[1].get("proofSkipped") or [])
+
+    # —— 1b. 默认（adaptive）干净 state：显式 proof-next → /next resume → /skip 推进 ——
+    def test_proof_next_works_in_default_adaptive_state(self):
+        self.store.state_path().write_text("{}\n", encoding="utf-8")
+        code, issued = self.engine("proof-next")
+        self.assertEqual(code, 200, issued)
+        self.assertEqual(issued.get("kind"), "proof")
+        pid = issued["exercise"]["id"]
+        resumed = self.next_payload()
+        self.assertEqual(resumed.get("kind"), "proof")
+        self.assertEqual(resumed["exercise"]["id"], pid)
+        code, nxt = self.call("POST", "/skip", {"qid": pid})
+        self.assertEqual(code, 200, nxt)
+        self.assertFalse(nxt.get("stale"), nxt)
+        self.assertNotEqual(nxt.get("kind"), "proof")
+        self.assertNotEqual((nxt.get("exercise") or {}).get("id"), pid)
+        self.assertIsNone(self.engine("state")[1].get("issuedProof"))
+
+    # —— 2. /skip 兼容 issued_proof ——
+    def test_skip_route_closes_issued_proof_and_advances(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+
+        wrong = self.call("POST", "/skip", {"qid": "not-the-issued-id"})
+        self.assertEqual(wrong[0], 200, wrong)
+        self.assertTrue(wrong[1].get("stale"), wrong[1])
+        self.assertEqual(wrong[1].get("currentProof"), pid)
+
+        code, nxt = self.call("POST", "/skip", {"qid": pid})
+        self.assertEqual(code, 200, nxt)
+        self.assertFalse(nxt.get("stale"), nxt)
+        self.assertEqual(nxt.get("kind"), "question", nxt)
+        self.assertNotEqual((nxt.get("question") or {}).get("id"), pid)
+        state = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertIsNone(state.get("issued_proof"))
+        self.assertIn(pid, state.get("proof_skipped") or [])
+        last = (state.get("history") or [])[-1]
+        self.assertEqual(last.get("kind"), "proof")
+        self.assertEqual(last.get("qid"), pid)
+        self.assertFalse(last.get("solved"))
+
+        # 之后 /next 继续 choice（不是同一 proof）
+        after = self.next_payload()
+        self.assertEqual(after.get("kind"), "question", after)
+        self.assertNotEqual((after.get("question") or {}).get("id"), pid)
+
+        # 重复 skip 已收口的 proof → stale，且 skip 事件只记一次
+        again = self.call("POST", "/skip", {"qid": pid})
+        self.assertEqual(again[0], 200, again)
+        self.assertTrue(again[1].get("stale"), again[1])
+        events = self.store.read_events()
+        proof_skips = [e for e in events if e.get("kind") == "skip"
+                       and (e.get("data") or {}).get("qid") == pid]
+        self.assertEqual(len(proof_skips), 1, proof_skips)
+
+    # —— 3. /next noProof：不穿插/不恢复 proof（保留已发出的 issued_proof）——
+    def test_no_proof_never_issues_proof_and_preserves_issued(self):
+        # 足够多的已答选择题（≥ exerciseEvery=8）+ KP 覆盖 ⇒ 正常 /next 本该在此时穿插 proof
+        answered = calls = 0
+        while answered < 12 and calls < 40:
+            calls += 1
+            payload = self.next_payload(noProof=True)
+            self.assertNotEqual(payload.get("kind"), "proof", "noProof 不应返回 proof")
+            if payload.get("kind") == "question":
+                self.answer_any(payload)
+                answered += 1
+        self.assertEqual(answered, 12)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("issuedProof"), "noProof 不应发出 proof")
+
+        # 先让正常 /next 发一道 proof，再带 noProof：跳过恢复、给题；issued_proof 保留
+        proof = None
+        for _ in range(6):
+            payload = self.next_payload()
+            if payload.get("kind") == "proof":
+                proof = payload
+                break
+            if payload.get("kind") == "question":
+                self.answer_any(payload)
+        self.assertIsNotNone(proof, "12 道选择后正常 /next 应穿插 proof")
+        pid = proof["exercise"]["id"]
+        bypass = self.next_payload(noProof=True)
+        self.assertEqual(bypass.get("kind"), "question", bypass)
+        self.assertNotEqual((bypass.get("question") or {}).get("id"), pid)
+        self.assertEqual(self.engine("state")[1].get("issuedProof"), pid)
+
+        # /engine next --no-proof 同口径；之后不带 noProof 仍恢复原 proof
+        code, engine_bypass = self.engine("next", "--advance", "--no-lesson", "--no-proof",
+                                          "--state", "/tmp/x.json")
+        self.assertEqual(code, 200, engine_bypass)
+        self.assertEqual(engine_bypass.get("kind"), "question", engine_bypass)
+        self.assertEqual(self.engine("state")[1].get("issuedProof"), pid)
+        resumed = self.next_payload()
+        self.assertEqual(resumed.get("kind"), "proof", resumed)
+        self.assertEqual(resumed["exercise"]["id"], pid)
+
+    # —— 4. 缺参/非法参数清晰报错（不让 TypeError 冒成 500）——
+    def test_proof_action_argument_errors(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        bad_body = self.engine("proof-save", "--proof", pid, "--body", "not-json")
+        self.assertEqual(bad_body[0], 400, bad_body)
+        self.assertIn("--body", bad_body[1].get("error", ""))
+
+        missing_stage = self.engine("proof-rewind", "--proof", pid)
+        self.assertEqual(missing_stage[0], 400, missing_stage)
+        self.assertIn("--stage", missing_stage[1].get("error", ""))
+
+        bare_id = self.engine("proof-next", "--id")
+        self.assertEqual(bare_id[0], 400, bare_id)
+        self.assertIn("--id", bare_id[1].get("error", ""))
+
+        no_flags = self.engine("mark-proof", "--proof", pid)
+        self.assertEqual(no_flags[0], 400, no_flags)
+        self.assertFalse(no_flags[1].get("ok"))
+
+        unknown_hint = self.engine("proof-hint", "--proof", "no-such-proof")
+        self.assertEqual(unknown_hint[0], 400, unknown_hint)
+        self.assertFalse(unknown_hint[1].get("ok"))
+
+        unknown_next = self.engine("proof-next", "--id", "no-such-proof")
+        self.assertEqual(unknown_next[0], 200, unknown_next)
+        self.assertEqual(unknown_next[1].get("kind"), "none", unknown_next)
+
+        unsupported = self.engine("not-a-command")
+        self.assertEqual(unsupported[0], 400, unsupported)
+        self.assertIn("unsupported engine cmd", unsupported[1].get("error", ""))
 
 
 if __name__ == "__main__":

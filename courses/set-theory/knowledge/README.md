@@ -59,6 +59,7 @@ python3 courses/set-theory/knowledge/test_path_snapshot.py  # 闯关快照的独
 python3 courses/set-theory/knowledge/path_snapshot.py --state-dir ~/.dsh/state/sokonanoda-dsh/quiz  # 只读闯关快照
 python3 courses/set-theory/knowledge/engine.py next   --state /tmp/s.json --seed 7
 python3 courses/set-theory/knowledge/engine.py next   --state /tmp/s.json --order-mode sequential
+python3 courses/set-theory/knowledge/engine.py next   --state /tmp/s.json --no-proof  # 只走选择题/教学路径（不恢复/不穿插 proof）
 python3 courses/set-theory/knowledge/engine.py next   --state /tmp/s.json --kp kp.i1.mem --level 1  # 显式钻取（数据驱动）
 python3 courses/set-theory/knowledge/engine.py answer --state /tmp/s.json --qid I.2.rel-1 --choice 2
 python3 courses/set-theory/knowledge/engine.py state  --state /tmp/s.json   # 含 metrics（正确率/耗时/KP 覆盖/代码题）

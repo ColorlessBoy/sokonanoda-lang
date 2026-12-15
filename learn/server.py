@@ -12,11 +12,24 @@
     GET  /profile                     = engine state（Agent 感知接口）
     GET  /status                      库 + 服务概况
     GET  /whoami                      当前身份（admin/设备）与库路径
-    POST /next                        {"advance":bool,"chapter":..,"noLesson":bool}
+    POST /next                        {"advance":bool,"chapter":..,"noLesson":bool,"noProof":bool}
     POST /answer                      {"qid":..,"choice":1-4,"text":..,"dryRun":bool,
                                        "requestId":..,"elapsedMs":..}
+    POST /skip                        {"qid":..,"issueId":..}  当前题或进行中的证明题
+    POST /engine                      {"args":[...]}  engine.py 直连桥（含证明题动作）
     POST /v1/sync                     离线作答批次补交（按 batchId 幂等；choice 1 基）
     POST /v1/device/register          设备注册（免鉴权；发 15 分钟设备令牌，按设备分库）
+
+证明题（#299/#307）：`/next` 可能返回 `kind:"proof"`（带 `exercise`/`body`/`stage`）。
+推进/收口走 `/engine` 的 `{"args":[...]}`，与 `engine.py` CLI 同形：
+    ["proof-next", "--id", <id>]                         取题/恢复/换题
+    ["proof-save", "--proof", <id>, "--body", '<json>']  提交已判过的步骤（JSON 字符串数组）
+    ["mark-proof", "--proof", <id>, "--solved"|"--skipped", "--stage", N]  收口
+    ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N]
+    ["proof-hint", "--proof", <id>]                      课程提示（只读）
+不想做证明题的客户端：`/next {"noProof":true}` 只走选择题/教学路径（不恢复也不穿插
+proof，`issued_proof` 保留）；或对 proof 调 `/skip {"qid": <proof id>}`（等价
+`mark-proof --skipped` 后推进到下一题）。
 
 鉴权：admin token（`$SOKO_LEARN_HOME/token`）→ 默认库；设备令牌 → `devices/<deviceId>/store`。
 契约：`learn/contracts/learn-api.v1.json`（冻结）与 `learn-api.v1.1.json`（多设备）。
@@ -271,7 +284,8 @@ def ensure_issue_token(advance: bool, state_before: dict) -> str:
 
 def stale_payload(state: dict, qid: str, hint: str) -> dict:
     return {"ok": True, "stale": True, "qid": qid,
-            "currentQid": state.get("issued_qid"), "hint": hint}
+            "currentQid": state.get("issued_qid"),
+            "currentProof": state.get("issued_proof"), "hint": hint}
 
 
 # ───────────────────────── 离线批次补交（POST /v1/sync） ─────────────────────────
@@ -479,6 +493,7 @@ def do_next(body: dict) -> tuple[int, dict]:
     state_before = store.read_json(store.state_path(), {}) or {}
     req = {"cmd": "next", "state": str(store.state_path()),
            "advance": bool(body.get("advance")), "noLesson": bool(body.get("noLesson")),
+           "noProof": bool(body.get("noProof")),
            "chapter": body.get("chapter"), "level": body.get("level"),
            "kp": body.get("kp"), "seed": body.get("seed") or 0}
     with store.locked("write"):
@@ -594,15 +609,30 @@ def do_map() -> tuple[int, dict]:
 
 
 def do_skip(body: dict) -> tuple[int, dict]:
+    """跳过当前题：选择题走 `advance`；进行中的证明题（#307）先 `mark-proof --skipped` 收口。
+
+    公开客户端拿到 `/next` 的 `kind:"proof"` 后可直接 `POST /skip {"qid": <exercise.id>}`，
+    等价于本机 DSH 的「跳过」：写 `proof_skipped` + 一条 `kind:"proof"` history，再推进到下一题。
+    """
     qid = body.get("qid")
     if not qid:
         return 2, {"ok": False, "error": "缺 qid"}
     state = store.read_json(store.state_path(), {}) or {}
-    if qid != state.get("issued_qid"):
+    is_question = qid == state.get("issued_qid")
+    is_proof = (not is_question) and qid == state.get("issued_proof")
+    if not is_question and not is_proof:
         return 0, stale_payload(state, qid, "这道题已经翻篇了")
     issue_id = body.get("issueId")
-    if issue_id and state.get("issued_token") and issue_id != state.get("issued_token"):
+    if is_question and issue_id and state.get("issued_token") and issue_id != state.get("issued_token"):
         return 0, stale_payload(state, qid, "这道题已经翻篇了")
+    if is_proof:
+        with store.locked("write"):
+            resp = WORKER.call({"cmd": "mark-proof", "state": str(store.state_path()),
+                                "proof": qid, "solved": False, "skipped": True,
+                                "stage": None})
+        proof_payload = resp.get("payload") or resp
+        if not resp.get("ok") or not proof_payload.get("ok"):
+            return (0 if resp.get("ok") else 1), proof_payload
     code, payload = do_next({"advance": True, "noLesson": True,
                              "full": bool(body.get("full"))})
     if payload.get("ok"):
@@ -640,10 +670,18 @@ def _parse_engine_args(args) -> tuple[str, dict]:
 
 
 def _int_opt(opts: dict, key: str, default=None):
+    value = opts.get(key)
+    if isinstance(value, bool):
+        return default
     try:
-        return int(opts.get(key))
+        return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def _str_opt(opts: dict, key: str, default=None):
+    value = opts.get(key)
+    return value if isinstance(value, str) else default
 
 
 def do_engine(body: dict) -> tuple[int, dict]:
@@ -652,11 +690,15 @@ def do_engine(body: dict) -> tuple[int, dict]:
     与 `/next` `/answer` 的区别：返回**完整题面**（含 answer/why）——这条路由只给本机
     token 持有者用；公开前端只走 `/next` 的公开版。所有写仍走同一个 worker/锁，
     所以「一个后端」不破。
+    #307 起证明题动作（`proof-next`/`proof-save`/`mark-proof`/`skip-proof`/
+    `proof-rewind`/`proof-hint`）也走这里：proof 响应本身不含 `solution`，公开客户端
+    用同一 token 即可推进 proof。
     """
     cmd, opts = _parse_engine_args(body.get("args"))
     if cmd == "next":
         return do_next({"advance": bool(opts.get("advance")),
                         "noLesson": bool(opts.get("no_lesson")),
+                        "noProof": bool(opts.get("no_proof")),
                         "chapter": opts.get("chapter") or None,
                         "level": _int_opt(opts, "level"),
                         "kp": opts.get("kp") or None,
@@ -682,6 +724,31 @@ def do_engine(body: dict) -> tuple[int, dict]:
         req["exercise"] = opts.get("exercise")
     elif cmd == "code-next":
         req["course"] = opts.get("course") or "set-theory"
+    # #307：证明题第 4 条轨道（语义与 engine.py 同名 CLI 一致；公开 HTTP 的 proof 推进面）
+    elif cmd == "proof-next":
+        if opts.get("id") is True:
+            return 2, {"ok": False, "error": "proof-next 的 --id 需要题号"}
+        req["proofId"] = _str_opt(opts, "id")
+    elif cmd == "proof-save":
+        req["proof"] = _str_opt(opts, "proof")
+        if not isinstance(opts.get("body"), str):
+            return 2, {"ok": False, "error": "proof-save 需要 --body <JSON 字符串数组>"}
+        req["body"] = opts["body"]
+    elif cmd == "mark-proof":
+        req["proof"] = _str_opt(opts, "proof")
+        req["solved"] = bool(opts.get("solved"))
+        req["skipped"] = bool(opts.get("skipped"))
+        req["stage"] = _int_opt(opts, "stage")
+    elif cmd == "skip-proof":
+        req["proof"] = _str_opt(opts, "proof")
+    elif cmd == "proof-rewind":
+        req["proof"] = _str_opt(opts, "proof")
+        stage = _int_opt(opts, "stage")
+        if stage is None:
+            return 2, {"ok": False, "error": "proof-rewind 需要 --stage N"}
+        req["stage"] = stage
+    elif cmd == "proof-hint":
+        req["proof"] = _str_opt(opts, "proof")
     else:
         return 2, {"ok": False, "error": "unsupported engine cmd: %r" % (cmd,)}
     with store.locked("write"):
