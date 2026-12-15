@@ -1,0 +1,712 @@
+{
+  "schema": "soko.learn.api/1.1",
+  "status": "frozen-draft",
+  "updated": "2026-12-15",
+  "owner": "server-builder",
+  "summary": "π学 App ↔ learn backend 的契约。现有 12 个端点不动；新增 4 个端点标 planned。 · v1.1（#6 M2/S4）：多设备最小版——设备码注册/设备令牌（15 分钟 TTL）/按 deviceId 分库/迁移；只增不改 v1 冻结语义。",
+  "baseUrl": {
+    "dev": "http://127.0.0.1:8791",
+    "sandbox": "http://127.0.0.1:8795",
+    "note": "沙箱实例用 SOKO_LEARN_HOME 隔离状态；demo 与契约测试都用沙箱，不碰真实进度"
+  },
+  "auth": {
+    "scheme": "bearer",
+    "header": "Authorization",
+    "tokenFile": "~/.soko-learn/token",
+    "exempt": [
+      "GET /health",
+      "POST /v1/device/register"
+    ],
+    "tokenKinds": {
+      "admin": "~/.soko-learn/token（本机/开发/旧客户端）→ 默认库（迁移后为 devices/default）",
+      "device": "POST /v1/device/register 签发；15 分钟 TTL（SOKO_DEVICE_TTL 可调）；只存 sha256 哈希；重注册轮换旧令牌"
+    },
+    "deviceTokenErrors": {
+      "DEVICE_TOKEN_EXPIRED": "401 · 令牌过期：重新 POST /v1/device/register",
+      "DEVICE_TOKEN_UNKNOWN": "401 · 令牌未知/已被轮换：重新 POST /v1/device/register"
+    }
+  },
+  "conventions": {
+    "encoding": "UTF-8 · application/json",
+    "issueId": {
+      "from": "POST /next",
+      "lifetime": "一道题一次",
+      "duplicateWindowSec": 90,
+      "duplicateResponse": "{ ok: true, duplicate: true, hint: '这题刚判过，未重复计入' }——不计进度，客户端应把 duplicate 当「已提交过」处理"
+    },
+    "choice": {
+      "base": "1-based",
+      "range": "1..len(question.options)",
+      "note": "上游 path-view.html:735 发 lessonPicked+1；learn/cli.py 示例 --choice 1。0 基客户端会整体错位一位（LESSONS L-001）"
+    },
+    "answerIndex": {
+      "base": "1-based",
+      "derivation": "engine.py: feedback.answerIndex = question['answer']，题库 answer 取值 1..4",
+      "invariant": "feedback.answerText == question.options[feedback.answerIndex - 1]"
+    },
+    "errorEnvelope": {
+      "ok": false,
+      "error": "人类可读的原因"
+    },
+    "devices": {
+      "deviceId": "3–64 位 [A-Za-z0-9._-]，以字母/数字开头；客户端持久化（localStorage pi.deviceId.v1）",
+      "isolation": "每个设备独立库：$SOKO_LEARN_HOME/devices/<deviceId>/store/；legacy 单库 = $SOKO_LEARN_HOME/store/",
+      "migration": "python3 learn/migrate_devices.py：legacy store → devices/default/store（保留 store.legacy-bak）；之后 admin token 读 default 设备库",
+      "sync": "/v1/sync 在设备库内幂等：batchId 按设备隔离；A 的批次不影响 B 的进度",
+      "whoami": "GET /whoami 返回 device（设备码或 null）与当前 store 路径"
+    }
+  },
+  "endpoints": {
+    "GET /health": {
+      "auth": false,
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "name",
+          "version",
+          "pid",
+          "port",
+          "snapshot"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "pid": {
+            "type": "integer"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "snapshot": {
+            "type": "object",
+            "required": [
+              "id",
+              "code",
+              "data"
+            ]
+          },
+          "staleCode": {
+            "type": "boolean"
+          },
+          "questions": {
+            "type": "integer"
+          },
+          "units": {
+            "type": "integer"
+          }
+        }
+      },
+      "notes": "存活探针；同时暴露内容快照 id 与题库规模",
+      "planned": false
+    },
+    "GET /profile": {
+      "auth": true,
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "progress"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "progress": {
+            "type": "object",
+            "required": [
+              "asked",
+              "correct",
+              "accuracy",
+              "streak",
+              "wrong"
+            ],
+            "properties": {
+              "asked": {
+                "type": "integer"
+              },
+              "correct": {
+                "type": "integer"
+              },
+              "accuracy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "streak": {
+                "type": "integer"
+              },
+              "wrong": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "qid",
+                    "count"
+                  ]
+                }
+              },
+              "due_tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "positive": {
+            "type": "object"
+          }
+        }
+      },
+      "notes": "首页统计与错题队列来源",
+      "planned": false
+    },
+    "GET /map": {
+      "auth": true,
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "map"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "map": {
+            "type": "object",
+            "required": [
+              "units"
+            ],
+            "properties": {
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "chapter",
+                    "unit",
+                    "status",
+                    "mastery"
+                  ],
+                  "properties": {
+                    "chapter": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "mark": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "mastery": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "touched": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "notes": "路径页数据；unit 名可能以圈码开头（① ⑳ ㉑ ㊿），客户端渲染前需转数字",
+      "planned": false
+    },
+    "GET /history": {
+      "auth": true,
+      "query": {
+        "limit": "integer, 默认 20"
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "items"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "qid",
+                "correct"
+              ],
+              "properties": {
+                "qid": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "chapter": {
+                  "type": "string"
+                },
+                "correct": {
+                  "type": "boolean"
+                },
+                "choice": {
+                  "type": "integer"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "notes": "复习页数据；prompt 可能含 **粗体** 与 `代码` 标记",
+      "planned": false
+    },
+    "POST /next": {
+      "auth": true,
+      "request": {
+        "fields": {
+          "advance": {
+            "type": "boolean",
+            "required": false,
+            "note": "false=恢复当前题；true=推进"
+          }
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "kind",
+          "issueId"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "question",
+              "lesson"
+            ]
+          },
+          "issueId": {
+            "type": "string"
+          },
+          "question": {
+            "type": "object",
+            "required": [
+              "id",
+              "unit",
+              "chapter",
+              "prompt",
+              "options"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "chapter": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4
+              },
+              "kind": {
+                "type": "string"
+              }
+            }
+          },
+          "decision": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "object"
+              }
+            }
+          },
+          "position": {
+            "type": "object"
+          },
+          "orderMode": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "kind 可能是 lesson（单元开场），客户端要能跳过或渲染讲解；issueId 只对本次出题有效",
+      "planned": false
+    },
+    "POST /answer": {
+      "auth": true,
+      "request": {
+        "fields": {
+          "qid": {
+            "type": "string",
+            "required": true
+          },
+          "issueId": {
+            "type": "string",
+            "required": true
+          },
+          "choice": {
+            "type": "integer",
+            "required": true,
+            "x-base": "1-based",
+            "note": "1..4，对应 question.options 下标+1"
+          },
+          "text": {
+            "type": "string",
+            "required": false,
+            "note": "开放题用"
+          }
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "correct"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "object",
+            "properties": {
+              "answerIndex": {
+                "type": "integer",
+                "x-base": "1-based"
+              },
+              "answerText": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            }
+          },
+          "progress": {
+            "type": "object"
+          },
+          "position": {
+            "type": "object"
+          }
+        }
+      },
+      "invariants": [
+        "feedback.answerText == question.options[feedback.answerIndex - 1]",
+        "duplicate=true 时没有 feedback，客户端不得据此判定对错"
+      ],
+      "planned": false
+    },
+    "POST /explain": {
+      "auth": true,
+      "request": {
+        "fields": {
+          "qid": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "kind",
+          "card"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "card": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "oneLiner"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kicker": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "oneLiner": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "object",
+                "properties": {
+                  "lang": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              },
+              "sections": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "notes": "教练面板的「快路径」数据来源；零模型调用",
+      "planned": false
+    },
+    "POST /hint": {
+      "auth": true,
+      "planned": false,
+      "notes": "提示阶梯；当前 demo 未用",
+      "docOnly": true
+    },
+    "POST /skip": {
+      "auth": true,
+      "planned": false,
+      "notes": "跳过当前题",
+      "docOnly": true
+    },
+    "POST /review": {
+      "auth": true,
+      "planned": false,
+      "notes": "错题复习队列",
+      "docOnly": true
+    },
+    "POST /engine": {
+      "auth": true,
+      "planned": false,
+      "notes": "本地引擎直连（判卷前检查）",
+      "docOnly": true
+    },
+    "GET /status": {
+      "auth": true,
+      "planned": false,
+      "notes": "库与内容快照状态",
+      "docOnly": true
+    },
+    "GET /whoami": {
+      "auth": true,
+      "planned": false,
+      "docOnly": true,
+      "notes": "当前身份与 token 状态；v1.1 增加 device（设备码或 null）与 store（当前设备库路径）"
+    },
+    "POST /v1/device/register": {
+      "auth": false,
+      "planned": false,
+      "request": {
+        "fields": {
+          "deviceId": {
+            "type": "string",
+            "required": true,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+          }
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "deviceId",
+          "deviceToken",
+          "expiresIn",
+          "tokenType"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "deviceToken": {
+            "type": "string",
+            "minLength": 16
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "tokenType": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "server": {
+            "type": "string"
+          }
+        }
+      },
+      "errors": {
+        "400": "deviceId 形状非法（缺/太短/非法字符/路径穿越）或为默认库保留名 default"
+      },
+      "notes": "设备令牌换上游 token 的最小版（D3）：建/复用 home/devices/<deviceId>/store，签发 15 分钟令牌（SOKO_DEVICE_TTL 可调，1..3600）；重新注册轮换旧令牌；deviceId 为保留名 default 时 400。过期令牌在任意一次注册时清理，此后旧令牌可能报 DEVICE_TOKEN_UNKNOWN；两种 401 code 都表示需要重新注册。实现：learn/server.py 的 register_device/_auth 与 learn/store.py 的分库；迁移：learn/migrate_devices.py。"
+    },
+    "POST /v1/sync": {
+      "auth": true,
+      "planned": false,
+      "request": {
+        "fields": {
+          "batchId": {
+            "type": "string",
+            "required": true
+          },
+          "answers": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "type": "object",
+              "required": [
+                "qid",
+                "issueId",
+                "choice"
+              ]
+            }
+          }
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "duplicates"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "integer"
+          },
+          "duplicates": {
+            "type": "integer"
+          }
+        }
+      },
+      "notes": "离线批次幂等提交：同 batchId 重复提交不重复计分——首次 accepted/duplicates 按题计（被拒条目计入 rejected），重复提交 accepted=0、duplicates=原批次条数（含首次被拒条目），不再带 rejected/results；choice 必须 1 基（0 基会被 400 拒）；单批上限 50 条。实现：learn/server.py 的 do_sync；批次账本 <store>/sync-batches.json；App 仓参考：tools/mock-sync-server.mjs、判据 tools/verify-quiz-contract.py ③。v1.1：批次与进度按设备库隔离（设备令牌 → 各自 store）。"
+    },
+    "GET /v1/bundle": {
+      "auth": true,
+      "planned": true,
+      "query": {
+        "version": "string, 可选"
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "schema",
+          "sha256"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "题库快照（soko.quiz/1），带 ETag 与 sha256"
+    },
+    "POST /v1/coach": {
+      "auth": true,
+      "planned": true,
+      "request": {
+        "fields": {
+          "sessionId": {
+            "type": "string",
+            "required": true
+          },
+          "text": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "response": {
+        "contentType": "text/event-stream"
+      },
+      "notes": "教练会话；服务端先走本地快路径，未命中才调模型"
+    }
+  },
+  "invariants": [
+    "choice 与 answerIndex 均为 1 基，且 answerText == options[answerIndex-1]",
+    "issueId 只对一次出题有效；duplicate=true 的响应不含 feedback",
+    "/next 的 kind 可能是 lesson，客户端必须处理",
+    "v1.1 起：除 GET /health 与 POST /v1/device/register 外，所有端点都必须带 Bearer token（admin token 或设备令牌）",
+    "设备令牌只出现在注册响应里；服务端只存 sha256 哈希，日志不落令牌；过期/轮换后旧令牌 401 且带 code",
+    "响应字段只增不改；改字段必须升 schema 版本（v1 冻结不动，本文件为 v1.1 增量）"
+  ],
+  "fixtures": {
+    "profile": "fixtures/profile.json",
+    "map": "fixtures/map.json",
+    "history": "fixtures/history.json",
+    "next": "fixtures/next.json",
+    "answer-correct": "fixtures/answer-correct.json",
+    "answer-wrong": "fixtures/answer-wrong.json",
+    "explain": "fixtures/explain.json",
+    "device-register": "fixtures/device-register.json"
+  },
+  "supersedes": "learn-api.v1.json"
+}

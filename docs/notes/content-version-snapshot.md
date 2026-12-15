@@ -1,8 +1,7 @@
 # 内容版本快照：用版本号防常驻进程与磁盘漂移
 
-状态：**部分落地**（2026-12-10 在 main 上按功能重放）。本仓库当前**没有**
-`learn/` 后端（`learn/server.py` / `learn/worker.py` 在本仓库历史里从未出现）⇒
-本档设计里 **worker 自愈**与 **backend `/health`** 两处随 learn 后端落地；本仓库已落地的是
+状态：**已落地**（2026-12-10 在 main 上按功能重放；#305 恢复 `learn/` 后端后三处均在 main）。
+worker 自愈与 backend `/health` 在 `learn/worker.py` / `learn/server.py`；本仓库另有
 `learn/snapshot.py`（+判据）、预检 `--qid` 与插件侧对账（无 backend 时 fail-open）。
 起因：快路径出题前的内容预检偶发
 `⚠️ 内容预检暂不可用（preflight 输出里没有当前题 …）`，实测预检猜 `I.11.distrib-3`、

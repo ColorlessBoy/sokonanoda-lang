@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "correct": true,
+ "kind": "choice",
+ "score": 1.0,
+ "feedback": {
+  "answerIndex": 3,
+  "answerText": "排中律，对 `x ∈ B` 分情况讨论",
+  "why": "取 `x ∈ A` 后，逆否假设只提供 `¬ (x ∈ B) → ¬ (x ∈ A)` 的对照。要把它翻成 `x ∈ B`，必须对 `x ∈ B` 使用排中律。本单元因此只证了一个方向。",
+  "source": "units/I.11/unit28-set-algebra.sokonanoda:134"
+ },
+ "position": {
+  "chapter": "I.11",
+  "unit": "㉘ 集合代数：分配律与 De Morgan",
+  "unitIndex": 244,
+  "unitTotal": 275,
+  "prevChapter": "I.10",
+  "prevUnit": "86 核与复合、单射",
+  "nextChapter": "I.11",
+  "nextUnit": "㉙ 上界、下界与确界",
+  "questionIndex": 7,
+  "questionTotal": 12
+ },
+ "_question": {
+  "id": "I.11.absorption-4",
+  "options": [
+   "函数外延，把逐点相等变成函数相等",
+   "选择公理，从存在族里挑出见证",
+   "排中律，对 `x ∈ B` 分情况讨论",
+   "良基归纳，对关系做递归证明"
+  ]
+ },
+ "_endpoint": "POST /answer",
+ "_note": "答对：choice=3（1 基，来自题库 answer 字段）"
+}

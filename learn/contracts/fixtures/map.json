@@ -1,0 +1,82 @@
+{
+ "ok": true,
+ "map": {
+  "units": [
+   {
+    "chapter": "I.1",
+    "unit": "① 集合与隶属",
+    "mark": "◐",
+    "status": "在学",
+    "touched": 4,
+    "total": 4,
+    "answered": 6,
+    "mastery": 0.641,
+    "current": false,
+    "kpsTotal": 1,
+    "kpsSolved": 1,
+    "kpsProbing": 0,
+    "kpsWeak": 0,
+    "kpsTodo": 0,
+    "codeSolved": 6,
+    "codeTotal": 115
+   },
+   {
+    "chapter": "I.1",
+    "unit": "② 子集、空集与包含三律",
+    "mark": "✅",
+    "status": "稳",
+    "touched": 16,
+    "total": 18,
+    "answered": 14,
+    "mastery": 0.662,
+    "current": false,
+    "kpsTotal": 6,
+    "kpsSolved": 3,
+    "kpsProbing": 2,
+    "kpsWeak": 1,
+    "kpsTodo": 0,
+    "codeSolved": 6,
+    "codeTotal": 115
+   },
+   {
+    "chapter": "I.1",
+    "unit": "③ 并、交、幂集",
+    "mark": "✅",
+    "status": "稳",
+    "touched": 10,
+    "total": 14,
+    "answered": 9,
+    "mastery": 0.671,
+    "current": false,
+    "kpsTotal": 7,
+    "kpsSolved": 3,
+    "kpsProbing": 4,
+    "kpsWeak": 0,
+    "kpsTodo": 0,
+    "codeSolved": 6,
+    "codeTotal": 115
+   },
+   {
+    "chapter": "I.1",
+    "unit": "④ 外延性与集合恒等式",
+    "mark": "◐",
+    "status": "在学",
+    "touched": 19,
+    "total": 21,
+    "answered": 16,
+    "mastery": 0.658,
+    "current": false,
+    "kpsTotal": 7,
+    "kpsSolved": 4,
+    "kpsProbing": 3,
+    "kpsWeak": 0,
+    "kpsTodo": 0,
+    "codeSolved": 6,
+    "codeTotal": 115
+   }
+  ]
+ },
+ "_trimmed": "units 275 -> 4",
+ "_endpoint": "GET /map",
+ "_note": "单元地图（裁剪到 4 个单元）"
+}
