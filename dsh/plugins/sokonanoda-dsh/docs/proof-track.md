@@ -46,6 +46,10 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 | `proof-rewind --proof --stage N` | 把 `proof_body` 截断到 N 步（撤销一步 = len-1；不存快照）；每个被接受的前缀都是判过的状态。 |
 | `proof-hint --proof` | 返回课程 hints（无 hint 回退 gloss）；只读。 |
 
+learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），所以 backend 模式
+（`backendUrl` 非空）与本地引擎同一语义；公开 HTTP 另有 `/next {"noProof":true}`
+（不恢复也不穿插 proof）与 `/skip {"qid": <proof id>}`（等价 `mark-proof --skipped` 后推进）。
+
 `next_step` 接线：
 
 - 恢复顺序：`issued_proof` → `issued_code` → `issued_qid`；

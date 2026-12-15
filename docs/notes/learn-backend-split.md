@@ -33,8 +33,30 @@
 | token | `backendTokenFile`（默认 `$SOKO_LEARN_HOME/token`，默认 `~/.soko-learn/token`，0600） |
 | 游标 | `stateFileOf()` → `backendStateFile`（默认 `$SOKO_LEARN_HOME/store/state.json`，**只读**） |
 | 写路径 | 只走 `POST {backendUrl}/engine`：`{"args": ["next" \| "answer" \| "state" \| "map" \| …]}`，响应与 `engine.py --json` 同形 |
-| 证明题（#299） | `proof-next` / `proof-save` / `mark-proof` / `skip-proof` / `proof-rewind` / `proof-hint` 也走同一 `runEngine` 传输，后端须跑同一版 `engine.py`；缺命令时 proof flow 回可读提示，**绝不**静默退回本地状态（否则又分叉）。 |
+| 证明题（#299 / #307） | `proof-next` / `proof-save` / `mark-proof` / `skip-proof` / `proof-rewind` / `proof-hint` 也走同一 `runEngine` 传输；learn 后端 `/engine` 白名单已放行这 6 个命令（#307），与 `engine.py` CLI 同名同参。缺命令时 proof flow 回可读提示，**绝不**静默退回本地状态（否则又分叉）。 |
 | 失败语义 | **backend 模式缺席 = 配置错误**：`backendUrl` 非空但 token 缺失 / 连不上 / `/engine` 报错 ⇒ engine 命令**响亮报错**，**禁止**静默退回本地状态（那会写第二份游标 ⇒ 分叉，正是 #270 现场） |
+
+### 2.1 公开 HTTP 的证明题推进（#307）
+
+- `/next` 可能返回 `kind:"proof"`：带 `exercise` / `body` / `stage` / `decision`（public proof
+  不含 `solution`）；未收口前再调 `/next`（含 `advance:true`）都 resume 同一道。
+- 推进/收口走 `POST /engine {"args":[...]}`（与 `engine.py` CLI 同名同参）：
+
+  | 动作 | `args` |
+  |---|---|
+  | 取题/恢复/换题 | `["proof-next"]` / `["proof-next", "--id", <id>]` |
+  | 提交已判过的步骤 | `["proof-save", "--proof", <id>, "--body", '<json 字符串数组>']` |
+  | 收口（写 `history` 的 `kind:"proof"` 条目） | `["mark-proof", "--proof", <id>, "--solved"\|"--skipped", "--stage", N]` |
+  | 跳过 / 回退 / 提示 | `["skip-proof", "--proof", <id>]` / `["proof-rewind", "--proof", <id>, "--stage", N]` / `["proof-hint", "--proof", <id>]` |
+
+- 不想做证明题的公开客户端：
+  - `POST /next {"noProof":true}`（与 `noLesson` 同层）：不恢复也不穿插 proof，
+    `issued_proof` 保留（之后不带 `noProof` 仍能恢复）；engine 侧对应 `--no-proof`。
+  - `POST /skip {"qid": <proof id>}`：对进行中的 proof 等价 `mark-proof --skipped`
+    （写 `proof_skipped` + `history`，记一条 skip 事件）后推进到下一题；已收口/翻篇的
+    proof id 仍回 `stale:true`（`stale` 响应另带 `currentProof`）。
+- 判据：`learn/test_server.py::ProofTrackTest`（8 道 choice → proof → 六类动作 /
+  `/skip` / `noProof` / 参数错误）；engine selftest 的 `no-proof-skips-proof-track`。
 
 ## 3. 实现位置（main 仓的边界，如实）
 
@@ -68,6 +90,7 @@
 node dsh/plugins/sokonanoda-dsh/test/run.mjs          # host 61 + client 62 + proof 7 + preflight 4
 python3 courses/set-theory/knowledge/test_sequential.py
 python3 courses/set-theory/knowledge/engine.py selftest
+python3 -m unittest learn/test_server.py learn/test_learn.py learn/test_sync.py learn/test_devices.py
 python3 scripts/docs-lint.py
 ```
 

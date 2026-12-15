@@ -5,8 +5,12 @@
 `engine.cmd_next/cmd_answer/cmd_state`（与 CLI 完全同一份语义），把它们的
 `print` 捕获后返回。省掉的正是每次重跑 Python + 重新解析题库的那 0.2 秒。
 
-请求  {"cmd":"next|answer|state|ping", "state":"/path/state.json", ...}
+请求  {"cmd":"next|answer|state|...", "state":"/path/state.json", ...}
 应答  {"ok":true,"code":0,"payload":{...}}
+
+命令：next / answer / state / explain / map / history / review / skip-kp /
+skip-code / mark-code / code-next，以及 #307 的证明题动作
+proof-next / proof-save / mark-proof / skip-proof / proof-rewind / proof-hint。
 """
 
 from __future__ import annotations
@@ -156,6 +160,7 @@ def dispatch(req: dict) -> dict:
                 no_lesson=bool(req.get("noLesson")),
                 level=req.get("level"),
                 kp=req.get("kp") or None,
+                no_proof=bool(req.get("noProof")),
             )
         elif cmd == "answer":
             code = engine.cmd_answer(
@@ -176,6 +181,23 @@ def dispatch(req: dict) -> dict:
             code = engine.cmd_mark_code(state, data(), req["exercise"], bool(req.get("solved")))
         elif cmd == "code-next":
             code = engine.cmd_code_next(state, data(), req.get("course") or "set-theory")
+        elif cmd == "proof-next":
+            code = engine.cmd_proof_next(state, data(), req.get("proofId") or None)
+        elif cmd == "proof-save":
+            code = engine.cmd_proof_save(state, data(), req.get("proof"), req.get("body"))
+        elif cmd == "mark-proof":
+            code = engine.cmd_mark_proof(state, data(), req.get("proof"),
+                                         bool(req.get("solved")), bool(req.get("skipped")),
+                                         req.get("stage"))
+        elif cmd == "skip-proof":
+            code = engine.cmd_mark_proof(state, data(), req.get("proof"), False, True, None)
+        elif cmd == "proof-rewind":
+            stage = req.get("stage")
+            if isinstance(stage, bool) or not isinstance(stage, int):
+                return {"ok": False, "code": 2, "error": "proof-rewind 需要整数 stage"}
+            code = engine.cmd_proof_rewind(state, data(), req.get("proof"), stage)
+        elif cmd == "proof-hint":
+            code = engine.cmd_proof_hint(state, data(), req.get("proof"))
         else:
             return {"ok": False, "code": 2, "error": "未知 cmd：%r" % (cmd,)}
 

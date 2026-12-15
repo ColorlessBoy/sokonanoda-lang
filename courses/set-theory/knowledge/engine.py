@@ -1133,13 +1133,16 @@ def issue_question(state: dict, question: dict) -> None:
 
 def next_step(state: dict, data: dict, advance: bool = False, chapter: str = None, no_lesson: bool = False,
               ignore_probe: bool = False, level: int = None, kp: str = None,
-              order_mode: str = None) -> dict:
+              order_mode: str = None, no_proof: bool = False) -> dict:
     """客户端取卡：默认**恢复已发出的卡**（刷新不换题）；advance=True 才推进。
 
     返回 {"kind": "question"|"card", ...}；调用方负责持久化 state。
     `chapter`/`level`/`kp` 是显式钻取过滤（数据驱动，不硬编码章节）：给了就跳过
     校准/教学/探针，直接按过滤选题。
     `order_mode="sequential"` 走题库顺序关卡（issue #256）；显式钻取仍走自适应。
+    `no_proof=True`：客户端要求只走选择题/教学路径（公开 HTTP `/next` 的 `noProof`，
+    issue #307）——不恢复进行中的 proof，也不触发 proof 穿插；`issued_proof` 原样保留，
+    之后不带 `no_proof` 的调用仍可恢复它。
     """
     drill = level is not None or kp is not None
     mode = state.get("order_mode") or "adaptive"
@@ -1178,7 +1181,7 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
         state["issued_card"] = None
     # a2) 恢复进行中的证明题（#299：与 code 同一条恢复链，进行中的证明题优先）
     issued_proof = state.get("issued_proof")
-    if issued_proof and not state.get("proof_done", {}).get(issued_proof):
+    if not no_proof and issued_proof and not state.get("proof_done", {}).get(issued_proof):
         exercise = find_proof_exercise(data, issued_proof)
         if exercise is not None:
             body = list(state.get("proof_body") or [])
@@ -1231,10 +1234,11 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
                         "decision": {"kind": "card", "tag": tag, "reason": "wrong-twice"}}
             state["pending_card"] = None
         # #299：默认的顺序（闯关）模式也要穿插证明题；判据与 adaptive 共用
-        # 「已答选择题数 + KP 覆盖」，一次只插一道。
-        proof_step = proof_due_step(state, data)
-        if proof_step is not None:
-            return proof_step
+        # 「已答选择题数 + KP 覆盖」，一次只插一道。noProof 客户端不插（#307）。
+        if not no_proof:
+            proof_step = proof_due_step(state, data)
+            if proof_step is not None:
+                return proof_step
         path = learning_path.build(data, exclude=excluded_ids(data))
         info = learning_path.next_question(path, state)
         question = data["by_id"].get(info.get("qid") or "")
@@ -1342,8 +1346,8 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
                                  "p": round(expected(state, data, question), 3)}}
 
     # d5) 证明题穿插（#299 §3）：KP 覆盖够 + 冷却到 ⇒ 插一道证明题收口。
-    #     同一次只插一道（与代码题共用 flow.lastExercise）；显式钻取不插。
-    if not drill and state.get("calibration", {}).get("done"):
+    #     同一次只插一道（与代码题共用 flow.lastExercise）；显式钻取不插；noProof 不插（#307）。
+    if not drill and not no_proof and state.get("calibration", {}).get("done"):
         due_proof = proof_due_step(state, data)
         if due_proof is not None:
             return due_proof
@@ -2480,10 +2484,10 @@ def format_map(snapshot: dict, data: dict) -> list:
 
 def cmd_next(state_path: Path, data: dict, chapter: str, seed: int, advance: bool,
              no_lesson: bool = False, level: int = None, kp: str = None,
-             order_mode: str = None) -> int:
+             order_mode: str = None, no_proof: bool = False) -> int:
     state = load_state(state_path)
     step = next_step(state, data, advance=advance, chapter=chapter, no_lesson=no_lesson,
-                     level=level, kp=kp, order_mode=order_mode)
+                     level=level, kp=kp, order_mode=order_mode, no_proof=no_proof)
     state["last_decision"] = step.get("decision")
     save_state(state_path, state)
     payload = {"ok": True, **step, "progress": progress_snapshot(state, data),
@@ -3020,6 +3024,24 @@ def cmd_selftest(data: dict) -> int:
                                  order_mode="sequential")
             check("proof-interleave-sequential", seq_step.get("kind") == "proof",
                   str(seq_step.get("decision")))
+            # no_proof（公开 HTTP noProof，#307）：不恢复 proof、不穿插 proof；
+            # issued_proof 保留，之后不带 no_proof 仍能恢复它。
+            s_np = new_state()
+            s_np["history"] = list(cover_history)
+            s_np["flow"] = {"served": 0, "lastExercise": 0}
+            s_np["issued_proof"] = interleave_pick["id"]
+            s_np["proof_body"] = ["intro x"]
+            np_step = next_step(s_np, data, advance=True, no_lesson=True,
+                                order_mode="sequential", no_proof=True)
+            np_resume = next_step(s_np, data, advance=True, no_lesson=True,
+                                  order_mode="sequential")
+            check("no-proof-skips-proof-track",
+                  np_step.get("kind") == "question"
+                  and s_np.get("issued_proof") == interleave_pick["id"]
+                  and np_step.get("question", {}).get("id") != interleave_pick["id"]
+                  and np_resume.get("kind") == "proof"
+                  and np_resume.get("decision", {}).get("reason") == "resume-proof",
+                  "%s / %s" % (np_step.get("kind"), np_resume.get("decision")))
             s_cool = new_state()
             s_cool["calibration"] = {"step": 6, "done": True}
             s_cool["taught"] = {"|".join(key): True for key in (data.get("lesson_by_unit") or {})}
@@ -3339,6 +3361,8 @@ def main() -> int:
     p_next.add_argument("--order-mode", choices=("adaptive", "sequential"), default=None,
                         dest="order_mode",
                         help="选题模式：adaptive（默认）/ sequential（题库顺序关卡，#256）")
+    p_next.add_argument("--no-proof", action="store_true", dest="no_proof",
+                        help="只走选择题/教学路径：不恢复也不穿插证明题（#307，公开 /next 的 noProof）")
 
     p_answer = sub.add_parser("answer")
     p_answer.add_argument("--state", required=True)
@@ -3431,7 +3455,8 @@ def main() -> int:
         return cmd_next(Path(args.state).expanduser(), data, args.chapter, args.seed, args.advance,
                         no_lesson=getattr(args, "no_lesson", False),
                         level=getattr(args, "level", None), kp=getattr(args, "kp", None),
-                        order_mode=getattr(args, "order_mode", None))
+                        order_mode=getattr(args, "order_mode", None),
+                        no_proof=getattr(args, "no_proof", False))
     if args.command == "answer":
         return cmd_answer(Path(args.state).expanduser(), data, args.qid, args.choice, args.text,
                           dry_run=getattr(args, "dry_run", False),
