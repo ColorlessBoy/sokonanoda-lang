@@ -554,10 +554,10 @@ theorem ratHalfIter_lt (d : ratRep) (hd : ratLtRep ratZeroRep d)
       Exists.intro n
         (And.intro
           (Or.elim
+            (ratLeRep_total (ratHalfIter n d) eps)
             (fun (hle : ratLeRep (ratHalfIter n d) eps) => hle)
             (fun (hge : ratLeRep eps (ratHalfIter n d)) =>
-              False.elim (ratHalfIter_contra d hd eps heps n hn hge))
-            (ratLeRep_total (ratHalfIter n d) eps))
+              False.elim (ratHalfIter_contra d hd eps heps n hn hge)))
           (fun (hrel : ratRel (ratHalfIter n d) eps) =>
             False.elim
               (ratHalfIter_contra d hd eps heps n hn

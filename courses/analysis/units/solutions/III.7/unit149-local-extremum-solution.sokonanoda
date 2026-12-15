@@ -199,21 +199,21 @@ theorem deriv_zero_of_localMax (f : ratRep → ratRep) (a L : ratRep)
     (h : HasDerivAt f a L) (hmax : LocalMaxAt f a) :
     ratRel L ratZeroRep :=
   @Or.elim (ratLeRep ratZeroRep L) (ratLeRep L ratZeroRep) (ratRel L ratZeroRep)
+    (ratLeRep_total ratZeroRep L)
     (fun (hge : ratLeRep ratZeroRep L) =>
       @Or.elim (ratRel ratZeroRep L) (ratLtRep ratZeroRep L) (ratRel L ratZeroRep)
+        (ratLeRep_eq_or_lt ratZeroRep L hge)
         (fun (heq : ratRel ratZeroRep L) => ratRel_symm ratZeroRep L heq)
         (fun (hlt : ratLtRep ratZeroRep L) =>
           False.elim (not_risesRight_of_localMax f a hmax
-            (risesRight_of_deriv_pos f a L h hlt)))
-        (ratLeRep_eq_or_lt ratZeroRep L hge))
+            (risesRight_of_deriv_pos f a L h hlt))))
     (fun (hle : ratLeRep L ratZeroRep) =>
       @Or.elim (ratRel L ratZeroRep) (ratLtRep L ratZeroRep) (ratRel L ratZeroRep)
+        (ratLeRep_eq_or_lt L ratZeroRep hle)
         (fun (heq : ratRel L ratZeroRep) => heq)
         (fun (hlt : ratLtRep L ratZeroRep) =>
           False.elim (not_risesLeft_of_localMax f a hmax
-            (risesLeft_of_deriv_neg f a L h hlt)))
-        (ratLeRep_eq_or_lt L ratZeroRep hle))
-    (ratLeRep_total ratZeroRep L)
+            (risesLeft_of_deriv_neg f a L h hlt))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 极小值：把曲线翻过来

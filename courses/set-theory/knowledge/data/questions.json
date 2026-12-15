@@ -538,8 +538,8 @@
         "`Or.elim h1 h2 h`",
         "`Or.inl h1`"
       ],
-      "answer": 3,
-      "why": "`Or.elim` 先吃两支的证明，再吃析取本身，最后得到 `R`。`h` 放在最后，写成 `Or.elim h h1 h2` 参数类型就对不上。",
+      "answer": 1,
+      "why": "`Or.elim` 先吃析取本身，再依次吃两支的证明，最后得到 `R`。`h` 放在最前，写成 `Or.elim h1 h2 h` 参数类型就对不上。",
       "source": "units/solutions/I.1/unit66-solution.sokonanoda:55",
       "difficulty": 0.0,
       "variants": [],

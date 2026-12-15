@@ -12,5 +12,6 @@ import lib.Order
 
 theorem p_case_prop (P : Prop) (h : P ∨ ¬ P) : P ∨ ¬ P :=
   @Or.elim P (¬ P) (P ∨ ¬ P)
+    h
     (fun (hp : P) => Or.inl hp)
-    (fun (hnp : ¬ P) => Or.inr hnp) h
+    (fun (hnp : ¬ P) => Or.inr hnp)

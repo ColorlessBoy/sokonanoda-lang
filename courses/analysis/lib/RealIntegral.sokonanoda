@@ -352,18 +352,18 @@ theorem realLe_of_forall_pos_lt_zero (x y : Real) (hx : Good x) (hy : Good y)
     (h : ∀ (eps : Real), realLt realZero eps → realLt (realSub x y) eps) :
     realLe x y :=
   Or.elim
+    (Classical.em (realLe x y))
     (fun (hxy : realLe x y) => hxy)
     (fun (hn : ¬ realLe x y) =>
       False.elim
         (Or.elim
+          (realLe_total_of_good x y hx hy)
           (fun (hxy : realLe x y) => hn hxy)
           (fun (hyx : realLe y x) =>
             realLt_irrefl (realSub x y)
               (h (realSub x y)
                 (realLt_zero_realSub x y
-                  (realLt_of_le_not_le y x hyx hn))))
-          (realLe_total_of_good x y hx hy)))
-    (Classical.em (realLe x y))
+                  (realLt_of_le_not_le y x hyx hn))))))
 
 -- 面积值唯一：两个候选都夹在同样的上下和之间，可积性给出的窄分割
 -- 把它们的差压到 ε 以下。`I − J ≤ U − J ≤ U − L < ε`：第一条来自 `I ≤ U`

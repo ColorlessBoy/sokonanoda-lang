@@ -242,6 +242,7 @@ theorem area_value_right_representative (a c' c : ratRep)
 theorem cont_B_nonneg (fc B : ratRep) (h1 : ratLeRep fc B)
     (h2 : ratLeRep (ratNegRep fc) B) : ratLeRep ratZeroRep B :=
   Or.elim
+    (ratLeRep_total ratZeroRep fc)
     (fun (h0 : ratLeRep ratZeroRep fc) =>
       ratLeRep_trans ratZeroRep fc B h0 h1)
     (fun (hfc : ratLeRep fc ratZeroRep) =>
@@ -251,7 +252,6 @@ theorem cont_B_nonneg (fc B : ratRep) (h1 : ratLeRep fc B)
           (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep fc))
           (ratLeRep_neg_gen fc ratZeroRep hfc))
         h2)
-    (ratLeRep_total ratZeroRep fc)
 
 -- 两段上界合起来：`z ~ e + w`、`e ≤ dN`、`w ≤ B·d`、`dN ≤ eta·d`
 -- 推出 `z ≤ (B+eta)·d`。
@@ -796,26 +796,26 @@ theorem cont_dispatch (a c b : ratRep) (f F : ratRep → ratRep)
     (x : ratRep) (hcl : close x c delta) :
     close (F x) (F c) eps :=
   Or.elim
+    (ratLeRep_total x c)
     (fun (hxc : ratLeRep x c) =>
       Or.elim
+        (ratLeRep_eq_or_lt x c hxc)
         (fun (hrel : ratRel x c) =>
           cont_rel a c b f F hac hcb hF eps heps x hrel)
         (fun (hlt : ratLtRep x c) =>
           cont_left a c b f F hac hcb hF eps eta deltaU delta0 delta B
             heps heta hB1 hB2 hdeltaU hucd hdelta_le_U hdelta_le0 hsmall
-            hdelta_ca x hxc hlt hcl)
-        (ratLeRep_eq_or_lt x c hxc))
+            hdelta_ca x hxc hlt hcl))
     (fun (hcx : ratLeRep c x) =>
       Or.elim
+        (ratLeRep_eq_or_lt c x hcx)
         (fun (hrel : ratRel c x) =>
           cont_rel a c b f F hac hcb hF eps heps x
             (ratRel_symm c x hrel))
         (fun (hlt : ratLtRep c x) =>
           cont_right a c b f F hac hcb hF eps eta deltaU delta0 delta B
             heps heta hB1 hB2 hdeltaU hucd hdelta_le_U hdelta_le0 hsmall
-            hdelta_bc x hcx hlt hcl)
-        (ratLeRep_eq_or_lt c x hcx))
-    (ratLeRep_total x c)
+            hdelta_bc x hcx hlt hcl))
 
 -- 主定理：一致连续曲线的面积函数在区间内部连续。
 theorem integral_continuous (a c b : ratRep) (f F : ratRep → ratRep)

@@ -96,7 +96,7 @@ theorem ratLeRep_neg (x y : ratRep) (h : ratLeRep x y) :
 -- ㊶.3 绝对值对取负不变
 -- ─────────────────────────────────────────────────────────────
 
--- soko:hint 思路：`ratAbsRel x y` 是两个分支的析取（`Or.elim`，参数顺序是 `(f) (g) (h)`）。`Or.inl`（0≤x 且 y~x）要落到第二分支：`0≤x` 经 ㊶.2 得 `-x≤0`；`y~x` 与 `x~-(-x)`（`ratNegRep_invol` 取对称）用 `ratRel_trans_gen` 串成 `y~-(-x)`。`Or.inr`（x≤0 且 y~-x）落到第一分支：`x≤0` 经 ㊶.2 得 `-x≤0`，第二个分量原样。
+-- soko:hint 思路：`ratAbsRel x y` 是两个分支的析取（`Or.elim`，参数顺序是 `(h) (f) (g)`）。`Or.inl`（0≤x 且 y~x）要落到第二分支：`0≤x` 经 ㊶.2 得 `-x≤0`；`y~x` 与 `x~-(-x)`（`ratNegRep_invol` 取对称）用 `ratRel_trans_gen` 串成 `y~-(-x)`。`Or.inr`（x≤0 且 y~-x）落到第一分支：`x≤0` 经 ㊶.2 得 `-x≤0`，第二个分量原样。
 -- soko:hint 目标形态：`ratAbsRel x y → ratAbsRel (ratNegRep x) y`。
 -- soko:hint 关键件：Or.elim · ratLeRep_neg · ratRel_trans_gen · ratRel_symm · ratNegRep_invol。
 theorem ratAbsRel_neg_aux (x : Prod (Prod Nat Nat) Nat) (y : ratRep) :
@@ -105,6 +105,7 @@ theorem ratAbsRel_neg_aux (x : Prod (Prod Nat Nat) Nat) (y : ratRep) :
   | prod_mk (prod_mk a b) m =>
     fun (h : ratAbsRel (prod_mk (prod_mk a b) m) y) =>
       Or.elim
+        h
         (fun (h1 : ratLeRep ratZeroRep (prod_mk (prod_mk a b) m) ∧
                    ratRel y (prod_mk (prod_mk a b) m)) =>
           Or.inr (And.intro
@@ -120,7 +121,6 @@ theorem ratAbsRel_neg_aux (x : Prod (Prod Nat Nat) Nat) (y : ratRep) :
           Or.inl (And.intro
             (ratLeRep_neg (prod_mk (prod_mk a b) m) ratZeroRep (And.left h2))
             (And.right h2)))
-        h
 
 theorem ratAbsRel_neg (x y : ratRep) (h : ratAbsRel x y) :
     ratAbsRel (ratNegRep x) y :=

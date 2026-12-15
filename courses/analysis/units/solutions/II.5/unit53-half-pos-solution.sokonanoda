@@ -26,6 +26,7 @@ import lib.RatHalf
 theorem ratLeRep_half_of_lt (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
     ratLeRep ratZeroRep (ratHalf eps) :=
   Or.elim
+    (ratLeRep_total ratZeroRep (ratHalf eps))
     (fun (hh : ratLeRep ratZeroRep (ratHalf eps)) => hh)
     (fun (hh : ratLeRep (ratHalf eps) ratZeroRep) =>
       False.elim
@@ -48,7 +49,6 @@ theorem ratLeRep_half_of_lt (eps : ratRep) (h : ratLtRep ratZeroRep eps) :
                   (ratAddRep ratZeroRep ratZeroRep)
                   (ratLeRep_add_right (ratHalf eps) ratZeroRep (ratHalf eps) hh)
                   (ratLeRep_add_left (ratHalf eps) ratZeroRep ratZeroRep hh)))))))
-    (ratLeRep_total ratZeroRep (ratHalf eps))
 
 -- ─────────────────────────────────────────────────────────────
 -- 53.2 `ε/2 ~ 0` ⇒ `ε ~ 0`

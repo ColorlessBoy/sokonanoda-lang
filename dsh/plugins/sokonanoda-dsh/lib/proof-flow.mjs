@@ -387,7 +387,8 @@ export function createProofFlow(deps = {}) {
       '2) 允许 2 空格缩进与 `·` 分目标；按「当前第一个未完成目标」推进。',
       '3) 只能用这些 tactic：intro / exact / apply / assumption / constructor / have / cases / · / sorry / rfl / rw，',
       '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext）与 Classical.byContradiction / Classical.em（已提供）。',
-      '4) 已知限制：`cases ... with` 不能作为 by 块最后一步（需要时改用 Or.elim 项，或放进 have）。',
+      '4) 已知限制：`cases ... with` 不能作为 by 块最后一步（需要时改用 `Or.elim h f g` 证明项，或放进 have）。',
+      '4b) 对 `h : A ∨ B` 做分类讨论：写 `apply Or.elim h`（Lean 4 序：主前提 `h` 在最前）⇒ 两个分支目标 `A → C`、`B → C`，分别用 `intro` / `exact` 收口；',
       '5) 如果学习者这句话不是一个可执行的证明步骤（求提示/聊天/退出/问题），step 返回空字符串，并在 note 里说明原因。',
     ].join('\n')
     const goalText = goals.length === 0

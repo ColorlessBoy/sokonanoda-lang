@@ -16,7 +16,7 @@ theorem not_not_elim (P : Prop) (h : ¬ ¬ P) : P :=
   Classical.byContradiction P h
 
 theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q :=
-  Or.elim h1 h2 (Classical.em P)
+  Or.elim (Classical.em P) h1 h2
 
 theorem mem_sdiff_of_mem_not_mem (α : Type) (x : α) (A : Set α) (B : Set α)
     (hx : x ∈ A) (hnb : ¬ (x ∈ B)) : x ∈ (A \ B) :=

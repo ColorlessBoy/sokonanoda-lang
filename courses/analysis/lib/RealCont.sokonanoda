@@ -150,6 +150,9 @@ theorem realContinuousAt_add (f g : Real → Real) (a : Real) (ha : Good a)
                 ∀ (x : Real), Good x → closeR x a deltag →
                   closeR (g x) (g a) (realHalfOf eps hpos)) =>
             Or.elim
+              (realLe_total_of_good deltaf deltag
+                (realLt_zero_good deltaf (And.left hdf))
+                (realLt_zero_good deltag (And.left hdg)))
               (fun (hle : realLe deltaf deltag) =>
                 Exists.intro deltaf
                   (And.intro (And.left hdf)
@@ -167,10 +170,7 @@ theorem realContinuousAt_add (f g : Real → Real) (a : Real) (ha : Good a)
                         (realHalfOf eps hpos) (realHalfMul_add_self eps hpos)
                         ((And.right hdf) x hx
                           (closeR_mono x a deltag deltaf hle hc))
-                        ((And.right hdg) x hx hc))))
-              (realLe_total_of_good deltaf deltag
-                (realLt_zero_good deltaf (And.left hdf))
-                (realLt_zero_good deltag (And.left hdg)))))
+                        ((And.right hdg) x hx hc))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.5 复合

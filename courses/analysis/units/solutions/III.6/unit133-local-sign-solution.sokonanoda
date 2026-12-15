@@ -189,6 +189,7 @@ theorem neZeroNear_of_continuousAt (f : ratRep → ratRep) (a : ratRep)
     ∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
       ∀ (x : ratRep), close x a delta → ¬ ratRel (f x) ratZeroRep :=
   Or.elim
+    (ratLeRep_total ratZeroRep (f a))
     (fun (h0 : ratLeRep ratZeroRep (f a)) =>
       Exists.elim
         (positiveNear_of_continuousAt f a hf
@@ -216,7 +217,6 @@ theorem neZeroNear_of_continuousAt (f : ratRep → ratRep) (a : ratRep)
             (And.intro (And.left hd)
               (fun (x : ratRep) (hx : close x a delta) =>
                 (ratLtRep_right (f x) ratZeroRep ((And.right hd) x hx))))))
-    (ratLeRep_total ratZeroRep (f a))
 
 -- ─────────────────────────────────────────────────────────────
 -- 严格不等式的稳定性

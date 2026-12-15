@@ -62,11 +62,11 @@ theorem tendsToAtInfinity_iff (f : ratRep → ratRep) (L : ratRep) :
 theorem exists_ge_both (a b : ratRep) :
     ∃ (M : ratRep), ratLeRep a M ∧ ratLeRep b M :=
   Or.elim
+    (ratLeRep_total a b)
     (fun (hab : ratLeRep a b) =>
       Exists.intro b (And.intro hab (ratLeRep_refl b)))
     (fun (hba : ratLeRep b a) =>
       Exists.intro a (And.intro (ratLeRep_refl a) hba))
-    (ratLeRep_total a b)
 
 -- ─────────────────────────────────────────────────────────────
 -- 常函数

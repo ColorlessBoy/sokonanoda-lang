@@ -444,6 +444,7 @@ theorem realContinuousAt_of_hasDerivAt (f : Real → Real) (a L : Real)
               (And.intro (And.left hd)
                 (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
                   Or.elim
+                    (Classical.em (x = a))
                     (fun (hxa : x = a) =>
                       @Eq.subst.{1} Real
                         (fun (w : Real) => closeR (f w) (f a) eps)
@@ -494,8 +495,7 @@ theorem realContinuousAt_of_hasDerivAt (f : Real → Real) (a L : Real)
                             (closeR_good_fst (realSub (f x) (f a))
                               realZero eps ((And.right hd) x hx hne hc))
                             good_zero
-                            ((And.right hd) x hx hne hc))))
-                    (Classical.em (x = a))))))
+                            ((And.right hd) x hx hne hc))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 7. 垂直平移：斜率函数原样复用

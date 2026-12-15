@@ -55,6 +55,7 @@ import lib.RealTotal
 theorem addRel_total_exists (a b : Real) :
     ∃ (c : Real), Good a → Good b → addRel a b c :=
   Or.elim
+    (Classical.em (Good a ∧ Good b))
     (fun (h : Good a ∧ Good b) =>
       Exists.elim (addRel_exists_of_good a b (And.left h) (And.right h))
         (fun (c : Real) (hc : addRel a b c) =>
@@ -64,12 +65,12 @@ theorem addRel_total_exists (a b : Real) :
       Exists.intro realZero
         (fun (ha : Good a) (hb : Good b) =>
           False.elim (hn (And.intro ha hb))))
-    (Classical.em (Good a ∧ Good b))
 
 -- 乘法版：同形，见证来自 `lib.RealTotal` 的 `mulRel_exists_of_good`。
 theorem mulRel_total_exists (a b : Real) :
     ∃ (c : Real), Good a → Good b → mulRel a b c :=
   Or.elim
+    (Classical.em (Good a ∧ Good b))
     (fun (h : Good a ∧ Good b) =>
       Exists.elim (mulRel_exists_of_good a b (And.left h) (And.right h))
         (fun (c : Real) (hc : mulRel a b c) =>
@@ -79,12 +80,12 @@ theorem mulRel_total_exists (a b : Real) :
       Exists.intro realZero
         (fun (ha : Good a) (hb : Good b) =>
           False.elim (hn (And.intro ha hb))))
-    (Classical.em (Good a ∧ Good b))
 
 -- 减法版：同形，见证来自 `lib.RealTotal` 的 `subRel_exists_of_good`。
 theorem subRel_total_exists (a b : Real) :
     ∃ (c : Real), Good a → Good b → subRel a b c :=
   Or.elim
+    (Classical.em (Good a ∧ Good b))
     (fun (h : Good a ∧ Good b) =>
       Exists.elim (subRel_exists_of_good a b (And.left h) (And.right h))
         (fun (c : Real) (hc : subRel a b c) =>
@@ -94,7 +95,6 @@ theorem subRel_total_exists (a b : Real) :
       Exists.intro realZero
         (fun (ha : Good a) (hb : Good b) =>
           False.elim (hn (And.intro ha hb))))
-    (Classical.em (Good a ∧ Good b))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.2 三条全函数运算

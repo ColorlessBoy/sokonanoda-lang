@@ -33,10 +33,10 @@ theorem mem_sdiff_intro (α : Type) (A B : Set α) (a : α) (ha : a ∈ A) (hna 
 theorem mem_of_mem_union_sdiff (α : Type) (A B : Set α) (a : α)
     (h : a ∈ ((A ∪ B) \ B)) : a ∈ A :=
   @Or.elim (a ∈ A) (a ∈ B) (a ∈ A)
-    (fun (ha : a ∈ A) => ha)
-    (fun (hb : a ∈ B) => (@False.elim (a ∈ A)) (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))
     ((fun (hw : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hw (mem_of_mem_sdiff α (A ∪ B) B a h))
       (Set.mem_union a A B))
+    (fun (ha : a ∈ A) => ha)
+    (fun (hb : a ∈ B) => (@False.elim (a ∈ A)) (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))
 
 theorem union_sdiff_self_eq (α : Type) (A B : Set α) :
     @Eq.{1} (Set α) ((A ∪ B) \ B) (A \ B) :=  -- soko:notation-ok: 等式族宇宙层级 + `∈`/`\`/`∪` 是 def 头（手册边界）

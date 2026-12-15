@@ -30,7 +30,7 @@ import lib.RatCloseTrans
 
 -- soko:hint 思路：用 ㊺ 的 `leNat_total` 把 `m ≤ n` 与 `n ≤ m` 分成两支。第一支取 `N = n`：`m ≤ n` 就是假设，`n ≤ n` 用构造子 `LeNat.le_refl n`；第二支取 `N = m`：`m ≤ m` 是 `LeNat.le_refl m`，`n ≤ m` 就是假设（注意两个分量的顺序：第一个是 `m ≤ N`，第二个是 `n ≤ N`）。
 -- soko:hint 目标形态：`∃ N, LeNat m N ∧ LeNat n N`。
--- soko:hint 关键件：leNat_total · LeNat.le_refl · Exists.intro · And.intro（`Or.elim` 的两个分支在前，`Or` 的证明在最后）。
+-- soko:hint 关键件：leNat_total · LeNat.le_refl · Exists.intro · And.intro（`Or.elim` 先吃 `Or` 的证明，再依次吃两个分支）。
 theorem leNat_max (m n : Nat) : ∃ (N : Nat), LeNat m N ∧ LeNat n N :=
   sorry
 

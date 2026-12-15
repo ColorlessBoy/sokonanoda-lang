@@ -34,7 +34,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 cat > "$TMP/l1.sokonanoda" <<'EOF'
 def l1_and (a b : Prop) (ha : a) (hb : b) : And b a := @And.intro b a hb ha
-def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c f g h
+def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c h f g
 def l1_iff (a b : Prop) (h : Iff a b) : b -> a := @Iff.mpr a b h
 def l1_absurd (a b : Prop) (ha : a) (hna : Not a) : b := @absurd a b ha hna
 def l1_true : True := True.intro
@@ -70,7 +70,7 @@ cat > "$TMP/yield.sokonanoda" <<'EOF'
 inductive And (a b : Prop) : Prop
 ctor And.intro (ha : a) (hb : b) : And a b
 end
-def probe_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c f g h
+def probe_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c h f g
 def probe_iff (a b : Prop) (h : Iff a b) : b -> a := @Iff.mpr a b h
 EOF
 Y="$( node "$SOKO" --json "$TMP/yield.sokonanoda" 2>&1 )"

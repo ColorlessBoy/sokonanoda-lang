@@ -168,11 +168,11 @@ theorem exists_min_pos (p q : ratRep) (hp : ratLtRep ratZeroRep p)
     ∃ (d : ratRep), ratLtRep ratZeroRep d ∧ ratLeRep d p ∧ ratLeRep d q :=
   @Or.elim (ratLeRep p q) (ratLeRep q p)
     (∃ (d : ratRep), ratLtRep ratZeroRep d ∧ ratLeRep d p ∧ ratLeRep d q)
+    (ratLeRep_total p q)
     (fun (h : ratLeRep p q) =>
       Exists.intro p (And.intro hp (And.intro (ratLeRep_refl p) h)))
     (fun (h : ratLeRep q p) =>
       Exists.intro q (And.intro hq (And.intro h (ratLeRep_refl q))))
-    (ratLeRep_total p q)
 
 -- ─────────────────────────────────────────────────────────────
 -- close 的两侧收口

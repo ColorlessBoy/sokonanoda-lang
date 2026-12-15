@@ -140,6 +140,7 @@ theorem catPartition_succ_left_rel (c : ratRep) (p1 p2 : Partition) (n1 i : Nat)
     (LeNat (Nat.succ (Nat.succ i)) (Nat.succ n1))
     (ratRel (partPoint (catPartition n1 p1 p2) (Nat.succ i))
       (partPoint p1 (Nat.succ i)))
+    (leNat_eq_or_succ (Nat.succ i) (Nat.succ n1) h)
     (fun (heq : Nat.succ i = Nat.succ n1) =>
       ratRel_trans_gen
         (partPoint (catPartition n1 p1 p2) (Nat.succ i))
@@ -176,7 +177,6 @@ theorem catPartition_succ_left_rel (c : ratRep) (p1 p2 : Partition) (n1 i : Nat)
         (partPoint (catPartition n1 p1 p2) (Nat.succ i))
         (partPoint p1 (Nat.succ i))
         (catPartition_point_left n1 p1 p2 (Nat.succ i) hlt))
-    (leNat_eq_or_succ (Nat.succ i) (Nat.succ n1) h)
 
 -- 下标 `i` 若写成 `(succ n1) + j`，切点就是 `p2 j`。
 theorem catPartition_point_at_rel (n1 : Nat) (p1 p2 : Partition) (i j : Nat)
@@ -314,8 +314,10 @@ theorem catPartition_step (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
     ratLtRep (partPoint (catPartition n1 p1 p2) i)
       (partPoint (catPartition n1 p1 p2) (Nat.succ i)) :=
   Or.elim
+    (leNat_total i (Nat.succ n1))
     (fun (hil : LeNat i (Nat.succ n1)) =>
       Or.elim
+        (leNat_eq_or_succ i (Nat.succ n1) hil)
         (fun (heq : i = Nat.succ n1) =>
           catPartition_step_mid b c p1 p2 n1 i heq hp2 hi)
         (fun (hlt : LeNat (Nat.succ i) (Nat.succ n1)) =>
@@ -326,16 +328,14 @@ theorem catPartition_step (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
                 (Nat.succ n1) (partCount p1) (Eq.symm hn1) hlt))
             (catPartition_join c p1 n1 hjoin hn1)
             (ratRel_of_eq (partPoint p2 Nat.zero) c
-              (isPartition_left c b p2 hp2)))
-        (leNat_eq_or_succ i (Nat.succ n1) hil))
+              (isPartition_left c b p2 hp2))))
     (fun (hgi : LeNat (Nat.succ n1) i) =>
       Or.elim
+        (leNat_eq_or_succ (Nat.succ n1) i hgi)
         (fun (heq : Nat.succ n1 = i) =>
           catPartition_step_mid b c p1 p2 n1 i (Eq.symm heq) hp2 hi)
         (fun (hgt : LeNat (Nat.succ (Nat.succ n1)) i) =>
-          catPartition_step_right b c p1 p2 n1 i hgt hp2 hi)
-        (leNat_eq_or_succ (Nat.succ n1) i hgi))
-    (leNat_total i (Nat.succ n1))
+          catPartition_step_right b c p1 p2 n1 i hgt hp2 hi))
 
 -- ─────────────────────────────────────────────────────────────
 -- 拼接后的分割是合格的分割
@@ -499,8 +499,10 @@ theorem catPartition_lowerStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
       (hx : InClosed (partPoint (catPartition n1 p1 p2) i)
         (partPoint (catPartition n1 p1 p2) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_total i (Nat.succ n1))
       (fun (hil : LeNat i (Nat.succ n1)) =>
         Or.elim
+          (leNat_eq_or_succ i (Nat.succ n1) hil)
           (fun (heq : i = Nat.succ n1) =>
             Exists.elim
               (catPartition_right_data b c p1 p2 n1 i l1 l2
@@ -526,8 +528,7 @@ theorem catPartition_lowerStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
               (catPartition_left_data c p1 p2 n1 i hn1 hjoin
                 (ratRel_of_eq (partPoint p2 Nat.zero) c
                   (isPartition_left c b p2 hp2))
-                hlt x hx))
-          (leNat_eq_or_succ i (Nat.succ n1) hil))
+                hlt x hx)))
       (fun (hgi : LeNat (Nat.succ n1) i) =>
         Exists.elim
           (catPartition_right_data b c p1 p2 n1 i l1 l2 hgi hp2 hi x hx)
@@ -539,7 +540,6 @@ theorem catPartition_lowerStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
               (l2 k) (catFun (Nat.succ n1) l1 l2 i)
               (Eq.symm (And.left (And.right hd)))
               (h2 k (And.left hd) x (And.right (And.right hd)))))
-      (leNat_total i (Nat.succ n1))
 
 -- ─────────────────────────────────────────────────────────────
 -- 上界沿拼接搬运
@@ -559,8 +559,10 @@ theorem catPartition_upperStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
       (hx : InClosed (partPoint (catPartition n1 p1 p2) i)
         (partPoint (catPartition n1 p1 p2) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_total i (Nat.succ n1))
       (fun (hil : LeNat i (Nat.succ n1)) =>
         Or.elim
+          (leNat_eq_or_succ i (Nat.succ n1) hil)
           (fun (heq : i = Nat.succ n1) =>
             Exists.elim
               (catPartition_right_data b c p1 p2 n1 i u1 u2
@@ -586,8 +588,7 @@ theorem catPartition_upperStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
               (catPartition_left_data c p1 p2 n1 i hn1 hjoin
                 (ratRel_of_eq (partPoint p2 Nat.zero) c
                   (isPartition_left c b p2 hp2))
-                hlt x hx))
-          (leNat_eq_or_succ i (Nat.succ n1) hil))
+                hlt x hx)))
       (fun (hgi : LeNat (Nat.succ n1) i) =>
         Exists.elim
           (catPartition_right_data b c p1 p2 n1 i u1 u2 hgi hp2 hi x hx)
@@ -599,7 +600,6 @@ theorem catPartition_upperStep (a b c : ratRep) (p1 p2 : Partition) (n1 : Nat)
               (u2 k) (catFun (Nat.succ n1) u1 u2 i)
               (Eq.symm (And.left (And.right hd)))
               (h2 k (And.left hd) x (And.right (And.right hd)))))
-      (leNat_total i (Nat.succ n1))
 
 -- ─────────────────────────────────────────────────────────────
 -- 乘积的通用同余（左因子固定，右因子沿 `ratRel` 换形）
@@ -754,8 +754,10 @@ theorem ratMulRep_wd_snd_aux (x y y' : Prod (Prod Nat Nat) Nat)
   match x with
   | prod_mk (prod_mk a b) m =>
     Or.elim
+      (leNat_total a b)
       (fun (hle : LeNat a b) =>
         Or.elim
+          (leNat_eq_or_succ a b hle)
           (fun (heq : a = b) =>
             @Eq.subst.{1} Nat
               (fun (z : Nat) =>
@@ -775,10 +777,10 @@ theorem ratMulRep_wd_snd_aux (x y y' : Prod (Prod Nat Nat) Nat)
                   (ratRel_symm
                     (ratNegRep (ratNegRep (qrep a b m)))
                     (qrep a b m)
-                    (ratNegRep_invol (qrep a b m))))))
-          (leNat_eq_or_succ a b hle))
+                    (ratNegRep_invol (qrep a b m)))))))
       (fun (hle : LeNat b a) =>
         Or.elim
+          (leNat_eq_or_succ b a hle)
           (fun (heq : b = a) =>
             @Eq.subst.{1} Nat
               (fun (z : Nat) =>
@@ -789,9 +791,7 @@ theorem ratMulRep_wd_snd_aux (x y y' : Prod (Prod Nat Nat) Nat)
           (fun (hlt : LeNat (Nat.succ b) a) =>
             ratMulRel_commute (qrep a b m) y y'
               (ratMulRel_of_pos (qrep a b m) y y' h
-                (ratLtRep_zero_of_num_lt a b m hlt)))
-          (leNat_eq_or_succ b a hle))
-      (leNat_total a b)
+                (ratLtRep_zero_of_num_lt a b m hlt))))
 
 -- 别名上的转发。
 theorem ratMulRep_wd_snd_gen (x y y' : ratRep) (h : ratRel y y') :

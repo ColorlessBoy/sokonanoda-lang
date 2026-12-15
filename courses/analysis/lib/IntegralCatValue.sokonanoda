@@ -161,6 +161,7 @@ theorem cutHead_step (a b c : ratRep) (p : Partition) (k i : Nat)
     ratLtRep (partPoint (cutHead k c p) i)
       (partPoint (cutHead k c p) (Nat.succ i)) :=
   Or.elim
+    (leNat_eq_or_succ i k (leNat_pred i k hi))
     (fun (heq : i = k) =>
       @Eq.subst.{1} Nat
         (fun (z : Nat) => ratLtRep (partPoint (cutHead k c p) z)
@@ -169,7 +170,6 @@ theorem cutHead_step (a b c : ratRep) (p : Partition) (k i : Nat)
         (cutHead_step_eq c p k hlt))
     (fun (hsucc : LeNat (Nat.succ i) k) =>
       cutHead_step_lt a b c p k i hp hk hi hsucc)
-    (leNat_eq_or_succ i k (leNat_pred i k hi))
 
 -- 前半：左端是 a，右端是 c；相邻切点在原来的分割里严格上升（接缝那一步用
 -- 假设 `p k < c`）。
@@ -332,6 +332,7 @@ theorem cutHead_lowerStep (a b c : ratRep) (p : Partition) (k : Nat)
       (hx : InClosed (partPoint (cutHead k c p) i)
         (partPoint (cutHead k c p) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_eq_or_succ i k (leNat_pred i k hi))
       (fun (heq : i = k) =>
         @Eq.subst.{1} Nat
           (fun (z : Nat) => ratLeRep (l z) (f x))
@@ -345,7 +346,6 @@ theorem cutHead_lowerStep (a b c : ratRep) (p : Partition) (k : Nat)
         hl i (leNat_trans (Nat.succ i) k (partCount p) hsucc
             (leNat_of_succ_le k (partCount p) hk))
           x (cutHead_inClosed_lt a b c p k i hi hsucc x hx))
-      (leNat_eq_or_succ i k (leNat_pred i k hi))
 
 -- 前半的上界同形。
 theorem cutHead_upperStep (a b c : ratRep) (p : Partition) (k : Nat)
@@ -360,6 +360,7 @@ theorem cutHead_upperStep (a b c : ratRep) (p : Partition) (k : Nat)
       (hx : InClosed (partPoint (cutHead k c p) i)
         (partPoint (cutHead k c p) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_eq_or_succ i k (leNat_pred i k hi))
       (fun (heq : i = k) =>
         @Eq.subst.{1} Nat
           (fun (z : Nat) => ratLeRep (f x) (u z))
@@ -373,7 +374,6 @@ theorem cutHead_upperStep (a b c : ratRep) (p : Partition) (k : Nat)
         hu i (leNat_trans (Nat.succ i) k (partCount p) hsucc
             (leNat_of_succ_le k (partCount p) hk))
           x (cutHead_inClosed_lt a b c p k i hi hsucc x hx))
-      (leNat_eq_or_succ i k (leNat_pred i k hi))
 
 -- 后半的第 0 段 `[c, p (k+1)]` 落在原来的第 k 段里。
 theorem cutTail_inClosed_zero (a b c : ratRep) (p : Partition) (k m : Nat)

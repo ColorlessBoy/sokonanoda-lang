@@ -334,6 +334,7 @@ theorem nearStep_counterexample :
         @Or.elim (a = b)
           (((Nat.succ a) = b) ∨ (a = (Nat.succ b)))
           (nearStep b a)
+          h
           (fun (hab : a = b) =>
             @Or.inl (b = a)
               (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))
@@ -341,6 +342,7 @@ theorem nearStep_counterexample :
           (fun (h2 : ((Nat.succ a) = b) ∨ (a = (Nat.succ b))) =>
             @Or.elim ((Nat.succ a) = b) (a = (Nat.succ b))
               (nearStep b a)
+              h2
               (fun (h2a : (Nat.succ a) = b) =>
                 @Or.inr (b = a)
                   (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))
@@ -350,21 +352,19 @@ theorem nearStep_counterexample :
                 @Or.inr (b = a)
                   (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))
                   (@Or.inl ((Nat.succ b) = a) (b = (Nat.succ a))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）
-                    (@Eq.symm.{1} Nat a (Nat.succ b) h2b)))
-              h2)
-          h)
+                    (@Eq.symm.{1} Nat a (Nat.succ b) h2b)))))
       (fun (htrans : Transitive Nat nearStep) =>
         let notNear02 : ¬ (nearStep 0 2) :=
           fun (h : nearStep 0 2) =>
             @Or.elim (0 = 2) ((1 = 2) ∨ (0 = 3)) False
+              h
               (fun (h02 : 0 = 2) => Nat.zero_ne_succ 1 h02)
               (fun (h2 : (1 = 2) ∨ (0 = 3)) =>
                 @Or.elim (1 = 2) (0 = 3) False
+                  h2
                   (fun (h12 : 1 = 2) =>
                     Nat.zero_ne_succ 0 (Nat.succ.inj 0 1 h12))
-                  (fun (h03 : 0 = 3) => Nat.zero_ne_succ 2 h03)
-                  h2)
-              h;
+                  (fun (h03 : 0 = 3) => Nat.zero_ne_succ 2 h03));
         let p01 : nearStep 0 1 :=
           @Or.inr (0 = 1)
             (((Nat.succ 0) = 1) ∨ (0 = (Nat.succ 1)))

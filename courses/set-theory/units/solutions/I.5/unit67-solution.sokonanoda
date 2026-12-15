@@ -60,9 +60,9 @@ theorem union_self_eq (α : Type) (A : Set α) : @Eq.{1} (Set α) (A ∪ A) A :=
         (@Iff.intro (a ∈ (A ∪ A)) (a ∈ A)
           (fun (h : a ∈ (A ∪ A)) =>
             @Or.elim (a ∈ A) (a ∈ A) (a ∈ A)
+              ((fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) => Iff.mp hu h) (Set.mem_union a A A))
               (fun (h1 : a ∈ A) => h1)
-              (fun (h2 : a ∈ A) => h2)
-              ((fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) => Iff.mp hu h) (Set.mem_union a A A)))
+              (fun (h2 : a ∈ A) => h2))
           (fun (h : a ∈ A) =>
             (fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) =>
               Iff.mpr hu (Or.inl h)) (Set.mem_union a A A))))

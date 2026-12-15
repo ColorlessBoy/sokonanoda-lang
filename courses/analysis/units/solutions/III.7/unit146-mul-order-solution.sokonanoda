@@ -757,6 +757,7 @@ theorem e_split (e f : Nat) (hfe : LeNat f e) (hne : ¬ e = f) :
     ∃ (t : Nat), e = Nat.add f t :=
   @Or.elim (f = e) (LeNat (Nat.succ f) e)
     (∃ (t : Nat), e = Nat.add f t)
+    (leNat_eq_or_succ f e hfe)
     (fun (heq : f = e) =>
       @False.elim (∃ (t : Nat), e = Nat.add f t)
         (hne (@Eq.symm.{1} Nat f e heq)))
@@ -773,7 +774,6 @@ theorem e_split (e f : Nat) (hfe : LeNat f e) (hne : ¬ e = f) :
                 (succ_add f r)
                 (@Eq.symm.{1} Nat (Nat.add f (Nat.succ r))
                   (Nat.succ (Nat.add f r)) (add_succ f r))))))
-    (leNat_eq_or_succ f e hfe)
 
 theorem ratLeRep_mul_pos_lit (a b m c d n e f k : Nat)
     (hxy : ratLeRep (qrep a b m) (qrep c d n))

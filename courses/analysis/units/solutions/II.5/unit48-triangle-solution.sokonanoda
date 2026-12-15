@@ -63,6 +63,7 @@ theorem ratAbsRel_le_aux (x d : Prod (Prod Nat Nat) Nat) :
     | prod_mk (prod_mk a' b') m' =>
       fun (h : ratAbsRel (qrep a b m) (qrep a' b' m')) =>
         Or.elim
+          h
           (fun (h1 : ratLeRep ratZeroRep (qrep a b m) ∧
                      ratRel (qrep a' b' m') (qrep a b m)) =>
             ratLeRep_trans (qrep a b m) (qrep a b m) (qrep a' b' m')
@@ -78,7 +79,6 @@ theorem ratAbsRel_le_aux (x d : Prod (Prod Nat Nat) Nat) :
               (ratLeRep_of_ratRel (ratNegRep (qrep a b m)) (qrep a' b' m')
                 (ratRel_symm (qrep a' b' m') (ratNegRep (qrep a b m))
                   (And.right h2))))
-          h
 
 theorem ratAbsRel_le (x d : ratRep) (h : ratAbsRel x d) : ratLeRep x d :=
   ratAbsRel_le_aux x d h
@@ -98,6 +98,7 @@ theorem ratAbsRel_neg_le_aux (x d : Prod (Prod Nat Nat) Nat) :
     | prod_mk (prod_mk a' b') m' =>
       fun (h : ratAbsRel (qrep a b m) (qrep a' b' m')) =>
         Or.elim
+          h
           (fun (h1 : ratLeRep ratZeroRep (qrep a b m) ∧
                      ratRel (qrep a' b' m') (qrep a b m)) =>
             ratLeRep_trans (ratNegRep (qrep a b m)) (qrep a b m) (qrep a' b' m')
@@ -111,7 +112,6 @@ theorem ratAbsRel_neg_le_aux (x d : Prod (Prod Nat Nat) Nat) :
             ratLeRep_of_ratRel (ratNegRep (qrep a b m)) (qrep a' b' m')
               (ratRel_symm (qrep a' b' m') (ratNegRep (qrep a b m))
                 (And.right h2)))
-          h
 
 theorem ratAbsRel_neg_le (x d : ratRep) (h : ratAbsRel x d) :
     ratLeRep (ratNegRep x) d :=
@@ -150,6 +150,7 @@ theorem ratLeRep_abs_add (x y dx dy d : ratRep)
     (h : ratAbsRel (ratAddRep x y) d) :
     ratLeRep d (ratAddRep dx dy) :=
   Or.elim
+    h
     (fun (h1 : ratLeRep ratZeroRep (ratAddRep x y) ∧
                ratRel d (ratAddRep x y)) =>
       ratLeRep_trans d (ratAddRep x y) (ratAddRep dx dy)
@@ -166,7 +167,6 @@ theorem ratLeRep_abs_add (x y dx dy d : ratRep)
             (ratAddRep (ratNegRep x) (ratNegRep y)) (ratNegRep_add x y))
           (ratLeRep_add (ratNegRep x) dx (ratNegRep y) dy
             (ratAbsRel_neg_le x dx hx) (ratAbsRel_neg_le y dy hy))))
-    h
 
 -- ─────────────────────────────────────────────────────────────
 -- ㊽.6 具体：`|1/2 + 1/2| = 1 ≤ 1/2 + 1/2`

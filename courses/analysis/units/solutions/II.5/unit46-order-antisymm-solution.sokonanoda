@@ -99,11 +99,11 @@ theorem leNat_succ_not_self (n : Nat) (h : LeNat (Nat.succ n) n) : False :=
 -- soko:hint 关键件：leNat_eq_or_succ · leNat_trans · leNat_succ_not_self · @False.elim（显式给目标类型）· Or.elim。
 theorem leNat_antisymm (a b : Nat) (h1 : LeNat a b) (h2 : LeNat b a) : a = b :=
   Or.elim
+    (leNat_eq_or_succ a b h1)
     (fun (heq : a = b) => heq)
     (fun (hlt : LeNat (Nat.succ a) b) =>
       @False.elim (a = b)
         (leNat_succ_not_self a (leNat_trans (Nat.succ a) b a hlt h2)))
-    (leNat_eq_or_succ a b h1)
 
 -- ─────────────────────────────────────────────────────────────
 -- ㊻.3 ℚ 的序反对称

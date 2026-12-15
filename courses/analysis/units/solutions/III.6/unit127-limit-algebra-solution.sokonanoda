@@ -62,6 +62,7 @@ theorem tendsToAt_add (f g : ratRep → ratRep) (a L M : ratRep)
                 ∀ (x : ratRep), close x a dg → ¬ ratRel x a →
                   close (g x) M (ratHalf eps)) =>
             Or.elim
+              (ratLeRep_total df dg)
               (fun (hle : ratLeRep df dg) =>
                 Exists.intro df
                   (And.intro (And.left hdf)
@@ -79,8 +80,7 @@ theorem tendsToAt_add (f g : ratRep → ratRep) (a L M : ratRep)
                       close_add (f x) L (g x) M eps
                         ((And.right hdf) x
                           (close_mono_eps x a dg df hx hle) hne)
-                        ((And.right hdg) x hx hne))))
-              (ratLeRep_total df dg)))
+                        ((And.right hdg) x hx hne))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 取负的极限

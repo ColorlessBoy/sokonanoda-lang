@@ -172,7 +172,7 @@ bash courses/set-theory/tools/check-lib-closure.sh             # 库可组合（
 ① `def` 头形态的函数**直接续应用**仍红 ✗（λ 落地即可绕 ✓ —— 见 C-118/C-119 ✓）；
 ② 带前导隐式的常量写在**嵌套实参位**时隐式补不出来 ✗（写全或 λ 落地 ✓ —— 见 C-115 ✓）；
 ③ λ 体写成**类型标注** `(e : T)` 时仍解析失败 ✗（见 C-127 ✓）；
-④ **`Or.elim` 的实参序与 Lean 4 相反** ✗（本语言主前提在最后 ✓ —— 见 C-113 ✓）；
+④ ~~`Or.elim` 的实参序与 Lean 4 相反~~ —— **2026-12-15 已对齐 Lean 4**（`Or.elim h f g`，主前提 `h` 在前 ✓），不再是边界（见 C-113 ✓）；
 ⑤ `|>` 不在教学语法里 ✗（见 C-128 ✓）。
 
 ## C-01（**closed** · 2026-10-02 第 681 轮）序数三歧的**装配** —— `ordinal_trichotomy` **已判绿** ✓
@@ -281,7 +281,7 @@ bash courses/set-theory/tools/check-lib-closure.sh             # 库可组合（
 - **最小复现**：
   ```text
   def p_case (P : Prop) (a : Nat) (b : Nat) (h : P ∨ ¬ P) : Nat :=
-    Or.elim P (¬ P) Nat (fun (_ : P) => a) (fun (_ : ¬ P) => b) h
+    Or.elim P (¬ P) Nat h (fun (_ : P) => a) (fun (_ : ¬ P) => b)
   ```
 - **影响**：**函数版**序数加法 ✗。**绕法（已采用 ✓）**：**关系版**加法（`AddsTo` 归纳关系 ✓，
   见单元109 ✓）—— 关系版不需要 Prop→Type 的情形分析 ✓，且结合律可在其上证明 ✓。
@@ -293,11 +293,11 @@ bash courses/set-theory/tools/check-lib-closure.sh             # 库可组合（
   `ROOT` 解析成 `/` ⇒ 因路径缺失而失败）⇒ 已在原地重做 ✓。
 - **定性（本轮，含判据）** ✓ **不是缺口** ✗ —— 是**内核的正确行为** ✓：
   * 判据一（**签名**）：`prelude/Prelude.sokonanoda:20` 是
-    `def Or.elim {a b c : Prop} (f : a -> c) (g : b -> c) (h : Or a b) : c` ✓
+    `theorem Or.elim {a b c : Prop} (h : Or a b) (f : a -> c) (g : b -> c) : c` ✓（2026-12-15 对齐 Lean 4 序）
     ⇒ 动机位**签名上就固定是 `Prop`** ✓ ⇒ **没有宇宙参数可以写成显式** ✗
     ⇒ C-02 那招（把等式写成 `Eq.{1}` ✓）**在此结构上不适用** ✓（C-02 能修是因为 `Eq.{u}` 有宇宙变量 ✓）；
   * 判据二（**探针**）：`def p_case_elim (P : Prop) (a b : Nat) (h : P ∨ ¬ P) : Nat :=
-    Or.elim P (¬ P) Nat (fun _ => a) (fun _ => b) h` ⇒ `类型不匹配：期望 Sort(0)，实际是 Sort(1)` ✓；
+    Or.elim P (¬ P) Nat h (fun _ => a) (fun _ => b)` ⇒ `类型不匹配：期望 Sort(0)，实际是 Sort(1)` ✓；
   * **为什么这是对的** ✓：`Or` 是**两个构造子的 `Prop`** ✓，往 `Type` 消去会让结果**区分证明**
     ✗（与证明无关性冲突 ✓）—— 与 `lib/Exists` 头部已记的"**大消去仍然不可用，而且这是正确的行为**"✓ **同族** ✓。
 - **绕法（已采用 ✓）**：**关系版**编码（`AddsTo` 归纳关系 ✓，见单元109 ✓）—— 不需要 Prop→Type 的情形分析 ✓。
@@ -399,7 +399,8 @@ bash courses/set-theory/tools/check-lib-closure.sh             # 库可组合（
   夹具 `gaps/C-113-or-defapp.sokonanoda` 四条（`A ≈ B ∨ C ≈ D` 作假设/结论 ✓ · `A ≼ B ∨ C ≼ D` ✓ · CH 的现场形态 ✓ · `Or.elim` 动机位就是这种 `Or` ✓）**全 checked** ✓。
   ⇒ 当年"只能写 ∀-headed"的限制**不再存在** ✓（本单元现无 `ch_apply`/`ch_left`；形态按登记报文重建 ✓）。
 - **两条新事实（比"判绿"更重要 ✓）**：
-  1. ⚠ **本语言 `Or.elim` 的实参序与 Lean 4 相反** ✗：本语言是 `Or.elim f g h`（主前提在**最后** ✓，与课程既有用法一致 ✓），
+  > **2026-12-15 更新**：`Or.elim` 已对齐 Lean 4（`Or.elim h f g`，主前提 `h` 在前）—— 下面第 1 条是 2026-10-08 的历史记录。
+  1. ⚠ **（历史）本语言 `Or.elim` 的实参序与 Lean 4 相反** ✗：本语言是 `Or.elim f g h`（主前提在**最后** ✓，与课程既有用法一致 ✓），
      Lean 4 是 `Or.elim h f g`（主前提在**最前** ✗）⇒ 登记表形态 1/2 的红**源于此** ✗，**不是**"动机位收不了 `False`" ✗
      （按本语言序写 `Or.elim h1 h2 (Classical.em P)` 判绿 ✓，`False` 动机位也判绿 ✓ —— 见 C-114 主干 ✓）。
   2. **残留（G-30 家族）**：`Or.elim` 的**分支里短写**（不给前导两支）在**不写出动机**时仍红 ✗；
@@ -436,12 +437,14 @@ theorem bare_or : P ∨ Q := h      -- ✓ 判绿（两支是 Prop 变量）
   **learner 的 `sorry` 保持 open ✓**）· 解答 `units/solutions/I.8/unit113-solution.sokonanoda`（**12 checked · 0 open · 0 判负** ✓；`𝒫 univ` 的成员条件作**解答内辅助** `mem_powerset_univ_nat` ✓ —— 一般形式已在单元11 作过练习，**不重复出题** ✓）。
   骨架 ✓：`A := cantorDiagonal f`；`f A ∈ A` ⇒ 拆见证 `S` ⇒ 单射给 `S = A` ⇒ 把 `f A ∉ S` 搬成 `f A ∉ A` ⇒ 矛盾；再以 `A` 自身作见证构造 `f A ∈ A` ⇒ 矛盾 ✓。
 - **登记五形态逐条回测 ✓**：**3/4/5 判绿** ✓（`Set.InjOn` 实参含 `diagonal f` ✓ · `∀ x, D x ↔ ¬ (f {x} = x)` ✓ · 拆两条蕴含 ✓）；
-  **1/2 仍红** ✗，但根因是 **`Or.elim` 实参序 ≠ Lean 4**（见 C-113 第 1 条 ✓），**不是**"动机位收不了 `False`" ✗。
+  **1/2 仍红** ✗，但根因是 **`Or.elim` 实参序 ≠ Lean 4**（见 C-113 第 1 条 ✓；**2026-12-15 已修**：`Or.elim` 对齐 Lean 4 序），**不是**"动机位收不了 `False`" ✗。
 - ⚠ **登记草图那一步不成立** ✗：单射只给 `f x = f y ⇒ x = y`，**给不出** `f (diagonal f) = f {f (diagonal f)}` ⇒ 单点版 `diagonal` **载不动** Cantor ✓。
   ⇒ 画布那句"下一题用它反驳「𝒫 ℕ ≼ ℕ」"**已改** ✓（标明它是演示 def ✓）；判绿用的是 **`∃` 版 `cantorDiagonal`** ✓。
 - **归属更正**：本条不是"内核墙挡住 Cantor" ✗，而是"**换一个对角集定义即可**" ✓（历史形态的红另有其因 ✓）。
 
 **目标**：单元113 想加 `¬ (𝒫 ℕ ≼ ℕ)`（Cantor ✓）。**五个形态全部实测判红** ✗（判据 = `query check --root courses/set-theory`）：
+
+> 下表是 2026-10-08 的旧序读数（历史记录）；2026-12-15 起 `Or.elim` 已对齐 Lean 4（`h` 在前）。
 
 | # | 形态 | 读数 |
 |---|---|---|

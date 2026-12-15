@@ -1026,7 +1026,7 @@ fn eq_prelude_is_available_by_default() {
 /// 只用 L1 名字、且不自己声明任何 L1 名字的文件（否则整族让位）。
 const L1_E2E_SRC: &str = "\
 def l1_and (a b : Prop) (ha : a) (hb : b) : And b a := @And.intro b a hb ha
-def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c f g h
+def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c h f g
 def l1_iff (a b : Prop) (h : Iff a b) : b -> a := @Iff.mpr a b h
 def l1_absurd (a b : Prop) (ha : a) (hna : Not a) : b := @absurd a b ha hna
 def l1_true : True := True.intro

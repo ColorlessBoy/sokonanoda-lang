@@ -49,17 +49,17 @@ theorem leNat_total (m n : Nat) : LeNat m n ∨ LeNat n m :=
     (Or.inr (leNat_zero_le m))
     (fun (k : Nat) (ih : LeNat m k ∨ LeNat k m) =>
       Or.elim
+        ih
         (fun (h : LeNat m k) => Or.inl (le_succ m k h))
         (fun (h : LeNat k m) =>
           Or.elim
+            (leNat_eq_or_succ k m h)
             (fun (heq : k = m) =>
               Or.inl
                 (le_succ m k
                   (@Eq.subst.{1} Nat (fun (z : Nat) => LeNat z k) k m heq
                     (le_refl k))))
-            (fun (hlt : LeNat (Nat.succ k) m) => Or.inr hlt)
-            (leNat_eq_or_succ k m h))
-        ih)
+            (fun (hlt : LeNat (Nat.succ k) m) => Or.inr hlt)))
     n
 
 -- ─────────────────────────────────────────────────────────────
@@ -76,12 +76,12 @@ theorem ratLeRep_total (x y : ratRep) : ratLeRep x y ∨ ratLeRep y x :=
 
 theorem ratAbsRel_total (x : ratRep) : ∃ (d : ratRep), ratAbsRel x d :=
   Or.elim
+    (ratLeRep_total ratZeroRep x)
     (fun (h : ratLeRep ratZeroRep x) =>
       Exists.intro x (Or.inl (And.intro h (ratRel_refl x))))
     (fun (h : ratLeRep x ratZeroRep) =>
       Exists.intro (ratNegRep x)
         (Or.inr (And.intro h (ratRel_refl (ratNegRep x)))))
-    (ratLeRep_total ratZeroRep x)
 
 -- ─────────────────────────────────────────────────────────────
 -- ㊺.4 绝对值非负
@@ -99,6 +99,7 @@ theorem ratAbsRel_nonneg_aux (x d : Prod (Prod Nat Nat) Nat) :
           (ratLeRep (qrep a b m) ratZeroRep ∧
             ratRel (qrep a' b' m') (ratNegRep (qrep a b m)))
           (ratLeRep ratZeroRep (qrep a' b' m'))
+          h
           (fun (h1 : ratLeRep ratZeroRep (qrep a b m) ∧ ratRel (qrep a' b' m') (qrep a b m)) =>
             ratLeRep_congr_snd Nat.zero Nat.zero a b a' b' Nat.zero m m'
               (ratRel_symm (qrep a' b' m') (qrep a b m) (And.right h1))
@@ -109,7 +110,6 @@ theorem ratAbsRel_nonneg_aux (x d : Prod (Prod Nat Nat) Nat) :
               (ratRel_symm (qrep a' b' m') (ratNegRep (qrep a b m))
                 (And.right h2))
               (ratLeRep_neg_gen (qrep a b m) ratZeroRep (And.left h2)))
-          h
 
 theorem ratAbsRel_nonneg (x d : ratRep) (h : ratAbsRel x d) :
     ratLeRep ratZeroRep d :=

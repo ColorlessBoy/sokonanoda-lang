@@ -67,6 +67,9 @@ theorem mem_powerset_inter_iff (α : Type) (A B C : Set α) :
 theorem mem_powerset_union_of_mem (α : Type) (A B C : Set α)
     (h : C ∈ (𝒫 A ∪ 𝒫 B)) : C ∈ 𝒫 (A ∪ B) :=
   @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ∈ 𝒫 (A ∪ B))
+    ((fun (hu : C ∈ (𝒫 A ∪ 𝒫 B) ↔
+        C ∈ 𝒫 A ∨ C ∈ 𝒫 B) => Iff.mp hu h)
+      (Set.mem_union C (𝒫 A) (𝒫 B)))
     (fun (hA : C ∈ 𝒫 A) =>
       (fun (hu : C ∈ 𝒫 (A ∪ B) ↔ C ⊆ (A ∪ B)) =>
         Iff.mpr hu (fun (c : α) (hc : c ∈ C) =>
@@ -87,9 +90,6 @@ theorem mem_powerset_union_of_mem (α : Type) (A B C : Set α)
                   (Set.mem_powerset_iff B C)) c hc)))
             (Set.mem_union c A B)))
         (Set.mem_powerset_iff (A ∪ B) C))
-    ((fun (hu : C ∈ (𝒫 A ∪ 𝒫 B) ↔
-        C ∈ 𝒫 A ∨ C ∈ 𝒫 B) => Iff.mp hu h)
-      (Set.mem_union C (𝒫 A) (𝒫 B)))
 
 theorem mem_powerset_inter_self (α : Type) (A C : Set α) :
     C ∈ (𝒫 A ∩ 𝒫 A) ↔ C ∈ 𝒫 A :=

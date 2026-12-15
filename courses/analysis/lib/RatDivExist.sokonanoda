@@ -879,8 +879,10 @@ theorem ratDiv_exists_aux (n : Prod (Prod Nat Nat) Nat)
     | prod_mk (prod_mk c f) e =>
       fun (hd : ¬ ratRel (prod_mk (prod_mk c f) e) ratZeroRep) =>
         Or.elim
+          (leNat_total c f)
           (fun (hcf : LeNat c f) =>
             Or.elim
+              (leNat_eq_or_succ c f hcf)
               (fun (heq : c = f) =>
                 False.elim (hd (ratRel_zero_of_eq c f e heq)))
               (fun (hlt : LeNat (Nat.succ c) f) =>
@@ -909,10 +911,10 @@ theorem ratDiv_exists_aux (n : Prod (Prod Nat Nat) Nat)
                               (Nat.add (Nat.succ c) k)
                               (Nat.add c (Nat.succ k))
                               hfk
-                              (succ_add c k)))))))
-              (leNat_eq_or_succ c f hcf))
+                              (succ_add c k))))))))
           (fun (hfc : LeNat f c) =>
             Or.elim
+              (leNat_eq_or_succ f c hfc)
               (fun (heq : f = c) =>
                 False.elim
                   (hd (ratRel_zero_of_eq c f e
@@ -945,9 +947,7 @@ theorem ratDiv_exists_aux (n : Prod (Prod Nat Nat) Nat)
                               (Nat.add (Nat.succ f) k)
                               (Nat.add f (Nat.succ k))
                               hck
-                              (succ_add f k)))))))
-              (leNat_eq_or_succ f c hfc))
-          (leNat_total c f)
+                              (succ_add f k))))))))
 
 -- 主定理：每个非零代表元都能除。
 
