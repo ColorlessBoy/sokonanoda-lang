@@ -6,7 +6,8 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "node test/run.mjs"
+    "test": "node test/run.mjs",
+    "test:e2e": "node test/e2e-live.mjs"
   },
   "exports": {
     ".": "./index.js",
