@@ -6,22 +6,32 @@
     python3 learn/server.py stop
     python3 learn/server.py run --port 8791     # 前台跑（调试 / 测试）
 
-接口（全部 JSON；除 /health 外都要 token）：
+接口（全部 JSON；除 `GET /health` 与 `POST /v1/device/register` 外都要 token）：
 
     GET  /health                      存活探针，不需要 token
     GET  /profile                     = engine state（Agent 感知接口）
     GET  /status                      库 + 服务概况
+    GET  /whoami                      当前身份（admin/设备）与库路径
     POST /next                        {"advance":bool,"chapter":..,"noLesson":bool}
     POST /answer                      {"qid":..,"choice":1-4,"text":..,"dryRun":bool,
                                        "requestId":..,"elapsedMs":..}
+    POST /v1/sync                     离线作答批次补交（按 batchId 幂等；choice 1 基）
+    POST /v1/device/register          设备注册（免鉴权；发 15 分钟设备令牌，按设备分库）
+
+鉴权：admin token（`$SOKO_LEARN_HOME/token`）→ 默认库；设备令牌 → `devices/<deviceId>/store`。
+契约：`learn/contracts/learn-api.v1.json`（冻结）与 `learn-api.v1.1.json`（多设备）。
 
 写路径与 `cli.py` 共用 `store.locked("write")`，所以 daemon、CLI、DSH 三端
 同时写也不会互相覆盖；每道题的作答只记一次（重复提交返回 `duplicate`）。
+
+`state.json` 损坏守卫（`state_health`）：坏文件存在时不静默重置/不覆盖，所有读写 state
+的接口返回 500 `STATE_CORRUPT`；`/health` `/whoami` `/status` 不受影响，修复后自动恢复。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import select
@@ -264,6 +274,192 @@ def stale_payload(state: dict, qid: str, hint: str) -> dict:
             "currentQid": state.get("issued_qid"), "hint": hint}
 
 
+# ───────────────────────── 离线批次补交（POST /v1/sync） ─────────────────────────
+MAX_SYNC_ANSWERS = 50
+
+
+def _sync_batches_path():
+    return store.store_dir() / "sync-batches.json"
+
+
+def do_sync(body: dict) -> tuple[int, dict]:
+    """离线作答批次补交。契约见 `learn/contracts/learn-api.v1.json` 的 `POST /v1/sync`。
+
+    - choice 必须 **1 基**：0 基客户端在这里当场 400（L-001）；
+    - 同 batchId 幂等：重复提交 accepted=0 / duplicates=n；
+    - issueId 只校验形状、**不校验时效**：离线期间签的 issue 早已翻篇，补交按
+      qid+choice 重新判——服务端判卷才是唯一真相；
+    - 逐题判完再写批次记录：崩在中间最多重放一次，靠 recent_answer 的 90s 去重兜住。
+    """
+    if not store.state_path().exists():
+        return 2, {"ok": False, "error": "新库还没有 state.json；先跑 learn/migrate_dsh.py"}
+    batch_id = body.get("batchId")
+    answers = body.get("answers")
+    if not isinstance(batch_id, str) or not batch_id.strip():
+        return 2, {"ok": False, "error": "缺 batchId"}
+    if not isinstance(answers, list) or not answers:
+        return 2, {"ok": False, "error": "answers 必须是非空数组"}
+    if len(answers) > MAX_SYNC_ANSWERS:
+        return 2, {"ok": False, "error": "单批最多 %d 条" % MAX_SYNC_ANSWERS}
+    for item in answers:
+        if (not isinstance(item, dict) or not isinstance(item.get("qid"), str)
+                or not item.get("qid")):
+            return 2, {"ok": False, "error": "answers[*] 缺 qid"}
+        if not isinstance(item.get("issueId"), str):
+            return 2, {"ok": False, "error": "answers[*] 缺 issueId"}
+        choice = item.get("choice")
+        if isinstance(choice, bool) or not isinstance(choice, int) or choice < 1:
+            return 2, {"ok": False, "error": "choice 必须 1 基（>=1），收到 %r" % (choice,)}
+
+    with store.locked("sync"):
+        batches = store.read_json(_sync_batches_path(), {}) or {}
+    prev = batches.get(batch_id)
+    if isinstance(prev, dict):
+        return 0, {"ok": True, "batchId": batch_id, "accepted": 0,
+                   "duplicates": int(prev.get("total") or len(answers)),
+                   "idempotent": True}
+
+    accepted = duplicates = rejected = 0
+    results = []
+    for item in answers:
+        qid = item["qid"]
+        # 不带 issueId：do_answer 只在显式带 issueId 时才做时效校验
+        code, res = do_answer({"qid": qid, "choice": item["choice"]})
+        if code != 0 or not res.get("ok"):
+            rejected += 1
+            results.append({"qid": qid, "rejected": res.get("error") or "answer failed"})
+        elif res.get("duplicate"):
+            duplicates += 1
+            results.append({"qid": qid, "duplicate": True})
+        else:
+            accepted += 1
+            results.append({"qid": qid, "correct": bool(res.get("correct"))})
+
+    with store.locked("sync"):
+        batches = store.read_json(_sync_batches_path(), {}) or {}
+        batches[batch_id] = {"total": len(answers), "accepted": accepted,
+                             "duplicates": duplicates, "rejected": rejected,
+                             "at": _now()}
+        store.atomic_write_json(_sync_batches_path(), batches)
+    return 0, {"ok": True, "batchId": batch_id, "accepted": accepted,
+               "duplicates": duplicates, "rejected": rejected, "results": results}
+
+
+# ───────────────────────── state.json 损坏守卫 ─────────────────────────
+STATE_GUARD_PATHS = ("/profile", "/state", "/next", "/answer", "/v1/sync", "/hint",
+                     "/explain", "/skip", "/review", "/engine", "/history", "/map")
+
+
+def _drain_body(handler) -> None:
+    """提前返回（401 / state 损坏）前把请求体读完。
+
+    HTTP keep-alive 下，没读的 body 会留在连接里，被当成下一条请求的请求行 ⇒ 下一次请求 501。
+    """
+    try:
+        length = int(handler.headers.get("Content-Length") or 0)
+    except Exception:
+        length = 0
+    if length > 0:
+        try:
+            handler.rfile.read(length)
+        except Exception:
+            pass
+
+
+def state_health() -> dict | None:
+    """state.json 损坏/不可读时返回可读错误（**不静默重置、不覆盖坏文件**）。
+
+    返回 None = 健康（或还不存在，交给各路由自己的「新库还没有 state.json」提示）。
+    """
+    path = store.state_path()
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            raise ValueError("顶层不是 JSON 对象")
+        return None
+    except Exception as exc:
+        detail = str(exc).strip().replace("\n", " ")[:160] or type(exc).__name__
+        return {
+            "ok": False,
+            "code": "STATE_CORRUPT",
+            "error": ("state.json 损坏或不可读（%s）；已停止读写以保护现场，"
+                      "请从备份恢复，或重新初始化后再试" % detail),
+        }
+
+
+# ───────────────────────── 多设备最小版（设备码 + 设备令牌） ─────────────────────────
+DEVICE_TTL_SEC = 900  # 契约：设备令牌 15 分钟轮换；测试/演示可用 SOKO_DEVICE_TTL 调小
+
+
+def _device_ttl() -> int:
+    """设备令牌 TTL（秒）：默认 900，`SOKO_DEVICE_TTL` 可调；契约允许 1..3600。"""
+    try:
+        return min(3600, max(1, int(os.environ.get("SOKO_DEVICE_TTL") or DEVICE_TTL_SEC)))
+    except (TypeError, ValueError):
+        return DEVICE_TTL_SEC
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _tokens_path() -> Path:
+    return store.devices_root() / "tokens.json"
+
+
+def _load_tokens() -> dict:
+    raw = store.read_json(_tokens_path(), {}) or {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def register_device(body: dict) -> dict:
+    """POST /v1/device/register：建/复用该设备的分库，签发设备令牌（旧令牌轮换失效）。"""
+    device_id = body.get("deviceId") if isinstance(body, dict) else None
+    if not store.valid_device_id(device_id):
+        raise ValueError("deviceId 需为 3–64 位 [A-Za-z0-9._-]，且以字母/数字开头")
+    if device_id == "default":
+        # `default` 是迁移后的默认库目录名；注册它会让 admin 立刻切到一个空 default 库（legacy 进度看似丢失）。
+        raise ValueError("deviceId \"default\" 是默认库保留名；请使用其它设备码（如 dev-<16hex>）")
+    now = time.time()
+    ttl = _device_ttl()
+    store.device_store_dir(device_id).mkdir(parents=True, exist_ok=True)
+    state = store.device_store_dir(device_id) / "state.json"
+    with store.locked("devices"):
+        # 清理过期令牌（保持 tokens.json 有界）并轮换本设备旧令牌；因此过期令牌在任意注册后
+        # 可能改报 DEVICE_TOKEN_UNKNOWN——两种 401 code 都表示需要重新注册。
+        tokens = {h: rec for h, rec in _load_tokens().items()
+                  if isinstance(rec, dict) and rec.get("expiresAt", 0) > now
+                  and rec.get("deviceId") != device_id}
+        token = secrets.token_urlsafe(24)
+        tokens[_token_hash(token)] = {"deviceId": device_id, "expiresAt": now + ttl,
+                                      "createdAt": now}
+        store.atomic_write_json(_tokens_path(), tokens)
+    try:
+        os.chmod(_tokens_path(), 0o600)
+    except OSError:
+        pass
+    if not state.exists():
+        # 新设备 = 干净库（多用户隔离）；不复制 legacy 进度，避免「多设备互相看到对方进度」。
+        store.atomic_write_json(state, {})
+    return {"ok": True, "deviceId": device_id, "deviceToken": token,
+            "expiresIn": ttl, "tokenType": "Bearer"}
+
+
+def resolve_device_token(token: str) -> tuple[str | None, str | None]:
+    """设备令牌 → (deviceId, error_code)；只查哈希表，不落日志。"""
+    if not token:
+        return None, "UNAUTHORIZED"
+    with store.locked("devices"):
+        rec = _load_tokens().get(_token_hash(token))
+    if not isinstance(rec, dict):
+        return None, "DEVICE_TOKEN_UNKNOWN"
+    if rec.get("expiresAt", 0) <= time.time():
+        return None, "DEVICE_TOKEN_EXPIRED"
+    return str(rec.get("deviceId")), None
+
+
 def do_profile(lite: bool = False) -> tuple[int, dict]:
     if not store.state_path().exists():
         return 2, {"ok": False, "error": "新库还没有 state.json；先跑 learn/migrate_dsh.py"}
@@ -496,6 +692,7 @@ def do_engine(body: dict) -> tuple[int, dict]:
 
 def do_whoami() -> tuple[int, dict]:
     return 0, {"ok": True, "learner": "me", "home": str(store.home()),
+               "device": store.current_device(), "store": str(store.store_dir()),
                "state": str(store.state_path()), "engine": WORKER.info()}
 
 
@@ -542,7 +739,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _token_ok(self) -> bool:
+    def _auth(self) -> dict:
+        """多设备鉴权：admin token → 默认库；设备令牌 → 该设备分库。
+
+        返回 {"kind": "admin"|"device"|None, "device": deviceId|None, "code": 原因}。
+        token 来源优先级：Authorization: Bearer → X-Soko-Token → ?token=。
+        """
         expected = ensure_token()
         header = self.headers.get("Authorization") or ""
         bearer = header[7:].strip() if header.lower().startswith("bearer ") else ""
@@ -550,7 +752,15 @@ class Handler(BaseHTTPRequestHandler):
         if not supplied:
             supplied = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                         .get("token") or [""])[0]
-        return bool(supplied) and secrets.compare_digest(supplied, expected)
+        if not supplied:
+            return {"kind": None, "device": None, "code": "UNAUTHORIZED"}
+        # 比较 bytes：compare_digest 对非 ASCII 的 str 会抛 TypeError（恶意 token 不该变成未捕获 500）。
+        if secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
+            return {"kind": "admin", "device": None}
+        device, code = resolve_device_token(supplied)
+        if device:
+            return {"kind": "device", "device": device}
+        return {"kind": None, "device": None, "code": code or "DEVICE_TOKEN_UNKNOWN"}
 
     def _body(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -559,12 +769,17 @@ class Handler(BaseHTTPRequestHandler):
         if length > MAX_BODY:
             raise ValueError("请求体过大")
         raw = self.rfile.read(length)
-        return json.loads(raw.decode("utf-8") or "{}")
+        body = json.loads(raw.decode("utf-8") or "{}")
+        if not isinstance(body, dict):
+            raise ValueError("请求体必须是 JSON 对象")
+        return body
 
     def _route(self, method: str) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         query = urllib.parse.parse_qs(parsed.query)
+        # 多设备：每个请求从默认上下文开始（HTTP/1.1 keep-alive 复用线程，不能残留上一请求的设备）
+        store.use_device(None)
         if method == "OPTIONS":
             self._send(204, {})
             return
@@ -580,10 +795,38 @@ class Handler(BaseHTTPRequestHandler):
                                         "pid": info.get("pid"),
                                         "reloadedAt": info.get("reloadedAt")}})
             return
-        if not self._token_ok():
-            self._send(401, {"ok": False, "error": "unauthorized",
-                             "hint": "token 在 %s" % token_path()})
+        # 设备注册免鉴权；其余端点先鉴权，再按身份选库（admin → 默认库；设备令牌 → 该设备库）。
+        if method == "POST" and path == "/v1/device/register":
+            try:
+                payload = register_device(self._body())
+            except ValueError as exc:
+                self._send(400, {"ok": False, "error": str(exc),
+                                 "server": "soko-learn/" + VERSION})
+                return
+            payload.setdefault("server", "soko-learn/" + VERSION)
+            self._send(200, payload)
             return
+        auth = self._auth()
+        if auth["kind"] is None:
+            _drain_body(self)
+            payload = {"ok": False, "error": "unauthorized",
+                       "hint": "token 在 %s" % token_path(),
+                       "server": "soko-learn/" + VERSION}
+            if auth.get("code") in ("DEVICE_TOKEN_EXPIRED", "DEVICE_TOKEN_UNKNOWN"):
+                payload["code"] = auth["code"]
+                payload["hint"] = ("设备令牌%s：重新 POST /v1/device/register 换新令牌"
+                                   % ("已过期" if auth["code"] == "DEVICE_TOKEN_EXPIRED" else "无效"))
+            self._send(401, payload)
+            return
+        if auth.get("device"):
+            store.use_device(auth["device"])
+        if path in STATE_GUARD_PATHS:
+            bad = state_health()
+            if bad is not None:
+                _drain_body(self)
+                bad.setdefault("server", "soko-learn/" + VERSION)
+                self._send(500, bad)
+                return
         try:
             if method == "GET" and path in ("/profile", "/state"):
                 code, payload = do_profile(lite=bool(query.get("lite")))
@@ -593,6 +836,8 @@ class Handler(BaseHTTPRequestHandler):
                 code, payload = do_next(self._body())
             elif method == "POST" and path == "/answer":
                 code, payload = do_answer(self._body())
+            elif method == "POST" and path == "/v1/sync":
+                code, payload = do_sync(self._body())
             elif method == "POST" and path == "/hint":
                 code, payload = do_hint(self._body())
             elif method == "POST" and path == "/explain":

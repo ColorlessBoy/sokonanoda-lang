@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""P1 常驻服务的测试：worker、鉴权、lite 投影、幂等判分、CLI 走服务。
+"""P1 常驻服务的测试：worker、鉴权、lite 投影、幂等判分、CLI 走服务、
+离线批次补交 /v1/sync、state.json 损坏守卫。
 
     python3 -m unittest learn/test_server.py -v
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import stat
@@ -32,8 +34,9 @@ class ServerTest(unittest.TestCase):
         import store
 
         cls.server, cls.store = server, store
-        store.state_path().parent.mkdir(parents=True, exist_ok=True)
-        store.state_path().write_text("{}\n", encoding="utf-8")
+        cls.state_path = store.state_path()
+        cls.state_path.parent.mkdir(parents=True, exist_ok=True)
+        cls.state_path.write_text("{}\n", encoding="utf-8")
         cls.httpd = server.make_server(port=0)
         cls.port = cls.httpd.server_address[1]
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
@@ -150,6 +153,188 @@ class ServerTest(unittest.TestCase):
         payload = json.loads(proc.stdout)
         self.assertTrue(payload["ok"])
         self.assertTrue(payload["worker"]["alive"])
+
+    # —— POST /v1/sync（离线作答批次补交）——
+    def _unanswered_picks(self, n: int) -> list[dict]:
+        """用 /next 推进拿 n 道 history 里没答过的真题；choice 用 1 基真答案。"""
+        history = self.call("GET", "/history?limit=200")[1]
+        answered = {entry.get("qid") for entry in history.get("items") or []}
+        picks, seen = [], set()
+        for _ in range(80):
+            if len(picks) >= n:
+                break
+            code, payload = self.call("POST", "/next",
+                                      {"advance": True, "noLesson": True, "full": True})
+            self.assertEqual(code, 200, payload)
+            question = payload.get("question") or {}
+            qid = question.get("id")
+            if (not qid or question.get("kind", "choice") != "choice"
+                    or "answer" not in question or qid in seen or qid in answered):
+                continue
+            seen.add(qid)
+            picks.append({"qid": qid, "issueId": payload.get("issueId") or "",
+                          "choice": int(question["answer"])})
+        self.assertEqual(len(picks), n, "拿不到 %d 道未答过的选择题" % n)
+        return picks
+
+    def test_sync_batch_is_idempotent_and_counts_progress(self):
+        picks = self._unanswered_picks(2)
+        batch_id = "unittest-" + os.urandom(4).hex()
+        body = {"batchId": batch_id, "answers": picks}
+        before = self.call("GET", "/profile?lite=1")[1]["progress"]["asked"]
+        code, first = self.call("POST", "/v1/sync", body)
+        self.assertEqual(code, 200, first)
+        self.assertTrue(first.get("ok"), first)
+        self.assertEqual(first.get("accepted"), len(picks), first)
+        self.assertEqual(first.get("duplicates"), 0, first)
+        asked_after = self.call("GET", "/profile?lite=1")[1]["progress"]["asked"]
+        self.assertEqual(asked_after, before + len(picks), "补交必须真的记进度")
+        code, again = self.call("POST", "/v1/sync", body)
+        self.assertEqual(code, 200, again)
+        self.assertEqual(again.get("accepted"), 0, again)
+        self.assertEqual(again.get("duplicates"), len(picks), again)
+        asked_again = self.call("GET", "/profile?lite=1")[1]["progress"]["asked"]
+        self.assertEqual(asked_again, asked_after, "同 batchId 重放不能重复计分")
+        state_file = Path(self.call("GET", "/whoami")[1]["state"])
+        batches = json.loads((state_file.parent / "sync-batches.json")
+                             .read_text(encoding="utf-8"))
+        self.assertEqual(batches.get(batch_id, {}).get("total"), len(picks), batches)
+        self.assertEqual(batches[batch_id].get("accepted"), len(picks), batches)
+
+    def test_sync_rejects_bad_batches(self):
+        pick = self._unanswered_picks(1)[0]
+        bad = [
+            ("0 基 choice", {"batchId": "bad-zero", "answers": [{**pick, "choice": 0}]}),
+            ("bool choice", {"batchId": "bad-bool", "answers": [{**pick, "choice": True}]}),
+            ("缺 batchId", {"answers": [pick]}),
+            ("空 answers", {"batchId": "bad-empty", "answers": []}),
+            ("缺 answers", {"batchId": "bad-none"}),
+        ]
+        before = self.call("GET", "/profile?lite=1")[1]["progress"]["asked"]
+        for label, body in bad:
+            code, resp = self.call("POST", "/v1/sync", body)
+            self.assertEqual(code, 400, "%s 应 400：%r" % (label, resp))
+            self.assertFalse(resp.get("ok"), resp)
+            self.assertIn("error", resp)
+        after = self.call("GET", "/profile?lite=1")[1]["progress"]["asked"]
+        self.assertEqual(after, before, "被拒的批次不能动进度")
+
+    def test_sync_rejects_non_object_body(self):
+        code, resp = self.call("POST", "/v1/sync", [])
+        self.assertEqual(code, 400, resp)
+        self.assertFalse(resp.get("ok"), resp)
+        self.assertIn("error", resp)
+
+    # —— state.json 损坏守卫（#5 故障矩阵格 6）——
+    def _restore_state(self):
+        self.state_path.write_text("{}\n", encoding="utf-8")
+
+    def assert_corrupt(self, code: int, payload: dict, label: str = "") -> None:
+        self.assertEqual(code, 500, "%s 应 500：%r" % (label, payload))
+        self.assertIs(payload.get("ok"), False, payload)
+        self.assertEqual(payload.get("code"), "STATE_CORRUPT", payload)
+        self.assertRegex(payload.get("error") or "", r"state\.json\s*损坏")
+
+    def test_state_guard_blocks_state_endpoints(self):
+        self.addCleanup(self._restore_state)
+        bad = b"{broken json\n"
+        cases = [
+            ("GET", "/profile", None),
+            ("GET", "/state", None),
+            ("POST", "/next", {"advance": False}),
+            ("POST", "/answer", {"qid": "q-any", "choice": 1}),
+            ("POST", "/v1/sync", {"batchId": "bad-state",
+                                  "answers": [{"qid": "q-any", "issueId": "x", "choice": 1}]}),
+            ("POST", "/hint", {"qid": "q-any"}),
+            ("POST", "/explain", {"qid": "q-any"}),
+            ("POST", "/skip", {"qid": "q-any"}),
+            ("POST", "/review", {"qid": "q-any"}),
+            ("POST", "/engine", {"args": ["state"]}),
+            ("GET", "/history", None), ("GET", "/map", None),
+        ]
+        for method, path, body in cases:
+            self.state_path.write_bytes(bad)
+            code, payload = self.call(method, path, body)
+            self.assert_corrupt(code, payload, "%s %s" % (method, path))
+            self.assertEqual(self.state_path.read_bytes(), bad,
+                             "%s %s 不能覆盖/重置坏 state.json" % (method, path))
+
+    def test_state_guard_keeps_health_whoami_status(self):
+        self.addCleanup(self._restore_state)
+        self.state_path.write_bytes(b"{broken json\n")
+        for path, token in (("/health", False), ("/whoami", True), ("/status", True)):
+            code, payload = self.call("GET", path, token=token)
+            self.assertEqual(code, 200, "%s 不该受 state 损坏影响：%r" % (path, payload))
+            self.assertTrue(payload.get("ok"), payload)
+        self.assertEqual(self.state_path.read_bytes(), b"{broken json\n", "只读探针不能碰坏文件")
+
+    def test_state_guard_treats_non_object_json_as_corrupt(self):
+        self.addCleanup(self._restore_state)
+        for raw in (b"[]\n", b'"x"\n', b"null\n", b"123\n", b"true\n", b"\xff\xfe\n"):
+            self.state_path.write_bytes(raw)
+            code, payload = self.call("GET", "/profile")
+            self.assert_corrupt(code, payload, "非对象/坏编码 state %r" % raw)
+            self.assertNotIn("Traceback", payload.get("error", ""))
+            self.assertEqual(self.state_path.read_bytes(), raw, "坏文件不能被覆盖")
+
+    def test_missing_state_is_400_not_corrupt(self):
+        backup = self.state_path.with_suffix(".json.bak")
+        self.state_path.rename(backup)
+        self.addCleanup(lambda: backup.rename(self.state_path) if backup.exists() else None)
+        for method, path, body in (
+                ("GET", "/profile", None), ("POST", "/next", {"advance": False}),
+                ("POST", "/answer", {"qid": "q-any", "choice": 1}),
+                ("POST", "/v1/sync", {"batchId": "x", "answers": [
+                    {"qid": "q-any", "issueId": "x", "choice": 1}]})):
+            code, resp = self.call(method, path, body)
+            self.assertEqual(code, 400, (path, resp))
+            self.assertIn("新库还没有 state.json", resp.get("error", ""), (path, resp))
+            self.assertNotEqual(resp.get("code"), "STATE_CORRUPT", resp)
+        for path, token in (("/health", False), ("/whoami", True), ("/status", True), ("/history", True)):
+            self.assertEqual(self.call("GET", path, token=token)[0], 200, path)
+
+    def test_state_guard_recovers_after_valid_state_restored(self):
+        self.addCleanup(self._restore_state)
+        self.state_path.write_bytes(b"{broken json\n")
+        code, payload = self.call("GET", "/state")
+        self.assert_corrupt(code, payload, "损坏时 GET /state")
+        self._restore_state()
+        for method, path, body in (("GET", "/profile", None), ("GET", "/state", None),
+                                   ("POST", "/next", {"advance": False})):
+            code, payload = self.call(method, path, body)
+            self.assertEqual(code, 200, "%s 写回合法 state 后应恢复（不重启）：%r" % (path, payload))
+            self.assertTrue(payload.get("ok"), payload)
+
+    def test_keepalive_drains_body_on_early_error(self):
+        """401 / STATE_CORRUPT 提前返回前要读掉请求体，否则下一请求会被残留 body 打坏。"""
+        self.addCleanup(self._restore_state)
+        body = json.dumps({"qid": "q-any", "choice": 1}).encode("utf-8")
+        auth = {"Authorization": "Bearer " + self.token, "Content-Type": "application/json"}
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(conn.close)
+
+        def read():
+            resp = conn.getresponse()
+            return resp.status, resp.read()
+
+        conn.request("POST", "/answer", body=body, headers={"Content-Type": "application/json"})
+        status, _ = read()
+        self.assertEqual(status, 401)
+        conn.request("GET", "/profile", headers={"Authorization": "Bearer " + self.token})
+        status, raw = read()
+        self.assertEqual(status, 200, "401 后同连接下一请求被打坏：HTTP %d %r" % (status, raw[:160]))
+        self.assertTrue(json.loads(raw).get("ok"), raw[:160])
+
+        self.state_path.write_bytes(b"{broken json\n")
+        conn.request("POST", "/answer", body=body, headers=auth)
+        status, raw = read()
+        self.assert_corrupt(status, json.loads(raw), "损坏时 POST /answer")
+        self._restore_state()
+        conn.request("GET", "/profile", headers={"Authorization": "Bearer " + self.token})
+        status, raw = read()
+        self.assertEqual(status, 200,
+                         "STATE_CORRUPT 后同连接下一请求被打坏：HTTP %d %r" % (status, raw[:160]))
+        self.assertTrue(json.loads(raw).get("ok"), raw[:160])
 
 
 class SlimTest(unittest.TestCase):

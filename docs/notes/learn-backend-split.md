@@ -42,9 +42,9 @@
   `runEngineBackend()` / `stateFileOf()` / `createQuizProxy` 的 `backend` 选项，
   `index.js` 的 `normalizeConfig().backend`、notes/progress 的 state 路径。
 * learn 后端的**实现**（`learn/server.py` / `worker.py` / `store.py` / `snapshot.py` /
-  `cli.py` / `migrate_dsh.py`）目前在部署分支 `plw/solution`，**尚未进 main**
-  （main 历史里从未出现过 `learn/`）⇒ 从 main 直接跑 backend 模式需要先取得那份后端实现。
-  本决策只保证 main 的插件传输**不再被 merge 覆盖丢掉**；后端源码回 main 另立工作在办。
+  `cli.py` / `migrate_dsh.py`）已从 `55d5400ec` 恢复到 main（#305：`/v1/sync`、state 守卫、
+  多设备分库；契约见 `learn/contracts/learn-api.v1*.json`）。
+  本决策只保证 main 的插件传输**不再被 merge 覆盖丢掉**。
 * 部署（DSH profile）里插件指向作者 checkout；合并 main 后传输代码即随更新回归。
 
 ## 4. 判分不再允许 stale 死循环（守卫）

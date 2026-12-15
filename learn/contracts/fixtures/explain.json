@@ -1,0 +1,46 @@
+{
+ "ok": true,
+ "kind": "knowledge-card",
+ "card": {
+  "id": "i11-set-algebra",
+  "kicker": "卷 I · I.11 集合代数",
+  "title": "分配律、吸收律与差就是交补",
+  "oneLiner": "并交分配、吸收、逆否与差就是交补，合起来是集合幂集上的代数。",
+  "definition": {
+   "lang": "lean",
+   "code": "theorem sdiff_eq_inter_compl (α : Type) (A B : Set α) :\n    A \\ B = A ∩ Bᶜ\n\ntheorem union_inter_distrib_right (α : Type) (A B C : Set α) :\n    (A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C)\n\ntheorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C)\n\ntheorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ\n\ntheorem compl_inter_subset (α : Type) (A B : Set α) :\n    Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ\n\ntheorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A\n\ntheorem inter_absorb (α : Type) (A B : Set α) :\n    A ∩ (A ∪ B) = A\n\ntheorem compl_subset_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) :\n    Bᶜ ⊆ Aᶜ"
+  },
+  "sections": [
+   {
+    "heading": "差与补",
+    "kind": "paragraph",
+    "text": "差的成员是 `x ∈ A ∧ ¬ (x ∈ B)`，所以 `A \\ B` 就是 `A ∩ Bᶜ`。"
+   },
+   {
+    "heading": "分配律",
+    "kind": "paragraph",
+    "text": "两向分配分别把交分进并、把并分进交。样板是 `(A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C)`。"
+   }
+  ],
+  "source": "units/I.11/unit28-set-algebra.sokonanoda:59 / :73 / :96 / :117 / :125 / :135",
+  "tags": [
+   "set-algebra",
+   "distributive-law",
+   "de-morgan",
+   "absorption",
+   "contrapositive",
+   "sdiff"
+  ],
+  "kps": [
+   "kp.i11.distrib",
+   "kp.i11.absorption",
+   "kp.i11.sdiff.compl"
+  ],
+  "prereq": [
+   "set-ext",
+   "subset-lemmas"
+  ]
+ },
+ "_endpoint": "POST /explain",
+ "_note": "知识卡（sections 裁剪到 2）"
+}

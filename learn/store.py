@@ -12,7 +12,9 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import tempfile
+import threading
 from pathlib import Path
 
 SCHEMA_STORE = "soko.learn.store/1"
@@ -26,7 +28,53 @@ def home() -> Path:
 
 
 def store_dir() -> Path:
+    """数据目录（#6 多设备）：设备令牌 → `home/devices/<id>/store`；否则 legacy `home/store`。
+
+    admin token 在迁移后（`devices/default/store` 存在）走 default 设备库；
+    没迁移过/没注册过设备时行为与旧版完全一致 ⇒ 既有测试与旧库零改动兼容。
+    """
+    dev = current_device()
+    if dev and dev != "default":
+        return devices_root() / dev / "store"
+    # 默认上下文（admin token / 未注册设备）：迁移过（devices/default/store 存在）就读 default 库，
+    # 否则保持 legacy home/store（旧库/旧测试零改动兼容）。
+    migrated = device_store_dir("default")
+    if migrated.exists():
+        return migrated
     return home() / "store"
+
+
+# 当前请求的设备上下文（thread-local：server 每个请求开头 use_device(None) 重置；
+# HTTP/1.1 keep-alive 会复用线程，不能只在认证时设一次）。
+_device_ctx = threading.local()
+DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$")
+
+
+def current_device() -> str | None:
+    return getattr(_device_ctx, "device", None)
+
+
+def use_device(device_id: str | None) -> str | None:
+    """设置当前设备（返回旧值，便于调用方恢复）；`None` = 默认/legacy 上下文。"""
+    prev = current_device()
+    _device_ctx.device = device_id or None
+    return prev
+
+
+def valid_device_id(device_id) -> bool:
+    return isinstance(device_id, str) and bool(DEVICE_ID_RE.fullmatch(device_id))
+
+
+def devices_root() -> Path:
+    return home() / "devices"
+
+
+def device_home(device_id: str) -> Path:
+    return devices_root() / device_id
+
+
+def device_store_dir(device_id: str) -> Path:
+    return device_home(device_id) / "store"
 
 
 def state_path() -> Path:
