@@ -244,12 +244,12 @@ theorem ratRel_zero_of_num_eq (a b m : Nat) (h : b = a) :
 theorem ratLtRep_zero_num (a b m : Nat)
     (h : ratLtRep ratZeroRep (qrep a b m)) : LeNat (Nat.succ b) a :=
   Or.elim
+    (leNat_eq_or_succ b a
+      (Iff.mp (ratLeRep_zero_lit a b m) (And.left h)))
     (fun (hba : b = a) =>
       @False.elim (LeNat (Nat.succ b) a)
         ((And.right h) (ratRel_zero_of_num_eq a b m hba)))
     (fun (hlt : LeNat (Nat.succ b) a) => hlt)
-    (leNat_eq_or_succ b a
-      (Iff.mp (ratLeRep_zero_lit a b m) (And.left h)))
 
 -- `u ≤ s + u`：加法的第二格永远不会更小。
 theorem leNat_left_of_add (s u : Nat) : LeNat u (Nat.add s u) :=

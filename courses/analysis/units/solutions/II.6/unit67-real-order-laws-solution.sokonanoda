@@ -86,6 +86,7 @@ theorem ratAbsRel_lt_of_bounds (z d b eps : ratRep)
     (ratLeRep ratZeroRep z ∧ ratRel d z)
     (ratLeRep z ratZeroRep ∧ ratRel d (ratNegRep z))
     (ratLtRep d eps)
+    hd
     (fun (hl : ratLeRep ratZeroRep z ∧ ratRel d z) =>
       ratLtRep_of_le_lt d b eps
         (ratLeRep_trans d z b
@@ -94,7 +95,6 @@ theorem ratAbsRel_lt_of_bounds (z d b eps : ratRep)
       ratLtRep_of_le_lt d b eps
         (ratLeRep_trans d (ratNegRep z) b
           (ratLeRep_of_ratRel d (ratNegRep z) (And.right hr)) h2) hb)
-    hd
 
 -- ─────────────────────────────────────────────────────────────
 -- 67.2 自反（代表元层）

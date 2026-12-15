@@ -62,27 +62,27 @@ theorem pair_subset_iff (α : Type) (a b : α) (A : Set α) :
         (h b (@Or.inr (b = a) (b = b) (@Eq.refl.{1} α b))))  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）
     (fun (h : a ∈ A ∧ b ∈ A) => fun (x : α) (hx : x ∈ {a, b}) =>
       @Or.elim (x = a) (x = b) (A x)  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）
+        hx
         (fun (hxa : x = a) =>
           @Eq.subst.{1} α (fun (y : α) => A y) a x (@Eq.symm.{1} α x a hxa)
             (And.left h))
         (fun (hxb : x = b) =>
           @Eq.subst.{1} α (fun (y : α) => A y) b x (@Eq.symm.{1} α x b hxb)
-            (And.right h))
-        hx)
+            (And.right h)))
 
 theorem pair_comm (α : Type) (a b : α) : {a, b} = {b, a} :=
   Set.ext {a, b} {b, a} (fun (x : α) =>
     @Iff.intro (x ∈ {a, b}) (x ∈ {b, a})  -- soko:notation-ok: G-30：分支含集合字面量，前导实参必须写全
       (fun (h : x ∈ {a, b}) =>
         @Or.elim (x = a) (x = b) ((x = b) ∨ (x = a))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）
+          h
           (fun (ha : x = a) => Or.inr ha)
-          (fun (hb : x = b) => Or.inl hb)
-          h)
+          (fun (hb : x = b) => Or.inl hb))
       (fun (h : x ∈ {b, a}) =>
         @Or.elim (x = b) (x = a) ((x = a) ∨ (x = b))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）
+          h
           (fun (hb : x = b) => Or.inr hb)
-          (fun (ha : x = a) => Or.inl ha)
-          h))
+          (fun (ha : x = a) => Or.inl ha)))
 
 theorem singleton_of_singleton (a : Nat) : {a} ∈ {{a}} :=
   @Eq.refl.{1} (Set Nat) {a}

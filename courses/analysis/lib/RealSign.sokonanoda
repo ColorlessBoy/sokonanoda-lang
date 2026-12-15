@@ -106,6 +106,7 @@ theorem realLt_neg_zero (a : Real) (h : realLt a realZero) :
 theorem realLt_lt_or_gt (a b : Real) (ha : Good a) (hb : Good b)
     (h : a ≠ b) : realLt a b ∨ realLt b a :=
   Or.elim
+    (realLe_total_of_good a b ha hb)
     (fun (hab : realLe a b) =>
       Or.inl
         (And.intro hab
@@ -116,7 +117,6 @@ theorem realLt_lt_or_gt (a b : Real) (ha : Good a) (hb : Good b)
         (And.intro hba
           (fun (hab : realLe a b) =>
             h (realLe_antisymm a b hab hba))))
-    (realLe_total_of_good a b ha hb)
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.4 乘法符号
@@ -177,22 +177,22 @@ theorem realMul_ne_zero (a b p : Real) (hp : mulRel a b p)
     (ha : Good a) (hb : Good b) (hna : a ≠ realZero) (hnb : b ≠ realZero) :
     p ≠ realZero :=
   Or.elim
+    (realLt_lt_or_gt a realZero ha good_zero hna)
     (fun (ha_neg : realLt a realZero) =>
       Or.elim
+        (realLt_lt_or_gt b realZero hb good_zero hnb)
         (fun (hb_neg : realLt b realZero) =>
           realLt_pos_imp_ne_zero p
             (realMul_pos_of_neg_neg a b p hp ha_neg hb_neg))
         (fun (hb_pos : realLt realZero b) =>
           realLt_neg_imp_ne_zero p
             (realMul_neg_of_pos_neg b a p (mulRel_comm a b p hp)
-              hb_pos ha_neg))
-        (realLt_lt_or_gt b realZero hb good_zero hnb))
+              hb_pos ha_neg)))
     (fun (ha_pos : realLt realZero a) =>
       Or.elim
+        (realLt_lt_or_gt b realZero hb good_zero hnb)
         (fun (hb_neg : realLt b realZero) =>
           realLt_neg_imp_ne_zero p
             (realMul_neg_of_pos_neg a b p hp ha_pos hb_neg))
         (fun (hb_pos : realLt realZero b) =>
-          realLt_pos_imp_ne_zero p (realLt_mul_pos a b p hp ha_pos hb_pos))
-        (realLt_lt_or_gt b realZero hb good_zero hnb))
-    (realLt_lt_or_gt a realZero ha good_zero hna)
+          realLt_pos_imp_ne_zero p (realLt_mul_pos a b p hp ha_pos hb_pos)))

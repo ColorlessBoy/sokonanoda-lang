@@ -206,6 +206,7 @@ theorem ratAbsRel_wd_left_aux (u v : Prod (Prod Nat Nat) Nat) (d : ratRep) :
       fun (h : ratRel (prod_mk (prod_mk a b) m) (prod_mk (prod_mk a' b') m'))
           (hab : ratAbsRel (prod_mk (prod_mk a b) m) d) =>
         Or.elim
+          hab
           (fun (h1 : ratLeRep ratZeroRep (prod_mk (prod_mk a b) m) ∧
                      ratRel d (prod_mk (prod_mk a b) m)) =>
             Or.inl (And.intro
@@ -223,7 +224,6 @@ theorem ratAbsRel_wd_left_aux (u v : Prod (Prod Nat Nat) Nat) (d : ratRep) :
                 (And.right h2)
                 (ratNegRep_wd (prod_mk (prod_mk a b) m)
                   (prod_mk (prod_mk a' b') m') h))))
-          hab
 
 theorem ratAbsRel_wd_left (u v : ratRep) (d : ratRep)
     (h : ratRel u v) (hab : ratAbsRel u d) : ratAbsRel v d :=

@@ -235,6 +235,9 @@ theorem realTendsToAt_unique_half (f : Real → Real) (a L M s s1 : Real)
               ∀ (x : Real), Good x → x ≠ a → closeR x a deltaM →
                 closeR (f x) M (realHalfOf s1 h1pos)) =>
           Or.elim
+            (realLe_total_of_good deltaL deltaM
+              (realLt_zero_good deltaL (And.left hLd))
+              (realLt_zero_good deltaM (And.left hMd)))
             (fun (hleLM : realLe deltaL deltaM) =>
               realTendsToAt_unique_at_point f a L M s s1 (realHalfOf s1 h1pos)
                 deltaL deltaL deltaM ha h1add h1pos
@@ -248,10 +251,7 @@ theorem realTendsToAt_unique_half (f : Real → Real) (a L M s s1 : Real)
                 (realHalfMul_add_self s1 h1pos) haddM (And.left hMd) hLd hMd
                 hleML
                 (realLe_refl_of_good deltaM
-                  (realLt_zero_good deltaM (And.left hMd))))
-            (realLe_total_of_good deltaL deltaM
-              (realLt_zero_good deltaL (And.left hLd))
-              (realLt_zero_good deltaM (And.left hMd)))))
+                  (realLt_zero_good deltaM (And.left hMd))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A2.8 L ≤ M：反证
@@ -268,6 +268,9 @@ theorem realTendsToAt_le_of_two_limits (f : Real → Real) (a L M : Real)
   Classical.byContradiction (realLe L M)
     (fun (hnot : ¬ realLe L M) =>
       Or.elim
+        (realLe_total_of_good L M
+          (realTendsToAt_good_value f a L ha hL)
+          (realTendsToAt_good_value f a M ha hM))
         (fun (hLM : realLe L M) => hnot hLM)
         (fun (hML : realLe M L) =>
           Exists.elim
@@ -285,10 +288,7 @@ theorem realTendsToAt_le_of_two_limits (f : Real → Real) (a L M : Real)
                     (And.intro hML hnot)))
                 (realHalfMul_add_self s
                   (realLt_pos_of_add M s L (subRel_add L M s hsub)
-                    (And.intro hML hnot)))))
-        (realLe_total_of_good L M
-          (realTendsToAt_good_value f a L ha hL)
-          (realTendsToAt_good_value f a M ha hM)))
+                    (And.intro hML hnot))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A2.9 极限唯一

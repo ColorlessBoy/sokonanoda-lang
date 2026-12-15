@@ -29,14 +29,14 @@ theorem union_comm (α : Type) (A B : Set α) :
   constructor
   intro h
   exact @Or.elim (x ∈ A) (x ∈ B) (x ∈ B ∪ A)
+    h
     (fun (ha : x ∈ A) => Or.inr ha)
     (fun (hb : x ∈ B) => Or.inl hb)
-    h
   intro h
   exact @Or.elim (x ∈ B) (x ∈ A) (x ∈ A ∪ B)
+    h
     (fun (hb : x ∈ B) => Or.inr hb)
     (fun (ha : x ∈ A) => Or.inl ha)
-    h
 
 -- T 类：交交换律。逐元素是 (x ∈ A ∩ B) ↔ (x ∈ B ∩ A)。
 theorem inter_comm (α : Type) (A B : Set α) :
@@ -62,9 +62,9 @@ theorem union_inter_idem (α : Type) (A : Set α) :
   constructor
   intro h
   exact Or.elim
-    (fun (ha : x ∈ A) => ha)
-    (fun (ha : x ∈ A) => ha)
     h
+    (fun (ha : x ∈ A) => ha)
+    (fun (ha : x ∈ A) => ha)
   intro ha
   exact Or.inl ha
   apply Set.ext
@@ -83,15 +83,16 @@ theorem inter_union_distrib_left (α : Type) (A B C : Set α) :
   constructor
   intro h
   exact @Or.elim (x ∈ B) (x ∈ C) (x ∈ (A ∩ B) ∪ (A ∩ C))
+    (And.right h)
     (fun (hb : x ∈ B) =>
       Or.inl
         (And.intro (And.left h) hb))
     (fun (hc : x ∈ C) =>
       Or.inr
         (And.intro (And.left h) hc))
-    (And.right h)
   intro h
   exact @Or.elim (x ∈ A ∩ B) (x ∈ A ∩ C) (x ∈ A ∩ (B ∪ C))
+    h
     (fun (hab : x ∈ A ∩ B) =>
       And.intro
         (And.left hab)
@@ -100,7 +101,6 @@ theorem inter_union_distrib_left (α : Type) (A B C : Set α) :
       And.intro
         (And.left hac)
         (Or.inr (And.right hac)))
-    h
 
 -- X 类：吸收律 —— A ∪ (A ∩ B) = A。
 theorem union_inter_self (α : Type) (A B : Set α) :
@@ -110,9 +110,9 @@ theorem union_inter_self (α : Type) (A B : Set α) :
   constructor
   intro h
   exact Or.elim
+    h
     (fun (ha : x ∈ A) => ha)
     (fun (hab : x ∈ A ∩ B) => And.left hab)
-    h
   intro ha
   exact Or.inl ha
 
@@ -128,12 +128,12 @@ theorem sdiff_sdiff (α : Type) (A B C : Set α) :
       (And.left h))
     (fun (hbc : x ∈ B ∪ C) =>
       @Or.elim (x ∈ B) (x ∈ C) False
+        hbc
         (fun (hb : x ∈ B) =>
           And.right  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）
             (And.left h) hb)
         (fun (hcx : x ∈ C) =>
-          And.right h hcx)  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）
-        hbc)
+          And.right h hcx))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）
   intro h
   exact And.intro
     (And.intro
@@ -151,9 +151,9 @@ theorem union_empty (α : Type) (A : Set α) :
   constructor
   intro h
   exact @Or.elim (x ∈ A) (x ∈ ∅) (x ∈ A)
+    h
     (fun (ha : x ∈ A) => ha)
     (fun (hf : x ∈ ∅) => False.elim hf)
-    h
   intro ha
   exact Or.inl ha
 

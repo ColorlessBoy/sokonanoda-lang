@@ -56,6 +56,7 @@ theorem ratSubRep_ratRel_zero (x y : ratRep) (h : ratRel x y) :
 theorem ratAbsRel_zero_of_ratRel (x y : ratRep) (h : ratRel x y) :
     ratAbsRel (ratSubRep x y) ratZeroRep :=
   Or.elim
+    (ratLeRep_total ratZeroRep (ratSubRep x y))
     (fun (hle : ratLeRep ratZeroRep (ratSubRep x y)) =>
       Or.inl (And.intro hle
         (ratRel_symm (ratSubRep x y) ratZeroRep
@@ -70,7 +71,6 @@ theorem ratAbsRel_zero_of_ratRel (x y : ratRep) (h : ratRel x y) :
             (ratNegRep_wd (ratSubRep x y) ratZeroRep
               (ratSubRep_ratRel_zero x y h))
             (ratRel_refl ratZeroRep)))))
-    (ratLeRep_total ratZeroRep (ratSubRep x y))
 
 -- ─────────────────────────────────────────────────────────────
 -- 62.3 桥：代表元相等 ⇒ 逐点 `close`

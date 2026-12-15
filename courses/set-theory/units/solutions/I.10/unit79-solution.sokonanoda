@@ -72,6 +72,6 @@ theorem respects_union (α : Type) (β : Type) (r : Rel α α) (s : Rel α α) (
     respects α β (fun (a : α) (b : α) => r a b ∨ s a b) f :=
   fun (a : α) (b : α) (h : r a b ∨ s a b) =>
     @Or.elim (r a b) (s a b) (f a = f b)
+      h
       (fun (hr' : r a b) => hr a b hr')
       (fun (hs' : s a b) => hs a b hs')
-      h

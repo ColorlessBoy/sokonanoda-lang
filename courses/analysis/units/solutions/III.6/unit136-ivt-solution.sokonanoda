@@ -133,6 +133,8 @@ theorem zero_of_greatest_nonpositive (f : ratRep → ratRep) (a b m : ratRep)
     (hmb : ratLtRep m b) (hf : ContinuousAt f m) :
     ratRel (f m) ratZeroRep :=
   Or.elim
+    (ratLeRep_eq_or_lt (f m) ratZeroRep
+      (hasGreatest_nonpositive_value f a b m hgreat))
     (fun (heq : ratRel (f m) ratZeroRep) => heq)
     (fun (hlt : ratLtRep (f m) ratZeroRep) =>
       False.elim
@@ -145,8 +147,6 @@ theorem zero_of_greatest_nonpositive (f : ratRep → ratRep) (a b m : ratRep)
               hasGreatest_upper (NonpositivePoints f a b) m hgreat x
                 (nonpositive_of_negative f a b x hx)))
           hmb hf))
-    (ratLeRep_eq_or_lt (f m) ratZeroRep
-      (hasGreatest_nonpositive_value f a b m hgreat))
 
 -- ─────────────────────────────────────────────────────────────
 -- 介值定理：零点落在区间内部

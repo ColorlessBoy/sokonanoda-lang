@@ -179,6 +179,9 @@ theorem realTendsToAt_locality (f g : Real → Real) (a L : Real)
               (hd2 : realLt realZero delta2 ∧
                 ∀ (x : Real), Good x → x ≠ a → closeR x a delta2 → f x = g x) =>
             Or.elim
+              (realLe_total_of_good delta1 delta2
+                (realLt_zero_good delta1 (And.left hd1))
+                (realLt_zero_good delta2 (And.left hd2)))
               (fun (hle : realLe delta1 delta2) =>
                 Exists.intro delta1
                   (And.intro (And.left hd1)
@@ -198,10 +201,7 @@ theorem realTendsToAt_locality (f g : Real → Real) (a L : Real)
                         (f x) (g x)
                         ((And.right hd2) x hx hne hc2)
                         ((And.right hd1) x hx hne
-                          (closeR_mono x a delta2 delta1 hle hc2)))))
-              (realLe_total_of_good delta1 delta2
-                (realLt_zero_good delta1 (And.left hd1))
-                (realLt_zero_good delta2 (And.left hd2)))))
+                          (closeR_mono x a delta2 delta1 hle hc2)))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A2.6 极限值沿 `Eq` 换名

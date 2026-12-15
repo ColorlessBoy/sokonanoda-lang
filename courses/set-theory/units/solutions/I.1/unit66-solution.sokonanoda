@@ -53,9 +53,9 @@ theorem union_subset_iff (α : Type) (A B C : Set α) (h1 : A ⊆ C) (h2 : B ⊆
     (A ∪ B) ⊆ C :=
   fun (a : α) (h : a ∈ (A ∪ B)) =>
     @Or.elim (a ∈ A) (a ∈ B) (a ∈ C)
+      ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu h) (Set.mem_union a A B))
       (fun (ha : a ∈ A) => mem_of_subset α A C h1 a ha)
       (fun (hb : a ∈ B) => mem_of_subset α B C h2 a hb)
-      ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu h) (Set.mem_union a A B))
 
 theorem subset_inter_of_both (α : Type) (A B C : Set α) (h1 : C ⊆ A) (h2 : C ⊆ B) :
     C ⊆ (A ∩ B) :=

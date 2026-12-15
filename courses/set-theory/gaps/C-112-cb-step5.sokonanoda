@@ -180,6 +180,7 @@ theorem cbRel_total (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g 
   fun (x : α) (hx : x ∈ A) =>
     @Or.elim (x ∈ cbC0 α β A B f g) (¬ (x ∈ cbC0 α β A B f g))
       (∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y)
+      (Classical.em (x ∈ cbC0 α β A B f g))
       (fun (hxC0 : x ∈ cbC0 α β A B f g) =>
         @Exists.intro β (cbTotal α β A B f g x) (f x)
 -- soko:notation-ok: 引擎边界：前导命题在 def-headed 假设/期望类型上补不出来（逐处实测判红）
@@ -198,7 +199,6 @@ theorem cbRel_total (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g 
               (And.intro hb
                 (Or.inr
                   (cbRelR_intro α β (cbC0 α β A B f g) g x b hxNC0 hgb)))))
-      (Classical.em (x ∈ cbC0 α β A B f g))
 
 -- 四件之二 · **单值** ✓（跨分支直接矛盾：`x ∈ C₀` 与 `x ∉ C₀` 不能同真）
 
@@ -212,9 +212,11 @@ theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g
         (h' : cbRel α β (cbC0 α β A B f g) f g x v) =>
       @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)
         (cbRelR α β (cbC0 α β A B f g) g x y) (y = v)
+        h
         (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>
           @Or.elim (cbRelL α β (cbC0 α β A B f g) f x v)
             (cbRelR α β (cbC0 α β A B f g) g x v) (y = v)
+            h'
             (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>
               @Eq.trans.{1} β y (f x) v
                 (@Eq.symm.{1} β (f x) y
@@ -223,10 +225,10 @@ theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g
             (fun (h2 : cbRelR α β (cbC0 α β A B f g) g x v) =>
               False.elim
                 ((cbRelR_not α β (cbC0 α β A B f g) g x v h2)
-                  (cbRelL_mem α β (cbC0 α β A B f g) f x y h1)))
-            h')
+                  (cbRelL_mem α β (cbC0 α β A B f g) f x y h1))))
         (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>
           Or.elim
+            h'
             (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>
               False.elim
                 ((cbRelR_not α β (cbC0 α β A B f g) g x y h1)
@@ -236,9 +238,7 @@ theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g
                 (Eq.trans.{1}
                   (cbRelR_eq α β (cbC0 α β A B f g) g x y h1)
                   (Eq.symm.{1}
-                    (cbRelR_eq α β (cbC0 α β A B f g) g x v h2))))
-            h')
-        h
+                    (cbRelR_eq α β (cbC0 α β A B f g) g x v h2)))))
 
 -- 四件之三 · **单射** ✓（跨分支用 `cbC0_gf` 把 `g (f x)` 拉回 `C₀` ⇒ 矛盾）
 
@@ -253,9 +253,11 @@ theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : 
         (h' : cbRel α β (cbC0 α β A B f g) f g z y) =>
       @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)
         (cbRelR α β (cbC0 α β A B f g) g x y) (x = z)
+        h
         (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>
           @Or.elim (cbRelL α β (cbC0 α β A B f g) f z y)
             (cbRelR α β (cbC0 α β A B f g) g z y) (x = z)
+            h'
             (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>
               hf_inj x hx z hz
                 (@Eq.trans.{1} β (f x) y (f z)
@@ -269,10 +271,10 @@ theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : 
                     (cbRelR_eq α β (cbC0 α β A B f g) g z y h2)
                     (cbC0_gfy α β A B f g hfB hgA hg_inj x y
                       (cbRelL_mem α β (cbC0 α β A B f g) f x y h1)
-                      (cbRelL_eq α β (cbC0 α β A B f g) f x y h1)))))
-            h')
+                      (cbRelL_eq α β (cbC0 α β A B f g) f x y h1))))))
         (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>
           Or.elim
+            h'
             (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>
               False.elim
                 ((cbRelR_not α β (cbC0 α β A B f g) g x y h1)
@@ -285,9 +287,7 @@ theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : 
               Eq.trans.{1}
                 (Eq.symm.{1}
                   (cbRelR_eq α β (cbC0 α β A B f g) g x y h1))
-                (cbRelR_eq α β (cbC0 α β A B f g) g z y h2))
-            h')
-        h
+                (cbRelR_eq α β (cbC0 α β A B f g) g z y h2)))
 
 -- 四件之四 · **满** ✓（二分 `g y ∈ C₀`：在 ⇒ 用 `cbC0_subset_K` 逼出 `y ∈ f '' C₀`）
 
@@ -297,6 +297,7 @@ theorem cbRel_surj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g :
   fun (y : β) (hy : y ∈ B) =>
     @Or.elim (g y ∈ cbC0 α β A B f g) (¬ (g y ∈ cbC0 α β A B f g))
       (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)
+      (Classical.em (g y ∈ cbC0 α β A B f g))
       (fun (hgy : g y ∈ cbC0 α β A B f g) =>
         Set.mem_image_elim f (cbC0 α β A B f g) y
           (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)
@@ -320,7 +321,6 @@ theorem cbRel_surj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g :
           (And.intro (hgA y hy)
             (Or.inr
               (cbRelR_intro α β (cbC0 α β A B f g) g (g y) y hgy (Eq.refl.{1} (g y))))))
-      (Classical.em (g y ∈ cbC0 α β A B f g))
 
 -- `choice` 的取用子（把「取出的函数 + 它的规范」一次拆开用；同 `Set.Le.elim`）
 

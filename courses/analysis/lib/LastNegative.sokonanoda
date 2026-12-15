@@ -152,6 +152,7 @@ theorem exists_negative_right (f : ratRep → ratRep) (a b m : ratRep)
           ∀ (x : ratRep), close x m delta →
             ratLtRep (f x) ratZeroRep) =>
       Or.elim
+        (ratLeRep_total (ratAddRep m (ratHalf delta)) b)
         (fun (hle : ratLeRep (ratAddRep m (ratHalf delta)) b) =>
           Exists.intro (ratAddRep m (ratHalf delta))
             (And.intro
@@ -189,8 +190,7 @@ theorem exists_negative_right (f : ratRep → ratRep) (a b m : ratRep)
                   (close_add_right m (ratHalf (ratSubRep b m)) delta
                     (ratLtRep_half (ratSubRep b m)
                       (ratLtRep_sub_pos b m hmb))
-                    (half_sub_lt_delta b m delta hmb hble (And.left hd)))))))
-        (ratLeRep_total (ratAddRep m (ratHalf delta)) b))
+                    (half_sub_lt_delta b m delta hmb hble (And.left hd))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 严格负点集没有最大元

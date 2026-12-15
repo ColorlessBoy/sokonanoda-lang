@@ -34,9 +34,9 @@ theorem union_subset_iff (α : Type) (A B C : Set α) :
   intro x
   intro hx
   exact @Or.elim (A x) (B x) (C x)
+    hx
     (fun (ha : A x) => @And.left (A ⊆ C) (B ⊆ C) h x ha)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）
     (fun (hb : B x) => @And.right (A ⊆ C) (B ⊆ C) h x hb)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）
-    hx
 
 -- ── 3.2 交 ───────────────────────────────────────────────────────────────
 theorem inter_subset_left (α : Type) (A B : Set α) : A ∩ B ⊆ A := by

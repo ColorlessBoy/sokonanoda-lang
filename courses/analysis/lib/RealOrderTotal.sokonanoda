@@ -45,9 +45,9 @@ import lib.RealGoodBasic
 theorem prop_complete (P : Prop) : ¬¬P → P :=
   fun (h : ¬¬P) =>
     @Or.elim P (¬ P) P
+      (Classical.em P)
       (fun (hp : P) => hp)
       (fun (hnp : ¬ P) => False.elim (h hnp))
-      (Classical.em P)
 
 -- `¬∀` 给出反例。反证：若「没有反例」，则每个 `n` 都满足 `P n`。
 theorem not_forall_imp_exists (P : Nat → Prop) (h : ¬ (∀ (n : Nat), P n)) :
@@ -171,9 +171,9 @@ theorem ratAddRep_half_neg_zero (eps : ratRep) :
 theorem ratLeRep_lt_of_not (a b : ratRep) (h : ¬ ratLeRep a b) :
     ratLeRep b a :=
   Or.elim
+    (ratLeRep_total a b)
     (fun (h1 : ratLeRep a b) => False.elim (h h1))
     (fun (h2 : ratLeRep b a) => h2)
-    (ratLeRep_total a b)
 
 -- `¬ (a ≤ b)` 时 `b` 与 `a` 不相等：否则 `ratRel b a` 经对称与
 -- `ratLeRep_of_ratRel` 反推出 `a ≤ b`。
@@ -314,12 +314,12 @@ theorem realLeRep_swap_of_not (x y : Seq) (hx : Cauchy x) (hy : Cauchy y)
 theorem realLe_total_mk (x y : Seq) (hx : Cauchy x) (hy : Cauchy y) :
     realLe (Real.mk x) (Real.mk y) ∨ realLe (Real.mk y) (Real.mk x) :=
   Or.elim
+    (Classical.em (realLeRep x y))
     (fun (h : realLeRep x y) =>
       Or.inl (Iff.mpr (realLe_mk x y) h))
     (fun (hnot : ¬ realLeRep x y) =>
       Or.inr
         (Iff.mpr (realLe_mk y x) (realLeRep_swap_of_not x y hx hy hnot)))
-    (Classical.em (realLeRep x y))
 
 -- 主定理：两个 Good 实数之间序必可比。
 -- 沿 `Good` 的两个等式把目标倒着搬成 `mk` 形状，再交给 `realLe_total_mk`。

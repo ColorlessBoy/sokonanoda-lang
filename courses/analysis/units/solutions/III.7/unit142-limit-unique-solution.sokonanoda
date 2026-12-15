@@ -114,6 +114,7 @@ theorem close_of_two_limits (f : ratRep → ratRep) (a L M eps dL dM : ratRep)
       close (f x) M (ratHalf eps)) :
     close L M eps :=
   @Or.elim (ratLeRep dL dM) (ratLeRep dM dL) (close L M eps)
+    (ratLeRep_total dL dM)
     (fun (hle : ratLeRep dL dM) =>
       @Exists.elim ratRep (fun (x : ratRep) => close x a dL ∧ ¬ ratRel x a)
         (close L M eps)
@@ -134,7 +135,6 @@ theorem close_of_two_limits (f : ratRep → ratRep) (a L M eps dL dM : ratRep)
               (hL x (close_mono_eps x a dM dL (And.left hx) hle)
                 (And.right hx)))
             (hM x (And.left hx) (And.right hx))))
-    (ratLeRep_total dL dM)
 
 -- ─────────────────────────────────────────────────────────────
 -- 极限唯一

@@ -743,6 +743,7 @@ theorem uniformPartition_adjacent (a b : ratRep) (k i : Nat)
       (ratAddRep (partPoint (uniformPartition a b k) i)
         (meshStep a b k)) :=
   Or.elim
+    (leNat_eq_or_succ i k (leNat_pred i k hi))
     (fun (heq : i = k) =>
       @Eq.subst.{1} Nat
         (fun (z : Nat) =>
@@ -800,7 +801,6 @@ theorem uniformPartition_adjacent (a b : ratRep) (k i : Nat)
               (uniformPartition_le a b k i
                 (leNat_trans i (Nat.succ i) k
                   (le_succ i i (le_refl i)) hlt))))))
-    (leNat_eq_or_succ i k (leNat_pred i k hi))
 
 -- 相邻两点的严格上升：`point i < point i + step`，而后者与 `point(i+1)`
 -- 是同一个数。

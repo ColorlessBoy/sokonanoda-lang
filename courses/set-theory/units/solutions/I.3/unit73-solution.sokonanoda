@@ -31,14 +31,16 @@ theorem mem_image_union (α : Type) (β : Type) (f : α → β) (A B : Set α) (
       Set.mem_image_elim f (A ∪ B) y (y ∈ ((f '' A) ∪ (f '' B))) h
         (fun (x : α) (hx : x ∈ (A ∪ B)) (hxy : f x = y) =>
           @Or.elim (x ∈ A) (x ∈ B) (y ∈ ((f '' A) ∪ (f '' B)))
+            ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) => Iff.mp hu hx)
+              (Set.mem_union x A B))
             (fun (hA : x ∈ A) => @Or.inl (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）
               (Set.mem_image_intro f A y x hA hxy))
             (fun (hB : x ∈ B) => @Or.inr (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）
-              (Set.mem_image_intro f B y x hB hxy))
-            ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) => Iff.mp hu hx)
-              (Set.mem_union x A B))))
+              (Set.mem_image_intro f B y x hB hxy))))
     (fun (h : y ∈ ((f '' A) ∪ (f '' B))) =>
       @Or.elim (y ∈ (f '' A)) (y ∈ (f '' B)) (y ∈ (f '' (A ∪ B)))
+        ((fun (hu : y ∈ ((f '' A) ∪ (f '' B)) ↔ y ∈ (f '' A) ∨ y ∈ (f '' B)) => Iff.mp hu h)
+          (Set.mem_union y (f '' A) (f '' B)))
         (fun (hA : y ∈ (f '' A)) =>
           Set.mem_image_elim f A y (y ∈ (f '' (A ∪ B))) hA
             (fun (x : α) (hx : x ∈ A) (hxy : f x = y) =>
@@ -50,9 +52,7 @@ theorem mem_image_union (α : Type) (β : Type) (f : α → β) (A B : Set α) (
             (fun (x : α) (hx : x ∈ B) (hxy : f x = y) =>
               Set.mem_image_intro f (A ∪ B) y x
                 ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) =>
-                  Iff.mpr hu (Or.inr hx)) (Set.mem_union x A B)) hxy))
-        ((fun (hu : y ∈ ((f '' A) ∪ (f '' B)) ↔ y ∈ (f '' A) ∨ y ∈ (f '' B)) => Iff.mp hu h)
-          (Set.mem_union y (f '' A) (f '' B))))
+                  Iff.mpr hu (Or.inr hx)) (Set.mem_union x A B)) hxy)))
 
 theorem mem_sUnion_of_mem_mem (α : Type) (F : Set (Set α)) (A : Set α) (x : α)
     (hA : A ∈ F) (hx : x ∈ A) : x ∈ (⋃₀ F) :=

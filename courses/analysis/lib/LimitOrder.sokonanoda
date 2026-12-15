@@ -102,6 +102,10 @@ theorem ratLtRep_sub_pos (x y : ratRep) (h : ratLtRep y x) :
 theorem ratLeRep_eq_or_lt (x y : ratRep) (h : ratLeRep x y) :
     ratRel x y ∨ ratLtRep x y :=
   Or.elim
+    (leNat_eq_or_succ
+      (Nat.add (leNumFst x y) (leNumSnd y x))
+      (Nat.add (leNumFst y x) (leNumSnd x y))
+      h)
     (fun (heq : Nat.add (leNumFst x y) (leNumSnd y x) =
                 Nat.add (leNumFst y x) (leNumSnd x y)) =>
       Or.inl heq)
@@ -119,10 +123,6 @@ theorem ratLeRep_eq_or_lt (x y : ratRep) (h : ratLeRep x y) :
                 (Nat.add (leNumFst x y) (leNumSnd y x))
                 hlt
                 (ratLeRep_of_ratRel y x (ratRel_symm x y hxy)))))))
-    (leNat_eq_or_succ
-      (Nat.add (leNumFst x y) (leNumSnd y x))
-      (Nat.add (leNumFst y x) (leNumSnd x y))
-      h)
 
 -- ─────────────────────────────────────────────────────────────
 -- 74.5 半数严格小于自身
@@ -192,18 +192,18 @@ theorem ratLeRep_of_le_or_lt (x y : ratRep) (hyx : ratLeRep y x)
     (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → close x y eps) :
     ratLeRep x y :=
   Or.elim
+    (ratLeRep_eq_or_lt y x hyx)
     (fun (hyx_eq : ratRel y x) => ratLeRep_of_ratRel x y (ratRel_symm y x hyx_eq))
     (fun (hyx_lt : ratLtRep y x) => False.elim (ratLtRep_sub_absurd x y hyx_lt h))
-    (ratLeRep_eq_or_lt y x hyx)
 
 -- 主引理：㊺ 的全性把目标归到 `y ≤ x` 的情形，后面交给上面的辅助。
 theorem ratLeRep_of_close_all (x y : ratRep)
     (h : ∀ (eps : ratRep), ratLtRep ratZeroRep eps → close x y eps) :
     ratLeRep x y :=
   Or.elim
+    (ratLeRep_total x y)
     (fun (hxy : ratLeRep x y) => hxy)
     (fun (hyx : ratLeRep y x) => ratLeRep_of_le_or_lt x y hyx h)
-    (ratLeRep_total x y)
 
 -- 解法辅助：两个方向各来一次，交给 ㊻ 的反对称性。
 theorem ratRel_of_close_all (x y : ratRep)

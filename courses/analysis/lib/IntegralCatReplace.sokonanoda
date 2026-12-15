@@ -232,6 +232,8 @@ theorem replaceLast_isPartition (a c' c : ratRep) (p : Partition) (n : Nat)
         (replaceLast_last n c p hn))
       (fun (i : Nat) (hi : LeNat (Nat.succ i) (partCount (replaceLast c p))) =>
         Or.elim
+          (leNat_eq_or_succ i n
+            (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
           (fun (heq : i = n) =>
             @Eq.subst.{1} Nat
               (fun (z : Nat) =>
@@ -264,9 +266,7 @@ theorem replaceLast_isPartition (a c' c : ratRep) (p : Partition) (n : Nat)
                   (leNat_succ_succ (Nat.succ i) n hsucc)))
               (isPartition_step a c' p hp i
                 (leNat_trans (Nat.succ i) n (partCount p) hsucc
-                  (leNat_partCount_succ n p hn))))
-          (leNat_eq_or_succ i n
-            (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))))
+                  (leNat_partCount_succ n p hn))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 台阶逐段搬运
@@ -284,6 +284,8 @@ theorem replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)
       (hx : InClosed (partPoint (replaceLast c p) i)
         (partPoint (replaceLast c p) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_eq_or_succ i n
+        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
       (fun (heq : i = n) =>
         @Eq.subst.{1} Nat
           (fun (z : Nat) => ratLeRep (l z) (f x))
@@ -298,8 +300,6 @@ theorem replaceLast_lowerStep (a c' c : ratRep) (p : Partition) (n : Nat)
         hl i (leNat_trans (Nat.succ i) n (partCount p) hsucc
             (leNat_partCount_succ n p hn))
           x (replaceLast_inClosed_lt c p n i hn hsucc x hx))
-      (leNat_eq_or_succ i n
-        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
 
 -- 上界同形。
 theorem replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
@@ -312,6 +312,8 @@ theorem replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
       (hx : InClosed (partPoint (replaceLast c p) i)
         (partPoint (replaceLast c p) (Nat.succ i)) x) =>
     Or.elim
+      (leNat_eq_or_succ i n
+        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
       (fun (heq : i = n) =>
         @Eq.subst.{1} Nat
           (fun (z : Nat) => ratLeRep (f x) (u z))
@@ -326,8 +328,6 @@ theorem replaceLast_upperStep (a c' c : ratRep) (p : Partition) (n : Nat)
         hu i (leNat_trans (Nat.succ i) n (partCount p) hsucc
             (leNat_partCount_succ n p hn))
           x (replaceLast_inClosed_lt c p n i hn hsucc x hx))
-      (leNat_eq_or_succ i n
-        (leNat_pred i n (leNat_succ_of_replaceLast n i c p hn hi)))
 
 -- ─────────────────────────────────────────────────────────────
 -- 矩形和等价
@@ -362,6 +362,7 @@ theorem replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)
         (Nat.succ n)
         (fun (k : Nat) (hk : LeNat (Nat.succ k) (Nat.succ n)) =>
           Or.elim
+            (leNat_eq_or_succ k n (leNat_pred k n hk))
             (fun (heq : k = n) =>
               @Eq.subst.{1} Nat
                 (fun (z : Nat) =>
@@ -388,8 +389,7 @@ theorem replaceLast_stepSum (a c' c : ratRep) (p : Partition) (n : Nat)
             (fun (hsucc : LeNat (Nat.succ k) n) =>
               ratMulRep_wd_snd_gen (l k)
                 (segLen (replaceLast c p) k) (segLen p k)
-                (segLen_replaceLast_lt c p n k hn hsucc))
-            (leNat_eq_or_succ k n (leNat_pred k n hk))))
+                (segLen_replaceLast_lt c p n k hn hsucc))))
       (ratRel_of_eq
         (sumTo (fun (i : Nat) => ratMulRep (l i) (segLen p i)) (Nat.succ n))
         (stepSum p l)

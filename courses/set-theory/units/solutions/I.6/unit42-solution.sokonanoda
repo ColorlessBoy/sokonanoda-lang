@@ -40,10 +40,10 @@ theorem hasLeast_of_hasMin_total (α : Type) (r : Rel α α) (htotal : Total α 
     (P : α → Prop) (m : α) (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m))
     (y : α) (hy : P y) : r m y :=
   @Or.elim (r m y) (r y m) (r m y)
+    ((fun (ht : ∀ (a : α) (b : α), r a b ∨ r b a) => ht m y) htotal)
     (fun (h : r m y) => h)
     (fun (h : r y m) =>
       (fun (hnot : ¬ (r y m)) => (fun (hf : False) => (fun (hgoal : r m y) => hgoal) (@False.elim (r m y) hf)) (hnot h)) (hmin y hy))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来
-    ((fun (ht : ∀ (a : α) (b : α), r a b ∨ r b a) => ht m y) htotal)
 
 theorem hasMin_of_hasLeast_strict (α : Type) (r : Rel α α)
     (hirr : Irreflexive α r) (htrans : Transitive α r)

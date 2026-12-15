@@ -185,7 +185,7 @@ PRELUDE_CALLS = {
     "And.elim": (2, "And.elim f h"),
     "Or.inl": (1, "Or.inl h"),
     "Or.inr": (1, "Or.inr h"),
-    "Or.elim": (3, "Or.elim f g h"),
+    "Or.elim": (3, "Or.elim h f g"),
     "Iff.intro": (2, "Iff.intro h1 h2"),
     "Iff.mp": (2, "Iff.mp h / Iff.mp h a"),
     "Iff.mpr": (2, "Iff.mpr h / Iff.mpr h a"),

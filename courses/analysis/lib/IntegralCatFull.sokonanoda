@@ -527,9 +527,9 @@ theorem cat_rel_right_hk (k : Nat) (p : Partition)
     (hne : ¬ Nat.succ k = partCount p) :
     LeNat (Nat.succ (Nat.succ k)) (partCount p) :=
   Or.elim
+    (leNat_eq_or_succ (Nat.succ k) (partCount p) h1)
     (fun (hs : Nat.succ k = partCount p) => False.elim (hne hs))
     (fun (h2 : LeNat (Nat.succ (Nat.succ k)) (partCount p)) => h2)
-    (leNat_eq_or_succ (Nat.succ k) (partCount p) h1)
 
 -- 左端 rel 支：`k = succ j`，把定位引理的两条读数搬过去再交给
 -- `cat_lower_rel_left`。
@@ -594,6 +594,7 @@ theorem cat_lower_three (a b c : ratRep) (p : Partition) (k : Nat)
     (hl : LowerStep a b p f l) (hLrel : ratRel L (stepSum p l)) :
     ratLeRep L (ratAddRep I1 I2) :=
   Or.elim
+    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
     (fun (hrel_k : ratRel (partPoint p k) c) =>
       @Exists.elim Nat
         (fun (j : Nat) => k = Nat.succ j)
@@ -606,6 +607,8 @@ theorem cat_lower_three (a b c : ratRep) (p : Partition) (k : Nat)
             h1 h2 (And.left hk) hrel_k hl hLrel))
     (fun (hlt_k : ratLtRep (partPoint p k) c) =>
       Or.elim
+        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
+          (And.right (And.right hk)))
         (fun (hrel_r : ratRel c (partPoint p (Nat.succ k))) =>
           cat_lower_rel_right_via a b c p k f I1 I2 L l hp hcb
             h1 h2 (And.left hk) hrel_r hl hLrel)
@@ -617,10 +620,7 @@ theorem cat_lower_three (a b c : ratRep) (p : Partition) (k : Nat)
             (fun (m : Nat)
                 (hnm : partCount p = Nat.add (Nat.succ k) m) =>
               cat_lower_strict a b c p k m f I1 I2 L l hp hnm
-                (And.left hk) hlt_k hgt hl hLrel h1 h2))
-        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
-          (And.right (And.right hk))))
-    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
+                (And.left hk) hlt_k hgt hl hLrel h1 h2)))
 
 -- 下界：定位，再把整个分段交给 `cat_lower_three`。
 theorem cat_lower (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)
@@ -710,6 +710,7 @@ theorem cat_upper_three (a b c : ratRep) (p : Partition) (k : Nat)
     (hu : UpperStep a b p f u) (hUrel : ratRel U (stepSum p u)) :
     ratLeRep (ratAddRep I1 I2) U :=
   Or.elim
+    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
     (fun (hrel_k : ratRel (partPoint p k) c) =>
       @Exists.elim Nat
         (fun (j : Nat) => k = Nat.succ j)
@@ -722,6 +723,8 @@ theorem cat_upper_three (a b c : ratRep) (p : Partition) (k : Nat)
             h1 h2 (And.left hk) hrel_k hu hUrel))
     (fun (hlt_k : ratLtRep (partPoint p k) c) =>
       Or.elim
+        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
+          (And.right (And.right hk)))
         (fun (hrel_r : ratRel c (partPoint p (Nat.succ k))) =>
           cat_upper_rel_right_via a b c p k f I1 I2 U u hp hcb
             h1 h2 (And.left hk) hrel_r hu hUrel)
@@ -733,10 +736,7 @@ theorem cat_upper_three (a b c : ratRep) (p : Partition) (k : Nat)
             (fun (m : Nat)
                 (hnm : partCount p = Nat.add (Nat.succ k) m) =>
               cat_upper_strict a b c p k m f I1 I2 U u hp hnm
-                (And.left hk) hlt_k hgt hu hUrel h1 h2))
-        (ratLeRep_eq_or_lt c (partPoint p (Nat.succ k))
-          (And.right (And.right hk))))
-    (ratLeRep_eq_or_lt (partPoint p k) c (And.left (And.right hk)))
+                (And.left hk) hlt_k hgt hu hUrel h1 h2)))
 
 theorem cat_upper (a b c : ratRep) (f : ratRep → ratRep) (I1 I2 : ratRep)
     (hac : ratLtRep a c) (hcb : ratLtRep c b)

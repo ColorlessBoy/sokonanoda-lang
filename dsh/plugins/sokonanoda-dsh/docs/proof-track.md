@@ -90,7 +90,7 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 2. 组临时文件：`header + body + 新步骤 + sorry`，`query state` 取当前剩余目标；
 3. Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助调用、不进聊天）
    产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/不是步骤 ⇒ note 卡，
-   **不改 state**；
+   **不改 state**（提示词规则 4b：`h : A ∨ B` 写 `apply Or.elim h` 拆两支 —— `Or.elim` 已按 Lean 4 序 `h` 在前，#309）；
 4. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；
 5. `grade --json`：有 diagnostic ⇒ rejected 卡（code/行/message 原样、正文回填卡片输入框、
    证明体保持不变）；无 diagnostic ⇒ `proof-save`；

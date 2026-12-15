@@ -211,6 +211,7 @@ def LubStepPred (S : Real → Prop) (l d : ratRep)
 theorem lubStep_exists (S : Real → Prop) (l d : ratRep) :
     ∃ (p : Prod ratRep ratRep), LubStepPred S l d p :=
   Or.elim
+    (Classical.em (lubIsMidUpper S l d))
     (fun (hP : lubIsMidUpper S l d) =>
       Exists.intro (prod_mk l (ratHalf d))
         (And.intro
@@ -222,7 +223,6 @@ theorem lubStep_exists (S : Real → Prop) (l d : ratRep) :
           (fun (hP : lubIsMidUpper S l d) => False.elim (hn hP))
           (fun (_ : ¬ lubIsMidUpper S l d) =>
             Eq.refl (prod_mk (lubMid l d) (ratHalf d)))))
-    (Classical.em (lubIsMidUpper S l d))
 
 def lubStep (S : Real → Prop) (l d : ratRep) : Prod ratRep ratRep :=
   Exists.choose (Prod ratRep ratRep) (LubStepPred S l d) (lubStep_exists S l d)
@@ -287,11 +287,11 @@ theorem lubD_succ_of_not (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
 theorem lubD_succ (S : Real → Prop) (l0 d0 : ratRep) (n : Nat) :
     lubD S l0 d0 (Nat.succ n) = ratHalf (lubD S l0 d0 n) :=
   Or.elim
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
     (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
       lubD_succ_of_upper S l0 d0 n hP)
     (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
       lubD_succ_of_not S l0 d0 n hn)
-    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
 
 theorem lubU_succ_of_upper (S : Real → Prop) (l0 d0 : ratRep) (n : Nat)
     (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) :
@@ -369,12 +369,12 @@ theorem lubMid_not_upper_witness (S : Real → Prop) (U : Real)
         (And.intro (And.left h)
           (And.intro
             (Or.elim
-              (fun (hle : realLe (Real.mk (constSeq mid)) s) => hle)
-              (fun (hle : realLe s (Real.mk (constSeq mid))) =>
-                False.elim ((And.right h) hle))
               (realLe_total_of_good (Real.mk (constSeq mid)) s
                 (good_mk (constSeq mid) (cauchy_const mid))
-                (realLe_good_fst s U (hU s (And.left h)))))
+                (realLe_good_fst s U (hU s (And.left h))))
+              (fun (hle : realLe (Real.mk (constSeq mid)) s) => hle)
+              (fun (hle : realLe s (Real.mk (constSeq mid))) =>
+                False.elim ((And.right h) hle)))
             (And.right h))))
 
 -- 不变量一：右端点是上界。
@@ -392,6 +392,8 @@ theorem lub_upper (S : Real → Prop) (l0 d0 : ratRep)
           (ih : UpperBound Real realLe S
             (Real.mk (constSeq (lubU S l0 d0 m)))) =>
         Or.elim
+          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
+            (lubD S l0 d0 m)))
           (fun (hP : lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
             @Eq.subst.{1} Real
               (fun (z : Real) => UpperBound Real realLe S z)
@@ -417,9 +419,7 @@ theorem lub_upper (S : Real → Prop) (l0 d0 : ratRep)
                   (lubUpperEnd (lubL S l0 d0 m) (lubD S l0 d0 m))
                   (ratRel_upperEnd_step (lubL S l0 d0 m)
                     (lubD S l0 d0 m)))))
-              ih)
-          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
-            (lubD S l0 d0 m))))
+              ih))
       n
 
 -- 不变量二（保持分支）：中点仍是上界时左端点不变。
@@ -482,6 +482,8 @@ theorem lub_notUpper (S : Real → Prop) (l0 d0 : ratRep)
           (ih : ∃ (s : Real), S s ∧
             realLt (Real.mk (constSeq (lubL S l0 d0 m))) s) =>
         Or.elim
+          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
+            (lubD S l0 d0 m)))
           (fun (hP : lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
             lub_notUpper_keep S l0 d0 m
               (Exists.choose Real
@@ -492,9 +494,7 @@ theorem lub_notUpper (S : Real → Prop) (l0 d0 : ratRep)
                   realLt (Real.mk (constSeq (lubL S l0 d0 m))) s) ih)
               hP)
           (fun (hn : ¬ lubIsMidUpper S (lubL S l0 d0 m) (lubD S l0 d0 m)) =>
-            lub_notUpper_new S l0 d0 hU0 m hn)
-          (Classical.em (lubIsMidUpper S (lubL S l0 d0 m)
-            (lubD S l0 d0 m))))
+            lub_notUpper_new S l0 d0 hU0 m hn))
       n
 
 -- 不变量三：直径保持严格正。
@@ -532,6 +532,7 @@ theorem lub_l_step_le (S : Real → Prop) (l0 d0 : ratRep)
     (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
     ratLeRep (lubL S l0 d0 n) (lubL S l0 d0 (Nat.succ n)) :=
   Or.elim
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
     (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
       @Eq.subst.{1} ratRep
         (fun (z : ratRep) => ratLeRep (lubL S l0 d0 n) z)
@@ -549,13 +550,13 @@ theorem lub_l_step_le (S : Real → Prop) (l0 d0 : ratRep)
           (ratHalf (lubD S l0 d0 n))
           (ratLtRep_le ratZeroRep (ratHalf (lubD S l0 d0 n))
             (ratLtRep_half (lubD S l0 d0 n) (lub_d_pos S l0 d0 hd0 n)))))
-    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
 
 -- 不变量六：右端点单调不增。
 theorem lub_u_step_le (S : Real → Prop) (l0 d0 : ratRep)
     (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
     ratLeRep (lubU S l0 d0 (Nat.succ n)) (lubU S l0 d0 n) :=
   Or.elim
+    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
     (fun (hP : lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)) =>
       @Eq.subst.{1} ratRep
         (fun (z : ratRep) => ratLeRep z (lubU S l0 d0 n))
@@ -577,7 +578,6 @@ theorem lub_u_step_le (S : Real → Prop) (l0 d0 : ratRep)
             (ratHalf (lubD S l0 d0 n)))
           (lubU S l0 d0 n)
           (ratRel_upperEnd_step (lubL S l0 d0 n) (lubD S l0 d0 n))))
-    (Classical.em (lubIsMidUpper S (lubL S l0 d0 n) (lubD S l0 d0 n)))
 
 -- 右端点沿「多走 k 步」不增。
 theorem lubU_le_add (S : Real → Prop) (l0 d0 : ratRep)
@@ -747,13 +747,13 @@ theorem lubL_cauchy (S : Real → Prop) (l0 d0 : ratRep)
         Exists.intro N
           (fun (n m : Nat) (hn : LeNat N n) (hm : LeNat N m) =>
             Or.elim
+              (leNat_total m n)
               (fun (hmn : LeNat m n) =>
                 close_symm (lubL S l0 d0 m) (lubL S l0 d0 n) eps
                   (lubL_close_of_le S l0 d0 hd0 m n hmn eps heps
                     (hN m hm)))
               (fun (hnm : LeNat n m) =>
-                lubL_close_of_le S l0 d0 hd0 n m hnm eps heps (hN n hn))
-              (leNat_total m n)))
+                lubL_close_of_le S l0 d0 hd0 n m hnm eps heps (hN n hn))))
 
 theorem lubL_limit (S : Real → Prop) (l0 d0 : ratRep)
     (hd0 : ratLtRep ratZeroRep d0) :

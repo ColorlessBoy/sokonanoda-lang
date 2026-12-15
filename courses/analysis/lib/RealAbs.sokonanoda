@@ -95,6 +95,7 @@ theorem realLe_a_zero_of_zero_le_neg (a : Real)
 theorem realAbsTotal_good (a : Real) (ha : Good a) :
     Good (realAbsTotal a ha) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       @Eq.subst.{1} Real (fun (z : Real) => Good z) a (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonneg a ha h)) ha)
@@ -102,7 +103,6 @@ theorem realAbsTotal_good (a : Real) (ha : Good a) :
       @Eq.subst.{1} Real (fun (z : Real) => Good z) (Real.neg a)
         (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonpos a ha hn)) (good_neg a ha))
-    (Classical.em (realLe realZero a))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.3 函数值换回关系输出
@@ -218,8 +218,10 @@ theorem realNeg_add (a b : Real) (ha : Good a) (hb : Good b) :
 theorem realAbs_neg (a : Real) (ha : Good a) :
     realAbsTotal (Real.neg a) (good_neg a ha) = realAbsTotal a ha :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       Or.elim
+        (Classical.em (realLe realZero (Real.neg a)))
         (fun (h2 : realLe realZero (Real.neg a)) =>
           Eq.trans
             (realAbsTotal_of_nonneg (Real.neg a) (good_neg a ha) h2)
@@ -238,14 +240,12 @@ theorem realAbs_neg (a : Real) (ha : Good a) :
             (Eq.trans
               (realAbsTotal_of_nonpos (Real.neg a) (good_neg a ha) hn2)
               (realNeg_neg a))
-            (Eq.symm (realAbsTotal_of_nonneg a ha h)))
-        (Classical.em (realLe realZero (Real.neg a))))
+            (Eq.symm (realAbsTotal_of_nonneg a ha h))))
     (fun (hn : ¬ realLe realZero a) =>
       Eq.trans
         (realAbsTotal_of_nonneg (Real.neg a) (good_neg a ha)
           (realLe_zero_neg_of_not_nonneg a ha hn))
         (Eq.symm (realAbsTotal_of_nonpos a ha hn)))
-    (Classical.em (realLe realZero a))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.6 两侧界 ⇒ 绝对值界
@@ -257,13 +257,13 @@ theorem realLe_abs_of_bounds (a b : Real) (ha : Good a) (hb : Good b)
     (h1 : realLe a b) (h2 : realLe (Real.neg a) b) :
     realLe (realAbsTotal a ha) b :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       realLe_congr_fst a (realAbsTotal a ha) b
         (Eq.symm (realAbsTotal_of_nonneg a ha h)) h1)
     (fun (hn : ¬ realLe realZero a) =>
       realLe_congr_fst (Real.neg a) (realAbsTotal a ha) b
         (Eq.symm (realAbsTotal_of_nonpos a ha hn)) h2)
-    (Classical.em (realLe realZero a))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.7 绝对值界 ⇒ 两侧界
@@ -391,6 +391,7 @@ theorem realLe_zero_mul_of_nonneg (a b : Real) (ha : Good a) (hb : Good b)
     (h1 : realLe realZero a) (h2 : realLe realZero b) :
     realLe realZero (realMul a b) :=
   Or.elim
+    (Classical.em (a = realZero))
     (fun (ha0 : a = realZero) =>
       @Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
         (realMul realZero b) (realMul a b)
@@ -403,6 +404,7 @@ theorem realLe_zero_mul_of_nonneg (a b : Real) (ha : Good a) (hb : Good b)
           (realLe_refl_of_good realZero good_zero)))
     (fun (hane : a ≠ realZero) =>
       Or.elim
+        (Classical.em (b = realZero))
         (fun (hb0 : b = realZero) =>
           @Eq.subst.{1} Real (fun (u : Real) => realLe realZero u)
             (realMul a realZero) (realMul a b)
@@ -419,9 +421,7 @@ theorem realLe_zero_mul_of_nonneg (a b : Real) (ha : Good a) (hb : Good b)
           realLt_le realZero (realMul a b)
             (realLt_mul_pos a b (realMul a b) (realMul_spec a b ha hb)
               (realLt_zero_of_nonneg_ne a h1 hane)
-              (realLt_zero_of_nonneg_ne b h2 hbne)))
-        (Classical.em (b = realZero)))
-    (Classical.em (a = realZero))
+              (realLt_zero_of_nonneg_ne b h2 hbne))))
 
 
 -- ─────────────────────────────────────────────────────────────
@@ -560,8 +560,10 @@ theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
     realAbsTotal (realMul a b) (realMul_good a b ha hb)
       = realMul (realAbsTotal a ha) (realAbsTotal b hb) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h1 : realLe realZero a) =>
       Or.elim
+        (Classical.em (realLe realZero b))
         (fun (h2 : realLe realZero b) =>
           Eq.trans
             (realAbsTotal_of_nonneg (realMul a b) (realMul_good a b ha hb)
@@ -569,6 +571,7 @@ theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
             (Eq.symm (realMul_abs_abs_nonneg_nonneg a b ha hb h1 h2)))
         (fun (hn2 : ¬ realLe realZero b) =>
           Or.elim
+            (Classical.em (realLe realZero (realMul a b)))
             (fun (hP : realLe realZero (realMul a b)) =>
               Eq.trans
                 (realAbsTotal_of_nonneg (realMul a b)
@@ -592,13 +595,13 @@ theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
               Eq.trans
                 (realAbsTotal_of_nonpos (realMul a b)
                   (realMul_good a b ha hb) hnP)
-                (Eq.symm (realMul_abs_abs_nonneg_nonpos a b ha hb h1 hn2)))
-            (Classical.em (realLe realZero (realMul a b))))
-        (Classical.em (realLe realZero b)))
+                (Eq.symm (realMul_abs_abs_nonneg_nonpos a b ha hb h1 hn2)))))
     (fun (hn1 : ¬ realLe realZero a) =>
       Or.elim
+        (Classical.em (realLe realZero b))
         (fun (h2 : realLe realZero b) =>
           Or.elim
+            (Classical.em (realLe realZero (realMul a b)))
             (fun (hP : realLe realZero (realMul a b)) =>
               Eq.trans
                 (realAbsTotal_of_nonneg (realMul a b)
@@ -622,8 +625,7 @@ theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
               Eq.trans
                 (realAbsTotal_of_nonpos (realMul a b)
                   (realMul_good a b ha hb) hnP)
-                (Eq.symm (realMul_abs_abs_nonpos_nonneg a b ha hb hn1 h2)))
-            (Classical.em (realLe realZero (realMul a b))))
+                (Eq.symm (realMul_abs_abs_nonpos_nonneg a b ha hb hn1 h2))))
         (fun (hn2 : ¬ realLe realZero b) =>
           Eq.trans
             (realAbsTotal_of_nonneg (realMul a b) (realMul_good a b ha hb)
@@ -631,9 +633,7 @@ theorem realAbs_mul_abs (a b : Real) (ha : Good a) (hb : Good b) :
             (Eq.symm
               (Eq.trans
                 (realMul_abs_abs_nonpos_nonpos a b ha hb hn1 hn2)
-                (realNeg_neg (realMul a b)))))
-        (Classical.em (realLe realZero b)))
-    (Classical.em (realLe realZero a))
+                (realNeg_neg (realMul a b))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.13 次可乘性：`|ab| ≤ |a|·|b|`

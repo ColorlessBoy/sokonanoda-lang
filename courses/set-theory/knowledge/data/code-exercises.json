@@ -48,10 +48,10 @@
       ],
       "hints": [
         "`x ∈ A ∪ B` 是 `A x ∨ B x`，要拆成两个来源",
-        "`Or.elim (hA x) (hB x) hx`：两个分支各证 C x"
+        "`Or.elim hx (hA x) (hB x)`：两个分支各证 C x"
       ],
       "template": "import lib.Set\n\ntheorem union_subset (α : Type) (A B C : Set α)\n    (hA : A ⊆ C) (hB : B ⊆ C) : A ∪ B ⊆ C := by\n  sorry\n",
-      "solution": "import lib.Set\n\ntheorem union_subset (α : Type) (A B C : Set α)\n    (hA : A ⊆ C) (hB : B ⊆ C) : A ∪ B ⊆ C := by\n  intro x hx\n  exact Or.elim (hA x) (hB x) hx\n"
+      "solution": "import lib.Set\n\ntheorem union_subset (α : Type) (A B C : Set α)\n    (hA : A ⊆ C) (hB : B ⊆ C) : A ∪ B ⊆ C := by\n  intro x hx\n  exact Or.elim hx (hA x) (hB x)\n"
     },
     {
       "id": "code.i2.rel-comp-unfold",

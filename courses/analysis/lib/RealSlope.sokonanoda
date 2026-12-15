@@ -298,6 +298,7 @@ theorem mulRel_right_cancel (p q d u : Real)
   Classical.byContradiction (p = q)
     (fun (hne : p ≠ q) =>
       Or.elim
+        (Classical.em (realSub p q = realZero))
         (fun (hs0 : realSub p q = realZero) =>
           hne (eq_of_realSub_eq_zero p q (mulRel_good_fst p d u hp)
             (mulRel_good_fst q d u hq) hs0))
@@ -309,8 +310,7 @@ theorem mulRel_right_cancel (p q d u : Real)
             (realSub_good p q (mulRel_good_fst p d u hp)
               (mulRel_good_fst q d u hq))
             hd hsne hdne)
-            (Eq.refl realZero))
-        (Classical.em (realSub p q = realZero)))
+            (Eq.refl realZero)))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.11 常函数与恒等函数的导数

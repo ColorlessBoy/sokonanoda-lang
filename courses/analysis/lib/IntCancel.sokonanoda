@@ -202,6 +202,7 @@ theorem intRel_cancel_nonzero_pos (p q c d e f : Nat)
                 (mulRep (@prod_mk Nat Nat p q) (@prod_mk Nat Nat e f))) :
     intRel (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f) :=
   Or.elim
+    (leNat_eq_or_succ p q hpq)
     (fun (heq : p = q) =>
       @False.elim
         (intRel (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f))
@@ -258,7 +259,6 @@ theorem intRel_cancel_nonzero_pos (p q c d e f : Nat)
                           (Nat.add p (Nat.succ k))
                           (Nat.succ (Nat.add p k))
                           (add_succ p k))))))))))
-    (leNat_eq_or_succ p q hpq)
 
 theorem intRel_cancel_nonzero_neg (p q c d e f : Nat)
     (hqp : LeNat q p)
@@ -267,6 +267,7 @@ theorem intRel_cancel_nonzero_neg (p q c d e f : Nat)
                 (mulRep (@prod_mk Nat Nat p q) (@prod_mk Nat Nat e f))) :
     intRel (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f) :=
   Or.elim
+    (leNat_eq_or_succ q p hqp)
     (fun (heq : q = p) =>
       @False.elim
         (intRel (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f))
@@ -321,7 +322,6 @@ theorem intRel_cancel_nonzero_neg (p q c d e f : Nat)
                           (Nat.add q (Nat.succ k))
                           (Nat.succ (Nat.add q k))
                           (add_succ q k))))))))))
-    (leNat_eq_or_succ q p hqp)
 
 theorem intRel_cancel_nonzero (p q c d e f : Nat)
     (hne : ¬ intRel (@prod_mk Nat Nat p q) (@prod_mk Nat Nat Nat.zero Nat.zero))
@@ -329,11 +329,11 @@ theorem intRel_cancel_nonzero (p q c d e f : Nat)
                 (mulRep (@prod_mk Nat Nat p q) (@prod_mk Nat Nat e f))) :
     intRel (@prod_mk Nat Nat c d) (@prod_mk Nat Nat e f) :=
   Or.elim
+    (leNat_total p q)
     (fun (hpq : LeNat p q) =>
       intRel_cancel_nonzero_pos p q c d e f hpq hne h)
     (fun (hqp : LeNat q p) =>
       intRel_cancel_nonzero_neg p q c d e f hqp hne h)
-    (leNat_total p q)
 
 theorem intRel_zero_iff (p q : Nat) :
     intRel (@prod_mk Nat Nat p q) (@prod_mk Nat Nat Nat.zero Nat.zero) ↔ p = q :=

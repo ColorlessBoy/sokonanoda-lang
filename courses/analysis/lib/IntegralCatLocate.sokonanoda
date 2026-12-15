@@ -177,8 +177,10 @@ theorem seg_exists_aux (n : Nat) (a b c : ratRep) (p : Partition)
         (hn : partCount p = Nat.succ (Nat.succ n))
         (hp : IsPartition a b p) (hac : ratLtRep a c) (hcb : ratLtRep c b) =>
       Or.elim
+        (ratLeRep_total (partPoint p (Nat.succ Nat.zero)) c)
         (fun (hle : ratLeRep (partPoint p (Nat.succ Nat.zero)) c) =>
           Or.elim
+            (ratLeRep_eq_or_lt (partPoint p (Nat.succ Nat.zero)) c hle)
             (fun (hrel : ratRel (partPoint p (Nat.succ Nat.zero)) c) =>
               Exists.intro Nat.zero
                 (And.intro
@@ -220,16 +222,14 @@ theorem seg_exists_aux (n : Nat) (a b c : ratRep) (p : Partition)
                             (Nat.succ k))
                           (partPoint p (Nat.succ (Nat.succ k)))
                           (seg_suffix_point_add_one (Nat.succ n) p (Nat.succ k))
-                          (And.right (And.right hk)))))))
-            (ratLeRep_eq_or_lt (partPoint p (Nat.succ Nat.zero)) c hle))
+                          (And.right (And.right hk))))))))
         (fun (hge : ratLeRep c (partPoint p (Nat.succ Nat.zero))) =>
           Exists.intro Nat.zero
             (And.intro
               (seg_one_le_count p n hn)
               (And.intro
                 (seg_left_le a b c p hp hac)
-                hge)))
-        (ratLeRep_total (partPoint p (Nat.succ Nat.zero)) c))
+                hge))))
     n a b c p hn hp hac hcb
 
 -- ─────────────────────────────────────────────────────────────

@@ -52,6 +52,7 @@ theorem realArch_zero_of_bound (x : Seq) (B : ratRep)
     (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) :
     ratLeRep ratZeroRep B :=
   Or.elim
+    (ratLeRep_total ratZeroRep (x Nat.zero))
     (fun (h0 : ratLeRep ratZeroRep (x Nat.zero)) =>
       ratLeRep_trans ratZeroRep (x Nat.zero) B h0 (And.left (hB Nat.zero)))
     (fun (hx0 : ratLeRep (x Nat.zero) ratZeroRep) =>
@@ -61,7 +62,6 @@ theorem realArch_zero_of_bound (x : Seq) (B : ratRep)
           (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep (x Nat.zero)))
           (ratLeRep_neg_gen (x Nat.zero) ratZeroRep hx0))
         (And.right (hB Nat.zero)))
-    (ratLeRep_total ratZeroRep (x Nat.zero))
 
 -- `t ≤ c` ⇒ `t − c ≤ 0`：两边同加 `-c`，右边用 `c + (-c) ~ 0` 收回。
 theorem realArch_sub_nonpos (t c : ratRep) (h : ratLeRep t c) :

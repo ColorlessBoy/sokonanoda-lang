@@ -265,13 +265,13 @@ theorem abs_witness_le (x d B : ratRep) (h : ratAbsRel x d)
     (h1 : ratLeRep x B) (h2 : ratLeRep (ratNegRep x) B) :
     ratLeRep d B :=
   Or.elim
+    h
     (fun (hp : ratLeRep ratZeroRep x ∧ ratRel d x) =>
       ratLeRep_congr_gen x d B B
         (ratRel_symm d x (And.right hp)) (ratRel_refl B) h1)
     (fun (hp : ratLeRep x ratZeroRep ∧ ratRel d (ratNegRep x)) =>
       ratLeRep_congr_gen (ratNegRep x) d B B
         (ratRel_symm d (ratNegRep x) (And.right hp)) (ratRel_refl B) h2)
-    h
 
 -- `ratAbsRel` 的两支摊开成语法上的析取，方便 `Or.elim` 反解。
 theorem abs_or (x d : ratRep) (h : ratAbsRel x d) :
@@ -574,6 +574,7 @@ theorem interval_abs_bound (a b c u v : ratRep) (f F : ratRep → ratRep)
 theorem absRel_neg_left (x d : ratRep) (h : ratAbsRel x d) :
     ratAbsRel (ratNegRep x) d :=
   Or.elim
+    h
     (fun (hp : ratLeRep ratZeroRep x ∧ ratRel d x) =>
       Or.inr (And.intro
         (ratLeRep_neg_gen ratZeroRep x (And.left hp))
@@ -585,7 +586,6 @@ theorem absRel_neg_left (x d : ratRep) (h : ratAbsRel x d) :
       Or.inl (And.intro
         (ratLeRep_neg_gen x ratZeroRep (And.left hp))
         (And.right hp)))
-    h
 -- `close` 只给绝对值；两个方向各取一支：负侧是现成的 `close_neg_lt`，
 -- 正侧把 `x < c + delta` 两边减去 `c`，再认成 `delta`。
 theorem close_right_dist (x c delta : ratRep) (h : close x c delta) :
@@ -607,6 +607,7 @@ theorem abs_left_witness (x c dx : ratRep) (hxc : ratLeRep x c)
     (h : ratAbsRel (ratSubRep x c) dx) :
     ratRel dx (ratSubRep c x) :=
   Or.elim
+    (abs_or (ratSubRep x c) dx h)
     (fun (hp : ratLeRep ratZeroRep (ratSubRep x c) ∧
         ratRel dx (ratSubRep x c)) =>
       ratRel_trans_gen dx (ratSubRep x c) (ratSubRep c x)
@@ -626,12 +627,12 @@ theorem abs_left_witness (x c dx : ratRep) (hxc : ratLeRep x c)
         ratRel dx (ratNegRep (ratSubRep x c))) =>
       ratRel_trans_gen dx (ratNegRep (ratSubRep x c)) (ratSubRep c x)
         (And.right hp) (ratNegRep_sub x c))
-    (abs_or (ratSubRep x c) dx h)
 
 theorem abs_right_witness (x c dx : ratRep) (hcx : ratLeRep c x)
     (h : ratAbsRel (ratSubRep x c) dx) :
     ratRel dx (ratSubRep x c) :=
   Or.elim
+    (abs_or (ratSubRep x c) dx h)
     (fun (hp : ratLeRep ratZeroRep (ratSubRep x c) ∧
         ratRel dx (ratSubRep x c)) => And.right hp)
     (fun (hp : ratLeRep (ratSubRep x c) ratZeroRep ∧
@@ -646,7 +647,6 @@ theorem abs_right_witness (x c dx : ratRep) (hcx : ratLeRep c x)
           (ratRel_symm (ratSubRep x c) ratZeroRep
             (ratLeRep_antisymm (ratSubRep x c) ratZeroRep
               (And.left hp) (le_sub_of_le c x hcx)))))
-    (abs_or (ratSubRep x c) dx h)
 
 
 -- 包一层：把「见证 + 界」装成差界结论的 `∃` 形状，好让外层 `Or.elim` /
@@ -864,6 +864,7 @@ theorem integral_difference_bound (a c b : ratRep) (f F : ratRep → ratRep)
                       (hxne : ¬ ratRel x c) (dx : ratRep)
                       (hdx : ratAbsRel (ratSubRep x c) dx) =>
                     Or.elim
+                      (ratLeRep_total x c)
                       (fun (hxc : ratLeRep x c) =>
                         interval_left_case a b c x f F hac hcb
                           (And.intro hxc (fun (hrc : ratRel x c) => hxne hrc))
@@ -881,8 +882,7 @@ theorem integral_difference_bound (a c b : ratRep) (f F : ratRep → ratRep)
                           delta m1 (And.left (And.right hd))
                           (And.left (And.right hm1))
                           (And.right (And.right hm1))
-                          hcl hcx dx hdx)
-                      (ratLeRep_total x c))))))
+                          hcl hcx dx hdx))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 第二部分用的序工具：正因子可以消去
@@ -893,6 +893,7 @@ theorem ratLeRep_mul_cancel_right (a b z : ratRep)
     (h : ratLeRep (ratMulRep a z) (ratMulRep b z)) :
     ratLeRep a b :=
   Or.elim
+    (ratLeRep_total a b)
     (fun (hab : ratLeRep a b) => hab)
     (fun (hba : ratLeRep b a) =>
       ratLeRep_of_ratRel a b
@@ -907,7 +908,6 @@ theorem ratLeRep_mul_cancel_right (a b z : ratRep)
               (ratLeRep_antisymm (ratMulRep a z) (ratMulRep b z) h
                 (ratLeRep_mul_pos_right b a z hba hz))
               (ratMul_comm b z)))))
-    (ratLeRep_total a b)
 
 theorem ratLtRep_half_self (eps : ratRep) (heps : ratLtRep ratZeroRep eps) :
     ratLtRep (ratHalf eps) eps :=
@@ -1022,13 +1022,13 @@ theorem integral_tendsTo (a c b : ratRep) (f F : ratRep → ratRep)
             (fun (x : ratRep) (hclose : close x c delta)
                 (hxne : ¬ ratRel x c) =>
               Or.elim
+                (ratLeRep_total x c)
                 (fun (hxc : ratLeRep x c) =>
                   tends_left x c f F eps heps
                     ((And.right hdel) x hclose hxne) hxc hxne)
                 (fun (hcx : ratLeRep c x) =>
                   tends_right x c f F eps heps
-                    ((And.right hdel) x hclose hxne) hcx hxne)
-                (ratLeRep_total x c))))
+                    ((And.right hdel) x hclose hxne) hcx hxne))))
 
 -- ─────────────────────────────────────────────────────────────
 -- FTC 第一部分：`F` 在 `c` 处可导，导数是 `f c`

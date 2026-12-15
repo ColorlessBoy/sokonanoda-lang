@@ -174,6 +174,9 @@ test('service: issue → append-only steps → close records history; empty/non-
   assert.equal(calls[0].provider, 'test-provider')
   assert.equal(calls[0].purpose, 'proof-translate')
   assert.ok(String(calls[0].system).includes('只**追加**'), 'translator prompt pins append-only')
+  /* #309: Or.elim argument order is Lean 4's (h first); the prompt teaches the new tactic form */
+  assert.ok(String(calls[0].system).includes('apply Or.elim h'), 'translator prompt teaches Lean-4 Or.elim order')
+  assert.ok(!String(calls[0].system).includes('apply @Or.elim'), 'translator prompt must not teach the old @Or.elim workaround')
 
   /* historical bug: a non-step ("给我讲讲") must not advance a stage */
   translation = '{"step":"","note":"这不是一步"}'

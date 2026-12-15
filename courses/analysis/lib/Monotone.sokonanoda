@@ -82,20 +82,20 @@ theorem strictlyIncreasing_injective (f : ratRep → ratRep)
     (hf : StrictlyIncreasing f) (x y : ratRep) (h : ratRel (f x) (f y)) :
     ratRel x y :=
   @Or.elim (ratLeRep x y) (ratLeRep y x) (ratRel x y)
+    (ratLeRep_total x y)
     (fun (hxy : ratLeRep x y) =>
       @Or.elim (ratRel x y) (ratLtRep x y) (ratRel x y)
+        (ratLeRep_eq_or_lt x y hxy)
         (fun (heq : ratRel x y) => heq)
         (fun (hlt : ratLtRep x y) =>
-          False.elim (ratLtRep_right (f x) (f y) (hf x y hlt) h))
-        (ratLeRep_eq_or_lt x y hxy))
+          False.elim (ratLtRep_right (f x) (f y) (hf x y hlt) h)))
     (fun (hyx : ratLeRep y x) =>
       @Or.elim (ratRel y x) (ratLtRep y x) (ratRel x y)
+        (ratLeRep_eq_or_lt y x hyx)
         (fun (heq : ratRel y x) => ratRel_symm y x heq)
         (fun (hlt : ratLtRep y x) =>
           False.elim (ratLtRep_right (f y) (f x) (hf y x hlt)
-            (ratRel_symm (f x) (f y) h)))
-        (ratLeRep_eq_or_lt y x hyx))
-    (ratLeRep_total x y)
+            (ratRel_symm (f x) (f y) h))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 序与差的小工具
@@ -166,11 +166,11 @@ theorem exists_min_pos (p q : ratRep) (hp : ratLtRep ratZeroRep p)
     ∃ (d : ratRep), ratLtRep ratZeroRep d ∧ ratLeRep d p ∧ ratLeRep d q :=
   @Or.elim (ratLeRep p q) (ratLeRep q p)
     (∃ (d : ratRep), ratLtRep ratZeroRep d ∧ ratLeRep d p ∧ ratLeRep d q)
+    (ratLeRep_total p q)
     (fun (h : ratLeRep p q) =>
       Exists.intro p (And.intro hp (And.intro (ratLeRep_refl p) h)))
     (fun (h : ratLeRep q p) =>
       Exists.intro q (And.intro hq (And.intro h (ratLeRep_refl q))))
-    (ratLeRep_total p q)
 
 -- ─────────────────────────────────────────────────────────────
 -- close 的两侧收口
@@ -315,6 +315,7 @@ theorem exists_right_bound (f : ratRep → ratRep) (a b c h : ratRep)
     (∃ (u : ratRep), ratLtRep c u ∧ ratLeRep u b ∧
       ∀ (x : ratRep), InClosed a b x → ratLeRep c x → ratLeRep x u →
         ratLeRep (f x) (ratAddRep (f c) h))
+    (ratLeRep_total (f b) (ratAddRep (f c) h))
     (fun (hle : ratLeRep (f b) (ratAddRep (f c) h)) =>
       right_bound_flat f a b c h hmono hac hcb hle)
     (fun (hge : ratLeRep (ratAddRep (f c) h) (f b)) =>
@@ -323,14 +324,13 @@ theorem exists_right_bound (f : ratRep → ratRep) (a b c h : ratRep)
         (∃ (u : ratRep), ratLtRep c u ∧ ratLeRep u b ∧
           ∀ (x : ratRep), InClosed a b x → ratLeRep c x → ratLeRep x u →
             ratLeRep (f x) (ratAddRep (f c) h))
+        (ratLeRep_eq_or_lt (ratAddRep (f c) h) (f b) hge)
         (fun (heq : ratRel (ratAddRep (f c) h) (f b)) =>
           right_bound_flat f a b c h hmono hac hcb
             (ratLeRep_of_ratRel (f b) (ratAddRep (f c) h)
               (ratRel_symm (ratAddRep (f c) h) (f b) heq)))
         (fun (hlt : ratLtRep (ratAddRep (f c) h) (f b)) =>
-          right_bound_of_lt f a b c h hmono hivp hac hcb hh hlt)
-        (ratLeRep_eq_or_lt (ratAddRep (f c) h) (f b) hge))
-    (ratLeRep_total (f b) (ratAddRep (f c) h))
+          right_bound_of_lt f a b c h hmono hivp hac hcb hh hlt))
 
 -- ─────────────────────────────────────────────────────────────
 -- 左分界点
@@ -424,6 +424,7 @@ theorem exists_left_bound (f : ratRep → ratRep) (a b c h : ratRep)
     (∃ (l : ratRep), ratLtRep l c ∧ ratLeRep a l ∧
       ∀ (x : ratRep), InClosed a b x → ratLeRep l x → ratLeRep x c →
         ratLeRep (f c) (ratAddRep (f x) h))
+    (ratLeRep_total (ratSubRep (f c) h) (f a))
     (fun (hfa : ratLeRep (ratSubRep (f c) h) (f a)) =>
       left_bound_flat f a b c h hmono hac hcb hfa)
     (fun (haf : ratLeRep (f a) (ratSubRep (f c) h)) =>
@@ -432,14 +433,13 @@ theorem exists_left_bound (f : ratRep → ratRep) (a b c h : ratRep)
         (∃ (l : ratRep), ratLtRep l c ∧ ratLeRep a l ∧
           ∀ (x : ratRep), InClosed a b x → ratLeRep l x → ratLeRep x c →
             ratLeRep (f c) (ratAddRep (f x) h))
+        (ratLeRep_eq_or_lt (f a) (ratSubRep (f c) h) haf)
         (fun (heq : ratRel (f a) (ratSubRep (f c) h)) =>
           left_bound_flat f a b c h hmono hac hcb
             (ratLeRep_of_ratRel (ratSubRep (f c) h) (f a)
               (ratRel_symm (f a) (ratSubRep (f c) h) heq)))
         (fun (hlt : ratLtRep (f a) (ratSubRep (f c) h)) =>
-          left_bound_of_lt f a b c h hmono hivp hac hcb hh hlt)
-        (ratLeRep_eq_or_lt (f a) (ratSubRep (f c) h) haf))
-    (ratLeRep_total (ratSubRep (f c) h) (f a))
+          left_bound_of_lt f a b c h hmono hivp hac hcb hh hlt))
 
 -- ─────────────────────────────────────────────────────────────
 -- δ 邻域上的收口与主定理
@@ -607,6 +607,7 @@ theorem continuousAt_of_monotone_ivp (f : ratRep → ratRep) (a b c : ratRep)
                     (fun (x : ratRep) (hx : close x c delta) =>
                       @Or.elim (ratLeRep x c) (ratLeRep c x)
                         (close (f x) (f c) eps)
+                        (ratLeRep_total x c)
                         (fun (hxc : ratLeRep x c) =>
                           left_close_of_delta f a b c l (ratHalf eps) eps delta
                             hmono hac hcb (And.left (And.right hl))
@@ -618,8 +619,7 @@ theorem continuousAt_of_monotone_ivp (f : ratRep → ratRep) (a b c : ratRep)
                             hmono hac hcb (And.left (And.right hu))
                             (And.right (And.right hu))
                             (And.left (And.right hd))
-                            (ratHalf_lt_self eps heps) x hx hcx)
-                        (ratLeRep_total x c))))))
+                            (ratHalf_lt_self eps heps) x hx hcx))))))
 
 -- 把主定理打包成「开区间上处处连续」。
 

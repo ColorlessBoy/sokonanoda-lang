@@ -52,6 +52,7 @@ theorem cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
                   Exists.intro B
                     (fun (n : Nat) =>
                       Or.elim
+                        (leNat_total N n)
                         (fun (hn : LeNat N n) =>
                           And.intro
                             (ratLeRep_trans (x n) Btail B
@@ -63,8 +64,7 @@ theorem cauchy_bounded (x : Seq) (h : Cauchy x) : Bounded x :=
                             (ratLeRep_trans (x n) Bpre B
                               (And.left (hBpre n hn)) (And.left hB))
                             (ratLeRep_trans (ratNegRep (x n)) Bpre B
-                              (And.right (hBpre n hn)) (And.left hB)))
-                        (leNat_total N n))))))
+                              (And.right (hBpre n hn)) (And.left hB))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 101.2 平移也保持有界

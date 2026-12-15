@@ -43,24 +43,24 @@ theorem mem_union_sdiff_iff (α : Type) (A B C : Set α) (a : α) :
   @Iff.intro (a ∈ ((B ∪ C) \ A)) (a ∈ ((B \ A) ∪ (C \ A)))
     (fun (h : a ∈ ((B ∪ C) \ A)) =>
       @Or.elim (a ∈ B) (a ∈ C) (a ∈ ((B \ A) ∪ (C \ A)))
+        ((fun (hw : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) =>
+          Iff.mp hw (mem_of_mem_sdiff α (B ∪ C) A a h)) (Set.mem_union a B C))
         (fun (hb : a ∈ B) => mem_union_left α (B \ A) (C \ A) a
           (mem_sdiff_intro α B A a hb (not_mem_of_mem_sdiff α (B ∪ C) A a h)))
         (fun (hc : a ∈ C) => mem_union_right α (B \ A) (C \ A) a
-          (mem_sdiff_intro α C A a hc (not_mem_of_mem_sdiff α (B ∪ C) A a h)))
-        ((fun (hw : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) =>
-          Iff.mp hw (mem_of_mem_sdiff α (B ∪ C) A a h)) (Set.mem_union a B C)))
+          (mem_sdiff_intro α C A a hc (not_mem_of_mem_sdiff α (B ∪ C) A a h))))
     (fun (h : a ∈ ((B \ A) ∪ (C \ A))) =>
       mem_sdiff_intro α (B ∪ C) A a
         (@Or.elim (a ∈ (B \ A)) (a ∈ (C \ A)) (a ∈ (B ∪ C))
+          ((fun (hw : a ∈ ((B \ A) ∪ (C \ A)) ↔ a ∈ (B \ A) ∨ a ∈ (C \ A)) => Iff.mp hw h)
+            (Set.mem_union a (B \ A) (C \ A)))
           (fun (h1 : a ∈ (B \ A)) => mem_union_left α B C a (mem_of_mem_sdiff α B A a h1))
-          (fun (h2 : a ∈ (C \ A)) => mem_union_right α B C a (mem_of_mem_sdiff α C A a h2))
-          ((fun (hw : a ∈ ((B \ A) ∪ (C \ A)) ↔ a ∈ (B \ A) ∨ a ∈ (C \ A)) => Iff.mp hw h)
-            (Set.mem_union a (B \ A) (C \ A))))
+          (fun (h2 : a ∈ (C \ A)) => mem_union_right α B C a (mem_of_mem_sdiff α C A a h2)))
         (@Or.elim (a ∈ (B \ A)) (a ∈ (C \ A)) (¬ (a ∈ A))
-          (fun (h1 : a ∈ (B \ A)) => not_mem_of_mem_sdiff α B A a h1)
-          (fun (h2 : a ∈ (C \ A)) => not_mem_of_mem_sdiff α C A a h2)
           ((fun (hw : a ∈ ((B \ A) ∪ (C \ A)) ↔ a ∈ (B \ A) ∨ a ∈ (C \ A)) => Iff.mp hw h)
-            (Set.mem_union a (B \ A) (C \ A)))))
+            (Set.mem_union a (B \ A) (C \ A)))
+          (fun (h1 : a ∈ (B \ A)) => not_mem_of_mem_sdiff α B A a h1)
+          (fun (h2 : a ∈ (C \ A)) => not_mem_of_mem_sdiff α C A a h2)))
 
 theorem union_sdiff_distrib_eq (α : Type) (A B C : Set α) :
     @Eq.{1} (Set α) ((B ∪ C) \ A) ((B \ A) ∪ (C \ A)) :=  -- soko:notation-ok: 等式族宇宙层级 + `∈`/`\`/`∪` 是 def 头（手册边界）

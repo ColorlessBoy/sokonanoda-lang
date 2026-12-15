@@ -125,6 +125,7 @@ theorem realAbsTotal_exists (a : Real) (ha : Good a) :
       (realLe realZero a → c = a) ∧
         (¬ realLe realZero a → c = Real.neg a) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       Exists.intro a
         (And.intro
@@ -135,7 +136,6 @@ theorem realAbsTotal_exists (a : Real) (ha : Good a) :
         (And.intro
           (fun (h : realLe realZero a) => False.elim (hn h))
           (fun (_hn : ¬ realLe realZero a) => Eq.refl (Real.neg a))))
-    (Classical.em (realLe realZero a))
 
 -- 绝对值（局部全化）：取上面那条存在命题的见证。杂点上的取值不进任何定理。
 def realAbsTotal (a : Real) (ha : Good a) : Real :=
@@ -184,9 +184,9 @@ theorem realNeg_zero : Real.neg realZero = realZero :=
 theorem realLe_a_zero_of_not_nonneg (a : Real) (ha : Good a)
     (hn : ¬ realLe realZero a) : realLe a realZero :=
   Or.elim
+    (realLe_total_of_good a realZero ha good_zero)
     (fun (h : realLe a realZero) => h)
     (fun (h : realLe realZero a) => False.elim (hn h))
-    (realLe_total_of_good a realZero ha good_zero)
 
 -- 非负不成立时 `0 ≤ -a`：先得 `a ≤ 0`，再用取负翻向。
 theorem realLe_zero_neg_of_not_nonneg (a : Real) (ha : Good a)
@@ -208,6 +208,7 @@ theorem realLe_neg_zero_of_nonneg (a : Real) (h : realLe realZero a) :
 theorem realLe_zero_absTotal (a : Real) (ha : Good a) :
     realLe realZero (realAbsTotal a ha) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       realLe_congr_snd realZero a (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonneg a ha h)) h)
@@ -215,12 +216,12 @@ theorem realLe_zero_absTotal (a : Real) (ha : Good a) :
       realLe_congr_snd realZero (Real.neg a) (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonpos a ha hn))
         (realLe_zero_neg_of_not_nonneg a ha hn))
-    (Classical.em (realLe realZero a))
 
 -- `a ≤ |a|`：非负分支自反；为负分支走 `a ≤ 0 ≤ -a`。
 theorem realLe_self_absTotal (a : Real) (ha : Good a) :
     realLe a (realAbsTotal a ha) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       realLe_congr_snd a a (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonneg a ha h))
@@ -231,12 +232,12 @@ theorem realLe_self_absTotal (a : Real) (ha : Good a) :
         (realLe_trans a realZero (Real.neg a)
           (realLe_a_zero_of_not_nonneg a ha hn)
           (realLe_zero_neg_of_not_nonneg a ha hn)))
-    (Classical.em (realLe realZero a))
 
 -- `-a ≤ |a|`：非负分支走 `-a ≤ 0 ≤ a`；为负分支自反（`-a` 是 abs 的取值）。
 theorem realLe_neg_self_absTotal (a : Real) (ha : Good a) :
     realLe (Real.neg a) (realAbsTotal a ha) :=
   Or.elim
+    (Classical.em (realLe realZero a))
     (fun (h : realLe realZero a) =>
       realLe_congr_snd (Real.neg a) a (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonneg a ha h))
@@ -246,4 +247,3 @@ theorem realLe_neg_self_absTotal (a : Real) (ha : Good a) :
       realLe_congr_snd (Real.neg a) (Real.neg a) (realAbsTotal a ha)
         (Eq.symm (realAbsTotal_of_nonpos a ha hn))
         (realLe_refl_of_good (Real.neg a) (good_neg a ha)))
-    (Classical.em (realLe realZero a))

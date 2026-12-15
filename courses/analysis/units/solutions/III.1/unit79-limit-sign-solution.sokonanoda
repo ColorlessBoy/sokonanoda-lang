@@ -140,16 +140,16 @@ theorem converges_nonneg_of_eventually_nonneg (x : Seq) (L : ratRep)
     (hn : Eventually (fun (n : Nat) => ratLeRep ratZeroRep (x n))) :
     ratLeRep ratZeroRep L :=
   Or.elim
+    (ratLeRep_total ratZeroRep L)
     (fun (h0L : ratLeRep ratZeroRep L) => h0L)
     (fun (hL0 : ratLeRep L ratZeroRep) =>
       Or.elim
+        (ratLeRep_eq_or_lt L ratZeroRep hL0)
         (fun (heq : ratRel L ratZeroRep) =>
           ratLeRep_of_ratRel ratZeroRep L
             (ratRel_symm L ratZeroRep heq))
         (fun (hlt : ratLtRep L ratZeroRep) =>
-          False.elim (neg_limit_absurd x L h hn hlt))
-        (ratLeRep_eq_or_lt L ratZeroRep hL0))
-    (ratLeRep_total ratZeroRep L)
+          False.elim (neg_limit_absurd x L h hn hlt)))
 
 -- ─────────────────────────────────────────────────────────────
 -- 79.5 正的极限让尾部不为零
