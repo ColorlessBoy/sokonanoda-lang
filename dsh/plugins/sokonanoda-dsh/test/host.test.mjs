@@ -45,6 +45,7 @@ import {
   resolveAllowedStatePath,
   runSokoCommand,
   LEARN_CARD_TOOL_DECLARATION,
+  createProofTranslator,
 } from '../index.js'
 import { assembleSubmission, evaluateGrade, expectedDeclarationName } from '../lib/code-grade.mjs'
 import {
@@ -195,6 +196,39 @@ test('composeReplyText: learn_card tool calls become a display-only fence', () =
   assert.deepEqual(JSON.parse(json), { kind: 'question', payload: { stem: '下一题' } })
   assert.equal(composeReplyText({ choices: [{ message: { content: '纯文本' } }] }), '纯文本')
   assert.equal(composeReplyText({ choices: [{ message: { tool_calls: [{ type: 'function', function: { name: 'other' } }] } }] }), '')
+})
+
+test('createProofTranslator: 翻译降档 low，模型不支持 effort 时回退不传', async () => {
+  const calls = []
+  const makeCtx = (failOnEffort) => ({
+    llm: {
+      stream(options) {
+        calls.push(options)
+        return (async function* () {
+          if (failOnEffort && options.reasoningEffort !== undefined) {
+            throw new Error('provider "p" model "m" does not support reasoning effort "low"')
+          }
+          yield { type: 'text-delta', text: '{"step":"  intro x","note":"x"}' }
+        })()
+      },
+    },
+  })
+  const base = { provider: 'p', model: 'm', system: 's', messages: [{ role: 'user', content: [] }], reasoningEffort: 'low' }
+
+  const ok = await createProofTranslator(makeCtx(false))(base)
+  assert.ok(ok.includes('intro x'))
+  assert.equal(calls[0].reasoningEffort, 'low', 'translate must run at low effort')
+
+  calls.length = 0
+  const fallback = await createProofTranslator(makeCtx(true))(base)
+  assert.ok(fallback.includes('intro x'), 'unsupported effort must fall back to the default')
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].reasoningEffort, 'low')
+  assert.equal(calls[1].reasoningEffort, undefined)
+
+  calls.length = 0
+  await createProofTranslator(makeCtx(false))({ ...base, reasoningEffort: undefined })
+  assert.equal(calls[0].reasoningEffort, undefined, 'no effort marker ⇒ do not force low')
 })
 
 test('in-process quiz service + fence reply + letter grading', async () => {
@@ -489,6 +523,9 @@ test('question tag: tag + 其它文字交给模型，不在本地当开放题作
     runDir: path.join(dataDir, 'logs'),
     cardsMode: 'learn',
     upstream: 'http://127.0.0.1:1/v1/chat/completions', // 立刻 ECONNREFUSED ⇒ 慢路径 502
+    /* CI 干净机上没有 ~/.dsh/.credentials.yaml；不给个占位 key，慢路径会在
+     * `if (!app.apiKey)` 直接 500（missing_api_key），到不了 fetch ⇒ 502。 */
+    apiKey: 'test-key',
   })
   const stateFile = path.join(dataDir, 'quiz', 'default.json')
   const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))

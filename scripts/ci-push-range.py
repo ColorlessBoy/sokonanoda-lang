@@ -504,7 +504,7 @@ def selftest():
 
 def cross_check():
     """脚本读数 vs dorny 读数。**危险方向判红** ✓（脚本说该跑、dorny 说干净 ⇒ 洞还在 ✗）。"""
-    groups = ("rust", "courses", "editor")
+    groups = ("rust", "courses", "editor", "dsh")
     ours = {g: os.environ.get(f"SOKO_RANGE_{g.upper()}", "").strip() for g in groups}
     theirs = {g: os.environ.get(f"SOKO_DORNY_{g.upper()}", "").strip() for g in groups}
     if any(v not in ("true", "false") for v in list(ours.values()) + list(theirs.values())):
