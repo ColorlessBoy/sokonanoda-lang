@@ -1,0 +1,358 @@
+{
+  "side": "before",
+  "commit": "origin/main a3fd2ddc",
+  "generatedAt": "2026-12-16T03:53:35.631Z",
+  "fixture": {
+    "notes": 13,
+    "chapters": [
+      "II.3",
+      "II.2",
+      "I.2",
+      "I.1",
+      "II.1",
+      "I.3",
+      "I.8"
+    ],
+    "today": [
+      "injective"
+    ],
+    "mistakes": [
+      "int-as-quotient"
+    ],
+    "review": [
+      {
+        "id": "int-as-quotient",
+        "kind": "mistake",
+        "reason": "还错着 · 1 道未消",
+        "title": "整数 · Int = Quot intRel"
+      },
+      {
+        "id": "rat-quotient",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · Rat = Quot ratRel"
+      },
+      {
+        "id": "rat-order",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · 序 ratLeRep"
+      },
+      {
+        "id": "rel",
+        "kind": "stale",
+        "reason": "8 天没见",
+        "title": "关系 · Rel"
+      },
+      {
+        "id": "or-elim",
+        "kind": "stale",
+        "reason": "5 天没见",
+        "title": "析取消去 · Or.elim"
+      },
+      {
+        "id": "set-ext",
+        "kind": "stale",
+        "reason": "3 天没见",
+        "title": "集合相等 · Set.ext"
+      }
+    ],
+    "searchCounts": {
+      "injective": 2,
+      "单射": 3,
+      "关系": 3,
+      "要点": 0,
+      "zzzz": 0
+    },
+    "figureNote": "set-ext"
+  },
+  "states": {
+    "desktop-1440": {
+      "url": "/sokonanoda-notes-view",
+      "layout": "",
+      "view": "",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [],
+      "reviewVisible": false,
+      "reviewRows": [],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": null,
+      "stickyDisplay": null,
+      "navHeight": 78,
+      "tocVisible": false,
+      "tocDisplay": "none",
+      "shellDisplay": null,
+      "tocPosition": "fixed",
+      "exportCurrent": null,
+      "exportAll": null,
+      "printButton": false,
+      "copyButtons": 0,
+      "scrollY": 0,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 233,
+        "note-set-ext": 527,
+        "note-rel": 1691,
+        "note-antisymmetric": 1985,
+        "note-inverse": 2539,
+        "note-injective": 3175,
+        "note-cardinal-mk": 4431,
+        "note-equiv": 5068,
+        "note-cardinal-le": 5631,
+        "note-int-as-quotient": 6140,
+        "note-quot-lift-well-defined": 6741,
+        "note-rat-quotient": 7277,
+        "note-rat-order": 7841
+      }
+    },
+    "desktop-900": {
+      "url": "/sokonanoda-notes-view",
+      "layout": "",
+      "view": "",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [],
+      "reviewVisible": false,
+      "reviewRows": [],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": null,
+      "stickyDisplay": null,
+      "navHeight": 78,
+      "tocVisible": false,
+      "tocDisplay": "none",
+      "shellDisplay": null,
+      "tocPosition": "fixed",
+      "exportCurrent": null,
+      "exportAll": null,
+      "printButton": false,
+      "copyButtons": 0,
+      "scrollY": 0,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 233,
+        "note-set-ext": 527,
+        "note-rel": 1392,
+        "note-antisymmetric": 1685,
+        "note-inverse": 2239,
+        "note-injective": 2876,
+        "note-cardinal-mk": 3844,
+        "note-equiv": 4521,
+        "note-cardinal-le": 5084,
+        "note-int-as-quotient": 5613,
+        "note-quot-lift-well-defined": 6300,
+        "note-rat-quotient": 6946,
+        "note-rat-order": 7574
+      }
+    },
+    "search-chrome": {
+      "hits": 13,
+      "countText": "",
+      "noResult": false
+    },
+    "search-empty": {
+      "hits": 0,
+      "countText": "显示 0 / 13",
+      "noResult": false,
+      "nearest": [],
+      "url": "/sokonanoda-notes-view"
+    },
+    "filter-I2": {
+      "visibleCount": 4,
+      "visibleChapters": [
+        "I.2"
+      ],
+      "url": "/sokonanoda-notes-view"
+    },
+    "filter-I2-reload": {
+      "visibleCount": 13,
+      "url": "/sokonanoda-notes-view",
+      "lost": true
+    },
+    "mobile-390": {
+      "visibleCount": 13,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "layout": "",
+      "tocVisible": false
+    },
+    "print": {
+      "nav": "block",
+      "toc": "none",
+      "copyBtn": "missing",
+      "notesVisible": 13,
+      "printButton": false,
+      "exportCurrent": false
+    }
+  }
+}
