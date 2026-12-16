@@ -2084,7 +2084,7 @@ fn eq_prelude_symm_derivable_from_subst() {
 /// `Iff.mp`/`absurd`/`Eq.symm`），并且不自己声明任何 L1 名字（否则整族让位）。
 const L1_USER_SRC: &str = "\
 def l1_and (a b : Prop) (ha : a) (hb : b) : And b a := @And.intro b a hb ha
-def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c f g h
+def l1_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c h f g
 def l1_iff (a b : Prop) (h : Iff a b) : b -> a := @Iff.mpr a b h
 def l1_absurd (a b : Prop) (ha : a) (hna : Not a) : b := @absurd a b ha hna
 def l1_true : True := True.intro
@@ -2181,7 +2181,7 @@ fn l1_family_yield_is_dependency_closed() {
 inductive And (a b : Prop) : Prop\n\
 ctor And.intro (ha : a) (hb : b) : And a b\n\
 end\n\
-def probe_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c f g h\n\
+def probe_or (a b c : Prop) (f : a -> c) (g : b -> c) (h : Or a b) : c := @Or.elim a b c h f g\n\
 def probe_eq (a b : Nat) (h : @Eq.{1} Nat a b) : @Eq.{1} Nat b a := @Eq.symm.{1} Nat a b h\n";
     let out = compile_fol(&parse(src).unwrap());
     assert_eq!(
@@ -2486,12 +2486,12 @@ fn g74_classical_em_is_available() {
         &parse(
             "theorem em_direct (P : Prop) : P ∨ ¬ P := Classical.em P\n\
          theorem not_not_elim (P : Prop) (h : ¬ ¬ P) : P :=\n\
-         \x20 @Or.elim P (¬ P) P (fun (hp : P) => hp)\n\
-         \x20   (fun (hnp : ¬ P) => @False.elim P (h hnp)) (Classical.em P)\n\
+         \x20 @Or.elim P (¬ P) P (Classical.em P) (fun (hp : P) => hp)\n\
+         \x20   (fun (hnp : ¬ P) => @False.elim P (h hnp))\n\
          theorem de_morgan_not_and (P Q : Prop) (h : ¬ (P ∧ Q)) : ¬ P ∨ ¬ Q :=\n\
-         \x20 @Or.elim P (¬ P) (¬ P ∨ ¬ Q)\n\
+         \x20 @Or.elim P (¬ P) (¬ P ∨ ¬ Q) (Classical.em P)\n\
          \x20   (fun (hp : P) => @Or.inr (¬ P) (¬ Q) (fun (hq : Q) => h (@And.intro P Q hp hq)))\n\
-         \x20   (fun (hnp : ¬ P) => @Or.inl (¬ P) (¬ Q) hnp) (Classical.em P)\n\
+         \x20   (fun (hnp : ¬ P) => @Or.inl (¬ P) (¬ Q) hnp)\n\
          theorem by_contra (P : Prop) (h : ¬ P → False) : P :=\n\
          \x20 Classical.byContradiction P h\n",
         )
@@ -12549,6 +12549,99 @@ fn apply_implicit_type_param_from_a_later_domain_is_not_a_subgoal() {
         "隐式层不许变成子目标（修前多一个 `Prop`）：{:?}",
         d.by_steps[0].goals
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// **issue #309**：`Or.elim` 参数顺序对齐 Lean 4 core（`h` 在前）
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// **#309**：`apply Or.elim h` 在目标 `R` 上必须直接拆成**两支目标** `P → R` / `Q → R`
+/// （Lean 4 写法）。`Or.elim` 现在是 `{a b c : Prop} (h : Or a b) (f : a -> c) (g : b -> c) : c`。
+///
+/// 反向验证：把 `prelude/L1.sokonanoda` 的 `Or.elim` 改回旧序
+/// `(f) (g) (h)` ⇒ `apply Or.elim h` 把 `h` 当 `f` ⇒ 判红（也就是 issue 里的现象）。
+#[test]
+fn apply_or_elim_h_splits_into_two_branch_goals() {
+    let src = concat!(
+        "theorem or_elim_split (P Q R : Prop) (h : P ∨ Q)\n",
+        "    (hp : P → R) (hq : Q → R) : R := by\n",
+        "  apply Or.elim h\n",
+        "  exact hp\n",
+        "  exact hq\n",
+    );
+    let report = check_document(&parse(src).expect("parse"));
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let d = report
+        .decls
+        .iter()
+        .find(|d| d.name.as_deref() == Some("or_elim_split"))
+        .expect("decl or_elim_split");
+    assert_eq!(d.status, DeclStatus::Checked, "{d:?}");
+    assert_eq!(d.by_steps.len(), 3, "apply + 两支各 exact：{d:?}");
+    let tys: Vec<_> = d.by_steps[0].goals.iter().map(|g| g.ty.as_str()).collect();
+    assert_eq!(
+        tys,
+        vec!["P → R", "Q → R"],
+        "`apply Or.elim h` 必须留下两个分支目标：{:?}",
+        d.by_steps[0].goals
+    );
+    assert!(
+        d.by_steps[2].goals.is_empty(),
+        "两支都 `exact` 之后不该剩目标：{:?}",
+        d.by_steps[2].goals
+    );
+}
+
+/// **#309 的另一半**：旧式 `apply @Or.elim P Q R`（省略 `h`、靠 3 个子目标凑）**不再**
+/// 直接得到两支目标 —— 现在签名里第 1 个显式位是 `h`，所以 apply 先留下 `P ∨ Q`，
+/// 两个分支排在其后；旧顺序的完整证明项 `@Or.elim P Q R f g h` 也会被内核拒绝。
+#[test]
+fn apply_or_elim_old_prefix_no_longer_yields_the_two_branches() {
+    let src = concat!(
+        "theorem old_workaround (P Q R : Prop) (h : P ∨ Q) (hp : P → R) (hq : Q → R) : R := by\n",
+        "  apply @Or.elim P Q R\n",
+        "  sorry\n",
+    );
+    let report = check_document(&parse(src).expect("parse"));
+    assert!(
+        report.errors.is_empty(),
+        "旧写法仍能开出子目标（只是不再直接是两支）：{:?}",
+        report.errors
+    );
+    let open: Vec<_> = report
+        .decls
+        .iter()
+        .filter(|d| d.status == DeclStatus::Open)
+        .collect();
+    assert_eq!(open.len(), 1, "exactly one open exercise: {open:?}");
+    let tys: Vec<_> = open[0].by_steps[0]
+        .goals
+        .iter()
+        .map(|g| g.ty.as_str())
+        .collect();
+    assert_eq!(
+        tys,
+        vec!["P ∨ Q", "P → R", "Q → R"],
+        "旧式 `apply @Or.elim P Q R` 的首个目标必须是 `P ∨ Q`（不再直接给两支）：{:?}",
+        open[0].by_steps[0].goals
+    );
+
+    let old_term = concat!(
+        "theorem old_term (P Q R : Prop) (h : P ∨ Q) (hp : P → R) (hq : Q → R) : R :=\n",
+        "  @Or.elim P Q R (fun (hp : P) => hp) (fun (hq : Q) => hq) h\n",
+    );
+    let bad = check_document(&parse(old_term).expect("parse"));
+    assert!(
+        !bad.errors.is_empty(),
+        "旧顺序完整项 `@Or.elim P Q R f g h` 必须被内核拒绝（第 4 位现在期望 `Or P Q`）"
+    );
+    let failed: Vec<_> = bad
+        .decls
+        .iter()
+        .filter(|d| d.name.as_deref() == Some("old_term"))
+        .collect();
+    assert_eq!(failed.len(), 1);
+    assert_eq!(failed[0].status, DeclStatus::Failed, "{:?}", failed[0]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

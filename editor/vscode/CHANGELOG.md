@@ -1,4 +1,12 @@
 <!-- doc-refs: history-only（旧版本的 `docs/**` 指针是历史位置；恢复方式：原文 ⇒ git log --all -- <path>） -->
+
+## [Unreleased]
+
+### Changed
+
+- **`Or.elim` 参数顺序对齐 Lean 4（`h` 在前）**（[#309](https://github.com/ColorlessBoy/sokonanoda-lang/issues/309)）：
+  `apply Or.elim h` 现在直接拆出两个分支目标（Lean 4 写法）；旧写法 `@Or.elim a b c f g h`
+  统一迁移为 `@Or.elim a b c h f g`，课程/题库/证明翻译 prompt 同步。
 ## [0.100.0] - 2026-11-27
 
 ### Added

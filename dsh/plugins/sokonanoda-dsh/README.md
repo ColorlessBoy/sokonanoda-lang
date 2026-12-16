@@ -150,6 +150,13 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   `courses/set-theory/knowledge/README.md` 与插件 docs 子目录的 `proof-track.md`。
 - 只追加：翻译器只能追加一步；空 step / 候选与原证明体相同 ⇒ **不落账、不涨阶段**；
   内核 diagnostics ⇒ rejected 卡且证明体保持不变（不会静默改文件）。判卷只用系统临时目录。
+- **快路径自查（#310）**：翻译器 prompt 只给 16 条 tactic 白名单 + Lean-only 黑名单；
+  `precheckStep` 在交内核前拦 `h.elim`/`simp`/`rw` 等与未获许可的 `sorry` 占位；被预检或内核
+  拒绝时把「上一轮 step + 诊断」喂回翻译器**自动重写最多 2 次**，仍不过才 rejected（note 说明
+  已自动修）。翻译请求降档 `reasoningEffort:'low'`（不支持时回退不传）、超时 30s、失败同 prompt
+  重试一次。**只做指定这一步、绝不抢答**：说「用 Or.elim 分类讨论 h」只输出分解行
+  `apply Or.elim h`（#309 后正好 2 个分支目标），分支由学习者自己写；只有明说「把两支都证完 /
+  收尾」才写完整块。课程提示只喂翻译器当策略参考，不发给用户。
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
@@ -158,7 +165,11 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 - 设计/契约档：插件 docs 子目录的 `proof-track.md`（数据/引擎/交互/卡片/不变量与判据）。
 - 判据：`node test/proof.test.mjs`（分类只认显式动作 / 自由文字与 tool 续轮交回模型 /
   真内核链路：发题 → 追加一步 → 空 step 不涨阶段 → diagnostics 不落账 → 闭合写 history →
-  提示/回退/跳过；判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言。
+  提示/回退/跳过；预检 + 诊断驱动自查重写 / 降档 low / 超时重试 / `Or.elim` 分解只留 2 个目标；
+  判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言。
+- 闭环层：`node test/e2e-live.mjs`（`npm run test:e2e`，需宿主在跑）把自然语言步骤送进真宿主
+  → 真翻译 → 真内核 → 卡片；默认场景钉死 `open(1) → open(1) → open(2)`（只分解不抢答）。
+  设计/边界见插件 docs 子目录的 `proof-track.md` §7。
 
 ## 数据目录（唯一位置）
 
@@ -394,7 +405,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe |
-| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、判卷不写工作区 |
+| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区 |
+| `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |
 | `docs/` 下的 `cards-research.md` | 卡片渲染方案调研（fence 层、action-cards、槽位） |
 | `exercise-panel.md`（插件目录根） | C9.7 侧栏面板：表面、两条路由、信任边界、结果状态、已知限制 |
@@ -403,7 +415,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs     # host 61 + client 62 + proof 7 + preflight 4
+node test/run.mjs        # host 62 + client 62 + proof 15 + preflight 4（CI gates-fast 也跑）
+node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 
 ## 迁移与清理（一次性，2026-11-23）

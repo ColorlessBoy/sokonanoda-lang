@@ -657,11 +657,18 @@ export function createProofTranslator(ctx) {
     const signals = [controller.signal]
     if (request.signal !== null && typeof request.signal === 'object'
       && typeof request.signal.aborted === 'boolean') signals.push(request.signal)
-    let text = ''
-    try {
+    /* 用户 2026-12-15：翻译老超时（22s 撞线）——会话默认 reasoningEffort 是 max，
+     * 翻译一个 tactic 根本不需要它。翻译请求降档到 low；若该模型不支持 reasoningEffort，
+     * 回退成不传（错误码 UNSUPPORTED_REASONING_EFFORT）。 */
+    const effort = typeof request.reasoningEffort === 'string' && request.reasoningEffort !== ''
+      ? request.reasoningEffort
+      : undefined
+    const runOnce = async (reasoningEffort) => {
+      let out = ''
       const stream = ctx.llm.stream({
         provider,
         model,
+        ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
         system: typeof request.system === 'string' ? request.system : '',
         messages: Array.isArray(request.messages) ? request.messages : [],
         temperature: 0,
@@ -674,7 +681,21 @@ export function createProofTranslator(ctx) {
       for await (const chunk of stream) {
         if (chunk !== null && typeof chunk === 'object' && chunk.type === 'text-delta'
           && typeof chunk.text === 'string') {
-          text += chunk.text
+          out += chunk.text
+        }
+      }
+      return out
+    }
+    let text = ''
+    try {
+      try {
+        text = await runOnce(effort)
+      } catch (error) {
+        const message = String((error && error.message) || error)
+        if (effort !== undefined && /reasoning effort|UNSUPPORTED_REASONING_EFFORT/i.test(message)) {
+          text = await runOnce(undefined)
+        } else {
+          throw error
         }
       }
     } finally {
@@ -1543,7 +1564,7 @@ export async function apply(ctx, config = {}) {
            * 在 Host —— 把本轮的 route 带过去（不含任何对话内容）。 */
           ...(proofTurn
             ? {
-              proofRoute: { provider: options.provider, model: options.model },
+              proofRoute: { provider: options.provider, model: options.model, reasoningEffort: options.reasoningEffort },
               proofSessionId: options.sessionId,
             }
             : {}),

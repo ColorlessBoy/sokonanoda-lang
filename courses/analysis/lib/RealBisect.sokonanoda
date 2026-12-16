@@ -190,6 +190,7 @@ def BisectStepPred (Q : ratRep → ratRep → Prop) (l d : ratRep)
 theorem bisectStep_exists (Q : ratRep → ratRep → Prop) (l d : ratRep) :
     ∃ (p : Prod ratRep ratRep), BisectStepPred Q l d p :=
   Or.elim
+    (Classical.em (Q l d))
     (fun (hQ : Q l d) =>
       Exists.intro (prod_mk l (ratHalf d))
         (And.intro
@@ -201,7 +202,6 @@ theorem bisectStep_exists (Q : ratRep → ratRep → Prop) (l d : ratRep) :
           (fun (hQ : Q l d) => False.elim (hn hQ))
           (fun (_ : ¬ Q l d) =>
             Eq.refl (prod_mk (BisectMid l d) (ratHalf d)))))
-    (Classical.em (Q l d))
 
 def bisectStep (Q : ratRep → ratRep → Prop) (l d : ratRep) :
     Prod ratRep ratRep :=
@@ -295,11 +295,11 @@ theorem bisectD_succ (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
     (n : Nat) :
     bisectD Q l0 d0 (Nat.succ n) = ratHalf (bisectD Q l0 d0 n) :=
   Or.elim
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
     (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
       bisectD_succ_of_left Q l0 d0 n hQ)
     (fun (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
       bisectD_succ_of_right Q l0 d0 n hn)
-    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
 
 -- 宽度序列就是 `ratHalfIter n d0`（逐次取半）。
 theorem bisectD_iter (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
@@ -344,6 +344,7 @@ theorem bisectL_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
     (hd0 : ratLtRep ratZeroRep d0) (n : Nat) :
     ratLeRep (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.succ n)) :=
   Or.elim
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
     (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
       ratLeRep_of_ratRel (bisectL Q l0 d0 n) (bisectL Q l0 d0 (Nat.succ n))
         (@Eq.subst.{1} ratRep
@@ -362,7 +363,6 @@ theorem bisectL_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
           (ratLtRep_le ratZeroRep (ratHalf (bisectD Q l0 d0 n))
             (ratLtRep_half (bisectD Q l0 d0 n)
               (bisectD_pos Q l0 d0 hd0 n)))))
-    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
 
 -- 右端点单调不增（左半支）。
 theorem bisectU_step_le_left (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
@@ -436,11 +436,11 @@ theorem bisectU_step_le (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
   @Or.elim (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
     (¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n))
     (ratLeRep (bisectU Q l0 d0 (Nat.succ n)) (bisectU Q l0 d0 n))
+    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
     (fun (hQ : Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
       bisectU_step_le_left Q l0 d0 hd0 n hQ)
     (fun (hn : ¬ Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)) =>
       bisectU_step_le_right Q l0 d0 hd0 n hn)
-    (Classical.em (Q (bisectL Q l0 d0 n) (bisectD Q l0 d0 n)))
 
 -- 区间宽度：`uₙ − lₙ ~ dₙ`。
 theorem bisectWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
@@ -456,6 +456,7 @@ theorem bisectWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
         (ih : ratRel (ratSubRep (bisectU Q l0 d0 m) (bisectL Q l0 d0 m))
           (bisectD Q l0 d0 m)) =>
       Or.elim
+        (Classical.em (Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m)))
         (fun (hQ : Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m)) =>
           @Eq.subst.{1} ratRep
             (fun (z : ratRep) =>
@@ -507,8 +508,7 @@ theorem bisectWidth (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
                 (Eq.symm (bisectD_succ_of_right Q l0 d0 m hn))
                 (ratSubRep_add_self_gen
                   (BisectMid (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))
-                  (ratHalf (bisectD Q l0 d0 m))))))
-        (Classical.em (Q (bisectL Q l0 d0 m) (bisectD Q l0 d0 m))))
+                  (ratHalf (bisectD Q l0 d0 m)))))))
     n
 
 -- ─────────────────────────────────────────────────────────────
@@ -579,6 +579,7 @@ theorem bisectL_le_U_gen (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
     ratLeRep (bisectL Q l0 d0 m) (bisectU Q l0 d0 n) :=
   @Or.elim (LeNat m n) (LeNat n m)
     (ratLeRep (bisectL Q l0 d0 m) (bisectU Q l0 d0 n))
+    (leNat_total m n)
     (fun (hmn : LeNat m n) =>
       ratLeRep_trans (bisectL Q l0 d0 m) (bisectL Q l0 d0 n)
         (bisectU Q l0 d0 n)
@@ -589,7 +590,6 @@ theorem bisectL_le_U_gen (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep)
         (bisectU Q l0 d0 n)
         (bisectL_le_U Q l0 d0 hd0 m)
         (bisectU_anti Q l0 d0 hd0 n m hnm))
-    (leNat_total m n)
 
 -- 左端点集合 `{ mk Lₙ : n }`。
 def BisectLeftSet (Q : ratRep → ratRep → Prop) (l0 d0 : ratRep) :

@@ -51,9 +51,9 @@ theorem xlat_compl_union (α : Type) (A B : Set α) :
           (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）
       (fun (h : (Aᶜ ∩ Bᶜ) x) => fun (hor : (A ∪ B) x) =>
         @Or.elim (A x) (B x) False
+          hor
           (fun (ha : A x) => And.left h ha)  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）
-          (fun (hb : B x) => And.right h hb)
-          hor))
+          (fun (hb : B x) => And.right h hb)))
 
 -- X2：复合的逆 = 逆的反序复合。两个方向都是"拆一个 ∃、换序 ∧、再装回 ∃"。
 -- `Rel.ext C A` 逐点给的是 `c a` 上的 Iff（参数顺序与 `⁻¹` 对调有关）。

@@ -31,7 +31,7 @@ const TAG_RE = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(提交这一步|�
 const PROOF_START_RE = /^\s*(?:(?:给|帮)我)?\s*(?:出|来|给|要|看)?\s*(?:一?道|个)?\s*(?:证明题|证明练习|proof)\s*(?:([A-Za-z0-9][A-Za-z0-9._/-]*))?\s*[!！。.~～?？]*\s*$/i
 const GRADE_TIMEOUT_MS = 25_000
 const QUERY_TIMEOUT_MS = 10_000
-const TRANSLATE_TIMEOUT_MS = 22_000
+const TRANSLATE_TIMEOUT_MS = 30_000
 
 /* ------------------------------------------------------------ message parse */
 
@@ -156,7 +156,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
     tactics: Array.isArray(tactics) ? tactics : [],
     stage: Number.isInteger(stage) ? stage : 0,
     available: [
-      'tactic：intro / exact / apply / constructor / have / cases / rw / rfl / sorry',
+      'tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / ·',
       '库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用',
     ],
     ask: STATEMENT_ASK,
@@ -237,6 +237,46 @@ function readJsonText(raw) {
   } catch (error) {
     return null
   }
+}
+
+/* ------------------------------------------------- subset syntax precheck */
+
+/** 已知的「Lean 4 合法但本子集不支持」写法：判卷前先自查，直接进 repair 循环。 */
+const UNSUPPORTED = [
+  { re: /(^|[^A-Za-z0-9_])((?!(?:Or|Exists|False|And|Not)\b)[A-Za-z_][A-Za-z0-9_']*)\.elim\b/, code: 'subset-dot-elim',
+    message: '点记法消去（h.elim）是 Lean 4 写法，本子集不支持。分情况用 `apply Or.elim h`（h 是 `a ∨ b` 假设，正好留下 2 个分支目标），或用 `cases h with | inl hA => … | inr hB => …`（放进 `have` 里，不要作最后一步）。' },
+  { re: /\b(obtain|rcases|rintro|calc|tauto|aesop)\b|\b(?:exact|apply)\?/, code: 'subset-lean-only',
+    message: '这是 Lean 4 的写法，本子集不支持；只能用 16 条 tactic（intro/exact/apply/assumption/rfl/unfold/match/constructor/left/right/use/exfalso/cases/have/sorry/·）。' },
+  { re: /\b(simp|simpa|omega|linarith|rwa)\b/, code: 'subset-lean-only',
+    message: '本子集没有 simp/omega/linarith 这类自动化 tactic；请按定义展开（unfold / cases / exact / apply）一步步写。' },
+  { re: /\b(rw|rewrite|intros)\b/, code: 'subset-rename',
+    message: '本子集没有 rw/rewrite/intros：展开用 `unfold`，引入假设用 `intro`（或重复 intro）。' },
+]
+
+/**
+ * Deterministic subset-syntax precheck, run before the kernel.
+ * Catches Lean-4-only forms the teaching subset does not implement, plus
+ * `sorry` placeholders that would pose as "分情况讨论" and can never be
+ * repaired by an append-only body.
+ * @param step - translated tactic block.
+ * @param instruction - the learner's own words (explicit placeholder requests are honoured).
+ * @returns kernel-shaped diagnostics (`{code, line, message}`); empty when the step looks legal.
+ */
+export function precheckStep(step, instruction = '') {
+  const diagnostics = []
+  for (const rule of UNSUPPORTED) {
+    if (rule.re.test(step)) diagnostics.push({ code: rule.code, line: 0, message: rule.message })
+  }
+  /* 用户 2026-12-15：翻译器拿 `cases … sorry` 占位冒充「分情况讨论」，append-only 的
+   * 证明体之后补不回来。除非学习者明说要占位，否则 step 里不许出现 sorry。 */
+  if (/\bsorry\b/.test(step) && !/(sorry|占位|跳过|不会|放弃|先不|暂不)/i.test(String(instruction || ''))) {
+    diagnostics.push({
+      code: 'subset-sorry',
+      line: 0,
+      message: '不要在 step 里用 sorry 占位（除非学习者明确要求）；每支都要给出收尾，或把能写完的整块写出来。',
+    })
+  }
+  return diagnostics
 }
 
 /**
@@ -387,17 +427,20 @@ export function createProofFlow(deps = {}) {
     }))
   }
 
-  function buildTranslatePrompt(exercise, body, goals, instruction) {
+  function buildTranslatePrompt(exercise, body, goals, instruction, repair = null, hintText = '') {
     const system = [
-      '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。',
-      '只输出一个 JSON 对象，形如 {"step":"<要追加的 tactic 块>","note":"<一句话>"}，不要解释、不要 Markdown 围栏、不要工具调用。',
-      '规则：',
-      '1) 只**追加**一步：已有步骤一个字都不要改写/删除；step 会拼在当前证明体后面（再补 sorry 判卷）。',
-      '2) 允许 2 空格缩进与 `·` 分目标；按「当前第一个未完成目标」推进。',
-      '3) 只能用这些 tactic：intro / exact / apply / assumption / constructor / have / cases / · / sorry / rfl / rw，',
-      '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext）与 Classical.byContradiction / Classical.em（已提供）。',
-      '4) 已知限制：`cases ... with` 不能作为 by 块最后一步（需要时改用 Or.elim 项，或放进 have）。',
-      '5) 如果学习者这句话不是一个可执行的证明步骤（求提示/聊天/退出/问题），step 返回空字符串，并在 note 里说明原因。',
+      '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。只输出一个 JSON 对象 {"step":"<要追加的 tactic 块>","note":"<一句话>"}，不要解释、不要 Markdown 围栏。',
+      '1) 只**追加**一步（可多行，2 空格缩进；可写 `·` 分目标）；已有步骤一个字都别改；按「当前第一个未完成目标」推进。',
+      '2) 本子集只有 16 条 tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / ·，',
+      '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext、And.left/And.right、Or.elim、Exists.intro/elim、False.elim、Classical.byContradiction、Classical.em）。',
+      '3) Lean 4 有但本子集没有（不要写）：h.elim 点记法、hab.1 / hab.left 点投影、obtain、rcases、calc、simp/simpa、omega/linarith、rw/rewrite、intros。',
+      '4) **只做学习者指定的这一步，绝不抢答**：说「用 have 记 h」就只写那一行；说「用 Or.elim 分类讨论 h / 分情况讨论 / 拆目标」时**只输出分解目标的那一步** `apply Or.elim h`（见 4b），**不写分支内容**，也不要包 `have hgoal …`；分支目标由内核留下、学习者下一步自己写。**不要顺手把后续目标证完**——即使剩余目标一步可证，也不要替学习者做。只有学习者明确说「把两支都证完 / 帮我做完 / 收尾」时，才写完整块。',
+      '4b) 本子集 `Or.elim` 是 Lean 4 参数序：`Or.elim (h : a ∨ b) (f : a → c) (g : b → c) : c`——**主前提 h 在最前**。`apply Or.elim h` 正好留下 **2 个目标**：`a → c`、`b → c`（每支先 `intro` 再 `exact`）；h 必须是 `have h : a ∨ b := …` 这种析取假设，不是 `hx : x ∈ A ∪ B`。不要写 `h.elim`，也不要用旧的 `@Or.elim (a) (b) (c)` 三实参写法（#309 后那会留下 3 个目标、`a ∨ b` 在前）。',
+      '   完整收尾时用：`apply Or.elim h` / `· intro hA` / `  <收尾第一支>` / `· intro hB` / `  <收尾第二支>`；例：`apply Or.elim h` / `· intro hA` / `  intro hab` / `  exact hA (And.left hab)` / `· intro hB` / `  intro hab` / `  exact hB (And.right hab)`。',
+      '5) 反证用 `apply Classical.byContradiction`（`p` 由目标反解；写全实参 `apply Classical.byContradiction (<当前目标>)` 也可），新的目标是 `¬ 目标 → False`，通常下一步 `intro hne`。',
+      '6) 不要在 step 里用 sorry 占位（除非学习者明确说「占位/先跳过/不会」）；只有学习者要求证完时，一个动作才写完整块（每支收尾），但不要多做学习者没要求的事。',
+      '7) 若给了「上一轮被拒 + 内核诊断」，逐条针对诊断修正后重写，不要原样重试。',
+      '8) 学习者的话不是可执行步骤（求提示/聊天/退出）时，step 返回空字符串，note 说明原因。',
     ].join('\n')
     const goalText = goals.length === 0
       ? '（没有剩余目标）'
@@ -410,9 +453,18 @@ export function createProofFlow(deps = {}) {
       '题目（声明）：', statementOf(exercise.template), '',
       '当前证明体（已接受的步骤，按顺序）：', body.length > 0 ? body.join('\n') : '（空）', '',
       '剩余目标：', goalText, '',
-      '学习者这一步：', instruction,
-    ].join('\n')
-    return { system, user }
+    ]
+    if (hintText !== '') user.push('课程提示（仅供参考，帮你想该用哪条策略；不要把提示原文复述给用户）：', hintText, '')
+    user.push('学习者这一步：', instruction)
+    if (repair !== null) {
+      user.push('', '上一轮尝试（被内核拒绝）：', repair.previousStep || '（未产出合法步骤）')
+      user.push('内核诊断：')
+      for (const item of repair.diagnostics || []) {
+        user.push(`- ${item.code || 'error'}（第 ${item.line ?? '?'} 行）：${item.message || ''}`)
+      }
+      user.push('请针对上面的诊断自查并修正这一步；只输出新的 JSON（step 仍只是要追加的一步）。')
+    }
+    return { system, user: user.join('\n') }
   }
 
   function parseTranslation(raw) {
@@ -450,55 +502,102 @@ export function createProofFlow(deps = {}) {
         note: '翻译器不可用（host 没注入），这一步没有判分、也没有改状态。可以改用一条 tactic 试试。',
       }))
     }
-    const prompt = buildTranslatePrompt(exercise, body, goals, instruction)
-    let raw = ''
+    /* 课程提示（思路/目标形态/关键件）只给翻译器当策略参考，不发给用户；取不到就空。 */
+    let hintText = ''
     try {
-      raw = await translator({
+      const hint = await runEngine(['proof-hint', '--state', stateFile, '--proof', exercise.id])
+      const hints = Array.isArray(hint.hints) ? hint.hints.filter((item) => typeof item === 'string' && item !== '') : []
+      hintText = hints.length > 0 ? hints.join('；') : (typeof hint.gloss === 'string' ? hint.gloss : '')
+    } catch { hintText = '' }
+    /* 翻译 → 预检/判卷 → 被拒就带着诊断让翻译器自查重写（最多再修 MAX_REPAIRS 次）。
+     * 用户 2026-12-15：「让快思考自己先检查一下报错信息，它的问题它自己修」。 */
+    const MAX_REPAIRS = 2
+    let translated = null
+    let cleanedStep = ''
+    let candidate = null
+    let graded = null
+    let repair = null
+    let translateNote = ''
+    for (let attempt = 0; attempt <= MAX_REPAIRS; attempt += 1) {
+      const prompt = buildTranslatePrompt(exercise, body, goals, instruction, repair, hintText)
+      const callTranslator = (system, user, timeoutMs) => translator({
         provider: fast.proofRoute?.provider,
         model: fast.proofRoute?.model,
+        /* 会话默认 effort 可能是 max；翻译是机械活，降档 low（route 没有 effort 标记时不传）。 */
+        reasoningEffort: fast.proofRoute?.reasoningEffort ? 'low' : undefined,
         sessionId: typeof fast.proofSessionId === 'string' ? fast.proofSessionId : undefined,
         purpose: 'proof-translate',
-        timeoutMs: TRANSLATE_TIMEOUT_MS,
-        system: prompt.system,
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt.user }] }],
+        timeoutMs,
+        system,
+        messages: [{ role: 'user', content: [{ type: 'text', text: user }] }],
       })
-    } catch (error) {
-      log(`proof-translate-error id=${exercise.id} ${String((error && error.message) || error)}`)
-      return reply('goal', goalCardPayload({
-        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
-        diagnostics: [], draft: instruction,
-        note: '这一步没翻成 tactic（翻译超时/不可用）：没有判分、也没有改状态。换个说法再提交。',
-      }))
+      let raw = ''
+      let translateError = ''
+      for (let transport = 0; transport < 2; transport += 1) {
+        try {
+          raw = await callTranslator(prompt.system, prompt.user, TRANSLATE_TIMEOUT_MS)
+          translateError = ''
+          break
+        } catch (error) {
+          translateError = String((error && error.message) || error)
+          log(`proof-translate-error id=${exercise.id} attempt=${attempt + 1} try=${transport + 1} ${translateError}`)
+        }
+      }
+      if (translateError !== '') {
+        return reply('goal', goalCardPayload({
+          proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
+          diagnostics: [], draft: instruction,
+          note: `翻译模型没返回（${translateError}；已重试一次）：没有判分、也没有改状态。再点一次【提交这一步】或换个说法。`,
+        }))
+      }
+      translated = parseTranslation(raw)
+      if (translated === null) {
+        if (attempt < MAX_REPAIRS) {
+          repair = { previousStep: '', diagnostics: [{ code: 'translate-json', line: 0, message: '上一轮输出不是合法 JSON：必须只输出 {"step":"…","note":"…"}' }] }
+          continue
+        }
+        return reply('goal', goalCardPayload({
+          proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
+          diagnostics: [], draft: instruction,
+          note: '这一步没翻成合法 JSON 步骤：没有判分、也没有改状态。换个说法再提交。',
+        }))
+      }
+      if (translated.step === '') {
+        return reply('goal', goalCardPayload({
+          proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
+          diagnostics: [], draft: instruction,
+          note: translated.note !== '' ? translated.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。',
+        }))
+      }
+      translateNote = translated.note
+      cleanedStep = translated.step
+      log(`proof-try id=${exercise.id} attempt=${attempt + 1} step=${JSON.stringify(cleanedStep.slice(0, 200))}`)
+      candidate = [...body, cleanedStep]
+      if (candidate.join('\n') === body.join('\n')) {
+        return reply('goal', goalCardPayload({
+          proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
+          diagnostics: [], draft: instruction,
+          note: '这一步和当前证明体一样：不落账、不涨阶段。',
+        }))
+      }
+      const precheck = precheckStep(cleanedStep, instruction)
+      if (precheck.length > 0) {
+        repair = { previousStep: cleanedStep, diagnostics: precheck.slice(0, 3) }
+        log(`proof-precheck id=${exercise.id} attempt=${attempt + 1} codes=${precheck.map((d) => d.code).join(',')}`)
+        graded = { diagnostics: precheck, closed: false }
+        continue
+      }
+      graded = await gradeBody(exercise, candidate)
+      if (graded.diagnostics.length === 0) break
+      log(`proof-try-rejected id=${exercise.id} attempt=${attempt + 1} diag=${graded.diagnostics.map((d) => d.code + ':' + String(d.message || '').slice(0, 60)).join(' | ')}`)
+      repair = { previousStep: cleanedStep, diagnostics: graded.diagnostics.slice(0, 3) }
+      log(`proof-repair id=${exercise.id} attempt=${attempt + 1} codes=${graded.diagnostics.map((d) => d.code).join(',')}`)
     }
-    const translated = parseTranslation(raw)
-    if (translated === null) {
-      return reply('goal', goalCardPayload({
-        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
-        diagnostics: [], draft: instruction,
-        note: '这一步没翻成合法 JSON 步骤：没有判分、也没有改状态。换个说法再提交。',
-      }))
-    }
-    if (translated.step === '') {
-      return reply('goal', goalCardPayload({
-        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
-        diagnostics: [], draft: instruction,
-        note: translated.note !== '' ? translated.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。',
-      }))
-    }
-    const candidate = [...body, translated.step]
-    if (candidate.join('\n') === body.join('\n')) {
-      return reply('goal', goalCardPayload({
-        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
-        diagnostics: [], draft: instruction,
-        note: '这一步和当前证明体一样：不落账、不涨阶段。',
-      }))
-    }
-    const graded = await gradeBody(exercise, candidate)
-    if (graded.diagnostics.length > 0) {
+    if (graded === null || graded.diagnostics.length > 0) {
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'rejected', tactics: body, goals,
-        diagnostics: graded.diagnostics.slice(0, 3), draft: instruction,
-        note: '内核不接受这一步，证明体保持在上一步。改一下再提交。',
+        diagnostics: (graded?.diagnostics || []).slice(0, 3), draft: instruction,
+        note: `内核仍不接受这一步（快思考已按诊断自动修 ${MAX_REPAIRS} 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。`,
       }))
     }
     await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id,
@@ -515,7 +614,7 @@ export function createProofFlow(deps = {}) {
     return reply('goal', goalCardPayload({
       proof: exercise.id, stage: candidate.length, status: 'open', tactics: candidate,
       goals: await goalsOf(exercise, candidate), diagnostics: [],
-      note: translated.note,
+      note: translateNote,
     }))
   }
 

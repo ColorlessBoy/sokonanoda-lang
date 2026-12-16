@@ -189,7 +189,7 @@
     {
       "name": "Or.elim",
       "kind": "lemma",
-      "signature": "(a → c) → (b → c) → a ∨ b → c",
+      "signature": "a ∨ b → (a → c) → (b → c) → c",
       "oneLiner": "析取消去：两个来源各证一次 c",
       "source": "lib/Logic"
     },

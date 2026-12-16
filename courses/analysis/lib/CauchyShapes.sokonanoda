@@ -56,10 +56,10 @@ theorem cauchy_of_oriented (x : Seq)
         Exists.intro N
           (fun (n m : Nat) (hn : LeNat N n) (hm : LeNat N m) =>
             Or.elim
+              (leNat_total n m)
               (fun (hnm : LeNat n m) => hN n m hn hnm)
               (fun (hmn : LeNat m n) =>
-                close_symm (x m) (x n) eps (hN m n hm hmn))
-              (leNat_total n m)))
+                close_symm (x m) (x n) eps (hN m n hm hmn))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 102.2 两种定向写法等价

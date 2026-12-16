@@ -58,15 +58,16 @@ theorem pred_subset_of_not_mem (α : Type) (E : α → α → Prop) (x : α) (y 
     (hxy : ¬ (E x y)) : ∀ (v : α), E v y → E v x :=
   fun (v : α) (hvy : E v y) =>
     @Or.elim (E x v) (x = v ∨ E v x) (E v x)
+      (ihy v hvy (ordinal_elems_ordinal α E y v hy hvy))
       (fun (hxv : E x v) =>
         False.elim (hxy (ordinal_isTransitive α E y hy v hvy x hxv)))
       (fun (h : x = v ∨ E v x) =>
         @Or.elim (x = v) (E v x) (E v x)
+          h
           (fun (heq : x = v) =>
             @False.elim (E v x)
               (hxy (@Eq.subst.{1} α (fun (w : α) => E w y) v x (@Eq.symm.{1} α x v heq) hvy)))
-          (fun (hvx : E v x) => hvx) h)
-      (ihy v hvy (ordinal_elems_ordinal α E y v hy hvy))
+          (fun (hvx : E v x) => hvx))
 
 theorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)
     (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)
@@ -75,17 +76,18 @@ theorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)
   @Exists.elim α (fun (w : α) => E w x ∧ ¬ (E w y)) (E y x) hex
     (fun (w : α) (hw : E w x ∧ ¬ (E w y)) =>
       @Or.elim (E w y) (w = y ∨ E y w) (E y x)
+        (ihx w (And.left hw)
+          (ordinal_elems_ordinal α E x w hx (And.left hw)))
         (fun (hwy : E w y) =>
           @False.elim (E y x)
             ((@And.right (E w x) (¬ (E w y)) hw) hwy))  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）
         (fun (h : w = y ∨ E y w) =>
           @Or.elim (w = y) (E y w) (E y x)
+            h
             (fun (heq : w = y) =>
               @Eq.subst.{1} α (fun (z : α) => E z x) w y heq (And.left hw))
             (fun (hyw : E y w) =>
-              ordinal_isTransitive α E x hx w (And.left hw) y hyw) h)
-        (ihx w (And.left hw)
-          (ordinal_elems_ordinal α E x w hx (And.left hw))))
+              ordinal_isTransitive α E x hx w (And.left hw) y hyw)))
 
 theorem pred_subset_of_no_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)
     (hno : ¬ (∃ (w : α), E w x ∧ ¬ (E w y))) : ∀ (w : α), E w x → E w y :=
@@ -101,13 +103,13 @@ theorem mem_or_pred_subset (α : Type) (E : α → α → Prop) (x : α) (y : α
     E y x ∨ (∀ (w : α), E w x → E w y) :=
   @Or.elim (∃ (w : α), E w x ∧ ¬ (E w y)) (¬ (∃ (w : α), E w x ∧ ¬ (E w y)))
     (E y x ∨ (∀ (w : α), E w x → E w y))
+    (Classical.em (∃ (w : α), E w x ∧ ¬ (E w y)))
     (fun (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) =>
       @Or.inl (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）
         (mem_of_exists_gap α E x y hx hy ihx hex))
     (fun (hno : ¬ (∃ (w : α), E w x ∧ ¬ (E w y))) =>
       @Or.inr (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）
         (pred_subset_of_no_gap α E x y hno))
-    (Classical.em (∃ (w : α), E w x ∧ ¬ (E w y)))
 
 theorem ordinal_trichotomy (α : Type) (E : α → α → Prop)
     (hext : ∀ (x : α) (y : α), (∀ (z : α), E z x → E z y) →
@@ -122,25 +124,25 @@ theorem ordinal_trichotomy (α : Type) (E : α → α → Prop)
           (fun (v : α) (hv : IsOrdinal α E v)
             (ihv : ∀ (u : α), E u v → E z u ∨ z = u ∨ E u z) =>
             @Or.elim (E z v) (¬ (E z v)) (E z v ∨ z = v ∨ E v z)
+              (Classical.em (E z v))
               (fun (hzv : E z v) => Or.inl hzv)
               (fun (hnzv : ¬ (E z v)) =>
                 @Or.inr (E z v) (z = v ∨ E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）
                  (@Or.elim (z = v) (¬ (z = v)) (z = v ∨ E v z)
+                  (Classical.em (z = v))
                   (fun (heq : z = v) => Or.inl heq)
                   (fun (hne : ¬ (z = v)) =>
                     @Or.inr (z = v) (E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）
                       (@Or.elim (E v z) (∀ (w : α), E w z → E w v) (E v z)
+                        (mem_or_pred_subset α E z v hz hv
+                          (fun (w : α) (hw : E w z) (_hwo : IsOrdinal α E w) =>
+                            ihz w hw v hv))
                         (fun (hvz : E v z) => hvz)
                         (fun (hsub : ∀ (w : α), E w z → E w v) =>
                           @False.elim (E v z)
                             (hne (hext z v hsub
                               (pred_subset_of_not_mem α E z v hz hv
                                 (fun (u : α) (huv : E u v) (_hu : IsOrdinal α E u) => ihv u huv)
-                                hnzv))))
-                        (mem_or_pred_subset α E z v hz hv
-                          (fun (w : α) (hw : E w z) (_hwo : IsOrdinal α E w) =>
-                            ihz w hw v hv))))
-                  (Classical.em (z = v))))
-              (Classical.em (E z v)))
+                                hnzv)))))))))
           y' hy')
     x hx y hy

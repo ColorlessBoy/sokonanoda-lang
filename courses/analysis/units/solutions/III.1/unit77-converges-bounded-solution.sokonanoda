@@ -51,10 +51,10 @@ theorem leNat_pred (n N : Nat) (h : LeNat (Nat.succ n) (Nat.succ N)) :
 -- 后者由 `leNat_succ_zero_absurd` 否定。
 theorem leNat_zero (n : Nat) (h : LeNat n Nat.zero) : n = Nat.zero :=
   Or.elim
+    (leNat_eq_or_succ n Nat.zero h)
     (fun (heq : n = Nat.zero) => heq)
     (fun (hlt : LeNat (Nat.succ n) Nat.zero) =>
       False.elim (leNat_succ_zero_absurd n hlt))
-    (leNat_eq_or_succ n Nat.zero h)
 
 -- ─────────────────────────────────────────────────────────────
 -- 77.1 单个数的双侧界
@@ -65,11 +65,11 @@ theorem leNat_zero (n : Nat) (h : LeNat n Nat.zero) : n = Nat.zero :=
 theorem exists_two_sided_bound (a : ratRep) :
     ∃ (B : ratRep), ratLeRep a B ∧ ratLeRep (ratNegRep a) B :=
   Or.elim
+    (ratLeRep_total a (ratNegRep a))
     (fun (h : ratLeRep a (ratNegRep a)) =>
       Exists.intro (ratNegRep a) (And.intro h (ratLeRep_refl (ratNegRep a))))
     (fun (h : ratLeRep (ratNegRep a) a) =>
       Exists.intro a (And.intro (ratLeRep_refl a) h))
-    (ratLeRep_total a (ratNegRep a))
 
 -- ─────────────────────────────────────────────────────────────
 -- 77.2 两个上界合成一个
@@ -79,11 +79,11 @@ theorem exists_two_sided_bound (a : ratRep) :
 theorem exists_upper_of_two (B1 B2 : ratRep) :
     ∃ (B : ratRep), ratLeRep B1 B ∧ ratLeRep B2 B :=
   Or.elim
+    (ratLeRep_total B1 B2)
     (fun (h : ratLeRep B1 B2) =>
       Exists.intro B2 (And.intro h (ratLeRep_refl B2)))
     (fun (h : ratLeRep B2 B1) =>
       Exists.intro B1 (And.intro (ratLeRep_refl B1) h))
-    (ratLeRep_total B1 B2)
 
 -- ─────────────────────────────────────────────────────────────
 -- 77.3 有限前缀的统一下界
@@ -121,10 +121,12 @@ theorem exists_prefix_bound (x : Seq) (N : Nat) :
                 (hB2 : ratLeRep (x (Nat.succ N)) B2 ∧
                        ratLeRep (ratNegRep (x (Nat.succ N))) B2) =>
               Or.elim
+                (ratLeRep_total B1 B2)
                 (fun (h12 : ratLeRep B1 B2) =>
                   Exists.intro B2
                     (fun (n : Nat) (hn : LeNat n (Nat.succ N)) =>
                       Or.elim
+                        (leNat_eq_or_succ n (Nat.succ N) hn)
                         (fun (heq : n = Nat.succ N) =>
                           @Eq.subst.{1} Nat
                             (fun (z : Nat) => ratLeRep (x z) B2 ∧
@@ -137,12 +139,12 @@ theorem exists_prefix_bound (x : Seq) (N : Nat) :
                             (ratLeRep_trans (x n) B1 B2
                               (And.left (hB1 n (leNat_pred n N hlt))) h12)
                             (ratLeRep_trans (ratNegRep (x n)) B1 B2
-                              (And.right (hB1 n (leNat_pred n N hlt))) h12))
-                        (leNat_eq_or_succ n (Nat.succ N) hn)))
+                              (And.right (hB1 n (leNat_pred n N hlt))) h12))))
                 (fun (h21 : ratLeRep B2 B1) =>
                   Exists.intro B1
                     (fun (n : Nat) (hn : LeNat n (Nat.succ N)) =>
                       Or.elim
+                        (leNat_eq_or_succ n (Nat.succ N) hn)
                         (fun (heq : n = Nat.succ N) =>
                           @Eq.subst.{1} Nat
                             (fun (z : Nat) => ratLeRep (x z) B1 ∧
@@ -155,9 +157,7 @@ theorem exists_prefix_bound (x : Seq) (N : Nat) :
                               (ratLeRep_trans (ratNegRep (x (Nat.succ N))) B2 B1
                                 (And.right hB2) h21)))
                         (fun (hlt : LeNat (Nat.succ n) (Nat.succ N)) =>
-                          hB1 n (leNat_pred n N hlt))
-                        (leNat_eq_or_succ n (Nat.succ N) hn)))
-                (ratLeRep_total B1 B2))))
+                          hB1 n (leNat_pred n N hlt)))))))
     N
 
 -- ─────────────────────────────────────────────────────────────
@@ -274,6 +274,7 @@ theorem converges_bounded (x : Seq) (L : ratRep) (h : Converges x L) :
                   Exists.intro B
                     (fun (n : Nat) =>
                       Or.elim
+                        (leNat_total N n)
                         (fun (hn : LeNat N n) =>
                           And.intro
                             (ratLeRep_trans (x n) Btail B
@@ -285,8 +286,7 @@ theorem converges_bounded (x : Seq) (L : ratRep) (h : Converges x L) :
                             (ratLeRep_trans (x n) Bpre B
                               (And.left (hBpre n hn)) (And.left hB))
                             (ratLeRep_trans (ratNegRep (x n)) Bpre B
-                              (And.right (hBpre n hn)) (And.left hB)))
-                        (leNat_total N n))))))
+                              (And.right (hBpre n hn)) (And.left hB))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 77.9 具体：常序列有界

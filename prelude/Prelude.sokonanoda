@@ -17,7 +17,7 @@ inductive Or (A B : Prop) : Prop
 ctor Or.inl (a : A) : Or A B
 ctor Or.inr (b : B) : Or A B
 end
-theorem Or.elim {a b c : Prop} (f : a -> c) (g : b -> c) (h : Or a b) : c := Or.rec a b (fun (_ : Or a b) => c) f g h
+theorem Or.elim {a b c : Prop} (h : Or a b) (f : a -> c) (g : b -> c) : c := Or.rec a b (fun (_ : Or a b) => c) f g h
 def Not (A : Prop) : Prop := A -> False
 theorem Not.intro {A : Prop} (f : A -> False) : Not A := f
 theorem Not.elim {A C : Prop} (h : Not A) (a : A) : C := @False.elim C (h a)
@@ -33,7 +33,7 @@ axiom Classical.em : (p : Prop) -> Or p (Not p)
 -- Lean core 同名的推论（`Classical.byContradiction`）：反证法。
 theorem Classical.byContradiction : (p : Prop) -> (Not p -> False) -> p :=
   fun (p : Prop) (h : Not p -> False) =>
-    @Or.elim p (Not p) p (fun (hp : p) => hp) (fun (hnp : Not p) => @False.elim p (h hnp)) (Classical.em p)
+    @Or.elim p (Not p) p (Classical.em p) (fun (hp : p) => hp) (fun (hnp : Not p) => @False.elim p (h hnp))
 -- `Ne`（L2.3）：`≠` 的**目标常量**，与 Lean core 的 `Ne` 同形（`a ≠ b` 就是
 -- `a = b -> False`）。带**一个宇宙参数** `u`（`α : Sort u`）——所以 `≠` 的记法
 -- 路径要解层级，与 `=` 同一份机械（`elab.rs` 的 `level_text_of_sort`）。

@@ -3,7 +3,7 @@
   "course": "set-theory",
   "title": "卷 I《集合论》",
   "generated_by": "courses/exercise-dataset/build.py",
-  "source_fingerprint": "sha256:ae4ff6a78f8d23189110f492d228b26c56dbb880561982d3c1aa0c1d9def2fab",
+  "source_fingerprint": "sha256:b32253ccb489163eeb60f5901aad22189d264fb1d3ba6a8e10888097474da3dd",
   "counts": {
     "units": 112,
     "units_with_exercises": 112,
@@ -1746,7 +1746,7 @@
         "import lib.Set"
       ],
       "template": "theorem pair_subset_iff (α : Type) (a b : α) (A : Set α) :\n    {a, b} ⊆ A ↔ a ∈ A ∧ b ∈ A := by\n  sorry",
-      "solution": "theorem pair_subset_iff (α : Type) (a b : α) (A : Set α) :\n    {a, b} ⊆ A ↔ a ∈ A ∧ b ∈ A :=\n  Iff.intro  -- soko:notation-ok: 这里可以省前导实参（分支的期望类型传得进去）\n    (fun (h : {a, b} ⊆ A) =>\n      And.intro\n        (h a (@Or.inl (a = a) (a = b) (@Eq.refl.{1} α a)))  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n        (h b (@Or.inr (b = a) (b = b) (@Eq.refl.{1} α b))))  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n    (fun (h : a ∈ A ∧ b ∈ A) => fun (x : α) (hx : x ∈ {a, b}) =>\n      @Or.elim (x = a) (x = b) (A x)  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n        (fun (hxa : x = a) =>\n          @Eq.subst.{1} α (fun (y : α) => A y) a x (@Eq.symm.{1} α x a hxa)\n            (And.left h))\n        (fun (hxb : x = b) =>\n          @Eq.subst.{1} α (fun (y : α) => A y) b x (@Eq.symm.{1} α x b hxb)\n            (And.right h))\n        hx)",
+      "solution": "theorem pair_subset_iff (α : Type) (a b : α) (A : Set α) :\n    {a, b} ⊆ A ↔ a ∈ A ∧ b ∈ A :=\n  Iff.intro  -- soko:notation-ok: 这里可以省前导实参（分支的期望类型传得进去）\n    (fun (h : {a, b} ⊆ A) =>\n      And.intro\n        (h a (@Or.inl (a = a) (a = b) (@Eq.refl.{1} α a)))  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n        (h b (@Or.inr (b = a) (b = b) (@Eq.refl.{1} α b))))  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n    (fun (h : a ∈ A ∧ b ∈ A) => fun (x : α) (hx : x ∈ {a, b}) =>\n      @Or.elim (x = a) (x = b) (A x)  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n        hx\n        (fun (hxa : x = a) =>\n          @Eq.subst.{1} α (fun (y : α) => A y) a x (@Eq.symm.{1} α x a hxa)\n            (And.left h))\n        (fun (hxb : x = b) =>\n          @Eq.subst.{1} α (fun (y : α) => A y) b x (@Eq.symm.{1} α x b hxb)\n            (And.right h)))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit02-subsets-empty.sokonanoda",
         "line": 105
@@ -1788,7 +1788,7 @@
         "import lib.Set"
       ],
       "template": "theorem pair_comm (α : Type) (a b : α) : {a, b} = {b, a} := by\n  sorry",
-      "solution": "theorem pair_comm (α : Type) (a b : α) : {a, b} = {b, a} :=\n  Set.ext {a, b} {b, a} (fun (x : α) =>\n    @Iff.intro (x ∈ {a, b}) (x ∈ {b, a})  -- soko:notation-ok: G-30：分支含集合字面量，前导实参必须写全\n      (fun (h : x ∈ {a, b}) =>\n        @Or.elim (x = a) (x = b) ((x = b) ∨ (x = a))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）\n          (fun (ha : x = a) => Or.inr ha)\n          (fun (hb : x = b) => Or.inl hb)\n          h)\n      (fun (h : x ∈ {b, a}) =>\n        @Or.elim (x = b) (x = a) ((x = a) ∨ (x = b))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）\n          (fun (hb : x = b) => Or.inr hb)\n          (fun (ha : x = a) => Or.inl ha)\n          h))",
+      "solution": "theorem pair_comm (α : Type) (a b : α) : {a, b} = {b, a} :=\n  Set.ext {a, b} {b, a} (fun (x : α) =>\n    @Iff.intro (x ∈ {a, b}) (x ∈ {b, a})  -- soko:notation-ok: G-30：分支含集合字面量，前导实参必须写全\n      (fun (h : x ∈ {a, b}) =>\n        @Or.elim (x = a) (x = b) ((x = b) ∨ (x = a))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）\n          h\n          (fun (ha : x = a) => Or.inr ha)\n          (fun (hb : x = b) => Or.inl hb))\n      (fun (h : x ∈ {b, a}) =>\n        @Or.elim (x = b) (x = a) ((x = a) ∨ (x = b))  -- soko:notation-ok: λ 体要靠这个显式调用拿到期望类型（引擎边界）\n          h\n          (fun (hb : x = b) => Or.inr hb)\n          (fun (ha : x = a) => Or.inl ha)))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit02-subsets-empty.sokonanoda",
         "line": 113
@@ -1956,7 +1956,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_subset_iff (α : Type) (A B C : Set α) :\n    (A ∪ B ⊆ C) ↔ (A ⊆ C ∧ B ⊆ C) := by\n  sorry",
-      "solution": "theorem union_subset_iff (α : Type) (A B C : Set α) :\n    (A ∪ B ⊆ C) ↔ (A ⊆ C ∧ B ⊆ C) := by\n  constructor\n  intro h\n  constructor\n  intro x\n  intro hx\n  exact h x (@Or.inl (A x) (B x) hx)  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n  intro x\n  intro hx\n  exact h x (@Or.inr (A x) (B x) hx)  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n  intro h\n  intro x\n  intro hx\n  exact @Or.elim (A x) (B x) (C x)\n    (fun (ha : A x) => @And.left (A ⊆ C) (B ⊆ C) h x ha)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）\n    (fun (hb : B x) => @And.right (A ⊆ C) (B ⊆ C) h x hb)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）\n    hx",
+      "solution": "theorem union_subset_iff (α : Type) (A B C : Set α) :\n    (A ∪ B ⊆ C) ↔ (A ⊆ C ∧ B ⊆ C) := by\n  constructor\n  intro h\n  constructor\n  intro x\n  intro hx\n  exact h x (@Or.inl (A x) (B x) hx)  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n  intro x\n  intro hx\n  exact h x (@Or.inr (A x) (B x) hx)  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n  intro h\n  intro x\n  intro hx\n  exact @Or.elim (A x) (B x) (C x)\n    hx\n    (fun (ha : A x) => @And.left (A ⊆ C) (B ⊆ C) h x ha)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）\n    (fun (hb : B x) => @And.right (A ⊆ C) (B ⊆ C) h x hb)  -- soko:notation-ok: And.left/right 续应用被误判成旧写法（引擎边界）",
       "source": {
         "file": "courses/set-theory/units/I.1/unit03-union-inter-powerset.sokonanoda",
         "line": 101
@@ -2334,7 +2334,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_comm (α : Type) (A B : Set α) :\n    A ∪ B = B ∪ A := by\n  sorry",
-      "solution": "theorem union_comm (α : Type) (A B : Set α) :\n    A ∪ B = B ∪ A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ A) (x ∈ B) (x ∈ B ∪ A)\n    (fun (ha : x ∈ A) => Or.inr ha)\n    (fun (hb : x ∈ B) => Or.inl hb)\n    h\n  intro h\n  exact @Or.elim (x ∈ B) (x ∈ A) (x ∈ A ∪ B)\n    (fun (hb : x ∈ B) => Or.inr hb)\n    (fun (ha : x ∈ A) => Or.inl ha)\n    h",
+      "solution": "theorem union_comm (α : Type) (A B : Set α) :\n    A ∪ B = B ∪ A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ A) (x ∈ B) (x ∈ B ∪ A)\n    h\n    (fun (ha : x ∈ A) => Or.inr ha)\n    (fun (hb : x ∈ B) => Or.inl hb)\n  intro h\n  exact @Or.elim (x ∈ B) (x ∈ A) (x ∈ A ∪ B)\n    h\n    (fun (hb : x ∈ B) => Or.inr hb)\n    (fun (ha : x ∈ A) => Or.inl ha)",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 81
@@ -2418,7 +2418,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_inter_idem (α : Type) (A : Set α) :\n    (A ∪ A = A) ∧ (A ∩ A = A) := by\n  sorry",
-      "solution": "theorem union_inter_idem (α : Type) (A : Set α) :\n    (A ∪ A = A) ∧ (A ∩ A = A) := by\n  constructor\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim\n    (fun (ha : x ∈ A) => ha)\n    (fun (ha : x ∈ A) => ha)\n    h\n  intro ha\n  exact Or.inl ha\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.left h\n  intro ha\n  exact And.intro ha ha",
+      "solution": "theorem union_inter_idem (α : Type) (A : Set α) :\n    (A ∪ A = A) ∧ (A ∩ A = A) := by\n  constructor\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim\n    h\n    (fun (ha : x ∈ A) => ha)\n    (fun (ha : x ∈ A) => ha)\n  intro ha\n  exact Or.inl ha\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.left h\n  intro ha\n  exact And.intro ha ha",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 110
@@ -2460,7 +2460,7 @@
         "import lib.Set"
       ],
       "template": "theorem inter_union_distrib_left (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by\n  sorry",
-      "solution": "theorem inter_union_distrib_left (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ B) (x ∈ C) (x ∈ (A ∩ B) ∪ (A ∩ C))\n    (fun (hb : x ∈ B) =>\n      Or.inl\n        (And.intro (And.left h) hb))\n    (fun (hc : x ∈ C) =>\n      Or.inr\n        (And.intro (And.left h) hc))\n    (And.right h)\n  intro h\n  exact @Or.elim (x ∈ A ∩ B) (x ∈ A ∩ C) (x ∈ A ∩ (B ∪ C))\n    (fun (hab : x ∈ A ∩ B) =>\n      And.intro\n        (And.left hab)\n        (Or.inl (And.right hab)))\n    (fun (hac : x ∈ A ∩ C) =>\n      And.intro\n        (And.left hac)\n        (Or.inr (And.right hac)))\n    h",
+      "solution": "theorem inter_union_distrib_left (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ B) (x ∈ C) (x ∈ (A ∩ B) ∪ (A ∩ C))\n    (And.right h)\n    (fun (hb : x ∈ B) =>\n      Or.inl\n        (And.intro (And.left h) hb))\n    (fun (hc : x ∈ C) =>\n      Or.inr\n        (And.intro (And.left h) hc))\n  intro h\n  exact @Or.elim (x ∈ A ∩ B) (x ∈ A ∩ C) (x ∈ A ∩ (B ∪ C))\n    h\n    (fun (hab : x ∈ A ∩ B) =>\n      And.intro\n        (And.left hab)\n        (Or.inl (And.right hab)))\n    (fun (hac : x ∈ A ∩ C) =>\n      And.intro\n        (And.left hac)\n        (Or.inr (And.right hac)))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 121
@@ -2502,7 +2502,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_inter_self (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  sorry",
-      "solution": "theorem union_inter_self (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim\n    (fun (ha : x ∈ A) => ha)\n    (fun (hab : x ∈ A ∩ B) => And.left hab)\n    h\n  intro ha\n  exact Or.inl ha",
+      "solution": "theorem union_inter_self (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact Or.elim\n    h\n    (fun (ha : x ∈ A) => ha)\n    (fun (hab : x ∈ A ∩ B) => And.left hab)\n  intro ha\n  exact Or.inl ha",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 132
@@ -2544,7 +2544,7 @@
         "import lib.Set"
       ],
       "template": "theorem sdiff_sdiff (α : Type) (A B C : Set α) :\n    (A \\ B) \\ C = A \\ (B ∪ C) := by\n  sorry",
-      "solution": "theorem sdiff_sdiff (α : Type) (A B C : Set α) :\n    (A \\ B) \\ C = A \\ (B ∪ C) := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.intro\n    (@And.left (x ∈ A) (¬ (x ∈ B))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n      (And.left h))\n    (fun (hbc : x ∈ B ∪ C) =>\n      @Or.elim (x ∈ B) (x ∈ C) False\n        (fun (hb : x ∈ B) =>\n          And.right  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n            (And.left h) hb)\n        (fun (hcx : x ∈ C) =>\n          And.right h hcx)  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n        hbc)\n  intro h\n  exact And.intro\n    (And.intro\n      (And.left h)\n      (fun (hb : x ∈ B) =>\n        And.right h (Or.inl hb)))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n    (fun (hc : x ∈ C) =>\n      And.right h (Or.inr hc))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）",
+      "solution": "theorem sdiff_sdiff (α : Type) (A B C : Set α) :\n    (A \\ B) \\ C = A \\ (B ∪ C) := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact And.intro\n    (@And.left (x ∈ A) (¬ (x ∈ B))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n      (And.left h))\n    (fun (hbc : x ∈ B ∪ C) =>\n      @Or.elim (x ∈ B) (x ∈ C) False\n        hbc\n        (fun (hb : x ∈ B) =>\n          And.right  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n            (And.left h) hb)\n        (fun (hcx : x ∈ C) =>\n          And.right h hcx))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n  intro h\n  exact And.intro\n    (And.intro\n      (And.left h)\n      (fun (hb : x ∈ B) =>\n        And.right h (Or.inl hb)))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n    (fun (hc : x ∈ C) =>\n      And.right h (Or.inr hc))  -- soko:notation-ok: 目标/假设经 intro 展开（非语句层）后期望类型传不到（引擎边界）",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 143
@@ -2586,7 +2586,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_empty (α : Type) (A : Set α) :\n    A ∪ ∅ = A := by\n  sorry",
-      "solution": "theorem union_empty (α : Type) (A : Set α) :\n    A ∪ ∅ = A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ A) (x ∈ ∅) (x ∈ A)\n    (fun (ha : x ∈ A) => ha)\n    (fun (hf : x ∈ ∅) => False.elim hf)\n    h\n  intro ha\n  exact Or.inl ha",
+      "solution": "theorem union_empty (α : Type) (A : Set α) :\n    A ∪ ∅ = A := by\n  apply Set.ext\n  intro x\n  constructor\n  intro h\n  exact @Or.elim (x ∈ A) (x ∈ ∅) (x ∈ A)\n    h\n    (fun (ha : x ∈ A) => ha)\n    (fun (hf : x ∈ ∅) => False.elim hf)\n  intro ha\n  exact Or.inl ha",
       "source": {
         "file": "courses/set-theory/units/I.1/unit04-extensionality-identities.sokonanoda",
         "line": 154
@@ -2782,7 +2782,7 @@
         "import lib.Rel"
       ],
       "template": "theorem mem_sdiff_union (α : Type) (A B C : Set α) (a : α) :\n    a ∈ (A \\ (B ∪ C)) ↔ a ∈ (A \\ B) ∧ a ∈ (A \\ C) := by\n  sorry",
-      "solution": "theorem mem_sdiff_union (α : Type) (A B C : Set α) (a : α) :\n    a ∈ (A \\ (B ∪ C)) ↔ a ∈ (A \\ B) ∧ a ∈ (A \\ C) :=\n  @Iff.intro (a ∈ (A \\ (B ∪ C))) (a ∈ (A \\ B) ∧ a ∈ (A \\ C))\n    (fun (h : a ∈ (A \\ (B ∪ C))) =>\n      And.intro\n        ((fun (hu : a ∈ (A \\ B) ↔ a ∈ A ∧ ¬ (a ∈ B)) =>\n          Iff.mpr hu (And.intro\n            (mem_of_mem_sdiff α A (B ∪ C) a h)\n            (fun (hb : a ∈ B) =>\n              not_mem_of_mem_sdiff α A (B ∪ C) a h\n                ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mpr hv (Or.inl hb))\n                  (Set.mem_union a B C)))))\n          (Set.mem_sdiff a A B))\n        ((fun (hu : a ∈ (A \\ C) ↔ a ∈ A ∧ ¬ (a ∈ C)) =>\n          Iff.mpr hu (And.intro\n            (mem_of_mem_sdiff α A (B ∪ C) a h)\n            (fun (hc : a ∈ C) =>\n              not_mem_of_mem_sdiff α A (B ∪ C) a h\n                ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mpr hv (Or.inr hc))\n                  (Set.mem_union a B C)))))\n          (Set.mem_sdiff a A C)))\n    (fun (h : a ∈ (A \\ B) ∧ a ∈ (A \\ C)) =>\n      (fun (hu : a ∈ (A \\ (B ∪ C)) ↔ a ∈ A ∧ ¬ (a ∈ (B ∪ C))) =>\n        Iff.mpr hu (And.intro\n          (mem_of_mem_sdiff α A B a (And.left h))\n          (fun (hbc : a ∈ (B ∪ C)) =>\n            @Or.elim (a ∈ B) (a ∈ C) False\n              (fun (hb : a ∈ B) => not_mem_of_mem_sdiff α A B a (And.left h) hb)\n              (fun (hc : a ∈ C) => not_mem_of_mem_sdiff α A C a (And.right h) hc)\n              ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mp hv hbc) (Set.mem_union a B C)))))\n        (Set.mem_sdiff a A (B ∪ C)))",
+      "solution": "theorem mem_sdiff_union (α : Type) (A B C : Set α) (a : α) :\n    a ∈ (A \\ (B ∪ C)) ↔ a ∈ (A \\ B) ∧ a ∈ (A \\ C) :=\n  @Iff.intro (a ∈ (A \\ (B ∪ C))) (a ∈ (A \\ B) ∧ a ∈ (A \\ C))\n    (fun (h : a ∈ (A \\ (B ∪ C))) =>\n      And.intro\n        ((fun (hu : a ∈ (A \\ B) ↔ a ∈ A ∧ ¬ (a ∈ B)) =>\n          Iff.mpr hu (And.intro\n            (mem_of_mem_sdiff α A (B ∪ C) a h)\n            (fun (hb : a ∈ B) =>\n              not_mem_of_mem_sdiff α A (B ∪ C) a h\n                ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mpr hv (Or.inl hb))\n                  (Set.mem_union a B C)))))\n          (Set.mem_sdiff a A B))\n        ((fun (hu : a ∈ (A \\ C) ↔ a ∈ A ∧ ¬ (a ∈ C)) =>\n          Iff.mpr hu (And.intro\n            (mem_of_mem_sdiff α A (B ∪ C) a h)\n            (fun (hc : a ∈ C) =>\n              not_mem_of_mem_sdiff α A (B ∪ C) a h\n                ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mpr hv (Or.inr hc))\n                  (Set.mem_union a B C)))))\n          (Set.mem_sdiff a A C)))\n    (fun (h : a ∈ (A \\ B) ∧ a ∈ (A \\ C)) =>\n      (fun (hu : a ∈ (A \\ (B ∪ C)) ↔ a ∈ A ∧ ¬ (a ∈ (B ∪ C))) =>\n        Iff.mpr hu (And.intro\n          (mem_of_mem_sdiff α A B a (And.left h))\n          (fun (hbc : a ∈ (B ∪ C)) =>\n            @Or.elim (a ∈ B) (a ∈ C) False\n              ((fun (hv : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) => Iff.mp hv hbc) (Set.mem_union a B C))\n              (fun (hb : a ∈ B) => not_mem_of_mem_sdiff α A B a (And.left h) hb)\n              (fun (hc : a ∈ C) => not_mem_of_mem_sdiff α A C a (And.right h) hc))))\n        (Set.mem_sdiff a A (B ∪ C)))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit58-sdiff-algebra.sokonanoda",
         "line": 94
@@ -2902,7 +2902,7 @@
         "import lib.Rel"
       ],
       "template": "theorem mem_union_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A := by\n  sorry",
-      "solution": "theorem mem_union_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ A)\n    (fun (ha : a ∈ A) => ha)\n    (fun (hb : a ∈ B) => False.elim (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))\n    ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu (mem_of_mem_sdiff α (A ∪ B) B a h))\n      (Set.mem_union a A B))",
+      "solution": "theorem mem_union_sdiff (α : Type) (A B : Set α) (a : α) (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ A)\n    ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu (mem_of_mem_sdiff α (A ∪ B) B a h))\n      (Set.mem_union a A B))\n    (fun (ha : a ∈ A) => ha)\n    (fun (hb : a ∈ B) => False.elim (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit58-sdiff-algebra.sokonanoda",
         "line": 124
@@ -3058,7 +3058,7 @@
         "import lib.Rel"
       ],
       "template": "theorem union_sdiff_subset (α : Type) (A B : Set α) : (A \\ B) ∪ (B \\ A) ⊆ A ∪ B := by\n  sorry",
-      "solution": "theorem union_sdiff_subset (α : Type) (A B : Set α) : (A \\ B) ∪ (B \\ A) ⊆ A ∪ B :=\n  fun (a : α) (h : a ∈ ((A \\ B) ∪ (B \\ A))) =>\n    (fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) =>\n      Iff.mpr hu\n        (@Or.elim (a ∈ (A \\ B)) (a ∈ (B \\ A)) (a ∈ A ∨ a ∈ B)\n          (fun (h1 : a ∈ (A \\ B)) => Or.inl (mem_of_mem_sdiff α A B a h1))\n          (fun (h2 : a ∈ (B \\ A)) => Or.inr (mem_of_mem_sdiff α B A a h2))\n          ((fun (hw : a ∈ ((A \\ B) ∪ (B \\ A)) ↔ a ∈ (A \\ B) ∨ a ∈ (B \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (A \\ B) (B \\ A)))))\n      (Set.mem_union a A B)",
+      "solution": "theorem union_sdiff_subset (α : Type) (A B : Set α) : (A \\ B) ∪ (B \\ A) ⊆ A ∪ B :=\n  fun (a : α) (h : a ∈ ((A \\ B) ∪ (B \\ A))) =>\n    (fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) =>\n      Iff.mpr hu\n        (@Or.elim (a ∈ (A \\ B)) (a ∈ (B \\ A)) (a ∈ A ∨ a ∈ B)\n          ((fun (hw : a ∈ ((A \\ B) ∪ (B \\ A)) ↔ a ∈ (A \\ B) ∨ a ∈ (B \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (A \\ B) (B \\ A)))\n          (fun (h1 : a ∈ (A \\ B)) => Or.inl (mem_of_mem_sdiff α A B a h1))\n          (fun (h2 : a ∈ (B \\ A)) => Or.inr (mem_of_mem_sdiff α B A a h2))))\n      (Set.mem_union a A B)",
       "source": {
         "file": "courses/set-theory/units/I.1/unit59-sdiff-algebra2.sokonanoda",
         "line": 85
@@ -3899,7 +3899,7 @@
         "import lib.Extensionality"
       ],
       "template": "theorem mem_union_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α)\n    (hu : a ∈ (A ∪ B)) : a ∈ B := by\n  sorry",
-      "solution": "theorem mem_union_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α)\n    (hu : a ∈ (A ∪ B)) : a ∈ B :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ B)\n    (fun (ha : a ∈ A) => mem_of_subset α A B h a ha)\n    (fun (hb : a ∈ B) => hb)\n    ((fun (hw : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hw hu) (Set.mem_union a A B))",
+      "solution": "theorem mem_union_of_subset (α : Type) (A B : Set α) (h : A ⊆ B) (a : α)\n    (hu : a ∈ (A ∪ B)) : a ∈ B :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ B)\n    ((fun (hw : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hw hu) (Set.mem_union a A B))\n    (fun (ha : a ∈ A) => mem_of_subset α A B h a ha)\n    (fun (hb : a ∈ B) => hb)",
       "source": {
         "file": "courses/set-theory/units/I.1/unit62-ext-consequences.sokonanoda",
         "line": 72
@@ -4166,7 +4166,7 @@
         "import lib.Extensionality"
       ],
       "template": "theorem mem_of_mem_union_sdiff (α : Type) (A B : Set α) (a : α)\n    (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A := by\n  sorry",
-      "solution": "theorem mem_of_mem_union_sdiff (α : Type) (A B : Set α) (a : α)\n    (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ A)\n    (fun (ha : a ∈ A) => ha)\n    (fun (hb : a ∈ B) => (@False.elim (a ∈ A)) (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))\n    ((fun (hw : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hw (mem_of_mem_sdiff α (A ∪ B) B a h))\n      (Set.mem_union a A B))",
+      "solution": "theorem mem_of_mem_union_sdiff (α : Type) (A B : Set α) (a : α)\n    (h : a ∈ ((A ∪ B) \\ B)) : a ∈ A :=\n  @Or.elim (a ∈ A) (a ∈ B) (a ∈ A)\n    ((fun (hw : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hw (mem_of_mem_sdiff α (A ∪ B) B a h))\n      (Set.mem_union a A B))\n    (fun (ha : a ∈ A) => ha)\n    (fun (hb : a ∈ B) => (@False.elim (a ∈ A)) (not_mem_of_mem_sdiff α (A ∪ B) B a h hb))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit63-sdiff-packing.sokonanoda",
         "line": 71
@@ -4753,7 +4753,7 @@
         "import lib.Extensionality"
       ],
       "template": "theorem mem_union_sdiff_iff (α : Type) (A B C : Set α) (a : α) :\n    a ∈ ((B ∪ C) \\ A) ↔ a ∈ ((B \\ A) ∪ (C \\ A)) := by\n  sorry",
-      "solution": "theorem mem_union_sdiff_iff (α : Type) (A B C : Set α) (a : α) :\n    a ∈ ((B ∪ C) \\ A) ↔ a ∈ ((B \\ A) ∪ (C \\ A)) :=\n  @Iff.intro (a ∈ ((B ∪ C) \\ A)) (a ∈ ((B \\ A) ∪ (C \\ A)))\n    (fun (h : a ∈ ((B ∪ C) \\ A)) =>\n      @Or.elim (a ∈ B) (a ∈ C) (a ∈ ((B \\ A) ∪ (C \\ A)))\n        (fun (hb : a ∈ B) => mem_union_left α (B \\ A) (C \\ A) a\n          (mem_sdiff_intro α B A a hb (not_mem_of_mem_sdiff α (B ∪ C) A a h)))\n        (fun (hc : a ∈ C) => mem_union_right α (B \\ A) (C \\ A) a\n          (mem_sdiff_intro α C A a hc (not_mem_of_mem_sdiff α (B ∪ C) A a h)))\n        ((fun (hw : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) =>\n          Iff.mp hw (mem_of_mem_sdiff α (B ∪ C) A a h)) (Set.mem_union a B C)))\n    (fun (h : a ∈ ((B \\ A) ∪ (C \\ A))) =>\n      mem_sdiff_intro α (B ∪ C) A a\n        (@Or.elim (a ∈ (B \\ A)) (a ∈ (C \\ A)) (a ∈ (B ∪ C))\n          (fun (h1 : a ∈ (B \\ A)) => mem_union_left α B C a (mem_of_mem_sdiff α B A a h1))\n          (fun (h2 : a ∈ (C \\ A)) => mem_union_right α B C a (mem_of_mem_sdiff α C A a h2))\n          ((fun (hw : a ∈ ((B \\ A) ∪ (C \\ A)) ↔ a ∈ (B \\ A) ∨ a ∈ (C \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (B \\ A) (C \\ A))))\n        (@Or.elim (a ∈ (B \\ A)) (a ∈ (C \\ A)) (¬ (a ∈ A))\n          (fun (h1 : a ∈ (B \\ A)) => not_mem_of_mem_sdiff α B A a h1)\n          (fun (h2 : a ∈ (C \\ A)) => not_mem_of_mem_sdiff α C A a h2)\n          ((fun (hw : a ∈ ((B \\ A) ∪ (C \\ A)) ↔ a ∈ (B \\ A) ∨ a ∈ (C \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (B \\ A) (C \\ A)))))",
+      "solution": "theorem mem_union_sdiff_iff (α : Type) (A B C : Set α) (a : α) :\n    a ∈ ((B ∪ C) \\ A) ↔ a ∈ ((B \\ A) ∪ (C \\ A)) :=\n  @Iff.intro (a ∈ ((B ∪ C) \\ A)) (a ∈ ((B \\ A) ∪ (C \\ A)))\n    (fun (h : a ∈ ((B ∪ C) \\ A)) =>\n      @Or.elim (a ∈ B) (a ∈ C) (a ∈ ((B \\ A) ∪ (C \\ A)))\n        ((fun (hw : a ∈ (B ∪ C) ↔ a ∈ B ∨ a ∈ C) =>\n          Iff.mp hw (mem_of_mem_sdiff α (B ∪ C) A a h)) (Set.mem_union a B C))\n        (fun (hb : a ∈ B) => mem_union_left α (B \\ A) (C \\ A) a\n          (mem_sdiff_intro α B A a hb (not_mem_of_mem_sdiff α (B ∪ C) A a h)))\n        (fun (hc : a ∈ C) => mem_union_right α (B \\ A) (C \\ A) a\n          (mem_sdiff_intro α C A a hc (not_mem_of_mem_sdiff α (B ∪ C) A a h))))\n    (fun (h : a ∈ ((B \\ A) ∪ (C \\ A))) =>\n      mem_sdiff_intro α (B ∪ C) A a\n        (@Or.elim (a ∈ (B \\ A)) (a ∈ (C \\ A)) (a ∈ (B ∪ C))\n          ((fun (hw : a ∈ ((B \\ A) ∪ (C \\ A)) ↔ a ∈ (B \\ A) ∨ a ∈ (C \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (B \\ A) (C \\ A)))\n          (fun (h1 : a ∈ (B \\ A)) => mem_union_left α B C a (mem_of_mem_sdiff α B A a h1))\n          (fun (h2 : a ∈ (C \\ A)) => mem_union_right α B C a (mem_of_mem_sdiff α C A a h2)))\n        (@Or.elim (a ∈ (B \\ A)) (a ∈ (C \\ A)) (¬ (a ∈ A))\n          ((fun (hw : a ∈ ((B \\ A) ∪ (C \\ A)) ↔ a ∈ (B \\ A) ∨ a ∈ (C \\ A)) => Iff.mp hw h)\n            (Set.mem_union a (B \\ A) (C \\ A)))\n          (fun (h1 : a ∈ (B \\ A)) => not_mem_of_mem_sdiff α B A a h1)\n          (fun (h2 : a ∈ (C \\ A)) => not_mem_of_mem_sdiff α C A a h2)))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit65-union-sdiff.sokonanoda",
         "line": 82
@@ -5160,7 +5160,7 @@
         "import lib.Rel"
       ],
       "template": "theorem union_subset_iff (α : Type) (A B C : Set α) (h1 : A ⊆ C) (h2 : B ⊆ C) :\n    (A ∪ B) ⊆ C := by\n  sorry",
-      "solution": "theorem union_subset_iff (α : Type) (A B C : Set α) (h1 : A ⊆ C) (h2 : B ⊆ C) :\n    (A ∪ B) ⊆ C :=\n  fun (a : α) (h : a ∈ (A ∪ B)) =>\n    @Or.elim (a ∈ A) (a ∈ B) (a ∈ C)\n      (fun (ha : a ∈ A) => mem_of_subset α A C h1 a ha)\n      (fun (hb : a ∈ B) => mem_of_subset α B C h2 a hb)\n      ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu h) (Set.mem_union a A B))",
+      "solution": "theorem union_subset_iff (α : Type) (A B C : Set α) (h1 : A ⊆ C) (h2 : B ⊆ C) :\n    (A ∪ B) ⊆ C :=\n  fun (a : α) (h : a ∈ (A ∪ B)) =>\n    @Or.elim (a ∈ A) (a ∈ B) (a ∈ C)\n      ((fun (hu : a ∈ (A ∪ B) ↔ a ∈ A ∨ a ∈ B) => Iff.mp hu h) (Set.mem_union a A B))\n      (fun (ha : a ∈ A) => mem_of_subset α A C h1 a ha)\n      (fun (hb : a ∈ B) => mem_of_subset α B C h2 a hb)",
       "source": {
         "file": "courses/set-theory/units/I.1/unit66-subset-algebra.sokonanoda",
         "line": 87
@@ -5256,7 +5256,7 @@
         "import lib.Order"
       ],
       "template": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q := by\n  sorry",
-      "solution": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q :=\n  Or.elim h1 h2 (Classical.em P)",
+      "solution": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q :=\n  Or.elim (Classical.em P) h1 h2",
       "source": {
         "file": "courses/set-theory/units/I.1/unit104-classical.sokonanoda",
         "line": 43
@@ -5406,7 +5406,7 @@
         "import lib.Order"
       ],
       "template": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q := by\n  sorry",
-      "solution": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q :=\n  Or.elim h1 h2 (Classical.em P)",
+      "solution": "theorem em_cases (P : Prop) (Q : Prop) (h1 : P → Q) (h2 : ¬ P → Q) : Q :=\n  Or.elim (Classical.em P) h1 h2",
       "source": {
         "file": "courses/set-theory/units/I.1/unit105-classical-laws.sokonanoda",
         "line": 37
@@ -5466,7 +5466,7 @@
         "import lib.Order"
       ],
       "template": "theorem not_or_iff (P : Prop) (Q : Prop) : ¬ (P ∨ Q) ↔ (¬ P ∧ ¬ Q) := by\n  sorry",
-      "solution": "theorem not_or_iff (P : Prop) (Q : Prop) : ¬ (P ∨ Q) ↔ (¬ P ∧ ¬ Q) :=\n  @Iff.intro (¬ (P ∨ Q)) (¬ P ∧ ¬ Q)\n    (fun (h : ¬ (P ∨ Q)) =>\n      And.intro\n        (fun (hp : P) => h (@Or.inl P Q hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n        (fun (hq : Q) => h (@Or.inr P Q hq)))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n    (fun (h : ¬ P ∧ ¬ Q) =>\n      fun (hor : P ∨ Q) =>\n        @Or.elim P Q False (fun (hp : P) => (@And.left (¬ P) (¬ Q) h) hp)  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n          (fun (hq : Q) => (And.right h) hq) hor)",
+      "solution": "theorem not_or_iff (P : Prop) (Q : Prop) : ¬ (P ∨ Q) ↔ (¬ P ∧ ¬ Q) :=\n  @Iff.intro (¬ (P ∨ Q)) (¬ P ∧ ¬ Q)\n    (fun (h : ¬ (P ∨ Q)) =>\n      And.intro\n        (fun (hp : P) => h (@Or.inl P Q hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n        (fun (hq : Q) => h (@Or.inr P Q hq)))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n    (fun (h : ¬ P ∧ ¬ Q) =>\n      fun (hor : P ∨ Q) =>\n        @Or.elim P Q False hor (fun (hp : P) => (@And.left (¬ P) (¬ Q) h) hp)  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n          (fun (hq : Q) => (And.right h) hq))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit105-classical-laws.sokonanoda",
         "line": 48
@@ -5496,7 +5496,7 @@
         "import lib.Order"
       ],
       "template": "theorem imp_iff_not_or (P : Prop) (Q : Prop) : (P → Q) ↔ (¬ P ∨ Q) := by\n  sorry",
-      "solution": "theorem imp_iff_not_or (P : Prop) (Q : Prop) : (P → Q) ↔ (¬ P ∨ Q) :=\n  @Iff.intro (P → Q) (¬ P ∨ Q)\n    (fun (h : P → Q) =>\n      em_cases P (¬ P ∨ Q) (fun (hp : P) => @Or.inr (¬ P) Q (h hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n        (fun (hnp : ¬ P) => @Or.inl (¬ P) Q hnp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n    (fun (h : ¬ P ∨ Q) =>\n      fun (hp : P) =>\n        @Or.elim (¬ P) Q Q (fun (hnp : ¬ P) => False.elim (hnp hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n          (fun (hq : Q) => hq) h)",
+      "solution": "theorem imp_iff_not_or (P : Prop) (Q : Prop) : (P → Q) ↔ (¬ P ∨ Q) :=\n  @Iff.intro (P → Q) (¬ P ∨ Q)\n    (fun (h : P → Q) =>\n      em_cases P (¬ P ∨ Q) (fun (hp : P) => @Or.inr (¬ P) Q (h hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n        (fun (hnp : ¬ P) => @Or.inl (¬ P) Q hnp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n    (fun (h : ¬ P ∨ Q) =>\n      fun (hp : P) =>\n        @Or.elim (¬ P) Q Q h (fun (hnp : ¬ P) => False.elim (hnp hp))  -- soko:notation-ok: `False.elim` 的目标位（手册边界）\n          (fun (hq : Q) => hq))",
       "source": {
         "file": "courses/set-theory/units/I.1/unit105-classical-laws.sokonanoda",
         "line": 53
@@ -5857,7 +5857,7 @@
         "import lib.Prod"
       ],
       "template": "theorem kura_degenerate (α : Type) (a b : α) (h : a = b) :\n    {{a}, {a, b}} = {{a}} := by\n  sorry",
-      "solution": "theorem kura_degenerate (α : Type) (a b : α) (h : a = b) :\n    {{a}, {a, b}} = {{a}} := by\n  apply Set.ext\n  intro x\n  constructor\n  intro hX\n  have hmem : x = {a} := by\n    cases hX with\n      | Or.inl h1 => exact h1\n      | Or.inr h2 =>\n        exact @Eq.trans.{1} (Set α) x {a, b} {a} h2\n          (Set.ext {a, b} {a}\n            (fun (y : α) =>\n              @Iff.intro (y = a ∨ y = b) (y = a)  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n                (fun (hy : y = a ∨ y = b) =>\n                  Or.elim  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n                    (fun (hya : y = a) => hya)\n                    (fun (hyb : y = b) => @Eq.trans.{1} α y b a hyb (Eq.symm h))\n                    hy)\n                (fun (hya : y = a) => Or.inl hya)))\n  exact hmem\n  intro h1\n  exact @Or.inl (x = {a}) (x = {a, b}) h1  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）",
+      "solution": "theorem kura_degenerate (α : Type) (a b : α) (h : a = b) :\n    {{a}, {a, b}} = {{a}} := by\n  apply Set.ext\n  intro x\n  constructor\n  intro hX\n  have hmem : x = {a} := by\n    cases hX with\n      | Or.inl h1 => exact h1\n      | Or.inr h2 =>\n        exact @Eq.trans.{1} (Set α) x {a, b} {a} h2\n          (Set.ext {a, b} {a}\n            (fun (y : α) =>\n              @Iff.intro (y = a ∨ y = b) (y = a)  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n                (fun (hy : y = a ∨ y = b) =>\n                  Or.elim\n                    hy  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）\n                    (fun (hya : y = a) => hya)\n                    (fun (hyb : y = b) => @Eq.trans.{1} α y b a hyb (Eq.symm h)))\n                (fun (hya : y = a) => Or.inl hya)))\n  exact hmem\n  intro h1\n  exact @Or.inl (x = {a}) (x = {a, b}) h1  -- soko:notation-ok: 复合项/λ 体的 Eq 型实参隐式反解判红（引擎边界）",
       "source": {
         "file": "courses/set-theory/units/I.2/unit05-pairs-products.sokonanoda",
         "line": 205
@@ -6165,7 +6165,7 @@
         "import lib.Rel"
       ],
       "template": "theorem nearStep_counterexample :\n    Reflexive Nat nearStep ∧ (Symmetric Nat nearStep ∧ ¬ (Transitive Nat nearStep)) := by\n  sorry",
-      "solution": "theorem nearStep_counterexample :\n    Reflexive Nat nearStep ∧ (Symmetric Nat nearStep ∧ ¬ (Transitive Nat nearStep)) := by\n  exact And.intro\n    (fun (a : Nat) =>\n      @Or.inl (a = a)\n        (((Nat.succ a) = a) ∨ (a = (Nat.succ a)))\n        (@Eq.refl.{1} Nat a))\n    (And.intro\n      (fun (a b : Nat) => fun (h : nearStep a b) =>\n        @Or.elim (a = b)\n          (((Nat.succ a) = b) ∨ (a = (Nat.succ b)))\n          (nearStep b a)\n          (fun (hab : a = b) =>\n            @Or.inl (b = a)\n              (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n              (@Eq.symm.{1} Nat a b hab))\n          (fun (h2 : ((Nat.succ a) = b) ∨ (a = (Nat.succ b))) =>\n            @Or.elim ((Nat.succ a) = b) (a = (Nat.succ b))\n              (nearStep b a)\n              (fun (h2a : (Nat.succ a) = b) =>\n                @Or.inr (b = a)\n                  (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n                  (@Or.inr ((Nat.succ b) = a) (b = (Nat.succ a))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n                    (@Eq.symm.{1} Nat (Nat.succ a) b h2a)))\n              (fun (h2b : a = (Nat.succ b)) =>\n                @Or.inr (b = a)\n                  (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n                  (@Or.inl ((Nat.succ b) = a) (b = (Nat.succ a))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n                    (@Eq.symm.{1} Nat a (Nat.succ b) h2b)))\n              h2)\n          h)\n      (fun (htrans : Transitive Nat nearStep) =>\n        let notNear02 : ¬ (nearStep 0 2) :=\n          fun (h : nearStep 0 2) =>\n            @Or.elim (0 = 2) ((1 = 2) ∨ (0 = 3)) False\n              (fun (h02 : 0 = 2) => Nat.zero_ne_succ 1 h02)\n              (fun (h2 : (1 = 2) ∨ (0 = 3)) =>\n                @Or.elim (1 = 2) (0 = 3) False\n                  (fun (h12 : 1 = 2) =>\n                    Nat.zero_ne_succ 0 (Nat.succ.inj 0 1 h12))\n                  (fun (h03 : 0 = 3) => Nat.zero_ne_succ 2 h03)\n                  h2)\n              h;\n        let p01 : nearStep 0 1 :=\n          @Or.inr (0 = 1)\n            (((Nat.succ 0) = 1) ∨ (0 = (Nat.succ 1)))\n            (@Or.inl ((Nat.succ 0) = 1) (0 = (Nat.succ 1))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n              (@Eq.refl.{1} Nat 1));\n        let p12 : nearStep 1 2 :=\n          @Or.inr (1 = 2)\n            (((Nat.succ 1) = 2) ∨ (1 = (Nat.succ 2)))\n            (@Or.inl ((Nat.succ 1) = 2) (1 = (Nat.succ 2))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n              (@Eq.refl.{1} Nat 2));\n        notNear02 (htrans 0 1 2 p01 p12)))",
+      "solution": "theorem nearStep_counterexample :\n    Reflexive Nat nearStep ∧ (Symmetric Nat nearStep ∧ ¬ (Transitive Nat nearStep)) := by\n  exact And.intro\n    (fun (a : Nat) =>\n      @Or.inl (a = a)\n        (((Nat.succ a) = a) ∨ (a = (Nat.succ a)))\n        (@Eq.refl.{1} Nat a))\n    (And.intro\n      (fun (a b : Nat) => fun (h : nearStep a b) =>\n        @Or.elim (a = b)\n          (((Nat.succ a) = b) ∨ (a = (Nat.succ b)))\n          (nearStep b a)\n          h\n          (fun (hab : a = b) =>\n            @Or.inl (b = a)\n              (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n              (@Eq.symm.{1} Nat a b hab))\n          (fun (h2 : ((Nat.succ a) = b) ∨ (a = (Nat.succ b))) =>\n            @Or.elim ((Nat.succ a) = b) (a = (Nat.succ b))\n              (nearStep b a)\n              h2\n              (fun (h2a : (Nat.succ a) = b) =>\n                @Or.inr (b = a)\n                  (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n                  (@Or.inr ((Nat.succ b) = a) (b = (Nat.succ a))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n                    (@Eq.symm.{1} Nat (Nat.succ a) b h2a)))\n              (fun (h2b : a = (Nat.succ b)) =>\n                @Or.inr (b = a)\n                  (((Nat.succ b) = a) ∨ (b = (Nat.succ a)))\n                  (@Or.inl ((Nat.succ b) = a) (b = (Nat.succ a))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n                    (@Eq.symm.{1} Nat a (Nat.succ b) h2b)))))\n      (fun (htrans : Transitive Nat nearStep) =>\n        let notNear02 : ¬ (nearStep 0 2) :=\n          fun (h : nearStep 0 2) =>\n            @Or.elim (0 = 2) ((1 = 2) ∨ (0 = 3)) False\n              h\n              (fun (h02 : 0 = 2) => Nat.zero_ne_succ 1 h02)\n              (fun (h2 : (1 = 2) ∨ (0 = 3)) =>\n                @Or.elim (1 = 2) (0 = 3) False\n                  h2\n                  (fun (h12 : 1 = 2) =>\n                    Nat.zero_ne_succ 0 (Nat.succ.inj 0 1 h12))\n                  (fun (h03 : 0 = 3) => Nat.zero_ne_succ 2 h03));\n        let p01 : nearStep 0 1 :=\n          @Or.inr (0 = 1)\n            (((Nat.succ 0) = 1) ∨ (0 = (Nat.succ 1)))\n            (@Or.inl ((Nat.succ 0) = 1) (0 = (Nat.succ 1))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n              (@Eq.refl.{1} Nat 1));\n        let p12 : nearStep 1 2 :=\n          @Or.inr (1 = 2)\n            (((Nat.succ 1) = 2) ∨ (1 = (Nat.succ 2)))\n            (@Or.inl ((Nat.succ 1) = 2) (1 = (Nat.succ 2))  -- soko:notation-ok: 目标经 intro 展开（非语句层）后期望类型传不到（引擎边界）\n              (@Eq.refl.{1} Nat 2));\n        notNear02 (htrans 0 1 2 p01 p12)))",
       "source": {
         "file": "courses/set-theory/units/I.2/unit06-relations.sokonanoda",
         "line": 209
@@ -6753,7 +6753,7 @@
         "import lib.Order"
       ],
       "template": "theorem mem_prod_union_iff (A : Type) (B : Type) (s : Set A) (t : Set B) (u : Set B)\n    (p : Prod A B) :\n    p ∈ (s ×ˢ (t ∪ u)) ↔ p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)) := by\n  sorry",
-      "solution": "theorem mem_prod_union_iff (A : Type) (B : Type) (s : Set A) (t : Set B) (u : Set B)\n    (p : Prod A B) :\n    p ∈ (s ×ˢ (t ∪ u)) ↔ p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)) :=\n  @Iff.intro (p ∈ (s ×ˢ (t ∪ u))) (p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)))\n    (fun (h : p ∈ (s ×ˢ (t ∪ u))) =>\n      @Or.elim ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)\n        (p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)))\n        (fun (ht : (Prod.snd A B p) ∈ t) => @Or.inl (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u))  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n          (mem_prod_intro A B s t p (mem_prod_fst A B s (t ∪ u) p h) ht))\n        (fun (hu : (Prod.snd A B p) ∈ u) => @Or.inr (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u))  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n          (mem_prod_intro A B s u p (mem_prod_fst A B s (t ∪ u) p h) hu))\n        ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n          Iff.mp hw (mem_prod_snd A B s (t ∪ u) p h)) (Set.mem_union (Prod.snd A B p) t u)))\n    (fun (h : p ∈ ((s ×ˢ t) ∪ (s ×ˢ u))) =>\n      @Or.elim (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u)) (p ∈ (s ×ˢ (t ∪ u)))\n        (fun (ht : p ∈ (s ×ˢ t)) =>\n          mem_prod_intro A B s (t ∪ u) p (mem_prod_fst A B s t p ht)\n            ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n              Iff.mpr hw (@Or.inl ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n                (mem_prod_snd A B s t p ht))) (Set.mem_union (Prod.snd A B p) t u)))\n        (fun (hu : p ∈ (s ×ˢ u)) =>\n          mem_prod_intro A B s (t ∪ u) p (mem_prod_fst A B s u p hu)\n            ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n              Iff.mpr hw (@Or.inr ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n                (mem_prod_snd A B s u p hu))) (Set.mem_union (Prod.snd A B p) t u)))\n        ((fun (hw : p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)) ↔ p ∈ (s ×ˢ t) ∨ p ∈ (s ×ˢ u)) => Iff.mp hw h)\n          (Set.mem_union p (s ×ˢ t) (s ×ˢ u))))",
+      "solution": "theorem mem_prod_union_iff (A : Type) (B : Type) (s : Set A) (t : Set B) (u : Set B)\n    (p : Prod A B) :\n    p ∈ (s ×ˢ (t ∪ u)) ↔ p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)) :=\n  @Iff.intro (p ∈ (s ×ˢ (t ∪ u))) (p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)))\n    (fun (h : p ∈ (s ×ˢ (t ∪ u))) =>\n      @Or.elim ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)\n        (p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)))\n        ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n          Iff.mp hw (mem_prod_snd A B s (t ∪ u) p h)) (Set.mem_union (Prod.snd A B p) t u))\n        (fun (ht : (Prod.snd A B p) ∈ t) => @Or.inl (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u))  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n          (mem_prod_intro A B s t p (mem_prod_fst A B s (t ∪ u) p h) ht))\n        (fun (hu : (Prod.snd A B p) ∈ u) => @Or.inr (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u))  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n          (mem_prod_intro A B s u p (mem_prod_fst A B s (t ∪ u) p h) hu)))\n    (fun (h : p ∈ ((s ×ˢ t) ∪ (s ×ˢ u))) =>\n      @Or.elim (p ∈ (s ×ˢ t)) (p ∈ (s ×ˢ u)) (p ∈ (s ×ˢ (t ∪ u)))\n        ((fun (hw : p ∈ ((s ×ˢ t) ∪ (s ×ˢ u)) ↔ p ∈ (s ×ˢ t) ∨ p ∈ (s ×ˢ u)) => Iff.mp hw h)\n          (Set.mem_union p (s ×ˢ t) (s ×ˢ u)))\n        (fun (ht : p ∈ (s ×ˢ t)) =>\n          mem_prod_intro A B s (t ∪ u) p (mem_prod_fst A B s t p ht)\n            ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n              Iff.mpr hw (@Or.inl ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n                (mem_prod_snd A B s t p ht))) (Set.mem_union (Prod.snd A B p) t u)))\n        (fun (hu : p ∈ (s ×ˢ u)) =>\n          mem_prod_intro A B s (t ∪ u) p (mem_prod_fst A B s u p hu)\n            ((fun (hw : (Prod.snd A B p) ∈ (t ∪ u) ↔ (Prod.snd A B p) ∈ t ∨ (Prod.snd A B p) ∈ u) =>\n              Iff.mpr hw (@Or.inr ((Prod.snd A B p) ∈ t) ((Prod.snd A B p) ∈ u)  -- soko:notation-ok: `×ˢ`/`Prod.*`/`Set.*` 是 def 头，这些位置补不出前导实参（手册边界）\n                (mem_prod_snd A B s u p hu))) (Set.mem_union (Prod.snd A B p) t u))))",
       "source": {
         "file": "courses/set-theory/units/I.2/unit75-prod-distrib.sokonanoda",
         "line": 72
@@ -6906,7 +6906,7 @@
         "import lib.Image"
       ],
       "template": "theorem preimage_union (α β : Type) (f : α → β) (B C : Set β) :\n    (f ⁻¹' (B ∪ C)) = ((f ⁻¹' B) ∪ (f ⁻¹' C)) := by\n  sorry",
-      "solution": "theorem preimage_union (α β : Type) (f : α → β) (B C : Set β) :\n    @Eq.{1} (Set α) (f ⁻¹' (B ∪ C))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      ((f ⁻¹' B) ∪ (f ⁻¹' C)) := by\n  exact Set.ext (f ⁻¹' (B ∪ C))\n    ((f ⁻¹' B) ∪ (f ⁻¹' C))\n    (fun (x : α) =>\n      @Iff.intro (x ∈ (f ⁻¹' (B ∪ C)))\n        ((x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C)))\n        (fun (h : x ∈ (f ⁻¹' (B ∪ C))) =>\n          @Or.elim ((f x) ∈ B) ((f x) ∈ C)\n            ((x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C)))\n            (fun (hb : (f x) ∈ B) =>\n              Or.inl hb)\n            (fun (hc : (f x) ∈ C) =>\n              Or.inr hc)\n            h)\n        (fun (h : (x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C))) =>\n          @Or.elim (x ∈ (f ⁻¹' B)) (x ∈ (f ⁻¹' C))\n            ((f x) ∈ (B ∪ C))\n            (fun (hb : x ∈ (f ⁻¹' B)) =>\n              Or.inl hb)\n            (fun (hc : x ∈ (f ⁻¹' C)) =>\n              Or.inr hc)\n            h))",
+      "solution": "theorem preimage_union (α β : Type) (f : α → β) (B C : Set β) :\n    @Eq.{1} (Set α) (f ⁻¹' (B ∪ C))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      ((f ⁻¹' B) ∪ (f ⁻¹' C)) := by\n  exact Set.ext (f ⁻¹' (B ∪ C))\n    ((f ⁻¹' B) ∪ (f ⁻¹' C))\n    (fun (x : α) =>\n      @Iff.intro (x ∈ (f ⁻¹' (B ∪ C)))\n        ((x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C)))\n        (fun (h : x ∈ (f ⁻¹' (B ∪ C))) =>\n          @Or.elim ((f x) ∈ B) ((f x) ∈ C)\n            ((x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C)))\n            h\n            (fun (hb : (f x) ∈ B) =>\n              Or.inl hb)\n            (fun (hc : (f x) ∈ C) =>\n              Or.inr hc))\n        (fun (h : (x ∈ (f ⁻¹' B)) ∨ (x ∈ (f ⁻¹' C))) =>\n          @Or.elim (x ∈ (f ⁻¹' B)) (x ∈ (f ⁻¹' C))\n            ((f x) ∈ (B ∪ C))\n            h\n            (fun (hb : x ∈ (f ⁻¹' B)) =>\n              Or.inl hb)\n            (fun (hc : x ∈ (f ⁻¹' C)) =>\n              Or.inr hc)))",
       "source": {
         "file": "courses/set-theory/units/I.3/unit08-images-preimages.sokonanoda",
         "line": 70
@@ -7038,7 +7038,7 @@
         "import lib.Image"
       ],
       "template": "theorem image_union (α β : Type) (f : α → β) (A B : Set α) :\n    (f '' (A ∪ B)) = ((f '' A) ∪ (f '' B)) := by\n  sorry",
-      "solution": "theorem image_union (α β : Type) (f : α → β) (A B : Set α) :\n    @Eq.{1} (Set β) (f '' (A ∪ B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      ((f '' A) ∪ (f '' B)) := by\n  exact Set.ext (f '' (A ∪ B))\n    ((f '' A) ∪ (f '' B))\n    (fun (y : β) =>\n      @Iff.intro (y ∈ (f '' (A ∪ B)))\n        ((y ∈ (f '' A)) ∨ (y ∈ (f '' B)))\n        (fun (h : y ∈ (f '' (A ∪ B))) =>\n          @Exists.elim α (fun (x : α) => (x ∈ (A ∪ B)) ∧ ((f x) = y))\n            ((y ∈ (f '' A)) ∨ (y ∈ (f '' B))) h\n            (fun (x : α) => fun (hx : (x ∈ (A ∪ B)) ∧ ((f x) = y)) =>\n              @Or.elim (A x) (B x)\n                ((y ∈ (f '' A)) ∨ (y ∈ (f '' B)))\n                (fun (ha : A x) =>\n                  @Or.inl (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                    (@Exists.intro α (fun (x' : α) => (x' ∈ A) ∧ ((f x') = y)) x\n                      (@And.intro (x ∈ A) ((f x) = y) ha  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                        (And.right hx))))\n                (fun (hb : B x) =>\n                  @Or.inr (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                    (@Exists.intro α (fun (x' : α) => (x' ∈ B) ∧ ((f x') = y)) x\n                      (@And.intro (x ∈ B) ((f x) = y) hb  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                        (And.right hx))))\n                (And.left hx)))\n        (fun (h : (y ∈ (f '' A)) ∨ (y ∈ (f '' B))) =>\n          @Or.elim (y ∈ (f '' A)) (y ∈ (f '' B))\n            (y ∈ (f '' (A ∪ B)))\n            (fun (ha : y ∈ (f '' A)) =>\n              @Exists.elim α (fun (x : α) => (A x) ∧ ((f x) = y))\n                (y ∈ (f '' (A ∪ B))) ha\n                (fun (x : α) => fun (hx : (A x) ∧ ((f x) = y)) =>\n                  @Exists.intro α (fun (x' : α) => (x' ∈ (A ∪ B)) ∧ ((f x') = y)) x\n                    (@And.intro (x ∈ (A ∪ B)) ((f x) = y)\n  -- soko:notation-ok: 严格档要求显式前导参数（strict @）\n                      (@Or.inl (A x) (B x) (And.left hx))\n                      (And.right hx))))\n            (fun (hb : y ∈ (f '' B)) =>\n              @Exists.elim α (fun (x : α) => (B x) ∧ ((f x) = y))\n                (y ∈ (f '' (A ∪ B))) hb\n                (fun (x : α) => fun (hx : (B x) ∧ ((f x) = y)) =>\n                  @Exists.intro α (fun (x' : α) => (x' ∈ (A ∪ B)) ∧ ((f x') = y)) x\n                    (@And.intro (x ∈ (A ∪ B)) ((f x) = y)\n  -- soko:notation-ok: 严格档要求显式前导参数（strict @）\n                      (@Or.inr (A x) (B x) (And.left hx))\n                      (And.right hx))))\n            h))",
+      "solution": "theorem image_union (α β : Type) (f : α → β) (A B : Set α) :\n    @Eq.{1} (Set β) (f '' (A ∪ B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      ((f '' A) ∪ (f '' B)) := by\n  exact Set.ext (f '' (A ∪ B))\n    ((f '' A) ∪ (f '' B))\n    (fun (y : β) =>\n      @Iff.intro (y ∈ (f '' (A ∪ B)))\n        ((y ∈ (f '' A)) ∨ (y ∈ (f '' B)))\n        (fun (h : y ∈ (f '' (A ∪ B))) =>\n          @Exists.elim α (fun (x : α) => (x ∈ (A ∪ B)) ∧ ((f x) = y))\n            ((y ∈ (f '' A)) ∨ (y ∈ (f '' B))) h\n            (fun (x : α) => fun (hx : (x ∈ (A ∪ B)) ∧ ((f x) = y)) =>\n              @Or.elim (A x) (B x)\n                ((y ∈ (f '' A)) ∨ (y ∈ (f '' B)))\n                (And.left hx)\n                (fun (ha : A x) =>\n                  @Or.inl (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                    (@Exists.intro α (fun (x' : α) => (x' ∈ A) ∧ ((f x') = y)) x\n                      (@And.intro (x ∈ A) ((f x) = y) ha  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                        (And.right hx))))\n                (fun (hb : B x) =>\n                  @Or.inr (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                    (@Exists.intro α (fun (x' : α) => (x' ∈ B) ∧ ((f x') = y)) x\n                      (@And.intro (x ∈ B) ((f x) = y) hb  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n                        (And.right hx))))))\n        (fun (h : (y ∈ (f '' A)) ∨ (y ∈ (f '' B))) =>\n          @Or.elim (y ∈ (f '' A)) (y ∈ (f '' B))\n            (y ∈ (f '' (A ∪ B)))\n            h\n            (fun (ha : y ∈ (f '' A)) =>\n              @Exists.elim α (fun (x : α) => (A x) ∧ ((f x) = y))\n                (y ∈ (f '' (A ∪ B))) ha\n                (fun (x : α) => fun (hx : (A x) ∧ ((f x) = y)) =>\n                  @Exists.intro α (fun (x' : α) => (x' ∈ (A ∪ B)) ∧ ((f x') = y)) x\n                    (@And.intro (x ∈ (A ∪ B)) ((f x) = y)\n  -- soko:notation-ok: 严格档要求显式前导参数（strict @）\n                      (@Or.inl (A x) (B x) (And.left hx))\n                      (And.right hx))))\n            (fun (hb : y ∈ (f '' B)) =>\n              @Exists.elim α (fun (x : α) => (B x) ∧ ((f x) = y))\n                (y ∈ (f '' (A ∪ B))) hb\n                (fun (x : α) => fun (hx : (B x) ∧ ((f x) = y)) =>\n                  @Exists.intro α (fun (x' : α) => (x' ∈ (A ∪ B)) ∧ ((f x') = y)) x\n                    (@And.intro (x ∈ (A ∪ B)) ((f x) = y)\n  -- soko:notation-ok: 严格档要求显式前导参数（strict @）\n                      (@Or.inr (A x) (B x) (And.left hx))\n                      (And.right hx))))))",
       "source": {
         "file": "courses/set-theory/units/I.3/unit08-images-preimages.sokonanoda",
         "line": 98
@@ -7989,7 +7989,7 @@
         "import lib.Order"
       ],
       "template": "theorem mem_image_union (α : Type) (β : Type) (f : α → β) (A B : Set α) (y : β) :\n    y ∈ (f '' (A ∪ B)) ↔ y ∈ ((f '' A) ∪ (f '' B)) := by\n  sorry",
-      "solution": "theorem mem_image_union (α : Type) (β : Type) (f : α → β) (A B : Set α) (y : β) :\n    y ∈ (f '' (A ∪ B)) ↔ y ∈ ((f '' A) ∪ (f '' B)) :=\n  @Iff.intro (y ∈ (f '' (A ∪ B))) (y ∈ ((f '' A) ∪ (f '' B)))\n    (fun (h : y ∈ (f '' (A ∪ B))) =>\n      Set.mem_image_elim f (A ∪ B) y (y ∈ ((f '' A) ∪ (f '' B))) h\n        (fun (x : α) (hx : x ∈ (A ∪ B)) (hxy : f x = y) =>\n          @Or.elim (x ∈ A) (x ∈ B) (y ∈ ((f '' A) ∪ (f '' B)))\n            (fun (hA : x ∈ A) => @Or.inl (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）\n              (Set.mem_image_intro f A y x hA hxy))\n            (fun (hB : x ∈ B) => @Or.inr (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）\n              (Set.mem_image_intro f B y x hB hxy))\n            ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) => Iff.mp hu hx)\n              (Set.mem_union x A B))))\n    (fun (h : y ∈ ((f '' A) ∪ (f '' B))) =>\n      @Or.elim (y ∈ (f '' A)) (y ∈ (f '' B)) (y ∈ (f '' (A ∪ B)))\n        (fun (hA : y ∈ (f '' A)) =>\n          Set.mem_image_elim f A y (y ∈ (f '' (A ∪ B))) hA\n            (fun (x : α) (hx : x ∈ A) (hxy : f x = y) =>\n              Set.mem_image_intro f (A ∪ B) y x\n                ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) =>\n                  Iff.mpr hu (Or.inl hx)) (Set.mem_union x A B)) hxy))\n        (fun (hB : y ∈ (f '' B)) =>\n          Set.mem_image_elim f B y (y ∈ (f '' (A ∪ B))) hB\n            (fun (x : α) (hx : x ∈ B) (hxy : f x = y) =>\n              Set.mem_image_intro f (A ∪ B) y x\n                ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) =>\n                  Iff.mpr hu (Or.inr hx)) (Set.mem_union x A B)) hxy))\n        ((fun (hu : y ∈ ((f '' A) ∪ (f '' B)) ↔ y ∈ (f '' A) ∨ y ∈ (f '' B)) => Iff.mp hu h)\n          (Set.mem_union y (f '' A) (f '' B))))",
+      "solution": "theorem mem_image_union (α : Type) (β : Type) (f : α → β) (A B : Set α) (y : β) :\n    y ∈ (f '' (A ∪ B)) ↔ y ∈ ((f '' A) ∪ (f '' B)) :=\n  @Iff.intro (y ∈ (f '' (A ∪ B))) (y ∈ ((f '' A) ∪ (f '' B)))\n    (fun (h : y ∈ (f '' (A ∪ B))) =>\n      Set.mem_image_elim f (A ∪ B) y (y ∈ ((f '' A) ∪ (f '' B))) h\n        (fun (x : α) (hx : x ∈ (A ∪ B)) (hxy : f x = y) =>\n          @Or.elim (x ∈ A) (x ∈ B) (y ∈ ((f '' A) ∪ (f '' B)))\n            ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) => Iff.mp hu hx)\n              (Set.mem_union x A B))\n            (fun (hA : x ∈ A) => @Or.inl (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）\n              (Set.mem_image_intro f A y x hA hxy))\n            (fun (hB : x ∈ B) => @Or.inr (y ∈ (f '' A)) (y ∈ (f '' B))  -- soko:notation-ok: `⋃`/`⋂` 无记法（点名写法）+ `∈`/`` 是 def 头（手册边界）\n              (Set.mem_image_intro f B y x hB hxy))))\n    (fun (h : y ∈ ((f '' A) ∪ (f '' B))) =>\n      @Or.elim (y ∈ (f '' A)) (y ∈ (f '' B)) (y ∈ (f '' (A ∪ B)))\n        ((fun (hu : y ∈ ((f '' A) ∪ (f '' B)) ↔ y ∈ (f '' A) ∨ y ∈ (f '' B)) => Iff.mp hu h)\n          (Set.mem_union y (f '' A) (f '' B)))\n        (fun (hA : y ∈ (f '' A)) =>\n          Set.mem_image_elim f A y (y ∈ (f '' (A ∪ B))) hA\n            (fun (x : α) (hx : x ∈ A) (hxy : f x = y) =>\n              Set.mem_image_intro f (A ∪ B) y x\n                ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) =>\n                  Iff.mpr hu (Or.inl hx)) (Set.mem_union x A B)) hxy))\n        (fun (hB : y ∈ (f '' B)) =>\n          Set.mem_image_elim f B y (y ∈ (f '' (A ∪ B))) hB\n            (fun (x : α) (hx : x ∈ B) (hxy : f x = y) =>\n              Set.mem_image_intro f (A ∪ B) y x\n                ((fun (hu : x ∈ (A ∪ B) ↔ x ∈ A ∨ x ∈ B) =>\n                  Iff.mpr hu (Or.inr hx)) (Set.mem_union x A B)) hxy)))",
       "source": {
         "file": "courses/set-theory/units/I.3/unit73-image-families.sokonanoda",
         "line": 67
@@ -10928,7 +10928,7 @@
         "import lib.Choice"
       ],
       "template": "theorem cbRel_total (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) :\n    ∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y := by\n  sorry",
-      "solution": "theorem cbRel_total (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) :\n    ∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y :=\n  fun (x : α) (hx : x ∈ A) =>\n    @Or.elim (x ∈ cbC0 α β A B f g) (¬ (x ∈ cbC0 α β A B f g))\n      (∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n      (fun (hxC0 : x ∈ cbC0 α β A B f g) =>\n        Exists.intro (f x)",
+      "solution": "theorem cbRel_total (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) :\n    ∀ (x : α), x ∈ A → ∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y :=\n  fun (x : α) (hx : x ∈ A) =>\n    @Or.elim (x ∈ cbC0 α β A B f g) (¬ (x ∈ cbC0 α β A B f g))\n      (∃ (y : β), y ∈ B ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n      (Classical.em (x ∈ cbC0 α β A B f g))\n      (fun (hxC0 : x ∈ cbC0 α β A B f g) =>\n        Exists.intro (f x)",
       "source": {
         "file": "courses/set-theory/units/I.3/unit112-cantor-bernstein.sokonanoda",
         "line": 178
@@ -10966,7 +10966,7 @@
         "import lib.Choice"
       ],
       "template": "theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α) (y : β), y ∈ B → ∀ (v : β), v ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g x v → y = v := by\n  sorry",
-      "solution": "theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α) (y : β), y ∈ B → ∀ (v : β), v ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g x v → y = v :=\n  fun (x : α) (y : β) (hy : y ∈ B) (v : β) (hv : v ∈ B) =>\n    fun (h : cbRel α β (cbC0 α β A B f g) f g x y)\n        (h' : cbRel α β (cbC0 α β A B f g) f g x v) =>\n      @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)\n        (cbRelR α β (cbC0 α β A B f g) g x y) (y = v)\n        (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f x v)\n            (cbRelR α β (cbC0 α β A B f g) g x v) (y = v)\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>\n              @Eq.trans.{1} β y (f x) v\n                (@Eq.symm.{1} β (f x) y\n                  (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1))\n                (demo_cbRelL_eq α β (cbC0 α β A B f g) f x v h2))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g x v) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x v h2)\n                  (demo_cbRelL_mem α β (cbC0 α β A B f g) f x y h1)))\n            h')\n        (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f x v)\n            (cbRelR α β (cbC0 α β A B f g) g x v) (y = v)\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x y h1)\n                  (demo_cbRelL_mem α β (cbC0 α β A B f g) f x v h2)))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g x v) =>\n              hg_inj y hy v hv\n                (@Eq.trans.{1} α (g y) x (g v)\n                  (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1)\n                  (@Eq.symm.{1} α (g v) x\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g x v h2))))\n            h')\n        h",
+      "solution": "theorem cbRel_single (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α) (y : β), y ∈ B → ∀ (v : β), v ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g x v → y = v :=\n  fun (x : α) (y : β) (hy : y ∈ B) (v : β) (hv : v ∈ B) =>\n    fun (h : cbRel α β (cbC0 α β A B f g) f g x y)\n        (h' : cbRel α β (cbC0 α β A B f g) f g x v) =>\n      @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)\n        (cbRelR α β (cbC0 α β A B f g) g x y) (y = v)\n        h\n        (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f x v)\n            (cbRelR α β (cbC0 α β A B f g) g x v) (y = v)\n            h'\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>\n              @Eq.trans.{1} β y (f x) v\n                (@Eq.symm.{1} β (f x) y\n                  (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1))\n                (demo_cbRelL_eq α β (cbC0 α β A B f g) f x v h2))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g x v) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x v h2)\n                  (demo_cbRelL_mem α β (cbC0 α β A B f g) f x y h1))))\n        (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f x v)\n            (cbRelR α β (cbC0 α β A B f g) g x v) (y = v)\n            h'\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f x v) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x y h1)\n                  (demo_cbRelL_mem α β (cbC0 α β A B f g) f x v h2)))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g x v) =>\n              hg_inj y hy v hv\n                (@Eq.trans.{1} α (g y) x (g v)\n                  (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1)\n                  (@Eq.symm.{1} α (g v) x\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g x v h2)))))",
       "source": {
         "file": "courses/set-theory/units/I.3/unit112-cantor-bernstein.sokonanoda",
         "line": 186
@@ -11004,7 +11004,7 @@
         "import lib.Choice"
       ],
       "template": "theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) (hgA : Set.MapsTo β α g B A)\n    (hf_inj : Set.InjOn α β f A) (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α), x ∈ A → ∀ (z : α), z ∈ A → ∀ (y : β), y ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g z y → x = z := by\n  sorry",
-      "solution": "theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) (hgA : Set.MapsTo β α g B A)\n    (hf_inj : Set.InjOn α β f A) (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α), x ∈ A → ∀ (z : α), z ∈ A → ∀ (y : β), y ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g z y → x = z :=\n  fun (x : α) (hx : x ∈ A) (z : α) (hz : z ∈ A) (y : β) (hy : y ∈ B) =>\n    fun (h : cbRel α β (cbC0 α β A B f g) f g x y)\n        (h' : cbRel α β (cbC0 α β A B f g) f g z y) =>\n      @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)\n        (cbRelR α β (cbC0 α β A B f g) g x y) (x = z)\n        (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f z y)\n            (cbRelR α β (cbC0 α β A B f g) g z y) (x = z)\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>\n              hf_inj x hx z hz\n                (@Eq.trans.{1} β (f x) y (f z)\n                  (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1)\n                  (@Eq.symm.{1} β (f z) y\n                    (demo_cbRelL_eq α β (cbC0 α β A B f g) f z y h2))))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g z y) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g z y h2)\n                  (demo_cbC0_subst α β A B f g (g y) z\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g z y h2)\n                    (cbC0_gfy α β A B f g hfB hgA hg_inj x y\n                      (demo_cbRelL_mem α β (cbC0 α β A B f g) f x y h1)\n                      (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1)))))\n            h')\n        (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f z y)\n            (cbRelR α β (cbC0 α β A B f g) g z y) (x = z)\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x y h1)\n                  (demo_cbC0_subst α β A B f g (g y) x\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1)\n                    (cbC0_gfy α β A B f g hfB hgA hg_inj z y\n                      (demo_cbRelL_mem α β (cbC0 α β A B f g) f z y h2)\n                      (demo_cbRelL_eq α β (cbC0 α β A B f g) f z y h2)))))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g z y) =>\n              @Eq.trans.{1} α x (g y) z\n                (@Eq.symm.{1} α (g y) x\n                  (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1))\n                (demo_cbRelR_eq α β (cbC0 α β A B f g) g z y h2))\n            h')\n        h",
+      "solution": "theorem cbRel_inj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hfB : Set.MapsTo α β f A B) (hgA : Set.MapsTo β α g B A)\n    (hf_inj : Set.InjOn α β f A) (hg_inj : Set.InjOn β α g B) :\n    ∀ (x : α), x ∈ A → ∀ (z : α), z ∈ A → ∀ (y : β), y ∈ B →\n      cbRel α β (cbC0 α β A B f g) f g x y →\n      cbRel α β (cbC0 α β A B f g) f g z y → x = z :=\n  fun (x : α) (hx : x ∈ A) (z : α) (hz : z ∈ A) (y : β) (hy : y ∈ B) =>\n    fun (h : cbRel α β (cbC0 α β A B f g) f g x y)\n        (h' : cbRel α β (cbC0 α β A B f g) f g z y) =>\n      @Or.elim (cbRelL α β (cbC0 α β A B f g) f x y)\n        (cbRelR α β (cbC0 α β A B f g) g x y) (x = z)\n        h\n        (fun (h1 : cbRelL α β (cbC0 α β A B f g) f x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f z y)\n            (cbRelR α β (cbC0 α β A B f g) g z y) (x = z)\n            h'\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>\n              hf_inj x hx z hz\n                (@Eq.trans.{1} β (f x) y (f z)\n                  (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1)\n                  (@Eq.symm.{1} β (f z) y\n                    (demo_cbRelL_eq α β (cbC0 α β A B f g) f z y h2))))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g z y) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g z y h2)\n                  (demo_cbC0_subst α β A B f g (g y) z\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g z y h2)\n                    (cbC0_gfy α β A B f g hfB hgA hg_inj x y\n                      (demo_cbRelL_mem α β (cbC0 α β A B f g) f x y h1)\n                      (demo_cbRelL_eq α β (cbC0 α β A B f g) f x y h1))))))\n        (fun (h1 : cbRelR α β (cbC0 α β A B f g) g x y) =>\n          @Or.elim (cbRelL α β (cbC0 α β A B f g) f z y)\n            (cbRelR α β (cbC0 α β A B f g) g z y) (x = z)\n            h'\n            (fun (h2 : cbRelL α β (cbC0 α β A B f g) f z y) =>\n              False.elim\n                ((demo_cbRelR_not α β (cbC0 α β A B f g) g x y h1)\n                  (demo_cbC0_subst α β A B f g (g y) x\n                    (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1)\n                    (cbC0_gfy α β A B f g hfB hgA hg_inj z y\n                      (demo_cbRelL_mem α β (cbC0 α β A B f g) f z y h2)\n                      (demo_cbRelL_eq α β (cbC0 α β A B f g) f z y h2)))))\n            (fun (h2 : cbRelR α β (cbC0 α β A B f g) g z y) =>\n              @Eq.trans.{1} α x (g y) z\n                (@Eq.symm.{1} α (g y) x\n                  (demo_cbRelR_eq α β (cbC0 α β A B f g) g x y h1))\n                (demo_cbRelR_eq α β (cbC0 α β A B f g) g z y h2)))",
       "source": {
         "file": "courses/set-theory/units/I.3/unit112-cantor-bernstein.sokonanoda",
         "line": 196
@@ -11037,7 +11037,7 @@
         "import lib.Choice"
       ],
       "template": "theorem cbRel_surj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hgA : Set.MapsTo β α g B A) :\n    ∀ (y : β), y ∈ B → ∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y := by\n  sorry",
-      "solution": "theorem cbRel_surj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hgA : Set.MapsTo β α g B A) :\n    ∀ (y : β), y ∈ B → ∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y :=\n  fun (y : β) (hy : y ∈ B) =>\n    @Or.elim (g y ∈ cbC0 α β A B f g) (¬ (g y ∈ cbC0 α β A B f g))\n      (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n      (fun (hgy : g y ∈ cbC0 α β A B f g) =>\n        Set.mem_image_elim f (cbC0 α β A B f g) y\n          (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n          (Classical.byContradiction (y ∈ f '' (cbC0 α β A B f g))\n            (fun (hny : ¬ (y ∈ f '' (cbC0 α β A B f g))) =>",
+      "solution": "theorem cbRel_surj (α β : Type) (A : Set α) (B : Set β) (f : α → β) (g : β → α)\n    (hgA : Set.MapsTo β α g B A) :\n    ∀ (y : β), y ∈ B → ∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y :=\n  fun (y : β) (hy : y ∈ B) =>\n    @Or.elim (g y ∈ cbC0 α β A B f g) (¬ (g y ∈ cbC0 α β A B f g))\n      (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n      (Classical.em (g y ∈ cbC0 α β A B f g))\n      (fun (hgy : g y ∈ cbC0 α β A B f g) =>\n        Set.mem_image_elim f (cbC0 α β A B f g) y\n          (∃ (x : α), x ∈ A ∧ cbRel α β (cbC0 α β A B f g) f g x y)\n          (Classical.byContradiction (y ∈ f '' (cbC0 α β A B f g))\n            (fun (hny : ¬ (y ∈ f '' (cbC0 α β A B f g))) =>",
       "source": {
         "file": "courses/set-theory/units/I.3/unit112-cantor-bernstein.sokonanoda",
         "line": 206
@@ -11408,7 +11408,7 @@
         "import lib.Image"
       ],
       "template": "theorem xlat_compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by\n  sorry",
-      "solution": "theorem xlat_compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ :=\n  Set.ext ((A ∪ B)ᶜ) (Aᶜ ∩ Bᶜ) (fun (x : α) =>\n    @Iff.intro (¬ ((A ∪ B) x)) ((Aᶜ ∩ Bᶜ) x)\n      (fun (h : ¬ ((A ∪ B) x)) =>\n        And.intro\n          (fun (ha : A x) => h (@Or.inl (A x) (B x) ha))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n          (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      (fun (h : (Aᶜ ∩ Bᶜ) x) => fun (hor : (A ∪ B) x) =>\n        @Or.elim (A x) (B x) False\n          (fun (ha : A x) => And.left h ha)  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n          (fun (hb : B x) => And.right h hb)\n          hor))",
+      "solution": "theorem xlat_compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ :=\n  Set.ext ((A ∪ B)ᶜ) (Aᶜ ∩ Bᶜ) (fun (x : α) =>\n    @Iff.intro (¬ ((A ∪ B) x)) ((Aᶜ ∩ Bᶜ) x)\n      (fun (h : ¬ ((A ∪ B) x)) =>\n        And.intro\n          (fun (ha : A x) => h (@Or.inl (A x) (B x) ha))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n          (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n      (fun (h : (Aᶜ ∩ Bᶜ) x) => fun (hor : (A ∪ B) x) =>\n        @Or.elim (A x) (B x) False\n          hor\n          (fun (ha : A x) => And.left h ha)  -- soko:notation-ok: R1/R2：点名叫法写全前导类型参数（短写在 def-headed 目标/嵌套 λ 里补不出）\n          (fun (hb : B x) => And.right h hb)))",
       "source": {
         "file": "courses/set-theory/units/I.4/unit12-synthesis.sokonanoda",
         "line": 194
@@ -14521,7 +14521,7 @@
         "import lib.Order"
       ],
       "template": "theorem embedding_total (α β : Type) (r : Rel α α) (s : Rel β β) (f : α → β)\n    (htotal : ∀ (b1 b2 : β), s b1 b2 ∨ s b2 b1) (h : IsEmbedding α β r s f) :\n    ∀ (a1 a2 : α), r a1 a2 ∨ r a2 a1 := by\n  sorry",
-      "solution": "theorem embedding_total (α β : Type) (r : Rel α α) (s : Rel β β) (f : α → β)\n    (htotal : ∀ (b1 b2 : β), s b1 b2 ∨ s b2 b1) (h : IsEmbedding α β r s f) :\n    ∀ (a1 a2 : α), r a1 a2 ∨ r a2 a1 :=\n  fun (a1 : α) => fun (a2 : α) =>\n    @Or.elim (s (f a1) (f a2)) (s (f a2) (f a1)) (r a1 a2 ∨ r a2 a1)\n      (fun (h12 : s (f a1) (f a2)) => @Or.inl (r a1 a2) (r a2 a1)  -- soko:notation-ok: G-73 形状 ②：`Rel`/`↔` 是 def 头，这些位置补不出前导实参\n        (embedding_mpr α β r s f h a1 a2 h12))\n      (fun (h21 : s (f a2) (f a1)) => @Or.inr (r a1 a2) (r a2 a1)  -- soko:notation-ok: G-73 形状 ②：`Rel`/`↔` 是 def 头，这些位置补不出前导实参\n        (embedding_mpr α β r s f h a2 a1 h21))\n      (htotal (f a1) (f a2))",
+      "solution": "theorem embedding_total (α β : Type) (r : Rel α α) (s : Rel β β) (f : α → β)\n    (htotal : ∀ (b1 b2 : β), s b1 b2 ∨ s b2 b1) (h : IsEmbedding α β r s f) :\n    ∀ (a1 a2 : α), r a1 a2 ∨ r a2 a1 :=\n  fun (a1 : α) => fun (a2 : α) =>\n    @Or.elim (s (f a1) (f a2)) (s (f a2) (f a1)) (r a1 a2 ∨ r a2 a1)\n      (htotal (f a1) (f a2))\n      (fun (h12 : s (f a1) (f a2)) => @Or.inl (r a1 a2) (r a2 a1)  -- soko:notation-ok: G-73 形状 ②：`Rel`/`↔` 是 def 头，这些位置补不出前导实参\n        (embedding_mpr α β r s f h a1 a2 h12))\n      (fun (h21 : s (f a2) (f a1)) => @Or.inr (r a1 a2) (r a2 a1)  -- soko:notation-ok: G-73 形状 ②：`Rel`/`↔` 是 def 头，这些位置补不出前导实参\n        (embedding_mpr α β r s f h a2 a1 h21))",
       "source": {
         "file": "courses/set-theory/units/I.5/unit53-order-embedding.sokonanoda",
         "line": 145
@@ -14837,7 +14837,7 @@
         "import lib.Extensionality"
       ],
       "template": "theorem union_self_eq (α : Type) (A : Set α) : @Eq.{1} (Set α) (A ∪ A) A := by  -- soko:notation-ok: 等式族宇宙层级 + `∈`/`⊆`/`∩`/`∪` 是 def 头（手册边界）\n  sorry",
-      "solution": "theorem union_self_eq (α : Type) (A : Set α) : @Eq.{1} (Set α) (A ∪ A) A :=  -- soko:notation-ok: 等式族宇宙层级 + `∈`/`⊆`/`∩`/`∪` 是 def 头（手册边界）\n  funext_spec α (fun (_ : α) => Prop) (A ∪ A) A\n    (fun (a : α) =>\n      propext_spec (a ∈ (A ∪ A)) (a ∈ A)\n        (@Iff.intro (a ∈ (A ∪ A)) (a ∈ A)\n          (fun (h : a ∈ (A ∪ A)) =>\n            @Or.elim (a ∈ A) (a ∈ A) (a ∈ A)\n              (fun (h1 : a ∈ A) => h1)\n              (fun (h2 : a ∈ A) => h2)\n              ((fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) => Iff.mp hu h) (Set.mem_union a A A)))\n          (fun (h : a ∈ A) =>\n            (fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) =>\n              Iff.mpr hu (Or.inl h)) (Set.mem_union a A A))))",
+      "solution": "theorem union_self_eq (α : Type) (A : Set α) : @Eq.{1} (Set α) (A ∪ A) A :=  -- soko:notation-ok: 等式族宇宙层级 + `∈`/`⊆`/`∩`/`∪` 是 def 头（手册边界）\n  funext_spec α (fun (_ : α) => Prop) (A ∪ A) A\n    (fun (a : α) =>\n      propext_spec (a ∈ (A ∪ A)) (a ∈ A)\n        (@Iff.intro (a ∈ (A ∪ A)) (a ∈ A)\n          (fun (h : a ∈ (A ∪ A)) =>\n            @Or.elim (a ∈ A) (a ∈ A) (a ∈ A)\n              ((fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) => Iff.mp hu h) (Set.mem_union a A A))\n              (fun (h1 : a ∈ A) => h1)\n              (fun (h2 : a ∈ A) => h2))\n          (fun (h : a ∈ A) =>\n            (fun (hu : a ∈ (A ∪ A) ↔ a ∈ A ∨ a ∈ A) =>\n              Iff.mpr hu (Or.inl h)) (Set.mem_union a A A))))",
       "source": {
         "file": "courses/set-theory/units/I.5/unit67-subset-order.sokonanoda",
         "line": 104
@@ -15925,7 +15925,7 @@
         "import lib.Order"
       ],
       "template": "theorem hasLeast_of_hasMin_total (α : Type) (r : Rel α α) (htotal : Total α r)\n    (P : α → Prop) (m : α) (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m))\n    (y : α) (hy : P y) : r m y := by\n  sorry",
-      "solution": "theorem hasLeast_of_hasMin_total (α : Type) (r : Rel α α) (htotal : Total α r)\n    (P : α → Prop) (m : α) (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m))\n    (y : α) (hy : P y) : r m y :=\n  @Or.elim (r m y) (r y m) (r m y)\n    (fun (h : r m y) => h)\n    (fun (h : r y m) =>\n      (fun (hnot : ¬ (r y m)) => (fun (hf : False) => (fun (hgoal : r m y) => hgoal) (@False.elim (r m y) hf)) (hnot h)) (hmin y hy))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n    ((fun (ht : ∀ (a : α) (b : α), r a b ∨ r b a) => ht m y) htotal)",
+      "solution": "theorem hasLeast_of_hasMin_total (α : Type) (r : Rel α α) (htotal : Total α r)\n    (P : α → Prop) (m : α) (hm : P m) (hmin : ∀ (y : α), P y → ¬ (r y m))\n    (y : α) (hy : P y) : r m y :=\n  @Or.elim (r m y) (r y m) (r m y)\n    ((fun (ht : ∀ (a : α) (b : α), r a b ∨ r b a) => ht m y) htotal)\n    (fun (h : r m y) => h)\n    (fun (h : r y m) =>\n      (fun (hnot : ¬ (r y m)) => (fun (hf : False) => (fun (hgoal : r m y) => hgoal) (@False.elim (r m y) hf)) (hnot h)) (hmin y hy))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来",
       "source": {
         "file": "courses/set-theory/units/I.6/unit42-least-element.sokonanoda",
         "line": 116
@@ -17480,7 +17480,7 @@
         "import lib.Ordinal"
       ],
       "template": "theorem pred_subset_of_not_mem (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihy : ∀ (v : α), E v y → IsOrdinal α E v → E x v ∨ x = v ∨ E v x)\n    (hxy : ¬ (E x y)) : ∀ (v : α), E v y → E v x := by\n  sorry",
-      "solution": "theorem pred_subset_of_not_mem (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihy : ∀ (v : α), E v y → IsOrdinal α E v → E x v ∨ x = v ∨ E v x)\n    (hxy : ¬ (E x y)) : ∀ (v : α), E v y → E v x :=\n  fun (v : α) (hvy : E v y) =>\n    @Or.elim (E x v) (x = v ∨ E v x) (E v x)\n      (fun (hxv : E x v) =>\n        False.elim (hxy (ordinal_isTransitive α E y hy v hvy x hxv)))\n      (fun (h : x = v ∨ E v x) =>\n        @Or.elim (x = v) (E v x) (E v x)\n          (fun (heq : x = v) =>\n            @False.elim (E v x)\n              (hxy (@Eq.subst.{1} α (fun (w : α) => E w y) v x (@Eq.symm.{1} α x v heq) hvy)))\n          (fun (hvx : E v x) => hvx) h)\n      (ihy v hvy (ordinal_elems_ordinal α E y v hy hvy))",
+      "solution": "theorem pred_subset_of_not_mem (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihy : ∀ (v : α), E v y → IsOrdinal α E v → E x v ∨ x = v ∨ E v x)\n    (hxy : ¬ (E x y)) : ∀ (v : α), E v y → E v x :=\n  fun (v : α) (hvy : E v y) =>\n    @Or.elim (E x v) (x = v ∨ E v x) (E v x)\n      (ihy v hvy (ordinal_elems_ordinal α E y v hy hvy))\n      (fun (hxv : E x v) =>\n        False.elim (hxy (ordinal_isTransitive α E y hy v hvy x hxv)))\n      (fun (h : x = v ∨ E v x) =>\n        @Or.elim (x = v) (E v x) (E v x)\n          h\n          (fun (heq : x = v) =>\n            @False.elim (E v x)\n              (hxy (@Eq.subst.{1} α (fun (w : α) => E w y) v x (@Eq.symm.{1} α x v heq) hvy)))\n          (fun (hvx : E v x) => hvx))",
       "source": {
         "file": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda",
         "line": 64
@@ -17511,14 +17511,14 @@
         "import lib.Ordinal"
       ],
       "template": "theorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w)\n    (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) : E y x := by\n  sorry",
-      "solution": "theorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w)\n    (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) : E y x :=\n  @Exists.elim α (fun (w : α) => E w x ∧ ¬ (E w y)) (E y x) hex\n    (fun (w : α) (hw : E w x ∧ ¬ (E w y)) =>\n      @Or.elim (E w y) (w = y ∨ E y w) (E y x)\n        (fun (hwy : E w y) =>\n          @False.elim (E y x)\n            ((@And.right (E w x) (¬ (E w y)) hw) hwy))  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (fun (h : w = y ∨ E y w) =>\n          @Or.elim (w = y) (E y w) (E y x)\n            (fun (heq : w = y) =>\n              @Eq.subst.{1} α (fun (z : α) => E z x) w y heq (And.left hw))\n            (fun (hyw : E y w) =>\n              ordinal_isTransitive α E x hx w (And.left hw) y hyw) h)\n        (ihx w (And.left hw)\n          (ordinal_elems_ordinal α E x w hx (And.left hw))))",
+      "solution": "theorem mem_of_exists_gap (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w)\n    (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) : E y x :=\n  @Exists.elim α (fun (w : α) => E w x ∧ ¬ (E w y)) (E y x) hex\n    (fun (w : α) (hw : E w x ∧ ¬ (E w y)) =>\n      @Or.elim (E w y) (w = y ∨ E y w) (E y x)\n        (ihx w (And.left hw)\n          (ordinal_elems_ordinal α E x w hx (And.left hw)))\n        (fun (hwy : E w y) =>\n          @False.elim (E y x)\n            ((@And.right (E w x) (¬ (E w y)) hw) hwy))  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (fun (h : w = y ∨ E y w) =>\n          @Or.elim (w = y) (E y w) (E y x)\n            h\n            (fun (heq : w = y) =>\n              @Eq.subst.{1} α (fun (z : α) => E z x) w y heq (And.left hw))\n            (fun (hyw : E y w) =>\n              ordinal_isTransitive α E x hx w (And.left hw) y hyw)))",
       "source": {
         "file": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda",
         "line": 72
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.6/unit108-solution.sokonanoda",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -17549,7 +17549,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.6/unit108-solution.sokonanoda",
-        "line": 90
+        "line": 92
       }
     },
     {
@@ -17573,14 +17573,14 @@
         "import lib.Ordinal"
       ],
       "template": "theorem mem_or_pred_subset (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w) :\n    E y x ∨ (∀ (w : α), E w x → E w y) := by\n  sorry",
-      "solution": "theorem mem_or_pred_subset (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w) :\n    E y x ∨ (∀ (w : α), E w x → E w y) :=\n  @Or.elim (∃ (w : α), E w x ∧ ¬ (E w y)) (¬ (∃ (w : α), E w x ∧ ¬ (E w y)))\n    (E y x ∨ (∀ (w : α), E w x → E w y))\n    (fun (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) =>\n      @Or.inl (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (mem_of_exists_gap α E x y hx hy ihx hex))\n    (fun (hno : ¬ (∃ (w : α), E w x ∧ ¬ (E w y))) =>\n      @Or.inr (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (pred_subset_of_no_gap α E x y hno))\n    (Classical.em (∃ (w : α), E w x ∧ ¬ (E w y)))",
+      "solution": "theorem mem_or_pred_subset (α : Type) (E : α → α → Prop) (x : α) (y : α)\n    (hx : IsOrdinal α E x) (hy : IsOrdinal α E y)\n    (ihx : ∀ (w : α), E w x → IsOrdinal α E w → E w y ∨ w = y ∨ E y w) :\n    E y x ∨ (∀ (w : α), E w x → E w y) :=\n  @Or.elim (∃ (w : α), E w x ∧ ¬ (E w y)) (¬ (∃ (w : α), E w x ∧ ¬ (E w y)))\n    (E y x ∨ (∀ (w : α), E w x → E w y))\n    (Classical.em (∃ (w : α), E w x ∧ ¬ (E w y)))\n    (fun (hex : ∃ (w : α), E w x ∧ ¬ (E w y)) =>\n      @Or.inl (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (mem_of_exists_gap α E x y hx hy ihx hex))\n    (fun (hno : ¬ (∃ (w : α), E w x ∧ ¬ (E w y))) =>\n      @Or.inr (E y x) (∀ (w : α), E w x → E w y)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n        (pred_subset_of_no_gap α E x y hno))",
       "source": {
         "file": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda",
         "line": 86
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.6/unit108-solution.sokonanoda",
-        "line": 98
+        "line": 100
       }
     },
     {
@@ -17604,14 +17604,14 @@
         "import lib.Ordinal"
       ],
       "template": "theorem ordinal_trichotomy (α : Type) (E : α → α → Prop)\n    (hext : ∀ (x : α) (y : α), (∀ (z : α), E z x → E z y) →\n      (∀ (z : α), E z y → E z x) → x = y)\n    (x : α) (hx : IsOrdinal α E x) (y : α) (hy : IsOrdinal α E y) :\n    E x y ∨ x = y ∨ E y x  := by\n  sorry",
-      "solution": "theorem ordinal_trichotomy (α : Type) (E : α → α → Prop)\n    (hext : ∀ (x : α) (y : α), (∀ (z : α), E z x → E z y) →\n      (∀ (z : α), E z y → E z x) → x = y)\n    (x : α) (hx : IsOrdinal α E x) (y : α) (hy : IsOrdinal α E y) :\n    E x y ∨ x = y ∨ E y x :=\n  ordinal_ind α E (fun (z : α) => ∀ (y' : α), IsOrdinal α E y' → E z y' ∨ z = y' ∨ E y' z)\n    (fun (z : α) (hz : IsOrdinal α E z)\n      (ihz : ∀ (w : α), E w z → ∀ (y' : α), IsOrdinal α E y' → E w y' ∨ w = y' ∨ E y' w) =>\n      fun (y' : α) (hy' : IsOrdinal α E y') =>\n        ordinal_ind α E (fun (v : α) => E z v ∨ z = v ∨ E v z)\n          (fun (v : α) (hv : IsOrdinal α E v)\n            (ihv : ∀ (u : α), E u v → E z u ∨ z = u ∨ E u z) =>\n            @Or.elim (E z v) (¬ (E z v)) (E z v ∨ z = v ∨ E v z)\n              (fun (hzv : E z v) => Or.inl hzv)\n              (fun (hnzv : ¬ (E z v)) =>\n                @Or.inr (E z v) (z = v ∨ E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n                 (@Or.elim (z = v) (¬ (z = v)) (z = v ∨ E v z)\n                  (fun (heq : z = v) => Or.inl heq)\n                  (fun (hne : ¬ (z = v)) =>\n                    @Or.inr (z = v) (E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n                      (@Or.elim (E v z) (∀ (w : α), E w z → E w v) (E v z)\n                        (fun (hvz : E v z) => hvz)\n                        (fun (hsub : ∀ (w : α), E w z → E w v) =>\n                          @False.elim (E v z)\n                            (hne (hext z v hsub\n                              (pred_subset_of_not_mem α E z v hz hv\n                                (fun (u : α) (huv : E u v) (_hu : IsOrdinal α E u) => ihv u huv)\n                                hnzv))))\n                        (mem_or_pred_subset α E z v hz hv\n                          (fun (w : α) (hw : E w z) (_hwo : IsOrdinal α E w) =>\n                            ihz w hw v hv))))\n                  (Classical.em (z = v))))\n              (Classical.em (E z v)))\n          y' hy')\n    x hx y hy",
+      "solution": "theorem ordinal_trichotomy (α : Type) (E : α → α → Prop)\n    (hext : ∀ (x : α) (y : α), (∀ (z : α), E z x → E z y) →\n      (∀ (z : α), E z y → E z x) → x = y)\n    (x : α) (hx : IsOrdinal α E x) (y : α) (hy : IsOrdinal α E y) :\n    E x y ∨ x = y ∨ E y x :=\n  ordinal_ind α E (fun (z : α) => ∀ (y' : α), IsOrdinal α E y' → E z y' ∨ z = y' ∨ E y' z)\n    (fun (z : α) (hz : IsOrdinal α E z)\n      (ihz : ∀ (w : α), E w z → ∀ (y' : α), IsOrdinal α E y' → E w y' ∨ w = y' ∨ E y' w) =>\n      fun (y' : α) (hy' : IsOrdinal α E y') =>\n        ordinal_ind α E (fun (v : α) => E z v ∨ z = v ∨ E v z)\n          (fun (v : α) (hv : IsOrdinal α E v)\n            (ihv : ∀ (u : α), E u v → E z u ∨ z = u ∨ E u z) =>\n            @Or.elim (E z v) (¬ (E z v)) (E z v ∨ z = v ∨ E v z)\n              (Classical.em (E z v))\n              (fun (hzv : E z v) => Or.inl hzv)\n              (fun (hnzv : ¬ (E z v)) =>\n                @Or.inr (E z v) (z = v ∨ E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n                 (@Or.elim (z = v) (¬ (z = v)) (z = v ∨ E v z)\n                  (Classical.em (z = v))\n                  (fun (heq : z = v) => Or.inl heq)\n                  (fun (hne : ¬ (z = v)) =>\n                    @Or.inr (z = v) (E v z)  -- soko:notation-ok: 等式族证明项的宇宙层级（手册边界）\n                      (@Or.elim (E v z) (∀ (w : α), E w z → E w v) (E v z)\n                        (mem_or_pred_subset α E z v hz hv\n                          (fun (w : α) (hw : E w z) (_hwo : IsOrdinal α E w) =>\n                            ihz w hw v hv))\n                        (fun (hvz : E v z) => hvz)\n                        (fun (hsub : ∀ (w : α), E w z → E w v) =>\n                          @False.elim (E v z)\n                            (hne (hext z v hsub\n                              (pred_subset_of_not_mem α E z v hz hv\n                                (fun (u : α) (huv : E u v) (_hu : IsOrdinal α E u) => ihv u huv)\n                                hnzv)))))))))\n          y' hy')\n    x hx y hy",
       "source": {
         "file": "courses/set-theory/units/I.6/unit108-trichotomy.sokonanoda",
         "line": 99
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.6/unit108-solution.sokonanoda",
-        "line": 112
+        "line": 114
       }
     },
     {
@@ -19487,7 +19487,7 @@
         "import lib.Order"
       ],
       "template": "theorem sUnion_union (α : Type) (F G : Set (Set α)) :\n    ⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G := by\n  sorry",
-      "solution": "theorem sUnion_union (α : Type) (F G : Set (Set α)) :\n    ⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G :=\n  Set.ext (⋃₀ (F ∪ G)) (⋃₀ F ∪ ⋃₀ G) (fun (x : α) =>\n    @Iff.intro (x ∈ ⋃₀ (F ∪ G)) (x ∈ ⋃₀ F ∪ ⋃₀ G)\n      (fun (h : x ∈ ⋃₀ (F ∪ G)) =>\n        Set.mem_sUnion_elim α (F ∪ G) x (x ∈ ⋃₀ F ∪ ⋃₀ G) h\n          (fun (A : Set α) (hA : A ∈ F ∪ G) (hxA : x ∈ A) =>\n            @Or.elim (A ∈ F) (A ∈ G) (x ∈ ⋃₀ F ∪ ⋃₀ G)\n              (fun (hF : A ∈ F) =>\n                @Or.inl (x ∈ ⋃₀ F) (x ∈ ⋃₀ G)  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n                  (Set.mem_sUnion_intro α F A x hF hxA))\n              (fun (hG : A ∈ G) =>\n                @Or.inr (x ∈ ⋃₀ F) (x ∈ ⋃₀ G)  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n                  (Set.mem_sUnion_intro α G A x hG hxA)) hA))\n      (fun (h : x ∈ ⋃₀ F ∪ ⋃₀ G) =>\n        @Or.elim (x ∈ ⋃₀ F) (x ∈ ⋃₀ G) (x ∈ ⋃₀ (F ∪ G))\n          (fun (hF : x ∈ ⋃₀ F) =>\n            Set.mem_sUnion_elim α F x (x ∈ ⋃₀ (F ∪ G)) hF\n              (fun (A : Set α) (hA : A ∈ F) (hxA : x ∈ A) =>\n                Set.mem_sUnion_intro α (F ∪ G) A x (@Or.inl (A ∈ F) (A ∈ G) hA) hxA))  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n          (fun (hG : x ∈ ⋃₀ G) =>\n            Set.mem_sUnion_elim α G x (x ∈ ⋃₀ (F ∪ G)) hG\n              (fun (A : Set α) (hA : A ∈ G) (hxA : x ∈ A) =>\n                Set.mem_sUnion_intro α (F ∪ G) A x (@Or.inr (A ∈ F) (A ∈ G) hA) hxA)) h))  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参",
+      "solution": "theorem sUnion_union (α : Type) (F G : Set (Set α)) :\n    ⋃₀ (F ∪ G) = ⋃₀ F ∪ ⋃₀ G :=\n  Set.ext (⋃₀ (F ∪ G)) (⋃₀ F ∪ ⋃₀ G) (fun (x : α) =>\n    @Iff.intro (x ∈ ⋃₀ (F ∪ G)) (x ∈ ⋃₀ F ∪ ⋃₀ G)\n      (fun (h : x ∈ ⋃₀ (F ∪ G)) =>\n        Set.mem_sUnion_elim α (F ∪ G) x (x ∈ ⋃₀ F ∪ ⋃₀ G) h\n          (fun (A : Set α) (hA : A ∈ F ∪ G) (hxA : x ∈ A) =>\n            @Or.elim (A ∈ F) (A ∈ G) (x ∈ ⋃₀ F ∪ ⋃₀ G)\n              hA\n              (fun (hF : A ∈ F) =>\n                @Or.inl (x ∈ ⋃₀ F) (x ∈ ⋃₀ G)  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n                  (Set.mem_sUnion_intro α F A x hF hxA))\n              (fun (hG : A ∈ G) =>\n                @Or.inr (x ∈ ⋃₀ F) (x ∈ ⋃₀ G)  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n                  (Set.mem_sUnion_intro α G A x hG hxA))))\n      (fun (h : x ∈ ⋃₀ F ∪ ⋃₀ G) =>\n        @Or.elim (x ∈ ⋃₀ F) (x ∈ ⋃₀ G) (x ∈ ⋃₀ (F ∪ G))\n          h\n          (fun (hF : x ∈ ⋃₀ F) =>\n            Set.mem_sUnion_elim α F x (x ∈ ⋃₀ (F ∪ G)) hF\n              (fun (A : Set α) (hA : A ∈ F) (hxA : x ∈ A) =>\n                Set.mem_sUnion_intro α (F ∪ G) A x (@Or.inl (A ∈ F) (A ∈ G) hA) hxA))  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参\n          (fun (hG : x ∈ ⋃₀ G) =>\n            Set.mem_sUnion_elim α G x (x ∈ ⋃₀ (F ∪ G)) hG\n              (fun (A : Set α) (hA : A ∈ G) (hxA : x ∈ A) =>\n                Set.mem_sUnion_intro α (F ∪ G) A x (@Or.inr (A ∈ F) (A ∈ G) hA) hxA))))  -- soko:notation-ok: G-73 形状 ②：`Set.sUnion`/`Set.sInter` 是 def 头，这些位置补不出前导实参",
       "source": {
         "file": "courses/set-theory/units/I.7/unit49-sUnion-algebra.sokonanoda",
         "line": 77
@@ -19530,7 +19530,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 54
+        "line": 56
       }
     },
     {
@@ -19570,7 +19570,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 61
+        "line": 63
       }
     },
     {
@@ -19606,7 +19606,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 66
+        "line": 68
       }
     },
     {
@@ -19650,7 +19650,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 71
+        "line": 73
       }
     },
     {
@@ -19694,7 +19694,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 79
+        "line": 81
       }
     },
     {
@@ -19738,7 +19738,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 88
+        "line": 90
       }
     },
     {
@@ -19782,7 +19782,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.7/unit49-solution.sokonanoda",
-        "line": 95
+        "line": 97
       }
     },
     {
@@ -23690,7 +23690,7 @@
         "import lib.Order"
       ],
       "template": "theorem reflClosure_min (α : Type) (r s : Rel α α) (hs : Reflexive α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.reflClosure α r a b → s a b := by\n  sorry",
-      "solution": "theorem reflClosure_min (α : Type) (r s : Rel α α) (hs : Reflexive α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.reflClosure α r a b → s a b :=\n  fun (a : α) (b : α) (hab : Rel.reflClosure α r a b) =>\n    @Or.elim (r a b) (@Eq.{1} α a b) (s a b)  -- soko:notation-ok: G-73 形状 ⑧：带 `=` 的命题当 `Or.elim` 的前导类型实参必须点名声明星\n      (fun (hr : r a b) => hsub a b hr)\n      (fun (he : a = b) => rel_subst_right α s a a b he ((fun (hu : ∀ (x : α), s x x) => hu a) hs))\n      hab",
+      "solution": "theorem reflClosure_min (α : Type) (r s : Rel α α) (hs : Reflexive α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.reflClosure α r a b → s a b :=\n  fun (a : α) (b : α) (hab : Rel.reflClosure α r a b) =>\n    @Or.elim (r a b) (@Eq.{1} α a b) (s a b)  -- soko:notation-ok: G-73 形状 ⑧：带 `=` 的命题当 `Or.elim` 的前导类型实参必须点名声明星\n      hab\n      (fun (hr : r a b) => hsub a b hr)\n      (fun (he : a = b) => rel_subst_right α s a a b he ((fun (hu : ∀ (x : α), s x x) => hu a) hs))",
       "source": {
         "file": "courses/set-theory/units/I.10/unit24-closures.sokonanoda",
         "line": 102
@@ -23733,7 +23733,7 @@
         "import lib.Order"
       ],
       "template": "theorem symClosure_symm (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) := by\n  sorry",
-      "solution": "theorem symClosure_symm (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) :=\n  fun (a : α) (b : α) (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (r b a ∨ r a b)\n      (fun (h1 : r a b) => Or.inr h1)\n      (fun (h2 : r b a) => Or.inl h2)\n      hab",
+      "solution": "theorem symClosure_symm (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) :=\n  fun (a : α) (b : α) (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (r b a ∨ r a b)\n      hab\n      (fun (h1 : r a b) => Or.inr h1)\n      (fun (h2 : r b a) => Or.inl h2)",
       "source": {
         "file": "courses/set-theory/units/I.10/unit24-closures.sokonanoda",
         "line": 116
@@ -23776,7 +23776,7 @@
         "import lib.Order"
       ],
       "template": "theorem symClosure_min (α : Type) (r s : Rel α α) (hs : Symmetric α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.symClosure α r a b → s a b := by\n  sorry",
-      "solution": "theorem symClosure_min (α : Type) (r s : Rel α α) (hs : Symmetric α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.symClosure α r a b → s a b :=\n  fun (a : α) (b : α) (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (s a b)\n      (fun (h1 : r a b) => hsub a b h1)\n      (fun (h2 : r b a) =>\n        (fun (hu : ∀ (x : α) (y : α), s x y → s y x) => hu b a (hsub b a h2)) hs)\n      hab",
+      "solution": "theorem symClosure_min (α : Type) (r s : Rel α α) (hs : Symmetric α s)\n    (hsub : ∀ (a : α) (b : α), r a b → s a b) :\n    ∀ (a : α) (b : α), Rel.symClosure α r a b → s a b :=\n  fun (a : α) (b : α) (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (s a b)\n      hab\n      (fun (h1 : r a b) => hsub a b h1)\n      (fun (h2 : r b a) =>\n        (fun (hu : ∀ (x : α) (y : α), s x y → s y x) => hu b a (hsub b a h2)) hs)",
       "source": {
         "file": "courses/set-theory/units/I.10/unit24-closures.sokonanoda",
         "line": 125
@@ -27037,7 +27037,7 @@
         "import lib.Order"
       ],
       "template": "theorem respects_union (α : Type) (β : Type) (r : Rel α α) (s : Rel α α) (f : α → β)\n    (hr : respects α β r f) (hs : respects α β s f) :\n    respects α β (fun (a : α) (b : α) => r a b ∨ s a b) f := by\n  sorry",
-      "solution": "theorem respects_union (α : Type) (β : Type) (r : Rel α α) (s : Rel α α) (f : α → β)\n    (hr : respects α β r f) (hs : respects α β s f) :\n    respects α β (fun (a : α) (b : α) => r a b ∨ s a b) f :=\n  fun (a : α) (b : α) (h : r a b ∨ s a b) =>\n    @Or.elim (r a b) (s a b) (f a = f b)\n      (fun (hr' : r a b) => hr a b hr')\n      (fun (hs' : s a b) => hs a b hs')\n      h",
+      "solution": "theorem respects_union (α : Type) (β : Type) (r : Rel α α) (s : Rel α α) (f : α → β)\n    (hr : respects α β r f) (hs : respects α β s f) :\n    respects α β (fun (a : α) (b : α) => r a b ∨ s a b) f :=\n  fun (a : α) (b : α) (h : r a b ∨ s a b) =>\n    @Or.elim (r a b) (s a b) (f a = f b)\n      h\n      (fun (hr' : r a b) => hr a b hr')\n      (fun (hs' : s a b) => hs a b hs')",
       "source": {
         "file": "courses/set-theory/units/I.10/unit79-well-defined.sokonanoda",
         "line": 114
@@ -27766,7 +27766,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_inter_distrib_right (α : Type) (A B C : Set α) :\n    (A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C) := by\n  sorry",
-      "solution": "theorem union_inter_distrib_right (α : Type) (A B C : Set α) :\n    (A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C) :=\n  Set.ext ((A ∪ B) ∩ C) ((A ∩ C) ∪ (B ∩ C)) (fun (x : α) =>\n    @Iff.intro (((A ∪ B) ∩ C) x) (((A ∩ C) ∪ (B ∩ C)) x)\n      (fun (h : (A x ∨ B x) ∧ C x) =>\n        @Or.elim (A x) (B x) ((A x ∧ C x) ∨ (B x ∧ C x))\n          (fun (ha : A x) => @Or.inl (A x ∧ C x) (B x ∧ C x) (And.intro ha (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x) => @Or.inr (A x ∧ C x) (B x ∧ C x) (And.intro hb (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (And.left h))\n      (fun (h : (A x ∧ C x) ∨ (B x ∧ C x)) =>\n        @Or.elim (A x ∧ C x) (B x ∧ C x) ((A x ∨ B x) ∧ C x)\n          (fun (ha : A x ∧ C x) =>\n            And.intro (@Or.inl (A x) (B x) (And.left ha)) (And.right ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x ∧ C x) =>\n            And.intro (@Or.inr (A x) (B x) (And.left hb)) (And.right hb))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          h))",
+      "solution": "theorem union_inter_distrib_right (α : Type) (A B C : Set α) :\n    (A ∪ B) ∩ C = (A ∩ C) ∪ (B ∩ C) :=\n  Set.ext ((A ∪ B) ∩ C) ((A ∩ C) ∪ (B ∩ C)) (fun (x : α) =>\n    @Iff.intro (((A ∪ B) ∩ C) x) (((A ∩ C) ∪ (B ∩ C)) x)\n      (fun (h : (A x ∨ B x) ∧ C x) =>\n        @Or.elim (A x) (B x) ((A x ∧ C x) ∨ (B x ∧ C x))\n          (And.left h)\n          (fun (ha : A x) => @Or.inl (A x ∧ C x) (B x ∧ C x) (And.intro ha (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x) => @Or.inr (A x ∧ C x) (B x ∧ C x) (And.intro hb (And.right h))))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n      (fun (h : (A x ∧ C x) ∨ (B x ∧ C x)) =>\n        @Or.elim (A x ∧ C x) (B x ∧ C x) ((A x ∨ B x) ∧ C x)\n          h\n          (fun (ha : A x ∧ C x) =>\n            And.intro (@Or.inl (A x) (B x) (And.left ha)) (And.right ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x ∧ C x) =>\n            And.intro (@Or.inr (A x) (B x) (And.left hb)) (And.right hb))))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全",
       "source": {
         "file": "courses/set-theory/units/I.11/unit28-set-algebra.sokonanoda",
         "line": 74
@@ -27808,7 +27808,7 @@
         "import lib.Set"
       ],
       "template": "theorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) := by\n  sorry",
-      "solution": "theorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) :=\n  Set.ext ((A ∩ B) ∪ C) ((A ∪ C) ∩ (B ∪ C)) (fun (x : α) =>\n    @Iff.intro (((A ∩ B) ∪ C) x) (((A ∪ C) ∩ (B ∪ C)) x)\n      (fun (h : (A x ∧ B x) ∨ C x) =>\n        @Or.elim (A x ∧ B x) (C x) ((A x ∨ C x) ∧ (B x ∨ C x))\n          (fun (ha : A x ∧ B x) =>\n            And.intro\n              (@Or.inl (A x) (C x) (And.left ha)) (@Or.inl (B x) (C x) (And.right ha)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hc : C x) =>\n            And.intro\n              (@Or.inr (A x) (C x) hc) (@Or.inr (B x) (C x) hc))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          h)\n      (fun (h : (A x ∨ C x) ∧ (B x ∨ C x)) =>\n        @Or.elim (A x) (C x) ((A x ∧ B x) ∨ C x)\n          (fun (ha : A x) =>\n            @Or.elim (B x) (C x) ((A x ∧ B x) ∨ C x)\n              (fun (hb : B x) => @Or.inl (A x ∧ B x) (C x) (And.intro ha hb))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n              (fun (hc : C x) => Or.inr hc)\n              (And.right h))\n          (fun (hc : C x) => Or.inr hc)\n          (And.left h)))",
+      "solution": "theorem inter_union_distrib_right (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) :=\n  Set.ext ((A ∩ B) ∪ C) ((A ∪ C) ∩ (B ∪ C)) (fun (x : α) =>\n    @Iff.intro (((A ∩ B) ∪ C) x) (((A ∪ C) ∩ (B ∪ C)) x)\n      (fun (h : (A x ∧ B x) ∨ C x) =>\n        @Or.elim (A x ∧ B x) (C x) ((A x ∨ C x) ∧ (B x ∨ C x))\n          h\n          (fun (ha : A x ∧ B x) =>\n            And.intro\n              (@Or.inl (A x) (C x) (And.left ha)) (@Or.inl (B x) (C x) (And.right ha)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hc : C x) =>\n            And.intro\n              (@Or.inr (A x) (C x) hc) (@Or.inr (B x) (C x) hc)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n      (fun (h : (A x ∨ C x) ∧ (B x ∨ C x)) =>\n        @Or.elim (A x) (C x) ((A x ∧ B x) ∨ C x)\n          (And.left h)\n          (fun (ha : A x) =>\n            @Or.elim (B x) (C x) ((A x ∧ B x) ∨ C x)\n              (And.right h)\n              (fun (hb : B x) => @Or.inl (A x ∧ B x) (C x) (And.intro ha hb))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n              (fun (hc : C x) => Or.inr hc))\n          (fun (hc : C x) => Or.inr hc)))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit28-set-algebra.sokonanoda",
         "line": 83
@@ -27850,7 +27850,7 @@
         "import lib.Set"
       ],
       "template": "theorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by\n  sorry",
-      "solution": "theorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ :=\n  Set.ext ((A ∪ B)ᶜ) (Aᶜ ∩ Bᶜ) (fun (x : α) =>\n    @Iff.intro (¬ (A x ∨ B x)) (¬ (A x) ∧ ¬ (B x))\n      (fun (h : ¬ (A x ∨ B x)) =>\n        And.intro\n          (fun (ha : A x) => h (@Or.inl (A x) (B x) ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n      (fun (h : ¬ (A x) ∧ ¬ (B x)) =>\n        fun (hab : A x ∨ B x) =>\n          @Or.elim (A x) (B x) False (And.left h) (And.right h) hab))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全",
+      "solution": "theorem compl_union (α : Type) (A B : Set α) :\n    (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ :=\n  Set.ext ((A ∪ B)ᶜ) (Aᶜ ∩ Bᶜ) (fun (x : α) =>\n    @Iff.intro (¬ (A x ∨ B x)) (¬ (A x) ∧ ¬ (B x))\n      (fun (h : ¬ (A x ∨ B x)) =>\n        And.intro\n          (fun (ha : A x) => h (@Or.inl (A x) (B x) ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n          (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全\n      (fun (h : ¬ (A x) ∧ ¬ (B x)) =>\n        fun (hab : A x ∨ B x) =>\n          @Or.elim (A x) (B x) False hab (And.left h) (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全",
       "source": {
         "file": "courses/set-theory/units/I.11/unit28-set-algebra.sokonanoda",
         "line": 97
@@ -27892,7 +27892,7 @@
         "import lib.Set"
       ],
       "template": "theorem compl_inter_subset (α : Type) (A B : Set α) :\n    Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ := by\n  sorry",
-      "solution": "theorem compl_inter_subset (α : Type) (A B : Set α) :\n    Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ :=\n  fun (x : α) (h : (Aᶜ) x ∨ (Bᶜ) x) =>\n    @Or.elim ((Aᶜ) x) ((Bᶜ) x) (¬ (A x ∧ B x))\n      (fun (ha : ¬ (A x)) => fun (hab : A x ∧ B x) => ha (And.left hab))\n      (fun (hb : ¬ (B x)) => fun (hab : A x ∧ B x) => hb (And.right hab))\n      h",
+      "solution": "theorem compl_inter_subset (α : Type) (A B : Set α) :\n    Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ :=\n  fun (x : α) (h : (Aᶜ) x ∨ (Bᶜ) x) =>\n    @Or.elim ((Aᶜ) x) ((Bᶜ) x) (¬ (A x ∧ B x))\n      h\n      (fun (ha : ¬ (A x)) => fun (hab : A x ∧ B x) => ha (And.left hab))\n      (fun (hb : ¬ (B x)) => fun (hab : A x ∧ B x) => hb (And.right hab))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit28-set-algebra.sokonanoda",
         "line": 106
@@ -27934,7 +27934,7 @@
         "import lib.Set"
       ],
       "template": "theorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A := by\n  sorry",
-      "solution": "theorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A :=\n  Set.ext (A ∪ (A ∩ B)) A (fun (x : α) =>\n    @Iff.intro (A x ∨ (A x ∧ B x)) (A x)\n      (fun (h : A x ∨ (A x ∧ B x)) =>\n        @Or.elim (A x) (A x ∧ B x) (A x)\n          (fun (ha : A x) => ha)\n          (fun (hab : A x ∧ B x) => And.left hab)\n          h)\n      (fun (ha : A x) => @Or.inl (A x) (A x ∧ B x) ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全",
+      "solution": "theorem union_absorb (α : Type) (A B : Set α) :\n    A ∪ (A ∩ B) = A :=\n  Set.ext (A ∪ (A ∩ B)) A (fun (x : α) =>\n    @Iff.intro (A x ∨ (A x ∧ B x)) (A x)\n      (fun (h : A x ∨ (A x ∧ B x)) =>\n        @Or.elim (A x) (A x ∧ B x) (A x)\n          h\n          (fun (ha : A x) => ha)\n          (fun (hab : A x ∧ B x) => And.left hab))\n      (fun (ha : A x) => @Or.inl (A x) (A x ∧ B x) ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全",
       "source": {
         "file": "courses/set-theory/units/I.11/unit28-set-algebra.sokonanoda",
         "line": 118
@@ -29844,7 +29844,7 @@
         "import lib.Order"
       ],
       "template": "theorem symmDiff_comm_apply (α : Type) (A B : Set α) (x : α) :\n    (symmDiff α A B) x ↔ (symmDiff α B A) x := by\n  sorry",
-      "solution": "theorem symmDiff_comm_apply (α : Type) (A B : Set α) (x : α) :\n    (symmDiff α A B) x ↔ (symmDiff α B A) x :=\n  @Iff.intro ((symmDiff α A B) x) ((symmDiff α B A) x)\n    (fun (h : (symmDiff α A B) x) =>\n      @Or.elim (A x ∧ ¬ (B x)) (B x ∧ ¬ (A x)) ((B x ∧ ¬ (A x)) ∨ (A x ∧ ¬ (B x)))\n        (fun (h1 : A x ∧ ¬ (B x)) => Or.inr h1)\n        (fun (h2 : B x ∧ ¬ (A x)) => Or.inl h2) h)\n    (fun (h : (symmDiff α B A) x) =>\n      @Or.elim (B x ∧ ¬ (A x)) (A x ∧ ¬ (B x)) ((A x ∧ ¬ (B x)) ∨ (B x ∧ ¬ (A x)))\n        (fun (h1 : B x ∧ ¬ (A x)) => Or.inr h1)\n        (fun (h2 : A x ∧ ¬ (B x)) => Or.inl h2) h)",
+      "solution": "theorem symmDiff_comm_apply (α : Type) (A B : Set α) (x : α) :\n    (symmDiff α A B) x ↔ (symmDiff α B A) x :=\n  @Iff.intro ((symmDiff α A B) x) ((symmDiff α B A) x)\n    (fun (h : (symmDiff α A B) x) =>\n      @Or.elim (A x ∧ ¬ (B x)) (B x ∧ ¬ (A x)) ((B x ∧ ¬ (A x)) ∨ (A x ∧ ¬ (B x)))\n        h\n        (fun (h1 : A x ∧ ¬ (B x)) => Or.inr h1)\n        (fun (h2 : B x ∧ ¬ (A x)) => Or.inl h2))\n    (fun (h : (symmDiff α B A) x) =>\n      @Or.elim (B x ∧ ¬ (A x)) (A x ∧ ¬ (B x)) ((A x ∧ ¬ (B x)) ∨ (B x ∧ ¬ (A x)))\n        h\n        (fun (h1 : B x ∧ ¬ (A x)) => Or.inr h1)\n        (fun (h2 : A x ∧ ¬ (B x)) => Or.inl h2))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda",
         "line": 74
@@ -29894,7 +29894,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 38
+        "line": 40
       }
     },
     {
@@ -29930,14 +29930,14 @@
         "import lib.Order"
       ],
       "template": "theorem symmDiff_self_apply (α : Type) (A : Set α) (x : α) :\n    ¬ ((symmDiff α A A) x) := by\n  sorry",
-      "solution": "theorem symmDiff_self_apply (α : Type) (A : Set α) (x : α) :\n    ¬ ((symmDiff α A A) x) :=\n  fun (h : (symmDiff α A A) x) =>\n    (@Or.elim (A x ∧ ¬ (A x)) (A x ∧ ¬ (A x)) (¬ (A x))\n      (fun (h1 : A x ∧ ¬ (A x)) => And.right h1)\n      (fun (h2 : A x ∧ ¬ (A x)) => And.right h2) h)\n      (@Or.elim (A x ∧ ¬ (A x)) (A x ∧ ¬ (A x)) (A x)\n        (fun (h1 : A x ∧ ¬ (A x)) => And.left h1)\n        (fun (h2 : A x ∧ ¬ (A x)) => And.left h2) h)",
+      "solution": "theorem symmDiff_self_apply (α : Type) (A : Set α) (x : α) :\n    ¬ ((symmDiff α A A) x) :=\n  fun (h : (symmDiff α A A) x) =>\n    (@Or.elim (A x ∧ ¬ (A x)) (A x ∧ ¬ (A x)) (¬ (A x))\n      h\n      (fun (h1 : A x ∧ ¬ (A x)) => And.right h1)\n      (fun (h2 : A x ∧ ¬ (A x)) => And.right h2))\n      (@Or.elim (A x ∧ ¬ (A x)) (A x ∧ ¬ (A x)) (A x)\n        h\n        (fun (h1 : A x ∧ ¬ (A x)) => And.left h1)\n        (fun (h2 : A x ∧ ¬ (A x)) => And.left h2))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda",
         "line": 95
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 43
+        "line": 45
       }
     },
     {
@@ -29980,7 +29980,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 96
+        "line": 103
       }
     },
     {
@@ -30016,14 +30016,14 @@
         "import lib.Order"
       ],
       "template": "theorem symmDiff_empty_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (fun (_ : α) => False)) x ↔ A x := by\n  sorry",
-      "solution": "theorem symmDiff_empty_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (fun (_ : α) => False)) x ↔ A x :=\n  @Iff.intro ((symmDiff α A (fun (_ : α) => False)) x) (A x)\n    (fun (h : (symmDiff α A (fun (_ : α) => False)) x) =>\n      @Or.elim (A x ∧ ¬ ((fun (_ : α) => False) x))\n        ((fun (_ : α) => False) x ∧ ¬ (A x)) (A x)\n        (fun (h1 : A x ∧ ¬ ((fun (_ : α) => False) x)) => And.left h1)\n        (fun (h2 : (fun (_ : α) => False) x ∧ ¬ (A x)) =>\n          (fun (hf : (fun (_ : α) => False) x) =>\n            (fun (hg : False) => @False.elim (A x) hg) hf) (And.left h2)) h)  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n    (fun (h : A x) =>\n      @Or.inl (A x ∧ ¬ ((fun (_ : α) => False) x))\n        ((fun (_ : α) => False) x ∧ ¬ (A x))\n        (And.intro h  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n          (fun (hf : (fun (_ : α) => False) x) => hf)))",
+      "solution": "theorem symmDiff_empty_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (fun (_ : α) => False)) x ↔ A x :=\n  @Iff.intro ((symmDiff α A (fun (_ : α) => False)) x) (A x)\n    (fun (h : (symmDiff α A (fun (_ : α) => False)) x) =>\n      @Or.elim (A x ∧ ¬ ((fun (_ : α) => False) x))\n        ((fun (_ : α) => False) x ∧ ¬ (A x)) (A x)\n        h\n        (fun (h1 : A x ∧ ¬ ((fun (_ : α) => False) x)) => And.left h1)\n        (fun (h2 : (fun (_ : α) => False) x ∧ ¬ (A x)) =>\n          (fun (hf : (fun (_ : α) => False) x) =>\n            (fun (hg : False) => @False.elim (A x) hg) hf) (And.left h2)))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n    (fun (h : A x) =>\n      @Or.inl (A x ∧ ¬ ((fun (_ : α) => False) x))\n        ((fun (_ : α) => False) x ∧ ¬ (A x))\n        (And.intro h  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n          (fun (hf : (fun (_ : α) => False) x) => hf)))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda",
         "line": 113
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 53
+        "line": 57
       }
     },
     {
@@ -30059,14 +30059,14 @@
         "import lib.Order"
       ],
       "template": "theorem symmDiff_univ_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (@Set.univ α)) x ↔ ¬ (A x) := by\n  sorry",
-      "solution": "theorem symmDiff_univ_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (@Set.univ α)) x ↔ ¬ (A x) :=\n  @Iff.intro ((symmDiff α A (@Set.univ α)) x) (¬ (A x))\n    (fun (h : (symmDiff α A (@Set.univ α)) x) =>\n      @Or.elim (A x ∧ ¬ ((@Set.univ α) x)) ((@Set.univ α) x ∧ ¬ (A x)) (¬ (A x))\n        (fun (h1 : A x ∧ ¬ ((@Set.univ α) x)) =>\n          (fun (hnot : ¬ ((@Set.univ α) x)) =>\n            (fun (hf : False) => @False.elim (¬ (A x)) hf)  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n              (hnot ((fun (hu : ∀ (y : α), (@Set.univ α) y) => hu x) (@Set.mem_univ α))))\n            (And.right h1))\n        (fun (h2 : (@Set.univ α) x ∧ ¬ (A x)) => And.right h2) h)\n    (fun (h : ¬ (A x)) =>\n      @Or.inr (A x ∧ ¬ ((@Set.univ α) x)) ((@Set.univ α) x ∧ ¬ (A x))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n        (And.intro\n          ((fun (hu : ∀ (y : α), (@Set.univ α) y) => hu x) (@Set.mem_univ α)) h))",
+      "solution": "theorem symmDiff_univ_apply (α : Type) (A : Set α) (x : α) :\n    (symmDiff α A (@Set.univ α)) x ↔ ¬ (A x) :=\n  @Iff.intro ((symmDiff α A (@Set.univ α)) x) (¬ (A x))\n    (fun (h : (symmDiff α A (@Set.univ α)) x) =>\n      @Or.elim (A x ∧ ¬ ((@Set.univ α) x)) ((@Set.univ α) x ∧ ¬ (A x)) (¬ (A x))\n        h\n        (fun (h1 : A x ∧ ¬ ((@Set.univ α) x)) =>\n          (fun (hnot : ¬ ((@Set.univ α) x)) =>\n            (fun (hf : False) => @False.elim (¬ (A x)) hf)  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n              (hnot ((fun (hu : ∀ (y : α), (@Set.univ α) y) => hu x) (@Set.mem_univ α))))\n            (And.right h1))\n        (fun (h2 : (@Set.univ α) x ∧ ¬ (A x)) => And.right h2))\n    (fun (h : ¬ (A x)) =>\n      @Or.inr (A x ∧ ¬ ((@Set.univ α) x)) ((@Set.univ α) x ∧ ¬ (A x))  -- soko:notation-ok: G-30/G-73 形状 ②③：前导实参或 `Eq` 层级在这些位置补不出来\n        (And.intro\n          ((fun (hu : ∀ (y : α), (@Set.univ α) y) => hu x) (@Set.mem_univ α)) h))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda",
         "line": 122
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 69
+        "line": 74
       }
     },
     {
@@ -30109,7 +30109,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 105
+        "line": 112
       }
     },
     {
@@ -30145,14 +30145,14 @@
         "import lib.Order"
       ],
       "template": "theorem symmDiff_subset_union (α : Type) (A B : Set α) :\n    (symmDiff α A B) ⊆ (A ∪ B) := by\n  sorry",
-      "solution": "theorem symmDiff_subset_union (α : Type) (A B : Set α) :\n    (symmDiff α A B) ⊆ (A ∪ B) :=\n  fun (x : α) => fun (h : (symmDiff α A B) x) =>\n    @Or.elim (A x ∧ ¬ (B x)) (B x ∧ ¬ (A x)) (A x ∨ B x)\n      (fun (h1 : A x ∧ ¬ (B x)) => Or.inl (And.left h1))\n      (fun (h2 : B x ∧ ¬ (A x)) => Or.inr (And.left h2)) h",
+      "solution": "theorem symmDiff_subset_union (α : Type) (A B : Set α) :\n    (symmDiff α A B) ⊆ (A ∪ B) :=\n  fun (x : α) => fun (h : (symmDiff α A B) x) =>\n    @Or.elim (A x ∧ ¬ (B x)) (B x ∧ ¬ (A x)) (A x ∨ B x)\n      h\n      (fun (h1 : A x ∧ ¬ (B x)) => Or.inl (And.left h1))\n      (fun (h2 : B x ∧ ¬ (A x)) => Or.inr (And.left h2))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda",
         "line": 142
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 85
+        "line": 91
       }
     },
     {
@@ -30195,7 +30195,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit46-solution.sokonanoda",
-        "line": 92
+        "line": 99
       }
     },
     {
@@ -30227,7 +30227,7 @@
         "import lib.Order"
       ],
       "template": "theorem inter_union_subset (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by\n  sorry",
-      "solution": "theorem inter_union_subset (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) :=\n  fun (x : α) => fun (h : (A ∩ (B ∪ C)) x) =>\n    (fun (hu : A x ∧ (B ∪ C) x) =>\n      @Or.elim (B x) (C x) ((A ∩ B) x ∨ (A ∩ C) x)\n        (fun (hb : B x) =>\n          Or.inl (And.intro (And.left hu) hb))\n        (fun (hc : C x) =>\n          Or.inr (And.intro (And.left hu) hc))\n        ((fun (hv : (B ∪ C) x ↔ B x ∨ C x) => Iff.mp hv) (Set.mem_union x B C)\n          (And.right hu))) h",
+      "solution": "theorem inter_union_subset (α : Type) (A B C : Set α) :\n    A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) :=\n  fun (x : α) => fun (h : (A ∩ (B ∪ C)) x) =>\n    (fun (hu : A x ∧ (B ∪ C) x) =>\n      @Or.elim (B x) (C x) ((A ∩ B) x ∨ (A ∩ C) x)\n        ((fun (hv : (B ∪ C) x ↔ B x ∨ C x) => Iff.mp hv) (Set.mem_union x B C)\n          (And.right hu))\n        (fun (hb : B x) =>\n          Or.inl (And.intro (And.left hu) hb))\n        (fun (hc : C x) =>\n          Or.inr (And.intro (And.left hu) hc))) h",
       "source": {
         "file": "courses/set-theory/units/I.11/unit50-distributivity.sokonanoda",
         "line": 58
@@ -30266,7 +30266,7 @@
         "import lib.Order"
       ],
       "template": "theorem union_inter_subset (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C) := by\n  sorry",
-      "solution": "theorem union_inter_subset (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C) :=\n  fun (x : α) => fun (h : ((A ∩ B) ∪ (A ∩ C)) x) =>\n    (fun (hu : (A ∩ B) x ∨ (A ∩ C) x) =>\n      @And.intro (A x) ((B ∪ C) x)\n        (@Or.elim ((A ∩ B) x) ((A ∩ C) x) (A x)\n          (fun (h1 : (A ∩ B) x) =>\n            (fun (hv : A x ∧ B x) => And.left hv) h1)\n          (fun (h2 : (A ∩ C) x) =>\n            (fun (hv : A x ∧ C x) => And.left hv) h2) hu)\n        (@Or.elim ((A ∩ B) x) ((A ∩ C) x) ((B ∪ C) x)\n          (fun (h1 : (A ∩ B) x) =>\n            (fun (hv : B x) => @Or.inl (B x) (C x) hv)  -- soko:notation-ok: G-73 形状 ②：`∩`/`∪` 是 def 头，这些位置补不出前导实参\n              ((fun (hw : A x ∧ B x) => And.right hw) h1))\n          (fun (h2 : (A ∩ C) x) =>\n            (fun (hv : C x) => @Or.inr (B x) (C x) hv)  -- soko:notation-ok: G-73 形状 ②：`∩`/`∪` 是 def 头，这些位置补不出前导实参\n              ((fun (hw : A x ∧ C x) => And.right hw) h2)) hu))\n      ((fun (hv : ((A ∩ B) ∪ (A ∩ C)) x ↔ (A ∩ B) x ∨ (A ∩ C) x) => Iff.mp hv)\n        (Set.mem_union x (A ∩ B) (A ∩ C)) h)",
+      "solution": "theorem union_inter_subset (α : Type) (A B C : Set α) :\n    (A ∩ B) ∪ (A ∩ C) ⊆ A ∩ (B ∪ C) :=\n  fun (x : α) => fun (h : ((A ∩ B) ∪ (A ∩ C)) x) =>\n    (fun (hu : (A ∩ B) x ∨ (A ∩ C) x) =>\n      @And.intro (A x) ((B ∪ C) x)\n        (@Or.elim ((A ∩ B) x) ((A ∩ C) x) (A x)\n          hu\n          (fun (h1 : (A ∩ B) x) =>\n            (fun (hv : A x ∧ B x) => And.left hv) h1)\n          (fun (h2 : (A ∩ C) x) =>\n            (fun (hv : A x ∧ C x) => And.left hv) h2))\n        (@Or.elim ((A ∩ B) x) ((A ∩ C) x) ((B ∪ C) x)\n          hu\n          (fun (h1 : (A ∩ B) x) =>\n            (fun (hv : B x) => @Or.inl (B x) (C x) hv)  -- soko:notation-ok: G-73 形状 ②：`∩`/`∪` 是 def 头，这些位置补不出前导实参\n              ((fun (hw : A x ∧ B x) => And.right hw) h1))\n          (fun (h2 : (A ∩ C) x) =>\n            (fun (hv : C x) => @Or.inr (B x) (C x) hv)  -- soko:notation-ok: G-73 形状 ②：`∩`/`∪` 是 def 头，这些位置补不出前导实参\n              ((fun (hw : A x ∧ C x) => And.right hw) h2))))\n      ((fun (hv : ((A ∩ B) ∪ (A ∩ C)) x ↔ (A ∩ B) x ∨ (A ∩ C) x) => Iff.mp hv)\n        (Set.mem_union x (A ∩ B) (A ∩ C)) h)",
       "source": {
         "file": "courses/set-theory/units/I.11/unit50-distributivity.sokonanoda",
         "line": 71
@@ -30308,7 +30308,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 49
+        "line": 51
       }
     },
     {
@@ -30343,7 +30343,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 53
+        "line": 55
       }
     },
     {
@@ -30375,14 +30375,14 @@
         "import lib.Order"
       ],
       "template": "theorem union_subset_union (α : Type) (A B C D : Set α)\n    (h1 : A ⊆ B) (h2 : C ⊆ D) : (A ∪ C) ⊆ (B ∪ D) := by\n  sorry",
-      "solution": "theorem union_subset_union (α : Type) (A B C D : Set α)\n    (h1 : A ⊆ B) (h2 : C ⊆ D) : (A ∪ C) ⊆ (B ∪ D) :=\n  fun (x : α) => fun (h : (A ∪ C) x) =>\n    @Or.elim (A x) (C x) (B x ∨ D x)\n      (fun (ha : A x) => Or.inl (h1 x ha))\n      (fun (hc : C x) => Or.inr (h2 x hc))\n      ((fun (hv : (A ∪ C) x ↔ A x ∨ C x) => Iff.mp hv) (Set.mem_union x A C) h)",
+      "solution": "theorem union_subset_union (α : Type) (A B C D : Set α)\n    (h1 : A ⊆ B) (h2 : C ⊆ D) : (A ∪ C) ⊆ (B ∪ D) :=\n  fun (x : α) => fun (h : (A ∪ C) x) =>\n    @Or.elim (A x) (C x) (B x ∨ D x)\n      ((fun (hv : (A ∪ C) x ↔ A x ∨ C x) => Iff.mp hv) (Set.mem_union x A C) h)\n      (fun (ha : A x) => Or.inl (h1 x ha))\n      (fun (hc : C x) => Or.inr (h2 x hc))",
       "source": {
         "file": "courses/set-theory/units/I.11/unit50-distributivity.sokonanoda",
         "line": 98
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 57
+        "line": 59
       }
     },
     {
@@ -30421,7 +30421,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 65
+        "line": 67
       }
     },
     {
@@ -30456,7 +30456,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 71
+        "line": 73
       }
     },
     {
@@ -30491,7 +30491,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 75
+        "line": 77
       }
     },
     {
@@ -30534,7 +30534,7 @@
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 79
+        "line": 81
       }
     },
     {
@@ -30570,14 +30570,14 @@
         "import lib.Order"
       ],
       "template": "theorem union_comm_subset (α : Type) (A B : Set α) :\n    (A ∪ B) ⊆ (B ∪ A) := by\n  sorry",
-      "solution": "theorem union_comm_subset (α : Type) (A B : Set α) :\n    (A ∪ B) ⊆ (B ∪ A) :=\n  fun (x : α) => fun (h : (A ∪ B) x) =>\n    @Or.elim (A x) (B x) ((B ∪ A) x)\n      (fun (ha : A x) => Or.inr ha)\n      (fun (hb : B x) => Or.inl hb)\n      ((fun (hv : (A ∪ B) x ↔ A x ∨ B x) => Iff.mp hv) (Set.mem_union x A B) h)",
+      "solution": "theorem union_comm_subset (α : Type) (A B : Set α) :\n    (A ∪ B) ⊆ (B ∪ A) :=\n  fun (x : α) => fun (h : (A ∪ B) x) =>\n    @Or.elim (A x) (B x) ((B ∪ A) x)\n      ((fun (hv : (A ∪ B) x ↔ A x ∨ B x) => Iff.mp hv) (Set.mem_union x A B) h)\n      (fun (ha : A x) => Or.inr ha)\n      (fun (hb : B x) => Or.inl hb)",
       "source": {
         "file": "courses/set-theory/units/I.11/unit50-distributivity.sokonanoda",
         "line": 138
       },
       "solution_source": {
         "file": "courses/set-theory/units/solutions/I.11/unit50-solution.sokonanoda",
-        "line": 84
+        "line": 86
       }
     },
     {
@@ -30705,7 +30705,7 @@
         "import lib.Image"
       ],
       "template": "theorem powerset_union_subset (α : Type) (A B : Set α) :\n    (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B) := by\n  sorry",
-      "solution": "theorem powerset_union_subset (α : Type) (A B : Set α) :\n    (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B) :=\n  fun (C : Set α) => fun (h : C ∈ (𝒫 A ∪ 𝒫 B)) =>\n    @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ⊆ A ∪ B)\n      (fun (hA : C ∈ 𝒫 A) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n        @Or.inl (A x) (B x) ((fun (hu : ∀ (y : α), C y → A y) => hu x hx) hA))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n      (fun (hB : C ∈ 𝒫 B) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n        @Or.inr (A x) (B x) ((fun (hu : ∀ (y : α), C y → B y) => hu x hx) hB))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n      h",
+      "solution": "theorem powerset_union_subset (α : Type) (A B : Set α) :\n    (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B) :=\n  fun (C : Set α) => fun (h : C ∈ (𝒫 A ∪ 𝒫 B)) =>\n    @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ⊆ A ∪ B)\n      h\n      (fun (hA : C ∈ 𝒫 A) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n        @Or.inl (A x) (B x) ((fun (hu : ∀ (y : α), C y → A y) => hu x hx) hA))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n      (fun (hB : C ∈ 𝒫 B) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来\n        @Or.inr (A x) (B x) ((fun (hu : ∀ (y : α), C y → B y) => hu x hx) hB))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来",
       "source": {
         "file": "courses/set-theory/units/I.12/unit33-powerset.sokonanoda",
         "line": 91
@@ -33240,7 +33240,7 @@
         "import lib.Order"
       ],
       "template": "theorem mem_powerset_union_of_mem (α : Type) (A B C : Set α)\n    (h : C ∈ (𝒫 A ∪ 𝒫 B)) : C ∈ 𝒫 (A ∪ B) := by\n  sorry",
-      "solution": "theorem mem_powerset_union_of_mem (α : Type) (A B C : Set α)\n    (h : C ∈ (𝒫 A ∪ 𝒫 B)) : C ∈ 𝒫 (A ∪ B) :=\n  @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ∈ 𝒫 (A ∪ B))\n    (fun (hA : C ∈ 𝒫 A) =>\n      (fun (hu : C ∈ 𝒫 (A ∪ B) ↔ C ⊆ (A ∪ B)) =>\n        Iff.mpr hu (fun (c : α) (hc : c ∈ C) =>\n          (fun (hw : c ∈ (A ∪ B) ↔ c ∈ A ∨ c ∈ B) =>\n            Iff.mpr hw (@Or.inl (c ∈ A) (c ∈ B)  -- soko:notation-ok: `𝒫`/`⋃` 无记法（点名写法）+ `∈`/`⊆` 是 def 头（手册边界）\n              (mem_of_subset α C A\n                ((fun (hv : C ∈ 𝒫 A ↔ C ⊆ A) => Iff.mp hv hA)\n                  (Set.mem_powerset_iff A C)) c hc)))\n            (Set.mem_union c A B)))\n        (Set.mem_powerset_iff (A ∪ B) C))\n    (fun (hB : C ∈ 𝒫 B) =>\n      (fun (hu : C ∈ 𝒫 (A ∪ B) ↔ C ⊆ (A ∪ B)) =>\n        Iff.mpr hu (fun (c : α) (hc : c ∈ C) =>\n          (fun (hw : c ∈ (A ∪ B) ↔ c ∈ A ∨ c ∈ B) =>\n            Iff.mpr hw (@Or.inr (c ∈ A) (c ∈ B)  -- soko:notation-ok: `𝒫`/`⋃` 无记法（点名写法）+ `∈`/`⊆` 是 def 头（手册边界）\n              (mem_of_subset α C B\n                ((fun (hv : C ∈ 𝒫 B ↔ C ⊆ B) => Iff.mp hv hB)\n                  (Set.mem_powerset_iff B C)) c hc)))\n            (Set.mem_union c A B)))\n        (Set.mem_powerset_iff (A ∪ B) C))\n    ((fun (hu : C ∈ (𝒫 A ∪ 𝒫 B) ↔\n        C ∈ 𝒫 A ∨ C ∈ 𝒫 B) => Iff.mp hu h)\n      (Set.mem_union C (𝒫 A) (𝒫 B)))",
+      "solution": "theorem mem_powerset_union_of_mem (α : Type) (A B C : Set α)\n    (h : C ∈ (𝒫 A ∪ 𝒫 B)) : C ∈ 𝒫 (A ∪ B) :=\n  @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ∈ 𝒫 (A ∪ B))\n    ((fun (hu : C ∈ (𝒫 A ∪ 𝒫 B) ↔\n        C ∈ 𝒫 A ∨ C ∈ 𝒫 B) => Iff.mp hu h)\n      (Set.mem_union C (𝒫 A) (𝒫 B)))\n    (fun (hA : C ∈ 𝒫 A) =>\n      (fun (hu : C ∈ 𝒫 (A ∪ B) ↔ C ⊆ (A ∪ B)) =>\n        Iff.mpr hu (fun (c : α) (hc : c ∈ C) =>\n          (fun (hw : c ∈ (A ∪ B) ↔ c ∈ A ∨ c ∈ B) =>\n            Iff.mpr hw (@Or.inl (c ∈ A) (c ∈ B)  -- soko:notation-ok: `𝒫`/`⋃` 无记法（点名写法）+ `∈`/`⊆` 是 def 头（手册边界）\n              (mem_of_subset α C A\n                ((fun (hv : C ∈ 𝒫 A ↔ C ⊆ A) => Iff.mp hv hA)\n                  (Set.mem_powerset_iff A C)) c hc)))\n            (Set.mem_union c A B)))\n        (Set.mem_powerset_iff (A ∪ B) C))\n    (fun (hB : C ∈ 𝒫 B) =>\n      (fun (hu : C ∈ 𝒫 (A ∪ B) ↔ C ⊆ (A ∪ B)) =>\n        Iff.mpr hu (fun (c : α) (hc : c ∈ C) =>\n          (fun (hw : c ∈ (A ∪ B) ↔ c ∈ A ∨ c ∈ B) =>\n            Iff.mpr hw (@Or.inr (c ∈ A) (c ∈ B)  -- soko:notation-ok: `𝒫`/`⋃` 无记法（点名写法）+ `∈`/`⊆` 是 def 头（手册边界）\n              (mem_of_subset α C B\n                ((fun (hv : C ∈ 𝒫 B ↔ C ⊆ B) => Iff.mp hv hB)\n                  (Set.mem_powerset_iff B C)) c hc)))\n            (Set.mem_union c A B)))\n        (Set.mem_powerset_iff (A ∪ B) C))",
       "source": {
         "file": "courses/set-theory/units/I.12/unit70-powerset-membership.sokonanoda",
         "line": 88
@@ -35460,7 +35460,7 @@
         "import lib.Order"
       ],
       "template": "theorem symClosure_symmetric (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) := by\n  sorry",
-      "solution": "theorem symClosure_symmetric (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) :=\n  fun (a : α) => fun (b : α) => fun (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (r b a ∨ r a b)\n      (fun (h : r a b) => Or.inr h)\n      (fun (h : r b a) => Or.inl h) hab",
+      "solution": "theorem symClosure_symmetric (α : Type) (r : Rel α α) :\n    Symmetric α (Rel.symClosure α r) :=\n  fun (a : α) => fun (b : α) => fun (hab : Rel.symClosure α r a b) =>\n    @Or.elim (r a b) (r b a) (r b a ∨ r a b)\n      hab\n      (fun (h : r a b) => Or.inr h)\n      (fun (h : r b a) => Or.inl h)",
       "source": {
         "file": "courses/set-theory/units/I.13/unit40-transitive-closure.sokonanoda",
         "line": 162

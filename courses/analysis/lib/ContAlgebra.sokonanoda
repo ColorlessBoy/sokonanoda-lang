@@ -44,6 +44,7 @@ theorem continuousAt_add (f g : ratRep → ratRep) (a : ratRep)
                 ∀ (x : ratRep), close x a dg →
                   close (g x) (g a) (ratHalf eps)) =>
             Or.elim
+              (ratLeRep_total df dg)
               (fun (hle : ratLeRep df dg) =>
                 Exists.intro df
                   (And.intro (And.left hdf)
@@ -59,8 +60,7 @@ theorem continuousAt_add (f g : ratRep → ratRep) (a : ratRep)
                       close_add (f x) (f a) (g x) (g a) eps
                         ((And.right hdf) x
                           (close_mono_eps x a dg df hx hle))
-                        ((And.right hdg) x hx))))
-              (ratLeRep_total df dg)))
+                        ((And.right hdg) x hx))))))
 
 -- 取负把误差 `f x - f a` 换成它的相反数，绝对值不变；半径原样沿用。
 theorem continuousAt_neg (f : ratRep → ratRep) (a : ratRep)

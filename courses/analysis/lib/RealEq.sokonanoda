@@ -237,8 +237,8 @@ theorem realRel_close (x y : Seq) (h : realRel x y) :
 
 theorem leNat_max (m n : Nat) : ∃ (N : Nat), LeNat m N ∧ LeNat n N :=
   Or.elim
+    (leNat_total m n)
     (fun (h : LeNat m n) =>
       Exists.intro n (And.intro h (LeNat.le_refl n)))
     (fun (h : LeNat n m) =>
       Exists.intro m (And.intro (LeNat.le_refl m) h))
-    (leNat_total m n)

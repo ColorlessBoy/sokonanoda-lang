@@ -35,6 +35,7 @@ theorem abs_cases (a d : ratRep) (h : ratAbsRel a d) :
 theorem ratAbsRel_le_of_bounds (a b d : ratRep) (h : ratAbsRel a d)
     (h1 : ratLeRep a b) (h2 : ratLeRep (ratNegRep a) b) : ratLeRep d b :=
   Or.elim
+    (abs_cases a d h)
     (fun (hp : ratLeRep ratZeroRep a ∧ ratRel d a) =>
       ratLeRep_congr_gen a d b b
         (ratRel_symm d a (And.right hp))
@@ -45,7 +46,6 @@ theorem ratAbsRel_le_of_bounds (a b d : ratRep) (h : ratAbsRel a d)
         (ratRel_symm d (ratNegRep a) (And.right hp))
         (ratRel_refl b)
         h2)
-    (abs_cases a d h)
 
 -- ─────────────────────────────────────────────────────────────
 -- 78.2 负的差等于反过来的差

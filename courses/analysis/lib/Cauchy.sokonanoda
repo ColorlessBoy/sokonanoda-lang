@@ -290,6 +290,7 @@ theorem ratAbsRel_neg_aux_gen (x : Prod (Prod Nat Nat) Nat) (y : ratRep) :
   | prod_mk (prod_mk a b) m =>
     fun (h : ratAbsRel (prod_mk (prod_mk a b) m) y) =>
       Or.elim
+        h
         (fun (h1 : ratLeRep ratZeroRep (prod_mk (prod_mk a b) m) ∧
                    ratRel y (prod_mk (prod_mk a b) m)) =>
           Or.inr (And.intro
@@ -305,7 +306,6 @@ theorem ratAbsRel_neg_aux_gen (x : Prod (Prod Nat Nat) Nat) (y : ratRep) :
           Or.inl (And.intro
             (ratLeRep_neg_gen (prod_mk (prod_mk a b) m) ratZeroRep (And.left h2))
             (And.right h2)))
-        h
 
 theorem ratAbsRel_neg_gen (x y : ratRep) (h : ratAbsRel x y) :
     ratAbsRel (ratNegRep x) y :=

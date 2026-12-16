@@ -284,7 +284,10 @@ await checkAsync('drain: running agents get one notice each and are waited for',
       first.status = 'idle'
       second.status = 'idle'
     }, 15)
-    const report = await coordinator.prepare({ source: 'test' })
+    /* 15ms 后两个 agent 转 idle；默认 drainTimeoutMs=25ms 在负载高时会被 timer 抖动顶穿
+     * （CI ubuntu runner 实测 drained:false）⇒ 这一例显式放宽 deadline，判据仍是
+     * 「等到 idle 且各收到一条通知」。 */
+    const report = await coordinator.prepare({ source: 'test', timeoutMs: 1000 })
     assert.equal(report.drained, true)
     assert.deepEqual(report.busyAtEnd, [])
     assert.equal(first.injected.length, 1)

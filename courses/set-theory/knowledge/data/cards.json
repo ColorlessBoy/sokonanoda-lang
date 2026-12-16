@@ -264,21 +264,21 @@
       "oneLiner": "`A ∨ B` 要证 `C`：两个来源各证一次 `C`，然后交给 `Or.elim`。",
       "definition": {
         "lang": "lean",
-        "code": "Or.elim : {a b c : Prop} → (a → c) → (b → c) → Or a b → c"
+        "code": "Or.elim : {a b c : Prop} → Or a b → (a → c) → (b → c) → c"
       },
       "sections": [
         {
           "heading": "用法",
           "kind": "list",
           "items": [
-            "`Or.elim (fun ha => …) (fun hb => …) h`：第一个函数处理「来自 A」的情形，第二个处理「来自 B」的情形。"
+            "`Or.elim h (fun ha => …) (fun hb => …)`：先给 `Or` 证据；第一个函数处理「来自 A」的情形，第二个处理「来自 B」的情形。"
           ]
         },
         {
           "heading": "常见错误",
           "kind": "list",
           "items": [
-            "参数顺序：先两个函数、后 `Or` 证据（写成 `Or.elim h f g` 会类型不符）。",
+            "参数顺序：先给 `Or` 证据、后两个函数（写成 `Or.elim f g h` 会类型不符）。",
             "两个分支的目标必须是同一个 `C`——不能在两个分支证不同命题。"
           ]
         }

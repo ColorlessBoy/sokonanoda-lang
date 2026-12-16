@@ -137,6 +137,9 @@ theorem realTendsToAt_add (f g : Real → Real) (a L M : Real)
                 ∀ (x : Real), Good x → x ≠ a →
                   closeR x a deltag → closeR (g x) M (realHalfOf eps hpos)) =>
             Or.elim
+              (realLe_total_of_good deltaf deltag
+                (realLt_zero_good deltaf (And.left hdf))
+                (realLt_zero_good deltag (And.left hdg)))
               (fun (hle : realLe deltaf deltag) =>
                 Exists.intro deltaf
                   (And.intro (And.left hdf)
@@ -156,10 +159,7 @@ theorem realTendsToAt_add (f g : Real → Real) (a L M : Real)
                         (realHalfMul_add_self eps hpos)
                         ((And.right hdf) x hx hne
                           (closeR_mono x a deltag deltaf hle hc))
-                        ((And.right hdg) x hx hne hc))))
-              (realLe_total_of_good deltaf deltag
-                (realLt_zero_good deltaf (And.left hdf))
-                (realLt_zero_good deltag (And.left hdg)))))
+                        ((And.right hdg) x hx hne hc))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.2 取负：从和里减掉已知的加数
@@ -1260,8 +1260,14 @@ theorem realTendsToAt_mul_delta (f g : Real → Real) (a L M eps eps1 s1 s2 : Re
                   ∀ (x : Real), Good x → x ≠ a → closeR x a dF →
                     closeR (f x) L s1) =>
               Or.elim
+                (realLe_total_of_good dF dG1
+                  (realLt_zero_good dF (And.left hdF))
+                  (realLt_zero_good dG1 (And.left hdG1)))
                 (fun (hleFG1 : realLe dF dG1) =>
                   Or.elim
+                    (realLe_total_of_good dF dG2
+                      (realLt_zero_good dF (And.left hdF))
+                      (realLt_zero_good dG2 (And.left hdG2)))
                     (fun (hleFG2 : realLe dF dG2) =>
                       realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
                         hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
@@ -1276,12 +1282,12 @@ theorem realTendsToAt_mul_delta (f g : Real → Real) (a L M eps eps1 s1 s2 : Re
                         (realLe_trans dG2 dF dG1 hleG2F hleFG1)
                         (realLe_refl_of_good dG2
                           (realLt_zero_good dG2 (And.left hdG2)))
-                        hdF hdG1 hdG2)
-                    (realLe_total_of_good dF dG2
-                      (realLt_zero_good dF (And.left hdF))
-                      (realLt_zero_good dG2 (And.left hdG2))))
+                        hdF hdG1 hdG2))
                 (fun (hleG1F : realLe dG1 dF) =>
                   Or.elim
+                    (realLe_total_of_good dG1 dG2
+                      (realLt_zero_good dG1 (And.left hdG1))
+                      (realLt_zero_good dG2 (And.left hdG2)))
                     (fun (hleG1G2 : realLe dG1 dG2) =>
                       realMulClose_of_delta f g a L M eps eps1 s1 s2 n1 n2
                         hL hM heps hpos1 hadd hs1 hs2 hn1 hn2 hns1 hns2
@@ -1297,13 +1303,7 @@ theorem realTendsToAt_mul_delta (f g : Real → Real) (a L M eps eps1 s1 s2 : Re
                         hleG2G1
                         (realLe_refl_of_good dG2
                           (realLt_zero_good dG2 (And.left hdG2)))
-                        hdF hdG1 hdG2)
-                    (realLe_total_of_good dG1 dG2
-                      (realLt_zero_good dG1 (And.left hdG1))
-                      (realLt_zero_good dG2 (And.left hdG2))))
-                (realLe_total_of_good dF dG1
-                  (realLt_zero_good dF (And.left hdF))
-                  (realLt_zero_good dG1 (And.left hdG1))))))
+                        hdF hdG1 hdG2)))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.16 积法则
@@ -1321,6 +1321,7 @@ theorem realTendsToAt_mul (f g : Real → Real) (a L M : Real)
     (hf : RealTendsToAt f a L) (hg : RealTendsToAt g a M) :
     RealTendsToAt (fun (x : Real) => realMul (f x) (g x)) a (realMul L M) :=
   Or.elim
+    (Classical.em (Good a))
     (fun (ha : Good a) =>
       (fun (hL : Good L) (hM : Good M) =>
         fun (eps : Real) (hpos : realLt realZero eps) =>
@@ -1378,4 +1379,3 @@ theorem realTendsToAt_mul (f g : Real → Real) (a L M : Real)
             (fun (x : Real) (_hx : Good x) (_hne : x ≠ a)
                 (hc : closeR x a realOne) =>
               False.elim (hna (closeR_good_snd x a realOne hc)))))
-    (Classical.em (Good a))

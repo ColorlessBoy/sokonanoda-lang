@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "items": [
+  {
+   "qid": "I.11.absorption-3",
+   "chapter": "I.11",
+   "unit": "㉘ 集合代数：分配律与 De Morgan",
+   "correct": true,
+   "choice": 2,
+   "at": "2026-12-09T06:41:01Z",
+   "kind": "choice",
+   "elapsedMs": 729883,
+   "prompt": "已知 `h : A ⊆ B`，本单元能直接得到哪条包含式？"
+  },
+  {
+   "qid": "I.11.absorption-1",
+   "chapter": "I.11",
+   "unit": "㉘ 集合代数：分配律与 De Morgan",
+   "correct": true,
+   "choice": 1,
+   "at": "2026-12-09T06:28:52Z",
+   "kind": "choice",
+   "elapsedMs": 69119,
+   "prompt": "`A ∪ (A ∩ B)` 化简后是哪个集合？"
+  },
+  {
+   "qid": "I.11.distrib-3",
+   "chapter": "I.11",
+   "unit": "㉘ 集合代数：分配律与 De Morgan",
+   "correct": true,
+   "choice": 2,
+   "at": "2026-12-09T06:27:43Z",
+   "kind": "choice",
+   "elapsedMs": 12891,
+   "prompt": "本课程能整条证明的 De Morgan 等式是哪一个？"
+  }
+ ],
+ "server": "soko-learn/p1",
+ "_endpoint": "GET /history",
+ "_note": "近期作答"
+}

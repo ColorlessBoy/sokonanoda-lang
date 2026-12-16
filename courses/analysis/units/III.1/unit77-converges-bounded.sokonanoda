@@ -51,10 +51,10 @@ theorem leNat_pred (n N : Nat) (h : LeNat (Nat.succ n) (Nat.succ N)) :
 -- 后者由 `leNat_succ_zero_absurd` 否定。
 theorem leNat_zero (n : Nat) (h : LeNat n Nat.zero) : n = Nat.zero :=
   Or.elim
+    (leNat_eq_or_succ n Nat.zero h)
     (fun (heq : n = Nat.zero) => heq)
     (fun (hlt : LeNat (Nat.succ n) Nat.zero) =>
       False.elim (leNat_succ_zero_absurd n hlt))
-    (leNat_eq_or_succ n Nat.zero h)
 
 -- ─────────────────────────────────────────────────────────────
 -- 77.1 单个数的双侧界

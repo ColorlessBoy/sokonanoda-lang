@@ -94,10 +94,10 @@ theorem mvtLtGoodFst (a b : Real) (h : realLt a b) : Good a :=
 theorem mvtLeOfLeNotLt (a b : Real) (ha : Good a) (hb : Good b)
     (hab : realLe a b) (h : ¬ realLt a b) : realLe b a :=
   @Or.elim (realLe b a) (¬ realLe b a) (realLe b a)
+    (Classical.em (realLe b a))
     (fun (hba : realLe b a) => hba)
     (fun (hnba : ¬ realLe b a) =>
       False.elim (h (realLt_of_le_not_le a b hab hnba)))
-    (Classical.em (realLe b a))
 
 theorem mvtAddSubCancel (a b : Real) (ha : Good a) (hb : Good b) :
     realAdd a (realSub b a) = b :=
@@ -125,6 +125,7 @@ theorem mvtContinuousAtOfTendsToAt (f : Real → Real) (a : Real)
           (And.intro (And.left hd)
             (fun (x : Real) (hx : Good x) (hc : closeR x a delta) =>
               @Or.elim (x = a) (¬ x = a) (closeR (f x) (f a) eps)
+                (Classical.em (x = a))
                 (fun (hxeq : x = a) =>
                   @Eq.subst.{1} Real (fun (z : Real) => closeR z (f a) eps)
                     (f a) (f x)
@@ -134,8 +135,7 @@ theorem mvtContinuousAtOfTendsToAt (f : Real → Real) (a : Real)
                       (realLt_zero_good eps hpos)
                       (realLt_le realZero eps hpos)))
                 (fun (hne : ¬ x = a) =>
-                  (And.right hd) x hx hne hc)
-                (Classical.em (x = a)))))
+                  (And.right hd) x hx hne hc))))
 
 -- 连续函数取负仍连续。
 theorem mvtContinuousAtNeg (f : Real → Real) (a : Real)
@@ -390,6 +390,7 @@ theorem mvtMaxValueEq (f : Real → Real) (a b x : Real)
     (hnotint : ¬ (realLt a x ∧ realLt x b)) :
     f x = f a :=
   @Or.elim (realLt a x) (¬ realLt a x) (f x = f a)
+    (Classical.em (realLt a x))
     (fun (hax : realLt a x) =>
       let hnxb : ¬ realLt x b :=
         fun (hh : realLt x b) => hnotint (And.intro hax hh);
@@ -406,7 +407,6 @@ theorem mvtMaxValueEq (f : Real → Real) (a b x : Real)
       let hxa : realLe x a := mvtLeOfLeNotLt a x ha hxgood hax_le hna;
       let hxeq : x = a := realLe_antisymm x a hxa hax_le;
       congrArg (fun (w : Real) => f w) hxeq)
-    (Classical.em (realLt a x))
 
 -- 端点极值点时，最小值点的函数值等于 `f a`。
 theorem mvtMinValueEq (f : Real → Real) (a b m : Real)
@@ -415,6 +415,7 @@ theorem mvtMinValueEq (f : Real → Real) (a b m : Real)
     (hnotint : ¬ (realLt a m ∧ realLt m b)) :
     f m = f a :=
   @Or.elim (realLt a m) (¬ realLt a m) (f m = f a)
+    (Classical.em (realLt a m))
     (fun (ham : realLt a m) =>
       let hnmb : ¬ realLt m b :=
         fun (hh : realLt m b) => hnotint (And.intro ham hh);
@@ -431,7 +432,6 @@ theorem mvtMinValueEq (f : Real → Real) (a b m : Real)
         mvtLeOfLeNotLt a m ha hmgood ham_le hnm2;
       let hmeq : m = a := realLe_antisymm m a hma ham_le;
       congrArg (fun (w : Real) => f w) hmeq)
-    (Classical.em (realLt a m))
 
 -- 两端极值点 ⇒ 区间上函数恒等于 `f a`。
 theorem mvtConstantOn (f : Real → Real) (a b x m : Real)
@@ -547,20 +547,24 @@ theorem realRolle (f : Real → Real) (a b : Real)
   @Or.elim (realLt a x) (¬ realLt a x)
     (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
       RealHasDerivAt f c realZero)
+    (Classical.em (realLt a x))
     (fun (hax : realLt a x) =>
       @Or.elim (realLt x b) (¬ realLt x b)
         (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
           RealHasDerivAt f c realZero)
+        (Classical.em (realLt x b))
         (fun (hxb : realLt x b) =>
           mvtRolleMaxInterior f a b x ha hb hax hxb hxmax hdiff)
         (fun (hnxb : ¬ realLt x b) =>
           @Or.elim (realLt a m) (¬ realLt a m)
             (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
               RealHasDerivAt f c realZero)
+            (Classical.em (realLt a m))
             (fun (ham : realLt a m) =>
               @Or.elim (realLt m b) (¬ realLt m b)
                 (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
                   RealHasDerivAt f c realZero)
+                (Classical.em (realLt m b))
                 (fun (hmb : realLt m b) =>
                   mvtRolleMinInterior f a b m ha hb ham hmb hmmin hdiff)
                 (fun (hnmb : ¬ realLt m b) =>
@@ -569,25 +573,24 @@ theorem realRolle (f : Real → Real) (a b : Real)
                     (fun (hh : realLt a x ∧ realLt x b) =>
                       hnxb (And.right hh))
                     (fun (hh : realLt a m ∧ realLt m b) =>
-                      hnmb (And.right hh)))
-                (Classical.em (realLt m b)))
+                      hnmb (And.right hh))))
             (fun (hnm : ¬ realLt a m) =>
               mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
                 hxmax hmmin
                 (fun (hh : realLt a x ∧ realLt x b) =>
                   hnxb (And.right hh))
                 (fun (hh : realLt a m ∧ realLt m b) =>
-                  hnm (And.left hh)))
-            (Classical.em (realLt a m)))
-        (Classical.em (realLt x b)))
+                  hnm (And.left hh)))))
     (fun (hnx : ¬ realLt a x) =>
       @Or.elim (realLt a m) (¬ realLt a m)
         (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
           RealHasDerivAt f c realZero)
+        (Classical.em (realLt a m))
         (fun (ham : realLt a m) =>
           @Or.elim (realLt m b) (¬ realLt m b)
             (∃ (c : Real), Good c ∧ realLt a c ∧ realLt c b ∧
               RealHasDerivAt f c realZero)
+            (Classical.em (realLt m b))
             (fun (hmb : realLt m b) =>
               mvtRolleMinInterior f a b m ha hb ham hmb hmmin hdiff)
             (fun (hnmb : ¬ realLt m b) =>
@@ -596,17 +599,14 @@ theorem realRolle (f : Real → Real) (a b : Real)
                 (fun (hh : realLt a x ∧ realLt x b) =>
                   hnx (And.left hh))
                 (fun (hh : realLt a m ∧ realLt m b) =>
-                  hnmb (And.right hh)))
-            (Classical.em (realLt m b)))
+                  hnmb (And.right hh))))
         (fun (hnm : ¬ realLt a m) =>
           mvtRolleConstant f a b x m ha hb hab hcont hdiff heq
             hxmax hmmin
             (fun (hh : realLt a x ∧ realLt x b) =>
               hnx (And.left hh))
             (fun (hh : realLt a m ∧ realLt m b) =>
-              hnm (And.left hh)))
-        (Classical.em (realLt a m)))
-    (Classical.em (realLt a x))
+              hnm (And.left hh))))
 
 -- 命题形式。
 theorem realRolleStatement : RealRolleStatement :=

@@ -277,12 +277,12 @@ theorem realLt_pos_of_add (a s b : Real) (h : addRel a s b)
   let ha : Good a := addRel_good_fst a s b h;
   And.intro
     (Or.elim
+      (realLe_total_of_good realZero s good_zero (addRel_good_snd a s b h))
       (fun (h0s : realLe realZero s) => h0s)
       (fun (hs0 : realLe s realZero) =>
         False.elim
           ((fun (hnot : ¬ realLe b a) =>
-            hnot (realLe_add_cancel a s b ha h hs0)) (And.right hl)))
-      (realLe_total_of_good realZero s good_zero (addRel_good_snd a s b h)))
+            hnot (realLe_add_cancel a s b ha h hs0)) (And.right hl))))
     (fun (hs0 : realLe s realZero) =>
       (fun (hnot : ¬ realLe b a) =>
         hnot (realLe_add_cancel a s b ha h hs0)) (And.right hl))

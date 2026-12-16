@@ -151,59 +151,59 @@ theorem continuousAt_of_right_left (f : ratRep → ratRep) (a : ratRep)
             @Or.elim (ratLeRep dr dl) (ratLeRep dl dr)
               (∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
                 ∀ (x : ratRep), close x a delta → close (f x) (f a) eps)
+              (ratLeRep_total dr dl)
               (fun (hle : ratLeRep dr dl) =>
                 Exists.intro dr
                   (And.intro (And.left hdr)
                     (fun (x : ratRep) (hx : close x a dr) =>
                       @Or.elim (ratLeRep x a) (ratLeRep a x)
                         (close (f x) (f a) eps)
+                        (ratLeRep_total x a)
                         (fun (hxa : ratLeRep x a) =>
                           @Or.elim (ratRel x a) (ratLtRep x a)
                             (close (f x) (f a) eps)
+                            (ratLeRep_eq_or_lt x a hxa)
                             (fun (heq : ratRel x a) =>
                               close_of_ratRel (f x) (f a)
                                 (hcong x heq) eps heps)
                             (fun (hlt : ratLtRep x a) =>
                               (And.right hdl) x hlt
-                                (close_mono_eps x a dr dl hx hle))
-                            (ratLeRep_eq_or_lt x a hxa))
+                                (close_mono_eps x a dr dl hx hle)))
                         (fun (hax : ratLeRep a x) =>
                           @Or.elim (ratRel a x) (ratLtRep a x)
                             (close (f x) (f a) eps)
+                            (ratLeRep_eq_or_lt a x hax)
                             (fun (heq : ratRel a x) =>
                               close_of_ratRel (f x) (f a)
                                 (hcong x (ratRel_symm a x heq)) eps heps)
                             (fun (hlt : ratLtRep a x) =>
-                              (And.right hdr) x hlt hx)
-                            (ratLeRep_eq_or_lt a x hax))
-                        (ratLeRep_total x a))))
+                              (And.right hdr) x hlt hx)))))
               (fun (hle : ratLeRep dl dr) =>
                 Exists.intro dl
                   (And.intro (And.left hdl)
                     (fun (x : ratRep) (hx : close x a dl) =>
                       @Or.elim (ratLeRep x a) (ratLeRep a x)
                         (close (f x) (f a) eps)
+                        (ratLeRep_total x a)
                         (fun (hxa : ratLeRep x a) =>
                           @Or.elim (ratRel x a) (ratLtRep x a)
                             (close (f x) (f a) eps)
+                            (ratLeRep_eq_or_lt x a hxa)
                             (fun (heq : ratRel x a) =>
                               close_of_ratRel (f x) (f a)
                                 (hcong x heq) eps heps)
                             (fun (hlt : ratLtRep x a) =>
-                              (And.right hdl) x hlt hx)
-                            (ratLeRep_eq_or_lt x a hxa))
+                              (And.right hdl) x hlt hx))
                         (fun (hax : ratLeRep a x) =>
                           @Or.elim (ratRel a x) (ratLtRep a x)
                             (close (f x) (f a) eps)
+                            (ratLeRep_eq_or_lt a x hax)
                             (fun (heq : ratRel a x) =>
                               close_of_ratRel (f x) (f a)
                                 (hcong x (ratRel_symm a x heq)) eps heps)
                             (fun (hlt : ratLtRep a x) =>
                               (And.right hdr) x hlt
-                                (close_mono_eps x a dl dr hx hle))
-                            (ratLeRep_eq_or_lt a x hax))
-                        (ratLeRep_total x a))))
-              (ratLeRep_total dr dl)))
+                                (close_mono_eps x a dl dr hx hle))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 具体：恒等函数由两个单侧极限拼出连续

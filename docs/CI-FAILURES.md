@@ -138,4 +138,14 @@
 
 **预防 ⭐**：① 合入「分支曾 merge 过旧 main、且与 main 改同一文件」的长寿 PR 后，main 的新 merge commit 可能带 combined diff —— 凡拿 `git show HEAD` / `patch-id` 做等价断言的守卫，要区分「干净 merge」与「combined-diff merge」；② 合入分支历史较长的 PR 前先跑 `check-budgets --layer attention`，接近 80 笔就先开轮。
 
+## 2026-12-15 · PR #312 `gates-fast` 新增 DSH 插件单测首跑红 + `dsh-restart` 时序抖动（run 49544001520）
+
+**事实**：① 新接进 `gates-fast` 的 `node dsh/plugins/sokonanoda-dsh/test/run.mjs` 在 ubuntu runner 上 host 62 例错 1：`question tag: tag + 其它文字交给模型` 期望上游不可达 ⇒ 502，实得 500。② 同期 `dsh-restart-tests` 的 `drain: running agents get one notice each and are waited for` 报 `report.drained === false`（本机连续 5 次全绿）。
+
+**根因**：① 该用例 `startQuizService({ upstream: 'http://127.0.0.1:1/...' })` 没传 `apiKey`：本机有 `~/.dsh/.credentials.yaml` ⇒ 走到 fetch ⇒ ECONNREFUSED ⇒ 502；CI 干净机没有凭证 ⇒ `forwardSlow` 在 `if (!app.apiKey)` 先返回 500 `missing_api_key`，根本没发请求。② 用例用 `setTimeout(…, 15)` 把两个 agent 置 idle，而测试配置 `drainTimeoutMs=25`；runner 负载高时 timer 抖动 >25ms 先撞 deadline ⇒ `drained:false`。
+
+**修**：① 该用例显式传 `apiKey: 'test-key'`（只测路由/转发，不碰真实上游；本机 `HOME` 指向空目录复跑 host 62/62 绿）。② 该用例 `prepare({ source:'test', timeoutMs: 1000 })` 放宽 deadline（判据仍是「等到 idle + 各收到一条通知」，不影响其它 tight-deadline 用例）。
+
+**预防**：新接进 CI 的测试套件必须在「无 `~/.dsh` 凭证的干净 HOME」下先跑一遍（本次 `HOME=/tmp/clean-home-ci node host.test.mjs` 复现/验证）；对依赖真实定时器竞态的用例，别让 timer 与 deadline 只差 10ms（要么显式放宽 deadline，要么用注入 clock）。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）

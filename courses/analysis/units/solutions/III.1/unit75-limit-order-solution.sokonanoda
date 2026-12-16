@@ -38,9 +38,11 @@ theorem ratLeRep_of_sub_le_all (x y : ratRep)
       ratLeRep (ratSubRep x y) eps) :
     ratLeRep x y :=
   Or.elim
+    (ratLeRep_total x y)
     (fun (hxy : ratLeRep x y) => hxy)
     (fun (hyx : ratLeRep y x) =>
       Or.elim
+        (ratLeRep_eq_or_lt y x hyx)
         (fun (hyx_eq : ratRel y x) =>
           ratLeRep_of_ratRel x y (ratRel_symm y x hyx_eq))
         (fun (hyx_lt : ratLtRep y x) =>
@@ -53,9 +55,7 @@ theorem ratLeRep_of_sub_le_all (x y : ratRep)
                       (ratLtRep_sub_pos x y hyx_lt)))
                   (ratLtRep_le (ratHalf (ratSubRep x y)) (ratSubRep x y)
                     (ratHalf_lt_self (ratSubRep x y)
-                      (ratLtRep_sub_pos x y hyx_lt)))))))
-        (ratLeRep_eq_or_lt y x hyx))
-    (ratLeRep_total x y)
+                      (ratLtRep_sub_pos x y hyx_lt))))))))
 
 -- ─────────────────────────────────────────────────────────────
 -- 75.2 极限保持非严格不等式

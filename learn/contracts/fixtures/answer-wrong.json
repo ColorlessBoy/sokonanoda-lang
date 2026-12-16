@@ -1,0 +1,23 @@
+{
+ "ok": true,
+ "correct": false,
+ "kind": "choice",
+ "score": 0.0,
+ "feedback": {
+  "answerIndex": 1,
+  "answerText": "`∀ (x : α), x ∈ A → x ∈ B`",
+  "why": "子集的定义是一条全称箭头：`Set.subset_def`。证包含只需一个方向。",
+  "source": "lib/Set.sokonanoda:159 `Set.subset_def`"
+ },
+ "_question": {
+  "id": "I.1.subset-1",
+  "options": [
+   "`∀ (x : α), x ∈ A → x ∈ B`",
+   "`∀ (x : α), x ∈ B → x ∈ A`",
+   "`∃ (x : α), x ∈ A ∧ x ∈ B`",
+   "`A = B`"
+  ]
+ },
+ "_endpoint": "POST /answer",
+ "_note": "答错：choice=2（1 基，答案实为 1）"
+}

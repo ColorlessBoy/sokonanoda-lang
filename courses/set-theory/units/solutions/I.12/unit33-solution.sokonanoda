@@ -45,11 +45,11 @@ theorem powerset_union_subset (α : Type) (A B : Set α) :
     (𝒫 A ∪ 𝒫 B) ⊆ 𝒫 (A ∪ B) :=
   fun (C : Set α) => fun (h : C ∈ (𝒫 A ∪ 𝒫 B)) =>
     @Or.elim (C ∈ 𝒫 A) (C ∈ 𝒫 B) (C ⊆ A ∪ B)
+      h
       (fun (hA : C ∈ 𝒫 A) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来
         @Or.inl (A x) (B x) ((fun (hu : ∀ (y : α), C y → A y) => hu x hx) hA))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来
       (fun (hB : C ∈ 𝒫 B) => fun (x : α) => fun (hx : C x) =>  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来
         @Or.inr (A x) (B x) ((fun (hu : ∀ (y : α), C y → B y) => hu x hx) hB))  -- soko:notation-ok: G-73 形状 ②/③：前导实参或 `Eq`/幂集记法在这些位置补不出来
-      h
 
 theorem sUnion_powerset (α : Type) (A : Set α) :
     ⋃₀ (𝒫 A) = A :=

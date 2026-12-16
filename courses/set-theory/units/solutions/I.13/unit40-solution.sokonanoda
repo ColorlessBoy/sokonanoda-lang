@@ -111,5 +111,6 @@ theorem symClosure_symmetric (α : Type) (r : Rel α α) :
     Symmetric α (Rel.symClosure α r) :=
   fun (a : α) => fun (b : α) => fun (hab : Rel.symClosure α r a b) =>
     @Or.elim (r a b) (r b a) (r b a ∨ r a b)
+      hab
       (fun (h : r a b) => Or.inr h)
-      (fun (h : r b a) => Or.inl h) hab
+      (fun (h : r b a) => Or.inl h)

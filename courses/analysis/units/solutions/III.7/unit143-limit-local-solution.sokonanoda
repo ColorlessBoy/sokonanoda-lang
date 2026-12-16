@@ -115,6 +115,7 @@ theorem tendsToAt_same_radius (f g : ratRep → ratRep) (a L eps d d0 : ratRep)
     (∃ (delta : ratRep), ratLtRep ratZeroRep delta ∧
       ∀ (x : ratRep), close x a delta → ¬ ratRel x a →
         close (g x) L eps)
+    (ratLeRep_total d d0)
     (fun (hle : ratLeRep d d0) =>
       Exists.intro d
         (And.intro hd
@@ -131,7 +132,6 @@ theorem tendsToAt_same_radius (f g : ratRep → ratRep) (a L eps d d0 : ratRep)
             close_transport (f x) (g x) L eps
               (hclose x (close_mono_eps x a d0 d hx hle) hne)
               (hagree x hx hne))))
-    (ratLeRep_total d d0)
 
 -- ─────────────────────────────────────────────────────────────
 -- 极限的局部性

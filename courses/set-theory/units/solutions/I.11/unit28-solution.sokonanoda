@@ -26,16 +26,16 @@ theorem union_inter_distrib_right (α : Type) (A B C : Set α) :
     @Iff.intro (((A ∪ B) ∩ C) x) (((A ∩ C) ∪ (B ∩ C)) x)
       (fun (h : (A x ∨ B x) ∧ C x) =>
         @Or.elim (A x) (B x) ((A x ∧ C x) ∨ (B x ∧ C x))
+          (And.left h)
           (fun (ha : A x) => @Or.inl (A x ∧ C x) (B x ∧ C x) (And.intro ha (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
-          (fun (hb : B x) => @Or.inr (A x ∧ C x) (B x ∧ C x) (And.intro hb (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
-          (And.left h))
+          (fun (hb : B x) => @Or.inr (A x ∧ C x) (B x ∧ C x) (And.intro hb (And.right h))))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
       (fun (h : (A x ∧ C x) ∨ (B x ∧ C x)) =>
         @Or.elim (A x ∧ C x) (B x ∧ C x) ((A x ∨ B x) ∧ C x)
+          h
           (fun (ha : A x ∧ C x) =>
             And.intro (@Or.inl (A x) (B x) (And.left ha)) (And.right ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
           (fun (hb : B x ∧ C x) =>
-            And.intro (@Or.inr (A x) (B x) (And.left hb)) (And.right hb))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
-          h))
+            And.intro (@Or.inr (A x) (B x) (And.left hb)) (And.right hb))))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
 
 theorem inter_union_distrib_right (α : Type) (A B C : Set α) :
     (A ∩ B) ∪ C = (A ∪ C) ∩ (B ∪ C) :=
@@ -43,22 +43,22 @@ theorem inter_union_distrib_right (α : Type) (A B C : Set α) :
     @Iff.intro (((A ∩ B) ∪ C) x) (((A ∪ C) ∩ (B ∪ C)) x)
       (fun (h : (A x ∧ B x) ∨ C x) =>
         @Or.elim (A x ∧ B x) (C x) ((A x ∨ C x) ∧ (B x ∨ C x))
+          h
           (fun (ha : A x ∧ B x) =>
             And.intro
               (@Or.inl (A x) (C x) (And.left ha)) (@Or.inl (B x) (C x) (And.right ha)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
           (fun (hc : C x) =>
             And.intro
-              (@Or.inr (A x) (C x) hc) (@Or.inr (B x) (C x) hc))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
-          h)
+              (@Or.inr (A x) (C x) hc) (@Or.inr (B x) (C x) hc)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
       (fun (h : (A x ∨ C x) ∧ (B x ∨ C x)) =>
         @Or.elim (A x) (C x) ((A x ∧ B x) ∨ C x)
+          (And.left h)
           (fun (ha : A x) =>
             @Or.elim (B x) (C x) ((A x ∧ B x) ∨ C x)
+              (And.right h)
               (fun (hb : B x) => @Or.inl (A x ∧ B x) (C x) (And.intro ha hb))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
-              (fun (hc : C x) => Or.inr hc)
-              (And.right h))
-          (fun (hc : C x) => Or.inr hc)
-          (And.left h)))
+              (fun (hc : C x) => Or.inr hc))
+          (fun (hc : C x) => Or.inr hc)))
 
 theorem compl_union (α : Type) (A B : Set α) :
     (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ :=
@@ -70,15 +70,15 @@ theorem compl_union (α : Type) (A B : Set α) :
           (fun (hb : B x) => h (@Or.inr (A x) (B x) hb)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
       (fun (h : ¬ (A x) ∧ ¬ (B x)) =>
         fun (hab : A x ∨ B x) =>
-          @Or.elim (A x) (B x) False (And.left h) (And.right h) hab))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
+          @Or.elim (A x) (B x) False hab (And.left h) (And.right h)))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
 
 theorem compl_inter_subset (α : Type) (A B : Set α) :
     Aᶜ ∪ Bᶜ ⊆ (A ∩ B)ᶜ :=
   fun (x : α) (h : (Aᶜ) x ∨ (Bᶜ) x) =>
     @Or.elim ((Aᶜ) x) ((Bᶜ) x) (¬ (A x ∧ B x))
+      h
       (fun (ha : ¬ (A x)) => fun (hab : A x ∧ B x) => ha (And.left hab))
       (fun (hb : ¬ (B x)) => fun (hab : A x ∧ B x) => hb (And.right hab))
-      h
 
 theorem union_absorb (α : Type) (A B : Set α) :
     A ∪ (A ∩ B) = A :=
@@ -86,9 +86,9 @@ theorem union_absorb (α : Type) (A B : Set α) :
     @Iff.intro (A x ∨ (A x ∧ B x)) (A x)
       (fun (h : A x ∨ (A x ∧ B x)) =>
         @Or.elim (A x) (A x ∧ B x) (A x)
+          h
           (fun (ha : A x) => ha)
-          (fun (hab : A x ∧ B x) => And.left hab)
-          h)
+          (fun (hab : A x ∧ B x) => And.left hab))
       (fun (ha : A x) => @Or.inl (A x) (A x ∧ B x) ha))  -- soko:notation-ok: G-73 形状 ②/③：前导 Prop 实参或 `Eq` 宇宙层级在这些位置补不出来，必须写全
 
 theorem inter_absorb (α : Type) (A B : Set α) :

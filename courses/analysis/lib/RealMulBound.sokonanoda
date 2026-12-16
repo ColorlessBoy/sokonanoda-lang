@@ -81,6 +81,7 @@ theorem ratLeRep_zero_of_bound (x : Seq) (B : ratRep)
     (hB : ∀ (n : Nat), ratLeRep (x n) B ∧ ratLeRep (ratNegRep (x n)) B) :
     ratLeRep ratZeroRep B :=
   Or.elim
+    (ratLeRep_total ratZeroRep (x Nat.zero))
     (fun (h0 : ratLeRep ratZeroRep (x Nat.zero)) =>
       ratLeRep_trans ratZeroRep (x Nat.zero) B h0 (And.left (hB Nat.zero)))
     (fun (hx0 : ratLeRep (x Nat.zero) ratZeroRep) =>
@@ -90,7 +91,6 @@ theorem ratLeRep_zero_of_bound (x : Seq) (B : ratRep)
           (ratRel_refl ratZeroRep) (ratRel_refl (ratNegRep (x Nat.zero)))
           (ratLeRep_neg_gen (x Nat.zero) ratZeroRep hx0))
         (And.right (hB Nat.zero)))
-    (ratLeRep_total ratZeroRep (x Nat.zero))
 
 -- `0 ~ x·z`（当 `0 ~ z`）：先 `0·z ~ 0`，再沿第二个因子把 `0` 换成 `z`。
 theorem ratRel_zero_mul (x z : ratRep) (hz : ratRel ratZeroRep z) :
@@ -108,6 +108,7 @@ theorem ratLeRep_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)
     (hz : ratLeRep ratZeroRep z) :
     ratLeRep (ratMulRep a z) (ratMulRep b z) :=
   Or.elim
+    (ratLeRep_eq_or_lt ratZeroRep z hz)
     (fun (hz0 : ratRel ratZeroRep z) =>
       ratLeRep_congr_gen ratZeroRep (ratMulRep a z) ratZeroRep
         (ratMulRep b z)
@@ -115,7 +116,6 @@ theorem ratLeRep_mul_nonneg_right (a b z : ratRep) (h : ratLeRep a b)
         (ratLeRep_refl ratZeroRep))
     (fun (hlt : ratLtRep ratZeroRep z) =>
       ratLeRep_mul_pos_right a b z h hlt)
-    (ratLeRep_eq_or_lt ratZeroRep z hz)
 
 -- 非负因子乘在左边：交换两次乘积，交给上一条。
 theorem ratLeRep_mul_nonneg_left (a b z : ratRep) (h : ratLeRep a b)
@@ -167,6 +167,7 @@ theorem ratAbsRel_mul_bound (a b db M : ratRep)
     ratLeRep (ratMulRep a b) (ratMulRep M db) ∧
       ratLeRep (ratNegRep (ratMulRep a b)) (ratMulRep M db) :=
   Or.elim
+    hb
     (fun (hp : ratLeRep ratZeroRep b ∧ ratRel db b) =>
       And.intro
         (ratLeRep_trans (ratMulRep a b) (ratMulRep M b) (ratMulRep M db)
@@ -208,7 +209,6 @@ theorem ratAbsRel_mul_bound (a b db M : ratRep)
             (ratLeRep_mul_nonneg_left (ratNegRep b) db M
               (ratLeRep_of_ratRel (ratNegRep b) db
                 (ratRel_symm db (ratNegRep b) (And.right hp))) hM))))
-    hb
 
 -- ─────────────────────────────────────────────────────────────
 -- A1.2 乘积之差的分拆
@@ -309,11 +309,11 @@ theorem ratQuot_pos (n d : ratRep) (hdnz : ¬ ratRel d ratZeroRep)
     ratLtRep ratZeroRep (ratQuot n d hdnz) :=
   And.intro
     (Or.elim
+      (ratLeRep_total ratZeroRep (ratQuot n d hdnz))
       (fun (h0q : ratLeRep ratZeroRep (ratQuot n d hdnz)) => h0q)
       (fun (hq0 : ratLeRep (ratQuot n d hdnz) ratZeroRep) =>
         False.elim (ratQuot_le_zero_absurd n d (ratQuot n d hdnz) hdpos hn
-          (ratQuot_mul n d hdnz) hq0))
-      (ratLeRep_total ratZeroRep (ratQuot n d hdnz)))
+          (ratQuot_mul n d hdnz) hq0)))
     (fun (h0q : ratRel ratZeroRep (ratQuot n d hdnz)) =>
       (ratLtRep_not_ratRel ratZeroRep n hn)
         (ratRel_trans_gen ratZeroRep (ratMulRep (ratQuot n d hdnz) d) n

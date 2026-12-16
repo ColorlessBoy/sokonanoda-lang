@@ -130,6 +130,8 @@ theorem realLe_of_add_right_le (a b c d e : Real)
     (hac : addRel a c d) (hbc : addRel b c e) (h : realLe d e) :
     realLe a b :=
   Or.elim
+    (realLe_total_of_good a b
+      (addRel_good_fst a c d hac) (addRel_good_fst b c e hbc))
     (fun (hab : realLe a b) => hab)
     (fun (hba : realLe b a) =>
       (fun (hde : d = e) =>
@@ -141,14 +143,13 @@ theorem realLe_of_add_right_le (a b c d e : Real)
           (realLe_refl_of_good b (addRel_good_fst b c e hbc)))
       (realLe_antisymm d e h
         (realLe_add_right b a c e d hba hbc hac)))
-    (realLe_total_of_good a b
-      (addRel_good_fst a c d hac) (addRel_good_fst b c e hbc))
 
 -- 两个正数里总能取到较小的那个：见证就是其中一个，哪一支由序全性分。
 theorem realPos_min_exists (a b : Real) (ha : realLt realZero a)
     (hb : realLt realZero b) :
     ∃ (t : Real), realLt realZero t ∧ realLe t a ∧ realLe t b :=
   Or.elim
+    (realLe_total_of_good a b (realLt_zero_good a ha) (realLt_zero_good b hb))
     (fun (hab : realLe a b) =>
       Exists.intro a
         (And.intro ha
@@ -157,7 +158,6 @@ theorem realPos_min_exists (a b : Real) (ha : realLt realZero a)
       Exists.intro b
         (And.intro hb
           (And.intro hba (realLe_refl_of_good b (realLt_zero_good b hb)))))
-    (realLe_total_of_good a b (realLt_zero_good a ha) (realLt_zero_good b hb))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.3 全函数运算的整理
@@ -583,11 +583,11 @@ theorem realSlope_le_zero_of_localMax (f : Real → Real) (c L : Real)
           hmaxp (realLt_zero_mul_half L hLpos)
           (realHalfMul_add_self L hLpos))
       (Or.elim
+        (realLe_total_of_good L realZero
+          (realTendsToAt_good_value q c L hc hlim) good_zero)
         (fun (hL0 : realLe L realZero) => False.elim (hnot hL0))
         (fun (h0L : realLe realZero L) =>
-          realLt_of_le_not_le realZero L h0L hnot)
-        (realLe_total_of_good L realZero
-          (realTendsToAt_good_value q c L hc hlim) good_zero)))
+          realLt_of_le_not_le realZero L h0L hnot)))
 
 -- `0 ≤ L`：反证 `¬ 0 ≤ L`，由序全性得 `L < 0`，于是 `0 < −L`。取
 -- `s := (−L)/2`（`s > 0`、`s + s = −L`），交给 `realSlope_neg_absurd`。
@@ -608,11 +608,11 @@ theorem realSlope_nonneg_of_localMax (f : Real → Real) (c L : Real)
             (realHalfMul_add_self (Real.neg L) hpos))
         (realLt_neg_zero L hLneg))
       (Or.elim
+        (realLe_total_of_good L realZero
+          (realTendsToAt_good_value q c L hc hlim) good_zero)
         (fun (hL0 : realLe L realZero) =>
           realLt_of_le_not_le L realZero hL0 hnot)
-        (fun (h0L : realLe realZero L) => False.elim (hnot h0L))
-        (realLe_total_of_good L realZero
-          (realTendsToAt_good_value q c L hc hlim) good_zero)))
+        (fun (h0L : realLe realZero L) => False.elim (hnot h0L))))
 
 -- ─────────────────────────────────────────────────────────────
 -- M7-A3.10 局部极小 ⇒ 取负是局部极大
