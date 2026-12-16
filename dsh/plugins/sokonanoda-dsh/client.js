@@ -86,11 +86,14 @@ window.__ModuleLoader__.load({
     const PANEL_TYPE_ID = 'sokonanoda-dsh/exercise-panel'
     const PANEL_FETCH_TIMEOUT_MS = 90_000
 
-    /* Class notes: a page-type tab in the right sidebar. The body is a
-     * same-origin iframe served by the Host; the page polls the ledger's
-     * updatedAt itself, so the chat half never re-renders note content. */
+    /* Class notes: the right-sidebar page tab below is legacy (kept in code,
+     * not registered: #268/#279 removed every right-sidebar panel from this
+     * plugin). Since #160 the notes page is a full-page main-area panel plus a
+     * left-sidebar entry — `ClassNotesMainPanel` / `registerClassNotesMain`. */
     const NOTES_KIND = 'sokonanoda-notes'
     const NOTES_TYPE_ID = 'sokonanoda-dsh/class-notes'
+    /* Main-area panel key (also the `sidebar.panellist` entry id). */
+    const NOTES_PANEL_ID = 'sokonanoda-notes'
     /* Remote (tunnel / LAN) pages reach plugin routes through the gated
      * `/remote` channel; the notes iframe must be rooted there or the Host
      * route answers 401. Inside the frame every URL is document-relative, so
@@ -106,6 +109,7 @@ window.__ModuleLoader__.load({
     }
     const REMOTE_CHANNEL_PREFIX = remoteChannelPrefix()
     const NOTES_VIEW_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-notes-view' + (REMOTE_CHANNEL_PREFIX === '' ? '' : '?remote=1')
+    const NOTES_VIEW_FULL_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-notes-view?layout=full' + (REMOTE_CHANNEL_PREFIX === '' ? '' : '&remote=1')
     const NOTES_META_SRC = REMOTE_CHANNEL_PREFIX + '/sokonanoda-notes?meta=1'
     const NOTES_SYNC_MS = 1500
     let notesWatcher = null
@@ -3060,7 +3064,112 @@ window.__ModuleLoader__.load({
       } catch (error) { /* non-effect test context */ }
     }
 
-        const CLIENT_BUILD = '2026-12-08T1200'
+    /* ----------------------------------------- class-notes full-page main panel
+     * #160: the notes page is a whole main-area panel. Registering `main` by
+     * `NOTES_PANEL_ID` and the `sidebar.panellist` entry with the same id is
+     * the shipped panel pattern (cf. the official Plugins / Schedules pages):
+     * clicking the left-sidebar「课堂笔记」entry runs
+     * `ctx.layout.selectPanel(NOTES_PANEL_ID)` inside the sidebar service, so
+     * this plugin needs no `layout` injection. The body is the Host's
+     * self-contained page in full layout (same renderer / polling / theme). */
+
+    function ClassNotesMainPanel() {
+      return h('div', {
+        className: 'dslc-notes-main',
+        style: {
+          display: 'flex',
+          flexDirection: 'column',
+          flex: '1 1 auto',
+          width: '100%',
+          height: '100%',
+          minHeight: 0,
+          background: 'var(--dsw-alias-bg-base,#fff)',
+        },
+      },
+        h('iframe', {
+          className: 'dslc-notes-full-frame',
+          src: NOTES_VIEW_FULL_SRC,
+          title: '课堂笔记',
+          loading: 'eager',
+          referrerPolicy: 'no-referrer',
+          allow: '',
+          style: {
+            display: 'block',
+            flex: '1 1 auto',
+            width: '100%',
+            height: '100%',
+            minWidth: 0,
+            minHeight: 0,
+            border: 0,
+            background: 'transparent',
+          },
+        }))
+    }
+
+    /** Left-sidebar entry glyph: the panellist slot renders an icon; the text
+     * label comes from the registration options. */
+    function ClassNotesPanelIcon(props) {
+      const size = props !== null && typeof props === 'object' && Number(props.size) > 0 ? Number(props.size) : 16
+      return h('svg', {
+        className: 'dslc-notes-icon',
+        width: size,
+        height: size,
+        viewBox: '0 0 20 20',
+        fill: 'none',
+        'aria-hidden': 'true',
+        style: { display: 'block' },
+      },
+        h('rect', { x: 4, y: 3, width: 12, height: 14, rx: 2.2, stroke: 'currentColor', strokeWidth: 1.5 }),
+        h('path', { d: 'M7.2 7.2h5.6M7.2 10h5.6M7.2 12.8h3.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }))
+    }
+
+    /**
+     * Register the full-page notes panel and its left-sidebar entry. Optional
+     * enhancement: when the host has no `main` slot (or `ctx.slots` is
+     * absent / inject throws), the registrations simply do not happen and the
+     * notes routes stay reachable directly; nothing else depends on them.
+     */
+    function registerClassNotesMain(ctx) {
+      try {
+        let slots = ctx !== null && ctx !== undefined && ctx.slots !== undefined ? ctx.slots : null
+        if (slots === null && ctx !== null && ctx !== undefined && typeof ctx.get === 'function') {
+          try { slots = ctx.get('slots') } catch (error) { slots = null }
+        }
+        if (slots === null || slots === undefined || typeof slots.inject !== 'function' || typeof slots.register !== 'function') {
+          report('class-notes-main', 'key=no-slots')
+          return
+        }
+        let registered = 0
+        try {
+          ctx.effect(function () {
+            return slots.inject('main', function () {
+              registered += 1
+              return slots.register({ name: 'main', key: NOTES_PANEL_ID }, ClassNotesMainPanel)
+            })
+          }, 'sokonanoda-dsh: class-notes main panel')
+        } catch (error) {
+          report('class-notes-main-error', 'message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
+        }
+        try {
+          ctx.effect(function () {
+            return slots.inject('sidebar.panellist', function () {
+              registered += 1
+              return slots.register({
+                name: 'sidebar.panellist',
+                id: NOTES_PANEL_ID,
+                order: 20,
+                label: function () { return '课堂笔记' },
+              }, ClassNotesPanelIcon)
+            })
+          }, 'sokonanoda-dsh: class-notes sidebar entry')
+        } catch (error) {
+          report('class-notes-main-error', 'message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
+        }
+        report('class-notes-main', 'key=' + (registered > 0 ? 'registered' : 'no-slot'))
+      } catch (error) { /* optional enhancement; notes routes stay reachable directly */ }
+    }
+
+        const CLIENT_BUILD = '2026-12-16T1200'
 
     function apply(ctx) {
       hostCtx = ctx
@@ -3144,6 +3253,8 @@ window.__ModuleLoader__.load({
        * the sidebar service is absent (non-web host) the card keeps its chat
        * path: no deep-link button, no panel registration, nothing breaks. */
       registerExercisePanel(ctx)
+      /* #160: full-page class-notes panel + left-sidebar entry (optional main slot). */
+      registerClassNotesMain(ctx)
       /* A client update can land in an already-open page through the HMR carrier,
        * but markdown nodes mounted by the previous module instance keep their old
        * component. Bump CLIENT_BUILD when a release needs the page to reconcile;
@@ -3228,6 +3339,11 @@ window.__ModuleLoader__.load({
         PANEL_TYPE_ID: PANEL_TYPE_ID,
         ClassNotesPanel: ClassNotesPanel,
         ClassNotesPanelTitle: ClassNotesPanelTitle,
+        ClassNotesMainPanel: ClassNotesMainPanel,
+        ClassNotesPanelIcon: ClassNotesPanelIcon,
+        NOTES_PANEL_ID: NOTES_PANEL_ID,
+        NOTES_VIEW_FULL_SRC: NOTES_VIEW_FULL_SRC,
+        registerClassNotesMain: registerClassNotesMain,
         registerClassNotes: registerClassNotes,
         startClassNotesWatcher: startClassNotesWatcher,
         notesTabOpen: notesTabOpen,
