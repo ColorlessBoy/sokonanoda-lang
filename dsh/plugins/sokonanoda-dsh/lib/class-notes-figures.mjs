@@ -9,12 +9,17 @@
 
 export const FIGURE_ROUTE = '/sokonanoda-notes-asset'
 
-/** card id → figure descriptors. `file` is a basename, never a path. */
+/** card id → figure descriptors. `file` is a basename, never a path.
+ * `width`/`height` are the PNG's intrinsic pixel size so the page can reserve
+ * the aspect ratio before lazy images load (no scroll-anchor jump while
+ * jumping to a note, #160 P4). */
 export const NOTE_FIGURES = Object.freeze({
   injective: Object.freeze([
     Object.freeze({
       id: 'injective',
       file: 'injective.png',
+      width: 1128,
+      height: 600,
       title: '单射：不同输入不会撞到同一个输出',
       alt: '两个不同的 A 中元素沿映射 f 送到 B 中两个不同的元素',
     }),
@@ -23,6 +28,8 @@ export const NOTE_FIGURES = Object.freeze({
     Object.freeze({
       id: 'set-ext',
       file: 'set-ext.png',
+      width: 1128,
+      height: 626,
       title: '外延性：互相包含 ⇒ 相等',
       alt: 'A ⊆ B 与 B ⊆ A 同时成立时两个集合重合',
     }),
@@ -35,6 +42,8 @@ export const NOTE_FIGURES = Object.freeze({
     Object.freeze({
       id: 'image-elim',
       file: 'thm-tikz-image-mono.png',
+      width: 1147,
+      height: 588,
       title: '像的成员与单调性',
       alt: '像的成员刻画与 image_mono 图解',
     }),
@@ -59,6 +68,8 @@ export function figuresForNote(noteId) {
     title: figure.title,
     alt: figure.alt,
     file: figure.file,
+    width: figure.width,
+    height: figure.height,
     src: `${FIGURE_ROUTE}?path=${encodeURIComponent(figure.file)}`,
   }))
 }

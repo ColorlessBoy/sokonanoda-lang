@@ -34,9 +34,9 @@ import {
   handleExerciseRequest,
   handleGradeRequest,
 } from './lib/exercise-panel.mjs'
-import { createClassNotes } from './lib/class-notes.mjs'
+import { createClassNotes, loadQuestionBank } from './lib/class-notes.mjs'
 import { allowedFigureFiles, FIGURE_ROUTE } from './lib/class-notes-figures.mjs'
-import { renderNotesHtml, renderNotesMarkdown } from './lib/class-notes-view.mjs'
+import { filterNotesForExport, localDay, notesHealthWarnings, renderNotesHtml, renderNotesMarkdown } from './lib/class-notes-view.mjs'
 
 export const name = 'sokonanoda-dsh'
 
@@ -1184,6 +1184,16 @@ export async function apply(ctx, config = {}) {
   } catch (error) {
     record({ event: 'notes-error', phase: 'startup', message: String(error?.message || error) })
   }
+  /* Read-only ledger health check (#160 P4): warn about structural problems a
+   * page can only degrade on; never mutate or delete history. */
+  try {
+    const bank = loadQuestionBank(settings.repoRoot, settings.notesCourse)
+    const warnings = notesHealthWarnings(notes.book(), {
+      ...(bank.questions.length > 0 ? { knownQuestionIds: Object.keys(bank.byId) } : {}),
+      allowedFigureFiles: Array.from(allowedFigureFiles()),
+    })
+    if (warnings.length > 0) console.warn('[sokonanoda-dsh] class-notes health: ' + warnings.join('; '))
+  } catch { /* the health check is advisory and never blocks startup */ }
   let clientModules
   try { clientModules = ctx.get('clientModules') } catch { clientModules = undefined }
   let webServer
@@ -1284,12 +1294,12 @@ export async function apply(ctx, config = {}) {
     return ''
   }
 
-  const writeText = (response, status, contentType, body, method) => {
+  const writeText = (response, status, contentType, body, method, extraHeaders) => {
     try {
-      response.writeHead(status, {
+      response.writeHead(status, Object.assign({
         'content-type': contentType,
         'cache-control': 'no-store',
-      })
+      }, extraHeaders !== undefined && extraHeaders !== null && typeof extraHeaders === 'object' ? extraHeaders : {}))
       response.end(method === 'HEAD' ? '' : body)
     } catch { /* the socket is already gone */ }
   }
@@ -1313,19 +1323,21 @@ export async function apply(ctx, config = {}) {
     writeJson(response, 200, { ok: true, book: notes.book() })
   }
 
-  /** GET /sokonanoda-notes-view — the self-contained page the sidebar tab frames. */
+  /** GET /sokonanoda-notes-view — the self-contained page (compact or full layout). */
   const handleNotesViewRequest = (request, response, peer) => {
     if (!requireOwner(response, peer)) return
     const method = readOnlyMethod(request, response)
     if (method === '') return
     let relativeAssets = false
+    let layout = 'compact'
     try {
       const url = new URL(String(request?.url || '/'), 'http://dsh.invalid')
       relativeAssets = url.searchParams.get('remote') === '1'
+      if (url.searchParams.get('layout') === 'full') layout = 'full'
     } catch {
       relativeAssets = false
     }
-    writeText(response, 200, 'text/html; charset=utf-8', renderNotesHtml(notes.book(), { relativeAssets }), method)
+    writeText(response, 200, 'text/html; charset=utf-8', renderNotesHtml(notes.book(), { relativeAssets, layout }), method)
   }
 
   /** GET /sokonanoda-notes.md — the same ledger for copy/export. */
@@ -1333,7 +1345,29 @@ export async function apply(ctx, config = {}) {
     if (!requireOwner(response, peer)) return
     const method = readOnlyMethod(request, response)
     if (method === '') return
-    writeText(response, 200, 'text/markdown; charset=utf-8', renderNotesMarkdown(notes.book()), method)
+    const book = notes.book()
+    let filters = null
+    let download = false
+    try {
+      const url = new URL(String(request?.url || '/'), 'http://dsh.invalid')
+      const chapter = String(url.searchParams.get('chapter') || '').trim() || 'all'
+      const query = String(url.searchParams.get('q') || '').trim().toLowerCase()
+      const mistake = url.searchParams.get('mistake') === '1' || url.searchParams.get('mistake') === 'true'
+      const onlyToday = url.searchParams.get('today') === '1' || url.searchParams.get('today') === 'true'
+      download = url.searchParams.get('download') === '1'
+      if (chapter !== 'all' || query !== '' || mistake || onlyToday) filters = { chapter, query, mistake, today: onlyToday }
+    } catch {
+      filters = null
+    }
+    /* No query = the whole ledger = the original export byte for byte; a query
+     * applies the page's own predicate so「页面筛了、导出没筛」cannot happen. */
+    const markdown = filters === null
+      ? renderNotesMarkdown(book)
+      : renderNotesMarkdown({ ...book, notes: filterNotesForExport(book.notes, filters, localDay(new Date())) })
+    const headers = download === true
+      ? { 'content-disposition': `attachment; filename="sokonanoda-notes-${book?.course || 'set-theory'}.md"` }
+      : undefined
+    writeText(response, 200, 'text/markdown; charset=utf-8', markdown, method, headers)
   }
 
   /** GET /sokonanoda-notes-asset?path=<whitelisted.png> — figures only. */

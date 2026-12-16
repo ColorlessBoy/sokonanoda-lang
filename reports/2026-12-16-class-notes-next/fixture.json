@@ -1,0 +1,778 @@
+{
+  "generatedAt": "2026-12-16T03:53:10.932Z",
+  "expected": {
+    "notes": 13,
+    "chapters": [
+      "II.3",
+      "II.2",
+      "I.2",
+      "I.1",
+      "II.1",
+      "I.3",
+      "I.8"
+    ],
+    "today": [
+      "injective"
+    ],
+    "mistakes": [
+      "int-as-quotient"
+    ],
+    "review": [
+      {
+        "id": "int-as-quotient",
+        "kind": "mistake",
+        "reason": "还错着 · 1 道未消",
+        "title": "整数 · Int = Quot intRel"
+      },
+      {
+        "id": "rat-quotient",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · Rat = Quot ratRel"
+      },
+      {
+        "id": "rat-order",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · 序 ratLeRep"
+      },
+      {
+        "id": "rel",
+        "kind": "stale",
+        "reason": "8 天没见",
+        "title": "关系 · Rel"
+      },
+      {
+        "id": "or-elim",
+        "kind": "stale",
+        "reason": "5 天没见",
+        "title": "析取消去 · Or.elim"
+      },
+      {
+        "id": "set-ext",
+        "kind": "stale",
+        "reason": "3 天没见",
+        "title": "集合相等 · Set.ext"
+      }
+    ],
+    "searchCounts": {
+      "injective": 2,
+      "单射": 3,
+      "关系": 3,
+      "要点": 0,
+      "zzzz": 0
+    },
+    "figureNote": "set-ext"
+  },
+  "history": [
+    {
+      "qid": "I.2.inj-1",
+      "choice": 0,
+      "correct": true,
+      "at": "2026-12-15T03:53:10.932Z"
+    },
+    {
+      "qid": "I.2.surj-1",
+      "choice": 0,
+      "correct": true,
+      "at": "2026-12-15T03:53:10.932Z"
+    },
+    {
+      "qid": "I.2.rel-1",
+      "choice": 0,
+      "correct": true,
+      "at": "2026-12-14T03:53:10.932Z"
+    },
+    {
+      "qid": "I.3.equiv-1",
+      "choice": 0,
+      "correct": true,
+      "at": "2026-12-15T03:53:10.932Z"
+    },
+    {
+      "qid": "I.1.powerset-3",
+      "choice": 3,
+      "correct": true,
+      "at": "2026-12-14T03:53:10.932Z"
+    },
+    {
+      "qid": "I.8.le-empty-1",
+      "choice": 3,
+      "correct": true,
+      "at": "2026-12-15T03:53:10.932Z"
+    },
+    {
+      "qid": "II.1.intrel-1",
+      "choice": 2,
+      "correct": false,
+      "at": "2026-12-12T03:53:10.932Z"
+    },
+    {
+      "qid": "II.1.quotlift-1",
+      "choice": 1,
+      "correct": true,
+      "at": "2026-12-15T03:53:10.932Z"
+    },
+    {
+      "qid": "II.2.rat-quot-1",
+      "choice": 1,
+      "correct": true,
+      "at": "2026-12-06T03:53:10.932Z"
+    },
+    {
+      "qid": "II.2.rat-quot-4",
+      "choice": 2,
+      "correct": true,
+      "at": "2026-12-06T03:53:10.932Z"
+    }
+  ],
+  "book": {
+    "schema": "soko.class-notes/1",
+    "version": 2,
+    "course": "set-theory",
+    "updatedAt": "2026-12-16T03:53:10.932Z",
+    "notes": [
+      {
+        "id": "rat-order",
+        "chapter": "II.3",
+        "title": "有理数 · 序 ratLeRep",
+        "kicker": "卷 II · II.3 有理数",
+        "oneLiner": "`ratLeRep x y` 比较两个交叉乘积的 `LeNat`；`ratLeRep_refl` 由 `leRep_refl` 给出，`ratLeRep_of_ratRel` 用 `leRep_wd_pair` 换代表元。",
+        "keyPoints": [
+          "`ratLeRep x y` 比较两个交叉乘积的 `LeNat`；`ratLeRep_refl` 由 `leRep_refl` 给出，`ratLeRep_of_ratRel` 用 `leRep_wd_pair` 换代表元。",
+          "有理数的序是交叉相乘后比较两个整数代表元。`ratLeRep x y` 把 `x` 的分子乘 `y` 的分母。再拿它与 `y` 的分子乘 `x` 的分母比较，两边都是 `mulRep` 的结果。",
+          "`ratLeRep_refl x : ratLeRep x x`，两边是同一个 `mulRep`，交给 `leRep_refl`。",
+          "`ratLeRep_of_ratRel x y h : ratLeRep x y`，用 `leRep_wd_pair p p p q (intRel_refl p) h (leRep_refl p)`。",
+          "`leRep_wd_pair p p' q q'` 要两条 `intRel` 才能把 `leRep p q` 换成 `leRep p' q'`。",
+          "把 `ratLeRep` 写成比较两个分子，会漏掉分母。",
+          "把 `qrep a b m` 的分母当成 `m`，交叉相乘会整体算错。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def ratLeRep (x y : ratRep) : Prop :=\n  leRep (mulRep (numOf x) (den (denOf y)))\n        (mulRep (numOf y) (den (denOf x)))\n\ntheorem le_refl (n : Nat) : LeNat n n\ntheorem leRep_refl (p : Prod Nat Nat) : leRep p p\ntheorem leRep_wd_pair (p p' q q' : Prod Nat Nat)\n    (hpp : intRel p p') (hqq : intRel q q') :\n    leRep p q → leRep p' q'\ntheorem ratLeRep_refl (x : ratRep) : ratLeRep x x\ntheorem ratLeRep_of_ratRel (x y : ratRep) (h : ratRel x y) :\n    ratLeRep x y"
+        },
+        "questions": [
+          {
+            "questionId": "II.2.rat-quot-4",
+            "prompt": "`demo_rat_half` 证明 `ratOf (1,0) 1 = ratOf (2,0) 3`。交叉相乘展开后，要证的 `Nat` 等式是哪一个？",
+            "options": [
+              "`myMul 1 2 = myMul 4 2`",
+              "`myMul 1 4 = myMul 4 2`",
+              "`myMul 1 4 = myMul 2 2`",
+              "`myMul 1 2 = myMul 2 4`"
+            ],
+            "answer": "C",
+            "chosen": "B",
+            "why": "`ratOf (1,0) 1` 的分母是 `1+1=2`，`ratOf (2,0) 3` 的分母是 `3+1=4`。交叉相乘得到 `myMul 1 4 = myMul 2 2`，两边都归约成 `4`。`demo_rat_half` 的证明项正是 `Eq.refl 4`。",
+            "correct": true,
+            "at": "2026-12-06T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "courses/analysis/units/II.3/unit29-rat-order.sokonanoda:23 / :38 / :48"
+          }
+        ],
+        "tags": [
+          "ratLeRep",
+          "rat-order",
+          "cross-multiply"
+        ],
+        "firstSeenAt": "2026-12-06T03:53:10.932Z",
+        "lastSeenAt": "2026-12-06T03:53:10.932Z"
+      },
+      {
+        "id": "rat-quotient",
+        "chapter": "II.2",
+        "title": "有理数 · Rat = Quot ratRel",
+        "kicker": "卷 II · II.2 有理数",
+        "oneLiner": "`Rat` 是 `Quot ratRel`：代表元 `(a, n)` 表示 `a/(n+1)`，`ratRel x y` 用交叉相乘比较两个分数。`ratOf a n` 是 `Quot.mk (a, n)`，`rat_sound h` 把 `ratRel x y` 变成 `Quot.mk x = Quot.mk y`。",
+        "keyPoints": [
+          "`Rat` 是 `Quot ratRel`：代表元 `(a, n)` 表示 `a/(n+1)`，`ratRel x y` 用交叉相乘比较两个分数。`ratOf a n` 是 `Quot.mk (a, n)`，`rat_sound h` 把 `ratRel x y` 变成 `Quot.mk x = Quot.mk y`。",
+          "有理数是「比」的商。`ratRep` 存一个整数代表元 `a` 与一个自然数 `n`，实际分母是 `Nat.succ n`，所以分母永不为零。",
+          "`intRel_refl p : intRel p p`，两个交叉和相同，用 `Eq.refl` 即可。",
+          "`ratRel_refl x : ratRel x x`，展开后是两个相同的 `mulRep` 项，交给 `intRel_refl`。",
+          "`ratRel_symm x y h : ratRel y x`，把 `h` 的两边交换，用 `Eq.symm h`。",
+          "`rat_sound x y h : Quot.mk x = Quot.mk y`，把 `h` 交给 `Quot.sound`。",
+          "把 `ratOf` 写成 `Quot.sound`：`ratOf` 是构造子 `Quot.mk` 的包装，`Quot.sound` 要一条 `ratRel` 证据。",
+          "忘记分母编号：`ratOf a n` 的分母是 `n+1`，不是 `n`。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def ratRep : Type := Prod (Prod Nat Nat) Nat\n\ndef den (n : Nat) : Prod Nat Nat :=\n  @prod_mk Nat Nat (Nat.succ n) Nat.zero\n\ndef ratRel (x y : ratRep) : Prop :=\n  intRel\n    (mulRep (Prod.fst (Prod Nat Nat) Nat x)\n            (den (Prod.snd (Prod Nat Nat) Nat y)))\n    (mulRep (Prod.fst (Prod Nat Nat) Nat y)\n            (den (Prod.snd (Prod Nat Nat) Nat x)))\n\ndef Rat : Type := @Quot.{1} ratRep ratRel\n\ndef ratOf (a : Prod Nat Nat) (n : Nat) : Rat :=\n  @Quot.mk.{1} ratRep ratRel (@prod_mk (Prod Nat Nat) Nat a n)\n\ntheorem intRel_refl (p : Prod Nat Nat) : intRel p p\ntheorem ratRel_refl (x : ratRep) : ratRel x x\ntheorem ratRel_symm (x y : ratRep) (h : ratRel x y) : ratRel y x\ntheorem rat_sound (x y : ratRep) (h : ratRel x y) :\n    @Quot.mk.{1} ratRep ratRel x = @Quot.mk.{1} ratRep ratRel y"
+        },
+        "questions": [
+          {
+            "questionId": "II.2.rat-quot-1",
+            "prompt": "有理数代表元写成 `(a, n)`，分母由 `den n` 给出。`den n` 展开后是哪一个序对？",
+            "options": [
+              "`(n, Nat.zero)`",
+              "`(Nat.succ n, Nat.zero)`",
+              "`(Nat.zero, Nat.succ n)`",
+              "`(Nat.zero, n)`"
+            ],
+            "answer": "B",
+            "chosen": "A",
+            "why": "`den n` 把正整数分母 `n+1` 写成序对 `(Nat.succ n, Nat.zero)`。`Nat.succ n` 一定非零，所以 `ratRep` 里不会出现零分母。其余选项把分量或后继写反了。",
+            "correct": true,
+            "at": "2026-12-06T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "courses/analysis/units/II.2/unit20-rat-quotient.sokonanoda:42 / :49 / :57 / :60 / :94 / :104 / :114 / :124"
+          }
+        ],
+        "tags": [
+          "rat-quotient",
+          "ratRel",
+          "Quot"
+        ],
+        "firstSeenAt": "2026-12-06T03:53:10.932Z",
+        "lastSeenAt": "2026-12-06T03:53:10.932Z"
+      },
+      {
+        "id": "rel",
+        "chapter": "I.2",
+        "title": "关系 · Rel",
+        "kicker": "卷 I · I.2 关系",
+        "oneLiner": "关系 = 二元谓词：`Rel α β` 与 `α → β → Prop` 是同一个东西。",
+        "keyPoints": [
+          "关系 = 二元谓词：`Rel α β` 与 `α → β → Prop` 是同一个东西。",
+          "`=` 是 `Rel α α` 的一个值：`a = b` 是命题。",
+          "`⊆` 是 `Rel (Set α) (Set α)` 的一个值：`A ⊆ B` 是命题。",
+          "集合 = 一元谓词（`Set α := α → Prop`）；关系 = 二元谓词（`Rel α β := α → β → Prop`）——同一句话的两阶版本。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Rel (A B : Type) : Type := A → B → Prop"
+        },
+        "questions": [],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Rel.sokonanoda:43"
+          }
+        ],
+        "tags": [
+          "rel"
+        ],
+        "firstSeenAt": "2026-12-08T03:53:10.932Z",
+        "lastSeenAt": "2026-12-08T03:53:10.932Z"
+      },
+      {
+        "id": "or-elim",
+        "chapter": "I.1",
+        "title": "析取消去 · Or.elim",
+        "kicker": "卷 I · I.1 逻辑",
+        "oneLiner": "`A ∨ B` 要证 `C`：两个来源各证一次 `C`，然后交给 `Or.elim`。",
+        "keyPoints": [
+          "`A ∨ B` 要证 `C`：两个来源各证一次 `C`，然后交给 `Or.elim`。",
+          "`Or.elim h (fun ha => …) (fun hb => …)`：先给 `Or` 证据；第一个函数处理「来自 A」的情形，第二个处理「来自 B」的情形。",
+          "参数顺序：先给 `Or` 证据、后两个函数（写成 `Or.elim f g h` 会类型不符）。",
+          "两个分支的目标必须是同一个 `C`——不能在两个分支证不同命题。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "Or.elim : {a b c : Prop} → Or a b → (a → c) → (b → c) → c"
+        },
+        "questions": [],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "prelude Or.elim（单元⑥ 起用）；实测签名见 lib/Logic 注释"
+          }
+        ],
+        "tags": [
+          "logic",
+          "or"
+        ],
+        "firstSeenAt": "2026-12-11T03:53:10.932Z",
+        "lastSeenAt": "2026-12-11T03:53:10.932Z"
+      },
+      {
+        "id": "int-as-quotient",
+        "chapter": "II.1",
+        "title": "整数 · Int = Quot intRel",
+        "kicker": "卷 II · II.1 整数",
+        "oneLiner": "`Int` 就是商 `Quot intRel`：把 `ℕ × ℕ` 按「差相等」粘成整数。`intRel (a,b) (c,d)` 的结论是 `a + d = b + c`，`intOfNat n` 是代表元 `(n,0)` 的等价类。",
+        "keyPoints": [
+          "`Int` 就是商 `Quot intRel`：把 `ℕ × ℕ` 按「差相等」粘成整数。`intRel (a,b) (c,d)` 的结论是 `a + d = b + c`，`intOfNat n` 是代表元 `(n,0)` 的等价类。",
+          "代表元写成序对 `(a,b)`，读作 `a − b`。两个代表元 `(a,b)` 与 `(c,d)` 表示同一个整数，当且仅当交叉和相等：`a + d = b + c`。这正是 `intRel` 的结论。",
+          "`intRel_refl p` 的结论是 `intRel p p`：展开后两边是同一个自然数，`Eq.refl` 就够。",
+          "`intRel_swap a b h` 的结论是 `intRel b a`：把 `a + d = b + c` 的左右交换。",
+          "`Quot.sound h` 的结论是 `mk a = mk b`：代表元相关就在商里相等。",
+          "以为整数相等要两个分量分别相等；`(2,0)` 与 `(3,1)` 就是反例。",
+          "以为 `intOfNat` 需要先证良定义性；它只是构造商元素。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def intRel (a b : Prod Nat Nat) : Prop :=\n  Nat.add (Prod.fst Nat Nat a) (Prod.snd Nat Nat b) =\n  Nat.add (Prod.fst Nat Nat b) (Prod.snd Nat Nat a)\n\ndef Int : Type := @Quot.{1} (Prod Nat Nat) intRel\n\ndef intOfNat (n : Nat) : Int :=\n  @Quot.mk.{1} (Prod Nat Nat) intRel (@prod_mk Nat Nat n Nat.zero)"
+        },
+        "questions": [
+          {
+            "questionId": "II.1.intrel-1",
+            "prompt": "已知 `a = (2,0)`、`b = (3,1)` 都是 `Prod Nat Nat`。把 `intRel a b` 展开后，要证的 `Nat` 等式是哪一个？",
+            "options": [
+              "`Nat.add 2 0 = Nat.add 3 1`",
+              "`Nat.add 2 1 = Nat.add 3 0`",
+              "`Nat.add 2 1 = Nat.add 3 1`",
+              "`Nat.add 2 0 = Nat.add 1 3`"
+            ],
+            "answer": "B",
+            "chosen": "B",
+            "why": "`intRel a b` 展开是 `fst a + snd b = fst b + snd a`。代入 `(2,0)` 与 `(3,1)` 得到 `2 + 1 = 3 + 0`。其余选项把交叉项配错了位置。",
+            "correct": false,
+            "at": "2026-12-12T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [
+          {
+            "questionId": "II.1.intrel-1",
+            "prompt": "已知 `a = (2,0)`、`b = (3,1)` 都是 `Prod Nat Nat`。把 `intRel a b` 展开后，要证的 `Nat` 等式是哪一个？",
+            "why": "`intRel a b` 展开是 `fst a + snd b = fst b + snd a`。代入 `(2,0)` 与 `(3,1)` 得到 `2 + 1 = 3 + 0`。其余选项把交叉项配错了位置。",
+            "at": "2026-12-12T03:53:10.932Z"
+          }
+        ],
+        "figures": [],
+        "sources": [
+          {
+            "label": "courses/analysis/units/II.1/unit01-int-quotient.sokonanoda:10"
+          }
+        ],
+        "tags": [
+          "int-quotient",
+          "intRel",
+          "intOfNat"
+        ],
+        "firstSeenAt": "2026-12-12T03:53:10.932Z",
+        "lastSeenAt": "2026-12-12T03:53:10.932Z"
+      },
+      {
+        "id": "set-ext",
+        "chapter": "I.1",
+        "title": "集合相等 · Set.ext",
+        "kicker": "卷 I · I.1 集合",
+        "oneLiner": "集合相等靠外延性：逐点给出 `↔`（互相包含）。",
+        "keyPoints": [
+          "集合相等靠外延性：逐点给出 `↔`（互相包含）。",
+          "`apply Set.ext` → `intro x` → `constructor` 拆成两个方向 → 每个方向用已有的包含假设。",
+          "`Set.ext` 要求逐点 `↔`（两个方向都要）；`A ⊆ B` 展开只是一条箭头 `∀ x, x ∈ A → x ∈ B`（单方向）。",
+          "`refl` 是自反（`A = A`、`A ⊆ A`），不能用来证两个集合相等——常见错误。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "axiom ext : {α : Type} → (A B : Set α) →\n  (∀ (x : α), A x ↔ B x) → A = B"
+        },
+        "questions": [],
+        "mistakes": [],
+        "figures": [
+          {
+            "id": "set-ext",
+            "title": "外延性：互相包含 ⇒ 相等",
+            "alt": "A ⊆ B 与 B ⊆ A 同时成立时两个集合重合",
+            "file": "set-ext.png",
+            "width": 1128,
+            "height": 626,
+            "src": "/sokonanoda-notes-asset?path=set-ext.png"
+          }
+        ],
+        "sources": [
+          {
+            "label": "lib/Set.sokonanoda:108 / :159"
+          }
+        ],
+        "tags": [
+          "extensionality"
+        ],
+        "firstSeenAt": "2026-12-13T03:53:10.932Z",
+        "lastSeenAt": "2026-12-13T03:53:10.932Z"
+      },
+      {
+        "id": "antisymmetric",
+        "chapter": "I.2",
+        "title": "反对称 · Antisymmetric",
+        "kicker": "卷 I · I.2 关系",
+        "oneLiner": "两个方向都排得上 ⇒ 只能是同一个元素；这是「序」与「等价关系」的分水岭。",
+        "keyPoints": [
+          "两个方向都排得上 ⇒ 只能是同一个元素；这是「序」与「等价关系」的分水岭。",
+          "反对称说的是「两个方向都成立时，两个元素只能相等」，不是「不能比较」；",
+          "非自反说的是「自己和自己没有关系」（`a < a` 永远假）——两者完全不同。",
+          "要证 `Antisymmetric α r`：`intro a b hab hba`，目标变成 `a = b`；",
+          "拿到 `h : Antisymmetric α r`：`h a b hab hba : a = b`。",
+          "把非自反 `∀ a, ¬ r a a` 当成反对称；",
+          "偏序 = 自反 + 反对称 + 传递；严格序 = 非自反 + 传递（不需要反对称）。",
+          "偏序的取用子：`partialOrder_refl` / `partialOrder_antisymm` / `partialOrder_trans`。",
+          "严格序的取用子：`strictOrder_irrefl`（非自反）；严格序没有反对称这一条。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Antisymmetric (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a b : α), r a b → r b a → a = b\n\ndef Irreflexive (α : Type) (r : α → α → Prop) : Prop :=\n  ∀ (a : α), ¬ (r a a)"
+        },
+        "questions": [
+          {
+            "questionId": "I.2.rel-1",
+            "prompt": "下面哪个类型与 `Rel α β` 按定义相等？",
+            "options": [
+              "α → β → Prop",
+              "α → β",
+              "Prop",
+              "α × β"
+            ],
+            "answer": "A",
+            "chosen": "",
+            "why": "关系就是二元谓词：`Rel A B := A → B → Prop`。`α → β` 是函数类型，`Prop` 是 `r a b` 的类型，`α × β` 是序对类型。",
+            "correct": true,
+            "at": "2026-12-14T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Order.sokonanoda:61（反对称）/ :53（非自反）"
+          }
+        ],
+        "tags": [
+          "antisymmetric",
+          "order",
+          "rel"
+        ],
+        "firstSeenAt": "2026-12-14T03:53:10.932Z",
+        "lastSeenAt": "2026-12-14T03:53:10.932Z"
+      },
+      {
+        "id": "cardinal-mk",
+        "chapter": "I.3",
+        "title": "基数 · Cardinal.mk",
+        "kicker": "I.3 · ⑩ 基数初步",
+        "oneLiner": "把类型送到它的基数：`Cardinal.mk : Type → Cardinal`，底层就是 `Quot.mk`。",
+        "keyPoints": [
+          "把类型送到它的基数：`Cardinal.mk : Type → Cardinal`，底层就是 `Quot.mk`。",
+          "定义域：`Type`（所有类型）；",
+          "值域：`Cardinal`（`Type 1`，是「类型按等势取商」得到的类型）；",
+          "读法：`Cardinal.mk α` 就是类型 `α` 的基数。",
+          "`Cardinal := Quot (fun x y => Type.Equiv x y)`：把所有等势的类型粘成一个基数；",
+          "`Cardinal.mk` 是把一个具体类型送进这个商的代表映射（`Quot.mk`）；",
+          "所以 `Type.Equiv α β` 时 `Cardinal.mk α = Cardinal.mk β`——这正是 `Cardinal.sound`。",
+          "`Cardinal.mk` 不是 `Type → Type`：它返回的是 `Cardinal`，不是某个类型；",
+          "`Cardinal` 不是 `Type` 的子集，而是 `Type` 的一个商；",
+          "`Cardinal` 自身在 `Type 1`，因为 `Type` 是 `Sort 2`。",
+          "写 `Cardinal.mk α` 得到 `α` 的基数；",
+          "要证两个基数相等：用 `Cardinal.sound α β h`（`h : Type.Equiv α β`）；"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Cardinal : Type 1 :=\n  @Quot.{2} ((Type)) (fun (x : Type) (y : Type) => Type.Equiv x y)\n\ndef Cardinal.mk (α : Type) : Cardinal :=\n  @Quot.mk.{2} ((Type)) (fun (x : Type) (y : Type) => Type.Equiv x y) α"
+        },
+        "questions": [
+          {
+            "questionId": "I.1.powerset-3",
+            "prompt": "`𝒫 A`（即 `Set.powerset A`）本身的类型是 `Set (Set α)`。那么，`𝒫 A` 的一个**元素**（也就是 `B ∈ 𝒫 A` 里的那个 `B`）是什么类型的对象？",
+            "options": [
+              "类型 `α` 的元素：它和 `A` 里的成员是同一类东西。",
+              "类型 `Prop` 的命题：它是「`x` 属于 `A`」这样一条命题。",
+              "类型 `Set (Set α)`：它是幂集本身，而不是幂集的元素。",
+              "类型 `Set α`：它是 `A` 的一个子集（`B ⊆ A`）。"
+            ],
+            "answer": "D",
+            "chosen": "C",
+            "why": "`Set.powerset A : Set (Set α)`，所以 `𝒫 A` 的**元素**是 `Set α` 的对象，即 `A` 的子集（这也正是 `B ∈ 𝒫 A ↔ B ⊆ A` 的内容）。`Set (Set α)` 是 `𝒫 A` **整体**的类型，不是它元素的类型。",
+            "correct": true,
+            "at": "2026-12-14T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Cardinal.sokonanoda:77"
+          }
+        ],
+        "tags": [
+          "cardinal",
+          "type",
+          "quotient",
+          "mk"
+        ],
+        "firstSeenAt": "2026-12-14T03:53:10.932Z",
+        "lastSeenAt": "2026-12-14T03:53:10.932Z"
+      },
+      {
+        "id": "cardinal-le",
+        "chapter": "I.8",
+        "title": "基数比较 · ≼",
+        "kicker": "卷 I · I.8 基数",
+        "oneLiner": "`A ≼ B` 就是「存在从 `A` 到 `B` 的单射」，它是不比 `B` 大这条断言。",
+        "keyPoints": [
+          "`A ≼ B` 就是「存在从 `A` 到 `B` 的单射」，它是不比 `B` 大这条断言。",
+          "把 `A ≼ ∅` 读成「`A` 与 `∅` 等势」——它只说明 `A` 没有元素。",
+          "以为 `≼` 能给出一把可用的映射——它只是存在命题，取出映射要额外的选择原则。",
+          "把 `≼` 与 `⊆` 混为一谈——包含能给出 `≼`，反过来一般不行。",
+          "证 `A ≼ B`：给出映射、`Set.InjOn` 与 `Set.MapsTo` 三条即可。",
+          "用 `A ≼ B`：用 `Set.Le.elim` 拆出映射与两条条件，映射只在证明内部可用。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Set.InjOn (α β : Type) (f : α → β) (A : Set α) : Prop :=\n  ∀ (x : α), x ∈ A → ∀ (y : α), y ∈ A → f x = f y → x = y\n\ndef Set.Le (α β : Type) (A : Set α) (B : Set β) : Prop :=\n  ∃ (f : α → β), Set.InjOn α β f A ∧ Set.MapsTo α β f A B"
+        },
+        "questions": [
+          {
+            "questionId": "I.8.le-empty-1",
+            "prompt": "已知 `h : A ≼ ∅`，要证明 `A` 的每个元素都不可能存在，正确的路线是哪一个？",
+            "options": [
+              "拆出满射与它的原像条件，用原像把 `∅` 的元素送回来。",
+              "先由 `h` 得到等式 `A = ∅`，再沿等式把 `x ∈ A` 搬成 `x ∈ ∅`。",
+              "先由 `h` 得到双射与逆映射，再用逆映射说明 `A` 没有元素。",
+              "拆出单射与 `Set.MapsTo` 条件，把 `x ∈ A` 送到 `x ∈ ∅`，再用空集没有元素收尾。"
+            ],
+            "answer": "D",
+            "chosen": "C",
+            "why": "`A ≼ ∅` 是存在命题，拆出来是一把在 `A` 上单射、落在 `∅` 里的映射 `f`。若 `x ∈ A`，`Set.MapsTo` 条件给出 `f x ∈ ∅`，而空集没有元素，矛盾。它拆不出 `A = ∅` 这个等式，也给不出逆映射。",
+            "correct": true,
+            "at": "2026-12-15T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Equiv.sokonanoda:154 / :169 / :102"
+          }
+        ],
+        "tags": [
+          "cardinal-le",
+          "le-empty",
+          "cardinal-arithmetic"
+        ],
+        "firstSeenAt": "2026-12-15T03:53:10.932Z",
+        "lastSeenAt": "2026-12-15T03:53:10.932Z"
+      },
+      {
+        "id": "equiv",
+        "chapter": "I.3",
+        "title": "等势 · Type.Equiv 与三条定律",
+        "kicker": "卷 I · I.3 等势",
+        "oneLiner": "两个类型等势 = 存在一对互逆函数；三条定律：refl（自己）、symm（对调）、trans（串联）。",
+        "keyPoints": [
+          "两个类型等势 = 存在一对互逆函数；三条定律：refl（自己）、symm（对调）、trans（串联）。",
+          "`Type.Equiv α β` 是一个**命题**：存在 f : α→β 与 g : β→α，两条逆律都成立；",
+          "数据版：f 与 g 由证明者**交出来**（不是「存在一个函数」那种选择公理式陈述）。",
+          "`Type.Equiv.symm α β h` 的类型是 `Type.Equiv β α`——方向是**反过来**（α、β 顺序对调）；",
+          "它属于 I.3 单元⑨（等势），不是 I.2 的 `Inverse`。`Inverse f g` 是数据版双边逆；`Equiv` 是它的**存在包装**。",
+          "与集合层的 `Set.Equiv`（lib/Equiv）区分：后者还带 `A ⊆ α`、`B ⊆ β` 的子集限制。",
+          "证 `Type.Equiv β α`：`exact Type.Equiv.symm α β h`；",
+          "拆开用：`Type.Equiv.iff` 把等势换成 `∃ f g, …` 的显式形式。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Type.Equiv (α β : Type) : Prop :=\n  ∃ (f : α → β), ∃ (g : β → α),\n    (∀ (a : α), g (f a) = a) ∧ (∀ (b : β), f (g b) = b)\n\ntheorem Type.Equiv.refl (α : Type) : Type.Equiv α α\ntheorem Type.Equiv.symm (α β : Type) (h : Type.Equiv α β) : Type.Equiv β α\ntheorem Type.Equiv.trans (α β γ : Type) (h₁ : Type.Equiv α β) (h₂ : Type.Equiv β γ) : Type.Equiv α γ"
+        },
+        "questions": [
+          {
+            "questionId": "I.3.equiv-1",
+            "prompt": "`Type.Equiv α β` 展开成存在式是什么？",
+            "options": [
+              "数据版的等势写成 `∃ f g, (∀ a, g (f a) = a) ∧ (∀ b, f (g b) = b)`。",
+              "`∃ f, Injective f`",
+              "`∃ f, Surjective f`",
+              "`α = β`"
+            ],
+            "answer": "A",
+            "chosen": "",
+            "why": "等势 = 存在一对互逆的函数（数据版双射）。",
+            "correct": true,
+            "at": "2026-12-15T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Cardinal.sokonanoda:39/118/161/168 · lib/Equiv.sokonanoda:118"
+          }
+        ],
+        "tags": [
+          "equipotent",
+          "cardinal",
+          "types"
+        ],
+        "firstSeenAt": "2026-12-15T03:53:10.932Z",
+        "lastSeenAt": "2026-12-15T03:53:10.932Z"
+      },
+      {
+        "id": "inverse",
+        "chapter": "I.2",
+        "title": "逆函数 · LeftInverse / RightInverse / Inverse",
+        "kicker": "卷 I · I.2 函数",
+        "oneLiner": "右逆 = 先 `g` 再 `f` 回到 y（`f ∘ g = id`）；左逆 = 先 `f` 再 `g` 回到 x（`g ∘ f = id`）。",
+        "keyPoints": [
+          "右逆 = 先 `g` 再 `f` 回到 y（`f ∘ g = id`）；左逆 = 先 `f` 再 `g` 回到 x（`g ∘ f = id`）。",
+          "两个定义都是 **逆函数 g 在前、原函数 f 在后**（`LeftInverse g f` / `RightInverse g f`）——Mathlib 同款；",
+          "`Inverse f g` 相反：按「谁是谁的逆」自然语序，f 在前 g 在后。",
+          "恒等函数 `id` 是自己的左逆、右逆、双边逆；",
+          "嵌入 `inl : α → α ⊕ β` 有左逆（投影），但没有右逆；",
+          "抽象地说：左逆 ⇒ 不丢信息；右逆 ⇒ 不漏输出。",
+          "「满射可裂」`Surjective f → ∃ g, RightInverse g f`（**存在版**）等价于选择公理，本语言证不出来；",
+          "课程只立**数据版**：g 由调用者交出来，我们验证逆律——这是 I.2 单元⑦ 的第 6 题形状。",
+          "拿到 `h : RightInverse g f` 和 `y : β`：`h y : f (g y) = y`——直接给出「y 的原像就是 g y」；",
+          "要证 `Surjective f`：`intro y; exact Exists.intro (g y) (h y)`。",
+          "`no_surjection_powerset α : ¬ ∃ (f : α → Set α), Function.Surjective α (Set α) f`：不存在 `α` 到 `Set α` 的满射。",
+          "它与 Cantor 定理同一边界：等势不存在，满射也不存在。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Function.LeftInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ (x : α), g (f x) = x\n\ndef Function.RightInverse (α β : Type) (g : β → α) (f : α → β) : Prop :=\n  ∀ (y : β), f (g y) = y\n\ndef Function.Inverse (α β : Type) (f : α → β) (g : β → α) : Prop :=\n  LeftInverse α β g f ∧ RightInverse α β g f"
+        },
+        "questions": [
+          {
+            "questionId": "I.2.surj-1",
+            "prompt": "`Surjective f` 展开后是下面哪个命题？",
+            "options": [
+              "`∀ (y : β), ∃ (x : α), f x = y`",
+              "`∀ (x y : α), f x = f y → x = y`",
+              "`∃ (y : β), ∀ (x : α), f x = y`",
+              "`∀ (x : α), ∃ (y : β), f x = y`"
+            ],
+            "answer": "A",
+            "chosen": "",
+            "why": "满射 = 每个输出都有原像（交证人 x 和 f x = y 的证据）。",
+            "correct": true,
+            "at": "2026-12-15T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "lib/Fun.sokonanoda:92（LeftInverse）/ :96（RightInverse）/ :102（Inverse）"
+          }
+        ],
+        "tags": [
+          "function",
+          "injective",
+          "surjective",
+          "inverse",
+          "right-inverse"
+        ],
+        "firstSeenAt": "2026-12-15T03:53:10.932Z",
+        "lastSeenAt": "2026-12-15T03:53:10.932Z"
+      },
+      {
+        "id": "quot-lift-well-defined",
+        "chapter": "II.1",
+        "title": "良定义性 · Quot.lift",
+        "kicker": "卷 II · II.1 商",
+        "oneLiner": "`Quot.lift f h` 是商上的函数：只要良定义性义务 `h : ∀ a b, r a b → f a = f b` 给出，它就把代表元函数 `f` 下降到商上。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`。",
+        "keyPoints": [
+          "`Quot.lift f h` 是商上的函数：只要良定义性义务 `h : ∀ a b, r a b → f a = f b` 给出，它就把代表元函数 `f` 下降到商上。计算规则是 iota 归约 `Quot.lift f h (mk a) = f a`。",
+          "商类型把代表元按关系 `r` 粘在一起。想从代表元函数 `f : α → β` 得到商上的函数，必须先证明相关的代表元给出同一个值：`∀ a b, r a b → f a = f b`。交出这条义务，`Quot.lift f h` 才是函数。",
+          "良定义性不成立时，下降结果不是函数：同一个商元素会给出两个值。",
+          "`Quot.ind` 只能证 `Prop`；要构造数据得用 `Quot.lift`。",
+          "`Quot.exact` 只在 `r` 是等价关系时才能把商内相等还原成 `r a b`；要交自反、对称、传递三条证明。",
+          "`rel_subst_right α r a b c h` 的结论是 `r a b → r a c`，条件是 `h : b = c`：相关性对右端点替换稳定。",
+          "按相等作商的单射性可以直接用 `Quot.exact`（三条证明取 `Eq.refl`、`Eq.symm`、`Eq.trans`），也可以用 `Quot.lift` 缩回（`quot_mk_injective`）。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "theorem demo_quot_lift_iota (α β : Type) (r : α → α → Prop) (f : α → β)\n    (h : ∀ (a b : α), r a b → f a = f b) (a : α) :\n    @Quot.lift.{1, 1} α r β f h (@Quot.mk.{1} α r a) = f a :=\n  @Eq.refl.{1} β (f a)"
+        },
+        "questions": [
+          {
+            "questionId": "II.1.quotlift-1",
+            "prompt": "想用 `Quot.lift f h` 把 `f : α → β` 下降成 `Quot r → β`。`h` 要证哪个命题？",
+            "options": [
+              "`∀ (a b : α), f a = f b → r a b`",
+              "`∀ (a b : α), r a b → f a = f b`",
+              "`∀ (a : α), r a a`",
+              "`∀ (q : Quot r), ∃ (a : α), q = Quot.mk r a`"
+            ],
+            "answer": "B",
+            "chosen": "A",
+            "why": "良定义性义务是相关的代表元必须给出同一个函数值。方向是 `r a b → f a = f b`，写反了就没有保证。自反性与代表元存在性都不是 `Quot.lift` 要求的。",
+            "correct": true,
+            "at": "2026-12-15T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [],
+        "sources": [
+          {
+            "label": "courses/analysis/units/II.1/unit02-quotients-review.sokonanoda:46"
+          }
+        ],
+        "tags": [
+          "quotient",
+          "quot-lift",
+          "well-defined",
+          "quot-iota"
+        ],
+        "firstSeenAt": "2026-12-15T03:53:10.932Z",
+        "lastSeenAt": "2026-12-15T03:53:10.932Z"
+      },
+      {
+        "id": "injective",
+        "chapter": "I.2",
+        "title": "单射 · Injective",
+        "kicker": "卷 I · I.2 函数",
+        "oneLiner": "单射 = 不同输入不会撞到同一个输出。",
+        "keyPoints": [
+          "单射 = 不同输入不会撞到同一个输出。",
+          "输出相同 ⇒ 输入本来相同；等价地：不同输入一定给出不同输出（不撞车）。",
+          "反例：整数上 `n ↦ n²` 不是单射——2 和 −2 都撞到 4。",
+          "把等式从输出层拉回输入层：有 `inj : Injective f`、`h : f a = f b`，则 `inj a b h : a = b`。"
+        ],
+        "definition": {
+          "lang": "lean",
+          "code": "def Function.Injective (α β : Type) (f : α → β) : Prop :=\n  ∀ (x : α), ∀ (y : α), f x = f y → x = y"
+        },
+        "questions": [
+          {
+            "questionId": "I.2.inj-1",
+            "prompt": "`Injective f` 展开后是下面哪个命题？",
+            "options": [
+              "`∀ (x y : α), f x = f y → x = y`",
+              "`∀ (y : β), ∃ (x : α), f x = y`",
+              "`∀ (x y : α), x = y → f x = f y`",
+              "`∀ (x : α), f x = x`"
+            ],
+            "answer": "A",
+            "chosen": "",
+            "why": "单射 = 不同输入不会撞到同一输出（输出层等式能拉回输入层）。",
+            "correct": true,
+            "at": "2026-12-15T03:53:10.932Z"
+          }
+        ],
+        "mistakes": [],
+        "figures": [
+          {
+            "id": "injective",
+            "title": "单射：不同输入不会撞到同一个输出",
+            "alt": "两个不同的 A 中元素沿映射 f 送到 B 中两个不同的元素",
+            "file": "injective.png",
+            "width": 1128,
+            "height": 600,
+            "src": "/sokonanoda-notes-asset?path=injective.png"
+          }
+        ],
+        "sources": [
+          {
+            "label": "lib/Fun.sokonanoda:78"
+          }
+        ],
+        "tags": [
+          "function",
+          "injective"
+        ],
+        "firstSeenAt": "2026-12-16T03:53:10.932Z",
+        "lastSeenAt": "2026-12-16T03:53:10.932Z"
+      }
+    ]
+  }
+}

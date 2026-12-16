@@ -1,0 +1,1943 @@
+{
+  "side": "after",
+  "commit": "agent/resume-soko-merge-217-dcfb1045af6c",
+  "generatedAt": "2026-12-16T03:53:35.631Z",
+  "fixture": {
+    "notes": 13,
+    "chapters": [
+      "II.3",
+      "II.2",
+      "I.2",
+      "I.1",
+      "II.1",
+      "I.3",
+      "I.8"
+    ],
+    "today": [
+      "injective"
+    ],
+    "mistakes": [
+      "int-as-quotient"
+    ],
+    "review": [
+      {
+        "id": "int-as-quotient",
+        "kind": "mistake",
+        "reason": "还错着 · 1 道未消",
+        "title": "整数 · Int = Quot intRel"
+      },
+      {
+        "id": "rat-quotient",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · Rat = Quot ratRel"
+      },
+      {
+        "id": "rat-order",
+        "kind": "stale",
+        "reason": "10 天没见",
+        "title": "有理数 · 序 ratLeRep"
+      },
+      {
+        "id": "rel",
+        "kind": "stale",
+        "reason": "8 天没见",
+        "title": "关系 · Rel"
+      },
+      {
+        "id": "or-elim",
+        "kind": "stale",
+        "reason": "5 天没见",
+        "title": "析取消去 · Or.elim"
+      },
+      {
+        "id": "set-ext",
+        "kind": "stale",
+        "reason": "3 天没见",
+        "title": "集合相等 · Set.ext"
+      }
+    ],
+    "searchCounts": {
+      "injective": 2,
+      "单射": 3,
+      "关系": 3,
+      "要点": 0,
+      "zzzz": 0
+    },
+    "figureNote": "set-ext"
+  },
+  "states": {
+    "desktop-1440": {
+      "url": "/sokonanoda-notes-view?layout=full",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "析取消去 · Or.elim",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 323,
+        "note-set-ext": 617,
+        "note-rel": 1482,
+        "note-antisymmetric": 1776,
+        "note-inverse": 2331,
+        "note-injective": 2968,
+        "note-cardinal-mk": 3936,
+        "note-equiv": 4613,
+        "note-cardinal-le": 5178,
+        "note-int-as-quotient": 5707,
+        "note-quot-lift-well-defined": 6395,
+        "note-rat-quotient": 7042,
+        "note-rat-order": 7670
+      }
+    },
+    "desktop-1024": {
+      "url": "/sokonanoda-notes-view?layout=full",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "析取消去 · Or.elim",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 323,
+        "note-set-ext": 640,
+        "note-rel": 1418,
+        "note-antisymmetric": 1735,
+        "note-inverse": 2309,
+        "note-injective": 2992,
+        "note-cardinal-mk": 3876,
+        "note-equiv": 4555,
+        "note-cardinal-le": 5142,
+        "note-int-as-quotient": 5671,
+        "note-quot-lift-well-defined": 6399,
+        "note-rat-quotient": 7068,
+        "note-rat-order": 7719
+      }
+    },
+    "filter-I2": {
+      "url": "/sokonanoda-notes-view?layout=full&chapter=I.2",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective"
+      ],
+      "visibleCount": 4,
+      "visibleChapters": [
+        "I.2"
+      ],
+      "visibleGroups": [
+        "I.2"
+      ],
+      "groupCount": 7,
+      "countText": "显示 4 / 13",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": false
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": true
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "关系 · Rel",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?chapter=I.2&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 323,
+        "note-antisymmetric": 640,
+        "note-inverse": 1214,
+        "note-injective": 1897,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "filter-I2-reload": {
+      "url": "/sokonanoda-notes-view?layout=full&chapter=I.2",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective"
+      ],
+      "visibleCount": 4,
+      "visibleChapters": [
+        "I.2"
+      ],
+      "visibleGroups": [
+        "I.2"
+      ],
+      "groupCount": 7,
+      "countText": "显示 4 / 13",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": false
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": true
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "关系 · Rel",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?chapter=I.2&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 323,
+        "note-antisymmetric": 640,
+        "note-inverse": 1214,
+        "note-injective": 1897,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "search-en": {
+      "url": "/sokonanoda-notes-view?layout=full&q=injective",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-injective",
+        "note-quot-lift-well-defined"
+      ],
+      "visibleCount": 2,
+      "visibleChapters": [
+        "I.2",
+        "II.1"
+      ],
+      "visibleGroups": [
+        "I.2",
+        "II.1"
+      ],
+      "groupCount": 7,
+      "countText": "命中 2 条",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 2",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 0",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 1",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 0",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 0",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 1",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 0",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 0",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 4,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "单射 · Injective",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?q=injective&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "injective",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 0,
+        "note-antisymmetric": 0,
+        "note-inverse": 0,
+        "note-injective": 323,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 1208,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "search-chrome": {
+      "url": "/sokonanoda-notes-view?layout=full&q=%E8%A6%81%E7%82%B9",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [],
+      "visibleCount": 0,
+      "visibleChapters": [],
+      "visibleGroups": [],
+      "groupCount": 7,
+      "countText": "命中 0 条",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 0",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 0",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 0",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 0",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 0",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 0",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 0",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 0",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": true,
+      "noResultText": "没有匹配「要点」的笔记（0 条）。",
+      "nearest": [],
+      "stickyText": "",
+      "stickyDisplay": "none",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?q=%E8%A6%81%E7%82%B9&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "activeElement": "BODY",
+      "searchValue": "要点",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 0,
+        "note-antisymmetric": 0,
+        "note-inverse": 0,
+        "note-injective": 0,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "search-typo": {
+      "url": "/sokonanoda-notes-view?layout=full&q=injetive",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [],
+      "visibleCount": 0,
+      "visibleChapters": [],
+      "visibleGroups": [],
+      "groupCount": 7,
+      "countText": "命中 0 条",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 0",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 0",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 0",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 0",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 0",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 0",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 0",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 0",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": true,
+      "noResultText": "没有匹配「injetive」的笔记（0 条）。最接近：单射 · Injective、良定义性 · Quot.lift、逆函数 · LeftInverse / RightInverse / Inverse",
+      "nearest": [
+        "injective",
+        "quot-lift-well-defined",
+        "inverse"
+      ],
+      "stickyText": "",
+      "stickyDisplay": "none",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?q=injetive&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "activeElement": "BODY",
+      "searchValue": "injetive",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 0,
+        "note-antisymmetric": 0,
+        "note-inverse": 0,
+        "note-injective": 0,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "search-none": {
+      "url": "/sokonanoda-notes-view?layout=full&q=zzzz",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [],
+      "visibleCount": 0,
+      "visibleChapters": [],
+      "visibleGroups": [],
+      "groupCount": 7,
+      "countText": "命中 0 条",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 0",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 0",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 0",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 0",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 0",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 0",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 0",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 0",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": true,
+      "noResultText": "没有匹配「zzzz」的笔记（0 条）。",
+      "nearest": [],
+      "stickyText": "",
+      "stickyDisplay": "none",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?q=zzzz&download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "activeElement": "BODY",
+      "searchValue": "zzzz",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 0,
+        "note-antisymmetric": 0,
+        "note-inverse": 0,
+        "note-injective": 0,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "review-tab": {
+      "url": "/sokonanoda-notes-view?layout=full&view=review",
+      "layout": "full",
+      "view": "review",
+      "visibleIds": [],
+      "visibleCount": 0,
+      "visibleChapters": [],
+      "visibleGroups": [],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": false
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": true
+        }
+      ],
+      "reviewVisible": true,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "析取消去 · Or.elim",
+      "stickyDisplay": "none",
+      "navHeight": 49,
+      "tocVisible": false,
+      "tocDisplay": "none",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 0,
+        "note-set-ext": 0,
+        "note-rel": 0,
+        "note-antisymmetric": 0,
+        "note-inverse": 0,
+        "note-injective": 0,
+        "note-cardinal-mk": 0,
+        "note-equiv": 0,
+        "note-cardinal-le": 0,
+        "note-int-as-quotient": 0,
+        "note-quot-lift-well-defined": 0,
+        "note-rat-quotient": 0,
+        "note-rat-order": 0
+      }
+    },
+    "review-jump-arrived": true,
+    "review-jump": {
+      "url": "/sokonanoda-notes-view?layout=full",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "整数 · Int = Quot intRel",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 5500,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [
+        "note-int-as-quotient"
+      ],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": -5177,
+        "note-set-ext": -4860,
+        "note-rel": -4082,
+        "note-antisymmetric": -3765,
+        "note-inverse": -3191,
+        "note-injective": -2508,
+        "note-cardinal-mk": -1624,
+        "note-equiv": -945,
+        "note-cardinal-le": -358,
+        "note-int-as-quotient": 171,
+        "note-quot-lift-well-defined": 899,
+        "note-rat-quotient": 1568,
+        "note-rat-order": 2219
+      }
+    },
+    "sticky-next": {
+      "start": "析取消去 · Or.elim",
+      "afterJ": "集合相等 · Set.ext",
+      "afterStep": "关系 · Rel",
+      "scrollY": 1247
+    },
+    "debug-pre-k": {
+      "sticky": "关系 · Rel",
+      "scrollY": 1247,
+      "tops": {
+        "note-or-elim": -924,
+        "note-set-ext": -607,
+        "note-rel": 171
+      },
+      "visibleCount": 13
+    },
+    "sticky-back": {
+      "beforeK": "关系 · Rel",
+      "afterK": "集合相等 · Set.ext",
+      "scrollY": 469,
+      "tops": {
+        "note-or-elim": -146,
+        "note-set-ext": 171,
+        "note-rel": 949
+      }
+    },
+    "copy": {
+      "text": "已复制",
+      "done": true
+    },
+    "print": {
+      "nav": "none",
+      "toc": "none",
+      "sticky": "none",
+      "exportBtn": "none",
+      "printBtn": "none",
+      "copyBtn": "none",
+      "shell": "block",
+      "notesVisible": 13
+    },
+    "figure-broken": {
+      "placeholders": [
+        "图解加载失败：A ⊆ B 与 B ⊆ A 同时成立时两个集合重合",
+        "图解加载失败：两个不同的 A 中元素沿映射 f 送到 B 中两个不同的元素"
+      ],
+      "errorImages": 2
+    },
+    "mobile-390": {
+      "url": "/sokonanoda-notes-view?layout=full",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "析取消去 · Or.elim",
+      "stickyDisplay": "none",
+      "navHeight": 200,
+      "tocVisible": false,
+      "tocDisplay": "none",
+      "shellDisplay": "block",
+      "tocPosition": "fixed",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 366,
+        "note-set-ext": 809,
+        "note-rel": 1484,
+        "note-antisymmetric": 1886,
+        "note-inverse": 2678,
+        "note-injective": 3719,
+        "note-cardinal-mk": 4505,
+        "note-equiv": 5465,
+        "note-cardinal-le": 6269,
+        "note-int-as-quotient": 7011,
+        "note-quot-lift-well-defined": 8060,
+        "note-rat-quotient": 9050,
+        "note-rat-order": 10065
+      }
+    },
+    "mobile-390-toc": {
+      "tocVisible": true,
+      "tocDisplay": "block",
+      "url": "/sokonanoda-notes-view?layout=full"
+    },
+    "desktop-900": {
+      "url": "/sokonanoda-notes-view?layout=full",
+      "layout": "full",
+      "view": "notes",
+      "visibleIds": [
+        "note-or-elim",
+        "note-set-ext",
+        "note-rel",
+        "note-antisymmetric",
+        "note-inverse",
+        "note-injective",
+        "note-cardinal-mk",
+        "note-equiv",
+        "note-cardinal-le",
+        "note-int-as-quotient",
+        "note-quot-lift-well-defined",
+        "note-rat-quotient",
+        "note-rat-order"
+      ],
+      "visibleCount": 13,
+      "visibleChapters": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "visibleGroups": [
+        "I.1",
+        "I.2",
+        "I.3",
+        "I.8",
+        "II.1",
+        "II.2",
+        "II.3"
+      ],
+      "groupCount": 7,
+      "countText": "",
+      "chips": [
+        {
+          "chapter": "all",
+          "text": "全部 13",
+          "active": true
+        },
+        {
+          "chapter": "I.1",
+          "text": "I.1 2",
+          "active": false
+        },
+        {
+          "chapter": "I.2",
+          "text": "I.2 4",
+          "active": false
+        },
+        {
+          "chapter": "I.3",
+          "text": "I.3 2",
+          "active": false
+        },
+        {
+          "chapter": "I.8",
+          "text": "I.8 1",
+          "active": false
+        },
+        {
+          "chapter": "II.1",
+          "text": "II.1 2",
+          "active": false
+        },
+        {
+          "chapter": "II.2",
+          "text": "II.2 1",
+          "active": false
+        },
+        {
+          "chapter": "II.3",
+          "text": "II.3 1",
+          "active": false
+        }
+      ],
+      "tabs": [
+        {
+          "view": "notes",
+          "text": "笔记",
+          "active": true
+        },
+        {
+          "view": "review",
+          "text": "复习 6",
+          "active": false
+        }
+      ],
+      "reviewVisible": false,
+      "reviewRows": [
+        {
+          "id": "int-as-quotient",
+          "kind": "mistake",
+          "text": "整数 · Int = Quot intRelII.1还错着 · 1 道未消最近接触 2026/12/12 11:53:10"
+        },
+        {
+          "id": "rat-quotient",
+          "kind": "stale",
+          "text": "有理数 · Rat = Quot ratRelII.210 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rat-order",
+          "kind": "stale",
+          "text": "有理数 · 序 ratLeRepII.310 天没见最近接触 2026/12/6 11:53:10"
+        },
+        {
+          "id": "rel",
+          "kind": "stale",
+          "text": "关系 · RelI.28 天没见最近接触 2026/12/8 11:53:10"
+        },
+        {
+          "id": "or-elim",
+          "kind": "stale",
+          "text": "析取消去 · Or.elimI.15 天没见最近接触 2026/12/11 11:53:10"
+        },
+        {
+          "id": "set-ext",
+          "kind": "stale",
+          "text": "集合相等 · Set.extI.13 天没见最近接触 2026/12/13 11:53:10"
+        }
+      ],
+      "marks": 0,
+      "noResultVisible": false,
+      "noResultText": "",
+      "nearest": [],
+      "stickyText": "析取消去 · Or.elim",
+      "stickyDisplay": "flex",
+      "navHeight": 115,
+      "tocVisible": false,
+      "tocDisplay": "block",
+      "shellDisplay": "grid",
+      "tocPosition": "sticky",
+      "exportCurrent": "sokonanoda-notes.md?download=1",
+      "exportAll": "sokonanoda-notes.md?download=1",
+      "printButton": true,
+      "copyButtons": 13,
+      "scrollY": 0,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "activeElement": "BODY",
+      "searchValue": "",
+      "flashIds": [],
+      "figureMissing": [],
+      "figureErrorImages": 0,
+      "noteTopById": {
+        "note-or-elim": 323,
+        "note-set-ext": 640,
+        "note-rel": 1395,
+        "note-antisymmetric": 1711,
+        "note-inverse": 2309,
+        "note-injective": 3082,
+        "note-cardinal-mk": 3923,
+        "note-equiv": 4666,
+        "note-cardinal-le": 5321,
+        "note-int-as-quotient": 5869,
+        "note-quot-lift-well-defined": 6641,
+        "note-rat-quotient": 7401,
+        "note-rat-order": 8161
+      }
+    }
+  },
+  "assertions": {
+    "passed": true,
+    "failures": []
+  }
+}
