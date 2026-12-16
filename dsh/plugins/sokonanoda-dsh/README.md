@@ -80,11 +80,12 @@ DSH 的发现入口是对应的
 > 预览的文件内容仍由 DSH 文档预览按页提供；光标行只在已加载的行内移动。文件超过一页时，
 > 滚动到底部会加载下一页（面板会给提示）。
 
-## 课堂笔记（右侧栏复习账本）
+## 课堂笔记（左栏入口 → 主区全页复习账本）
 
-聊天里看过的**知识卡**、做过的**题**、卡片自带的**图解**会自动沉淀成右侧栏
-「课堂笔记」；闲聊不进笔记。完整数据模型、匹配规则与信任边界见
-`dsh/plugins/sokonanoda-dsh/class-notes-design.md`。
+聊天里看过的**知识卡**、做过的**题**、卡片自带的**图解**会自动沉淀成「课堂笔记」；
+闲聊不进笔记。默认入口是左栏 `sidebar.panellist` 的「课堂笔记」+ 主区 `main` 面板
+（iframe 指向 `/sokonanoda-notes-view?layout=full`）；**不恢复右栏 tab**（#160 拍板）。
+完整数据模型、匹配规则与信任边界见 `dsh/plugins/sokonanoda-dsh/class-notes-design.md`。
 
 - 知识卡来自快路径的 `learn_card(kind=knowledge)`，按卡 id upsert；同一张卡重复看
   只刷新，不重复建笔记。
@@ -92,17 +93,30 @@ DSH 的发现入口是对应的
   留在「易错」——先错后对的题显示 ✓，同时仍出现在「易错」。
 - 归属是**标签启发式**（与 `engine.py explain_for` 同规则：≥2 个共享标签，或至少
   1 个非通用标签）；匹配不到的题跳过，不硬塞。
-- 右侧栏的 page tab `sokonanoda-notes` 与其自动打开逻辑**保留在代码里但默认不注册**
-  （#256 P1 起；#268 后本插件不再注册任何右侧栏 tab）。body 是 same-origin iframe，
-  内部每秒轮询账本 `updatedAt`；变化时保留滚动位置重载。
+- **入口（#160）**：左栏「课堂笔记」`sidebar.panellist`（`id/order/label`）+ 主区
+  `main` 槽面板（key 同名）；点左栏项由宿主 sidebar service 调 `layout.selectPanel`，
+  本插件不注入 `layout`。body 是 same-origin iframe，每秒轮询账本 `updatedAt`；
+  变化时保留滚动位置重载。右栏 page tab `sokonanoda-notes` 与自动打开逻辑**保留在
+  代码里但默认不注册**（#256 P1 起；#268 后不注册任何右侧栏 tab）。
 - **结构化导航（方案 A，#159）**：页内 sticky 导航条 = 章节 chips（带知识点计数）+
   搜索 + `只看有错题` / `今天更新` + `目录` 抽屉（章 → 笔记两级锚点）+ `显示 N / M`；
-  正文按章分组、章头 `N 个知识点 · M 题 · K 错` 可折叠；每条笔记标「上次复习」；
-  Markdown 导出先给 `## 目录`。设计见 `class-notes-design.md` §6.1。
+  正文按章分组、章头 `N 个知识点 · M 题 · K 错` 可折叠；Markdown 导出先给 `## 目录`。
+  设计见 `class-notes-design.md` §6.1。
+- **#160 下一轮（2026-12-16）**：`?layout=full` 为「左目录 sticky + 右正文」全页两栏
+  （<880px 单列 + 目录抽屉），筛选/视图写进 URL（刷新保持）；页头 `笔记 | 复习 N`
+  tab，复习队列按「未消错题 → ≥3 天没见」推导（不落盘、今天接触过不排、最多 12 条）；
+  搜索只匹配笔记自身文本、命中 `<mark>` 高亮、`命中 N 条`、空结果给最近建议；每条
+  「复制」Markdown，`导出当前` 跟随筛选（`download=1` 只加 attachment），`导出全部`
+  恒全量；`打印` + `@media print` 隐藏 chrome；缺图/加载失败有占位；每条笔记标
+  「最近接触」；`j/k`、`/`、`Esc` 键盘操作；启动时 `notesHealthWarnings()` 只读
+  体检并 `console.warn`。设计见 `class-notes-design.md` §6.2，Before/After 证据见
+  `reports/2026-12-16-class-notes-next/`。
 - 只读路由（都只接受本机 owner）：
   - `GET /sokonanoda-notes`：JSON 账本；`?meta=1` 只回 `{updatedAt,count}`；
-  - `GET /sokonanoda-notes-view`：iframe 用的自包含 HTML；
-  - `GET /sokonanoda-notes.md`：Markdown 复制/导出；
+  - `GET /sokonanoda-notes-view`：自包含 HTML（`?layout=full` 全页两栏）；
+  - `GET /sokonanoda-notes.md`：Markdown 导出；可带 `chapter=` / `q=` / `mistake=1` /
+    `today=1` 筛选（与页面判据 `filterNotesForExport` 一致），`download=1` 追加
+    `Content-Disposition: attachment`；不带筛选时输出与旧版逐字节一致；
   - `GET /sokonanoda-notes-asset?path=<name>.png`：图解，**只服务白名单文件**
     （`lib/class-notes-figures.mjs`），`..` / 其它后缀 / 白名单外一律拒绝。
 - **远程页面**（隧道 / LAN）的页面地址不是本机环回时，iframe 走 `/remote` 通道，
@@ -114,9 +128,9 @@ DSH 的发现入口是对应的
   `lib/class-notes.mjs`、视图 `lib/class-notes-view.mjs`、白名单图解
   `lib/class-notes-figures.mjs`，以及上面四条只读路由；`sokonanoda-app/plugin-frontend`
   只维护「闯关」面板，其 `client.js` 是 2026-12-08 的上游快照（仅作参考），**不维护
-  课堂笔记** ⇒ 没有第二份实现、无需去重。页签仍默认不注册 ⇒ **本仓内没有页签消费者**：
-  账本与只读路由作为 host 能力保留，外部消费方（如 app）直接读
-  `GET /sokonanoda-notes` / `GET /sokonanoda-notes-view` 即可。
+  课堂笔记** ⇒ 没有第二份实现、无需去重。右栏 page tab 仍默认不注册；#160 起本仓的
+  消费者就是左栏「课堂笔记」入口 + 主区面板，外部消费方（如 app）仍可直接读
+  `GET /sokonanoda-notes` / `GET /sokonanoda-notes-view`。
 
 ## 右侧栏面板（已移除，#268）
 
@@ -131,7 +145,8 @@ app 仓库。
 - 引擎的顺序出题：quiz service 每次 `next` 都带 `--order-mode sequential`，绕开校准、
   教学卡、primer、探针与代码题插队；配置里写 `"orderMode": "adaptive"` 可回滚。
   题卡会多一行「第 x/y 关 · 本关 a/b 题」。
-- 课堂笔记的账本与只读路由保留（见上一节），但同样**默认不注册 tab**。
+- 课堂笔记的账本与只读路由保留（见上一节），**右栏** page tab 仍默认不注册；
+  #160 起入口在主区面板 + 左栏「课堂笔记」。
 - 课程侧 `path_snapshot.py` 只读快照脚本与其测试保留，供 app 侧复用。
 
 ## 证明题轨道（引擎第 4 条轨，显式卡片动作）
@@ -400,11 +415,11 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `lib/proof-flow.mjs` | #299 证明题轨道：显式动作分类 / 引擎命令 / 临时文件判卷 + `query state` 取目标 / 卡片 payload；翻译由 Host 注入（LLM 只在 Host 侧） |
 | `lib/exercise-panel.mjs` | C9.7 面板的 Host 桥：可信题目解析（数据集 / 引擎小题库，白名单不含答案）、两条 loopback 路由、请求体上限；判卷复用 `code-grade.mjs` |
 | `lib/class-notes.mjs` | 课堂笔记账本：知识卡提取/upsert、quiz history 对账、标签匹配、原子写 |
-| `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染、iframe 轮询与主题镜像 |
+| `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染（全页两栏/复习/搜索/导出/打印）、轮询与主题镜像 |
 | `lib/class-notes-figures.mjs` | 知识卡 → 白名单 PNG 图解映射 |
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
-| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe |
+| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口 |
 | `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区 |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |

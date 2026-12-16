@@ -70,7 +70,7 @@ import {
   readQuizHistory,
   upsertKnowledgeCard,
 } from '../lib/class-notes.mjs'
-import { localDay, noteMatchesFilters, renderNotesHtml, renderNotesMarkdown } from '../lib/class-notes-view.mjs'
+import { filterNotesForExport, highlightRanges, latestContactOf, localDay, nearestNotesOf, noteMarkdown, noteMatchesFilters, notesHealthWarnings, notesQueryString, notesViewOf, parseNotesQuery, renderNotesHtml, renderNotesMarkdown, reviewQueueOf, scrollBehavior, searchTextOf, unresolvedMistakesOf } from '../lib/class-notes-view.mjs'
 import { NOTE_FIGURES, allowedFigureFiles, figuresForNote } from '../lib/class-notes-figures.mjs'
 
 const core = await loadQuizCore()
@@ -2134,12 +2134,23 @@ function demoNotesBook(now = Date.now()) {
   return book
 }
 
+/** Decode the entities `escapeHtml` writes into a double-quoted attribute value. */
+function decodeHtmlAttr(value) {
+  return String(value)
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+}
+
 /** Rendered articles as the page script sees them: `data-*` attributes + text. */
 function articleViewsOf(html) {
   return [...html.matchAll(/<article class="cn-note"([^>]*)>([\s\S]*?)<\/article>/g)].map(([, attributes, body]) => ({
     chapter: /data-chapter="([^"]*)"/.exec(attributes)[1],
     hasMistake: /data-has-mistake="1"/.test(attributes),
     updated: /data-updated="([^"]*)"/.exec(attributes)[1],
+    searchText: decodeHtmlAttr((/data-search="([^"]*)"/.exec(attributes) || [])[1] || ''),
     text: body.replace(/<[^>]+>/g, ' '),
   }))
 }
@@ -2247,6 +2258,377 @@ test('class-notes: localDay uses the local calendar day (not a UTC date slice)',
   assert.equal(noteMatchesFilters(view('2026-11-28'), today, '2026-11-29'), false)
 })
 
+test('class-notes: full layout renders a two-column shell with a sticky TOC column (#160 P1)', () => {
+  const full = renderNotesHtml(demoNotesBook(), { layout: 'full' })
+  assert.match(full, /<body data-layout="full" data-view="notes">/)
+  /* header → sticky topbar → grid shell (TOC column + main), unlike compact. */
+  const shellAt = full.indexOf('<div class="cn-shell">')
+  assert.ok(shellAt > full.indexOf('<nav class="cn-nav"'), 'the full shell follows the topbar')
+  const tocAt = full.indexOf('<aside class="cn-toc" id="cn-toc" hidden aria-label="笔记目录">')
+  assert.ok(tocAt > shellAt, 'TOC is the shell left column')
+  assert.ok(full.indexOf('<main class="cn-main">') > tocAt, 'content is the right column')
+  assert.equal((full.match(/<article class="cn-note"/g) || []).length, 5, 'all notes stay in the full page')
+  assert.match(full, /body\[data-layout="full"\] \.cn-shell\{[^}]*display:grid;grid-template-columns:236px minmax\(0,1fr\)/)
+  assert.match(full, /@media \(min-width: 880px\)\{[\s\S]*body\[data-layout="full"\] \.cn-toc\{display:block!important;position:sticky/)
+  assert.match(full, /@media \(max-width: 879px\)\{[\s\S]*body\[data-layout="full"\] \.cn-shell\{display:block/)
+  assert.match(full, /body\[data-layout="full"\] \.cn-chapter-group,body\[data-layout="full"\] \.cn-note\{scroll-margin-top:calc\(var\(--cn-nav-h,90px\) \+ 18px\)\}/)
+
+  /* Compact stays the original single-column page; empty full page has no dead nav. */
+  const compact = renderNotesHtml(demoNotesBook())
+  assert.match(compact, /<body data-layout="compact" data-view="notes">/)
+  assert.ok(compact.indexOf('<main>') < compact.indexOf('<nav class="cn-nav"'), 'compact keeps nav inside main')
+  const emptyFull = renderNotesHtml(emptyBook('set-theory'), { layout: 'full' })
+  assert.equal(emptyFull.includes('id="cn-nav"'), false)
+  assert.match(emptyFull, /<main class="cn-main">/)
+  assert.ok(emptyFull.includes('还没有课堂笔记'))
+})
+
+test('class-notes: URL state round-trips filters and scroll behavior honors reduced motion (#160 P1)', () => {
+  const defaults = { view: 'notes', chapter: 'all', query: '', mistake: false, today: false }
+  assert.deepEqual(parseNotesQuery(''), defaults)
+  const parsed = parseNotesQuery('?view=review&chapter=I.2&mistake=1&today=1&q=%E5%8D%95%E5%B0%84&layout=full&remote=1')
+  assert.deepEqual(parsed, { view: 'review', chapter: 'I.2', query: '单射', mistake: true, today: true })
+  assert.equal(notesQueryString(parsed), 'view=review&chapter=I.2&mistake=1&today=1&q=%E5%8D%95%E5%B0%84')
+  assert.equal(notesQueryString(defaults), '')
+  assert.deepEqual(parseNotesQuery('?chapter=&q=+Injective+'), { ...defaults, query: 'injective' })
+  assert.equal(parseNotesQuery('?view=other').view, 'notes')
+  assert.equal(scrollBehavior(true), 'auto')
+  assert.equal(scrollBehavior(false), 'smooth')
+  assert.equal(scrollBehavior(undefined), 'smooth')
+
+  const html = renderNotesHtml(demoNotesBook())
+  assert.ok(html.includes(String(parseNotesQuery)), 'the page must run the tested URL parser')
+  assert.ok(html.includes(String(notesQueryString)), 'the page must run the tested URL serializer')
+  assert.ok(html.includes(String(scrollBehavior)), 'the page must run the tested scroll rule')
+  assert.match(html, /behavior: scrollBehavior\(reducedMotion\(\)\)/, '回到顶部 must honor reduced motion')
+  assert.ok(html.includes('replaceState'), 'filter changes must write URL state')
+  assert.ok(html.lastIndexOf('applyFilters();') < html.indexOf('restoreScroll();'),
+    'saved scroll must be restored after the URL filters are applied')
+})
+
+test('class-notes: latestContactOf / unresolvedMistakesOf derive the review clock and open errors (#160 P2)', () => {
+  const day = 86400000
+  const now = Date.parse('2026-12-16T04:00:00Z')
+  const iso = (ms) => new Date(ms).toISOString()
+  const note = {
+    id: 'n1',
+    lastSeenAt: iso(now - 10 * day),
+    questions: [
+      { questionId: 'fixed', correct: true, at: iso(now - 1 * day) },
+      { questionId: 'still-wrong', correct: false, at: iso(now - 2 * day) },
+    ],
+    mistakes: [
+      { questionId: 'fixed', at: iso(now - 9 * day) },
+      { questionId: 'still-wrong', at: iso(now - 2 * day) },
+      { questionId: 'still-wrong', at: iso(now - 8 * day) },
+    ],
+  }
+  assert.equal(latestContactOf(note), now - 1 * day, '最新作答题 at beats lastSeenAt')
+  assert.equal(unresolvedMistakesOf(note), 1, 'only the question whose latest answer is still wrong counts')
+  /* A corrected question stays in history but no longer counts as open. */
+  assert.equal(unresolvedMistakesOf({
+    questions: [{ questionId: 'q', correct: true, at: iso(now) }],
+    mistakes: [{ questionId: 'q', at: iso(now - day) }, { questionId: 'q', at: iso(now - 2 * day) }],
+  }), 0)
+  assert.equal(latestContactOf({ lastSeenAt: '', questions: [], mistakes: [] }), 0)
+})
+
+test('class-notes: reviewQueueOf puts unresolved mistakes first, skips today + corrected notes, caps at 12 (#160 P2)', () => {
+  const day = 86400000
+  const now = Date.parse('2026-12-16T04:00:00Z')
+  const iso = (ms) => new Date(ms).toISOString()
+  const notes = [
+    { id: 'today', chapter: 'I.1', title: '今天看过', lastSeenAt: iso(now - 3600e3), questions: [], mistakes: [] },
+    { id: 'wrong', chapter: 'I.2', title: '还错着', lastSeenAt: iso(now - 5 * day),
+      questions: [{ questionId: 'q1', correct: false, at: iso(now - 5 * day) }],
+      mistakes: [{ questionId: 'q1', at: iso(now - 5 * day) }] },
+    { id: 'fixed', chapter: 'I.3', title: '已改正', lastSeenAt: iso(now - 10 * day),
+      questions: [{ questionId: 'q2', correct: true, at: iso(now - 4 * day) }],
+      mistakes: [{ questionId: 'q2', at: iso(now - 9 * day) }] },
+    { id: 'stale', chapter: 'I.1', title: '三天没见', lastSeenAt: iso(now - 3 * day), questions: [], mistakes: [] },
+    { id: 'recent', chapter: 'I.2', title: '刚见过', lastSeenAt: iso(now - 2 * day), questions: [], mistakes: [] },
+    { id: 'never', chapter: 'I.1', title: '无时间', lastSeenAt: '', questions: [], mistakes: [] },
+  ]
+  const queue = reviewQueueOf(notes, now)
+  assert.deepEqual(queue.map((item) => item.id), ['wrong', 'fixed', 'stale'],
+    'mistake first, then stale by days desc; today/recent/never excluded; corrected question is stale not mistake')
+  assert.equal(queue[0].kind, 'mistake')
+  assert.ok(queue[0].reason.includes('还错着') && queue[0].reason.includes('1 道未消'), 'reason names the open mistakes')
+  assert.equal(queue[0].unresolved, 1)
+  assert.equal(queue[1].kind, 'stale')
+  assert.ok(queue[1].reason.includes('4 天没见'), 'stale reason is the days since latest contact (the corrected answer, not lastSeenAt)')
+  assert.equal(queue[1].unresolved, 0, '更正后的题不算未消错题')
+  assert.equal(queue[2].reason, '3 天没见')
+  /* Cap 12. */
+  const many = Array.from({ length: 15 }, (_, index) => ({
+    id: 'n' + index, chapter: 'I.1', title: 'T' + index, lastSeenAt: iso(now - (index + 4) * day), questions: [], mistakes: [],
+  }))
+  assert.equal(reviewQueueOf(many, now).length, 12, 'review queue is capped at 12')
+})
+
+test('class-notes: review tab renders the queue with reasons, 最近接触 and jump links (#160 P2)', () => {
+  const now = Date.parse('2026-12-16T04:00:00Z')
+  const book = demoNotesBook(now)
+  const queue = reviewQueueOf(book.notes, now)
+  assert.deepEqual(queue.map((item) => item.id), ['rel', 'set-ext', 'int-as-quotient', 'types-101'])
+  const html = renderNotesHtml(book, { layout: 'full', now })
+
+  /* Tabs + queue count; 笔记 is the default, 复习 carries the derived count. */
+  assert.match(html, /data-view-tab="notes" aria-selected="true">笔记</)
+  assert.match(html, /data-view-tab="review" aria-selected="false">复习 <b>4<\/b></)
+  assert.match(html, /<body data-layout="full" data-view="notes">/)
+  assert.match(html, /<section class="cn-review" id="cn-review-view" hidden aria-label="今天该复习">/)
+  assert.match(html, /今天该复习 <b id="cn-review-count">4<\/b> 条/)
+  assert.match(html, /规则：还错着的题优先（未消错题）；≥3 天没见的笔记；今天已接触过的不排队；最多 12 条/)
+  assert.equal((html.match(/class="cn-review-item"/g) || []).length, 4, 'one row per queue entry')
+  assert.match(html, /data-review-note="rel" data-review-kind="mistake"/)
+  assert.match(html, /还错着 · 1 道未消/)
+  assert.match(html, /data-review-note="set-ext" data-review-kind="stale"/)
+  assert.match(html, /天没见/)
+  /* Every jump target exists as a note anchor, and rows are links to it. */
+  for (const item of queue) {
+    assert.ok(html.includes(`href="#note-${item.id}"`), 'review row must link to the note: ' + item.id)
+    assert.ok(html.includes(`id="note-${item.id}"`), 'note anchor missing: ' + item.id)
+  }
+  /* 「最近接触」 wording replaces the old「上次复习」label. */
+  assert.ok(html.includes('最近接触'), 'the note meta must read 最近接触')
+  assert.equal(html.includes('上次复习'), false, 'no stale 上次复习 wording')
+  /* CSS hides the notes-only filter rows on the review view and styles the queue. */
+  assert.match(html, /body\[data-view="review"\] \.cn-chapters,body\[data-view="review"\] \.cn-tools\{display:none\}/)
+  assert.match(html, /\.cn-tabs\{/)
+  assert.match(html, /\.cn-review-link\{/)
+  /* Page script: tab switch, review jump (clears filters → scrolls to anchor), URL state. */
+  assert.ok(html.includes('function setView(view)'), 'the page must switch views')
+  assert.ok(html.includes('function openNote(id)'), 'review rows must open the note')
+  assert.ok(html.includes("scrollIntoView({ block: 'start', behavior: scrollBehavior(reducedMotion()) })"),
+    'review jump must scroll to the note and honor reduced motion')
+  assert.ok(html.includes('state.view = view === \'review\' ? \'review\' : \'notes\''), 'URL state carries the view')
+
+  /* Empty queue: explicit empty state; queue recomputes when time moves on. */
+  const allToday = { ...book, notes: book.notes.map((note) => ({ ...note, lastSeenAt: new Date(now).toISOString() })) }
+  assert.deepEqual(reviewQueueOf(allToday.notes, now), [])
+  const emptyHtml = renderNotesHtml(allToday, { layout: 'full', now })
+  assert.match(emptyHtml, /今天没有要复习的/)
+  assert.match(emptyHtml, /今天该复习 <b id="cn-review-count">0<\/b> 条/)
+  const later = renderNotesHtml(book, { layout: 'full', now: now + 5 * 86400000 })
+  assert.match(later, /今天该复习 <b id="cn-review-count">5<\/b> 条/,
+    'five days later the today note re-enters the queue (recomputed, not stored)')
+})
+
+test('class-notes: searchTextOf is explicit and highlightRanges/nearestNotesOf are deterministic (#160 P3)', () => {
+  const note = {
+    id: 'n', chapter: 'I.2', title: '单射 · Injective', oneLiner: '不同输入不撞同一个输出',
+    keyPoints: ['唯一洞察甲'], sources: [{ label: '出处丙' }],
+    questions: [{ questionId: 'q', prompt: '题干乙', why: '解析丁', options: ['选项不搜'] }],
+    mistakes: [{ questionId: 'q', prompt: '易错题干戊', why: '易错解析己' }],
+    figures: [{ title: '图题庚' }],
+  }
+  const text = searchTextOf(note)
+  for (const needle of ['单射', 'injective', '唯一洞察甲', '题干乙', '解析丁', '易错题干戊', '易错解析己']) {
+    assert.ok(text.includes(needle.toLowerCase()), 'searchTextOf must include ' + needle)
+  }
+  for (const chrome of ['要点', '出处丙', '选项不搜', '图题庚', 'I.2']) {
+    assert.equal(text.includes(chrome), false, 'searchTextOf must not include chrome/unsupported text: ' + chrome)
+  }
+  assert.equal(searchTextOf(null), '')
+  assert.equal(searchTextOf({ title: ' X ' }), 'x')
+
+  assert.deepEqual(highlightRanges('单射与单射', '单射'), [[0, 2], [3, 5]])
+  assert.deepEqual(highlightRanges('Injective injective', 'INJECTIVE'), [[0, 9], [10, 19]])
+  assert.deepEqual(highlightRanges('abc', ''), [])
+  assert.deepEqual(highlightRanges(null, 'a'), [])
+  assert.deepEqual(highlightRanges('abc', 'zz'), [])
+
+  const book = demoNotesBook()
+  const html = renderNotesHtml(book)
+  assert.ok(html.includes(String(highlightRanges)), 'the page must run the tested highlight ranges')
+  assert.ok(html.includes(String(nearestNotesOf)), 'the page must run the tested nearest helper')
+  const candidates = book.notes.map((entry) => ({ id: entry.id, title: entry.title, searchText: searchTextOf(entry) }))
+  const typo = nearestNotesOf(candidates, 'injetive', 2)
+  assert.ok(typo.length > 0 && typo[0].id === 'injective', 'a one-character typo still suggests the closest note')
+  assert.ok(typo.every((item, index) => index === 0 || typo[index - 1].score >= item.score), 'nearest scores are descending')
+  assert.equal(nearestNotesOf(candidates, 'injective', 1)[0].id, 'injective')
+  assert.deepEqual(nearestNotesOf(candidates, 'zzzz', 3), [])
+  assert.deepEqual(nearestNotesOf(candidates, '', 3), [])
+  assert.ok(nearestNotesOf(candidates, '单射', 10).length <= book.notes.length)
+})
+
+test('class-notes: search matches explicit text only, reveals hit count, <mark> and nearest suggestions (#160 P3)', () => {
+  const html = renderNotesHtml(demoNotesBook(), { layout: 'full' })
+  const views = articleViewsOf(html)
+  const today = localDay(new Date())
+  const filter = (overrides) => ({ chapter: 'all', query: '', mistake: false, today: false, ...overrides })
+
+  /* Articles carry the explicit search text; chrome/section labels never do. */
+  assert.ok(views.every((view) => typeof view.searchText === 'string' && view.searchText !== ''))
+  assert.ok(views.some((view) => view.searchText.includes('injective')))
+  assert.equal(views.some((view) => view.searchText.includes('要点')), false, 'section label 要点 must not be searchable')
+  assert.equal(views.some((view) => view.searchText.includes('目录')), false, 'nav/TOC text must not be searchable')
+  assert.equal(views.filter((view) => noteMatchesFilters(view, filter({ query: '要点' }), today)).length, 0,
+    'searching a chrome label must return zero hits now')
+  assert.equal(views.filter((view) => noteMatchesFilters(view, filter({ query: 'injective' }), today)).length, 1)
+  /* Fallback for callers that only pass text; searchText wins when present. */
+  assert.equal(noteMatchesFilters({ chapter: 'all', hasMistake: false, updated: '', text: 'XYZ' }, filter({ query: 'xyz' }), today), true)
+  assert.equal(noteMatchesFilters({ chapter: 'all', hasMistake: false, updated: '', text: 'abc', searchText: 'zzz' }, filter({ query: 'abc' }), today), false)
+
+  /* Layout: sticky title + prev/next inside the full <main> before the notes; not in compact. */
+  const mainAt = html.indexOf('<main class="cn-main">')
+  const stickyAt = html.indexOf('<div class="cn-sticky-title" id="cn-sticky-title"')
+  assert.ok(mainAt > 0 && stickyAt > mainAt && stickyAt < html.indexOf('<section class="cn-chapter-group"'), 'sticky title precedes the notes in main')
+  assert.ok(html.includes('data-step="-1"') && html.includes('data-step="1"'), 'prev/next step buttons')
+  assert.ok(html.includes('aria-label="上一条"') && html.includes('aria-label="下一条"'))
+  assert.equal(renderNotesHtml(demoNotesBook()).includes('id="cn-sticky-title"'), false, 'compact layout has no sticky title bar')
+  assert.ok(html.includes('<div class="cn-no-result" id="cn-no-result" hidden></div>'), 'no-result slot present for empty searches')
+
+  /* CSS + script hooks for hit count, highlight marks, chip counts, keyboard. */
+  assert.ok(html.includes('mark.cn-hl{'))
+  assert.ok(html.includes('命中 '), 'the page must show the hit count')
+  assert.ok(html.includes('function refreshChipCounts()'), 'chip counts must follow the filters')
+  assert.ok(html.includes('function applyHighlights()'), 'the page must wrap matches in <mark>')
+  assert.ok(html.includes('createTreeWalker'), 'highlights walk text nodes only')
+  assert.ok(html.includes('function jumpToStep(delta)'), 'j/k and buttons share the step mover')
+  assert.ok(html.includes("event.key === 'j'") && html.includes("event.key === 'k'"), 'j/k navigation')
+  assert.ok(html.includes("event.key === '/'"), '/ focuses the search box')
+  assert.ok(html.includes("event.key === 'Escape'"), 'Esc clears the search / closes the drawer')
+  assert.ok(html.includes('target.isContentEditable === true'), 'typing in inputs is never hijacked')
+  assert.ok(html.includes('event.metaKey || event.ctrlKey || event.altKey'), 'modifier chords are never hijacked')
+  assert.ok(html.includes('nearestNotesOf(candidates, state.query, 3)'), 'no-result uses the tested nearest helper')
+  assert.ok(html.includes('body[data-layout="full"] .cn-sticky-title{display:flex;position:sticky'), 'sticky title CSS')
+  /* The embedded page script is valid JavaScript (template literal escapes checked). */
+  assert.doesNotThrow(() => new Function(/<script>([\s\S]*?)<\/script>/.exec(html)[1]))
+})
+
+test('class-notes: export filtering reuses the page predicate and noteMarkdown is the single-note unit (#160 P4)', () => {
+  const book = demoNotesBook()
+  const today = localDay(new Date())
+  assert.deepEqual(filterNotesForExport(book.notes, { chapter: 'I.2' }, today).map((note) => note.id), ['injective', 'rel'])
+  assert.deepEqual(filterNotesForExport(book.notes, { mistake: true }, today).map((note) => note.id), ['rel'])
+  assert.deepEqual(filterNotesForExport(book.notes, { today: true }, today).map((note) => note.id), ['injective'])
+  assert.deepEqual(filterNotesForExport(book.notes, { query: 'injective' }, today).map((note) => note.id), ['injective'])
+  assert.deepEqual(filterNotesForExport(book.notes, { chapter: 'I.2', query: '单射' }, today).map((note) => note.id), ['injective'])
+  assert.deepEqual(filterNotesForExport(book.notes, {}, today).map((note) => note.id), book.notes.map((note) => note.id))
+  /* The same filters must select the same notes the page's DOM predicate selects. */
+  const views = articleViewsOf(renderNotesHtml(book))
+  const viewById = new Map(book.notes.map((note, index) => [note.id, views[index]]))
+  for (const filters of [{ chapter: 'I.2' }, { mistake: true }, { today: true }, { query: 'injective' }]) {
+    const fromExport = filterNotesForExport(book.notes, filters, today).map((note) => note.id)
+    const normalized = { chapter: 'all', query: '', mistake: false, today: false, ...filters, query: String(filters.query || '').trim().toLowerCase() }
+    const fromPage = book.notes.filter((note) => noteMatchesFilters(viewById.get(note.id), normalized, today)).map((note) => note.id)
+    assert.deepEqual(fromExport, fromPage, 'export and page filters must agree for ' + JSON.stringify(filters))
+  }
+  /* One note = one Markdown block; the full export embeds those blocks verbatim. */
+  const single = noteMarkdown(book.notes.find((note) => note.id === 'injective'))
+  assert.match(single, /^## I\.2 · 单射 · Injective/m)
+  assert.match(single, /\*\*做过的题\*\*/)
+  assert.ok(renderNotesMarkdown(book).includes(single), 'the full export must contain the single-note block')
+})
+
+test('class-notes: notesHealthWarnings reports structural problems read-only (#160 P4)', () => {
+  assert.deepEqual(notesHealthWarnings({ notes: [] }), [])
+  const demoWarnings = notesHealthWarnings(demoNotesBook())
+  assert.deepEqual(demoWarnings, ['note types-101: missing chapter (shown as 未分章)'],
+    'the chapterless fixture note is the only structural warning')
+  const chaptered = demoNotesBook()
+  chaptered.notes = chaptered.notes.filter((note) => note.chapter !== '')
+  assert.deepEqual(notesHealthWarnings(chaptered), [])
+  const warnings = notesHealthWarnings({
+    notes: [
+      { id: 'dup', chapter: '', questions: [{ questionId: '', correct: true }], mistakes: [{ questionId: 'ghost', at: '' }], figures: [{ src: '', file: '' }, { src: '/etc/passwd', file: 'x.png' }, { src: '/sokonanoda-notes-asset?path=missing.png', file: 'missing.png' }, { src: '/sokonanoda-notes-asset?path=ok.png', file: 'ok.png' }] },
+      { id: 'dup', chapter: 'I.1', questions: [{ questionId: 'not-in-bank', correct: false }], mistakes: [], figures: [] },
+    ],
+  }, { knownQuestionIds: ['known'], allowedFigureFiles: ['ok.png'] })
+  const joined = warnings.join('\n')
+  assert.ok(joined.includes('duplicate note id: dup'))
+  assert.ok(joined.includes('missing chapter'))
+  assert.ok(joined.includes('question with empty questionId'))
+  assert.ok(joined.includes('mistake questionId not in bank: ghost'))
+  assert.equal(notesHealthWarnings({ notes: [{ id: 'm', chapter: 'I.1', questions: [], mistakes: [{ questionId: '' }], figures: [] }] })
+    .some((line) => line.includes('mistake with empty questionId')), true)
+  assert.ok(joined.includes('figure missing src'))
+  assert.ok(joined.includes('figure src outside the asset route: /etc/passwd'))
+  assert.ok(joined.includes('figure not servable (not whitelisted): missing.png'))
+  assert.ok(joined.includes('questionId not in bank: not-in-bank'))
+  /* Read-only: the input fixture is untouched (no auto-deletion). */
+  const fixture = { notes: [{ id: 'x', chapter: '', questions: [], mistakes: [], figures: [] }] }
+  const before = JSON.stringify(fixture)
+  notesHealthWarnings(fixture)
+  assert.equal(JSON.stringify(fixture), before, 'the health check must never mutate the ledger')
+  assert.equal(notesViewOf({ id: 'n', lastSeenAt: '2026-12-16T00:30:00Z', mistakes: [{ questionId: 'q' }] }).hasMistake, true)
+})
+
+test('class-notes: page renders export links, print button, copy-single payload and figure fallback (#160 P4)', () => {
+  const book = demoNotesBook()
+  const html = renderNotesHtml(book, { layout: 'full' })
+  assert.match(html, /id="cn-export-current" href="sokonanoda-notes\.md\?download=1" download>导出当前（5 条）</)
+  assert.match(html, /id="cn-export-all" href="sokonanoda-notes\.md\?download=1" download>导出全部（5 条）</)
+  assert.match(html, /id="cn-print-btn"/)
+  assert.equal((html.match(/class="cn-copy"/g) || []).length, 5, 'one copy button per note')
+  assert.ok(html.includes('data-copy-note="injective"'), 'copy button names the note id')
+  /* Copy-single payload: a JSON script map id → Markdown, safe inside <script>. */
+  const mapMatch = /<script type="application\/json" id="cn-note-md">([\s\S]*?)<\/script>/.exec(html)
+  assert.ok(mapMatch !== null, 'the copy payload script must exist')
+  assert.equal(mapMatch[1].includes('</script>'), false, 'the JSON payload must not break out of its script tag')
+  const mdMap = JSON.parse(mapMatch[1])
+  assert.deepEqual(Object.keys(mdMap).sort(), book.notes.map((note) => note.id).sort())
+  assert.match(mdMap.injective, /^## I\.2 · 单射 · Injective/m)
+
+  /* Export links follow the current filter; print + copy + fallback handlers exist. */
+  assert.ok(html.includes('function refreshExportLinks(shown)'))
+  assert.ok(html.includes("currentLink.href = 'sokonanoda-notes.md?'"))
+  assert.ok(html.includes("currentLink.textContent = '导出当前（' + shown + ' 条）'"))
+  assert.ok(html.includes("printButton.addEventListener('click', function () { try { window.print()"))
+  assert.ok(html.includes('navigator.clipboard.writeText'), 'copy uses the async clipboard first')
+  assert.ok(html.includes("button.textContent = ok ? '已复制' : '复制失败'"), 'copy reports its outcome in the button')
+  assert.ok(html.includes('function markFigureBroken(img)'), 'runtime figure fallback exists')
+  assert.ok(html.includes("placeholder.textContent = '图解加载失败'"), 'figure failure text')
+  assert.ok(html.includes("img.addEventListener('error', function () { markFigureBroken(img); })"), 'broken figures are caught')
+
+  /* Print CSS: hides chrome, keeps the notes, avoids splitting notes across pages. */
+  assert.ok(html.includes('@media print{'))
+  assert.ok(html.includes('body[data-layout="full"] .cn-toc,body[data-layout="full"] .cn-sticky-title{display:none!important}'))
+  assert.ok(html.includes('.cn-note,.cn-chapter-group{break-inside:avoid;page-break-inside:avoid}'))
+  assert.ok(html.includes('.cn-copy{'))
+  assert.ok(html.includes('.cn-figure-missing{'))
+  assert.ok(html.includes('.cn-chapter-group.is-collapsed .cn-chapter-body{display:block}'), 'print expands collapsed chapters')
+
+  /* Missing-src figure (renderer-level) ⇒ 「图解缺失」 placeholder, no broken img. */
+  const missingBook = {
+    course: 'set-theory',
+    updatedAt: '2026-12-16T00:00:00Z',
+    notes: [{ id: 'fig', chapter: 'I.1', title: '图题', oneLiner: '', keyPoints: [], questions: [], mistakes: [], sources: [], lastSeenAt: '2026-12-01T00:00:00Z',
+      figures: [{ id: 'gone', file: '', src: '', alt: '缺失图', title: '' }] }],
+  }
+  const missingHtml = renderNotesHtml(missingBook)
+  assert.ok(missingHtml.includes('图解缺失：缺失图'))
+  assert.ok(missingHtml.includes('data-figure-missing="1"'))
+  assert.equal(missingHtml.includes('<img src=""'), false, 'a figure without src must not render an empty <img>')
+  assert.ok(html.includes('data-figure-state="ok"') || html.includes('<figure class="cn-figure"'), 'normal figures keep their <img>')
+})
+
+test('class-notes: figures reserve their aspect ratio, sticky title hides on 0 hits, scroll-spy replaced IO (#160 P4)', () => {
+  const withFigure = demoNotesBook().notes.find((note) => note.id === 'set-ext')
+  assert.equal(withFigure.figures[0].width, 1128)
+  assert.equal(withFigure.figures[0].height, 626)
+  const injective = figuresForNote('injective')[0]
+  assert.equal(injective.width, 1128)
+  assert.equal(injective.height, 600)
+  const mono = figuresForNote('image-elim')[0]
+  assert.equal(mono.width, 1147)
+  assert.equal(mono.height, 588)
+  const html = renderNotesHtml(demoNotesBook(), { layout: 'full' })
+  assert.ok(html.includes('alt="A ⊆ B 与 B ⊆ A 同时成立时两个集合重合" width="1128" height="626"'),
+    'the figure img must carry intrinsic width/height so lazy loading cannot shift the jump target')
+  /* No empty sticky bar on a 0-hit search, and no IntersectionObserver race. */
+  assert.ok(html.includes('stickyTitle.hidden = note === null'))
+  assert.ok(html.includes('body[data-layout="full"] .cn-sticky-title[hidden]{display:none!important}'))
+  assert.equal(html.includes('IntersectionObserver'), false, 'current-note tracking is deterministic scroll-spy now')
+  assert.ok(html.includes('function refreshCurrentByScroll()'))
+  assert.ok(html.includes('function holdCurrent(note)'))
+  assert.ok(html.includes("window.addEventListener('scroll'"))
+  assert.ok(html.includes('window.ResizeObserver(syncNavHeight).observe(nav)'), 'nav height changes must refresh --cn-nav-h')
+  assert.ok(html.includes('document.fonts.ready.then(syncNavHeight)'), 'fonts change nav height; scroll margins follow')
+})
+
 test('class-notes: Markdown export opens with a chapter TOC and keeps the book body after it', () => {
   const markdown = renderNotesMarkdown(demoNotesBook())
   const toc = markdown.indexOf('## 目录')
@@ -2300,6 +2682,11 @@ test('GET /sokonanoda-notes*: owner-only, read-only and whitelisted PNG assets',
     assert.match(view.headers['content-type'], /text\/html/)
     assert.match(view.body, /课堂笔记/)
     assert.match(view.body, /sokonanoda-notes\?meta=1/)
+    assert.match(view.body, /<body data-layout="compact" data-view="notes">/)
+    /* #160: the main-area panel iframe asks for the full two-column layout. */
+    const fullView = await callRouteUrl(routeOf(host, '/sokonanoda-notes-view'), '/sokonanoda-notes-view?layout=full', OWNER)
+    assert.equal(fullView.status, 200)
+    assert.match(fullView.body, /<body data-layout="full" data-view="notes">/)
 
     const markdown = await callRouteUrl(routeOf(host, '/sokonanoda-notes.md'), '/sokonanoda-notes.md', OWNER)
     assert.equal(markdown.status, 200)
@@ -2370,6 +2757,76 @@ test('GET /sokonanoda-notes*: every figure of a legacy ledger is served as image
     assert.equal(/["']\/sokonanoda-notes-asset\?path=/.test(remoteView.body), false,
       'remote view must not emit root-absolute asset URLs')
     assert.match(remoteView.body, /window\.fetch\('sokonanoda-notes\?meta=1'/)
+  } finally {
+    await host.disposeAll()
+  }
+})
+
+test('GET /sokonanoda-notes.md: filters follow page state, download=1 is an attachment, no query stays full (#160 P4)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-notes-export-'))
+  const book = demoNotesBook()
+  fs.mkdirSync(path.join(dataDir, 'notes'), { recursive: true })
+  fs.writeFileSync(path.join(dataDir, 'notes', 'set-theory.json'), JSON.stringify(book), 'utf8')
+  /* Startup reconciliation rebuilds attached questions/mistakes from the quiz
+   * history: seed the same two attempts the fixture attached by hand. */
+  fs.mkdirSync(path.join(dataDir, 'quiz'), { recursive: true })
+  fs.writeFileSync(path.join(dataDir, 'quiz', 'default.json'), JSON.stringify({
+    version: 1,
+    history: [
+      { qid: 'I.2.inj-1', choice: 1, correct: true, at: '2026-11-29T02:30:00Z' },
+      { qid: 'I.2.rel-1', choice: 2, correct: false, at: '2026-11-29T02:40:00Z' },
+    ],
+  }), 'utf8')
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  try {
+    const route = routeOf(host, '/sokonanoda-notes.md')
+    const served = JSON.parse((await callRouteUrl(routeOf(host, '/sokonanoda-notes'), '/sokonanoda-notes', OWNER)).body).book
+    const full = await callRouteUrl(route, '/sokonanoda-notes.md', OWNER)
+    assert.equal(full.status, 200)
+    assert.match(full.headers['content-type'], /text\/markdown/)
+    assert.equal(full.headers['content-disposition'], undefined, 'plain export stays copyable, not an attachment')
+    assert.equal(full.body, renderNotesMarkdown(served), 'no query = the whole ledger, byte for byte')
+
+    const onlyI2 = await callRouteUrl(route, '/sokonanoda-notes.md?chapter=I.2', OWNER)
+    assert.equal(onlyI2.status, 200)
+    assert.ok(onlyI2.body.includes('## I.2 · 单射 · Injective'))
+    assert.ok(onlyI2.body.includes('## I.2 · 关系 · Rel'))
+    assert.equal(onlyI2.body.includes('## I.1 · '), false, 'chapter filter drops other chapters')
+    assert.ok(onlyI2.body.includes('2 个知识点'), 'the count line follows the filtered notes')
+
+    const onlySearch = await callRouteUrl(route, '/sokonanoda-notes.md?q=injective', OWNER)
+    assert.ok(onlySearch.body.includes('## I.2 · 单射 · Injective'))
+    assert.equal(onlySearch.body.includes('## I.2 · 关系 · Rel'), false)
+
+    const onlyMistake = await callRouteUrl(route, '/sokonanoda-notes.md?mistake=1', OWNER)
+    assert.ok(onlyMistake.body.includes('## I.2 · 关系 · Rel'))
+    assert.equal(onlyMistake.body.includes('## I.2 · 单射 · Injective'), false)
+
+    const onlyToday = await callRouteUrl(route, '/sokonanoda-notes.md?today=1', OWNER)
+    assert.ok(onlyToday.body.includes('## I.2 · 单射 · Injective'))
+    assert.equal(onlyToday.body.includes('## I.2 · 关系 · Rel'), false)
+
+    /* The page's own predicate picks the same notes for the same filter. */
+    const today = localDay(new Date())
+    const views = articleViewsOf(renderNotesHtml(served))
+    const pageIds = served.notes
+      .filter((note, index) => noteMatchesFilters(views[index], { chapter: 'all', query: 'injective', mistake: false, today: false }, today))
+      .map((note) => note.id)
+    assert.deepEqual(pageIds, ['injective'])
+    assert.ok(onlySearch.body.includes('## I.2 · 单射 · Injective'))
+
+    const download = await callRouteUrl(route, '/sokonanoda-notes.md?download=1', OWNER)
+    assert.equal(download.status, 200)
+    assert.match(download.headers['content-disposition'] || '', /^attachment; filename="sokonanoda-notes-set-theory\.md"$/)
+    const downloadFiltered = await callRouteUrl(route, '/sokonanoda-notes.md?chapter=I.2&download=1', OWNER)
+    assert.match(downloadFiltered.headers['content-disposition'] || '', /^attachment;/)
+    assert.equal(downloadFiltered.body.includes('## I.1 · '), false)
+
+    const forbidden = await callRouteUrl(route, '/sokonanoda-notes.md?chapter=I.2', { principal: { kind: 'visitor' } })
+    assert.equal(forbidden.status, 403)
+    const post = await callRouteUrl(route, '/sokonanoda-notes.md?download=1', OWNER, 'POST')
+    assert.equal(post.status, 405)
   } finally {
     await host.disposeAll()
   }

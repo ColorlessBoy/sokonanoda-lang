@@ -371,6 +371,56 @@ test('path panel: the sidebar tab is gone and no other tab is added (#268)', () 
     'the old class-notes tab must still not be registered by default')
 })
 
+test('class-notes main panel + left-sidebar entry register through main / sidebar.panellist (#160 P1)', () => {
+  const mainReg = registrations.find((entry) => entry.definition.name === 'main')
+  expect(mainReg !== undefined, 'a main-slot occupant must be registered')
+  expect(mainReg.definition.key === plugin.__test.NOTES_PANEL_ID, 'main key must equal the notes panel id')
+  expect(mainReg.component === plugin.__test.ClassNotesMainPanel, 'main occupant must be the notes full page')
+  const sideReg = registrations.find((entry) => entry.definition.name === 'sidebar.panellist')
+  expect(sideReg !== undefined, 'a sidebar.panellist entry must be registered')
+  expect(sideReg.definition.id === plugin.__test.NOTES_PANEL_ID,
+    'sidebar entry id must equal the main key (the sidebar selectPanel wiring)')
+  expect(sideReg.definition.order === 20, 'sidebar order pinned')
+  expect(sideReg.component === plugin.__test.ClassNotesPanelIcon, 'sidebar glyph component must be the icon')
+  expect(typeof sideReg.definition.label === 'function' && sideReg.definition.label() === '课堂笔记',
+    'sidebar label must read 课堂笔记')
+  expect(injectedSlotNames.includes('main') && injectedSlotNames.includes('sidebar.panellist'),
+    'both the main and sidebar.panellist slots must be injected')
+})
+
+test('class-notes full page frames the Host route with ?layout=full in the main panel (#160 P1)', () => {
+  const panel = render(h(plugin.__test.ClassNotesMainPanel, {}))
+  const frame = oneByClass(panel, 'dslc-notes-full-frame')
+  expect(frame.props.src === '/sokonanoda-notes-view?layout=full',
+    'main iframe must request the full layout, got ' + frame.props.src)
+  expect(frame.props.title === '课堂笔记', 'iframe title must be 课堂笔记')
+  const icon = render(h(plugin.__test.ClassNotesPanelIcon, { size: 18 }))
+  expect(icon.props.width === 18 && icon.props.height === 18, 'icon glyph uses the sidebar size')
+})
+
+test('class-notes main registration degrades when the host has no main slot or slots service (#160 P1)', () => {
+  let threw = false
+  let injected = []
+  const ctx = {
+    effect(callback) { const cleanup = callback(); return typeof cleanup === 'function' ? cleanup : () => {} },
+    locale: { register() { return () => {} } },
+    slots: {
+      inject(name, callback) {
+        injected.push(name)
+        if (name === 'main') throw new Error('no main slot')
+        return callback()
+      },
+      register() { return () => {} },
+    },
+  }
+  try { plugin.__test.registerClassNotesMain(ctx) } catch (error) { threw = true }
+  expect(!threw, 'a host without the main slot must not break the client')
+  expect(injected.includes('sidebar.panellist'), 'the sidebar entry is still attempted when main is absent')
+  let threwNoSlots = false
+  try { plugin.__test.registerClassNotesMain({ effect() { return () => {} } }) } catch (error) { threwNoSlots = true }
+  expect(!threwNoSlots, 'a missing slots service must degrade quietly')
+})
+
 test('a late document-preview service still receives the sokonanoda body', () => {
   const previews = []
   const slots = []

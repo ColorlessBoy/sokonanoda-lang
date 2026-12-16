@@ -1,6 +1,6 @@
 # 课堂笔记：自动沉淀知识点 / 题目 / 图解的右侧栏闭环
 
-> 2026-12-08（#256 P1）：右侧栏默认 tab 曾换成「闯关」；本文描述的 class-notes tab 与路由保留，但默认不再注册。2026-12-10（#268）：闯关面板整体移出本仓（移交 `sokonanoda-app`），本插件不再注册任何右侧栏面板 tab；class-notes 账本与只读路由保留，仍未默认注册。2026-12-11（#269 复核）：本仓是课堂笔记的**唯一实现**（账本 + 视图 + 四条只读路由）；`sokonanoda-app` 只维护闯关面板、不维护课堂笔记；页签默认不注册 ⇒ 仓内无消费者，复习视图只经 `GET /sokonanoda-notes-view` 对外。
+> 2026-12-08（#256 P1）：右侧栏默认 tab 曾换成「闯关」；本文描述的 class-notes tab 与路由保留，但默认不再注册。2026-12-10（#268）：闯关面板整体移出本仓（移交 `sokonanoda-app`），本插件不再注册任何右侧栏面板 tab；class-notes 账本与只读路由保留，仍未默认注册。2026-12-11（#269 复核）：本仓是课堂笔记的**唯一实现**（账本 + 视图 + 四条只读路由）；`sokonanoda-app` 只维护闯关面板、不维护课堂笔记；页签默认不注册 ⇒ 仓内无消费者，复习视图只经 `GET /sokonanoda-notes-view` 对外。2026-12-16（#160）：**不恢复右栏 tab**；入口改为左栏 `sidebar.panellist`「课堂笔记」+ 主区 `main` 面板（iframe 指向 `?layout=full`），并落地本轮 P1–P4（见 §6.2）。
 
 状态：**已实现**（2026-11-27，issue #126）。设计目标只有一个——**聊天是上课，笔记是复习副本**：
 看过的知识卡、做过的题、卡片图解自动沉淀，闲聊不进笔记。
@@ -13,8 +13,9 @@
       → 解析 learn_card(kind=knowledge) → upsert notes/<course>.json
       → 读 quiz/*.json 的全部 history → 按标签匹配到已看过的知识卡
   → GET /sokonanoda-notes          JSON 账本（?meta=1 只回 updatedAt/count）
-  → GET /sokonanoda-notes-view     自包含 HTML（右侧栏 iframe）
-  → GET /sokonanoda-notes.md       同一账本的 Markdown（复制/导出）
+  → GET /sokonanoda-notes-view     自包含 HTML（`?layout=full` 为主区面板用的全页两栏）
+  → 左栏「课堂笔记」+ 主区面板（iframe = /sokonanoda-notes-view?layout=full）
+  → GET /sokonanoda-notes.md       同一账本的 Markdown（复制/导出；可带筛选与 download=1）
   → GET /sokonanoda-notes-asset?path=<whitelist>.png   图解，白名单 PNG
   → 右栏 page tab kind=sokonanoda-notes（iframe 轮询 updatedAt）
 ```
@@ -139,7 +140,46 @@
   `toString()` **原样嵌进 page script** ⇒ host 测试跑的就是浏览器执行的那份代码
   （测试同时断言页面里含这两个函数的源码，防漂移）。
 - 样式只用 `var(--cn-*)` token，深浅色与字体跟随宿主；窄屏（≤460px）导航换行，
-  无横向溢出。**方案 B**（整页两栏：左目录 + 右正文）不在本单。
+  无横向溢出。**方案 B**（整页两栏：左目录 + 右正文）在 #160 落地，见 §6.2。
+
+## 6.2 下一轮（#160，2026-12-16）：主区全页两栏 + 复习视角 + 搜索升级 + 导出/降级
+
+拍板见 issue #160 评论（2026-12-16）：**不恢复右栏 tab**；入口 = 左栏
+`sidebar.panellist`「课堂笔记」+ 主区 `main` 面板，iframe 指向
+`/sokonanoda-notes-view?layout=full`。`layout=full` 时页面是「左目录（sticky，
+≥880px）+ 右正文」两栏；<880px 收成单列，目录收进抽屉。默认紧凑页（无 `layout`）
+保留，旧链接与旧测试不变；独立实现见 `reports/2026-12-16-class-notes-next/`
+（Before = `origin/main` `a3fd2ddc`，After = 本分支；同账本、同主题、同视口）。
+
+- **P1 全页两栏 + URL 状态 + 动效**：`renderNotesHtml(book, { layout: 'full' })`；
+  页头视图 tab、导出/打印按钮；筛选/视图写进 query（`view/chapter/mistake/today/q`，
+  保留 `layout/remote`），`history.replaceState`，刷新/重开保持；折叠章节与滚动位置
+  由 URL 恢复；`prefers-reduced-motion` 时滚动/闪烁直接落位；`--cn-nav-h` 由真实导航
+  高度同步（`ResizeObserver` + `fonts.ready` + 每次 `applyFilters`），sticky 标题与
+  锚点不被盖住。
+- **P2 复习视角**：页头 `笔记 | 复习 N`；`reviewQueueOf(notes, now)` = 未消错题优先
+  （`还错着 · K 道未消`，按最近接触升序）→ ≥3 天没见的笔记（`N 天没见`，久者优先）；
+  今天已接触的不排；最多 12 条；每条带章节、原因、最近接触。点条目切回笔记、清筛选、
+  滚到锚点并闪烁；间距来自 `notesViewOf(note)`，不新增存储。
+- **P3 搜索升级**：`searchTextOf(note)` 只含笔记自身文本（标题/一句话/要点/正文/
+  定义/题目/易错/来源），不含页面 chrome（「要点」等标签不再误命中）；命中项用
+  `<mark class="cn-hl">` 高亮；计数行 `命中 N 条`；空结果框 `#cn-no-result` +
+  `nearestNotesOf` 建议（共享字符 bigram 命中率；1 字查询退化为字符命中；0 命中时
+  明确「没有匹配」）；chip 计数随当前过滤实时更新；`/` 聚焦搜索、`Esc` 清空/关抽屉、
+  输入框内不劫持 `j/k`。
+- **P4 导出 / 打印 / 降级 / 健康检查**：每条笔记「复制」写 Markdown（载荷为
+  `<script type="application/json" id="cn-note-md">` 的 id→md 映射，按钮反馈
+  `已复制/复制失败`）；`导出当前（N 条）` 跟随当前筛选
+  （`sokonanoda-notes.md?<filters>&download=1`），`导出全部（N 条）` 恒为全部；
+  `download=1` 只加 `Content-Disposition: attachment`，不带筛选的导出与旧输出逐字节
+  一致；`打印` 按钮 + `@media print` 隐藏导航/目录/sticky/复制/导出/按钮、展开折叠
+  章节、避免单条跨页；图解渲染带 `data-figure-missing`（缺 src 时「图解缺失」）与
+  运行期 `onerror` 占位 `图解加载失败`；`<img>` 写 `width/height` 保留宽高比，懒加载
+  不会在跳锚点时造成滚动偏移；启动时 `notesHealthWarnings()` 只读体检（重复 id、
+  缺章、空题号/题库外题号、图解缺失/越权/不可服务）并 `console.warn`，不删不改账本。
+- **实现分工**：视图与纯函数在 `lib/class-notes-view.mjs`（全部经
+  `toString()` 或直接调用进入 host 测试）；导出/下载在 `index.js` 的
+  `/sokonanoda-notes.md`；入口在 `client.js` 的 `registerClassNotesMain()`。
 
 ## 7. 测试
 
@@ -147,23 +187,33 @@
 node dsh/plugins/sokonanoda-dsh/test/run.mjs
 ```
 
-- Host：卡片提取 / 去重 / 更新、`readQuizHistory` 保留错题、最新作答与易错分离、
+- Host（74 条）：卡片提取 / 去重 / 更新、`readQuizHistory` 保留错题、最新作答与易错分离、
   HTML/Markdown 渲染、四条路由的 owner/405/越权、图片白名单与 `..`、启动对账、
   快路径知识卡真实落盘；**页内导航**：导航条 / 章节分组与计数 / Markdown 两级目录 /
   章节·错题·搜索·今天更新的筛选隐藏（`noteMatchesFilters` 与页面嵌入源码一致）/
-  `localDay` 本地日。浏览器 Before/After 与 12 态点击断言见
-  `reports/2026-11-29-class-notes-nav/`。
-- Client：page type + guide 入口、iframe src/title/CSS、purpose 之外不渲染；
-  原有 3 个 fence 层契约不变。
+  `localDay` 本地日；**#160**：全页两栏与 URL 状态 / 复习队列规则与渲染 /
+  `searchTextOf`·`highlightRanges`·`nearestNotesOf` / 筛选导出与页面判据一致 /
+  `download=1` 头 / 打印与复制载荷 / 图解缺 src 与宽高保留 / 健康检查只读。
+  浏览器 Before/After 与点击断言见 `reports/2026-11-29-class-notes-nav/`（方案 A）与
+  `reports/2026-12-16-class-notes-next/`（#160）。
+- Client（65 条）：page type + guide 入口、iframe src/title/CSS、purpose 之外不渲染；
+  原有 3 个 fence 层契约不变；**#160**：`main` 槽 + `sidebar.panellist` 入口注册与
+  全页 iframe src、缺 `main` / 无 slots 时的降级。
+- 证明卡 / 预检：`test/run.mjs` 另跑 `proof.test.mjs`（需要与仓库版本匹配的内核二进制：
+  `scripts/soko` 优先解析 `target/debug/sokonanoda`，CI 在 `gates-fast` 先 `cargo build`）
+  与 `preflight.test.mjs`。
 
 ## 8. 已知限制
 
 - 图解只映射了少数卡片 id（`injective`、`set-ext`、旧账本里的 `image-elim`）；补图需要
-  加 PNG 与一行映射，`test/host.test.mjs` 会断言白名单里的每个文件都存在且是 PNG。
+  加 PNG 与一行映射（含 `width`/`height`），`test/host.test.mjs` 会断言白名单里的每个
+  文件都存在且是 PNG。
 - 题目归属是 **tag 启发式**，不是 AI 自由总结；匹配不到就跳过，不硬塞。
 - 笔记按课程单文件（`<course>.json`）；多课程/多会话还没有独立账本。
-- 没有编辑、用户截图、导出接口（Markdown 路由可复制）。
+- 没有编辑、用户截图；导出只有 Markdown（复制单条 / 导出当前筛选 / 导出全部）；
+  复制走 `navigator.clipboard`，不可用时按钮显示「复制失败」。
 - 自动出现每页只做一次；如果用户首次看到的新笔记发生在 poller 基线之前，
-  本页不会自动弹出（guide 入口仍在）。
-- 导航是**页内**方案（chips / 搜索 / 目录抽屉 / 折叠）；整页两栏（方案 B）未做。
-  「今天更新」按 `lastSeenAt` 的本地日，不追踪题目挂载时间。
+  本页不会自动弹出。
+- 复习队列**只推导**、不记录复习动作：没有「已复习 / 稍后」按钮，今天接触过就自动
+  不排；规则见 §6.2。本轮不做「按知识点出题」（issue #160 拍板）。
+- 「今天更新」按 `lastSeenAt` 的本地日，不追踪题目挂载时间。
