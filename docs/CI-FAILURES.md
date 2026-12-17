@@ -148,4 +148,14 @@
 
 **预防**：新接进 CI 的测试套件必须在「无 `~/.dsh` 凭证的干净 HOME」下先跑一遍（本次 `HOME=/tmp/clean-home-ci node host.test.mjs` 复现/验证）；对依赖真实定时器竞态的用例，别让 timer 与 deadline 只差 10ms（要么显式放宽 deadline，要么用注入 clock）。
 
+## 2026-12-17 · PR #323 `budgets` 红 = PR merge commit 把 attention ratchet 空转顶过 80 笔（run `49982100645` · job `154065366700`）
+
+**事实**：PR #323 head `a20dae72`（`#321` 继续做题按钮 + 缩进规范化，且已 merge `origin/main` 收进 `#315`）的 `budgets` job 红一条：`ratchet 空转`——第 13 轮基点 `845260e3b1db` 之后落了 81 笔提交（> `ROUND_MAX_COMMITS = 80`）未开轮。本地在 head 上跑 `check-budgets --layer attention` 只看到 80 笔 ⇒ rc=0；GitHub pull_request 事件检出的是 PR 的合成 merge commit，多 1 笔 ⇒ 越过上限。
+
+**真因**：不是分支落后 main（已 merge 最新 `origin/main`），也不是阈值读数变坏；是 ratchet 到了开轮边界时又遇到 PR 合成 merge commit 的第 81 笔。
+
+**修 ✓**：`check-budgets.py --layer attention --open-round --user-reading 'node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主）；node dsh/plugins/sokonanoda-dsh/test/run.mjs ⇒ host 76 / client 71 / proof 22 / preflight 4 全绿（#321）' --user-case courses/set-theory/units/I.11/unit30-lattices.sokonanoda` rc=0：开第 13 → 14 轮（比值 0.71 → 0.68、占比 23.4% → 22.9%，均严格下降；B1 红线 6.0 → 5.0、告警 4.0 → 3.0），`check-guard-bite.py --check --since 845260e3b1db` rc=0。状态写入 `docs/attention-budget-ratchet.json`。
+
+**预防**：分支里 merge 过 main 且 total commits 逼近 80 时，开轮要在 push 前做；本地 `--head-rev` 不模拟 PR 合成 merge commit，留 1 笔余量或直接开轮，别等 CI 的 `budgets` job 报红。
+
 ## 更早条目（原文已删 ⇒ `git log --all -- docs/CI-FAILURES.md`）
