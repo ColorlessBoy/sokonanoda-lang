@@ -250,6 +250,15 @@ function fenceCard(replyText) {
   return card
 }
 
+/** #324：过程卡（goal）与初始 proof 卡保留同一份题面（出处 / 干净标题 / 定理声明）。 */
+function assertGoalKeepsProblem(goalCard, proofCard) {
+  assert.equal(goalCard.kind, 'goal')
+  for (const field of ['source', 'title', 'statement']) {
+    assert.equal(goalCard.payload[field], proofCard.payload[field],
+      'goal card must keep ' + field + ' identical to the proof card')
+  }
+}
+
 async function startService(t, translate) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-proof-test-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
@@ -306,6 +315,11 @@ test('service: issue → append-only steps → close records history; empty/non-
   assert.equal(stepCard.kind, 'goal')
   assert.equal(stepCard.payload.status, 'open')
   assert.equal(stepCard.payload.stage, 1)
+  /* #324：过程卡保留题面（与 proof 卡同源），且不夹带 hints / solution。 */
+  assertGoalKeepsProblem(stepCard, proofCard)
+  assert.ok(String(stepCard.payload.statement).includes('theorem not_forall_imp_exists'))
+  assert.equal(stepCard.payload.hints, undefined, 'goal card must not carry course hints by default')
+  assert.equal(stepCard.payload.solution, undefined, 'goal card must never carry the solution')
   assert.deepEqual(readState().proof_body, ['apply Classical.byContradiction (∃ (x : α), P x)\n  intro hne'])
   assert.equal((readState().proof_stage || {})[PROOF_ID], 1)
   assert.ok(calls.length >= 1, 'the flow must ask the host translator once')
@@ -326,6 +340,7 @@ test('service: issue → append-only steps → close records history; empty/non-
   const before = readState()
   const noteCard = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n给我讲讲'))
   assert.equal(noteCard.payload.status, 'note')
+  assertGoalKeepsProblem(noteCard, proofCard)
   assert.deepEqual(readState().proof_body, before.proof_body)
   assert.equal((readState().proof_stage || {})[PROOF_ID], 1)
 
@@ -334,6 +349,7 @@ test('service: issue → append-only steps → close records history; empty/non-
   const beforeReject = readState()
   const rejected = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n乱写一个'))
   assert.equal(rejected.payload.status, 'rejected')
+  assertGoalKeepsProblem(rejected, proofCard)
   assert.ok((rejected.payload.diagnostics || []).length >= 1)
   assert.deepEqual(readState().proof_body, beforeReject.proof_body)
 
@@ -341,6 +357,8 @@ test('service: issue → append-only steps → close records history; empty/non-
   translation = JSON.stringify({ step: '  apply h\n  intro x hpx\n  exact hne (Exists.intro x hpx)', note: '收尾' })
   const closed = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n用两个假设收尾'))
   assert.equal(closed.payload.status, 'closed')
+  assertGoalKeepsProblem(closed, proofCard)
+  assert.ok(String(closed.payload.statement).includes('theorem not_forall_imp_exists'))
   assert.equal(closed.payload.tactics.length, 2)
   const after = readState()
   assert.equal(after.proof_done[PROOF_ID], true)
@@ -366,13 +384,14 @@ test('service: hint / rewind / skip are explicit actions on the same engine stat
    * 所以这条用 union_subset_iff：它有完整三层课程提示，同时也在新题库里（有证明含量）。 */
   const HINT_PROOF_ID = 'set-theory/I.1/unit03-union-inter-powerset/union_subset_iff'
   const branch = await startService(t, async () => '{"step":"","note":""}')
-  const { readState, send } = branch
+  const { stateFile, readState, send } = branch
   const proofCard = fenceCard(await send('证明题 ' + HINT_PROOF_ID))
   const proofId = proofCard.payload.id
   assert.equal(proofId, HINT_PROOF_ID)
 
   const hint = fenceCard(await send('> ' + proofId + ' · 提示'))
   assert.equal(hint.kind, 'goal')
+  assertGoalKeepsProblem(hint, proofCard)
   assert.ok(Array.isArray(hint.payload.hints))
   assert.ok(hint.payload.hints.length >= 1, 'course hints are served from the dataset')
 
@@ -380,10 +399,22 @@ test('service: hint / rewind / skip are explicit actions on the same engine stat
   assert.equal(rewound.kind, 'proof')
   assert.deepEqual(readState().proof_body, [])
 
+  /* #324：skip 卡的题面查询必须只读——不切走当前在飞的另一道证明、不丢它的 proof_body。 */
+  const OTHER = 'set-theory/I.1/unit104-classical/not_forall_imp_exists'
+  const seeded = readState()
+  seeded.issued_proof = OTHER
+  seeded.proof_body = ['  intro x']
+  fs.writeFileSync(stateFile, JSON.stringify(seeded))
+
   const skipped = fenceCard(await send('> ' + proofId + ' · 跳过'))
   assert.equal(skipped.payload.status, 'skipped')
+  assertGoalKeepsProblem(skipped, proofCard)
   assert.ok(readState().proof_skipped.includes(proofId))
-  assert.equal(readState().issued_proof, null)
+  const afterSkip = readState()
+  assert.equal(afterSkip.issued_proof, OTHER,
+    'skip read-only lookup must not switch away the in-flight proof')
+  assert.deepEqual(afterSkip.proof_body, ['  intro x'],
+    'skip read-only lookup must not drop the in-flight proof_body')
 })
 
 /* #314 转证明快速通道：选择题卡动作 tag → proof-next --from 按 source 行对应。 */
@@ -459,6 +490,9 @@ test('service: 在飞别的证明被切到对应题（stage 0 + replaced），�
   const resumed = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
   assert.equal(resumed.kind, 'goal')
   assert.equal(resumed.payload.problem, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.equal(resumed.payload.source, switched.payload.source, 'resume goal card keeps source')
+  assert.equal(resumed.payload.title, switched.payload.title, 'resume goal card keeps title')
+  assert.equal(resumed.payload.statement, switched.payload.statement, 'resume goal card keeps statement')
   assert.equal(resumed.payload.stage, 1)
   assert.deepEqual(resumed.payload.tactics, ['  intro x'])
   state = readState()

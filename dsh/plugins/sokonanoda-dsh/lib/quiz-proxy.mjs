@@ -3973,6 +3973,8 @@ export function createQuizProxy(options = {}) {
   app.proofFlow = createProofFlow({
     repoRoot,
     cardMode: cardsMode === 'learn',
+    /* backend 模式：/engine 忽略 --state ⇒ #324 的只读题面查询改读题库，不跑 proof-next。 */
+    backend: app.backend,
     runEngine: (args) => runEngine(app, args),
     readState: readStateJson,
     cardToolCall: buildLearnCardToolCall,

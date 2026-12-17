@@ -1493,6 +1493,15 @@ const PROOF_GOAL = {
   note: '第一步落下，目标从等式变成逐点 ↔。',
 }
 
+/** #324：带题面三件套的过程卡（出处 / 干净标题 / 定理声明）。 */
+const GOAL_WITH_PROBLEM = Object.assign({}, PROOF_GOAL, {
+  problem: 'set-theory/I.2/unit07-functions/surjective_of_rightInverse',
+  source: 'courses/set-theory/units/I.2/unit07-functions.sokonanoda:145',
+  title: '右逆 ⇒ 满射（另一半同样要选择公理）',
+  statement: 'theorem surjective_of_rightInverse (α β : Type) (f : α → β) (g : β → α)\n'
+    + '    (h : Function.RightInverse α β g f) : Function.Surjective α β f',
+})
+
 function actionNodes(view, action) {
   return nodesOf(view).filter((node) => node.props?.['data-action'] === action)
 }
@@ -1592,6 +1601,38 @@ test('goal card: numbered tactics without undo/rewind, hints, goals and explicit
   }
   expect(actionNodes(view, 'proof-continue').length === 0,
     'open goal card must not offer 继续做题 (the proof is still in flight)')
+})
+
+test('goal card: 过程卡保留题目（source / title / statement）；旧卡缺字段照旧渲染', () => {
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', GOAL_WITH_PROBLEM, { inputActions })))
+  const text = textOf(view)
+  for (const needle of ['右逆 ⇒ 满射（另一半同样要选择公理）', 'theorem surjective_of_rightInverse',
+    '出处', 'courses/set-theory/units/I.2/unit07-functions.sokonanoda:145']) {
+    expect(text.includes(needle), 'goal card missing problem text ' + needle)
+  }
+  expect(byClass(view, 'dslc-statement').length === 1, 'goal card must render one statement block')
+  expect(byClass(view, 'dslc-heading').length === 1, 'goal card must render one title heading')
+  expect(byClass(view, 'dslc-proof-source').length === 1, 'goal card must render one source line')
+  /* 题面块在状态头之下、已落 tactic 之前（与 proof 卡同顺序） */
+  const all = nodesOf(view)
+  const positions = ['dslc-proof-head', 'dslc-proof-source', 'dslc-heading', 'dslc-statement', 'dslc-tactics']
+    .map((name) => all.findIndex((node) => typeof node.props?.className === 'string'
+      && node.props.className.split(' ').includes(name)))
+  for (let index = 0; index < positions.length; index += 1) {
+    expect(positions[index] >= 0, 'goal card missing block ' + index)
+    if (index > 0) {
+      expect(positions[index] > positions[index - 1],
+        'goal card blocks out of order: ' + JSON.stringify(positions))
+    }
+  }
+  /* 旧消息里的旧 goal 卡没有三件套 ⇒ 不渲染、不造空块 */
+  const oldView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions })))
+  const oldText = textOf(oldView)
+  expect(!oldText.includes('出处'), 'old goal card must not gain a source label')
+  expect(byClass(oldView, 'dslc-statement').length === 0, 'old goal card must not render a statement block')
+  expect(byClass(oldView, 'dslc-heading').length === 0, 'old goal card must not render an empty title block')
+  expect(byClass(oldView, 'dslc-proof-source').length === 0, 'old goal card must not render an empty source line')
 })
 
 test('proof / goal card: 反馈按钮只预填草稿、不发送，closed/skipped 仍有反馈', () => {
