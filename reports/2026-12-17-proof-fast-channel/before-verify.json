@@ -1,0 +1,132 @@
+{
+  "capturedAt": "2026-12-17T02:19:38.661Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/tmp/soko-target-fastchannel/debug/sokonanoda",
+  "choiceQid": "I.11.lattice-void-2",
+  "proofId": "set-theory/I.11/unit30-lattices/inf_empty_iff_top",
+  "replacedProofId": "set-theory/I.11/unit30-lattices/upper_bound_mono",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "adfb74f4d59386f3baef89c6997c3d0b61036d3a",
+  "afterRevision": "8d3db51123935b26671f3f0f62f77c1923822c2d",
+  "side": "before",
+  "revision": "adfb74f4d59386f3baef89c6997c3d0b61036d3a",
+  "readings": {
+    "choice": {
+      "fenceCount": 1,
+      "kind": "question",
+      "cardText": "⚡ 快思考\nI.11.lattice-void-2\n\n第 2/2 关 · 本关 0/5 题 · 单元 246/275\n\n空集的下确界 IsInf α r (fun _ => False) b 等价于哪条命题？\n\nA\n∀ c, r b c\nB\n∀ c, r c b\nC\n∀ c, r c c\nD\n∃ c, r c b\n?\n我不知道",
+      "code": "I.11.lattice-void-2",
+      "optionCount": 5,
+      "headCount": 0,
+      "headChildren": [],
+      "toProofCount": 0,
+      "toProof": null,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "",
+      "locale": "zh-CN"
+    },
+    "stateBefore": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T02:19:03Z",
+      "theta": {},
+      "last_at": {},
+      "history": [
+        {
+          "qid": "I.11.lattice-1",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-2",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-3",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-4",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "qid": "I.11.lattice-void-2",
+        "reason": "resume",
+        "p": 0.5,
+        "path": {
+          "mode": "sequential",
+          "reason": "resume",
+          "qid": "I.11.lattice-void-2",
+          "chapter": "I.11",
+          "unit": "㉚ 格与对偶：确界的代数",
+          "unitIndex": 246,
+          "unitTotal": 275,
+          "level": 2,
+          "levelTotal": 2,
+          "levelDone": 0,
+          "levelNeed": 3,
+          "levelAsked": 0,
+          "levelPassed": false,
+          "levelSize": 5,
+          "questionIndex": 6,
+          "questionTotal": 8
+        }
+      },
+      "issued_qid": "I.11.lattice-void-2",
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": null,
+      "proof_body": [],
+      "proof_done": {},
+      "proof_stage": {},
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null,
+      "issued_at": "2026-12-17T02:19:03Z"
+    }
+  },
+  "checks": {
+    "before choice card rendered": true,
+    "before renders the seeded choice question": true,
+    "before has no 转证明 control": true,
+    "before has no .dslc-question-head row": true,
+    "before state seeds issued_qid=I.11.lattice-void-2": true
+  },
+  "failures": []
+}

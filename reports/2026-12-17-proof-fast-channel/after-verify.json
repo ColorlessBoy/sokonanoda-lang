@@ -1,0 +1,235 @@
+{
+  "capturedAt": "2026-12-17T02:19:38.661Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/tmp/soko-target-fastchannel/debug/sokonanoda",
+  "choiceQid": "I.11.lattice-void-2",
+  "proofId": "set-theory/I.11/unit30-lattices/inf_empty_iff_top",
+  "replacedProofId": "set-theory/I.11/unit30-lattices/upper_bound_mono",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "adfb74f4d59386f3baef89c6997c3d0b61036d3a",
+  "afterRevision": "8d3db51123935b26671f3f0f62f77c1923822c2d",
+  "side": "after",
+  "revision": "8d3db51123935b26671f3f0f62f77c1923822c2d",
+  "readings": {
+    "choice": {
+      "fenceCount": 1,
+      "kind": "question",
+      "cardText": "⚡ 快思考\nI.11.lattice-void-2\n转证明\n\n第 2/2 关 · 本关 0/5 题 · 单元 246/275\n\n空集的下确界 IsInf α r (fun _ => False) b 等价于哪条命题？\n\nA\n∀ c, r b c\nB\n∀ c, r c b\nC\n∀ c, r c c\nD\n∃ c, r c b\n?\n我不知道",
+      "code": "I.11.lattice-void-2",
+      "optionCount": 5,
+      "headCount": 1,
+      "headChildren": [
+        "dslc-code-line dslc-code-tag",
+        "dslc-to-proof"
+      ],
+      "toProofCount": 1,
+      "toProof": {
+        "text": "转证明",
+        "action": "to-proof",
+        "title": "动作 tag 走快路径，引擎挑与这道题对应的证明题（同 source 行优先；当前选择题不丢）",
+        "height": 22
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "",
+      "locale": "zh-CN"
+    },
+    "stateBefore": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T02:19:31Z",
+      "theta": {},
+      "last_at": {},
+      "history": [
+        {
+          "qid": "I.11.lattice-1",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-2",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-3",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-4",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "qid": "I.11.lattice-void-2",
+        "reason": "resume",
+        "p": 0.5,
+        "path": {
+          "mode": "sequential",
+          "reason": "resume",
+          "qid": "I.11.lattice-void-2",
+          "chapter": "I.11",
+          "unit": "㉚ 格与对偶：确界的代数",
+          "unitIndex": 246,
+          "unitTotal": 275,
+          "level": 2,
+          "levelTotal": 2,
+          "levelDone": 0,
+          "levelNeed": 3,
+          "levelAsked": 0,
+          "levelPassed": false,
+          "levelSize": 5,
+          "questionIndex": 6,
+          "questionTotal": 8
+        }
+      },
+      "issued_qid": "I.11.lattice-void-2",
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": null,
+      "proof_body": [],
+      "proof_done": {},
+      "proof_stage": {},
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null,
+      "issued_at": "2026-12-17T02:19:31Z"
+    },
+    "switched": {
+      "fenceCount": 2,
+      "kind": "proof",
+      "cardText": "证明题\nset-theory/I.11/unit30-lattices/inf_empty_iff_top\n\n出处：courses/set-theory/units/I.11/unit30-lattices.sokonanoda:92\n\n空集的下确界就是最大元（对偶）\n\ntheorem inf_empty_iff_top (α : Type) (r : α → α → Prop) (b : α) :\n    IsInf α r (fun (_ : α) => False) b ↔ ∀ (c : α), r c b\n\n当前目标\n\nα\n:\nType\nr\n:\nα → α → Prop\nb\n:\nα\n⊢\nIsInf α r (fun (_ : α) => False) b ↔ ((c : α) → r c b)\n\n可用：tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / · · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。\n\n提交这一步\n提示\n换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+      "proofId": "set-theory/I.11/unit30-lattices/inf_empty_iff_top",
+      "source": "出处：courses/set-theory/units/I.11/unit30-lattices.sokonanoda:92",
+      "buttons": [
+        "proof-submit",
+        "proof-hint",
+        "proof-swap"
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    "stateAfter": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T02:19:31Z",
+      "theta": {},
+      "last_at": {},
+      "history": [
+        {
+          "qid": "I.11.lattice-1",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-2",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-3",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-4",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "reason": "proof-switch",
+        "proofId": "set-theory/I.11/unit30-lattices/inf_empty_iff_top",
+        "from": "I.11.lattice-void-2"
+      },
+      "issued_qid": "I.11.lattice-void-2",
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": "set-theory/I.11/unit30-lattices/inf_empty_iff_top",
+      "proof_body": [],
+      "proof_done": {},
+      "proof_stage": {},
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null,
+      "issued_at": "2026-12-17T02:19:31Z"
+    }
+  },
+  "checks": {
+    "after choice card rendered": true,
+    "after renders the seeded choice question": true,
+    "after shows one 转证明 control in the head row": true,
+    "after control is button.dslc-to-proof[data-action=\"to-proof\"] with label 转证明": true,
+    "after control title names the source-line correspondence": true,
+    "after head row puts id and 转证明 on opposite ends": true,
+    "after control is 22px high": true,
+    "after click state still keeps issued_qid": true,
+    "after clicked → second card appears": true,
+    "after clicked → proof card kind": true,
+    "after clicked → proof id is inf_empty_iff_top": true,
+    "after clicked → proof source is same line :92": true,
+    "after click state issued_proof is inf_empty_iff_top": true,
+    "after click state issued_qid still I.11.lattice-void-2": true,
+    "after click state proof_body reset empty": true,
+    "after click decision is proof-switch from I.11.lattice-void-2": true,
+    "after click did not record upper_bound_mono done/skipped": true
+  },
+  "failures": []
+}
