@@ -355,9 +355,13 @@ window.__ModuleLoader__.load({
           : null
         if (existing === null) {
           const tag = document.createElement('style')
-          tag.dataset = tag.dataset || {}
-          tag.dataset.plugin = '@local/dsh-learn-card'
-          tag.dataset.pluginCss = styleId
+          /* #315：真 DOM 的 `dataset` 是只读 getter，而 factory 是 `'use strict'` ——
+           * 旧代码给 `dataset` 整体赋值会抛 TypeError 被下面 catch 吞掉
+           * ⇒ CARD_CSS 从未注入，hover / focus-visible 等规则全不生效。改用 setAttribute。 */
+          if (typeof tag.setAttribute === 'function') {
+            tag.setAttribute('data-plugin', '@local/dsh-learn-card')
+            tag.setAttribute('data-plugin-css', styleId)
+          }
           tag.textContent = CARD_CSS.join('')
           document.head.appendChild(tag)
         }

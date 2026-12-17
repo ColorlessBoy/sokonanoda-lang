@@ -59,9 +59,23 @@ globalThis.window = {
 }
 globalThis.fetch = undefined
 
+/** Real `<style>` element shape: `setAttribute` works, `dataset` is getter-only.
+ *  A plain `{ dataset: {} }` stub accepts `tag.dataset = ...` and hides the
+ *  strict-mode TypeError that kept CARD_CSS out of real DSH pages (#315). */
+function makeStyleTag() {
+  const attrs = Object.create(null)
+  const tag = {
+    textContent: '',
+    setAttribute(name, value) { attrs[name] = String(value) },
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null },
+  }
+  Object.defineProperty(tag, 'dataset', { get() { return {} }, enumerable: true })
+  return tag
+}
+
 globalThis.document = {
   querySelector: () => null,
-  createElement: () => ({ dataset: {}, textContent: '' }),
+  createElement: () => makeStyleTag(),
   head: { appendChild: (tag) => { injectedStyles.push(tag); } },
   addEventListener: () => {},
   removeEventListener: () => {},
@@ -576,6 +590,23 @@ test('the card content stays chrome-free; the fence layer owns the surface', () 
   for (const needle of ['border:1px solid', 'border-radius:14px', 'padding:14px 16px', 'background:']) {
     expect(fence.includes(needle), '.dslc-fence surface missing ' + needle)
   }
+})
+
+test('#315: CARD_CSS really injects on a real-DOM-style <style> (getter-only dataset)', () => {
+  /* 旧注入块 `tag.dataset = tag.dataset || {}` 在 strict 模式下对真 DOM 的只读
+   * dataset getter 抛 TypeError（被 catch 吞掉）⇒ 整个 CARD_CSS 从未加载、hover /
+   * focus-visible 全死。stub 的 dataset 是 getter-only，重现真 DOM 语义。 */
+  expect(injectedStyles.length === 1, 'a style element must be appended, got ' + injectedStyles.length)
+  const tag = injectedStyles[0]
+  expect(tag.getAttribute('data-plugin') === '@local/dsh-learn-card', 'style tag must carry data-plugin')
+  expect(tag.getAttribute('data-plugin-css') === '@local/dsh-learn-card/card.css',
+    'style tag must carry data-plugin-css, got ' + String(tag.getAttribute('data-plugin-css')))
+  expect(tag.textContent === cardCss, 'injected style text must be the full CARD_CSS')
+  for (const rule of ['.dslc-question-header{', '.dslc-code-tag:hover{', '.dslc-to-proof:hover{',
+    '.dslc-code-tag:focus-visible{', '.dslc-to-proof:focus-visible{', '.dslc-opt-skip .dslc-letter{']) {
+    expect(tag.textContent.includes(rule), 'injected stylesheet missing ' + rule)
+  }
+  expect(!source.includes('tag.dataset ='), 'injection must not assign to the getter-only dataset property')
 })
 
 test('mobile-first layout: full width, wrapping, grid option rows, explicit fonts', () => {

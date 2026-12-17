@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-17 · 选择题卡 UI 重设计（#315））
 
-选择题卡头两行：题号 chip 与「转证明」同高 22px 对齐，路径行 11.5px tertiary；全卡种去 `⚡ 快思考` 徽标；选项末行「我不知道」→「给点提示」+ 灯泡 SVG，点击发 `给点提示`；`EXPLAIN_RE` 增补 7 词、保留旧词。证据 `reports/2026-12-17-question-card-ui/`；判据 `node test/run.mjs` host 74 / client 68 / proof 19 / preflight 4 + 真机读数过。
+选择题卡头两行：题号 chip 与「转证明」同高 22px 对齐，路径行 11.5px tertiary；全卡种去 `⚡ 快思考` 徽标；选项末行「我不知道」→「给点提示」+ 灯泡 SVG，点击发 `给点提示`；`EXPLAIN_RE` 增补 7 词、保留旧词。证据 `reports/2026-12-17-question-card-ui/`；判据 `node test/run.mjs` host 74 / client 69 / proof 19 / preflight 4 + 真机读数过。
 
 ## 当前快照（2026-12-17 · 转证明快速通道（#314））
 
