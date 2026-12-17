@@ -69,9 +69,14 @@ test('parseProofAction: only explicit card tags are actions', () => {
   assert.equal(parseProofAction('> ' + PROOF_ID + ' · 撤销一步').action, 'rewind')
   assert.deepEqual(parseProofAction('> ' + PROOF_ID + ' · 回到第 2 步'),
     { action: 'rewind', proofId: PROOF_ID, body: '', stage: 2 })
+  /* #314 转证明：选择题卡动作 tag（两个动词都认），不是自由文本「证明题」。 */
+  assert.deepEqual(parseProofAction('> I.11.lattice-void-2 · 转证明题'),
+    { action: 'to-proof', proofId: 'I.11.lattice-void-2', body: '' })
+  assert.deepEqual(parseProofAction('> I.11.lattice-void-2 · 转证明'),
+    { action: 'to-proof', proofId: 'I.11.lattice-void-2', body: '' })
   /* #299 现场：这些话以前全被当一步翻译、每句涨一阶段。 */
   for (const value of ['给我提示', '我不知道', '走慢思考', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？']) {
+    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？', '转证明', '转证明题']) {
     assert.equal(parseProofAction(value), null, value + ' must not be a proof action')
     assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must fall through to the model')
   }
@@ -85,9 +90,19 @@ test('classifyProofFast: explicit commands only, other models pass through', () 
   assert.equal(classifyProofFast('quiz-auto', '给我来道证明题').type, 'proof-next')
   assert.equal(classifyProofFast('quiz-auto', '证明题卡片的后台是不是有问题'), null)
   assert.equal(classifyProofFast('slow-model', '证明题'), null)
+  /* #314 转证明题 ≡ 显式开局动作；裸 `> qid` 仍是 explain，不是 proof-switch。 */
+  assert.deepEqual(classifyProofFast('quiz-auto', '> I.11.lattice-void-2 · 转证明题'),
+    { type: 'proof-switch', fromQid: 'I.11.lattice-void-2' })
+  assert.deepEqual(classifyProofFast('quiz-auto', '> I.11.lattice-void-2 · 转证明'),
+    { type: 'proof-switch', fromQid: 'I.11.lattice-void-2' })
+  assert.equal(classifyProofFast('slow-model', '> I.11.lattice-void-2 · 转证明题'), null)
+  assert.equal(classifyProofFast('quiz-auto', '> I.11.lattice-void-2'), null)
+  assert.equal(core.classifyFast('quiz-auto', '> I.11.lattice-void-2').type, 'explain')
   assert.ok(QUIZ_TURN_TYPES.includes('proof-step'))
   assert.ok(isQuizTurnType('proof-step'))
   assert.ok(isQuizTurnType('proof-next'))
+  assert.ok(QUIZ_TURN_TYPES.includes('proof-switch'))
+  assert.ok(isQuizTurnType('proof-switch'))
 })
 
 test('composeProofFile: header + accepted steps + a trailing sorry', () => {
@@ -113,6 +128,11 @@ test('decideFast: free text and tool continuations go to the model; actions need
   const start = only('证明题')
   const startDecision = decideFast({ messages: start }, core, { proofIssued: false })
   assert.equal(startDecision === null ? null : startDecision.fast.type, 'proof-next')
+  /* #314：转证明题是显式开局动作——没有在飞证明也放行。 */
+  const switchTurn = only('> I.11.lattice-void-2 · 转证明题')
+  const switchDecision = decideFast({ messages: switchTurn }, core, { proofIssued: false })
+  assert.equal(switchDecision === null ? null : switchDecision.fast.type, 'proof-switch')
+  assert.equal(switchDecision.fast.fromQid, 'I.11.lattice-void-2')
   const toolTurn = [systemMsg(), toolMsg('{"ok":true}')]
   assert.equal(decideFast({ messages: toolTurn }, core, { proofIssued: true }), null)
 })
@@ -278,6 +298,90 @@ test('service: hint / rewind / skip are explicit actions on the same engine stat
   assert.equal(skipped.payload.status, 'skipped')
   assert.ok(readState().proof_skipped.includes(proofId))
   assert.equal(readState().issued_proof, null)
+})
+
+/* #314 转证明快速通道：选择题卡动作 tag → proof-next --from 按 source 行对应。 */
+const LATTICE_HISTORY = ['I.11.lattice-1', 'I.11.lattice-2', 'I.11.lattice-3', 'I.11.lattice-4']
+  .map((qid) => ({ qid, choice: 1, correct: true, at: '2020-01-01T00:00:00Z' }))
+
+function seedState(stateFile, extra) {
+  fs.mkdirSync(path.dirname(stateFile), { recursive: true })
+  fs.writeFileSync(stateFile, JSON.stringify(Object.assign({
+    issued_qid: 'I.11.lattice-void-2',
+    issued_code: null,
+    history: LATTICE_HISTORY,
+    flow: { served: 0, lastExercise: 0 },
+    issued_proof: null,
+    proof_body: [],
+    proof_done: {},
+    proof_skipped: [],
+  }, extra)))
+}
+
+test('service: 转证明题 tag → 同 source 行对应证明题（inf_empty_iff_top，:92），issued_qid 保留', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { stateFile, readState, send } = branch
+  seedState(stateFile, {})
+  const card = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
+  assert.equal(card.kind, 'proof')
+  assert.equal(card.payload.id, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.ok(String(card.payload.source).endsWith(':92'),
+    'proof source must be the same source line :92, got ' + String(card.payload.source))
+  const state = readState()
+  assert.equal(state.issued_qid, 'I.11.lattice-void-2', 'issued_qid must stay on the choice question')
+  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.deepEqual(state.proof_body, [])
+  assert.equal(state.last_decision.reason, 'proof-switch')
+  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
+  assert.equal(state.last_decision.proofId, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.equal(translatorCalls, 0, '转证明题 is an engine switch; it must not call the translator')
+})
+
+test('service: 在飞别的证明被切到对应题（stage 0 + replaced），再发同一 tag ⇒ resume 保 body', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { stateFile, readState, send } = branch
+  const other = 'set-theory/I.11/unit30-lattices/upper_bound_mono'
+  seedState(stateFile, { issued_proof: other, proof_body: ['intro x'] })
+
+  const switched = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
+  assert.equal(switched.kind, 'proof')
+  assert.equal(switched.payload.id, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.equal(switched.payload.stage, 0)
+  let state = readState()
+  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.deepEqual(state.proof_body, [], 'switching to the counterpart clears the old body')
+  assert.equal(state.issued_qid, 'I.11.lattice-void-2')
+  assert.equal(state.last_decision.reason, 'proof-switch')
+  assert.equal(state.last_decision.replaced, other)
+  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
+  assert.ok(!(state.proof_done || {})[other], 'the replaced proof must not be marked done')
+  assert.ok(!(state.proof_skipped || []).includes(other), 'the replaced proof must not be marked skipped')
+
+  /* 对应题上已有一步（模拟学习者提交过），再发同一 tag ⇒ resume，body/stage 保留、不换题。 */
+  state = readState()
+  state.issued_proof = 'set-theory/I.11/unit30-lattices/inf_empty_iff_top'
+  state.proof_body = ['  intro x']
+  fs.writeFileSync(stateFile, JSON.stringify(state))
+  const resumed = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
+  assert.equal(resumed.kind, 'goal')
+  assert.equal(resumed.payload.problem, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.equal(resumed.payload.stage, 1)
+  assert.deepEqual(resumed.payload.tactics, ['  intro x'])
+  state = readState()
+  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  assert.deepEqual(state.proof_body, ['  intro x'], 'resume keeps the accepted body')
+  assert.equal(state.issued_qid, 'I.11.lattice-void-2')
+  assert.equal(state.last_decision.reason, 'resume-proof')
+  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
+  assert.equal(translatorCalls, 0)
 })
 
 test('service: 翻译出错时先按诊断自查重写（最多 2 次），之后才报 rejected', async (t) => {

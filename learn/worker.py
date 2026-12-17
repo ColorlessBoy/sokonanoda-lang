@@ -182,7 +182,8 @@ def dispatch(req: dict) -> dict:
         elif cmd == "code-next":
             code = engine.cmd_code_next(state, data(), req.get("course") or "set-theory")
         elif cmd == "proof-next":
-            code = engine.cmd_proof_next(state, data(), req.get("proofId") or None)
+            code = engine.cmd_proof_next(state, data(), req.get("proofId") or None,
+                                         req.get("from") or None)
         elif cmd == "proof-save":
             code = engine.cmd_proof_save(state, data(), req.get("proof"), req.get("body"))
         elif cmd == "mark-proof":

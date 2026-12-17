@@ -135,6 +135,11 @@ window.__ModuleLoader__.load({
       '.dslc-code-line{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
       /* 题号按钮（#297）：沿用 `.dslc-code-line` 的字/色，只去掉 button chrome。 */
       '.dslc-code-tag{align-self:flex-start;cursor:pointer;background:transparent;border:0;padding:0;text-align:left;border-radius:4px}',
+      /* #314：选择题卡【转证明】动作（完整头两行视觉见配套 UI issue）。 */
+      '.dslc-question-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;min-width:0;min-height:24px}',
+      '.dslc-to-proof{display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;padding:0 10px;border:1px solid var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font:inherit;font-size:11.5px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}',
+      '.dslc-to-proof:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-to-proof:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
       '.dslc-path-line{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary,#6b7280);font-variant-numeric:tabular-nums}',
       '.dslc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:1px 4px;border-radius:5px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);overflow-wrap:anywhere}',
       '.dslc-bold{font-weight:700}',
@@ -401,6 +406,8 @@ window.__ModuleLoader__.load({
       fastBadge: '快思考',
       openAnswerHint: '直接在输入框写下你的回答，不用选字母。',
       questionTagTitle: '点一下，把这道题的 tag 插到输入框（只插入，不发送）',
+      toProof: '转证明',
+      toProofHint: '动作 tag 走快路径，引擎挑与这道题对应的证明题（同 source 行优先；当前选择题不丢）',
       codeLabel: '代码练习',
       codeTemplateLabel: '模板',
       codeSubmitHint: '把完整声明贴回来（从 theorem/def 那行到证明结束），我用真内核判卷；想放弃回「跳过这道代码题」。',
@@ -530,6 +537,8 @@ window.__ModuleLoader__.load({
       fastBadge: 'fast path',
       openAnswerHint: 'Type your answer in the composer — no letter needed.',
       questionTagTitle: 'Click to insert this question tag into the composer (insert only, no send)',
+      toProof: 'To proof',
+      toProofHint: 'Sends an action tag on the fast path; the engine picks the proof matching this question (same source line first; this choice question stays current)',
       codeLabel: 'Code exercise',
       codeTemplateLabel: 'Template',
       codeSubmitHint: 'Paste the full declaration back (from the theorem/def line to the end of the proof); the real kernel grades it. Say 「跳过这道代码题」 to skip.',
@@ -859,6 +868,8 @@ window.__ModuleLoader__.load({
       /* 题号按钮：外观与 `.dslc-code-line` 纯文本一致（不改字号/字体/颜色），
        * 只把默认的 button chrome 去掉、给指针；不撑满整行（点的是编号本身）。 */
       codeTag: { alignSelf: 'flex-start', cursor: 'pointer', background: 'transparent', border: 0, padding: 0, textAlign: 'left', borderRadius: '4px' },
+      questionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 8px', minWidth: 0, minHeight: '24px' },
+      toProof: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', boxSizing: 'border-box', padding: '0 10px', border: '1px solid var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11.5px', lineHeight: 1, letterSpacing: '.02em', whiteSpace: 'nowrap', cursor: 'pointer' },
       code: { fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.92em', padding: '1px 4px', borderRadius: '5px', background: 'rgba(127,127,127,0.10)', overflowWrap: 'anywhere' },
       bold: { fontWeight: 700 },
       list: { display: 'flex', flexDirection: 'column', gap: '6px', margin: 0, padding: 0, listStyle: 'none' },
@@ -1081,8 +1092,37 @@ window.__ModuleLoader__.load({
             },
           }, code)
           : h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine }, code)
+      /* #314：【转证明】只发动作 tag（不再发自由文本「证明题」）。只在真正可点的
+       * 选择题卡上出现：有选项、非回看、未点选字母、有题号、有 composer 座位。 */
+      const proofSeat = isRecord(inputActions)
+        && typeof inputActions.setDraft === 'function'
+        && typeof inputActions.submit === 'function'
+      const canProof = options.length > 0 && !review && picked === null && code !== '' && proofSeat
+      const toProofTitle = t !== undefined && typeof t === 'function'
+        ? t('toProofHint', '动作 tag 走快路径，引擎挑与这道题对应的证明题（同 source 行优先；当前选择题不丢）')
+        : '动作 tag 走快路径，引擎挑与这道题对应的证明题（同 source 行优先；当前选择题不丢）'
+      const toProofNode = canProof
+        ? h('button', {
+          className: 'dslc-to-proof',
+          key: 'to-proof',
+          type: 'button',
+          'data-action': 'to-proof',
+          title: toProofTitle,
+          'aria-label': toProofTitle,
+          style: S.toProof,
+          onClick: () => {
+            try {
+              inputActions.setDraft('> ' + code + ' · 转证明题')
+              inputActions.submit()
+            } catch (error) { /* composer unavailable: stay display-only */ }
+          },
+        }, t !== undefined && typeof t === 'function' ? t('toProof', '转证明') : '转证明')
+        : null
+      const headNode = codeNode === null
+        ? null
+        : h('div', { className: 'dslc-question-head', key: 'head', style: S.questionHead }, [codeNode, toProofNode])
       return cardShell('question', [
-        codeNode,
+        headNode,
         pathText !== '' ? h('p', { className: 'dslc-path-line', key: 'path', style: S.pathLine }, pathText) : null,
         stem !== '' ? h('p', { className: 'dslc-stem', key: 'stem', style: S.stem }, inlineNodes(stem)) : null,
         plain !== '' ? h('p', { className: 'dslc-plain', key: 'plain', style: S.plain }, inlineNodes(plain)) : null,

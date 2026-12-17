@@ -664,6 +664,56 @@ test('question card: 点左上角编号往输入框插题目 tag（只插入，�
   expect(byClass(quiet, 'dslc-code-tag').length === 0, '没有 composer 座位时不要按钮')
 })
 
+test('question card: 【转证明】 sends the action tag (not free text 证明题) only when clickable', () => {
+  const calls = []
+  const inputActions = {
+    insertQuote: () => {},
+    setDraft: (value) => calls.push(['setDraft', value]),
+    submit: () => calls.push(['submit']),
+  }
+  const choice = Object.assign({}, QUESTION, { code: 'I.11.lattice-void-2' })
+  const view = render(LearnCardFence(fenceProps('question', choice, {
+    inputActions,
+    useInput: () => ({ phase: 'plain', draft: '' }),
+  })))
+  const button = actionNodes(view, 'to-proof')
+  expect(button.length === 1, 'choice card must expose one 转证明 button, got ' + button.length)
+  expect(button[0].props.className === 'dslc-to-proof', 'class must be dslc-to-proof')
+  expect(button[0].props.type === 'button', '转证明 must be a button')
+  expect(textOf(button[0]).includes('转证明'), 'button label must say 转证明, got ' + textOf(button[0]))
+  expect(typeof button[0].props.title === 'string' && button[0].props.title.includes('source 行'),
+    'title must explain the source-line correspondence, got ' + String(button[0].props.title))
+  expect(byClass(view, 'dslc-question-head').length === 1,
+    'the id chip and 转证明 must share one .dslc-question-head row')
+  button[0].props.onClick()
+  expect(JSON.stringify(calls) === JSON.stringify([['setDraft', '> I.11.lattice-void-2 · 转证明题'], ['submit']]),
+    'click must send the tagged action (not free text 证明题), got ' + JSON.stringify(calls))
+  expect(cardCss.includes('.dslc-to-proof{'), 'to-proof CSS rule missing')
+  expect(cardCss.includes('.dslc-to-proof:hover{'), 'to-proof hover CSS rule missing')
+  expect(cardCss.includes('.dslc-to-proof:focus-visible{'), 'to-proof focus CSS rule missing')
+  expect(cssRule('.dslc-question-head').includes('justify-content:space-between'),
+    'question head must put the id and 转证明 on opposite ends')
+
+  const quiet = render(LearnCardFence(fenceProps('question', choice)))
+  expect(actionNodes(quiet, 'to-proof').length === 0, '没有 composer 座位时不要转证明按钮')
+  const review = render(LearnCardFence(fenceProps('question', Object.assign({}, choice, {
+    review: true, correctKey: 'B', why: 'x',
+  }), { inputActions })))
+  expect(actionNodes(review, 'to-proof').length === 0, 'review card must not offer 转证明')
+  const noCode = render(LearnCardFence(fenceProps('question', Object.assign({}, choice, {
+    code: '',
+  }), { inputActions })))
+  expect(actionNodes(noCode, 'to-proof').length === 0, 'a card without a question id must not offer 转证明')
+
+  const enView = render(LearnCardFence(fenceProps('question', choice, {
+    inputActions,
+    t: translator(en),
+    useInput: () => ({ phase: 'plain', draft: '' }),
+  })))
+  expect(textOf(actionNodes(enView, 'to-proof')[0]).includes('To proof'),
+    'English label must say To proof')
+})
+
 test('question card shows where the question sits in the sequential path', () => {
   const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
     path: {

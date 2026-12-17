@@ -572,6 +572,16 @@ export function buildEngineFallbackReply(app, messages, options = {}) {
   const state = readStateJson(stateFile) || {};
   const issued = typeof state.issued_qid === 'string' ? state.issued_qid : '';
 
+  if (type === 'proof-switch') {
+    /* 转证明回合超时/出错：不换题、不改状态、也绝不交给模型。 */
+    return {
+      kind: 'fallback-recover',
+      text: '转证明没连上本地引擎：这轮没有换题、也没有改状态，仍可继续当前题目。再点一次【转证明】重试。',
+      toolCall: null,
+      qid: issued !== '' ? issued : (typeof state.issued_proof === 'string' ? state.issued_proof : ''),
+      card: false,
+    };
+  }
   if (PROOF_ACTION_TYPES.includes(type)) {
     /* 证明题回合超时/出错：不判分、不改状态、也绝不交给模型；给一句可重试的说明。 */
     return {

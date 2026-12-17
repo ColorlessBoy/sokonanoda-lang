@@ -165,6 +165,7 @@ def code_next_step(state: dict, data: dict, course: str = "set-theory") -> dict:
 # proof_skipped）；host 侧不再维护第二套会话/阶段（#299 根因 1）。
 PROOF_UNIT_RE = re.compile(r"units/([A-Za-z0-9.]+)/unit(\d+)")
 _PROOF_UNIT_KPS_CACHE = {}
+_PROOF_KP_LINES_CACHE = {}
 _PROOF_HINT_INDEX = None
 
 
@@ -236,6 +237,48 @@ def proof_unit_key(source: str):
     if match is None:
         return None
     return (match.group(1), int(match.group(2)))
+
+
+_PROOF_SOURCE_LINE_RE = re.compile(r":(\d+)\s*$")
+
+
+def proof_source_parts(source: str):
+    """课程 source → ((章, 单元号), 行号)；认不出返回 None。
+
+    「同一行定理/定义」只看**单元号 + 行号**（与 `proof_unit_key` 同口径）：
+    选择题写 `units/I.11/unit30-lattices.sokonanoda:92`，证明题写
+    `courses/set-theory/units/I.11/unit30-lattices.sokonanoda:92`，路径前缀不同
+    不影响对应（#314）。
+    """
+    unit = proof_unit_key(source)
+    if unit is None:
+        return None
+    match = _PROOF_SOURCE_LINE_RE.search(str(source or ""))
+    if match is None:
+        return None
+    return (unit, int(match.group(1)))
+
+
+def proof_kp_lines(data: dict) -> dict:
+    """KP → 该 KP 的选择题所引用的 source 行号集合（懒计算、进程内缓存）。
+
+    #314 对应优先级第 1 级用：同一 KP 的选择题覆盖的行（如
+    `kp.i11.lattice.void` → {84, 92}），补上「证明题不落在某道选择题的同一行、
+    但落在同一 KP 的另一行」的对应关系。
+    """
+    cached = _PROOF_KP_LINES_CACHE.get(id(data))
+    if cached is not None:
+        return cached
+    mapping = {}
+    for question in data.get("questions") or []:
+        parts = proof_source_parts(question.get("source"))
+        if parts is None:
+            continue
+        line = parts[1]
+        for kp in question.get("kps") or []:
+            mapping.setdefault(kp, set()).add(line)
+    _PROOF_KP_LINES_CACHE[id(data)] = mapping
+    return mapping
 
 
 def proof_unit_kps(data: dict) -> dict:
@@ -366,13 +409,75 @@ def proof_candidates(state: dict, data: dict) -> list:
     return [item[3] for item in candidates]
 
 
-def pick_proof_exercise(state: dict, data: dict):
-    """按候选序取第一道未做/未跳过的证明题；没有返回 None。"""
+def _same_proof_unit(question: dict, exercise: dict, q_parts, p_parts) -> bool:
+    """题与证明题是否同单元：source 的 (章, 单元号) 优先，否则比 chapter + 单元名。"""
+    q_unit = q_parts[0] if q_parts is not None else None
+    p_unit = p_parts[0] if p_parts is not None else None
+    if q_unit is not None and p_unit is not None:
+        return q_unit == p_unit
+    q_chapter = question.get("chapter")
+    if q_chapter is None or q_chapter != exercise.get("chapter"):
+        return False
+
+    def unit_text(value):
+        text = str(value or "").strip()
+        return text[2:] if text.startswith("单元") else text
+
+    q_text = unit_text(question.get("unit"))
+    p_text = unit_text(exercise.get("unit"))
+    return q_text != "" and q_text == p_text
+
+
+def prefer_proof_for_question(candidates: list, data: dict, prefer_qid: str = None) -> list:
+    """按 #314 的对应优先级稳定重排证明题候选；不传/查不到时原样返回。
+
+    级 0：同 source 行（同单元 + 同行）；级 1：同单元 + 证明题行 ∈ 该题 KP 的
+    选择题引用行集合；级 2：显式 kps 相交；级 3：同单元；级 4：其余。
+    组内保持传入候选序（稳定排序；候选序已按同章 > 难度 > id）。
+    """
+    items = list(candidates or [])
+    if not isinstance(prefer_qid, str) or prefer_qid == "":
+        return items
+    question = (data.get("by_id") or {}).get(prefer_qid)
+    if question is None:
+        return items
+    q_parts = proof_source_parts(question.get("source"))
+    q_line = q_parts[1] if q_parts is not None else None
+    q_kps = set(question.get("kps") or [])
+    related_lines = set()
+    if q_kps:
+        kp_lines = proof_kp_lines(data)
+        for kp in q_kps:
+            related_lines |= kp_lines.get(kp) or set()
+
+    def tier(exercise: dict) -> int:
+        p_parts = proof_source_parts(exercise.get("source"))
+        p_line = p_parts[1] if p_parts is not None else None
+        same_unit = _same_proof_unit(question, exercise, q_parts, p_parts)
+        if same_unit and q_line is not None and p_line == q_line:
+            return 0
+        if same_unit and p_line is not None and p_line in related_lines:
+            return 1
+        if q_kps and set(exercise.get("kps") or []) & q_kps:
+            return 2
+        if same_unit:
+            return 3
+        return 4
+
+    return sorted(items, key=tier)
+
+
+def pick_proof_exercise(state: dict, data: dict, prefer_qid: str = None):
+    """按候选序取第一道未做/未跳过的证明题；`prefer_qid` 给定时按对应优先级重排。
+
+    候选池与 fallback 池（无 KP 覆盖时按难度排的「最简单」池）都过
+    `prefer_proof_for_question`（#314）；组内保持原候选序。
+    """
     candidates = proof_candidates(state, data)
     if candidates:
-        return candidates[0]
+        ordered = prefer_proof_for_question(candidates, data, prefer_qid=prefer_qid)
+        return ordered[0] if ordered else None
     # 兜底：还没有任何选择题覆盖（刚开局/全部覆盖但未做）时，仍给最简单的题。
-    cfg = proof_cfg(data)
     done = state.get("proof_done") or {}
     skipped = set(state.get("proof_skipped") or [])
     pool = [exercise for exercise in (data.get("proof_exercises") or [])
@@ -381,15 +486,44 @@ def pick_proof_exercise(state: dict, data: dict):
     if not pool:
         return None
     pool.sort(key=lambda item: (int(item.get("difficulty") or 2), item["id"]))
-    return pool[0]
+    ordered = prefer_proof_for_question(pool, data, prefer_qid=prefer_qid)
+    return ordered[0] if ordered else None
 
 
-def proof_next_step(state: dict, data: dict, exercise_id: str = None) -> dict:
-    """恢复进行中的证明题，否则按候选序发下一道（显式 --id 优先）。"""
+def proof_next_step(state: dict, data: dict, exercise_id: str = None,
+                    from_qid: str = None) -> dict:
+    """恢复进行中的证明题，否则按候选序发下一道（显式 --id / --from 优先）。
+
+    `--from <选择题 qid>`（#314）：按 `prefer_proof_for_question` 挑对应题；
+    在飞证明题就是对应题 ⇒ resume（保 body）；是别的题 ⇒ 切到对应题（清 body、
+    decision.replaced 记旧 id，旧题不记 done/skipped）；无在飞 ⇒ 直接发对应题。
+    始终不动 `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
+    """
     bank = data.get("proof_exercises") or []
     if not bank:
         return {"kind": "none", "decision": {"reason": "no-proof-bank"}}
     done = state.get("proof_done") or {}
+    if isinstance(from_qid, str) and from_qid != "":
+        preferred = pick_proof_exercise(state, data, prefer_qid=from_qid)
+        if preferred is None:
+            return {"kind": "none", "decision": {"reason": "no-unsolved-proof"}}
+        preferred_id = preferred["id"]
+        current = state.get("issued_proof")
+        if not isinstance(current, str) or current == "" or done.get(current):
+            current = None
+        if current == preferred_id:
+            body = list(state.get("proof_body") or [])
+            return {"kind": "proof", "exercise": public_proof_exercise(preferred), "body": body,
+                    "stage": len(body),
+                    "decision": {"reason": "resume-proof", "proofId": preferred_id,
+                                 "from": from_qid}}
+        decision = {"reason": "proof-switch", "proofId": preferred_id, "from": from_qid}
+        if current is not None:
+            decision["replaced"] = current
+        state["issued_proof"] = preferred_id
+        state["proof_body"] = []
+        return {"kind": "proof", "exercise": public_proof_exercise(preferred), "body": [],
+                "stage": 0, "decision": decision}
     if isinstance(exercise_id, str) and exercise_id != "":
         exercise = find_proof_exercise(data, exercise_id)
         if exercise is None:
@@ -2166,10 +2300,11 @@ def _resolve_proof_id(state: dict, exercise: str) -> str:
     return proof_id if isinstance(proof_id, str) else ""
 
 
-def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None) -> int:
-    """显式要一道证明题（不穿插手也能要；--id 指定题号，不用改题库/重启）。"""
+def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None,
+                   from_qid: str = None) -> int:
+    """显式要一道证明题（不穿插手也能要；--id 指定题号，--from 选择题 qid 对应）。"""
     state = load_state(state_path)
-    step = proof_next_step(state, data, exercise_id=exercise_id)
+    step = proof_next_step(state, data, exercise_id=exercise_id, from_qid=from_qid)
     state["last_decision"] = step.get("decision")
     save_state(state_path, state)
     progress = proof_progress(state, data)
@@ -2991,6 +3126,130 @@ def cmd_selftest(data: dict) -> int:
                   explicit["exercise"]["id"] == picked_id
                   and s_proof.get("issued_proof") == picked_id,
                   str(explicit.get("decision")))
+            # #314 转证明快速通道：--from 按「对应」挑证明题 + 在飞语义。
+            # 已答 I.11.lattice-1..4 覆盖 kp.i11.lattice（≥3）⇒ unit30 证明题全部进候选池。
+            answered_lattice = ["I.11.lattice-1", "I.11.lattice-2",
+                                "I.11.lattice-3", "I.11.lattice-4"]
+
+            def from_state(qid):
+                s = new_state()
+                s["issued_qid"] = qid
+                s["issued_code"] = "code-keep"
+                s["history"] = [{"qid": q, "choice": 1, "correct": True,
+                                 "at": "2020-01-01T00:00:00Z"} for q in answered_lattice]
+                s["flow"] = {"served": 0, "lastExercise": 0}
+                return s
+
+            s_unit = from_state("I.11.lattice-void-2")
+            unit_step = proof_next_step(s_unit, data, from_qid="I.11.lattice-void-2")
+            void_q = data["by_id"]["I.11.lattice-void-2"]
+            check("proof-switch-from-same-unit",
+                  unit_step.get("kind") == "proof"
+                  and proof_unit_key(unit_step["exercise"].get("source"))
+                  == proof_unit_key(void_q.get("source"))
+                  and unit_step.get("decision", {}).get("reason") == "proof-switch"
+                  and unit_step.get("decision", {}).get("from") == "I.11.lattice-void-2"
+                  and s_unit.get("issued_qid") == "I.11.lattice-void-2"
+                  and s_unit.get("issued_code") == "code-keep",
+                  str(unit_step.get("decision")))
+
+            counterpart_cases = [
+                ("I.11.lattice-void-1", "set-theory/I.11/unit30-lattices/sup_empty_iff_bot"),
+                ("I.11.lattice-void-2", "set-theory/I.11/unit30-lattices/inf_empty_iff_top"),
+                ("I.11.lattice-1", "set-theory/I.11/unit30-lattices/sup_of_upperBounds_inf"),
+                ("I.11.lattice-2", "set-theory/I.11/unit30-lattices/sUnion_subset_iff"),
+                ("I.11.lattice-3", "set-theory/I.11/unit30-lattices/subset_sInter_iff"),
+            ]
+            bad_counterpart = []
+            for case_qid, want_id in counterpart_cases:
+                s_case = from_state(case_qid)
+                step = proof_next_step(s_case, data, from_qid=case_qid)
+                q_parts = proof_source_parts(data["by_id"][case_qid].get("source"))
+                p_parts = (proof_source_parts(step.get("exercise", {}).get("source"))
+                           if step.get("kind") == "proof" else None)
+                if not (step.get("kind") == "proof"
+                        and step["exercise"].get("id") == want_id
+                        and q_parts is not None and p_parts == q_parts
+                        and step.get("decision", {}).get("reason") == "proof-switch"
+                        and step.get("decision", {}).get("from") == case_qid
+                        and "replaced" not in step.get("decision", {})
+                        and s_case.get("issued_proof") == want_id
+                        and s_case.get("proof_body") == []
+                        and s_case.get("issued_qid") == case_qid):
+                    bad_counterpart.append((case_qid, step.get("exercise", {}).get("id"),
+                                            step.get("decision"), p_parts))
+            # 第 1/3 级顺序：同 KP 行（:84 属于 kp.i11.lattice.void）压过同单元别的行，
+            # 同单元又压过别的单元；组内保持原候选序。
+            probe_cands = [
+                {"id": "other-unit", "chapter": "I.1", "unit": "单元① 集合与隶属",
+                 "source": "courses/set-theory/units/I.1/unit01-sets-membership.sokonanoda:44",
+                 "difficulty": 1},
+                {"id": "same-unit-line100", "chapter": "I.11", "unit": "单元㉚ 格与对偶：确界的代数",
+                 "source": "courses/set-theory/units/I.11/unit30-lattices.sokonanoda:100",
+                 "difficulty": 2},
+                {"id": "kp-line84", "chapter": "I.11", "unit": "单元㉚ 格与对偶：确界的代数",
+                 "source": "courses/set-theory/units/I.11/unit30-lattices.sokonanoda:84",
+                 "difficulty": 2},
+            ]
+            ordered_probe = [item["id"] for item in
+                             prefer_proof_for_question(probe_cands, data, "I.11.lattice-void-2")]
+            check("proof-switch-counterpart",
+                  not bad_counterpart and ordered_probe == ["kp-line84", "same-unit-line100", "other-unit"],
+                  str((bad_counterpart, ordered_probe)))
+
+            s_replace = from_state("I.11.lattice-void-2")
+            s_replace["issued_proof"] = "set-theory/I.11/unit30-lattices/upper_bound_mono"
+            s_replace["proof_body"] = ["intro x"]
+            replace_step = proof_next_step(s_replace, data, from_qid="I.11.lattice-void-2")
+            replace_decision = replace_step.get("decision", {})
+            check("proof-switch-replaces-other",
+                  replace_step.get("kind") == "proof"
+                  and replace_step["exercise"].get("id")
+                  == "set-theory/I.11/unit30-lattices/inf_empty_iff_top"
+                  and replace_step.get("body") == [] and replace_step.get("stage") == 0
+                  and replace_decision.get("reason") == "proof-switch"
+                  and replace_decision.get("replaced")
+                  == "set-theory/I.11/unit30-lattices/upper_bound_mono"
+                  and replace_decision.get("from") == "I.11.lattice-void-2"
+                  and s_replace.get("issued_proof")
+                  == "set-theory/I.11/unit30-lattices/inf_empty_iff_top"
+                  and s_replace.get("proof_body") == []
+                  and s_replace.get("issued_qid") == "I.11.lattice-void-2"
+                  and "set-theory/I.11/unit30-lattices/upper_bound_mono"
+                  not in (s_replace.get("proof_done") or {})
+                  and "set-theory/I.11/unit30-lattices/upper_bound_mono"
+                  not in (s_replace.get("proof_skipped") or []),
+                  str((replace_decision, s_replace.get("proof_body"),
+                       s_replace.get("proof_done"), s_replace.get("proof_skipped"))))
+
+            s_resume = from_state("I.11.lattice-void-2")
+            s_resume["issued_proof"] = "set-theory/I.11/unit30-lattices/inf_empty_iff_top"
+            s_resume["proof_body"] = ["intro x", "constructor"]
+            resume_step = proof_next_step(s_resume, data, from_qid="I.11.lattice-void-2")
+            resume_decision = resume_step.get("decision", {})
+            check("proof-switch-resumes-counterpart",
+                  resume_step.get("kind") == "proof"
+                  and resume_step["exercise"].get("id")
+                  == "set-theory/I.11/unit30-lattices/inf_empty_iff_top"
+                  and resume_step.get("body") == ["intro x", "constructor"]
+                  and resume_step.get("stage") == 2
+                  and resume_decision.get("reason") == "resume-proof"
+                  and resume_decision.get("from") == "I.11.lattice-void-2"
+                  and "replaced" not in resume_decision
+                  and s_resume.get("proof_body") == ["intro x", "constructor"]
+                  and s_resume.get("issued_qid") == "I.11.lattice-void-2"
+                  and s_resume.get("issued_code") == "code-keep",
+                  str((resume_decision, resume_step.get("body"))))
+
+            s_none = from_state("I.11.lattice-void-2")
+            s_none["proof_done"] = {ex["id"]: True for ex in bank}
+            none_step = proof_next_step(s_none, data, from_qid="I.11.lattice-void-2")
+            check("proof-switch-no-unsolved",
+                  none_step.get("kind") == "none"
+                  and none_step.get("decision", {}).get("reason") == "no-unsolved-proof"
+                  and s_none.get("issued_qid") == "I.11.lattice-void-2",
+                  str(none_step.get("decision")))
+
             mark_path = tmp / "proof-state.json"
             s_proof["proof_body"] = ["intro x", "exact hx"]
             s_proof.setdefault("proof_stage", {})[picked_id] = 2
@@ -3435,6 +3694,8 @@ def main() -> int:
     p_proof_next.add_argument("--state", required=True)
     p_proof_next.add_argument("--id", dest="proof_id", default=None,
                               help="指定题号（不传则恢复进行中/按候选序发下一道）")
+    p_proof_next.add_argument("--from", dest="from_qid", default=None,
+                              help="从这道选择题的 qid 对应证明题（同 source 行优先）")
 
     p_proof_save = sub.add_parser("proof-save")
     p_proof_save.add_argument("--state", required=True)
@@ -3520,7 +3781,9 @@ def main() -> int:
     if args.command == "code-next":
         return cmd_code_next(Path(args.state).expanduser(), data, args.course)
     if args.command == "proof-next":
-        return cmd_proof_next(Path(args.state).expanduser(), data, getattr(args, "proof_id", None))
+        return cmd_proof_next(Path(args.state).expanduser(), data,
+                              getattr(args, "proof_id", None),
+                              getattr(args, "from_qid", None))
     if args.command == "proof-save":
         return cmd_proof_save(Path(args.state).expanduser(), data, args.proof, args.body)
     if args.command == "mark-proof":

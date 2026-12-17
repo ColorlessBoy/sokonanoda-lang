@@ -175,13 +175,20 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
+- **转证明快速通道（#314）**：选择题卡的【转证明】按钮发送动作 tag
+  `> <选择题 qid> · 转证明题`（别名 `转证明`）→ 引擎 `proof-next --from <qid>` 按
+  「同 source 行 > 同 KP 的行 > 显式 kps 相交 > 同单元 > 其余」稳定挑对应证明题；
+  在飞别的证明被切到对应题（`decision.replaced`，旧题不记 done/skipped），在飞就是
+  对应题 ⇒ resume 保 body；`issued_qid`/`issued_code` 始终不动（做完证明回来继续这道选择题）。
+  设计/契约见插件 docs 子目录的 `proof-track.md` §8。
 - 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（519 道派生题，
   `solution` 永不下发）；课程 hint 由引擎按题号从题目集数据集懒加载，无 hint 回退 gloss。
 - 设计/契约档：插件 docs 子目录的 `proof-track.md`（数据/引擎/交互/卡片/不变量与判据）。
 - 判据：`node test/proof.test.mjs`（分类只认显式动作 / 自由文字与 tool 续轮交回模型 /
   真内核链路：发题 → 追加一步 → 空 step 不涨阶段 → diagnostics 不落账 → 闭合写 history →
   提示/回退/跳过；预检 + 诊断驱动自查重写 / 降档 low / 超时重试 / `Or.elim` 分解只留 2 个目标；
-  判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言。
+  转证明 tag → 同 source 行对应 / 在飞切换 `replaced` / 对应题 resume 保 body / `issued_qid` 保留；
+  判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言与选择题卡【转证明】。
 - 闭环层：`node test/e2e-live.mjs`（`npm run test:e2e`，需宿主在跑）把自然语言步骤送进真宿主
   → 真翻译 → 真内核 → 卡片；默认场景钉死 `open(1) → open(1) → open(2)`（只分解不抢答）。
   设计/边界见插件 docs 子目录的 `proof-track.md` §7。
