@@ -12,7 +12,7 @@
  *   - a settled `learn-card` fence renders the same real card as before
  *     (question with 4 options, knowledge with highlighted definition, lesson);
  *   - proof cards (`proof` / `goal`) render the kernel goal state and expose only
- *     explicit controls: the in-card step input + 提交这一步 / 提示 / 换题 / 反馈
+ *     explicit controls: the in-card step input + 提交 / 提示 / 换题 / 反馈
  *     (no undo/rewind buttons, #318); chat free text never becomes a proof step (#299);
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
@@ -1467,7 +1467,7 @@ const PROOF_CARD = {
     binders: [{ name: 'α', ty: 'Type' }, { name: 'A', ty: 'Set α' }],
   }],
   available: ['intro / exact / apply / constructor', 'lib.Set'],
-  ask: '在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】。',
+  ask: '在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交】。',
 }
 
 const PROOF_GOAL = {
@@ -1522,9 +1522,14 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
   for (const needle of ['证明题', PROOF_CARD.id, '卷 I · 单元① 集合与隶属', '元素落在子集里。',
-    'theorem mem_of_subset', '⊢', 'lib.Set', '提交这一步', '提示', '换题']) {
+    'theorem mem_of_subset', '⊢', 'lib.Set', '提交', '提示', '换题']) {
     expect(text.includes(needle), 'proof card missing ' + needle)
   }
+  /* #325: 按钮文案简化为严格「提交」，卡面不再出现旧长文案 */
+  const submitButton = actionNodes(view, 'proof-submit')[0]
+  expect(textOf(submitButton).trim() === '提交',
+    'submit button label must be exactly 提交, got ' + JSON.stringify(textOf(submitButton).trim()))
+  expect(!text.includes('提交这一步'), 'proof card must not show the old 提交这一步 label')
   expect(byClass(view, 'dslc-goal').length === 1, 'proof card must show the initial goal')
   expect(byClass(view, 'dslc-fast-badge').length === 0, 'coach cards must not carry the fast-path badge')
   const inputs = actionNodes(view, 'proof-step-input')
@@ -1569,7 +1574,7 @@ test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
   }
 })
 
-test('proof card: a prefilled step + 提交这一步 sends one tagged step message', () => {
+test('proof card: a prefilled step + 提交 sends one tagged step message', () => {
   const { sent, inputActions } = composerSeat()
   const payload = Object.assign({}, PROOF_CARD, { draft: '先 intro 掉假设，再 exact h a ha' })
   const view = render(LearnCardFence(fenceProps('proof', payload, { inputActions })))
@@ -1577,6 +1582,7 @@ test('proof card: a prefilled step + 提交这一步 sends one tagged step messa
   expect(input.props.value === '先 intro 掉假设，再 exact h a ha', 'the rejected/kept step text must be preserved')
   actionNodes(view, 'proof-submit')[0].props.onClick()
   expect(sent.length === 1, 'submit must send exactly one message')
+  /* 协议 tag 不变（仍是 提交这一步），只简化按钮文案（#325） */
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\n先 intro 掉假设，再 exact h a ha',
     'submit must send the action tag + the step text, got ' + sent[0])
 })
@@ -1635,18 +1641,26 @@ test('goal card: 过程卡保留题目（source / title / statement）；旧卡�
   expect(byClass(oldView, 'dslc-proof-source').length === 0, 'old goal card must not render an empty source line')
 })
 
-test('proof / goal card: 反馈按钮只预填草稿、不发送，closed/skipped 仍有反馈', () => {
+test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预填），closed/skipped 仍有反馈', () => {
   const proofSeat = composerSeat()
   const proofView = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: proofSeat.inputActions })))
   const proofFeedback = actionNodes(proofView, 'proof-feedback')
   expect(proofFeedback.length === 1, 'proof card must offer one feedback control')
   expect(nodesOf(proofFeedback[0]).filter((node) => node.type === 'svg').length === 1,
     'feedback button must carry one inline SVG')
+  expect(String(proofFeedback[0].props.title).includes('直接发送'),
+    'feedback title must say it sends right away')
   expect(String(proofFeedback[0].props.title).includes('主模型'), 'feedback title must name the main model')
+  /* 提示与反馈走同一条 composer 自动发送路径（setDraft + submit）；反馈不再只预填草稿 */
+  actionNodes(proofView, 'proof-hint')[0].props.onClick()
   proofFeedback[0].props.onClick()
+  expect(proofSeat.sent.length === 2, 'hint and feedback must each send one message, got ' + proofSeat.sent.length)
+  expect(proofSeat.sent[0] === '> ' + PROOF_CARD.id + ' · 提示',
+    'hint must send the explicit hint tag, got ' + proofSeat.sent[0])
+  expect(proofSeat.sent[1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
+    'proof feedback must send the bug prefix without a stage, got ' + proofSeat.sent[1])
   expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
-    'proof feedback must prefill the bug prefix without a stage')
-  expect(proofSeat.sent.length === 0, 'feedback must not send by itself')
+    'feedback must go through the composer (setDraft + submit)')
 
   const goalSeat = composerSeat()
   const goalView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: goalSeat.inputActions })))
@@ -1654,23 +1668,41 @@ test('proof / goal card: 反馈按钮只预填草稿、不发送，closed/skippe
   expect(goalFeedback.length === 1, 'goal card must offer one feedback control')
   expect(nodesOf(goalFeedback[0]).filter((node) => node.type === 'svg').length === 1,
     'goal feedback button must carry one inline SVG')
-  expect(String(goalFeedback[0].props.title).includes('主模型'), 'feedback title must name the main model')
+  expect(String(goalFeedback[0].props.title).includes('直接发送'),
+    'goal feedback title must say it sends right away')
+  expect(String(goalFeedback[0].props.title).includes('主模型'), 'goal feedback title must name the main model')
   goalFeedback[0].props.onClick()
-  expect(goalSeat.drafted[goalSeat.drafted.length - 1]
+  expect(goalSeat.sent.length === 1 && goalSeat.sent[0]
     === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：',
-  'goal feedback must prefill the bug prefix with the stage')
-  expect(goalSeat.sent.length === 0, 'feedback must not send by itself')
+  'goal feedback must send the bug prefix with the stage, got ' + JSON.stringify(goalSeat.sent))
 
   const closedSeat = composerSeat()
   const closed = render(LearnCardFence(fenceProps('goal', {
     coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
   }, { inputActions: closedSeat.inputActions })))
-  expect(actionNodes(closed, 'proof-feedback').length === 1, 'closed proof must keep the feedback control')
+  const closedFeedback = actionNodes(closed, 'proof-feedback')
+  expect(closedFeedback.length === 1, 'closed proof must keep the feedback control')
+  closedFeedback[0].props.onClick()
+  expect(closedSeat.sent.length === 1 && closedSeat.sent[0]
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5）：',
+  'closed feedback must send the bug prefix with the stage, got ' + JSON.stringify(closedSeat.sent))
+
   const skippedSeat = composerSeat()
   const skipped = render(LearnCardFence(fenceProps('goal', {
     coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
   }, { inputActions: skippedSeat.inputActions })))
-  expect(actionNodes(skipped, 'proof-feedback').length === 1, 'skipped proof must keep the feedback control')
+  const skippedFeedback = actionNodes(skipped, 'proof-feedback')
+  expect(skippedFeedback.length === 1, 'skipped proof must keep the feedback control')
+  skippedFeedback[0].props.onClick()
+  expect(skippedSeat.sent.length === 1 && skippedSeat.sent[0]
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '）：',
+  'skipped feedback (stage 0) must send the bug prefix without a stage, got ' + JSON.stringify(skippedSeat.sent))
+  /* skipped 卡的【继续做题】同样自动发送纯文本命令（同一条 composer 路径） */
+  const skippedCont = actionNodes(skipped, 'proof-continue')
+  expect(skippedCont.length === 1, 'skipped card must offer 继续做题')
+  skippedCont[0].props.onClick()
+  expect(skippedSeat.sent.length === 2 && skippedSeat.sent[1] === '继续做题',
+    'skipped 继续做题 must send the plain quiz command, got ' + JSON.stringify(skippedSeat.sent))
 })
 
 test('goal card: rejected step keeps diagnostics and the rejected text for one more try', () => {
@@ -1808,6 +1840,21 @@ test('proof card CSS rules and locale keys exist', () => {
     for (const key of ['proofUndo', 'proofUndoHint', 'proofRewindTo', 'proofRewindHint']) {
       expect(dict[key] === undefined, 'removed locale key must be deleted: ' + key)
     }
+  }
+  /* #325: 提交按钮短文案 + 反馈提示改成「直接发送」；词典不再提「填进输入框」 */
+  expect(zh.proofSubmit === '提交', 'zh proofSubmit must be 提交, got ' + JSON.stringify(zh.proofSubmit))
+  expect(en.proofSubmit === 'Submit', 'en proofSubmit must be Submit, got ' + JSON.stringify(en.proofSubmit))
+  expect(zh.proofSubmitHint === '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步',
+    'zh proofSubmitHint drifted: ' + JSON.stringify(zh.proofSubmitHint))
+  expect(zh.proofFeedbackHint
+    === '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
+  'zh proofFeedbackHint drifted: ' + JSON.stringify(zh.proofFeedbackHint))
+  expect(en.proofFeedbackHint
+    === 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
+  'en proofFeedbackHint drifted: ' + JSON.stringify(en.proofFeedbackHint))
+  for (const dict of [zh, en]) {
+    expect(!dict.proofFeedbackHint.includes('填进输入框'),
+      'proofFeedbackHint must not mention 填进输入框: ' + dict.proofFeedbackHint)
   }
 })
 
