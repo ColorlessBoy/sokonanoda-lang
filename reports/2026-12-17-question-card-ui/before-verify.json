@@ -1,0 +1,807 @@
+{
+  "capturedAt": "2026-12-17T04:11:52.946Z",
+  "issue": 315,
+  "title": "选择题卡头两行（题号 chip + 转证明）/ 去掉快思考徽标 / 选项末行「给点提示」+ 灯泡图标",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/Users/penglingwei/.dsh/state/superagent/work/quiz-card-ui-e408606ba97e/target/debug/sokonanoda",
+  "kernelVersion": "sokonanoda 0.100.0",
+  "choiceQid": "I.11.lattice-void-2",
+  "answeredQids": [
+    "I.11.lattice-1",
+    "I.11.lattice-2",
+    "I.11.lattice-3",
+    "I.11.lattice-4"
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "sides": "both",
+  "expectedBeforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
+  "expectedAfterRevision": "0f4a9da4ee93546081aedf1e7321efc0fb06fe01",
+  "beforeWorktree": "/tmp/pr315-before-wt",
+  "afterWorktree": "/Users/penglingwei/.dsh/state/superagent/work/quiz-card-ui-e408606ba97e",
+  "beforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
+  "afterRevision": "0f4a9da4ee93546081aedf1e7321efc0fb06fe01",
+  "beforeWorktreeDirty": "",
+  "afterWorktreeDirty": "",
+  "side": "before",
+  "revision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
+  "summary": {
+    "checks": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "readings": {
+    "choice": {
+      "fenceCount": 1,
+      "kind": "question",
+      "cardText": "⚡ 快思考\nI.11.lattice-void-2\n转证明\n\n第 2/2 关 · 本关 0/5 题 · 单元 246/275\n\n空集的下确界 IsInf α r (fun _ => False) b 等价于哪条命题？\n\nA\n∀ c, r b c\nB\n∀ c, r c b\nC\n∀ c, r c c\nD\n∃ c, r c b\n?\n我不知道",
+      "bodyHasFastThink": true,
+      "bodyHasLightning": true,
+      "fenceRect": {
+        "left": 342.61,
+        "right": 1085,
+        "top": 305,
+        "bottom": 738.89,
+        "width": 742.39,
+        "height": 433.89,
+        "centerX": 713.8,
+        "centerY": 521.95
+      },
+      "cardRect": {
+        "left": 359.61,
+        "right": 1068,
+        "top": 342.5,
+        "bottom": 723.89,
+        "width": 708.39,
+        "height": 381.39,
+        "centerX": 713.8,
+        "centerY": 533.2
+      },
+      "code": "I.11.lattice-void-2",
+      "styleTagPresent": false,
+      "injectedStyle": {
+        "present": false,
+        "connected": false,
+        "parentTag": null,
+        "bytes": 0,
+        "hasCodeTagHover": false,
+        "hasToProofHover": false,
+        "hasCodeTagFocusVisible": false,
+        "hasToProofFocusVisible": false,
+        "sheetRules": 0
+      },
+      "fastBadgeCount": 1,
+      "fastRowCount": 1,
+      "fastBadgeTexts": [
+        "⚡ 快思考"
+      ],
+      "fenceHasFastThink": [
+        {
+          "kind": "question",
+          "fast": true,
+          "lightning": true
+        }
+      ],
+      "header": {
+        "count": 0,
+        "tag": null,
+        "className": "",
+        "rect": null,
+        "style": null,
+        "children": []
+      },
+      "head": {
+        "count": 1,
+        "tag": "div",
+        "className": "dslc-question-head",
+        "rect": {
+          "left": 359.61,
+          "right": 1068,
+          "top": 342.5,
+          "bottom": 366.5,
+          "width": 708.39,
+          "height": 24,
+          "centerX": 713.8,
+          "centerY": 354.5
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "alignSelf": "auto",
+          "justifyContent": "space-between",
+          "flexDirection": "row",
+          "flexWrap": "wrap",
+          "gap": "6px 8px",
+          "rowGap": "6px",
+          "columnGap": "8px",
+          "height": "24px",
+          "minHeight": "24px",
+          "boxSizing": "content-box",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "marginLeft": "0px",
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "borderRadius": "0px",
+          "color": "rgb(15, 17, 21)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderColor": "rgb(15, 17, 21)",
+          "borderTopColor": "rgb(15, 17, 21)",
+          "borderRightColor": "rgb(15, 17, 21)",
+          "borderBottomColor": "rgb(15, 17, 21)",
+          "borderLeftColor": "rgb(15, 17, 21)",
+          "borderStyle": "none",
+          "borderWidth": "0px",
+          "fontSize": "15px",
+          "fontWeight": "400",
+          "lineHeight": "23.25px",
+          "letterSpacing": "normal",
+          "fontFamily": "-apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+          "fontVariantNumeric": "normal",
+          "whiteSpace": "normal",
+          "position": "static"
+        },
+        "children": [
+          {
+            "tag": "button",
+            "rect": {
+              "left": 359.61,
+              "right": 496.89,
+              "top": 342.5,
+              "bottom": 359.89,
+              "width": 137.28,
+              "height": 17.39,
+              "centerX": 428.25,
+              "centerY": 351.2
+            },
+            "className": "dslc-code-line dslc-code-tag",
+            "text": "I.11.lattice-void-2"
+          },
+          {
+            "tag": "button",
+            "rect": {
+              "left": 1010.8,
+              "right": 1068,
+              "top": 343.5,
+              "bottom": 365.5,
+              "width": 57.2,
+              "height": 22,
+              "centerX": 1039.4,
+              "centerY": 354.5
+            },
+            "className": "dslc-to-proof",
+            "text": "转证明"
+          }
+        ]
+      },
+      "titleChip": {
+        "present": true,
+        "count": 1,
+        "tag": "button",
+        "className": "dslc-code-line dslc-code-tag",
+        "text": "I.11.lattice-void-2",
+        "dataTag": "question",
+        "ariaLabel": "点一下，把这道题的 tag 插到输入框（只插入，不发送）",
+        "rect": {
+          "left": 359.61,
+          "right": 496.89,
+          "top": 342.5,
+          "bottom": 359.89,
+          "width": 137.28,
+          "height": 17.39,
+          "centerX": 428.25,
+          "centerY": 351.2
+        },
+        "textBox": {
+          "left": 359.61,
+          "right": 496.89,
+          "top": 343.5,
+          "bottom": 357.5,
+          "width": 137.28,
+          "height": 14,
+          "centerY": 350.5,
+          "text": "I.11.lattice-void-2"
+        },
+        "style": {
+          "display": "block",
+          "alignItems": "normal",
+          "alignSelf": "flex-start",
+          "justifyContent": "normal",
+          "flexDirection": "row",
+          "flexWrap": "nowrap",
+          "gap": "normal",
+          "rowGap": "normal",
+          "columnGap": "normal",
+          "height": "17.3906px",
+          "minHeight": "auto",
+          "boxSizing": "border-box",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "marginLeft": "0px",
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "borderRadius": "4px",
+          "color": "rgb(129, 133, 140)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderColor": "rgb(129, 133, 140)",
+          "borderTopColor": "rgb(129, 133, 140)",
+          "borderRightColor": "rgb(129, 133, 140)",
+          "borderBottomColor": "rgb(129, 133, 140)",
+          "borderLeftColor": "rgb(129, 133, 140)",
+          "borderStyle": "none",
+          "borderWidth": "0px",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "17.4px",
+          "letterSpacing": "normal",
+          "fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+          "fontVariantNumeric": "normal",
+          "whiteSpace": "normal",
+          "position": "static"
+        },
+        "inline": {
+          "display": "",
+          "alignSelf": "flex-start",
+          "height": "",
+          "background": "transparent",
+          "backgroundColor": "transparent"
+        }
+      },
+      "toProof": {
+        "present": true,
+        "count": 1,
+        "tag": "button",
+        "className": "dslc-to-proof",
+        "text": "转证明",
+        "action": "to-proof",
+        "title": "动作 tag 走快路径，引擎挑与这道题对应的证明题（同 source 行优先；当前选择题不丢）",
+        "rect": {
+          "left": 1010.8,
+          "right": 1068,
+          "top": 343.5,
+          "bottom": 365.5,
+          "width": 57.2,
+          "height": 22,
+          "centerX": 1039.4,
+          "centerY": 354.5
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "alignSelf": "auto",
+          "justifyContent": "center",
+          "flexDirection": "row",
+          "flexWrap": "nowrap",
+          "gap": "normal",
+          "rowGap": "normal",
+          "columnGap": "normal",
+          "height": "22px",
+          "minHeight": "auto",
+          "boxSizing": "border-box",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "marginLeft": "0px",
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "borderRadius": "999px",
+          "color": "rgb(97, 102, 107)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderColor": "rgba(0, 0, 0, 0.1)",
+          "borderTopColor": "rgba(0, 0, 0, 0.1)",
+          "borderRightColor": "rgba(0, 0, 0, 0.1)",
+          "borderBottomColor": "rgba(0, 0, 0, 0.1)",
+          "borderLeftColor": "rgba(0, 0, 0, 0.1)",
+          "borderStyle": "solid",
+          "borderWidth": "1px",
+          "fontSize": "11.5px",
+          "fontWeight": "400",
+          "lineHeight": "11.5px",
+          "letterSpacing": "0.23px",
+          "fontFamily": "-apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+          "fontVariantNumeric": "normal",
+          "whiteSpace": "nowrap",
+          "position": "static"
+        },
+        "inline": {
+          "display": "inline-flex",
+          "alignSelf": "",
+          "height": "22px",
+          "background": "transparent",
+          "backgroundColor": "transparent",
+          "borderTopColor": ""
+        }
+      },
+      "pathLine": {
+        "present": true,
+        "text": "第 2/2 关 · 本关 0/5 题 · 单元 246/275",
+        "rect": {
+          "left": 359.61,
+          "right": 1068,
+          "top": 376.5,
+          "bottom": 393.89,
+          "width": 708.39,
+          "height": 17.39,
+          "centerX": 713.8,
+          "centerY": 385.2
+        },
+        "textBox": {
+          "left": 359.61,
+          "right": 567.67,
+          "top": 377.5,
+          "bottom": 392.5,
+          "width": 208.06,
+          "height": 15,
+          "centerY": 385,
+          "text": "第 2/2 关 · 本关 0/5 题 · 单元 246/275"
+        },
+        "style": {
+          "display": "block",
+          "alignItems": "normal",
+          "alignSelf": "auto",
+          "justifyContent": "normal",
+          "flexDirection": "row",
+          "flexWrap": "nowrap",
+          "gap": "normal",
+          "rowGap": "normal",
+          "columnGap": "normal",
+          "height": "17.3906px",
+          "minHeight": "auto",
+          "boxSizing": "content-box",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "marginLeft": "0px",
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "borderRadius": "0px",
+          "color": "rgb(97, 102, 107)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderColor": "rgb(97, 102, 107)",
+          "borderTopColor": "rgb(97, 102, 107)",
+          "borderRightColor": "rgb(97, 102, 107)",
+          "borderBottomColor": "rgb(97, 102, 107)",
+          "borderLeftColor": "rgb(97, 102, 107)",
+          "borderStyle": "none",
+          "borderWidth": "0px",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "17.4px",
+          "letterSpacing": "normal",
+          "fontFamily": "-apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, \"system-ui\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+          "fontVariantNumeric": "tabular-nums",
+          "whiteSpace": "normal",
+          "position": "static"
+        }
+      },
+      "tokens": {
+        "secondary": "rgb(97, 102, 107)",
+        "tertiary": "rgb(129, 133, 140)",
+        "hoverBg": "rgba(38, 49, 72, 0.06)",
+        "bgBase": "rgb(255, 255, 255)",
+        "labelPrimary": "rgb(15, 17, 21)",
+        "borderL2": "rgba(0, 0, 0, 0.1)",
+        "borderL3": "rgba(0, 0, 0, 0.12)"
+      },
+      "cssRules": {
+        "codeTag": [],
+        "pathLine": [],
+        "questionHeader": [],
+        "questionHead": [],
+        "toProof": [],
+        "options": []
+      },
+      "options": {
+        "listCount": 2,
+        "lists": [
+          {
+            "className": "dslc-options",
+            "directLi": 4,
+            "li": [
+              {
+                "className": "dslc-opt",
+                "letter": "A",
+                "text": "A\n∀ c, r b c",
+                "ariaLabel": "发送选项 A",
+                "isSkip": false
+              },
+              {
+                "className": "dslc-opt",
+                "letter": "B",
+                "text": "B\n∀ c, r c b",
+                "ariaLabel": "发送选项 B",
+                "isSkip": false
+              },
+              {
+                "className": "dslc-opt",
+                "letter": "C",
+                "text": "C\n∀ c, r c c",
+                "ariaLabel": "发送选项 C",
+                "isSkip": false
+              },
+              {
+                "className": "dslc-opt",
+                "letter": "D",
+                "text": "D\n∃ c, r c b",
+                "ariaLabel": "发送选项 D",
+                "isSkip": false
+              }
+            ]
+          },
+          {
+            "className": "dslc-options dslc-skip-options",
+            "directLi": 1,
+            "li": [
+              {
+                "className": "dslc-opt dslc-opt-skip",
+                "letter": "?",
+                "text": "?\n我不知道",
+                "ariaLabel": "我不知道，显示知识卡",
+                "isSkip": true
+              }
+            ]
+          }
+        ],
+        "firstListDirectLi": 4,
+        "skipRowCount": 1,
+        "skipRow": {
+          "tag": "li",
+          "className": "dslc-opt dslc-opt-skip",
+          "text": "?\n我不知道",
+          "ariaLabel": "我不知道，显示知识卡",
+          "dataLetter": "?",
+          "rect": {
+            "left": 359.61,
+            "right": 1068,
+            "top": 675.89,
+            "bottom": 723.89,
+            "width": 708.39,
+            "height": 48,
+            "centerX": 713.8,
+            "centerY": 699.89
+          },
+          "letterClassName": "dslc-letter",
+          "letterText": "?",
+          "hintLetterCount": 0
+        },
+        "hintLetter": {
+          "count": 0,
+          "textContent": null,
+          "innerText": null,
+          "svgCount": 0,
+          "iconHintCount": 0,
+          "color": null,
+          "ariaHidden": "",
+          "rect": null,
+          "html": null
+        }
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "locale": "zh-CN",
+      "theme": {
+        "htmlClass": "",
+        "bodyClass": "",
+        "htmlDataTheme": "",
+        "bodyDataTheme": "",
+        "prefersDark": false,
+        "bodyBg": "rgb(255, 255, 255)"
+      },
+      "userEchoesOutsideFences": [
+        {
+          "tag": "span",
+          "className": "Ak1RXq_travel",
+          "text": "开始做题"
+        },
+        {
+          "tag": "span",
+          "className": "wSkVaW_crumb wSkVaW_crumbCurrent",
+          "text": "开始做题"
+        },
+        {
+          "tag": "span",
+          "className": "iQTvMG_plainRun",
+          "text": "开始做题"
+        }
+      ]
+    },
+    "hover": {
+      "titleChip": {
+        "matchesHover": true,
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderTopColor": "rgb(129, 133, 140)",
+        "color": "rgb(129, 133, 140)"
+      },
+      "toProof": {
+        "matchesHover": true,
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderTopColor": "rgba(0, 0, 0, 0.1)",
+        "color": "rgb(97, 102, 107)"
+      }
+    },
+    "click": {
+      "x": 714,
+      "y": 700,
+      "selector": ".dslc-fence .dslc-opt-skip"
+    },
+    "stateBefore": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T04:11:09Z",
+      "theta": {},
+      "last_at": {},
+      "history": [
+        {
+          "qid": "I.11.lattice-1",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-2",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-3",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-4",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "qid": "I.11.lattice-void-2",
+        "reason": "resume",
+        "p": 0.5,
+        "path": {
+          "mode": "sequential",
+          "reason": "resume",
+          "qid": "I.11.lattice-void-2",
+          "chapter": "I.11",
+          "unit": "㉚ 格与对偶：确界的代数",
+          "unitIndex": 246,
+          "unitTotal": 275,
+          "level": 2,
+          "levelTotal": 2,
+          "levelDone": 0,
+          "levelNeed": 3,
+          "levelAsked": 0,
+          "levelPassed": false,
+          "levelSize": 5,
+          "questionIndex": 6,
+          "questionTotal": 8
+        }
+      },
+      "issued_qid": "I.11.lattice-void-2",
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": null,
+      "proof_body": [],
+      "proof_done": {},
+      "proof_stage": {},
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null,
+      "issued_at": "2026-12-17T04:11:09Z"
+    },
+    "hint": {
+      "fenceCount": 2,
+      "fenceKinds": [
+        "question",
+        "knowledge"
+      ],
+      "kind": "knowledge",
+      "cardText": "⚡ 快思考\n\n知识卡 i11-lattice\n\n对偶、广义并交与退化的确界\n\n对偶把上确界翻成上界族的下确界，样板是 sup_of_upperBounds_inf。\n\ntheorem sup_of_upperBounds_inf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hb : IsInf α r (fun (u : α) => UpperBound α r A u) b) : IsSup α r A b\n\ntheorem inf_of_lowerBounds_sup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hb : IsSup α r (fun (l : α) => LowerBound α r A l) b) : IsInf α r A b\n\ntheorem sUnion_subset_iff (α : Type) (F : Set (Set α)) (C : Set α) :\n    (⋃₀ F) ⊆ C ↔ ∀ (A : Set α), A ∈ F → A ⊆ C\n\ntheorem subset_sInter_iff (α : Type) (F : Set (Set α)) (C : Set α) :\n    C ⊆ (⋂₀ F) ↔ ∀ (A : Set α), A ∈ F → C ⊆ A\n\ntheorem subset_sUnion_of_mem (α : Type) (F : Set (Set α)) (A : Set α) (hA : A ∈ F) :\n    A ⊆ (⋃₀ F)\n\ntheorem sup_empty_iff_bot (α : Type) (r : α → α → Prop) (b : α) :\n    IsSup α r (fun (_ : α) => False) b ↔ ∀ (c : α), r b c\n\ntheorem inf_empty_iff_top (α : Type) (r : α → α → Prop) (b : α) :\n    IsInf α r (fun (_ : α) => False) b ↔ ∀ (c : α), r c b\n\ntheorem isSup_singleton (α : Type) (r : α → α → Prop) (hrefl : Reflexive α r) (a : α) :\n    IsSup α r (fun (x : α) => x = a) a\n\ntheorem isInf_singleton (α : Type) (r : α → α → Prop) (hrefl : Reflexive α r) (a : α) :\n    IsInf α r (fun (x : α) => x = a) a\n\n对偶\n\n把上界与下界互换、最小与最大互换，就得到对偶语句。\n\n泛性质\n\n⋃₀ F ⊆ C 等价于每个成员都含于 C，C ⊆ ⋂₀ F 等价于每个成员都包含 C。\n\n退化情形\n\n空集没有成员，上界与下界条件都空真，只剩最小性或最大性。\n\n单点\n\n单点族的上确界与下确界都等于那个点，前提是关系自反。\n\n常见误区\n\n把两条泛性质的包含方向写反。\n以为空集的上确界不存在；在 (Set α, ⊆) 里它是 ∅。\n忘记单点确界要用自反性。\n\n怎么用\n\n证 ⋃₀ F ⊆ C 时直接走 sUnion_subset_iff，逐个成员检查。\n空集确界先展开 IsSup，用 False.elim 消掉空前提。\n\n出处：units/I.11/unit30-lattices.sokonanoda:84 / :115 / :137 / :147",
+      "firstKind": "question",
+      "firstCardText": "⚡ 快思考\nI.11.lattice-void-2\n转证明\n\n第 2/2 关 · 本关 0/5 题 · 单元 246/275\n\n空集的下确界 IsInf α r (fun _ => False) b 等价于哪条命题？\n\nA\n∀ c, r b c\nB\n∀ c, r c b\nC\n∀ c, r c c\nD\n∃ c, r c b\n?\n我不知道",
+      "fenceHasFastThink": [
+        {
+          "kind": "question",
+          "fast": true,
+          "lightning": true
+        },
+        {
+          "kind": "knowledge",
+          "fast": true,
+          "lightning": true
+        }
+      ],
+      "fastBadgeCount": 2,
+      "fastRowCount": 2,
+      "lastRect": {
+        "left": 342.61,
+        "right": 1085,
+        "top": -325.11,
+        "bottom": 810.48,
+        "width": 742.39,
+        "height": 1135.59,
+        "centerX": 713.8,
+        "centerY": 242.69
+      },
+      "userEchoesOutsideFences": [
+        {
+          "tag": "span",
+          "className": "Ak1RXq_travel",
+          "text": "开始做题"
+        },
+        {
+          "tag": "span",
+          "className": "wSkVaW_crumb wSkVaW_crumbCurrent",
+          "text": "开始做题"
+        },
+        {
+          "tag": "span",
+          "className": "iQTvMG_plainRun",
+          "text": "开始做题"
+        },
+        {
+          "tag": "span",
+          "className": "iQTvMG_plainRun",
+          "text": "我不知道"
+        }
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    "stateAfter": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T04:11:09Z",
+      "theta": {},
+      "last_at": {},
+      "history": [
+        {
+          "qid": "I.11.lattice-1",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-2",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-3",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        },
+        {
+          "qid": "I.11.lattice-4",
+          "choice": 1,
+          "correct": true,
+          "at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "qid": "I.11.lattice-void-2",
+        "reason": "resume",
+        "p": 0.5,
+        "path": {
+          "mode": "sequential",
+          "reason": "resume",
+          "qid": "I.11.lattice-void-2",
+          "chapter": "I.11",
+          "unit": "㉚ 格与对偶：确界的代数",
+          "unitIndex": 246,
+          "unitTotal": 275,
+          "level": 2,
+          "levelTotal": 2,
+          "levelDone": 0,
+          "levelNeed": 3,
+          "levelAsked": 0,
+          "levelPassed": false,
+          "levelSize": 5,
+          "questionIndex": 6,
+          "questionTotal": 8
+        }
+      },
+      "issued_qid": "I.11.lattice-void-2",
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {
+        "I.11.lattice-void-2": 1
+      },
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": null,
+      "proof_body": [],
+      "proof_done": {},
+      "proof_stage": {},
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null,
+      "issued_at": "2026-12-17T04:11:09Z"
+    },
+    "stateDelta": {
+      "changedKeys": [
+        "confusions"
+      ],
+      "diff": {
+        "confusions": {
+          "before": {},
+          "after": {
+            "I.11.lattice-void-2": 1
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "before choice card rendered": true,
+    "before renders the seeded choice question": true,
+    "before state seeds issued_qid=I.11.lattice-void-2": true,
+    "before viewport is 1440x1000 / zh-CN / light": true,
+    "before worktree is clean at the baseline commit": true,
+    "before plugin CARD_CSS <style> is absent (pre-existing strict-mode injection bug)": true,
+    "before has one ⚡ 快思考 badge on the card": true,
+    "before has no .dslc-question-header wrapper": true,
+    "before old path line is 12px / secondary token": true,
+    "before old skip row lives in a separate ul.dslc-skip-options": true,
+    "before old skip row shows ? in the circle and 我不知道": true,
+    "before click old skip row → knowledge card appears": true,
+    "before click old skip row → transcript shows sent 我不知道": true,
+    "before click old skip row → issued_qid stays I.11.lattice-void-2": true,
+    "before click old skip row → history unchanged (still 4 entries)": true,
+    "before click old skip row → no grade recorded (wrong/streak unchanged)": true
+  },
+  "failures": []
+}
