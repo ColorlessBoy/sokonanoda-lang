@@ -76,11 +76,22 @@ test('parseProofAction: only explicit card tags are actions', () => {
     { action: 'to-proof', proofId: 'I.11.lattice-void-2', body: '' })
   /* #299 现场：这些话以前全被当一步翻译、每句涨一阶段。 */
   for (const value of ['给我提示', '我不知道', '走慢思考', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？', '转证明', '转证明题']) {
+    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？', '转证明', '转证明题',
+    /* #315：选项末行「给点提示」等 explain 口令在证明语境里也不是证明动作。 */
+    '给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下']) {
     assert.equal(parseProofAction(value), null, value + ' must not be a proof action')
     assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must fall through to the model')
   }
   assert.equal(parseProofAction('> ' + PROOF_ID + ' · 随便说说'), null)
+})
+
+test('#315: 给点提示 / 给个提示 stay ordinary chat during a proof', () => {
+  for (const value of ['给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下']) {
+    assert.equal(parseProofAction(value), null, value + ' must not parse as a proof action')
+    assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must not classify as proof fast')
+    const decision = decideFast({ messages: [systemMsg(), userMsg(value)] }, core, { proofIssued: true })
+    assert.equal(decision, null, value + ' must be a model turn even while a proof is in flight')
+  }
 })
 
 test('classifyProofFast: explicit commands only, other models pass through', () => {
@@ -116,7 +127,7 @@ test('composeProofFile: header + accepted steps + a trailing sorry', () => {
 test('decideFast: free text and tool continuations go to the model; actions need a proof in flight', () => {
   const only = (value) => [systemMsg(), userMsg(value)]
   for (const value of ['给我提示', '走慢思考', '我不懂', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题']) {
+    '证明题卡片的后台是不是有问题', '给点提示', '给个提示']) {
     const decision = decideFast({ messages: only(value) }, core, { proofIssued: true })
     assert.equal(decision, null, value + ' must be a model turn even when a proof is in flight')
   }

@@ -155,6 +155,18 @@ function oneByClass(rendered, className) {
   return found[0]
 }
 
+/** Direct element children of one rendered node (flattens the array passed to h()). */
+function directChildren(node) {
+  const out = []
+  const collect = (value) => {
+    if (value === null || value === undefined || typeof value !== 'object') return
+    if (Array.isArray(value)) { value.forEach(collect); return }
+    out.push(value)
+  }
+  collect(node.children)
+  return out
+}
+
 /** Extract one flat CSS rule block from the client stylesheet. */
 function cssRule(selector) {
   const start = cardCss.indexOf(selector + '{')
@@ -600,16 +612,37 @@ test('question fence: option rows render, and a click sends the letter through t
   oneByClass(view, 'dslc-fence')
   oneByClass(view, 'dslc-card')
   const options = byClass(view, 'dslc-opt')
-  expect(options.length === 5, 'question fence must render 4 choices + the 我不知道 support row')
+  expect(options.length === 5, 'question fence must render 4 choices + the 给点提示 support row')
   expect(textOf(view).includes('单射'), 'question fence lost the stem')
   expect(!textOf(view).includes('RAW CODE'), 'settled fence must replace the raw code block')
   expect(!textOf(view).includes('```'), 'the fence JSON must not leak into the rendered card')
+  const optionsList = oneByClass(view, 'dslc-options')
+  const listItems = directChildren(optionsList).filter((node) => node.type === 'li')
+  expect(listItems.length === 5, 'A–D + 给点提示 must share one ul.dslc-options (5 li), got ' + listItems.length)
+  expect(byClass(view, 'dslc-skip-options').length === 0, 'the old separate skip list must be gone')
+  expect(listItems[4].props.className.includes('dslc-opt-skip'), 'the 5th list item must be the skip row')
   const skip = oneByClass(view, 'dslc-opt-skip')
-  expect(textOf(skip).includes('我不知道'), 'skip row must say 我不知道')
+  expect(textOf(skip).includes('给点提示'), 'skip row must say 给点提示, got ' + JSON.stringify(textOf(skip)))
+  expect(!textOf(skip).includes('我不知道'), 'skip row must not say the old 我不知道')
+  expect(!textOf(view).includes('我不知道'), 'the question card must not contain the old 我不知道 wording')
+  expect(skip.props['aria-label'] === '给点提示，显示知识卡',
+    'skip row aria-label must name the knowledge card, got ' + String(skip.props['aria-label']))
   expect(typeof skip.props.onClick === 'function', 'skip row must be clickable when inputActions exist')
   skip.props.onClick()
-  expect(JSON.stringify(calls) === JSON.stringify([['setDraft', '我不知道'], ['submit']]),
-    'the skip row must send the phrase (not a letter), got ' + JSON.stringify(calls))
+  expect(JSON.stringify(calls) === JSON.stringify([['setDraft', '给点提示'], ['submit']]),
+    'the skip row must send 给点提示 (not a letter), got ' + JSON.stringify(calls))
+  /* #315：圆圈里是内联 SVG 灯泡，不是文本 `?`。 */
+  const hintLetter = oneByClass(skip, 'dslc-letter-hint')
+  expect(hintLetter.props['aria-hidden'] === 'true', 'the hint circle must be aria-hidden')
+  expect(textOf(hintLetter) === '', 'the hint circle must carry no text, got ' + JSON.stringify(textOf(hintLetter)))
+  const hintIcons = byClass(hintLetter, 'dslc-icon-hint')
+  expect(hintIcons.length === 1, 'the hint circle must hold exactly one dslc-icon-hint, got ' + hintIcons.length)
+  expect(hintIcons[0].type === 'svg', 'the hint icon must be an inline svg')
+  expect(String(hintLetter.props.style.color).includes('--dsw-alias-label-tertiary'),
+    'the hint circle must use the tertiary label color, got ' + String(hintLetter.props.style.color))
+  expect(cardCss.includes('.dslc-opt-skip .dslc-letter{'), 'skip letter tertiary CSS rule missing')
+  expect(cssRule('.dslc-opt-skip .dslc-letter').includes('--dsw-alias-label-tertiary'),
+    'skip circle CSS must use the tertiary label token')
 
   const letterCalls = []
   const letterView = render(LearnCardFence(fenceProps('question', QUESTION, {
@@ -654,7 +687,28 @@ test('question card: 点左上角编号往输入框插题目 tag（只插入，�
   expect(calls.length === 0, 'insert must not send the message, got ' + JSON.stringify(calls))
   const css = cssRule('.dslc-code-tag')
   expect(css.includes('cursor:pointer'), '.dslc-code-tag must look clickable')
-  expect(css.includes('align-self:flex-start'), '.dslc-code-tag must hug the id, not stretch the row')
+  expect(css.includes('display:inline-flex'), '.dslc-code-tag must be an inline-flex chip')
+  expect(css.includes('align-self:center'), '.dslc-code-tag must center on the head row')
+  expect(css.includes('height:22px'), '.dslc-code-tag must be 22px high')
+  expect(css.includes('box-sizing:border-box'), '.dslc-code-tag must use border-box sizing')
+  expect(css.includes('padding:0 7px'), '.dslc-code-tag must carry 0 7px padding')
+  expect(css.includes('margin-left:-7px'), '.dslc-code-tag must pull left by 7px to align text')
+  expect(css.includes('border-radius:6px'), '.dslc-code-tag must be a 6px rounded chip')
+  expect(css.includes('line-height:1'), '.dslc-code-tag must center its text')
+  expect(css.includes('color:var(--dsw-alias-label-secondary,#4b5563)'),
+    '.dslc-code-tag must use the secondary label color')
+  expect(cardCss.includes('.dslc-code-tag:hover{'), '.dslc-code-tag hover rule missing')
+  expect(cardCss.includes('.dslc-code-tag:focus-visible{'), '.dslc-code-tag focus rule missing')
+  expect(cssRule('.dslc-code-tag:hover').includes('--dslc-code-tag-bg') && cssRule('.dslc-code-tag:hover').includes('--dsw-alias-interactive-bg-hover'),
+    'hover must route the interactive hover token through --dslc-code-tag-bg (inline background shadowing workaround)')
+  expect(String(chip.props.style.background).includes('--dslc-code-tag-bg'),
+    'title chip inline background must resolve the hover variable, got ' + String(chip.props.style.background))
+  for (const [key, expected] of [['display', 'inline-flex'], ['alignItems', 'center'], ['height', '22px'],
+    ['boxSizing', 'border-box'], ['alignSelf', 'center'], ['padding', '0 7px'], ['marginLeft', '-7px'],
+    ['borderRadius', '6px'], ['lineHeight', 1], ['color', 'var(--dsw-alias-label-secondary,#4b5563)']]) {
+    expect(chip.props.style[key] === expected,
+      'title chip inline style ' + key + ' must be ' + JSON.stringify(expected) + ', got ' + JSON.stringify(chip.props.style[key]))
+  }
 
   const quiet = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
     code: 'I.1.sdiff-3',
@@ -714,6 +768,89 @@ test('question card: 【转证明】 sends the action tag (not free text 证明�
     'English label must say To proof')
 })
 
+test('question card: #315 头两行——题号 chip 与转证明同高 22px 两端对齐，路径行 11.5px tertiary', () => {
+  const { inputActions } = composerSeat()
+  inputActions.insertQuote = () => {}
+  const choice = Object.assign({}, QUESTION, {
+    code: 'I.11.lattice-void-2',
+    path: {
+      mode: 'sequential', chapter: 'I.11', unit: '格与对偶：确界的代数', unitIndex: 30, unitTotal: 275,
+      level: 6, levelTotal: 8, levelDone: 5, levelSize: 8,
+    },
+  })
+  const view = render(LearnCardFence(fenceProps('question', choice, {
+    inputActions,
+    useInput: () => ({ phase: 'plain', draft: '' }),
+  })))
+  const header = oneByClass(view, 'dslc-question-header')
+  const headerChildren = directChildren(header)
+  expect(headerChildren.length === 2, '.dslc-question-header must wrap head + path line, got ' + headerChildren.length)
+  expect(headerChildren[0].props.className.split(' ').includes('dslc-question-head'),
+    'first header child must be .dslc-question-head, got ' + headerChildren[0].props.className)
+  expect(headerChildren[1].props.className.split(' ').includes('dslc-path-line'),
+    'second header child must be .dslc-path-line, got ' + headerChildren[1].props.className)
+  const head = headerChildren[0]
+  const headChildren = directChildren(head)
+  expect(headChildren.length === 2, '.dslc-question-head must hold exactly title + 转证明, got ' + headChildren.length)
+  const chip = headChildren[0]
+  const button = headChildren[1]
+  expect(chip.props.className === 'dslc-code-line dslc-code-tag',
+    'first head child must be the clickable title chip, got ' + chip.props.className)
+  expect(button.props.className === 'dslc-to-proof',
+    'second head child must be the 转证明 button, got ' + button.props.className)
+  for (const [label, node] of [['title chip', chip], ['转证明', button]]) {
+    for (const [key, expected] of [['display', 'inline-flex'], ['alignItems', 'center'], ['height', '22px'],
+      ['boxSizing', 'border-box'], ['alignSelf', 'center']]) {
+      expect(node.props.style[key] === expected,
+        label + ' inline style ' + key + ' must be ' + JSON.stringify(expected) + ', got ' + JSON.stringify(node.props.style[key]))
+    }
+  }
+  const headerCss = cssRule('.dslc-question-header')
+  for (const needle of ['display:flex', 'flex-direction:column', 'gap:2px', 'min-width:0']) {
+    expect(headerCss.includes(needle), '.dslc-question-header CSS missing ' + needle)
+  }
+  expect(cssRule('.dslc-question-head').includes('justify-content:space-between'),
+    'question head must put the id and 转证明 on opposite ends')
+  const toProofCss = cssRule('.dslc-to-proof')
+  for (const needle of ['display:inline-flex', 'align-items:center', 'height:22px', 'box-sizing:border-box',
+    'align-self:center', 'padding:0 10px', 'border:1px solid var(--dslc-to-proof-border,var(--dsw-alias-border-l2,#d5d8dd))',
+    'border-radius:999px', 'background:var(--dslc-to-proof-bg,transparent)',
+    'color:var(--dsw-alias-label-secondary,#4b5563)', 'font-size:11.5px', 'line-height:1',
+    'letter-spacing:.02em', 'white-space:nowrap']) {
+    expect(toProofCss.includes(needle), '.dslc-to-proof CSS missing ' + needle)
+  }
+  const toProofHover = cssRule('.dslc-to-proof:hover')
+  expect(toProofHover.includes('--dslc-to-proof-bg:var(--dsw-alias-interactive-bg-hover'),
+    'hover must route the interactive hover token through --dslc-to-proof-bg')
+  expect(toProofHover.includes('--dslc-to-proof-border:var(--dsw-alias-border-l3'),
+    'hover must brighten the border through --dslc-to-proof-border')
+  expect(String(button.props.style.background).includes('--dslc-to-proof-bg'),
+    'to-proof inline background must resolve the hover variable, got ' + String(button.props.style.background))
+  expect(String(button.props.style.border).includes('--dslc-to-proof-border'),
+    'to-proof inline border must resolve the hover variable, got ' + String(button.props.style.border))
+  const pathNode = headerChildren[1]
+  expect(pathNode.props.style.fontSize === '11.5px', 'path line inline font size must be 11.5px')
+  expect(String(pathNode.props.style.color).includes('--dsw-alias-label-tertiary'),
+    'path line inline color must be tertiary, got ' + String(pathNode.props.style.color))
+  expect(pathNode.props.style.fontVariantNumeric === 'tabular-nums', 'path line must use tabular numerals')
+  const pathCss = cssRule('.dslc-path-line')
+  expect(pathCss.includes('font-size:11.5px'), 'path line CSS must be 11.5px')
+  expect(pathCss.includes('color:var(--dsw-alias-label-tertiary'), 'path line CSS must be tertiary colon')
+
+  /* 无 composer 座位：题号保持只读 <p>、不出现转证明，仍在同一头两行结构里。 */
+  const quiet = render(LearnCardFence(fenceProps('question', choice)))
+  const quietHeader = oneByClass(quiet, 'dslc-question-header')
+  const quietHead = oneByClass(quiet, 'dslc-question-head')
+  const quietHeadChildren = directChildren(quietHead)
+  expect(quietHeadChildren.length === 1 && quietHeadChildren[0].type === 'p',
+    'display-only title must stay a read-only <p class="dslc-code-line">')
+  expect(quietHeadChildren[0].props.className === 'dslc-code-line',
+    'display-only title class must be dslc-code-line, got ' + quietHeadChildren[0].props.className)
+  expect(actionNodes(quiet, 'to-proof').length === 0, 'display-only card must not offer 转证明')
+  expect(byClass(quiet, 'dslc-code-tag').length === 0, 'display-only card must not render a dead title button')
+  expect(directChildren(quietHeader).length === 2, 'display-only card still has the two-row header')
+})
+
 test('question card shows where the question sits in the sequential path', () => {
   const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
     path: {
@@ -727,13 +864,16 @@ test('question card shows where the question sits in the sequential path', () =>
   expect(textOf(line).includes('单元 3/275'), 'the card must show the unit, got ' + textOf(line))
   const css = cssRule('.dslc-path-line')
   expect(css.includes('tabular-nums'), 'path progress must use tabular numerals')
+  expect(css.includes('font-size:11.5px'), 'path line must be 11.5px (#315)')
+  expect(css.includes('color:var(--dsw-alias-label-tertiary'), 'path line must use tertiary label color (#315)')
 })
 
 test('question fence stays display-only without input actions', () => {
   const quiet = render(LearnCardFence(fenceProps('question', QUESTION)))
   const quietOptions = byClass(quiet, 'dslc-opt')
-  expect(quietOptions.length === 4, 'display-only card has no 我不知道 row')
+  expect(quietOptions.length === 4, 'display-only card has no 给点提示 row')
   expect(quietOptions[0].props.onClick === undefined, 'no inputActions => no click handler')
+  expect(byClass(quiet, 'dslc-opt-skip').length === 0, 'display-only card must not render the skip row')
 })
 
 test('question card renders its engine id as the first line (payload.code)', () => {
@@ -767,7 +907,8 @@ test('review question card highlights the correct option and disables answering'
   expect(textOf(view).includes('不计分'), 'review note must say it is not graded')
   expect(textOf(view).includes('自反是每个元素与自己有关系。'), 'review must show the why explanation')
   expect(options.every((option) => option.props.onClick === undefined), 'review options must not be clickable')
-  expect(byClass(view, 'dslc-opt-skip').length === 0, 'review card must not offer 我不知道')
+  expect(byClass(view, 'dslc-opt-skip').length === 0, 'review card must not offer 给点提示')
+  expect(actionNodes(view, 'to-proof').length === 0, 'review card must not offer 转证明')
   expect(cardCss.includes('.dslc-opt-correct{'), 'correct-option CSS rule missing')
   expect(cardCss.includes('.dslc-review{'), 'review CSS rule missing')
 })
@@ -1236,7 +1377,8 @@ test('code fence renders prompt, hints, template and the panel deep link', () =>
     || node.props?.['data-action'] === 'open-exercise-panel'), 'only the panel deep link may be clickable')
   expect(!text.includes('```'), 'the fence JSON must not leak into the code card')
   expect(!text.includes('RAW CODE'), 'settled code fence must replace the raw block')
-  expect(byClass(view, 'dslc-fast-badge').length === 1, 'code card must carry the fast-path badge')
+  expect(byClass(view, 'dslc-fast-badge').length === 0, 'code card must not carry a fast-path badge (#315)')
+  expect(!text.includes('快思考'), 'code card must not show the old fast-path badge text (#315)')
   expect(cardCss.includes('.dslc-code-hint{'), 'code submit-hint CSS rule missing')
   expect(cardCss.includes('.dslc-code-meta{'), 'code meta CSS rule missing')
   for (const dict of [zh, en]) {
@@ -1492,21 +1634,27 @@ test('progress card CSS rules exist', () => {
   expect(cssRule('.dslc-cell').includes('width:14px'), 'heat cell must be a compact square')
 })
 
-test('fast-path cards carry a top-right provenance badge', () => {
-  for (const [kind, payload] of [['question', QUESTION], ['knowledge', KNOWLEDGE], ['progress', PROGRESS]]) {
+test('fast-path cards drop the ⚡ 快思考 badge for every card kind and streaming (#315)', () => {
+  for (const [kind, payload] of [['question', QUESTION], ['knowledge', KNOWLEDGE], ['progress', PROGRESS], ['code', CODE]]) {
     const view = render(LearnCardFence(fenceProps(kind, payload)))
-    const badges = byClass(view, 'dslc-fast-badge')
-    expect(badges.length === 1, kind + ' card must carry exactly one fast-path badge, got ' + badges.length)
-    expect(textOf(badges[0]).includes('快思考'), 'badge must read 快思考')
-    expect(typeof badges[0].props.title === 'string' && badges[0].props.title.includes('sokonanoda'),
-      'badge must explain that this is the local sokonanoda fast path')
+    expect(byClass(view, 'dslc-fast-badge').length === 0, kind + ' card must not carry a fast-path badge')
+    expect(byClass(view, 'dslc-fast-row').length === 0, kind + ' card must not render a fast-row wrapper')
+    expect(!textOf(view).includes('快思考'), kind + ' card must not show 快思考 text')
+    expect(!textOf(view).includes('⚡'), kind + ' card must not show the ⚡ glyph')
   }
   const streaming = render(LearnCardFence(fenceProps('question', QUESTION, {
     code: '{"kind":"question"',
     streaming: true,
   })))
-  expect(byClass(streaming, 'dslc-fast-badge').length === 0, 'streaming raw code must not claim the fast path')
-  expect(cardCss.includes('.dslc-fast-badge{'), 'badge CSS rule missing')
+  expect(byClass(streaming, 'dslc-fast-badge').length === 0, 'streaming raw code must not carry a badge')
+  expect(!cardCss.includes('.dslc-fast-badge{'), 'fast badge CSS rule must be removed')
+  expect(!cardCss.includes('.dslc-fast-row{'), 'fast row CSS rule must be removed')
+  expect(!Object.prototype.hasOwnProperty.call(zh, 'fastBadge'), 'zh dictionary must drop fastBadge')
+  expect(!Object.prototype.hasOwnProperty.call(en, 'fastBadge'), 'en dictionary must drop fastBadge')
+  for (const token of ['fastRow', 'fastBadge', 'dslc-fast-row', 'dslc-fast-badge', '⚡ 快思考', '我不知道']) {
+    expect(!source.includes(token), 'client source must not keep the legacy token ' + JSON.stringify(token))
+  }
+  expect(!cardCss.includes('.dslc-skip-options'), 'the old separate skip list CSS rule must be removed')
   expect(cardCss.includes('.dslc-open-hint{'), 'open-hint CSS rule missing')
   expect(cardCss.includes('.dslc-bold{'), 'bold CSS rule missing')
   expect(cardCss.includes('.dslc-opt-skip{'), 'skip CSS rule missing')

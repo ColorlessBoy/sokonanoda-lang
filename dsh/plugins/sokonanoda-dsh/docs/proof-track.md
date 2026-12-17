@@ -210,8 +210,14 @@ GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调�
 
 - 选择题卡【转证明】按钮（`button.dslc-to-proof[data-action="to-proof"]`）点击发送
   `> <选择题 qid> · 转证明题`（`setDraft` + `submit`）；别名 `转证明` 同义。**不再**发自由文本
-  「证明题」。按钮只在「非回看 · 有 composer 座位 · 未点选字母 · `code` 非空」时出现
-  （视觉/排版见配套 UI issue）。
+  「证明题」。按钮只在「非回看 · 有 composer 座位 · 未点选字母 · `code` 非空」时出现。
+  **视觉/排版已落地（#315）**：选择题卡头两行 —— `.dslc-question-header`（flex column,
+  gap 2px）包 `.dslc-question-head`（flex, space-between；左=可点题号 chip
+  `button.dslc-code-line.dslc-code-tag`，右=`button.dslc-to-proof[data-action="to-proof"]`，
+  两端对齐、同高 22px、同一中心线）+ 第二行 `p.dslc-path-line`（11.5px / tertiary 字色 /
+  tabular-nums）；题号 chip `padding:0 7px; margin-left:-7px`，文字左缘与路径行左缘对齐。
+  无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现转证明按钮；回看卡
+  不出现转证明按钮；已点选字母后按钮隐藏；卡片不显示任何徽标（`⚡ 快思考` 标记已移除）。
 - `lib/proof-flow.mjs`：`TAG_RE` 动词表含 `转证明题|转证明`；
   `parseProofAction` → `{ action: 'to-proof', proofId: <qid>, body: '' }`；
   `classifyProofFast('quiz-auto', tag)` → `{ type: 'proof-switch', fromQid: <qid> }`；
@@ -281,3 +287,11 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 - `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
 - `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
   `> <qid> · 转证明题`（不是自由文本「证明题」）。
+- `test/client.smoke.cjs`（#315）：头两行结构（`.dslc-question-header` →
+  `.dslc-question-head` 恰 2 个控件、转证明在后 + `p.dslc-path-line`；题号 chip 与转证明
+  同高 22px、`align-self:center`、两端对齐；题号 `padding:0 7px` + `margin-left:-7px`）；
+  全卡种无 `⚡ 快思考` 文本与 `.dslc-fast-badge` / `.dslc-fast-row`（旧 CSS 规则已删）；
+  选项末行「给点提示」+ 灯泡 SVG（`.dslc-letter-hint` / `.dslc-icon-hint`，无文本 `?`）、
+  点击 `setDraft('给点提示')+submit`；无 composer 座位 / 回看卡无该行、回看卡无转证明按钮。
+  `test/proof.test.mjs` 另证：证明语境里的自由文本 `给点提示` 仍不当证明动作
+  （`parseProofAction` / `classifyProofFast` 为 `null`）。
