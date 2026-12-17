@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "round": 13,
-  "head": "845260e3b1db863c5fbe860bf528ad63663e6e80",
-  "at": "2026-12-12T04:45:56+00:00",
+  "round": 14,
+  "head": "a20dae721149805a7b7f576b24c00e77bef50b65",
+  "at": "2026-12-17T05:16:55+00:00",
   "caps": {
-    "ratio_max": 6.0,
-    "ratio_warn": 4.0,
+    "ratio_max": 5.0,
+    "ratio_warn": 3.0,
     "share_max": 0.4,
     "share_warn": 0.37
   },
@@ -303,6 +303,27 @@
       },
       "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主；合入 #217 后复核）",
       "user_case": "playground.sokonanoda"
+    },
+    {
+      "round": 14,
+      "head": "a20dae721149805a7b7f576b24c00e77bef50b65",
+      "at": "2026-12-17T05:16:55+00:00",
+      "caps": {
+        "ratio_max": 5.0,
+        "ratio_warn": 3.0,
+        "share_max": 0.4,
+        "share_warn": 0.37
+      },
+      "reading": {
+        "ratio": 0.6760819589273694,
+        "share": 0.22870418172431595,
+        "commits": 1937,
+        "bookkeeping_commits": 443,
+        "product_lines": 429337,
+        "gen_lines": 290267
+      },
+      "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主）；node dsh/plugins/sokonanoda-dsh/test/run.mjs ⇒ host 76 / client 71 / proof 22 / preflight 4 全绿（#321 闭合/跳过卡继续做题 + 步骤缩进规范化）",
+      "user_case": "courses/set-theory/units/I.11/unit30-lattices.sokonanoda"
     }
   ]
 }

@@ -66,7 +66,7 @@ export const LEARN_CARD_TOOL_DECLARATION = {
   },
 }
 
-const START_ONLY_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i
+const START_ONLY_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续做题|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i
 const DEFAULT_TIMEOUT_MS = 8000
 /** 代码题要 compose + 真内核判卷，快路径超时要比问答宽。 */
 const DEFAULT_CODE_TIMEOUT_MS = 45000

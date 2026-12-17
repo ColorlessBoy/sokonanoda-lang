@@ -322,6 +322,15 @@ test('service: issue → append-only steps → close records history; empty/non-
   assert.equal(entry.qid, PROOF_ID)
   assert.equal(entry.solved, true)
   assert.equal(entry.stage, 2)
+
+  /* 用户 2026-12-17：「增加继续做题按钮」——闭合卡按钮发**纯文本** `继续做题`（quiz 快路径
+   * `next` + noLesson），回到普通做题（选择题），不是再发一张证明卡。 */
+  const nextReply = await send('继续做题')
+  const nextMatch = /```learn-card\n([\s\S]*?)\n```/.exec(nextReply)
+  assert.ok(nextMatch !== null, '继续做题 after a closed proof must return a card: ' + String(nextReply).slice(0, 200))
+  const nextCard = JSON.parse(nextMatch[1])
+  assert.equal(nextCard.kind, 'question', '继续做题 must return to a choice question, got ' + nextCard.kind)
+  assert.equal(readState().issued_proof, null, 'no proof in flight after 继续做题')
 })
 
 test('service: hint / rewind / skip are explicit actions on the same engine state', async (t) => {
