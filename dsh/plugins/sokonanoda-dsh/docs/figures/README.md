@@ -12,12 +12,15 @@ tectonic -X compile injective.tex
 pdftoppm -png -r 220 -singlefile injective.pdf injective
 tectonic -X compile set-ext.tex
 pdftoppm -png -r 220 -singlefile set-ext.pdf set-ext
+tectonic -X compile i11-sup.tex
+pdftoppm -png -r 220 -singlefile i11-sup.pdf i11-sup
 ```
 
 | 文件 | 卡片 | 内容 |
 |---|---|---|
 | `injective.png` | `injective` | 单射：不同输入到达不同输出 |
 | `set-ext.png` | `set-ext` | 外延性：互相包含 ⇒ 相等 |
+| `i11-sup.png` | `i11-sup` | 上确界：上界阶梯，最低的上界 `b*` 就是上确界 |
 | `thm-tikz-image-mono.png` | `image-elim` | 像的成员与单调性（`Set.image_mono`） |
 
 `thm-tikz-image-mono.png` 是从 `dsh/plugins/dsh-inline-image/public/` 复制过来的旧图

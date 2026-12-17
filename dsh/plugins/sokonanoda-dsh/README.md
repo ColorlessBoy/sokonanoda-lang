@@ -144,7 +144,8 @@ app 仓库。
 
 - 引擎的顺序出题：quiz service 每次 `next` 都带 `--order-mode sequential`，绕开校准、
   教学卡、primer、探针与代码题插队；配置里写 `"orderMode": "adaptive"` 可回滚。
-  题卡会多一行「第 x/y 关 · 本关 a/b 题」。
+  题卡会多一行统一路径行：`章 · 单元 · 第 x/y 题`（如 `I.1 · ① 集合与隶属 · 第 7/8 题`；
+  #316 起不再叠「第 x/y 关 · 本关 … 题 · 单元 …」）。
 - 课堂笔记的账本与只读路由保留（见上一节），**右栏** page tab 仍默认不注册；
   #160 起入口在主区面板 + 左栏「课堂笔记」。
 - 课程侧 `path_snapshot.py` 只读快照脚本与其测试保留，供 app 侧复用。
@@ -185,8 +186,11 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   在飞别的证明被切到对应题（`decision.replaced`，旧题不记 done/skipped），在飞就是
   对应题 ⇒ resume 保 body；`issued_qid`/`issued_code` 始终不动（做完证明回来继续这道选择题）。
   设计/契约见插件 docs 子目录的 `proof-track.md` §8。
-- 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（519 道派生题，
-  `solution` 永不下发）；课程 hint 由引擎按题号从题目集数据集懒加载，无 hint 回退 gloss。
+- 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（**221 道**派生题：
+  `#289` 519 道经 `#316` 的 `proof_form_worthy` 证明含量筛选——保留有分支/构造/经典步骤或
+  声明逻辑结构足够的题，排除一步机械题与纯展开/纯重写；`selection` 字段记录规则，选型表
+  见本插件 `proof-track.md` §2.2；`solution` 永不下发）；课程 hint 由引擎按题号从题目集
+  数据集懒加载，无 hint 回退 gloss。
 - 设计/契约档：插件 docs 子目录的 `proof-track.md`（数据/引擎/交互/卡片/不变量与判据）。
 - 判据：`node test/proof.test.mjs`（分类只认显式动作 / 自由文字与 tool 续轮交回模型 /
   真内核链路：发题 → 追加一步 → 空 step 不涨阶段 → diagnostics 不落账 → 闭合写 history →
@@ -230,9 +234,14 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 
 ## 行为边界
 
-- 只有**显式开启**的会话才拦截（`/sokonanoda-fast-think on`）：`开始做题 / 练几题 / 出题` 可以在
-  已开启会话里开始；字母/继续/不懂/跳过 需要同一会话先有 quiz 状态。普通会话里说
-  「继续」「A」不会被劫持。
+- 只有**显式开启**的会话才拦截（`/sokonanoda-fast-think on`）：`开始做题 / 练几题 / 出题`
+  可以在已开启会话里开始；字母/继续/不懂/跳过 需要同一会话先有 quiz 状态（对话里出现过
+  开局口令，**或引擎 state 里还留着已发出的题** `issued_qid` —— #316 的 `quizOpen` 状态闸门，
+  Host 每次经 `readIssuedQuestion` 读小 `state` 文件）。普通会话里既没有开局口令、引擎里也没
+  已发题时，说「继续」「A」不会被劫持。
+- 「继续做题 / 继续练习 / 继续答题 / 接着做题 / 继续做 / 继续练」与「下一题 / 换一题」同义：
+  我就要题，跳过教学环节与 primer 卡（`START_RE` / `START_ONLY_RE` / `wantsQuestion` 同步；
+  #316）。
 - 「下一题 / 继续」在当前 issued 题**还没作答**时重发当前题、不推进（中间看知识卡、
   聊别的、隔多少页都不影响）；想明确跳题用「换一题 / 再来一题 / 换一道」。
 - 「上一题 / 回看刚才那题」是**只读回顾**：正确选项绿色高亮 + `why` 解析，
@@ -258,6 +267,10 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   路径行左缘对齐。**转证明**只在「非回看 · 有 composer 座位 · 未点选字母 · `code`
   非空」时出现；无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现
   转证明按钮；回看卡不出现转证明按钮；已点选字母后按钮隐藏。
+- **路径行统一成一层（#316）**：路径行只显示 `<章> · <单元> · 第 <x>/<y> 题`
+  （如 `I.1 · ① 集合与隶属 · 第 7/8 题`），不再叠「第 x/y 关 · 本关 … 题 · 单元 …」。
+  `formatPathLine(pathInfo)` 与客户端题卡同口径；`questionCardPayload`/`buildLearnQuestionCard`
+  的 `payload.path` 仍保留完整对象（`level` 等字段供其它消费者），但题卡渲染只用统一行。
 - **选项末行「给点提示」（#315）**：与 A–D 同一个 `ul.dslc-options` 的最后一个
   `li.dslc-opt.dslc-opt-skip`，文案「给点提示」（en `Give me a hint`；旧文案「我不知道」
   已替换）；圆圈里是内联 SVG 灯泡（`.dslc-letter-hint` / `.dslc-icon-hint`，不再显示
@@ -274,6 +287,20 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   显示学习地图的**已解 / 探针中 / 待做 / 薄弱**知识点数与代码题 `已解/总数`（作答 1–2 题的 KP
   记「探针中」，`engine.py map` 的调度 v2 口径），数字来自
   `engine.py map`（与聊天里「学习地图」命令同一份快照）；不做云同步、不新增账号。
+- **主模型显式接快路径（#316）**：`sokonanoda_fast_think` 增加 `action="next"` /
+  `action="answer"`（+ `letter: A-D`）。`next` 调引擎 `next --no-lesson` 发下一题，返回
+  `questionCardPayload` 的 learn-card 卡 + 题干/选项文本；`answer` 先读
+  `readIssuedQuestion`（无已发题报「引擎里没有已发出的题；先 action="next" 发一题」），
+  按字母判卷（`engine answer --choice`）再 `next --advance --no-lesson` 取下一题，
+  返回判分反馈 + 下一张卡。分类不明确时由主模型显式驱动快路径，不再自己编题卡；
+  `next/answer` 会改做题状态，其余 action 只读。
+- **知识卡可选演示块（#316）**：卡片数据可带可选 `demo`（`i11-sup` 是
+  `kind:"sup-ladder"`：`caption` + `setLabel` + `bounds[{label,note,least?}]`，三条上界线
+  里 `least:true` 的是最小上界）。`client.js` 的 `knowledgeDemo(t, demo)` 渲染
+  `<figure class="dslc-demo">` 内联 SVG（`.dslc-demo-svg`、`viewBox`、`role="img"` +
+  `aria-label`、可选 `figcaption.dslc-demo-caption`），**不用 emoji、不用外链图片**；
+  无 `demo` 的知识卡渲染不变。CSS `.dslc-demo*` 在卡片样式表；课堂笔记图解白名单同步
+  登记 `i11-sup.png`（TikZ 源 `docs/figures/i11-sup.tex`）。
 - 「代码题 / 来道代码题 / 写代码」发一道**代码练习卡**：题干 + 提示 + 可信模板
   （带 `sorry`）。把目标声明完整贴回围栏里（` ```lean ` / ` ```sokonanoda `）⇒
   插件组装完整 `.sokonanoda` 并调 `scripts/soko grade --json`，只有目标声明

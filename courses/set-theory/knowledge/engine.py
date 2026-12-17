@@ -399,14 +399,16 @@ def proof_candidates(state: dict, data: dict) -> list:
             ready = any(kp_counts.get(kp, 0) >= cfg["min_choice_per_kp"] and kp not in solved_kps
                         for kp in kps)
         else:
-            # 57 道挂不上 KP 的题：按章覆盖兜底（同样要够 minChoicePerKp 道）。
+            # 16 道挂不上 KP 的题（#316 后 221 道里）：按章覆盖兜底（同样要够 minChoicePerKp 道）。
             ready = chapter_counts.get(exercise.get("chapter", ""), 0) >= cfg["min_choice_per_kp"]
         if not ready:
             continue
         same_chapter = 0 if (chapter is not None and exercise.get("chapter") == chapter) else 1
-        candidates.append((same_chapter, int(exercise.get("difficulty") or 2), proof_id, exercise))
-    candidates.sort(key=lambda item: (item[0], item[1], item[2]))
-    return [item[3] for item in candidates]
+        # 同章、同难度时优先「步骤少一点」的（先易后难）；complexity 是题库派生字段（#316）。
+        complexity = int(exercise.get("complexity") or 0)
+        candidates.append((same_chapter, int(exercise.get("difficulty") or 2), complexity, proof_id, exercise))
+    candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    return [item[4] for item in candidates]
 
 
 def _same_proof_unit(question: dict, exercise: dict, q_parts, p_parts) -> bool:

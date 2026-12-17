@@ -1,0 +1,165 @@
+{
+  "side": "before",
+  "revision": "e14ccbc45b8ab0cb9a822cac170ee95bb44fe297",
+  "capturedAt": "2026-12-17T07:06:46.183Z",
+  "question": "I.11.bounds-1",
+  "viewport": "1440x1000",
+  "htmlLang": "zh-CN",
+  "choice": {
+    "fenceCount": 1,
+    "kind": "question",
+    "cardText": "I.11.bounds-1\n转证明\n\n第 1/3 关 · 本关 0/5 题 · 单元 245/275\n\nUpperBound α r A b 展开后是哪条命题？\n\nA\n∀ a, A a → r a b\nB\n∀ a, A a → r b a\nC\n∃ a, A a ∧ r a b\nD\n∀ c, UpperBound α r A c → r b c\n给点提示",
+    "code": "I.11.bounds-1",
+    "pathLine": {
+      "text": "第 1/3 关 · 本关 0/5 题 · 单元 245/275",
+      "fontSize": "11.5px",
+      "color": "rgb(129, 133, 140)",
+      "fontVariantNumeric": "tabular-nums"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "locale": "zh-CN"
+  },
+  "hint": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "cardText": "知识卡 i11-sup\n\n界、确界与唯一性\n\n上确界是最小上界，下确界是最大下界；两个上确界只差反对称那一步。\n\ndef UpperBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r a b\n\ndef LowerBound (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  ∀ (a : α), A a → r b a\n\ndef IsSup (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c\n\ndef IsInf (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) : Prop :=\n  LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem upperBound_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    UpperBound α r A b ↔ ∀ (a : α), A a → r a b\n\ntheorem lowerBound_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    LowerBound α r A b ↔ ∀ (a : α), A a → r b a\n\ntheorem isSup_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    IsSup α r A b ↔ UpperBound α r A b ∧ ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem isInf_def (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α) :\n    IsInf α r A b ↔ LowerBound α r A b ∧ ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem isSup_upper (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsSup α r A b) : UpperBound α r A b\n\ntheorem isSup_least (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsSup α r A b) : ∀ (c : α), UpperBound α r A c → r b c\n\ntheorem isInf_lower (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsInf α r A b) : LowerBound α r A b\n\ntheorem isInf_greatest (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (h : IsInf α r A b) : ∀ (c : α), LowerBound α r A c → r c b\n\ntheorem isSup_intro (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hub : UpperBound α r A b) (hleast : ∀ (c : α), UpperBound α r A c → r b c) :\n    IsSup α r A b\n\ntheorem isInf_intro (α : Type) (r : α → α → Prop) (A : α → Prop) (b : α)\n    (hlb : LowerBound α r A b) (hgreatest : ∀ (c : α), LowerBound α r A c → r c b) :\n    IsInf α r A b\n\n四个定义\n\n上界 b 要求 A 的每个点都在 b 下面；下界把序方向反过来。\n\n上确界的义务\n\n上确界是上界里最小的那个，展开成上界与最小性的合取。\n\n唯一性\n\n两个上确界互相给出 r b c 与 r c b，再用反对称得到 b = c。\n\n并交即确界\n\n在 (Set α, ⊆) 里，⋃₀ F 是 F 的上确界，⋂₀ F 是下确界。\n\n常见误区\n\n把上确界的最小性写成 r c b，方向正好相反。\n以为上确界必须属于 A；广义并一般不在族里。\n拿 isSup_upper 当最小性用，两个取用子各给一半。\n\n怎么用\n\n证 IsSup 时用 isSup_intro，先交上界证据，再交 ∀ c 的最小性。\n要比较两个上确界，把互相是上界这件事喂给对方的 isSup_least。\n\n出处：lib/Order.sokonanoda:362 / :368 / units/I.11/unit29-sups.sokonanoda:94 / units/I.11/unit29-sups.sokonanoda:127",
+    "demoFigureCount": 0,
+    "demoSvgCount": 0,
+    "demoRole": "",
+    "demoAria": "",
+    "demoCaption": "",
+    "demoPaths": 0,
+    "hasExternalImage": 0,
+    "hasEmoji": false,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "stateBefore": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-17T07:05:56Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.bounds-1",
+      "reason": "resume",
+      "p": 0.818,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.bounds-1",
+        "chapter": "I.11",
+        "unit": "㉙ 上界、下界与确界",
+        "unitIndex": 245,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 3,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 1,
+        "questionTotal": 13
+      }
+    },
+    "issued_qid": "I.11.bounds-1",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {},
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-17T07:05:56Z"
+  },
+  "stateAfter": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-17T07:05:56Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.bounds-1",
+      "reason": "resume",
+      "p": 0.818,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.bounds-1",
+        "chapter": "I.11",
+        "unit": "㉙ 上界、下界与确界",
+        "unitIndex": 245,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 3,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 1,
+        "questionTotal": 13
+      }
+    },
+    "issued_qid": "I.11.bounds-1",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {
+      "I.11.bounds-1": 1
+    },
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-17T07:05:56Z"
+  },
+  "failures": []
+}

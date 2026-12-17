@@ -170,6 +170,24 @@ window.__ModuleLoader__.load({
       '.dslc-table th{text-align:left;vertical-align:top;padding:6px 8px;font-weight:600;background:rgba(127,127,127,.08);border-bottom:1px solid var(--dsw-alias-border-l1,#e6e8ec);overflow-wrap:anywhere}',
       '.dslc-table td{vertical-align:top;padding:6px 8px;border-top:1px solid rgba(127,127,127,.16);overflow-wrap:anywhere}',
       '.dslc-source{margin:0;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
+      /* #316：知识卡可选演示块（inline SVG，无 emoji / 无外链图）。 */
+      '.dslc-demo{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:10px;background:var(--dsw-alias-bg-layer-2,#f7f8fa)}',
+      '.dslc-demo-svg{display:block;width:100%;height:auto;max-width:100%;overflow:visible}',
+      '.dslc-demo-title{font-size:13px;font-weight:700;fill:var(--dsw-alias-label-primary,#15171a)}',
+      '.dslc-demo-axis{stroke:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));stroke-width:1.5}',
+      '.dslc-demo-axis-label{font-size:11px;fill:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-demo-arrow-head{fill:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-demo-node{stroke-width:1.5}',
+      '.dslc-demo-node-member{fill:var(--dslc-demo-member-bg,#e8f0fe);stroke:var(--dsw-alias-state-business-primary,#0b57d0)}',
+      '.dslc-demo-node-sup{fill:var(--dslc-demo-sup-bg,#e6f5ec);stroke:var(--dsw-alias-state-success-primary,#0f7b4a);stroke-width:2}',
+      '.dslc-demo-node-upper{fill:var(--dslc-demo-upper-bg,#fff4e5);stroke:var(--dsw-alias-state-warn-primary,#9a5b00)}',
+      '.dslc-demo-node-lower{fill:var(--dslc-demo-lower-bg,#f3e8ff);stroke:var(--dsw-alias-state-business-primary,#6b21a8)}',
+      '.dslc-demo-node-target{fill:var(--dslc-demo-target-bg,#e6f5ec);stroke:var(--dsw-alias-state-success-primary,#0f7b4a);stroke-width:2}',
+      '.dslc-demo-node-label{font-size:11.5px;fill:var(--dsw-alias-label-primary,#15171a)}',
+      '.dslc-demo-edge{stroke:var(--dsw-alias-label-secondary,#4b5563);stroke-width:1.25}',
+      '.dslc-demo-edge-label{font-size:10.5px;fill:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-demo-goal{font-size:11px;fill:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-demo-caption{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-link{color:var(--dsw-alias-link,var(--dsw-alias-brand-primary,#0b6bcb));text-decoration:underline;overflow-wrap:anywhere}',
       '.dslc-placeholder{margin:0;font-size:13px;line-height:1.5;color:var(--dsw-alias-label-secondary,#6b7280);overflow-wrap:anywhere}',
       /* Fence cards: the surface lives here (the inner .dslc-card stays chrome-free). */
@@ -376,6 +394,7 @@ window.__ModuleLoader__.load({
       intuitionLabel: '直觉',
       sourceLabel: '出处',
       knowledgeCardCode: '知识卡',
+      knowledgeDemoLabel: '知识卡示意图',
       cardPreparing: '卡片准备中…',
       cardUnavailable: '这张卡片的内容暂时不可用。',
       unsupportedKind: '未知卡片类型',
@@ -506,6 +525,7 @@ window.__ModuleLoader__.load({
       intuitionLabel: 'Intuition',
       sourceLabel: 'Source',
       knowledgeCardCode: 'Knowledge card',
+      knowledgeDemoLabel: 'Knowledge card figure',
       cardPreparing: 'Preparing the card…',
       cardUnavailable: 'This card has no readable content.',
       unsupportedKind: 'Unknown card kind',
@@ -1055,13 +1075,20 @@ window.__ModuleLoader__.load({
       const correctKey = textOf(payload.correctKey)
       const reviewWhy = textOf(payload.why)
       const pathInfo = isRecord(payload.path) ? payload.path : null
-      const pathText = pathInfo !== null && pathInfo.mode === 'sequential'
-        ? '第 ' + (Number(pathInfo.level) || 0) + '/' + (Number(pathInfo.levelTotal) || 0) + ' 关'
-          + ' · 本关 ' + (Number(pathInfo.levelDone) || 0) + '/' + (Number(pathInfo.levelSize) || 0) + ' 题'
-          + (Number(pathInfo.unitTotal) > 0
-            ? ' · 单元 ' + (Number(pathInfo.unitIndex) || 0) + '/' + Number(pathInfo.unitTotal)
-            : '')
-        : ''
+      /* #316：路径行只渲染一层统一编号：`章 · 单元 · 第 x/y 题`（与
+       * quiz-proxy 的 `formatPathLine` 同口径）；不再叠「第 x/y 关 · 本关 … 题 ·
+       * 单元 …」。`payload.path` 对象仍保留完整字段（level 等供别处消费）。 */
+      const pathParts = []
+      if (pathInfo !== null && pathInfo.mode === 'sequential') {
+        const chapter = textOf(pathInfo.chapter)
+        const unit = textOf(pathInfo.unit)
+        if (chapter !== '') pathParts.push(chapter)
+        if (unit !== '') pathParts.push(unit)
+        const questionIndex = Number(pathInfo.questionIndex) || 0
+        const questionTotal = Number(pathInfo.questionTotal) || 0
+        if (questionIndex > 0 && questionTotal > 0) pathParts.push('第 ' + questionIndex + '/' + questionTotal + ' 题')
+      }
+      const pathText = pathParts.join(' · ')
       const open = options.length === 0 && questionKind !== '' && questionKind !== 'choice'
       const clickable = !review && typeof onPick === 'function'
       const openHint = open
@@ -1242,6 +1269,59 @@ window.__ModuleLoader__.load({
       })
     }
 
+    /* 知识卡的可选「演示/图示」块（#316）：纯内联 SVG，不用 emoji、不引外部资源。
+     * 数据契约（`cards.json` 的 `demo`）：`kind: "sup-ladder"`，
+     * `{caption, setLabel, bounds: [{label, note, least?}]}`；缺 `demo` 的卡不渲染空框。 */
+    function knowledgeDemo(t, demo) {
+      if (!isRecord(demo)) return null
+      const kind = textOf(demo.kind)
+      const caption = textOf(demo.caption)
+      const label = caption !== '' ? caption : '图示'
+      if (kind !== 'sup-ladder') return null
+      const bounds = Array.isArray(demo.bounds) ? demo.bounds.filter(isRecord) : []
+      if (bounds.length === 0) return null
+      const stroke = 'var(--dsw-alias-label-secondary,#6b7280)'
+      const accent = 'var(--dsw-alias-state-success-primary,#0f7b4a)'
+      const rows = []
+      const top = 22
+      const gap = 26
+      bounds.forEach((bound, index) => {
+        const least = bound.least === true
+        const y = top + index * gap
+        rows.push(h('line', {
+          key: 'bound-' + index,
+          x1: 34, x2: 214, y1: y, y2: y,
+          stroke: least ? accent : stroke,
+          'stroke-width': least ? 2.5 : 1.2,
+          'stroke-dasharray': least ? undefined : '4 3',
+        }))
+        rows.push(h('text', {
+          key: 'label-' + index,
+          x: 222, y: y + 4,
+          fill: least ? accent : stroke,
+          'font-size': least ? 13 : 12,
+          'font-weight': least ? 700 : 400,
+        }, textOf(bound.label)))
+      })
+      const baselineY = top + bounds.length * gap + 18
+      rows.push(h('line', { key: 'baseline', x1: 34, x2: 214, y1: baselineY, y2: baselineY, stroke: stroke, 'stroke-width': 1.2 }))
+      for (let index = 0; index < 3; index += 1) {
+        rows.push(h('circle', { key: 'dot-' + index, cx: 70 + index * 42, cy: baselineY, r: 4, fill: stroke }))
+      }
+      rows.push(h('text', { key: 'set-label', x: 222, y: baselineY + 4, fill: stroke, 'font-size': 12 }, textOf(demo.setLabel) || 'A'))
+      return h('figure', { className: 'dslc-demo', key: 'demo', style: S.demo },
+        h('svg', {
+          className: 'dslc-demo-svg',
+          viewBox: '0 0 300 ' + (baselineY + 12),
+          role: 'img',
+          'aria-label': label,
+          style: S.demoSvg,
+        }, rows),
+        caption !== ''
+          ? h('figcaption', { className: 'dslc-demo-caption', key: 'caption', style: S.demoCaption }, inlineNodes(caption))
+          : null)
+    }
+
     function knowledgeCard(t, payload) {
       const code = textOf(payload.id) !== '' ? textOf(payload.id) : textOf(payload.code)
       const title = textOf(payload.title)
@@ -1252,6 +1332,10 @@ window.__ModuleLoader__.load({
       const rawPoints = normalizePoints(payload.points)
       const sections = normalizeSections(payload.sections)
       const source = sourceOf(payload.source, payload.sourceLink)
+      /* #316：可选演示块；没有 demo 的知识卡渲染结果与之前完全一致。 */
+      const demoNode = payload.demo !== undefined && payload.demo !== null
+        ? knowledgeDemo(t, payload.demo)
+        : null
       return cardShell('knowledge', [
         code !== '' ? h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine },
           t('knowledgeCardCode', '知识卡') + ' ' + code) : null,
@@ -1260,6 +1344,7 @@ window.__ModuleLoader__.load({
         definition !== ''
           ? h('pre', { className: 'dslc-def', key: 'definition', style: S.def }, h('code', {}, highlightLean(definition)))
           : null,
+        demoNode,
         /* Engine cards carry the full ordered story in `sections[]`; render all
          * of it (paragraph + list) before the legacy `points` fallback. */
         sections.length > 0 ? knowledgeSections(t, sections) : null,
@@ -1351,18 +1436,14 @@ window.__ModuleLoader__.load({
         ? h('p', { className: 'dslc-map', key: 'map', style: S.mapLine },
           t('progressMapTitle', '学习地图') + '：' + mapParts.join(' · '))
         : null
-      /* 闯关视角（C9.6）：当前单元 / 关卡 / 本关过关进度，来自 learning_path.snapshot。 */
+      /* 闯关视角（C9.6）：当前单元 + 本单元第 x/y 题（#316 统一成一层，不再显示关卡与全局单元号）。 */
       const pathSnap = isRecord(payload.path) ? payload.path : null
       const pathLine = pathSnap !== null && textOf(pathSnap.unit) !== '' && pathSnap.pathDone !== true
         ? h('p', { className: 'dslc-path', key: 'path', style: S.mapLine },
           t('progressPathTitle', '闯关') + '：' + [
             textOf(pathSnap.unit),
-            (Number(pathSnap.level) || 1) + '/' + (Number(pathSnap.levelTotal) || 1) + ' ' + t('progressPathLevel', '关'),
-            t('progressPathDone', '本关') + ' ' + (Number(pathSnap.levelDone) || 0) + '/'
-              + (Number(pathSnap.levelSize) || 0) + '（' + t('progressPathNeed', '过关需') + ' '
-              + (Number(pathSnap.levelNeed) || 0) + '）',
-            t('progressPathUnit', '本单元') + ' ' + (Number(pathSnap.questionIndex) || 0) + '/'
-              + (Number(pathSnap.questionTotal) || 0) + ' ' + t('progressPathQuestion', '题'),
+            (Number(pathSnap.questionIndex) || 0) + '/' + (Number(pathSnap.questionTotal) || 0)
+              + ' ' + t('progressPathQuestion', '题'),
           ].join(' · '))
         : null
       return cardShell('progress', [

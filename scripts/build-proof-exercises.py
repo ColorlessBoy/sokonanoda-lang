@@ -19,11 +19,18 @@ of truth for the plugin) is a derived artifact. The source chain stays:
 Selection is kernel-verified (no handwriting, nothing invented): an exercise
 enters the bank only when
 
+  * it passes the deterministic `proof_form_worthy()` filter (#316: keep proofs
+    with branch/construction/classical steps or a logically rich statement;
+    drop one-step mechanical / pure-unfolding exercises — 519 → 221), and
   * it is a `theorem` with a `:= by` template and exactly one `sorry`, and
   * its standalone template file (unit imports + declaration with `sorry`)
     elaborates to `exercise.open` with zero diagnostics, and
   * its standalone solution file (unit imports + solution key) passes the whole
     kernel (`decl.checked`) with zero diagnostics.
+
+The generated bank carries a top-level `selection` field (rule, criteria and
+dataset-side counts) so reviewers can see why the bank is 221 and `--check`
+can rebuild every derived byte without calling the kernel.
 
 Standalone matters: the vibe-proof host writes `template` into the working file
 and grades it with `--root courses/set-theory`, so no unit prefix exists at
@@ -293,6 +300,126 @@ def static_eligible(exercise: dict) -> bool:
     )
 
 
+# ── 证明含量筛选（#316：519 → 221）─────────────────────────────────────────────
+# 用户 2026-12-14：「不是不强插证明题，而是要把稍微有点意思的题目做成证明题，
+# 不要把这么简单的题目做成证明题。」——画布里很多练习是**一步机械题**
+# （`exact h a` / 单个 `intro`），它们适合选择题/代码题，不适合证明卡。
+#
+# 判据只看题源本身（确定性，不调内核）：
+#   * 解答体 ≥ 2 行且出现分支/构造/经典等**含想法**的构造子；
+#   * 或 ≥2 行且声明里有 ≥3 个连接词（结论非平凡）；
+#   * 或项模式解答 + 声明里 ≥4 个连接词（见证提取那类）。
+# 单行 `exact`/`intro`/`apply` 或只靠展开定义的浅命题 ⇒ 判为机械题，排除。
+MIN_PROOF_STEPS = 3
+PROOF_MARKERS = (
+    "have ",
+    "cases ",
+    "constructor",
+    "Or.elim",
+    "Exists.elim",
+    "Exists.intro",
+    "False.elim",
+    "Classical.",
+    "Eq.subst",
+    "rw ",
+    "·",
+)
+# 命题形态里的「想法密度」：箭头/量词/否定/连接词越多，越可能值得证明卡。
+STATEMENT_CONNECTIVES = ("→", "∀", "∃", "¬", "∧", "∨", "↔")
+
+
+def split_declaration(exercise: dict) -> tuple[str, str]:
+    """把解答源切成 (声明/类型部分, `:=` 之后的证明体)。"""
+    solution = str(exercise.get("solution") or "")
+    index = solution.find(":=")
+    if index < 0:
+        return solution, ""
+    return solution[:index], solution[index + len(":="):]
+
+
+def _top_level_colon(text: str) -> int:
+    """声明里**深度 0** 的那个 `:`（binders 的 `:` 都在括号里；跳过 `:=`/`::`）。"""
+    depth = 0
+    for index, char in enumerate(text):
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth = max(0, depth - 1)
+        elif char == ":" and depth == 0:
+            if text[index:index + 2] == ":=" or (index > 0 and text[index - 1] == ":"):
+                continue
+            return index
+    return -1
+
+
+def declaration_type_text(exercise: dict) -> str:
+    head, _ = split_declaration(exercise)
+    text = " ".join(line for line in head.splitlines() if line.strip())
+    colon = _top_level_colon(text)
+    return text[colon + 1:] if colon >= 0 else text
+
+
+def statement_score(exercise: dict) -> int:
+    text = declaration_type_text(exercise)
+    return sum(text.count(mark) for mark in STATEMENT_CONNECTIVES)
+
+
+def proof_body_steps(exercise: dict) -> list[str]:
+    """`:=` 之后的证明体实质行（去空行/注释；`by` 行本身不算一步）。"""
+    _, body = split_declaration(exercise)
+    lines = []
+    for raw in body.splitlines():
+        line = raw.strip()
+        if line == "" or line.startswith("--"):
+            continue
+        lines.append(line)
+    if lines and lines[0] == "by":
+        lines = lines[1:]
+    return lines
+
+
+def is_tactic_body(exercise: dict) -> bool:
+    _, body = split_declaration(exercise)
+    return body.lstrip().startswith("by")
+
+
+def marker_count(steps: list[str]) -> int:
+    return sum(1 for step in steps for marker in PROOF_MARKERS if marker in step)
+
+
+def head_connectives(exercise: dict) -> int:
+    """整条声明（含 binder 类型，不含名字/`:=` 之后）里的连接词个数。
+
+    例：`h : ¬ (∀ x, ¬ (P x))` ⇒ 3；`a ∈ A → a ∈ B` ⇒ 1。
+    """
+    head, _ = split_declaration(exercise)
+    text = " ".join(line for line in head.splitlines() if line.strip())
+    return sum(text.count(mark) for mark in STATEMENT_CONNECTIVES)
+
+
+def proof_form_worthy(exercise: dict) -> bool:
+    """这道题做成证明卡是否有「证明含量」（用户 2026-12-14 的选型要求）。
+
+    留下：
+      * 解答体 ≥2 步且用了分支/构造/经典引理（have/cases/Or.elim/Exists.elim/
+        False.elim/Classical./Eq.subst/rw/constructor/·）——「需要想法」；
+      * 或解答体 ≥2 步且声明里有 ≥3 个连接词（¬∀¬、∃、↔ 这类）——「结论非平凡」；
+      * 或项模式解答 + 声明里 ≥4 个连接词（如 `¬∀¬ ⇒ ∃` 的见证提取）。
+    排除：一步机械题（单个 exact/intro/apply，如 `mem_of_subset` / `subset_refl`）
+    与「只靠展开定义」的浅命题——它们适合选择题/代码题，不适合证明卡。
+    """
+    steps = proof_body_steps(exercise)
+    markers = marker_count(steps)
+    head = head_connectives(exercise)
+    if len(steps) >= 2 and markers >= 1:
+        return True
+    if len(steps) >= 2 and head >= 3:
+        return True
+    if not is_tactic_body(exercise) and head >= 4:
+        return True
+    return False
+
+
 def build_entry(exercise: dict, initial_goal: dict) -> dict:
     source = exercise.get("source") or {}
     return {
@@ -303,6 +430,8 @@ def build_entry(exercise: dict, initial_goal: dict) -> dict:
         "gloss": gloss_of(exercise),
         "prompt": prompt_of(exercise),
         "difficulty": difficulty_of(exercise),
+        # #316：同章同难度时先易后难（引擎候选排序的平局键）。
+        "complexity": len(proof_body_steps(exercise)),
         "source": f'{source.get("file")}:{source.get("line")}',
         "kps": [],
         "template": compose_template(exercise),
@@ -337,7 +466,19 @@ def payload(entries: list[dict], dataset: dict) -> dict:
             "派生数据：题源是课程画布练习（经 exercise-dataset），不手写题目内容；"
             "template 判卷为 exercise.open，solution 只服务预检/回归、不进聊天。"
             "唯一事实源是课程源 -> courses/exercise-dataset，本文件由生成脚本重建。"
+            "选型（#316）：只收有证明含量的题（解答体 ≥2 行且含 have/cases/Or.elim/"
+            "Exists.elim/False.elim/Classical./Eq.subst/constructor/rw/·，或 ≥2 行且"
+            "声明 ≥3 个连接词，或项模式 + 声明 ≥4 个连接词）；一步机械题（单个 "
+            "exact/intro/apply，如 mem_of_subset / subset_refl）只留在画布练习与选择题里。"
         ),
+        "selection": {
+            "min_steps": MIN_PROOF_STEPS,
+            "markers": list(PROOF_MARKERS),
+            "rule": (
+                "(steps >= 2 AND markers >= 1) OR (steps >= 2 AND head_connectives >= 3) "
+                "OR (term-mode AND head_connectives >= 4)"
+            ),
+        },
         "difficulty_by_chapter": {
             chapter: DIFFICULTY_BY_CHAPTER[chapter] for chapter in sorted(DIFFICULTY_BY_CHAPTER)
         },
@@ -438,7 +579,9 @@ def build(channel: Channel, out: Path, dataset: dict) -> dict:
     if missing:
         raise SystemExit(f"难度映射表缺章节：{', '.join(missing)}")
 
-    static = [exercise for exercise in exercises if static_eligible(exercise)]
+    static_all = [exercise for exercise in exercises if static_eligible(exercise)]
+    # #316：先按确定性的「证明含量」筛（519 → 221），再做内核探针/预检（少了近六成）。
+    static = [exercise for exercise in static_all if proof_form_worthy(exercise)]
     workdir = Path(tempfile.mkdtemp(prefix="proof-build-"))
     try:
         template_results = probe_templates(channel, static, workdir)
@@ -465,7 +608,9 @@ def build(channel: Channel, out: Path, dataset: dict) -> dict:
         "source_fingerprint": document["source_fingerprint"],
         "selection": {
             "dataset_exercises": len(exercises),
-            "theorem_tactic_templates": len(static),
+            "theorem_tactic_templates": len(static_all),
+            "excluded_trivial": len(static_all) - len(static),
+            "proof_form_worthy": len(static),
             "template_open": sum(1 for result in template_results if result["ok"]),
             "solution_checked": sum(1 for result in solution_results if result["ok"]),
             "included": len(entries),
@@ -536,6 +681,9 @@ def check(bank_path: Path, dataset: dict) -> tuple[bool, list[str], dict]:
         source = by_id.get(exercise_id)
         if source is None:
             errors.append(f"{exercise_id}: 不在数据集里（题源已删/改了 id）")
+            continue
+        if not proof_form_worthy(source):
+            errors.append(f"{exercise_id}: 不在 proof_form_worthy 筛选内（#316，不得手工留在题库）")
             continue
         errors.extend(_goal_errors(exercise_id, entry.get("initial_goal")))
         expected = build_entry(source, entry.get("initial_goal"))
@@ -647,10 +795,7 @@ def precheck(channel: Channel, bank_path: Path, *, label: str = "proof-exercises
 
 
 def _subset_bank(bank: dict, dataset: dict, count: int) -> dict:
-    subset = dict(bank)
-    subset["exercises"] = [dict(exercise) for exercise in bank["exercises"][:count]]
-    subset["counts"] = count_payload(subset["exercises"], dataset)
-    return subset
+    return payload([dict(exercise) for exercise in bank["exercises"][:count]], dataset)
 
 
 def bite(bank_path: Path, dataset: dict) -> int:
@@ -821,9 +966,10 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(
                 f"  题源 {selection['dataset_exercises']} 道 -> 静态可选 "
-                f"{selection['theorem_tactic_templates']} 道 -> template 自包含 "
-                f"{selection['template_open']} · solution 自包含 {selection['solution_checked']}"
-                f" -> 收入 {selection['included']} 道"
+                f"{selection['theorem_tactic_templates']} 道 -> 过筛 "
+                f"{selection['proof_form_worthy']} 道（排除机械题 {selection['excluded_trivial']}）"
+                f" -> template 自包含 {selection['template_open']} · solution 自包含 "
+                f"{selection['solution_checked']} -> 收入 {selection['included']} 道"
             )
             print(f"  wrote {OUT_REL}")
         return 0

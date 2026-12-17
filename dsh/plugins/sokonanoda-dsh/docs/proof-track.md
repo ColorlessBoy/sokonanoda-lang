@@ -17,10 +17,10 @@
 
 | 项 | 说明 |
 |---|---|
-| 题库 | `courses/set-theory/knowledge/data/proof-exercises.json`（519 道，`#289` 派生；`solution` 永不下发）。生成/门禁：`scripts/build-proof-exercises.py` 的 `--check`（派生对拍，`gate --fast`）与 `--precheck`/`--selftest`（真内核逐题判卷，完整 gate 与 CI）。 |
+| 题库 | `courses/set-theory/knowledge/data/proof-exercises.json`（**221 道**；`#289` 派生 + `#316` 的 `proof_form_worthy` 证明含量筛选 519 → 221，`selection` 字段记录规则；`solution` 永不下发）。生成/门禁：`scripts/build-proof-exercises.py` 的 `--check`（派生对拍，`gate --fast`）与 `--precheck`/`--selftest`（真内核逐题判卷，完整 gate 与 CI）。 |
 | 卡片字段 | **不带提示**：`public_proof_exercise` 只给 id/章/单元/难度/出处/template/initial_goal + 干净标题（题库 title 里的「思路/关键件」由 `proof_display_title` 截掉）；提示只在显式【提示】动作里由 `proof-hint` 返回。 |
 | 提示 | 引擎按题号从题目集数据集（`courses/exercise-dataset/data/set-theory.json`）**懒加载**课程 hints（思路/目标形态/关键件，不含答案）；无 hint 回退 `gloss`。不改派生题库。 |
-| KP 关联 | 题库 `kps` 是空表 ⇒ `engine.py` 加载时从 `questions.json` 里「同一单元文件」的选择题 kps 派生（462/519 可挂上，137 个 KP；其余按章兜底）。不重跑题库生成。 |
+| KP 关联 | 题库 `kps` 是空表 ⇒ `engine.py` 加载时从 `questions.json` 里「同一单元文件」的选择题 kps 派生（205/221 可挂上，123 个 KP；其余按章兜底）。不重跑题库生成。 |
 | 旧数据 | 旧 `vibe/` 目录不再读写（可手删）；旧内置精选 8 道的 solved 进度不迁移（#299 拍板接受）。 |
 
 ## 2.1 卡面约定
@@ -29,6 +29,21 @@
 - 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
+
+## 2.2 选型：什么题做成证明题，什么题留在选择题/代码题
+
+用户 2026-12-14：「不是不强插证明题，而是要把稍微有点意思的题目做成证明题，不要把这么简单的题目做成证明题。」
+生成脚本 `scripts/build-proof-exercises.py` 的 `proof_form_worthy()` 定下**确定性**判据（写进生成物 `selection` 字段）：
+
+| 留下（证明题） | 排除（选择题/代码题） |
+|---|---|
+| tactic 体 ≥2 步且含分支/构造/经典（`have` / `cases` / `Or.elim` / `Exists.elim` / `False.elim` / `Classical.` / `Eq.subst` / `rw` / `constructor` / `·`） | 一步机械题：单个 `exact` / `intro` / `apply`（如 `mem_of_subset`、`subset_refl`） |
+| 解答体 ≥2 步且声明里 ≥3 个连接词（`¬∀¬`、`∃`、`↔` 等，结论非平凡） | 只靠展开定义的浅命题（`a ∈ A → a ∈ B` 这类） |
+| 项模式解答 + 声明 ≥4 个连接词（如见证提取 `¬∀¬ ⇒ ∃`） | 纯命名/展开类引理（`Set.xxx_iff` 的直接应用） |
+
+题源 910 道 → 静态可选 899 道 → 过证明含量筛 414 道 → template/solution 自包含且内核预检 **221 道**
+（难度 29/120/72）。`--check` 会对库里每条重跑 `proof_form_worthy`（机械题混进来 ⇒ 判红）。
+引擎候选排序加 `complexity` 平局键（同章同难度先易后难）。
 
 ## 3. 引擎（`courses/set-theory/knowledge/engine.py`）
 

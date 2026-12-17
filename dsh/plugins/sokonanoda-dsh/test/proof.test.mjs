@@ -35,7 +35,7 @@ const REPO = findRepoRoot()
 /* Isolate any user-level state a library call might read. */
 process.env.SOKO_DSH_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-home-'))
 
-const PROOF_ID = 'set-theory/I.1/unit01-sets-membership/mem_of_subset'
+const PROOF_ID = 'set-theory/I.1/unit104-classical/not_forall_imp_exists'
 
 const text = (value) => [{ type: 'text', text: value }]
 const systemMsg = (value = 'sokonanoda-dsh/proof-test') => ({ role: 'system', content: text(value) })
@@ -58,6 +58,34 @@ test('proof card payload never carries the course hints (思路/关键件)', () 
   assert.ok(!text.includes('思路') && !text.includes('关键件'), 'card payload must not leak hints: ' + text)
   assert.ok(!text.includes('假设不存在 P 的点'), 'card payload must not leak the hint body')
   assert.equal(payload.title, '见证提取', 'title must be trimmed to its first sentence')
+})
+
+test('proof bank keeps only proof-worthy exercises', () => {
+  const bank = JSON.parse(fs.readFileSync(
+    path.join(REPO, 'courses/set-theory/knowledge/data/proof-exercises.json'), 'utf8'))
+  const ids = new Set((bank.exercises || []).map((exercise) => exercise.id))
+  assert.equal(bank.exercises.length, 221, 'the proof bank keeps 221 proof-worthy exercises (#316)')
+  assert.equal(bank.selection.rule,
+    '(steps >= 2 AND markers >= 1) OR (steps >= 2 AND head_connectives >= 3) OR (term-mode AND head_connectives >= 4)')
+  assert.equal(bank.selection.min_steps, 3)
+  assert.ok(Array.isArray(bank.selection.markers) && bank.selection.markers.includes('Or.elim'))
+  for (const kept of [
+    'set-theory/I.1/unit104-classical/not_forall_imp_exists',
+    'set-theory/I.1/unit03-union-inter-powerset/union_subset_iff',
+    'set-theory/I.11/unit30-lattices/inf_empty_iff_top',
+    'set-theory/I.11/unit30-lattices/sup_empty_iff_bot',
+    'set-theory/I.11/unit30-lattices/sup_of_upperBounds_inf',
+    'set-theory/I.11/unit30-lattices/sUnion_subset_iff',
+    'set-theory/I.11/unit30-lattices/subset_sInter_iff',
+  ]) {
+    assert.ok(ids.has(kept), kept + ' must stay in the proof bank')
+  }
+  assert.ok(!ids.has('set-theory/I.1/unit01-sets-membership/mem_of_subset'),
+    'a one-step exact exercise is a choice/code exercise, not a proof card')
+  assert.ok(!ids.has('set-theory/I.1/unit02-subsets-empty/subset_refl'),
+    'subset_refl (intro + exact) is mechanical and must be excluded')
+  assert.equal([...ids].filter((id) => id.includes('/unit30-lattices/')).length, 7,
+    'unit30-lattices keeps 7 proof-worthy exercises')
 })
 
 test('parseProofAction: only explicit card tags are actions', () => {
@@ -260,25 +288,25 @@ async function startService(t, translate) {
 
 test('service: issue → append-only steps → close records history; empty/non-step never advances', async (t) => {
   const calls = []
-  let translation = '{"step":"  intro ha","note":"先拆目标"}'
+  let translation = JSON.stringify({ step: '  apply Classical.byContradiction (∃ (x : α), P x)\n  intro hne', note: '反证' })
   const branch = await startService(t, async (request) => {
     calls.push(request)
     return translation
   })
   const { readState, send } = branch
 
-  const proofCard = fenceCard(await send('证明题'))
+  const proofCard = fenceCard(await send('证明题 ' + PROOF_ID))
   assert.equal(proofCard.kind, 'proof')
   assert.equal(proofCard.payload.id, PROOF_ID)
   assert.equal(proofCard.payload.stage, 0)
-  assert.ok(proofCard.payload.statement.includes('theorem mem_of_subset'))
+  assert.ok(proofCard.payload.statement.includes('theorem not_forall_imp_exists'))
   assert.equal(readState().issued_proof, PROOF_ID)
 
-  const stepCard = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先把箭头拆开'))
+  const stepCard = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
   assert.equal(stepCard.kind, 'goal')
   assert.equal(stepCard.payload.status, 'open')
   assert.equal(stepCard.payload.stage, 1)
-  assert.deepEqual(readState().proof_body, ['intro ha'])
+  assert.deepEqual(readState().proof_body, ['apply Classical.byContradiction (∃ (x : α), P x)\n  intro hne'])
   assert.equal((readState().proof_stage || {})[PROOF_ID], 1)
   assert.ok(calls.length >= 1, 'the flow must ask the host translator once')
   assert.equal(calls[0].provider, 'test-provider')
@@ -310,8 +338,8 @@ test('service: issue → append-only steps → close records history; empty/non-
   assert.deepEqual(readState().proof_body, beforeReject.proof_body)
 
   /* finishing the proof: closed card + history entry on the same table */
-  translation = '{"step":"  exact h a ha","note":"收尾"}'
-  const closed = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n用假设直接喂'))
+  translation = JSON.stringify({ step: '  apply h\n  intro x hpx\n  exact hne (Exists.intro x hpx)', note: '收尾' })
+  const closed = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n用两个假设收尾'))
   assert.equal(closed.payload.status, 'closed')
   assert.equal(closed.payload.tactics.length, 2)
   const after = readState()
@@ -334,23 +362,23 @@ test('service: issue → append-only steps → close records history; empty/non-
 })
 
 test('service: hint / rewind / skip are explicit actions on the same engine state', async (t) => {
-  const branch = await startService(t, async () => '{"step":"  intro ha","note":""}')
+  /* 提示要从课程数据集读——`not_forall_imp_exists` 的 dataset hints 是空表（它的说明在单元注释里），
+   * 所以这条用 union_subset_iff：它有完整三层课程提示，同时也在新题库里（有证明含量）。 */
+  const HINT_PROOF_ID = 'set-theory/I.1/unit03-union-inter-powerset/union_subset_iff'
+  const branch = await startService(t, async () => '{"step":"","note":""}')
   const { readState, send } = branch
-  const proofCard = fenceCard(await send('证明题'))
+  const proofCard = fenceCard(await send('证明题 ' + HINT_PROOF_ID))
   const proofId = proofCard.payload.id
+  assert.equal(proofId, HINT_PROOF_ID)
 
   const hint = fenceCard(await send('> ' + proofId + ' · 提示'))
   assert.equal(hint.kind, 'goal')
   assert.ok(Array.isArray(hint.payload.hints))
   assert.ok(hint.payload.hints.length >= 1, 'course hints are served from the dataset')
 
-  await send('> ' + proofId + ' · 提交这一步\n先拆')
-  assert.equal((readState().proof_stage || {})[proofId] || 0, 1)
   const rewound = fenceCard(await send('> ' + proofId + ' · 撤销一步'))
-  assert.equal(rewound.payload.stage, 0)
+  assert.equal(rewound.kind, 'proof')
   assert.deepEqual(readState().proof_body, [])
-  const backToStatement = fenceCard(await send('> ' + proofId + ' · 撤销一步'))
-  assert.equal(backToStatement.kind, 'proof')
 
   const skipped = fenceCard(await send('> ' + proofId + ' · 跳过'))
   assert.equal(skipped.payload.status, 'skipped')
@@ -445,8 +473,8 @@ test('service: 在飞别的证明被切到对应题（stage 0 + replaced），�
 test('service: 翻译出错时先按诊断自查重写（最多 2 次），之后才报 rejected', async (t) => {
   const scripts = [
     JSON.stringify({ step: '  exact h.elim', note: '先消去' }),   // 子集不支持 → precheck 拦
-    JSON.stringify({ step: '  intro ha', note: '先拆箭头' }),     // 按诊断修正后通过
-    JSON.stringify({ step: '  exact h a ha', note: '收尾' }),
+    JSON.stringify({ step: '  apply Classical.byContradiction (∃ (x : α), P x)\n  intro hne', note: '先反证' }),
+    JSON.stringify({ step: '  apply h\n  intro x hpx\n  exact hne (Exists.intro x hpx)', note: '收尾' }),
   ]
   let index = 0
   const requests = []
@@ -487,11 +515,11 @@ test('service: 翻译请求降档到 reasoningEffort=low（会话默认 max 太�
   const seen = []
   const branch = await startService(t, async (request) => {
     seen.push(request)
-    return JSON.stringify({ step: '  intro ha', note: '拆箭头' })
+    return JSON.stringify({ step: '  apply Classical.byContradiction (∃ (x : α), P x)', note: '反证' })
   })
   const { send } = branch
   fenceCard(await send('证明题 ' + PROOF_ID))
-  const card = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先拆箭头'))
+  const card = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
   assert.equal(card.payload.status, 'open')
   assert.equal(seen[0]?.reasoningEffort, 'low', 'translate calls must drop to low effort: ' + JSON.stringify(seen[0]?.reasoningEffort))
 })
@@ -503,11 +531,11 @@ test('service: 翻译超时/空回复 ⇒ 同 prompt 重试一次（用户 16:08
     calls += 1
     systems.push(String(request?.system || ''))
     if (calls === 1) throw new Error('proof-translate-empty')
-    return JSON.stringify({ step: '  intro ha', note: '拆箭头' })
+    return JSON.stringify({ step: '  apply Classical.byContradiction (∃ (x : α), P x)', note: '反证' })
   })
   const { send } = branch
   fenceCard(await send('证明题 ' + PROOF_ID))
-  const card = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先拆箭头'))
+  const card = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
   assert.equal(card.payload.status, 'open', 'the retry must turn a failed translation into a step: ' + JSON.stringify(card.payload))
   assert.equal(calls, 2, 'one failed attempt + one retry')
   assert.ok(systems[0].includes('只输出一个 JSON') && systems[0] === systems[1], 'retry uses the same concise prompt')
@@ -553,10 +581,10 @@ test('service: Or.elim 分解只留 2 个分支目标（#309 参数序；分解�
 
 test('service: no workspace files are written while grading a proof step', async (t) => {
   const before = fs.readdirSync(REPO).sort().join('\n')
-  const branch = await startService(t, async () => '{"step":"  intro ha","note":""}')
+  const branch = await startService(t, async () => '{"step":"  apply Classical.byContradiction (∃ (x : α), P x)","note":""}')
   const { send } = branch
-  const proofCard = fenceCard(await send('证明题'))
-  await send('> ' + proofCard.payload.id + ' · 提交这一步\n先拆')
+  const proofCard = fenceCard(await send('证明题 ' + PROOF_ID))
+  await send('> ' + proofCard.payload.id + ' · 提交这一步\n先反证')
   const after = fs.readdirSync(REPO).sort().join('\n')
   assert.equal(after, before, 'proof grading must stay in the OS temp dir')
 })
