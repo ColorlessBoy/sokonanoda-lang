@@ -47584,15 +47584,15 @@
         "antisymmetry",
         "uniqueness"
       ],
-      "prompt": "若 `b` 与 `c` 都是 `A` 的上确界，先把最小性用在哪两处？",
+      "prompt": "若 `b`、`c` 都是 `A` 的上确界，为证 `b = c`，最小性要分别用在哪两处？",
       "options": [
-        "`b` 用在 `c` 是上界，`c` 用在 `b` 是上界",
-        "`b` 用在 `b` 是上界，`c` 用在 `c` 是上界",
-        "只用 `b` 的最小性，`c` 的作用仅是与 `A` 比较",
-        "先用反对称，再证 `b` 是上界"
+        "`b` 的最小性用在「`c` 是上界」，`c` 的最小性用在「`b` 是上界」",
+        "`b` 的最小性用在「`b` 是上界」，`c` 的最小性用在「`c` 是上界」",
+        "只用 `b` 的最小性；`c` 仅用来与 `A` 的元素比较",
+        "先用反对称得 `b = c`，再补证 `b` 是上界"
       ],
       "answer": 1,
-      "why": "两个上确界互相都是对方的上界。把 `b` 的最小性用在 `c` 上得到 `r b c`，反过来得到 `r c b`。有了这两条才能用反对称推出相等。",
+      "why": "两个上确界互相都是上界：`b` 对 `c` 用最小性得 `r b c`；`c` 对 `b` 用最小性得 `r c b`；最后用反对称。",
       "source": "units/I.11/unit29-sups.sokonanoda:94",
       "difficulty": -1.5,
       "variants": [],
@@ -47611,15 +47611,15 @@
         "uniqueness",
         "upper-bound"
       ],
-      "prompt": "`sup_unique` 的证明里，`c` 是上界这一事实由哪条引理给出？",
+      "prompt": "已知 `hb : IsSup α r A b`、`hc : IsSup α r A c`。要得到 `r b c`，正确的一步是？",
       "options": [
-        "`isSup_least` 用在 `b` 上",
-        "`isInf_lower` 用在 `c` 上",
-        "`isSup_upper` 用在 `hc` 上",
-        "`upperBound_def` 用在 `A` 上"
+        "由 `hc` 取「`c` 是上界」，再用 `b` 的最小性",
+        "由 `hc` 取「`c` 的最小性」，再用 `b` 是上界",
+        "由 `hb` 取「`b` 是上界」，再用 `c` 的最小性",
+        "由上界定义直接得 `r b c`，不需要最小性"
       ],
-      "answer": 3,
-      "why": "要证 `r b c`，需要 `c` 是 `A` 的上界，才能用 `b` 的最小性。`hc : IsSup α r A c` 的第一半正是 `UpperBound α r A c`。`isSup_upper` 就是取这一半的引理。",
+      "answer": 1,
+      "why": "`hc` 是上确界，先取它的第一半得到「`c` 是上界」；`b` 的最小性对任何上界都给出 `r b c`。交换 `b`、`c` 就得到另一条。",
       "source": "units/I.11/unit29-sups.sokonanoda:94",
       "difficulty": 0,
       "variants": [],
@@ -47638,7 +47638,7 @@
         "antisymmetry",
         "uniqueness"
       ],
-      "prompt": "把 `r b c` 与 `r c b` 变成 `b = c`，`sup_unique_of_antisymm` 还需要哪条假设？",
+      "prompt": "把 `r b c` 与 `r c b` 变成 `b = c`，需要关系的哪条性质？",
       "options": [
         "关系的自反性，保证每个点与自身可比",
         "关系的反对称性，把两个方向合成等号",
@@ -47646,7 +47646,7 @@
         "关系的完全性，保证任意两点可比"
       ],
       "answer": 2,
-      "why": "反对称的定义正是 `r b c → r c b → b = c`。自反与传递只能给出更多可比关系，不能把两个方向合成等式。完全性保证任两点可比，也与等号无关。",
+      "why": "反对称的定义正是 `r b c → r c b → b = c`；自反与传递只给出更多可比关系，不能把两个方向合成等式。",
       "source": "units/I.11/unit29-sups.sokonanoda:103",
       "difficulty": 1.5,
       "variants": [],
@@ -47692,15 +47692,15 @@
         "sunion",
         "upper-bound"
       ],
-      "prompt": "要证 `⋃₀ F` 是 `F` 的上界，可以用哪条库引理把每个成员放进去？",
+      "prompt": "要证 `⋃₀ F` 是 `F` 的上界，需要证明哪件事？",
       "options": [
-        "`Set.sInter_subset` 用在每个成员上",
-        "`isSup_least` 用在 `F` 上",
-        "`upperBound_def` 用在 `F` 上",
-        "`Set.mem_sUnion_intro` 以该成员为见证"
+        "每个 `A ∈ F` 都含于 `⋃₀ F`",
+        "`⋃₀ F` 含于每个 `A ∈ F`",
+        "`⋃₀ F` 属于 `F`",
+        "`F` 中每个成员都非空"
       ],
-      "answer": 4,
-      "why": "上界要求每个 `A ∈ F` 都含于 `⋃₀ F`。对 `x ∈ A`，用 `A` 自己当见证，就能由 `Set.mem_sUnion_intro` 得到 `x ∈ ⋃₀ F`。`Set.sInter_subset` 说的是广义交含于成员，方向相反。",
+      "answer": 1,
+      "why": "上界 `b` 的定义是「每个 `A ∈ F` 都有 `A ⊆ b`」。`Set.mem_sUnion_intro` 以 `A` 自身为见证，把 `x ∈ A` 放进 `⋃₀ F`。第二个选项是下界方向。",
       "source": "units/I.11/unit30-lattices.sokonanoda:157",
       "difficulty": 0,
       "variants": [],
@@ -47746,15 +47746,15 @@
         "sinter",
         "lower-bound"
       ],
-      "prompt": "要证 `⋂₀ F` 是 `F` 的下确界，哪一半由 `Set.sInter_subset` 直接给出？",
+      "prompt": "要证 `⋂₀ F` 是 `F` 的下确界，「它是下界」这一半要证什么？",
       "options": [
-        "它是上界，即每个成员都含于它",
-        "它比每个下界都小",
-        "它是下界，即它含于每个成员",
-        "它属于族 `F`，因此是最大元"
+        "每个 `A ∈ F` 都含于 `⋂₀ F`",
+        "`⋂₀ F` 含于每个 `A ∈ F`",
+        "`⋂₀ F` 属于 `F`",
+        "`⋂₀ F` 等于某个 `A ∈ F`"
       ],
-      "answer": 3,
-      "why": "`Set.sInter_subset` 说广义交含于族里的每个成员，正是下界的定义。另一半要证它是最大下界：任何下界 `C` 都含于 `⋂₀ F`，需要广义交的成员刻画。`⋂₀ F` 一般不属于 `F`。",
+      "answer": 2,
+      "why": "下界 `b` 的定义是 `b ⊆ A` 对所有 `A ∈ F`；`Set.sInter_subset` 直接给出这一半。另一半要证它是最大下界：任何下界 `C` 都含于 `⋂₀ F`。",
       "source": "units/I.11/unit29-sups.sokonanoda:139",
       "difficulty": 1.5,
       "variants": [],
@@ -47910,15 +47910,15 @@
         "lattice",
         "lower-bound"
       ],
-      "prompt": "证 `sup_of_upperBounds_inf` 时，要说明每个 `a ∈ A` 都是「上界族」的下界；为什么？",
+      "prompt": "在 `sup_of_upperBounds_inf` 的证明里，固定 `a ∈ A`。为什么每个上界 `u` 都满足 `r a u`？",
       "options": [
         "因为 `a` 是 `A` 的上界，而上界比下界大",
-        "因为每个上界 `u` 都满足 `r a u`，这正是 `a` 在 `u` 下面的意思",
+        "因为 `u` 是 `A` 的上界，且 `a ∈ A`，所以 `r a u`",
         "因为 `a` 属于 `A`，而 `A` 的每个点都属于上界族",
         "因为 `b` 是上界族的下确界，所以 `a` 与 `b` 相等"
       ],
       "answer": 2,
-      "why": "上界 `u` 的定义是 `A` 的每个点都在 `u` 下面。因此固定 `a ∈ A` 时，所有上界 `u` 都满足 `r a u`，即 `a` 是上界族的下界。再由 `b` 的最大性得到 `r a b`。",
+      "why": "`u` 是 `A` 的上界，意思是 `A` 的每个点都在 `u` 下面；`a ∈ A`，所以 `r a u`。固定 `a` 后这对所有上界 `u` 都成立，因此 `a` 是上界族的下界；再由 `b` 的最大性得 `r a b`。",
       "source": "units/I.11/unit30-lattices.sokonanoda:115",
       "difficulty": 1.5,
       "variants": [],

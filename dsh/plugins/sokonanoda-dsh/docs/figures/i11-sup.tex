@@ -1,0 +1,42 @@
+\documentclass[border=14pt]{standalone}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Latex[length=2.1mm]},
+  every node/.style={text=black!96},
+  bound/.style={draw=blue!60!black, line width=.7pt},
+  boundtop/.style={draw=blue!60!black, line width=.7pt, dash pattern=on 3pt off 2.2pt},
+  least/.style={draw=blue!75!black, line width=1.4pt},
+  dot/.style={circle, fill=blue!80!black, inner sep=1.6pt},
+  axis/.style={draw=black!60, line width=.6pt},
+  setlabel/.style={fill=white, inner sep=2pt, text=black!94},
+  caption/.style={font=\footnotesize, text=black!80},
+]
+\useasboundingbox (0,-1.30) rectangle (12.25,4.50);
+\node[anchor=west, font=\large\bfseries] at (0,4.02) {上确界：最小的那个上界};
+\node[anchor=west, font=\normalsize] at (0,3.45)
+  {$\mathrm{IsSup}\,b \;:\Longleftrightarrow\; \mathrm{UpperBound}\,b \;\wedge\; \forall c,\ \mathrm{UpperBound}\,c \Rightarrow r\,b\,c$};
+% 上界层
+\draw[boundtop] (1.05,2.55) -- (9.35,2.55);
+\node[setlabel, anchor=west] at (9.42,2.55) {$b_1$ 上界};
+\draw[boundtop] (1.05,1.95) -- (9.35,1.95);
+\node[setlabel, anchor=west] at (9.42,1.95) {$b_2$ 上界};
+\draw[least]   (1.05,1.20) -- (9.35,1.20);
+\node[setlabel, anchor=west, text=black!100] at (9.42,1.20) {\textbf{$b^{*}$ 最小上界}};
+% A 的点（横向基线）
+\draw[axis] (1.05,0.28) -- (9.35,0.28);
+\node[dot] at (2.15,0.28) {};
+\node[dot] at (4.05,0.28) {};
+\node[dot] at (5.95,0.28) {};
+\node[setlabel, anchor=west] at (9.42,0.28) {$A$ 的点};
+% 竖向参照线
+\draw[axis] (1.05,0.00) -- (1.05,0.62);
+\node[anchor=west, caption] at (0,-0.55) {$b_1$、$b_2$ 都是上界；压得最低的 $b^{*}$ 才叫上确界（它不必属于 $A$）。};
+\end{tikzpicture}
+\end{document}

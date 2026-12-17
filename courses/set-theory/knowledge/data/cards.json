@@ -12996,6 +12996,26 @@
         "kp.i11.sup.unique",
         "kp.i11.sup.set"
       ],
+      "demo": {
+        "kind": "sup-ladder",
+        "caption": "上界逐层压低：`b₁`、`b₂` 都是上界，最下面的 `b*` 是**最小上界**，即上确界。",
+        "setLabel": "A",
+        "bounds": [
+          {
+            "label": "b₁",
+            "note": "上界"
+          },
+          {
+            "label": "b₂",
+            "note": "上界"
+          },
+          {
+            "label": "b*",
+            "note": "最小上界 = 上确界",
+            "least": true
+          }
+        ]
+      },
       "prereq": [
         "partial-order",
         "antisymmetric"

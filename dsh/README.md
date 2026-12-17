@@ -202,9 +202,9 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
   （`/sokonanoda-fast-think off` 关闭，`status` 查看）。开关按 session 持久化在
   `~/.dsh/state/sokonanoda-dsh/sessions.json`，普通会话不会触发。
 - **题目卡可点击**：点选项 → 发一条**普通字母消息**（与打字同一 composer 提交路径）；
-  选择题卡头两行（#315）：第一行左=可点题号 chip、右=「转证明」按钮（两者同高 22px、同一中心线、两端对齐；无 composer 座位 / 回看卡 / 已点选字母时不出现转证明），第二行是路径行（顺序模式：`第 6/8 关 · 本关 x/y 题 · 单元 …`，11.5px tertiary / tabular-nums）；选项末行为「给点提示」（灯泡图标），点击发送 `给点提示` → 回知识卡（不判分、不换题；旧词 `我不知道` 仍兼容）。知识卡 / 课卡 / 进展卡仍然纯展示。
-- **感知/开关**：注册 `sokonanoda_fast_think` 工具（status / explain / progress / log / enable / disable），
-  模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；学习者明确要求时可切换当前会话开关。
+  选择题卡头两行（#315）：第一行左=可点题号 chip、右=「转证明」按钮（两者同高 22px、同一中心线、两端对齐；无 composer 座位 / 回看卡 / 已点选字母时不出现转证明），第二行是路径行（顺序模式：`章 · 单元 · 第 x/y 题`，如 `I.1 · ① 集合与隶属 · 第 7/8 题`；#316 起统一一层，不再显示「第 x/y 关 · 本关 … 题 · 单元 …」；11.5px tertiary / tabular-nums）；选项末行为「给点提示」（灯泡图标），点击发送 `给点提示` → 回知识卡（不判分、不换题；旧词 `我不知道` 仍兼容）。知识卡 / 课卡 / 进展卡仍然纯展示；知识卡可带可选内联 SVG 演示块（`knowledgeDemo(t, demo)`，不用 emoji / 外链图；`i11-sup` 的上确界阶梯即第一个例子）。
+- **感知/开关**：注册 `sokonanoda_fast_think` 工具（status / explain / progress / log / enable / disable / next / answer），
+  模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；分类不明确时用 `next` / `answer`（+ 字母）显式驱动引擎出题/判卷（返回卡片 + 题干/选项文本，不外编题卡）；学习者明确要求时可切换当前会话开关。`quizOpen` 状态闸门（引擎 `issued_qid` 非空）让重启/截断对话后的字母与「继续」仍走快路径（#316）。
 
 **题目集与代码题（C9）**：插件不内置题目，只读仓库里的两份派生物——
 选择题库 `courses/set-theory/knowledge/data/questions.json`（1938 道 / 1929 可服务，

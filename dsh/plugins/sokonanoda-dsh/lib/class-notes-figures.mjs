@@ -34,6 +34,18 @@ export const NOTE_FIGURES = Object.freeze({
       alt: 'A ⊆ B 与 B ⊆ A 同时成立时两个集合重合',
     }),
   ]),
+  /* #316：i11-sup 知识卡的演示图（上确界阶梯）——同一个概念在课堂笔记里用
+   * TikZ 版 PNG 呈现，卡片内是内联 SVG（`knowledgeDemo`），两者内容对应。 */
+  'i11-sup': Object.freeze([
+    Object.freeze({
+      id: 'i11-sup',
+      file: 'i11-sup.png',
+      width: 1147,
+      height: 588,
+      title: '上确界：最小的那个上界',
+      alt: '上界 b1、b2 与最小上界 b* 的阶梯；A 的点都在每条上界线下方',
+    }),
+  ]),
   /* 旧账本里的卡片 id（课程题库改版后该卡不再出现在 cards.json，但已经
    * 沉进用户账本的笔记不能因此丢图）。PNG 来自
    * `dsh/plugins/dsh-inline-image/public/thm-tikz-image-mono.png`（同一张

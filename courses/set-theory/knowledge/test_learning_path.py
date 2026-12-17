@@ -213,5 +213,18 @@ class LearningPathV3Test(unittest.TestCase):
         self.assertTrue(path["unit"])
 
 
+class DemoFigureValidationTest(unittest.TestCase):
+    def test_i11_sup_card_has_a_demo_block(self) -> None:
+        """知识卡的可选演示块（i11-sup 的上确界阶梯）：数据缺了/坏了要显式红。"""
+        cards = json.loads((HERE / "data" / "cards.json").read_text(encoding="utf-8"))
+        card = next(card for card in cards["cards"] if card.get("id") == "i11-sup")
+        demo = card.get("demo") or {}
+        self.assertEqual(demo.get("kind"), "sup-ladder")
+        bounds = demo.get("bounds") or []
+        self.assertEqual(len(bounds), 3)
+        self.assertEqual(sum(1 for bound in bounds if bound.get("least") is True), 1)
+        self.assertIn("上确界", demo.get("caption") or "")
+
+
 if __name__ == "__main__":
     unittest.main()

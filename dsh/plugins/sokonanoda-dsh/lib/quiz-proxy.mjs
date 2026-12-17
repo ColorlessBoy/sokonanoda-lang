@@ -62,7 +62,7 @@ const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000;
 const DEFAULT_ENGINE_TIMEOUT_MS = 30_000;
 
 const LETTER_RE = /^\s*([A-Da-d])\s*$/;
-const START_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i;
+const START_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续|继续做题|继续练习|继续答题|接着做题|继续做|继续练|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i;
 const LETTER_LOOSE_RE = /(?:^|[^A-Za-z])(?:选|答案|我选|choose|answer)?\s*[:：]?\s*[（(\[【]?\s*([A-Da-d])\s*[）)\]】]?\s*(?:[.。、)）]|$)/;
 const CJK_LETTERS = { 甲: 'A', 乙: 'B', 丙: 'C', 丁: 'D' };
 const BACK_RE = /^\s*(?:上一题|上一道(?:题)?|回上一题|回到上一题|回到上一道(?:题)?|回到刚才(?:那|这)道题|回到刚才的题|刚才那题|刚才那道题|刚才的题|回看(?:一下)?(?:刚才)?(?:那题|那道题|上一题)?|重看(?:一下)?(?:上一题)?)(?:了|吧|啊|呢|\?|？|。|!|！)*\s*$/i;
@@ -1021,13 +1021,16 @@ export function buildLearnCardToolCall(kind, payload) {
 }
 
 /**
- * 选择题 → learn_card(kind='question')。
+ * 选择题 → 客户端 question 卡片的 payload（issue #316：抽出来供快路径工具复用）。
+ *
  * payload 字段按 card-dev 的 README §Exact proxy change spec：
  * {code, chapter, unit, unitNo, unitTotal, questionNo, questionTotal, stem, plain,
  *  options:[{key,text}]}。`code` = 引擎题号（= state.issued_qid），客户端在卡片首行渲染；
  * 缺了它用户就看不到 `I.9.family-3` 这类编号（issue #161）。
+ * `path` 只在顺序模式加入（保持完整对象）；卡片路径行只渲染统一的一层字符串
+ * （`formatPathLine`：章 · 单元 · 第 x/y 题）。
  */
-export function buildLearnQuestionCard(question, position = null, pathInfo = null) {
+export function questionCardPayload(question, position = null, pathInfo = null) {
   const q = question || {};
   const pos = position && typeof position === 'object' ? position : {};
   const options = (Array.isArray(q.options) ? q.options : []).filter(
@@ -1065,7 +1068,12 @@ export function buildLearnQuestionCard(question, position = null, pathInfo = nul
   for (const key of Object.keys(payload)) {
     if (payload[key] === undefined) delete payload[key];
   }
-  return buildLearnCardToolCall('question', payload);
+  return payload;
+}
+
+/** 选择题 → learn_card 工具调用（kind='question'）；payload 见 {@link questionCardPayload}。 */
+export function buildLearnQuestionCard(question, position = null, pathInfo = null) {
+  return buildLearnCardToolCall('question', questionCardPayload(question, position, pathInfo));
 }
 
 function normalizeOptionLabel(value) {
@@ -1252,7 +1260,16 @@ async function runEngine(app, args) {
   return parsed;
 }
 
-async function engineNext(app, stateFile, advance, noLesson = false) {
+/**
+ * Run one engine command for the Host half (`sokonanoda_fast_think` next/answer).
+ * Uses the same backend/legacy channel as the quiz service (#316).
+ */
+export async function runEngineCommand(app, args) {
+  return runEngine(app, args);
+}
+
+/** @see engineNext */
+export async function engineNext(app, stateFile, advance, noLesson = false) {
   const args = ['next', '--state', stateFile];
   if (advance) args.push('--advance');
   /* 「下一题」= 我就要题目：跳过教学环节卡与 primer 卡，否则连出两张课/卡很烦。 */
@@ -1613,13 +1630,12 @@ export function formatSourceLink(raw) {
 export function formatPosition(position) {
   const p = position && typeof position === 'object' ? position : null;
   if (!p || typeof p.chapter !== 'string' || p.chapter === '') return '';
-  const unitIndex = Number(p.unitIndex) || 0;
-  const unitTotal = Number(p.unitTotal) || 0;
   const qIndex = Number(p.questionIndex) || 0;
   const qTotal = Number(p.questionTotal) || 0;
+  /* #316 统一成一层：单元名 + 第 x/y 题（不再显示全课程单元序号 245/275）。 */
   const parts = [];
-  if (unitIndex > 0 && unitTotal > 0) parts.push(`单元 ${unitIndex}/${unitTotal}`);
-  if (qIndex > 0 && qTotal > 0) parts.push(`本单元第 ${qIndex}/${qTotal} 题`);
+  if (typeof p.unit === 'string' && p.unit !== '') parts.push(p.unit);
+  if (qIndex > 0 && qTotal > 0) parts.push(`第 ${qIndex}/${qTotal} 题`);
   const head = parts.length ? '📍 ' + parts.join(' · ') : '📍';
   const before = p.prevUnit ? `上一站：${p.prevUnit}` : '（这是第一站）';
   const after = p.nextUnit ? `下一站：${p.nextUnit}` : '（最后一站）';
@@ -1843,11 +1859,21 @@ export function formatCodeFeedback(exercise, result, extras = {}) {
   return lines.join('\n');
 }
 
-/** One line that tells the learner where this question sits in the path. */
+/** One line that tells the learner where this question sits in the path (issue #316).
+ *
+ * One layer only: `<章> · <单元> · 第 <x>/<y> 题` (sequential mode), e.g.
+ * `I.1 · 集合与隶属 · 第 7/12 题`. The old three-layer stack
+ * (`第 x/y 关 · 本关 … 题 · 单元 …`) is gone: the question card and the
+ * text-mode question block both consume this one string. */
 export function formatPathLine(pathInfo) {
   if (!pathInfo || pathInfo.mode !== 'sequential') return '';
-  const unit = pathInfo.unitTotal ? ` · 单元 ${pathInfo.unitIndex}/${pathInfo.unitTotal}` : '';
-  return `第 ${pathInfo.level}/${pathInfo.levelTotal} 关 · 本关 ${pathInfo.levelDone}/${pathInfo.levelSize} 题${unit}`;
+  const parts = [];
+  if (typeof pathInfo.chapter === 'string' && pathInfo.chapter !== '') parts.push(pathInfo.chapter);
+  if (typeof pathInfo.unit === 'string' && pathInfo.unit !== '') parts.push(pathInfo.unit);
+  const qIndex = Number(pathInfo.questionIndex) || 0;
+  const qTotal = Number(pathInfo.questionTotal) || 0;
+  if (qIndex > 0 && qTotal > 0) parts.push(`第 ${qIndex}/${qTotal} 题`);
+  return parts.join(' · ');
 }
 
 export function formatFeedback(answer) {
@@ -3100,9 +3126,10 @@ export function classifyFast(model, lastUserText) {
   if (choice >= 1) return { type: 'answer', letter: 'ABCD'[choice - 1], index: choice };
   const normalized = normalizeUserText(body);
   if (START_RE.test(normalized)) {
-    /* 「下一题 / 换一题」= 我就要题：跳过教学环节与 primer 卡；
-     * 「开始做题 / 继续」= 允许先上课（教学环节是设计的一部分）。 */
-    const wantsQuestion = /下一题|下一道|换一题|换一道|再来一题|再来一道/.test(normalized);
+    /* 「下一题 / 换一题 / 继续做题…」= 我就要题：跳过教学环节与 primer 卡；
+     * 「开始做题 / 继续」= 允许先上课（教学环节是设计的一部分）。
+     * #316：「继续做题 / 继续练习 / 继续答题 / 接着做题 / 继续做 / 继续练」也明确是「我就要题」。 */
+    const wantsQuestion = /下一题|下一道|换一题|换一道|再来一题|再来一道|继续做题|继续练习|继续答题|接着做题|继续做|继续练/.test(normalized);
     /* 「换一题 / 再来一题」= 明确放弃当前题；普通「下一题 / 继续」在当前题
      * 还没作答时只重发当前题（见 cardNextFlow）。 */
     const forceNext = /换一题|换一道|再来一题|再来一道/.test(normalized);

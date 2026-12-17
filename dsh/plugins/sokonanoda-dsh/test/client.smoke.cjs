@@ -882,17 +882,18 @@ test('question card: #315 头两行——题号 chip 与转证明同高 22px 两
   expect(directChildren(quietHeader).length === 2, 'display-only card still has the two-row header')
 })
 
-test('question card shows where the question sits in the sequential path', () => {
+test('question card shows the unified path line (章 · 单元 · 第 x/y 题)', () => {
   const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, {
     path: {
       mode: 'sequential', chapter: 'I.1', unit: '集合与隶属', unitIndex: 3, unitTotal: 275,
-      level: 2, levelTotal: 5, levelDone: 1, levelSize: 5,
+      level: 2, levelTotal: 5, levelDone: 1, levelSize: 5, questionIndex: 7, questionTotal: 12,
     },
   }))))
   const line = oneByClass(view, 'dslc-path-line')
-  expect(textOf(line).includes('第 2/5 关'), 'the card must show the level, got ' + textOf(line))
-  expect(textOf(line).includes('本关 1/5 题'), 'the card must show level progress, got ' + textOf(line))
-  expect(textOf(line).includes('单元 3/275'), 'the card must show the unit, got ' + textOf(line))
+  expect(textOf(line) === 'I.1 · 集合与隶属 · 第 7/12 题',
+    'the card must show the unified path line, got ' + JSON.stringify(textOf(line)))
+  expect(!textOf(line).includes('关'), 'the old level wording must be gone: ' + textOf(line))
+  expect(!textOf(line).includes('/275'), 'the old unit tally must be gone: ' + textOf(line))
   const css = cssRule('.dslc-path-line')
   expect(css.includes('tabular-nums'), 'path progress must use tabular numerals')
   expect(css.includes('font-size:11.5px'), 'path line must be 11.5px (#315)')
@@ -989,6 +990,31 @@ test('card id line CSS is mono, small, tertiary and wraps long ids', () => {
   const longId = 'I.9.family-3-' + 'x'.repeat(80)
   const view = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, { code: longId }))))
   expect(textOf(oneByClass(view, 'dslc-code-line')) === longId, 'long ids must stay intact (CSS wraps, text is not truncated)')
+})
+
+test('knowledge card renders the optional demo figure (inline SVG, no emoji)', () => {
+  const payload = Object.assign({}, KNOWLEDGE, {
+    demo: {
+      kind: 'sup-ladder',
+      caption: '上界逐层压低：最下面的 b* 是最小上界，即上确界。',
+      setLabel: 'A',
+      bounds: [
+        { label: 'b1', note: '上界' },
+        { label: 'b2', note: '上界' },
+        { label: 'b*', note: '最小上界 = 上确界', least: true },
+      ],
+    },
+  })
+  const view = render(LearnCardFence(fenceProps('knowledge', payload)))
+  const figure = oneByClass(view, 'dslc-demo')
+  const svgs = nodesOf(figure).filter((node) => node.type === 'svg')
+  expect(svgs.length === 1, 'demo must be exactly one inline svg')
+  expect(svgs[0].props.role === 'img', 'demo svg must expose role=img')
+  expect(String(svgs[0].props['aria-label']).includes('上确界'), 'svg needs an aria-label with the caption')
+  const caption = oneByClass(view, 'dslc-demo-caption')
+  expect(textOf(caption).includes('最小上界'), 'caption must render')
+  const plain = render(LearnCardFence(fenceProps('knowledge', KNOWLEDGE)))
+  expect(byClass(plain, 'dslc-demo').length === 0, 'a card without demo must not render an empty figure')
 })
 
 test('knowledge fence renders every section in order (no truncation)', () => {
@@ -1682,7 +1708,7 @@ test('progress fence renders summary, chapter bars, heat cells, hotspots and rec
   }))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
-  for (const needle of ['学习进展', '连对', '27', '正确率', '90%', '知识点覆盖', '45%', '已答题', '章节进展', 'I.1', '掌握热力', '建议关注', '⑥ 关系', '刚起步', '最近', '学习地图', '已解 13', '探针中 37', '待做 45', '薄弱 1', '代码 2/916', '闯关', '⑦ 函数', '2/2 关', '本关 3/5', '过关需 4', '本单元 7/12 题']) {
+  for (const needle of ['学习进展', '连对', '27', '正确率', '90%', '知识点覆盖', '45%', '已答题', '章节进展', 'I.1', '掌握热力', '建议关注', '⑥ 关系', '刚起步', '最近', '学习地图', '已解 13', '探针中 37', '待做 45', '薄弱 1', '代码 2/916', '闯关', '⑦ 函数', '7/12 题']) {
     expect(text.includes(needle), 'progress card missing ' + needle)
   }
   expect(byClass(view, 'dslc-stat').length === 4, 'expected 4 summary stats')

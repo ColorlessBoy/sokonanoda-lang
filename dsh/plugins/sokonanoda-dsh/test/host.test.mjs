@@ -31,6 +31,8 @@ import {
   readFileConfig,
   normalizeConfig,
   loadQuizCore,
+  readIssuedQuestion,
+  questionCardPayload,
   decideFast,
   toProxyMessages,
   callProxy,
@@ -154,6 +156,57 @@ test('decideFast: start / continue / letter gating follows the engine classifier
   assert.equal(decideFast({
     messages: [systemMsg(), userMsg('开始做题'), assistantMsg('x'), toolMsg('tool result')],
   }, core), null)
+})
+
+test('readIssuedQuestion reads issued_qid from the engine state', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-issued-'))
+  assert.equal(readIssuedQuestion(dir), '', 'missing state file reads as no issued question')
+  fs.writeFileSync(path.join(dir, 'default.json'), JSON.stringify({ issued_qid: 'I.1.subset-3', issued_code: 'code.x' }))
+  assert.equal(readIssuedQuestion(dir), 'I.1.subset-3', 'directory form reads default.json')
+  assert.equal(readIssuedQuestion(path.join(dir, 'default.json')), 'I.1.subset-3', 'file form reads the same state')
+  fs.writeFileSync(path.join(dir, 'default.json'), JSON.stringify({ issued_qid: null }))
+  assert.equal(readIssuedQuestion(dir), '', 'a cleared issued_qid reads as empty')
+  fs.writeFileSync(path.join(dir, 'default.json'), '{oops')
+  assert.equal(readIssuedQuestion(dir), '', 'malformed state must not throw')
+})
+
+test('quiz-open state gate: letters and 继续 route fast without a start phrase', () => {
+  /* 对话里没有「开始做题」（重启 / 截断历史），但引擎 state 里还留着已发出的题。 */
+  const letterMessages = [systemMsg(), userMsg('B')]
+  assert.equal(decideFast({ messages: letterMessages }, core), null,
+    'without priorStart or quizOpen a bare letter stays with the model')
+  const openLetter = decideFast({ messages: letterMessages }, core, { quizOpen: true })
+  assert.ok(openLetter !== null, 'quizOpen must let the issued question be answered')
+  assert.equal(openLetter.fast.type, 'answer')
+  assert.equal(openLetter.fast.letter, 'B')
+
+  const continueMessages = [systemMsg(), userMsg('继续')]
+  assert.equal(decideFast({ messages: continueMessages }, core), null,
+    '没有开始口令也没有已发题时，「继续」仍交主模型')
+  const openContinue = decideFast({ messages: continueMessages }, core, { quizOpen: true })
+  assert.ok(openContinue !== null, 'quizOpen must let 继续 route fast')
+  assert.equal(openContinue.fast.type, 'next')
+
+  for (const word of ['继续做题', '继续练习', '继续答题', '接着做题', '继续做', '继续练']) {
+    const decision = decideFast({ messages: [systemMsg(), userMsg(word)] }, core)
+    assert.ok(decision !== null && decision.fast.type === 'next', word + ' must be a quiz opener')
+    assert.equal(decision.fast.noLesson, true, word + ' means the learner wants a question directly')
+  }
+
+  /* 其它做题回合（explain / skip / back）同样由 priorStart 或 quizOpen 放行。 */
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('给点提示')] }, core), null)
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('给点提示')] }, core, { quizOpen: true }).fast.type, 'explain')
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('上一题')] }, core), null)
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('上一题')] }, core, { quizOpen: true }).fast.type, 'back')
+
+  /* map / code-next still work in any session; proof actions keep their own gate. */
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('进度')] }, core).fast.type, 'map')
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('代码题')] }, core).fast.type, 'code-next')
+  const proofHint = '> set-theory/I.11/unit30-lattices/inf_empty_iff_top · 提示'
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg(proofHint)] }, core, { quizOpen: true }), null,
+    'a proof action still needs proofIssued even when quizOpen')
+  const proofSwitch = decideFast({ messages: [systemMsg(), userMsg('> I.1.subset-1 · 转证明题')] }, core, { quizOpen: true })
+  assert.equal(proofSwitch.fast.type, 'proof-switch', 'explicit proof start keeps its own gate')
 })
 
 test('decideFast: map only on an exact short progress command, never a sentence containing 进度', () => {
@@ -646,6 +699,84 @@ test('buildLearnQuestionCard: choice cards keep the engine id as payload.code on
   assert.equal(args.payload.code, choice.id, 'payload.code must be the engine qid')
   assert.equal(Object.keys(args.payload)[0], 'code', 'code must be the first payload field (card id line)')
   assert.equal(args.payload.stem, choice.prompt)
+})
+
+test('progress numbering is unified to one layer: 章 · 单元 · 第 x/y 题', () => {
+  const pathInfo = {
+    mode: 'sequential', chapter: 'I.1', unit: '集合与隶属', unitIndex: 3, unitTotal: 275,
+    level: 2, levelTotal: 5, levelDone: 1, levelSize: 5, questionIndex: 7, questionTotal: 12,
+  }
+  const line = core.formatPathLine(pathInfo)
+  assert.equal(line, 'I.1 · 集合与隶属 · 第 7/12 题', 'formatPathLine must render one unified layer')
+  assert.ok(!line.includes('关'), 'the old level wording must be gone: ' + line)
+  assert.ok(!line.includes('/275'), 'the old unit tally must be gone: ' + line)
+  assert.equal(core.formatPathLine({ ...pathInfo, mode: 'adaptive' }), '', 'only sequential mode gets a path line')
+  assert.equal(core.formatPathLine(null), '')
+  assert.equal(core.formatPathLine({ mode: 'sequential', chapter: 'I.1', unit: '集合与隶属' }), 'I.1 · 集合与隶属',
+    'without a question tally the line keeps chapter and unit only')
+  const position = core.formatPosition({ ...pathInfo, prevUnit: '上一单元', nextUnit: '下一单元' })
+  assert.ok(position.startsWith('📍 集合与隶属 · 第 7/12 题'), position)
+  assert.ok(position.includes('上一站：上一单元') && position.includes('下一站：下一单元'), position)
+  assert.ok(!position.includes('275'), 'global unit index must not be shown: ' + position)
+  const question = { id: 'I.1.q7', kind: 'choice', chapter: 'I.1', unit: '集合与隶属', prompt: '题目？', options: ['甲', '乙', '丙', '丁'] }
+  const args = JSON.parse(core.buildLearnQuestionCard(question, null, pathInfo).function.arguments)
+  assert.equal(args.payload.path.mode, 'sequential')
+  assert.equal(args.payload.path.level, 2, 'the path object keeps level fields for other consumers')
+  assert.equal(args.payload.path.questionIndex, 7)
+  assert.equal(args.payload.path.questionTotal, 12)
+})
+
+test('questionCardPayload: engine question → client question card payload', () => {
+  const question = {
+    id: 'I.1.q7', kind: 'choice', chapter: 'I.1', unit: '集合与隶属',
+    prompt: '题目？', options: ['甲项', '乙项', '丙项', '丁项'],
+  }
+  const position = { chapter: 'I.1', unit: '集合与隶属', unitIndex: 3, unitTotal: 275, questionIndex: 7, questionTotal: 12 }
+  const pathInfo = {
+    mode: 'sequential', chapter: 'I.1', unit: '集合与隶属', unitIndex: 3, unitTotal: 275,
+    level: 2, levelTotal: 5, levelDone: 1, levelSize: 5, questionIndex: 7, questionTotal: 12,
+  }
+  const payload = core.questionCardPayload(question, position, pathInfo)
+  assert.equal(payload.code, 'I.1.q7')
+  assert.equal(payload.chapter, 'I.1')
+  assert.equal(payload.unit, '集合与隶属')
+  assert.equal(payload.stem, question.prompt)
+  assert.deepEqual(payload.options, [
+    { key: 'A', text: '甲项' }, { key: 'B', text: '乙项' }, { key: 'C', text: '丙项' }, { key: 'D', text: '丁项' },
+  ])
+  assert.equal(payload.path.mode, 'sequential')
+  assert.equal(payload.path.chapter, 'I.1')
+  assert.equal(payload.path.unit, '集合与隶属')
+  assert.equal(payload.path.unitIndex, 3)
+  assert.equal(payload.path.unitTotal, 275)
+  assert.equal(payload.path.questionIndex, 7)
+  assert.equal(payload.path.questionTotal, 12)
+  assert.equal(payload.path.level, 2)
+  const args = JSON.parse(core.buildLearnQuestionCard(question, position, pathInfo).function.arguments)
+  assert.equal(args.kind, 'question')
+  assert.deepEqual(args.payload.path, payload.path, 'the learn-card path payload must stay the full object')
+  assert.equal(core.questionCardPayload(question, position, null).path, undefined, 'non-sequential cards carry no path')
+  const open = core.questionCardPayload({ id: 'I.1.open-1', kind: 'short', prompt: '解释一下', options: [] }, null, null)
+  assert.equal(open.questionKind, 'short')
+  assert.deepEqual(open.options, [])
+})
+
+test('questionCardPayload (index): engine question + decision → client question card payload', () => {
+  const question = {
+    id: 'I.11.bounds-4',
+    chapter: 'I.11',
+    unit: '㉙ 上界、下界与确界',
+    prompt: '用 `isSup_intro` 证 `IsSup α r A b` 必须交出什么？',
+    options: ['甲', '乙', '丙', '丁'],
+  }
+  const decision = { path: { unitIndex: 245, unitTotal: 275, questionIndex: 4, questionTotal: 13 } }
+  const payload = questionCardPayload(question, decision)
+  assert.equal(payload.code, 'I.11.bounds-4')
+  assert.equal(payload.stem, question.prompt)
+  assert.deepEqual(payload.options.map((option) => option.key), ['A', 'B', 'C', 'D'])
+  assert.equal(payload.questionNo, 4)
+  assert.equal(payload.unitNo, 245)
+  assert.equal(questionCardPayload(null, decision), null)
 })
 
 test('card mode: first wrong choice hints and re-sends the same card; second wrong grades and advances', async () => {
@@ -1151,6 +1282,124 @@ test('apply(): /sokonanoda-fast-think gates the fast path per session; quiz hits
     assert.ok(Array.isArray(progressTool.payload.heatRows) && progressTool.payload.heatRows.length > 0, 'progress heat rows missing')
     assert.ok(progressTool.payload.summary !== null && typeof progressTool.payload.summary === 'object', 'progress summary missing')
     assert.ok(progressTool.payload.summary.unitTotal >= 1, 'progress tool must see the course units')
+  } finally {
+    await host.disposeAll()
+  }
+})
+
+test('sokonanoda_fast_think exposes next/answer for model-decided handoff', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-tool-next-'))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  try {
+    const tool = host.tools[0]
+    for (const action of ['next', 'answer']) {
+      assert.ok(tool.parameters.properties.action.enum.includes(action), 'tool enum must expose ' + action)
+    }
+    assert.equal(tool.parameters.properties.letter.type, 'string')
+    assert.match(tool.description, /action="next"/)
+    assert.match(tool.description, /action="answer"/)
+
+    /* 引擎里还没有已发出的题：answer 给出可执行的错误，指向 next。 */
+    const missing = await tool.execute({ action: 'answer', letter: 'A' })
+    assert.equal(missing.ok, false)
+    assert.match(missing.error, /没有已发出的题/)
+    assert.match(missing.error, /next/)
+
+    /* next：直接调引擎出题，返回 learn-card 卡 + 选项/题干文本。 */
+    const next = await tool.execute({ action: 'next' })
+    assert.equal(next.ok, true, 'next must succeed: ' + JSON.stringify(next))
+    assert.equal(next.action, 'next')
+    assert.equal(next.kind, 'question')
+    assert.equal(next.card.kind, 'question')
+    assert.equal(next.payload.code, next.card.payload.code)
+    assert.equal(next.payload.options.length, 4, 'next must return a 4-option question payload')
+    assert.match(next.fence, /^```learn-card\n/, 'the learn-card fence must be returned')
+    assert.match(next.text, /^题号：/, 'the plain text must name the question id')
+    assert.match(next.text, /A\. /, 'the plain text must list option A')
+    assert.match(next.text, /D\. /, 'the plain text must list option D')
+    const stateFile = path.join(dataDir, 'quiz', 'default.json')
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    assert.equal(state.issued_qid, next.payload.code, 'next must issue the question in the engine state')
+    assert.equal(readIssuedQuestion(path.join(dataDir, 'quiz')), next.payload.code)
+
+    /* answer：按字母判卷，再 advance 取下一题（反馈 + 下一张卡）。 */
+    const bank = JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses/set-theory/knowledge/data/questions.json'), 'utf8'))
+    const issued = bank.questions.find((question) => question.id === next.payload.code)
+    assert.ok(issued !== undefined, 'issued question must exist in the bank')
+    const correctLetter = 'ABCD'[Number(issued.answer) - 1]
+    const answered = await tool.execute({ action: 'answer', letter: correctLetter })
+    assert.equal(answered.ok, true, 'answer must succeed: ' + JSON.stringify(answered))
+    assert.equal(answered.action, 'answer')
+    assert.equal(answered.qid, next.payload.code)
+    assert.equal(answered.letter, correctLetter)
+    assert.equal(answered.correct, true)
+    assert.ok(answered.feedback !== null && typeof answered.feedback === 'object', 'answer must return feedback')
+    assert.match(answered.feedbackText, /对了|正确答案/, 'feedback text must render the grade')
+    assert.equal(answered.card.kind, 'question')
+    assert.notEqual(answered.payload.code, next.payload.code, 'answer must advance to the next question')
+    assert.match(answered.fence, /^```learn-card\n/)
+    assert.equal(readIssuedQuestion(path.join(dataDir, 'quiz')), answered.payload.code)
+    const rendered = tool.output.render({ action: 'answer' }, answered)[0].text
+    assert.match(rendered, /learn-card/, 'render must carry the next card fence')
+    assert.match(rendered, /对了|正确答案/, 'render must carry the grade feedback')
+    assert.match(rendered, /题号：/, 'render must carry the next question text')
+
+    /* 非法字母给出可读错误，不改状态。 */
+    const bad = await tool.execute({ action: 'answer', letter: 'Z' })
+    assert.equal(bad.ok, false)
+    assert.match(bad.error, /A\/B\/C\/D/)
+    assert.equal(readIssuedQuestion(path.join(dataDir, 'quiz')), answered.payload.code, 'bad letter must not change state')
+  } finally {
+    await host.disposeAll()
+  }
+})
+
+test('apply(): quizOpen state gate lets letters and 继续 route fast without a start phrase', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-quiz-open-'))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  const sessionId = 'quiz-open-gate'
+  const request = (messages) => Object.freeze({
+    provider: 'opencode-go-7', model: 'deepseek-v4.1-flash', messages, sessionId,
+    signal: new AbortController().signal,
+  })
+  const textOfChunks = (chunks) => chunks
+    .filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('')
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    const startText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('开始做题')]), slowStream())))
+    const startCard = JSON.parse(startText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    const qid = startCard.payload.code
+    const bank = JSON.parse(fs.readFileSync(
+      path.join(REPO, 'courses/set-theory/knowledge/data/questions.json'), 'utf8'))
+    const issued = bank.questions.find((question) => question.id === qid)
+    assert.ok(issued !== undefined, 'start card must carry a bank question id')
+    const correctLetter = 'ABCD'[Number(issued.answer) - 1]
+
+    /* 模拟重启/截断历史：对话里没有「开始做题」，但引擎 state 里还有 issued_qid。 */
+    const answerSlow = slowStream()
+    const answerText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg(correctLetter)]), answerSlow)))
+    assert.equal(answerSlow.called, false, 'quizOpen must route the bare letter to the fast path')
+    assert.match(answerText, /```learn-card\n/, 'graded answer must return the next card')
+    assert.match(answerText, /对了|正确答案/, 'graded answer must carry feedback')
+
+    const continueSlow = slowStream()
+    const continueText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('继续')]), continueSlow)))
+    assert.equal(continueSlow.called, false, 'quizOpen must route 继续 to the fast path')
+    assert.match(continueText, /```learn-card\n/, '继续 must re-send the issued question card')
+
+    /* 反向验证：没有 quizOpen 也没有开始口令时，「继续」仍交主模型。 */
+    fs.rmSync(path.join(dataDir, 'quiz', 'default.json'), { force: true })
+    const controlSlow = slowStream()
+    const controlText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('继续')]), controlSlow)))
+    assert.equal(controlSlow.called, true, 'without priorStart or quizOpen, 继续 stays with the model')
+    assert.equal(controlText, 'SLOW')
   } finally {
     await host.disposeAll()
   }
@@ -2010,6 +2259,14 @@ test('class-notes figures: image-elim is mapped and every whitelisted file exist
   assert.equal(imageElim[0].title, '像的成员与单调性')
   assert.equal(imageElim[0].alt, '像的成员刻画与 image_mono 图解')
   assert.ok(allowedFigureFiles().has('thm-tikz-image-mono.png'))
+
+  /* #316：i11-sup 的上确界阶梯图登记在同一个白名单里。 */
+  const i11Sup = figuresForNote('i11-sup')
+  assert.equal(i11Sup.length, 1, 'i11-sup must map its class-notes figure')
+  assert.equal(i11Sup[0].file, 'i11-sup.png')
+  assert.equal(i11Sup[0].width, 1147)
+  assert.equal(i11Sup[0].height, 588)
+  assert.ok(allowedFigureFiles().has('i11-sup.png'))
 
   /* Gate: every file the whitelist can serve must exist under the route's
    * configured directory and be a real PNG. Deleting the PNG while keeping the

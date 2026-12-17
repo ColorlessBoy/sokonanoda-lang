@@ -66,7 +66,7 @@ export const LEARN_CARD_TOOL_DECLARATION = {
   },
 }
 
-const START_ONLY_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i
+const START_ONLY_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|换一题|换一道|再来一题|再来一道|继续做题|继续练习|继续答题|接着做题|继续做|继续练|next)\s*[!！。.~～?？]*\s*$/i
 const DEFAULT_TIMEOUT_MS = 8000
 /** 代码题要 compose + 真内核判卷，快路径超时要比问答宽。 */
 const DEFAULT_CODE_TIMEOUT_MS = 45000
@@ -720,13 +720,61 @@ export function readIssuedCode(stateDirOrFile) {
 }
 
 /**
+ * Read the currently issued choice question (`state.issued_qid`).
+ *
+ * #316：引擎状态里还留着一道已发出的题（例如重启 Host 后会话里没有「开始做题」），
+ * 说明做题会话是开着的 —— 字母与「继续 / 继续做题」等做题回合可以走快路径；
+ * state 缺失/坏掉一律当作没有已发题（`''`），不抛错。
+ * @param stateDirOrFile - quiz state directory or state JSON file.
+ * @returns the issued question id, or ''.
+ */
+export function readIssuedQuestion(stateDirOrFile) {
+  const target = String(stateDirOrFile || '')
+  try {
+    const file = target.endsWith('.json') ? target : path.join(target, 'default.json')
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'))
+    return state !== null && typeof state === 'object' && typeof state.issued_qid === 'string'
+      ? state.issued_qid
+      : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * 引擎 `next` 的 question + decision → 客户端 question 卡 payload（#316）。
+ * 形状与快路径卡一致；`decision.path` 是顺序模式的路径快照（`unitIndex` 等）。
+ */
+export function questionCardPayload(question, decision) {
+  if (question === null || typeof question !== 'object') return null
+  const pathInfo = decision !== null && typeof decision === 'object' && decision.path !== null
+    && typeof decision.path === 'object' ? decision.path : {}
+  const options = Array.isArray(question.options) ? question.options : []
+  return {
+    code: String(question.id || ''),
+    chapter: String(question.chapter || ''),
+    unit: String(question.unit || ''),
+    unitNo: Number(pathInfo.unitIndex) || 0,
+    unitTotal: Number(pathInfo.unitTotal) || 0,
+    questionNo: Number(pathInfo.questionIndex) || 0,
+    questionTotal: Number(pathInfo.questionTotal) || 0,
+    stem: String(question.prompt || ''),
+    options: options.map((text, index) => ({ key: 'ABCD'[index] || '?', text: String(text) })),
+    path: pathInfo,
+  }
+}
+
+/**
  * Decide whether this request is a fast-path candidate.
  * @param options - the loop request.
  * @param helpers - quiz-core helpers.
- * @param extras - `{ codeIssued, proofIssued }`; `codeIssued` enables fenced-code
- *   submissions when a code exercise is issued; `proofIssued` lets proof card
- *   actions run and keeps `explain` commands (给点提示/不懂/…) on the model path
- *   while a proof is in flight (#315).
+ * @param extras - `{ codeIssued, proofIssued, quizOpen, priorStart }`; `codeIssued`
+ *   enables fenced-code submissions when a code exercise is issued; `proofIssued`
+ *   lets proof card actions run and keeps `explain` commands (给点提示/不懂/…) on the
+ *   model path while a proof is in flight (#315); `quizOpen` (engine state still has
+ *   an `issued_qid`) lets letters / `继续` / `继续做题` route fast without a start
+ *   phrase in the conversation (#316); `priorStart` optionally overrides the
+ *   conversation scan for a quiz opener.
  * @returns `{fast, text, conversation}` or null.
  */
 export function decideFast(options, helpers, extras = {}) {
@@ -753,7 +801,12 @@ export function decideFast(options, helpers, extras = {}) {
     }
     return null
   }
-  const priorStart = hasPriorStart(messages, helpers)
+  /* #316 状态闸门：`quizOpen` 来自引擎 state 里是否还留着 `issued_qid`。
+   * 会话里没出现过「开始做题」、或对话被截断/重启时，只要引擎里还有已发出的题，
+   * 字母与「继续 / 继续做题」等做题回合就仍走快路径（用户肯定会有含糊的判断词，
+   * 不能要求对话里必须留下固定口令）。 */
+  const priorStart = extras.priorStart === true || hasPriorStart(messages, helpers)
+  const quizOpen = extras.quizOpen === true
   /* #299：证明题动作是卡片显式动作（只有卡片会发这些 tag），且「证明题」是显式开局命令；
    * 有进行中的证明题时放行动作，没有时只放「证明题」开局。
    * #314：`proof-switch`（转证明题）同属显式开局动作——不需要已有在飞证明。 */
@@ -767,10 +820,10 @@ export function decideFast(options, helpers, extras = {}) {
    * 知识卡 —— 交回主模型（证明卡提示走显式 `> <id> · 提示`；与 §4「求提示…交主模型」一致）。 */
   if (extras.proofIssued === true && fast.type === 'explain') return null
   if (fast.type === 'next') {
-    if (!START_ONLY_RE.test(helpers.normalizeUserText(text)) && !priorStart) return null
-  } else if (!priorStart && fast.type !== 'map' && fast.type !== 'code-next') {
+    if (!START_ONLY_RE.test(helpers.normalizeUserText(text)) && !priorStart && !quizOpen) return null
+  } else if (!priorStart && !quizOpen && fast.type !== 'map' && fast.type !== 'code-next') {
     /* 「进度/地图」是只读快照，可以在任何会话里直接看；「代码题」也能开局；
-     * 其余（字母/继续/跳过…）需要已有 quiz 会话。 */
+     * 其余（字母/继续/跳过…）需要已有 quiz 会话（对话里开过，或引擎里还有已发题）。 */
     return null
   }
   return { fast, text, conversation }
@@ -964,20 +1017,132 @@ function readLogTail(logPath, limit) {
   }
 }
 
-/** `sokonanoda_fast_think` tool: let the model perceive and diagnose the fast path. */
+/** Quiz state file for the Host half (`backend.stateFile` wins, else `stateDir/default.json`). */
+function quizStateFileOf(settings) {
+  const backend = settings !== null && typeof settings === 'object' ? settings.backend : null
+  if (backend !== null && typeof backend === 'object' && typeof backend.stateFile === 'string'
+    && backend.stateFile !== '') return backend.stateFile
+  return path.join(settings.quizStateDir, 'default.json')
+}
+
+/**
+ * Plain-text form of a question card payload (stem + A–D options).
+ * `sokonanoda_fast_think` next/answer returns both the learn-card and this text so the
+ * model can read the question/options without inventing a card (#316).
+ */
+export function questionCardText(payload) {
+  const value = payload !== null && typeof payload === 'object' ? payload : {}
+  const lines = []
+  const code = typeof value.code === 'string' ? value.code : ''
+  if (code !== '') lines.push('题号：' + code)
+  const stem = typeof value.stem === 'string' ? value.stem : ''
+  if (stem !== '') lines.push(stem)
+  const options = Array.isArray(value.options) ? value.options : []
+  for (const option of options) {
+    if (option !== null && typeof option === 'object' && typeof option.key === 'string' && typeof option.text === 'string') {
+      lines.push(option.key + '. ' + option.text)
+    }
+  }
+  return lines.join('\n')
+}
+
+/** Wrap a question payload in the display-only learn-card fence the client renders. */
+export function questionCardFence(payload) {
+  return '```learn-card\n' + JSON.stringify({ kind: 'question', payload }) + '\n```'
+}
+
+/** Turn an engine `next` step (a question) into the tool result; null when it is not a question. */
+function fastThinkQuestionResult(core, action, step, enabled) {
+  if (step === null || typeof step !== 'object' || step.kind !== 'question'
+    || step.question === null || typeof step.question !== 'object') return null
+  const pathInfo = step.decision !== null && typeof step.decision === 'object' ? step.decision.path : null
+  const payload = core.questionCardPayload(step.question, step.position || null, pathInfo || null)
+  const card = { kind: 'question', payload }
+  return {
+    ok: true,
+    action,
+    enabled,
+    kind: 'question',
+    qid: payload.code,
+    payload,
+    card,
+    fence: questionCardFence(payload),
+    text: questionCardText(payload),
+  }
+}
+
+/** `action="next"`: engine next --no-lesson → question card + plain stem/options (#316). */
+async function fastThinkNext(core, app, stateFile, enabled) {
+  const step = await core.engineNext(app, stateFile, false, true)
+  const result = fastThinkQuestionResult(core, 'next', step, enabled)
+  if (result !== null) return result
+  const kind = step !== null && typeof step === 'object' && typeof step.kind === 'string' ? step.kind : 'unknown'
+  return {
+    ok: false,
+    action: 'next',
+    enabled,
+    kind,
+    error: kind === 'none' ? '引擎现在没有可发的题' : '引擎这一步不是选择题（' + kind + '）；请用卡片动作或先回「开始做题」',
+  }
+}
+
+/** `action="answer"`: grade the issued question by letter, then advance to the next card (#316). */
+async function fastThinkAnswer(core, app, stateFile, args, enabled) {
+  const qid = readIssuedQuestion(stateFile)
+  if (qid === '') {
+    return { ok: false, action: 'answer', enabled, error: '引擎里没有已发出的题；先 action="next" 发一题' }
+  }
+  const rawLetter = args !== null && typeof args === 'object' && typeof args.letter === 'string' ? args.letter : ''
+  const trimmed = rawLetter.trim()
+  let choice = 0
+  if (/^[ABCDabcd]$/.test(trimmed)) choice = 'ABCD'.indexOf(trimmed.toUpperCase()) + 1
+  else if (typeof core.parseChoiceLetter === 'function') choice = core.parseChoiceLetter(rawLetter)
+  if (!(choice >= 1 && choice <= 4)) {
+    return { ok: false, action: 'answer', enabled, qid, error: 'letter 需要 A/B/C/D 之一（收到 ' + JSON.stringify(rawLetter) + '）' }
+  }
+  const answer = await core.runEngineCommand(app, [
+    'answer', '--state', stateFile, '--qid', qid, '--choice', String(choice),
+  ])
+  const feedbackText = typeof core.formatFeedback === 'function' ? core.formatFeedback(answer) : ''
+  const nextStep = await core.engineNext(app, stateFile, true, true)
+  const nextResult = fastThinkQuestionResult(core, 'answer', nextStep, enabled)
+  const nextKind = nextResult !== null
+    ? 'question'
+    : (nextStep !== null && typeof nextStep === 'object' && typeof nextStep.kind === 'string' ? nextStep.kind : 'unknown')
+  return {
+    ok: true,
+    action: 'answer',
+    enabled,
+    qid,
+    letter: 'ABCD'[choice - 1],
+    correct: answer.correct === true,
+    feedback: answer.feedback !== undefined ? answer.feedback : null,
+    feedbackText,
+    kind: nextKind,
+    payload: nextResult !== null ? nextResult.payload : null,
+    card: nextResult !== null ? nextResult.card : null,
+    fence: nextResult !== null ? nextResult.fence : '',
+    text: nextResult !== null ? nextResult.text : '',
+  }
+}
+
+/** `sokonanoda_fast_think` tool: let the model perceive/diagnose the fast path and drive next/answer. */
 export function createFastThinkTool(settings, record, service, enabledSessions = new Set(), clientModules = undefined) {
   return {
     name: 'sokonanoda_fast_think',
-    description: 'Inspect the local fast-thinking path of the sokonanoda language-service plugin. Quiz turns '
+    description: 'Inspect and drive the local fast-thinking path of the sokonanoda language-service plugin. Quiz turns '
       + '(letters / start / continue / explain inside a quiz session) are answered by the local course engine '
       + 'through the llm/stream waterfall, not by a model call. Use action="status" for the in-process quiz '
       + 'service state and the latest decisions, action="explain" with `text` to classify one message without '
-      + 'side effects, action="log" for recent decision lines. Nothing here changes state.',
+      + 'side effects, action="log" for recent decision lines, action="progress" for the progress card payload, '
+      + 'and action="next" / action="answer" (+ `letter`) when the main model wants to hand an ambiguous quiz '
+      + 'turn to the engine without inventing a question card. next/answer change quiz state; other actions are read-only.',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['status', 'explain', 'progress', 'log', 'enable', 'disable', 'client', 'reload-client'], description: 'status / explain / progress / log / enable / disable / client.' },
+        action: { type: 'string', enum: ['status', 'explain', 'progress', 'log', 'enable', 'disable', 'client', 'reload-client', 'next', 'answer'], description: 'status / explain / progress / log / enable / disable / client / next / answer.' },
         text: { type: 'string', description: 'For action="explain": the user text to classify.' },
+        letter: { type: 'string', description: 'For action="answer": the chosen option letter A/B/C/D.' },
         limit: { type: 'number', description: 'For action="log": number of recent lines (1-100, default 10).' },
       },
       required: ['action'],
@@ -998,6 +1163,15 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
           entry: { type: 'object', additionalProperties: true },
           clientPath: { type: 'string' },
           payload: { type: 'object', additionalProperties: true },
+          card: { type: 'object', additionalProperties: true },
+          fence: { type: 'string' },
+          text: { type: 'string' },
+          qid: { type: 'string' },
+          letter: { type: 'string' },
+          correct: { type: 'boolean' },
+          feedback: { type: 'object', additionalProperties: true },
+          feedbackText: { type: 'string' },
+          kind: { type: 'string' },
           sessionId: { type: 'string' },
           enabledSession: { type: 'boolean' },
           error: { type: 'string' },
@@ -1038,6 +1212,10 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
             : `client 半已在 boot graph：${data.entry.id} · ${data.entry.immediately === true ? 'immediately' : 'lazy'} · inject=${Array.isArray(data.entry.inject) ? data.entry.inject.join(', ') : '—'}`)
           if (typeof data.entry?.url === 'string') lines.push(`url: ${data.entry.url}`)
           if (typeof data.clientPath === 'string') lines.push(`clientPath: ${data.clientPath}`)
+        } else if (data.action === 'next' || data.action === 'answer') {
+          if (typeof data.feedbackText === 'string' && data.feedbackText !== '') lines.push(data.feedbackText)
+          if (typeof data.fence === 'string' && data.fence !== '') lines.push(data.fence)
+          if (typeof data.text === 'string' && data.text !== '') lines.push(data.text)
         } else if (data.action === 'enable' || data.action === 'disable') {
           lines.push(data.enabledSession === true
             ? '本会话快思考已开启：做题消息由本地课程引擎直接回答，其它消息仍走当前模型。'
@@ -1059,6 +1237,28 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
       if (action === 'log') {
         const limit = Math.max(1, Math.min(100, Math.floor(Number(args?.limit) || 10)))
         return { ok: true, action, entries: readLogTail(settings.historyPath, limit), enabled: settings.enabled }
+      }
+      if (action === 'next' || action === 'answer') {
+        const app = service !== null && typeof service === 'object' ? service.app : undefined
+        if (app === undefined || app === null) {
+          return { ok: false, action, error: 'quiz service not started', enabled: settings.enabled }
+        }
+        const core = await loadQuizCore()
+        const stateFile = quizStateFileOf(settings)
+        try {
+          const result = action === 'next'
+            ? await fastThinkNext(core, app, stateFile, settings.enabled)
+            : await fastThinkAnswer(core, app, stateFile, args, settings.enabled)
+          record({
+            event: 'tool',
+            mode: action,
+            via: 'sokonanoda_fast_think',
+            ...(result.ok === true ? { qid: result.qid || '' } : { error: result.error || 'unknown' }),
+          })
+          return result
+        } catch (error) {
+          return { ok: false, action, error: String(error?.message || error), enabled: settings.enabled }
+        }
       }
       if (action === 'enable' || action === 'disable') {
         const sessionId = exec !== null && exec !== undefined && exec.agent !== null && exec.agent !== undefined
@@ -1580,7 +1780,10 @@ export async function apply(ctx, config = {}) {
          * decideFast 把它交回主模型（不再抢答成旧选择题知识卡）；证明动作的放行仍由
          * decideFast 判。只在已开启会话的快速路径这里读一次小 state 文件。 */
         const proofIssued = readIssuedProof(settings.backend?.stateFile || settings.quizStateDir) !== ''
-        decision = decideFast(options, core, { codeIssued, proofIssued })
+        /* #316 状态闸门：引擎里还留着已发出的题 ⇒ 做题会话仍开着（重启/截断对话
+         * 之后字母与「继续」也走快路径）。每次只读一个小 JSON。 */
+        const quizOpen = readIssuedQuestion(settings.backend?.stateFile || settings.quizStateDir) !== ''
+        decision = decideFast(options, core, { codeIssued, proofIssued, quizOpen })
         if (decision === null) {
           yield* next()
           return
