@@ -165,7 +165,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
   }
 }
 
-export function goalCardPayload({ proof, stage, status, tactics, goals, diagnostics, note, hints, draft, available }) {
+export function goalCardPayload({ proof, stage, status, tactics, goals, diagnostics, note, hints, draft, available, exercise }) {
   const payload = {
     coach: true,
     problem: proof,
@@ -174,6 +174,13 @@ export function goalCardPayload({ proof, stage, status, tactics, goals, diagnost
     tactics: Array.isArray(tactics) ? tactics : [],
     goals: Array.isArray(goals) ? goals : [],
     diagnostics: Array.isArray(diagnostics) ? diagnostics : [],
+  }
+  /* #324 过程卡保留题目：与 proofCardPayload 同源（出处/干净标题/定理声明）；
+   * 不带 hints 与 solution（提示仍只在显式【提示】动作里给），旧卡无这些字段照旧渲染。 */
+  if (exercise !== null && typeof exercise === 'object') {
+    payload.source = exercise.source
+    payload.title = cleanProofTitle(exercise.title)
+    payload.statement = statementOf(exercise.template)
   }
   if (typeof note === 'string' && note !== '') payload.note = note
   if (Array.isArray(hints) && hints.length > 0) payload.hints = hints
@@ -331,12 +338,13 @@ export function precheckStep(step, instruction = '') {
 
 /**
  * Build the proof flow bound to one quiz service.
- * @param deps - `{repoRoot, runEngine, readState, cardToolCall, getTranslator, log}`.
+ * @param deps - `{repoRoot, runEngine, readState, cardToolCall, getTranslator, log, backend}`.
  *   `runEngine(args)` runs one engine command through the service transport
  *   (local or backend) and returns its parsed JSON; `readState(file)` reads the
  *   raw engine state file; `cardToolCall(kind, payload)` builds the
  *   `learn_card` tool call; `getTranslator()` returns the host-injected
- *   streaming translator (or null).
+ *   streaming translator (or null); `backend` is the configured learn backend
+ *   object (truthy ⇒ `/engine` ignores `--state`).
  */
 export function createProofFlow(deps = {}) {
   const repoRoot = typeof deps.repoRoot === 'string' && deps.repoRoot !== '' ? deps.repoRoot : process.cwd()
@@ -347,6 +355,7 @@ export function createProofFlow(deps = {}) {
   const getTranslator = typeof deps.getTranslator === 'function' ? deps.getTranslator : () => null
   const log = typeof deps.log === 'function' ? deps.log : () => {}
   const cardMode = deps.cardMode === true
+  const backendMode = deps.backend !== null && typeof deps.backend === 'object'
 
   /** Plain-text rendering for the legacy non-card mode (never used by DSH). */
   function payloadText(kind, payload) {
@@ -498,6 +507,50 @@ export function createProofFlow(deps = {}) {
     }
   }
 
+  /** Public title/source/template of one proof straight from the bank (read-only). */
+  function bankExerciseOf(proofId) {
+    try {
+      const bankPath = path.join(repoRoot, 'courses', 'set-theory', 'knowledge', 'data', 'proof-exercises.json')
+      const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'))
+      const list = Array.isArray(bank?.exercises) ? bank.exercises : []
+      const found = list.find((item) => item !== null && typeof item === 'object' && item.id === proofId)
+      if (found === undefined) return null
+      return { source: found.source, title: found.title, template: found.template }
+    } catch (error) {
+      return null
+    }
+  }
+
+  /**
+   * Read-only public exercise lookup for #324 (skip 卡不再持有 exercise）。
+   *
+   * Local engine: copy the state to a temp file and run `proof-next --id` there,
+   * so the real state's `issued_proof`/`proof_body` stay untouched and another
+   * in-flight proof is not switched away. Backend mode: `/engine` ignores
+   * `--state` and always writes the backend's own store, so never call
+   * proof-next there — read the public fields straight from the proof bank.
+   * Unknown/errored lookups return null ⇒ the card omits the three fields.
+   */
+  async function exerciseOf(stateFile, proofId) {
+    if (typeof proofId !== 'string' || proofId === '') return null
+    if (backendMode) return bankExerciseOf(proofId)
+    let dir = ''
+    try {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soko-proof-exercise-'))
+      const tempState = path.join(dir, 'state.json')
+      if (typeof stateFile === 'string' && stateFile !== '' && fs.existsSync(stateFile)) {
+        fs.copyFileSync(stateFile, tempState)
+      }
+      const step = await runEngine(['proof-next', '--state', tempState, '--id', proofId])
+      if (step === null || typeof step !== 'object' || step.kind !== 'proof') return null
+      return step.exercise !== null && typeof step.exercise === 'object' ? step.exercise : null
+    } catch (error) {
+      return null
+    } finally {
+      try { if (dir !== '') fs.rmSync(dir, { recursive: true, force: true }) } catch (error) { /* temp only */ }
+    }
+  }
+
   const NO_PROOF_TEXT = '现在没有进行中的证明题。说「证明题」来一道，或「开始做题」继续选择题。'
 
   /* ------------------------------------------------------------- actions */
@@ -517,6 +570,7 @@ export function createProofFlow(deps = {}) {
         goals,
         diagnostics: [],
         note: '接着上次的进度继续；在卡片里写下一步，点【提交这一步】。',
+        exercise: issued.exercise,
       }))
     }
     return reply('proof', proofCardPayload(issued.exercise, {
@@ -589,6 +643,7 @@ export function createProofFlow(deps = {}) {
         proof: exercise.id, stage: stageNow, status: 'note', tactics: body,
         goals: await goalsOf(exercise, body), diagnostics: [],
         note: '先在卡片的输入框写下这一步，再点【提交这一步】。',
+        exercise,
       }))
     }
     const goals = await goalsOf(exercise, body)
@@ -598,6 +653,7 @@ export function createProofFlow(deps = {}) {
         proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
         diagnostics: [], draft: instruction,
         note: '翻译器不可用（host 没注入），这一步没有判分、也没有改状态。可以改用一条 tactic 试试。',
+        exercise,
       }))
     }
     /* 课程提示（思路/目标形态/关键件）只给翻译器当策略参考，不发给用户；取不到就空。 */
@@ -646,6 +702,7 @@ export function createProofFlow(deps = {}) {
           proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
           diagnostics: [], draft: instruction,
           note: `翻译模型没返回（${translateError}；已重试一次）：没有判分、也没有改状态。再点一次【提交这一步】或换个说法。`,
+          exercise,
         }))
       }
       translated = parseTranslation(raw)
@@ -658,6 +715,7 @@ export function createProofFlow(deps = {}) {
           proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
           diagnostics: [], draft: instruction,
           note: '这一步没翻成合法 JSON 步骤：没有判分、也没有改状态。换个说法再提交。',
+          exercise,
         }))
       }
       if (translated.step === '') {
@@ -665,6 +723,7 @@ export function createProofFlow(deps = {}) {
           proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
           diagnostics: [], draft: instruction,
           note: translated.note !== '' ? translated.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。',
+          exercise,
         }))
       }
       translateNote = translated.note
@@ -676,6 +735,7 @@ export function createProofFlow(deps = {}) {
           proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
           diagnostics: [], draft: instruction,
           note: '这一步和当前证明体一样：不落账、不涨阶段。',
+          exercise,
         }))
       }
       const precheck = precheckStep(cleanedStep, instruction)
@@ -696,6 +756,7 @@ export function createProofFlow(deps = {}) {
         proof: exercise.id, stage: stageNow, status: 'rejected', tactics: body, goals,
         diagnostics: (graded?.diagnostics || []).slice(0, 3), draft: instruction,
         note: `内核仍不接受这一步（快思考已按诊断自动修 ${MAX_REPAIRS} 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。`,
+        exercise,
       }))
     }
     await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id,
@@ -707,12 +768,14 @@ export function createProofFlow(deps = {}) {
         proof: exercise.id, stage: candidate.length, status: 'closed', tactics: candidate,
         goals: [], diagnostics: [],
         note: '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。',
+        exercise,
       }))
     }
     return reply('goal', goalCardPayload({
       proof: exercise.id, stage: candidate.length, status: 'open', tactics: candidate,
       goals: await goalsOf(exercise, candidate), diagnostics: [],
       note: translateNote,
+      exercise,
     }))
   }
 
@@ -733,6 +796,7 @@ export function createProofFlow(deps = {}) {
       diagnostics: [],
       hints,
       note,
+      exercise: issued.exercise,
     }))
   }
 
@@ -742,10 +806,12 @@ export function createProofFlow(deps = {}) {
       ? fast.proofId
       : (state && typeof state.issued_proof === 'string' ? state.issued_proof : '')
     if (proofId === '') return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const exercise = await exerciseOf(stateFile, proofId)
     await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
     return reply('goal', goalCardPayload({
       proof: proofId, stage: 0, status: 'skipped', tactics: [], goals: [], diagnostics: [],
       note: '已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。',
+      exercise,
     }))
   }
 
@@ -767,6 +833,7 @@ export function createProofFlow(deps = {}) {
       proof: issued.exercise.id, stage: steps.length, status: 'open', tactics: steps,
       goals: await goalsOf(issued.exercise, steps), diagnostics: [],
       note: '已回到第 ' + steps.length + ' 步（截断后重新判卷）。从这里接着写。',
+      exercise: issued.exercise,
     }))
   }
 
@@ -797,6 +864,7 @@ export function createProofFlow(deps = {}) {
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage, status: 'open', tactics: body, goals, diagnostics: [],
         note: '接着上次的进度继续；写下一步，点【提交这一步】。',
+        exercise: step.exercise,
       }))
     }
     return reply('proof', proofCardPayload(exercise, { goals, tactics: body, stage }))

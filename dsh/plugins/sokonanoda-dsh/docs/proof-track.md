@@ -29,6 +29,7 @@
 - 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
+- **过程卡保留题目（#324）**：goal 卡（open/rejected/note/hint/closed/skipped）在状态头下方、已落 tactic 之前，与 proof 卡同源渲染三个题面块：`dslc-proof-source`（`出处：…`）、`dslc-heading`（干净标题）、`dslc-def dslc-statement`（定理声明，高亮）。字段由 `goalCardPayload({ ..., exercise })` 带出：`source`（`exercise.source`）、`title`（`cleanProofTitle(exercise.title)`，不含「思路/关键件」）、`statement`（`statementOf(exercise.template)`）；**不带 hints 与 solution**（提示仍只在显式【提示】动作里给）。旧消息里的旧 goal 卡没有这些字段就不渲染、不造空块。
 
 ## 2.2 选型：什么题做成证明题，什么题留在选择题/代码题
 
@@ -143,7 +144,8 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 ## 5. 卡片（client.js）
 
 - **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交这一步 / 提示 / 换题 / 反馈`。
-- **goal 卡**：状态 chip（open/closed/rejected/note/skipped）+ 阶段 + 带编号的已接受步骤
+- **goal 卡**：状态 chip（open/closed/rejected/note/skipped）+ 阶段 + 题面三件套（#324：`出处` /
+  干净标题 / 定理声明，与 proof 卡同源；旧卡无这些字段则省略）+ 带编号的已接受步骤
   （无撤回/回退按钮；缩进经 `normalizeTacticText` 规范化）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮
   （closed/skipped 为 `继续做题 / 换题 / 反馈`）。`note`/`rejected` 卡有
   `draft` 时输入框回填原文；【反馈】点下去只预填草稿，不代发。
@@ -401,3 +403,40 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
 - `test/proof.test.mjs`：闭合 service 流程末尾发 `继续做题` → 回 `kind:"question"` 卡（不是 proof/goal），
   `issued_proof === null`。
 - `test/host.test.mjs`：`decideFast` 放行 `继续做题` 为 `next`（`noLesson: true`）。
+
+### 10.5 过程卡保留题目：出处 + 干净标题 + 定理声明（#324）
+
+> 用户（2026-12-17）收到 `surjective_of_rightInverse` 的 proof 卡后问：「证明卡的过程卡片能把题目都保留吗」
+
+**背景**：main（`adfb74f4d`）的 goal 卡（open/rejected/note/hint/closed/skipped）只有 `problem`（id）、
+阶段、已落 tactic、目标、诊断；题面（出处 / 干净标题 / 定理声明）只在初始 proof 卡上有，提交一步后
+做题做到一半就看不到在证哪条定理。
+
+**修法**：
+- `goalCardPayload({ ..., exercise })`（`lib/proof-flow.mjs`）：传 `exercise` 时补三个字段（与
+  `proofCardPayload` 同源）：`source`（`exercise.source`）、`title`（`cleanProofTitle(exercise.title)`，
+  不含「思路/关键件」）、`statement`（`statementOf(exercise.template)`）；**不带** hints 与 solution
+  （提示仍只在显式【提示】里给），旧卡没有字段时客户端照旧渲染。
+- 所有 `goalCardPayload` 调用传 `exercise`：`stepFlow`（note/rejected/open/closed）用当前 `exercise`；
+  `nextStep` / `hintFlow` / `rewindFlow` / `cardFromStep` 用 `issued.exercise`（或 `step.exercise`）；
+  **`skipFlow`** 新增只读 `exerciseOf(stateFile, proofId)`：本地模式把 state 复制到临时文件后跑
+  `proof-next --id` 取公开题面，**不动真 state**、不切走当前在飞的另一道证明、不丢 `proof_body`；
+  backend 模式 `/engine` 忽略 `--state` 并固定写后端自己的 store，因此不调用 `proof-next`，改为只读
+  题库 `proof-exercises.json` 的 `source/title/template`；查不到/出错则省略三件套。
+- `client.js` `goalCard`：状态头下方、已落 tactic 之前，插入与 proof 卡相同的三个块：
+  `dslc-proof-source`（`出处：…`）、`dslc-heading`（title，`inlineNodes`）、`dslc-def dslc-statement`
+  （statement，`highlightLean`）；旧消息里的旧 goal 卡没有这些字段就不渲染、不造空块。
+- 已知限制：skip 卡本身仍是 `stage: 0` / `tactics: []`（只补题面，不改阶段语义）；backend 模式读
+  本地题库文件（后端与插件同一仓库 checkout 时与 `public_proof_exercise` 同源）。
+
+**判据**：
+- `test/proof.test.mjs`（23）：close service 流程的 `stepCard`（open）/ `note` / `rejected` / `closed`、
+  hint 流程的 `hint`、skip 流程的 `skipped` 的 `source/title/statement` 与 `proofCard.payload` 完全
+  相等（`statement` 含 `theorem not_forall_imp_exists`）；resume 的 goal 卡保留同一题面；skip 用例先
+  种另一道在飞证明与 `proof_body`，断言跳过只读查题面后两者不变。
+- `test/client.smoke.cjs`（73）：新增「goal card: 过程卡保留题目（source / title / statement）；旧卡
+  缺字段照旧渲染」——带三件套的 goal 卡文本含 title、`theorem surjective_of_rightInverse`、`出处`、
+  source 路径，且各有 1 个 `dslc-statement` / `dslc-heading` / `dslc-proof-source`，顺序在状态头之后、
+  已落 tactic 之前；旧 `PROOF_GOAL`（无三件套）不含 `出处`、0 个 `dslc-statement` / `dslc-heading` /
+  `dslc-proof-source`。
+- 证据：`reports/2026-12-17-goal-card-problem/`（Before/After 真机截图与读数）。

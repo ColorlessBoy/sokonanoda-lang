@@ -2168,6 +2168,11 @@ window.__ModuleLoader__.load({
       const status = textOf(payload.status) || 'open'
       const stage = Number(payload.stage)
       const hasStage = Number.isInteger(stage) && stage >= 0
+      /* #324 过程卡保留题目：与 proof 卡同源的出处 / 干净标题 / 定理声明；
+       * 旧消息里的旧 goal 卡没有这些字段 ⇒ 不渲染、不造空块。 */
+      const source = textOf(payload.source)
+      const title = textOf(payload.title)
+      const statement = textOf(payload.statement)
       const tactics = normalizePoints(payload.tactics)
       const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
       const diagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
@@ -2223,6 +2228,15 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
           h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
           stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null),
+        source !== ''
+          ? h('p', { className: 'dslc-proof-source', key: 'source', style: S.proofSource },
+            t('sourceLabel', '出处') + '：' + source)
+          : null,
+        title !== '' ? h('p', { className: 'dslc-heading', key: 'title', style: S.heading }, inlineNodes(title)) : null,
+        statement !== ''
+          ? h('pre', { className: 'dslc-def dslc-statement', key: 'statement', style: S.def },
+            h('code', {}, highlightLean(statement)))
+          : null,
         tacticsBlock,
         hintsBlock,
         goals.length > 0
