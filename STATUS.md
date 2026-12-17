@@ -1,11 +1,11 @@
-## 当前快照（2026-12-17 · 批次 #316 移植：状态闸门 + 编号统一 + I.11 题面 + 演示块 + 证明题库 221）
+## 当前快照（2026-12-17 · 批次 #316 移植）
 
-- **快路径（#316）**：`readIssuedQuestion` 读引擎 `issued_qid`，`decideFast({quizOpen})` 让重启/截断历史后的字母、「继续」、「继续做题」直接走快路径；`START_RE`/`START_ONLY_RE`/`wantsQuestion` 补 6 个继续口令；`sokonanoda_fast_think` 增 `next`/`answer`（+`letter`）由主模型显式驱动引擎出题/判卷；`questionCardPayload` 引擎题→卡 payload。
-- **编号统一**：题卡路径行 / `formatPathLine` / `formatPosition` / 进展卡「闯关」行统一为 `<章> · <单元> · 第 x/y 题`（不再显示关/本关/全局单元号；`path` 字段保留 level 等）。
-- **题面**：I.11 六题（`sup-unique-1/2/3`、`sup-set-2/4`、`lattice-4`）按本地提交改写 + `STYLE.md` §9「选题价值：不考背诵，考理解」；题数仍 1938。
-- **知识卡演示**：`i11-sup` 加 `demo {kind:"sup-ladder", caption, setLabel, bounds}`，`knowledgeDemo` 渲染内联 SVG（无 emoji/外链）；课堂笔记图解 `i11-sup.png`/`.tex` 登记。
-- **证明题库**：`build-proof-exercises.py` 加确定性 `proof_form_worthy()`（`selection` 字段；414 候选 → **221 道**，unit30 7 道），`complexity` 平局键；`proof-track.md` §2.2 选型表。
-- 判据：`build-proof-exercises.py --check/--selftest/--precheck`、`engine.py selftest`、`validate.py`/`text_lint.py`/`card-lint`/`lesson-preflight`/`notation-lint`/`docs-lint`；插件套件 host 83 / client 71 / proof 23 / preflight 4；证据 `reports/2026-12-17-port-leftover/`。
+- 快路径：`readIssuedQuestion` + `decideFast({quizOpen})` 状态闸门；`继续做题` 等 6 词入三处正则；`sokonanoda_fast_think` 增 `next`/`answer`（+`letter`）。
+- 编号：题卡路径行 / `formatPathLine` / `formatPosition` / 进展卡统一为 `<章> · <单元> · 第 x/y 题`。
+- 题面：I.11 六题按本地提交改写；`STYLE.md` §9「选题价值」判据。
+- 演示：`i11-sup` 加 `demo`（`sup-ladder`，内联 SVG）+ 课堂笔记图解 `i11-sup.png/.tex`。
+- 证明题库：`proof_form_worthy` 筛 519→221。
+- 判据：`--check`/`--selftest`、子集 `--precheck` 30/30、`engine.py selftest`、`validate`/`text_lint`/`card-lint`；插件 host 83 / client 71 / proof 23 / preflight 4；证据 `reports/2026-12-17-port-leftover/`。
 
 ## 当前快照（2026-12-17 · 选择题卡 UI 重设计（#315））
 
