@@ -62,7 +62,7 @@ const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000;
 const DEFAULT_ENGINE_TIMEOUT_MS = 30_000;
 
 const LETTER_RE = /^\s*([A-Da-d])\s*$/;
-const START_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i;
+const START_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续做题|继续|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i;
 const LETTER_LOOSE_RE = /(?:^|[^A-Za-z])(?:选|答案|我选|choose|answer)?\s*[:：]?\s*[（(\[【]?\s*([A-Da-d])\s*[）)\]】]?\s*(?:[.。、)）]|$)/;
 const CJK_LETTERS = { 甲: 'A', 乙: 'B', 丙: 'C', 丁: 'D' };
 const BACK_RE = /^\s*(?:上一题|上一道(?:题)?|回上一题|回到上一题|回到上一道(?:题)?|回到刚才(?:那|这)道题|回到刚才的题|刚才那题|刚才那道题|刚才的题|回看(?:一下)?(?:刚才)?(?:那题|那道题|上一题)?|重看(?:一下)?(?:上一题)?)(?:了|吧|啊|呢|\?|？|。|!|！)*\s*$/i;
@@ -3098,9 +3098,9 @@ export function classifyFast(model, lastUserText) {
   if (choice >= 1) return { type: 'answer', letter: 'ABCD'[choice - 1], index: choice };
   const normalized = normalizeUserText(body);
   if (START_RE.test(normalized)) {
-    /* 「下一题 / 换一题」= 我就要题：跳过教学环节与 primer 卡；
+    /* 「下一题 / 换一题 / 继续做题」= 我就要题：跳过教学环节与 primer 卡；
      * 「开始做题 / 继续」= 允许先上课（教学环节是设计的一部分）。 */
-    const wantsQuestion = /下一题|下一道|换一题|换一道|再来一题|再来一道/.test(normalized);
+    const wantsQuestion = /下一题|下一道|换一题|换一道|再来一题|再来一道|继续做题/.test(normalized);
     /* 「换一题 / 再来一题」= 明确放弃当前题；普通「下一题 / 继续」在当前题
      * 还没作答时只重发当前题（见 cardNextFlow）。 */
     const forceNext = /换一题|换一道|再来一题|再来一道/.test(normalized);
