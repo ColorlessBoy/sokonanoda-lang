@@ -26,6 +26,7 @@
 ## 2.1 卡面约定
 
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
+- **流式卡片**（2026-12-17 用户：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要整个输入完，才会有卡片渲染出来」）：`LearnCardFence` 不再在 `streaming` 时回退源码块——`JSON.parse` 成功（settled 或流式中 fence 已闭合）⇒ 立刻渲染真卡（流式中已可交互）；流式中 JSON 残缺 ⇒ `repairPartialCardJson` 容错解析已到字段，渲染**只读预览卡**（顶部 2px 流式进度条，标题/题面/选项/证明步骤逐字长出来；不给 composer 座位）；还解析不出可见字段 ⇒ **骨架卡**（`正在生成卡片…` + shimmer）；settled 坏 JSON 仍 fail open 到源码；详见 §10.8。
 - **点击→发送的手感**（2026-12-17 用户：「点击按钮到发送，整个过程不是很丝滑」）：① `sendProofAction` 在 `submit()` 后立刻 `setDraft('')`——DSH 发送机在 Host 回执前会把 sent draft 留在可读编辑器里，按钮发的协议原文（多行 `> id · 提交这一步\n…` / 反馈前缀）会闪一下或把输入框撑高；`submit()` 已同步快照 draft/attempt，`sending` 阶段的 `draft-changed` 被状态机忽略 ⇒ 清空安全（失败时按钮可再点）。② 点击后按钮立刻进入 sending（`disabled` + `is-sending` 呼吸动画 + `aria-busy`），底部提示切「已发送，正在等结果…」（`role="status"`），1.5s 后恢复（旧卡可再点）。③ 卡片输入框 `Enter` 提交 / `Shift+Enter` 换行（输入法组合中不触发）。④ CSS：按钮 hover/active/disabled 过渡，输入框 focus 边框+光晕，卡片 `.dslc-fence` 入场 0.16s，`prefers-reduced-motion` 关闭动画/过渡。
 - 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
@@ -504,6 +505,43 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
 - 新增测试 `proof actions: Enter 提交 / Shift+Enter 换行 / 输入法组合中不提交；点击即发（清空输入框）`：`Shift+Enter` 不发送、不 `preventDefault`；`isComposing` 不发送；`Enter` 发送 `> <id> · 提交这一步\napply Set.ext` 且 `preventDefault`；`drafted` 末项为 `''`。
 - hint / 反馈 / 继续做题 / 提交点击后 `drafted` 末项为 `''`（清空输入框，不闪原文）；closed 卡 `drafted.includes('继续做题')`。
 - CSS 断言新增 `.dslc-proof-btn:active:not(:disabled)`、`.dslc-proof-btn:hover:not(:disabled)`、`.dslc-proof-btn.is-sending{`、`@keyframes dslc-btn-pulse{`、`@keyframes dslc-fence-in{`、`@media (prefers-reduced-motion: reduce)`、`.dslc-proof-input:focus{`；词典新增 `proofSent`。
+
+### 10.8 流式渲染卡片（用户 2026-12-17：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要整个输入完才有卡片」）
+
+**现状（改前）**：`LearnCardFence` 开头 `if (streaming) return children` ⇒ 只要整条 assistant 消息还在流式输出，
+**所有** `learn-card` fence（哪怕 JSON 已经闭合）都退回原始代码块；等整条消息 `streaming=false` 才换成卡片。
+快路径虽然一次性生成全文但按 160 字块吐流，也会闪一下源码块；主模型逐 token 流式时更要等到最后。
+
+**设计（`client.js`，只看 fence 自身）**：
+1. **完整即渲染**：`fenceCardOf(code)`（`JSON.parse` 全量）成功 ⇒ 立刻渲染真卡（复用现有 7 种卡 renderer）。
+   `streaming` 只表示「外层消息还在流」，不再阻止卡片出现：fence 闭合在消息中段 ⇒ 这张卡先出（可交互），
+   后续文本继续流；整条消息 settled 后仍是同一张卡（DSH `renderSettled` 重建，同 props）。
+2. **残缺 ⇒ 容错预览**：`streaming && fullCard === null` 时 `partialFenceCardOf(code)`：
+   - `repairPartialCardJson(raw)`：从第一个 `{` 扫描（字符串/转义/括号栈），停在字符串中补 `"`、去掉尾部悬空
+     `:`/`,`、按栈补 `}`/`]`；失败则退到最近 `{`/`[`/`,` 切点重试（最多 160 字符）→ `JSON.parse` 得对象。
+   - 只认已知 `kind`（半截 `"quest` 不渲染成未知卡占位）；`hasPartialCardContent` 至少有一个可见字段
+     （标题/题面/选项/证明步骤等）才渲染预览；半截 payload 不传 `inputActions` ⇒ **只读**（选项不可点、无【提交】/【转证明】）。
+   - 预览卡用现有 renderer 直接画已到字段（题面按字符长出来；选项/步骤逐个完成出现），外层 `.dslc-fence` 顶上加
+     2px `.dslc-stream-bar` 扫光、`data-streaming="1"`、`aria-busy="true"`。
+3. **还看不出内容 ⇒ 骨架**：半截 `kind`/空 payload ⇒ `.dslc-stream-skeleton`（`正在生成卡片…` + 3 条 shimmer 行，
+   `role="status"`、`aria-live="polite"`）；不再回退源码块 ⇒ 不闪原始 JSON。
+4. **settled 且坏 JSON ⇒ 照旧 fail open** 到 `children` 源码块（错误可见、不装懂）；未知卡种仍占位卡。
+   错误边界 `FenceBoundary` 仍包住卡片；预览 renderer 崩溃时回落骨架（流式中）或源码（settled）。
+5. 流式期间每次 chunk 重渲染同 key 组件（DSH 流式解析器按源偏移给稳定 key），骨架→预览→真卡自然过渡；
+   `t` 新增 `streamingCardLabel`（zh `正在生成卡片…` / en `Building card…`）。
+
+**判据**（client 74；host 84 / proof 23 / preflight 4 全绿；docs-lint ✓）：
+- `streaming fences render progressive cards/skeleton (not raw code); malformed settled fences fail open`：
+  - 残 JSON 题卡（`{"kind":"question","payload":{"stem":"为什么空集的上确界只剩比每个点都小`）⇒ 预览卡已显示该 stem、
+    有 `.dslc-stream-bar`、`data-streaming="1"`、`aria-busy="true"`、无选项行/无【转证明】、不显示 `RAW CODE`；
+  - 半截 kind（`{"kind":"quest`）⇒ 骨架 `.dslc-stream-skeleton` + `正在生成卡片`、不显示源码；
+  - 只有 `{"kind":"question","payload":{"stem":"` ⇒ 仍骨架（不渲染空壳卡）；
+  - 流式中完整 JSON + `inputActions` ⇒ 真卡 4 选项 + 给点提示、`data-pickable="1"` 可点、无进度条/无 `data-streaming`；
+  - 流式 proof 残 JSON ⇒ 标题 `右逆 ⇒ 满射` 与 `theorem surjective_of_rightInverse` 已流出、1 个 `dslc-statement`、
+    有进度条、**无** `proof-submit`（半截不给按钮）；
+  - settled `not json` ⇒ `RAW CODE`；未知 kind ⇒ 占位卡。
+- CSS 断言 `.dslc-stream-bar{`/`@keyframes dslc-stream-sweep{`/`.dslc-stream-skeleton{`/`.dslc-skel-line{`/
+  `@keyframes dslc-skel-shimmer{`；`prefers-reduced-motion` 同关；`zh/en.streamingCardLabel` 值。
 
 ### 10.9 默认不限时（用户 2026-12-17：「不应该有时限，你说的时限是啥东西」）
 
