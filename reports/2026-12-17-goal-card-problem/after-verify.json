@@ -1,0 +1,117 @@
+{
+  "capturedAt": "2026-12-17T09:45:27.671Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/Users/penglingwei/.dsh/state/superagent/work/goal-card-problem-a40e9a24044a/target/debug/sokonanoda",
+  "exerciseId": "set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+  "seededProofBody": [
+    "intro y"
+  ],
+  "engineSource": "courses/set-theory/units/I.2/unit07-functions.sokonanoda:145",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "00d0a2204e0bb330474cceb86ffd2b603a94a233",
+  "afterRevision": "6294a309915bf4bb661082fb904a3e09cb760d8c",
+  "side": "after",
+  "revision": "6294a309915bf4bb661082fb904a3e09cb760d8c",
+  "readings": {
+    "card": {
+      "fenceCount": 1,
+      "kind": "goal",
+      "cardText": "还差 1 个目标\nset-theory/I.2/unit07-functions/surjective_of_rightInverse · 阶段 1\n\n出处：courses/set-theory/units/I.2/unit07-functions.sokonanoda:145\n\n右逆 ⇒ 满射（另一半同样要选择公理）。这条是第 6 题要用的引理\n\ntheorem surjective_of_rightInverse (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f\n\n已落 tactic\n\n1\nintro y\nα\n:\nType\nβ\n:\nType\nf\n:\nα → β\ng\n:\nβ → α\nh\n:\nFunction.RightInverse α β g f\ny\n:\nβ\n⊢\n∃ (x : α), f x = y\n\n接着上次的进度继续；在卡片里写下一步，点【提交这一步】。\n\n提交这一步\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+      "sourceCount": 1,
+      "headingCount": 1,
+      "statementCount": 1,
+      "sourceText": "出处：courses/set-theory/units/I.2/unit07-functions.sokonanoda:145",
+      "headingText": "右逆 ⇒ 满射（另一半同样要选择公理）。这条是第 6 题要用的引理",
+      "statementText": "theorem surjective_of_rightInverse (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f",
+      "headText": "还差 1 个目标\nset-theory/I.2/unit07-functions/surjective_of_rightInverse · 阶段 1",
+      "tacticsText": "已落 tactic\n\n1\nintro y",
+      "tacticRowCount": 1,
+      "goalCount": 1,
+      "buttonActions": [
+        "proof-submit",
+        "proof-hint",
+        "proof-swap",
+        "proof-feedback"
+      ],
+      "order": {
+        "head": 1,
+        "source": 4,
+        "heading": 5,
+        "statement": 6,
+        "tactics": 17
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "",
+      "locale": "zh-CN"
+    },
+    "state": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-17T09:45:22Z",
+      "theta": {},
+      "last_at": {},
+      "history": [],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "reason": "proof-next-id",
+        "proofId": "set-theory/I.2/unit07-functions/surjective_of_rightInverse"
+      },
+      "issued_qid": null,
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": "set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+      "proof_body": [
+        "intro y"
+      ],
+      "proof_done": {},
+      "proof_stage": {
+        "set-theory/I.2/unit07-functions/surjective_of_rightInverse": 1
+      },
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null
+    }
+  },
+  "checks": {
+    "after goal card rendered": true,
+    "after goal card kind is goal": true,
+    "after goal card shows stage 1 and the exercise id": true,
+    "after goal card shows the settled tactic": true,
+    "after goal card shows the remaining goal": true,
+    "after renders exactly one source / heading / statement block": true,
+    "after source line is the engine source path": true,
+    "after heading is the clean title": true,
+    "after statement carries the theorem declaration": true,
+    "after problem blocks sit after the status head and before the settled tactics": true,
+    "after card text has 出处 and no solution leak": true,
+    "after state keeps the seeded body": true
+  },
+  "failures": []
+}
