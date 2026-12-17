@@ -589,7 +589,7 @@ export function buildEngineFallbackReply(app, messages, options = {}) {
     return {
       kind: 'fallback-recover',
       text: '这一步**没判上**：本地引擎/判卷没在时限内回话，这轮没有判分、也没有改状态。'
-        + '点【提交这一步】重试，或点【提示】。',
+        + '点【提交】重试，或点【提示】。',
       toolCall: null,
       qid: typeof state.issued_proof === 'string' ? state.issued_proof : '',
       card: false,

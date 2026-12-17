@@ -26,7 +26,7 @@
 ## 2.1 卡面约定
 
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
-- 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
+- 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
 - **过程卡保留题目（#324）**：goal 卡（open/rejected/note/hint/closed/skipped）在状态头下方、已落 tactic 之前，与 proof 卡同源渲染三个题面块：`dslc-proof-source`（`出处：…`）、`dslc-heading`（干净标题）、`dslc-def dslc-statement`（定理声明，高亮）。字段由 `goalCardPayload({ ..., exercise })` 带出：`source`（`exercise.source`）、`title`（`cleanProofTitle(exercise.title)`，不含「思路/关键件」）、`statement`（`statementOf(exercise.template)`）；**不带 hints 与 solution**（提示仍只在显式【提示】动作里给）。旧消息里的旧 goal 卡没有这些字段就不渲染、不造空块。
@@ -106,16 +106,16 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 
 | 控件 | 发出的消息 |
 |---|---|
-| 提交这一步 | 动作 tag + 卡片内输入框的内容 |
+| 提交 | 动作 tag + 卡片内输入框的内容（协议 tag 仍是 `> <id> · 提交这一步`） |
 | 提示 | `> <id> · 提示` |
 | 跳过（旧 tag 兼容） | `> <id> · 跳过` |
 | 换题 | `> <id> · 换题` |
-| 反馈 | 卡面只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，学习者补现象后自己发送；消息交主模型，不是快路径动作（§10.1） |
+| 反馈 | 点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段）；有补充在聊天里追一句。消息交主模型，不是快路径动作（§10.1 / §10.6） |
 | 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步` / `> <id> · 回到第 N 步`（卡面已无按钮） |
 | 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
 | 继续做题（闭合/跳过卡） | 纯文本 `继续做题`（**不是证明 tag**）→ quiz 快路径 `next` + `noLesson` → 下一道选择题/代码题；证明已记录/跳过，`issued_proof` 为空 |
 
-**提交链路**（只在点【提交这一步】时发生）：
+**提交链路**（只在点【提交】时发生）：
 
 1. `proof-next --id` 恢复 exercise / body / stage（body 必须属于这道题）；
 2. 组临时文件：`header + body + 新步骤 + sorry`，`query state` 取当前剩余目标；
@@ -143,12 +143,13 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 
 ## 5. 卡片（client.js）
 
-- **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交这一步 / 提示 / 换题 / 反馈`。
+- **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交 / 提示 / 换题 / 反馈`。
 - **goal 卡**：状态 chip（open/closed/rejected/note/skipped）+ 阶段 + 题面三件套（#324：`出处` /
   干净标题 / 定理声明，与 proof 卡同源；旧卡无这些字段则省略）+ 带编号的已接受步骤
   （无撤回/回退按钮；缩进经 `normalizeTacticText` 规范化）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮
   （closed/skipped 为 `继续做题 / 换题 / 反馈`）。`note`/`rejected` 卡有
-  `draft` 时输入框回填原文；【反馈】点下去只预填草稿，不代发。
+  `draft` 时输入框回填原文；【提交】发协议 tag + 输入框内容；【反馈】点下去直接发送
+  反馈前缀（`setDraft` + `submit`），不再只预填草稿（#325，§10.6）。
 - 卡片仍 display-only：没有 composer 座位（`inputActions.setDraft`+`submit`）时不出控件；
   不 autoTag、不往输入框自动插东西。
 
@@ -158,7 +159,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 |---|---|---|
 | 假阶段（body 没变也 stage+1） | 只追加；空 step / 候选相同 ⇒ 不落账 | `test/proof.test.mjs`「empty/non-step never advances」 |
 | 吞消息（每句话都进翻译） | 分类只认动作 tag；自由文字 `classifyFast=null` | `test/proof.test.mjs`「only explicit card tags are actions」「decideFast … model turn」 |
-| 丢 tag 后文字 | 动作 tag 只对应动作；提交正文按定义是这一步 | 「a prefilled step + 提交这一步 sends one tagged step message」 |
+| 丢 tag 后文字 | 动作 tag 只对应动作；提交正文按定义是这一步 | 「a prefilled step + 提交 sends one tagged step message」 |
 | 回合截胡（tool-result 续轮） | 沿用 `decideFast` 的最后一条非 user 守卫 | 「decideFast: tool continuations go to the model」 |
 | 第二套状态机 | 证明题状态只在引擎 state；host 无 vibe 目录/分类/阶段 | 服务用例直接读写引擎 state 断言 |
 | 不写工作区 | 判卷只用系统临时目录 | 「no workspace files are written」 |
@@ -333,15 +334,15 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 用户 2026-12-17：证明卡不需要【撤销一步】/「回到第 N 步」按钮（挪到上一张卡片发消息即可），需要【反馈】按钮把证明卡 bug 报给主模型。
 
 - 卡面：proof / goal 卡都有【反馈】（`button.dslc-proof-btn[data-action="proof-feedback"]`，内联 SVG 气泡图标，不用 emoji；closed/skipped 卡也显示）；【撤销一步】与 tactic 行「回到第 N 步」按钮删除，`.dslc-tactic-btn` CSS、`tacticButton` 样式 token 与 `proofUndo*`/`proofRewind*` 词典键一并删掉。
-- 点击【反馈】只调用 `inputActions.setDraft('反馈证明卡 bug（<id>，阶段 <N>）：')`（proof 卡或 stage 0 不带阶段段），**不发送、不调引擎、不判分、不推进**；没有 composer 座位时不出控件。
-- 学习者补现象并发送后，消息以 `反馈证明卡 bug（` 开头：`parseProofAction`、`classifyProofFast`、`classifyFast`、`decideFast` 都返回 null，`QUIZ_TURN_TYPES` 不含 `proof-feedback`（`isQuizTurnType('proof-feedback') === false`）⇒ 即使有在飞证明或 `quizOpen` 也交主模型。
+- 点击【反馈】走 `sendProofAction`（composer `setDraft` + `submit`）**直接发送** `反馈证明卡 bug（<id>，阶段 <N>）：`（proof 卡或 stage 0 不带阶段段）——#325 起不再只预填草稿（#318 初版只 `setDraft`）；不调引擎、不判分、不推进；没有 composer 座位时不出控件。学习者有补充再在聊天里追一句。
+- 该消息以 `反馈证明卡 bug（` 开头：`parseProofAction`、`classifyProofFast`、`classifyFast`、`decideFast` 都返回 null，`QUIZ_TURN_TYPES` 不含 `proof-feedback`（`isQuizTurnType('proof-feedback') === false`）⇒ 即使有在飞证明或 `quizOpen` 也交主模型。
 - 主模型约定（`skills/sokonanoda-teacher/SKILL.md`）：看到 `反馈证明卡 bug（` 前缀不回证明卡、不追加 tactic，先复现/定位并修，再按批次规则提单。
 - 旧消息兼容：`> <id> · 撤销一步` / `> <id> · 回到第 N 步` 仍由 `parseProofAction` 解析为 `rewind`，`proof-rewind` 引擎路径与 `rewindFlow` 保留，只是卡面不再出按钮。
-- 判据：`test/client.smoke.cjs` 的【反馈】预填/不发送/closed+skipped 仍显示/无 undo+rewind 按钮断言；`test/proof.test.mjs` 的「反馈证明卡 bug 前缀不是证明动作」；`test/host.test.mjs` 的「classifyFast: 证明卡反馈前缀走主模型」。
+- 判据：`test/client.smoke.cjs` 的【反馈】点一下直接发送（proof / goal / closed / skipped 的 `sent` 断言，§10.6）/ closed+skipped 仍显示/无 undo+rewind 按钮断言；`test/proof.test.mjs` 的「反馈证明卡 bug 前缀不是证明动作」；`test/host.test.mjs` 的「classifyFast: 证明卡反馈前缀走主模型」。
 
 ### 10.2 bullet 步骤后 goal state 补读（#318）
 
-现象：提交 `constructor\n  · intro h c` 后目标卡只显示第二支，第一支 `r c b` 与假设 `h,c` 消失。根因：`composeProofFile` 固定把末尾 `sorry` 写成 2 空格，恰好与 `  ·` 同列，`query state` 把它解析到 bullet 之外，只报下一支。
+现象：点【提交】发出 `constructor\n  · intro h c` 后目标卡只显示第二支，第一支 `r c b` 与假设 `h,c` 消失。根因：`composeProofFile` 固定把末尾 `sorry` 写成 2 空格，恰好与 `  ·` 同列，`query state` 把它解析到 bullet 之外，只报下一支。
 
 修法：`composeProofFile(template, steps, sorryIndent = 2)` 支持显式 `sorryIndent`；`goalsOf` 对同一证明体查两次 `query state` 并合并去重（goal 文本 + binders `name:ty`）：`deep = max(2, 最后一个非空步末行前导空格 + 2)` 落在最后一个 bullet 分支内拿当前焦点目标，`flat = 非空行最小前导空格` 放回顶层拿分支闭合后的下一支；顺序 deep 在前、flat 其余在后，查询失败或 `ok !== true` 跳过该位置。翻译器 prompt 改为禁止 `·` bullet 列表（多目标按顺序换行写 tactic，`cases h with | …` 分支块除外），当前证明体也按展平后的文本喂给翻译器。
 
@@ -380,7 +381,8 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
 **修法**：
 - **【继续做题】**（`client.js` ProofActions；`data-action="proof-continue"`，箭头 SVG `PROOF_ICON_PATHS.continue`，
   词典 `proofContinue`/`proofContinueHint`）：**仅 closed/skipped 卡**显示，放在最前（`继续做题 / 换题 / 反馈`）；
-  点击 `sendProofAction(inputActions, '继续做题')` —— 发**纯文本** `继续做题`（不是 `> id · …` 证明 tag）。
+  点击 `sendProofAction(inputActions, '继续做题')` —— 发**纯文本** `继续做题`（不是 `> id · …` 证明 tag）；
+  #325 起证明卡所有按钮（提交 / 提示 / 换题 / 反馈 / 继续做题）都走同一条 composer 自动发送路径（§10.6）。
   这是既有 quiz 快路径命令：`START_ONLY_RE`/`START_RE` 命中 → `{type:'next', noLesson:true}`（`decideFast`
   不需 priorStart/quizOpen 也放行）→ quiz 服务出下一道选择题（service 用例实测闭合后发 `继续做题` 回题目卡，
   本次状态为 `I.1.compl-4`）。
@@ -440,3 +442,44 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
   已落 tactic 之前；旧 `PROOF_GOAL`（无三件套）不含 `出处`、0 个 `dslc-statement` / `dslc-heading` /
   `dslc-proof-source`。
 - 证据：`reports/2026-12-17-goal-card-problem/`（Before/After 真机截图与读数）。
+
+### 10.6 所有证明卡按钮点一下自动发送 + 文案「提交这一步」→「提交」（#325）
+
+> 用户（2026-12-17）：
+> 1. 「证明题卡里的所有按钮，能不能自动发送？『反馈』和『继续做题』没有自动发送；『提交这一步』有自动发送。」
+> 2. 「『提交这一步』简化成『提交』」
+
+**背景**：main 的 proof / goal 卡里，【提交】【提示】【换题】已经走 composer 的 `setDraft` + `submit`
+自动发送，【继续做题】已在 #321 补齐；只有【反馈】点下去仅把 `反馈证明卡 bug（<id>，阶段 N）：`
+填进输入框、还要学习者再按一次发送。按钮文案仍是「提交这一步」。
+
+**修法**：
+- **所有按钮自动发送**（`client.js` `ProofActions`，统一 `sendProofAction(inputActions, text)` =
+  composer `setDraft` + `submit`）：
+  - 【反馈】`proof-feedback`：点击直接发送 `反馈证明卡 bug（<id>）：`（proof 卡或 stage 0 不带阶段段；
+    goal / closed / skipped 带阶段号，如 `，阶段 2`、`，阶段 5`）；有补充由学习者在聊天里追一句。
+    不调引擎、不判分、不推进。
+  - 【继续做题】`proof-continue`（closed/skipped 卡）：保持 `sendProofAction(inputActions, '继续做题')`，
+    与【提交】【提示】【换题】同一条 composer 路径。
+  - 词典 `proofFeedbackHint`：zh `点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句`；
+    en `Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message`。
+    旧文案不再提「填进输入框」。
+- **按钮文案「提交这一步」→「提交」**：
+  - `client.js` 词典：`proofSubmit` zh `'提交'`、en `'Submit'`；`proofSubmitHint`「把这一步交给内核判卷；
+    判不过会回诊断，证明体保持在上一步」；`ProofActions` 的默认回退文案同步。
+  - `lib/proof-flow.mjs`：`STATEMENT_ASK` 改为「点【提交】内核判完回目标卡」；各 note（`nextStep` /
+    `stepFlow` 空步 / 翻译超时 / `cardFromStep`）同步「点【提交】」；`lib/quiz-proxy.mjs` 证明回合超时
+    提示改为「点【提交】重试」。
+  - **协议 tag 不变**：客户端仍发 `> <id> · 提交这一步\n<步骤>`；`TAG_RE` / `parseProofAction` /
+    `classifyProofFast` 仍认 `提交这一步`（旧消息、文档、测试兼容）；纯文本模式的协议说明仍写
+    `> <id> · 提交这一步`。所以旧卡、旧消息与 `test/proof.test.mjs` 的 tag 用例都不变。
+- 未改：`proof-rewind` 旧 tag 兼容、`继续做题` 的纯文本命令与 `decideFast` 语义。
+
+**判据**：
+- `test/client.smoke.cjs`：proof 卡【提交】按钮文本严格 `提交` 且卡面不含「提交这一步」；点【提示】再点
+  【反馈】后 `sent[0] === '> <id> · 提示'`、`sent[1] === '反馈证明卡 bug（<id>）：'`；goal 卡点反馈
+  `sent[0] === '反馈证明卡 bug（<id>，阶段 2）：'`；closed 卡带阶段 5；skipped 卡点反馈不带阶段段、
+  点【继续做题】发送纯文本 `继续做题`；feedback title 含「直接发送」/「主模型」；zh/en 词典值定死，
+  `proofFeedbackHint` 不含「填进输入框」。
+- `test/proof.test.mjs` tag 用例（`parseProofAction` 与各 service 流程发 `> <id> · 提交这一步\n…`）不改、全绿。
+- 证据：`reports/2026-12-17-proof-buttons-send/`（Before/After 真机截图与读数）。

@@ -83,7 +83,7 @@ export function classifyProofFast(model, text) {
 
 /* --------------------------------------------------------------- card text */
 
-const STATEMENT_ASK = '在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。'
+const STATEMENT_ASK = '在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交】内核判完回目标卡；点【提示】看课程提示。'
 
 function slimRuns(runs) {
   if (!Array.isArray(runs)) return []
@@ -569,7 +569,7 @@ export function createProofFlow(deps = {}) {
         tactics: issued.body,
         goals,
         diagnostics: [],
-        note: '接着上次的进度继续；在卡片里写下一步，点【提交这一步】。',
+        note: '接着上次的进度继续；在卡片里写下一步，点【提交】。',
         exercise: issued.exercise,
       }))
     }
@@ -642,7 +642,7 @@ export function createProofFlow(deps = {}) {
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'note', tactics: body,
         goals: await goalsOf(exercise, body), diagnostics: [],
-        note: '先在卡片的输入框写下这一步，再点【提交这一步】。',
+        note: '先在卡片的输入框写下这一步，再点【提交】。',
         exercise,
       }))
     }
@@ -701,7 +701,7 @@ export function createProofFlow(deps = {}) {
         return reply('goal', goalCardPayload({
           proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
           diagnostics: [], draft: instruction,
-          note: `翻译模型没返回（${translateError}；已重试一次）：没有判分、也没有改状态。再点一次【提交这一步】或换个说法。`,
+          note: `翻译模型没返回（${translateError}；已重试一次）：没有判分、也没有改状态。再点一次【提交】或换个说法。`,
           exercise,
         }))
       }
@@ -863,7 +863,7 @@ export function createProofFlow(deps = {}) {
     if (stage > 0) {
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage, status: 'open', tactics: body, goals, diagnostics: [],
-        note: '接着上次的进度继续；写下一步，点【提交这一步】。',
+        note: '接着上次的进度继续；写下一步，点【提交】。',
         exercise: step.exercise,
       }))
     }

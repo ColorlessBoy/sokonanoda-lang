@@ -1,3 +1,7 @@
+## 当前快照（2026-12-17 · 证明卡按钮全部自动发送 + 「提交」文案（#325））
+
+证明卡所有按钮点一下自动发送：【反馈】直接发 `反馈证明卡 bug（<id>，阶段 N）：`（有补充再追一句），不再只预填；【继续做题】保持发纯文本 `继续做题`；【提交】文案「提交这一步」→「提交」，提示同步「【提交】」，协议 tag 仍是 `提交这一步`。证据 `reports/2026-12-17-proof-buttons-send/`；判据 host 83 / client 73 / proof 23 / preflight 4 全绿。
+
 ## 当前快照（2026-12-17 · 过程卡保留题目（#324））
 
 goal 卡在状态头下、已落 tactic 前补与 proof 卡同源的题面三件套（出处 / 干净标题 / 定理声明）；`goalCardPayload({exercise})` 带出，不带 hints/solution，旧卡缺字段照旧；skip 用只读 `exerciseOf` 查题面（本地临时 state，backend 读题库）。证据 `reports/2026-12-17-goal-card-problem/`；判据 host 83 / client 73 / proof 23 / preflight 4 全绿。
@@ -10,7 +14,3 @@ goal 卡在状态头下、已落 tactic 前补与 proof 卡同源的题面三件
 - 演示：`i11-sup` 加 `demo`（`sup-ladder`，内联 SVG）+ 课堂笔记图解 `i11-sup.png/.tex`。
 - 证明题库：`proof_form_worthy` 筛 519→221。
 - 判据：`--check`/`--selftest`、`engine.py selftest`、`validate`/`text_lint`；插件 host 83 / client 71 / proof 23 / preflight 4。
-
-## 当前快照（2026-12-17 · 证明卡继续做题按钮 + 步骤缩进规范化（#321））
-
-闭合/跳过证明卡最前加【继续做题】（发纯文本 `继续做题` 走 quiz 快路径回选择题，按钮顺序 继续做题 / 换题 / 反馈）；`normalizeTacticText` 只规范卡面显示（单 bullet 展平、无嵌套对齐行首、`cases`/`by` 保留相对缩进）；closed/skipped note 同步。契约见插件 `proof-track.md` §10.4。判据：`node test/run.mjs` host 76 / client 71 / proof 22 / preflight 4 全绿；`docs-lint`/`status-lint` 0。

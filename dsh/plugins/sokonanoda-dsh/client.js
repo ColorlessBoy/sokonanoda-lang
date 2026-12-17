@@ -490,7 +490,7 @@ window.__ModuleLoader__.load({
       proofInitialGoal: '当前目标',
       proofAvailable: '可用',
       proofStage: '阶段 {n}',
-      proofSubmit: '提交这一步',
+      proofSubmit: '提交',
       proofSubmitHint: '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步',
       proofHint: '提示',
       proofHintHint: '看这道题的课程提示（不含答案）',
@@ -501,7 +501,7 @@ window.__ModuleLoader__.load({
       proofContinue: '继续做题',
       proofContinueHint: '回到普通做题（选择题）；证明已记录',
       proofFeedback: '反馈',
-      proofFeedbackHint: '交给主模型，不判分、不推进证明（消息以「反馈证明卡 bug（」开头）',
+      proofFeedbackHint: '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic）',
       proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
       proofHintsTitle: '课程提示',
@@ -621,7 +621,7 @@ window.__ModuleLoader__.load({
       proofInitialGoal: 'Current goal',
       proofAvailable: 'Available',
       proofStage: 'Stage {n}',
-      proofSubmit: 'Submit this step',
+      proofSubmit: 'Submit',
       proofSubmitHint: 'Send this step to the kernel; a rejection keeps the last good body',
       proofHint: 'Hint',
       proofHintHint: 'Show this exercise course hints (no answer)',
@@ -632,7 +632,7 @@ window.__ModuleLoader__.load({
       proofContinue: 'Continue quiz',
       proofContinueHint: 'Go back to the regular quiz (choice questions); the proof is already recorded',
       proofFeedback: 'Feedback',
-      proofFeedbackHint: 'Send to the main model; no grading and no proof progress (the message starts with 反馈证明卡 bug（)',
+      proofFeedbackHint: 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic)',
       proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
       proofHintsTitle: 'Course hints',
@@ -1963,8 +1963,11 @@ window.__ModuleLoader__.load({
      *
      * #299: the chat composer's free text is never interpreted as a proof step
      * (it goes to the main model). The learner writes the step HERE and clicks
-     * 【提交这一步】; the click sends one tagged user message, exactly like
+     * 【提交】; the click sends one tagged user message, exactly like
      * typing, so the character stream stays the single source of truth.
+     * #325: every button goes through the same composer path (setDraft +
+     * submit) — 【反馈】 sends its bug-report prefix right away instead of
+     * only prefilling the composer.
      */
     function ProofActions(props) {
       const t = props.t
@@ -1999,9 +2002,9 @@ window.__ModuleLoader__.load({
           style: S.proofButtonPrimary,
           'data-action': 'proof-submit',
           disabled: String(draft).trim() === '',
-          title: t('proofSubmitHint', '提交这一步交给内核判卷；判不过会回诊断，证明体保持在上一步'),
+          title: t('proofSubmitHint', '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步'),
           onClick: submit,
-        }, [proofIcon('submit'), ' ' + t('proofSubmit', '提交这一步')]))
+        }, [proofIcon('submit'), ' ' + t('proofSubmit', '提交')]))
         buttons.push(proofActionButton([proofIcon('hint'), ' ' + t('proofHint', '提示')],
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
           function () { send('提示') }))
@@ -2018,8 +2021,8 @@ window.__ModuleLoader__.load({
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { send('换题') }))
       buttons.push(proofActionButton([proofIcon('feedback'), ' ' + t('proofFeedback', '反馈')],
-        t('proofFeedbackHint', '交给主模型，不判分、不推进证明（消息以「反馈证明卡 bug（」开头）'), 'proof-feedback',
-        function () { inputActions.setDraft(feedbackDraft) }))
+        t('proofFeedbackHint', '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句'), 'proof-feedback',
+        function () { sendProofAction(inputActions, feedbackDraft) }))
       const inputRow = (!closed && !skipped)
         ? h('textarea', {
           className: 'dslc-proof-input',

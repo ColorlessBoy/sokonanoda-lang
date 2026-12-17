@@ -309,6 +309,9 @@ test('service: issue → append-only steps → close records history; empty/non-
   assert.equal(proofCard.payload.id, PROOF_ID)
   assert.equal(proofCard.payload.stage, 0)
   assert.ok(proofCard.payload.statement.includes('theorem not_forall_imp_exists'))
+  /* #325：按钮文案简化为【提交】，题面提示同步；协议 tag 仍是 提交这一步（下面的 send 不变）。 */
+  assert.ok(String(proofCard.payload.ask).includes('点【提交】'), 'proof ask must point at the short 提交 label: ' + proofCard.payload.ask)
+  assert.ok(!String(proofCard.payload.ask).includes('提交这一步'), 'proof ask must not use the old 提交这一步 label: ' + proofCard.payload.ask)
   assert.equal(readState().issued_proof, PROOF_ID)
 
   const stepCard = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
@@ -495,6 +498,9 @@ test('service: 在飞别的证明被切到对应题（stage 0 + replaced），�
   assert.equal(resumed.payload.statement, switched.payload.statement, 'resume goal card keeps statement')
   assert.equal(resumed.payload.stage, 1)
   assert.deepEqual(resumed.payload.tactics, ['  intro x'])
+  /* #325：恢复 goal 卡的提示同步短文案【提交】，不再出现旧标签。 */
+  assert.ok(String(resumed.payload.note).includes('点【提交】'), 'resume goal note must point at the short 提交 label: ' + resumed.payload.note)
+  assert.ok(!String(resumed.payload.note).includes('提交这一步'), 'resume goal note must not use the old label: ' + resumed.payload.note)
   state = readState()
   assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
   assert.deepEqual(state.proof_body, ['  intro x'], 'resume keeps the accepted body')
@@ -584,6 +590,8 @@ test('service: 两次都没返回 ⇒ note 说明已重试、不改状态', asyn
   const card = fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
   assert.equal(card.payload.status, 'note')
   assert.ok(String(card.payload.note || '').includes('翻译模型没返回'), 'note must explain the translator never answered: ' + card.payload.note)
+  assert.ok(String(card.payload.note || '').includes('【提交】'), 'timeout note must point at the short 提交 label: ' + card.payload.note)
+  assert.ok(!String(card.payload.note || '').includes('提交这一步'), 'timeout note must not use the old label: ' + card.payload.note)
   assert.equal(calls, 2)
   assert.deepEqual(readState().proof_body, before)
 })
