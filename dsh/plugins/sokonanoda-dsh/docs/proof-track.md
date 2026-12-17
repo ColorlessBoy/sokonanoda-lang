@@ -29,6 +29,7 @@
 - 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
+- **默认不限时**（2026-12-17 用户：「不应该有时限，你说的时限是啥东西」）：本地引擎/预检/判卷/compose/证明翻译/慢路径上游/快路径外层/状态查询默认全部 **0 = 不限时**，只有显式正数才限时；此前 `下一题` 实测 10.8s 被旧 8s 外层误杀成「没判上」，详见 §10.9。
 - **过程卡保留题目（#324）**：goal 卡（open/rejected/note/hint/closed/skipped）在状态头下方、已落 tactic 之前，与 proof 卡同源渲染三个题面块：`dslc-proof-source`（`出处：…`）、`dslc-heading`（干净标题）、`dslc-def dslc-statement`（定理声明，高亮）。字段由 `goalCardPayload({ ..., exercise })` 带出：`source`（`exercise.source`）、`title`（`cleanProofTitle(exercise.title)`，不含「思路/关键件」）、`statement`（`statementOf(exercise.template)`）；**不带 hints 与 solution**（提示仍只在显式【提示】动作里给）。旧消息里的旧 goal 卡没有这些字段就不渲染、不造空块。
 
 ## 2.2 选型：什么题做成证明题，什么题留在选择题/代码题
@@ -122,7 +123,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 3. Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助调用、不进聊天）
    产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/不是步骤 ⇒ note 卡，
    **不改 state**。请求降档 `reasoningEffort:'low'`（会话默认 `max` 太慢；模型不支持 effort
-   时 `createProofTranslator` 自动回退不传），单次超时 30s，超时/空回复同 prompt 重试一次。
+   时 `createProofTranslator` 自动回退不传），默认不限时（0），失败/空回复同 prompt 重试一次。
    **提示词规则**：16 条 tactic 白名单 + Lean-only 黑名单（`h.elim`/`obtain`/`rcases`/`simp`/
    `rw`/`intros` 等）；**只做学习者指定的这一步，绝不抢答**——说「分情况讨论 / 用 Or.elim
    分类讨论 h」时**只输出分解行** `apply Or.elim h`（#309 后 `Or.elim` 参数序 = Lean 4 的
@@ -137,7 +138,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
    回填卡片输入框、证明体保持不变，note 说明已自动修 2 次）；无 diagnostic ⇒ `proof-save`；
 7. `decl.checked` ⇒ `mark-proof --solved`（闭合卡）；否则 `query state` 取新目标出目标卡。
 
-**失败语义**：翻译超时/失败（已重试一次）、引擎/判卷超时 ⇒ 说明卡（不改 state、不判分）；
+**失败语义**：翻译失败（已重试一次）、引擎/判卷失败（或显式配置上限而超时）⇒ 说明卡（不改 state、不判分）；
 证明动作类型属于 `QUIZ_TURN_TYPES` ⇒ 沿用 #284「做题回合绝不回落模型」守卫。补卡只在服务层做：
 `cardNextQuestion`/`cardReplyFromNext` 处理引擎穿插发出的 `kind:"proof"`。
 
@@ -222,8 +223,8 @@ node test/e2e-live.mjs --json                            # 机读报告
 GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调的是同一端点、同一 body，
 所以翻译/判卷/状态这段没有第二套实现。
 
-**已知限制**：真实翻译耗时随 relay 波动（低档 `low` effort 下秒级到十几秒；超时会重试一次，
-两次失败给 note 不改状态）；脚本需要宿主在跑，不能进 CI（CI 跑单元层）。
+**已知限制**：真实翻译耗时随 relay 波动（低档 `low` effort 下秒级到十几秒；失败会重试一次，
+两次失败给 note 不改状态；默认不限时，显式配置上限时才可能超时）；脚本需要宿主在跑，不能进 CI（CI 跑单元层）。
 
 ## 8. 转证明快速通道（「对应优先」· #314）
 
@@ -247,14 +248,14 @@ GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调�
 - `lib/proof-flow.mjs`：`TAG_RE` 动词表含 `转证明题|转证明`；
   `parseProofAction` → `{ action: 'to-proof', proofId: <qid>, body: '' }`；
   `classifyProofFast('quiz-auto', tag)` → `{ type: 'proof-switch', fromQid: <qid> }`；
-  `PROOF_ACTION_TYPES` 含 `'proof-switch'`（因此自动进 `QUIZ_TURN_TYPES`：失败/超时**绝不**
+  `PROOF_ACTION_TYPES` 含 `'proof-switch'`（因此自动进 `QUIZ_TURN_TYPES`：失败/显式超时**绝不**
   回落慢模型，沿用 #284 守卫）。
 - `index.js` `decideFast`：`proof-switch` 与 `proof-next` 一样是**显式开局动作**（不需要
   `extras.proofIssued`）；其余证明动作（step/hint/skip/swap/rewind）仍要求有在飞证明。
 - `proof-flow.mjs`：`issue(stateFile, proofId, fromQid)` 在 `fromQid` 非空时给
   `proof-next` 加 `--from <qid>`；`nextStep` 透传；`handle()` 的 `proof-switch` 分支走
   `nextStep(stateFile, '', String(fast.fromQid))`。裸 `> <qid>` 仍是 explain，不会变 proof-switch。
-- 失败语义：`proof-switch` 属做题回合 ⇒ 引擎超时/出错给可重试说明，**不换题、不改状态、不交模型**。
+- 失败语义：`proof-switch` 属做题回合 ⇒ 引擎出错（或显式配置上限而超时）给可重试说明，**不换题、不改状态、不交模型**。
 
 ### 8.2 引擎对应优先级（`engine.py`）
 
@@ -483,3 +484,40 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
   `proofFeedbackHint` 不含「填进输入框」。
 - `test/proof.test.mjs` tag 用例（`parseProofAction` 与各 service 流程发 `> <id> · 提交这一步\n…`）不改、全绿。
 - 证据：`reports/2026-12-17-proof-buttons-send/`（Before/After 真机截图与读数）。
+
+### 10.9 默认不限时（用户 2026-12-17：「不应该有时限，你说的时限是啥东西」）
+
+**现场**：`下一题` 回「这一步没判上：本地题库引擎没在时限内回话（超时）…」。host 日志：
+`[09:09:44] route=card:next model=quiz-auto tools=1 cards=learn learn=1 lastUser="下一题"`
+→ `[09:09:55] card fp=259694c5 kind=next chars=24 card=1 qid=I.11.sup-lattice-1 10803ms`。
+quiz service 在 10.8s 正常发了 `I.11.sup-lattice-1`，但 `index.js` 快路径外层默认 **8s**
+（`DEFAULT_TIMEOUT_MS=8000`，`callProxy` 的 `AbortSignal.timeout(settings.timeoutMs)`）先 abort ⇒
+`event=fallback mode=recover` 发恢复文案；服务端随后照常算完写日志。不是引擎坏、不是题没判。
+
+**原时限清单**：外层 `timeoutMs=8000` / `codeTimeoutMs=45000` / `stateTimeoutMs=3000`；
+quiz-proxy `upstreamTimeoutMs=120000` / `engineTimeoutMs=30000` / `preflightTimeoutMs=15000` /
+`codeGradeTimeoutMs=30000` / `codeComposeTimeoutMs=10000`；proof-flow GRADE 25s / QUERY 10s /
+TRANSLATE 30s；code-grade 30s/10s；soko-run 默认 20s。任一步受机器负载/冷启动影响就会误杀。
+
+**改法（默认 0 = 不限时；显式正数仍可限时）**：
+- `index.js`：三默认改 `0`，`normalizeConfig` 接受 0；`callProxy` 仅 `timeoutMs>0` 才加
+  `AbortSignal.timeout`（0/缺省 `signal: undefined`，用户停止/取消 signal 照旧生效）；`runSokoCommand`
+  仅正数布置 timer；`createProofTranslator` 仅正数建 controller/timer（0 不给 `ctx.llm.stream` 传 signal）。
+- `quiz-proxy`：`DEFAULT_UPSTREAM_TIMEOUT_MS` / `DEFAULT_ENGINE_TIMEOUT_MS` / `DEFAULT_PREFLIGHT_TIMEOUT_MS`
+  改 0、code grade/compose 缺省 0；`runEngineBackend` / `forwardSlow` 仅正数建 timer；
+  `runEngine` / `spawnLessonPreflight` timeout 透传 0。保留 3s `/health` 与 1.5s 启动健康探测
+  （非阻塞：失败只少一条版本警告，不中断任何回答）。
+- `proof-flow`：GRADE/QUERY/TRANSLATE=0；`soko-run`：默认 0、仅正数传 `timeout`；
+  `code-grade`：DEFAULT_GRADE/COMPOSE=0。
+- 文案：恢复文案不再说「没在时限内回话（超时）」，改「本地题库引擎这次没答上来」；
+  `QUIZ_FALLBACK_*` / `CODE_FALLBACK_*` / proof note 同步。
+
+**判据**（host 84 / client 73 / proof 23 / preflight 4；docs-lint ✓）：
+- 新 `callProxy: 默认不限时（等慢引擎答完）；显式正数 timeoutMs 仍可限时`：80ms 延迟本地 HTTP
+  服务，`timeoutMs:0` 与缺省都收到 `late-ok`；`timeoutMs:20` 仍 reject（TimeoutError/AbortError）。
+- `normalizeConfig` 默认 `timeoutMs/codeTimeoutMs/stateTimeoutMs === 0`；显式 `1234` 保留；
+  `runSokoCommand timeoutMs:0` 正常返回；显式 `250` 仍 `code:'timeout'`（既有测试）。
+- 既有 #284 恢复测试仍绿（模拟引擎错误/空回复 ⇒ 不调用模型、重发引擎当前题、不 advance/history；
+  文案仍含 `/没判上/`、`/以引擎为准/`）。
+- 真机验证：重启后发「下一题」，日志 `route=card:next` → `card fp=… ms=…` 正常发卡，无
+  `event=fallback mode=recover`。

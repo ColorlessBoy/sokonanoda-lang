@@ -23,6 +23,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
+import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -120,6 +121,13 @@ test('normalizeConfig: config.json is a base, the bundle row wins, paths are der
   )
   assert.equal(settings.enabled, false)
   assert.equal(settings.timeoutMs, 1234)
+  /* 用户 2026-12-17「不应该有时限」：默认全部 0 = 不限时；显式正数仍保留。 */
+  const defaults = normalizeConfig({})
+  assert.equal(defaults.timeoutMs, 0, 'fast-path wait must default to no limit')
+  assert.equal(defaults.codeTimeoutMs, 0, 'code/proof fast-path wait must default to no limit')
+  assert.equal(defaults.stateTimeoutMs, 0, 'goal state query must default to no limit')
+  assert.equal(normalizeConfig({ timeoutMs: 0, codeTimeoutMs: 0, stateTimeoutMs: 0 }).timeoutMs, 0,
+    'explicit 0 stays unlimited')
   assert.equal(settings.dataDir, path.resolve('/tmp/base-data'))
   assert.equal(settings.decisionsLimit, 5)
   assert.equal(settings.historyPath, path.join(path.resolve('/tmp/base-data'), 'history', 'decisions.jsonl'))
@@ -127,6 +135,36 @@ test('normalizeConfig: config.json is a base, the bundle row wins, paths are der
   assert.equal(settings.cards, true)
   assert.equal(settings.orderMode, 'sequential', 'the path mode is the default')
   assert.equal(normalizeConfig({ orderMode: 'adaptive' }).orderMode, 'adaptive', 'adaptive is the rollback')
+})
+
+test('callProxy: 默认不限时（等慢引擎答完）；显式正数 timeoutMs 仍可限时', async () => {
+  const server = http.createServer((req, res) => {
+    req.resume()
+    setTimeout(() => {
+      if (res.destroyed) return
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ choices: [{ message: { content: 'late-ok' } }] }))
+    }, 80)
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const proxyUrl = `http://127.0.0.1:${port}/v1/chat/completions`
+  try {
+    /* 旧默认 8s 会把 10.8s 的本地引擎等待提前 abort 掉。 */
+    const unlimited = await callProxy({ proxyUrl, timeoutMs: 0 }, { model: 'quiz-auto', messages: [] }, undefined)
+    assert.equal(unlimited.choices[0].message.content, 'late-ok',
+      'timeoutMs 0 = no wait limit: must receive the delayed local answer')
+    const omitted = await callProxy({ proxyUrl }, { model: 'quiz-auto', messages: [] }, undefined)
+    assert.equal(omitted.choices[0].message.content, 'late-ok', 'missing timeoutMs also means no limit')
+    await assert.rejects(
+      () => callProxy({ proxyUrl, timeoutMs: 20 }, { model: 'quiz-auto', messages: [] }, undefined),
+      (error) => error !== null && (error.name === 'TimeoutError' || error.name === 'AbortError'),
+      'an explicit positive timeoutMs still bounds the wait',
+    )
+  } finally {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+  }
 })
 
 test('resolveOrderMode: sequential is the default, adaptive is explicit', () => {
@@ -2069,6 +2107,8 @@ test('runSokoCommand: JSON envelope, invalid output and a hard timeout', async (
   const ok = await runSokoCommand({ sokoPath: okScript, cwd: root, args: [], timeoutMs: 2000 })
   assert.equal(ok.ok, true)
   assert.equal(ok.envelope.n, 1)
+  const unlimited = await runSokoCommand({ sokoPath: okScript, cwd: root, args: [], timeoutMs: 0 })
+  assert.equal(unlimited.ok, true, 'timeoutMs 0 = no limit, not an immediate timeout')
   const badScript = path.join(root, 'bad.js')
   fs.writeFileSync(badScript, "console.log('not json')\n")
   const bad = await runSokoCommand({ sokoPath: badScript, cwd: root, args: [], timeoutMs: 2000 })

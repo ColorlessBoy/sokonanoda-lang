@@ -41,7 +41,9 @@ export { CODE_MAX_BYTES, extractFencedCode };
 export const ENGINE_REL = path.join('courses', 'set-theory', 'knowledge', 'engine.py');
 /** 会话预检脚本（issue #151）：出题前查文本规则 + 卡片覆盖 + 无卡兜底。 */
 export const PREFLIGHT_REL = path.join('scripts', 'lesson-preflight.py');
-const DEFAULT_PREFLIGHT_TIMEOUT_MS = 15_000;
+/* 用户 2026-12-17「不应该有时限」：本地预检/引擎/判卷/翻译/上游默认 0 = 不限时，
+ * 只有显式正数（options 或环境变量）才启用上限。 */
+const DEFAULT_PREFLIGHT_TIMEOUT_MS = 0;
 /** 连续多少道被预检拦下的题就暂停出题（避免死循环，也避免把坏题发出去）。 */
 export const PREFLIGHT_MAX_SKIPS = 5;
 /** 同一 qid 的预检结果缓存时间：题库内容在会话内很少变，避免每题都起一个 python。 */
@@ -58,8 +60,8 @@ const DEFAULT_UPSTREAM = 'https://opencode.ai/zen/go/v1/chat/completions';
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 3090;
 const DEFAULT_MAX_BODY_BYTES = 8 * 1024 * 1024;
-const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000;
-const DEFAULT_ENGINE_TIMEOUT_MS = 30_000;
+const DEFAULT_UPSTREAM_TIMEOUT_MS = 0;
+const DEFAULT_ENGINE_TIMEOUT_MS = 0;
 
 const LETTER_RE = /^\s*([A-Da-d])\s*$/;
 const START_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|继续|继续做题|继续练习|继续答题|接着做题|继续做|继续练|换一题|换一道|再来一题|再来一道|next)\s*[!！。.~～?？]*\s*$/i;
@@ -545,13 +547,13 @@ async function buildStaleQuestionReply(app, stateKey, stateFile, resolved, cardM
 }
 
 /** #284：做题回合引擎超时/空回复时的恢复文案（**不判分、不换题、不落 history**）。 */
-export const QUIZ_FALLBACK_RECOVERY_TEXT = '这一步**没判上**：本地题库引擎没在时限内回话（超时），所以这轮没有判分，也没有换题。题目一律以引擎为准 —— 下面这张卡就是引擎当前题，按它再答一次就行。';
+export const QUIZ_FALLBACK_RECOVERY_TEXT = '这一步**没判上**：本地题库引擎这次没答上来，所以这轮没有判分，也没有换题。题目一律以引擎为准 —— 下面这张卡就是引擎当前题，按它再答一次就行。';
 /** #284：引擎里根本没有已发出的题时的恢复文案（同样不交给模型）。 */
-export const QUIZ_FALLBACK_NO_QUESTION_TEXT = '这一步**没判上**：本地题库引擎没在时限内回话（超时），这轮没有判分。引擎现在没有已发出的题 —— 回「开始做题」重新来一题。';
+export const QUIZ_FALLBACK_NO_QUESTION_TEXT = '这一步**没判上**：本地题库引擎这次没答上来，这轮没有判分。引擎现在没有已发出的题 —— 回「开始做题」重新来一题。';
 /** #284：代码题判卷超时/出错时的恢复文案（不伪造「没过」，也不交给模型）。 */
-export const CODE_FALLBACK_RECOVERY_TEXT = '这次代码**没判上**：判卷/引擎没在时限内回话（超时），这轮**没有记任何结果**。把完整声明再贴一次重试；想放弃就回「跳过这道代码题」。';
+export const CODE_FALLBACK_RECOVERY_TEXT = '这次代码**没判上**：判卷/引擎这次没答上来，这轮**没有记任何结果**。把完整声明再贴一次重试；想放弃就回「跳过这道代码题」。';
 /** #284：连恢复回复都组不出来时的兜底文案 —— 仍然绝不把做题回合交给模型。 */
-export const QUIZ_FALLBACK_SAFE_TEXT = '这一步**没判上**（本地题库引擎没有按时回复），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。';
+export const QUIZ_FALLBACK_SAFE_TEXT = '这一步**没判上**（本地题库引擎这次没答上来），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。';
 
 /**
  * #284：快路径引擎超时/空回复时的恢复回复（**首选修法**）。
@@ -588,7 +590,7 @@ export function buildEngineFallbackReply(app, messages, options = {}) {
     /* 证明题回合超时/出错：不判分、不改状态、也绝不交给模型；给一句可重试的说明。 */
     return {
       kind: 'fallback-recover',
-      text: '这一步**没判上**：本地引擎/判卷没在时限内回话，这轮没有判分、也没有改状态。'
+      text: '这一步**没判上**：本地引擎/判卷这次没答上来，这轮没有判分、也没有改状态。'
         + '点【提交】重试，或点【提示】。',
       toolCall: null,
       qid: typeof state.issued_proof === 'string' ? state.issued_proof : '',
@@ -1218,7 +1220,7 @@ export async function runEngineBackend(app, args) {
     throw new Error('learn backend token 缺失：' + String(backend.tokenFile || ''));
   }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), app.engineTimeoutMs || 30_000);
+  const timer = app.engineTimeoutMs > 0 ? setTimeout(() => controller.abort(), app.engineTimeoutMs) : null;
   try {
     const response = await fetch(backend.url.replace(/\/$/, '') + '/engine', {
       method: 'POST',
@@ -1234,7 +1236,7 @@ export async function runEngineBackend(app, args) {
     }
     return parsed;
   } finally {
-    clearTimeout(timer);
+    if (timer !== null) clearTimeout(timer);
   }
 }
 
@@ -1243,7 +1245,7 @@ async function runEngine(app, args) {
   if (app && app.backend) return runEngineBackend(app, args);
   const { stdout } = await execFileAsync('python3', [app.enginePath, ...args], {
     cwd: app.repoRoot,
-    timeout: app.engineTimeoutMs,
+    timeout: app.engineTimeoutMs > 0 ? app.engineTimeoutMs : 0,
     maxBuffer: 32 * 1024 * 1024,
     encoding: 'utf8',
     env: engineEnv,
@@ -1438,7 +1440,7 @@ async function spawnLessonPreflight(app, stateFile, qid) {
       [script, '--json', '--limit', '1', '--qid', qid, '--state', stateFile],
       {
         cwd: app.repoRoot,
-        timeout: app.preflightTimeoutMs,
+        timeout: app.preflightTimeoutMs > 0 ? app.preflightTimeoutMs : 0,
         maxBuffer: 8 * 1024 * 1024,
         encoding: 'utf8',
         env: engineEnv,
@@ -3312,7 +3314,8 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
   }
   const outbound = { ...body, model: mapModel(body.model, app) };
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), app.upstreamTimeoutMs);
+  /* 上游默认不限时（0）；显式正数才给流/请求加 abort 上限。 */
+  const timer = app.upstreamTimeoutMs > 0 ? setTimeout(() => controller.abort(), app.upstreamTimeoutMs) : null;
   let upstreamRes;
   try {
     upstreamRes = await fetch(app.upstream, {
@@ -3326,7 +3329,7 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
       signal: controller.signal,
     });
   } catch (error) {
-    clearTimeout(timer);
+    if (timer !== null) clearTimeout(timer);
     const aborted = error && (error.name === 'AbortError' || error.code === 'ABORT_ERR');
     const status = aborted ? 504 : 502;
     app.log(
@@ -3348,7 +3351,7 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
   }
 
   if (!upstreamRes.ok) {
-    clearTimeout(timer);
+    if (timer !== null) clearTimeout(timer);
     let message = '';
     try {
       message = await upstreamRes.text();
@@ -3385,7 +3388,7 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
     try {
       text = await upstreamRes.text();
     } finally {
-      clearTimeout(timer);
+      if (timer !== null) clearTimeout(timer);
     }
     /* I4：有未答选择题时，慢回复若自己出了「题干 + A/B/C/D 选项」⇒ 整段丢弃，改回引擎题。 */
     if (guard && looksLikeModelQuestion(upstreamTextOfJson(text))) {
@@ -3435,7 +3438,7 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
     } catch {
       /* 上游流异常：按空处理，下面照常判定 */
     } finally {
-      clearTimeout(timer);
+      if (timer !== null) clearTimeout(timer);
     }
     const buffered = Buffer.concat(collected);
     const upstreamText = upstreamTextOfSse(buffered.toString('utf8'));
@@ -3495,7 +3498,7 @@ async function forwardSlow(res, app, body, stream, startedAt, incomingHeaders, g
   } catch {
     /* 客户端断开 / 上游流异常：直接收尾 */
   } finally {
-    clearTimeout(timer);
+    if (timer !== null) clearTimeout(timer);
     if (!res.writableEnded) res.end();
     app.log(
       `slow stream bytes=${bytes} model=${outbound.model} ${clientGone ? 'client-gone ' : ''}${Date.now() - startedAt}ms`,
@@ -3855,12 +3858,12 @@ function withFingerprintLock(app, fingerprint, fn) {
  *  - apiKey               慢路径 key（默认读 env / ~/.dsh/.credentials.yaml）
  *  - credentialsPath      credentials.yaml 路径
  *  - maxBodyBytes         请求体上限（默认 8MB）
- *  - upstreamTimeoutMs    上游超时（默认 120s）
- *  - engineTimeoutMs      引擎子进程超时（默认 30s）
+ *  - upstreamTimeoutMs    上游超时（默认 0 = 不限时）
+ *  - engineTimeoutMs      引擎子进程超时（默认 0 = 不限时）
  *  - preflight            出题前会话预检（默认开；false 关闭）
  *  - preflightScript      预检脚本路径（默认 <repo>/scripts/lesson-preflight.py）
  *  - preflightRunner      注入预检 runner（测试用；({stateFile,qid}) => 预检结果）
- *  - preflightTimeoutMs   预检子进程超时（默认 15s）
+ *  - preflightTimeoutMs   预检子进程超时（默认 0 = 不限时）
  *  - log                  (line:string)=>void 日志函数（默认写 stderr）
  */
 /**
@@ -3938,13 +3941,13 @@ export function createQuizProxy(options = {}) {
     preflightRunner:
       typeof options.preflightRunner === 'function' ? options.preflightRunner : null,
     preflightCache: new Map(),
-    /* C9.4 真内核判卷：compose + soko grade 的外层超时（失败 fail-open）。 */
+    /* C9.4 真内核判卷：compose + soko grade 的超时（默认 0 = 不限时；显式正数才限时）。 */
     codeGradeTimeoutMs: Number.isFinite(options.codeGradeTimeoutMs)
       ? options.codeGradeTimeoutMs
-      : Number(process.env.QUIZ_PROXY_CODE_GRADE_TIMEOUT_MS || 30_000),
+      : Number(process.env.QUIZ_PROXY_CODE_GRADE_TIMEOUT_MS || 0),
     codeComposeTimeoutMs: Number.isFinite(options.codeComposeTimeoutMs)
       ? options.codeComposeTimeoutMs
-      : Number(process.env.QUIZ_PROXY_CODE_COMPOSE_TIMEOUT_MS || 10_000),
+      : Number(process.env.QUIZ_PROXY_CODE_COMPOSE_TIMEOUT_MS || 0),
     stats: { fastturns: 0, slowturns: 0 },
     // 卡片模式：learn = 真卡片插件 learn_card（QUIZ_PROXY_CARDS=learn 才开）；
     // ask = 旧的点选卡片 ask_user_question（QUIZ_PROXY_CARDS=1，legacy）；

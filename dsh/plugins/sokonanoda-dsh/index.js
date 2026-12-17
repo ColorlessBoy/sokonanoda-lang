@@ -67,12 +67,16 @@ export const LEARN_CARD_TOOL_DECLARATION = {
 }
 
 const START_ONLY_RE = /^\s*(?:开始做题|练几题|出题|下一题|下一道|换一题|换一道|再来一题|再来一道|继续做题|继续练习|继续答题|接着做题|继续做|继续练|next)\s*[!！。.~～?？]*\s*$/i
-const DEFAULT_TIMEOUT_MS = 8000
-/** 代码题要 compose + 真内核判卷，快路径超时要比问答宽。 */
-const DEFAULT_CODE_TIMEOUT_MS = 45000
+/* 用户 2026-12-17：「不应该有时限」——本地题库/判卷/查询默认 **0 = 不限时**，
+ * 等它自然答完；只有显式配置正数（bundle / config.json / 环境变量）才启用上限。
+ * 起因：`下一题` 引擎真实耗时 10.8s（host 日志 `card ... 10803ms`），旧外层 8s 先把
+ * 请求 abort 掉 ⇒ 假「没判上」恢复文案，而 quiz service 随后照常把卡算完。 */
+const DEFAULT_TIMEOUT_MS = 0
+/** 代码题/证明题外层等待：默认同样不限时（内部各步骤也默认 0）。 */
+const DEFAULT_CODE_TIMEOUT_MS = 0
 const MAX_LOG_LINES = 2000
-/** Read-only goal state probe: hot `query state` answers in ~0.12 s; cold compile may be slower. */
-const DEFAULT_STATE_TIMEOUT_MS = 3000
+/** Read-only goal state probe: 默认不限时（冷编译/负载高都可能超过旧 3s）。 */
+const DEFAULT_STATE_TIMEOUT_MS = 0
 /** Cap on child output so a runaway compile can never grow the Host heap. */
 const MAX_QUERY_BYTES = 8 * 1024 * 1024
 /** Only the first few diagnostics travel to the preview panel. */
@@ -192,11 +196,12 @@ export function normalizeConfig(config = {}, fileConfig = {}) {
     sessionsPath: path.join(dataDir, 'sessions.json'),
     quizStateDir: path.join(dataDir, 'quiz'),
     logDir: path.join(dataDir, 'logs'),
-    timeoutMs: Number.isFinite(timeout) && timeout >= 500 ? Math.floor(timeout) : DEFAULT_TIMEOUT_MS,
-    codeTimeoutMs: Number.isFinite(codeTimeout) && codeTimeout >= 500
+    /* 0 = 不限时（默认）；显式正数才限时（旧配置 500+/300+ 阈值保留为正数合法性）。 */
+    timeoutMs: Number.isFinite(timeout) && timeout >= 0 ? Math.floor(timeout) : DEFAULT_TIMEOUT_MS,
+    codeTimeoutMs: Number.isFinite(codeTimeout) && codeTimeout >= 0
       ? Math.floor(codeTimeout)
       : DEFAULT_CODE_TIMEOUT_MS,
-    stateTimeoutMs: Number.isFinite(stateTimeout) && stateTimeout >= 300
+    stateTimeoutMs: Number.isFinite(stateTimeout) && stateTimeout >= 0
       ? Math.floor(stateTimeout)
       : DEFAULT_STATE_TIMEOUT_MS,
     decisionsLimit: Number.isFinite(Number(merged.decisionsLimit))
@@ -314,10 +319,11 @@ export function runSokoCommand({ sokoPath, cwd, args, timeoutMs = DEFAULT_STATE_
     let stdout = ''
     let stderr = ''
     let settled = false
+    const limit = Number(timeoutMs) > 0 ? Math.floor(Number(timeoutMs)) : 0
     const finish = (result) => {
       if (settled) return
       settled = true
-      clearTimeout(timer)
+      if (timer !== null) clearTimeout(timer)
       resolve(result)
     }
     const killTree = (signal) => {
@@ -328,10 +334,11 @@ export function runSokoCommand({ sokoPath, cwd, args, timeoutMs = DEFAULT_STATE_
         try { child.kill(signal) } catch { /* already gone */ }
       }
     }
-    const timer = setTimeout(() => {
+    /* 0 = 不限时：不布置 timer，等子进程自然结束（用户 2026-12-17）。 */
+    const timer = limit > 0 ? setTimeout(() => {
       killTree('SIGKILL')
-      finish({ ok: false, error: { code: 'timeout', message: `状态查询超过 ${timeoutMs} ms` } })
-    }, timeoutMs)
+      finish({ ok: false, error: { code: 'timeout', message: `状态查询超过 ${limit} ms` } })
+    }, limit) : null
     child.stdout.on('data', (chunk) => {
       stdout += chunk
       if (stdout.length > MAX_QUERY_BYTES) {
@@ -649,12 +656,15 @@ export function createProofTranslator(ctx) {
     if (typeof provider !== 'string' || provider === '' || typeof model !== 'string' || model === '') {
       throw new Error('proof-translate-route-missing')
     }
-    const timeoutMs = request !== null && typeof request === 'object' && Number.isFinite(request.timeoutMs)
-      ? Math.max(1000, Number(request.timeoutMs))
-      : 22000
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    const signals = [controller.signal]
+    /* 默认不限时（0/缺省 = 无限等翻译器）；显式正数才限时（用户 2026-12-17「不应该有时限」）。 */
+    const rawTimeout = request !== null && typeof request === 'object' && Number.isFinite(request.timeoutMs)
+      ? Number(request.timeoutMs)
+      : 0
+    const timeoutMs = rawTimeout > 0 ? rawTimeout : 0
+    const controller = timeoutMs > 0 ? new AbortController() : null
+    const timer = controller !== null ? setTimeout(() => controller.abort(), timeoutMs) : null
+    const signals = []
+    if (controller !== null) signals.push(controller.signal)
     if (request.signal !== null && typeof request.signal === 'object'
       && typeof request.signal.aborted === 'boolean') signals.push(request.signal)
     /* 用户 2026-12-15：翻译老超时（22s 撞线）——会话默认 reasoningEffort 是 max，
@@ -676,7 +686,7 @@ export function createProofTranslator(ctx) {
         purpose: typeof request.purpose === 'string' && request.purpose !== ''
           ? request.purpose
           : 'proof-translate',
-        signal: signals.length === 1 ? signals[0] : AbortSignal.any(signals),
+        ...(signals.length === 0 ? {} : { signal: signals.length === 1 ? signals[0] : AbortSignal.any(signals) }),
       })
       for await (const chunk of stream) {
         if (chunk !== null && typeof chunk === 'object' && chunk.type === 'text-delta'
@@ -699,7 +709,7 @@ export function createProofTranslator(ctx) {
         }
       }
     } finally {
-      clearTimeout(timer)
+      if (timer !== null) clearTimeout(timer)
     }
     if (text.trim() === '') throw new Error('proof-translate-empty')
     return text
@@ -855,9 +865,12 @@ export async function* synthesizeChunks(text, size = 160) {
 
 /** Call the in-process quiz service; aborts with the turn signal. */
 export async function callProxy(settings, body, signal) {
-  const signals = [AbortSignal.timeout(settings.timeoutMs)]
+  /* 外层默认 **0 = 不限时**：等本地 quiz service 自然答完（用户 2026-12-17
+   * 「不应该有时限」）；显式正数 timeoutMs 仍可限时，用户停止信号永远生效。 */
+  const signals = []
+  if (Number.isFinite(settings.timeoutMs) && settings.timeoutMs > 0) signals.push(AbortSignal.timeout(settings.timeoutMs))
   if (signal !== null && typeof signal === 'object' && typeof signal.aborted === 'boolean') signals.push(signal)
-  const composed = signals.length === 1 ? signals[0] : AbortSignal.any(signals)
+  const composed = signals.length === 0 ? undefined : signals.length === 1 ? signals[0] : AbortSignal.any(signals)
   const response = await fetch(settings.proxyUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -986,7 +999,7 @@ export function quizFallbackRecovery(core, service, decision, messages) {
   return {
     text: typeof core.QUIZ_FALLBACK_SAFE_TEXT === 'string' && core.QUIZ_FALLBACK_SAFE_TEXT !== ''
       ? core.QUIZ_FALLBACK_SAFE_TEXT
-      : '这一步没判上（本地题库引擎没有按时回复），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。',
+      : '这一步没判上（本地题库引擎这次没答上来），这轮没有判分。题目一律以引擎为准：回「继续」我把引擎当前题再发一遍。',
     qid: '',
     card: false,
   }

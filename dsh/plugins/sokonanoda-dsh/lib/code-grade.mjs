@@ -24,8 +24,9 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
 export const CODE_MAX_BYTES = 64 * 1024;
-export const DEFAULT_GRADE_TIMEOUT_MS = 30_000;
-export const DEFAULT_COMPOSE_TIMEOUT_MS = 10_000;
+/* 默认 0 = 不限时（用户 2026-12-17「不应该有时限」）；显式正数才限时。 */
+export const DEFAULT_GRADE_TIMEOUT_MS = 0;
+export const DEFAULT_COMPOSE_TIMEOUT_MS = 0;
 
 const DECL_LINE_RE = /^(?:theorem|lemma|def|example|abbrev|structure|inductive|instance)\s+/gm;
 const DECL_NAME_RE = /^(?:theorem|lemma|def|example|abbrev|structure|inductive|instance)\s+([A-Za-z_][A-Za-z0-9_.']*)/m;
@@ -233,8 +234,8 @@ export async function gradeCodeSubmission(options = {}) {
   const course = String(exercise.course || 'set-theory');
   const expectedName = expectedDeclarationName(exercise);
   const composeTimeoutMs = Number(options.composeTimeoutMs) > 0
-    ? Number(options.composeTimeoutMs) : DEFAULT_COMPOSE_TIMEOUT_MS;
-  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_GRADE_TIMEOUT_MS;
+    ? Number(options.composeTimeoutMs) : 0;
+  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 0;
   const startedAt = Date.now();
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'soko-dsh-code-'));
   try {
