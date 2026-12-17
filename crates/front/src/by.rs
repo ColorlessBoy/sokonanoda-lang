@@ -26,6 +26,10 @@ use crate::spine::{
 };
 use crate::{by_defer, Span};
 
+mod goal;
+pub(crate) use goal::{open_node, GoalNode};
+use goal::{propagate_closed_layer, ApplyArg, CasesArmNode, NodeKind};
+
 use crate::apply_probe::{
     is_universe_domain, level_hint_of_inplace, retry_with_goal, unreadable_message,
 };
@@ -669,83 +673,6 @@ pub fn by_failure_resume_from() -> usize {
 #[doc(hidden)]
 pub fn by_failure_resume_reset() {
     BY_FAILURE_RESUME_FROM.store(0, std::sync::atomic::Ordering::Relaxed);
-}
-
-/// 节点解决方案：洞 / 已闭合术语 / `apply`（f 应用于若干实参，其中子目标
-/// 实参指向节点 id）。
-#[derive(Clone)]
-enum NodeKind {
-    Hole,
-    Closed(Expr),
-    Apply {
-        f: Expr,
-        args: Vec<ApplyArg>,
-        /// 全显式脊（隐式位已由合一填好）⇒ 标 `@` 形态；只有 `ctor_tactic` 置 `true` ✗。
-        explicit: bool,
-    },
-    /// `cases`（设计 `docs/design/course-lean-style.md` L3.1）：降低成一个
-    /// `match`——臂体是各自组装出来的项，递归子/iota 由**既有的 `match`
-    /// 降低路径**处理（`compile/elab.rs`），引擎不手搓 recursor。
-    Cases {
-        scrutinee: Expr,
-        arms: Vec<CasesArmNode>,
-    },
-    /// `have h : T := t`（L3.6）：降低成 **let 的应用形态**
-    /// `(fun (h : T) => <body>) t`。
-    ///
-    /// 为什么用应用而不是 `Expr::Let`：引擎的上下文模型是「沿父链的
-    /// `intros`」，`Have` 只要在父链上贡献一个 binder（`h : T`）就进了**所有**
-    /// 判定（`judge_infer` 的 binder 规格）与组装；包成 lambda + 应用之后，
-    /// `t : T` 由**内核**在应用处再判一次。`Expr::Let` 还要动 `judge.rs` 的
-    /// 回读路径（设计 L3.6 原估 150–250 行），这条路 ~40 行就够。
-    Have {
-        /// 引入的假设名。
-        name: String,
-        /// 它的类型（**必填**：本语言不做隐式实参推断，省了就判不了 `t : T`）。
-        ty: Expr,
-        /// 值：项，或**已组装好的**嵌套 `by` 块结果（`assemble` 出来的项）。
-        value: Expr,
-        /// 引入 `h` 之后继续解的目标节点。
-        body: usize,
-    },
-}
-
-/// `cases` 的一个分支在目标树里的落点。
-#[derive(Clone)]
-struct CasesArmNode {
-    pattern: Pattern,
-    /// 子目标节点 id。
-    node: usize,
-    /// `node.intros` 的**前多少个**是模式绑定的分支假设——它们**不包 lambda**
-    /// （由 `match` 的模式绑定），其余（臂体里自己 `intro` 的）才包。
-    binders: usize,
-}
-
-#[derive(Clone)]
-enum ApplyArg {
-    TypeParam(Expr),
-    SubGoal(usize),
-}
-
-/// **`Clone` 是 r22 要的**：失败后的**探针**要在克隆出来的引擎状态上逐条试后面的
-/// tactic（失败即丢弃克隆 = 回滚 ✓）。只在**失败路径**上克隆 ✓（成功路径零开销）。
-#[derive(Clone)]
-pub(crate) struct GoalNode {
-    ty: Expr,
-    intros: Vec<Binder>,
-    parent: Option<usize>,
-    kind: NodeKind,
-}
-
-/// 开一个**根洞节点**（r22 探针在克隆状态上重建初始目标用；`by_probe` 看不到
-/// `NodeKind` 的私有字段 ⇒ 由这里给出，与 `run_by_inner` 的根节点**同一构造**）。
-pub(crate) fn open_node(ty: Expr, intros: Vec<Binder>) -> GoalNode {
-    GoalNode {
-        ty,
-        intros,
-        parent: None,
-        kind: NodeKind::Hole,
-    }
 }
 
 /// 值位是 `by` 块，或声明 binder 降级后「lambda 链 → by 块」的形态：
@@ -1484,6 +1411,7 @@ fn run_by_inner<'a>(
         intros: initial_binders.to_vec(),
         parent: None,
         kind: NodeKind::Hole,
+        layer: None,
     });
     worklist.push(0);
 
@@ -1776,6 +1704,7 @@ pub(crate) fn run_tactics<'a>(
                             intros: Vec::new(),
                             parent: Some(cur),
                             kind: NodeKind::Hole,
+                            layer: None,
                         });
                         let base = worklist.len();
                         worklist.push(id);
@@ -1867,6 +1796,7 @@ pub(crate) fn run_tactics<'a>(
                     intros: Vec::new(),
                     parent: Some(cur),
                     kind: NodeKind::Hole,
+                    layer: None,
                 });
                 nodes[cur].kind = NodeKind::Have {
                     name: name.clone(),
@@ -1962,6 +1892,7 @@ pub(crate) fn run_tactics<'a>(
                     intros: Vec::new(),
                     parent: Some(cur),
                     kind: NodeKind::Hole,
+                    layer: None,
                 });
                 nodes[cur].kind = NodeKind::Apply {
                     f: Expr::Ident {
@@ -2007,8 +1938,9 @@ pub(crate) fn run_tactics<'a>(
                 match matched {
                     Some(name) => {
                         let e = Expr::Ident { name, span: *span };
-                        nodes[cur].kind = NodeKind::Closed(e);
+                        nodes[cur].kind = NodeKind::Closed(e.clone());
                         worklist.pop();
+                        propagate_closed_layer(nodes, cur, &e);
                     }
                     None => {
                         return Err(CompileError::elab(
@@ -2112,8 +2044,9 @@ pub(crate) fn run_tactics<'a>(
                 );
                 match j.into_iter().next() {
                     Some(Judgement::Match) => {
-                        nodes[cur].kind = NodeKind::Closed(closed);
+                        nodes[cur].kind = NodeKind::Closed(closed.clone());
                         worklist.pop();
+                        propagate_closed_layer(nodes, cur, &closed);
                     }
                     Some(Judgement::Mismatch {
                         expected, actual, ..
@@ -2878,6 +2811,7 @@ fn apply_tactic<'a>(
                 intros: Vec::new(),
                 parent: Some(cur),
                 kind: NodeKind::Hole,
+                layer: Some(name.clone()),
             });
             args.push(ApplyArg::SubGoal(id));
             sub_nodes.push(id);
@@ -3283,6 +3217,7 @@ fn cases_tactic<'a>(
             intros,
             parent: Some(cur),
             kind: NodeKind::Hole,
+            layer: None,
         });
         arm_nodes.push(CasesArmNode {
             pattern,
@@ -3928,6 +3863,7 @@ fn exact_tactic(
         Some(Judgement::Match) => {
             nodes[cur].kind = NodeKind::Closed(expr.clone());
             worklist.pop();
+            propagate_closed_layer(nodes, cur, expr);
             Ok(())
         }
         Some(Judgement::Mismatch {
