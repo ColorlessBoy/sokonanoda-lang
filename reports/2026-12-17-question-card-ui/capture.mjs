@@ -15,8 +15,9 @@
  *
  *   Before = origin/main baseline worktree (detached at 23a1570b; see
  *            before-verify.json)
- *   After  = this worktree at the #315 After commit 0f4a9da4 (feature ae9a88c1
- *            + CARD_CSS injection fix; see after-verify.json)
+ *   After  = this worktree at the #315 final After commit 54c5181a (UI in
+ *            ae9a88c1 + 0f4a9da4; 956acd14/54c5181a are host gating/docs only;
+ *            see after-verify.json)
  *
  * The cards are real DSH Web renders (no mockup); DOM readings, Chrome Range
  * text boxes, engine state and screenshots come from the same run and are
@@ -66,8 +67,11 @@ const ANSWERED_QIDS = ['I.11.lattice-1', 'I.11.lattice-2', 'I.11.lattice-3', 'I.
 /* #315 baseline = origin/main when this report was captured (has #314's 转证明
  * button, no #315 changes). The baseline worktree must be at this commit. */
 const EXPECTED_BEFORE = '23a1570b90a98671b3a6d7441e36a806cb16c208'
-/* #315 After = feature commit ae9a88c1 + the CARD_CSS injection fix 0f4a9da4. */
-const EXPECTED_AFTER = '0f4a9da4ee93546081aedf1e7321efc0fb06fe01'
+/* #315 final After (PR head) = 54c5181a4055c960196796841d4956d0e8b77986:
+ *   ae9a88c1 (question-card UI) + 0f4a9da4 (CARD_CSS injection fix)
+ *   + 956acd14 (host-side proof-gating for explain phrases; index.js only)
+ *   + 54c5181a (STATUS archive). client.js / CSS are unchanged since 0f4a9da4. */
+const EXPECTED_AFTER = '54c5181a4055c960196796841d4956d0e8b77986'
 const TOL = 0.5
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 

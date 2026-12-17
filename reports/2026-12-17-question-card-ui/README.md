@@ -21,9 +21,16 @@
 - **只换修订**：
   - **Before** = `origin/main` @ `23a1570b90a98671b3a6d7441e36a806cb16c208`（含 #314 的
     【转证明】按钮，无 #315 改动）；工作树 `/tmp/pr315-before-wt`（detached）。
-  - **After** = `0f4a9da4ee93546081aedf1e7321efc0fb06fe01` = 功能提交 `ae9a88c1`
-    （头两行 / 去徽标 / 给点提示） + `0f4a9da4`（CARD_CSS 注入修复）。（本报告文件随后由
-    主 agent 统一提交；采集时 `dsh/ learn/ courses/` 在该 commit 下干净。）
+  - **After** = `54c5181a4055c960196796841d4956d0e8b77986` = 最终 PR head：
+    - `ae9a88c1` 功能实现（头两行 / 去徽标 / 给点提示）；
+    - `0f4a9da4` CARD_CSS 注入修复；
+    - `cb6b10e7` 首次提交本证据目录（纯 docs）；
+    - `956acd14` 证明在飞时 explain 口令交主模型（**只改 host `index.js`** + 测试/文档）；
+    - `54c5181a` 归档 #160 快照（只改 `STATUS.md` / archive）。
+    其中 `client.js` / `lib/` 自 `0f4a9da4` 起无改动（`git diff --stat
+    0f4a9da4..54c5181a -- dsh/plugins/sokonanoda-dsh/client.js dsh/plugins/sokonanoda-dsh/lib/`
+    为空）⇒ **UI 渲染 / hover / CSS 行为等价于 `0f4a9da4`**。采集时 `dsh/ learn/ courses/`
+    在该 commit 下干净，脚本 pin 两 SHA。
 - **同一场景、同一道题**：两侧起服前都先写同一份引擎 state
   `issued_qid=I.11.lattice-void-2`、已答 `I.11.lattice-1..4`（顺序模式）；页面里都发
   `/sokonanoda-fast-think on` → `开始做题`（引擎按 resume 重发当前题卡），然后：
@@ -48,13 +55,13 @@
 
 ### 1. 选择题卡：旧卡头 + `⚡ 快思考` + 旧 skip 行 → 头两行 + 无徽标 + 「给点提示」
 
-| Before（`23a1570b`）：题号/转证明/路径行三级同权挤在一起，右上 `⚡ 快思考`，末行 `? 我不知道` | After（`0f4a9da4`）：第一行题号 chip（左）+ 转证明（右），第二行路径行紧贴其下 2px，无徽标，末行灯泡图标 + `给点提示`（与 A–D 同列） |
+| Before（`23a1570b`）：题号/转证明/路径行三级同权挤在一起，右上 `⚡ 快思考`，末行 `? 我不知道` | After（最终 `54c5181a`，UI = `ae9a88c1`+`0f4a9da4`）：第一行题号 chip（左）+ 转证明（右），第二行路径行紧贴其下 2px，无徽标，末行灯泡图标 + `给点提示`（与 A–D 同列） |
 |---|---|
 | ![before choice card](before-choice-card.png) | ![after choice card](after-choice-card.png) |
 
 同一次运行的关键 DOM/样式读数对照：
 
-| 读数 | Before（`23a1570b`） | After（`0f4a9da4`） |
+| 读数 | Before（`23a1570b`） | After（`54c5181a`） |
 |---|---|---|
 | 卡片 kind / 题号 | `question` / `I.11.lattice-void-2` | `question` / `I.11.lattice-void-2` |
 | `.dslc-question-header` | **0** | **1**（`display:flex; flex-direction:column; gap:2px`） |
@@ -82,7 +89,7 @@
 
 ### 2. 点选项末行：Before 发 `我不知道` / After 发 `给点提示` → 知识卡回来、不判分、不换题
 
-| Before（`23a1570b`）：真鼠标点旧 skip 行（中心 714,700）→ knowledge 卡 | After（`0f4a9da4`）：真鼠标点 `给点提示`（中心 714,671）→ knowledge 卡 |
+| Before（`23a1570b`）：真鼠标点旧 skip 行（中心 714,700）→ knowledge 卡 | After（`54c5181a`）：真鼠标点 `给点提示`（中心 714,671）→ knowledge 卡 |
 |---|---|
 | ![before hint card](before-hint-card.png) | ![after hint card](after-hint-card.png) |
 
@@ -102,8 +109,12 @@
 > 的 `cmd_explain`，发知识卡时记一次困惑计数），**不是判分**；`history` / `wrong` /
 > `streak` / `issued_qid` 均未动，也没有新题发出。`给点提示` 在 After 走新增的
 > `EXPLAIN_RE` 分支（旧词 `我不知道` 保留兼容），Before/After 都返回 `kind=knowledge` 卡片。
+> 最终 After 还含 `956acd14`（证明在飞时 explain 口令交主模型，只改 host `index.js`）；
+> 本场景**无在飞证明**，实测点 `给点提示` 仍走本地 explain → knowledge 卡、`issued_qid`
+> 不变、`stateDelta` 仅 `confusions`（证明在飞时的转主模型分支由 `test/host.test.mjs` /
+> `test/proof.test.mjs` 覆盖）。
 
-### 3. 真 GUI 几何读数（After `0f4a9da4`，Chrome Range 文字盒 + client rect，单位 px）
+### 3. 真 GUI 几何读数（After `54c5181a`，Chrome Range 文字盒 + client rect，单位 px；UI 与 `0f4a9da4` 等价）
 
 | 读数 | 实测值 |
 |---|---|
@@ -120,7 +131,7 @@
 | `.dslc-question-header` rect | left `359.61` / right `1068` / top `320` / bottom `362.67` / h `42.67` |
 | `.dslc-path-line` rect | left `359.61` / right `1068` / top `346` / bottom `362.67` / h `16.67`（head 底 344 + gap 2 = 346） |
 
-### 4. Hover 与 CARD_CSS 注入：抓到的 pre-existing bug 与修复（`0f4a9da4`）
+### 4. Hover 与 CARD_CSS 注入：抓到的 pre-existing bug 与修复（修复提交 `0f4a9da4`）
 
 **现象（`ae9a88c1` 真机实测）**：CDP 真实鼠标移到 chip / 转证明上，`el.matches(':hover')`
 为 `true`，但 `.dslc-code-tag` hover 背景仍是 `rgba(0,0,0,0)`；`.dslc-to-proof` hover 背景
@@ -154,7 +165,7 @@
 `tag.setAttribute('data-plugin-css', styleId)`，删掉 `tag.dataset = …`；测试 stub 改成
 getter-only `dataset` + `setAttribute` 并新增注入断言（`client.smoke.cjs` 69 项全绿）。
 
-修复后真机实测（`after-verify.json`）：
+修复后真机实测（`after-verify.json`，最终 After `54c5181a`）：
 
 - 注入：`style[data-plugin-css="@local/dsh-learn-card/card.css"]` 存在、connected、父节点
   `HEAD`、25,682 bytes、203 条规则，含 `.dslc-code-tag:hover{`、`.dslc-to-proof:hover{`、
@@ -173,15 +184,20 @@ getter-only `dataset` + `setAttribute` 并新增注入断言（`client.smoke.cjs
 
 ### 5. 视觉回归核对（真加载 CARD_CSS 后没有意外回归）
 
-原始数据：[`visual-regression.json`](visual-regression.json)。
+原始数据：[`visual-regression.json`](visual-regression.json)。**对比对象是 `ae9a88c1`
+（CARD_CSS 未加载）vs `0f4a9da4`（已加载）；`client.js`/CSS 自 `0f4a9da4` 起未变，UI 等价于
+最终 head `54c5181a`，`run1_vs_run2` 为 `ae9a88c1` vs 最终 `54c5181a` 的实采图**（受控
+on/off probe 跑在 `0f4a9da4` 等价 UI 上）。
 
-1. **`ae9a88c1`（CARD_CSS 未加载）vs `0f4a9da4`（已加载）截图对比**：
-   - `after-choice-card.png`：**277 px 差异（0.02%）**，只有两处时钟时间戳 `12:01→12:11`
-     （用户气泡 x 1006–1030/y 185–195 共 180 px；卡下反馈行 x 505–516/y 734–744 共 97 px）。
-     **卡片本体 0 像素差**。
+1. **`ae9a88c1`（CARD_CSS 未加载）vs 最终 After `54c5181a`（已加载；UI 与 `0f4a9da4` 等价）截图对比**：
+   - `after-choice-card.png`：**317 px 差异（0.02%）**，只有两处时钟时间戳 `12:01→12:37`
+     （用户气泡 x 1005–1036/y 185–195 共 227 px；卡下反馈行 x 505–518/y 734–744 共 90 px）。
+     **卡片本体 0 像素差**。（早先 `0f4a9da4` 那次采集为 `12:01→12:11`、277 px，同样只有
+     两处时钟；两次采集的 hint 图 sha256 完全相同 `538b5f87…`。）
    - `after-hint-card.png`：57,248 px 差异（3.98%），bbox x 343–1084 / y 76–869。
 2. **同页受控 on/off 对照**（同一页面、同一次运行：CARD_CSS on → `style.disabled=true` →
-   再 on；同时逐元素对比 39 个 computed style 属性）：
+   再 on；同时逐元素对比 39 个 computed style 属性；probe 页面跑在 `0f4a9da4`，`client.js`/CSS
+   与最终 `54c5181a` 相同）：
    - `hint-with-css` vs `hint-with-css-again`：**0 px**（截图确定可复现）。
    - `hint` on vs off：**57,248 px**——与 run1→run2 的数字完全一致，证明上面的
      knowledge 图差异 100% 是 CARD_CSS 生效所致。
@@ -250,10 +266,11 @@ node reports/2026-12-17-question-card-ui/capture.mjs
 ```
 
 - 脚本默认 `PR315_AFTER_WT` = 当前仓库；**要求 After worktree 的 HEAD 恰为
-  `0f4a9da4ee93546081aedf1e7321efc0fb06fe01`、Before worktree 恰为
+  `54c5181a4055c960196796841d4956d0e8b77986`（最终 After）、Before worktree 恰为
   `23a1570b90a98671b3a6d7441e36a806cb16c208`**，否则提前报错并提示 checkout/重建
-  （防止证据与 commit 对不上）。复跑时若主分支已前进，在 `0f4a9da4` 的 worktree 上跑
-  （`PR315_AFTER_WT=/tmp/pr315-after-wt`）或先 checkout 到该 commit。
+  （防止证据与 commit 对不上）。复跑时若主分支已前进，在 `54c5181a` 的 worktree 上跑
+  （`PR315_AFTER_WT=/tmp/pr315-after-wt`）或先 checkout 到该 commit；UI 与 `0f4a9da4`
+  等价，但脚本 pin 的是最终 After `54c5181a`。
 - 环境变量：`PR315_BEFORE_WT`（默认 `/tmp/pr315-before-wt`）、`PR315_AFTER_WT`（默认仓库）、
   `PR315_CAP`（默认 `/tmp/pr315cap-capture`）、`PR315_SIDES=both|before|after`（单侧演练）、
   `PR315_PORT_BEFORE`（3983）、`PR315_PORT_AFTER`（3984）、`PR315_CDP_PORT`（9351）、
@@ -288,6 +305,13 @@ node reports/2026-12-17-question-card-ui/capture.mjs
 - **本证据只覆盖** 1440×1000 / zh-CN / 浅色一档：未覆盖 en 文案（`To proof` /
   `Give me a hint`）与窄屏换行；未覆盖键盘 `:focus-visible` 的实际截图（只断言规则已随
   CARD_CSS 注入，focus-visible 样式存在）；hover 用 CDP 真实鼠标而非触摸。
+- **CARD_CSS 修复的附带效应（reviewer 提示，如实记录）**：修复注入后同时激活了既有但
+  此前未生效的 CSS 规则，例如只读源码预览行的 `[data-source-active]` 高亮 / `:hover`、
+  proof / 面板按钮的 `:disabled` 透明态等；本次真机截图只覆盖 choice / hint 卡，这些属于
+  原有 CSS 意图、未单独截图（其规则来源 = 本次修复后注入的同一份 CARD_CSS）。
+- **最终 After 的额外 host 改动**：`956acd14`（证明在飞时 explain 口令交主模型）只改
+  `index.js`，未改 `client.js`/CSS；本场景无在飞证明，实测仍走本地 explain 知识卡（见 §2
+  注）；证明在飞时的主模型分支由 `test/host.test.mjs`、`test/proof.test.mjs` 覆盖。
 - **交互覆盖面**：本证据只点末行（`给点提示` / `我不知道`）；A–D 点选判分、【转证明】点击
   跳题、回看卡无【转证明】/无末行、无 composer 座位的 display-only 卡、`给点提示` 在证明
   语境不拦截、旧词 `我不知道` 兼容等由 `dsh/plugins/sokonanoda-dsh/test/{client.smoke.cjs,
@@ -295,7 +319,8 @@ node reports/2026-12-17-question-card-ui/capture.mjs
 - **知识卡内容**由引擎 `explain` 返回，本证据不比较其内容正确性（Before/After 同一道题、
   同一 seed state 下两张 knowledge 卡内容一致）；提示卡截图是 `scrollIntoView({block:'center'})`
   后的中间视口（长卡顶部标题在视口外），choice 卡截图是 `开始做题` 后的默认视口。
-- 采集时 `dsh/ learn/ courses/` 在 Before/After commit 下干净（脚本断言）；本目录的报告
-  文件随后由主 agent 提交，因此 After 真实实现 commit 仍是 `0f4a9da4`。与 #314 证据
-  `reports/2026-12-17-proof-fast-channel/` 相比，本报告是同一卡面的 #315 重设计版本
-  （#314 只钉转证明行为与最小可点控件）。
+- 采集时 `dsh/ learn/ courses/` 在 Before/After commit 下干净（脚本断言）。本目录报告
+  文件先在 `cb6b10e7` 首次提交，随后按最终 After `54c5181a` 重采并更新本 README / verify /
+  图（`956acd14`、`54c5181a` 未改 `client.js`/CSS，UI 等价于 `0f4a9da4`；`after-verify.json`
+  的 `afterRevision` = `54c5181a…`）。与 #314 证据 `reports/2026-12-17-proof-fast-channel/`
+  相比，本报告是同一卡面的 #315 重设计版本（#314 只钉转证明行为与最小可点控件）。

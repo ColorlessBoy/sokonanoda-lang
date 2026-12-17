@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-17T04:11:52.946Z",
+  "capturedAt": "2026-12-17T04:37:35.211Z",
   "issue": 315,
   "title": "选择题卡头两行（题号 chip + 转证明）/ 去掉快思考徽标 / 选项末行「给点提示」+ 灯泡图标",
   "dshVersion": "0.3.0-rc.2",
@@ -22,11 +22,11 @@
   "theme": "light (default)",
   "sides": "both",
   "expectedBeforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
-  "expectedAfterRevision": "0f4a9da4ee93546081aedf1e7321efc0fb06fe01",
+  "expectedAfterRevision": "54c5181a4055c960196796841d4956d0e8b77986",
   "beforeWorktree": "/tmp/pr315-before-wt",
   "afterWorktree": "/Users/penglingwei/.dsh/state/superagent/work/quiz-card-ui-e408606ba97e",
   "beforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
-  "afterRevision": "0f4a9da4ee93546081aedf1e7321efc0fb06fe01",
+  "afterRevision": "54c5181a4055c960196796841d4956d0e8b77986",
   "beforeWorktreeDirty": "",
   "afterWorktreeDirty": "",
   "side": "before",
@@ -541,7 +541,7 @@
     "stateBefore": {
       "version": 1,
       "session": "",
-      "created_at": "2026-12-17T04:11:09Z",
+      "created_at": "2026-12-17T04:36:54Z",
       "theta": {},
       "last_at": {},
       "history": [
@@ -621,7 +621,7 @@
       "kp_theta": {},
       "order_mode": "sequential",
       "issued_code": null,
-      "issued_at": "2026-12-17T04:11:09Z"
+      "issued_at": "2026-12-17T04:36:54Z"
     },
     "hint": {
       "fenceCount": 2,
@@ -687,7 +687,7 @@
     "stateAfter": {
       "version": 1,
       "session": "",
-      "created_at": "2026-12-17T04:11:09Z",
+      "created_at": "2026-12-17T04:36:54Z",
       "theta": {},
       "last_at": {},
       "history": [
@@ -769,7 +769,7 @@
       "kp_theta": {},
       "order_mode": "sequential",
       "issued_code": null,
-      "issued_at": "2026-12-17T04:11:09Z"
+      "issued_at": "2026-12-17T04:36:54Z"
     },
     "stateDelta": {
       "changedKeys": [
