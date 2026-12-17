@@ -191,7 +191,7 @@ window.__ModuleLoader__.load({
       '.dslc-link{color:var(--dsw-alias-link,var(--dsw-alias-brand-primary,#0b6bcb));text-decoration:underline;overflow-wrap:anywhere}',
       '.dslc-placeholder{margin:0;font-size:13px;line-height:1.5;color:var(--dsw-alias-label-secondary,#6b7280);overflow-wrap:anywhere}',
       /* Fence cards: the surface lives here (the inner .dslc-card stays chrome-free). */
-      '.dslc-fence{display:flex;flex-direction:column;gap:10px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:14px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);color:var(--dsw-alias-label-primary,#15171a);overflow-wrap:anywhere}',
+      '.dslc-fence{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:14px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);color:var(--dsw-alias-label-primary,#15171a);overflow-wrap:anywhere}',
       /* Highlighted Lean code blocks. */
       '.dslc-lean-wrap{width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:12px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);overflow:hidden}',
       '.dslc-lean{margin:0;padding:10px 12px;overflow-x:auto;font:12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--dsw-alias-label-primary,#15171a)}',
@@ -279,7 +279,7 @@ window.__ModuleLoader__.load({
       '@keyframes dslc-btn-pulse{from{opacity:.55}to{opacity:1}}',
       '@keyframes dslc-fence-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}',
       '.dslc-fence{animation:dslc-fence-in .16s ease-out}',
-      '@media (prefers-reduced-motion: reduce){.dslc-fence,.dslc-proof-btn.is-sending{animation:none}.dslc-proof-btn{transition:none}}',
+      '@media (prefers-reduced-motion: reduce){.dslc-fence,.dslc-proof-btn.is-sending,.dslc-stream-bar,.dslc-skel-line{animation:none}.dslc-proof-btn{transition:none}}',
       '.dslc-proof-hints{display:flex;flex-direction:column;gap:4px;min-width:0}',
       '.dslc-proof-hint{margin:0;padding:6px 9px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,.06));font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
       '.dslc-diagnostics{display:flex;flex-direction:column;gap:5px;min-width:0}',
@@ -365,6 +365,13 @@ window.__ModuleLoader__.load({
       '.dslc-notes-body{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--dsw-alias-bg-base,#fff)}',
       '.dslc-notes-frame{display:block;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;border:0;background:transparent}',
       '.dslc-notes-chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      /* 流式卡片（用户 2026-12-17）：进度条 + 骨架 shimmer（半截 JSON 已可预览真卡时只走进度条） */
+      '.dslc-stream-bar{position:absolute;left:0;right:0;top:0;height:2px;border-radius:14px 14px 0 0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(11,87,208,.55),transparent);background-size:45% 100%;background-repeat:no-repeat;animation:dslc-stream-sweep 1.1s linear infinite}',
+      '@keyframes dslc-stream-sweep{from{background-position:-45% 0}to{background-position:145% 0}}',
+      '.dslc-stream-skeleton{display:flex;flex-direction:column;gap:8px;padding:2px 0}',
+      '.dslc-stream-kind{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-skel-line{height:10px;border-radius:999px;background:linear-gradient(90deg,rgba(127,127,127,.12),rgba(127,127,127,.24),rgba(127,127,127,.12));background-size:200% 100%;animation:dslc-skel-shimmer 1.2s ease-in-out infinite}',
+      '@keyframes dslc-skel-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}',
     ]
 
     /* Inject the stylesheet once per page; HMR removes this module's styles
@@ -509,6 +516,7 @@ window.__ModuleLoader__.load({
       proofContinue: '继续做题',
       proofContinueHint: '回到普通做题（选择题）；证明已记录',
       proofSent: '已发送，正在等结果…',
+      streamingCardLabel: '正在生成卡片…',
       proofFeedback: '反馈',
       proofFeedbackHint: '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）',
@@ -641,6 +649,7 @@ window.__ModuleLoader__.load({
       proofContinue: 'Continue quiz',
       proofContinueHint: 'Go back to the regular quiz (choice questions); the proof is already recorded',
       proofSent: 'Sent — waiting for the result…',
+      streamingCardLabel: 'Building card…',
       proofFeedback: 'Feedback',
       proofFeedbackHint: 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic; Enter submits, Shift+Enter adds a line)',
@@ -2483,69 +2492,187 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * 流式卡片（用户 2026-12-17：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要
+     * 整个输入完才有卡片渲染出来」）：残 JSON 容错修复（**只用于 streaming 展示**，
+     * settled 判据仍是 `JSON.parse` 全量）。
+     *
+     * 从第一个 `{` 扫字符串/转义/括号栈：停在字符串中间补 `"`、丢尾部悬空 `:`/`,`，再按栈补
+     * `}`/`]`；补不出就回退到最近的 `{`/`[`/`,` 切点重试（最多 160 字符）。返回对象或 null。
+     */
+    function repairPartialCardJson(raw) {
+      const text = typeof raw === 'string' ? raw : ''
+      const start = text.indexOf('{')
+      if (start < 0) return null
+      const body = text.slice(start)
+      const closeAt = (source) => {
+        const stack = []
+        let inString = false
+        let escape = false
+        for (let index = 0; index < source.length; index += 1) {
+          const ch = source[index]
+          if (inString) {
+            if (escape) escape = false
+            else if (ch === '\\') escape = true
+            else if (ch === '"') inString = false
+            continue
+          }
+          if (ch === '"') { inString = true; continue }
+          if (ch === '{' || ch === '[') { stack.push(ch); continue }
+          if (ch === '}' || ch === ']') { if (stack.length > 0) stack.pop(); continue }
+        }
+        let out = escape ? source.slice(0, -1) : source
+        if (inString) out += '"'
+        out = out.replace(/\s+$/, '')
+        while (out !== '' && /[:,]$/.test(out)) out = out.slice(0, -1).replace(/\s+$/, '')
+        for (let index = stack.length - 1; index >= 0; index -= 1) out += stack[index] === '{' ? '}' : ']'
+        return out
+      }
+      const attempt = (source) => {
+        try {
+          const parsed = JSON.parse(closeAt(source))
+          return isRecord(parsed) ? parsed : null
+        } catch (error) { return null }
+      }
+      const direct = attempt(body)
+      if (direct !== null) return direct
+      /* 裸 token 残缺（`tru` / 半个 key / 悬空 `:`）⇒ 退到最近切点再补括号 */
+      for (let cut = body.length - 1; cut >= Math.max(0, body.length - 160); cut -= 1) {
+        const ch = body[cut]
+        if (ch === ',' || ch === '{' || ch === '[') {
+          const parsed = attempt(body.slice(0, cut + 1))
+          if (parsed !== null) return parsed
+        }
+      }
+      return null
+    }
+
+    /** 流式残 JSON → 可预览的 `{kind, payload}`（只认已知卡种；半截/未知 kind 返回 null）。 */
+    function partialFenceCardOf(code) {
+      const args = repairPartialCardJson(code)
+      if (args === null) return null
+      if (typeof args.kind !== 'string' || !KINDS.includes(args.kind)) return null
+      return { kind: args.kind, payload: isRecord(args.payload) ? args.payload : {} }
+    }
+
+    /** 半截 payload 已有可展示内容吗？（空壳卡不如骨架） */
+    function hasPartialCardContent(card) {
+      if (card === null || typeof card !== 'object') return false
+      const p = isRecord(card.payload) ? card.payload : {}
+      const text = (...keys) => keys.some((key) => typeof p[key] === 'string' && p[key] !== '')
+      const list = (...keys) => keys.some((key) => Array.isArray(p[key]) && p[key].length > 0)
+      if (card.kind === 'question') return text('code', 'stem', 'prompt', 'plain') || list('options', 'path')
+      if (card.kind === 'knowledge') return text('id', 'code', 'title', 'summary', 'oneLiner', 'definition') || list('points', 'sections')
+      if (card.kind === 'lesson') return text('title', 'goal', 'intuition') || list('points', 'knowledgePoints')
+      if (card.kind === 'progress') return isRecord(p.summary) || list('chapters', 'heatRows', 'hotspots', 'recent')
+      if (card.kind === 'code') return text('id', 'title', 'prompt', 'template', 'chapter', 'unit') || list('hints')
+      if (card.kind === 'proof') return text('id', 'title', 'statement', 'ask') || list('goals', 'available')
+      if (card.kind === 'goal') return text('problem', 'title', 'statement', 'note', 'source') || list('tactics', 'goals', 'diagnostics')
+      return false
+    }
+
+    /** 还看不出卡种/字段的流式骨架（不再回退源码块，避免闪原始 JSON）。 */
+    function streamingCardSkeleton(t, card) {
+      const kind = card !== null && typeof card === 'object' && typeof card.kind === 'string' ? card.kind : ''
+      const label = t('streamingCardLabel', '正在生成卡片…')
+      return h('div', {
+        className: 'dslc-stream-skeleton',
+        key: 'streaming-skeleton',
+        role: 'status',
+        'aria-live': 'polite',
+        'data-streaming-skeleton': kind !== '' ? kind : undefined,
+      }, [
+        h('p', { className: 'dslc-stream-kind', key: 'kind' }, label),
+        h('div', { className: 'dslc-skel-line', key: 'line-1', style: { width: '58%' } }),
+        h('div', { className: 'dslc-skel-line', key: 'line-2', style: { width: '92%' } }),
+        h('div', { className: 'dslc-skel-line', key: 'line-3', style: { width: '74%' } }),
+      ])
+    }
+
+    /**
      * Hoc layer for ```` ```learn-card {kind,payload} ``` ```` in assistant Markdown.
-     * While the message streams the raw code block (children) stays visible; a
-     * settled fence is replaced by the card. Parse errors fail open to the code.
+     *
+     * 流式（用户 2026-12-17：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要整个
+     * 输入完，才会有卡片渲染出来」）：
+     *  - JSON 已完整（settled 或流式中已闭合）⇒ **立刻渲染真卡**（流式中也可交互）；
+     *  - 流式中 JSON 还残缺 ⇒ 容错解析出已到的字段，渲染**只读预览卡**（顶部 2px 流式
+     *    进度条；标题/题面/选项/证明步骤逐字长出来；半截 payload 不给 composer 座位，
+     *    避免半截题面/选项被点）；
+     *  - 还解析不出可见字段（半截 kind / 空 payload）⇒ 骨架卡（`正在生成卡片…` + shimmer），
+     *    不再回退源码块 ⇒ 不闪原始 JSON、不等全文结束；
+     *  - settled 且 JSON 坏 ⇒ 照旧 fail open 到 children 源码（错误可见、不装懂）。
      */
     function LearnCardFence(props) {
       const [picked, setPicked] = React.useState(null)
       const reported = React.useRef(false)
+      const code = isRecord(props) && typeof props.code === 'string' ? props.code : ''
       const streaming = isRecord(props) && props.streaming === true
       const children = isRecord(props) ? props.children : undefined
-      if (streaming) return children === undefined ? null : children
-      const card = fenceCardOf(isRecord(props) && typeof props.code === 'string' ? props.code : '')
-      if (card === null) return children === undefined ? null : children
-      if (reported.current !== true) {
-        reported.current = true
-        report('fence-rendered', 'key=' + encodeURIComponent(card.kind + '|boundary=' + (FenceBoundary === null ? 'null' : 'ok')))
-      }
+      const fullCard = fenceCardOf(code)
+      if (fullCard === null && !streaming) return children === undefined ? null : children
+      const partialCard = fullCard === null && streaming ? partialFenceCardOf(code) : null
+      const preview = fullCard === null && streaming && partialCard !== null && hasPartialCardContent(partialCard)
+      const card = fullCard !== null ? fullCard : (preview ? partialCard : null)
       const t = makeT(props)
-      /* 卡片选项可直接发送字母：走和打字完全相同的 composer 提交路径。 */
-      const inputActions = isRecord(props) ? props.inputActions : undefined
-      const isReviewCard = isRecord(card.payload) && card.payload.review === true
-      const canSend = card.kind === 'question' && !isReviewCard && picked === null
-        && inputActions !== undefined
-        && typeof inputActions.setDraft === 'function'
-        && typeof inputActions.submit === 'function'
-      const onPick = canSend
-        ? (key) => {
-          setPicked(key)
-          try {
-            inputActions.setDraft(key)
-            inputActions.submit()
-          } catch (error) {
-            setPicked(null)
+      /* 预览阶段不给 composer 座位（半截题面/选项/证明体不能点）；完整即真实座位。 */
+      const inputActions = fullCard !== null && isRecord(props) ? props.inputActions : undefined
+      let body = null
+      if (card !== null) {
+        if (reported.current !== true) {
+          reported.current = true
+          report('fence-rendered', 'key=' + encodeURIComponent(card.kind + '|boundary=' + (FenceBoundary === null ? 'null' : 'ok')
+            + (fullCard === null ? '|streaming=1' : '')))
+        }
+        const isReviewCard = isRecord(card.payload) && card.payload.review === true
+        const canSend = card.kind === 'question' && !isReviewCard && picked === null
+          && inputActions !== undefined
+          && typeof inputActions.setDraft === 'function'
+          && typeof inputActions.submit === 'function'
+        const onPick = canSend
+          ? (key) => {
+            setPicked(key)
+            try {
+              inputActions.setDraft(key)
+              inputActions.submit()
+            } catch (error) {
+              setPicked(null)
+            }
           }
+          : null
+        /* 「给点提示」 is a support exit, not an answer: send the phrase so the
+         * fast path returns a knowledge card; do not mark any letter as picked. */
+        const onSkip = canSend
+          ? () => {
+            try {
+              inputActions.setDraft('给点提示')
+              inputActions.submit()
+            } catch (error) { /* composer unavailable: stay display-only */ }
+          }
+          : null
+        try {
+          body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onSkip, inputActions)
+            : card.kind === 'knowledge' ? knowledgeCard(t, card.payload)
+              : card.kind === 'lesson' ? lessonCard(t, card.payload)
+                : card.kind === 'progress' ? progressCard(t, card.payload)
+                  : card.kind === 'code' ? codeCard(t, card.payload)
+                    : card.kind === 'proof' ? proofCard(t, card.payload, inputActions)
+                      : card.kind === 'goal' ? goalCard(t, card.payload, inputActions)
+                        : placeholderCard(t, '', card.unsupportedKind)
+        } catch (error) {
+          report('render-error', 'kind=' + encodeURIComponent(card.kind) + '&message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
+          body = null
         }
-        : null
-      /* 「给点提示」 is a support exit, not an answer: send the phrase so the
-       * fast path returns a knowledge card; do not mark any letter as picked. */
-      const onSkip = canSend
-        ? () => {
-          try {
-            inputActions.setDraft('给点提示')
-            inputActions.submit()
-          } catch (error) { /* composer unavailable: stay display-only */ }
-        }
-        : null
-      let body
-      try {
-        body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onSkip, inputActions)
-          : card.kind === 'knowledge' ? knowledgeCard(t, card.payload)
-            : card.kind === 'lesson' ? lessonCard(t, card.payload)
-              : card.kind === 'progress' ? progressCard(t, card.payload)
-                : card.kind === 'code' ? codeCard(t, card.payload)
-                  : card.kind === 'proof' ? proofCard(t, card.payload, inputActions)
-                    : card.kind === 'goal' ? goalCard(t, card.payload, inputActions)
-                      : placeholderCard(t, '', card.unsupportedKind)
-      } catch (error) {
-        report('render-error', 'kind=' + encodeURIComponent(card.kind) + '&message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
-        return children === undefined ? null : children
       }
+      const showStreaming = streaming && (fullCard === null || body === null)
+      if (fullCard !== null && body === null && !streaming) return children === undefined ? null : children
+      const shown = body !== null
+        ? body
+        : streamingCardSkeleton(t, fullCard !== null ? fullCard : partialCard)
       /* #315：卡片不显示任何徽标；是否走快路径看会话开关。 */
       const content = h('div', {
-        className: 'dslc-fence',
-        'data-learn-card-fence': card.kind,
+        className: 'dslc-fence' + (showStreaming ? ' is-streaming' : ''),
+        'data-learn-card-fence': body !== null && card !== null ? card.kind : 'streaming',
+        'data-streaming': showStreaming ? '1' : undefined,
+        'aria-busy': showStreaming ? 'true' : undefined,
         style: S.fence,
         ref: function (node) {
           if (node === null || node === undefined) return
@@ -2556,9 +2683,14 @@ window.__ModuleLoader__.load({
               count = doc.querySelectorAll('.dslc-card').length
             }
           } catch (error) { /* diagnostics */ }
-          report('ref-attached', 'key=' + encodeURIComponent(card.kind) + ';cards=' + count)
+          report('ref-attached', 'key=' + encodeURIComponent(card !== null ? card.kind : 'streaming') + ';cards=' + count)
         },
-      }, [body])
+      }, [
+        showStreaming
+          ? h('div', { className: 'dslc-stream-bar', key: 'stream-bar', 'aria-hidden': 'true' })
+          : null,
+        shown,
+      ])
       if (FenceBoundary !== null) {
         return h(FenceBoundary, { fallback: children === undefined ? null : children }, content)
       }
