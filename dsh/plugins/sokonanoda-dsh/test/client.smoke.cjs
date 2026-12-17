@@ -1578,7 +1578,7 @@ test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
 })
 
 test('proof card: a prefilled step + 提交 sends one tagged step message', () => {
-  const { sent, inputActions } = composerSeat()
+  const { drafted, sent, inputActions } = composerSeat()
   const payload = Object.assign({}, PROOF_CARD, { draft: '先 intro 掉假设，再 exact h a ha' })
   const view = render(LearnCardFence(fenceProps('proof', payload, { inputActions })))
   const input = actionNodes(view, 'proof-step-input')[0]
@@ -1588,6 +1588,7 @@ test('proof card: a prefilled step + 提交 sends one tagged step message', () =
   /* 协议 tag 不变（仍是 提交这一步），只简化按钮文案（#325） */
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\n先 intro 掉假设，再 exact h a ha',
     'submit must send the action tag + the step text, got ' + sent[0])
+  expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after submit button send')
 })
 
 test('goal card: numbered tactics without undo/rewind, hints, goals and explicit controls', () => {
