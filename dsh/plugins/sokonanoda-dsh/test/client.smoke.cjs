@@ -1517,7 +1517,7 @@ function composerSeat() {
 }
 
 test('proof card: statement, goal, in-card input and explicit controls', () => {
-  const { sent, inputActions } = composerSeat()
+  const { drafted, sent, inputActions } = composerSeat()
   const view = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions })))
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
@@ -1547,6 +1547,9 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   /* typing then clicking submit is the ONLY way a step reaches the proof track */
   actionNodes(view, 'proof-hint')[0].props.onClick()
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示', 'hint must send the explicit hint tag, got ' + sent[0])
+  /* 发送后输入框立刻清空（不再把协议原文留在输入框里闪一下/撑高） */
+  expect(drafted[drafted.length - 1] === '',
+    'composer draft must be cleared right after submit (no raw tag flash), got ' + JSON.stringify(drafted[drafted.length - 1]))
 })
 
 test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
@@ -1575,7 +1578,7 @@ test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
 })
 
 test('proof card: a prefilled step + 提交 sends one tagged step message', () => {
-  const { sent, inputActions } = composerSeat()
+  const { drafted, sent, inputActions } = composerSeat()
   const payload = Object.assign({}, PROOF_CARD, { draft: '先 intro 掉假设，再 exact h a ha' })
   const view = render(LearnCardFence(fenceProps('proof', payload, { inputActions })))
   const input = actionNodes(view, 'proof-step-input')[0]
@@ -1585,6 +1588,7 @@ test('proof card: a prefilled step + 提交 sends one tagged step message', () =
   /* 协议 tag 不变（仍是 提交这一步），只简化按钮文案（#325） */
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\n先 intro 掉假设，再 exact h a ha',
     'submit must send the action tag + the step text, got ' + sent[0])
+  expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after submit button send')
 })
 
 test('goal card: numbered tactics without undo/rewind, hints, goals and explicit controls', () => {
@@ -1659,8 +1663,10 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
     'hint must send the explicit hint tag, got ' + proofSeat.sent[0])
   expect(proofSeat.sent[1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
     'proof feedback must send the bug prefix without a stage, got ' + proofSeat.sent[1])
-  expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
+  expect(proofSeat.drafted.includes('反馈证明卡 bug（' + PROOF_CARD.id + '）：'),
     'feedback must go through the composer (setDraft + submit)')
+  expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '',
+    'composer cleared immediately after feedback send')
 
   const goalSeat = composerSeat()
   const goalView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: goalSeat.inputActions })))
@@ -1729,6 +1735,31 @@ test('goal card: rejected step keeps diagnostics and the rejected text for one m
     'resubmitting must carry the preserved text, got ' + sent[0])
 })
 
+test('proof actions: Enter 提交 / Shift+Enter 换行 / 输入法组合中不提交；点击即发（清空输入框）', () => {
+  /* 用户 2026-12-17：「点击按钮到发送，整个过程不是很丝滑」——补手感：
+   * 输入框 Enter 直接提交（Shift+Enter 换行，输入法组合中不触发）。 */
+  const { drafted, sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, { draft: 'apply Set.ext' }), { inputActions })))
+  const input = actionNodes(view, 'proof-step-input')[0]
+  expect(typeof input.props.onKeyDown === 'function', 'in-card step input must handle Enter')
+  const key = (extra) => Object.assign({
+    key: 'Enter', shiftKey: false, isComposing: false, prevented: false,
+    preventDefault() { this.prevented = true },
+  }, extra)
+  const shift = key({ shiftKey: true })
+  input.props.onKeyDown(shift)
+  expect(sent.length === 0 && shift.prevented === false, 'Shift+Enter must insert a newline, not submit')
+  const composing = key({ isComposing: true })
+  input.props.onKeyDown(composing)
+  expect(sent.length === 0, 'IME composition Enter must not submit')
+  const enter = key({})
+  input.props.onKeyDown(enter)
+  expect(enter.prevented === true, 'Enter must prevent the default newline and submit')
+  expect(sent.length === 1 && sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\napply Set.ext',
+    'Enter must send the tagged step, got ' + JSON.stringify(sent))
+  expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after Enter submit')
+})
+
 test('proof steps display: 缩进规范化（单 bullet 展平 / 续行对齐 / cases 保留嵌套）', () => {
   /* 用户 2026-12-17：「证明过程的各个步骤缩进有问题，乱七八糟的，你看看刚刚的卡片」 */
   const messy = [
@@ -1791,7 +1822,8 @@ test('goal card: closed proof drops the input and offers 继续做题 / another 
   cont[0].props.onClick()
   expect(sent.length === 1 && sent[0] === '继续做题',
     '继续做题 must send the plain quiz command, got ' + JSON.stringify(sent))
-  expect(drafted[drafted.length - 1] === '继续做题', '继续做题 goes through the composer (setDraft + submit)')
+  expect(drafted.includes('继续做题'), '继续做题 goes through the composer (setDraft + submit)')
+  expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after 继续做题 send')
 })
 
 test('goal card: skipped / note cards stay explicit cards (no free chat)', () => {
@@ -1829,10 +1861,16 @@ test('proof card CSS rules and locale keys exist', () => {
     '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
+  /* 2026-12-17 手感微交互：按压/禁用/发送中呼吸态、卡片入场、减少动效偏好 */
+  for (const selector of ['.dslc-proof-btn:active:not(:disabled)', '.dslc-proof-btn:hover:not(:disabled)',
+    '.dslc-proof-btn.is-sending{', '@keyframes dslc-btn-pulse{', '@keyframes dslc-fence-in{',
+    '@media (prefers-reduced-motion: reduce)', '.dslc-proof-input:focus{']) {
+    expect(cardCss.includes(selector), 'stylesheet missing micro-interaction rule ' + selector)
+  }
   expect(!cardCss.includes('.dslc-tactic-btn'), 'the removed rewind button CSS must be deleted')
   for (const dict of [zh, en]) {
     for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
-      'proofSwap', 'proofContinue', 'proofContinueHint', 'proofFeedback', 'proofFeedbackHint', 'proofStepPlaceholder', 'proofHintsTitle',
+      'proofSwap', 'proofContinue', 'proofContinueHint', 'proofFeedback', 'proofFeedbackHint', 'proofSent', 'proofStepPlaceholder', 'proofHintsTitle',
       'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
       'goalStatusNote', 'goalStatusSkipped', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)

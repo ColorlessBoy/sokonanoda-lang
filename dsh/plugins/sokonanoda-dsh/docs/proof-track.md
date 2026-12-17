@@ -26,6 +26,7 @@
 ## 2.1 卡面约定
 
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
+- **点击→发送的手感**（2026-12-17 用户：「点击按钮到发送，整个过程不是很丝滑」）：① `sendProofAction` 在 `submit()` 后立刻 `setDraft('')`——DSH 发送机在 Host 回执前会把 sent draft 留在可读编辑器里，按钮发的协议原文（多行 `> id · 提交这一步\n…` / 反馈前缀）会闪一下或把输入框撑高；`submit()` 已同步快照 draft/attempt，`sending` 阶段的 `draft-changed` 被状态机忽略 ⇒ 清空安全（失败时按钮可再点）。② 点击后按钮立刻进入 sending（`disabled` + `is-sending` 呼吸动画 + `aria-busy`），底部提示切「已发送，正在等结果…」（`role="status"`），1.5s 后恢复（旧卡可再点）。③ 卡片输入框 `Enter` 提交 / `Shift+Enter` 换行（输入法组合中不触发）。④ CSS：按钮 hover/active/disabled 过渡，输入框 focus 边框+光晕，卡片 `.dslc-fence` 入场 0.16s，`prefers-reduced-motion` 关闭动画/过渡。
 - 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
@@ -484,6 +485,25 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
   `proofFeedbackHint` 不含「填进输入框」。
 - `test/proof.test.mjs` tag 用例（`parseProofAction` 与各 service 流程发 `> <id> · 提交这一步\n…`）不改、全绿。
 - 证据：`reports/2026-12-17-proof-buttons-send/`（Before/After 真机截图与读数）。
+
+### 10.7 点击→发送的手感（用户 2026-12-17：「点击按钮到发送，整个过程不是很丝滑」）
+
+**手感问题**（从实现读出）：
+1. 按钮走 `sendProofAction = setDraft(协议原文) + submit()`；DSH 的发送机在 Host 回执前把 sent draft 留在可读编辑器（`sending` 阶段冻结），于是点【提交】会看到多行 `> id · 提交这一步\n…` / 反馈前缀在输入框里闪一下、还可能把 2 行输入框撑高再缩回 = 视觉跳一下。
+2. 点击后卡片自身没有任何即时反馈：没有按压态、没有「已发送」、按钮也不禁用（等翻译/判卷的几秒里像没点上，可连点）。
+3. 输入框只支持点按钮，不支持 Enter 提交；hover/active/focus 过渡很硬。
+
+**改法（client.js）**：
+1. `sendProofAction`：`setDraft(text)` → `submit()` → 立刻 `setDraft('')`（用户输入框不闪协议原文）。
+   - 依据：`submit()` 在调用时同步快照 `attempt.draftSnapshot` 并执行 `default-sink`；`sending` 阶段的 `draft-changed` 被 `SubmitMachine.followCommand` 忽略；回执成功后的 `commit-draft` 再清一次空稿（无副作用）；失败时草稿不留在框里，但按钮可再点。
+2. `ProofActions` 加 `sending` state：`launch(action, fn)` 点击即 `setSending(action)`（按钮 `disabled` + `is-sending` 类 + `aria-busy`），底部 hint 切成 `role="status"` 的「已发送，正在等结果…」（`proofSent`），1.5s 后自动复位；连点/重复点击被挡住。
+3. 输入框 `onKeyDown`：`Enter` 提交（`preventDefault`，走同一个 `submit()`）、`Shift+Enter` 换行、`isComposing`（含 `nativeEvent.isComposing`）不触发；placeholder 带「Enter 提交，Shift+Enter 换行」提示。
+4. CSS：`.dslc-proof-btn` 加 transition / `:hover:not(:disabled)` / `:active:not(:disabled)` 按压缩放 / `.is-sending` 呼吸动画（`@keyframes dslc-btn-pulse`）/ `.dslc-proof-btn-primary:hover` 淡蓝底；`.dslc-proof-input:focus` 边框 + 光晕；`.dslc-fence` 入场 `@keyframes dslc-fence-in`（0.16s）；`@media (prefers-reduced-motion: reduce)` 关动画/过渡。
+
+**判据**（实测 host 84 / client 74 / proof 23 / preflight 4 全绿）：
+- 新增测试 `proof actions: Enter 提交 / Shift+Enter 换行 / 输入法组合中不提交；点击即发（清空输入框）`：`Shift+Enter` 不发送、不 `preventDefault`；`isComposing` 不发送；`Enter` 发送 `> <id> · 提交这一步\napply Set.ext` 且 `preventDefault`；`drafted` 末项为 `''`。
+- hint / 反馈 / 继续做题 / 提交点击后 `drafted` 末项为 `''`（清空输入框，不闪原文）；closed 卡 `drafted.includes('继续做题')`。
+- CSS 断言新增 `.dslc-proof-btn:active:not(:disabled)`、`.dslc-proof-btn:hover:not(:disabled)`、`.dslc-proof-btn.is-sending{`、`@keyframes dslc-btn-pulse{`、`@keyframes dslc-fence-in{`、`@media (prefers-reduced-motion: reduce)`、`.dslc-proof-input:focus{`；词典新增 `proofSent`。
 
 ### 10.9 默认不限时（用户 2026-12-17：「不应该有时限，你说的时限是啥东西」）
 

@@ -264,14 +264,22 @@ window.__ModuleLoader__.load({
       '.dslc-tactic-row{display:flex;gap:6px;align-items:flex-start;min-width:0}',
       '.dslc-tactic-no{flex:none;min-width:16px;text-align:right;color:var(--dsw-alias-label-tertiary,#6b7280);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.6}',
       '.dslc-proof-actions{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:2px}',
-      '.dslc-proof-input{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#15171a);font:inherit;font-size:13px;line-height:1.45}',
+      '.dslc-proof-input{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#15171a);font:inherit;font-size:13px;line-height:1.45;transition:border-color .12s ease,box-shadow .12s ease}',
+      '.dslc-proof-input:focus{border-color:var(--dsw-alias-state-business-primary,#0b57d0);box-shadow:0 0 0 3px rgba(11,87,208,.12);outline:none}',
       '.dslc-proof-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:1px}',
       '.dslc-proof-buttons{display:flex;flex-wrap:wrap;gap:6px}',
-      '.dslc-proof-btn{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box;padding:0 10px;border:1px solid var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary,#15171a);font-family:inherit;font-size:12px;line-height:1.4;cursor:pointer;white-space:nowrap}',
-      '.dslc-proof-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-proof-btn{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box;padding:0 10px;border:1px solid var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary,#15171a);font-family:inherit;font-size:12px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .08s ease,opacity .12s ease}',
+      '.dslc-proof-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-proof-btn:active:not(:disabled){transform:translateY(1px) scale(.98)}',
       '.dslc-proof-btn:disabled{opacity:.45;cursor:not-allowed}',
+      '.dslc-proof-btn.is-sending{animation:dslc-btn-pulse .5s ease-in-out infinite alternate}',
       '.dslc-proof-btn-primary{border-color:var(--dsw-alias-state-business-primary,#0b57d0);color:var(--dsw-alias-state-business-primary,#0b57d0)}',
+      '.dslc-proof-btn-primary:hover:not(:disabled){background:rgba(11,87,208,.08)}',
       '.dslc-proof-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      '@keyframes dslc-btn-pulse{from{opacity:.55}to{opacity:1}}',
+      '@keyframes dslc-fence-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}',
+      '.dslc-fence{animation:dslc-fence-in .16s ease-out}',
+      '@media (prefers-reduced-motion: reduce){.dslc-fence,.dslc-proof-btn.is-sending{animation:none}.dslc-proof-btn{transition:none}}',
       '.dslc-proof-hints{display:flex;flex-direction:column;gap:4px;min-width:0}',
       '.dslc-proof-hint{margin:0;padding:6px 9px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,.06));font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
       '.dslc-diagnostics{display:flex;flex-direction:column;gap:5px;min-width:0}',
@@ -500,9 +508,10 @@ window.__ModuleLoader__.load({
       proofSwapHint: '换一道证明题',
       proofContinue: '继续做题',
       proofContinueHint: '回到普通做题（选择题）；证明已记录',
+      proofSent: '已发送，正在等结果…',
       proofFeedback: '反馈',
       proofFeedbackHint: '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
-      proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic）',
+      proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）',
       proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
       proofHintsTitle: '课程提示',
       goalTactics: '已落 tactic',
@@ -631,9 +640,10 @@ window.__ModuleLoader__.load({
       proofSwapHint: 'Switch to another proof exercise',
       proofContinue: 'Continue quiz',
       proofContinueHint: 'Go back to the regular quiz (choice questions); the proof is already recorded',
+      proofSent: 'Sent — waiting for the result…',
       proofFeedback: 'Feedback',
       proofFeedbackHint: 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
-      proofStepPlaceholder: 'Describe this step (Chinese or one tactic)',
+      proofStepPlaceholder: 'Describe this step (Chinese or one tactic; Enter submits, Shift+Enter adds a line)',
       proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
       proofHintsTitle: 'Course hints',
       goalTactics: 'Tactics so far',
@@ -1940,20 +1950,31 @@ window.__ModuleLoader__.load({
       try {
         inputActions.setDraft(text)
         inputActions.submit()
+        /* 用户 2026-12-17：「点击按钮到发送，整个过程不是很丝滑」——DSH 的发送机在 Host
+         * 回执前会把 sent draft 留在可读编辑器里；按钮发的都是协议原文（`> id · 提交这一步\n…`
+         * 多行、或 `反馈证明卡 bug（…）：`），会在输入框闪一下/撑高再清空。`submit()` 已在
+         * 调用时快照了 draft 与 attempt，随后 `setDraft('')` 立即清空编辑器（`sending` 阶段
+         * 的 `draft-changed` 被状态机忽略；回执成功后它再 commit 一次空稿，无副作用）⇒
+         * 点击后输入框不闪原文、不跳高度；失败时按钮可再点（草稿不再留框里）。 */
+        if (typeof inputActions.setDraft === 'function') inputActions.setDraft('')
         return true
       } catch (error) {
         return false
       }
     }
 
-    function proofActionButton(label, title, action, onClick) {
+    function proofActionButton(label, title, action, onClick, state) {
+      const opts = isRecord(state) ? state : {}
+      const busy = opts.busy === true
       return h('button', {
         type: 'button',
         key: action,
-        className: 'dslc-proof-btn',
+        className: 'dslc-proof-btn' + (busy ? ' is-sending' : ''),
         style: S.proofButton,
         'data-action': action,
         title: title,
+        'aria-busy': busy ? 'true' : undefined,
+        disabled: opts.disabled === true ? true : undefined,
         onClick: onClick,
       }, label)
     }
@@ -1982,32 +2003,52 @@ window.__ModuleLoader__.load({
         && typeof inputActions.submit === 'function'
       const draftValue = textOf(payload.draft)
       const [draft, setDraft] = React.useState(draftValue)
+      /* 点击即反馈（用户 2026-12-17：「点击按钮到发送，整个过程不是很丝滑」）：
+       * 点击后按钮立刻进入 sending（禁用 + 轻微呼吸态），底部提示换成「已发送，正在等结果…」；
+       * 1.5s 后自动恢复（旧卡还能再点；新卡通常已回来）。测试环境的 useState setter 是
+       * no-op ⇒ 同步测试里 sending 恒为 ''，点击行为不受影响。 */
+      const [sending, setSending] = React.useState('')
       React.useEffect(function () { setDraft(draftValue) }, [draftValue])
       if (!canSend || anchor === '') return null
       const send = function (suffix) { return sendProofAction(inputActions, '> ' + anchor + ' · ' + suffix) }
+      const launch = function (action, run) {
+        if (sending !== '') return false
+        setSending(action)
+        let ok = false
+        try { ok = run() === true } catch (error) { ok = false }
+        if (!ok) setSending('')
+        else if (typeof setTimeout === 'function') setTimeout(function () { setSending('') }, 1500)
+        return ok
+      }
+      const buttonState = function (action) { return { busy: sending === action, disabled: sending !== '' } }
+      const submit = function () {
+        const step = String(draft).trim()
+        if (step === '') return
+        launch('submit', function () {
+          const ok = sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + step)
+          if (ok) setDraft('')
+          return ok
+        })
+      }
       const stage = Number(payload.stage)
       const feedbackDraft = '反馈证明卡 bug（' + anchor
         + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
       const buttons = []
       if (!closed && !skipped) {
-        const submit = function () {
-          const step = String(draft).trim()
-          if (step === '') return
-          if (sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + step)) setDraft('')
-        }
         buttons.push(h('button', {
           type: 'button',
           key: 'submit',
-          className: 'dslc-proof-btn dslc-proof-btn-primary',
+          className: 'dslc-proof-btn dslc-proof-btn-primary' + (sending === 'submit' ? ' is-sending' : ''),
           style: S.proofButtonPrimary,
           'data-action': 'proof-submit',
-          disabled: String(draft).trim() === '',
+          disabled: String(draft).trim() === '' || sending !== '',
+          'aria-busy': sending === 'submit' ? 'true' : undefined,
           title: t('proofSubmitHint', '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步'),
           onClick: submit,
         }, [proofIcon('submit'), ' ' + t('proofSubmit', '提交')]))
         buttons.push(proofActionButton([proofIcon('hint'), ' ' + t('proofHint', '提示')],
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
-          function () { send('提示') }))
+          function () { launch('hint', function () { return send('提示') }) }, buttonState('hint')))
       }
       /* 「继续做题」（用户 2026-12-17）：闭合/跳过卡给按钮回选择题——发**纯文本** `继续做题`
        * （不是证明 tag：quiz 快路径把它当 `next` + noLesson 直接出下一道选择题/代码题；
@@ -2015,14 +2056,16 @@ window.__ModuleLoader__.load({
       if (closed || skipped) {
         buttons.push(proofActionButton([proofIcon('continue'), ' ' + t('proofContinue', '继续做题')],
           t('proofContinueHint', '回到普通做题（选择题）；证明已记录'), 'proof-continue',
-          function () { sendProofAction(inputActions, '继续做题') }))
+          function () { launch('continue', function () { return sendProofAction(inputActions, '继续做题') }) },
+          buttonState('continue')))
       }
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
-        function () { send('换题') }))
+        function () { launch('swap', function () { return send('换题') }) }, buttonState('swap')))
       buttons.push(proofActionButton([proofIcon('feedback'), ' ' + t('proofFeedback', '反馈')],
         t('proofFeedbackHint', '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句'), 'proof-feedback',
-        function () { sendProofAction(inputActions, feedbackDraft) }))
+        function () { launch('feedback', function () { return sendProofAction(inputActions, feedbackDraft) }) },
+        buttonState('feedback')))
       const inputRow = (!closed && !skipped)
         ? h('textarea', {
           className: 'dslc-proof-input',
@@ -2031,9 +2074,17 @@ window.__ModuleLoader__.load({
           rows: 2,
           value: draft,
           'data-action': 'proof-step-input',
-          placeholder: t('proofStepPlaceholder', '在这里写这一步想做什么（中文或一条 tactic）'),
+          placeholder: t('proofStepPlaceholder', '在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）'),
           onChange: function (event) {
             setDraft(event !== null && event !== undefined && event.target ? String(event.target.value) : '')
+          },
+          /* Enter 直接提交（Shift+Enter 换行；输入法组合中不触发）——和聊天框手感一致 */
+          onKeyDown: function (event) {
+            if (event === null || event === undefined || event.key !== 'Enter') return
+            if (event.shiftKey === true || event.isComposing === true) return
+            if (event.nativeEvent !== null && event.nativeEvent !== undefined && event.nativeEvent.isComposing === true) return
+            if (typeof event.preventDefault === 'function') event.preventDefault()
+            submit()
           },
         })
         : null
@@ -2044,8 +2095,10 @@ window.__ModuleLoader__.load({
       }, [
         inputRow,
         h('div', { className: 'dslc-proof-buttons', key: 'buttons', style: S.proofButtons }, buttons),
-        h('p', { className: 'dslc-goal-note', key: 'hint', style: S.goalNote },
-          t('proofActionHint', '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。')),
+        h('p', { className: 'dslc-goal-note', key: 'hint', style: S.goalNote, role: 'status' },
+          sending !== ''
+            ? t('proofSent', '已发送，正在等结果…')
+            : t('proofActionHint', '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。')),
       ])
     }
 
