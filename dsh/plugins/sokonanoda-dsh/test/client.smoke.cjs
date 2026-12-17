@@ -1338,11 +1338,61 @@ test('lesson fence renders goal, points and intuition', () => {
   }
 })
 
-test('streaming and malformed fences fail open to the raw code', () => {
-  const streaming = render(LearnCardFence(fenceProps('question', QUESTION, { code: '{"kind":"question"', streaming: true })))
-  expect(textOf(streaming).includes('RAW CODE'), 'streaming fence must show the raw code')
+test('streaming fences render progressive cards/skeleton (not raw code); malformed settled fences fail open', () => {
+  /* 用户 2026-12-17：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要整个输入完才有卡片」 */
+  const partial = render(LearnCardFence(fenceProps('question', QUESTION, {
+    code: '{"kind":"question","payload":{"stem":"为什么空集的上确界只剩比每个点都小',
+    streaming: true,
+  })))
+  expect(!textOf(partial).includes('RAW CODE'), 'streaming fence must not flash the raw JSON block')
+  expect(textOf(partial).includes('为什么空集的上确界只剩比每个点都小'),
+    'the partial stem must already stream into the preview card, got ' + textOf(partial).slice(0, 120))
+  expect(byClass(partial, 'dslc-stream-bar').length === 1, 'partial preview must carry the streaming progress bar')
+  expect(oneByClass(partial, 'dslc-fence').props['data-streaming'] === '1', 'preview fence must mark data-streaming')
+  expect(oneByClass(partial, 'dslc-fence').props['aria-busy'] === 'true', 'preview fence must be aria-busy')
+  expect(byClass(partial, 'dslc-opt').length === 0, 'partial question without options shows no option rows yet')
+  expect(byClass(partial, 'dslc-to-proof').length === 0, 'preview must not expose 转证明 before the payload is complete')
+
+  /* 半截 kind / 空 payload ⇒ 骨架卡（仍不闪源码块） */
+  const skeleton = render(LearnCardFence(fenceProps('question', QUESTION, { code: '{"kind":"quest', streaming: true })))
+  expect(byClass(skeleton, 'dslc-stream-skeleton').length === 1, 'early partial must show the skeleton card')
+  expect(textOf(skeleton).includes('正在生成卡片'), 'skeleton must say 正在生成卡片')
+  expect(!textOf(skeleton).includes('RAW CODE'), 'skeleton must not fall back to raw code')
+  const emptyPayload = render(LearnCardFence(fenceProps('question', QUESTION, {
+    code: '{"kind":"question","payload":{"stem":"', streaming: true,
+  })))
+  expect(byClass(emptyPayload, 'dslc-stream-skeleton').length === 1,
+    'a card shell with no visible fields yet stays a skeleton, not an empty card')
+
+  /* 流式中 JSON 已完整（fence 闭合）⇒ 立刻渲染真卡并可交互，不等整条消息结束 */
+  const full = render(LearnCardFence(fenceProps('question', QUESTION, {
+    code: JSON.stringify({ kind: 'question', payload: QUESTION }),
+    streaming: true,
+    inputActions: composerSeat().inputActions,
+  })))
+  expect(byClass(full, 'dslc-opt').length === 5, 'complete streaming question renders 4 options + 给点提示')
+  expect(byClass(full, 'dslc-stream-bar').length === 0, 'complete card carries no progress bar')
+  expect(byClass(full, 'dslc-opt')[0].props['data-pickable'] === '1',
+    'complete streaming card must be interactive right away')
+  expect(oneByClass(full, 'dslc-fence').props['data-streaming'] === undefined,
+    'complete streaming card must not be marked streaming')
+
+  /* 流式 proof 卡：题面/标题逐字出现；半截 payload 不给证明按钮（不能点半截证明） */
+  const partialProof = render(LearnCardFence(fenceProps('proof', {}, {
+    code: '{"kind":"proof","payload":{"id":"set-theory/I.2/unit07-functions/surjective_of_rightInverse","source":"courses/set-theory/units/I.2/unit07-functions.sokonanoda:145","title":"右逆 ⇒ 满射","statement":"theorem surjective_of_rightInverse (α β : Type) (f : α → β)',
+    streaming: true,
+  })))
+  const proofText = textOf(partialProof)
+  expect(proofText.includes('右逆 ⇒ 满射'), 'partial proof title must stream in')
+  expect(proofText.includes('theorem surjective_of_rightInverse'), 'partial theorem statement must stream in')
+  expect(byClass(partialProof, 'dslc-statement').length === 1, 'partial proof preview shows the statement block')
+  expect(byClass(partialProof, 'proof-submit').length === 0,
+    'partial proof preview must not expose 提交 before the payload is complete')
+  expect(byClass(partialProof, 'dslc-stream-bar').length === 1, 'partial proof preview has the progress bar')
+
+  /* settled 坏 JSON / 未知卡种照旧：fail open 到 raw code / 占位卡 */
   const broken = render(LearnCardFence(fenceProps('question', QUESTION, { code: 'not json' })))
-  expect(textOf(broken).includes('RAW CODE'), 'unparsable fence must fail open to the raw code')
+  expect(textOf(broken).includes('RAW CODE'), 'unparsable settled fence must fail open to the raw code')
   const unknown = render(LearnCardFence(fenceProps('weird', { title: 'x' })))
   expect(textOf(unknown).includes('未知卡片类型'), 'unknown kind must stay a visible placeholder card')
 })
@@ -1864,9 +1914,13 @@ test('proof card CSS rules and locale keys exist', () => {
   /* 2026-12-17 手感微交互：按压/禁用/发送中呼吸态、卡片入场、减少动效偏好 */
   for (const selector of ['.dslc-proof-btn:active:not(:disabled)', '.dslc-proof-btn:hover:not(:disabled)',
     '.dslc-proof-btn.is-sending{', '@keyframes dslc-btn-pulse{', '@keyframes dslc-fence-in{',
-    '@media (prefers-reduced-motion: reduce)', '.dslc-proof-input:focus{']) {
+    '@media (prefers-reduced-motion: reduce)', '.dslc-proof-input:focus{',
+    '.dslc-stream-bar{', '@keyframes dslc-stream-sweep{', '.dslc-stream-skeleton{',
+    '.dslc-skel-line{', '@keyframes dslc-skel-shimmer{']) {
     expect(cardCss.includes(selector), 'stylesheet missing micro-interaction rule ' + selector)
   }
+  expect(zh.streamingCardLabel === '正在生成卡片…' && en.streamingCardLabel === 'Building card…',
+    'streaming card label locale keys must exist')
   expect(!cardCss.includes('.dslc-tactic-btn'), 'the removed rewind button CSS must be deleted')
   for (const dict of [zh, en]) {
     for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
@@ -1940,7 +1994,8 @@ test('fast-path cards drop the ⚡ 快思考 badge for every card kind and strea
     code: '{"kind":"question"',
     streaming: true,
   })))
-  expect(byClass(streaming, 'dslc-fast-badge').length === 0, 'streaming raw code must not carry a badge')
+  expect(byClass(streaming, 'dslc-stream-skeleton').length === 1, 'streaming early payload shows the skeleton')
+  expect(byClass(streaming, 'dslc-fast-badge').length === 0, 'streaming skeleton card must not carry a badge')
   expect(!cardCss.includes('.dslc-fast-badge{'), 'fast badge CSS rule must be removed')
   expect(!cardCss.includes('.dslc-fast-row{'), 'fast row CSS rule must be removed')
   expect(!Object.prototype.hasOwnProperty.call(zh, 'fastBadge'), 'zh dictionary must drop fastBadge')
