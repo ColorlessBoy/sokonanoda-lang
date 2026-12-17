@@ -199,7 +199,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
   options:[{key:"A", text}, …]}`；`code` = 引擎题号（`question.id`，即 `state.issued_qid`），
   客户端在卡片首行渲染（空则不出空行）；`unitNo/questionNo` 来自 engine `next` 的
   `position`（`unitIndex/questionIndex`），`stem` 是题干原文，`options` 不带 A/B/C/D 前缀。
-- **knowledge**：`我不懂 / 讲讲 / 解释一下` → engine `explain` 的 card 对象原样透传
+- **knowledge**：`我不懂 / 讲讲 / 解释一下 / 给点提示 / 给个提示 / 来点提示 / 给点思路 / 给些提示 / 提示一下 / 提示下`（旧词 `我不知道` 保留兼容）→ engine `explain` 的 card 对象原样透传
   （`id` 原样保留，客户端在卡片首行渲染「知识卡 <id>」；另认 `oneLiner` /
   `definition.code` / `sections[].items` 等别名）。`sections[]`
   **按引擎顺序全部渲染**：`list` 全部 items、`paragraph` 的 `text`、`table` 的
@@ -338,12 +338,18 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 | `代码题` / `来道代码题` / `写代码` | 快路径发代码练习卡（`engine.py code-next`；不调模型） |
 | `跳过这道代码题` | 快路径 `engine.py skip-code`（记 skipped，清 issued_code） |
 | 已发代码题 + 带围栏代码 | 快路径 `scripts/soko grade` 真内核判卷（通过 `mark-code`；失败显示诊断可重试） |
-| `不懂` / `讲讲` / `解释一下` / `知识卡` … | 快路径给**知识卡文本**（`engine explain`，不判卷、不换题；卡片模式下再附一张原题卡片） |
+| `不懂` / `讲讲` / `解释一下` / `知识卡` / `给点提示` / `给个提示` / `来点提示` / `给点思路` / `给些提示` / `提示一下` / `提示下` … | 快路径给**知识卡文本**（`engine explain`，不判卷、不换题；卡片模式下再附一张原题卡片；`EXPLAIN_RE` 保留旧词 `我不知道`，长句如 `给点提示这题怎么做` 仍走慢路径） |
 | 最后一条是 `role=tool` 且 `id` 前缀 `quiz-` | **卡片被点了**：按 `selected` 的 label 判卷 → 反馈文本 + 下一张卡片 |
 | 最后一条是 `role=tool` 但 `id` 不是 `quiz-` | 慢路径：原样转发 opencode-go（其它工具的结果） |
 | 其它任何文本 | **慢路径**：原样转发 opencode-go |
 | `model` 不是 `quiz-auto` | 慢路径（该请求不参与分流） |
 
+- 选项末行「给点提示」（灯泡图标）点一下 = 发一条 `给点提示` 文本（与字母同一 composer
+  提交路径）→ 走上表 explain 行出知识卡；它是选项列表末行（`ul.dslc-options` 最后一个
+  `li.dslc-opt.dslc-opt-skip`，不是知识卡入口），不判分、不换题。证明在飞（`issued_proof`
+  非空）时，自由文本 `给点提示` / `不懂` / `讲讲` 也不拦截、交模型（`decideFast` 对
+  `proofIssued && explain` 返回 `null`；无在飞证明时仍出知识卡；证明卡提示仍走
+  `> <id> · 提示`，见 `proof-track.md` §4）。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
   所以同一对话始终落到同一个 `state/<fp>.json`；新对话天然隔离。
@@ -377,7 +383,7 @@ node test/run.mjs                 # host 24 + client 22（2026-11-23 当时；�
 node --test test/host.test.mjs    # 或只跑一半
 ```
 
-测试覆盖：快路径出题/判卷/自动下一题、「不懂」知识卡、无效字母与未知消息走慢路径、
+测试覆盖：快路径出题/判卷/自动下一题、「不懂」/「给点提示」知识卡（旧词 `我不知道` 兼容、长句交模型、证明在飞交主模型）、无效字母与未知消息走慢路径、
 共享学习流与并发串行锁、快路径 SSE、慢路径 JSON/SSE 透传（model 映射 / Authorization /
 x-opencode 头）、上游错误映射、坏 JSON / 缺 messages / 请求体超限 / 缺 key / 上游超时、
 credentials 解析（断言日志不泄露 key）；**卡片模式**的 learn_card 真卡片（payload 形状、

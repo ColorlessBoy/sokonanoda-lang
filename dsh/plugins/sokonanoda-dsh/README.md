@@ -178,7 +178,8 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
-- **转证明快速通道（#314）**：选择题卡的【转证明】按钮发送动作 tag
+- **转证明快速通道（#314）**：选择题卡的【转证明】按钮（#315 起在头一行右端，与题号
+  chip 同高 22px、同一中心线、两端对齐；见「行为边界」）发送动作 tag
   `> <选择题 qid> · 转证明题`（别名 `转证明`）→ 引擎 `proof-next --from <qid>` 按
   「同 source 行 > 同 KP 的行 > 显式 kps 相交 > 同单元 > 其余」稳定挑对应证明题；
   在飞别的证明被切到对应题（`decision.replaced`，旧题不记 done/skipped），在飞就是
@@ -194,7 +195,9 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   闭合后 `继续做题` 回选择题；tactic 缩进规范化；
   转证明 tag → 同 source 行对应 / 在飞切换 `replaced` / 对应题 resume 保 body / `issued_qid` 保留；
   反馈前缀交主模型 / 判卷不写工作区）与 `node test/client.smoke.cjs` 的 proof/goal 控件断言
-  （含【反馈】只预填、闭合/跳过卡的【继续做题】、无撤销/回退按钮、tactic 缩进规范化）与选择题卡【转证明】。
+  （含【反馈】只预填、闭合/跳过卡的【继续做题】、无撤销/回退按钮、tactic 缩进规范化）与选择题卡【转证明】、
+  以及 #315 头两行 / 无徽标 /「给点提示」断言（题号 chip 与转证明同高 22px、两端对齐；全卡种 0 个
+  `⚡ 快思考` 徽标；选项末行「给点提示」+ 灯泡 SVG 发送 `给点提示`）。
 - 闭环层：`node test/e2e-live.mjs`（`npm run test:e2e`，需宿主在跑）把自然语言步骤送进真宿主
   → 真翻译 → 真内核 → 卡片；默认场景钉死 `open(1) → open(1) → open(2)`（只分解不抢答）。
   设计/边界见插件 docs 子目录的 `proof-track.md` §7。
@@ -237,6 +240,8 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 - **卡片首行显示编号**：题卡 = 引擎题号（= `state.issued_qid`，如 `I.9.family-3`），
   知识卡 = 「知识卡 <id>」。编号随 payload 走（`question.code` / `knowledge.id`），
   复习卡与手工 `learn-card` 围栏同样生效；长编号用等宽小字换行、不截断、不撑破卡片。
+  **卡片不显示任何徽标**：原右上角 `⚡ 快思考` 标记已移除，是否走快路径看会话开关
+  （`/sokonanoda-fast-think on|off|status`）。
 - **编号可点**（#297）：点一下题卡左上角编号 = 往输入框插入一行题目 tag `> <题号>`
   （composer 的 quote 座位负责 `> ` 前缀；只插入、不发送）。语义：只发 tag ⇒ 讲讲
   **那道题**（anchor 是 tag 里的题号，不是当前 issued 题；不推进、不写 history）；
@@ -244,6 +249,26 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   开放题作答）。实现：客户端 `questionCard` 的编号按钮 + `lib/quiz-proxy.mjs` 的
   `parseQuestionTag` / `classifyFast`（`qid` 透传到 `explainReply` / `cardExplainFlow`）。
   没有 composer 座位时编号保持纯文本（卡片仍是 display-only，不出现死控件）。
+- **选择题卡头两行（#315）**：`.dslc-question-header`（flex column, gap 2px）包
+  `.dslc-question-head`（flex, space-between；左=可点题号 chip
+  `button.dslc-code-line.dslc-code-tag`，右=`button.dslc-to-proof[data-action="to-proof"]`）
+  + 第二行 `p.dslc-path-line`（11.5px / tertiary 字色 / tabular-nums）。题号 chip 与
+  「转证明」同高 22px、同一中心线（`inline-flex` / `align-items:center` / `height:22px`
+  / `align-self:center`）；题号 chip 为 `padding:0 7px; margin-left:-7px`，文字左缘与
+  路径行左缘对齐。**转证明**只在「非回看 · 有 composer 座位 · 未点选字母 · `code`
+  非空」时出现；无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现
+  转证明按钮；回看卡不出现转证明按钮；已点选字母后按钮隐藏。
+- **选项末行「给点提示」（#315）**：与 A–D 同一个 `ul.dslc-options` 的最后一个
+  `li.dslc-opt.dslc-opt-skip`，文案「给点提示」（en `Give me a hint`；旧文案「我不知道」
+  已替换）；圆圈里是内联 SVG 灯泡（`.dslc-letter-hint` / `.dslc-icon-hint`，不再显示
+  文本 `?`）。点击发送 `给点提示`（`setDraft` + `submit`，与字母同一提交路径）→
+  explain 知识卡（不判分、不换题）；无 composer 座位 / 回看卡不出现该行。旧词
+  `我不知道` 仍兼容：`lib/quiz-proxy.mjs` 的 `EXPLAIN_RE` 保留它，并增补
+  `给点提示|给个提示|来点提示|给点思路|给些提示|提示一下|提示下`；长句（如
+  `给点提示这题怎么做`）仍返回 `null` 交模型；**证明在飞**（`issued_proof` 非空）时，自由文本
+  `给点提示` / `不懂` / `讲讲` 也不再抢答成旧选择题知识卡，而是交主模型（证明卡提示仍走
+  `> <id> · 提示`；Host 快速路径无条件读在飞证明，`decideFast` 对 `proofIssued && explain`
+  返回 `null`）；无在飞证明时它们仍是选择题卡的 explain 知识卡。
 - 「进度/学习地图」是只读快照：已开启会话里直接出进展热点卡；未开启会话走模型
   （模型可通过 `sokonanoda_fast_think` 工具读取同一份 payload）。C9.5 起卡的摘要行
   显示学习地图的**已解 / 探针中 / 待做 / 薄弱**知识点数与代码题 `已解/总数`（作答 1–2 题的 KP
@@ -432,7 +457,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `lib/class-notes-figures.mjs` | 知识卡 → 白名单 PNG 图解映射 |
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
-| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口 |
+| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315 选择题卡头两行（题号 chip + 转证明同高 22px 两端对齐）、全卡种无快思考徽标、选项末行「给点提示」+ 灯泡 SVG |
 | `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区 |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |

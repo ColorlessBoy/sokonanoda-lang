@@ -391,11 +391,14 @@ test('stale guard self-heals a diverged issued question instead of looping (#270
   }
 })
 
-test('classifyFast: 我不知道 is a local explain request, not an answer', () => {
-  const fast = core.classifyFast('quiz-auto', '我不知道')
-  assert.equal(fast.type, 'explain')
-  const withPrefix = core.classifyFast('quiz-auto', '我不知道这题怎么做')
-  assert.equal(withPrefix, null, 'longer sentences must stay with the model')
+test('classifyFast: 给点提示 / 我不知道 are local explain requests, not answers (#315)', () => {
+  for (const text of ['给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下', '我不知道']) {
+    const fast = core.classifyFast('quiz-auto', text)
+    assert.ok(fast !== null && fast.type === 'explain', text + ' must be a local explain request, got ' + JSON.stringify(fast))
+  }
+  for (const text of ['给点提示这题怎么做', '我不知道这题怎么做', '给点提示吧我想想这道题']) {
+    assert.equal(core.classifyFast('quiz-auto', text), null, 'longer sentences must stay with the model: ' + text)
+  }
 })
 
 test('classifyFast: 上一题 is a read-only review request', () => {
@@ -818,7 +821,7 @@ test('card mode: 上一题 re-opens the previous question as a read-only review'
   }
 })
 
-test('card mode: 不懂 returns a knowledge card without advancing the question', async () => {
+test('card mode: 不懂 / 给点提示 / 我不知道 return a knowledge card without advancing', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-knowledge-'))
   const service = await core.startQuizService({
     repoRoot: REPO,
@@ -836,19 +839,23 @@ test('card mode: 不懂 returns a knowledge card without advancing the question'
   try {
     await ask(['开始做题'])
     const before = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
-    const explainReply = await ask(['不懂'])
-    assert.match(explainReply, /```learn-card\n/)
-    const card = JSON.parse(explainReply.match(/```learn-card\n([\s\S]*?)\n```/)[1])
-    assert.equal(card.kind, 'knowledge', '不懂 must return a knowledge card')
-    assert.equal(typeof card.payload.title, 'string')
     const cardIds = new Set(JSON.parse(fs.readFileSync(
       path.join(REPO, 'courses', 'set-theory', 'knowledge', 'data', 'cards.json'), 'utf8',
     )).cards.map((entry) => entry.id))
-    const keepId = typeof card.payload.id === 'string' && card.payload.id !== ''
-      && (cardIds.has(card.payload.id) || /^explain-/.test(card.payload.id))
-    assert.ok(keepId, 'knowledge card payload must keep its engine card id (card id line, issue #161)')
-    const after = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
-    assert.equal(after.issued_qid, before.issued_qid, 'knowledge card must not advance the question')
+    /* #315：选项末行「给点提示」与旧词「我不知道」都走 explain 知识卡；不判分、不换题。 */
+    for (const phrase of ['不懂', '给点提示', '给个提示', '我不知道']) {
+      const explainReply = await ask([phrase])
+      assert.match(explainReply, /```learn-card\n/, phrase + ' must return a learn-card fence')
+      const card = JSON.parse(explainReply.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+      assert.equal(card.kind, 'knowledge', phrase + ' must return a knowledge card')
+      assert.equal(typeof card.payload.title, 'string')
+      const keepId = typeof card.payload.id === 'string' && card.payload.id !== ''
+        && (cardIds.has(card.payload.id) || /^explain-/.test(card.payload.id))
+      assert.ok(keepId, 'knowledge card payload must keep its engine card id (card id line, issue #161)')
+      const after = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+      assert.equal(after.issued_qid, before.issued_qid, phrase + ' must not advance the question')
+      assert.equal((after.history || []).length, (before.history || []).length, phrase + ' must not record history')
+    }
   } finally {
     await service.close()
   }
@@ -1150,6 +1157,65 @@ test('apply(): /sokonanoda-fast-think gates the fast path per session; quiz hits
     assert.ok(progressTool.payload.summary.unitTotal >= 1, 'progress tool must see the course units')
   } finally {
     await host.disposeAll()
+  }
+})
+
+test('apply(): 证明在飞时「给点提示」交主模型，无在飞证明时仍走本地 explain（#315）', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-hint-'))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  const sessionId = 'proof-hint-315'
+  const request = (messages) => Object.freeze({
+    provider: 'opencode-go-7', model: 'deepseek-v4.1-flash', messages, sessionId,
+    signal: new AbortController().signal,
+  })
+  const textOfChunks = (chunks) => chunks
+    .filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('')
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    /* 1) 开始做题 → 选择题卡 */
+    const startText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('开始做题')]), slowStream())))
+    assert.match(startText, /```learn-card\n/)
+    const startCard = JSON.parse(startText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(startCard.kind, 'question')
+    const qid = startCard.payload.code
+    assert.ok(qid !== '', 'the start turn must carry the engine question id')
+    const history = [systemMsg(), userMsg('开始做题'), assistantMsg(startText)]
+
+    /* 2) 无在飞证明：给点提示仍是本地 explain 知识卡（不交模型） */
+    const hintSlow = slowStream()
+    const hintText = textOfChunks(await collect(host.listeners[0](
+      request([...history, userMsg('给点提示')]), hintSlow)))
+    assert.equal(hintSlow.called, false, '给点提示 without a proof in flight must stay on the fast path')
+    const hintCard = JSON.parse(hintText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(hintCard.kind, 'knowledge', '给点提示 must return a knowledge card')
+    assert.equal(readState().issued_qid, qid, 'explain must keep the choice question issued')
+
+    /* 3) 转证明 → 证明在飞（发 proof 卡），state.issued_proof 非空 */
+    const switchText = textOfChunks(await collect(host.listeners[0](
+      request([...history, userMsg('> ' + qid + ' · 转证明题')]), slowStream())))
+    assert.match(switchText, /```learn-card\n/)
+    const switchCard = JSON.parse(switchText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(switchCard.kind, 'proof')
+    const proofId = switchCard.payload.id
+    assert.ok(proofId !== '', '转证明题 must issue a proof exercise')
+    assert.equal(readState().issued_proof, proofId, 'state must carry the in-flight proof')
+    const proofHistory = [...history, assistantMsg(switchText)]
+
+    /* 4) 证明在飞：给点提示 不再被 explain 抢答（否则会出旧选择题的知识卡），交主模型 */
+    const inProofSlow = slowStream()
+    const inProofText = textOfChunks(await collect(host.listeners[0](
+      request([...proofHistory, userMsg('给点提示')]), inProofSlow)))
+    assert.equal(inProofSlow.called, true, '给点提示 during an in-flight proof must fall through to the model')
+    assert.equal(inProofText, 'SLOW', 'the model stream must be forwarded unchanged')
+    assert.equal(readState().issued_qid, qid, 'the choice question must stay issued')
+    assert.equal(readState().issued_proof, proofId, 'the proof in flight must stay issued')
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
   }
 })
 

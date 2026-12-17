@@ -76,11 +76,35 @@ test('parseProofAction: only explicit card tags are actions', () => {
     { action: 'to-proof', proofId: 'I.11.lattice-void-2', body: '' })
   /* #299 现场：这些话以前全被当一步翻译、每句涨一阶段。 */
   for (const value of ['给我提示', '我不知道', '走慢思考', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？', '转证明', '转证明题']) {
+    '证明题卡片的后台是不是有问题', '进度', '这题怎么做？', '转证明', '转证明题',
+    /* #315：选项末行「给点提示」等 explain 口令在证明语境里也不是证明动作。 */
+    '给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下']) {
     assert.equal(parseProofAction(value), null, value + ' must not be a proof action')
     assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must fall through to the model')
   }
   assert.equal(parseProofAction('> ' + PROOF_ID + ' · 随便说说'), null)
+})
+
+test('#315: 给点提示 / 给个提示 stay ordinary chat during a proof', () => {
+  /* 真实教学流：历史里已有「开始做题」，证明在飞时再打「给点提示」（不再只是全新会话）。 */
+  const active = (value) => [
+    systemMsg(), userMsg('开始做题'),
+    assistantMsg('```learn-card\n{"kind":"question","payload":{}}\n```'), userMsg(value),
+  ]
+  for (const value of ['给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下']) {
+    assert.equal(parseProofAction(value), null, value + ' must not parse as a proof action')
+    assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must not classify as proof fast')
+    /* 新会话（无前置 开始做题）：本来就不进快路径。 */
+    assert.equal(decideFast({ messages: [systemMsg(), userMsg(value)] }, core, { proofIssued: true }), null,
+      value + ' must be a model turn in a fresh session')
+    /* 已开启会话 + 证明在飞：同样是模型回合（不许被 explain 抢答成旧选择题知识卡）。 */
+    assert.equal(decideFast({ messages: active(value) }, core, { proofIssued: true }), null,
+      value + ' must be a model turn even while a proof is in flight')
+    /* 没有在飞证明时，已开启会话里仍是 explain 知识卡（选择题卡上的正常路径）。 */
+    const choice = decideFast({ messages: active(value) }, core, { proofIssued: false })
+    assert.ok(choice !== null && choice.fast.type === 'explain',
+      value + ' must stay an explain turn when no proof is in flight, got ' + JSON.stringify(choice && choice.fast))
+  }
 })
 
 test('classifyProofFast: explicit commands only, other models pass through', () => {
@@ -138,9 +162,11 @@ test('反馈证明卡 bug 前缀不是证明动作：不进快路径，交给主
 
 test('decideFast: free text and tool continuations go to the model; actions need a proof in flight', () => {
   const only = (value) => [systemMsg(), userMsg(value)]
+  const active = (value) => [systemMsg(), userMsg('开始做题'), assistantMsg('…'), userMsg(value)]
   for (const value of ['给我提示', '走慢思考', '我不懂', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题']) {
-    const decision = decideFast({ messages: only(value) }, core, { proofIssued: true })
+    '证明题卡片的后台是不是有问题', '给点提示', '给个提示']) {
+    /* 用已开启会话的历史（不是空会话）——否则 `!priorStart` 分支会让本断言空转。 */
+    const decision = decideFast({ messages: active(value) }, core, { proofIssued: true })
     assert.equal(decision, null, value + ' must be a model turn even when a proof is in flight')
   }
   const action = only('> ' + PROOF_ID + ' · 提交这一步\n先拆')
