@@ -404,6 +404,17 @@ test('classifyFast: 上一题 is a read-only review request', () => {
   }
 })
 
+test('classifyFast: 证明卡反馈前缀走主模型', () => {
+  const feedback = '反馈证明卡 bug（set-theory/I.11/unit30-lattices/inf_empty_iff_top，阶段 2）：目标里的 h 不在作用域'
+  assert.equal(core.classifyFast('quiz-auto', feedback), null)
+  const messages = [
+    { role: 'system', content: [{ type: 'text', text: 'sokonanoda-dsh/host-test' }] },
+    { role: 'user', content: [{ type: 'text', text: feedback }] },
+  ]
+  assert.equal(decideFast({ messages }, core, { proofIssued: true, quizOpen: true }), null,
+    'feedback about a proof card must reach the main model, never the fast path')
+})
+
 test('question tag: 点编号插入的那行只做 anchor，不吞正常分类', () => {
   assert.deepEqual(core.parseQuestionTag('> I.1.sdiff-3'), { qid: 'I.1.sdiff-3', rest: '' })
   assert.deepEqual(
