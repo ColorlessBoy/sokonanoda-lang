@@ -48072,7 +48072,7 @@
         "monotone",
         "composition"
       ],
-      "prompt": "证 `Monotone α γ r t (fun a => g (f a))` 时，两条单调假设的使用顺序是什么？",
+      "prompt": "设 `f : α → β`、`g : β → γ`，且 `hf : Monotone α β r s f`、`hg : Monotone β γ s t g`。要证 `Monotone α γ r t (fun a => g (f a))`，两条单调假设的使用顺序是什么？",
       "options": [
         "先用外层 `g` 把两个像点合起来，再回头补内层前提",
         "两条假设可以同时使用，先后顺序不会影响结果",
