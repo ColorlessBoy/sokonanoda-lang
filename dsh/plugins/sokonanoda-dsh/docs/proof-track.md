@@ -26,7 +26,7 @@
 ## 2.1 卡面约定
 
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
-- 卡片动作只有【提交这一步】【提示】【换题】【撤销一步】：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。
+- 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 仍有【换题】【反馈】）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
 - 按钮文案保持短标签，图标只做辅助。
 
 ## 3. 引擎（`courses/set-theory/knowledge/engine.py`）
@@ -87,9 +87,10 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 |---|---|
 | 提交这一步 | 动作 tag + 卡片内输入框的内容 |
 | 提示 | `> <id> · 提示` |
-| 跳过 | `> <id> · 跳过` |
+| 跳过（旧 tag 兼容） | `> <id> · 跳过` |
 | 换题 | `> <id> · 换题` |
-| 撤销一步 / 回到第 N 步 | `> <id> · 撤销一步` / `> <id> · 回到第 N 步` |
+| 反馈 | 卡面只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，学习者补现象后自己发送；消息交主模型，不是快路径动作（§10.1） |
+| 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步` / `> <id> · 回到第 N 步`（卡面已无按钮） |
 | 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
 
 **提交链路**（只在点【提交这一步】时发生）：
@@ -120,10 +121,10 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 
 ## 5. 卡片（client.js）
 
-- **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交这一步 / 提示 / 跳过 / 换题`。
+- **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交这一步 / 提示 / 换题 / 反馈`。
 - **goal 卡**：状态 chip（open/closed/rejected/note/skipped）+ 阶段 + 带编号的已接受步骤
-  （非最后一步可「回到第 N 步」）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮（stage>0 多一个
-  「撤销一步」）。`note`/`rejected` 卡有 `draft` 时输入框回填原文。
+  （无撤回/回退按钮）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮。`note`/`rejected` 卡有
+  `draft` 时输入框回填原文；【反馈】点下去只预填草稿，不代发。
 - 卡片仍 display-only：没有 composer 座位（`inputActions.setDraft`+`submit`）时不出控件；
   不 autoTag、不往输入框自动插东西。
 
@@ -281,3 +282,32 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 - `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
 - `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
   `> <qid> · 转证明题`（不是自由文本「证明题」）。
+
+## 10. 证明卡反馈与 bullet 作用域修复（#318 / #319）
+
+### 10.1 【反馈】按钮与主线路由（#318）
+
+用户 2026-12-17：证明卡不需要【撤销一步】/「回到第 N 步」按钮（挪到上一张卡片发消息即可），需要【反馈】按钮把证明卡 bug 报给主模型。
+
+- 卡面：proof / goal 卡都有【反馈】（`button.dslc-proof-btn[data-action="proof-feedback"]`，内联 SVG 气泡图标，不用 emoji；closed/skipped 卡也显示）；【撤销一步】与 tactic 行「回到第 N 步」按钮删除，`.dslc-tactic-btn` CSS、`tacticButton` 样式 token 与 `proofUndo*`/`proofRewind*` 词典键一并删掉。
+- 点击【反馈】只调用 `inputActions.setDraft('反馈证明卡 bug（<id>，阶段 <N>）：')`（proof 卡或 stage 0 不带阶段段），**不发送、不调引擎、不判分、不推进**；没有 composer 座位时不出控件。
+- 学习者补现象并发送后，消息以 `反馈证明卡 bug（` 开头：`parseProofAction`、`classifyProofFast`、`classifyFast`、`decideFast` 都返回 null，`QUIZ_TURN_TYPES` 不含 `proof-feedback`（`isQuizTurnType('proof-feedback') === false`）⇒ 即使有在飞证明或 `quizOpen` 也交主模型。
+- 主模型约定（`skills/sokonanoda-teacher/SKILL.md`）：看到 `反馈证明卡 bug（` 前缀不回证明卡、不追加 tactic，先复现/定位并修，再按批次规则提单。
+- 旧消息兼容：`> <id> · 撤销一步` / `> <id> · 回到第 N 步` 仍由 `parseProofAction` 解析为 `rewind`，`proof-rewind` 引擎路径与 `rewindFlow` 保留，只是卡面不再出按钮。
+- 判据：`test/client.smoke.cjs` 的【反馈】预填/不发送/closed+skipped 仍显示/无 undo+rewind 按钮断言；`test/proof.test.mjs` 的「反馈证明卡 bug 前缀不是证明动作」；`test/host.test.mjs` 的「classifyFast: 证明卡反馈前缀走主模型」。
+
+### 10.2 bullet 步骤后 goal state 补读（#318）
+
+现象：提交 `constructor\n  · intro h c` 后目标卡只显示第二支，第一支 `r c b` 与假设 `h,c` 消失。根因：`composeProofFile` 固定把末尾 `sorry` 写成 2 空格，恰好与 `  ·` 同列，`query state` 把它解析到 bullet 之外，只报下一支。
+
+修法：`composeProofFile(template, steps, sorryIndent = 2)` 支持显式 `sorryIndent`；`goalsOf` 对同一证明体查两次 `query state` 并合并去重（goal 文本 + binders `name:ty`）：`deep = max(2, 最后一个非空步末行前导空格 + 2)` 落在最后一个 bullet 分支内拿当前焦点目标，`flat = 非空行最小前导空格` 放回顶层拿分支闭合后的下一支；顺序 deep 在前、flat 其余在后，查询失败或 `ok !== true` 跳过该位置。翻译器 prompt 改为禁止 `·` bullet 列表（多目标按顺序换行写 tactic，`cases h with | …` 分支块除外），当前证明体也按展平后的文本喂给翻译器。
+
+### 10.3 单 bullet 展平与后续步作用域（#319）
+
+现象：证明体是 append-only；上一步含 `·` 时，下一步（及其 `sorry`）落在 bullet 之外，`h/c` 掉出作用域（`unknown identifier h`）。真内核实测：把 `  · intro h c` 展平成 `intro h c` 后，追加 `apply And.right h c` 合法且 `goals` 保持 2 个、第 1 个目标以 `LowerBound α r (fun (_ : α) => False) c` 开头、binders 含 `h,c`。
+
+- 新增导出 `flattenProofStep(step)`：恰好一个 `·` 行时去掉 marker 并把该分支块左移 bullet 缩进（`constructor\n  · intro h c` → `constructor\nintro h c`）；零个或多个 `·` 行原样保留（多 bullet 走 10.2 的 deep/flat 双查兜底）。
+- `composeProofFile` 对每条 step 先过 `flattenProofStep` 再拼接；`buildTranslatePrompt` 的「当前证明体」同样使用展平文本，避免模型模仿 bullet。
+- 引擎 state 的 `proof_body` 仍存原始步骤（append-only，卡面「已落 tactic」显示原文）；`goalsOf` 的合并按 10.2 保留。
+- 已知限制：同一 step 写多个 `·` 分支时 `query state` 每个位置只报当前焦点，`goalsOf` 的 deep/flat 合并覆盖「一个 bullet」的常见情况；prompt 已禁新 bullet。
+- 判据：`test/proof.test.mjs` 的 compose 展平/多 bullet 原样/显式缩进断言，以及 service 用例「bullet 步骤后 goal state 正确；下一步 apply And.right h c 不掉出 bullet 作用域」。

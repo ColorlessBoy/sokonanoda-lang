@@ -185,17 +185,65 @@ export function goalCardPayload({ proof, stage, status, tactics, goals, diagnost
 /* --------------------------------------------------------- kernel channel */
 
 /** One proof file: template header + accepted steps + a trailing `sorry`. */
-export function composeProofFile(template, steps) {
+export function composeProofFile(template, steps, sorryIndent = 2) {
   const lines = String(template ?? '').split('\n')
   const byIndex = lines.findIndex((line) => line.includes(':= by'))
   if (byIndex < 0) return null
   const header = lines.slice(0, byIndex + 1)
   const body = []
   for (const step of Array.isArray(steps) ? steps : []) {
-    const text = String(step ?? '')
+    const text = flattenProofStep(String(step ?? ''))
     for (const line of text.split('\n')) body.push(line)
   }
-  return [...header, ...body, '  sorry'].join('\n') + '\n'
+  const indent = Number.isInteger(sorryIndent) && sorryIndent >= 0 ? sorryIndent : 2
+  return [...header, ...body, ' '.repeat(indent) + 'sorry'].join('\n') + '\n'
+}
+
+/**
+ * Flatten one explicit `·` bullet branch to top-level tactics (#319).
+ *
+ * The proof body is append-only and new steps land after every accepted step,
+ * so a step keeping its bullet would put later steps outside the branch scope
+ * (`h`/`c` become unknown identifiers). A step with exactly one bullet drops
+ * the marker and shifts its branch block left by the bullet indent; zero or
+ * multiple bullets are left verbatim (multi-branch steps keep their shape).
+ * @param step - one accepted/translated tactic block.
+ * @returns the step with its single bullet branch flattened.
+ */
+export function flattenProofStep(step) {
+  const raw = String(step ?? '')
+  const lines = raw.split('\n')
+  const bullets = []
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = /^(\s*)·[ \t]*(.*)$/.exec(lines[index])
+    if (match !== null) bullets.push({ index, indent: match[1].length, rest: match[2] })
+  }
+  if (bullets.length !== 1) return raw
+  const bullet = bullets[0]
+  const out = []
+  for (let index = 0; index < lines.length; index += 1) {
+    if (index < bullet.index) {
+      out.push(lines[index])
+      continue
+    }
+    if (index === bullet.index) {
+      out.push(bullet.rest)
+      continue
+    }
+    const line = lines[index]
+    if (line.trim() === '') {
+      out.push('')
+      continue
+    }
+    const leading = /^[ \t]*/.exec(line)[0].length
+    if (leading >= bullet.indent) {
+      out.push(line.slice(bullet.indent))
+      continue
+    }
+    for (let rest = index; rest < lines.length; rest += 1) out.push(lines[rest])
+    break
+  }
+  return out.join('\n')
 }
 
 /** Parse one `grade --json` event stream. */
@@ -334,8 +382,8 @@ export function createProofFlow(deps = {}) {
     return fs.mkdtempSync(path.join(os.tmpdir(), 'soko-proof-'))
   }
 
-  function writeProofFile(dir, exercise, steps) {
-    const text = composeProofFile(exercise.template, steps)
+  function writeProofFile(dir, exercise, steps, sorryIndent = 2) {
+    const text = composeProofFile(exercise.template, steps, sorryIndent)
     if (text === null) return null
     const file = path.join(dir, 'proof.sokonanoda')
     fs.writeFileSync(file, text)
@@ -363,11 +411,17 @@ export function createProofFlow(deps = {}) {
     }
   }
 
-  /** Remaining goals at the trailing `sorry` of the current body. */
-  async function goalsOf(exercise, steps) {
+  /** Leading spaces of one line (tabs are not used by translated steps). */
+  function leadingSpaces(line) {
+    const match = /^ */.exec(String(line ?? ''))
+    return match === null ? 0 : match[0].length
+  }
+
+  /** One `query state` read at the trailing `sorry` composed with `sorryIndent`. */
+  async function queryGoalsAt(exercise, steps, sorryIndent) {
     const dir = tmpDir()
     try {
-      const file = writeProofFile(dir, exercise, steps)
+      const file = writeProofFile(dir, exercise, steps, sorryIndent)
       if (file === null) return []
       const lines = fs.readFileSync(file, 'utf8').split('\n')
       let hit = null
@@ -384,9 +438,49 @@ export function createProofFlow(deps = {}) {
       const parsed = readJsonText(result.stdout)
       if (parsed === null || parsed.ok !== true) return []
       return (parsed.data?.goals ?? []).map(slimGoal)
+    } catch (error) {
+      return []
     } finally {
       try { fs.rmSync(dir, { recursive: true, force: true }) } catch (error) { /* temp only */ }
     }
+  }
+
+  /** Identity of one goal for merging the focused and top-level reads. */
+  function goalKey(goal) {
+    const binders = Array.isArray(goal?.binders)
+      ? goal.binders.map((binder) => String(binder?.name ?? '') + ':' + String(binder?.ty ?? '')).join(',')
+      : ''
+    return String(goal?.goal ?? '') + '\u0000' + binders
+  }
+
+  /**
+   * Remaining goals at the trailing `sorry` of the current body.
+   *
+   * #318: a bullet step hides the sibling goals inside the focused branch, so
+   * query twice — once with the `sorry` indent inside the last branch (`deep`,
+   * current focus) and once at the top-level indent (`flat`, the next branch
+   * after the bullet closes) — and merge the two reads without duplicates.
+   */
+  async function goalsOf(exercise, steps) {
+    const list = Array.isArray(steps) ? steps.map((step) => String(step ?? '')) : []
+    const nonEmpty = list.filter((step) => step.trim() !== '')
+    if (nonEmpty.length === 0) return queryGoalsAt(exercise, steps, 2)
+    const lastLines = nonEmpty[nonEmpty.length - 1].split('\n').filter((line) => line.trim() !== '')
+    const deep = Math.max(2, leadingSpaces(lastLines[lastLines.length - 1]) + 2)
+    const flat = Math.min(...nonEmpty.flatMap((step) => step.split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => leadingSpaces(line))))
+    const deepGoals = await queryGoalsAt(exercise, steps, deep)
+    const flatGoals = flat === deep ? deepGoals : await queryGoalsAt(exercise, steps, flat)
+    const merged = []
+    const seen = new Set()
+    for (const goal of [...deepGoals, ...flatGoals]) {
+      const key = goalKey(goal)
+      if (seen.has(key)) continue
+      seen.add(key)
+      merged.push(goal)
+    }
+    return merged
   }
 
   /** Engine resume/issue of one proof (optionally pinned to an id / a choice qid). */
@@ -433,7 +527,7 @@ export function createProofFlow(deps = {}) {
   function buildTranslatePrompt(exercise, body, goals, instruction, repair = null, hintText = '') {
     const system = [
       '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。只输出一个 JSON 对象 {"step":"<要追加的 tactic 块>","note":"<一句话>"}，不要解释、不要 Markdown 围栏。',
-      '1) 只**追加**一步（可多行，2 空格缩进；可写 `·` 分目标）；已有步骤一个字都别改；按「当前第一个未完成目标」推进。',
+      '1) 只**追加**一步（可多行，2 空格缩进）；已有步骤一个字都别改；按「当前第一个未完成目标」推进。不要用 `·` bullet 列表——多目标按顺序换行写 tactic（`cases h with | …` 分支块除外）。',
       '2) 本子集只有 16 条 tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / ·，',
       '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext、And.left/And.right、Or.elim、Exists.intro/elim、False.elim、Classical.byContradiction、Classical.em）。',
       '3) Lean 4 有但本子集没有（不要写）：h.elim 点记法、hab.1 / hab.left 点投影、obtain、rcases、calc、simp/simpa、omega/linarith、rw/rewrite、intros。',
@@ -452,9 +546,10 @@ export function createProofFlow(deps = {}) {
         return (goals.length > 1 ? '目标 ' + (index + 1) + '/' + goals.length + '\n' : '')
           + (hyps !== '' ? hyps + '\n' : '') + '⊢ ' + goal.goal
       }).join('\n\n')
+    const flattenedBody = body.map((step) => flattenProofStep(step))
     const user = [
       '题目（声明）：', statementOf(exercise.template), '',
-      '当前证明体（已接受的步骤，按顺序）：', body.length > 0 ? body.join('\n') : '（空）', '',
+      '当前证明体（已接受的步骤，按顺序）：', flattenedBody.length > 0 ? flattenedBody.join('\n') : '（空）', '',
       '剩余目标：', goalText, '',
     ]
     if (hintText !== '') user.push('课程提示（仅供参考，帮你想该用哪条策略；不要把提示原文复述给用户）：', hintText, '')

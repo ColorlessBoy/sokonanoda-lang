@@ -12,8 +12,8 @@
  *   - a settled `learn-card` fence renders the same real card as before
  *     (question with 4 options, knowledge with highlighted definition, lesson);
  *   - proof cards (`proof` / `goal`) render the kernel goal state and expose only
- *     explicit controls: the in-card step input + 提交这一步 / 提示 / 换题,
- *     and per-tactic rewind buttons; chat free text never becomes a proof step (#299);
+ *     explicit controls: the in-card step input + 提交这一步 / 提示 / 换题 / 反馈
+ *     (no undo/rewind buttons, #318); chat free text never becomes a proof step (#299);
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
  *   - the card surface, Lean block and token CSS rules exist.
@@ -1322,7 +1322,7 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   const inputs = actionNodes(view, 'proof-step-input')
   expect(inputs.length === 1, 'proof card must carry exactly one in-card step input')
   expect(typeof inputs[0].props.onChange === 'function', 'the step input must be editable')
-  for (const action of ['proof-submit', 'proof-hint', 'proof-swap']) {
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-feedback']) {
     expect(actionNodes(view, action).length === 1, 'proof card missing control ' + action)
   }
   expect(actionNodes(view, 'proof-skip').length === 0,
@@ -1337,7 +1337,7 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
 test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
   const { inputActions } = composerSeat()
   const view = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions })))
-  for (const action of ['proof-submit', 'proof-hint', 'proof-swap']) {
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-feedback']) {
     const button = actionNodes(view, action)[0]
     expect(button !== undefined, 'proof card missing control ' + action)
     const icons = nodesOf(button).filter((node) => node.type === 'svg')
@@ -1361,7 +1361,7 @@ test('proof card: a prefilled step + 提交这一步 sends one tagged step messa
     'submit must send the action tag + the step text, got ' + sent[0])
 })
 
-test('goal card: numbered tactics with rewind control, hints, goals and explicit controls', () => {
+test('goal card: numbered tactics without undo/rewind, hints, goals and explicit controls', () => {
   const { sent, inputActions } = composerSeat()
   const view = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions })))
   oneByClass(view, 'dslc-fence')
@@ -1374,15 +1374,49 @@ test('goal card: numbered tactics with rewind control, hints, goals and explicit
   expect(byClass(view, 'dslc-goal').length === 2, 'expected two goal blocks')
   expect(byClass(view, 'dslc-hyp').length === 2, 'expected one hypothesis per goal')
   expect(byClass(view, 'dslc-fast-badge').length === 0, 'coach cards must not carry the fast-path badge')
-  const rewinds = actionNodes(view, 'proof-rewind')
-  expect(rewinds.length === 1, 'only earlier tactics can be rewound to, got ' + rewinds.length)
-  expect(rewinds[0].props['data-keep'] === 1, 'first tactic must rewind to step 1')
-  rewinds[0].props.onClick()
-  expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 回到第 1 步',
-    'rewind must send the explicit tag, got ' + sent[0])
-  for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-undo']) {
+  expect(actionNodes(view, 'proof-rewind').length === 0, 'goal card must not render per-tactic rewind buttons')
+  expect(actionNodes(view, 'proof-undo').length === 0, 'goal card must not render undo')
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-feedback']) {
     expect(actionNodes(view, action).length === 1, 'goal card missing control ' + action)
   }
+})
+
+test('proof / goal card: 反馈按钮只预填草稿、不发送，closed/skipped 仍有反馈', () => {
+  const proofSeat = composerSeat()
+  const proofView = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: proofSeat.inputActions })))
+  const proofFeedback = actionNodes(proofView, 'proof-feedback')
+  expect(proofFeedback.length === 1, 'proof card must offer one feedback control')
+  expect(nodesOf(proofFeedback[0]).filter((node) => node.type === 'svg').length === 1,
+    'feedback button must carry one inline SVG')
+  expect(String(proofFeedback[0].props.title).includes('主模型'), 'feedback title must name the main model')
+  proofFeedback[0].props.onClick()
+  expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
+    'proof feedback must prefill the bug prefix without a stage')
+  expect(proofSeat.sent.length === 0, 'feedback must not send by itself')
+
+  const goalSeat = composerSeat()
+  const goalView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: goalSeat.inputActions })))
+  const goalFeedback = actionNodes(goalView, 'proof-feedback')
+  expect(goalFeedback.length === 1, 'goal card must offer one feedback control')
+  expect(nodesOf(goalFeedback[0]).filter((node) => node.type === 'svg').length === 1,
+    'goal feedback button must carry one inline SVG')
+  expect(String(goalFeedback[0].props.title).includes('主模型'), 'feedback title must name the main model')
+  goalFeedback[0].props.onClick()
+  expect(goalSeat.drafted[goalSeat.drafted.length - 1]
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：',
+  'goal feedback must prefill the bug prefix with the stage')
+  expect(goalSeat.sent.length === 0, 'feedback must not send by itself')
+
+  const closedSeat = composerSeat()
+  const closed = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
+  }, { inputActions: closedSeat.inputActions })))
+  expect(actionNodes(closed, 'proof-feedback').length === 1, 'closed proof must keep the feedback control')
+  const skippedSeat = composerSeat()
+  const skipped = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
+  }, { inputActions: skippedSeat.inputActions })))
+  expect(actionNodes(skipped, 'proof-feedback').length === 1, 'skipped proof must keep the feedback control')
 })
 
 test('goal card: rejected step keeps diagnostics and the rejected text for one more try', () => {
@@ -1451,12 +1485,16 @@ test('proof card CSS rules and locale keys exist', () => {
     '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
+  expect(!cardCss.includes('.dslc-tactic-btn'), 'the removed rewind button CSS must be deleted')
   for (const dict of [zh, en]) {
     for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
-      'proofSwap', 'proofUndo', 'proofRewindTo', 'proofStepPlaceholder', 'proofHintsTitle',
+      'proofSwap', 'proofFeedback', 'proofFeedbackHint', 'proofStepPlaceholder', 'proofHintsTitle',
       'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
       'goalStatusNote', 'goalStatusSkipped', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)
+    }
+    for (const key of ['proofUndo', 'proofUndoHint', 'proofRewindTo', 'proofRewindHint']) {
+      expect(dict[key] === undefined, 'removed locale key must be deleted: ' + key)
     }
   }
 })

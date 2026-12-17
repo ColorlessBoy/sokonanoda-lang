@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
       '.dslc-opt[data-pickable="1"]{cursor:pointer}',
       '.dslc-opt[data-picked="1"]{border-color:var(--dsw-alias-state-business-primary,#0b57d0);background:rgba(11,87,208,0.08)}',
       '.dslc-opt:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
-      /* proof cards (#299): explicit controls, in-card step input, rewind rows. */
+      /* proof cards (#299): explicit controls, in-card step input, feedback (#318). */
       '.dslc-proof-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}',
       '.dslc-proof-id{font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;color:var(--dsw-alias-label-tertiary,#6b7280)}',
       '.dslc-proof-source{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
@@ -240,9 +240,6 @@ window.__ModuleLoader__.load({
       '.dslc-tactic-list{display:flex;flex-direction:column;gap:3px;min-width:0}',
       '.dslc-tactic-row{display:flex;gap:6px;align-items:flex-start;min-width:0}',
       '.dslc-tactic-no{flex:none;min-width:16px;text-align:right;color:var(--dsw-alias-label-tertiary,#6b7280);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.6}',
-      '.dslc-tactic-btn{flex:none;margin-left:auto;min-height:24px;padding:0 8px;border:1px dashed var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font-family:inherit;font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}',
-      '.dslc-tactic-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
-      '.dslc-tactic-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
       '.dslc-proof-actions{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:2px}',
       '.dslc-proof-input{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#15171a);font:inherit;font-size:13px;line-height:1.45}',
       '.dslc-proof-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:1px}',
@@ -476,10 +473,8 @@ window.__ModuleLoader__.load({
       proofSkipHint: '放弃这道证明题，记为跳过',
       proofSwap: '换题',
       proofSwapHint: '换一道证明题',
-      proofUndo: '撤销一步',
-      proofUndoHint: '删掉最后一步（不存快照）',
-      proofRewindTo: '回到第 {n} 步',
-      proofRewindHint: '截断到这一步（不存快照）',
+      proofFeedback: '反馈',
+      proofFeedbackHint: '交给主模型，不判分、不推进证明（消息以「反馈证明卡 bug（」开头）',
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic）',
       proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
       proofHintsTitle: '课程提示',
@@ -607,10 +602,8 @@ window.__ModuleLoader__.load({
       proofSkipHint: 'Give up this proof exercise and record it as skipped',
       proofSwap: 'Another one',
       proofSwapHint: 'Switch to another proof exercise',
-      proofUndo: 'Undo last step',
-      proofUndoHint: 'Drop the last accepted step (no snapshots)',
-      proofRewindTo: 'Back to step {n}',
-      proofRewindHint: 'Truncate to this step (no snapshots)',
+      proofFeedback: 'Feedback',
+      proofFeedbackHint: 'Send to the main model; no grading and no proof progress (the message starts with 反馈证明卡 bug（)',
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic)',
       proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
       proofHintsTitle: 'Course hints',
@@ -929,7 +922,7 @@ window.__ModuleLoader__.load({
       sourceTurnstile: { flex: 'none', color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       sourceGoalTy: { minWidth: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12px', fontWeight: 600, overflowWrap: 'anywhere' },
       sourceDiag: { margin: 0, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
-      /* proof cards (#299): explicit controls, in-card step input, rewind rows. */
+      /* proof cards (#299): explicit controls, in-card step input, feedback (#318). */
       proofHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 },
       proofId: { fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
       proofSource: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
@@ -955,7 +948,6 @@ window.__ModuleLoader__.load({
       tacticList: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 },
       tacticRow: { display: 'flex', gap: '6px', alignItems: 'flex-start', minWidth: 0 },
       tacticNo: { flex: 'none', minWidth: '16px', textAlign: 'right', color: 'var(--dsw-alias-label-tertiary,#6b7280)', fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', lineHeight: 1.6 },
-      tacticButton: { flex: 'none', marginLeft: 'auto', minHeight: '24px', padding: '0 8px', border: '1px dashed var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11px', lineHeight: 1.4, cursor: 'pointer', whiteSpace: 'nowrap' },
       proofActionsWrap: { display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, marginTop: '2px' },
       proofInput: { width: '100%', boxSizing: 'border-box', resize: 'vertical', minHeight: '44px', padding: '8px 10px', border: '1px solid var(--dsw-alias-border-l1,#e6e8ec)', borderRadius: '8px', background: 'var(--dsw-alias-bg-base,#fff)', color: 'var(--dsw-alias-label-primary,#15171a)', fontFamily: 'inherit', fontSize: '13px', lineHeight: 1.45 },
       proofButtons: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
@@ -1889,6 +1881,9 @@ window.__ModuleLoader__.load({
       React.useEffect(function () { setDraft(draftValue) }, [draftValue])
       if (!canSend || anchor === '') return null
       const send = function (suffix) { return sendProofAction(inputActions, '> ' + anchor + ' · ' + suffix) }
+      const stage = Number(payload.stage)
+      const feedbackDraft = '反馈证明卡 bug（' + anchor
+        + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
       const buttons = []
       if (!closed && !skipped) {
         const submit = function () {
@@ -1913,11 +1908,9 @@ window.__ModuleLoader__.load({
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { send('换题') }))
-      if (!closed && !skipped && Number(payload.stage) > 0) {
-        buttons.push(proofActionButton([proofIcon('undo'), ' ' + t('proofUndo', '撤销一步')],
-          t('proofUndoHint', '删掉最后一步（不存快照）'), 'proof-undo',
-          function () { send('撤销一步') }))
-      }
+      buttons.push(proofActionButton([proofIcon('feedback'), ' ' + t('proofFeedback', '反馈')],
+        t('proofFeedbackHint', '交给主模型，不判分、不推进证明（消息以「反馈证明卡 bug（」开头）'), 'proof-feedback',
+        function () { inputActions.setDraft(feedbackDraft) }))
       const inputRow = (!closed && !skipped)
         ? h('textarea', {
           className: 'dslc-proof-input',
@@ -1978,6 +1971,7 @@ window.__ModuleLoader__.load({
       hint: 'M9 18h6M10 22h4M12 2a7 7 0 1 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
       skip: 'M5 4l10 8-10 8V4zM19 5v14',
       swap: 'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+      feedback: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
       undo: 'M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8',
     }
 
@@ -2071,9 +2065,6 @@ window.__ModuleLoader__.load({
       const note = textOf(payload.note)
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
-      const canSend = isRecord(inputActions)
-        && typeof inputActions.setDraft === 'function'
-        && typeof inputActions.submit === 'function'
       const statusText = closed
         ? t('goalStatusClosed', '证明闭合')
         : status === 'rejected'
@@ -2094,32 +2085,16 @@ window.__ModuleLoader__.load({
               : Object.assign({}, S.chip, S.chipOpen)
       const stageText = hasStage ? fillVars(t('goalStage', '阶段 {n}'), { n: stage }) : ''
       const stageDisplay = (problemId !== '' ? problemId + ' · ' : '') + stageText
-      const sendLine = function (suffix) {
-        return sendProofAction(inputActions, '> ' + problemId + ' · ' + suffix)
-      }
       const tacticsBlock = tactics.length > 0
         ? h('div', { className: 'dslc-tactics', key: 'tactics', style: S.tactics },
           h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
             t('goalTactics', '已落 tactic')),
           h('div', { className: 'dslc-tactic-list', key: 'tactics-list', style: S.tacticList },
             tactics.map(function (line, index) {
-              const keep = index + 1
-              const showRewind = canSend && !closed && keep < tactics.length
               return h('div', { className: 'dslc-tactic-row', key: 'tactic-' + index, style: S.tacticRow },
-                h('span', { className: 'dslc-tactic-no', style: S.tacticNo }, String(keep)),
+                h('span', { className: 'dslc-tactic-no', style: S.tacticNo }, String(index + 1)),
                 h('pre', { className: 'dslc-def dslc-tactics-code', key: 'code', style: S.def },
-                  h('code', {}, highlightLean(line))),
-                showRewind
-                  ? h('button', {
-                    type: 'button',
-                    className: 'dslc-tactic-btn',
-                    style: S.tacticButton,
-                    'data-action': 'proof-rewind',
-                    'data-keep': keep,
-                    title: t('proofRewindHint', '截断到这一步（不存快照）'),
-                    onClick: function () { sendLine('回到第 ' + keep + ' 步') },
-                  }, fillVars(t('proofRewindTo', '回到第 {n} 步'), { n: keep }))
-                  : null)
+                  h('code', {}, highlightLean(line))))
             })))
         : null
       const hintsBlock = hints.length > 0
