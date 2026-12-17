@@ -346,8 +346,9 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 
 - 选项末行「给点提示」（灯泡图标）点一下 = 发一条 `给点提示` 文本（与字母同一 composer
   提交路径）→ 走上表 explain 行出知识卡；它是选项列表末行（`ul.dslc-options` 最后一个
-  `li.dslc-opt.dslc-opt-skip`，不是知识卡入口），不判分、不换题。证明语境（在飞证明 /
-  `proofIssued:true`）的自由文本 `给点提示` 不拦截、交模型（证明卡提示仍走
+  `li.dslc-opt.dslc-opt-skip`，不是知识卡入口），不判分、不换题。证明在飞（`issued_proof`
+  非空）时，自由文本 `给点提示` / `不懂` / `讲讲` 也不拦截、交模型（`decideFast` 对
+  `proofIssued && explain` 返回 `null`；无在飞证明时仍出知识卡；证明卡提示仍走
   `> <id> · 提示`，见 `proof-track.md` §4）。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
@@ -382,7 +383,7 @@ node test/run.mjs                 # host 24 + client 22（2026-11-23 当时；�
 node --test test/host.test.mjs    # 或只跑一半
 ```
 
-测试覆盖：快路径出题/判卷/自动下一题、「不懂」/「给点提示」知识卡（旧词 `我不知道` 兼容、长句交模型）、无效字母与未知消息走慢路径、
+测试覆盖：快路径出题/判卷/自动下一题、「不懂」/「给点提示」知识卡（旧词 `我不知道` 兼容、长句交模型、证明在飞交主模型）、无效字母与未知消息走慢路径、
 共享学习流与并发串行锁、快路径 SSE、慢路径 JSON/SSE 透传（model 映射 / Authorization /
 x-opencode 头）、上游错误映射、坏 JSON / 缺 messages / 请求体超限 / 缺 key / 上游超时、
 credentials 解析（断言日志不泄露 key）；**卡片模式**的 learn_card 真卡片（payload 形状、

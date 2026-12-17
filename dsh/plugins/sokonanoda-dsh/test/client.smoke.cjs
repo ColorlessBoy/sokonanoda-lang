@@ -684,7 +684,7 @@ test('question fence: option rows render, and a click sends the letter through t
     useInput: () => ({ phase: 'plain', draft: '' }),
   })))
   const letterOptions = byClass(letterView, 'dslc-opt')
-  expect(options.length === 5, 'question fence must render 4 choices + skip row')
+  expect(letterOptions.length === 5, 'question fence must render 4 choices + skip row')
   expect(typeof letterOptions[0].props.onClick === 'function', 'options must be clickable when inputActions exist')
   expect(letterOptions[0].props['data-pickable'] === '1', 'clickable option must advertise it')
   letterOptions[0].props.onClick()
@@ -1666,7 +1666,8 @@ test('progress card CSS rules exist', () => {
 })
 
 test('fast-path cards drop the ⚡ 快思考 badge for every card kind and streaming (#315)', () => {
-  for (const [kind, payload] of [['question', QUESTION], ['knowledge', KNOWLEDGE], ['progress', PROGRESS], ['code', CODE]]) {
+  for (const [kind, payload] of [['question', QUESTION], ['knowledge', KNOWLEDGE], ['lesson', LESSON],
+    ['progress', PROGRESS], ['code', CODE], ['proof', PROOF_CARD], ['goal', PROOF_GOAL]]) {
     const view = render(LearnCardFence(fenceProps(kind, payload)))
     expect(byClass(view, 'dslc-fast-badge').length === 0, kind + ' card must not carry a fast-path badge')
     expect(byClass(view, 'dslc-fast-row').length === 0, kind + ' card must not render a fast-row wrapper')

@@ -1145,6 +1145,65 @@ test('apply(): /sokonanoda-fast-think gates the fast path per session; quiz hits
   }
 })
 
+test('apply(): 证明在飞时「给点提示」交主模型，无在飞证明时仍走本地 explain（#315）', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-hint-'))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  const sessionId = 'proof-hint-315'
+  const request = (messages) => Object.freeze({
+    provider: 'opencode-go-7', model: 'deepseek-v4.1-flash', messages, sessionId,
+    signal: new AbortController().signal,
+  })
+  const textOfChunks = (chunks) => chunks
+    .filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('')
+  const stateFile = path.join(dataDir, 'quiz', 'default.json')
+  const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    /* 1) 开始做题 → 选择题卡 */
+    const startText = textOfChunks(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('开始做题')]), slowStream())))
+    assert.match(startText, /```learn-card\n/)
+    const startCard = JSON.parse(startText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(startCard.kind, 'question')
+    const qid = startCard.payload.code
+    assert.ok(qid !== '', 'the start turn must carry the engine question id')
+    const history = [systemMsg(), userMsg('开始做题'), assistantMsg(startText)]
+
+    /* 2) 无在飞证明：给点提示仍是本地 explain 知识卡（不交模型） */
+    const hintSlow = slowStream()
+    const hintText = textOfChunks(await collect(host.listeners[0](
+      request([...history, userMsg('给点提示')]), hintSlow)))
+    assert.equal(hintSlow.called, false, '给点提示 without a proof in flight must stay on the fast path')
+    const hintCard = JSON.parse(hintText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(hintCard.kind, 'knowledge', '给点提示 must return a knowledge card')
+    assert.equal(readState().issued_qid, qid, 'explain must keep the choice question issued')
+
+    /* 3) 转证明 → 证明在飞（发 proof 卡），state.issued_proof 非空 */
+    const switchText = textOfChunks(await collect(host.listeners[0](
+      request([...history, userMsg('> ' + qid + ' · 转证明题')]), slowStream())))
+    assert.match(switchText, /```learn-card\n/)
+    const switchCard = JSON.parse(switchText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(switchCard.kind, 'proof')
+    const proofId = switchCard.payload.id
+    assert.ok(proofId !== '', '转证明题 must issue a proof exercise')
+    assert.equal(readState().issued_proof, proofId, 'state must carry the in-flight proof')
+    const proofHistory = [...history, assistantMsg(switchText)]
+
+    /* 4) 证明在飞：给点提示 不再被 explain 抢答（否则会出旧选择题的知识卡），交主模型 */
+    const inProofSlow = slowStream()
+    const inProofText = textOfChunks(await collect(host.listeners[0](
+      request([...proofHistory, userMsg('给点提示')]), inProofSlow)))
+    assert.equal(inProofSlow.called, true, '给点提示 during an in-flight proof must fall through to the model')
+    assert.equal(inProofText, 'SLOW', 'the model stream must be forwarded unchanged')
+    assert.equal(readState().issued_qid, qid, 'the choice question must stay issued')
+    assert.equal(readState().issued_proof, proofId, 'the proof in flight must stay issued')
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
 /* ------------------------------------------------- #284 fallback recovery */
 
 test('#284: quiz turns are engine-owned; the fallback reissues the engine current question without advancing', async () => {

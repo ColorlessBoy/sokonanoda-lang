@@ -75,6 +75,10 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 
 唯一入口是 quiz service 的 `classifyFast`（`lib/proof-flow.mjs` 的 `classifyProofFast`）。
 普通消息（求提示、问后台、退出、吐槽）分类为 `null` ⇒ `decideFast` 返回 `null` ⇒ `next()` 交主模型。
+**证明在飞时（`issued_proof` 非空）**连 `给点提示` / `不懂` / `讲讲` 等 explain 口令也不抢答成旧选择题知识卡：
+Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`，`decideFast` 对
+`proofIssued && fast.type === 'explain'` 返回 `null`（`#315`）；无在飞证明时它们仍是选择题卡的 explain 知识卡。
+证明卡提示走卡片【提示】的显式 `> <id> · 提示`。
 
 **动作协议**（卡片控件 → 普通 user 消息，走 composer 的同一提交路径）：
 
@@ -295,3 +299,7 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
   点击 `setDraft('给点提示')+submit`；无 composer 座位 / 回看卡无该行、回看卡无转证明按钮。
   `test/proof.test.mjs` 另证：证明语境里的自由文本 `给点提示` 仍不当证明动作
   （`parseProofAction` / `classifyProofFast` 为 `null`）。
+- `test/proof.test.mjs` / `test/host.test.mjs`（#315 证明语境）：**已开启会话**（历史有「开始做题」）
+  且证明在飞时，`给点提示` / `不懂` 等 explain 口令在 `decideFast` 返回 `null`，`apply()` 的
+  `llm/stream` 交主模型（不抢答成旧选择题知识卡）；无在飞证明时 `给点提示` 仍走本地 explain
+  知识卡且 `issued_qid` 不变。
