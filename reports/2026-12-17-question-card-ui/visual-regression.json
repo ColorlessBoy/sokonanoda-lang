@@ -1,20 +1,11 @@
 {
-  "purpose": "#315 真加载 CARD_CSS 后的视觉回归核对（最终 After 54c5181a 对照 ae9a88c1；以及同页 on/off 受控对照）。对比对象是 ae9a88c1 vs 0f4a9da4（UI 等价于最终 head 54c5181a：client.js/CSS 自 0f4a9da4 起未变），此处 run1/run2 为 ae9a88c1 与最终 After 54c5181a 的实采图。",
-  "method": {
-    "run1": "capture.mjs @ ae9a88c1：旧注入失败 ⇒ CARD_CSS 未加载",
-    "run2": "capture.mjs @ 54c5181a（最终 After；UI 实现 = ae9a88c1 + 0f4a9da4）：修复注入 ⇒ CARD_CSS 加载",
-    "controlledToggle": "一次性 CDP probe（/tmp/pr315-css-toggle.mjs，未随证据提交）：同一页面/同一次运行先 CARD_CSS on 截 A → style.disabled=true 截 B → 再 on 截 C；并逐元素比较 39 个 computed style 属性（布局/颜色/字体/间距）。probe 页面跑在 0f4a9da4（client.js/CSS 与最终 54c5181a 相同）。"
-  },
-  "ui_equivalence": {
-    "from": "0f4a9da4",
-    "to": "54c5181a",
-    "commits_after_ui_fix": [
-      "cb6b10e7 (docs(reports): 本证据目录首次提交)",
-      "956acd14 (host index.js 证明语境 gating + 测试/文档)",
-      "54c5181a (STATUS 归档)"
-    ],
-    "client_js_lib_diff_0f4a9da4_to_54c5181a": "",
-    "note": "client.js 与 lib/ 在 0f4a9da4→54c5181a 间零 diff ⇒ UI 渲染与 hover/CSS 行为等价；本次最终 After 实采（54c5181a）与 0f4a9da4 那次采集的 hint 图 sha256 完全一致（538b5f87…），choice 图仅时钟时间戳不同。"
+  "purpose": "#315 真加载 CARD_CSS 后的视觉回归核对：最终 After 59fdec76 对照 ae9a88c1（CARD_CSS 未加载），外加同页 on/off 受控对照与相邻修订间的对照。",
+  "versions": {
+    "run1": "ae9a88c1（#315 UI 实现，CARD_CSS 旧注入失败 ⇒ 未加载；pre-#318/#319）",
+    "run2": "59fdec76（最终 PR head：合并 origin/main 01c4c460；CARD_CSS 已加载；含 main 的 #318/#319）",
+    "controlled_toggle": "0f4a9da4（CARD_CSS 已加载；pre-#318/#319；#318/#319 只改 proof/goal 卡与 .dslc-tactic-btn CSS，choice/knowledge 路径未动 —— 由下方相邻修订对照佐证）",
+    "diff_0f4a9da4_to_59fdec76_client_js_lib": "dsh/plugins/sokonanoda-dsh/client.js          |  55 ++++--------\n dsh/plugins/sokonanoda-dsh/lib/proof-flow.mjs | 115 +++++++++++++++++++++++---\n 2 files changed, 120 insertions(+), 50 deletions(-)",
+    "note": "相对 0f4a9da4，59fdec76 的 client.js 差异来自 main #318/#319：proof 卡反馈按钮 / 去撤销与 rewind、goal 卡去 rewind、删除 3 条 .dslc-tactic-btn CSS 规则；未触及 choice/knowledge 卡路径（.dslc-question-*/.dslc-code-tag/.dslc-to-proof/.dslc-options/.dslc-letter-hint 等）。CARD_CSS 条目 203→200、bytes 25,682→25,170。"
   },
   "screenshots": {
     "ae9a88c1/after-choice-card.png": {
@@ -30,9 +21,19 @@
     "54c5181a/after-choice-card.png": {
       "bytes": 106764,
       "sha256": "8d022b93759d41ab469c4fa6e9a9a35183a0c005b706f20cdaefaf125b977127",
-      "note": "本证据交付图（最终 After）"
+      "note": "上一轮最终 After 采集（pre-merge），用于相邻修订对照，未随证据提交"
     },
     "54c5181a/after-hint-card.png": {
+      "bytes": 175511,
+      "sha256": "538b5f87a8a074489c3b52785eec0360e973104896feb6e233afaa9c922c95a7",
+      "note": "同上"
+    },
+    "59fdec76/after-choice-card.png": {
+      "bytes": 106904,
+      "sha256": "6cfaf406e12a9c35e8da00a23b09916b3e3220609c51e8e619dafe1adda09ece",
+      "note": "本证据交付图（最终 After）"
+    },
+    "59fdec76/after-hint-card.png": {
       "bytes": 175511,
       "sha256": "538b5f87a8a074489c3b52785eec0360e973104896feb6e233afaa9c922c95a7",
       "note": "本证据交付图（最终 After）"
@@ -64,15 +65,15 @@
     }
   },
   "run1_vs_run2": {
-    "after-choice-card.png": {
-      "differingPixels": 317,
-      "pct": 0.02,
-      "maxChannelDiff": 126,
+    "ae9a88c1 vs 59fdec76 / after-choice-card.png": {
+      "differingPixels": 378,
+      "pct": 0.03,
+      "maxChannelDiff": 190,
       "bbox": {
-        "x": 505,
+        "x": 341,
         "y": 185,
         "x2": 1036,
-        "y2": 744
+        "y2": 902
       },
       "bands": [
         {
@@ -81,10 +82,10 @@
             195
           ],
           "x": [
-            1005,
+            1004,
             1036
           ],
-          "pixels": 227
+          "pixels": 255
         },
         {
           "y": [
@@ -93,14 +94,25 @@
           ],
           "x": [
             505,
-            518
+            519
           ],
-          "pixels": 90
+          "pixels": 106
+        },
+        {
+          "y": [
+            886,
+            902
+          ],
+          "x": [
+            341,
+            341
+          ],
+          "pixels": 17
         }
       ],
-      "explanation": "317 px = 两处时钟时间戳 12:01→12:37：用户气泡 (x 1005–1036, y 185–195) 227 px、卡下反馈行 (x 505–518, y 734–744) 90 px。卡片本体 0 像素差。（早先 0f4a9da4 那次采集为 12:01→12:11，277 px，同样只有两处时钟。）"
+      "explanation": "378 px（0.03%）= 两处时钟时间戳 12:01→12:53：用户气泡 (x 1004–1036, y 185–195) 255 px、卡下反馈行 (x 505–519, y 734–744) 106 px；另 17 px 是 composer 占位符起点 (x 341, y 886–902) 的 1px×17px 竖线（输入光标/占位符首列时序差异，跨 run 间歇出现，与卡片无关）。卡片本体 0 像素差。"
     },
-    "after-hint-card.png": {
+    "ae9a88c1 vs 59fdec76 / after-hint-card.png": {
       "differingPixels": 57248,
       "pct": 3.98,
       "maxChannelDiff": 240,
@@ -420,7 +432,100 @@
           "pixels": 397
         }
       ],
-      "explanation": "CARD_CSS 生效的布局差异（受控 on/off 对照得到完全相同的 57,248 px；0f4a9da4 那次采集也是 57,248 px）：knowledge 卡高度 1083.09→1087.09px（+4px）叠加 li 间距，scrollIntoView(center) 后整体约 2px 位移并重栅格化文本；不是内容/字体回归。"
+      "explanation": "CARD_CSS 生效的布局差异（受控 on/off 对照得到完全相同的 57,248 px；0f4a9da4、54c5181a 两次采集也都是 57,248 px、hint 图 sha 均 538b5f87…）：knowledge 卡高度 1083.09→1087.09px（+4px）叠加 li 间距，scrollIntoView(center) 后整体约 2px 位移并重栅格化文本；不是内容/字体回归。"
+    }
+  },
+  "adjacent_revisions": {
+    "before: 23a1570b vs 01c4c460 / choice": {
+      "differingPixels": 230,
+      "pct": 0.02,
+      "maxChannelDiff": 126,
+      "bbox": {
+        "x": 505,
+        "y": 185,
+        "x2": 1036,
+        "y2": 773
+      },
+      "bands": [
+        {
+          "y": [
+            185,
+            195
+          ],
+          "x": [
+            1021,
+            1036
+          ],
+          "pixels": 123
+        },
+        {
+          "y": [
+            763,
+            773
+          ],
+          "x": [
+            505,
+            519
+          ],
+          "pixels": 107
+        }
+      ],
+      "explanation": "230 px = 只有两处时钟时间戳（用户气泡 x 1021–1036/y 185–195 123 px；反馈行 x 505–519/y 763–773 107 px）⇒ 旧基线 23a1570b 与新基线 01c4c460（含 #318/#319）的 Before choice 卡像素级一致。"
+    },
+    "54c5181a vs 59fdec76 / after-hint": {
+      "differingPixels": 0,
+      "pct": 0,
+      "maxChannelDiff": 0,
+      "bbox": null,
+      "bands": [],
+      "explanation": "0 px（sha256 相同 538b5f87…）⇒ 合并 #318/#319 后 knowledge 卡零变化。"
+    },
+    "54c5181a vs 59fdec76 / after-choice": {
+      "differingPixels": 336,
+      "pct": 0.02,
+      "maxChannelDiff": 190,
+      "bbox": {
+        "x": 341,
+        "y": 185,
+        "x2": 1036,
+        "y2": 902
+      },
+      "bands": [
+        {
+          "y": [
+            185,
+            195
+          ],
+          "x": [
+            1004,
+            1036
+          ],
+          "pixels": 217
+        },
+        {
+          "y": [
+            734,
+            744
+          ],
+          "x": [
+            505,
+            519
+          ],
+          "pixels": 102
+        },
+        {
+          "y": [
+            886,
+            902
+          ],
+          "x": [
+            341,
+            341
+          ],
+          "pixels": 17
+        }
+      ],
+      "explanation": "336 px = 两处时钟时间戳 12:37→12:53（217 + 102 px）+ 17 px composer 占位符起点竖线（x 341, y 886–902）⇒ 合并 #318/#319 后 choice 卡本体 0 变化。"
     }
   },
   "controlled_toggle_same_page": {
@@ -779,7 +884,7 @@
             "pixels": 17
           }
         ],
-        "explanation": "卡片区域 0 像素差；17 px 是聊天列左缘 x=341、y 886–902 的 1px 竖线（composer 区域），与卡片无关且 computed style 差异为 0。"
+        "explanation": "卡片区域 0 像素差；17 px 是 composer 占位符起点 x=341、y 886–902 的 1px 竖线（输入光标/占位符首列时序差异，与卡片无关），computed style 差异为 0。"
       }
     },
     "computed_style_diffs": {
@@ -959,5 +1064,21 @@
       "explanation": "choice 卡 computed style 零差异（base inline style 保持不变）；knowledge 卡只有 CSS-only polish：.dslc-sheading/.dslc-slist max-width none→100%、li margin-bottom 0→2px、卡高 +4px。没有任何 inline base style 被改变。"
     }
   },
-  "conclusion": "choice 卡：基样式零变化（run1→run2 只有两处时钟时间戳）；knowledge 卡：可见差异全部来自 CARD_CSS 加载后新增的 CSS-only polish（max-width 与列表项 2px 间距，卡高 +4px），符合预期、无意外视觉回归；修复注入后 hover/focus-visible 规则随样式表生效。"
+  "history": {
+    "0f4a9da4_run": {
+      "run1_vs_run2_choice_px": 277,
+      "run1_vs_run2_hint_px": 57248,
+      "after-choice_sha256": "450dab8457a4863fc985f844d8055f55ac87c1d3e2b8b908221e4d901054219e",
+      "after-hint_sha256": "538b5f87a8a074489c3b52785eec0360e973104896feb6e233afaa9c922c95a7",
+      "note": "CARD_CSS 修复后首次采集（12:01→12:11）；hint 图 sha 与后续所有 run 相同"
+    },
+    "54c5181a_run": {
+      "run1_vs_run2_choice_px": 317,
+      "run1_vs_run2_hint_px": 57248,
+      "after-choice_sha256": "8d022b93759d41ab469c4fa6e9a9a35183a0c005b706f20cdaefaf125b977127",
+      "after-hint_sha256": "538b5f87a8a074489c3b52785eec0360e973104896feb6e233afaa9c922c95a7",
+      "note": "最终 After=54c5181a 重采（12:01→12:37）；hint 图 sha 同上"
+    }
+  },
+  "conclusion": "choice 卡：基样式无回归（ae9a88c1→59fdec76 仅两处时钟 + composer 占位符起点 1px 竖线，卡体 0 像素差；#318/#319 前后 choice 卡也仅时钟）；knowledge 卡：#318/#319 前后 0 px 差异，ae9a88c1→59fdec76 的 57,248 px 全部来自 CARD_CSS 加载后的 CSS-only polish（max-width 与列表项 2px 间距，卡高 +4px），符合预期、无意外视觉回归；修复注入后 hover/focus-visible 规则随样式表生效。"
 }

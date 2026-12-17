@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-17T04:37:35.211Z",
+  "capturedAt": "2026-12-17T04:54:00.208Z",
   "issue": 315,
   "title": "选择题卡头两行（题号 chip + 转证明）/ 去掉快思考徽标 / 选项末行「给点提示」+ 灯泡图标",
   "dshVersion": "0.3.0-rc.2",
@@ -21,16 +21,16 @@
   "locale": "zh-CN",
   "theme": "light (default)",
   "sides": "both",
-  "expectedBeforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
-  "expectedAfterRevision": "54c5181a4055c960196796841d4956d0e8b77986",
+  "expectedBeforeRevision": "01c4c46022a18ed3f58fbfbcd32ed112faac9550",
+  "expectedAfterRevision": "59fdec76ddd02451f775cddefa1dde3937454032",
   "beforeWorktree": "/tmp/pr315-before-wt",
   "afterWorktree": "/Users/penglingwei/.dsh/state/superagent/work/quiz-card-ui-e408606ba97e",
-  "beforeRevision": "23a1570b90a98671b3a6d7441e36a806cb16c208",
-  "afterRevision": "54c5181a4055c960196796841d4956d0e8b77986",
+  "beforeRevision": "01c4c46022a18ed3f58fbfbcd32ed112faac9550",
+  "afterRevision": "59fdec76ddd02451f775cddefa1dde3937454032",
   "beforeWorktreeDirty": "",
   "afterWorktreeDirty": "",
   "side": "after",
-  "revision": "54c5181a4055c960196796841d4956d0e8b77986",
+  "revision": "59fdec76ddd02451f775cddefa1dde3937454032",
   "summary": {
     "checks": 51,
     "passed": 51,
@@ -69,12 +69,12 @@
         "present": true,
         "connected": true,
         "parentTag": "HEAD",
-        "bytes": 25682,
+        "bytes": 25170,
         "hasCodeTagHover": true,
         "hasToProofHover": true,
         "hasCodeTagFocusVisible": true,
         "hasToProofFocusVisible": true,
-        "sheetRules": 203
+        "sheetRules": 200
       },
       "fastBadgeCount": 0,
       "fastRowCount": 0,
@@ -630,7 +630,7 @@
     "stateBefore": {
       "version": 1,
       "session": "",
-      "created_at": "2026-12-17T04:37:27Z",
+      "created_at": "2026-12-17T04:53:51Z",
       "theta": {},
       "last_at": {},
       "history": [
@@ -710,7 +710,7 @@
       "kp_theta": {},
       "order_mode": "sequential",
       "issued_code": null,
-      "issued_at": "2026-12-17T04:37:27Z"
+      "issued_at": "2026-12-17T04:53:51Z"
     },
     "hint": {
       "fenceCount": 2,
@@ -776,7 +776,7 @@
     "stateAfter": {
       "version": 1,
       "session": "",
-      "created_at": "2026-12-17T04:37:27Z",
+      "created_at": "2026-12-17T04:53:51Z",
       "theta": {},
       "last_at": {},
       "history": [
@@ -858,7 +858,7 @@
       "kp_theta": {},
       "order_mode": "sequential",
       "issued_code": null,
-      "issued_at": "2026-12-17T04:37:27Z"
+      "issued_at": "2026-12-17T04:53:51Z"
     },
     "stateDelta": {
       "changedKeys": [
