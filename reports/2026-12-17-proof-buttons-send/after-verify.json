@@ -1,0 +1,280 @@
+{
+  "capturedAt": "2026-12-17T10:19:15.777Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-buttons-send-37c84fbbe8f7/target/debug/sokonanoda",
+  "exerciseId": "set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+  "seededProofBody": [
+    "intro y"
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "6d6df65bd4ab90a8003a90fc7f32e2a3d124dc30",
+  "afterRevision": "3bd8711b96353f842557b2a3819b081b1bce74e2",
+  "scenarios": [
+    "proof",
+    "goal"
+  ],
+  "side": "after",
+  "revision": "3bd8711b96353f842557b2a3819b081b1bce74e2",
+  "readings": {
+    "proof": {
+      "card": {
+        "fenceCount": 1,
+        "kind": "proof",
+        "cardText": "证明题\nset-theory/I.2/unit07-functions/surjective_of_rightInverse\n\n出处：courses/set-theory/units/I.2/unit07-functions.sokonanoda:145\n\n右逆 ⇒ 满射（另一半同样要选择公理）。这条是第 6 题要用的引理\n\ntheorem surjective_of_rightInverse (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f\n\n当前目标\n\nα\n:\nType\nβ\n:\nType\nf\n:\nα → β\ng\n:\nβ → α\nh\n:\nFunction.RightInverse α β g f\n⊢\nFunction.Surjective α β f\n\n可用：tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / · · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交】内核判完回目标卡；点【提示】看课程提示。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "提交",
+            "title": "把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步"
+          },
+          {
+            "action": "proof-hint",
+            "text": "提示",
+            "title": "看这道题的课程提示（不含答案）"
+          },
+          {
+            "action": "proof-swap",
+            "text": "换题",
+            "title": "换一道证明题"
+          },
+          {
+            "action": "proof-feedback",
+            "text": "反馈",
+            "title": "点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句"
+          }
+        ],
+        "actions": [
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "submitText": "提交",
+        "submitTitle": "把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步",
+        "feedbackTitle": "点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句",
+        "askText": "在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交】内核判完回目标卡；点【提示】看课程提示。",
+        "headText": "证明题\nset-theory/I.2/unit07-functions/surjective_of_rightInverse",
+        "noteText": "可用：tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / · · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "theme": "",
+        "locale": "zh-CN"
+      },
+      "baseline": {
+        "composerText": "",
+        "bubbles": [
+          "证明题 set-theory/I.2/unit07-functions/surjective_of_rightInverse"
+        ],
+        "fenceCount": 1,
+        "feedbackBubbles": [],
+        "actionInView": true,
+        "composerInView": true,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "afterClick": {
+        "composerText": "",
+        "bubbles": [
+          "证明题 set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+          "反馈证明卡 bug（set-theory/I.2/unit07-functions/surjective_of_rightInverse）："
+        ],
+        "fenceCount": 1,
+        "feedbackBubbles": [
+          "反馈证明卡 bug（set-theory/I.2/unit07-functions/surjective_of_rightInverse）："
+        ],
+        "actionInView": true,
+        "composerInView": true,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "state": {
+        "version": 1,
+        "session": "",
+        "created_at": "2026-12-17T10:18:06Z",
+        "theta": {},
+        "last_at": {},
+        "history": [],
+        "seen": {},
+        "wrong": {},
+        "streak": 0,
+        "cards_shown": {},
+        "pending_card": null,
+        "last_decision": {
+          "reason": "proof-next-id",
+          "proofId": "set-theory/I.2/unit07-functions/surjective_of_rightInverse"
+        },
+        "issued_qid": null,
+        "issued_card": null,
+        "skipped": [],
+        "confusions": {},
+        "calibration": {
+          "step": 0,
+          "done": false
+        },
+        "flow": {
+          "served": 0
+        },
+        "after_primer_qid": null,
+        "taught": {},
+        "code_done": {},
+        "issued_proof": "set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+        "proof_body": [],
+        "proof_done": {},
+        "proof_stage": {},
+        "proof_skipped": [],
+        "kp_theta": {},
+        "order_mode": "adaptive"
+      },
+      "waited": 203
+    },
+    "goal": {
+      "card": {
+        "fenceCount": 1,
+        "kind": "goal",
+        "cardText": "还差 1 个目标\nset-theory/I.2/unit07-functions/surjective_of_rightInverse · 阶段 1\n\n出处：courses/set-theory/units/I.2/unit07-functions.sokonanoda:145\n\n右逆 ⇒ 满射（另一半同样要选择公理）。这条是第 6 题要用的引理\n\ntheorem surjective_of_rightInverse (α β : Type) (f : α → β) (g : β → α)\n    (h : Function.RightInverse α β g f) : Function.Surjective α β f\n\n已落 tactic\n\n1\nintro y\nα\n:\nType\nβ\n:\nType\nf\n:\nα → β\ng\n:\nβ → α\nh\n:\nFunction.RightInverse α β g f\ny\n:\nβ\n⊢\n∃ (x : α), f x = y\n\n接着上次的进度继续；在卡片里写下一步，点【提交】。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "buttons": [
+          {
+            "action": "proof-submit",
+            "text": "提交",
+            "title": "把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步"
+          },
+          {
+            "action": "proof-hint",
+            "text": "提示",
+            "title": "看这道题的课程提示（不含答案）"
+          },
+          {
+            "action": "proof-swap",
+            "text": "换题",
+            "title": "换一道证明题"
+          },
+          {
+            "action": "proof-feedback",
+            "text": "反馈",
+            "title": "点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句"
+          }
+        ],
+        "actions": [
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "submitText": "提交",
+        "submitTitle": "把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步",
+        "feedbackTitle": "点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句",
+        "askText": "",
+        "headText": "还差 1 个目标\nset-theory/I.2/unit07-functions/surjective_of_rightInverse · 阶段 1",
+        "noteText": "接着上次的进度继续；在卡片里写下一步，点【提交】。",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "theme": "",
+        "locale": "zh-CN"
+      },
+      "baseline": {
+        "composerText": "",
+        "bubbles": [
+          "证明题 set-theory/I.2/unit07-functions/surjective_of_rightInverse"
+        ],
+        "fenceCount": 1,
+        "feedbackBubbles": [],
+        "actionInView": true,
+        "composerInView": true,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "afterClick": {
+        "composerText": "",
+        "bubbles": [
+          "证明题 set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+          "反馈证明卡 bug（set-theory/I.2/unit07-functions/surjective_of_rightInverse，阶段 1）："
+        ],
+        "fenceCount": 1,
+        "feedbackBubbles": [
+          "反馈证明卡 bug（set-theory/I.2/unit07-functions/surjective_of_rightInverse，阶段 1）："
+        ],
+        "actionInView": true,
+        "composerInView": true,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "state": {
+        "version": 1,
+        "session": "",
+        "created_at": "2026-12-17T10:19:08Z",
+        "theta": {},
+        "last_at": {},
+        "history": [],
+        "seen": {},
+        "wrong": {},
+        "streak": 0,
+        "cards_shown": {},
+        "pending_card": null,
+        "last_decision": {
+          "reason": "proof-next-id",
+          "proofId": "set-theory/I.2/unit07-functions/surjective_of_rightInverse"
+        },
+        "issued_qid": null,
+        "issued_card": null,
+        "skipped": [],
+        "confusions": {},
+        "calibration": {
+          "step": 0,
+          "done": false
+        },
+        "flow": {
+          "served": 0,
+          "lastExercise": 0
+        },
+        "after_primer_qid": null,
+        "taught": {},
+        "code_done": {},
+        "issued_proof": "set-theory/I.2/unit07-functions/surjective_of_rightInverse",
+        "proof_body": [
+          "intro y"
+        ],
+        "proof_done": {},
+        "proof_stage": {
+          "set-theory/I.2/unit07-functions/surjective_of_rightInverse": 1
+        },
+        "proof_skipped": [],
+        "kp_theta": {},
+        "order_mode": "sequential",
+        "issued_code": null
+      },
+      "waited": 204
+    }
+  },
+  "checks": {
+    "proof after proof card rendered": true,
+    "proof after submit button is exactly 提交 and card has no 提交这一步": true,
+    "proof after ask uses the short 提交 wording": true,
+    "proof after feedback title says direct send to the main model": true,
+    "proof after feedback click sends immediately (no stage in prefix)": true,
+    "proof after engine state untouched by feedback": true,
+    "goal after goal card rendered": true,
+    "goal after submit button is exactly 提交 and card has no 提交这一步": true,
+    "goal after feedback click sends immediately with the stage prefix": true,
+    "goal after engine state keeps the seeded body": true
+  },
+  "failures": []
+}
