@@ -148,6 +148,10 @@ test('decideFast: start / continue / letter gating follows the engine classifier
   assert.equal(decideFast({ messages: [systemMsg(), userMsg('开始做题')] }, core).fast.type, 'next')
   assert.equal(decideFast({ messages: [systemMsg(), userMsg('继续')] }, core), null)
   assert.equal(decideFast({ messages: [systemMsg(), userMsg('A')] }, core), null)
+  const cont = decideFast({ messages: [systemMsg(), userMsg('继续做题')] }, core)
+  assert.equal(cont === null ? null : cont.fast.type, 'next',
+    '继续做题 is an explicit start (closed/skipped proof card button)')
+  assert.equal(cont.fast.noLesson, true, '继续做题 must request a question directly')
   const answer = decideFast({
     messages: [systemMsg(), userMsg('开始做题'), assistantMsg('📝 题目…'), userMsg('B')],
   }, core)

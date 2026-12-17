@@ -1526,6 +1526,8 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   }
   expect(actionNodes(view, 'proof-skip').length === 0,
     '跳过 must be merged into 换题 (same engine semantics: mark skipped + next)')
+  expect(actionNodes(view, 'proof-continue').length === 0,
+    'open proof card must not offer 继续做题 (continue writing the proof or use 换题)')
   expect(actionNodes(view, 'proof-submit')[0].props.disabled === true,
     'submit must stay disabled while the step input is empty')
   /* typing then clicking submit is the ONLY way a step reaches the proof track */
@@ -1545,6 +1547,16 @@ test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
   const text = textOf(view)
   for (const emoji of ['✅', '💡', '⏭️', '🔄', '↩️', '📐']) {
     expect(!text.includes(emoji), 'proof card must not use emoji ' + emoji)
+  }
+  /* 闭合卡的【继续做题】也是内联 SVG 图标（用户 2026-12-17） */
+  const closed = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
+  }, { inputActions })))
+  for (const action of ['proof-continue', 'proof-swap', 'proof-feedback']) {
+    const button = actionNodes(closed, action)[0]
+    expect(button !== undefined, 'closed goal card missing control ' + action)
+    expect(nodesOf(button).filter((node) => node.type === 'svg').length === 1,
+      action + ' on closed card must carry one inline <svg> icon')
   }
 })
 
@@ -1578,6 +1590,8 @@ test('goal card: numbered tactics without undo/rewind, hints, goals and explicit
   for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-feedback']) {
     expect(actionNodes(view, action).length === 1, 'goal card missing control ' + action)
   }
+  expect(actionNodes(view, 'proof-continue').length === 0,
+    'open goal card must not offer 继续做题 (the proof is still in flight)')
 })
 
 test('proof / goal card: 反馈按钮只预填草稿、不发送，closed/skipped 仍有反馈', () => {
@@ -1642,27 +1656,85 @@ test('goal card: rejected step keeps diagnostics and the rejected text for one m
     'resubmitting must carry the preserved text, got ' + sent[0])
 })
 
-test('goal card: closed proof drops the input and offers another exercise', () => {
-  const { inputActions } = composerSeat()
+test('proof steps display: 缩进规范化（单 bullet 展平 / 续行对齐 / cases 保留嵌套）', () => {
+  /* 用户 2026-12-17：「证明过程的各个步骤缩进有问题，乱七八糟的，你看看刚刚的卡片」 */
+  const messy = [
+    'unfold IsInf',
+    'constructor\n  · intro h c',
+    'apply And.right h c',
+    'intro a hFalse\n  exact @False.elim (r c a) hFalse',
+    'intro c\n  intro hL\n  exact h c',
+  ]
+  const view = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 10, status: 'closed', tactics: messy, goals: [],
+  }, { inputActions: composerSeat().inputActions })))
+  const rows = byClass(view, 'dslc-tactic-row').map((row) => textOf(byClass(row, 'dslc-tactics-code')[0]))
+  expect(rows.length === 5, 'expected five tactic rows, got ' + rows.length)
+  expect(rows[1] === 'constructor\nintro h c',
+    'single bullet must flatten and align to column 0, got ' + JSON.stringify(rows[1]))
+  expect(rows[3] === 'intro a hFalse\nexact @False.elim (r c a) hFalse',
+    'plain continuation lines must align with the first line, got ' + JSON.stringify(rows[3]))
+  expect(rows[4] === 'intro c\nintro hL\nexact h c',
+    'multi-line step must align to column 0, got ' + JSON.stringify(rows[4]))
+  /* 有嵌套结构（cases | 分支 / have … := by）时保留相对缩进，只去公共前缀 */
+  const nested = 'cases h with\n  | inl hA =>\n      intro hx\n      exact hA (And.left hx)\n  | inr hB =>\n      intro hx\n      exact hB (And.right hx)'
+  const nestedView = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 1, status: 'open', tactics: [nested],
+    goals: [{ goal: 'x ∈ Sᶜ', binders: [] }],
+  }, { inputActions: composerSeat().inputActions })))
+  expect(textOf(byClass(nestedView, 'dslc-tactics-code')[0]) === nested,
+    'nested | branches must keep their relative indentation, got '
+    + JSON.stringify(textOf(byClass(nestedView, 'dslc-tactics-code')[0])))
+  /* proof 卡（resume 时的已落 tactic 单块）也走同一规范化 */
+  const proofView = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, {
+    tactics: ['unfold IsInf', 'constructor\n  · intro h c', 'intro c\n  intro hL\n  exact h c'],
+  }), { inputActions: composerSeat().inputActions })))
+  const block = textOf(byClass(proofView, 'dslc-tactics-code')[0])
+  expect(block === 'unfold IsInf\nconstructor\nintro h c\nintro c\nintro hL\nexact h c',
+    'proof card tactic block must be normalized too, got ' + JSON.stringify(block))
+})
+
+test('goal card: closed proof drops the input and offers 继续做题 / another exercise', () => {
+  const { drafted, sent, inputActions } = composerSeat()
   const view = render(LearnCardFence(fenceProps('goal', {
     coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
   }, { inputActions })))
   const text = textOf(view)
   expect(text.includes('证明闭合'), 'closed card must say the proof is closed')
   expect(text.includes('没有剩余目标'), 'closed card must say no goals are left')
+  expect(text.includes('继续做题'), 'closed card must offer the 继续做题 button (用户 2026-12-17)')
   expect(actionNodes(view, 'proof-step-input').length === 0, 'closed proof must not accept another step')
   expect(actionNodes(view, 'proof-submit').length === 0, 'closed proof must not offer submit')
   expect(actionNodes(view, 'proof-swap').length === 1, 'closed proof must still offer another exercise')
+  const order = nodesOf(view)
+    .filter((node) => node.type === 'button' && typeof node.props?.className === 'string'
+      && node.props.className.includes('dslc-proof-btn'))
+    .map((node) => node.props['data-action'])
+  expect(JSON.stringify(order) === JSON.stringify(['proof-continue', 'proof-swap', 'proof-feedback']),
+    'closed card buttons must be 继续做题 / 换题 / 反馈, got ' + JSON.stringify(order))
+  /* 【继续做题】发纯文本 `继续做题`（quiz 快路径 next → 下一道选择题；不是证明 tag） */
+  const cont = actionNodes(view, 'proof-continue')
+  expect(cont.length === 1, 'closed proof must offer exactly one 继续做题 button')
+  cont[0].props.onClick()
+  expect(sent.length === 1 && sent[0] === '继续做题',
+    '继续做题 must send the plain quiz command, got ' + JSON.stringify(sent))
+  expect(drafted[drafted.length - 1] === '继续做题', '继续做题 goes through the composer (setDraft + submit)')
 })
 
 test('goal card: skipped / note cards stay explicit cards (no free chat)', () => {
-  const { inputActions } = composerSeat()
+  const { sent, inputActions } = composerSeat()
   const skipped = render(LearnCardFence(fenceProps('goal', {
     coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
-    note: '已跳过这道证明题。说「证明题」再来一道。',
+    note: '已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。',
   }, { inputActions })))
   expect(textOf(skipped).includes('已跳过这道题'), 'skipped card must show its status')
   expect(actionNodes(skipped, 'proof-step-input').length === 0, 'skipped card must not accept steps')
+  expect(actionNodes(skipped, 'proof-feedback').length === 1, 'skipped card must still offer 反馈')
+  const skippedCont = actionNodes(skipped, 'proof-continue')
+  expect(skippedCont.length === 1, 'skipped card must offer 继续做题')
+  skippedCont[0].props.onClick()
+  expect(sent.length === 1 && sent[0] === '继续做题',
+    'skipped 继续做题 must send the plain quiz command, got ' + JSON.stringify(sent))
   const note = render(LearnCardFence(fenceProps('goal', {
     coach: true, problem: PROOF_GOAL.problem, stage: 1, status: 'note', tactics: ['apply Set.ext'],
     goals: [], note: '这一步没翻成可执行的 tactic：没有判分、也没有改状态。', draft: '讲讲',
@@ -1687,7 +1759,7 @@ test('proof card CSS rules and locale keys exist', () => {
   expect(!cardCss.includes('.dslc-tactic-btn'), 'the removed rewind button CSS must be deleted')
   for (const dict of [zh, en]) {
     for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
-      'proofSwap', 'proofFeedback', 'proofFeedbackHint', 'proofStepPlaceholder', 'proofHintsTitle',
+      'proofSwap', 'proofContinue', 'proofContinueHint', 'proofFeedback', 'proofFeedbackHint', 'proofStepPlaceholder', 'proofHintsTitle',
       'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
       'goalStatusNote', 'goalStatusSkipped', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)

@@ -706,7 +706,7 @@ export function createProofFlow(deps = {}) {
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: candidate.length, status: 'closed', tactics: candidate,
         goals: [], diagnostics: [],
-        note: '证明闭合！换题继续，或「开始做题」回选择题。',
+        note: '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。',
       }))
     }
     return reply('goal', goalCardPayload({
@@ -745,7 +745,7 @@ export function createProofFlow(deps = {}) {
     await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
     return reply('goal', goalCardPayload({
       proof: proofId, stage: 0, status: 'skipped', tactics: [], goals: [], diagnostics: [],
-      note: '已跳过这道证明题。说「证明题」再来一道，或「开始做题」继续选择题。',
+      note: '已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。',
     }))
   }
 

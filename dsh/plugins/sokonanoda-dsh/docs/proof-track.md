@@ -26,7 +26,8 @@
 ## 2.1 卡面约定
 
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
-- 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 仍有【换题】【反馈】）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
+- 卡片动作只有【提交这一步】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）；【反馈】只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，不发送、不判分、不推进。
+- **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
 
 ## 2.2 选型：什么题做成证明题，什么题留在选择题/代码题
@@ -111,6 +112,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 | 反馈 | 卡面只预填 `反馈证明卡 bug（<id>，阶段 N）：` 草稿，学习者补现象后自己发送；消息交主模型，不是快路径动作（§10.1） |
 | 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步` / `> <id> · 回到第 N 步`（卡面已无按钮） |
 | 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
+| 继续做题（闭合/跳过卡） | 纯文本 `继续做题`（**不是证明 tag**）→ quiz 快路径 `next` + `noLesson` → 下一道选择题/代码题；证明已记录/跳过，`issued_proof` 为空 |
 
 **提交链路**（只在点【提交这一步】时发生）：
 
@@ -142,7 +144,8 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 
 - **proof 卡**：题面 + 当前目标 + 卡片内步骤输入框 + `提交这一步 / 提示 / 换题 / 反馈`。
 - **goal 卡**：状态 chip（open/closed/rejected/note/skipped）+ 阶段 + 带编号的已接受步骤
-  （无撤回/回退按钮）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮。`note`/`rejected` 卡有
+  （无撤回/回退按钮；缩进经 `normalizeTacticText` 规范化）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮
+  （closed/skipped 为 `继续做题 / 换题 / 反馈`）。`note`/`rejected` 卡有
   `draft` 时输入框回填原文；【反馈】点下去只预填草稿，不代发。
 - 卡片仍 display-only：没有 composer 座位（`inputActions.setDraft`+`submit`）时不出控件；
   不 autoTag、不往输入框自动插东西。
@@ -349,3 +352,52 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 - 引擎 state 的 `proof_body` 仍存原始步骤（append-only，卡面「已落 tactic」显示原文）；`goalsOf` 的合并按 10.2 保留。
 - 已知限制：同一 step 写多个 `·` 分支时 `query state` 每个位置只报当前焦点，`goalsOf` 的 deep/flat 合并覆盖「一个 bullet」的常见情况；prompt 已禁新 bullet。
 - 判据：`test/proof.test.mjs` 的 compose 展平/多 bullet 原样/显式缩进断言，以及 service 用例「bullet 步骤后 goal state 正确；下一步 apply And.right h c 不掉出 bullet 作用域」。
+
+### 10.4 继续做题按钮 + 证明步骤缩进显示规范化（2026-12-17 用户追加）
+
+> 用户：「增加继续做题按钮」；「证明过程的各个步骤缩进有问题，乱七八糟的，你看看刚刚的卡片」
+
+**背景**：`inf_empty_iff_top` 闭合卡（state 10 步）的「已落 tactic」逐行显示成：
+```
+1 unfold IsInf
+2 constructor
+  · intro h c
+3 apply And.right h c
+...
+5 intro a hFalse
+  exact @False.elim (r c a) hFalse
+...
+10 intro c
+  intro hL
+  exact h c
+```
+state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bullet、续行 2 空格、各步缩进不一；
+`composeProofFile` 判卷时会 flatten 单 bullet，但**卡片显示**直接用原文 → 既残留 bullet、又 0/2
+混合，看不出是一份证明；闭合卡也没有回选择题的按钮（note 只能口头说「开始做题」）。
+
+**修法**：
+- **【继续做题】**（`client.js` ProofActions；`data-action="proof-continue"`，箭头 SVG `PROOF_ICON_PATHS.continue`，
+  词典 `proofContinue`/`proofContinueHint`）：**仅 closed/skipped 卡**显示，放在最前（`继续做题 / 换题 / 反馈`）；
+  点击 `sendProofAction(inputActions, '继续做题')` —— 发**纯文本** `继续做题`（不是 `> id · …` 证明 tag）。
+  这是既有 quiz 快路径命令：`START_ONLY_RE`/`START_RE` 命中 → `{type:'next', noLesson:true}`（`decideFast`
+  不需 priorStart/quizOpen 也放行）→ quiz 服务出下一道选择题（service 用例实测闭合后发 `继续做题` 回题目卡，
+  本次状态为 `I.1.compl-4`）。
+  不新增 engine 动作；进行中（open）的 proof/goal 卡不显示该按钮。
+- **步骤缩进显示规范化**（`client.js` `normalizeTacticText`）：不改 state / 判卷（`composeProofFile` 仍自己
+  flatten），只规范显示：① 单个 `·` bullet 展平（语义同 `flattenProofStep`）；② 去整块公共前导空格；
+  ③ **无嵌套**（无 `|` 分支 / 无 `by` 块 / 无剩余 `·`）⇒ 每行 trim 到行首（`constructor\nintro h c`、
+  `intro a hFalse\nexact @False.elim …`）；④ **有嵌套**（`cases h with | inl … | inr …`、`have … := by`）
+  ⇒ 保留相对缩进。`goal` 卡每个 tactic 行与 `proof` 卡（resume 时）的单块都调用它 ⇒ 旧卡刷新后同样干净。
+- note 文案同步：closed `'证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'`；
+  skipped `'已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。'`。
+
+**判据**：
+- `test/client.smoke.cjs`：closed 卡有 `proof-continue`（1 个内联 SVG 图标）且点击后 `sent === ['继续做题']`
+  （经 composer 的 setDraft+submit），按钮顺序 `继续做题 / 换题 / 反馈`；skipped 卡同样有且点击发 `继续做题`；
+  open proof/goal 卡 `proof-continue` 为 0；`proof steps display: 缩进规范化` 用上一张卡的真实 messy tactics
+  断言每行文本：`constructor\nintro h c`、`intro a hFalse\nexact @False.elim (r c a) hFalse`、
+  `intro c\nintro hL\nexact h c`；`cases h with | inl …` 保留嵌套；proof 卡 resume 块
+  `unfold IsInf\nconstructor\nintro h c\nintro c\nintro hL\nexact h c`；词典含 `proofContinue`/`proofContinueHint`。
+- `test/proof.test.mjs`：闭合 service 流程末尾发 `继续做题` → 回 `kind:"question"` 卡（不是 proof/goal），
+  `issued_proof === null`。
+- `test/host.test.mjs`：`decideFast` 放行 `继续做题` 为 `next`（`noLesson: true`）。

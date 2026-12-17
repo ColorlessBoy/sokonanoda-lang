@@ -498,6 +498,8 @@ window.__ModuleLoader__.load({
       proofSkipHint: '放弃这道证明题，记为跳过',
       proofSwap: '换题',
       proofSwapHint: '换一道证明题',
+      proofContinue: '继续做题',
+      proofContinueHint: '回到普通做题（选择题）；证明已记录',
       proofFeedback: '反馈',
       proofFeedbackHint: '交给主模型，不判分、不推进证明（消息以「反馈证明卡 bug（」开头）',
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic）',
@@ -627,6 +629,8 @@ window.__ModuleLoader__.load({
       proofSkipHint: 'Give up this proof exercise and record it as skipped',
       proofSwap: 'Another one',
       proofSwapHint: 'Switch to another proof exercise',
+      proofContinue: 'Continue quiz',
+      proofContinueHint: 'Go back to the regular quiz (choice questions); the proof is already recorded',
       proofFeedback: 'Feedback',
       proofFeedbackHint: 'Send to the main model; no grading and no proof progress (the message starts with 反馈证明卡 bug（)',
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic)',
@@ -2002,6 +2006,14 @@ window.__ModuleLoader__.load({
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
           function () { send('提示') }))
       }
+      /* 「继续做题」（用户 2026-12-17）：闭合/跳过卡给按钮回选择题——发**纯文本** `继续做题`
+       * （不是证明 tag：quiz 快路径把它当 `next` + noLesson 直接出下一道选择题/代码题；
+       * 证明已记录/已跳过，issued_proof 已清）。证明还在飞时不给（继续写下一步即可）。 */
+      if (closed || skipped) {
+        buttons.push(proofActionButton([proofIcon('continue'), ' ' + t('proofContinue', '继续做题')],
+          t('proofContinueHint', '回到普通做题（选择题）；证明已记录'), 'proof-continue',
+          function () { sendProofAction(inputActions, '继续做题') }))
+      }
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { send('换题') }))
@@ -2070,6 +2082,7 @@ window.__ModuleLoader__.load({
       swap: 'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
       feedback: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
       undo: 'M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8',
+      continue: 'M5 12h14M12 5l7 7-7 7',
     }
 
     function proofIcon(name) {
@@ -2128,7 +2141,7 @@ window.__ModuleLoader__.load({
             h('p', { className: 'dslc-sheading', key: 'tactics-head', style: S.sheading },
               t('goalTactics', '已落 tactic')),
             h('pre', { className: 'dslc-def dslc-tactics-code', key: 'tactics-code', style: S.def },
-              h('code', {}, highlightLean(tactics.join('\n')))))
+              h('code', {}, highlightLean(tactics.map(normalizeTacticText).filter((text) => text !== '').join('\n')))))
           : null,
         goals.length > 0
           ? h('div', { className: 'dslc-goal-section', key: 'goals', style: S.goalSection },
@@ -2191,7 +2204,7 @@ window.__ModuleLoader__.load({
               return h('div', { className: 'dslc-tactic-row', key: 'tactic-' + index, style: S.tacticRow },
                 h('span', { className: 'dslc-tactic-no', style: S.tacticNo }, String(index + 1)),
                 h('pre', { className: 'dslc-def dslc-tactics-code', key: 'code', style: S.def },
-                  h('code', {}, highlightLean(line))))
+                  h('code', {}, highlightLean(normalizeTacticText(line)))))
             })))
         : null
       const hintsBlock = hints.length > 0
@@ -2295,6 +2308,60 @@ window.__ModuleLoader__.load({
       + '|(' + alternation(LEAN_SYMBOLS) + ')|(\\b\\d+(?:\\.\\d+)?\\b)|([=<>+\\-*/^!?&|:]+)',
       'g',
     )
+
+    /**
+     * 证明步骤显示规范化（用户 2026-12-17：「证明过程的各个步骤缩进有问题，乱七八糟的」）。
+     *
+     * state 里的 `proof_body` 是 append-only 的翻译器原文：续行带 2 空格、旧步里有 `·`
+     * bullet、不同批次缩进不一致——逐字拼出来就不是一份像样的证明。显示时（不改 state /
+     * 判卷，`composeProofFile` 仍自己 flatten）：
+     *  1. 单个 `·` bullet 展平（与 `lib/proof-flow.mjs` 的 flattenProofStep 同语义）；
+     *  2. 去掉整块公共前导空格；
+     *  3. **无嵌套结构**（无 `|` 分支 / 无 `by` 块 / 无剩余 `·`）⇒ 每行对齐行首；
+     *  4. 有嵌套结构（`cases h with | inl … | inr …`、`have … := by` 块等）⇒ 保留相对缩进。
+     * @param step - 一条已接受步骤的原文。
+     * @returns 规范化后的多行文本。
+     */
+    function normalizeTacticText(step) {
+      const lines = String(step ?? '').replace(/\r\n?/g, '\n').split('\n').map((line) => line.replace(/\s+$/, ''))
+      while (lines.length > 0 && lines[0].trim() === '') lines.shift()
+      while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop()
+      if (lines.length === 0) return ''
+      const bullets = []
+      for (let index = 0; index < lines.length; index += 1) {
+        if (/^\s*·(?:\s|$)/.test(lines[index])) bullets.push(index)
+      }
+      let work = lines.slice()
+      if (bullets.length === 1) {
+        const at = bullets[0]
+        const lead = /^(\s*)/.exec(work[at])[1].length
+        const out = work.slice(0, at)
+        for (let index = at; index < work.length; index += 1) {
+          let line = work[index]
+          if (lead > 0) {
+            let cut = 0
+            while (cut < lead && line[cut] === ' ') cut += 1
+            line = line.slice(cut)
+          }
+          if (index === at) line = line.replace(/^·\s?/, '')
+          out.push(line)
+        }
+        work = out
+      }
+      let minLead = null
+      for (const line of work) {
+        if (line.trim() === '') continue
+        const lead = /^(\s*)/.exec(line)[1].length
+        minLead = minLead === null ? lead : Math.min(minLead, lead)
+      }
+      const dedented = work.map((line) => {
+        if (minLead === null || minLead <= 0 || line.trim() === '') return line
+        return line.slice(Math.min(minLead, /^(\s*)/.exec(line)[1].length))
+      })
+      const nested = dedented.some((line) => /^\s*(?:\||·)(?:\s|$)/.test(line) || /\bby\s*$/.test(line.trim()))
+      if (nested) return dedented.join('\n')
+      return dedented.map((line) => line.trim()).filter((line) => line !== '').join('\n')
+    }
 
     /**
      * Tokenize Lean-ish source into React spans (no dependency, no HTML parsing).
