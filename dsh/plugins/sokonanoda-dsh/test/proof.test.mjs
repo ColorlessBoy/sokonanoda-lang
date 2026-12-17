@@ -113,6 +113,29 @@ test('composeProofFile: header + accepted steps + a trailing sorry', () => {
   assert.equal(statementOf(template), 'theorem t (A : Set Nat) : A ⊆ A')
 })
 
+test('composeProofFile: 单 bullet 步骤展平（#319），多 bullet 原样，显式 sorry 缩进', () => {
+  const template = 'import lib.Set\n\ntheorem t (A : Set Nat) : A ⊆ A := by\n  sorry\n'
+  const flat = composeProofFile(template, ['constructor', '  · intro h c', 'apply And.right h c'])
+  assert.ok(flat.includes('constructor\nintro h c\napply And.right h c'))
+  assert.ok(!flat.includes('·'), 'a single bullet branch must be flattened out of the body')
+  const multi = composeProofFile(template, ['constructor\n  · intro h c\n  · intro h2 c2'])
+  assert.ok(multi.includes('constructor\n  · intro h c\n  · intro h2 c2'),
+    'multiple bullets must stay verbatim for goalsOf deep/flat reads')
+  const indented = composeProofFile(template, ['constructor', '  · intro h c'], 4)
+  assert.ok(indented.trimEnd().endsWith('intro h c\n    sorry'),
+    'an explicit sorryIndent must place the trailing sorry: ' + JSON.stringify(indented))
+})
+
+test('反馈证明卡 bug 前缀不是证明动作：不进快路径，交给主模型', () => {
+  const feedback = '反馈证明卡 bug（' + PROOF_ID + '，阶段 2）：目标里的 h 不在作用域'
+  assert.equal(parseProofAction(feedback), null)
+  assert.equal(classifyProofFast('quiz-auto', feedback), null)
+  assert.equal(core.classifyFast('quiz-auto', feedback), null)
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg(feedback)] }, core,
+    { proofIssued: true, quizOpen: true }), null)
+  assert.equal(isQuizTurnType('proof-feedback'), false)
+})
+
 test('decideFast: free text and tool continuations go to the model; actions need a proof in flight', () => {
   const only = (value) => [systemMsg(), userMsg(value)]
   for (const value of ['给我提示', '走慢思考', '我不懂', '退出证明卡', '放弃',
@@ -501,4 +524,56 @@ test('service: no workspace files are written while grading a proof step', async
   await send('> ' + proofCard.payload.id + ' · 提交这一步\n先拆')
   const after = fs.readdirSync(REPO).sort().join('\n')
   assert.equal(after, before, 'proof grading must stay in the OS temp dir')
+})
+
+test('service: bullet 步骤后 goal state 正确；下一步 apply And.right h c 不掉出 bullet 作用域', async (t) => {
+  const proofId = 'set-theory/I.11/unit30-lattices/inf_empty_iff_top'
+  const scripts = [
+    JSON.stringify({ step: 'unfold IsInf', note: '展开 IsInf' }),
+    JSON.stringify({ step: 'constructor\n  · intro h c', note: '拆两支，第一支 intro' }),
+    JSON.stringify({ step: 'apply And.right h c', note: '对第一支用 And.right' }),
+  ]
+  let index = 0
+  const requests = []
+  const branch = await startService(t, async (request) => {
+    requests.push(request)
+    return scripts[Math.min(index++, scripts.length - 1)]
+  })
+  const { send, readState } = branch
+  const card = fenceCard(await send('证明题 ' + proofId))
+  assert.equal(card.kind, 'proof')
+  assert.equal(card.payload.id, proofId)
+
+  const s1 = fenceCard(await send('> ' + proofId + ' · 提交这一步\n展开 IsInf'))
+  assert.equal(s1.payload.status, 'open')
+  assert.equal(s1.payload.stage, 1)
+  assert.equal(s1.payload.goals.length, 1)
+  assert.ok(String(requests[0].system).includes('不要用 `·` bullet'), 'translator prompt bans bullet lists')
+
+  const s2 = fenceCard(await send('> ' + proofId + ' · 提交这一步\n拆成两支，第一支 intro h c'))
+  assert.equal(s2.payload.status, 'open')
+  assert.equal(s2.payload.stage, 2)
+  assert.equal(s2.payload.goals.length, 2)
+  assert.equal(s2.payload.goals[0].goal, 'r c b')
+  assert.deepEqual(s2.payload.goals[0].binders.map((binder) => binder.name), ['α', 'r', 'b', 'h', 'c'])
+  assert.ok(String(s2.payload.goals[1].goal).startsWith('((c : α) → r c b) → LowerBound'),
+    'second goal must be the remaining branch: ' + s2.payload.goals[1].goal)
+  assert.deepEqual(readState().proof_body, ['unfold IsInf', 'constructor\n  · intro h c'])
+
+  const s3 = fenceCard(await send('> ' + proofId + ' · 提交这一步\n对第一支用 And.right h c'))
+  assert.equal(s3.kind, 'goal')
+  assert.equal(s3.payload.status, 'open')
+  assert.equal(s3.payload.stage, 3)
+  assert.deepEqual(s3.payload.diagnostics, [])
+  assert.equal(s3.payload.goals.length, 2)
+  assert.ok(String(s3.payload.goals[0].goal).startsWith('LowerBound α r (fun (_ : α) => False) c'),
+    'first goal must stay inside the bullet scope: ' + s3.payload.goals[0].goal)
+  assert.ok(s3.payload.goals[0].binders.some((binder) => binder.name === 'h')
+    && s3.payload.goals[0].binders.some((binder) => binder.name === 'c'), 'h and c stay in scope')
+  assert.deepEqual(readState().proof_body,
+    ['unfold IsInf', 'constructor\n  · intro h c', 'apply And.right h c'])
+  const thirdPrompt = JSON.stringify(requests[2]?.messages ?? '')
+  assert.ok(thirdPrompt.includes('constructor\\nintro h c'),
+    'translator prompt must show the flattened body: ' + thirdPrompt.slice(0, 300))
+  assert.ok(!thirdPrompt.includes('  · intro h c'), 'translator prompt must not echo the bullet back')
 })
