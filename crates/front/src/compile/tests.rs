@@ -5276,6 +5276,59 @@ fn rfl_stays_red_when_the_unfolded_membership_is_not_reflexive() {
 }
 
 #[test]
+fn use_substitutes_the_witness_into_later_dependent_subgoals() {
+    // **#326（2026-12-17 用户【反馈】）**：`use g y` 关掉证人位之后，依赖字段
+    // `f w` 里的 `w` 必须代回证人值 —— 否则目标面板显示一个上下文里没有的 `w`
+    // （`f w = y`，binders 里没有 `w`），下一步 `exact h` 被判 `unknown identifier w`。
+    // 判据打在**用户看到的目标文本**（`by_steps` 的展示副本）+ `DeclStatus::Checked`
+    // 两条上：只断言判绿会放过"目标里还留着 w 但恰好证完了" ✗。
+    let src = "\
+inductive Box (α : Type) (f : α → Prop) : Prop\n\
+ctor mk (w : α) (h : f w) : Box α f\n\
+end\n\
+theorem t (α : Type) (f : α → Prop) (z : α) (h : f z) : Box α f := by\n\
+  use z\n\
+  exact h\n\
+theorem t_apply (α : Type) (f : α → Prop) (z : α) (h : f z) : Box α f := by\n\
+  apply Box.mk\n\
+  exact z\n\
+  exact h\n";
+    let report = check_document(&parse(src).unwrap());
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let t = report
+        .decls
+        .iter()
+        .find(|d| d.name.as_deref() == Some("t"))
+        .unwrap();
+    assert_eq!(
+        t.status,
+        DeclStatus::Checked,
+        "`use z; exact h` 必须 checked"
+    );
+    assert_eq!(t.by_steps.len(), 2, "两条 tactic 各一条状态");
+    let after_use = &t.by_steps[0];
+    assert_eq!(
+        after_use.goals.len(),
+        1,
+        "`use z` 后只剩依赖子目标：{:?}",
+        after_use.goals
+    );
+    let goal = &after_use.goals[0].ty;
+    assert!(goal.contains("f z"), "证人值要代进依赖子目标：{goal}");
+    assert!(!goal.contains('w'), "目标里不许再出现自由 `w`：{goal}");
+    let t_apply = report
+        .decls
+        .iter()
+        .find(|d| d.name.as_deref() == Some("t_apply"))
+        .unwrap();
+    assert_eq!(
+        t_apply.status,
+        DeclStatus::Checked,
+        "`apply Box.mk; exact z; exact h` 必须 checked"
+    );
+}
+
+#[test]
 fn unfold_expands_the_named_constants_and_shows_the_result() {
     // **用户需求（2026-10-11）**：`apply h` 之后目标 `⊢ a ∈ ({a})`，要一条 tactic
     // 把它展成 `⊢ a = a`。**Lean 4 对照**（本机 `~/Documents/lean/lean4`）：
