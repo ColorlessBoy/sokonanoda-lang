@@ -24,10 +24,10 @@ import { runSoko } from './soko-run.mjs'
 
 /** Fast-path action types this flow answers (also added to QUIZ_TURN_TYPES). */
 export const PROOF_ACTION_TYPES = Object.freeze([
-  'proof-step', 'proof-hint', 'proof-skip', 'proof-next', 'proof-rewind',
+  'proof-step', 'proof-hint', 'proof-skip', 'proof-next', 'proof-rewind', 'proof-switch',
 ])
 
-const TAG_RE = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(提交这一步|提示|跳过|换题|撤销一步|回到第\s*(\d+)\s*步)\s*(?:\n([\s\S]*))?$/
+const TAG_RE = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|回到第\s*(\d+)\s*步)\s*(?:\n([\s\S]*))?$/
 const PROOF_START_RE = /^\s*(?:(?:给|帮)我)?\s*(?:出|来|给|要|看)?\s*(?:一?道|个)?\s*(?:证明题|证明练习|proof)\s*(?:([A-Za-z0-9][A-Za-z0-9._/-]*))?\s*[!！。.~～?？]*\s*$/i
 const GRADE_TIMEOUT_MS = 25_000
 const QUERY_TIMEOUT_MS = 10_000
@@ -51,6 +51,7 @@ export function parseProofAction(text) {
   if (verb === '提示') return { action: 'hint', proofId, body: '' }
   if (verb === '跳过') return { action: 'skip', proofId, body: '' }
   if (verb === '换题') return { action: 'swap', proofId, body: '' }
+  if (verb === '转证明题' || verb === '转证明') return { action: 'to-proof', proofId, body: '' }
   if (verb === '撤销一步') return { action: 'rewind', proofId, body: '' }
   const stage = Number(match[3])
   return { action: 'rewind', proofId, body: '', stage: Number.isInteger(stage) && stage >= 0 ? stage : 0 }
@@ -70,6 +71,7 @@ export function classifyProofFast(model, text) {
     if (action.action === 'hint') return { type: 'proof-hint', proofId: action.proofId }
     if (action.action === 'skip') return { type: 'proof-skip', proofId: action.proofId }
     if (action.action === 'swap') return { type: 'proof-next', proofId: action.proofId, swap: true }
+    if (action.action === 'to-proof') return { type: 'proof-switch', fromQid: action.proofId }
     return { type: 'proof-rewind', proofId: action.proofId, stage: action.stage }
   }
   const start = PROOF_START_RE.exec(typeof text === 'string' ? text : '')
@@ -387,10 +389,11 @@ export function createProofFlow(deps = {}) {
     }
   }
 
-  /** Engine resume/issue of one proof (optionally pinned to an id). */
-  async function issue(stateFile, proofId) {
+  /** Engine resume/issue of one proof (optionally pinned to an id / a choice qid). */
+  async function issue(stateFile, proofId, fromQid = '') {
     const args = ['proof-next', '--state', stateFile]
     if (typeof proofId === 'string' && proofId !== '') args.push('--id', proofId)
+    if (typeof fromQid === 'string' && fromQid !== '') args.push('--from', fromQid)
     const step = await runEngine(args)
     if (step === null || typeof step !== 'object' || step.kind !== 'proof') return null
     return {
@@ -405,8 +408,8 @@ export function createProofFlow(deps = {}) {
 
   /* ------------------------------------------------------------- actions */
 
-  async function nextStep(stateFile, proofId) {
-    const issued = await issue(stateFile, proofId)
+  async function nextStep(stateFile, proofId, fromQid = '') {
+    const issued = await issue(stateFile, proofId, fromQid)
     if (issued === null) {
       return { kind: 'proof', text: '证明题题库里暂时没有可发的题目。', toolCall: null }
     }
@@ -677,6 +680,9 @@ export function createProofFlow(deps = {}) {
     if (fast.type === 'proof-hint') return hintFlow(stateFile, fast)
     if (fast.type === 'proof-skip') return skipFlow(stateFile, fast)
     if (fast.type === 'proof-rewind') return rewindFlow(stateFile, fast)
+    if (fast.type === 'proof-switch') {
+      return nextStep(stateFile, '', typeof fast.fromQid === 'string' ? fast.fromQid : '')
+    }
     if (fast.type === 'proof-next') {
       if (fast.swap === true && typeof fast.proofId === 'string' && fast.proofId !== '') {
         try { await runEngine(['mark-proof', '--state', stateFile, '--proof', fast.proofId, '--skipped']) } catch (error) { /* best effort */ }

@@ -44,7 +44,7 @@
 
   | 动作 | `args` |
   |---|---|
-  | 取题/恢复/换题 | `["proof-next"]` / `["proof-next", "--id", <id>]` |
+  | 取题/恢复/换题/转证明 | `["proof-next"]` / `["proof-next", "--id", <id>]` / `["proof-next", "--from", <选择题 qid>]`（#314，按 source 行对应） |
   | 提交已判过的步骤 | `["proof-save", "--proof", <id>, "--body", '<json 字符串数组>']` |
   | 收口（写 `history` 的 `kind:"proof"` 条目） | `["mark-proof", "--proof", <id>, "--solved"\|"--skipped", "--stage", N]` |
   | 跳过 / 回退 / 提示 | `["skip-proof", "--proof", <id>]` / `["proof-rewind", "--proof", <id>, "--stage", N]` / `["proof-hint", "--proof", <id>]` |

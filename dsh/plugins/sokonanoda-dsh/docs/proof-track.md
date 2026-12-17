@@ -46,7 +46,7 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 
 | 命令 | 作用 |
 |---|---|
-| `proof-next [--id]` | 恢复 `issued_proof`，否则按候选序发下一道；`--id` 指定题号（不需要改题库/重启 host）。返回 `{kind:"proof", exercise, body, stage, decision}`。 |
+| `proof-next [--id] [--from <选择题 qid>]` | 恢复 `issued_proof`，否则按候选序发下一道；`--id` 指定题号（不需要改题库/重启 host）；`--from` 按「对应」挑证明题（#314，见 §8）。返回 `{kind:"proof", exercise, body, stage, decision}`。 |
 | `proof-save --proof --body <json>` | 落一条已判过的步骤（`proof_body`/`proof_stage`，不写 history）。 |
 | `mark-proof --proof [--solved\|--skipped] [--stage N]` | 收口：写 `proof_done`/`proof_skipped`、清 `issued_proof`；`history` 追加 `{qid, kind:"proof", stage, solved, at}`（与选择题同表）。 |
 | `skip-proof --proof` | 等价 `mark-proof --skipped`。 |
@@ -90,6 +90,7 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 | 跳过 | `> <id> · 跳过` |
 | 换题 | `> <id> · 换题` |
 | 撤销一步 / 回到第 N 步 | `> <id> · 撤销一步` / `> <id> · 回到第 N 步` |
+| 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
 
 **提交链路**（只在点【提交这一步】时发生）：
 
@@ -197,3 +198,86 @@ GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调�
 
 **已知限制**：真实翻译耗时随 relay 波动（低档 `low` effort 下秒级到十几秒；超时会重试一次，
 两次失败给 note 不改状态）；脚本需要宿主在跑，不能进 CI（CI 跑单元层）。
+
+## 8. 转证明快速通道（「对应优先」· #314）
+
+用户 2026-12-16：「转证明，搭好适配架构的快速通道，**不要现场临时转**」「证明题不是选择题的对应」。
+旧的路径在选择题卡上发自由文本「证明题」，引擎按同单元候选序发题 ⇒ 点
+`I.11.lattice-void-2`（空集下确界，`source :92`）拿到同单元的 `upper_bound_mono`（上界单调，
+`:100`）。#314 把这条路径改成**卡片动作 tag → 引擎确定性对应**，不做现场临时转。
+
+### 8.1 动作 tag 与分类
+
+- 选择题卡【转证明】按钮（`button.dslc-to-proof[data-action="to-proof"]`）点击发送
+  `> <选择题 qid> · 转证明题`（`setDraft` + `submit`）；别名 `转证明` 同义。**不再**发自由文本
+  「证明题」。按钮只在「非回看 · 有 composer 座位 · 未点选字母 · `code` 非空」时出现
+  （视觉/排版见配套 UI issue）。
+- `lib/proof-flow.mjs`：`TAG_RE` 动词表含 `转证明题|转证明`；
+  `parseProofAction` → `{ action: 'to-proof', proofId: <qid>, body: '' }`；
+  `classifyProofFast('quiz-auto', tag)` → `{ type: 'proof-switch', fromQid: <qid> }`；
+  `PROOF_ACTION_TYPES` 含 `'proof-switch'`（因此自动进 `QUIZ_TURN_TYPES`：失败/超时**绝不**
+  回落慢模型，沿用 #284 守卫）。
+- `index.js` `decideFast`：`proof-switch` 与 `proof-next` 一样是**显式开局动作**（不需要
+  `extras.proofIssued`）；其余证明动作（step/hint/skip/swap/rewind）仍要求有在飞证明。
+- `proof-flow.mjs`：`issue(stateFile, proofId, fromQid)` 在 `fromQid` 非空时给
+  `proof-next` 加 `--from <qid>`；`nextStep` 透传；`handle()` 的 `proof-switch` 分支走
+  `nextStep(stateFile, '', String(fast.fromQid))`。裸 `> <qid>` 仍是 explain，不会变 proof-switch。
+- 失败语义：`proof-switch` 属做题回合 ⇒ 引擎超时/出错给可重试说明，**不换题、不改状态、不交模型**。
+
+### 8.2 引擎对应优先级（`engine.py`）
+
+CLI：`proof-next --from <qid>`（dest `from_qid`）→
+`cmd_proof_next(..., from_qid)` → `proof_next_step(state, data, exercise_id=None, from_qid=None)`。
+learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
+
+`proof_source_parts(source)` 只比「单元号 + 行号」`((章, 单元号), 行号)`（与 `proof_unit_key`
+同口径）：选择题 `units/I.11/unit30-lattices.sokonanoda:92` 与证明题
+`courses/set-theory/units/I.11/unit30-lattices.sokonanoda:92` 路径前缀不同不影响。
+`proof_kp_lines(data)` 由 `questions.json` 派生 KP → 该 KP 的选择题引用的行号集合
+（如 `kp.i11.lattice.void` → `{84, 92}`）。
+
+`prefer_proof_for_question(candidates, data, prefer_qid)` 稳定排序（组内保持原候选序：
+
+同章 > 难度 > complexity > id）：
+
+| 级 | 条件 |
+|---|---|
+| 0 | **同 source 行**：同单元 + 同行号（题与证明题指向同一行定理/定义） |
+| 1 | 同单元，且证明题的 source 行 ∈ 该题的 KP 所对应的 `kp_lines` 集合 |
+| 2 | 证明题显式 `kps` 与题的 `kps` 相交（题库将来补 KP 时生效） |
+| 3 | 同单元（或题无 source 单元时按 `chapter` + 去「单元」前缀的 `unit` 比） |
+| 4 | 其余（保持候选序） |
+
+- 候选池（`proof_candidates`）与 fallback 池（无 KP 覆盖时按难度排的「最简单」池）都过这个排序
+  （`pick_proof_exercise(state, data, prefer_qid)`）。
+- 已知题库 `kps` 为空、`unit` 带「单元」前缀（选择题不带）⇒ 不按 unit 字符串硬碰，按 `source`
+  的 `(章, 单元号, 行号)` 对齐。
+- 实测对应（`proof-next --from`，真实 state 副本）：`I.11.lattice-void-1`（:84）→
+  `sup_empty_iff_bot`；`I.11.lattice-void-2`（:92）→ `inf_empty_iff_top`；`I.11.lattice-1`
+  （:115）→ `sup_of_upperBounds_inf`；`I.11.lattice-2`（:137）→ `sUnion_subset_iff`；
+  `I.11.lattice-3`（:147）→ `subset_sInter_iff`。
+
+### 8.3 `--from` 时的在飞语义
+
+| 现状 | 行为 | `decision` |
+|---|---|---|
+| 在飞证明题 **就是** 对应题（`issued_proof == preferred.id`） | **resume**：保留 `proof_body` / stage，不换题 | `{reason:'resume-proof', proofId, from}` |
+| 在飞证明题是**别的**题 | **切到对应题**：`issued_proof = preferred.id`、`proof_body = []`；旧题**不**记 `proof_done`/`proof_skipped`（之后被「证明题」抽到仍可做） | `{reason:'proof-switch', proofId, from, replaced: <旧id>}` |
+| 无在飞证明题 | 直接发对应题：`proof_body = []`、stage 0 | `{reason:'proof-switch', proofId, from}` |
+| 没有任何可发证明题 | 不发题 | `{kind:'none', decision:{reason:'no-unsolved-proof'}}` |
+
+- 始终**不动** `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
+- 旧题不记 done/skipped；`proof_stage[旧]` 保留但不影响下次发题（stage 以 `proof_body` 长度为准）。
+
+### 8.4 判据
+
+- `engine.py selftest`：`proof-switch-from-same-unit`、`proof-switch-counterpart`、
+  `proof-switch-replaces-other`、`proof-switch-resumes-counterpart`（另有
+  `proof-switch-no-unsolved`）。
+- `test/proof.test.mjs`：纯函数（`parseProofAction` / `classifyProofFast` / 裸 `> qid` 仍
+  explain / `decideFast` 放行 `proof-switch` / `isQuizTurnType`）与两条 service 用例
+  （同 source 行对应 + `issued_qid` 保留；在飞别的证明被 Replace 后 body 清空、`replaced`
+  记录、再发同 tag ⇒ resume 保 body）。
+- `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
+- `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
+  `> <qid> · 转证明题`（不是自由文本「证明题」）。

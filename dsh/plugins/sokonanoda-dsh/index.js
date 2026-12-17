@@ -752,10 +752,12 @@ export function decideFast(options, helpers, extras = {}) {
   }
   const priorStart = hasPriorStart(messages, helpers)
   /* #299：证明题动作是卡片显式动作（只有卡片会发这些 tag），且「证明题」是显式开局命令；
-   * 有进行中的证明题时放行动作，没有时只放「证明题」开局。 */
+   * 有进行中的证明题时放行动作，没有时只放「证明题」开局。
+   * #314：`proof-switch`（转证明题）同属显式开局动作——不需要已有在飞证明。 */
   const proofTurn = typeof fast.type === 'string' && fast.type.startsWith('proof-')
   if (proofTurn) {
-    if (fast.type !== 'proof-next' && extras.proofIssued !== true) return null
+    const explicitStart = fast.type === 'proof-next' || fast.type === 'proof-switch'
+    if (!explicitStart && extras.proofIssued !== true) return null
     return { fast, text, conversation }
   }
   if (fast.type === 'next') {

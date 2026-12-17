@@ -711,6 +711,36 @@ class ProofTrackTest(unittest.TestCase):
         self.assertNotEqual((nxt.get("exercise") or {}).get("id"), pid)
         self.assertIsNone(self.engine("state")[1].get("issuedProof"))
 
+    # —— 1c. #314：proof-next --from 选择题 qid → 同 source 行对应证明题，issued_qid 不动 ——
+    def test_proof_next_from_picks_counterpart_and_keeps_issued_qid(self):
+        history = [{"qid": q, "choice": 1, "correct": True,
+                    "at": "2020-01-01T00:00:00Z"} for q in
+                   ("I.11.lattice-1", "I.11.lattice-2", "I.11.lattice-3", "I.11.lattice-4")]
+        self.store.state_path().write_text(json.dumps({
+            "order_mode": "sequential",
+            "issued_qid": "I.11.lattice-void-2",
+            "history": history,
+        }) + "\n", encoding="utf-8")
+        code, issued = self.engine("proof-next", "--from", "I.11.lattice-void-2")
+        self.assertEqual(code, 200, issued)
+        self.assertEqual(issued.get("kind"), "proof", issued)
+        self.assertEqual(issued["exercise"]["id"],
+                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
+        self.assertTrue(issued["exercise"]["source"].endswith(":92"),
+                        issued["exercise"]["source"])
+        decision = issued.get("decision") or {}
+        self.assertEqual(decision.get("reason"), "proof-switch")
+        self.assertEqual(decision.get("from"), "I.11.lattice-void-2")
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("issued_qid"), "I.11.lattice-void-2")
+        self.assertEqual(state.get("issuedProof"),
+                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
+        # 再发同一 --from ⇒ resume（不换题）
+        resumed = self.engine("proof-next", "--from", "I.11.lattice-void-2")[1]
+        self.assertEqual(resumed.get("decision", {}).get("reason"), "resume-proof")
+        self.assertEqual(resumed["exercise"]["id"],
+                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
+
     # —— 2. /skip 兼容 issued_proof ——
     def test_skip_route_closes_issued_proof_and_advances(self):
         proof, _ = self.reach_proof()
@@ -804,6 +834,10 @@ class ProofTrackTest(unittest.TestCase):
         bare_id = self.engine("proof-next", "--id")
         self.assertEqual(bare_id[0], 400, bare_id)
         self.assertIn("--id", bare_id[1].get("error", ""))
+
+        bare_from = self.engine("proof-next", "--from")
+        self.assertEqual(bare_from[0], 400, bare_from)
+        self.assertIn("--from", bare_from[1].get("error", ""))
 
         no_flags = self.engine("mark-proof", "--proof", pid)
         self.assertEqual(no_flags[0], 400, no_flags)
