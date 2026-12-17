@@ -723,7 +723,10 @@ export function readIssuedCode(stateDirOrFile) {
  * Decide whether this request is a fast-path candidate.
  * @param options - the loop request.
  * @param helpers - quiz-core helpers.
- * @param extras - `{ codeIssued }`; enables fenced-code submissions when a code exercise is issued.
+ * @param extras - `{ codeIssued, proofIssued }`; `codeIssued` enables fenced-code
+ *   submissions when a code exercise is issued; `proofIssued` lets proof card
+ *   actions run and keeps `explain` commands (给点提示/不懂/…) on the model path
+ *   while a proof is in flight (#315).
  * @returns `{fast, text, conversation}` or null.
  */
 export function decideFast(options, helpers, extras = {}) {
@@ -760,6 +763,9 @@ export function decideFast(options, helpers, extras = {}) {
     if (!explicitStart && extras.proofIssued !== true) return null
     return { fast, text, conversation }
   }
+  /* #315：证明在飞时，`给点提示` / `不懂` / `讲讲` 等 explain 口令也不抢答成旧选择题的
+   * 知识卡 —— 交回主模型（证明卡提示走显式 `> <id> · 提示`；与 §4「求提示…交主模型」一致）。 */
+  if (extras.proofIssued === true && fast.type === 'explain') return null
   if (fast.type === 'next') {
     if (!START_ONLY_RE.test(helpers.normalizeUserText(text)) && !priorStart) return null
   } else if (!priorStart && fast.type !== 'map' && fast.type !== 'code-next') {
@@ -1570,10 +1576,10 @@ export async function apply(ctx, config = {}) {
         const codeIssued = typeof lastUser === 'string' && lastUser.includes('```')
           ? readIssuedCode(settings.backend?.stateFile || settings.quizStateDir) !== ''
           : false
-        const proofIssued = lastUser !== null && typeof lastUser === 'string'
-          && (lastUser.startsWith('>') || lastUser.includes('证明题'))
-          ? readIssuedProof(settings.backend?.stateFile || settings.quizStateDir) !== ''
-          : false
+        /* #315：无条件读在飞证明 —— 证明在飞时最后一条哪怕只是「给点提示」，也要让
+         * decideFast 把它交回主模型（不再抢答成旧选择题知识卡）；证明动作的放行仍由
+         * decideFast 判。只在已开启会话的快速路径这里读一次小 state 文件。 */
+        const proofIssued = readIssuedProof(settings.backend?.stateFile || settings.quizStateDir) !== ''
         decision = decideFast(options, core, { codeIssued, proofIssued })
         if (decision === null) {
           yield* next()

@@ -133,23 +133,28 @@ window.__ModuleLoader__.load({
       '.dslc-plain{margin:0;font-size:13px;line-height:1.55;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       /* Card id line: engine question id / knowledge card id, first line of the card. */
       '.dslc-code-line{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
-      /* 题号按钮（#297）：沿用 `.dslc-code-line` 的字/色，只去掉 button chrome。 */
-      '.dslc-code-tag{align-self:flex-start;cursor:pointer;background:transparent;border:0;padding:0;text-align:left;border-radius:4px}',
-      /* #314：选择题卡【转证明】动作（完整头两行视觉见配套 UI issue）。 */
+      /* 题号 chip（#297/#315）：沿用 `.dslc-code-line` 的字体，做成 22px 高的可点 chip；
+       * padding 7 + margin-left -7 让题号文字左缘与下一行路径行文字左缘对齐（hover 底色探进卡内边距 7px）。
+       * hover 底色走局部变量：inline style 的 background 优先级高于 CSS 规则，变量才能让 hover 真正生效。 */
+      '.dslc-code-tag{display:inline-flex;align-items:center;height:22px;box-sizing:border-box;align-self:center;padding:0 7px;margin-left:-7px;border-radius:6px;line-height:1;color:var(--dsw-alias-label-secondary,#4b5563);cursor:pointer;background:var(--dslc-code-tag-bg,transparent);border:0;text-align:left}',
+      '.dslc-code-tag:hover{--dslc-code-tag-bg:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-code-tag:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
+      /* #315：选择题卡头两行——第一行题号 chip + 右端【转证明】（同高 22px 同中心线），第二行路径行紧贴其下 2px。 */
+      '.dslc-question-header{display:flex;flex-direction:column;gap:2px;min-width:0}',
       '.dslc-question-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;min-width:0;min-height:24px}',
-      '.dslc-to-proof{display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;padding:0 10px;border:1px solid var(--dsw-alias-border-l2,#d5d8dd);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#4b5563);font:inherit;font-size:11.5px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}',
-      '.dslc-to-proof:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
+      '.dslc-to-proof{display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;align-self:center;padding:0 10px;border:1px solid var(--dslc-to-proof-border,var(--dsw-alias-border-l2,#d5d8dd));border-radius:999px;background:var(--dslc-to-proof-bg,transparent);color:var(--dsw-alias-label-secondary,#4b5563);font:inherit;font-size:11.5px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}',
+      '.dslc-to-proof:hover{--dslc-to-proof-bg:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10));--dslc-to-proof-border:var(--dsw-alias-border-l3,rgba(127,127,127,.38))}',
       '.dslc-to-proof:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
-      '.dslc-path-line{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary,#6b7280);font-variant-numeric:tabular-nums}',
+      '.dslc-path-line{margin:0;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));font-variant-numeric:tabular-nums}',
       '.dslc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:1px 4px;border-radius:5px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);overflow-wrap:anywhere}',
       '.dslc-bold{font-weight:700}',
       '.dslc-options{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;min-width:0}',
       '.dslc-opt{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;column-gap:10px;width:100%;max-width:100%;min-width:0;min-height:48px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:10px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);color:inherit;overflow-wrap:anywhere}',
       '.dslc-opt-skip{border-style:dashed;background:transparent}',
+      '.dslc-opt-skip .dslc-letter{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))}',
       '.dslc-opt-correct{border:1px solid var(--dsw-alias-state-success-primary,#0f7b4a);background:rgba(15,123,74,.10)}',
       '.dslc-review{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.06)}',
       '.dslc-review-note{margin:0;font-size:12.5px;font-weight:600;color:var(--dsw-alias-state-success-primary,#0f7b4a)}',
-      '.dslc-skip-options{margin-top:-4px}',
       '.dslc-letter{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:50%;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;font-weight:700;line-height:1}',
       '.dslc-opttext{min-width:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}',
       '.dslc-heading{margin:0;font-size:15px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}',
@@ -257,8 +262,6 @@ window.__ModuleLoader__.load({
       '.dslc-diag-msg{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);overflow-wrap:anywhere}',
       '.dslc-goal-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       '.dslc-goal-empty{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
-      '.dslc-fast-row{display:flex;justify-content:flex-end;margin:0 0 -6px}',
-      '.dslc-fast-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));background:var(--dsw-alias-bg-base,rgba(127,127,127,0.08));white-space:nowrap}',
       '.dslc-open-hint{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,0.06));color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
       '.dslc-code-hint{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,0.06));color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
       '.dslc-code-meta{margin:0;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
@@ -349,9 +352,13 @@ window.__ModuleLoader__.load({
           : null
         if (existing === null) {
           const tag = document.createElement('style')
-          tag.dataset = tag.dataset || {}
-          tag.dataset.plugin = '@local/dsh-learn-card'
-          tag.dataset.pluginCss = styleId
+          /* #315：真 DOM 的 `dataset` 是只读 getter，而 factory 是 `'use strict'` ——
+           * 旧代码给 `dataset` 整体赋值会抛 TypeError 被下面 catch 吞掉
+           * ⇒ CARD_CSS 从未注入，hover / focus-visible 等规则全不生效。改用 setAttribute。 */
+          if (typeof tag.setAttribute === 'function') {
+            tag.setAttribute('data-plugin', '@local/dsh-learn-card')
+            tag.setAttribute('data-plugin-css', styleId)
+          }
           tag.textContent = CARD_CSS.join('')
           document.head.appendChild(tag)
         }
@@ -400,7 +407,6 @@ window.__ModuleLoader__.load({
       progressMapTodo: '待做',
       progressMapWeak: '薄弱',
       progressMapCode: '代码',
-      fastBadge: '快思考',
       openAnswerHint: '直接在输入框写下你的回答，不用选字母。',
       questionTagTitle: '点一下，把这道题的 tag 插到输入框（只插入，不发送）',
       toProof: '转证明',
@@ -433,7 +439,7 @@ window.__ModuleLoader__.load({
       panelNameMismatch: '声明名对不上：这道题要求',
       panelTooLarge: '代码太长，只保留目标声明即可。',
       panelRetryLoad: '重新加载',
-      dontKnowLabel: '我不知道',
+      dontKnowLabel: '给点提示',
       whyLabel: '解析',
       notesTabTitle: '课堂笔记',
       notesFrameTitle: '课堂笔记',
@@ -529,7 +535,6 @@ window.__ModuleLoader__.load({
       progressMapTodo: 'todo',
       progressMapWeak: 'weak',
       progressMapCode: 'code',
-      fastBadge: 'fast path',
       openAnswerHint: 'Type your answer in the composer — no letter needed.',
       questionTagTitle: 'Click to insert this question tag into the composer (insert only, no send)',
       toProof: 'To proof',
@@ -562,7 +567,7 @@ window.__ModuleLoader__.load({
       panelNameMismatch: 'Declaration name mismatch: this exercise expects',
       panelTooLarge: 'The code is too long; keep only the target declaration.',
       panelRetryLoad: 'Reload',
-      dontKnowLabel: "I don't know",
+      dontKnowLabel: 'Give me a hint',
       whyLabel: 'Why',
       notesTabTitle: 'Class notes',
       notesFrameTitle: 'Class notes',
@@ -857,12 +862,13 @@ window.__ModuleLoader__.load({
       stem: { margin: 0, fontSize: '15px', lineHeight: 1.55, fontWeight: 600, overflowWrap: 'anywhere' },
       plain: { margin: 0, fontSize: '13px', lineHeight: 1.55, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
       codeLine: { margin: 0, fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
-      pathLine: { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-secondary,#6b7280)', fontVariantNumeric: 'tabular-nums' },
-      /* 题号按钮：外观与 `.dslc-code-line` 纯文本一致（不改字号/字体/颜色），
-       * 只把默认的 button chrome 去掉、给指针；不撑满整行（点的是编号本身）。 */
-      codeTag: { alignSelf: 'flex-start', cursor: 'pointer', background: 'transparent', border: 0, padding: 0, textAlign: 'left', borderRadius: '4px' },
+      pathLine: { margin: 0, fontSize: '11.5px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', fontVariantNumeric: 'tabular-nums' },
+      /* 题号 chip（#297/#315）：沿用 `.dslc-code-line` 的字体，22px 高的可点 chip；
+       * padding 7 + margin-left -7 让题号文字左缘与下一行路径行文字左缘对齐。 */
+      codeTag: { display: 'inline-flex', alignItems: 'center', height: '22px', boxSizing: 'border-box', alignSelf: 'center', padding: '0 7px', marginLeft: '-7px', borderRadius: '6px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary,#4b5563)', cursor: 'pointer', background: 'var(--dslc-code-tag-bg, transparent)', border: 0, textAlign: 'left' },
+      questionHeader: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
       questionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 8px', minWidth: 0, minHeight: '24px' },
-      toProof: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', boxSizing: 'border-box', padding: '0 10px', border: '1px solid var(--dsw-alias-border-l2,#d5d8dd)', borderRadius: '999px', background: 'transparent', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11.5px', lineHeight: 1, letterSpacing: '.02em', whiteSpace: 'nowrap', cursor: 'pointer' },
+      toProof: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', boxSizing: 'border-box', alignSelf: 'center', padding: '0 10px', border: '1px solid var(--dslc-to-proof-border, var(--dsw-alias-border-l2,#d5d8dd))', borderRadius: '999px', background: 'var(--dslc-to-proof-bg, transparent)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11.5px', lineHeight: 1, letterSpacing: '.02em', whiteSpace: 'nowrap', cursor: 'pointer' },
       code: { fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.92em', padding: '1px 4px', borderRadius: '5px', background: 'rgba(127,127,127,0.10)', overflowWrap: 'anywhere' },
       bold: { fontWeight: 700 },
       list: { display: 'flex', flexDirection: 'column', gap: '6px', margin: 0, padding: 0, listStyle: 'none' },
@@ -873,6 +879,7 @@ window.__ModuleLoader__.load({
       reviewNote: { margin: 0, fontSize: '12.5px', fontWeight: 600, color: 'var(--dsw-alias-state-success-primary,#0f7b4a)' },
       optionSkipMuted: { opacity: 0.55 },
       letter: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px', boxSizing: 'border-box', border: '1px solid rgba(127,127,127,0.32)', borderRadius: '50%', background: 'rgba(127,127,127,0.12)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '12.5px', fontWeight: 700, lineHeight: 1 },
+      letterHint: { color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
       opttext: { minWidth: 0, fontSize: '14px', lineHeight: 1.5, overflowWrap: 'anywhere', wordBreak: 'break-word' },
       heading: { margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, overflowWrap: 'anywhere' },
       body: { margin: 0, minWidth: 0, maxWidth: '100%', fontSize: '13.5px', lineHeight: 1.6, overflowWrap: 'anywhere', wordBreak: 'break-word' },
@@ -996,8 +1003,6 @@ window.__ModuleLoader__.load({
       dot: { display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%' },
       dotOk: { background: '#0f7b4a' },
       dotMiss: { background: '#c4553d' },
-      fastRow: { display: 'flex', justifyContent: 'flex-end', margin: '0 0 -6px' },
-      fastBadge: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10.5px', lineHeight: 1, padding: '3px 7px', borderRadius: '999px', border: '1px solid rgba(127,127,127,0.22)', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', background: 'rgba(127,127,127,0.08)', whiteSpace: 'nowrap' },
       openHint: { margin: 0, padding: '8px 10px', borderRadius: '8px', border: '1px dashed rgba(127,127,127,0.32)', background: 'rgba(127,127,127,0.06)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '12.5px', lineHeight: 1.5, overflowWrap: 'anywhere' },
       codeHint: { margin: 0, padding: '8px 10px', borderRadius: '8px', border: '1px dashed rgba(127,127,127,0.32)', background: 'rgba(127,127,127,0.06)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '12.5px', lineHeight: 1.5, overflowWrap: 'anywhere' },
       codeMeta: { margin: 0, fontSize: '11.5px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
@@ -1110,70 +1115,81 @@ window.__ModuleLoader__.load({
           },
         }, t !== undefined && typeof t === 'function' ? t('toProof', '转证明') : '转证明')
         : null
-      const headNode = codeNode === null
+      const headNode = codeNode === null && toProofNode === null
         ? null
         : h('div', { className: 'dslc-question-head', key: 'head', style: S.questionHead }, [codeNode, toProofNode])
+      const pathNode = pathText !== ''
+        ? h('p', { className: 'dslc-path-line', key: 'path', style: S.pathLine }, pathText)
+        : null
+      /* #315：头两行——第一行题号 chip + 转证明，第二行路径行紧贴其下 2px（与题干间距仍由卡片主 gap 给）。 */
+      const headerNode = headNode === null && pathNode === null
+        ? null
+        : h('div', { className: 'dslc-question-header', key: 'header', style: S.questionHeader }, [headNode, pathNode])
+      /* #315：选项末行「给点提示」——与 A–D 同一个 `ul.dslc-options` 的最后一个 `li`；
+       * 圆圈里是内联 SVG 灯泡（不是文本 `?`），点击发送「给点提示」→ explain 知识卡。 */
+      const skipRow = options.length > 0 && !review && typeof onSkip === 'function'
+        ? h('li', {
+          className: 'dslc-opt dslc-opt-skip',
+          key: 'skip-row',
+          'data-letter': '?',
+          'data-pickable': picked === null ? '1' : undefined,
+          role: picked === null ? 'button' : undefined,
+          tabIndex: picked === null ? 0 : undefined,
+          'aria-label': '给点提示，显示知识卡',
+          style: picked === null
+            ? Object.assign({}, S.option, S.optionSkip)
+            : Object.assign({}, S.option, S.optionSkip, S.optionSkipMuted),
+          onClick: picked === null ? () => onSkip() : undefined,
+          onKeyDown: picked === null ? (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              onSkip()
+            }
+          } : undefined,
+        },
+        h('span', {
+          className: 'dslc-letter dslc-letter-hint',
+          style: Object.assign({}, S.letter, S.letterHint),
+          'aria-hidden': 'true',
+        }, proofIcon('hint')),
+        h('span', { className: 'dslc-opttext', style: S.opttext },
+          t !== undefined && typeof t === 'function' ? t('dontKnowLabel', '给点提示') : '给点提示'))
+        : null
       return cardShell('question', [
-        headNode,
-        pathText !== '' ? h('p', { className: 'dslc-path-line', key: 'path', style: S.pathLine }, pathText) : null,
+        headerNode,
         stem !== '' ? h('p', { className: 'dslc-stem', key: 'stem', style: S.stem }, inlineNodes(stem)) : null,
         plain !== '' ? h('p', { className: 'dslc-plain', key: 'plain', style: S.plain }, inlineNodes(plain)) : null,
         openHint,
         options.length > 0
-          ? h('ul', { className: 'dslc-options', key: 'options', style: S.list }, options.map((option, index) => {
-            const active = clickable && picked === null && !review
-            const isCorrect = review && correctKey !== '' && option.key === correctKey
-            return h('li', {
-              className: isCorrect ? 'dslc-opt dslc-opt-correct' : 'dslc-opt',
-              key: 'option-' + index,
-              'data-letter': option.key,
-              'data-pickable': active ? '1' : undefined,
-              'data-picked': picked === option.key ? '1' : undefined,
-              role: active ? 'button' : undefined,
-              tabIndex: active ? 0 : undefined,
-              'aria-label': active ? '发送选项 ' + option.key : undefined,
-              style: isCorrect
-                ? Object.assign({}, S.option, S.optionCorrect)
-                : picked === option.key
-                  ? Object.assign({}, S.option, S.optionPick, S.optionPicked)
-                  : active ? Object.assign({}, S.option, S.optionPick) : S.option,
-              onClick: active ? () => onPick(option.key) : undefined,
-              onKeyDown: active ? (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onPick(option.key)
-                }
-              } : undefined,
-            },
-            h('span', { className: 'dslc-letter', style: S.letter }, option.key),
-            h('span', { className: 'dslc-opttext', style: S.opttext }, inlineNodes(option.text)))
-          }))
-          : null,
-        options.length > 0 && !review && typeof onSkip === 'function'
-          ? h('ul', { className: 'dslc-options dslc-skip-options', key: 'skip', style: S.list }, [
-            h('li', {
-              className: 'dslc-opt dslc-opt-skip',
-              key: 'skip-row',
-              'data-letter': '?',
-              'data-pickable': picked === null ? '1' : undefined,
-              role: picked === null ? 'button' : undefined,
-              tabIndex: picked === null ? 0 : undefined,
-              'aria-label': '我不知道，显示知识卡',
-              style: picked === null
-                ? Object.assign({}, S.option, S.optionSkip)
-                : Object.assign({}, S.option, S.optionSkip, S.optionSkipMuted),
-              onClick: picked === null ? () => onSkip() : undefined,
-              onKeyDown: picked === null ? (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onSkip()
-                }
-              } : undefined,
-            },
-            h('span', { className: 'dslc-letter', style: S.letter }, '?'),
-            h('span', { className: 'dslc-opttext', style: S.opttext },
-              t !== undefined && typeof t === 'function' ? t('dontKnowLabel', '我不知道') : '我不知道')),
-          ])
+          ? h('ul', { className: 'dslc-options', key: 'options', style: S.list },
+            options.map((option, index) => {
+              const active = clickable && picked === null && !review
+              const isCorrect = review && correctKey !== '' && option.key === correctKey
+              return h('li', {
+                className: isCorrect ? 'dslc-opt dslc-opt-correct' : 'dslc-opt',
+                key: 'option-' + index,
+                'data-letter': option.key,
+                'data-pickable': active ? '1' : undefined,
+                'data-picked': picked === option.key ? '1' : undefined,
+                role: active ? 'button' : undefined,
+                tabIndex: active ? 0 : undefined,
+                'aria-label': active ? '发送选项 ' + option.key : undefined,
+                style: isCorrect
+                  ? Object.assign({}, S.option, S.optionCorrect)
+                  : picked === option.key
+                    ? Object.assign({}, S.option, S.optionPick, S.optionPicked)
+                    : active ? Object.assign({}, S.option, S.optionPick) : S.option,
+                onClick: active ? () => onPick(option.key) : undefined,
+                onKeyDown: active ? (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onPick(option.key)
+                  }
+                } : undefined,
+              },
+              h('span', { className: 'dslc-letter', style: S.letter }, option.key),
+              h('span', { className: 'dslc-opttext', style: S.opttext }, inlineNodes(option.text)))
+            }).concat(skipRow === null ? [] : [skipRow]))
           : null,
         review
           ? h('div', { className: 'dslc-review', key: 'review', style: S.review },
@@ -2284,12 +2300,12 @@ window.__ModuleLoader__.load({
           }
         }
         : null
-      /* "我不知道" is a support exit, not an answer: send the phrase so the
+      /* 「给点提示」 is a support exit, not an answer: send the phrase so the
        * fast path returns a knowledge card; do not mark any letter as picked. */
       const onSkip = canSend
         ? () => {
           try {
-            inputActions.setDraft('我不知道')
+            inputActions.setDraft('给点提示')
             inputActions.submit()
           } catch (error) { /* composer unavailable: stay display-only */ }
         }
@@ -2308,15 +2324,7 @@ window.__ModuleLoader__.load({
         report('render-error', 'kind=' + encodeURIComponent(card.kind) + '&message=' + encodeURIComponent(String(error && error.message ? error.message : error).slice(0, 180)))
         return children === undefined ? null : children
       }
-      /* ⚡ marks the local fast path only; coach-authored cards carry no badge. */
-      const coachCard = isRecord(card.payload) && card.payload.coach === true
-      const badge = coachCard ? null : h('div', { className: 'dslc-fast-row', key: 'fast-row', style: S.fastRow },
-        h('span', {
-          className: 'dslc-fast-badge',
-          key: 'fast-badge',
-          style: S.fastBadge,
-          title: 'sokonanoda 本地快思考（/sokonanoda-fast-think off 关闭）',
-        }, '⚡ ' + t('fastBadge', '快思考')))
+      /* #315：卡片不显示任何徽标；是否走快路径看会话开关。 */
       const content = h('div', {
         className: 'dslc-fence',
         'data-learn-card-fence': card.kind,
@@ -2332,7 +2340,7 @@ window.__ModuleLoader__.load({
           } catch (error) { /* diagnostics */ }
           report('ref-attached', 'key=' + encodeURIComponent(card.kind) + ';cards=' + count)
         },
-      }, [badge, body])
+      }, [body])
       if (FenceBoundary !== null) {
         return h(FenceBoundary, { fallback: children === undefined ? null : children }, content)
       }

@@ -184,7 +184,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
   provider、不改变普通消息的走向。命中失败、超时、服务没起来都回落 `next()`。
 - **卡片**：快路径回复里的 ```learn-card 围栏被客户端渲染成 question / knowledge /
   lesson / **progress（进展热点）** / **code（代码练习）** 卡片；```lean / ```sokonanoda 渲染成高亮代码。
-  题目卡含选择题与问答题（问答题直接打字判分）；「不懂」出知识讲解卡；进展热点卡含连对/正确率/覆盖/章节进度/单元掌握热力与建议关注；快路径卡片右上角有 `⚡ 快思考` 小标记。
+  题目卡含选择题与问答题（问答题直接打字判分）；「不懂」出知识讲解卡；进展热点卡含连对/正确率/覆盖/章节进度/单元掌握热力与建议关注；快路径卡片不显示徽标（原 `⚡ 快思考` 标记已移除），是否走快路径看会话开关（`/sokonanoda-fast-think on|off|status`）。
   当前题未作答时「下一题 / 继续」重发当前题（「换一题 / 再来一题」才推进）；
   「上一题 / 回看刚才那题」出只读回顾卡（正确答案绿色高亮 + 解析，不计分、不推进）。
 - **代码题真内核判卷**：说「代码题」发一道来自 `courses/exercise-dataset` 的代码练习卡
@@ -202,7 +202,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
   （`/sokonanoda-fast-think off` 关闭，`status` 查看）。开关按 session 持久化在
   `~/.dsh/state/sokonanoda-dsh/sessions.json`，普通会话不会触发。
 - **题目卡可点击**：点选项 → 发一条**普通字母消息**（与打字同一 composer 提交路径）；
-  知识卡 / 课卡 / 进展卡仍然纯展示。
+  选择题卡头两行（#315）：第一行左=可点题号 chip、右=「转证明」按钮（两者同高 22px、同一中心线、两端对齐；无 composer 座位 / 回看卡 / 已点选字母时不出现转证明），第二行是路径行（顺序模式：`第 6/8 关 · 本关 x/y 题 · 单元 …`，11.5px tertiary / tabular-nums）；选项末行为「给点提示」（灯泡图标），点击发送 `给点提示` → 回知识卡（不判分、不换题；旧词 `我不知道` 仍兼容）。知识卡 / 课卡 / 进展卡仍然纯展示。
 - **感知/开关**：注册 `sokonanoda_fast_think` 工具（status / explain / progress / log / enable / disable），
   模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；学习者明确要求时可切换当前会话开关。
 
