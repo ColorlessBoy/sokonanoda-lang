@@ -24,8 +24,8 @@
 ```
 
 - **快路径不换模型、不新增 provider**：同一 provider/model，前缀 cache 不受影响；
-  命中时无需模型调用。**做题回合**（出题/判分/换题/跳过/回看/代码题）失败、超时或
-  空回复 ⇒ 回「这道题没判上，题目以引擎为准」并**重发引擎当前题**，**绝不**交给慢
+  命中时无需模型调用。**做题回合**（出题/判分/换题/跳过/回看/代码题）失败或
+  空回复（默认不限时；只有显式配置正数上限才可能超时）⇒ 回「这道题没判上，题目以引擎为准」并**重发引擎当前题**，**绝不**交给慢
   模型（否则模型会自己编一张同号不同面的题卡 ⇒ 判分错位/换题，#284）；只读回合
   （进度/讲解）仍回落 `next()`。
 - **卡片是纯展示**：不注册工具、不加 tool call / tool result；交互仍然是在输入框打字。
@@ -68,12 +68,12 @@ DSH 的发现入口是对应的
   当前行有背景高亮，预览获得焦点后才响应方向键，不会抢输入框。
 - 下方面板实时显示**声明名 / kind / 状态 / `步骤 step/total` / 假设 / `⊢ goal`**；goal 与假设
   使用内核 `query state` 的 `goal_runs`/`ty_runs` 上色，**不重新分词**。没有活动行时只显示操作提示。
-- 面板区分 **`光标不在任何声明内`**、**源码有错误（前 3 条诊断）**、**编译/查询超时**、
+- 面板区分 **`光标不在任何声明内`**、**源码有错误（前 3 条诊断）**、**编译/查询失败（显式设了 `stateTimeoutMs` 才可能超时）**、
   **后端不可用** 和 **已无目标（证明完成）**；切换行时保留上一条 goal 并标「更新中…」。
 - **只读**：没有编辑、保存、`didChange`；不写文件、不写仓库。Host 路由
   `GET /sokonanoda-state` 只接受**本机 owner**，路径必须落在当前会话工作区或仓库内
   （拒绝 `..`、绝对路径逃逸与符号链接逃逸），并用参数数组调用
-  `scripts/soko query state`（不拼 shell、2–3 秒超时、超时杀整个子进程组）。
+  `scripts/soko query state`（不拼 shell、默认不限时；显式 `stateTimeoutMs` 正数时才限时并杀整个子进程组）。
 - 客户端请求去抖 120 ms、单飞（新行会 abort 旧请求），并用序号丢弃过期回答；
   内核每次热态约 0.12 s，命中编译缓存。
 
@@ -176,7 +176,7 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   `precheckStep` 在交内核前拦 `h.elim`/`simp`/`rw` 等与未获许可的 `sorry` 占位；被预检或内核
   拒绝时把「上一轮 step + 诊断」喂回翻译器**自动重写最多 2 次**，仍不过才 rejected（note 说明
   已自动修）。翻译请求降档 `reasoningEffort:'low'`（不支持时回退不传）、超时 30s、失败同 prompt
-  重试一次。**只做指定这一步、绝不抢答**：说「用 Or.elim 分类讨论 h」只输出分解行
+  重试一次（默认不限时）。**只做指定这一步、绝不抢答**：说「用 Or.elim 分类讨论 h」只输出分解行
   `apply Or.elim h`（#309 后正好 2 个分支目标），分支由学习者自己写；只有明说「把两支都证完 /
   收尾」才写完整块。课程提示只喂翻译器当策略参考，不发给用户。
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
@@ -314,7 +314,7 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   `decl.checked`、无 `exercise.open`、无 `diagnostic` 才显示「通过」；否则显示首条
   内核诊断并可**同题重试**。「跳过这道代码题」调 `engine.py skip-code` 记 skipped。
   通过后调 `engine.py mark-code --solved` 记进度。用户代码/诊断**不写日志**；判卷
-  超时、缺 `compose.py`/`scripts/soko` 时 503，Host 侧按 #284 给**文本恢复**（重发
+  失败、缺 `compose.py`/`scripts/soko` 时 503，Host 侧按 #284 给**文本恢复**（重发
   代码题卡/提示重试），不把做题回合交给模型。
 - **侧栏做题面板（C9.7）**：代码练习卡的「在侧栏面板中打开」在右栏开一个
   `sokonanoda-exercise` page tab（题目 + 提示 + 编辑器 + 运行）。面板只把
@@ -412,7 +412,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
    才显示「通过」并记 `mark-code`；否则显示首条内核诊断，可同题重试。
 
 判卷需要 `python3`、`courses/exercise-dataset/compose.py` 与 `scripts/soko`
-（都在仓库里）。超时（默认 45s）或工具缺失会 503；Host 给**文本恢复**
+（都在仓库里）。判卷失败（工具缺失/进程出错/显式设了上限）会 503；Host 给**文本恢复**
 （#284：不回落模型、**不会**把基础设施失败伪装成「没过」）。
 
 ## 配置
@@ -424,9 +424,9 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `enabled` | `true` | 总开关（关闭后全部 `next()`） |
 | `dataDir` | `$DSH_HOME/state/sokonanoda-dsh/`（默认 `~/.dsh/...`） | 数据根目录 |
 | `repoRoot` | 自动向上查找 | 含 `courses/set-theory/knowledge/engine.py` 的目录 |
-| `timeoutMs` | `8000` | 快路径超时（做题回合超时 ⇒ 重发引擎当前题；只读回合回落慢路径） |
-| `codeTimeoutMs` | `45000` | 代码题快路径超时（compose + 真内核判卷；超时给文本恢复，绝不伪造成「没过」/交给模型） |
-| `stateTimeoutMs` | `3000` | 只读 goal 面板调 `query state` 的超时（冷编译可调大；超时显示「查询超时」） |
+| `timeoutMs` | `0` | 快路径外层等待上限；**0 = 不限时（默认）**，显式正数才限时（超时 ⇒ 重发引擎当前题） |
+| `codeTimeoutMs` | `0` | 代码题/证明题快路径外层 + 判卷/引擎上限；**0 = 不限时（默认）**，显式正数才限时 |
+| `stateTimeoutMs` | `0` | 只读 goal 面板 `query state` / `query check` 上限；**0 = 不限时（默认）**，显式正数才限时 |
 | `sokoPath` | `<repoRoot>/scripts/soko` | 只读 goal 面板与代码题判卷共用的启动器路径 |
 | `decisionsLimit` | `20` | `sokonanoda_fast_think status` 默认返回条数 |
 | `cards` | `true` | 让 quiz service 产出卡片 payload；关闭则退回纯文本快路径 |
@@ -438,6 +438,11 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `backendTokenFile` | `$SOKO_LEARN_HOME/token`（默认 `~/.soko-learn/token`） | 后端 Bearer token；由 `learn/server.py` 生成（0600） |
 | `backendStateFile` | `$SOKO_LEARN_HOME/store/state.json` | backend 模式下只读共享的游标/历史（**写只走** `/engine`） |
 | `learner` | `me` | 单用户 learner 键；多前端时后端按 learner 分库 |
+
+> **默认不限时（用户 2026-12-17「不应该有时限」）**：快路径外层、本地引擎、预检、判卷、compose、
+> 证明翻译、慢路径上游、状态查询默认全部 **0 = 不限时**，等它自然答完；只有显式配置正数才启用上限
+> （config.json / bundle 行 / 对应环境变量）。用户点「停止」仍会 abort 请求。只有 1.5–3s 的非阻塞
+> 健康探测保持短超时（失败只少一条版本警告，不中断任何回答）。
 
 ### backend 模式（一个后端 · N 前端，#270）
 
@@ -463,10 +468,10 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | 说了「开始做题」但模型直接回答 | 会话开关 | `sokonanoda_fast_think status`；`/sokonanoda-fast-think on`。普通/新会话默认关闭是设计 |
 | 卡片、工具都找不到 | 插件行是否挂上 | `dsh --profile web --dump-config \| grep sokonanoda-dsh`；没装就重跑安装；改过 Host 半要重启 `dsh web` |
 | 卡片出现但选项点不动 / 样式丢失 | client 半未加载 | 刷新页面；`client.js` 改动靠 HMR 或页面重载 |
-| 代码题提交后只回「这次代码没判上」 | 判卷依赖 / 超时 | `scripts/soko doctor --json`；`python3 courses/exercise-dataset/compose.py --help`；缓存过期跑 `scripts/soko update`；必要时调大 `codeTimeoutMs`（#284 后判卷失败**不再**回落模型） |
-| 答题回合超时后回「这道题没判上 … 题目以引擎为准」 | 引擎慢 / 超时（`decisions.jsonl` 的 `event=fallback mode=recover`） | 这是**恢复**不是故障：卡上是引擎当前题，这轮没判分、没换题，按卡再答一次；频繁出现就调大 `timeoutMs` 或查引擎耗时 |
+| 代码题提交后只回「这次代码没判上」 | 判卷依赖 / 进程出错（默认不限时） | `scripts/soko doctor --json`；`python3 courses/exercise-dataset/compose.py --help`；缓存过期跑 `scripts/soko update`（#284 后判卷失败**不再**回落模型） |
+| 答题回合回「这道题没判上 … 题目以引擎为准」 | 引擎报错 / 空回复（`decisions.jsonl` 的 `event=fallback mode=recover`；默认不限时，不再有 8s 误杀） | 这是**恢复**不是故障：卡上是引擎当前题，这轮没判分、没换题，按卡再答一次；频繁出现查 `decisions.jsonl` 与引擎错误日志 |
 | 判卷通过但进度没变 | 数据目录权限 | `mark-code` 写失败**不改变内核判定**；检查 `$DSH_HOME/state/sokonanoda-dsh/quiz/` 可写 |
-| goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；冷编译慢就调大 `stateTimeoutMs` |
+| goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；默认不限时，冷编译会等完；仍怀疑卡住再显式设正数 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
 | 设置了 `backendUrl` 却报「learn backend … 失败 / token 缺失」 | backend 模式硬失败（设计） | 先起后端（`python3 learn/server.py start`）；token 在 `$SOKO_LEARN_HOME/token`；不想要后端就清空 `backendUrl`（或 `backendMode:false`）重启 |
 | 答完题回「这道题已更新，请按屏幕上的题重答」 | 本地状态与题库分叉（#270） | 修好后第一次会回「状态已重置」+ 新题并自愈（两次重置之间必须有成功判分）；仍重复就重启 `dsh web`；backend 模式请重启 learn 后端让 worker 重载 |

@@ -153,7 +153,12 @@ A. …  B. …  C. …  D. …
   读出本地 state 的 `issued_qid`，用进程内「最近发出的题」缓存（缺失时查静态题库）
   **重发同一道引擎题**，日志 `event=fallback mode=recover`（带 `qid` / `card`）。
   不判分、不 advance、不写 history、不再起引擎（再起一次正是会超时的那一步）。
-- 非做题回合（`map` 进度 / `explain` 讲解）仍是 fail-open：超时回落 `next()`。
+- 非做题回合（`map` 进度 / `explain` 讲解）仍是 fail-open：失败回退 `next()`。
+- **2026-12-17 起默认不限时**（用户：「不应该有时限」）：`timeoutMs` / `codeTimeoutMs` / `engineTimeoutMs` /
+  `preflightTimeoutMs` / `codeGradeTimeoutMs` / `codeComposeTimeoutMs` / `upstreamTimeoutMs` 默认 **0 = 不限时**；
+  只有显式正数（config/bundle/env）才启用上限。恢复守卫仍守真实错误/空回复/显式超时。
+  现场：`下一题` 真实耗时 10.8s（host 日志 `card fp=259694c5 kind=next chars=24 card=1 qid=I.11.sup-lattice-1 10803ms`），
+  旧默认 8s 外层先 abort ⇒ 假「没判上」恢复文案；现等它答完并正常发卡。
 - 判定集合的唯一出处：`QUIZ_TURN_TYPES` / `isQuizTurnType()`；Host 侧还有
   `isQuizTurnDecision()` 与 `quizFallbackRecovery()`（`index.js`）。
 - 回归：`test/host.test.mjs` 的 #284 两条（做题回合超时/空回复 ⇒ 无模型调用 +
@@ -368,10 +373,11 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 | `QUIZ_PROXY_OPENCODE_SESSION` | `quiz-proxy` | 慢路径默认 `x-opencode-session` 值 |
 | `QUIZ_PROXY_CARDS` | `0`（off） | `learn` = learn_card 真卡片；`1` = 旧 ask 点选卡片（legacy）；其它/默认 = 纯文本 |
 | `QUIZ_PROXY_MAX_BODY_BYTES` | `8388608`（8MB） | 请求体上限 |
-| `QUIZ_PROXY_UPSTREAM_TIMEOUT_MS` | `120000` | 慢路径上游超时 |
-| `QUIZ_PROXY_ENGINE_TIMEOUT_MS` | `30000` | python 引擎子进程超时 |
-| `QUIZ_PROXY_CODE_GRADE_TIMEOUT_MS` | `30000` | 代码题 `scripts/soko grade` 超时（超时 fail-open 到 `next()`） |
-| `QUIZ_PROXY_CODE_COMPOSE_TIMEOUT_MS` | `10000` | 代码题 `compose.py` 超时 |
+| `QUIZ_PROXY_UPSTREAM_TIMEOUT_MS` | `0` | 慢路径上游超时；**0 = 不限时** |
+| `QUIZ_PROXY_ENGINE_TIMEOUT_MS` | `0` | python 引擎子进程超时；**0 = 不限时** |
+| `QUIZ_PROXY_PREFLIGHT_TIMEOUT_MS` | `0` | 出题预检子进程超时；**0 = 不限时**（默认） |
+| `QUIZ_PROXY_CODE_GRADE_TIMEOUT_MS` | `0` | 代码题 `scripts/soko grade` 超时；**0 = 不限时**（正数超时 fail-open 到 `next()`） |
+| `QUIZ_PROXY_CODE_COMPOSE_TIMEOUT_MS` | `0` | 代码题 `compose.py` 超时；**0 = 不限时** |
 | `QUIZ_PROXY_CREDENTIALS` | `~/.dsh/.credentials.yaml` | 读 key 的文件（**只读**） |
 | `OPENCODE_GO_API_KEY_6` | — | key 优先从环境变量取；没有才解析 credentials 文件 |
 

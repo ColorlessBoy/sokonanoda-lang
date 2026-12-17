@@ -29,9 +29,10 @@ export const PROOF_ACTION_TYPES = Object.freeze([
 
 const TAG_RE = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|回到第\s*(\d+)\s*步)\s*(?:\n([\s\S]*))?$/
 const PROOF_START_RE = /^\s*(?:(?:给|帮)我)?\s*(?:出|来|给|要|看)?\s*(?:一?道|个)?\s*(?:证明题|证明练习|proof)\s*(?:([A-Za-z0-9][A-Za-z0-9._/-]*))?\s*[!！。.~～?？]*\s*$/i
-const GRADE_TIMEOUT_MS = 25_000
-const QUERY_TIMEOUT_MS = 10_000
-const TRANSLATE_TIMEOUT_MS = 30_000
+/* 默认 0 = 不限时（用户 2026-12-17「不应该有时限」）；显式正数才限时。 */
+const GRADE_TIMEOUT_MS = 0
+const QUERY_TIMEOUT_MS = 0
+const TRANSLATE_TIMEOUT_MS = 0
 
 /* ------------------------------------------------------------ message parse */
 

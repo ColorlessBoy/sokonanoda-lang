@@ -18,11 +18,13 @@ const MAX_BUFFER = 16 * 1024 * 1024
  */
 export function runSoko(sokoPath, args, options = {}) {
   const cwd = typeof options.cwd === 'string' && options.cwd !== '' ? options.cwd : process.cwd()
-  const timeoutMs = Number.isFinite(Number(options.timeoutMs)) ? Math.max(500, Number(options.timeoutMs)) : 20000
+  /* 默认 0 = 不限时（用户 2026-12-17「不应该有时限」）；显式正数才限时。 */
+  const rawTimeout = Number(options.timeoutMs)
+  const timeoutMs = Number.isFinite(rawTimeout) && rawTimeout > 0 ? Math.floor(rawTimeout) : 0
   return new Promise((resolve) => {
     execFile(process.execPath, [sokoPath, ...args], {
       cwd,
-      timeout: timeoutMs,
+      ...(timeoutMs > 0 ? { timeout: timeoutMs } : {}),
       maxBuffer: MAX_BUFFER,
       env: process.env,
     }, (error, stdout, stderr) => {

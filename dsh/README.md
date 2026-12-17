@@ -181,7 +181,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
 
 - **快思考**：在 `llm/stream` waterfall 里拦截 agent-loop 的做题消息（字母 / 开始 /
   继续 / 不懂 / 地图…），交给**进程内**的本地课程引擎作答；不换模型、不新增
-  provider、不改变普通消息的走向。命中失败、超时、服务没起来都回落 `next()`。
+  provider、不改变普通消息的走向。命中失败、服务没起来（或显式配置了上限而超时）都回落 `next()`。
 - **卡片**：快路径回复里的 ```learn-card 围栏被客户端渲染成 question / knowledge /
   lesson / **progress（进展热点）** / **code（代码练习）** 卡片；```lean / ```sokonanoda 渲染成高亮代码。
   题目卡含选择题与问答题（问答题直接打字判分）；「不懂」出知识讲解卡；进展热点卡含连对/正确率/覆盖/章节进度/单元掌握热力与建议关注；快路径卡片不显示徽标（原 `⚡ 快思考` 标记已移除），是否走快路径看会话开关（`/sokonanoda-fast-think on|off|status`）。
@@ -191,7 +191,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
   （题干 + 提示 + 带 `sorry` 的模板）；把目标声明贴回围栏里 → 插件用 `compose.py`
   组装完整 `.sokonanoda` → `scripts/soko grade --json` → 只有目标声明 checked 且无诊断
   才显示「通过」，否则显示首条内核诊断并支持同题重试；通过后 `engine.py mark-code`
-  记进度，放弃用 `skip-code`。用户代码不进日志/仓库；超时或工具缺失回落 `next()`。
+  记进度，放弃用 `skip-code`。用户代码不进日志/仓库；判卷失败或工具缺失回落 `next()`（默认不限时）。
 - **侧栏做题面板（C9.7）**：代码练习卡的「在侧栏面板中打开」在右栏开一个带编辑器的
   `sokonanoda-exercise` 页面（题目 + 提示 + 编辑器 + 运行）。面板只把 `exerciseId`
   交给 Host，模板/签名由 Host 从仓库题目集取（答案从不下发）；运行仍走上面同一条

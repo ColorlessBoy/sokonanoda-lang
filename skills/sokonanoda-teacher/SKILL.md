@@ -292,7 +292,7 @@ question 卡渲染，判卷反馈与下一题也以卡片/文本返回。
   来自 `courses/exercise-dataset`）；学习者把目标声明完整贴回 ` ```lean ` 围栏 ⇒
   插件用 `compose.py` + `scripts/soko grade --json` **真内核判卷**：通过才显示
   checked 并 `mark-code` 记进度，未过显示首条诊断、可同题重试；「跳过这道代码题」
-  = `skip-code`。**代码题判卷也是本地快路径**（判卷超时/工具缺失才回落模型）。
+  = `skip-code`。**代码题判卷也是本地快路径**（判卷失败/工具缺失才回落模型；默认不限时）。
   代码练习卡上还有「在侧栏面板中打开」：它把同一道题开进右栏编辑器（题目 + 提示 +
   可编辑模板 + 运行），运行同样由 Host 调 `compose.py` + `scripts/soko grade --json`，
   只有真内核 `passed` 才显示通过；服务不可用会明确报错。面板运行**不写**进度
@@ -352,7 +352,7 @@ question 卡渲染，判卷反馈与下一题也以卡片/文本返回。
   会自动对即将发出的题跑 `scripts/lesson-preflight.py`（文本规则 + 卡片覆盖 + 无卡兜底）。
   **blocker 的题不发**：插件跳过它（记 `skipped`）并写内部日志
   `preflight-blocked <qid>: <原因>`；连续 5 道都不过 ⇒ 暂停出题并给学习者一行可读提示。
-  预检不可用（脚本缺失 / exit 3 / 超时）时快路径**照常出题**、只在回复里留一行
+  预检不可用（脚本缺失 / exit 3 / 显式超时）时快路径**照常出题**、只在回复里留一行
   「内容预检暂不可用」——**不要把它当成预检通过**。看到 blocker / 暂停提示 ⇒ 内容有错，
   转 `sokonanoda-prep` 修（判据、state 路径、基线收紧见
   `skills/sokonanoda-prep/references/lesson-preflight.md`）；**不许**绕过预检或改判据。
