@@ -135,13 +135,22 @@ export function declNameOf(source) {
   return match === null ? '' : match[1]
 }
 
+const PROOF_HINT_MARK = /(?:思路|关键件|提示|做法|要点)\s*[:：]/
+
+/** 题库 title 里常混着「思路/关键件」⇒ 卡片标题只留第一句（与 engine 同口径，双保险）。 */
+export function cleanProofTitle(value) {
+  const raw = String(value ?? '').trim()
+  const stripped = raw.replace(/^练习\s*\d*\s*[（(][^）)]*[)）]\s*[:：]?\s*/, '')
+  const first = PROOF_HINT_MARK.test(stripped) ? stripped.split(PROOF_HINT_MARK)[0] : stripped
+  return first.trim().replace(/[。.;；]+$/, '').slice(0, 80)
+}
+
 export function proofCardPayload(exercise, { goals, tactics, stage }) {
   return {
     coach: true,
     id: exercise.id,
     source: exercise.source,
-    title: exercise.title,
-    gloss: exercise.gloss,
+    title: cleanProofTitle(exercise.title),
     statement: statementOf(exercise.template),
     goals,
     tactics: Array.isArray(tactics) ? tactics : [],
@@ -292,14 +301,14 @@ export function createProofFlow(deps = {}) {
   /** Plain-text rendering for the legacy non-card mode (never used by DSH). */
   function payloadText(kind, payload) {
     if (kind === 'proof') {
-      const lines = ['📐 证明题 · ' + String(payload.id || '')]
+      const lines = ['证明题 · ' + String(payload.id || '')]
       if (typeof payload.title === 'string' && payload.title !== '') lines.push(payload.title)
       if (typeof payload.statement === 'string' && payload.statement !== '') lines.push('', payload.statement)
       lines.push('', '在输入框写：> ' + String(payload.id || '') + ' · 提交这一步，然后换行写你的这一步。')
       return lines.join('\n')
     }
     const status = typeof payload.status === 'string' ? payload.status : 'open'
-    const lines = ['📐 证明题 · ' + String(payload.problem || '') + ' · 阶段 ' + String(payload.stage || 0)
+    const lines = ['证明题 · ' + String(payload.problem || '') + ' · 阶段 ' + String(payload.stage || 0)
       + (status === 'closed' ? ' · 证明闭合' : '')]
     const tactics = Array.isArray(payload.tactics) ? payload.tactics : []
     for (const step of tactics) lines.push('  ' + step)
@@ -695,7 +704,7 @@ export function createProofFlow(deps = {}) {
   /** Plain-text rendering for the legacy non-card mode. */
   function textOf(step) {
     const exercise = step.exercise || {}
-    const lines = ['📐 证明题 · ' + String(exercise.id || '')]
+    const lines = ['证明题 · ' + String(exercise.id || '')]
     if (typeof exercise.title === 'string' && exercise.title !== '') lines.push(exercise.title)
     const statement = statementOf(exercise.template)
     if (statement !== '') lines.push('', statement)

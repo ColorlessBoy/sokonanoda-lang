@@ -1,0 +1,100 @@
+{
+  "capturedAt": "2026-12-16T05:34:34.957Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernel": "/private/tmp/pr302-wt/target/debug/sokonanoda",
+  "exercise": "set-theory/I.1/unit104-classical/not_forall_imp_exists",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "b0850ca4290be20a021cbd689225c5a55223bd5c",
+  "afterRevision": "a0c84bb65ffc58ef4d02b581d388c2328002f4c9",
+  "side": "after",
+  "revision": "a0c84bb65ffc58ef4d02b581d388c2328002f4c9",
+  "readings": {
+    "card": {
+      "fenceCount": 1,
+      "cardText": "证明题\nset-theory/I.1/unit104-classical/not_forall_imp_exists\n\n出处：courses/set-theory/units/I.1/unit104-classical.sokonanoda:65\n\n见证提取（¬ (∀x, ¬ P x) ⇒ ∃x, P x）\n\ntheorem not_forall_imp_exists (α : Type) (P : α → Prop) (h : ¬ (∀ (x : α), ¬ (P x))) :\n    ∃ (x : α), P x\n\n当前目标\n\nα\n:\nType\nP\n:\nα → Prop\nh\n:\n¬ ((x : α) → ¬ (P x))\n⊢\n∃ (x : α), P x\n\n可用：tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / · · 库：lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext；Classical.byContradiction / Classical.em 可用\n\n在下面写下这一步想做什么（中文或一条 tactic 都行），点【提交这一步】内核判完回目标卡；点【提示】看课程提示。\n\n提交这一步\n提示\n换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+      "headings": [
+        "见证提取（¬ (∀x, ¬ P x) ⇒ ∃x, P x）"
+      ],
+      "glosses": [],
+      "buttons": [
+        {
+          "action": "proof-submit",
+          "text": "提交这一步",
+          "svgs": 1,
+          "disabled": true,
+          "title": "把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步"
+        },
+        {
+          "action": "proof-hint",
+          "text": "提示",
+          "svgs": 1,
+          "disabled": false,
+          "title": "看这道题的课程提示（不含答案）"
+        },
+        {
+          "action": "proof-swap",
+          "text": "换题",
+          "svgs": 1,
+          "disabled": false,
+          "title": "换一道证明题"
+        }
+      ],
+      "svgCount": 3,
+      "emoji": "",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "",
+      "locale": "zh-CN",
+      "sessionTitle": "证明题：经典逻辑蕴含与存在量词\n标准模式\n会话面板\n对话\n轨迹",
+      "path": "/"
+    },
+    "hint": {
+      "fenceCount": 2,
+      "hintCardText": "这一步没落成 tactic\nset-theory/I.1/unit104-classical/not_forall_imp_exists · 阶段 0\nα\n:\nType\nP\n:\nα → Prop\nh\n:\n¬ ((x : α) → ¬ (P x))\n⊢\n∃ (x : α), P x\n\n这题没有课程提示。可以按「目标形态」从下面这句话想起：练习 6（L 类，旗舰二）：见证提取（¬ (∀x, ¬ P x) ⇒ ∃x, P x）。 思路：用 Classical.byContradiction；假设\"不存在 P 的点\"，则每个点都 ¬ P，与前提冲突。 关键件：Classical.byContradiction · Exists.intro（写全 ✓）· 把假设当函数作用\n\n提交这一步\n提示\n换题\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+      "hintBlocks": [],
+      "headings": [],
+      "statuses": [
+        "note:这一步没落成 tactic"
+      ],
+      "buttons": [
+        "proof-submit",
+        "proof-hint",
+        "proof-swap"
+      ]
+    }
+  },
+  "checks": {
+    "before card rendered": true,
+    "after card rendered": true,
+    "before card leaks 思路": true,
+    "before card leaks 关键件": true,
+    "before card leaks the hint body": true,
+    "before title leaks 思路": true,
+    "before gloss paragraph present": true,
+    "before buttons include 跳过": true,
+    "before buttons carry no inline svg": true,
+    "before buttons use emoji": true,
+    "before card contains emoji": true,
+    "after card does not leak 思路": true,
+    "after card does not leak 关键件": true,
+    "after card does not leak the hint body": true,
+    "after title is the clean first sentence": true,
+    "after gloss paragraph absent": true,
+    "after buttons are submit/hint/swap": true,
+    "after 跳过 button absent": true,
+    "after buttons each carry one inline svg": true,
+    "after card contains no emoji": true,
+    "after hint card rendered": true,
+    "after hint shows the hint text only after clicking 提示": true
+  },
+  "failures": []
+}

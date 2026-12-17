@@ -26,7 +26,7 @@ import {
   loadQuizCore,
   toProxyMessages,
 } from '../index.js'
-import { classifyProofFast, composeProofFile, parseProofAction, precheckStep, statementOf } from '../lib/proof-flow.mjs'
+import { classifyProofFast, composeProofFile, parseProofAction, precheckStep, proofCardPayload, statementOf } from '../lib/proof-flow.mjs'
 import { QUIZ_TURN_TYPES, isQuizTurnType, startQuizService } from '../lib/quiz-proxy.mjs'
 
 const core = await loadQuizCore()
@@ -44,6 +44,21 @@ const assistantMsg = (value) => ({ role: 'assistant', content: text(value) })
 const toolMsg = (value) => ({ role: 'tool', content: text(value) })
 
 /* ----------------------------------------------------------------- pure */
+
+test('proof card payload never carries the course hints (思路/关键件)', () => {
+  const payload = proofCardPayload({
+    id: 'set-theory/I.1/unit104-classical/not_forall_imp_exists',
+    title: '练习 6（L 类）：见证提取。 思路：用 Classical.byContradiction；关键件：Exists.intro',
+    gloss: '练习 6：思路：假设不存在 P 的点',
+    source: 'courses/set-theory/units/I.1/unit104-classical.sokonanoda:65',
+    template: 'theorem not_forall_imp_exists : True := by\n  sorry',
+  }, { goals: [], tactics: [], stage: 0 })
+  assert.equal(payload.gloss, undefined, 'card must not carry the gloss (it holds hints)')
+  const text = JSON.stringify(payload)
+  assert.ok(!text.includes('思路') && !text.includes('关键件'), 'card payload must not leak hints: ' + text)
+  assert.ok(!text.includes('假设不存在 P 的点'), 'card payload must not leak the hint body')
+  assert.equal(payload.title, '见证提取', 'title must be trimmed to its first sentence')
+})
 
 test('parseProofAction: only explicit card tags are actions', () => {
   assert.deepEqual(parseProofAction('> ' + PROOF_ID + ' · 提交这一步\n先拆箭头'),

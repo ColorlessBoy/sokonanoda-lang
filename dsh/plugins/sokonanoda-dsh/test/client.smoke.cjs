@@ -12,7 +12,7 @@
  *   - a settled `learn-card` fence renders the same real card as before
  *     (question with 4 options, knowledge with highlighted definition, lesson);
  *   - proof cards (`proof` / `goal`) render the kernel goal state and expose only
- *     explicit controls: the in-card step input + 提交这一步 / 提示 / 跳过 / 换题,
+ *     explicit controls: the in-card step input + 提交这一步 / 提示 / 换题,
  *     and per-tactic rewind buttons; chat free text never becomes a proof step (#299);
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
@@ -1264,7 +1264,7 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   oneByClass(view, 'dslc-fence')
   const text = textOf(view)
   for (const needle of ['证明题', PROOF_CARD.id, '卷 I · 单元① 集合与隶属', '元素落在子集里。',
-    'theorem mem_of_subset', '⊢', 'lib.Set', '提交这一步', '提示', '跳过', '换题']) {
+    'theorem mem_of_subset', '⊢', 'lib.Set', '提交这一步', '提示', '换题']) {
     expect(text.includes(needle), 'proof card missing ' + needle)
   }
   expect(byClass(view, 'dslc-goal').length === 1, 'proof card must show the initial goal')
@@ -1272,14 +1272,31 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
   const inputs = actionNodes(view, 'proof-step-input')
   expect(inputs.length === 1, 'proof card must carry exactly one in-card step input')
   expect(typeof inputs[0].props.onChange === 'function', 'the step input must be editable')
-  for (const action of ['proof-submit', 'proof-hint', 'proof-skip', 'proof-swap']) {
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap']) {
     expect(actionNodes(view, action).length === 1, 'proof card missing control ' + action)
   }
+  expect(actionNodes(view, 'proof-skip').length === 0,
+    '跳过 must be merged into 换题 (same engine semantics: mark skipped + next)')
   expect(actionNodes(view, 'proof-submit')[0].props.disabled === true,
     'submit must stay disabled while the step input is empty')
   /* typing then clicking submit is the ONLY way a step reaches the proof track */
   actionNodes(view, 'proof-hint')[0].props.onClick()
   expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示', 'hint must send the explicit hint tag, got ' + sent[0])
+})
+
+test('proof card: 按钮用内联 SVG 图标，不用 emoji', () => {
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions })))
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap']) {
+    const button = actionNodes(view, action)[0]
+    expect(button !== undefined, 'proof card missing control ' + action)
+    const icons = nodesOf(button).filter((node) => node.type === 'svg')
+    expect(icons.length === 1, action + ' must carry one inline <svg> icon, got ' + icons.length)
+  }
+  const text = textOf(view)
+  for (const emoji of ['✅', '💡', '⏭️', '🔄', '↩️', '📐']) {
+    expect(!text.includes(emoji), 'proof card must not use emoji ' + emoji)
+  }
 })
 
 test('proof card: a prefilled step + 提交这一步 sends one tagged step message', () => {
@@ -1313,7 +1330,7 @@ test('goal card: numbered tactics with rewind control, hints, goals and explicit
   rewinds[0].props.onClick()
   expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 回到第 1 步',
     'rewind must send the explicit tag, got ' + sent[0])
-  for (const action of ['proof-submit', 'proof-hint', 'proof-skip', 'proof-swap', 'proof-undo']) {
+  for (const action of ['proof-submit', 'proof-hint', 'proof-swap', 'proof-undo']) {
     expect(actionNodes(view, action).length === 1, 'goal card missing control ' + action)
   }
 })

@@ -1865,19 +1865,16 @@ window.__ModuleLoader__.load({
           disabled: String(draft).trim() === '',
           title: t('proofSubmitHint', '提交这一步交给内核判卷；判不过会回诊断，证明体保持在上一步'),
           onClick: submit,
-        }, '✅ ' + t('proofSubmit', '提交这一步')))
-        buttons.push(proofActionButton('💡 ' + t('proofHint', '提示'),
+        }, [proofIcon('submit'), ' ' + t('proofSubmit', '提交这一步')]))
+        buttons.push(proofActionButton([proofIcon('hint'), ' ' + t('proofHint', '提示')],
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
           function () { send('提示') }))
-        buttons.push(proofActionButton('⏭️ ' + t('proofSkip', '跳过'),
-          t('proofSkipHint', '放弃这道证明题，记为跳过'), 'proof-skip',
-          function () { send('跳过') }))
       }
-      buttons.push(proofActionButton('🔄 ' + t('proofSwap', '换题'),
+      buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { send('换题') }))
       if (!closed && !skipped && Number(payload.stage) > 0) {
-        buttons.push(proofActionButton('↩️ ' + t('proofUndo', '撤销一步'),
+        buttons.push(proofActionButton([proofIcon('undo'), ' ' + t('proofUndo', '撤销一步')],
           t('proofUndoHint', '删掉最后一步（不存快照）'), 'proof-undo',
           function () { send('撤销一步') }))
       }
@@ -1935,6 +1932,35 @@ window.__ModuleLoader__.load({
     }
 
     /** 做题卡：题面、初始目标、显式动作（输入框 + 提交/提示/跳过/换题）。 */
+    /* #299 反馈：按钮上用内联 SVG 图标，不用 emoji（2026-12-14 用户要求）。 */
+    const PROOF_ICON_PATHS = {
+      submit: 'M20 6L9 17l-5-5',
+      hint: 'M9 18h6M10 22h4M12 2a7 7 0 1 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
+      skip: 'M5 4l10 8-10 8V4zM19 5v14',
+      swap: 'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+      undo: 'M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8',
+    }
+
+    function proofIcon(name) {
+      const d = PROOF_ICON_PATHS[name] ?? ''
+      if (d === '') return null
+      return h('svg', {
+        className: 'dslc-icon dslc-icon-' + name,
+        key: 'icon-' + name,
+        width: 14,
+        height: 14,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        focusable: 'false',
+        style: { flex: '0 0 auto', verticalAlign: '-2px' },
+      }, h('path', { d: d }))
+    }
+
     function proofCard(t, payload, inputActions) {
       const id = textOf(payload.id)
       const source = textOf(payload.source)

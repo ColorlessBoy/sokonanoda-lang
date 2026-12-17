@@ -192,12 +192,37 @@ def find_proof_exercise(data: dict, exercise_id: str):
     return None
 
 
+_PROOF_HINT_MARK = re.compile(r"(?:思路|关键件|提示|做法|要点)\s*[:：]")
+
+
+def proof_display_title(exercise: dict) -> str:
+    """卡片标题：题库 title/gloss 里常混着「思路/关键件」⇒ 只留第一句（#299 反馈）。"""
+    raw = str(exercise.get("title") or exercise.get("gloss") or "").strip()
+    raw = re.sub(r"^练习\s*\d*\s*[（(][^）)]*[)）]\s*[:：]?\s*", "", raw)
+    raw = _PROOF_HINT_MARK.split(raw, maxsplit=1)[0]
+    return raw.strip().strip(" 。.;；")[:80]
+
+
 def public_proof_exercise(exercise: dict) -> dict:
-    """给插件/卡片的公开字段：**绝不**带 solution（同 public_code_exercise 口径）。"""
-    keys = ("id", "chapter", "unit", "title", "prompt", "gloss", "difficulty",
-            "source", "template", "initial_goal")
-    public = {key: exercise.get(key) for key in keys if exercise.get(key) is not None}
-    return public
+    """给插件/卡片的公开字段：**绝不**带 solution，也**不带提示**（提示只由 `proof-hint` 给）。
+
+    题库的 `title`/`prompt`/`gloss` 是从课程注释派生的，里面常写着「思路/关键件」；
+    卡片一上来就把这些发出去等于直接剧透（2026-12-14 用户反馈），所以这里只留
+    干净标题 + 声明 + 初始目标，提示走显式动作。
+    """
+    public = {
+        "id": exercise.get("id"),
+        "chapter": exercise.get("chapter"),
+        "unit": exercise.get("unit"),
+        "difficulty": exercise.get("difficulty"),
+        "source": exercise.get("source"),
+        "template": exercise.get("template"),
+        "initial_goal": exercise.get("initial_goal"),
+    }
+    title = proof_display_title(exercise)
+    if title != "":
+        public["title"] = title
+    return {key: value for key, value in public.items() if value is not None}
 
 
 def proof_unit_key(source: str):

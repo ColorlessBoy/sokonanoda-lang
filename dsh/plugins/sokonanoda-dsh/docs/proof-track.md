@@ -18,9 +18,16 @@
 | 项 | 说明 |
 |---|---|
 | 题库 | `courses/set-theory/knowledge/data/proof-exercises.json`（519 道，`#289` 派生；`solution` 永不下发）。生成/门禁：`scripts/build-proof-exercises.py` 的 `--check`（派生对拍，`gate --fast`）与 `--precheck`/`--selftest`（真内核逐题判卷，完整 gate 与 CI）。 |
+| 卡片字段 | **不带提示**：`public_proof_exercise` 只给 id/章/单元/难度/出处/template/initial_goal + 干净标题（题库 title 里的「思路/关键件」由 `proof_display_title` 截掉）；提示只在显式【提示】动作里由 `proof-hint` 返回。 |
 | 提示 | 引擎按题号从题目集数据集（`courses/exercise-dataset/data/set-theory.json`）**懒加载**课程 hints（思路/目标形态/关键件，不含答案）；无 hint 回退 `gloss`。不改派生题库。 |
 | KP 关联 | 题库 `kps` 是空表 ⇒ `engine.py` 加载时从 `questions.json` 里「同一单元文件」的选择题 kps 派生（462/519 可挂上，137 个 KP；其余按章兜底）。不重跑题库生成。 |
 | 旧数据 | 旧 `vibe/` 目录不再读写（可手删）；旧内置精选 8 道的 solved 进度不迁移（#299 拍板接受）。 |
+
+## 2.1 卡面约定
+
+- 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
+- 卡片动作只有【提交这一步】【提示】【换题】【撤销一步】：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。
+- 按钮文案保持短标签，图标只做辅助。
 
 ## 3. 引擎（`courses/set-theory/knowledge/engine.py`）
 
