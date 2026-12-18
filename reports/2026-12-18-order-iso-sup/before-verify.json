@@ -1,0 +1,207 @@
+{
+  "side": "before",
+  "revision": "569221d6a11236232fc2afd6c5f98a18e3033ee6",
+  "capturedAt": "2026-12-18T15:11:15.609Z",
+  "question": "I.11.mono-3",
+  "viewportTop": "1440x1000",
+  "viewportFull": "1440x1475",
+  "htmlLang": "zh-CN",
+  "choice": {
+    "fenceCount": 1,
+    "kind": "question",
+    "code": "I.11.mono-3",
+    "cardText": "I.11.mono-3\n转证明\n\nI.11 · ㉛ 单调函数与序同构保持确界 · 第 3/5 题\n\norderIso_isSup 要求映射同时具备哪三条性质？\n\nA\n单调、单射、满射\nB\n单调、序反射、满射\nC\n单调、自反、传递\nD\n序反射、反对称、满射\n给点提示",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "locale": "zh-CN"
+  },
+  "card": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "idLine": "知识卡 i11-mono",
+    "title": "单调、序反射与保上确界",
+    "summary": "单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。",
+    "definition": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)",
+    "sections": [
+      {
+        "heading": "单调与反射",
+        "text": "单调把原域的序送到像上，序反射把像上的序退回原域。",
+        "items": []
+      },
+      {
+        "heading": "三条假设各管什么",
+        "text": "",
+        "items": [
+          "单调（hm）：由 a ≤ b 得 f a ≤ f b。它先管上界那一半：把 b 是 A 的上界送到 f b 是像族的上界。最后它又把 b ≤ a0 映成 f b ≤ f a0。",
+          "满射（hsurj）：任取像族的上界 c，取 a0 使 f a0 = c。若没有满射，c 可能不在像里。有了 a0 这个原域点，才能借 b 的最小性。",
+          "序反射（hr）：由 f a ≤ f a0 得 a ≤ a0。于是 a0 是 A 的上界，再由 b 的最小性得 b ≤ a0。"
+        ]
+      },
+      {
+        "heading": "为什么单调一条不够",
+        "text": "单调只保证上界那一半，不保证 f b 是像族的最小上界。反例：在 (ℚ, ≤) 上令 f q = 0（q < 1）、f q = 1（q ≥ 1），它单调。取 A = {q | q < 1}，A 的上确界 1 映成 1；可是像族只有 {0}，其上确界是 0。这个 f 既不满射，也不序反射；所以缺了另外两条假设，结论就不成立。",
+        "items": []
+      },
+      {
+        "heading": "证明路线",
+        "text": "",
+        "items": [
+          "上界半边：用 monotone_upper_bound 把 b 是 A 的上界送到 f b 是像族的上界。",
+          "最小性半边：任取像族上界 c。由满射取 a0 使 f a0 = c，再用 orderIso_upper_bound_pullback 借序反射得 a0 是 A 的上界。",
+          "由 b 的最小性得 b ≤ a0，再用单调得 f b ≤ f a0 = c；所以 f b 是像族的上确界。"
+        ]
+      },
+      {
+        "heading": "常见误区",
+        "text": "",
+        "items": [
+          "把 OrderReflecting 当成反对称；前者讲映射 f 的序反射，后者讲关系自身的次序。",
+          "以为满射要把 b 变成像点；b 本来就在原域，满射只用来把像族的上界 c 拉回成原域点 a0。",
+          "以为单调一条就够；没有满射与序反射，像族的上界拉不回原域，最小性用不上。"
+        ]
+      }
+    ],
+    "demoCount": 0,
+    "demo": null,
+    "source": "出处：units/I.11/unit31-monotone.sokonanoda:174 / :93 / :158；lib/Order.sokonanoda:421 / :425",
+    "cardText": "知识卡 i11-mono\n\n单调、序反射与保上确界\n\n单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。\n\ndef Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)\n\n单调与反射\n\n单调把原域的序送到像上，序反射把像上的序退回原域。\n\n三条假设各管什么\n\n单调（hm）：由 a ≤ b 得 f a ≤ f b。它先管上界那一半：把 b 是 A 的上界送到 f b 是像族的上界。最后它又把 b ≤ a0 映成 f b ≤ f a0。\n满射（hsurj）：任取像族的上界 c，取 a0 使 f a0 = c。若没有满射，c 可能不在像里。有了 a0 这个原域点，才能借 b 的最小性。\n序反射（hr）：由 f a ≤ f a0 得 a ≤ a0。于是 a0 是 A 的上界，再由 b 的最小性得 b ≤ a0。\n\n为什么单调一条不够\n\n单调只保证上界那一半，不保证 f b 是像族的最小上界。反例：在 (ℚ, ≤) 上令 f q = 0（q < 1）、f q = 1（q ≥ 1），它单调。取 A = {q | q < 1}，A 的上确界 1 映成 1；可是像族只有 {0}，其上确界是 0。这个 f 既不满射，也不序反射；所以缺了另外两条假设，结论就不成立。\n\n证明路线\n\n上界半边：用 monotone_upper_bound 把 b 是 A 的上界送到 f b 是像族的上界。\n最小性半边：任取像族上界 c。由满射取 a0 使 f a0 = c，再用 orderIso_upper_bound_pullback 借序反射得 a0 是 A 的上界。\n由 b 的最小性得 b ≤ a0，再用单调得 f b ≤ f a0 = c；所以 f b 是像族的上确界。\n\n常见误区\n\n把 OrderReflecting 当成反对称；前者讲映射 f 的序反射，后者讲关系自身的次序。\n以为满射要把 b 变成像点；b 本来就在原域，满射只用来把像族的上界 c 拉回成原域点 a0。\n以为单调一条就够；没有满射与序反射，像族的上界拉不回原域，最小性用不上。\n\n出处：units/I.11/unit31-monotone.sokonanoda:174 / :93 / :158；lib/Order.sokonanoda:421 / :425",
+    "rect": {
+      "top": 290,
+      "bottom": 1285,
+      "left": 343,
+      "right": 1085,
+      "width": 742,
+      "height": 995
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1475
+    }
+  },
+  "demoClip": null,
+  "stateBefore": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-18T15:10:27Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.mono-3",
+      "reason": "resume",
+      "p": 0.5,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.mono-3",
+        "chapter": "I.11",
+        "unit": "㉛ 单调函数与序同构保持确界",
+        "unitIndex": 247,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 3,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.mono-3",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {},
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-18T15:10:27Z"
+  },
+  "stateAfter": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-18T15:10:27Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.mono-3",
+      "reason": "resume",
+      "p": 0.5,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.mono-3",
+        "chapter": "I.11",
+        "unit": "㉛ 单调函数与序同构保持确界",
+        "unitIndex": 247,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 3,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.mono-3",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {
+      "I.11.mono-3": 1
+    },
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-18T15:10:27Z"
+  },
+  "failures": []
+}
