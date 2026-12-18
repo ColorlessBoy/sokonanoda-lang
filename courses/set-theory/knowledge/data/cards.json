@@ -13094,13 +13094,17 @@
       "oneLiner": "单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。",
       "definition": {
         "lang": "lean",
-        "code": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)"
+        "code": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)\n\n-- 全称形式（等价写法）：\n-- ∀ α β r s f, Monotone α β r s f → OrderReflecting α β r s f →\n--   (∀ y, ∃ x, f x = y) → ∀ A b, IsSup α r A b →\n--   IsSup β s (fun y => ∃ x, A x ∧ f x = y) (f b)"
+      },
+      "demo": {
+        "kind": "order-iso-sup",
+        "caption": "b = sup A ⇒ f b = sup（像族）：单调把上界映成上界；满射把任意像族上界 c 拉回 a₀；序反射把 f a ≤ f a₀ 翻回 a ≤ a₀，于是 b ≤ a₀；最后单调得 f b ≤ c。"
       },
       "sections": [
         {
-          "heading": "单调与反射",
+          "heading": "全称形式（量词写全）",
           "kind": "paragraph",
-          "text": "单调把原域的序送到像上，序反射把像上的序退回原域。"
+          "text": "全称形式把所有量词都写出来。对任意类型 `α`、`β`，任意关系 `r`、`s`，任意函数 `f : α → β`，以及任意 `A : α → Prop` 与 `b : α`。`f` 单调、序反射且满射；`b` 是 `A` 的上确界。这两条成立时，`f b` 是像族 `fun y => ∃ x, A x ∧ f x = y` 的上确界。"
         },
         {
           "heading": "三条假设各管什么",

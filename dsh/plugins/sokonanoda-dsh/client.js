@@ -1290,12 +1290,81 @@ window.__ModuleLoader__.load({
 
     /* 知识卡的可选「演示/图示」块（#316）：纯内联 SVG，不用 emoji、不引外部资源。
      * 数据契约（`cards.json` 的 `demo`）：`kind: "sup-ladder"`，
-     * `{caption, setLabel, bounds: [{label, note, least?}]}`；缺 `demo` 的卡不渲染空框。 */
+     * `{caption, setLabel, bounds: [{label, note, least?}]}`；`kind: "order-iso-sup"`
+     * （#341，2026-12-18）：`{caption}`，画 orderIso_isSup 保上确界的直观图；
+     * 缺 `demo` 的卡不渲染空框。 */
     function knowledgeDemo(t, demo) {
       if (!isRecord(demo)) return null
       const kind = textOf(demo.kind)
       const caption = textOf(demo.caption)
       const label = caption !== '' ? caption : '图示'
+      /* 序同构保上确界（#341，2026-12-18 用户：「图像演示 orderIso_isSup 想表达的东西」）：
+       * 左原域 (α,r)、右像域 (β,s)，绿点 = 确界 b 与 f b，虚线 a₀↦c 来自满射 + 序反射。 */
+      if (kind === 'order-iso-sup') {
+        const ink = 'var(--dsw-alias-label-primary,#15171a)'
+        const muted = 'var(--dsw-alias-label-secondary,#6b7280)'
+        const faint = 'var(--dsw-alias-border-l2,#d5d8dd)'
+        const green = 'var(--dsw-alias-state-success-primary,#0f7b4a)'
+        const paper = 'var(--dsw-alias-bg-layer-1,#fff)'
+        const serif = 'STIX Two Text, Times New Roman, serif'
+        const rows = [
+          h('defs', { key: 'defs' }, [
+            h('marker', { key: 'green', id: 'dslc-iso-arrow', markerWidth: 7, markerHeight: 7, refX: 6, refY: 3.5, orient: 'auto' },
+              h('path', { d: 'M0,0 L7,3.5 L0,7 Z', fill: green })),
+            h('marker', { key: 'muted', id: 'dslc-iso-arrow-muted', markerWidth: 7, markerHeight: 7, refX: 6, refY: 3.5, orient: 'auto' },
+              h('path', { d: 'M0,0 L7,3.5 L0,7 Z', fill: muted })),
+          ]),
+          h('text', { key: 'lt', x: 16, y: 23, fontSize: 12.5, fill: muted, fontWeight: 600 }, '原域 (α, r)'),
+          h('text', { key: 'ct', x: 310, y: 23, fontSize: 12.5, fill: ink, fontWeight: 600, textAnchor: 'middle' }, 'f : α → β'),
+          h('text', { key: 'rt', x: 388, y: 23, fontSize: 12.5, fill: muted, fontWeight: 600 }, '像域 (β, s)'),
+          h('text', { key: 'ct2', x: 310, y: 46, fontSize: 11.5, fill: green, fontWeight: 600, textAnchor: 'middle' }, 'f 保上确界'),
+          h('rect', { key: 'lp', x: 6, y: 34, width: 256, height: 184, rx: 10, fill: 'none', stroke: faint, strokeWidth: 1.2, strokeDasharray: '4 3' }),
+          h('rect', { key: 'rp', x: 358, y: 34, width: 256, height: 184, rx: 10, fill: 'none', stroke: faint, strokeWidth: 1.2, strokeDasharray: '4 3' }),
+          h('line', { key: 'e1', x1: 77, y1: 160, x2: 106, y2: 138, stroke: muted, strokeWidth: 1.3 }),
+          h('line', { key: 'e2', x1: 169, y1: 160, x2: 130, y2: 138, stroke: muted, strokeWidth: 1.3 }),
+          h('line', { key: 'e3', x1: 134, y1: 113, x2: 201, y2: 84, stroke: green, strokeWidth: 1.3, strokeDasharray: '4 3' }),
+          h('line', { key: 'e4', x1: 425, y1: 159, x2: 454, y2: 138, stroke: muted, strokeWidth: 1.3 }),
+          h('line', { key: 'e5', x1: 511, y1: 159, x2: 482, y2: 138, stroke: muted, strokeWidth: 1.3 }),
+          h('line', { key: 'e6', x1: 482, y1: 112, x2: 557, y2: 84, stroke: green, strokeWidth: 1.3, strokeDasharray: '4 3' }),
+          h('line', { key: 'm1', x1: 230, y1: 74, x2: 553, y2: 74, stroke: green, strokeWidth: 1.3, strokeDasharray: '5 4', markerEnd: 'url(#dslc-iso-arrow)' }),
+          h('text', { key: 'm1t', x: 310, y: 65, fontSize: 11.5, fill: green, textAnchor: 'middle' }, 'f a₀ = c'),
+          h('line', { key: 'm2', x1: 136, y1: 126, x2: 449, y2: 126, stroke: muted, strokeWidth: 1.3, strokeDasharray: '5 4', markerEnd: 'url(#dslc-iso-arrow-muted)' }),
+          h('text', { key: 'm2t', x: 310, y: 117, fontSize: 11.5, fill: muted, textAnchor: 'middle' }, 'b ↦ f b'),
+          h('circle', { key: 'n-a1', cx: 66, cy: 172, r: 15, fill: paper, stroke: muted, strokeWidth: 1.5 }),
+          h('text', { key: 't-a1', x: 66, y: 177, fontSize: 13, textAnchor: 'middle', fill: ink, fontFamily: serif, fontStyle: 'italic' }, 'a₁'),
+          h('circle', { key: 'n-a2', cx: 180, cy: 172, r: 15, fill: paper, stroke: muted, strokeWidth: 1.5 }),
+          h('text', { key: 't-a2', x: 180, y: 177, fontSize: 13, textAnchor: 'middle', fill: ink, fontFamily: serif, fontStyle: 'italic' }, 'a₂'),
+          h('circle', { key: 'n-b', cx: 118, cy: 126, r: 16, fill: green, stroke: green, strokeWidth: 1.5 }),
+          h('text', { key: 't-b', x: 118, y: 131, fontSize: 14, textAnchor: 'middle', fill: '#fff', fontFamily: serif, fontStyle: 'italic', fontWeight: 700 }, 'b'),
+          h('circle', { key: 'n-a0', cx: 214, cy: 74, r: 14, fill: paper, stroke: green, strokeWidth: 1.5, strokeDasharray: '4 3' }),
+          h('text', { key: 't-a0', x: 214, y: 79, fontSize: 12.5, textAnchor: 'middle', fill: green, fontFamily: serif, fontStyle: 'italic' }, 'a₀'),
+          h('text', { key: 'l-b', x: 16, y: 116, fontSize: 11.5, fill: green, fontWeight: 600 }, 'b = sup A'),
+          h('text', { key: 'l-a0', x: 214, y: 48, fontSize: 11, fill: green, textAnchor: 'middle' }, 'a₀：A 的上界'),
+          h('text', { key: 'l-A', x: 18, y: 206, fontSize: 11.5, fill: muted }, 'A = {a₁, a₂}'),
+          h('circle', { key: 'n-fa1', cx: 410, cy: 172, r: 16, fill: paper, stroke: muted, strokeWidth: 1.5 }),
+          h('text', { key: 't-fa1', x: 410, y: 177, fontSize: 11.5, textAnchor: 'middle', fill: ink, fontFamily: serif, fontStyle: 'italic' }, 'f a₁'),
+          h('circle', { key: 'n-fa2', cx: 526, cy: 172, r: 16, fill: paper, stroke: muted, strokeWidth: 1.5 }),
+          h('text', { key: 't-fa2', x: 526, y: 177, fontSize: 11.5, textAnchor: 'middle', fill: ink, fontFamily: serif, fontStyle: 'italic' }, 'f a₂'),
+          h('circle', { key: 'n-fb', cx: 468, cy: 126, r: 17, fill: green, stroke: green, strokeWidth: 1.5 }),
+          h('text', { key: 't-fb', x: 468, y: 131, fontSize: 13, textAnchor: 'middle', fill: '#fff', fontFamily: serif, fontStyle: 'italic', fontWeight: 700 }, 'f b'),
+          h('circle', { key: 'n-c', cx: 570, cy: 74, r: 14, fill: paper, stroke: green, strokeWidth: 1.5, strokeDasharray: '4 3' }),
+          h('text', { key: 't-c', x: 570, y: 79, fontSize: 12.5, textAnchor: 'middle', fill: green, fontFamily: serif, fontStyle: 'italic' }, 'c'),
+          h('text', { key: 'l-fb', x: 374, y: 116, fontSize: 11.5, fill: green, fontWeight: 600 }, 'f b = sup'),
+          h('text', { key: 'l-c', x: 568, y: 48, fontSize: 11, fill: green, textAnchor: 'end' }, 'c：像族的上界'),
+          h('text', { key: 'l-img', x: 468, y: 206, fontSize: 11.5, fill: muted, textAnchor: 'middle' }, '像族 = {f a₁, f a₂}'),
+        ]
+        return h('figure', { className: 'dslc-demo', key: 'demo', style: S.demo },
+          h('svg', {
+            className: 'dslc-demo-svg',
+            viewBox: '0 0 620 226',
+            role: 'img',
+            'aria-label': label,
+            style: S.demoSvg,
+          }, rows),
+          caption !== ''
+            ? h('figcaption', { className: 'dslc-demo-caption', key: 'caption', style: S.demoCaption }, inlineNodes(caption))
+            : null)
+      }
       if (kind !== 'sup-ladder') return null
       const bounds = Array.isArray(demo.bounds) ? demo.bounds.filter(isRecord) : []
       if (bounds.length === 0) return null

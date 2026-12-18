@@ -307,9 +307,12 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   `next/answer` 会改做题状态，其余 action 只读。
 - **知识卡可选演示块（#316）**：卡片数据可带可选 `demo`（`i11-sup` 是
   `kind:"sup-ladder"`：`caption` + `setLabel` + `bounds[{label,note,least?}]`，三条上界线
-  里 `least:true` 的是最小上界）。`client.js` 的 `knowledgeDemo(t, demo)` 渲染
-  `<figure class="dslc-demo">` 内联 SVG（`.dslc-demo-svg`、`viewBox`、`role="img"` +
-  `aria-label`、可选 `figcaption.dslc-demo-caption`），**不用 emoji、不用外链图片**；
+  里 `least:true` 的是最小上界；`i11-mono` 是 `kind:"order-iso-sup"`（#341，2026-12-18）：
+  `caption`，画 `orderIso_isSup` 保上确界——原域 `(α,r)` / 像域 `(β,s)`、绿点
+  `b = sup A` 与 `f b = sup`、虚线 `a₀ ↦ c` 来自满射 + 序反射）。`client.js` 的
+  `knowledgeDemo(t, demo)` 渲染 `<figure class="dslc-demo">` 内联 SVG
+  （`.dslc-demo-svg`、`viewBox`、`role="img"` + `aria-label`、可选
+  `figcaption.dslc-demo-caption`），**不用 emoji、不用外链图片**；
   无 `demo` 的知识卡渲染不变。CSS `.dslc-demo*` 在卡片样式表；课堂笔记图解白名单同步
   登记 `i11-sup.png`（TikZ 源 `docs/figures/i11-sup.tex`）。
 - 「代码题 / 来道代码题 / 写代码」发一道**代码练习卡**：题干 + 提示 + 可信模板
