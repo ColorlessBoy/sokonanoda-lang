@@ -91,34 +91,37 @@ for index, card in enumerate(cards):
         if not isinstance(demo, dict):
             fail(dat + ": must be an object")
         else:
-            if demo.get("kind") != "sup-ladder":
-                fail(dat + ".kind: must be sup-ladder")
+            demo_kind = demo.get("kind")
             caption = demo.get("caption")
             if not isinstance(caption, str) or not caption.strip():
                 fail(dat + ".caption: must be a non-empty string")
-            set_label = demo.get("setLabel")
-            if not isinstance(set_label, str) or not set_label.strip():
-                fail(dat + ".setLabel: must be a non-empty string")
-            bounds = demo.get("bounds")
-            if not isinstance(bounds, list) or len(bounds) < 2:
-                fail(dat + ": bounds must be a list of at least 2 entries")
-            else:
-                least_count = 0
-                for bindex, bound in enumerate(bounds):
-                    bat = dat + ".bounds[%d]" % bindex
-                    if not isinstance(bound, dict):
-                        fail(bat + ": not an object")
-                        continue
-                    if not isinstance(bound.get("label"), str) or not bound["label"].strip():
-                        fail(bat + ": label must be a non-empty string")
-                    if not isinstance(bound.get("note"), str) or not bound["note"].strip():
-                        fail(bat + ": note must be a non-empty string")
-                    if bound.get("least") is True:
-                        least_count += 1
-                    elif "least" in bound and bound["least"] is not False:
-                        fail(bat + ".least: must be a boolean when present")
-                if least_count != 1:
-                    fail(dat + ": exactly one bound must be marked least")
+            if demo_kind == "sup-ladder":
+                set_label = demo.get("setLabel")
+                if not isinstance(set_label, str) or not set_label.strip():
+                    fail(dat + ".setLabel: must be a non-empty string")
+                bounds = demo.get("bounds")
+                if not isinstance(bounds, list) or len(bounds) < 2:
+                    fail(dat + ": bounds must be a list of at least 2 entries")
+                else:
+                    least_count = 0
+                    for bindex, bound in enumerate(bounds):
+                        bat = dat + ".bounds[%d]" % bindex
+                        if not isinstance(bound, dict):
+                            fail(bat + ": not an object")
+                            continue
+                        if not isinstance(bound.get("label"), str) or not bound["label"].strip():
+                            fail(bat + ": label must be a non-empty string")
+                        if not isinstance(bound.get("note"), str) or not bound["note"].strip():
+                            fail(bat + ": note must be a non-empty string")
+                        if bound.get("least") is True:
+                            least_count += 1
+                        elif "least" in bound and bound["least"] is not False:
+                            fail(bat + ".least: must be a boolean when present")
+                    if least_count != 1:
+                        fail(dat + ": exactly one bound must be marked least")
+            elif demo_kind != "order-iso-sup":
+                # order-iso-sup（#341）是纯图示：数据只带 kind + caption，图元由 client.js 画。
+                fail(dat + ".kind: must be sup-ladder or order-iso-sup")
             blob = json.dumps(demo, ensure_ascii=False)
             if "http://" in blob or "https://" in blob:
                 fail(dat + ": must not reference external images")

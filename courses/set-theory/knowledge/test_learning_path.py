@@ -225,6 +225,15 @@ class DemoFigureValidationTest(unittest.TestCase):
         self.assertEqual(sum(1 for bound in bounds if bound.get("least") is True), 1)
         self.assertIn("上确界", demo.get("caption") or "")
 
+    def test_i11_mono_card_has_an_order_iso_sup_demo(self) -> None:
+        """i11-mono 的 order-iso-sup 图示（#341）：数据只带 kind + caption。"""
+        cards = json.loads((HERE / "data" / "cards.json").read_text(encoding="utf-8"))
+        card = next(card for card in cards["cards"] if card.get("id") == "i11-mono")
+        demo = card.get("demo") or {}
+        self.assertEqual(demo.get("kind"), "order-iso-sup")
+        self.assertIn("f b = sup", demo.get("caption") or "")
+        self.assertEqual(set(demo), {"kind", "caption"})
+
 
 if __name__ == "__main__":
     unittest.main()

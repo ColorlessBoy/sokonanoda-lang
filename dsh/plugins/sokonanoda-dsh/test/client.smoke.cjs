@@ -1017,6 +1017,28 @@ test('knowledge card renders the optional demo figure (inline SVG, no emoji)', (
   expect(byClass(plain, 'dslc-demo').length === 0, 'a card without demo must not render an empty figure')
 })
 
+test('knowledge card demo: order-iso-sup 图文演示序同构保上确界', () => {
+  const payload = Object.assign({}, KNOWLEDGE, {
+    demo: { kind: 'order-iso-sup', caption: 'b = sup A ⇒ f b = sup（像族）：单调送上界，满射把 c 拉回 a₀。' },
+  })
+  const view = render(LearnCardFence(fenceProps('knowledge', payload)))
+  const figure = oneByClass(view, 'dslc-demo')
+  const svgs = nodesOf(figure).filter((node) => node.type === 'svg')
+  expect(svgs.length === 1, 'order-iso-sup demo must be exactly one inline svg')
+  expect(svgs[0].props.role === 'img', 'order-iso-sup demo svg must expose role=img')
+  expect(String(svgs[0].props['aria-label']).includes('f b = sup'), 'svg aria-label follows the caption')
+  expect(svgs[0].props.viewBox === '0 0 620 226', 'order-iso-sup demo keeps the designed viewBox')
+  const demoText = textOf(figure)
+  for (const needle of ['原域 (α, r)', '像域 (β, s)', 'f a₀ = c', 'b = sup A', 'f b = sup', '像族 = {f a₁, f a₂}']) {
+    expect(demoText.includes(needle), 'order-iso-sup demo svg missing label ' + needle)
+  }
+  expect(byClass(view, 'dslc-demo-caption').length === 1, 'order-iso-sup demo caption must render')
+  const rule = cssRule('.dslc-demo')
+  expect(rule !== '' && rule.includes('border-radius:10px'), 'demo figure CSS rule must exist')
+  expect(cardCss.includes('.dslc-demo-svg{') && cardCss.includes('.dslc-demo-caption{'),
+    'demo svg/caption CSS rules must exist')
+})
+
 test('knowledge fence renders every section in order (no truncation)', () => {
   const payload = {
     title: '选择公理',

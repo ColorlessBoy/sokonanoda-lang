@@ -209,7 +209,10 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
   `definition.code` / `sections[].items` 等别名）。`sections[]`
   **按引擎顺序全部渲染**：`list` 全部 items、`paragraph` 的 `text`、`table` 的
   `columns`/`rows`（与课程海报渲染器同形）；标题 / 一句话 / `definition.code` /
-  `source` 位置不变，长卡片换行 + 聊天滚动，不静默截断。
+  `source` 位置不变，长卡片换行 + 聊天滚动，不静默截断。可选 `demo`（知识卡图示，
+  `client.js` 内联 SVG）：`{kind, caption, …}`，目前 `sup-ladder`（`i11-sup`）与
+  `order-iso-sup`（`i11-mono`，2026-12-18：原域/像域、`b = sup A ↦ f b = sup`、
+  `a₀ ↦ c` 虚线）；`role="img"` + `aria-label`，无外链资源。
 - **lesson**：engine `next` 的 lesson 对象原样透传（`goal` / `knowledgePoints[].title` /
   `intuition`）；教学环节先出卡，题目排在「继续」之后。
 
