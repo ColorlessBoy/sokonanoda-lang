@@ -13094,7 +13094,7 @@
       "oneLiner": "单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。",
       "definition": {
         "lang": "lean",
-        "code": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem monotone_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : Monotone α β r s f) (a b : α) (hab : r a b) : s (f a) (f b)\n\ntheorem reflecting_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : OrderReflecting α β r s f) (a b : α) (hab : s (f a) (f b)) : r a b\n\ntheorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))\n\ntheorem monotone_const (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (hrefl : Reflexive β s) (c : β) : Monotone α β r s (fun (_ : α) => c)\n\ntheorem orderReflecting_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : OrderReflecting α β r s f) (hg : OrderReflecting β γ s t g) :\n    OrderReflecting α γ r t (fun (a : α) => g (f a))\n\ntheorem orderIso_upper_bound_pullback (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hr : OrderReflecting α β r s f) (A : α → Prop) (c : β) (a0 : α)\n    (ha0 : (f a0) = c)\n    (hc : UpperBound β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) c) :\n    UpperBound α r A a0\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)"
+        "code": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)"
       },
       "sections": [
         {
@@ -13103,39 +13103,39 @@
           "text": "单调把原域的序送到像上，序反射把像上的序退回原域。"
         },
         {
-          "heading": "复合",
-          "kind": "paragraph",
-          "text": "单调复合时先用内层、再用外层；反射复合时先用外层、再用内层。"
+          "heading": "三条假设各管什么",
+          "kind": "list",
+          "items": [
+            "单调（`hm`）：由 `a ≤ b` 得 `f a ≤ f b`。它先管上界那一半：把 `b` 是 `A` 的上界送到 `f b` 是像族的上界。最后它又把 `b ≤ a0` 映成 `f b ≤ f a0`。",
+            "满射（`hsurj`）：任取像族的上界 `c`，取 `a0` 使 `f a0 = c`。若没有满射，`c` 可能不在像里。有了 `a0` 这个原域点，才能借 `b` 的最小性。",
+            "序反射（`hr`）：由 `f a ≤ f a0` 得 `a ≤ a0`。于是 `a0` 是 `A` 的上界，再由 `b` 的最小性得 `b ≤ a0`。"
+          ]
         },
         {
-          "heading": "保上确界的三条假设",
+          "heading": "为什么单调一条不够",
           "kind": "paragraph",
-          "text": "序同构要单调、序反射与满射三条，缺一不可。"
+          "text": "单调只保证上界那一半，不保证 `f b` 是像族的最小上界。反例：在 `(ℚ, ≤)` 上令 `f q = 0`（`q < 1`）、`f q = 1`（`q ≥ 1`），它单调。取 `A = {q | q < 1}`，`A` 的上确界 `1` 映成 `1`；可是像族只有 `{0}`，其上确界是 `0`。这个 `f` 既不满射，也不序反射；所以缺了另外两条假设，结论就不成立。"
         },
         {
-          "heading": "为什么需要满射",
-          "kind": "paragraph",
-          "text": "像族的上界要拉回某个 `a0`，才能与原上确界的点比较。"
+          "heading": "证明路线",
+          "kind": "list",
+          "items": [
+            "上界半边：用 `monotone_upper_bound` 把 `b` 是 `A` 的上界送到 `f b` 是像族的上界。",
+            "最小性半边：任取像族上界 `c`。由满射取 `a0` 使 `f a0 = c`，再用 `orderIso_upper_bound_pullback` 借序反射得 `a0` 是 `A` 的上界。",
+            "由 `b` 的最小性得 `b ≤ a0`，再用单调得 `f b ≤ f a0 = c`；所以 `f b` 是像族的上确界。"
+          ]
         },
         {
           "heading": "常见误区",
           "kind": "list",
           "items": [
-            "以为单调一条就够；没有满射与反射，最小性用不上。",
-            "把反射的复合顺序与单调的复合顺序混为一谈。",
-            "把 `OrderReflecting` 与反对称当成同一件事。"
-          ]
-        },
-        {
-          "heading": "怎么用",
-          "kind": "list",
-          "items": [
-            "把单调用在具体两点上时用 `monotone_apply`。",
-            "证 `orderIso_isSup` 时先用 `monotone_upper_bound` 交上界，再用 `orderIso_upper_bound_pullback` 交最小性。"
+            "把 `OrderReflecting` 当成反对称；前者讲映射 `f` 的序反射，后者讲关系自身的次序。",
+            "以为满射要把 `b` 变成像点；`b` 本来就在原域，满射只用来把像族的上界 `c` 拉回成原域点 `a0`。",
+            "以为单调一条就够；没有满射与序反射，像族的上界拉不回原域，最小性用不上。"
           ]
         }
       ],
-      "source": "units/I.11/unit31-monotone.sokonanoda:68 / :93 / :158 / :174",
+      "source": "units/I.11/unit31-monotone.sokonanoda:174 / :93 / :158；lib/Order.sokonanoda:421 / :425",
       "tags": [
         "monotone",
         "order-reflecting",

@@ -1,0 +1,202 @@
+{
+  "side": "before",
+  "revision": "07221604a6cc68dbc4e426687512bb36b58a8556",
+  "capturedAt": "2026-12-18T02:03:06.925Z",
+  "question": "I.11.mono-3",
+  "viewportTop": "1440x1000",
+  "viewportFull": "1440x1837",
+  "htmlLang": "zh-CN",
+  "choice": {
+    "fenceCount": 1,
+    "kind": "question",
+    "code": "I.11.mono-3",
+    "cardText": "I.11.mono-3\n转证明\n\nI.11 · ㉛ 单调函数与序同构保持确界 · 第 3/5 题\n\norderIso_isSup 要求映射同时具备哪三条性质？\n\nA\n单调、单射、满射\nB\n单调、序反射、满射\nC\n单调、自反、传递\nD\n序反射、反对称、满射\n给点提示",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "locale": "zh-CN"
+  },
+  "card": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "idLine": "知识卡 i11-mono",
+    "title": "单调、序反射与保上确界",
+    "summary": "单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。",
+    "definition": "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem monotone_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : Monotone α β r s f) (a b : α) (hab : r a b) : s (f a) (f b)\n\ntheorem reflecting_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : OrderReflecting α β r s f) (a b : α) (hab : s (f a) (f b)) : r a b\n\ntheorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))\n\ntheorem monotone_const (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (hrefl : Reflexive β s) (c : β) : Monotone α β r s (fun (_ : α) => c)\n\ntheorem orderReflecting_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : OrderReflecting α β r s f) (hg : OrderReflecting β γ s t g) :\n    OrderReflecting α γ r t (fun (a : α) => g (f a))\n\ntheorem orderIso_upper_bound_pullback (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hr : OrderReflecting α β r s f) (A : α → Prop) (c : β) (a0 : α)\n    (ha0 : (f a0) = c)\n    (hc : UpperBound β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) c) :\n    UpperBound α r A a0\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)",
+    "sections": [
+      {
+        "heading": "单调与反射",
+        "text": "单调把原域的序送到像上，序反射把像上的序退回原域。",
+        "items": []
+      },
+      {
+        "heading": "复合",
+        "text": "单调复合时先用内层、再用外层；反射复合时先用外层、再用内层。",
+        "items": []
+      },
+      {
+        "heading": "保上确界的三条假设",
+        "text": "序同构要单调、序反射与满射三条，缺一不可。",
+        "items": []
+      },
+      {
+        "heading": "为什么需要满射",
+        "text": "像族的上界要拉回某个 a0，才能与原上确界的点比较。",
+        "items": []
+      },
+      {
+        "heading": "常见误区",
+        "text": "",
+        "items": [
+          "以为单调一条就够；没有满射与反射，最小性用不上。",
+          "把反射的复合顺序与单调的复合顺序混为一谈。",
+          "把 OrderReflecting 与反对称当成同一件事。"
+        ]
+      },
+      {
+        "heading": "怎么用",
+        "text": "",
+        "items": [
+          "把单调用在具体两点上时用 monotone_apply。",
+          "证 orderIso_isSup 时先用 monotone_upper_bound 交上界，再用 orderIso_upper_bound_pullback 交最小性。"
+        ]
+      }
+    ],
+    "demoCount": 0,
+    "source": "出处：units/I.11/unit31-monotone.sokonanoda:68 / :93 / :158 / :174",
+    "cardText": "知识卡 i11-mono\n\n单调、序反射与保上确界\n\n单调把界送到像上，序反射把界拉回来；满射补齐最小性需要的原像。\n\ndef Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), r a b → s (f a) (f b)\n\ndef OrderReflecting (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=\n  ∀ (a b : α), s (f a) (f b) → r a b\n\ntheorem monotone_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : Monotone α β r s f) (a b : α) (hab : r a b) : s (f a) (f b)\n\ntheorem reflecting_apply (α β : Type) (r : α → α → Prop) (s : β → β → Prop) (f : α → β)\n    (h : OrderReflecting α β r s f) (a b : α) (hab : s (f a) (f b)) : r a b\n\ntheorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))\n\ntheorem monotone_const (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (hrefl : Reflexive β s) (c : β) : Monotone α β r s (fun (_ : α) => c)\n\ntheorem orderReflecting_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : OrderReflecting α β r s f) (hg : OrderReflecting β γ s t g) :\n    OrderReflecting α γ r t (fun (a : α) => g (f a))\n\ntheorem orderIso_upper_bound_pullback (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hr : OrderReflecting α β r s f) (A : α → Prop) (c : β) (a0 : α)\n    (ha0 : (f a0) = c)\n    (hc : UpperBound β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) c) :\n    UpperBound α r A a0\n\ntheorem orderIso_isSup (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (f : α → β) (hm : Monotone α β r s f) (hr : OrderReflecting α β r s f)\n    (hsurj : ∀ (y : β), ∃ (x : α), (f x) = y)\n    (A : α → Prop) (b : α) (hb : IsSup α r A b) :\n    IsSup β s (fun (y : β) => ∃ (x : α), A x ∧ (f x) = y) (f b)\n\n单调与反射\n\n单调把原域的序送到像上，序反射把像上的序退回原域。\n\n复合\n\n单调复合时先用内层、再用外层；反射复合时先用外层、再用内层。\n\n保上确界的三条假设\n\n序同构要单调、序反射与满射三条，缺一不可。\n\n为什么需要满射\n\n像族的上界要拉回某个 a0，才能与原上确界的点比较。\n\n常见误区\n\n以为单调一条就够；没有满射与反射，最小性用不上。\n把反射的复合顺序与单调的复合顺序混为一谈。\n把 OrderReflecting 与反对称当成同一件事。\n\n怎么用\n\n把单调用在具体两点上时用 monotone_apply。\n证 orderIso_isSup 时先用 monotone_upper_bound 交上界，再用 orderIso_upper_bound_pullback 交最小性。\n\n出处：units/I.11/unit31-monotone.sokonanoda:68 / :93 / :158 / :174",
+    "rect": {
+      "top": 290,
+      "bottom": 1647,
+      "height": 1357
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1837
+    }
+  },
+  "stateBefore": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-18T02:02:18Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.mono-3",
+      "reason": "resume",
+      "p": 0.5,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.mono-3",
+        "chapter": "I.11",
+        "unit": "㉛ 单调函数与序同构保持确界",
+        "unitIndex": 247,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 3,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.mono-3",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {},
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-18T02:02:18Z"
+  },
+  "stateAfter": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-18T02:02:18Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.mono-3",
+      "reason": "resume",
+      "p": 0.5,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.mono-3",
+        "chapter": "I.11",
+        "unit": "㉛ 单调函数与序同构保持确界",
+        "unitIndex": 247,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 3,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.mono-3",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {
+      "I.11.mono-3": 1
+    },
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-18T02:02:18Z"
+  },
+  "failures": []
+}
