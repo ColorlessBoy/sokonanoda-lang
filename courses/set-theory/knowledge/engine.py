@@ -430,6 +430,67 @@ def _same_proof_unit(question: dict, exercise: dict, q_parts, p_parts) -> bool:
     return q_text != "" and q_text == p_text
 
 
+# #345：显式 `--from` 找对应对手时，只有档位 <= 2 才绕过 `minChoicePerKp` 穿插
+# 门禁（0 同 source 行 / 1 同单元同 KP 行 / 2 同 KP）；3/4 仍走 ready 候选池。
+PROOF_COUNTERPART_MAX_TIER = 2
+
+
+def _proof_prefer_evidence(data: dict, prefer_qid: str = None):
+    """`--from` 的对应证据（选择题 source 拆解、KPs、该 KP 覆盖的行号集合）；无题返回 None。"""
+    if not isinstance(prefer_qid, str) or prefer_qid == "":
+        return None
+    question = (data.get("by_id") or {}).get(prefer_qid)
+    if question is None:
+        return None
+    q_parts = proof_source_parts(question.get("source"))
+    q_kps = set(question.get("kps") or [])
+    related_lines = set()
+    if q_kps:
+        kp_lines = proof_kp_lines(data)
+        for kp in q_kps:
+            related_lines |= kp_lines.get(kp) or set()
+    return {
+        "question": question,
+        "q_parts": q_parts,
+        "q_line": q_parts[1] if q_parts is not None else None,
+        "q_kps": q_kps,
+        "related_lines": related_lines,
+    }
+
+
+def _proof_match_tier(exercise: dict, evidence: dict) -> int:
+    """证明题与 `--from` 选择题的对应档位（0 最近 … 4 其余）。
+
+    级 0：同 source 行（同单元 + 同行）；级 1：同单元 + 证明题行 ∈ 该题 KP 的
+    选择题引用行集合；级 2：显式 kps 相交；级 3：同单元；级 4：其余。
+    """
+    question = evidence["question"]
+    q_parts = evidence["q_parts"]
+    q_line = evidence["q_line"]
+    q_kps = evidence["q_kps"]
+    p_parts = proof_source_parts(exercise.get("source"))
+    p_line = p_parts[1] if p_parts is not None else None
+    same_unit = _same_proof_unit(question, exercise, q_parts, p_parts)
+    if same_unit and q_line is not None and p_line == q_line:
+        return 0
+    if same_unit and p_line is not None and p_line in evidence["related_lines"]:
+        return 1
+    if q_kps and set(exercise.get("kps") or []) & q_kps:
+        return 2
+    if same_unit:
+        return 3
+    return 4
+
+
+def _unsolved_proof_pool(state: dict, data: dict) -> list:
+    """完整未做/未跳过的证明题池（**不过** `minChoicePerKp` 门禁；#345 显式 `--from` 用）。"""
+    done = state.get("proof_done") or {}
+    skipped = set(state.get("proof_skipped") or [])
+    return [exercise for exercise in (data.get("proof_exercises") or [])
+            if isinstance(exercise.get("id"), str)
+            and not done.get(exercise.get("id")) and exercise.get("id") not in skipped]
+
+
 def prefer_proof_for_question(candidates: list, data: dict, prefer_qid: str = None) -> list:
     """按 #314 的对应优先级稳定重排证明题候选；不传/查不到时原样返回。
 
@@ -438,53 +499,39 @@ def prefer_proof_for_question(candidates: list, data: dict, prefer_qid: str = No
     组内保持传入候选序（稳定排序；候选序已按同章 > 难度 > id）。
     """
     items = list(candidates or [])
-    if not isinstance(prefer_qid, str) or prefer_qid == "":
+    evidence = _proof_prefer_evidence(data, prefer_qid)
+    if evidence is None:
         return items
-    question = (data.get("by_id") or {}).get(prefer_qid)
-    if question is None:
-        return items
-    q_parts = proof_source_parts(question.get("source"))
-    q_line = q_parts[1] if q_parts is not None else None
-    q_kps = set(question.get("kps") or [])
-    related_lines = set()
-    if q_kps:
-        kp_lines = proof_kp_lines(data)
-        for kp in q_kps:
-            related_lines |= kp_lines.get(kp) or set()
-
-    def tier(exercise: dict) -> int:
-        p_parts = proof_source_parts(exercise.get("source"))
-        p_line = p_parts[1] if p_parts is not None else None
-        same_unit = _same_proof_unit(question, exercise, q_parts, p_parts)
-        if same_unit and q_line is not None and p_line == q_line:
-            return 0
-        if same_unit and p_line is not None and p_line in related_lines:
-            return 1
-        if q_kps and set(exercise.get("kps") or []) & q_kps:
-            return 2
-        if same_unit:
-            return 3
-        return 4
-
-    return sorted(items, key=tier)
+    return sorted(items, key=lambda exercise: _proof_match_tier(exercise, evidence))
 
 
 def pick_proof_exercise(state: dict, data: dict, prefer_qid: str = None):
     """按候选序取第一道未做/未跳过的证明题；`prefer_qid` 给定时按对应优先级重排。
 
-    候选池与 fallback 池（无 KP 覆盖时按难度排的「最简单」池）都过
-    `prefer_proof_for_question`（#314）；组内保持原候选序。
+    显式 `--from`（`prefer_qid`，选择题转证明 #314）：先在**完整未做池**
+    （`_unsolved_proof_pool`，不过 `minChoicePerKp` 门禁）里找档位 <= 2 的
+    对应对手，按 (档位, difficulty, complexity, id) 取第一道直接发 —— 刚开单元
+    的对应证明题不该因为 KP 还没答够而被别的单元顶掉（#345）。
+    找不到对应对手才回落到 ready 候选池 / 最简单兜底池；无 `prefer_qid`
+    （自动穿插/「证明题」）行为不变。
     """
+    evidence = _proof_prefer_evidence(data, prefer_qid)
+    if evidence is not None:
+        counterparts = [exercise for exercise in _unsolved_proof_pool(state, data)
+                        if _proof_match_tier(exercise, evidence) <= PROOF_COUNTERPART_MAX_TIER]
+        if counterparts:
+            counterparts.sort(key=lambda item: (
+                _proof_match_tier(item, evidence),
+                int(item.get("difficulty") or 2),
+                int(item.get("complexity") or 0),
+                item["id"]))
+            return counterparts[0]
     candidates = proof_candidates(state, data)
     if candidates:
         ordered = prefer_proof_for_question(candidates, data, prefer_qid=prefer_qid)
         return ordered[0] if ordered else None
     # 兜底：还没有任何选择题覆盖（刚开局/全部覆盖但未做）时，仍给最简单的题。
-    done = state.get("proof_done") or {}
-    skipped = set(state.get("proof_skipped") or [])
-    pool = [exercise for exercise in (data.get("proof_exercises") or [])
-            if isinstance(exercise.get("id"), str)
-            and not done.get(exercise.get("id")) and exercise.get("id") not in skipped]
+    pool = _unsolved_proof_pool(state, data)
     if not pool:
         return None
     pool.sort(key=lambda item: (int(item.get("difficulty") or 2), item["id"]))
@@ -496,10 +543,11 @@ def proof_next_step(state: dict, data: dict, exercise_id: str = None,
                     from_qid: str = None) -> dict:
     """恢复进行中的证明题，否则按候选序发下一道（显式 --id / --from 优先）。
 
-    `--from <选择题 qid>`（#314）：按 `prefer_proof_for_question` 挑对应题；
-    在飞证明题就是对应题 ⇒ resume（保 body）；是别的题 ⇒ 切到对应题（清 body、
-    decision.replaced 记旧 id，旧题不记 done/skipped）；无在飞 ⇒ 直接发对应题。
-    始终不动 `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
+    `--from <选择题 qid>`（#314）：按对应档位挑对应题（档位 <= 2 的对手不受
+    `minChoicePerKp` 穿插门禁限制，#345）；在飞证明题就是对应题 ⇒ resume（保 body）；
+    是别的题 ⇒ 切到对应题（清 body、decision.replaced 记旧 id，旧题不记
+    done/skipped）；无在飞 ⇒ 直接发对应题。始终不动 `issued_qid` / `issued_code`
+    （做完证明回来还能继续这道选择题）。
     """
     bank = data.get("proof_exercises") or []
     if not bank:
@@ -3198,6 +3246,59 @@ def cmd_selftest(data: dict) -> int:
             check("proof-switch-counterpart",
                   not bad_counterpart and ordered_probe == ["kp-line84", "same-unit-line100", "other-unit"],
                   str((bad_counterpart, ordered_probe)))
+
+            # #345：目标单元 KP 还没答够（被 minChoicePerKp 门禁滤掉）而别的单元已 ready
+            # ⇒ 显式 --from 仍发同 source 行的对应对手（不被别单元候选取代）。
+            not_ready_history = ["I.11.mono-1", "I.11.mono-2", "I.11.mono-3",
+                                 "I.11.mono-4", "I.11.mono-bounds-1", "I.11.pointwise-1"]
+            s_not_ready = new_state()
+            s_not_ready["issued_qid"] = "I.11.pointwise-2"
+            s_not_ready["history"] = [{"qid": q, "choice": 1, "correct": True,
+                                       "at": "2020-01-01T00:00:00Z"} for q in not_ready_history]
+            s_not_ready["flow"] = {"served": 0, "lastExercise": 0}
+            s_not_ready["issued_proof"] = "set-theory/I.11/unit31-monotone/monotone_comp"
+            s_not_ready["proof_body"] = ["intro x"]
+            not_ready_step = proof_next_step(s_not_ready, data, from_qid="I.11.pointwise-2")
+            not_ready_decision = not_ready_step.get("decision", {})
+            gated_cands = [ex["id"] for ex in proof_candidates(s_not_ready, data)]
+            check("proof-switch-counterpart-not-ready",
+                  not_ready_step.get("kind") == "proof"
+                  and not_ready_step["exercise"].get("id")
+                  == "set-theory/I.11/unit32-pointwise/pointwiseLe_trans"
+                  and proof_source_parts(not_ready_step["exercise"].get("source"))
+                  == proof_source_parts(data["by_id"]["I.11.pointwise-2"].get("source"))
+                  and not_ready_decision.get("reason") == "proof-switch"
+                  and not_ready_decision.get("from") == "I.11.pointwise-2"
+                  and not_ready_decision.get("replaced")
+                  == "set-theory/I.11/unit31-monotone/monotone_comp"
+                  and not_ready_step.get("body") == [] and not_ready_step.get("stage") == 0
+                  and s_not_ready.get("issued_proof")
+                  == "set-theory/I.11/unit32-pointwise/pointwiseLe_trans"
+                  and s_not_ready.get("proof_body") == []
+                  and s_not_ready.get("issued_qid") == "I.11.pointwise-2"
+                  and "set-theory/I.11/unit32-pointwise/pointwiseLe_trans" not in gated_cands,
+                  str((not_ready_step.get("exercise", {}).get("id"),
+                       not_ready_decision, gated_cands[:5])))
+
+            # 档位 3/4 仍受门禁：unit32 只剩档位 3 的题（同单元，但非同 source 行/非同 KP 行）
+            # 且该单元未 ready ⇒ 不走对手捷径，回落到 ready 候选池（unit31）。
+            s_gated = new_state()
+            s_gated["issued_qid"] = "I.11.pointwise-2"
+            s_gated["history"] = [{"qid": q, "choice": 1, "correct": True,
+                                   "at": "2020-01-01T00:00:00Z"} for q in not_ready_history]
+            s_gated["flow"] = {"served": 0, "lastExercise": 0}
+            s_gated["proof_done"] = {ex["id"]: True for ex in bank
+                                     if "unit32-pointwise" in ex["id"]
+                                     and ex["id"] != "set-theory/I.11/unit32-pointwise/isInf_pointwise"}
+            gated_step = proof_next_step(s_gated, data, from_qid="I.11.pointwise-2")
+            gated_ids = {ex["id"] for ex in proof_candidates(s_gated, data)}
+            check("proof-switch-counterpart-gated",
+                  gated_step.get("kind") == "proof"
+                  and gated_step["exercise"].get("id") in gated_ids
+                  and "unit32-pointwise" not in gated_step["exercise"].get("id", "")
+                  and gated_step.get("decision", {}).get("reason") == "proof-switch",
+                  str((gated_step.get("exercise", {}).get("id"),
+                       gated_step.get("decision"))))
 
             s_replace = from_state("I.11.lattice-void-2")
             s_replace["issued_proof"] = "set-theory/I.11/unit30-lattices/upper_bound_mono"

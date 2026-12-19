@@ -285,6 +285,14 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 
 - 候选池（`proof_candidates`）与 fallback 池（无 KP 覆盖时按难度排的「最简单」池）都过这个排序
   （`pick_proof_exercise(state, data, prefer_qid)`）。
+- **显式 `--from` 先找对应对手（#345）**：`pick_proof_exercise` 在**完整未做池**
+  （`_unsolved_proof_pool`，只排除 `proof_done`/`proof_skipped`，**不过** `minChoicePerKp`
+  门禁）里筛档位 ≤ 2 的对手，按 `(档位, difficulty, complexity, id)` 取第一道直接发 ——
+  刚开单元的对应证明题不再因为该 KP 还没答够 3 道而被别的单元的题顶掉
+  （`I.11.pointwise-2` → 同 source 行 `:77` 的 `pointwiseLe_trans`，而不是 unit31 的
+  `monotone_comp`）。找不到档位 ≤ 2 的对手 ⇒ 回落到上面两个池（同样过对应排序）。
+  档位 3/4 仍受 `minChoicePerKp` 门禁约束；无 `prefer_qid`（自动穿插 / 「证明题」）不走
+  对手捷径，行为不变。
 - 已知题库 `kps` 为空、`unit` 带「单元」前缀（选择题不带）⇒ 不按 unit 字符串硬碰，按 `source`
   的 `(章, 单元号, 行号)` 对齐。
 - 实测对应（`proof-next --from`，真实 state 副本）：`I.11.lattice-void-1`（:84）→
@@ -303,16 +311,21 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 
 - 始终**不动** `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
 - 旧题不记 done/skipped；`proof_stage[旧]` 保留但不影响下次发题（stage 以 `proof_body` 长度为准）。
+- 对应题在完整未做池里按档位 ≤ 2 找（#345），不受 `minChoicePerKp` 门禁限制；切题/恢复语义同表。
 
 ### 8.4 判据
 
 - `engine.py selftest`：`proof-switch-from-same-unit`、`proof-switch-counterpart`、
   `proof-switch-replaces-other`、`proof-switch-resumes-counterpart`（另有
-  `proof-switch-no-unsolved`）。
+  `proof-switch-no-unsolved`）；#345 加 `proof-switch-counterpart-not-ready`
+  （unit32 被门禁滤掉、unit31 已 ready ⇒ 仍发同 source 行 `pointwiseLe_trans`，`replaced`
+  记在飞的 `monotone_comp`）与 `proof-switch-counterpart-gated`（只剩档位 3 的题时
+  仍回落到 ready 候选池，不走对手捷径）。
 - `test/proof.test.mjs`：纯函数（`parseProofAction` / `classifyProofFast` / 裸 `> qid` 仍
-  explain / `decideFast` 放行 `proof-switch` / `isQuizTurnType`）与两条 service 用例
+  explain / `decideFast` 放行 `proof-switch` / `isQuizTurnType`）与三条 service 用例
   （同 source 行对应 + `issued_qid` 保留；在飞别的证明被 Replace 后 body 清空、`replaced`
-  记录、再发同 tag ⇒ resume 保 body）。
+  记录、再发同 tag ⇒ resume 保 body；#345 `I.11.pointwise-2` + mono history 被门禁
+  拦住时仍发 `pointwiseLe_trans` `:77`、stage 0、`last_decision` 记 `replaced:monotone_comp`）。
 - `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
 - `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
   `> <qid> · 转证明题`（不是自由文本「证明题」）。

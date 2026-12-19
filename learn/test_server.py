@@ -741,6 +741,37 @@ class ProofTrackTest(unittest.TestCase):
         self.assertEqual(resumed["exercise"]["id"],
                          "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
 
+    # —— 1d. #345：目标单元 KP 被门禁滤掉 ⇒ `/engine proof-next --from` 仍发同 source 行对手 ——
+    def test_proof_next_from_finds_counterpart_when_kp_gate_not_ready(self):
+        history = [{"qid": q, "choice": 1, "correct": True,
+                    "at": "2020-01-01T00:00:00Z"} for q in
+                   ("I.11.mono-1", "I.11.mono-2", "I.11.mono-3", "I.11.mono-4",
+                    "I.11.mono-bounds-1", "I.11.pointwise-1")]
+        self.store.state_path().write_text(json.dumps({
+            "order_mode": "sequential",
+            "issued_qid": "I.11.pointwise-2",
+            "issued_proof": "set-theory/I.11/unit31-monotone/monotone_comp",
+            "proof_body": ["intro x"],
+            "history": history,
+        }) + "\n", encoding="utf-8")
+        code, issued = self.engine("proof-next", "--from", "I.11.pointwise-2")
+        self.assertEqual(code, 200, issued)
+        self.assertEqual(issued.get("kind"), "proof", issued)
+        self.assertEqual(issued["exercise"]["id"],
+                         "set-theory/I.11/unit32-pointwise/pointwiseLe_trans")
+        self.assertTrue(issued["exercise"]["source"].endswith(":77"),
+                        issued["exercise"]["source"])
+        decision = issued.get("decision") or {}
+        self.assertEqual(decision.get("reason"), "proof-switch")
+        self.assertEqual(decision.get("from"), "I.11.pointwise-2")
+        self.assertEqual(decision.get("replaced"),
+                         "set-theory/I.11/unit31-monotone/monotone_comp")
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("issued_qid"), "I.11.pointwise-2")
+        self.assertEqual(state.get("issuedProof"),
+                         "set-theory/I.11/unit32-pointwise/pointwiseLe_trans")
+        self.assertEqual(state.get("proofBody"), [])
+
     # —— 2. /skip 兼容 issued_proof ——
     def test_skip_route_closes_issued_proof_and_advances(self):
         proof, _ = self.reach_proof()
