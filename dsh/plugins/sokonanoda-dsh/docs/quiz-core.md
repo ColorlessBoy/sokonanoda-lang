@@ -209,7 +209,12 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
   `definition.code` / `sections[].items` 等别名）。`sections[]`
   **按引擎顺序全部渲染**：`list` 全部 items、`paragraph` 的 `text`、`table` 的
   `columns`/`rows`（与课程海报渲染器同形）；标题 / 一句话 / `definition.code` /
-  `source` 位置不变，长卡片换行 + 聊天滚动，不静默截断。可选 `demo`（知识卡图示，
+  `source` 位置不变，长卡片换行 + 聊天滚动，不静默截断。**#343 起默认精简**：
+  `definition.code` 超过 10 行折进 `<details class="dslc-def-details">`（summary
+  写「展开定义 / 定理（N 行）」）；`sections[]` 默认只显示前 2 段，第 3 段起折进
+  `<details class="dslc-more-details">`（summary 写「展开其余 N 段」）。≤10 行与
+  ≤2 段不折；折叠内容仍在 DOM、保持原顺序，原生 `<details>` 可展开/键盘可达。
+  可选 `demo`（知识卡图示，
   `client.js` 内联 SVG）：`{kind, caption, …}`，目前 `sup-ladder`（`i11-sup`）与
   `order-iso-sup`（`i11-mono`，2026-12-18：原域/像域、`b = sup A ↦ f b = sup`、
   `a₀ ↦ c` 虚线）；`role="img"` + `aria-label`，无外链资源。

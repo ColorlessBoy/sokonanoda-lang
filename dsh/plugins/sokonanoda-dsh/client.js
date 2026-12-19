@@ -118,6 +118,11 @@ window.__ModuleLoader__.load({
     const NS = 'dshLearnCard'
     const KINDS = ['question', 'knowledge', 'lesson', 'progress', 'code', 'proof', 'goal']
     const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+    /* 知识卡默认精简（#343）：`definition.code` 超过 10 行折进 `<details>`；
+     * `sections[]` 默认只显示前 2 段，其余折进第二个 `<details>`。折叠只是
+     * 默认收起——原内容仍在 DOM、顺序不变（原生 details 可点可键盘展开）。 */
+    const KNOWLEDGE_CODE_COLLAPSE_LINES = 10
+    const KNOWLEDGE_SECTION_PREVIEW = 2
 
     /* --------------------------------------------------------------- styles */
 
@@ -160,6 +165,11 @@ window.__ModuleLoader__.load({
       '.dslc-heading{margin:0;font-size:15px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}',
       '.dslc-summary{margin:0;min-width:0;max-width:100%;font-size:13.5px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}',
       '.dslc-def{margin:0;max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-markdown-code-block,#f2f3f5);color:var(--dsw-alias-label-primary,#15171a);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere}',
+      /* #343：知识卡默认精简——长定义与后续段落折进原生 <details>。 */
+      '.dslc-def-details{margin:0;min-width:0;max-width:100%}',
+      '.dslc-def-details>summary{cursor:pointer;margin:0 0 6px;font-size:12px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
+      '.dslc-more-details{margin:0;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px}',
+      '.dslc-more-details>summary{cursor:pointer;font-size:12px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-section{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}',
       '.dslc-section>*{min-width:0;max-width:100%}',
       '.dslc-sheading{margin:0;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))}',
@@ -410,6 +420,8 @@ window.__ModuleLoader__.load({
       sourceLabel: '出处',
       knowledgeCardCode: '知识卡',
       knowledgeDemoLabel: '知识卡示意图',
+      knowledgeCodeToggle: '展开定义 / 定理（{n} 行）',
+      knowledgeMoreToggle: '展开其余 {n} 段',
       cardPreparing: '卡片准备中…',
       cardUnavailable: '这张卡片的内容暂时不可用。',
       unsupportedKind: '未知卡片类型',
@@ -543,6 +555,8 @@ window.__ModuleLoader__.load({
       sourceLabel: 'Source',
       knowledgeCardCode: 'Knowledge card',
       knowledgeDemoLabel: 'Knowledge card figure',
+      knowledgeCodeToggle: 'Show definition / theorem ({n} lines)',
+      knowledgeMoreToggle: 'Show {n} more sections',
       cardPreparing: 'Preparing the card…',
       cardUnavailable: 'This card has no readable content.',
       unsupportedKind: 'Unknown card kind',
@@ -933,6 +947,9 @@ window.__ModuleLoader__.load({
       th: { textAlign: 'left', verticalAlign: 'top', padding: '6px 8px', fontWeight: 600, background: 'rgba(127,127,127,0.08)', borderBottom: '1px solid rgba(127,127,127,0.22)', overflowWrap: 'anywhere' },
       td: { verticalAlign: 'top', padding: '6px 8px', borderTop: '1px solid rgba(127,127,127,0.14)', overflowWrap: 'anywhere' },
       def: { margin: 0, maxWidth: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: '10px', background: 'rgba(127,127,127,0.10)', color: 'var(--dsw-alias-label-primary,#15171a)', font: '12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace', whiteSpace: 'pre-wrap', overflowX: 'auto', overflowWrap: 'anywhere' },
+      defDetails: { margin: 0, minWidth: 0, maxWidth: '100%' },
+      moreDetails: { margin: 0, minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '6px' },
+      detailsSummary: { cursor: 'pointer', fontSize: '12px', fontWeight: 600, lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       source: { margin: 0, fontSize: '11.5px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
       placeholder: { margin: 0, fontSize: '13px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#6b7280)', overflowWrap: 'anywhere' },
       fence: { display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', padding: '14px 16px', border: '1px solid var(--dsw-alias-border-l1,#e6e8ec)', borderRadius: '14px', background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)', color: 'var(--dsw-alias-label-primary,#15171a)', overflowWrap: 'anywhere' },
@@ -1288,6 +1305,23 @@ window.__ModuleLoader__.load({
       })
     }
 
+    /**
+     * #343：知识卡 `sections[]` 默认精简。前 2 段照旧直接渲染；第 3 段起整体
+     * 折进原生 `<details class="dslc-more-details">`（summary 写「展开其余 N 段」），
+     * 内容仍在 DOM、保持引擎顺序，点击或键盘可展开；≤2 段的小卡不折。
+     */
+    function knowledgeSectionBlocks(t, sections) {
+      const shown = sections.slice(0, KNOWLEDGE_SECTION_PREVIEW)
+      const folded = sections.slice(KNOWLEDGE_SECTION_PREVIEW)
+      const nodes = knowledgeSections(t, shown)
+      if (folded.length === 0) return nodes
+      nodes.push(h('details', { className: 'dslc-more-details', key: 'more-sections', style: S.moreDetails },
+        h('summary', { className: 'dslc-more-summary', style: S.detailsSummary },
+          fillVars(t('knowledgeMoreToggle', '展开其余 {n} 段'), { n: folded.length })),
+        knowledgeSections(t, folded)))
+      return nodes
+    }
+
     /* 知识卡的可选「演示/图示」块（#316）：纯内联 SVG，不用 emoji、不引外部资源。
      * 数据契约（`cards.json` 的 `demo`）：`kind: "sup-ladder"`，
      * `{caption, setLabel, bounds: [{label, note, least?}]}`；`kind: "order-iso-sup"`
@@ -1424,18 +1458,33 @@ window.__ModuleLoader__.load({
       const demoNode = payload.demo !== undefined && payload.demo !== null
         ? knowledgeDemo(t, payload.demo)
         : null
+      /* #343：长定义（> 10 行）折进原生 <details>，summary 给出总行数；
+       * 短定义保持原样直接展示。 */
+      let definitionNode = null
+      if (definition !== '') {
+        const codeBlock = h('pre', { className: 'dslc-def', key: 'definition', style: S.def },
+          h('code', {}, highlightLean(definition)))
+        const lineCount = definition.split('\n').length
+        if (lineCount > KNOWLEDGE_CODE_COLLAPSE_LINES) {
+          definitionNode = h('details', { className: 'dslc-def-details', key: 'definition', style: S.defDetails },
+            h('summary', { className: 'dslc-def-summary', style: S.detailsSummary },
+              fillVars(t('knowledgeCodeToggle', '展开定义 / 定理（{n} 行）'), { n: lineCount })),
+            codeBlock)
+        } else {
+          definitionNode = codeBlock
+        }
+      }
       return cardShell('knowledge', [
         code !== '' ? h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine },
           t('knowledgeCardCode', '知识卡') + ' ' + code) : null,
         title !== '' ? h('p', { className: 'dslc-heading', key: 'title', style: S.heading }, inlineNodes(title)) : null,
         summary !== '' ? h('p', { className: 'dslc-summary', key: 'summary', style: S.body }, inlineNodes(summary)) : null,
-        definition !== ''
-          ? h('pre', { className: 'dslc-def', key: 'definition', style: S.def }, h('code', {}, highlightLean(definition)))
-          : null,
+        definitionNode,
         demoNode,
         /* Engine cards carry the full ordered story in `sections[]`; render all
-         * of it (paragraph + list) before the legacy `points` fallback. */
-        sections.length > 0 ? knowledgeSections(t, sections) : null,
+         * of it (paragraph + list) before the legacy `points` fallback. The
+         * first two sections stay visible; the rest are folded (#343). */
+        sections.length > 0 ? knowledgeSectionBlocks(t, sections) : null,
         rawPoints.length > 0
           ? section(t, 'points', t('pointsLabel', '要点'),
             h('ul', { className: 'dslc-slist', style: S.slist }, rawPoints.map((point, index) =>

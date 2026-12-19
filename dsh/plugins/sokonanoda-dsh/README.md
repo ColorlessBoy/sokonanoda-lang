@@ -315,6 +315,14 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   `figcaption.dslc-demo-caption`），**不用 emoji、不用外链图片**；
   无 `demo` 的知识卡渲染不变。CSS `.dslc-demo*` 在卡片样式表；课堂笔记图解白名单同步
   登记 `i11-sup.png`（TikZ 源 `docs/figures/i11-sup.tex`）。
+- **知识卡默认精简（#343，2026-12-19）**：`knowledgeCard` 把长定义与后续段落折进原生
+  `<details>`，默认只露首屏——`definition.code` 超过 **10 行**整块折进
+  `<details class="dslc-def-details">`，`<summary>` 写「展开定义 / 定理（N 行）」；
+  `sections[]` 默认只显示前 **2 段**，第 3 段起折进
+  `<details class="dslc-more-details">`，`<summary>` 写「展开其余 N 段」。
+  ≤10 行的定义与 ≤2 段的小卡不折；折叠内容仍在 DOM、保持原顺序、不截断；
+  原生 `<details>` 可点击/键盘展开（样式 `.dslc-def-details*` / `.dslc-more-details*`，
+  inline style 同步）。英文 locale 用 `knowledgeCodeToggle` / `knowledgeMoreToggle`。
 - 「代码题 / 来道代码题 / 写代码」发一道**代码练习卡**：题干 + 提示 + 可信模板
   （带 `sorry`）。把目标声明完整贴回围栏里（` ```lean ` / ` ```sokonanoda `）⇒
   插件组装完整 `.sokonanoda` 并调 `scripts/soko grade --json`，只有目标声明
