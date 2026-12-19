@@ -1,0 +1,577 @@
+{
+  "side": "after",
+  "revision": "7fc253657393226d4fd66004d4e097944a882ca5",
+  "capturedAt": "2026-12-19T07:43:14.357Z",
+  "question": "I.11.pointwise-1",
+  "viewportTop": "1440x1000",
+  "viewportFull": "1440x1000",
+  "htmlLang": "zh-CN",
+  "choice": {
+    "fenceCount": 1,
+    "kind": "question",
+    "code": "I.11.pointwise-1",
+    "cardText": "I.11.pointwise-1\n转证明\n\nI.11 · ㉜ 函数空间上的逐点序 · 第 1/5 题\n\nPointwiseLe α β r f g 展开后是哪条命题？\n\nA\n∀ a, r (g a) (f a)\nB\n∀ a, r (f a) (g a)\nC\nf = g\nD\n∃ a, r (f a) (g a)\n给点提示",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "locale": "zh-CN"
+  },
+  "card": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "idLine": "知识卡 i11-pointwise",
+    "title": "函数空间上的逐点序",
+    "summary": "逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。",
+    "definitionText": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop := ∀ (a : α), r (f a) (g a) theorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r) (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) : PointwiseLe α β r f h theorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r) (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) : (f a) = (g a) theorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β) (hh : ∀ (a : α), IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) : IsSup (α → β) (PointwiseLe α β r) F h",
+    "definitionLines": 15,
+    "definitionVisible": false,
+    "defDetails": {
+      "open": false,
+      "summary": "展开定义 / 定理（15 行）",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 485,
+        "bottom": 509,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 24
+      },
+      "summaryRect": {
+        "top": 485,
+        "bottom": 503,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "moreDetails": {
+      "open": false,
+      "summary": "展开其余 2 段",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 744,
+        "bottom": 768,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 24
+      },
+      "summaryRect": {
+        "top": 744,
+        "bottom": 762,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "sections": [
+      {
+        "heading": "逐点序是什么",
+        "text": "PointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 519,
+          "bottom": 611,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 92
+        }
+      },
+      {
+        "heading": "三条基本律怎么证",
+        "text": "陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 621,
+          "bottom": 734,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 113
+        }
+      },
+      {
+        "heading": "逐点上确界",
+        "text": "isSup_pointwise 说：每个坐标的上确界都存在时，拼起来的函数 h 是函数族 F 在逐点序下的上确界。结论是 IsSup (α → β) (PointwiseLe α β r) F h，序取 PointwiseLe α β r，不是陪域的 r。证明分两半。上界那一半：对每个 f ∈ F 和每个坐标 a，用该坐标的上界性得 r (f a) (h a)。最小那一半：任取逐点上界 g，对每个坐标用该坐标的最小性得 r (h a) (g a)。",
+        "items": [],
+        "inMore": true,
+        "visible": false,
+        "rect": {
+          "top": 768,
+          "bottom": 883,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 115
+        }
+      },
+      {
+        "heading": "常见误区",
+        "text": "",
+        "items": [
+          "把逐点相等 ∀ a, f a = g a 直接当成函数相等 f = g；缺少函数外延这一步。",
+          "在不同坐标之间比较 f a 与 g b；逐点序只比较同一个坐标上的值。",
+          "以为陪域反对称已经给出 f = g；它只给出逐点相等。",
+          "把 isSup_pointwise 的结论当成陪域上的上确界；它证的是 PointwiseLe α β r 下的上确界。"
+        ],
+        "inMore": true,
+        "visible": false,
+        "rect": {
+          "top": 883,
+          "bottom": 1025,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 143
+        }
+      }
+    ],
+    "domHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证",
+      "逐点上确界",
+      "常见误区"
+    ],
+    "visibleHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证"
+    ],
+    "visibleSectionCount": 2,
+    "source": "出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "cardText": "知识卡 i11-pointwise\n\n函数空间上的逐点序\n\n逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。\n\n展开定义 / 定理（15 行）\n\n逐点序是什么\n\nPointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。\n\n三条基本律怎么证\n\n陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。\n\n展开其余 2 段\n\n出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "rect": {
+      "top": 379,
+      "bottom": 810,
+      "left": 343,
+      "right": 1085,
+      "width": 742,
+      "height": 431
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "defOpen": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "idLine": "知识卡 i11-pointwise",
+    "title": "函数空间上的逐点序",
+    "summary": "逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。",
+    "definitionText": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop := ∀ (a : α), r (f a) (g a) theorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r) (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) : PointwiseLe α β r f h theorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r) (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) : (f a) = (g a) theorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β) (hh : ∀ (a : α), IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) : IsSup (α → β) (PointwiseLe α β r) F h",
+    "definitionLines": 15,
+    "definitionVisible": true,
+    "defDetails": {
+      "open": true,
+      "summary": "展开定义 / 定理（15 行）",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 396,
+        "bottom": 760,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 364
+      },
+      "summaryRect": {
+        "top": 396,
+        "bottom": 414,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "moreDetails": {
+      "open": false,
+      "summary": "展开其余 2 段",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 995,
+        "bottom": 1019,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 24
+      },
+      "summaryRect": {
+        "top": 995,
+        "bottom": 1013,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "sections": [
+      {
+        "heading": "逐点序是什么",
+        "text": "PointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 770,
+          "bottom": 862,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 92
+        }
+      },
+      {
+        "heading": "三条基本律怎么证",
+        "text": "陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 872,
+          "bottom": 985,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 113
+        }
+      },
+      {
+        "heading": "逐点上确界",
+        "text": "isSup_pointwise 说：每个坐标的上确界都存在时，拼起来的函数 h 是函数族 F 在逐点序下的上确界。结论是 IsSup (α → β) (PointwiseLe α β r) F h，序取 PointwiseLe α β r，不是陪域的 r。证明分两半。上界那一半：对每个 f ∈ F 和每个坐标 a，用该坐标的上界性得 r (f a) (h a)。最小那一半：任取逐点上界 g，对每个坐标用该坐标的最小性得 r (h a) (g a)。",
+        "items": [],
+        "inMore": true,
+        "visible": false,
+        "rect": {
+          "top": 1019,
+          "bottom": 1134,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 115
+        }
+      },
+      {
+        "heading": "常见误区",
+        "text": "",
+        "items": [
+          "把逐点相等 ∀ a, f a = g a 直接当成函数相等 f = g；缺少函数外延这一步。",
+          "在不同坐标之间比较 f a 与 g b；逐点序只比较同一个坐标上的值。",
+          "以为陪域反对称已经给出 f = g；它只给出逐点相等。",
+          "把 isSup_pointwise 的结论当成陪域上的上确界；它证的是 PointwiseLe α β r 下的上确界。"
+        ],
+        "inMore": true,
+        "visible": false,
+        "rect": {
+          "top": 1134,
+          "bottom": 1276,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 143
+        }
+      }
+    ],
+    "domHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证",
+      "逐点上确界",
+      "常见误区"
+    ],
+    "visibleHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证"
+    ],
+    "visibleSectionCount": 2,
+    "source": "出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "cardText": "知识卡 i11-pointwise\n\n函数空间上的逐点序\n\n逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。\n\n展开定义 / 定理（15 行）\ndef PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r)\n    (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) :\n    PointwiseLe α β r f h\n\ntheorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r)\n    (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) :\n    (f a) = (g a)\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n逐点序是什么\n\nPointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。\n\n三条基本律怎么证\n\n陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。\n\n展开其余 2 段\n\n出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "rect": {
+      "top": 290,
+      "bottom": 1061,
+      "left": 343,
+      "right": 1085,
+      "width": 742,
+      "height": 771
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1251
+    }
+  },
+  "expanded": {
+    "fenceCount": 2,
+    "kind": "knowledge",
+    "idLine": "知识卡 i11-pointwise",
+    "title": "函数空间上的逐点序",
+    "summary": "逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。",
+    "definitionText": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop := ∀ (a : α), r (f a) (g a) theorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r) (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) : PointwiseLe α β r f h theorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r) (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) : (f a) = (g a) theorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β) (hh : ∀ (a : α), IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) : IsSup (α → β) (PointwiseLe α β r) F h",
+    "definitionLines": 15,
+    "definitionVisible": true,
+    "defDetails": {
+      "open": true,
+      "summary": "展开定义 / 定理（15 行）",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 396,
+        "bottom": 760,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 364
+      },
+      "summaryRect": {
+        "top": 396,
+        "bottom": 414,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "moreDetails": {
+      "open": true,
+      "summary": "展开其余 2 段",
+      "summaryTag": "SUMMARY",
+      "rect": {
+        "top": 995,
+        "bottom": 1276,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 281
+      },
+      "summaryRect": {
+        "top": 995,
+        "bottom": 1013,
+        "left": 360,
+        "right": 1068,
+        "width": 708,
+        "height": 18
+      }
+    },
+    "sections": [
+      {
+        "heading": "逐点序是什么",
+        "text": "PointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 770,
+          "bottom": 862,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 92
+        }
+      },
+      {
+        "heading": "三条基本律怎么证",
+        "text": "陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。",
+        "items": [],
+        "inMore": false,
+        "visible": true,
+        "rect": {
+          "top": 872,
+          "bottom": 985,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 113
+        }
+      },
+      {
+        "heading": "逐点上确界",
+        "text": "isSup_pointwise 说：每个坐标的上确界都存在时，拼起来的函数 h 是函数族 F 在逐点序下的上确界。结论是 IsSup (α → β) (PointwiseLe α β r) F h，序取 PointwiseLe α β r，不是陪域的 r。证明分两半。上界那一半：对每个 f ∈ F 和每个坐标 a，用该坐标的上界性得 r (f a) (h a)。最小那一半：任取逐点上界 g，对每个坐标用该坐标的最小性得 r (h a) (g a)。",
+        "items": [],
+        "inMore": true,
+        "visible": true,
+        "rect": {
+          "top": 1019,
+          "bottom": 1134,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 115
+        }
+      },
+      {
+        "heading": "常见误区",
+        "text": "",
+        "items": [
+          "把逐点相等 ∀ a, f a = g a 直接当成函数相等 f = g；缺少函数外延这一步。",
+          "在不同坐标之间比较 f a 与 g b；逐点序只比较同一个坐标上的值。",
+          "以为陪域反对称已经给出 f = g；它只给出逐点相等。",
+          "把 isSup_pointwise 的结论当成陪域上的上确界；它证的是 PointwiseLe α β r 下的上确界。"
+        ],
+        "inMore": true,
+        "visible": true,
+        "rect": {
+          "top": 1134,
+          "bottom": 1276,
+          "left": 360,
+          "right": 1068,
+          "width": 708,
+          "height": 143
+        }
+      }
+    ],
+    "domHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证",
+      "逐点上确界",
+      "常见误区"
+    ],
+    "visibleHeadings": [
+      "逐点序是什么",
+      "三条基本律怎么证",
+      "逐点上确界",
+      "常见误区"
+    ],
+    "visibleSectionCount": 4,
+    "source": "出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "cardText": "知识卡 i11-pointwise\n\n函数空间上的逐点序\n\n逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。\n\n展开定义 / 定理（15 行）\ndef PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r)\n    (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) :\n    PointwiseLe α β r f h\n\ntheorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r)\n    (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) :\n    (f a) = (g a)\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n逐点序是什么\n\nPointwiseLe α β r f g 就是 ∀ a, r (f a) (g a)：固定每个坐标 a，再在陪域里比较 f a 与 g a。它只比较同一个坐标上的两个值。例如 f a 与 g b 之间没有关系；反过来写 ∀ a, r (g a) (f a) 是把 f、g 的位置换了。若写的是 f = g，那要求整条函数相等，比逐点序强得多。\n\n三条基本律怎么证\n\n陪域自反则逐点自反：每个坐标上用一次 hrefl。陪域传递则逐点传递：固定同一个坐标 a。由 hfg 得 r (f a) (g a)，由 hgh 得 r (g a) (h a)。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 ∀ a, f a = g a。证法是在每个坐标上把 hfg 与 hgf 交给 hanti。要收成 f = g 还需要函数外延，所以本单元只证逐点形态。\n\n展开其余 2 段\n\n逐点上确界\n\nisSup_pointwise 说：每个坐标的上确界都存在时，拼起来的函数 h 是函数族 F 在逐点序下的上确界。结论是 IsSup (α → β) (PointwiseLe α β r) F h，序取 PointwiseLe α β r，不是陪域的 r。证明分两半。上界那一半：对每个 f ∈ F 和每个坐标 a，用该坐标的上界性得 r (f a) (h a)。最小那一半：任取逐点上界 g，对每个坐标用该坐标的最小性得 r (h a) (g a)。\n\n常见误区\n\n把逐点相等 ∀ a, f a = g a 直接当成函数相等 f = g；缺少函数外延这一步。\n在不同坐标之间比较 f a 与 g b；逐点序只比较同一个坐标上的值。\n以为陪域反对称已经给出 f = g；它只给出逐点相等。\n把 isSup_pointwise 的结论当成陪域上的上确界；它证的是 PointwiseLe α β r 下的上确界。\n\n出处：units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
+    "rect": {
+      "top": 290,
+      "bottom": 1318,
+      "left": 343,
+      "right": 1085,
+      "width": 742,
+      "height": 1028
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1508
+    }
+  },
+  "stateBefore": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-19T07:43:03Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.pointwise-1",
+      "reason": "resume",
+      "p": 0.818,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.pointwise-1",
+        "chapter": "I.11",
+        "unit": "㉜ 函数空间上的逐点序",
+        "unitIndex": 248,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 1,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.pointwise-1",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {},
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-19T07:43:03Z"
+  },
+  "stateAfter": {
+    "version": 1,
+    "session": "",
+    "created_at": "2026-12-19T07:43:03Z",
+    "theta": {},
+    "last_at": {},
+    "history": [],
+    "seen": {},
+    "wrong": {},
+    "streak": 0,
+    "cards_shown": {},
+    "pending_card": null,
+    "last_decision": {
+      "qid": "I.11.pointwise-1",
+      "reason": "resume",
+      "p": 0.818,
+      "path": {
+        "mode": "sequential",
+        "reason": "resume",
+        "qid": "I.11.pointwise-1",
+        "chapter": "I.11",
+        "unit": "㉜ 函数空间上的逐点序",
+        "unitIndex": 248,
+        "unitTotal": 275,
+        "level": 1,
+        "levelTotal": 1,
+        "levelDone": 0,
+        "levelNeed": 4,
+        "levelAsked": 0,
+        "levelPassed": false,
+        "levelSize": 5,
+        "questionIndex": 1,
+        "questionTotal": 5
+      }
+    },
+    "issued_qid": "I.11.pointwise-1",
+    "issued_card": null,
+    "skipped": [],
+    "confusions": {
+      "I.11.pointwise-1": 1
+    },
+    "calibration": {
+      "step": 0,
+      "done": false
+    },
+    "flow": {
+      "served": 0,
+      "lastExercise": 0
+    },
+    "after_primer_qid": null,
+    "taught": {},
+    "code_done": {},
+    "issued_proof": null,
+    "proof_body": [],
+    "proof_done": {},
+    "proof_stage": {},
+    "proof_skipped": [],
+    "kp_theta": {},
+    "order_mode": "sequential",
+    "issued_code": null,
+    "issued_at": "2026-12-19T07:43:03Z"
+  },
+  "failures": []
+}
