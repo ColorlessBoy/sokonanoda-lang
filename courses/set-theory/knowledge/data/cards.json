@@ -13162,48 +13162,36 @@
       "oneLiner": "逐点序在每个坐标上比较；每个坐标的上确界拼起来就是函数族的上确界。",
       "definition": {
         "lang": "lean",
-        "code": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_def (α β : Type) (r : β → β → Prop) (f g : α → β) :\n    PointwiseLe α β r f g ↔ ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_apply (α β : Type) (r : β → β → Prop) (f g : α → β)\n    (h : PointwiseLe α β r f g) (a : α) : r (f a) (g a)\n\ntheorem pointwiseLe_refl (α β : Type) (r : β → β → Prop) (hrefl : Reflexive β r)\n    (f : α → β) : PointwiseLe α β r f f\n\ntheorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r)\n    (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) :\n    PointwiseLe α β r f h\n\ntheorem pointwiseLe_const (α β : Type) (r : β → β → Prop) (c d : β) (a : α) :\n    PointwiseLe α β r (fun (_ : α) => c) (fun (_ : α) => d) ↔ r c d\n\ntheorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r)\n    (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) :\n    (f a) = (g a)\n\ntheorem pointwiseLe_of_pointwise_eq (α β : Type) (r : β → β → Prop) (hrefl : Reflexive β r)\n    (f g : α → β) (h : ∀ (a : α), (f a) = (g a)) : PointwiseLe α β r f g\n\ntheorem pointwiseLe_comp (α β γ : Type) (r : β → β → Prop) (s : γ → γ → Prop)\n    (k : β → γ) (hk : Monotone β γ r s k) (f g : α → β)\n    (hfg : PointwiseLe α β r f g) :\n    PointwiseLe α γ s (fun (a : α) => k (f a)) (fun (a : α) => k (g a))\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\ntheorem isInf_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsInf β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsInf (α → β) (PointwiseLe α β r) F h"
+        "code": "def PointwiseLe (α β : Type) (r : β → β → Prop) (f g : α → β) : Prop :=\n  ∀ (a : α), r (f a) (g a)\n\ntheorem pointwiseLe_trans (α β : Type) (r : β → β → Prop) (htrans : Transitive β r)\n    (f g h : α → β) (hfg : PointwiseLe α β r f g) (hgh : PointwiseLe α β r g h) :\n    PointwiseLe α β r f h\n\ntheorem pointwiseLe_antisymm_apply (α β : Type) (r : β → β → Prop) (hanti : Antisymmetric β r)\n    (f g : α → β) (hfg : PointwiseLe α β r f g) (hgf : PointwiseLe α β r g f) (a : α) :\n    (f a) = (g a)\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h"
       },
       "sections": [
         {
-          "heading": "逐点序",
+          "heading": "逐点序是什么",
           "kind": "paragraph",
-          "text": "逐点序在每个坐标上分别比较，`f ≤ g` 就是 `∀ a, r (f a) (g a)`。"
+          "text": "`PointwiseLe α β r f g` 就是 `∀ a, r (f a) (g a)`：固定每个坐标 `a`，再在陪域里比较 `f a` 与 `g a`。它只比较同一个坐标上的两个值。例如 `f a` 与 `g b` 之间没有关系；反过来写 `∀ a, r (g a) (f a)` 是把 `f`、`g` 的位置换了。若写的是 `f = g`，那要求整条函数相等，比逐点序强得多。"
         },
         {
-          "heading": "基本律",
+          "heading": "三条基本律怎么证",
           "kind": "paragraph",
-          "text": "陪域自反则逐点序自反，陪域传递则逐点序传递。"
-        },
-        {
-          "heading": "反对称只到逐点",
-          "kind": "paragraph",
-          "text": "陪域反对称给出 `∀ a, f a = g a`，要得到 `f = g` 还需要函数外延。"
+          "text": "陪域自反则逐点自反：每个坐标上用一次 `hrefl`。陪域传递则逐点传递：固定同一个坐标 `a`。由 `hfg` 得 `r (f a) (g a)`，由 `hgh` 得 `r (g a) (h a)`。再把这两条交给陪域的传递性；不同坐标之间没有可比关系。陪域反对称只给出 `∀ a, f a = g a`。证法是在每个坐标上把 `hfg` 与 `hgf` 交给 `hanti`。要收成 `f = g` 还需要函数外延，所以本单元只证逐点形态。"
         },
         {
           "heading": "逐点上确界",
           "kind": "paragraph",
-          "text": "若每个坐标的上确界都存在，把它们拼起来就是函数族的逐点上确界。"
+          "text": "`isSup_pointwise` 说：每个坐标的上确界都存在时，拼起来的函数 `h` 是函数族 `F` 在逐点序下的上确界。结论是 `IsSup (α → β) (PointwiseLe α β r) F h`，序取 `PointwiseLe α β r`，不是陪域的 `r`。证明分两半。上界那一半：对每个 `f ∈ F` 和每个坐标 `a`，用该坐标的上界性得 `r (f a) (h a)`。最小那一半：任取逐点上界 `g`，对每个坐标用该坐标的最小性得 `r (h a) (g a)`。"
         },
         {
           "heading": "常见误区",
           "kind": "list",
           "items": [
-            "把逐点相等直接当成函数相等。",
-            "在固定坐标之外比较 `f a` 与 `g b`，逐点序不提供这种关系。",
-            "以为逐点序一定满足反对称；它只在逐点意义上成立。"
-          ]
-        },
-        {
-          "heading": "怎么用",
-          "kind": "list",
-          "items": [
-            "展开逐点序用 `pointwiseLe_apply`。",
-            "证逐点上确界时对每个坐标用 `isSup_upper` 与 `isSup_least`。"
+            "把逐点相等 `∀ a, f a = g a` 直接当成函数相等 `f = g`；缺少函数外延这一步。",
+            "在不同坐标之间比较 `f a` 与 `g b`；逐点序只比较同一个坐标上的值。",
+            "以为陪域反对称已经给出 `f = g`；它只给出逐点相等。",
+            "把 `isSup_pointwise` 的结论当成陪域上的上确界；它证的是 `PointwiseLe α β r` 下的上确界。"
           ]
         }
       ],
-      "source": "units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154",
+      "source": "units/I.11/unit32-pointwise.sokonanoda:77 / :103 / :154；lib/Order.sokonanoda:450",
       "tags": [
         "pointwise-order",
         "function-space",

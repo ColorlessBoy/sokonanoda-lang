@@ -1088,6 +1088,100 @@ test('knowledge fence renders every section in order (no truncation)', () => {
     'knowledge section table CSS rules missing')
 })
 
+test('knowledge card defaults to compact: long definition and extra sections fold (#343)', () => {
+  const definition = Array.from({ length: 12 }, (_, index) => 'def longLine' + index + ' (α : Type) : Prop :=').join('\n')
+  const sections = ['甲', '乙', '丙', '丁'].map((label) => ({
+    heading: label + '段',
+    kind: 'paragraph',
+    text: label + '段正文必须保留，不能被截断。',
+  }))
+  const payload = {
+    id: 'long-card',
+    title: '长卡',
+    oneLiner: '默认只露出前两段。',
+    definition: { lang: 'lean', code: definition },
+    sections,
+    source: 'lib/Order.sokonanoda:450',
+  }
+  const view = render(LearnCardFence(fenceProps('knowledge', payload)))
+
+  /* 长定义（12 行 > 10）：整块折进原生 details，summary 报行数，内容仍在 DOM。 */
+  const defDetails = oneByClass(view, 'dslc-def-details')
+  expect(defDetails.type === 'details', 'long definition must fold into a native <details>')
+  expect(defDetails.props.open === undefined, 'definition details must start closed')
+  const defSummary = oneByClass(view, 'dslc-def-summary')
+  expect(defSummary.type === 'summary', 'definition toggle must be a native <summary>')
+  expect(textOf(defSummary) === '展开定义 / 定理（12 行）',
+    'definition summary must state the line count, got ' + JSON.stringify(textOf(defSummary)))
+  const defSubtree = nodesOf(defDetails)
+  const foldedDef = defSubtree.filter((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-def'))
+  expect(foldedDef.length === 1, 'the .dslc-def code block must live inside the details subtree')
+  expect(textOf(view).includes('def longLine11'), 'folded definition text must stay in the DOM (not truncated)')
+
+  /* 第 3 段起折进第二个原生 details；前 2 段留在外面，顺序不变。 */
+  const moreDetails = oneByClass(view, 'dslc-more-details')
+  expect(moreDetails.type === 'details', 'extra sections must fold into a native <details>')
+  expect(moreDetails.props.open === undefined, 'sections details must start closed')
+  const moreSummary = oneByClass(view, 'dslc-more-summary')
+  expect(moreSummary.type === 'summary', 'sections toggle must be a native <summary>')
+  expect(textOf(moreSummary) === '展开其余 2 段',
+    'sections summary must state the folded count, got ' + JSON.stringify(textOf(moreSummary)))
+  const moreSubtree = nodesOf(moreDetails)
+  const foldedHeadings = moreSubtree
+    .filter((node) => node.props?.className === 'dslc-sheading').map(textOf)
+  expect(JSON.stringify(foldedHeadings) === JSON.stringify(['丙段', '丁段']),
+    'sections 3+ must sit inside the more-details subtree in order, got ' + JSON.stringify(foldedHeadings))
+  expect(foldedHeadings.every((heading) => heading !== '甲段' && heading !== '乙段'),
+    'the first two sections must stay outside the more-details subtree')
+  const visibleHeadings = nodesOf(view)
+    .filter((node) => node.props?.className === 'dslc-sheading' && !moreSubtree.includes(node)).map(textOf)
+  expect(JSON.stringify(visibleHeadings) === JSON.stringify(['甲段', '乙段']),
+    'only the first two section headings may render outside details, got ' + JSON.stringify(visibleHeadings))
+  expect(textOf(view).indexOf('展开其余 2 段') < textOf(view).indexOf('丙段正文必须保留'),
+    'the folded-sections toggle must come before the folded body')
+  expect(textOf(view).includes('丁段正文必须保留'), 'every folded section must stay readable in the DOM')
+
+  /* 短卡不折：10 行定义（阈值 ≤10）与 2 段都直接展示；11 行起才折。 */
+  const shortDef = Array.from({ length: 10 }, (_, index) => 'def shortLine' + index + ' := 0').join('\n')
+  const short = render(LearnCardFence(fenceProps('knowledge', {
+    id: 'short-card',
+    title: '短卡',
+    oneLiner: '短卡不折。',
+    definition: { lang: 'lean', code: shortDef },
+    sections: sections.slice(0, 2),
+  })))
+  expect(byClass(short, 'dslc-def-details').length === 0, 'a 10-line definition must stay inline (threshold is >10)')
+  expect(byClass(short, 'dslc-more-details').length === 0, 'two sections must stay inline (threshold is >2)')
+  expect(byClass(short, 'dslc-def').length === 1, 'short definition must render as a plain <pre class="dslc-def">')
+  expect(byClass(short, 'dslc-sheading').length === 2, 'both short-card sections must render inline')
+  const elevenDef = Array.from({ length: 11 }, (_, index) => 'def elevenLine' + index + ' := 0').join('\n')
+  const eleven = render(LearnCardFence(fenceProps('knowledge', {
+    id: 'eleven-card', title: '十一行', oneLiner: '十一行折。',
+    definition: { lang: 'lean', code: elevenDef },
+  })))
+  expect(textOf(oneByClass(eleven, 'dslc-def-summary')) === '展开定义 / 定理（11 行）',
+    '11 lines must fold and report 11 lines')
+
+  /* 英文 locale 同步。 */
+  const enView = render(LearnCardFence(Object.assign(fenceProps('knowledge', payload), { t: translator(en) })))
+  expect(textOf(oneByClass(enView, 'dslc-def-summary')) === 'Show definition / theorem (12 lines)',
+    'English definition toggle must use the English label, got ' + JSON.stringify(textOf(oneByClass(enView, 'dslc-def-summary'))))
+  expect(textOf(oneByClass(enView, 'dslc-more-summary')) === 'Show 2 more sections',
+    'English sections toggle must use the English label, got ' + JSON.stringify(textOf(oneByClass(enView, 'dslc-more-summary'))))
+
+  /* 4 条 CSS 规则：两个 details 容器 + 两个 summary。 */
+  for (const [selector, needles] of [
+    ['.dslc-def-details', ['max-width:100%']],
+    ['.dslc-def-details>summary', ['cursor:pointer', 'font-size:12px', 'margin:0 0 6px']],
+    ['.dslc-more-details', ['display:flex', 'flex-direction:column', 'gap:6px']],
+    ['.dslc-more-details>summary', ['cursor:pointer', 'font-size:12px']],
+  ]) {
+    const rule = cssRule(selector)
+    for (const needle of needles) expect(rule.includes(needle), selector + ' missing ' + needle)
+  }
+})
+
 test('knowledge source with sourceLink renders a right-sidebar file link', () => {
   const payload = {
     title: '量词换序',
