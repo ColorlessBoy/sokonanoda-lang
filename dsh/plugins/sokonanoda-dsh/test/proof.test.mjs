@@ -510,6 +510,45 @@ test('service: 在飞别的证明被切到对应题（stage 0 + replaced），�
   assert.equal(translatorCalls, 0)
 })
 
+/* #345：目标单元 KP 还没答够（被 minChoicePerKp 门禁滤掉）、别单元已 ready 时，
+ * 显式 --from 仍应发同 source 行的对应对手，而不是候选池里别的单元的题。 */
+test('service: #345 对应证明题被 KP 门禁滤掉时仍按同 source 行发（pointwise-2 → pointwiseLe_trans）', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { stateFile, readState, send } = branch
+  const notReadyHistory = ['I.11.mono-1', 'I.11.mono-2', 'I.11.mono-3',
+    'I.11.mono-4', 'I.11.mono-bounds-1', 'I.11.pointwise-1']
+    .map((qid) => ({ qid, choice: 1, correct: true, at: '2020-01-01T00:00:00Z' }))
+  seedState(stateFile, {
+    issued_qid: 'I.11.pointwise-2',
+    history: notReadyHistory,
+    issued_proof: 'set-theory/I.11/unit31-monotone/monotone_comp',
+    proof_body: ['  intro x'],
+  })
+  const card = fenceCard(await send('> I.11.pointwise-2 · 转证明题'))
+  assert.equal(card.kind, 'proof')
+  assert.equal(card.payload.id, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
+  assert.ok(String(card.payload.source).endsWith(':77'),
+    'proof source must be the same source line :77, got ' + String(card.payload.source))
+  assert.equal(card.payload.stage, 0)
+  const state = readState()
+  assert.equal(state.issued_qid, 'I.11.pointwise-2', 'issued_qid must stay on the choice question')
+  assert.equal(state.issued_proof, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
+  assert.deepEqual(state.proof_body, [], 'switching to the counterpart clears the old body')
+  assert.equal(state.last_decision.reason, 'proof-switch')
+  assert.equal(state.last_decision.from, 'I.11.pointwise-2')
+  assert.equal(state.last_decision.proofId, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
+  assert.equal(state.last_decision.replaced, 'set-theory/I.11/unit31-monotone/monotone_comp')
+  assert.ok(!(state.proof_done || {})['set-theory/I.11/unit31-monotone/monotone_comp'],
+    'the replaced proof must not be marked done')
+  assert.ok(!(state.proof_skipped || []).includes('set-theory/I.11/unit31-monotone/monotone_comp'),
+    'the replaced proof must not be marked skipped')
+  assert.equal(translatorCalls, 0, '转证明题 is an engine switch; it must not call the translator')
+})
+
 test('service: 翻译出错时先按诊断自查重写（最多 2 次），之后才报 rejected', async (t) => {
   const scripts = [
     JSON.stringify({ step: '  exact h.elim', note: '先消去' }),   // 子集不支持 → precheck 拦
