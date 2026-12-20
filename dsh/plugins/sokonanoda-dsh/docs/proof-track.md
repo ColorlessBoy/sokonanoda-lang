@@ -240,13 +240,16 @@ GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调�
 - 选择题卡【转证明】按钮（`button.dslc-to-proof[data-action="to-proof"]`）点击发送
   `> <选择题 qid> · 转证明题`（`setDraft` + `submit`）；别名 `转证明` 同义。**不再**发自由文本
   「证明题」。按钮只在「非回看 · 有 composer 座位 · 未点选字母 · `code` 非空」时出现。
-  **视觉/排版已落地（#315）**：选择题卡头两行 —— `.dslc-question-header`（flex column,
+  **视觉/排版已落地（#315/#351）**：选择题卡头两行 —— `.dslc-question-header`（flex column,
   gap 2px）包 `.dslc-question-head`（flex, space-between；左=可点题号 chip
-  `button.dslc-code-line.dslc-code-tag`，右=`button.dslc-to-proof[data-action="to-proof"]`，
-  两端对齐、同高 22px、同一中心线）+ 第二行 `p.dslc-path-line`（11.5px / tertiary 字色 /
-  tabular-nums）；题号 chip `padding:0 7px; margin-left:-7px`，文字左缘与路径行左缘对齐。
-  无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现转证明按钮；回看卡
-  不出现转证明按钮；已点选字母后按钮隐藏；卡片不显示任何徽标（`⚡ 快思考` 标记已移除）。
+  `button.dslc-code-line.dslc-code-tag`，右=动作组 `.dslc-question-actions` =
+  `[给点提示] [转证明]`（两枚 `button.dslc-to-proof`，同款幽灵 pill，同高 22px、同一中心线）
+  ）+ 第二行 `p.dslc-path-line`（11.5px / tertiary 字色 / tabular-nums）；题号 chip
+  `padding:0 7px; margin-left:-7px`，文字左缘与路径行左缘对齐。
+  「给点提示」按钮带 `data-action="hint"`，点击发 `给点提示`（不判卷、不记答案）；选项下
+  旧的虚线行已删（`.dslc-opt-skip` / `.dslc-skip-options` / `.dslc-letter-hint` CSS 一并移除）。
+  无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现动作按钮；回看卡
+  不出现动作按钮；已点选字母后按钮隐藏；卡片不显示任何徽标（`⚡ 快思考` 标记已移除）。
 - `lib/proof-flow.mjs`：`TAG_RE` 动词表含 `转证明题|转证明`；
   `parseProofAction` → `{ action: 'to-proof', proofId: <qid>, body: '' }`；
   `classifyProofFast('quiz-auto', tag)` → `{ type: 'proof-switch', fromQid: <qid> }`；
@@ -329,12 +332,13 @@ learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
 - `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
 - `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
   `> <qid> · 转证明题`（不是自由文本「证明题」）。
-- `test/client.smoke.cjs`（#315）：头两行结构（`.dslc-question-header` →
-  `.dslc-question-head` 恰 2 个控件、转证明在后 + `p.dslc-path-line`；题号 chip 与转证明
-  同高 22px、`align-self:center`、两端对齐；题号 `padding:0 7px` + `margin-left:-7px`）；
+- `test/client.smoke.cjs`（#315/#351）：头两行结构（`.dslc-question-header` →
+  `.dslc-question-head` 恰 2 个控件：题号 chip + `.dslc-question-actions`（`[给点提示][转证明]`）
+  + `p.dslc-path-line`；题号 chip 与两枚按钮同高 22px、`align-self:center`、两端对齐；
+  两枚按钮共用 `.dslc-to-proof` 与同一 style 对象；题号 `padding:0 7px` + `margin-left:-7px`）；
   全卡种无 `⚡ 快思考` 文本与 `.dslc-fast-badge` / `.dslc-fast-row`（旧 CSS 规则已删）；
-  选项末行「给点提示」+ 灯泡 SVG（`.dslc-letter-hint` / `.dslc-icon-hint`，无文本 `?`）、
-  点击 `setDraft('给点提示')+submit`；无 composer 座位 / 回看卡无该行、回看卡无转证明按钮。
+  选项只有 4 行（无 `.dslc-opt-skip` / `.dslc-skip-options` / 旧 CSS）；
+  卡头「给点提示」点击 `setDraft('给点提示')+submit`；无 composer 座位 / 回看卡无动作按钮。
   `test/proof.test.mjs` 另证：证明语境里的自由文本 `给点提示` 仍不当证明动作
   （`parseProofAction` / `classifyProofFast` 为 `null`）。
 - `test/proof.test.mjs` / `test/host.test.mjs`（#315 证明语境）：**已开启会话**（历史有「开始做题」）
@@ -533,7 +537,7 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
    - `repairPartialCardJson(raw)`：从第一个 `{` 扫描（字符串/转义/括号栈），停在字符串中补 `"`、去掉尾部悬空
      `:`/`,`、按栈补 `}`/`]`；失败则退到最近 `{`/`[`/`,` 切点重试（最多 160 字符）→ `JSON.parse` 得对象。
    - 只认已知 `kind`（半截 `"quest` 不渲染成未知卡占位）；`hasPartialCardContent` 至少有一个可见字段
-     （标题/题面/选项/证明步骤等）才渲染预览；半截 payload 不传 `inputActions` ⇒ **只读**（选项不可点、无【提交】/【转证明】）。
+     （标题/题面/选项/证明步骤等）才渲染预览；半截 payload 不传 `inputActions` ⇒ **只读**（选项不可点、无【提交】/【给点提示】/【转证明】）。
    - 预览卡用现有 renderer 直接画已到字段（题面按字符长出来；选项/步骤逐个完成出现），外层 `.dslc-fence` 顶上加
      2px `.dslc-stream-bar` 扫光、`data-streaming="1"`、`aria-busy="true"`。
 3. **还看不出内容 ⇒ 骨架**：半截 `kind`/空 payload ⇒ `.dslc-stream-skeleton`（`正在生成卡片…` + 3 条 shimmer 行，
@@ -543,13 +547,13 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
 5. 流式期间每次 chunk 重渲染同 key 组件（DSH 流式解析器按源偏移给稳定 key），骨架→预览→真卡自然过渡；
    `t` 新增 `streamingCardLabel`（zh `正在生成卡片…` / en `Building card…`）。
 
-**判据**（client 74；host 84 / proof 23 / preflight 4 全绿；docs-lint ✓）：
+**判据**（client 76；host 84 / proof 24 / preflight 4 全绿；docs-lint ✓）：
 - `streaming fences render progressive cards/skeleton (not raw code); malformed settled fences fail open`：
   - 残 JSON 题卡（`{"kind":"question","payload":{"stem":"为什么空集的上确界只剩比每个点都小`）⇒ 预览卡已显示该 stem、
-    有 `.dslc-stream-bar`、`data-streaming="1"`、`aria-busy="true"`、无选项行/无【转证明】、不显示 `RAW CODE`；
+    有 `.dslc-stream-bar`、`data-streaming="1"`、`aria-busy="true"`、无选项行/无【给点提示】/无【转证明】、不显示 `RAW CODE`；
   - 半截 kind（`{"kind":"quest`）⇒ 骨架 `.dslc-stream-skeleton` + `正在生成卡片`、不显示源码；
   - 只有 `{"kind":"question","payload":{"stem":"` ⇒ 仍骨架（不渲染空壳卡）；
-  - 流式中完整 JSON + `inputActions` ⇒ 真卡 4 选项 + 给点提示、`data-pickable="1"` 可点、无进度条/无 `data-streaming`；
+  - 流式中完整 JSON + `inputActions` ⇒ 真卡 4 选项 + 卡头 `[给点提示][转证明]`、`data-pickable="1"` 可点、无进度条/无 `data-streaming`；
   - 流式 proof 残 JSON ⇒ 标题 `右逆 ⇒ 满射` 与 `theorem surjective_of_rightInverse` 已流出、1 个 `dslc-statement`、
     有进度条、**无** `proof-submit`（半截不给按钮）；
   - settled `not json` ⇒ `RAW CODE`；未知 kind ⇒ 占位卡。

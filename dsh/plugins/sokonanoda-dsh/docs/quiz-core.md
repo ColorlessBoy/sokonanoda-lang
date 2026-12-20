@@ -351,18 +351,18 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 | `代码题` / `来道代码题` / `写代码` | 快路径发代码练习卡（`engine.py code-next`；不调模型） |
 | `跳过这道代码题` | 快路径 `engine.py skip-code`（记 skipped，清 issued_code） |
 | 已发代码题 + 带围栏代码 | 快路径 `scripts/soko grade` 真内核判卷（通过 `mark-code`；失败显示诊断可重试） |
-| `不懂` / `讲讲` / `解释一下` / `知识卡` / `给点提示` / `给个提示` / `来点提示` / `给点思路` / `给些提示` / `提示一下` / `提示下` … | 快路径给**知识卡文本**（`engine explain`，不判卷、不换题；卡片模式下再附一张原题卡片；`EXPLAIN_RE` 保留旧词 `我不知道`，长句如 `给点提示这题怎么做` 仍走慢路径） |
+| `不懂` / `讲讲` / `解释一下` / `知识卡` / `给点提示`（题卡头 `[给点提示] [转证明]` 动作组里，与转证明同款 pill；不再放选项下）/ `给个提示` / `来点提示` / `给点思路` / `给些提示` / `提示一下` / `提示下` … | 快路径给**知识卡文本**（`engine explain`，不判卷、不换题；卡片模式下再附一张原题卡片；`EXPLAIN_RE` 保留旧词 `我不知道`，长句如 `给点提示这题怎么做` 仍走慢路径） |
 | 最后一条是 `role=tool` 且 `id` 前缀 `quiz-` | **卡片被点了**：按 `selected` 的 label 判卷 → 反馈文本 + 下一张卡片 |
 | 最后一条是 `role=tool` 但 `id` 不是 `quiz-` | 慢路径：原样转发 opencode-go（其它工具的结果） |
 | 其它任何文本 | **慢路径**：原样转发 opencode-go |
 | `model` 不是 `quiz-auto` | 慢路径（该请求不参与分流） |
 
-- 选项末行「给点提示」（灯泡图标）点一下 = 发一条 `给点提示` 文本（与字母同一 composer
-  提交路径）→ 走上表 explain 行出知识卡；它是选项列表末行（`ul.dslc-options` 最后一个
-  `li.dslc-opt.dslc-opt-skip`，不是知识卡入口），不判分、不换题。证明在飞（`issued_proof`
-  非空）时，自由文本 `给点提示` / `不懂` / `讲讲` 也不拦截、交模型（`decideFast` 对
-  `proofIssued && explain` 返回 `null`；无在飞证明时仍出知识卡；证明卡提示仍走
-  `> <id> · 提示`，见 `proof-track.md` §4）。
+- 题卡头「给点提示」按钮（与「转证明」并排的幽灵 pill，`data-action="hint"`）点一下 = 发一条
+  `给点提示` 文本（与字母同一 composer 提交路径）→ 走上表 explain 行出知识卡；它不判分、
+  不换题；选项下不再有虚线行（旧 `.dslc-opt-skip` / `.dslc-skip-options` 已删）。证明在飞
+  （`issued_proof` 非空）时，自由文本 `给点提示` / `不懂` / `讲讲` 也不拦截、交模型
+  （`decideFast` 对 `proofIssued && explain` 返回 `null`；无在飞证明时仍出知识卡；证明卡
+  提示仍走 `> <id> · 提示`，见 `proof-track.md` §4）。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
   所以同一对话始终落到同一个 `state/<fp>.json`；新对话天然隔离。
