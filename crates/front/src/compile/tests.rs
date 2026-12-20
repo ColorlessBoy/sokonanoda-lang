@@ -12568,6 +12568,93 @@ fn apply_eq_trans_leaves_the_middle_side_as_the_subgoal() {
     );
 }
 
+/// **#347**：`apply hg` 的结论实参里**嵌套**出现层参数（`t (g a) (g b)` 里的
+/// `g a`/`g b`）时，`a`/`b` 也必须进 σ 并被实例化 —— 子目标恰为
+/// `s (f x) (f y)`，而不是留着自由 `a`/`b` 的 `s a b`。
+///
+/// 修前：`unify_spine` 只收结论**顶层实参位**的裸 `Ident`，`a`/`b` 藏在 `g a`
+/// 里 ⇒ σ = {}；`conclusion_arg_compatible` 又把 `g a` vs `g (f x)` 的实参个数
+/// 差异（`a` vs `f x`）当「容忍」判相容 ⇒ `Some({})`，子目标域 `s a b` 不代入。
+#[test]
+fn apply_binds_layer_params_nested_in_conclusion_arguments() {
+    let src = concat!(
+        "theorem nested_params (α β γ : Type) (s : β → β → Prop) (t : γ → γ → Prop)\n",
+        "    (f : α → β) (g : β → γ)\n",
+        "    (hg : ∀ (a b : β), s a b → t (g a) (g b))\n",
+        "    (x y : α) (h : s (f x) (f y)) : t (g (f x)) (g (f y)) := by\n",
+        "  apply hg\n",
+        "  exact h\n",
+    );
+    let report = check_document(&parse(src).expect("parse"));
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let d = report
+        .decls
+        .iter()
+        .find(|d| d.name.as_deref() == Some("nested_params"))
+        .expect("decl nested_params");
+    assert_eq!(d.status, DeclStatus::Checked, "{d:?}");
+    assert_eq!(d.by_steps.len(), 2, "apply + exact: {d:?}");
+    assert_eq!(
+        d.by_steps[0]
+            .goals
+            .iter()
+            .map(|g| g.ty.as_str())
+            .collect::<Vec<_>>(),
+        vec!["s (f x) (f y)"],
+        "`apply hg` 的子目标必须把嵌套层参数 `a`/`b` 代成 `f x`/`f y`：{:?}",
+        d.by_steps[0].goals
+    );
+    assert!(
+        d.by_steps[1].goals.is_empty(),
+        "`exact h` 之后不该剩目标：{:?}",
+        d.by_steps[1].goals
+    );
+}
+
+/// **#347 的用户现场**（证明卡 `monotone_comp`）：`unfold Monotone` →
+/// `intro a' b h` → `apply hg` 之后目标必须是 `s (f a') (f b)`（不是自由
+/// `a`/`b` 的 `s a b`）；下一步 `exact hf a' b h` 必须闭合声明。
+#[test]
+fn monotone_comp_apply_hg_instantiates_nested_layer_params() {
+    let src = concat!(
+        "def Monotone (α β : Type) (r : α → α → Prop) (s : β → β → Prop)\n",
+        "    (f : α → β) : Prop :=\n",
+        "  ∀ (a b : α), r a b → s (f a) (f b)\n",
+        "theorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n",
+        "    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n",
+        "    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n",
+        "    Monotone α γ r t (fun (a : α) => g (f a)) := by\n",
+        "  unfold Monotone\n",
+        "  intro a' b h\n",
+        "  apply hg\n",
+        "  exact hf a' b h\n",
+    );
+    let report = check_document(&parse(src).expect("parse"));
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let d = report
+        .decls
+        .iter()
+        .find(|d| d.name.as_deref() == Some("monotone_comp"))
+        .expect("decl monotone_comp");
+    assert_eq!(d.status, DeclStatus::Checked, "{d:?}");
+    assert_eq!(d.by_steps.len(), 4, "unfold + intro + apply + exact: {d:?}");
+    assert_eq!(
+        d.by_steps[2]
+            .goals
+            .iter()
+            .map(|g| g.ty.as_str())
+            .collect::<Vec<_>>(),
+        vec!["s (f a') (f b)"],
+        "`apply hg` 之后的目标必须是 `s (f a') (f b)`：{:?}",
+        d.by_steps[2].goals
+    );
+    assert!(
+        d.by_steps[3].goals.is_empty(),
+        "`exact hf a' b h` 之后不该剩目标：{:?}",
+        d.by_steps[3].goals
+    );
+}
+
 /// **B 信号**（2026-10-21）：`apply Eq.symm.{0}` 的 `α` 是**隐式**类型参数（`{α : Sort 0}`），
 /// 它出现在**后面那层的域**（`(a b : α)`）里 ⇒ 必须算类型参数，**不许**变成 `⊢ Prop` 子目标。
 ///

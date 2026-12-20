@@ -1,0 +1,130 @@
+{
+  "capturedAt": "2026-12-20T12:19:27.710Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "kernels": {
+    "before": "/tmp/pr347-before-wt/target/release/sokonanoda",
+    "after": "/Users/penglingwei/.dsh/state/superagent/work/nested-layer-params-b9b1668fd939/target/release/sokonanoda"
+  },
+  "exerciseId": "set-theory/I.11/unit31-monotone/monotone_comp",
+  "seededProofBody": [
+    "unfold Monotone",
+    "intro a' b h",
+    "apply hg"
+  ],
+  "engineSource": "courses/set-theory/units/I.11/unit31-monotone.sokonanoda:68",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "beforeRevision": "cdd8381fedfc181a8f5e375029aca9ec17e5ec9a",
+  "afterRevision": "7fe6c09565e4552a499c11a279cfdfced4d2c76c",
+  "side": "after",
+  "revision": "7fe6c09565e4552a499c11a279cfdfced4d2c76c",
+  "readings": {
+    "card": {
+      "fenceCount": 1,
+      "kind": "goal",
+      "cardText": "还差 1 个目标\nset-theory/I.11/unit31-monotone/monotone_comp · 阶段 3\n\n出处：courses/set-theory/units/I.11/unit31-monotone.sokonanoda:68\n\n单调的合成还是单调（先用内层，再用外层）\n\ntheorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))\n\n已落 tactic\n\n1\nunfold Monotone\n2\nintro a' b h\n3\napply hg\nα\n:\nType\nβ\n:\nType\nγ\n:\nType\nr\n:\nα → α → Prop\ns\n:\nβ → β → Prop\nt\n:\nγ → γ → Prop\nf\n:\nα → β\ng\n:\nβ → γ\nhf\n:\nMonotone α β r s f\nhg\n:\nMonotone β γ s t g\na'\n:\nα\nb\n:\nα\nh\n:\nr a' b\n⊢\ns (f a') (f b)\n\n接着上次的进度继续；在卡片里写下一步，点【提交】。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+      "sourceCount": 1,
+      "headingCount": 1,
+      "statementCount": 1,
+      "sourceText": "出处：courses/set-theory/units/I.11/unit31-monotone.sokonanoda:68",
+      "headingText": "单调的合成还是单调（先用内层，再用外层）",
+      "statementText": "theorem monotone_comp (α β γ : Type) (r : α → α → Prop) (s : β → β → Prop)\n    (t : γ → γ → Prop) (f : α → β) (g : β → γ)\n    (hf : Monotone α β r s f) (hg : Monotone β γ s t g) :\n    Monotone α γ r t (fun (a : α) => g (f a))",
+      "headText": "还差 1 个目标\nset-theory/I.11/unit31-monotone/monotone_comp · 阶段 3",
+      "tacticsText": "已落 tactic\n\n1\nunfold Monotone\n2\nintro a' b h\n3\napply hg",
+      "tacticRowCount": 3,
+      "goalCount": 1,
+      "goalTys": [
+        "s (f a') (f b)"
+      ],
+      "goalTexts": [
+        "⊢\ns (f a') (f b)"
+      ],
+      "buttonActions": [
+        "proof-submit",
+        "proof-hint",
+        "proof-swap",
+        "proof-feedback"
+      ],
+      "order": {
+        "head": 1,
+        "source": 4,
+        "heading": 5,
+        "statement": 7,
+        "tactics": 34
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "",
+      "locale": "zh-CN"
+    },
+    "state": {
+      "version": 1,
+      "session": "",
+      "created_at": "2026-12-20T12:19:21Z",
+      "theta": {},
+      "last_at": {},
+      "history": [],
+      "seen": {},
+      "wrong": {},
+      "streak": 0,
+      "cards_shown": {},
+      "pending_card": null,
+      "last_decision": {
+        "reason": "proof-next-id",
+        "proofId": "set-theory/I.11/unit31-monotone/monotone_comp"
+      },
+      "issued_qid": null,
+      "issued_card": null,
+      "skipped": [],
+      "confusions": {},
+      "calibration": {
+        "step": 0,
+        "done": false
+      },
+      "flow": {
+        "served": 0,
+        "lastExercise": 0
+      },
+      "after_primer_qid": null,
+      "taught": {},
+      "code_done": {},
+      "issued_proof": "set-theory/I.11/unit31-monotone/monotone_comp",
+      "proof_body": [
+        "unfold Monotone",
+        "intro a' b h",
+        "apply hg"
+      ],
+      "proof_done": {},
+      "proof_stage": {
+        "set-theory/I.11/unit31-monotone/monotone_comp": 3
+      },
+      "proof_skipped": [],
+      "kp_theta": {},
+      "order_mode": "sequential",
+      "issued_code": null
+    }
+  },
+  "checks": {
+    "after goal card rendered": true,
+    "after goal card kind is goal": true,
+    "after goal card shows stage 3 and the exercise id": true,
+    "after goal card shows the settled tactics": true,
+    "after goal panel instantiates nested layer params as s (f a') (f b)": true,
+    "after renders exactly one source / heading / statement block": true,
+    "after source line is the engine source path": true,
+    "after heading is the clean title": true,
+    "after statement carries the theorem declaration": true,
+    "after card text has no solution leak": true,
+    "after state keeps the seeded body": true,
+    "after state keeps the seeded stage": true
+  },
+  "failures": []
+}

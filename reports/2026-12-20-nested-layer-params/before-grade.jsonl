@@ -1,0 +1,1 @@
+{"code":"elab-unknown-identifier","hint":"这个名字还没有被定义。检查拼写，或确认它出现在你前面的某个声明里（练习要在解决之后才能被后面的代码引用）。若它在该命名空间里，检查前缀或加 open。","message":"`exact` 判定失败：unknown identifier `a`（你是不是想写 `b` / `f` / `g`？）","span":{"end":{"column":18,"line":12,"offset":377},"start":{"column":3,"line":12,"offset":362}},"stage":"elab","type":"diagnostic"}
