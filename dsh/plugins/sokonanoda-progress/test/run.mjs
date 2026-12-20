@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
   PROGRESS_SCHEMA,
@@ -364,6 +364,22 @@ await test('loadProgressModel establishes a baseline on first read and then sens
   assert.equal(third.bank.counts.proof, 2)
   assert.equal(third.bank.added.total, 0)
   assert.equal(third.bank.pendingAck, false)
+})
+
+await test('repo-root resolution works from a checkout path containing spaces', async () => {
+  const root = path.join(tmpDir('soko-progress-space-'), 'my repo')
+  fs.mkdirSync(path.join(root, 'courses', 'set-theory', 'knowledge'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'courses', 'set-theory', 'knowledge', 'engine.py'), '')
+  const pluginDir = path.join(root, 'dsh', 'plugins', 'sokonanoda-progress')
+  fs.cpSync(PLUGIN, pluginDir, { recursive: true })
+  const host = await import(pathToFileURL(path.join(pluginDir, 'index.js')).href)
+  const data = await import(pathToFileURL(path.join(pluginDir, 'lib', 'progress-data.mjs')).href)
+  // Module URLs carry the realpath (`/private/var/...` on macOS), so compare against it too.
+  const realRoot = fs.realpathSync(root)
+  assert.ok(host.resolveRepoRoot({}).endsWith('my repo'))
+  assert.equal(host.resolveRepoRoot({}), realRoot)
+  assert.equal(data.findRepoRoot(), realRoot)
+  assert.equal(data.normalizeConfig({}).repoRoot, realRoot)
 })
 
 await test('renderProgressHtml is self-contained, escapes inline JSON and wires local/remote endpoints', () => {

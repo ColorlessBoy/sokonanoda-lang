@@ -18,6 +18,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { fileURLToPath } from 'node:url'
 
 const execFileAsync = promisify(execFile)
 
@@ -32,11 +33,11 @@ export const LEVEL_TITLES = [
   '超穷旅人', '定理宗师',
 ]
 
-const REPO_FALLBACK = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', '..', '..')
+const REPO_FALLBACK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', '..')
 const IS_MAIN = process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)
 
 /** Locate the sokonanoda-lang checkout by walking up from this plugin. */
-export function findRepoRoot(start = path.dirname(new URL(import.meta.url).pathname)) {
+export function findRepoRoot(start = path.dirname(fileURLToPath(import.meta.url))) {
   let dir = path.resolve(start)
   for (;;) {
     if (fs.existsSync(path.join(dir, 'courses', 'set-theory', 'knowledge', 'engine.py'))) return dir

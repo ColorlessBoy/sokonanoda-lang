@@ -108,7 +108,7 @@ client.js                    DSH client：注册 page tab/guide、iframe 面板
 cordis.patch.yml             bundle 插入行 `sokonanoda-progress`（config.enabled）
 locale/{zh,en}.json          profile 插件列表展示
 icon.svg                     插件图标（成长折线）
-test/run.mjs                 14 项 node 测试（模型/增量/路由/客户端/命名/吉祥物契约）
+test/run.mjs                 15 项 node 测试（模型/增量/路由/客户端/命名/吉祥物契约/含空格路径）
 ```
 
 可选 Host config（bundle 行 `config:` 或 `normalizeConfig` 测试注入）：
@@ -156,7 +156,7 @@ node test/run.mjs
 
 覆盖：本地日界与跨月日期、XP/目标/连胜/最长连胜、周榜、证明/代码去重与逐单元计数、
 动态题库基线→新增证明→ack 全链路、标题编辑触发 revision、真实 `engine.py` 读取（275 单元 / 2854 题实况）、
-HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、Client tab/guide/iframe 注册、
+HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、路径含空格时的 repo root 解析、Client tab/guide/iframe 注册、
 插件显示名/双语元数据为「形式化证明 / Formal Proof」、吉祥物为原创内联 SVG（无 id/href/外链、眨眼/挥翅钩子完整）。
 
 真实浏览器交互另用无头 Chrome 验证过（非默认测试，需本机 Chrome）：

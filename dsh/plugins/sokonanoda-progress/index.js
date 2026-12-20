@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 
@@ -36,7 +37,7 @@ const execFileAsync = promisify(execFile)
 /** Resolve the checkout root (plugin lives in <repo>/dsh/plugins/sokonanoda-progress). */
 export function resolveRepoRoot(config = {}) {
   if (typeof config.repoRoot === 'string' && config.repoRoot.trim() !== '') return path.resolve(config.repoRoot.trim())
-  const here = path.resolve(new URL('.', import.meta.url).pathname)
+  const here = path.resolve(fileURLToPath(new URL('.', import.meta.url)))
   return findRepoRoot(here)
 }
 

@@ -240,7 +240,7 @@ Client 半只负责注册 tab / guide 与 iframe；与 `sokonanoda-dsh` 互不�
 ```bash
 # 在 DSH 里安装（装完重启一次 dsh web 生效；已在运行的 Host 可用 plugin_manager 即时应用）
 dsh plugin --profile superagent add "$PWD/dsh/plugins/sokonanoda-progress"
-cd dsh/plugins/sokonanoda-progress && node test/run.mjs   # 14 项契约测试（真 engine.py）
+cd dsh/plugins/sokonanoda-progress && node test/run.mjs   # 15 项契约测试（真 engine.py）
 
 # 或会话里：
 plugin_manager({ action: "install_bundle", target: "<仓库>/dsh/plugins/sokonanoda-progress" })
