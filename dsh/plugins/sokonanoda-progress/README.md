@@ -1,7 +1,8 @@
-# sokonanoda-progress — 右侧栏「学习进度」
+# sokonanoda-progress — 形式化证明（右侧栏学习进度）
 
-多邻国（Duolingo）风格的**学习进度看板**，作为 DSH 右侧栏的一个 page tab
-（标题 **学习进度**，`+` 引导入口 order 24）挂在 **数独 / 做题** 旁边，
+插件显示名 **形式化证明**（英文 **Formal Proof**）；右侧栏 page tab 与 `+` 引导入口都叫
+**形式化证明**（guide order 24，页面副标题「学习进度 · 动态题库」）。
+多邻国（Duolingo）风格的**学习进度看板**，作为 DSH 右侧栏的一个 page tab，挂在 **数独 / 做题** 旁边，
 和 `sokonanoda-dsh` 的做题/笔记面板互补：它只读进度，不判卷、不注册模型工具。
 
 **动态题库是一等公民**：页面每 6 秒轮询一次 JSON 端点，而 JSON 每次都由
@@ -14,7 +15,8 @@
 | 区块 | 内容 | 动效 |
 | --- | --- | --- |
 | 顶部状态条 | 实时同步 / 有更新 +N 题 / 离线重试，题库文件更新时间 | 绿点脉冲、横幅光泽扫过 |
-| 今日目标 Hero | 原创绿色猫头鹰吉祥物 + 对话气泡、连续天数、等级称号、XP 圆环 | 吉祥物浮动 / 眨眼 / 挥翅、气泡弹出、圆环填充、达标彩纸 |
+| 今日目标 Hero | 原创绿色猫头鹰「芽芽」：奶油心形脸盘 + 深棕亮眼（同向高光）+ 圆润小芽 + 小圆喙 + 腮红 + ∴ 肚皮 + 抱着 ✓ 引理卡的左翅 + 挥手右翅 + 橙色小脚；配对话气泡、连续天数、等级称号、XP 圆环 | 吉祥物浮动 / 眨眼（仅 `.pv-eyes` 压扁）/ 挥翅（绕肩 `88px 78px`）、气泡弹出、圆环填充、达标彩纸 |
+| 响应式保护 | Hero 在 ≤480px 的窄侧栏自动折行；气泡内 pill 文本用 `max-width:100%` + 省略号兜底（`Lv.11 超穷旅人` 等长称号不再溢出气泡） | 宽度 300–900px 全量实测无横向溢出 |
 | 三张数据卡 | 连续学习（当前/最长/今日打卡）、正确率、等级与距下一级 XP | 数字滚动、进度条生长、卡片错峰上浮 |
 | **动态题库** | 总题数、选择/开放 · 证明 · 代码三分类、占比条、**按章分布横条**（可点，跳到闯关路径对应章） | 数量滚动、实时同步胶囊、更新横幅 + 新题标题预览 |
 | 闯关路径 | 章 chips、本章单元完成度、SVG 蜿蜒道路 + 单元节点（已稳 ✓ / 在学 ★ / 当前 ▶ / 未碰锁）、可上下滚动的路径视窗自动居中当前单元、点节点看单元详情（已答题数、知识点、证明/代码、掌握度） | 节点弹入、当前节点脉冲光环、「从这里继续」气泡、道路绿色进度推进 |
@@ -105,7 +107,7 @@ client.js                    DSH client：注册 page tab/guide、iframe 面板
 cordis.patch.yml             bundle 插入行 `sokonanoda-progress`（config.enabled）
 locale/{zh,en}.json          profile 插件列表展示
 icon.svg                     插件图标（成长折线）
-test/run.mjs                 12 项 node 测试（模型/增量/路由/客户端）
+test/run.mjs                 14 项 node 测试（模型/增量/路由/客户端/命名/吉祥物契约）
 ```
 
 可选 Host config（bundle 行 `config:` 或 `normalizeConfig` 测试注入）：
@@ -134,7 +136,7 @@ test/run.mjs                 12 项 node 测试（模型/增量/路由/客户端
 ```
 
 `node_modules/sokonanoda-progress` 指向仓库插件目录；重启 Host 后刷新页面，
-右侧栏 `+` 引导里点「学习进度」即可（不重启 `dsh web` 不会加载新插件）。
+右侧栏 `+` 引导里点「形式化证明」即可（页面内副标题为「学习进度 · 动态题库」）。不重启 `dsh web` 时新插件不会自动加载；已启用后可用 `plugin_manager` 即时应用。
 插件自带 `dsh.client`（locale + conversation/chat + sidebar-right 四个 service），
 无需依赖 `sokonanoda-dsh`，可单独启用/禁用。
 
@@ -146,7 +148,8 @@ node test/run.mjs
 
 覆盖：本地日界与跨月日期、XP/目标/连胜/最长连胜、周榜、证明/代码去重与逐单元计数、
 动态题库基线→新增证明→ack 全链路、标题编辑触发 revision、真实 `engine.py` 读取（275 单元 / 2854 题实况）、
-HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、Client tab/guide/iframe 注册。
+HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、Client tab/guide/iframe 注册、
+插件显示名/双语元数据为「形式化证明 / Formal Proof」、吉祥物为原创内联 SVG（无 id/href/外链、眨眼/挥翅钩子完整）。
 
 真实浏览器交互另用无头 Chrome 验证过（非默认测试，需本机 Chrome）：
 page-ready、横幅展示「+1 道新题」、章节切换（I.11→I.1）、节点选择与详情刷新、

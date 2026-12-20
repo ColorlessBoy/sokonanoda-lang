@@ -380,6 +380,7 @@ await test('renderProgressHtml is self-contained, escapes inline JSON and wires 
   assert.ok(local.includes('data-api="/sokonanoda-progress"'))
   assert.ok(local.includes('data-ack="/sokonanoda-progress-seen"'))
   assert.ok(local.includes('id="pv-data"'))
+  assert.ok(local.includes('形式化证明'))
   assert.ok(local.includes('学习进度'))
   assert.ok(!/https?:\/\//.test(local), 'page must not reference external resources')
   assert.ok(!/<link\b/i.test(local) && !/<img\b/i.test(local), 'no external stylesheet/image tags')
@@ -568,9 +569,43 @@ await test('Host view route survives engine failure with an explanatory HTML pag
   }
 })
 
+await test('Mascot is an original inline vector owl with face/sprout/lemma-card details and blink/wave hooks', () => {
+  const js = fs.readFileSync(path.join(PLUGIN, 'lib', 'progress-view-client.js'), 'utf8')
+  const css = fs.readFileSync(path.join(PLUGIN, 'lib', 'progress-view.css'), 'utf8')
+  const start = js.indexOf('function mascotSvg()')
+  const end = js.indexOf('header */', start)
+  assert.ok(start > 0 && end > start)
+  const block = js.slice(start, end)
+  assert.ok(block.includes('<svg class="pv-mascot" viewBox="0 0 120 120" role="img"'))
+  assert.ok(block.includes('aria-label="绿色猫头鹰学习伙伴，挥翅问好"'))
+  assert.ok(block.includes('class="pv-eyes"'))
+  assert.ok(block.includes('class="pv-wing"'))
+  assert.ok(block.includes('#fff8de')) // cream face/belly
+  assert.ok(block.includes('#ff9600')) // orange beak/feet
+  assert.ok(!/<(script|image|foreignObject)\b/i.test(block), 'no scripts/images in mascot SVG')
+  assert.ok(!/\b(id|href|style)=/i.test(block), 'no ids/hrefs/inline styles in mascot SVG')
+  assert.ok(!/url\(/i.test(block), 'no external defs references')
+  assert.ok(css.includes('.pv-mascot .pv-wing') && css.includes('transform-origin: 88px 78px'))
+  assert.ok(css.includes('.pv-mascot-shadow { background: rgba(0, 0, 0, .4); }'))
+  assert.ok(css.includes('@media (max-width: 480px)'))
+  assert.ok(css.includes('.pv-pill-text'))
+})
+
+await test('Plugin display metadata is named 形式化证明 (Formal Proof in English)', () => {
+  const zhMeta = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'locale', 'zh.json'), 'utf8')).meta
+  const enMeta = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'locale', 'en.json'), 'utf8')).meta
+  const pkg = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'package.json'), 'utf8'))
+  assert.equal(zhMeta.title, '形式化证明')
+  assert.ok(zhMeta.description.startsWith('形式化证明 · 学习进度看板'))
+  assert.equal(enMeta.title, 'Formal Proof')
+  assert.ok(pkg.description.includes('形式化证明'))
+  assert.ok(CLIENT_SRC.includes("progressTabTitle: '形式化证明'"))
+  assert.ok(CLIENT_SRC.includes("progressGuideDesc: '学习进度看板"))
+})
+
 /* ------------------------------------------------------------ Client half */
 
-await test('Client half registers the 学习进度 right-sidebar page tab + guide and renders the iframe', async () => {
+await test('Client half registers the 形式化证明 right-sidebar page tab + guide and renders the iframe', async () => {
   let loaded = null
   const previousWindow = globalThis.window
   globalThis.window = {
@@ -614,14 +649,15 @@ await test('Client half registers the 学习进度 right-sidebar page tab + guid
   assert.equal(tab.keepMounted, true)
   assert.equal(tab.multiple, false)
   assert.equal(tab.priority, 'extension')
-  assert.equal(tab.title(), '学习进度')
+  assert.equal(tab.title(), '形式化证明')
   assert.ok(Array.isArray(tab.guide) && tab.guide.length === 1)
   assert.equal(tab.guide[0].id, 'progress')
   assert.equal(tab.guide[0].order, 24)
-  assert.equal(tab.guide[0].title(), '学习进度')
+  assert.equal(tab.guide[0].title(), '形式化证明')
   assert.ok(tab.guide[0].description().includes('动态题库'))
-  assert.ok(dictionaries.dshProgressView && dictionaries.dshProgressView.zh.progressTabTitle === '学习进度')
-  assert.ok(dictionaries.dshProgressView.en.progressTabTitle === 'Progress')
+  assert.ok(tab.guide[0].description().includes('学习进度看板'))
+  assert.ok(dictionaries.dshProgressView && dictionaries.dshProgressView.zh.progressTabTitle === '形式化证明')
+  assert.ok(dictionaries.dshProgressView.en.progressTabTitle === 'Formal Proof')
   const bodyReg = slotRegistrations.find((entry) => entry.definition.name === 'sidebar.right.pane.tab')
   const titleReg = slotRegistrations.find((entry) => entry.definition.name === 'sidebar.right.pane.tab.title')
   assert.ok(bodyReg && bodyReg.definition.key === 'sokonanoda-progress/view')
@@ -633,10 +669,10 @@ await test('Client half registers the 学习进度 right-sidebar page tab + guid
   const iframe = panel.children[0]
   assert.equal(iframe.type, 'iframe')
   assert.equal(iframe.props.src, '/sokonanoda-progress-view')
-  assert.equal(iframe.props.title, '学习进度')
+  assert.equal(iframe.props.title, '形式化证明 · 学习进度')
   assert.equal(iframe.props.className, 'dslc-progress-frame')
   const chip = titleReg.component({ t })
-  assert.equal(chip.children[0], '学习进度')
+  assert.equal(chip.children[0], '形式化证明')
   assert.equal(plugin.__test.PROGRESS_VIEW_SRC, '/sokonanoda-progress-view')
 })
 

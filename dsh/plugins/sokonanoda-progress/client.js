@@ -1,6 +1,6 @@
 /**
  * Client half of `sokonanoda-progress` — registers the right-sidebar page tab
- * "学习进度" (Duolingo-style progress dashboard) plus its guide entry.
+ * "形式化证明" (Duolingo-style learning progress dashboard) plus its guide entry.
  *
  * The tab body is a same-origin iframe served by the Host
  * (`/sokonanoda-progress-view`); the page polls `/sokonanoda-progress` itself,
@@ -14,16 +14,16 @@ window.__ModuleLoader__.load({
     const NS = 'dshProgressView'
 
     const zh = {
-      progressTabTitle: '学习进度',
-      progressFrameTitle: '学习进度',
-      progressPanelAria: '学习进度面板',
-      progressGuideDesc: '连对、XP 与闯关路径 · 动态题库实时同步',
+      progressTabTitle: '形式化证明',
+      progressFrameTitle: '形式化证明 · 学习进度',
+      progressPanelAria: '形式化证明学习进度面板',
+      progressGuideDesc: '学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步',
     }
     const en = {
-      progressTabTitle: 'Progress',
-      progressFrameTitle: 'Progress',
-      progressPanelAria: 'Learning progress panel',
-      progressGuideDesc: 'Streak, XP and unit path · live dynamic bank',
+      progressTabTitle: 'Formal Proof',
+      progressFrameTitle: 'Formal Proof · Progress',
+      progressPanelAria: 'Formal Proof progress panel',
+      progressGuideDesc: 'Progress dashboard · streak, XP, unit path and live dynamic bank',
     }
 
     const PROGRESS_KIND = 'sokonanoda-progress'
@@ -71,7 +71,7 @@ window.__ModuleLoader__.load({
         h('iframe', {
           className: 'dslc-progress-frame',
           src: PROGRESS_VIEW_SRC,
-          title: t('progressFrameTitle', '学习进度'),
+          title: t('progressFrameTitle', '形式化证明 · 学习进度'),
           loading: 'eager',
           referrerPolicy: 'no-referrer',
           allow: '',
@@ -85,7 +85,7 @@ window.__ModuleLoader__.load({
 
     function ProgressPanelTitle(props) {
       const t = makeT(props || {})
-      return h('span', { className: 'dslc-progress-chip', 'data-sokonanoda-progress': 'chip' }, t('progressTabTitle', '学习进度'))
+      return h('span', { className: 'dslc-progress-chip', 'data-sokonanoda-progress': 'chip' }, t('progressTabTitle', '形式化证明'))
     }
 
     /** Register the page type + its guide entry + the pane body/title seats. */
@@ -104,12 +104,12 @@ window.__ModuleLoader__.load({
             multiple: false,
             keepMounted: true,
             priority: 'extension',
-            title: function () { return '学习进度' },
+            title: function () { return '形式化证明' },
             guide: [{
               id: 'progress',
               order: 24,
-              title: function () { return '学习进度' },
-              description: function () { return '连对、XP 与闯关路径 · 动态题库实时同步' },
+              title: function () { return '形式化证明' },
+              description: function () { return '学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步' },
             }],
           })
         }, 'sokonanoda-progress: tab type')

@@ -61,22 +61,10 @@
   function chapterLabel(chapter) { return String(chapter || '').replace(/^未分章$/, '综合') }
 
   /* --------------------------------------------------------------- mascot */
+  /* v2: green study owl — leaf sprout, cream heart face, glossy eyes, ∴ belly, ✓ lemma card, waving wing.
+     Replace the old mascotSvg() function body (progress-view-client.js L63–80) with this function. */
   function mascotSvg() {
-    return '<svg class="pv-mascot" viewBox="0 0 120 120" role="img" aria-label="绿色猫头鹰吉祥物">' +
-      '<ellipse cx="60" cy="104" rx="34" ry="7" fill="rgba(60,60,60,.12)"/>' +
-      '<g class="pv-wing" ><path d="M22 58c-9 4-13 16-9 26 7-2 13-7 16-13" fill="#4fb802" stroke="#3d8c02" stroke-width="3.5" stroke-linejoin="round"/></g>' +
-      '<path d="M60 16c-24 0-40 17-40 42 0 24 16 43 40 43s40-19 40-43c0-25-16-42-40-42z" fill="#58cc02" stroke="#46a302" stroke-width="4"/>' +
-      '<path d="M34 24 27 10l18 8zM86 24l7-14-18 8z" fill="#58cc02" stroke="#46a302" stroke-width="4" stroke-linejoin="round"/>' +
-      '<ellipse cx="60" cy="78" rx="27" ry="20" fill="#e9ffd3"/>' +
-      '<g class="pv-eyes">' +
-        '<circle cx="43" cy="50" r="15" fill="#fff"/><circle cx="77" cy="50" r="15" fill="#fff"/>' +
-        '<circle cx="46" cy="51" r="7" fill="#2f3a2a"/><circle cx="74" cy="51" r="7" fill="#2f3a2a"/>' +
-        '<circle cx="48.5" cy="48" r="2.4" fill="#fff"/><circle cx="76.5" cy="48" r="2.4" fill="#fff"/>' +
-      '</g>' +
-      '<path d="M60 57c5 0 9 4 9 8 0 5-4 8-9 8s-9-3-9-8c0-4 4-8 9-8z" fill="#ff9600" stroke="#e07f00" stroke-width="2.6"/>' +
-      '<path d="M52 70c3 3 5 4 8 4s5-1 8-4" fill="none" stroke="#e07f00" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<path d="M42 90c4-3 8-4 18-4s14 1 18 4" fill="none" stroke="#c7f29d" stroke-width="3" stroke-linecap="round"/>' +
-    '</svg>'
+    return '<svg class="pv-mascot" viewBox="0 0 120 120" role="img" aria-label="绿色猫头鹰学习伙伴，挥翅问好"><g fill="#46a302"><path d="M58.5 24C53 15 45 9.5 35 8.5c1.5 9 10 16.5 23.5 17.5z"/><path d="M61.5 24C67 15 75 9.5 85 8.5c-1.5 9-10 16.5-23.5 17.5z"/><path d="M39.5 12.2c4.4 2.4 9 5.4 12.6 8.8" fill="none" stroke="#6fd61a" stroke-width="1.5" stroke-linecap="round" opacity=".7"/><path d="M80.5 12.2c-4.4 2.4-9 5.4-12.6 8.8" fill="none" stroke="#6fd61a" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></g><ellipse cx="45" cy="106.5" rx="8.6" ry="5.5" fill="#ff9600"/><ellipse cx="75" cy="106.5" rx="8.6" ry="5.5" fill="#ff9600"/><g fill="none" stroke="#e07f00" stroke-width="1.5" stroke-linecap="round" opacity=".8"><path d="M45 108.4v3.2"/><path d="M75 108.4v3.2"/></g><path d="M60 19C40 19 22 37 22 63c0 25 16 43 38 43s38-18 38-43c0-26-18-44-38-44z" fill="#58cc02"/><ellipse cx="60" cy="88" rx="21" ry="13.5" fill="#fff8de"/><g fill="#46a302"><circle cx="60" cy="84.6" r="3"/><circle cx="53.2" cy="93.6" r="3"/><circle cx="66.8" cy="93.6" r="3"/></g><circle cx="46" cy="51" r="17.5" fill="#fff8de"/><circle cx="74" cy="51" r="17.5" fill="#fff8de"/><ellipse cx="37.6" cy="62.4" rx="4.2" ry="2.7" fill="#ffc36b" opacity=".85"/><ellipse cx="82.4" cy="62.4" rx="4.2" ry="2.7" fill="#ffc36b" opacity=".85"/><g class="pv-eyes"><ellipse cx="46" cy="51" rx="10.6" ry="11.2" fill="#3a2a1e"/><ellipse cx="74" cy="51" rx="10.6" ry="11.2" fill="#3a2a1e"/><circle cx="42" cy="46.4" r="4" fill="#fff"/><circle cx="70" cy="46.4" r="4" fill="#fff"/><circle cx="49.6" cy="55.2" r="1.7" fill="#fff" opacity=".9"/><circle cx="77.6" cy="55.2" r="1.7" fill="#fff" opacity=".9"/></g><path d="M60 61.5c3.6 0 6.8 1.6 6.8 4.2 0 3.6-3.4 7-6.8 8.4-3.4-1.4-6.8-4.8-6.8-8.4 0-2.6 3.2-4.2 6.8-4.2z" fill="#ff9600"/><ellipse cx="57.4" cy="65.1" rx="1.3" ry="2.1" fill="#ffc266" opacity=".9" transform="rotate(18 57.4 65.1)"/><path d="M35 61C27 63 20 71 18 80c-1 5 4 8 9 5 6-4 9-13 10-22z" fill="#46a302"/><g transform="rotate(-13 25 90)"><rect x="11.5" y="81.5" width="27" height="17.5" rx="5.5" fill="#fff8de" stroke="#ffd47a" stroke-width="2"/><path d="M17.8 90.3l4.3 4.5 8.6-9.2" fill="none" stroke="#46a302" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="pv-wing"><path d="M86 77C86 66 93 55 104 49c5-2 10 2 7 8-5 10-12 18-21 23z" fill="#46a302"/></g></svg>'
   }
 
   /* --------------------------------------------------------------- header */
@@ -84,7 +72,7 @@
     return '<header class="pv-top">' +
       '<div class="pv-brand">' +
         '<div class="pv-logo">' + ic('flame') + '</div>' +
-        '<div class="pv-title-wrap"><h1 class="pv-title">学习进度</h1><p class="pv-sub">sokonanoda · 动态题库</p></div>' +
+        '<div class="pv-title-wrap"><h1 class="pv-title">形式化证明</h1><p class="pv-sub">学习进度 · 动态题库</p></div>' +
       '</div>' +
       '<button class="pv-refresh" type="button" data-action="refresh" aria-label="立即刷新进度" title="立即刷新">' + ic('refresh') + '</button>' +
     '</header>'
@@ -146,9 +134,9 @@
       : (num(today.answered) > 0
           ? '今天已答 ' + num(today.answered) + ' 题，还差 ' + num(today.remaining) + ' XP 达标'
           : '做对一题 +10 XP，证明题 +40 XP，目标 ' + goal + ' XP')
-    var chips = '<span class="pv-pill pv-pill--orange">' + ic('flame') + '连续 ' + num(learner.streakDays) + ' 天</span>' +
-      '<span class="pv-pill pv-pill--green">' + ic('bolt') + 'Lv.' + num(learner.level) + ' ' + esc(learner.levelTitle || '') + '</span>' +
-      (learner.activeToday === false ? '<span class="pv-pill pv-pill--gray">今天还没打卡</span>' : '')
+    var chips = '<span class="pv-pill pv-pill--orange">' + ic('flame') + '<span class="pv-pill-text">连续 ' + num(learner.streakDays) + ' 天</span></span>' +
+      '<span class="pv-pill pv-pill--green">' + ic('bolt') + '<span class="pv-pill-text">Lv.' + num(learner.level) + ' ' + esc(learner.levelTitle || '') + '</span></span>' +
+      (learner.activeToday === false ? '<span class="pv-pill pv-pill--gray"><span class="pv-pill-text">今天还没打卡</span></span>' : '')
     return '<section class="pv-hero" aria-label="今日学习目标">' +
       '<div class="pv-mascot-wrap">' + mascotSvg() + '<span class="pv-mascot-shadow"></span></div>' +
       '<div class="pv-speech">' +
@@ -816,7 +804,7 @@
   } else {
     var content = document.getElementById('pv-content')
     if (content) {
-      content.innerHTML = '<section class="pv-card" style="--i:0"><div class="pv-card-head"><h2 class="pv-card-title">学习进度</h2></div>' +
+      content.innerHTML = '<section class="pv-card" style="--i:0"><div class="pv-card-head"><h2 class="pv-card-title">形式化证明</h2></div>' +
         '<div class="pv-empty">暂时读不到进度数据：' + esc((model && model.error) || '请稍后重试') + '</div>' +
         '<div style="text-align:center"><button class="pv-btn" type="button" data-action="refresh">重新读取</button></div></section>'
     }

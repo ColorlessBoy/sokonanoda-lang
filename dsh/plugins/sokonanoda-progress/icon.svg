@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="m7 15 4-5 3 3 4-6"/><circle cx="18" cy="7" r="1.4" fill="currentColor" stroke="none"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="形式化证明">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#58cc02"/>
+  <path d="M24 16C20 10 15 7 10 6.5c.8 6.2 5.8 10.6 13.5 11.4z" fill="#46a302"/>
+  <path d="M40 16C44 10 49 7 54 6.5c-.8 6.2-5.8 10.6-13.5 11.4z" fill="#46a302"/>
+  <circle cx="24.5" cy="31" r="12.5" fill="#fff8de"/>
+  <circle cx="40.5" cy="31" r="12.5" fill="#fff8de"/>
+  <circle cx="24.5" cy="31" r="8.2" fill="#3a2a1e"/>
+  <circle cx="40.5" cy="31" r="8.2" fill="#3a2a1e"/>
+  <circle cx="21.6" cy="28" r="2.8" fill="#fff"/>
+  <circle cx="37.6" cy="28" r="2.8" fill="#fff"/>
+  <circle cx="27" cy="34" r="1.2" fill="#fff" opacity=".9"/>
+  <circle cx="43" cy="34" r="1.2" fill="#fff" opacity=".9"/>
+  <path d="M32 38.5c2.8 0 5.2 1.2 5.2 3.2 0 2.8-2.6 5.4-5.2 6.5-2.6-1.1-5.2-3.7-5.2-6.5 0-2 2.4-3.2 5.2-3.2z" fill="#ff9600"/>
+  <ellipse cx="29.8" cy="40.8" rx="1" ry="1.6" fill="#ffc266" transform="rotate(18 29.8 40.8)"/>
+  <g fill="#fff8de">
+    <circle cx="32" cy="53.5" r="2.2"/>
+    <circle cx="27.3" cy="58" r="2.2"/>
+    <circle cx="36.7" cy="58" r="2.2"/>
+  </g>
+</svg>

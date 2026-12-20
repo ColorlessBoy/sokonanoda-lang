@@ -1,5 +1,5 @@
 /**
- * Self-contained HTML for the right-sidebar "学习进度" page.
+ * Self-contained HTML for the right-sidebar "形式化证明" (learning progress) page.
  *
  * The page is a same-origin iframe served by the Host (like class notes):
  * CSS + JS are inlined, initial model JSON is embedded so the first paint needs
@@ -14,7 +14,7 @@ const HERE = fileURLToPath(new URL('.', import.meta.url))
 const CSS = fs.readFileSync(`${HERE}progress-view.css`, 'utf8')
 const CLIENT_JS = fs.readFileSync(`${HERE}progress-view-client.js`, 'utf8')
 
-export const PROGRESS_VIEW_TITLE = '学习进度 · sokonanoda'
+export const PROGRESS_VIEW_TITLE = '形式化证明 · 学习进度'
 
 /** Escape JSON for an inline `<script>` (no `</script>` breakout, no raw U+2028/9). */
 export function safeInlineJson(value) {

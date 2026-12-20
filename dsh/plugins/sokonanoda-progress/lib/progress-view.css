@@ -168,8 +168,11 @@ button { font-family: inherit; }
 .pv-mascot-wrap { position: relative; flex: 0 0 auto; width: 108px; height: 112px; }
 .pv-mascot { width: 108px; height: 108px; display: block; overflow: visible; animation: pv-bob 3.6s ease-in-out infinite; transform-origin: 50% 86%; }
 .pv-mascot .pv-eyes { animation: pv-blink 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.pv-mascot .pv-wing { animation: pv-wave 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 80% 50%; }
-.pv-mascot-shadow { position: absolute; left: 50%; bottom: 5px; width: 64px; height: 9px; margin-left: -32px; border-radius: 50%; background: rgba(60,60,60,.12); filter: blur(1px); animation: pv-shadow 3.6s ease-in-out infinite; }
+.pv-mascot .pv-wing { animation: pv-wave 3.6s ease-in-out infinite; transform-box: view-box; transform-origin: 88px 78px; }
+.pv-mascot-shadow { position: absolute; left: 50%; bottom: 5px; width: 62px; height: 8px; margin-left: -31px; border-radius: 50%; background: rgba(60,60,60,.13); filter: blur(1.2px); animation: pv-shadow 3.6s ease-in-out infinite; }
+@media (prefers-color-scheme: dark) {
+  .pv-mascot-shadow { background: rgba(0, 0, 0, .4); }
+}
 .pv-speech {
   position: relative; flex: 1 1 auto; min-width: 0;
   background: var(--pv-card); border: 2px solid var(--pv-line); border-radius: 16px;
@@ -182,11 +185,14 @@ button { font-family: inherit; }
 }
 .pv-speech-title { font-size: 14.5px; font-weight: 900; line-height: 1.35; }
 .pv-speech-sub { font-size: 11.5px; font-weight: 700; color: var(--pv-ink-soft); margin-top: 2px; line-height: 1.45; }
-.pv-chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pv-chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-width: 0; max-width: 100%; }
 .pv-pill {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
   font-size: 11px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  min-width: 0; max-width: 100%; flex: 0 1 auto;
 }
+/* Long chips (e.g. "Lv.11 超穷旅人") must stay inside the speech bubble at any pane width. */
+.pv-pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-pill svg { width: 13px; height: 13px; flex: 0 0 auto; }
 .pv-pill--orange { background: var(--pv-orange-soft); color: var(--pv-orange-deep); }
 .pv-pill--green { background: var(--pv-green-soft); color: var(--pv-green-ink); }
@@ -441,11 +447,12 @@ button { font-family: inherit; }
 .pv-flash { animation: pv-flash .8s ease-out both; }
 @keyframes pv-flash { 0% { box-shadow: 0 0 0 0 var(--pv-green-glow); } 100% { box-shadow: 0 0 0 14px rgba(88,204,2,0); } }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .pv-app { padding: 8px 8px 30px; }
   .pv-hero { flex-wrap: wrap; }
   .pv-mascot-wrap { width: 86px; height: 90px; }
   .pv-mascot { width: 86px; height: 86px; }
+  .pv-mascot-shadow { width: 52px; height: 7px; margin-left: -26px; }
   .pv-hero-goal { margin-left: auto; flex-direction: row; width: auto; gap: 6px; }
   .pv-ring, .pv-ring svg { width: 54px; height: 54px; }
   .pv-bank-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
