@@ -1381,8 +1381,12 @@ pub(crate) fn mentions(name: &str, expr: &Expr) -> bool {
 /// 位置 spine 合一：`codomain` 与 `goal` 同头（Ident/UniverseApp 相同）时
 /// 逐参数位对应，给出「`layers` 里命名 binder 名 → goal 实参」的替换 σ。
 ///
-/// 合一强度刻意只到这里（同头 + 实参个数相等），不做高阶匹配——两条 `apply`
-/// 路径共用同一强度，教学子集的边界才说得清。
+/// 层名可以**嵌套**在结论实参里（`t (g a) (g b)` 的 `a`/`b`，见
+/// `spine_layers::match_nested_layers`）；嵌套对齐与结论校验在同一模块里
+/// （`spine_layers.rs`，判据 ⑨ 的预算）。
+///
+/// 合一强度刻意只到这里（同头 + 实参右对齐 + 源级结构对齐），不做高阶匹配
+/// ——两条 `apply` 路径共用同一强度，教学子集的边界才说得清。
 pub(crate) fn unify_spine(
     codomain: &Expr,
     goal: &Expr,
@@ -1411,143 +1415,44 @@ pub(crate) fn unify_spine(
     let n = cargs.len().min(gargs.len());
     let cargs = &cargs[cargs.len() - n..];
     let gargs = &gargs[gargs.len() - n..];
-    // 把 codomain 实参位与 goal 实参位对应；codomain 里的命名 binder 是
-    // 类型参数，映射到 goal 实参。
+    // 把 codomain 实参位与 goal 实参位对应，收集「层名 → goal 子项」的 σ。
+    // **层名不一定在顶层**：#347 实测 `t (g a) (g b)` 里的 `a`/`b` 嵌在
+    // `g a`/`g b` 里；旧代码只认顶层裸 `Ident` ⇒ σ 缺 `a`/`b`，子目标
+    // 留着自由 `a`/`b`。`spine_layers::match_nested_layers` 按结构递归对齐，
+    // 把嵌套出现的层名也写进 σ；对不上 / 同一层名绑到不同结构 ⇒ 返回
+    // `false`，这里直接 `None`（交回既有失败链）。
     let mut sigma = std::collections::HashMap::new();
-    for (name, _) in layers {
-        for (carg, garg) in cargs.iter().zip(gargs.iter()) {
-            if let Expr::Ident { name: n, .. } = carg {
-                if n.as_str() == name.as_str() {
-                    sigma.insert(name.clone(), garg.clone());
-                }
-            }
-        }
+    if !crate::spine_layers::match_nested_layers(cargs, gargs, layers, &mut sigma) {
+        return None;
     }
-    // **结论校验**（C 子项，2026-10-12）：上面只做了「同头 + 右对齐」——
-    // **非参数位一个都没比** ⇒ 实参写反也能"匹配" ✗。
+    // **结论校验**（C 子项，2026-10-12）：同头 + 右对齐之外，把 σ 代入后
+    // 每个实参位都要与目标对应位相容 —— 包括**层参数位**（#347：层参数位
+    // 也参与代入后校验，映射冲突在这里被拦；嵌套层名绑不上在
+    // `match_nested_layers` 拦）。
     //
     // 实测（`docs/gaps/repro` 一族）：`apply Eq.subst α (fun y => A y) x a`
-    // 在目标 `A x` 上（`x`/`a` 写反）**静默通过** —— codomain `A a` 与目标
-    // `A x` 同头、各 1 个实参位、σ 里一个名字都没有 ⇒ `Some({})` ✗，于是
+    // 在目标 `A x` 上（`x`/`a` 写反）时 codomain `A a` 与目标 `A x` 同头、
+    // 各 1 个实参位、σ 里一个名字都没有 ⇒ `Some({})` 静默通过 ✗，于是
     // 错行不报错、错在**两行之后**（剩下的子目标里那个 `A x` 就是原目标 ✓）。
     //
-    // 判据（**结构**，不调内核）：把 σ 代入之后，每个实参位要么是**层参数**
-    // （由 σ 填 ✓），要么与目标对应位**逐字同形** ✓。对不上 ⇒ 当作**没匹配**，
-    // 由调用方（`apply_tactic`）走它既有的失败链（内核 pp 归一 / 头展开 /
-    // 递归展开 / **内核判等兜底** / 报「目标不匹配」✓）—— 那些兜底正是给
-    // "两边只是写法不同"准备的 ✓，而本条拦的是"两边**真的不同**" ✗。
+    // 判据（**结构**，不调内核）：先看 `same_ignoring_span`（忽略 span 的结构
+    // 相等；覆盖 `same_shape` + `Lambda`/`Let`）
+    // —— `constructor` 在 `(r • s) a b` 这类记法目标上，spine 头是 `Notation`，
+    // `headName(Notation)` 是 `None` ⇒ `conclusion_arg_compatible` 会把两个
+    // 自身同形的记法应用误判成不相容而回退内核 pp 展开；同形直接放行 ✓。
+    // 不同形再看 `conclusion_arg_compatible`。对不上 ⇒ 当作**没匹配**，由调用方
+    // （`apply_tactic`）走它既有的失败链（内核 pp 归一 / 头展开 / 递归展开 /
+    // **内核判等兜底** / 报「目标不匹配」✓）—— 那些兜底正是给"两边只是写法
+    // 不同"准备的 ✓，而本条拦的是"两边**真的不同**" ✗。
     for (carg, garg) in cargs.iter().zip(gargs.iter()) {
-        let is_layer_param = matches!(
-            carg,
-            Expr::Ident { name, .. } if layers.iter().any(|(n, _)| n == name)
-        );
-        if is_layer_param {
-            continue;
-        }
-        if !conclusion_arg_compatible(&substitute(carg, &sigma), garg) {
+        let sub = substitute(carg, &sigma);
+        if !crate::spine_layers::same_ignoring_span(&sub, garg)
+            && !crate::spine_layers::conclusion_arg_compatible(&sub, garg)
+        {
             return None;
         }
     }
     Some(sigma)
-}
-
-/// **结论校验的一对实参位是否相容**（C 子项，2026-10-12）：`true` = 相容（不拦），
-/// `false` = 判为**真的不同** ⇒ 调用方当作"没匹配" ✓。
-///
-/// 判据（**记法感知 + 尾部容忍**，不调内核 ✓）：
-/// * **应用/记法**（`spine_with_notation` 拆出来的实参个数**相同且 > 0**）⇒
-///   头名必须相同（`Ident`/`UniverseApp` 只比名字 ✓），实参位逐个递归 ✓；
-/// * **实参个数不同** ⇒ **不判**（`true`）—— 内核 pp 会丢**前导隐式实参**
-///   （目标写 `x ∈ A` 只有 2 个操作数、codomain 的 pp 是 `Set.mem α x A` ✓），
-///   个数差是**写法**差异不是语义差异 ⇒ 交给调用方既有的归一/内核兜底 ✓；
-/// * **原子**（`Ident`/`UniverseApp`/`Sort`/`Num`）⇒ 逐字比 ✓；
-/// * `Lambda`/`Arrow`/`Forall` ⇒ 结构递归（binder 类型 + 体 ✓）；
-/// * **其余形状**（洞 / `by` / `match` / 集合字面量…）⇒ **不判**（`true`）✓。
-///
-/// 为什么需要它（实测）：`apply Eq.subst α (fun y => A y) x a` 在目标 `A x` 上
-/// （`x`/`a` 写反）时 codomain `A a` 与目标 `A x` 同头、各 1 个实参位、σ 里
-/// 一个名字都没有 ⇒ 旧判据 `Some({})` 静默通过 ✗；本条把 `a` 与 `x` 判成
-/// **真的不同** ⇒ 落到 `apply` 的失败链（归一/展开/内核判等/报错）✓。
-/// 而 `lib/Set` 的 `apply Set.ext …`（codomain 的 lambda 体是 `Set.mem x A`、
-/// 目标写记法 `x ∈ A`）**仍然相容** ✓ —— 个数相同 ⇒ 递归到记法位按 target 拆 ✓。
-fn conclusion_arg_compatible(a: &Expr, b: &Expr) -> bool {
-    let (ha, aa) = spine_with_notation(a);
-    let (hb, ab) = spine_with_notation(b);
-    if aa.len() != ab.len() {
-        return true;
-    }
-    if !aa.is_empty() {
-        return same_head(&ha, &hb)
-            && aa
-                .iter()
-                .zip(ab.iter())
-                .all(|(x, y)| conclusion_arg_compatible(x, y));
-    }
-    match (a, b) {
-        (Expr::Ident { name: x, .. }, Expr::Ident { name: y, .. }) => x == y,
-        (Expr::UniverseApp { name: x, .. }, Expr::UniverseApp { name: y, .. }) => x == y,
-        (Expr::UniverseApp { name: x, .. }, Expr::Ident { name: y, .. })
-        | (Expr::Ident { name: x, .. }, Expr::UniverseApp { name: y, .. }) => x == y,
-        (Expr::Sort { sort: x, .. }, Expr::Sort { sort: y, .. }) => x == y,
-        (Expr::Num { value: x, .. }, Expr::Num { value: y, .. }) => x == y,
-        (
-            Expr::Lambda {
-                binders: bx,
-                body: ox,
-                ..
-            },
-            Expr::Lambda {
-                binders: by,
-                body: oy,
-                ..
-            },
-        ) => {
-            bx.len() == by.len()
-                && bx
-                    .iter()
-                    .zip(by.iter())
-                    .all(|(p, q)| match (p.ty.as_deref(), q.ty.as_deref()) {
-                        (Some(t1), Some(t2)) => conclusion_arg_compatible(t1, t2),
-                        _ => true,
-                    })
-                && conclusion_arg_compatible(ox, oy)
-        }
-        (
-            Expr::Arrow {
-                domain: d1,
-                codomain: c1,
-                ..
-            },
-            Expr::Arrow {
-                domain: d2,
-                codomain: c2,
-                ..
-            },
-        ) => conclusion_arg_compatible(d1, d2) && conclusion_arg_compatible(c1, c2),
-        (
-            Expr::Forall {
-                binders: bx,
-                body: ox,
-                ..
-            },
-            Expr::Forall {
-                binders: by,
-                body: oy,
-                ..
-            },
-        ) => {
-            bx.len() == by.len()
-                && bx
-                    .iter()
-                    .zip(by.iter())
-                    .all(|(p, q)| match (p.ty.as_deref(), q.ty.as_deref()) {
-                        (Some(t1), Some(t2)) => conclusion_arg_compatible(t1, t2),
-                        _ => true,
-                    })
-                && conclusion_arg_compatible(ox, oy)
-        }
-        _ => true,
-    }
 }
 
 /// 把 σ 代入 `expr` 里的命名 Ident（不改 span）。

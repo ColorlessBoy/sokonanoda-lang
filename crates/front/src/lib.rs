@@ -52,6 +52,9 @@ pub mod semantic;
 mod semantic_names;
 pub mod session;
 pub mod spine;
+// `spine.rs::unify_spine` 的嵌套层参数对齐 + 结论校验（#347；独立成模块以守住
+// 判据 ⑨ 对 `spine.rs` 的「只许减不许增」行数棘轮）。
+mod spine_layers;
 pub mod suggest;
 pub mod tactics;
 
