@@ -100,7 +100,7 @@
 ```
 index.js                     Host：路由、owner 守卫、engine 调用、ack
 lib/progress-data.mjs        纯模型：读题库/状态/引擎、XP/连胜/等级/单元/增量
-lib/progress-view.mjs        HTML 组装：内联 CSS/JS + 安全 JSON 嵌入
+lib/progress-view.mjs        HTML 组装：每次渲染读盘内联 CSS/JS + 安全 JSON 嵌入（改样式/脚本后刷新即生效，无需重启 Host）
 lib/progress-view.css        多邻国风格样式、深色模式、reduced-motion
 lib/progress-view-client.js  页面运行时：渲染、轮询、章节/单元交互、ack、彩纸/toast
 client.js                    DSH client：注册 page tab/guide、iframe 面板

@@ -11,8 +11,12 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const CSS = fs.readFileSync(`${HERE}progress-view.css`, 'utf8')
-const CLIENT_JS = fs.readFileSync(`${HERE}progress-view-client.js`, 'utf8')
+
+/** Read a page asset at render time (not module import time), so edits to the
+ * CSS/JS are served on the next view request without restarting the Host. */
+function readAsset(name) {
+  return fs.readFileSync(`${HERE}${name}`, 'utf8')
+}
 
 export const PROGRESS_VIEW_TITLE = '形式化证明 · 学习进度'
 
@@ -32,6 +36,8 @@ export function safeInlineJson(value) {
  * @param {{remote?: boolean}} options - remote pages use document-relative API URLs.
  */
 export function renderProgressHtml(model, options = {}) {
+  const CSS = readAsset('progress-view.css')
+  const CLIENT_JS = readAsset('progress-view-client.js')
   const remote = options.remote === true
   const api = remote ? 'sokonanoda-progress' : '/sokonanoda-progress'
   const ack = remote ? 'sokonanoda-progress-seen' : '/sokonanoda-progress-seen'
