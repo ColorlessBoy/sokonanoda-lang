@@ -85,6 +85,7 @@ dsh-superagent 工单要配 `restartCommand` 并让 `resumeExclude` 继续排除
 | **编辑器内诊断（`publishDiagnostics`）** | ❌ | DSH 的 LSP host 明确忽略服务端通知（`packages/lsp/lsp-stdio/src/connection.ts`） |
 | **只读源码预览 + 光标 goal 面板** | ✅ 装插件 | 右侧侧栏打开 `.sokonanoda`：绝对行号、Lean 高亮、复制、点「出处」跳到真实行（懒加载页到齐后再定位），`↑/↓`（或点击行）移动光标行，下方面板显示该位置的声明、假设、`step/total` 与目标；数据走 `scripts/soko query state`（CLI），只读、owner-only、路径限制在会话工作区/仓库内 |
 | **课堂笔记（右侧栏复习账本）** | ✅ 装插件 | 看过的知识卡、做过的题、卡片图解自动沉淀到右栏「课堂笔记」：题目带 ✓/×，答错的进「易错」；iframe 轮询 `updatedAt` 自动刷新，首次变化自动打开。页内顶部导航（章节 chips / 搜索 / 只看有错题 / 今天更新 / 目录抽屉 / 折叠），正文按章分组，Markdown 导出带目录。账本在 `~/.dsh/state/sokonanoda-dsh/notes/`，四条只读路由 owner-only、图片只服务白名单 PNG。设计见插件 `dsh/plugins/sokonanoda-dsh/class-notes-design.md` |
+| **学习进度看板「形式化证明」（右侧栏）** | ✅ 装插件 | `dsh/plugins/sokonanoda-progress`：右侧栏独立 page tab「形式化证明」（guide 入口 order 24，页面副标题「学习进度 · 动态题库」），多邻国风格**只读**看板：原创猫头鹰「芽芽」、今日 XP 圆环、连续学习 / 正确率 / 等级三卡、动态题库卡（总数 + 选择·开放 / 证明 / 代码三分与按章分布，可点跳转）、SVG 闯关路径（已稳 / 在学 / 当前 / 未碰锁 + 点节点看单元详情）、本周 XP 柱状图 + 每日目标线、知识点掌握、最近学习；数字滚动 / 圆环生长 / 彩纸 / Toast、深色模式与 `prefers-reduced-motion`。题库每次读取现算（不写死总数），页面 6 秒轮询；新增题弹「题库更新啦！+N 道新题」+ 彩纸，点「知道啦」POST 确认（题库又变 409 不吞新题）。回归测试 `node test/run.mjs`；数据口径 / 动态题库契约 / 路由 / 配置见插件 README |
 | **LSP 自定义请求 `soko/goals`、`soko/stateAt`、`soko/nextHole`、`soko/hints`** | ❌ | 宿主 LSP 仍不消费自定义请求；预览面板不走 LSP，改走 CLI `query state`（见上一行）。其余见设计文档 H5 backlog |
 | 判卷（内核判定 + 结构化事件） | ✅ 走 CLI | `scripts/soko grade playground.sokonanoda --json` |
 
@@ -166,7 +167,7 @@ $DSH_HOME/cordis.patch.yml                  # 影响所有 profile
 
 ## sokonanoda 语言服务插件（`dsh/plugins/sokonanoda-dsh`）
 
-`dsh/plugins/` 下是**仓库自带、需要显式安装**的 DSH 插件。目前只有一个统一插件
+`dsh/plugins/` 下是**仓库自带、需要显式安装**的 DSH 插件。语言服务侧只有一个统一插件
 `sokonanoda-dsh`：它把「自动快思考」和「卡片渲染 / Lean 高亮」收在一个包里，
 **不再**需要 `learn-card`、`fast-think`、`quiz-keeper` 这类分散插件，也不需要
 `local-quiz/quiz-auto` model provider 或独立的 `quiz-proxy` 进程。
@@ -227,6 +228,30 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
 
 设计/调研：`dsh/plugins/sokonanoda-dsh/README.md`；插件 `docs/` 目录下的
 `research.md` 与 `cards-research.md`。
+
+## 学习进度看板插件（`dsh/plugins/sokonanoda-progress`）
+
+右侧栏的**只读**学习进度页：独立 page tab「形式化证明」（guide 入口 order 24），
+Host 半只注册 3 条 owner-only 路由（`GET/HEAD /sokonanoda-progress`、
+`GET/HEAD /sokonanoda-progress-view`、`POST /sokonanoda-progress-seen`），
+Client 半只负责注册 tab / guide 与 iframe；与 `sokonanoda-dsh` 互不依赖，
+可单独启用/禁用，不判卷、不注册模型工具、不改做题状态。
+
+```bash
+# 在 DSH 里安装（装完重启一次 dsh web 生效；已在运行的 Host 可用 plugin_manager 即时应用）
+dsh plugin --profile superagent add "$PWD/dsh/plugins/sokonanoda-progress"
+cd dsh/plugins/sokonanoda-progress && node test/run.mjs   # 17 项契约测试（真 engine.py）
+
+# 或会话里：
+plugin_manager({ action: "install_bundle", target: "<仓库>/dsh/plugins/sokonanoda-progress" })
+```
+
+动态题库是一等公民：每次读取实时合算 `courses/set-theory/knowledge/data/questions.json`、
+`proof-exercises.json` 与代码题库（与证明题去重），并对照已确认基线
+`~/.dsh/state/sokonanoda-dsh/progress/seen.json` 报增量；页面每 6 秒轮询，
+新增题弹横幅 + 彩纸，点「知道啦」POST 确认（期间题库又变返回 409，不吞新题）。
+数据口径、动态题库契约、配置与安装细节见
+[`dsh/plugins/sokonanoda-progress/README.md`](plugins/sokonanoda-progress/README.md)。
 
 ## 技能入口形态（`.agents/skills/`）
 

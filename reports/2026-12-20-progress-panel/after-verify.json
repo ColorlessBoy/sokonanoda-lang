@@ -1,0 +1,4163 @@
+{
+  "ticket": "#349",
+  "feature": "right-sidebar 「形式化证明」 learning-progress plugin (Duolingo-style, dynamic-bank aware)",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "chrome": "/Users/penglingwei/Library/Caches/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "beforeRevision": "e7efdc6df3190386ddbffcc54098187a9a6e0021",
+  "afterRevision": "93c3c350a5a3c67e69c6100005cc4344a4391526",
+  "originMainRevision": "e7efdc6df3190386ddbffcc54098187a9a6e0021",
+  "beforeWorktree": "/tmp/pr349-before-wt",
+  "isolation": {
+    "scratch": "/tmp/pr349cap",
+    "beforeHome": "/tmp/pr349cap/home-before",
+    "afterHome": "/tmp/pr349cap/home-after",
+    "beforeData": "/tmp/pr349cap/data-before",
+    "afterData": "/tmp/pr349cap/data-after"
+  },
+  "viewport": {
+    "wide": {
+      "width": 1440,
+      "height": 1000
+    },
+    "narrow": {
+      "width": 1024,
+      "height": 1000
+    }
+  },
+  "locale": "zh-CN",
+  "theme": "light (system default in headless Chrome)",
+  "seed": {
+    "now": "2026-12-20T14:32:59.428Z",
+    "stateFile": "data-<side>/quiz/default.json",
+    "state": {
+      "version": 1,
+      "session": "pr349-capture",
+      "order_mode": "sequential",
+      "issued_qid": "I.11.pointwise-2",
+      "issued_code": null,
+      "history": [
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-18T09:00:00+08:00"
+        },
+        {
+          "qid": "I.11.mono-1",
+          "choice": 1,
+          "correct": false,
+          "at": "2026-12-18T09:05:00+08:00"
+        },
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-19T09:00:00+08:00"
+        },
+        {
+          "qid": "set-theory/I.11/unit32-pointwise/pointwiseLe_trans",
+          "kind": "proof",
+          "stage": 3,
+          "solved": true,
+          "at": "2026-12-19T09:10:00+08:00"
+        },
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-20T09:00:00+08:00"
+        },
+        {
+          "qid": "I.11.mono-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-20T09:05:00+08:00"
+        }
+      ],
+      "proof_done": {
+        "set-theory/I.11/unit32-pointwise/pointwiseLe_trans": true
+      },
+      "code_done": {
+        "set-theory/I.11/unit28-set-algebra/sdiff_eq_inter_compl": true
+      },
+      "issued_proof": "set-theory/I.11/unit31-monotone/monotone_comp",
+      "proof_body": [
+        "unfold Monotone"
+      ],
+      "proof_stage": {
+        "set-theory/I.11/unit31-monotone/monotone_comp": 1
+      },
+      "proof_skipped": []
+    },
+    "runDate": "2026-12-20",
+    "weekDays": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ]
+  },
+  "bank": {
+    "source": {
+      "questions": "courses/set-theory/knowledge/data/questions.json",
+      "proof": "courses/set-theory/knowledge/data/proof-exercises.json",
+      "codeLocal": "courses/set-theory/knowledge/data/code-exercises.json",
+      "codeDataset": "courses/exercise-dataset/data/set-theory.json"
+    },
+    "questions": 1938,
+    "choice": 1930,
+    "short": 5,
+    "explain": 3,
+    "open": 8,
+    "proof": 221,
+    "code": 695,
+    "total": 2854,
+    "unitProofTotal": 9,
+    "unitCodeTotal": 1,
+    "chapterI11": 118,
+    "chapterProofCode": {
+      "I.1": {
+        "proof": 20,
+        "code": 95
+      },
+      "I.2": {
+        "proof": 9,
+        "code": 24
+      },
+      "I.3": {
+        "proof": 22,
+        "code": 101
+      },
+      "I.4": {
+        "proof": 16,
+        "code": 44
+      },
+      "I.5": {
+        "proof": 11,
+        "code": 27
+      },
+      "I.6": {
+        "proof": 30,
+        "code": 60
+      },
+      "I.7": {
+        "proof": 20,
+        "code": 47
+      },
+      "I.9": {
+        "proof": 6,
+        "code": 24
+      },
+      "I.10": {
+        "proof": 30,
+        "code": 80
+      },
+      "I.11": {
+        "proof": 35,
+        "code": 33
+      },
+      "I.12": {
+        "proof": 4,
+        "code": 62
+      },
+      "I.13": {
+        "proof": 18,
+        "code": 62
+      },
+      "I.8": {
+        "proof": 0,
+        "code": 36
+      }
+    },
+    "counts": {
+      "questions": 1938,
+      "choice": 1930,
+      "short": 5,
+      "explain": 3,
+      "open": 8,
+      "proof": 221,
+      "code": 695,
+      "total": 2854
+    },
+    "unit": {
+      "chapter": "I.11",
+      "name": "㉜ 函数空间上的逐点序",
+      "proofTotal": 9,
+      "codeTotal": 1
+    }
+  },
+  "derived": {
+    "xpTotal": 112,
+    "level": 1,
+    "levelTitle": "新手上路",
+    "levelXp": 112,
+    "levelRemaining": 138,
+    "levelPct": 45,
+    "xpToday": 20,
+    "dailyGoalXp": 50,
+    "goalPct": 40,
+    "goalRemaining": 30,
+    "answeredToday": 2,
+    "streakDays": 3,
+    "streakLongest": 3,
+    "activeToday": true,
+    "answered": 5,
+    "correct": 4,
+    "accuracyPct": 80,
+    "proofSolved": 1,
+    "codeSolved": 1,
+    "weekXpTotal": 82,
+    "weekXp": [
+      0,
+      0,
+      0,
+      0,
+      12,
+      50,
+      20
+    ],
+    "today": "2026-12-20",
+    "weekDays": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "unitProofSolved": 1,
+    "unitCodeSolved": 0
+  },
+  "guide": {
+    "declaredOrders": {
+      "files": 10,
+      "terminal": 20,
+      "sokonanoda-progress": 24
+    },
+    "sources": {
+      "files": "@deepseek-ai/dsh-client-ui-sidebar-files/src/client/definition.tsx:36 (order: 10)",
+      "terminal": "@deepseek-ai/dsh-client-ui-sidebar-terminal/src/client/index.ts:74 (order: 20)",
+      "sokonanoda-progress": "dsh/plugins/sokonanoda-progress/client.js (order: 24)"
+    },
+    "profileBundles": {
+      "before": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app"
+      ],
+      "after": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "sokonanoda-progress"
+      ]
+    }
+  },
+  "dynamicProofProbe": {
+    "file": "courses/set-theory/knowledge/data/proof-exercises.json",
+    "addedId": "set-theory/I.11/unit32-pointwise/pr349_dynamic_probe",
+    "addedTitle": "**动态题库探针（PR #349）**：新增一道证明题",
+    "template": "set-theory/I.11/unit32-pointwise/pointwiseLe_trans"
+  },
+  "rerun": "node reports/2026-12-20-progress-panel/capture.mjs",
+  "afterDirty": "",
+  "servers": {
+    "before": {
+      "port": 3997,
+      "cwd": "/tmp/pr349-before-wt",
+      "log": "before-server.log"
+    },
+    "after": {
+      "port": 3998,
+      "cwd": "/Users/penglingwei/.dsh/state/superagent/work/progress-panel-9ef7d9cd0044",
+      "log": "after-server.log"
+    }
+  },
+  "capturedAt": "2026-12-20T14:33:48.006Z",
+  "side": "after",
+  "revision": "93c3c350a5a3c67e69c6100005cc4344a4391526",
+  "readings": {
+    "dialogs": [
+      "继续"
+    ],
+    "expand": {
+      "expandWaitMs": 0,
+      "expanded": true,
+      "guideWaitMs": 1
+    },
+    "guide": {
+      "open": true,
+      "guidePresent": true,
+      "panelRect": [
+        792,
+        0,
+        648,
+        1000
+      ],
+      "guideRect": [
+        793,
+        38,
+        647,
+        962
+      ],
+      "entries": [
+        {
+          "kind": "files",
+          "title": "工作区文件",
+          "description": "浏览会话工作区的文件 | ⌥ | ⌘ | P",
+          "lines": [
+            "工作区文件",
+            "浏览会话工作区的文件",
+            "⌥",
+            "⌘",
+            "P"
+          ],
+          "rect": [
+            927,
+            357,
+            380,
+            68
+          ],
+          "centerY": 391
+        },
+        {
+          "kind": "terminal",
+          "title": "新建终端",
+          "description": "在会话工作区运行命令 | ⌃ | `",
+          "lines": [
+            "新建终端",
+            "在会话工作区运行命令",
+            "⌃",
+            "`"
+          ],
+          "rect": [
+            927,
+            439,
+            380,
+            68
+          ],
+          "centerY": 473
+        },
+        {
+          "kind": "sokonanoda-progress",
+          "title": "形式化证明",
+          "description": "学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步",
+          "lines": [
+            "形式化证明",
+            "学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步"
+          ],
+          "rect": [
+            927,
+            522,
+            380,
+            68
+          ],
+          "centerY": 555
+        }
+      ],
+      "entryKinds": [
+        "files",
+        "terminal",
+        "sokonanoda-progress"
+      ],
+      "guideText": "工作区文件\n浏览会话工作区的文件\n⌥\n⌘\nP\n新建终端\n在会话工作区运行命令\n⌃\n`\n形式化证明\n学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步\n更多工具",
+      "hasMoreTools": true,
+      "tabTitles": [
+        "开始"
+      ],
+      "tabRaw": [
+        "开始",
+        "工作区文件"
+      ],
+      "addTabPresent": false,
+      "iframes": [],
+      "progressMarkers": 0,
+      "bodyHasFormalProof": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": {
+        "source": "system",
+        "dark": false
+      },
+      "locale": {
+        "htmlLang": "zh-CN",
+        "navigator": "zh-CN"
+      },
+      "errors": {
+        "top": [],
+        "collector": true
+      }
+    },
+    "entryClicked": true,
+    "frameWaitMs": 408,
+    "totalWaitMs": 609,
+    "attachCollector": true,
+    "board": {
+      "framePresent": true,
+      "panelPresent": true,
+      "frame": {
+        "src": "/sokonanoda-progress-view",
+        "marker": "frame",
+        "rect": [
+          793,
+          38,
+          647,
+          962
+        ],
+        "panelRect": [
+          793,
+          38,
+          647,
+          962
+        ]
+      },
+      "iframeReady": true,
+      "revision": "097cea9673fe",
+      "title": "形式化证明 · 学习进度",
+      "headings": {
+        "pvTitle": "形式化证明",
+        "pvSub": "学习进度 · 动态题库"
+      },
+      "live": "动态题库实时同步 · 共 2854 题",
+      "liveTime": "22:32 更新",
+      "banner": null,
+      "hero": {
+        "speechTitle": "今天也来学一点吧！",
+        "speechSub": "今天已答 2 题，还差 30 XP 达标",
+        "pills": [
+          "连续 3 天",
+          "Lv.1 新手上路"
+        ],
+        "ringNum": "20",
+        "ringUnit": "/ 50 XP",
+        "goalLabel": "今日目标"
+      },
+      "stats": [
+        [
+          "连续学习",
+          "3天",
+          "最长连续 3 天 · 今天已打卡"
+        ],
+        [
+          "正确率",
+          "80%",
+          "4 / 5 题答对"
+        ],
+        [
+          "等级经验",
+          "1级",
+          "新手上路 · 距下一级 138 XP"
+        ]
+      ],
+      "bank": {
+        "totalText": "2854",
+        "totalDataCount": "2854",
+        "updated": "题库更新于 22:32",
+        "cells": [
+          [
+            "选择 / 开放",
+            "1938",
+            "选择 1930 · 开放 8"
+          ],
+          [
+            "证明题",
+            "221",
+            "已解 1 · 进行中"
+          ],
+          [
+            "代码题",
+            "695",
+            "已解 1 · 不含证明题"
+          ]
+        ],
+        "chapterCurrent": [
+          "I.11",
+          "118 题"
+        ],
+        "chapterCount": 30
+      },
+      "path": {
+        "progress": "0 / 275 单元稳",
+        "currentPill": [
+          "I.11",
+          "0/7"
+        ],
+        "chapterHead": [
+          "I.11",
+          "集合代数（单元㉘–㉜）"
+        ],
+        "summary": [
+          "0 / 7",
+          "单元稳",
+          "1 / 11",
+          "知识点已解",
+          "118",
+          "本章题库"
+        ],
+        "currentNode": "㉜ 函数空间上的逐点序",
+        "currentStart": "从这里继续",
+        "unitDetail": [
+          "㉜ 函数空间上的逐点序",
+          "正在学",
+          "从这里继续",
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitDetailAttr": "㉜ 函数空间上的逐点序",
+        "unitMetaSpans": [
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitNote": null,
+        "unitNoteAttr": null
+      },
+      "embedded": {
+        "revision": "097cea9673fe",
+        "counts": {
+          "questions": 1938,
+          "choice": 1930,
+          "short": 5,
+          "explain": 3,
+          "proof": 221,
+          "code": 695,
+          "total": 2854
+        },
+        "unattributedByChapter": {
+          "I.1": {
+            "proof": 4,
+            "proofSolved": 0,
+            "code": 76,
+            "codeSolved": 0
+          },
+          "I.3": {
+            "proof": 13,
+            "proofSolved": 0,
+            "code": 93,
+            "codeSolved": 0
+          },
+          "I.6": {
+            "proof": 3,
+            "proofSolved": 0,
+            "code": 5,
+            "codeSolved": 0
+          },
+          "I.9": {
+            "proof": 1,
+            "proofSolved": 0,
+            "code": 9,
+            "codeSolved": 0
+          },
+          "I.10": {
+            "proof": 8,
+            "proofSolved": 0,
+            "code": 6,
+            "codeSolved": 0
+          },
+          "I.13": {
+            "proof": 1,
+            "proofSolved": 0,
+            "code": 9,
+            "codeSolved": 0
+          },
+          "I.2": {
+            "proof": 0,
+            "proofSolved": 0,
+            "code": 7,
+            "codeSolved": 0
+          },
+          "I.8": {
+            "proof": 0,
+            "proofSolved": 0,
+            "code": 7,
+            "codeSolved": 0
+          }
+        },
+        "units": {
+          "I.1": [
+            {
+              "unit": "① 集合与隶属",
+              "proofSolved": 0,
+              "proofTotal": 2,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "② 子集、空集与包含三律",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "③ 并、交、幂集",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "④ 外延性与集合恒等式",
+              "proofSolved": 0,
+              "proofTotal": 7,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "I.2": [
+            {
+              "unit": "⑥ 关系",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "⑦ 函数",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "⑤ 序对与笛卡尔积",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 3
+            }
+          ],
+          "I.3": [
+            {
+              "unit": "⑧ 像与原像",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "⑩ 基数初步",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑨ 集族与广义并交",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑮ 传递集与序数",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑰ 选择公理",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑨ 等势（基数 Ⅰ）",
+              "proofSolved": 0,
+              "proofTotal": 5,
+              "codeSolved": 0,
+              "codeTotal": 2
+            },
+            {
+              "unit": "序数预备",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "选择公理预备",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "I.8": [
+            {
+              "unit": "⑲ 基数的比较",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 12
+            },
+            {
+              "unit": "⑳ 基数算术：积",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            },
+            {
+              "unit": "113 连续统假设（CH）与 Cantor 定理",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 7
+            }
+          ],
+          "I.9": [
+            {
+              "unit": "㉑ 集族与广义并交",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "㉓ 广义积与柯里化",
+              "proofSolved": 0,
+              "proofTotal": 2,
+              "codeSolved": 0,
+              "codeTotal": 8
+            }
+          ],
+          "II.1": [
+            {
+              "unit": "① 整数与商构造",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "② 商类型与良定义性（复习）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "③ ℕ 的算术律（复习）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "④ 整数加法 / 负 / 减的代表元公式",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑤ 整数乘法的代表元公式",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑥ 整数加法的良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑦ 整数加法的交换律与结合律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑧ 整数加法的零元与负元",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑨ 整数减法的良定义性与基本律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑩ 整数乘法的零元与单位元",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑪ 整数乘法的良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑫ 整数序的代表元公式",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑬ ℕ 序的传递性与单调性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑭ ℕ 序的加法消去律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑮ 整数序的良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑯ 整数序的传递性与加法单调",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑰ 整数乘法的交换律（代表元层）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑱ 整数乘法的第二个因子良定义（代表元层）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑲ 把取负下降成函数（`Quot.lift`）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "II.2": [
+            {
+              "unit": "⑳ 有理数与商构造",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉑ 整数相等的传递性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉒ ℕ 乘法的分配律与结合律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉓ ℤ 乘法的结合律（代表元层）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉔ ℕ 正因子的消去律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉕ 有理数相等的传递性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉖ 有理数加法的代表元公式与良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉗ 有理数乘法的代表元公式与具体计算",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉘ 有理数乘法的良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "I.5": [
+            {
+              "unit": "⑬ 偏序、全序与严格序",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "⑭ 良序与良基",
+              "proofSolved": 0,
+              "proofTotal": 7,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "53 序嵌入",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "67 ⊆ 是一个偏序",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 7
+            }
+          ],
+          "I.4": [
+            {
+              "unit": "⑪ 论域与 Russell 悖论",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 1
+            },
+            {
+              "unit": "⑫ 综合与读证明",
+              "proofSolved": 0,
+              "proofTotal": 7,
+              "codeSolved": 0,
+              "codeTotal": 2
+            },
+            {
+              "unit": "55 反例与不可证（一）",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "56 反例与不可证（二）",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "57 反例与不可证（三）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 5
+            },
+            {
+              "unit": "87 单射、满射与复合",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "88 满射与复合",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "89 双射与复合",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "90 复合层的等式与外层单射",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "91 逆映射与双射代数",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "94 Cantor 对角线（函数版）",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "95 对角线的一般形态",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 5
+            }
+          ],
+          "I.6": [
+            {
+              "unit": "⑮ 传递集与序数",
+              "proofSolved": 0,
+              "proofTotal": 2,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "⑯ 序数的序：外延性、反对称与零序数",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "㊷ 良序集的「最小元」",
+              "proofSolved": 0,
+              "proofTotal": 6,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "80 序数的元素仍是序数",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "81 后继的成员刻画",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 2
+            },
+            {
+              "unit": "82 后继与序数的合流",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "106 良基递归（Acc）",
+              "proofSolved": 0,
+              "proofTotal": 5,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "107 ∈-归纳与序数三歧（上）",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 5
+            },
+            {
+              "unit": "108 序数三歧（引理与装配）",
+              "proofSolved": 0,
+              "proofTotal": 2,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "109 序数上的递归与加法（关系版 · 逆引理与结合律）",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 5
+            },
+            {
+              "unit": "110 选择公理的取数据（良序定理线入口）",
+              "proofSolved": 0,
+              "proofTotal": 2,
+              "codeSolved": 0,
+              "codeTotal": 1
+            },
+            {
+              "unit": "111 ℕ 的算术律（自建 add/mul）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 7
+            }
+          ],
+          "II.3": [
+            {
+              "unit": "㉙ 有理数的序：代表元公式与自反性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉚ 有理数的严格序：< 与不相等",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉛ 有理数的负元：代表元层定义与良定义性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉜ 有理数的减法：加法与负元的组合",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉝ 有理数的绝对值：关系定义与两条引入规则",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㉞ 有理数的幂：定义与计算规则",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "II.4": [
+            {
+              "unit": "㉟ 有理 Cauchy 序列：close 与 Cauchy 的定义",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊱ 实数的载体：Real := Quot realRel",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊲ 序与正分母：乘法、消去与配对搬运",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊳ 有理数的序：传递性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊴ 有理数的序与相等相容",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊵ 实数的相等：自反性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊶ 取负与序：绝对值的对称性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊷ close 的对称性：实数的相等可以换方向",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊸ 有理数加法的代表元律：交换与零元",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊹ 序与加法相容：x ≤ y ⇒ x + z ≤ y + z",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "II.5": [
+            {
+              "unit": "㊺ 序的全性：每个有理数都有绝对值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊻ 序的反对称性：两边夹出相等",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊼ 绝对值的唯一性：同一个数的两个见证相等",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊽ 三角不等式：|u + v| ≤ |u| + |v|",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊾ 严格序的传递与 close 对 ε 的单调性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "㊿ 严格序与加法相容：加法消去",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "51 严格序的传递与加法相容",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "52 ε 折半：半数的存在与加倍",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "53 半数的正性：0 < ε ⇒ 0 < ε/2",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "54 有理数加法的结合律：公分母的三层嵌套",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "II.6": [
+            {
+              "unit": "55 有理数的加法逆元：x + (-x) = 0",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "56 两次减法的相加：中间项消去",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "57 close 的传递性：两个 ε/2 的界加起来",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "58 实数的相等：传递性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "59 实数的取负：第一次把运算下降到商上",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "60 实数的加法：下降之前的两条义务",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "61 实数的加法：三元关系（存在 + 唯一）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "62 实数的加法：交换律与零元（三元关系版）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "63 实数的加法：结合律（三元关系版）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "64 实数的序：代表元关系与自反性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "65 实数的序：传递性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "66 实数的序：沿 realRel 下降成 Real 上的关系",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "67 实数的序：自反、传递、反对称",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "68 完备性：有理 Cauchy 序列在 ℝ 中收敛到自己的类",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "II.7": [
+            {
+              "unit": "69 数系链：从 ℕ 到 ℝ 的保序嵌入",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "70 数系链：加法在四层间的迁移",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "71 数系综合：商的代价——一座桥与两座桥",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "72 数系综合：完备性盘点——代表元层与集合层",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.1": [
+            {
+              "unit": "73 序列与极限：ε-N 的定义形状",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "74 极限的唯一性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "75 极限与序",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "76 极限的代数：加法、减法、取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "77 收敛序列有界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "78 夹逼定理",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "79 极限的保号性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "80 极限只看尾部：平移",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "81 尾部等价：改动有限项",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "82 单调序列的极限是上确界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "83 收敛序列是 Cauchy 序列",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.2": [
+            {
+              "unit": "84 上界与上确界：唯一性与比较",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "85 下界与下确界：唯一性与比较",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "86 扩展实数：±∞ 与序",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "87 扩展实数上的上界与上确界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "89 扩展实数上的下界与下确界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "88 实数上确界与扩展上确界的相容",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "90 实数下确界与扩展下确界的相容",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.3": [
+            {
+              "unit": "91 子序列",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "92 极限点",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "93 上极限",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "94 下极限",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "95 子序列与上下极限",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "96 上下极限与常数界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "97 上下极限只看尾部",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "98 上下极限与收敛",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "99 Cauchy 序列与极限点",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.4": [
+            {
+              "unit": "100 Cauchy 序列的尾部刻画",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "101 Cauchy 序列有界",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "102 Cauchy 性的等价写法",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "103 实数相等与差趋于零",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "104 极限类的唯一性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "105 极限加法的估计：两个 ε/2 界相加",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "106 极限类的加法",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "107 极限类的取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "108 极限类的减法",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "109 完备性收口：Cauchy 序列的极限类",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.5": [
+            {
+              "unit": "110 有限和：递归定义与基本律",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "111 有限和的拆分与望远镜",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "112 级数：部分和与和类",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "113 收敛级数的通项趋于零",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "114 级数的尾巴与 Cauchy 判别",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "115 可和级数的加法、取负与减法",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "116 非负项的部分和不会下降",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "117 有限和的绝对值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "118 比较判别法",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "119 绝对收敛推出收敛",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "120 望远镜级数",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "121 级数的尾块",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "122 尾块判别（反方向）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "123 级数的重排：交换前两项",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.6": [
+            {
+              "unit": "124 函数极限：ε-δ 定义",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "125 连续：极限值就是函数值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "126 函数极限与序列：顺序判据",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "127 函数极限的代数：和、差与取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "128 连续函数的代数：和、差与取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "129 单侧极限：只看一边",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "130 一致连续：一个 δ 管住整片定义域",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "131 一致连续与序列：Cauchy 序列的像",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "132 局部有界：极限给出的第一个盒子",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "133 局部保号：连续函数在一点附近不变号",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "134 闭区间上的最值：上确界与达到",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "135 最后一个负点：保号性把负点往右推一步",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "136 介值定理：最后一个非正点",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "137 无穷远处的极限：越过分界线之后靠近 L",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "138 无穷远处极限的代数与序列判据",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "139 单调函数：介值性反过来给出连续",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.7": [
+            {
+              "unit": "140 导数的定义：斜率函数与它的极限",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "141 导数的代数：垂直平移与取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "142 极限唯一：一条曲线不能同时逼近两个值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "143 极限只看邻域：换掉远处的函数值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "144 非零因子消去：导数为什么只有一个值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "145 导数的和与差：先让乘法对加法分配",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "146 乘法的保序性：正因子不改变不等号",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "147 乘法的符号：负因子把不等号翻过来",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "148 导数的符号：曲线从切点往哪一边抬高",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "149 极值点的导数为零：曲线在最高处没有斜率",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "150 单调与导数的符号：不下降的曲线不会往下斜",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.8": [
+            {
+              "unit": "151 分割：把区间切成有限段",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "152 切点只往前走：分割上的序",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "153 阶梯函数：每一段上取常值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "154 矩形和：把每一段的面积加起来",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "155 矩形和保持加法与取负",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "156 常值函数的面积：与分割无关",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "157 上界阶梯与下界阶梯：把曲线夹在两摞台阶之间",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "158 上下和与可积性：两条台阶之间的宽度",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "159 可积性的直接判据：把上下和搬到台阶上",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "160 取负与逐点等价：可积性只看函数值",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "161 上和与下和的加法：先分开算再相加",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "162 整条曲线抬高：面积差只认起伏",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "163 阿基米德性质：反复相加总能超过",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "164 细分割上的振幅：一致连续把曲线压成窄带",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "165 等分分割：把区间切得足够细",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "166 一致连续函数可积：把误差分给段数",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "III.9": [
+            {
+              "unit": "167 面积值：把上下和钉在同一个数上",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "168 面积值的取负：把曲线翻到轴下方",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "169 面积值的符号：非负曲线不会算出负面积",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "170 面积值的比较：曲线更高，面积不会更小",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "171 面积值的平移：整条曲线抬高一块矩形",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "172 分割拼接：把两块面积接到同一个分割上",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "173 微积分基本定理（第一部分）：面积函数的导数是曲线的高度",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "174 区间切分引擎：插入切点、前缀后缀与面积值的单调性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "175 卷 III capstone：面积函数的画像——可导、唯一、不降",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "176 完整区间可加性：端点替换引擎",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "177 面积函数的连续性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ],
+          "I.7": [
+            {
+              "unit": "⑰ 选择公理",
+              "proofSolved": 0,
+              "proofTotal": 6,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "⑱ ZF 公理体系与正则性",
+              "proofSolved": 0,
+              "proofTotal": 9,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "㊽ 覆盖与广义并",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "㊾ 广义并的代数",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "69 并交的伴随刻画",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "71 并交与交的分配",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "72 广义并与交、单调与空族",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 9
+            }
+          ],
+          "I.10": [
+            {
+              "unit": "㉔ 关系闭包",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "㉕ 等价关系与划分",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "㉖ 划分：等价关系的反方向",
+              "proofSolved": 0,
+              "proofTotal": 6,
+              "codeSolved": 0,
+              "codeTotal": 4
+            },
+            {
+              "unit": "㉗ 商类型与良定义性",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 5
+            },
+            {
+              "unit": "76 像的核关系",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "㊸ 等价类与商集的代数刻画",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "77 等价类的代数",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "79 商集上的函数（well-defined）",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "84 商与像的往返",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "85 商到像的单射性",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "86 核与复合、单射",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 6
+            }
+          ],
+          "I.11": [
+            {
+              "unit": "㉘ 集合代数：分配律与 De Morgan",
+              "proofSolved": 0,
+              "proofTotal": 5,
+              "codeSolved": 1,
+              "codeTotal": 3
+            },
+            {
+              "unit": "㉙ 上界、下界与确界",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "㉚ 格与对偶：确界的代数",
+              "proofSolved": 0,
+              "proofTotal": 7,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "㉛ 单调函数与序同构保持确界",
+              "proofSolved": 0,
+              "proofTotal": 7,
+              "codeSolved": 0,
+              "codeTotal": 3
+            },
+            {
+              "unit": "㉜ 函数空间上的逐点序",
+              "proofSolved": 1,
+              "proofTotal": 9,
+              "codeSolved": 0,
+              "codeTotal": 1
+            },
+            {
+              "unit": "㊻ 对称差与布尔环",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            },
+            {
+              "unit": "㊿ 分配律族",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            }
+          ],
+          "I.12": [
+            {
+              "unit": "㉝ 幂集代数与特征函数",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "70 幂集对交并的分配",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 8
+            },
+            {
+              "unit": "㉞ 函数代数：合成与单满射",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "㉟ 逆函数：左逆、右逆与双边逆",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            },
+            {
+              "unit": "㊹ 两条外延公理的应用",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "51 幂集的格性质",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            },
+            {
+              "unit": "68 幂集是完备格",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 7
+            }
+          ],
+          "I.13": [
+            {
+              "unit": "㊱ 关系的代数",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "㊲ 关系的代数刻画",
+              "proofSolved": 0,
+              "proofTotal": 4,
+              "codeSolved": 0,
+              "codeTotal": 6
+            },
+            {
+              "unit": "㊳ 序关系的关系代数视角",
+              "proofSolved": 0,
+              "proofTotal": 1,
+              "codeSolved": 0,
+              "codeTotal": 9
+            },
+            {
+              "unit": "㊴ 关系的像、原像与等价核",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            },
+            {
+              "unit": "㊵ 传递闭包的代数刻画",
+              "proofSolved": 0,
+              "proofTotal": 3,
+              "codeSolved": 0,
+              "codeTotal": 7
+            },
+            {
+              "unit": "㊶ 良基关系（极小元原理）",
+              "proofSolved": 0,
+              "proofTotal": 5,
+              "codeSolved": 0,
+              "codeTotal": 5
+            },
+            {
+              "unit": "㊺ 关系的单值性与函数的图",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 10
+            }
+          ],
+          "I.0": [
+            {
+              "unit": "① 命题与证明项",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "② 等式与 rfl",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "③ 函数与箭头",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "④ by 写法：tactic 证明",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑤ 宇宙：函数类型的类型",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑥ 归纳与递归 Ⅰ",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑦ 归纳与递归 Ⅱ",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑧ 量词：forall 与 exists",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑨ 关系与联结词",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑩ 读证明与综合",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            },
+            {
+              "unit": "⑪ 模块与项目",
+              "proofSolved": 0,
+              "proofTotal": 0,
+              "codeSolved": 0,
+              "codeTotal": 0
+            }
+          ]
+        },
+        "currentUnit": {
+          "chapter": "I.11",
+          "unit": "㉜ 函数空间上的逐点序"
+        }
+      },
+      "week": {
+        "title": "本周 XP",
+        "weekXpLine": [
+          "本周共 82 XP · 日均 12 XP",
+          "今日 20 XP"
+        ],
+        "cols": [
+          [
+            "周一"
+          ],
+          [
+            "周二"
+          ],
+          [
+            "周三"
+          ],
+          [
+            "周四"
+          ],
+          [
+            "12",
+            "周五"
+          ],
+          [
+            "50",
+            "周六"
+          ],
+          [
+            "20",
+            "今天"
+          ]
+        ],
+        "aria": "近 7 天 XP：周一 0，周二 0，周三 0，周四 0，周五 12，周六 50，今天 20"
+      },
+      "mastery": {
+        "title": "知识点掌握",
+        "headText": [
+          "知识点掌握",
+          "覆盖 2 / 457 个知识点（0%）"
+        ],
+        "rows": [
+          [
+            "证明题",
+            "1 / 221"
+          ],
+          [
+            "代码题",
+            "1 / 695"
+          ]
+        ],
+        "legend": [
+          "已解",
+          "1",
+          "探针中",
+          "1",
+          "薄弱",
+          "0",
+          "待做",
+          "455"
+        ]
+      },
+      "recent": [
+        [
+          "Monotone α β r s f 展开后是哪条命题",
+          "选择 · I.11 · 12/20 09:05",
+          "+10 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/20 09:00",
+          "+10 XP"
+        ],
+        [
+          "陪域传递 ⇒ 逐点序传递。",
+          "证明 · I.11 · 3 步 · 12/19 09:10",
+          "+40 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/19 09:00",
+          "+10 XP"
+        ],
+        [
+          "Monotone α β r s f 展开后是哪条命题",
+          "选择 · I.11 · 12/18 09:05",
+          "+2 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/18 09:00",
+          "+10 XP"
+        ]
+      ],
+      "cards": [
+        "动态题库",
+        "闯关路径",
+        "本周 XP",
+        "知识点掌握",
+        "最近学习"
+      ],
+      "bodyText": "形式化证明\n\n学习进度 · 动态题库\n\n动态题库实时同步 · 共 2854 题\n22:32 更新\n今天也来学一点吧！\n今天已答 2 题，还差 30 XP 达标\n连续 3 天\nLv.1 新手上路\n20\n/ 50 XP\n今日目标\n连续学习\n3天\n最长连续 3 天 · 今天已打卡\n正确率\n80%\n4 / 5 题答对\n等级经验\n1级\n新手上路 · 距下一级 138 XP\n动态题库\n\n题库变，这里就变\n\n实时同步\n2854 题 · 动态感知\n题库更新于 22:32\n选择 / 开放\n1938\n选择 1930 · 开放 8\n证明题\n221\n已解 1 · 进行中\n代码题\n695\n已解 1 · 不含证明题\n新增题目自动计入\n· 选择题库 / 证明题库 / 代码题库实时合算\nI.0\n67 题\nI.1\n191 题\nI.2\n112 题\nI.3\n198 题\nI.4\n137 题\nI.5\n70 题\nI.6\n167 题\nI.7\n117 题\nI.8\n54 题\nI.9\n48 题\nI.10\n182 题\nI.11\n118 题\nI.12\n102 题\nI.13\n143 题\nII.1\n143 题\nII.2\n60 题\nII.3\n36 题\nII.4\n68 题\nII.5\n60 题\nII.6\n88 题\nII.7\n24 题\nIII.1\n68 题\nIII.2\n44 题\nIII.3\n56 题\nIII.4\n60 题\nIII.5\n84 题\nIII.6\n96 题\nIII.7\n69 题\nIII.8\n96 题\nIII.9\n96 题\n闯关路径\n\n按单元推进 · 稳了就打勾\n\n0 / 275 单元稳\nI.0\n0/11\nI.1\n0/4\nI.2\n0/3\nI.3\n0/8\nI.4\n0/12\nI.5\n0/4\nI.6\n0/12\nI.7\n0/7\nI.8\n0/3\nI.9\n0/2\nI.10\n0/11\nI.11\n0/7\nI.12\n0/7\nI.13\n0/7\nII.1\n0/19\nII.2\n0/9\nII.3\n0/6\nII.4\n0/10\nII.5\n0/10\nII.6\n0/14\nII.7\n0/4\nIII.1\n0/11\nIII.2\n0/7\nIII.3\n0/9\nIII.4\n0/10\nIII.5\n0/14\nIII.6\n0/16\nIII.7\n0/11\nIII.8\n0/16\nIII.9\n0/11\nI.11\n集合代数（单元㉘–㉜）\n0 / 7\n单元稳\n1 / 11\n知识点已解\n118\n本章题库\n㉘ 集合代数：分配律与 De Morgan\n㉙ 上界、下界与确界\n㉚ 格与对偶：确界的代数\n㉛ 单调函数与序同构保持确界\n从这里继续\n㉜ 函数空间上的逐点序\n㊻ 对称差与布尔环\n㊿ 分配律族\n㉜ 函数空间上的逐点序\n正在学\n从这里继续\n本单元已答 3 题\n知识点 1/2\n证明 1/9\n代码 0/1\n掌握度 50%\n本周 XP\n\n每天一小步，连胜不掉线\n\n本周 82 XP\n每日目标 50\n周一\n周二\n周三\n周四\n12\n周五\n50\n周六\n20\n今天\n本周共 82 XP · 日均 12 XP\n今日 20 XP\n知识点掌握\n\n覆盖 2 / 457 个知识点（0%）\n\n已解\n1\n探针中\n1\n薄弱\n0\n待做\n455\n证明题\n1 / 221\n代码题\n1 / 695\n证明题进行中\n· monotone_comp\n最近学习\n\n最近 6 条\n\nMonotone α β r s f 展开后是哪条命题\n选择 · I.11 · 12/20 09:05\n+10 XP\nPointwiseLe α β r f g 展开后是哪条命题\n选择 · I.11 · 12/20 09:00\n+10 XP\n陪域传递 ⇒ 逐点序传递。\n证明 · I.11 · 3 步 · 12/19 09:10\n+40 XP\nPointwiseLe α β r f g 展开后是哪条命题\n选择 · I.11 · 12/19 09:00\n+10 XP\nMonotone α β r s f 展开后是哪条命题\n选择 · I.11 · 12/18 09:05\n+2 XP\nPointwiseLe α β r f g 展开后是哪条命题\n选择 · I.11 · 12/18 09:00\n+10 XP\n数据来自本地题库 + 做题记录 · 每 6 秒自动刷新\n/sokonanoda-progress 只读 · 动态题库新增题目自动计入",
+      "layout": {
+        "heroDisplay": "flex",
+        "statsDisplay": "grid",
+        "statsCols": 3,
+        "bankGridDisplay": "grid",
+        "bankGridCols": 3,
+        "heroRect": [
+          12,
+          90,
+          623,
+          120
+        ],
+        "narrowMedia480": false
+      },
+      "overflow": {
+        "docScrollWidth": 647,
+        "docClientWidth": 647,
+        "innerWidth": 647,
+        "bodyScrollWidth": 647,
+        "appScrollWidth": 647,
+        "appClientWidth": 647,
+        "scrollHeight": 2081,
+        "frameHeight": 962
+      },
+      "top": {
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "innerWidth": 1440,
+        "bodyScrollWidth": 1440
+      },
+      "theme": {
+        "dark": false,
+        "appTheme": null
+      },
+      "sidebar": {
+        "open": true,
+        "frameInsidePanel": true,
+        "frameInsideSession": true,
+        "frameInsideOpen": true
+      },
+      "tabs": {
+        "titles": [
+          "形式化证明"
+        ],
+        "addTabPresent": true
+      },
+      "errors": {
+        "top": [],
+        "frame": [],
+        "topCollector": true,
+        "frameCollector": true
+      }
+    },
+    "unitNoteProbe": {
+      "clickedChapterI3": true,
+      "clickedUnit1": true,
+      "clickedChapterI11": true,
+      "i3Unit0": {
+        "unitDetailAttr": "⑧ 像与原像",
+        "unitDetail": [
+          "⑧ 像与原像",
+          "未碰",
+          "本单元已答 0 题",
+          "知识点 0/6",
+          "证明 0/4",
+          "代码 0/6",
+          "掌握度 50%",
+          "本章另有 13 道证明 / 93 道代码按小节标注、未归入课级单元（已计入章级总数）"
+        ],
+        "unitMetaSpans": [
+          "本单元已答 0 题",
+          "知识点 0/6",
+          "证明 0/4",
+          "代码 0/6",
+          "掌握度 50%"
+        ],
+        "unitNote": "本章另有 13 道证明 / 93 道代码按小节标注、未归入课级单元（已计入章级总数）",
+        "unitNoteAttr": "1",
+        "chapterPill": [
+          "I.3",
+          "0/8"
+        ],
+        "bankChapterCurrent": [
+          "I.3",
+          "198 题"
+        ]
+      },
+      "i3ZeroUnit": {
+        "unitDetailAttr": "⑩ 基数初步",
+        "unitDetail": [
+          "⑩ 基数初步",
+          "未碰",
+          "本单元已答 0 题",
+          "知识点 0/8",
+          "证明 —",
+          "代码 —",
+          "掌握度 50%",
+          "本章另有 13 道证明 / 93 道代码按小节标注、未归入课级单元（已计入章级总数）"
+        ],
+        "unitMetaSpans": [
+          "本单元已答 0 题",
+          "知识点 0/8",
+          "证明 —",
+          "代码 —",
+          "掌握度 50%"
+        ],
+        "unitNote": "本章另有 13 道证明 / 93 道代码按小节标注、未归入课级单元（已计入章级总数）",
+        "unitNoteAttr": "1",
+        "chapterPill": [
+          "I.3",
+          "0/8"
+        ],
+        "bankChapterCurrent": [
+          "I.3",
+          "198 题"
+        ]
+      },
+      "backToI11": {
+        "unitDetailAttr": "㉜ 函数空间上的逐点序",
+        "unitDetail": [
+          "㉜ 函数空间上的逐点序",
+          "正在学",
+          "从这里继续",
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitMetaSpans": [
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitNote": null,
+        "unitNoteAttr": null,
+        "chapterPill": [
+          "I.11",
+          "0/7"
+        ],
+        "bankChapterCurrent": [
+          "I.11",
+          "118 题"
+        ]
+      }
+    },
+    "plusClicked": true,
+    "plusGuide": {
+      "open": true,
+      "guidePresent": true,
+      "panelRect": [
+        792,
+        0,
+        648,
+        1000
+      ],
+      "guideRect": [
+        793,
+        38,
+        647,
+        962
+      ],
+      "entries": [
+        {
+          "kind": "files",
+          "title": "工作区文件",
+          "description": "浏览会话工作区的文件 | ⌥ | ⌘ | P",
+          "lines": [
+            "工作区文件",
+            "浏览会话工作区的文件",
+            "⌥",
+            "⌘",
+            "P"
+          ],
+          "rect": [
+            927,
+            357,
+            380,
+            68
+          ],
+          "centerY": 391
+        },
+        {
+          "kind": "terminal",
+          "title": "新建终端",
+          "description": "在会话工作区运行命令 | ⌃ | `",
+          "lines": [
+            "新建终端",
+            "在会话工作区运行命令",
+            "⌃",
+            "`"
+          ],
+          "rect": [
+            927,
+            439,
+            380,
+            68
+          ],
+          "centerY": 473
+        },
+        {
+          "kind": "sokonanoda-progress",
+          "title": "形式化证明",
+          "description": "学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步",
+          "lines": [
+            "形式化证明",
+            "学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步"
+          ],
+          "rect": [
+            927,
+            522,
+            380,
+            68
+          ],
+          "centerY": 555
+        }
+      ],
+      "entryKinds": [
+        "files",
+        "terminal",
+        "sokonanoda-progress"
+      ],
+      "guideText": "工作区文件\n浏览会话工作区的文件\n⌥\n⌘\nP\n新建终端\n在会话工作区运行命令\n⌃\n`\n形式化证明\n学习进度看板 · 连胜、XP、闯关路径与动态题库实时同步\n更多工具",
+      "hasMoreTools": true,
+      "tabTitles": [
+        "形式化证明",
+        "开始"
+      ],
+      "tabRaw": [
+        "",
+        "形式化证明",
+        "开始",
+        "工作区文件"
+      ],
+      "addTabPresent": false,
+      "iframes": [
+        {
+          "src": "/sokonanoda-progress-view",
+          "marker": "frame"
+        }
+      ],
+      "progressMarkers": 3,
+      "bodyHasFormalProof": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": {
+        "source": "system",
+        "dark": false
+      },
+      "locale": {
+        "htmlLang": "zh-CN",
+        "navigator": "zh-CN"
+      },
+      "errors": {
+        "top": [],
+        "collector": true
+      }
+    },
+    "narrow": {
+      "framePresent": true,
+      "panelPresent": true,
+      "frame": {
+        "src": "/sokonanoda-progress-view",
+        "marker": "frame",
+        "rect": [
+          681,
+          38,
+          343,
+          962
+        ],
+        "panelRect": [
+          681,
+          38,
+          343,
+          962
+        ]
+      },
+      "iframeReady": true,
+      "revision": "097cea9673fe",
+      "title": "形式化证明 · 学习进度",
+      "headings": {
+        "pvTitle": "形式化证明",
+        "pvSub": "学习进度 · 动态题库"
+      },
+      "live": "动态题库实时同步 · 共 2854 题",
+      "liveTime": "22:32 更新",
+      "banner": null,
+      "hero": {
+        "speechTitle": "今天也来学一点吧！",
+        "speechSub": "今天已答 2 题，还差 30 XP 达标",
+        "pills": [
+          "连续 3 天",
+          "Lv.1 新手上路"
+        ],
+        "ringNum": "20",
+        "ringUnit": "/ 50 XP",
+        "goalLabel": "今日目标"
+      },
+      "stats": [
+        [
+          "连续学习",
+          "3天",
+          "最长连续 3 天 · 今天已打卡"
+        ],
+        [
+          "正确率",
+          "80%",
+          "4 / 5 题答对"
+        ],
+        [
+          "等级经验",
+          "1级",
+          "新手上路 · 距下一级 138 XP"
+        ]
+      ],
+      "bank": {
+        "totalText": "2854",
+        "totalDataCount": "2854",
+        "updated": "题库更新于 22:32",
+        "cells": [
+          [
+            "选择 / 开放",
+            "1938",
+            "选择 1930 · 开放 8"
+          ],
+          [
+            "证明题",
+            "221",
+            "已解 1 · 进行中"
+          ],
+          [
+            "代码题",
+            "695",
+            "已解 1 · 不含证明题"
+          ]
+        ],
+        "chapterCurrent": [
+          "I.11",
+          "118 题"
+        ],
+        "chapterCount": 30
+      },
+      "path": {
+        "progress": "0 / 275 单元稳",
+        "currentPill": [
+          "I.11",
+          "0/7"
+        ],
+        "chapterHead": [
+          "I.11",
+          "集合代数（单元㉘–㉜）"
+        ],
+        "summary": [
+          "0 / 7",
+          "单元稳",
+          "1 / 11",
+          "知识点已解",
+          "118",
+          "本章题库"
+        ],
+        "currentNode": "㉜ 函数空间上的逐点序",
+        "currentStart": "从这里继续",
+        "unitDetail": [
+          "㉜ 函数空间上的逐点序",
+          "正在学",
+          "从这里继续",
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitDetailAttr": "㉜ 函数空间上的逐点序",
+        "unitMetaSpans": [
+          "本单元已答 3 题",
+          "知识点 1/2",
+          "证明 1/9",
+          "代码 0/1",
+          "掌握度 50%"
+        ],
+        "unitNote": null,
+        "unitNoteAttr": null
+      },
+      "week": {
+        "title": "本周 XP",
+        "weekXpLine": [
+          "本周共 82 XP · 日均 12 XP",
+          "今日 20 XP"
+        ],
+        "cols": [
+          [
+            "周一"
+          ],
+          [
+            "周二"
+          ],
+          [
+            "周三"
+          ],
+          [
+            "周四"
+          ],
+          [
+            "12",
+            "周五"
+          ],
+          [
+            "50",
+            "周六"
+          ],
+          [
+            "20",
+            "今天"
+          ]
+        ],
+        "aria": "近 7 天 XP：周一 0，周二 0，周三 0，周四 0，周五 12，周六 50，今天 20"
+      },
+      "mastery": {
+        "title": "知识点掌握",
+        "headText": [
+          "知识点掌握",
+          "覆盖 2 / 457 个知识点（0%）"
+        ],
+        "rows": [
+          [
+            "证明题",
+            "1 / 221"
+          ],
+          [
+            "代码题",
+            "1 / 695"
+          ]
+        ],
+        "legend": [
+          "已解",
+          "1",
+          "探针中",
+          "1",
+          "薄弱",
+          "0",
+          "待做",
+          "455"
+        ]
+      },
+      "recent": [
+        [
+          "Monotone α β r s f 展开后是哪条命题",
+          "选择 · I.11 · 12/20 09:05",
+          "+10 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/20 09:00",
+          "+10 XP"
+        ],
+        [
+          "陪域传递 ⇒ 逐点序传递。",
+          "证明 · I.11 · 3 步 · 12/19 09:10",
+          "+40 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/19 09:00",
+          "+10 XP"
+        ],
+        [
+          "Monotone α β r s f 展开后是哪条命题",
+          "选择 · I.11 · 12/18 09:05",
+          "+2 XP"
+        ],
+        [
+          "PointwiseLe α β r f g 展开后是哪条命题",
+          "选择 · I.11 · 12/18 09:00",
+          "+10 XP"
+        ]
+      ],
+      "cards": [
+        "动态题库",
+        "闯关路径",
+        "本周 XP",
+        "知识点掌握",
+        "最近学习"
+      ],
+      "layout": {
+        "heroDisplay": "grid",
+        "statsDisplay": "grid",
+        "statsCols": 3,
+        "bankGridDisplay": "grid",
+        "bankGridCols": 3,
+        "heroRect": [
+          8,
+          90,
+          327,
+          199
+        ],
+        "narrowMedia480": true
+      },
+      "overflow": {
+        "docScrollWidth": 343,
+        "docClientWidth": 343,
+        "innerWidth": 343,
+        "bodyScrollWidth": 343,
+        "appScrollWidth": 343,
+        "appClientWidth": 343,
+        "scrollHeight": 2221,
+        "frameHeight": 962
+      },
+      "top": {
+        "docScrollWidth": 1024,
+        "docClientWidth": 1024,
+        "innerWidth": 1024,
+        "bodyScrollWidth": 1024
+      },
+      "theme": {
+        "dark": false,
+        "appTheme": null
+      },
+      "sidebar": {
+        "open": true,
+        "frameInsidePanel": true,
+        "frameInsideSession": true,
+        "frameInsideOpen": true
+      },
+      "tabs": {
+        "titles": [
+          "形式化证明"
+        ],
+        "addTabPresent": true
+      },
+      "errors": {
+        "top": [],
+        "frame": [],
+        "topCollector": true,
+        "frameCollector": true
+      }
+    },
+    "dynamic": {
+      "proofFile": "courses/set-theory/knowledge/data/proof-exercises.json",
+      "addedId": "set-theory/I.11/unit32-pointwise/pr349_dynamic_probe",
+      "addedTitle": "动态题库探针（PR #349）：新增一道证明题",
+      "sha256Before": "b2852f52096c685a97339012a50c8f2e2c2a75a14d42ec4576b0deb287c5fe09",
+      "sha256WhileEdited": "e6d3a1d83e499e97b9f32a884b908ed1f3c6679fa21bfdf6073df9607bf4fb61",
+      "gitStatusBefore": "",
+      "edited": false,
+      "bannerWaitMs": 5264,
+      "ackClicked": true,
+      "ackWaitMs": 203,
+      "bannerView": {
+        "framePresent": true,
+        "panelPresent": true,
+        "frame": {
+          "src": "/sokonanoda-progress-view",
+          "marker": "frame",
+          "rect": [
+            793,
+            38,
+            647,
+            962
+          ],
+          "panelRect": [
+            793,
+            38,
+            647,
+            962
+          ]
+        },
+        "iframeReady": true,
+        "revision": "f8fd6a2ab778",
+        "title": "形式化证明 · 学习进度",
+        "headings": {
+          "pvTitle": "形式化证明",
+          "pvSub": "学习进度 · 动态题库"
+        },
+        "live": "题库有更新 +1 题 · 共 2855 题",
+        "liveTime": "22:33 更新",
+        "banner": [
+          "题库更新啦！+1 道新题",
+          "证明题 +1 · 新证明：动态题库探针（PR #349）：新增一道证明题",
+          "知道啦"
+        ],
+        "hero": {
+          "speechTitle": "今天也来学一点吧！",
+          "speechSub": "今天已答 2 题，还差 30 XP 达标",
+          "pills": [
+            "连续 3 天",
+            "Lv.1 新手上路"
+          ],
+          "ringNum": "20",
+          "ringUnit": "/ 50 XP",
+          "goalLabel": "今日目标"
+        },
+        "stats": [
+          [
+            "连续学习",
+            "3天",
+            "最长连续 3 天 · 今天已打卡"
+          ],
+          [
+            "正确率",
+            "80%",
+            "4 / 5 题答对"
+          ],
+          [
+            "等级经验",
+            "1级",
+            "新手上路 · 距下一级 138 XP"
+          ]
+        ],
+        "bank": {
+          "totalText": "2855",
+          "totalDataCount": "2855",
+          "updated": "题库更新于 22:33",
+          "cells": [
+            [
+              "选择 / 开放",
+              "1938",
+              "选择 1930 · 开放 8"
+            ],
+            [
+              "证明题",
+              "222",
+              "已解 1 · 进行中"
+            ],
+            [
+              "代码题",
+              "695",
+              "已解 1 · 不含证明题"
+            ]
+          ],
+          "chapterCurrent": [
+            "I.11",
+            "119 题"
+          ],
+          "chapterCount": 30
+        },
+        "path": {
+          "progress": "0 / 275 单元稳",
+          "currentPill": [
+            "I.11",
+            "0/7"
+          ],
+          "chapterHead": [
+            "I.11",
+            "集合代数（单元㉘–㉜）"
+          ],
+          "summary": [
+            "0 / 7",
+            "单元稳",
+            "1 / 11",
+            "知识点已解",
+            "119",
+            "本章题库"
+          ],
+          "currentNode": "㉜ 函数空间上的逐点序",
+          "currentStart": "从这里继续",
+          "unitDetail": [
+            "㉜ 函数空间上的逐点序",
+            "正在学",
+            "从这里继续",
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitDetailAttr": "㉜ 函数空间上的逐点序",
+          "unitMetaSpans": [
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitNote": null,
+          "unitNoteAttr": null
+        },
+        "week": {
+          "title": "本周 XP",
+          "weekXpLine": [
+            "本周共 82 XP · 日均 12 XP",
+            "今日 20 XP"
+          ],
+          "cols": [
+            [
+              "周一"
+            ],
+            [
+              "周二"
+            ],
+            [
+              "周三"
+            ],
+            [
+              "周四"
+            ],
+            [
+              "12",
+              "周五"
+            ],
+            [
+              "50",
+              "周六"
+            ],
+            [
+              "20",
+              "今天"
+            ]
+          ],
+          "aria": "近 7 天 XP：周一 0，周二 0，周三 0，周四 0，周五 12，周六 50，今天 20"
+        },
+        "mastery": {
+          "title": "知识点掌握",
+          "headText": [
+            "知识点掌握",
+            "覆盖 2 / 457 个知识点（0%）"
+          ],
+          "rows": [
+            [
+              "证明题",
+              "1 / 222"
+            ],
+            [
+              "代码题",
+              "1 / 695"
+            ]
+          ],
+          "legend": [
+            "已解",
+            "1",
+            "探针中",
+            "1",
+            "薄弱",
+            "0",
+            "待做",
+            "455"
+          ]
+        },
+        "recent": [
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:05",
+            "+10 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:00",
+            "+10 XP"
+          ],
+          [
+            "陪域传递 ⇒ 逐点序传递。",
+            "证明 · I.11 · 3 步 · 12/19 09:10",
+            "+40 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/19 09:00",
+            "+10 XP"
+          ],
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:05",
+            "+2 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:00",
+            "+10 XP"
+          ]
+        ],
+        "cards": [
+          "动态题库",
+          "闯关路径",
+          "本周 XP",
+          "知识点掌握",
+          "最近学习"
+        ],
+        "layout": {
+          "heroDisplay": "flex",
+          "statsDisplay": "grid",
+          "statsCols": 3,
+          "bankGridDisplay": "grid",
+          "bankGridCols": 3,
+          "heroRect": [
+            12,
+            153,
+            623,
+            120
+          ],
+          "narrowMedia480": false
+        },
+        "overflow": {
+          "docScrollWidth": 647,
+          "docClientWidth": 647,
+          "innerWidth": 647,
+          "bodyScrollWidth": 647,
+          "appScrollWidth": 647,
+          "appClientWidth": 647,
+          "scrollHeight": 2144,
+          "frameHeight": 962
+        },
+        "top": {
+          "docScrollWidth": 1440,
+          "docClientWidth": 1440,
+          "innerWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "theme": {
+          "dark": false,
+          "appTheme": null
+        },
+        "sidebar": {
+          "open": true,
+          "frameInsidePanel": true,
+          "frameInsideSession": true,
+          "frameInsideOpen": true
+        },
+        "tabs": {
+          "titles": [
+            "形式化证明"
+          ],
+          "addTabPresent": true
+        },
+        "errors": {
+          "top": [],
+          "frame": [],
+          "topCollector": true,
+          "frameCollector": true
+        }
+      },
+      "afterAckView": {
+        "framePresent": true,
+        "panelPresent": true,
+        "frame": {
+          "src": "/sokonanoda-progress-view",
+          "marker": "frame",
+          "rect": [
+            793,
+            38,
+            647,
+            962
+          ],
+          "panelRect": [
+            793,
+            38,
+            647,
+            962
+          ]
+        },
+        "iframeReady": true,
+        "revision": "f8fd6a2ab778",
+        "title": "形式化证明 · 学习进度",
+        "headings": {
+          "pvTitle": "形式化证明",
+          "pvSub": "学习进度 · 动态题库"
+        },
+        "live": "动态题库实时同步 · 共 2855 题",
+        "liveTime": "22:33 更新",
+        "banner": null,
+        "hero": {
+          "speechTitle": "今天也来学一点吧！",
+          "speechSub": "今天已答 2 题，还差 30 XP 达标",
+          "pills": [
+            "连续 3 天",
+            "Lv.1 新手上路"
+          ],
+          "ringNum": "20",
+          "ringUnit": "/ 50 XP",
+          "goalLabel": "今日目标"
+        },
+        "stats": [
+          [
+            "连续学习",
+            "3天",
+            "最长连续 3 天 · 今天已打卡"
+          ],
+          [
+            "正确率",
+            "80%",
+            "4 / 5 题答对"
+          ],
+          [
+            "等级经验",
+            "1级",
+            "新手上路 · 距下一级 138 XP"
+          ]
+        ],
+        "bank": {
+          "totalText": "2855",
+          "totalDataCount": "2855",
+          "updated": "题库更新于 22:33",
+          "cells": [
+            [
+              "选择 / 开放",
+              "1938",
+              "选择 1930 · 开放 8"
+            ],
+            [
+              "证明题",
+              "222",
+              "已解 1 · 进行中"
+            ],
+            [
+              "代码题",
+              "695",
+              "已解 1 · 不含证明题"
+            ]
+          ],
+          "chapterCurrent": [
+            "I.11",
+            "119 题"
+          ],
+          "chapterCount": 30
+        },
+        "path": {
+          "progress": "0 / 275 单元稳",
+          "currentPill": [
+            "I.11",
+            "0/7"
+          ],
+          "chapterHead": [
+            "I.11",
+            "集合代数（单元㉘–㉜）"
+          ],
+          "summary": [
+            "0 / 7",
+            "单元稳",
+            "1 / 11",
+            "知识点已解",
+            "119",
+            "本章题库"
+          ],
+          "currentNode": "㉜ 函数空间上的逐点序",
+          "currentStart": "从这里继续",
+          "unitDetail": [
+            "㉜ 函数空间上的逐点序",
+            "正在学",
+            "从这里继续",
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitDetailAttr": "㉜ 函数空间上的逐点序",
+          "unitMetaSpans": [
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitNote": null,
+          "unitNoteAttr": null
+        },
+        "week": {
+          "title": "本周 XP",
+          "weekXpLine": [
+            "本周共 82 XP · 日均 12 XP",
+            "今日 20 XP"
+          ],
+          "cols": [
+            [
+              "周一"
+            ],
+            [
+              "周二"
+            ],
+            [
+              "周三"
+            ],
+            [
+              "周四"
+            ],
+            [
+              "12",
+              "周五"
+            ],
+            [
+              "50",
+              "周六"
+            ],
+            [
+              "20",
+              "今天"
+            ]
+          ],
+          "aria": "近 7 天 XP：周一 0，周二 0，周三 0，周四 0，周五 12，周六 50，今天 20"
+        },
+        "mastery": {
+          "title": "知识点掌握",
+          "headText": [
+            "知识点掌握",
+            "覆盖 2 / 457 个知识点（0%）"
+          ],
+          "rows": [
+            [
+              "证明题",
+              "1 / 222"
+            ],
+            [
+              "代码题",
+              "1 / 695"
+            ]
+          ],
+          "legend": [
+            "已解",
+            "1",
+            "探针中",
+            "1",
+            "薄弱",
+            "0",
+            "待做",
+            "455"
+          ]
+        },
+        "recent": [
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:05",
+            "+10 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:00",
+            "+10 XP"
+          ],
+          [
+            "陪域传递 ⇒ 逐点序传递。",
+            "证明 · I.11 · 3 步 · 12/19 09:10",
+            "+40 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/19 09:00",
+            "+10 XP"
+          ],
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:05",
+            "+2 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:00",
+            "+10 XP"
+          ]
+        ],
+        "cards": [
+          "动态题库",
+          "闯关路径",
+          "本周 XP",
+          "知识点掌握",
+          "最近学习"
+        ],
+        "layout": {
+          "heroDisplay": "flex",
+          "statsDisplay": "grid",
+          "statsCols": 3,
+          "bankGridDisplay": "grid",
+          "bankGridCols": 3,
+          "heroRect": [
+            12,
+            90,
+            623,
+            120
+          ],
+          "narrowMedia480": false
+        },
+        "overflow": {
+          "docScrollWidth": 647,
+          "docClientWidth": 647,
+          "innerWidth": 647,
+          "bodyScrollWidth": 647,
+          "appScrollWidth": 647,
+          "appClientWidth": 647,
+          "scrollHeight": 2081,
+          "frameHeight": 962
+        },
+        "top": {
+          "docScrollWidth": 1440,
+          "docClientWidth": 1440,
+          "innerWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "theme": {
+          "dark": false,
+          "appTheme": null
+        },
+        "sidebar": {
+          "open": true,
+          "frameInsidePanel": true,
+          "frameInsideSession": true,
+          "frameInsideOpen": true
+        },
+        "tabs": {
+          "titles": [
+            "形式化证明"
+          ],
+          "addTabPresent": true
+        },
+        "errors": {
+          "top": [],
+          "frame": [],
+          "topCollector": true,
+          "frameCollector": true
+        }
+      },
+      "afterAckNextPollView": {
+        "framePresent": true,
+        "panelPresent": true,
+        "frame": {
+          "src": "/sokonanoda-progress-view",
+          "marker": "frame",
+          "rect": [
+            793,
+            38,
+            647,
+            962
+          ],
+          "panelRect": [
+            793,
+            38,
+            647,
+            962
+          ]
+        },
+        "iframeReady": true,
+        "revision": "f8fd6a2ab778",
+        "title": "形式化证明 · 学习进度",
+        "headings": {
+          "pvTitle": "形式化证明",
+          "pvSub": "学习进度 · 动态题库"
+        },
+        "live": "动态题库实时同步 · 共 2855 题",
+        "liveTime": "22:33 更新",
+        "banner": null,
+        "hero": {
+          "speechTitle": "今天也来学一点吧！",
+          "speechSub": "今天已答 2 题，还差 30 XP 达标",
+          "pills": [
+            "连续 3 天",
+            "Lv.1 新手上路"
+          ],
+          "ringNum": "20",
+          "ringUnit": "/ 50 XP",
+          "goalLabel": "今日目标"
+        },
+        "stats": [
+          [
+            "连续学习",
+            "3天",
+            "最长连续 3 天 · 今天已打卡"
+          ],
+          [
+            "正确率",
+            "80%",
+            "4 / 5 题答对"
+          ],
+          [
+            "等级经验",
+            "1级",
+            "新手上路 · 距下一级 138 XP"
+          ]
+        ],
+        "bank": {
+          "totalText": "2855",
+          "totalDataCount": "2855",
+          "updated": "题库更新于 22:33",
+          "cells": [
+            [
+              "选择 / 开放",
+              "1938",
+              "选择 1930 · 开放 8"
+            ],
+            [
+              "证明题",
+              "222",
+              "已解 1 · 进行中"
+            ],
+            [
+              "代码题",
+              "695",
+              "已解 1 · 不含证明题"
+            ]
+          ],
+          "chapterCurrent": [
+            "I.11",
+            "119 题"
+          ],
+          "chapterCount": 30
+        },
+        "path": {
+          "progress": "0 / 275 单元稳",
+          "currentPill": [
+            "I.11",
+            "0/7"
+          ],
+          "chapterHead": [
+            "I.11",
+            "集合代数（单元㉘–㉜）"
+          ],
+          "summary": [
+            "0 / 7",
+            "单元稳",
+            "1 / 11",
+            "知识点已解",
+            "119",
+            "本章题库"
+          ],
+          "currentNode": "㉜ 函数空间上的逐点序",
+          "currentStart": "从这里继续",
+          "unitDetail": [
+            "㉜ 函数空间上的逐点序",
+            "正在学",
+            "从这里继续",
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitDetailAttr": "㉜ 函数空间上的逐点序",
+          "unitMetaSpans": [
+            "本单元已答 3 题",
+            "知识点 1/2",
+            "证明 1/10",
+            "代码 0/1",
+            "掌握度 50%"
+          ],
+          "unitNote": null,
+          "unitNoteAttr": null
+        },
+        "week": {
+          "title": "本周 XP",
+          "weekXpLine": [
+            "本周共 82 XP · 日均 12 XP",
+            "今日 20 XP"
+          ],
+          "cols": [
+            [
+              "周一"
+            ],
+            [
+              "周二"
+            ],
+            [
+              "周三"
+            ],
+            [
+              "周四"
+            ],
+            [
+              "12",
+              "周五"
+            ],
+            [
+              "50",
+              "周六"
+            ],
+            [
+              "20",
+              "今天"
+            ]
+          ],
+          "aria": "近 7 天 XP：周一 0，周二 0，周三 0，周四 0，周五 12，周六 50，今天 20"
+        },
+        "mastery": {
+          "title": "知识点掌握",
+          "headText": [
+            "知识点掌握",
+            "覆盖 2 / 457 个知识点（0%）"
+          ],
+          "rows": [
+            [
+              "证明题",
+              "1 / 222"
+            ],
+            [
+              "代码题",
+              "1 / 695"
+            ]
+          ],
+          "legend": [
+            "已解",
+            "1",
+            "探针中",
+            "1",
+            "薄弱",
+            "0",
+            "待做",
+            "455"
+          ]
+        },
+        "recent": [
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:05",
+            "+10 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/20 09:00",
+            "+10 XP"
+          ],
+          [
+            "陪域传递 ⇒ 逐点序传递。",
+            "证明 · I.11 · 3 步 · 12/19 09:10",
+            "+40 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/19 09:00",
+            "+10 XP"
+          ],
+          [
+            "Monotone α β r s f 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:05",
+            "+2 XP"
+          ],
+          [
+            "PointwiseLe α β r f g 展开后是哪条命题",
+            "选择 · I.11 · 12/18 09:00",
+            "+10 XP"
+          ]
+        ],
+        "cards": [
+          "动态题库",
+          "闯关路径",
+          "本周 XP",
+          "知识点掌握",
+          "最近学习"
+        ],
+        "layout": {
+          "heroDisplay": "flex",
+          "statsDisplay": "grid",
+          "statsCols": 3,
+          "bankGridDisplay": "grid",
+          "bankGridCols": 3,
+          "heroRect": [
+            12,
+            90,
+            623,
+            120
+          ],
+          "narrowMedia480": false
+        },
+        "overflow": {
+          "docScrollWidth": 647,
+          "docClientWidth": 647,
+          "innerWidth": 647,
+          "bodyScrollWidth": 647,
+          "appScrollWidth": 647,
+          "appClientWidth": 647,
+          "scrollHeight": 2081,
+          "frameHeight": 962
+        },
+        "top": {
+          "docScrollWidth": 1440,
+          "docClientWidth": 1440,
+          "innerWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "theme": {
+          "dark": false,
+          "appTheme": null
+        },
+        "sidebar": {
+          "open": true,
+          "frameInsidePanel": true,
+          "frameInsideSession": true,
+          "frameInsideOpen": true
+        },
+        "tabs": {
+          "titles": [
+            "形式化证明"
+          ],
+          "addTabPresent": true
+        },
+        "errors": {
+          "top": [],
+          "frame": [],
+          "topCollector": true,
+          "frameCollector": true
+        }
+      },
+      "afterRestore": {
+        "waitMs": 4459,
+        "totalText": "2854",
+        "live": "动态题库实时同步 · 共 2854 题",
+        "banner": null,
+        "cells": [
+          [
+            "选择 / 开放",
+            "1938",
+            "选择 1930 · 开放 8"
+          ],
+          [
+            "证明题",
+            "221",
+            "已解 1 · 进行中"
+          ],
+          [
+            "代码题",
+            "695",
+            "已解 1 · 不含证明题"
+          ]
+        ]
+      },
+      "seen": {
+        "revision": "f8fd6a2ab778",
+        "at": "2026-12-20T14:33:35.124Z",
+        "counts": {
+          "questions": 1938,
+          "proof": 222,
+          "code": 695,
+          "total": 2855
+        }
+      },
+      "seenPath": "data-after/progress/seen.json",
+      "restore": {
+        "sha256Before": "b2852f52096c685a97339012a50c8f2e2c2a75a14d42ec4576b0deb287c5fe09",
+        "sha256After": "b2852f52096c685a97339012a50c8f2e2c2a75a14d42ec4576b0deb287c5fe09",
+        "byteIdentical": true,
+        "gitStatusBefore": "",
+        "gitStatusAfter": "",
+        "gitClean": true
+      }
+    },
+    "finalErrors": {
+      "top": [],
+      "frame": [],
+      "topCollector": true,
+      "frameCollector": true
+    },
+    "console": {
+      "totalEvents": 19,
+      "errors": [],
+      "warnings": [],
+      "counts": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  },
+  "checks": {
+    "after guide is open on the right sidebar": true,
+    "after guide lists sokonanoda-progress entry titled 形式化证明": true,
+    "after guide order is files(10) → terminal(20) → 形式化证明(24)": true,
+    "after + control opens the same guide with the same entries": true,
+    "after progress tab is opened from the guide and hosts the view iframe": true,
+    "after board iframe is ready and titled 形式化证明": true,
+    "after bank counts match the live repo bank (1938 + 221 + 695 = 2854)": true,
+    "after bank cells show 1938 / 221 / 695 with split text": true,
+    "after live strip shows 2854 and no pending-ack banner": true,
+    "after current chapter/unit is I.11 · ㉜ 函数空间上的逐点序": true,
+    "after per-unit counts show 证明 1/9 · 代码 0/1 (seed + live bank)": true,
+    "after I.11 per-unit attribution closes to the live bank (35 proof / 33 code, no unattributed rows)": true,
+    "after I.3 attribution closes to the live bank (unit rows + unattributed bucket = chapter totals)": true,
+    "after I.3 unit detail shows the unattributed-bucket note (rendered text = model bucket)": true,
+    "after zero-own-total unit shows — instead of 0/0 and keeps the note": true,
+    "after switching back to I.11 restores ㉜ 证明 1/9 · 代码 0/1 with no note": true,
+    "after chapter summary shows I.11 0/7 units and 118 exercises": true,
+    "after hero shows today 20/50 XP, 3-day streak and Lv.1 新手上路": true,
+    "after stats show streak 3, accuracy 80% and Lv.1 距下一级 138 XP": true,
+    "after week chart shows 12 / 50 / 20 XP and 82 XP total": true,
+    "after mastery shows 证明题 1 / 221 and 代码题 1 / 695": true,
+    "after recent list shows the 6 seeded entries incl. the proof (+40 XP, 3 步)": true,
+    "after wide board has no horizontal overflow (1440×1000)": true,
+    "after wide board uses flex hero and 3-column stat/bank grids": true,
+    "after narrow board (1024×1000) has no horizontal overflow and uses the ≤480px hero grid": true,
+    "after dynamic bank: the 6s poll shows 「题库更新啦！+1 道新题」 for a new proof exercise": true,
+    "after dynamic bank: per-unit/chapter counts follow the new exercise (证明 1/10, 本章题库 119)": true,
+    "after dynamic bank: clicking 「知道啦」 clears the banner, persists seen, and it stays gone after the next poll": true,
+    "after dynamic bank: proof-exercises.json is restored byte-identically (sha256 + git status clean)": true,
+    "after dynamic bank: page returns to 2854 after the restore": true,
+    "after page and iframe have no JS exceptions or console errors": true
+  },
+  "failures": [],
+  "allChecksPassed": true
+}

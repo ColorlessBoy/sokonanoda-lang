@@ -1,0 +1,405 @@
+{
+  "ticket": "#349",
+  "feature": "right-sidebar 「形式化证明」 learning-progress plugin (Duolingo-style, dynamic-bank aware)",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "chrome": "/Users/penglingwei/Library/Caches/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "beforeRevision": "e7efdc6df3190386ddbffcc54098187a9a6e0021",
+  "afterRevision": "93c3c350a5a3c67e69c6100005cc4344a4391526",
+  "originMainRevision": "e7efdc6df3190386ddbffcc54098187a9a6e0021",
+  "beforeWorktree": "/tmp/pr349-before-wt",
+  "isolation": {
+    "scratch": "/tmp/pr349cap",
+    "beforeHome": "/tmp/pr349cap/home-before",
+    "afterHome": "/tmp/pr349cap/home-after",
+    "beforeData": "/tmp/pr349cap/data-before",
+    "afterData": "/tmp/pr349cap/data-after"
+  },
+  "viewport": {
+    "wide": {
+      "width": 1440,
+      "height": 1000
+    },
+    "narrow": {
+      "width": 1024,
+      "height": 1000
+    }
+  },
+  "locale": "zh-CN",
+  "theme": "light (system default in headless Chrome)",
+  "seed": {
+    "now": "2026-12-20T14:32:59.428Z",
+    "stateFile": "data-<side>/quiz/default.json",
+    "state": {
+      "version": 1,
+      "session": "pr349-capture",
+      "order_mode": "sequential",
+      "issued_qid": "I.11.pointwise-2",
+      "issued_code": null,
+      "history": [
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-18T09:00:00+08:00"
+        },
+        {
+          "qid": "I.11.mono-1",
+          "choice": 1,
+          "correct": false,
+          "at": "2026-12-18T09:05:00+08:00"
+        },
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-19T09:00:00+08:00"
+        },
+        {
+          "qid": "set-theory/I.11/unit32-pointwise/pointwiseLe_trans",
+          "kind": "proof",
+          "stage": 3,
+          "solved": true,
+          "at": "2026-12-19T09:10:00+08:00"
+        },
+        {
+          "qid": "I.11.pointwise-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-20T09:00:00+08:00"
+        },
+        {
+          "qid": "I.11.mono-1",
+          "choice": 2,
+          "correct": true,
+          "at": "2026-12-20T09:05:00+08:00"
+        }
+      ],
+      "proof_done": {
+        "set-theory/I.11/unit32-pointwise/pointwiseLe_trans": true
+      },
+      "code_done": {
+        "set-theory/I.11/unit28-set-algebra/sdiff_eq_inter_compl": true
+      },
+      "issued_proof": "set-theory/I.11/unit31-monotone/monotone_comp",
+      "proof_body": [
+        "unfold Monotone"
+      ],
+      "proof_stage": {
+        "set-theory/I.11/unit31-monotone/monotone_comp": 1
+      },
+      "proof_skipped": []
+    },
+    "runDate": "2026-12-20",
+    "weekDays": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ]
+  },
+  "bank": {
+    "source": {
+      "questions": "courses/set-theory/knowledge/data/questions.json",
+      "proof": "courses/set-theory/knowledge/data/proof-exercises.json",
+      "codeLocal": "courses/set-theory/knowledge/data/code-exercises.json",
+      "codeDataset": "courses/exercise-dataset/data/set-theory.json"
+    },
+    "questions": 1938,
+    "choice": 1930,
+    "short": 5,
+    "explain": 3,
+    "open": 8,
+    "proof": 221,
+    "code": 695,
+    "total": 2854,
+    "unitProofTotal": 9,
+    "unitCodeTotal": 1,
+    "chapterI11": 118,
+    "chapterProofCode": {
+      "I.1": {
+        "proof": 20,
+        "code": 95
+      },
+      "I.2": {
+        "proof": 9,
+        "code": 24
+      },
+      "I.3": {
+        "proof": 22,
+        "code": 101
+      },
+      "I.4": {
+        "proof": 16,
+        "code": 44
+      },
+      "I.5": {
+        "proof": 11,
+        "code": 27
+      },
+      "I.6": {
+        "proof": 30,
+        "code": 60
+      },
+      "I.7": {
+        "proof": 20,
+        "code": 47
+      },
+      "I.9": {
+        "proof": 6,
+        "code": 24
+      },
+      "I.10": {
+        "proof": 30,
+        "code": 80
+      },
+      "I.11": {
+        "proof": 35,
+        "code": 33
+      },
+      "I.12": {
+        "proof": 4,
+        "code": 62
+      },
+      "I.13": {
+        "proof": 18,
+        "code": 62
+      },
+      "I.8": {
+        "proof": 0,
+        "code": 36
+      }
+    },
+    "counts": {
+      "questions": 1938,
+      "choice": 1930,
+      "short": 5,
+      "explain": 3,
+      "open": 8,
+      "proof": 221,
+      "code": 695,
+      "total": 2854
+    },
+    "unit": {
+      "chapter": "I.11",
+      "name": "㉜ 函数空间上的逐点序",
+      "proofTotal": 9,
+      "codeTotal": 1
+    }
+  },
+  "derived": {
+    "xpTotal": 112,
+    "level": 1,
+    "levelTitle": "新手上路",
+    "levelXp": 112,
+    "levelRemaining": 138,
+    "levelPct": 45,
+    "xpToday": 20,
+    "dailyGoalXp": 50,
+    "goalPct": 40,
+    "goalRemaining": 30,
+    "answeredToday": 2,
+    "streakDays": 3,
+    "streakLongest": 3,
+    "activeToday": true,
+    "answered": 5,
+    "correct": 4,
+    "accuracyPct": 80,
+    "proofSolved": 1,
+    "codeSolved": 1,
+    "weekXpTotal": 82,
+    "weekXp": [
+      0,
+      0,
+      0,
+      0,
+      12,
+      50,
+      20
+    ],
+    "today": "2026-12-20",
+    "weekDays": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "unitProofSolved": 1,
+    "unitCodeSolved": 0
+  },
+  "guide": {
+    "declaredOrders": {
+      "files": 10,
+      "terminal": 20,
+      "sokonanoda-progress": 24
+    },
+    "sources": {
+      "files": "@deepseek-ai/dsh-client-ui-sidebar-files/src/client/definition.tsx:36 (order: 10)",
+      "terminal": "@deepseek-ai/dsh-client-ui-sidebar-terminal/src/client/index.ts:74 (order: 20)",
+      "sokonanoda-progress": "dsh/plugins/sokonanoda-progress/client.js (order: 24)"
+    },
+    "profileBundles": {
+      "before": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app"
+      ],
+      "after": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "sokonanoda-progress"
+      ]
+    }
+  },
+  "dynamicProofProbe": {
+    "file": "courses/set-theory/knowledge/data/proof-exercises.json",
+    "addedId": "set-theory/I.11/unit32-pointwise/pr349_dynamic_probe",
+    "addedTitle": "**动态题库探针（PR #349）**：新增一道证明题",
+    "template": "set-theory/I.11/unit32-pointwise/pointwiseLe_trans"
+  },
+  "rerun": "node reports/2026-12-20-progress-panel/capture.mjs",
+  "afterDirty": "",
+  "servers": {
+    "before": {
+      "port": 3997,
+      "cwd": "/tmp/pr349-before-wt",
+      "log": "before-server.log"
+    },
+    "after": {
+      "port": 3998,
+      "cwd": "/Users/penglingwei/.dsh/state/superagent/work/progress-panel-9ef7d9cd0044",
+      "log": "after-server.log"
+    }
+  },
+  "capturedAt": "2026-12-20T14:33:48.001Z",
+  "side": "before",
+  "revision": "e7efdc6df3190386ddbffcc54098187a9a6e0021",
+  "readings": {
+    "dialogs": [
+      "继续"
+    ],
+    "expand": {
+      "expandWaitMs": 0,
+      "expanded": true,
+      "guideWaitMs": 2
+    },
+    "guide": {
+      "open": true,
+      "guidePresent": true,
+      "panelRect": [
+        792,
+        0,
+        648,
+        1000
+      ],
+      "guideRect": [
+        793,
+        38,
+        647,
+        962
+      ],
+      "entries": [
+        {
+          "kind": "files",
+          "title": "工作区文件",
+          "description": "浏览会话工作区的文件 | ⌥ | ⌘ | P",
+          "lines": [
+            "工作区文件",
+            "浏览会话工作区的文件",
+            "⌥",
+            "⌘",
+            "P"
+          ],
+          "rect": [
+            927,
+            398,
+            380,
+            68
+          ],
+          "centerY": 432
+        },
+        {
+          "kind": "terminal",
+          "title": "新建终端",
+          "description": "在会话工作区运行命令 | ⌃ | `",
+          "lines": [
+            "新建终端",
+            "在会话工作区运行命令",
+            "⌃",
+            "`"
+          ],
+          "rect": [
+            927,
+            480,
+            380,
+            68
+          ],
+          "centerY": 514
+        }
+      ],
+      "entryKinds": [
+        "files",
+        "terminal"
+      ],
+      "guideText": "工作区文件\n浏览会话工作区的文件\n⌥\n⌘\nP\n新建终端\n在会话工作区运行命令\n⌃\n`\n更多工具",
+      "hasMoreTools": true,
+      "tabTitles": [
+        "开始"
+      ],
+      "tabRaw": [
+        "开始",
+        "工作区文件"
+      ],
+      "addTabPresent": false,
+      "iframes": [],
+      "progressMarkers": 0,
+      "bodyHasFormalProof": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": {
+        "source": "system",
+        "dark": false
+      },
+      "locale": {
+        "htmlLang": "zh-CN",
+        "navigator": "zh-CN"
+      },
+      "errors": {
+        "top": [],
+        "collector": true
+      }
+    },
+    "console": {
+      "totalEvents": 11,
+      "errors": [],
+      "warnings": [],
+      "counts": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "seenFile": {
+      "path": "data-before/progress/seen.json",
+      "exists": false
+    }
+  },
+  "checks": {
+    "before guide is open on the right sidebar": true,
+    "before guide lists only the built-in entries files, terminal": true,
+    "before guide has no 形式化证明 / sokonanoda-progress entry": true,
+    "before guide text has no 形式化证明": true,
+    "before page has no progress plugin markers or view iframe": true,
+    "before run leaves no progress seen snapshot": true,
+    "before page has no JS exceptions or console errors": true
+  },
+  "failures": [],
+  "allChecksPassed": true
+}
