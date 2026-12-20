@@ -13,8 +13,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 
 import {
   findRepoRoot,
@@ -32,29 +30,12 @@ export const PROGRESS_ROUTE = '/sokonanoda-progress'
 export const PROGRESS_VIEW_ROUTE = '/sokonanoda-progress-view'
 export const PROGRESS_SEEN_ROUTE = '/sokonanoda-progress-seen'
 
-const execFileAsync = promisify(execFile)
-
 /** Resolve the checkout root (plugin lives in <repo>/dsh/plugins/sokonanoda-progress). */
 export function resolveRepoRoot(config = {}) {
-  if (typeof config.repoRoot === 'string' && config.repoRoot.trim() !== '') return path.resolve(config.repoRoot.trim())
+  const raw = config !== null && typeof config === 'object' ? config : {}
+  if (typeof raw.repoRoot === 'string' && raw.repoRoot.trim() !== '') return path.resolve(raw.repoRoot.trim())
   const here = path.resolve(fileURLToPath(new URL('.', import.meta.url)))
   return findRepoRoot(here)
-}
-
-/** Engine runner used by the route (exported for tests/injection). */
-export function makeEngineRunner(settings) {
-  return function runEngine(args) {
-    const enginePath = path.join(settings.repoRoot, 'courses', settings.course, 'knowledge', 'engine.py')
-    const options = { cwd: settings.repoRoot, maxBuffer: 32 * 1024 * 1024, encoding: 'utf8', env: process.env }
-    if (settings.timeoutMs > 0) options.timeout = settings.timeoutMs
-    return execFileAsync('python3', [enginePath, ...args], options).then(({ stdout }) => {
-      const parsed = JSON.parse(String(stdout || '{}'))
-      if (parsed === null || typeof parsed !== 'object' || parsed.ok !== true) {
-        throw new Error('engine.py failed: ' + String(parsed && parsed.error ? parsed.error : 'unknown error'))
-      }
-      return parsed
-    })
-  }
 }
 
 function writeJson(response, status, body, headOnly = false) {
@@ -115,9 +96,10 @@ function requireOwner(response, peer) {
  * timeZone/dailyGoalXp/timeoutMs; tests inject `engine` (a fake engine runner).
  */
 export async function apply(ctx, config = {}) {
-  const settings = normalizeConfig({ ...config, repoRoot: resolveRepoRoot(config || {}) })
-  const engine = typeof config.engine === 'function' ? config.engine : undefined
-  const now = typeof config.now === 'function' ? config.now : undefined
+  const rawConfig = config !== null && typeof config === 'object' ? config : {}
+  const settings = normalizeConfig({ ...rawConfig, repoRoot: resolveRepoRoot(rawConfig) })
+  const engine = typeof rawConfig.engine === 'function' ? rawConfig.engine : undefined
+  const now = typeof rawConfig.now === 'function' ? rawConfig.now : undefined
 
   const modelOptions = async () => {
     const options = {}

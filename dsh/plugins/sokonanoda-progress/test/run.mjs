@@ -17,6 +17,7 @@ import {
   buildProgressModel,
   dayStamp,
   diffBank,
+  findRepoRoot,
   loadProgressModel,
   normalizeConfig,
   readBank,
@@ -165,6 +166,10 @@ await test('buildProgressModel: XP, daily goal, streak, week, proof/code counts 
   assert.equal(model.learner.proofSolved, 2)
   assert.equal(model.learner.proofTotal, 2)
   assert.equal(model.learner.codeTotal, 2)
+  // `code_done` carries a proof id (`p.1`); only non-proof code XP counts (+30 for c.1).
+  assert.equal(model.learner.xpTotal, 142)
+  assert.equal(model.learner.codeSolved, 1)
+  assert.ok(model.badges.some((badge) => badge.id === 'code' && badge.label === '代码 1 道'))
   assert.equal(model.path.unitTotal, 2)
   assert.equal(model.path.unitsByChapter['I.11'].length, 2)
   assert.equal(model.path.currentUnit.unit, '㉜ 函数空间上的逐点序')
@@ -313,10 +318,21 @@ await test('loadProgressModel with the real engine runs state+map and unwraps th
   const current = model.path.unitsByChapter['I.11'].find((unit) => unit.current === true)
   assert.equal(current.unit, '㉜ 函数空间上的逐点序')
   assert.equal(current.proofSolved, 0)
-  assert.equal(current.proofTotal, 9)
   assert.equal(current.codeSolved, 0)
-  assert.equal(current.codeTotal, 1)
-  assert.ok(current.proofTotal < 35, 'must not copy the chapter-wide 35 proof total onto one unit')
+  assert.ok(current.proofTotal > 0 && current.proofTotal < 35, 'must not copy the chapter-wide 35 proof total onto one unit')
+  // Per-unit totals are derived from the live bank, so adding exercises to this
+  // unit keeps the test green: compare against the bank rows the unit owns.
+  const liveBank = readBank(REPO, 'set-theory', { fresh: true })
+  const ownRows = [...liveBank.byId.values()].filter((item) => item.chapter === 'I.11'
+    && item.unit.replace(/^单元\s*/, '') === current.unit)
+  assert.equal(current.proofTotal, ownRows.filter((item) => item.category === 'proof').length)
+  assert.equal(current.codeTotal, ownRows.filter((item) => item.category === 'code').length)
+  // Unit rows + unattributed bucket must close to the chapter totals.
+  const chapter = model.chapters.find((row) => row.chapter === 'I.11')
+  const unitsSum = (field) => model.path.unitsByChapter['I.11'].reduce((sum, unit) => sum + unit[field], 0)
+  const rest = model.path.unattributedByChapter['I.11'] || { proof: 0, code: 0 }
+  assert.equal(unitsSum('proofTotal') + rest.proof, chapter.proofTotal)
+  assert.equal(unitsSum('codeTotal') + rest.code, chapter.codeTotal)
 })
 
 await test('loadProgressModel establishes a baseline on first read and then senses a newly added proof', async () => {
@@ -380,6 +396,61 @@ await test('repo-root resolution works from a checkout path containing spaces', 
   assert.equal(host.resolveRepoRoot({}), realRoot)
   assert.equal(data.findRepoRoot(), realRoot)
   assert.equal(data.normalizeConfig({}).repoRoot, realRoot)
+})
+
+await test('per-unit proof/code attribution normalizes drifted labels and reports the unattributed remainder', () => {
+  const bank = fixtureBank({ questions: [], proof: ['p1', 'p2', 'p3'], code: ['c1', 'c2'] })
+  bank.byId.get('p1').unit = '④ 外延性与集合等式' // drifted title + same marker -> ④ 外延性与集合恒等式
+  bank.byId.get('p2').unit = '④ 外延性与集合恒等式' // exact
+  bank.byId.get('p3').unit = '104 排中律与经典推论' // no spine unit -> chapter unattributed
+  bank.byId.get('c1').unit = '③ 并、交、差与幂集' // drifted title + same marker -> ③ 并、交、幂集
+  bank.byId.get('c2').unit = '65 并的差分配律与减法反变' // unattributed
+  const mapPayload = {
+    units: [
+      { chapter: 'I.1', unit: '③ 并、交、幂集' },
+      { chapter: 'I.1', unit: '④ 外延性与集合恒等式' },
+    ],
+    chapters: [],
+    kps: {},
+  }
+  const model = buildProgressModel({
+    state: { history: [], proof_done: { p1: true, p2: true, p3: true }, code_done: { c1: true, c2: true } },
+    mapPayload,
+    bank,
+    seen: null,
+    now: new Date('2026-12-20T12:00:00Z'),
+  })
+  const [u3, u4] = model.path.unitsByChapter['I.1']
+  assert.equal(u3.unit, '③ 并、交、幂集')
+  assert.equal(u3.proofTotal, 0)
+  assert.equal(u3.codeTotal, 1)
+  assert.equal(u3.codeSolved, 1)
+  assert.equal(u4.unit, '④ 外延性与集合恒等式')
+  assert.equal(u4.proofTotal, 2)
+  assert.equal(u4.proofSolved, 2)
+  assert.equal(u4.codeTotal, 0)
+  // Unresolvable bank rows are never guessed onto a unit: they stay in the chapter bucket.
+  assert.deepEqual(model.path.unattributedByChapter['I.1'], { proof: 1, proofSolved: 1, code: 1, codeSolved: 1 })
+  // Chapter/global totals still count every row.
+  assert.equal(model.proof.total, 3)
+  assert.equal(model.proof.solved, 3)
+  assert.equal(model.learner.codeSolved, 2)
+})
+
+await test('repo-root fallback resolves to the checkout, timeoutMs 0 is unlimited, and corrupted bank files fail loudly', () => {
+  // No ancestor has courses/.../engine.py (e.g. plugin copied outside the repo): the
+  // module fallback must be this checkout (4 levels up from lib/), not its parent.
+  assert.equal(findRepoRoot('/tmp/definitely-nowhere-pr349'), path.resolve(PLUGIN, '..', '..', '..'))
+  assert.equal(normalizeConfig({ timeoutMs: 0 }).timeoutMs, 0)
+  assert.equal(normalizeConfig({}).timeoutMs, 30_000)
+  const root = tmpDir('soko-progress-broken-')
+  const files = bankFilePaths(root, 'test-course')
+  fs.mkdirSync(path.dirname(files.questions), { recursive: true })
+  fs.writeFileSync(files.questions, '{"questions": [', 'utf8')
+  assert.throws(() => readBank(root, 'test-course', { fresh: true }), /bank file unreadable: questions\.json/)
+  // Missing files stay an empty category (e.g. an optional local code bank).
+  const empty = tmpDir('soko-progress-missing-')
+  assert.equal(readBank(empty, 'test-course', { fresh: true }).counts.total, 0)
 })
 
 await test('renderProgressHtml is self-contained, escapes inline JSON and wires local/remote endpoints', () => {
@@ -621,25 +692,30 @@ await test('Plugin display metadata is named 形式化证明 (Formal Proof in En
 
 /* ------------------------------------------------------------ Client half */
 
-await test('Client half registers the 形式化证明 right-sidebar page tab + guide and renders the iframe', async () => {
+function evalClientHalf(hostname) {
   let loaded = null
   const previousWindow = globalThis.window
   globalThis.window = {
     __ModuleLoader__: { load(module) { loaded = module } },
-    location: { hostname: '127.0.0.1' },
+    location: { hostname },
   }
   try {
     // eslint-disable-next-line no-eval
     ;(0, eval)(CLIENT_SRC)
+    let required = null
+    const plugin = loaded.factory((name) => {
+      required = name
+      return { createElement(type, props, ...children) { return { type, props: props || {}, children } }, Fragment: 'Fragment' }
+    })
+    return { loaded, plugin, required }
   } finally {
     globalThis.window = previousWindow
   }
+}
+
+await test('Client half registers the 形式化证明 right-sidebar page tab + guide and renders the iframe', async () => {
+  const { loaded, plugin, required } = evalClientHalf('127.0.0.1')
   assert.ok(loaded && loaded.id === 'sokonanoda-progress')
-  let required = null
-  const plugin = loaded.factory((name) => {
-    required = name
-    return { createElement(type, props, ...children) { return { type, props: props || {}, children } }, Fragment: 'Fragment' }
-  })
   assert.equal(required, 'react')
   assert.deepEqual(plugin.inject, ['slots', 'locale', 'sidebarRightTabs'])
 
@@ -690,6 +766,11 @@ await test('Client half registers the 形式化证明 right-sidebar page tab + g
   const chip = titleReg.component({ t })
   assert.equal(chip.children[0], '形式化证明')
   assert.equal(plugin.__test.PROGRESS_VIEW_SRC, '/sokonanoda-progress-view')
+  // Remote (LAN / tunnel) pages go through the gated `/remote` channel; loopback stays local.
+  const lan = evalClientHalf('192.168.31.175')
+  assert.equal(lan.plugin.__test.PROGRESS_VIEW_SRC, '/remote/sokonanoda-progress-view?remote=1')
+  const local = evalClientHalf('localhost')
+  assert.equal(local.plugin.__test.PROGRESS_VIEW_SRC, '/sokonanoda-progress-view')
 })
 
 console.log('\n' + (failures.length === 0 ? 'ALL PASS' : 'FAILED') + ' — ' + passed + ' passed, ' + failures.length + ' failed')

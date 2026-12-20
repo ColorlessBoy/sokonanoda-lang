@@ -53,7 +53,9 @@
   `bank.added = {total, questions, proof, code, items:[最多 8 条 {category,kind,id,title,chapter}]}`。
 - **页面感知**：
   1. 轮询 `/sokonanoda-progress`（6 秒；页面重新可见时立即拉一次）；
-  2. revision/计数变化且 `added.total > 0` → 顶部横幅「题库更新啦！+N 道新题」+
+  2. （轮询只在页面与 iframe 实际可见时进行：标签页切走 / 侧栏收起时暂停，避免后台
+     空转 `engine.py`；切回来 ≤6 秒内自动恢复并立即拉一次）
+     revision/计数变化且 `added.total > 0` → 顶部横幅「题库更新啦！+N 道新题」+
      新题标题（如「新证明：…」）、Toast、彩纸、实时条变「题库有更新 +N 题」；
   3. 点「知道啦」→ `POST /sokonanoda-progress-seen?revision=<当前 revision>`：
      - 成功：写入新的 `seen` 快照，横幅消失，实时条回到「动态题库实时同步」；
@@ -68,21 +70,39 @@
 ## 数据口径
 
 - **XP**：选择题/简答/解释答对 +10、答错 +2；证明题 `solved:true` +40（按 `history` 条目）；
-  代码题 `code_done[id]===true` 且非证明题 +30（只算非证明代码题）；总 XP 含全部历史。
+  代码题 `code_done[id]===true` 且非证明题 +30（只算非证明代码题；`code_done` 里若混入
+  证明题 id 不计 XP / 代码徽章 / 代码计数）；总 XP 含全部历史。
 - **每日目标**：默认 50 XP（`dailyGoalXp`）；`今日 XP ≥ 目标` 即达标。
+  ⚠ **代码题 XP 只计入总 XP / 等级**：`engine.py mark-code` 不写 `history`、`code_done`
+  也没有时间戳，因此今日 XP、每日目标、本周柱状图与连胜只统计 `history` 里带 `at` 的
+  选择题 / 证明题经历；今天只做代码题不会让今日 XP 增长或续上连胜。
 - **连续天数**：按 `Asia/Shanghai`（`timeZone` 可配）本地日历日对 `history[].at` 去重；
   今天没学但昨天学了仍显示当前连胜，今天开始学后 +1；最长连胜按历史连续日统计。
 - **等级**：每 250 XP 一级（`Lv = floor(XP/250)+1`），称号表 `LEVEL_TITLES`（12 个，之后沿用末项）。
 - **正确率**：只统计题库中的选择/开放/简答/解释题（`questions` 分类）；不混入证明与代码。
 - **证明 / 代码进度**：分别按 `proof_done` + 证明题库、非证明 `code_done` + 代码题库计算；
   单元详情里的证明/代码数字由题库 `unit` 字段逐单元归并（`engine.py map` 的单元行里
-  `proofSolved/proofTotal/code*` 是章级数字，直接显示会误导，这里已改算）。
+  `proofSolved/proofTotal/code*` 是章级数字，直接显示会误导，这里已改算）：
+  - 先把题库 `unit` 标签（去掉 `单元` 前缀）与 `map` 的课级单元做**精确匹配**；再对
+    同章、同单元号且标题有 ≥3 字公共子串的标签做**确定性归一**（如
+    `③ 并、交、差与幂集` → `③ 并、交、幂集`、`④ 外延性与集合等式` → `④ 外延性与集合恒等式`）；
+  - 仍无法唯一归入课级单元的题库条目（多在按小节/文件标注的深化单元上）**不猜**：
+    记入 `path.unattributedByChapter[chapter] = {proof, proofSolved, code, codeSolved}`，
+    仍计入章级 / 全库总数；单元详情在该章有未归属条目且本单元归零时显示 `—`（不显示
+    误导性的 `0/0`），并在底部注明「本章另有 N 道证明 / M 道代码按小节标注、未归入
+    课级单元（已计入章级总数）」。当前仓库实测：单元归并 + 未归属 = 全库
+    221 证明 / 695 代码（精确闭合）。
 - **章节**：来自 `engine.py map` 的 `chapters`，章标题用 `engine.py state` 的
   `coverage.chapters[chapter].title`；按 `I.n` / `II.n` 自然序排列。
+  章级 `proofSolved/proofTotal/codeSolved/codeTotal` 不取 `map` 章行（其 code 含证明题
+  重叠、会与去重后的题库卡不一致），改由题库 + `proof_done`/`code_done` 按去重口径现算，
+  与单元归并 + 未归属桶精确闭合（全库 221 证明 / 695 代码）。
 - **引擎调用**：每次读取并行执行
   `python3 courses/<course>/knowledge/engine.py state --state <stateFile>` 与
   `... map --state <stateFile> --course <course>`；`map` 的 `{ok,map}` 会先解包。
-  引擎失败时 JSON 路由返回 500，HTML 路由返回可重试的说明页（不伪造数据）。
+  引擎失败或**题库文件损坏**（存在但不是合法 JSON）时 JSON 路由返回 500（`bank file
+  unreadable: …`），HTML 路由返回可重试的说明页（不伪造数据、不静默当空题库）；
+  文件缺失视为无该类条目（例如可选的小题库 `code-exercises.json`）。
 - **最近学习**：`history` 最后 6 条倒序，标题由题库 id 映射（没有映射则退回 id）。
 
 ## Host 路由（全部 `auth: 'required'`，仅 `peer.principal.kind === 'owner'`）
@@ -107,8 +127,8 @@ lib/progress-view-client.js  页面运行时：渲染、轮询、章节/单元�
 client.js                    DSH client：注册 page tab/guide、iframe 面板
 cordis.patch.yml             bundle 插入行 `sokonanoda-progress`（config.enabled）
 locale/{zh,en}.json          profile 插件列表展示
-icon.svg                     插件图标（成长折线）
-test/run.mjs                 15 项 node 测试（模型/增量/路由/客户端/命名/吉祥物契约/含空格路径）
+icon.svg                     插件图标（绿色猫头鹰头像）
+test/run.mjs                 17 项 node 测试（模型/增量/路由/客户端/命名/吉祥物契约/含空格路径/归因与去重边界）
 ```
 
 可选 Host config（bundle 行 `config:` 或 `normalizeConfig` 测试注入）：
@@ -156,7 +176,8 @@ node test/run.mjs
 
 覆盖：本地日界与跨月日期、XP/目标/连胜/最长连胜、周榜、证明/代码去重与逐单元计数、
 动态题库基线→新增证明→ack 全链路、标题编辑触发 revision、真实 `engine.py` 读取（275 单元 / 2854 题实况）、
-HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、路径含空格时的 repo root 解析、Client tab/guide/iframe 注册、
+HTML 自包含/JSON 转义/remote 相对地址、Host 三路由的 owner/方法/409/ack、路径含空格时的 repo root 解析与 fallback、
+单元归因（漂移标签归一 + 未归属桶 + 章级闭合）、损坏题库报错、`code_done` 混入证明 id 不重复计 XP、Client tab/guide/iframe 注册与 LAN `/remote` 前缀、
 插件显示名/双语元数据为「形式化证明 / Formal Proof」、吉祥物为原创内联 SVG（无 id/href/外链、眨眼/挥翅钩子完整）。
 
 真实浏览器交互另用无头 Chrome 验证过（非默认测试，需本机 Chrome）：

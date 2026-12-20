@@ -33,8 +33,8 @@ export const LEVEL_TITLES = [
   '超穷旅人', '定理宗师',
 ]
 
-const REPO_FALLBACK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', '..')
-const IS_MAIN = process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)
+const REPO_FALLBACK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
+const IS_MAIN = process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 
 /** Locate the sokonanoda-lang checkout by walking up from this plugin. */
 export function findRepoRoot(start = path.dirname(fileURLToPath(import.meta.url))) {
@@ -95,7 +95,7 @@ export function normalizeConfig(config = {}) {
     course,
     timeZone: typeof merged.timeZone === 'string' && merged.timeZone.trim() !== '' ? merged.timeZone.trim() : DEFAULT_TIME_ZONE,
     dailyGoalXp: Number.isFinite(rawGoal) && rawGoal > 0 ? Math.round(rawGoal) : DEFAULT_DAILY_GOAL_XP,
-    timeoutMs: Number.isFinite(rawTimeout) && rawTimeout > 0 ? Math.floor(rawTimeout) : 30_000,
+    timeoutMs: Number.isFinite(rawTimeout) && rawTimeout >= 0 ? Math.floor(rawTimeout) : 30_000,
   }
 }
 
@@ -163,10 +163,14 @@ function localTimeLabel(value, timeZone) {
 
 /* -------------------------------------------------------------- bank files */
 
-function readJsonFile(file) {
+function readJsonFile(file, options = {}) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'))
-  } catch {
+  } catch (error) {
+    if (options.strict === true && error && error.code !== 'ENOENT') {
+      const reason = error instanceof SyntaxError ? 'invalid JSON' : String(error.message || error)
+      throw new Error(`bank file unreadable: ${path.basename(file)} (${reason})`)
+    }
     return null
   }
 }
@@ -235,10 +239,10 @@ export function readBank(repoRoot, course = 'set-theory', options = {}) {
   const cacheKey = `${repoRoot}|${course}|${signature}`
   if (options.fresh !== true && BANK_CACHE.has(cacheKey)) return BANK_CACHE.get(cacheKey)
 
-  const questionsPayload = readJsonFile(files.questions) || {}
-  const proofPayload = readJsonFile(files.proof) || {}
-  const localCodePayload = readJsonFile(files.codeLocal) || {}
-  const datasetPayload = readJsonFile(files.codeDataset) || {}
+  const questionsPayload = readJsonFile(files.questions, { strict: true }) || {}
+  const proofPayload = readJsonFile(files.proof, { strict: true }) || {}
+  const localCodePayload = readJsonFile(files.codeLocal, { strict: true }) || {}
+  const datasetPayload = readJsonFile(files.codeDataset, { strict: true }) || {}
 
   const questionList = Array.isArray(questionsPayload.questions) ? questionsPayload.questions : []
   const proofList = Array.isArray(proofPayload.exercises) ? proofPayload.exercises : []
@@ -473,6 +477,82 @@ function streakFromDays(daySet, today) {
   return { current, longest, activeToday: daySet.has(today) }
 }
 
+/* ------------------------------------------------- per-unit bank attribution */
+
+const UNIT_MARKER_RE = /^([①-⑳㉑-㉟㊱-㊿]|\d+)\s+/
+
+function stripUnitLabel(value) {
+  return typeof value === 'string' ? value.replace(/^单元\s*/, '').trim() : ''
+}
+
+function unitMarker(label) {
+  const match = UNIT_MARKER_RE.exec(label)
+  return match === null ? '' : match[1]
+}
+
+function unitTitle(label) {
+  return label.replace(UNIT_MARKER_RE, '').trim()
+}
+
+function longestCommonSubstring(a, b) {
+  if (a === '' || b === '') return 0
+  let best = 0
+  let prev = new Array(b.length + 1).fill(0)
+  for (let i = 0; i < a.length; i += 1) {
+    const cur = new Array(b.length + 1).fill(0)
+    for (let j = 0; j < b.length; j += 1) {
+      if (a[i] === b[j]) {
+        cur[j + 1] = prev[j] + 1
+        if (cur[j + 1] > best) best = cur[j + 1]
+      }
+    }
+    prev = cur
+  }
+  return best
+}
+
+/**
+ * Resolve a bank item's unit label (file-level or lesson-level) to a unit on
+ * the engine map spine (lesson-level, derived from questions.json).
+ *
+ * Bank proof/code rows sometimes carry a file-level label that differs from
+ * the spine label only by title drift while keeping the same unit number, e.g.
+ * `③ 并、交、差与幂集` vs spine `③ 并、交、幂集`; there the marker matches
+ * uniquely and the titles share a long substring, so it is the same unit.
+ * Anything that does not resolve unambiguously stays unattributed (reported
+ * per chapter as `unattributedByChapter`) instead of being guessed onto a unit.
+ */
+function buildUnitResolver(units) {
+  const exact = new Map()
+  const byMarker = new Map()
+  for (const unit of units) {
+    const chapter = String(unit.chapter || '')
+    const label = stripUnitLabel(unit.unit)
+    if (label === '') continue
+    exact.set(`${chapter}\u0000${label}`, { chapter, unit: unit.unit })
+    const marker = unitMarker(label)
+    if (marker !== '') {
+      const mkey = `${chapter}\u0000${marker}`
+      const bucket = byMarker.get(mkey) || []
+      bucket.push({ chapter, unit: unit.unit, label })
+      byMarker.set(mkey, bucket)
+    }
+  }
+  return (chapter, rawUnit) => {
+    const label = stripUnitLabel(rawUnit)
+    if (label === '') return null
+    const hit = exact.get(`${chapter || ''}\u0000${label}`)
+    if (hit) return hit
+    const marker = unitMarker(label)
+    if (marker === '') return null
+    const bucket = byMarker.get(`${chapter || ''}\u0000${marker}`)
+    if (!bucket || bucket.length !== 1) return null
+    const candidate = bucket[0]
+    if (longestCommonSubstring(unitTitle(label), unitTitle(candidate.label)) < 3) return null
+    return { chapter: candidate.chapter, unit: candidate.unit }
+  }
+}
+
 /**
  * Assemble the UI model from raw state + engine state/map snapshots + live bank.
  * Pure (no fs / clock) — pass `now`, `seen`, etc. for deterministic tests.
@@ -514,8 +594,34 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
     }
   }
   const codeDone = rawState.code_done !== null && typeof rawState.code_done === 'object' ? rawState.code_done : {}
+  const bankProofIds = new Set(bank.ids.proof)
   const codeSolvedIds = Object.entries(codeDone).filter(([, value]) => value === true).map(([id]) => id)
-  totalXp += codeSolvedIds.length * XP_TABLE.code
+  /* `code_done` can contain proof ids (the code dataset carries the proof
+   * theorems too); only non-proof code exercises earn code XP / the badge. */
+  const codeSolvedBankIds = codeSolvedIds.filter((id) => !bankProofIds.has(id))
+  totalXp += codeSolvedBankIds.length * XP_TABLE.code
+  const rawProofDone = rawState.proof_done !== null && typeof rawState.proof_done === 'object' ? rawState.proof_done : {}
+  /* Deduped per-chapter totals (proof ids never count as code, matching the
+   * bank card and per-unit attribution). */
+  const chapterProofTotals = new Map()
+  const chapterCodeTotals = new Map()
+  const chapterProofSolved = new Map()
+  const chapterCodeSolved = new Map()
+  const bumpChapter = (map, chapter) => map.set(chapter, (map.get(chapter) || 0) + 1)
+  for (const item of bank.byId.values()) {
+    if (item.category === 'proof') bumpChapter(chapterProofTotals, item.chapter)
+    else if (item.category === 'code') bumpChapter(chapterCodeTotals, item.chapter)
+  }
+  for (const [id, solved] of Object.entries(rawProofDone)) {
+    if (solved !== true) continue
+    const item = bank.byId.get(id)
+    if (item && item.category === 'proof') bumpChapter(chapterProofSolved, item.chapter)
+  }
+  for (const [id, stateValue] of Object.entries(codeDone)) {
+    if (stateValue !== true) continue
+    const item = bank.byId.get(id)
+    if (item && item.category === 'code') bumpChapter(chapterCodeSolved, item.chapter)
+  }
   const streak = streakFromDays(daySet, today)
   const todayRow = perDay.get(today) || { date: today, xp: 0, answered: 0, correct: 0, proof: 0 }
   const maxWeekXp = Math.max(dailyGoalXp, ...days.map((stamp) => (perDay.get(stamp) || { xp: 0 }).xp))
@@ -552,10 +658,10 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
       kpsProbing: Number(row.kpsProbing) || 0,
       kpsWeak: Number(row.kpsWeak) || 0,
       kpsTodo: Number(row.kpsTodo) || 0,
-      proofSolved: Number(row.proofSolved) || 0,
-      proofTotal: Number(row.proofTotal) || 0,
-      codeSolved: Number(row.codeSolved) || 0,
-      codeTotal: Number(row.codeTotal) || 0,
+      proofSolved: chapterProofSolved.get(row.chapter) || 0,
+      proofTotal: chapterProofTotals.get(row.chapter) || 0,
+      codeSolved: chapterCodeSolved.get(row.chapter) || 0,
+      codeTotal: chapterCodeTotals.get(row.chapter) || 0,
       completion: row.unitTotal > 0 ? Math.round((Number(row.unitDone) / Number(row.unitTotal)) * 100) : 0,
     }))
     .sort((a, b) => naturalChapter(a.chapter, b.chapter))
@@ -563,7 +669,11 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
   /* Per-unit proof/code totals: `engine.py map` repeats the chapter totals on
    * every unit row (proofSolved/proofTotal/code* are chapter-wide), which would
    * show e.g. "5/35" for a unit that owns 4 proofs. Derive real per-unit counts
-   * from the live bank rows + proof_done / code_done instead. */
+   * from the live bank rows + proof_done / code_done instead; rows whose unit
+   * label cannot be resolved to a spine unit are reported per chapter as
+   * `unattributedByChapter` (never silently dropped or guessed). */
+  const units = Array.isArray(map.units) ? map.units : []
+  const resolveUnit = buildUnitResolver(units)
   const unitKey = (chapter, unit) => `${chapter || ''}|${unit || ''}`
   const unitTotals = new Map()
   const bumpUnitTotal = (chapter, unit, field) => {
@@ -572,23 +682,32 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
     row[field] += 1
     unitTotals.set(key, row)
   }
-  for (const item of bank.byId.values()) {
-    if (item.category === 'proof') bumpUnitTotal(item.chapter, item.unit, 'proofTotal')
-    else if (item.category === 'code') bumpUnitTotal(item.chapter, item.unit, 'codeTotal')
+  const unattributedByChapter = {}
+  const bumpUnattributed = (chapter, field) => {
+    const key = String(chapter || '')
+    const row = unattributedByChapter[key] || (unattributedByChapter[key] = { proof: 0, proofSolved: 0, code: 0, codeSolved: 0 })
+    row[field] += 1
   }
-  const rawProofDone = rawState.proof_done !== null && typeof rawState.proof_done === 'object' ? rawState.proof_done : {}
+  const attribute = (item, unitField, unattributedField) => {
+    const target = resolveUnit(item.chapter, item.unit)
+    if (target) bumpUnitTotal(target.chapter, target.unit, unitField)
+    else bumpUnattributed(item.chapter, unattributedField)
+  }
+  for (const item of bank.byId.values()) {
+    if (item.category === 'proof') attribute(item, 'proofTotal', 'proof')
+    else if (item.category === 'code') attribute(item, 'codeTotal', 'code')
+  }
   for (const [id, solved] of Object.entries(rawProofDone)) {
     if (solved !== true) continue
     const item = bank.byId.get(id)
-    if (item && item.category === 'proof') bumpUnitTotal(item.chapter, item.unit, 'proofSolved')
+    if (item && item.category === 'proof') attribute(item, 'proofSolved', 'proofSolved')
   }
   for (const [id, stateValue] of Object.entries(codeDone)) {
     if (stateValue !== true) continue
     const item = bank.byId.get(id)
-    if (item && item.category === 'code') bumpUnitTotal(item.chapter, item.unit, 'codeSolved')
+    if (item && item.category === 'code') attribute(item, 'codeSolved', 'codeSolved')
   }
 
-  const units = Array.isArray(map.units) ? map.units : []
   const unitsByChapter = {}
   for (const unit of units) {
     const chapter = String(unit.chapter || '')
@@ -653,7 +772,6 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
   const kps = map.kps !== null && typeof map.kps === 'object' ? map.kps : {}
   const proofDone = rawState.proof_done !== null && typeof rawState.proof_done === 'object' ? rawState.proof_done : {}
   const proofSkipped = new Set(Array.isArray(rawState.proof_skipped) ? rawState.proof_skipped : [])
-  const bankProofIds = new Set(bank.ids.proof)
   const proofSolved = bank.ids.proof.filter((id) => proofDone[id] === true).length
   const proofSkippedCount = bank.ids.proof.filter((id) => proofSkipped.has(id)).length
   const codeSkipped = bank.ids.code.filter((id) => codeDone[id] === 'skipped').length
@@ -666,7 +784,7 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
     stage: Array.isArray(rawState.proof_body) ? rawState.proof_body.length : 0,
   }
   const code = {
-    solved: codeSolvedIds.filter((id) => !bankProofIds.has(id)).length,
+    solved: codeSolvedBankIds.length,
     skipped: codeSkipped,
     total: bank.ids.code.length,
     skippedIds: codeSkippedIds,
@@ -680,7 +798,7 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
   if (streak.current >= 3) badges.push({ id: 'streak', label: `连续 ${streak.current} 天`, tone: 'orange' })
   if (choiceAnswered >= 20 && accuracy >= 0.9) badges.push({ id: 'sharp', label: '神准手感', tone: 'green' })
   if (Number(proof.solved) > 0) badges.push({ id: 'proof', label: `证明 ${Number(proof.solved)} 道`, tone: 'purple' })
-  if (codeSolvedIds.length > 0) badges.push({ id: 'code', label: `代码 ${codeSolvedIds.length} 道`, tone: 'blue' })
+  if (codeSolvedBankIds.length > 0) badges.push({ id: 'code', label: `代码 ${codeSolvedBankIds.length} 道`, tone: 'blue' })
   if (goalDone) badges.push({ id: 'goal', label: '今日达标', tone: 'yellow' })
 
   return {
@@ -709,7 +827,7 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
       answeredToday: todayRow.answered,
       proofSolved,
       proofTotal: proof.total,
-      codeSolved: codeSolvedIds.filter((id) => !bankProofIds.has(id)).length,
+      codeSolved: codeSolvedBankIds.length,
       codeTotal: code.total,
     },
     today: {
@@ -740,6 +858,7 @@ export function buildProgressModel({ state, statePayload = {}, mapPayload = {}, 
       currentUnit: currentUnit ? { chapter: currentUnit.chapter, unit: currentUnit.unit } : null,
       mode: map.path && map.path.mode ? map.path.mode : 'sequential',
       unitsByChapter,
+      unattributedByChapter,
       order: chapters.map((row) => row.chapter),
     },
     proof: {

@@ -1,6 +1,6 @@
 ## 当前快照（2026-12-20 · 右侧栏学习进度插件「形式化证明」（#349））
 
-新增独立插件 `dsh/plugins/sokonanoda-progress`（不动 `sokonanoda-dsh`）：右侧栏 page tab「形式化证明」（guide order 24）+ 多邻国风格只读看板（原创猫头鹰「芽芽」、XP 圆环、统计卡、动态题库卡、SVG 闯关路径、本周 XP、掌握度、最近学习；深色/`prefers-reduced-motion`）。Host 仅 owner 三路由（JSON / 自包含 HTML / ack；405/403/409）；题库每次现算三源（证明去重，1938+221+695=2854），`seen.json` 基线 + 6s 轮询 +「题库更新啦！+N 道新题」横幅/彩纸/ack。判据：`test/run.mjs` 15/15；Before/After 见 `reports/2026-12-20-progress-panel/`；CI `dsh-progress-tests`。
+新增独立插件 `dsh/plugins/sokonanoda-progress`（不动 `sokonanoda-dsh`）：右侧栏 page tab「形式化证明」（guide order 24）+ 多邻国风格只读看板（原创猫头鹰「芽芽」、XP 圆环、统计卡、动态题库卡、SVG 闯关路径、本周 XP、掌握度、最近学习；深色/`prefers-reduced-motion`）。Host 仅 owner 三路由（JSON / 自包含 HTML / ack；405/403/409）；题库每次现算三源（证明去重，1938+221+695=2854），`seen.json` 基线 + 6s 轮询 +「题库更新啦！+N 道新题」横幅/彩纸/ack。判据：`test/run.mjs` 17/17；Before/After 见 `reports/2026-12-20-progress-panel/`；CI `dsh-progress-tests`。
 
 ## 当前快照（2026-12-20 · `apply` 嵌套层参数实例化（#347））
 

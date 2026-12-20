@@ -279,16 +279,28 @@
     var statusText = state === 'current' ? '正在学' : (state === 'done' ? '已稳' : (state === 'weak' ? '需巩固' : (state === 'learn' ? '在学' : '未碰')))
     var chipClass = state === 'current' || state === 'done' ? 'green' : (state === 'weak' ? 'orange' : (state === 'learn' ? 'blue' : 'gray'))
     var masteryPct = Math.round(num(unit.mastery) * 100)
+    /* Per-unit proof/code counts attribute bank rows by unit label; rows whose
+     * label cannot be resolved to this lesson-level unit stay in the chapter's
+     * unattributed bucket. Never claim "0/0" for a unit when the chapter has
+     * unattributed exercises: show — and explain the remainder below. */
+    var rest = ((model.path && model.path.unattributedByChapter) || {})[unit.chapter] || { proof: 0, code: 0 }
+    var proofUnknown = num(rest.proof) > 0 && num(unit.proofTotal) === 0
+    var codeUnknown = num(rest.code) > 0 && num(unit.codeTotal) === 0
+    var proofText = proofUnknown ? '<b>—</b>' : '<b>' + num(unit.proofSolved) + '</b>/' + num(unit.proofTotal)
+    var codeText = codeUnknown ? '<b>—</b>' : '<b>' + num(unit.codeSolved) + '</b>/' + num(unit.codeTotal)
+    var note = (num(rest.proof) + num(rest.code)) > 0
+      ? '<div class="pv-unit-note" data-pv-unit-note="1">本章另有 ' + num(rest.proof) + ' 道证明 / ' + num(rest.code) + ' 道代码按小节标注、未归入课级单元（已计入章级总数）</div>'
+      : ''
     return '<div class="pv-unit-detail" data-pv-unit-detail="' + esc(unit.unit) + '">' +
       '<div class="pv-unit-head"><b>' + esc(unit.unit) + '</b><span class="pv-pill pv-pill--' + chipClass + '">' + statusText + '</span>' +
         (unit.current ? '<span class="pv-pill pv-pill--green">' + ic('play') + '从这里继续</span>' : '') + '</div>' +
       '<div class="pv-unit-meta">' +
         '<span>本单元已答 <b>' + num(unit.answered) + '</b> 题</span>' +
         '<span>知识点 <b>' + num(unit.kpsSolved) + '</b>/' + num(unit.kpsTotal) + '</span>' +
-        '<span>证明 <b>' + num(unit.proofSolved) + '</b>/' + num(unit.proofTotal) + '</span>' +
-        '<span>代码 <b>' + num(unit.codeSolved) + '</b>/' + num(unit.codeTotal) + '</span>' +
+        '<span>证明 ' + proofText + '</span>' +
+        '<span>代码 ' + codeText + '</span>' +
         '<span>掌握度 <b>' + masteryPct + '%</b></span>' +
-      '</div>' +
+      '</div>' + note +
     '</div>'
   }
 
@@ -786,11 +798,32 @@
     }
   })
 
+  /* The right-sidebar dock keeps an opened iframe mounted while its tab or
+   * panel is hidden; a child document still reports "visible" then. Only poll
+   * when this iframe is actually on screen, so hidden tabs cost no python
+   * engine launches. */
+  function frameOnScreen() {
+    try {
+      if (document.visibilityState !== 'visible') return false
+      var frame = window.frameElement
+      if (!frame || typeof frame.getBoundingClientRect !== 'function') return true
+      var rect = frame.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return false
+      var parentWin = window.parent
+      var viewW = parentWin && parentWin.innerWidth ? parentWin.innerWidth : 0
+      var viewH = parentWin && parentWin.innerHeight ? parentWin.innerHeight : 0
+      if (viewW > 0 && (rect.right <= 0 || rect.left >= viewW)) return false
+      if (viewH > 0 && (rect.bottom <= 0 || rect.top >= viewH)) return false
+      return true
+    } catch (error) {
+      return true
+    }
+  }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') poll(false)
+    if (frameOnScreen()) poll(false)
   })
   window.setInterval(function () {
-    if (document.visibilityState === 'visible') poll(false)
+    if (frameOnScreen()) poll(false)
   }, POLL_MS)
 
   /* ------------------------------------------------------------------ boot */
