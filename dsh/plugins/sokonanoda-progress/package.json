@@ -1,0 +1,48 @@
+{
+  "name": "sokonanoda-progress",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Right-sidebar learning progress plugin: Duolingo-style progress dashboard (streak, XP, weekly activity, unit path, mastery) computed live from the dynamic sokonanoda bank (choice / proof / code) and quiz state.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib/progress-data.mjs",
+    "lib/progress-view.mjs",
+    "lib/progress-view.css",
+    "lib/progress-view-client.js",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "test"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

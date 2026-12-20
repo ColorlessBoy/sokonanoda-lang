@@ -1,0 +1,7 @@
+# sokonanoda-progress: one Host row (read-only progress routes) plus one Client
+# half (right-sidebar "学习进度" page tab + guide entry). No model calls, no tools.
+- insert:
+    - id: sokonanoda-progress
+      name: sokonanoda-progress
+      config:
+        enabled: true
