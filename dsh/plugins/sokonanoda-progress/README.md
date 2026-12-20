@@ -126,20 +126,27 @@ test/run.mjs                 14 项 node 测试（模型/增量/路由/客户端
 
 运行时文件：只写 `seenFile`（原子写临时文件再 rename），从不改仓库和做题状态。
 
-## 安装到 superagent profile
+## 安装到 profile（如 superagent / web）
+
+```bash
+# 装进 profile 并选中 bundle（目录以 link: 依赖进入 package.json 与 dsh.profile.bundles）
+dsh plugin --profile superagent add "<仓库>/dsh/plugins/sokonanoda-progress"
+```
+
+也可在会话里 `plugin_manager({ action: "install_bundle", target: "<仓库>/dsh/plugins/sokonanoda-progress" })`，
+或手工改 `~/.dsh/profiles/<profile>/package.json`：
 
 ```jsonc
-// ~/.dsh/profiles/superagent/package.json
 "dependencies": {
-  "sokonanoda-progress": "link:/Users/penglingwei/Documents/lean/sokonanoda/sokonanoda-lang/dsh/plugins/sokonanoda-progress"
+  "sokonanoda-progress": "link:<仓库>/dsh/plugins/sokonanoda-progress"
 },
 "dsh": { "profile": { "bundles": [ "...", "sokonanoda-progress" ] } }
 ```
 
-`node_modules/sokonanoda-progress` 指向仓库插件目录；重启 Host 后刷新页面，
-右侧栏 `+` 引导里点「形式化证明」即可（页面内副标题为「学习进度 · 动态题库」）。不重启 `dsh web` 时新插件不会自动加载；已启用后可用 `plugin_manager` 即时应用。
-插件自带 `dsh.client`（locale + conversation/chat + sidebar-right 四个 service），
-无需依赖 `sokonanoda-dsh`，可单独启用/禁用。
+重启 Host 后刷新页面，右侧栏 `+` 引导里点「形式化证明」即可（页面内副标题为「学习进度 · 动态题库」）。
+不重启 `dsh web` 时新插件不会自动加载；已启用后可用 `plugin_manager`
+（`set_bundle` / `set_plugin`）即时应用，无需重启。插件自带 `dsh.client`（locale +
+conversation/chat + sidebar-right 四个 service），无需依赖 `sokonanoda-dsh`，可单独启用/禁用。
 
 ## 测试
 

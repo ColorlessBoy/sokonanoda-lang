@@ -132,6 +132,9 @@ ALWAYS = [
     # （`dsh-restart-tests`）—— 不分类会让每一轮都 exit 3（"ci.yml 有新 job
     # 未分类"）✗ ⇒ 同样进 ALWAYS。
     "dsh-restart-tests",
+    # 2026-12-20（右侧栏学习进度「形式化证明」#349）：同形的**无 `if:` 独立测试
+    # job**（`dsh-progress-tests`）—— 不分类会让每一轮都 exit 3 ⇒ 同样进 ALWAYS。
+    "dsh-progress-tests",
 ]
 
 # 按设计可合法 skip
