@@ -1,0 +1,51 @@
+{
+  "capture": "same fixture / same commands; baseline release binary (cdd8381f) vs after release binary (7fe6c095)",
+  "fixture": "monotone_comp template + proof body `unfold Monotone` / `intro a' b h` / `apply hg` (+ trailing `sorry` for the goal panel read; `exact hf a' b h` for the full chain)",
+  "query_state": {
+    "command": "sokonanoda query state --file Canvas.sokonanoda --line 12 --col 3 (trailing sorry line)",
+    "before": {
+      "ok": true,
+      "goal": "s a b"
+    },
+    "after": {
+      "ok": true,
+      "goal": "s (f a') (f b)"
+    }
+  },
+  "grade": {
+    "before": {
+      "exit": 1,
+      "events": [
+        {
+          "code": "elab-unknown-identifier",
+          "hint": "这个名字还没有被定义。检查拼写，或确认它出现在你前面的某个声明里（练习要在解决之后才能被后面的代码引用）。若它在该命名空间里，检查前缀或加 open。",
+          "message": "`exact` 判定失败：unknown identifier `a`（你是不是想写 `b` / `f` / `g`？）",
+          "span": {
+            "end": {
+              "column": 18,
+              "line": 12,
+              "offset": 377
+            },
+            "start": {
+              "column": 3,
+              "line": 12,
+              "offset": 362
+            }
+          },
+          "stage": "elab",
+          "type": "diagnostic"
+        }
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "events": [
+        {
+          "human": "checked declaration monotone_comp",
+          "name": "monotone_comp",
+          "type": "decl.checked"
+        }
+      ]
+    }
+  }
+}

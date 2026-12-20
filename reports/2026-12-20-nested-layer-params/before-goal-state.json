@@ -1,0 +1,885 @@
+{
+  "data": {
+    "binders": [
+      {
+        "name": "α",
+        "ty": "Type",
+        "ty_runs": [
+          {
+            "end": 4,
+            "kind": "sort",
+            "start": 0,
+            "text": "Type"
+          }
+        ]
+      },
+      {
+        "name": "β",
+        "ty": "Type",
+        "ty_runs": [
+          {
+            "end": 4,
+            "kind": "sort",
+            "start": 0,
+            "text": "Type"
+          }
+        ]
+      },
+      {
+        "name": "γ",
+        "ty": "Type",
+        "ty_runs": [
+          {
+            "end": 4,
+            "kind": "sort",
+            "start": 0,
+            "text": "Type"
+          }
+        ]
+      },
+      {
+        "name": "r",
+        "ty": "α → α → Prop",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "α"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "start": 3,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 9,
+            "kind": "binder",
+            "start": 7,
+            "text": "α"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 13,
+            "start": 10,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 18,
+            "kind": "sort",
+            "start": 14,
+            "text": "Prop"
+          }
+        ]
+      },
+      {
+        "name": "s",
+        "ty": "β → β → Prop",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "β"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "start": 3,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 9,
+            "kind": "binder",
+            "start": 7,
+            "text": "β"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 13,
+            "start": 10,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 18,
+            "kind": "sort",
+            "start": 14,
+            "text": "Prop"
+          }
+        ]
+      },
+      {
+        "name": "t",
+        "ty": "γ → γ → Prop",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "γ"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "start": 3,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 9,
+            "kind": "binder",
+            "start": 7,
+            "text": "γ"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 13,
+            "start": 10,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 18,
+            "kind": "sort",
+            "start": 14,
+            "text": "Prop"
+          }
+        ]
+      },
+      {
+        "name": "f",
+        "ty": "α → β",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "α"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "start": 3,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 9,
+            "kind": "binder",
+            "start": 7,
+            "text": "β"
+          }
+        ]
+      },
+      {
+        "name": "g",
+        "ty": "β → γ",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "β"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "start": 3,
+            "text": "→"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 9,
+            "kind": "binder",
+            "start": 7,
+            "text": "γ"
+          }
+        ]
+      },
+      {
+        "name": "hf",
+        "ty": "Monotone α β r s f",
+        "ty_runs": [
+          {
+            "end": 8,
+            "kind": "unknown_ident",
+            "start": 0,
+            "text": "Monotone"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 11,
+            "kind": "binder",
+            "start": 9,
+            "text": "α"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 14,
+            "kind": "binder",
+            "start": 12,
+            "text": "β"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 16,
+            "kind": "binder",
+            "start": 15,
+            "text": "r"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 18,
+            "kind": "binder",
+            "start": 17,
+            "text": "s"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 20,
+            "kind": "binder",
+            "start": 19,
+            "text": "f"
+          }
+        ]
+      },
+      {
+        "name": "hg",
+        "ty": "Monotone β γ s t g",
+        "ty_runs": [
+          {
+            "end": 8,
+            "kind": "unknown_ident",
+            "start": 0,
+            "text": "Monotone"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 11,
+            "kind": "binder",
+            "start": 9,
+            "text": "β"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 14,
+            "kind": "binder",
+            "start": 12,
+            "text": "γ"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 16,
+            "kind": "binder",
+            "start": 15,
+            "text": "s"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 18,
+            "kind": "binder",
+            "start": 17,
+            "text": "t"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 20,
+            "kind": "binder",
+            "start": 19,
+            "text": "g"
+          }
+        ]
+      },
+      {
+        "name": "a'",
+        "ty": "α",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "α"
+          }
+        ]
+      },
+      {
+        "name": "b",
+        "ty": "α",
+        "ty_runs": [
+          {
+            "end": 2,
+            "kind": "binder",
+            "start": 0,
+            "text": "α"
+          }
+        ]
+      },
+      {
+        "name": "h",
+        "ty": "r a' b",
+        "ty_runs": [
+          {
+            "end": 1,
+            "kind": "binder",
+            "start": 0,
+            "text": "r"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 4,
+            "kind": "binder",
+            "start": 2,
+            "text": "a'"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 6,
+            "kind": "binder",
+            "start": 5,
+            "text": "b"
+          }
+        ]
+      }
+    ],
+    "decl": {
+      "end": 367,
+      "kind": "theorem",
+      "name": "monotone_comp",
+      "start": 48,
+      "status": "open"
+    },
+    "goal": "s a b",
+    "goal_runs": [
+      {
+        "end": 1,
+        "kind": "binder",
+        "start": 0,
+        "text": "s"
+      },
+      {
+        "text": " "
+      },
+      {
+        "end": 3,
+        "kind": "unknown_ident",
+        "start": 2,
+        "text": "a"
+      },
+      {
+        "text": " "
+      },
+      {
+        "end": 5,
+        "kind": "binder",
+        "start": 4,
+        "text": "b"
+      }
+    ],
+    "goals": [
+      {
+        "binders": [
+          {
+            "name": "α",
+            "ty": "Type",
+            "ty_runs": [
+              {
+                "end": 4,
+                "kind": "sort",
+                "start": 0,
+                "text": "Type"
+              }
+            ]
+          },
+          {
+            "name": "β",
+            "ty": "Type",
+            "ty_runs": [
+              {
+                "end": 4,
+                "kind": "sort",
+                "start": 0,
+                "text": "Type"
+              }
+            ]
+          },
+          {
+            "name": "γ",
+            "ty": "Type",
+            "ty_runs": [
+              {
+                "end": 4,
+                "kind": "sort",
+                "start": 0,
+                "text": "Type"
+              }
+            ]
+          },
+          {
+            "name": "r",
+            "ty": "α → α → Prop",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "α"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "start": 3,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 9,
+                "kind": "binder",
+                "start": 7,
+                "text": "α"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 13,
+                "start": 10,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 18,
+                "kind": "sort",
+                "start": 14,
+                "text": "Prop"
+              }
+            ]
+          },
+          {
+            "name": "s",
+            "ty": "β → β → Prop",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "β"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "start": 3,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 9,
+                "kind": "binder",
+                "start": 7,
+                "text": "β"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 13,
+                "start": 10,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 18,
+                "kind": "sort",
+                "start": 14,
+                "text": "Prop"
+              }
+            ]
+          },
+          {
+            "name": "t",
+            "ty": "γ → γ → Prop",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "γ"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "start": 3,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 9,
+                "kind": "binder",
+                "start": 7,
+                "text": "γ"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 13,
+                "start": 10,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 18,
+                "kind": "sort",
+                "start": 14,
+                "text": "Prop"
+              }
+            ]
+          },
+          {
+            "name": "f",
+            "ty": "α → β",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "α"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "start": 3,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 9,
+                "kind": "binder",
+                "start": 7,
+                "text": "β"
+              }
+            ]
+          },
+          {
+            "name": "g",
+            "ty": "β → γ",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "β"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "start": 3,
+                "text": "→"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 9,
+                "kind": "binder",
+                "start": 7,
+                "text": "γ"
+              }
+            ]
+          },
+          {
+            "name": "hf",
+            "ty": "Monotone α β r s f",
+            "ty_runs": [
+              {
+                "end": 8,
+                "kind": "unknown_ident",
+                "start": 0,
+                "text": "Monotone"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 11,
+                "kind": "binder",
+                "start": 9,
+                "text": "α"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 14,
+                "kind": "binder",
+                "start": 12,
+                "text": "β"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 16,
+                "kind": "binder",
+                "start": 15,
+                "text": "r"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 18,
+                "kind": "binder",
+                "start": 17,
+                "text": "s"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 20,
+                "kind": "binder",
+                "start": 19,
+                "text": "f"
+              }
+            ]
+          },
+          {
+            "name": "hg",
+            "ty": "Monotone β γ s t g",
+            "ty_runs": [
+              {
+                "end": 8,
+                "kind": "unknown_ident",
+                "start": 0,
+                "text": "Monotone"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 11,
+                "kind": "binder",
+                "start": 9,
+                "text": "β"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 14,
+                "kind": "binder",
+                "start": 12,
+                "text": "γ"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 16,
+                "kind": "binder",
+                "start": 15,
+                "text": "s"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 18,
+                "kind": "binder",
+                "start": 17,
+                "text": "t"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 20,
+                "kind": "binder",
+                "start": 19,
+                "text": "g"
+              }
+            ]
+          },
+          {
+            "name": "a'",
+            "ty": "α",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "α"
+              }
+            ]
+          },
+          {
+            "name": "b",
+            "ty": "α",
+            "ty_runs": [
+              {
+                "end": 2,
+                "kind": "binder",
+                "start": 0,
+                "text": "α"
+              }
+            ]
+          },
+          {
+            "name": "h",
+            "ty": "r a' b",
+            "ty_runs": [
+              {
+                "end": 1,
+                "kind": "binder",
+                "start": 0,
+                "text": "r"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 4,
+                "kind": "binder",
+                "start": 2,
+                "text": "a'"
+              },
+              {
+                "text": " "
+              },
+              {
+                "end": 6,
+                "kind": "binder",
+                "start": 5,
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "goal": "s a b",
+        "goal_runs": [
+          {
+            "end": 1,
+            "kind": "binder",
+            "start": 0,
+            "text": "s"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 3,
+            "kind": "unknown_ident",
+            "start": 2,
+            "text": "a"
+          },
+          {
+            "text": " "
+          },
+          {
+            "end": 5,
+            "kind": "binder",
+            "start": 4,
+            "text": "b"
+          }
+        ]
+      }
+    ],
+    "messages": [],
+    "span": [
+      351,
+      359
+    ],
+    "step": 2,
+    "total": 4,
+    "version": 1
+  },
+  "ok": true,
+  "op": "state",
+  "schema": "soko.query/1",
+  "version": 1
+}
