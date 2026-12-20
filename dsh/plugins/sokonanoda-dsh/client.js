@@ -144,9 +144,11 @@ window.__ModuleLoader__.load({
       '.dslc-code-tag{display:inline-flex;align-items:center;height:22px;box-sizing:border-box;align-self:center;padding:0 7px;margin-left:-7px;border-radius:6px;line-height:1;color:var(--dsw-alias-label-secondary,#4b5563);cursor:pointer;background:var(--dslc-code-tag-bg,transparent);border:0;text-align:left}',
       '.dslc-code-tag:hover{--dslc-code-tag-bg:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10))}',
       '.dslc-code-tag:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
-      /* #315：选择题卡头两行——第一行题号 chip + 右端【转证明】（同高 22px 同中心线），第二行路径行紧贴其下 2px。 */
+      /* #315/#351：选择题卡头两行——第一行题号 chip + 右端动作组 [给点提示][转证明]
+       * （两枚同款幽灵 pill、同高 22px 同中心线），第二行路径行紧贴其下 2px。 */
       '.dslc-question-header{display:flex;flex-direction:column;gap:2px;min-width:0}',
       '.dslc-question-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;min-width:0;min-height:24px}',
+      '.dslc-question-actions{display:inline-flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-left:auto;min-width:0}',
       '.dslc-to-proof{display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;align-self:center;padding:0 10px;border:1px solid var(--dslc-to-proof-border,var(--dsw-alias-border-l2,#d5d8dd));border-radius:999px;background:var(--dslc-to-proof-bg,transparent);color:var(--dsw-alias-label-secondary,#4b5563);font:inherit;font-size:11.5px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}',
       '.dslc-to-proof:hover{--dslc-to-proof-bg:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10));--dslc-to-proof-border:var(--dsw-alias-border-l3,rgba(127,127,127,.38))}',
       '.dslc-to-proof:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:2px}',
@@ -155,8 +157,6 @@ window.__ModuleLoader__.load({
       '.dslc-bold{font-weight:700}',
       '.dslc-options{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;min-width:0}',
       '.dslc-opt{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;column-gap:10px;width:100%;max-width:100%;min-width:0;min-height:48px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:10px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);color:inherit;overflow-wrap:anywhere}',
-      '.dslc-opt-skip{border-style:dashed;background:transparent}',
-      '.dslc-opt-skip .dslc-letter{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))}',
       '.dslc-opt-correct{border:1px solid var(--dsw-alias-state-success-primary,#0f7b4a);background:rgba(15,123,74,.10)}',
       '.dslc-review{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.06)}',
       '.dslc-review-note{margin:0;font-size:12.5px;font-weight:600;color:var(--dsw-alias-state-success-primary,#0f7b4a)}',
@@ -486,6 +486,8 @@ window.__ModuleLoader__.load({
       panelTooLarge: '代码太长，只保留目标声明即可。',
       panelRetryLoad: '重新加载',
       dontKnowLabel: '给点提示',
+      hintTitle: '给点提示：发送「给点提示」走快路径 explain，显示知识卡（不判卷、不记答案）',
+      hintAriaLabel: '给点提示，显示知识卡',
       whyLabel: '解析',
       notesTabTitle: '课堂笔记',
       notesFrameTitle: '课堂笔记',
@@ -621,6 +623,8 @@ window.__ModuleLoader__.load({
       panelTooLarge: 'The code is too long; keep only the target declaration.',
       panelRetryLoad: 'Reload',
       dontKnowLabel: 'Give me a hint',
+      hintTitle: 'Ask for a hint: sends 给点提示 through the fast-path explain and shows the knowledge card (no grading, no answer marked)',
+      hintAriaLabel: 'Hint: show the knowledge card',
       whyLabel: 'Why',
       notesTabTitle: 'Class notes',
       notesFrameTitle: 'Class notes',
@@ -925,18 +929,16 @@ window.__ModuleLoader__.load({
       codeTag: { display: 'inline-flex', alignItems: 'center', height: '22px', boxSizing: 'border-box', alignSelf: 'center', padding: '0 7px', marginLeft: '-7px', borderRadius: '6px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary,#4b5563)', cursor: 'pointer', background: 'var(--dslc-code-tag-bg, transparent)', border: 0, textAlign: 'left' },
       questionHeader: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
       questionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 8px', minWidth: 0, minHeight: '24px' },
+      questionActions: { display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '6px', marginLeft: 'auto', minWidth: 0 },
       toProof: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', boxSizing: 'border-box', alignSelf: 'center', padding: '0 10px', border: '1px solid var(--dslc-to-proof-border, var(--dsw-alias-border-l2,#d5d8dd))', borderRadius: '999px', background: 'var(--dslc-to-proof-bg, transparent)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontFamily: 'inherit', fontSize: '11.5px', lineHeight: 1, letterSpacing: '.02em', whiteSpace: 'nowrap', cursor: 'pointer' },
       code: { fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.92em', padding: '1px 4px', borderRadius: '5px', background: 'rgba(127,127,127,0.10)', overflowWrap: 'anywhere' },
       bold: { fontWeight: 700 },
       list: { display: 'flex', flexDirection: 'column', gap: '6px', margin: 0, padding: 0, listStyle: 'none' },
       option: { display: 'grid', gridTemplateColumns: '26px minmax(0,1fr)', alignItems: 'start', columnGap: '10px', width: '100%', maxWidth: '100%', minWidth: 0, minHeight: '48px', boxSizing: 'border-box', padding: '10px 12px', border: '1px solid rgba(127,127,127,0.28)', borderRadius: '10px', background: 'rgba(127,127,127,0.08)', overflowWrap: 'anywhere' },
-      optionSkip: { borderStyle: 'dashed', background: 'transparent' },
       optionCorrect: { border: '1px solid var(--dsw-alias-state-success-primary,#0f7b4a)', background: 'rgba(15,123,74,0.10)' },
       review: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', borderRadius: '8px', background: 'rgba(127,127,127,0.06)' },
       reviewNote: { margin: 0, fontSize: '12.5px', fontWeight: 600, color: 'var(--dsw-alias-state-success-primary,#0f7b4a)' },
-      optionSkipMuted: { opacity: 0.55 },
       letter: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px', boxSizing: 'border-box', border: '1px solid rgba(127,127,127,0.32)', borderRadius: '50%', background: 'rgba(127,127,127,0.12)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '12.5px', fontWeight: 700, lineHeight: 1 },
-      letterHint: { color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
       opttext: { minWidth: 0, fontSize: '14px', lineHeight: 1.5, overflowWrap: 'anywhere', wordBreak: 'break-word' },
       heading: { margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, overflowWrap: 'anywhere' },
       body: { margin: 0, minWidth: 0, maxWidth: '100%', fontSize: '13.5px', lineHeight: 1.6, overflowWrap: 'anywhere', wordBreak: 'break-word' },
@@ -1101,7 +1103,7 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------------------------------------- renderers */
 
-    function questionCard(payload, onPick, picked, t, onSkip, inputActions) {
+    function questionCard(payload, onPick, picked, t, onHint, inputActions) {
       const code = textOf(payload.code)
       const stem = textOf(payload.stem) !== '' ? textOf(payload.stem) : textOf(payload.prompt)
       const plain = textOf(payload.plain)
@@ -1156,6 +1158,27 @@ window.__ModuleLoader__.load({
             },
           }, code)
           : h('p', { className: 'dslc-code-line', key: 'code', style: S.codeLine }, code)
+      /* 给点提示（#351）：一个求助出口、不是答案——放到题卡头「转证明」旁边，
+       * 共用 .dslc-to-proof 幽灵 pill 样式；发「给点提示」→ 快路径 explain → 知识卡；
+       * 不判卷、不标记任何选项。只在可点选择题上出现（无 composer 座位、回看卡、
+       * 已点选字母时 onHint 为 null，不出现）；空题号时仍可出现。 */
+      const hintTitle = t !== undefined && typeof t === 'function'
+        ? t('hintTitle', '给点提示：发送「给点提示」走快路径 explain，显示知识卡（不判卷、不记答案）')
+        : '给点提示：发送「给点提示」走快路径 explain，显示知识卡（不判卷、不记答案）'
+      const hintNode = options.length > 0 && !review && typeof onHint === 'function'
+        ? h('button', {
+          className: 'dslc-to-proof',
+          key: 'hint',
+          type: 'button',
+          'data-action': 'hint',
+          title: hintTitle,
+          'aria-label': t !== undefined && typeof t === 'function'
+            ? t('hintAriaLabel', '给点提示，显示知识卡')
+            : '给点提示，显示知识卡',
+          style: S.toProof,
+          onClick: onHint,
+        }, t !== undefined && typeof t === 'function' ? t('dontKnowLabel', '给点提示') : '给点提示')
+        : null
       /* #314：【转证明】只发动作 tag（不再发自由文本「证明题」）。只在真正可点的
        * 选择题卡上出现：有选项、非回看、未点选字母、有题号、有 composer 座位。 */
       const proofSeat = isRecord(inputActions)
@@ -1182,46 +1205,20 @@ window.__ModuleLoader__.load({
           },
         }, t !== undefined && typeof t === 'function' ? t('toProof', '转证明') : '转证明')
         : null
-      const headNode = codeNode === null && toProofNode === null
+      const actionButtons = [hintNode, toProofNode].filter((node) => node !== null && node !== undefined)
+      const actionsNode = actionButtons.length > 0
+        ? h('div', { className: 'dslc-question-actions', key: 'actions', style: S.questionActions }, actionButtons)
+        : null
+      const headNode = codeNode === null && actionsNode === null
         ? null
-        : h('div', { className: 'dslc-question-head', key: 'head', style: S.questionHead }, [codeNode, toProofNode])
+        : h('div', { className: 'dslc-question-head', key: 'head', style: S.questionHead }, [codeNode, actionsNode])
       const pathNode = pathText !== ''
         ? h('p', { className: 'dslc-path-line', key: 'path', style: S.pathLine }, pathText)
         : null
-      /* #315：头两行——第一行题号 chip + 转证明，第二行路径行紧贴其下 2px（与题干间距仍由卡片主 gap 给）。 */
+      /* #315/#351：头两行——第一行题号 chip + 右端动作组 [给点提示][转证明]，第二行路径行紧贴其下 2px（与题干间距仍由卡片主 gap 给）。 */
       const headerNode = headNode === null && pathNode === null
         ? null
         : h('div', { className: 'dslc-question-header', key: 'header', style: S.questionHeader }, [headNode, pathNode])
-      /* #315：选项末行「给点提示」——与 A–D 同一个 `ul.dslc-options` 的最后一个 `li`；
-       * 圆圈里是内联 SVG 灯泡（不是文本 `?`），点击发送「给点提示」→ explain 知识卡。 */
-      const skipRow = options.length > 0 && !review && typeof onSkip === 'function'
-        ? h('li', {
-          className: 'dslc-opt dslc-opt-skip',
-          key: 'skip-row',
-          'data-letter': '?',
-          'data-pickable': picked === null ? '1' : undefined,
-          role: picked === null ? 'button' : undefined,
-          tabIndex: picked === null ? 0 : undefined,
-          'aria-label': '给点提示，显示知识卡',
-          style: picked === null
-            ? Object.assign({}, S.option, S.optionSkip)
-            : Object.assign({}, S.option, S.optionSkip, S.optionSkipMuted),
-          onClick: picked === null ? () => onSkip() : undefined,
-          onKeyDown: picked === null ? (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              onSkip()
-            }
-          } : undefined,
-        },
-        h('span', {
-          className: 'dslc-letter dslc-letter-hint',
-          style: Object.assign({}, S.letter, S.letterHint),
-          'aria-hidden': 'true',
-        }, proofIcon('hint')),
-        h('span', { className: 'dslc-opttext', style: S.opttext },
-          t !== undefined && typeof t === 'function' ? t('dontKnowLabel', '给点提示') : '给点提示'))
-        : null
       return cardShell('question', [
         headerNode,
         stem !== '' ? h('p', { className: 'dslc-stem', key: 'stem', style: S.stem }, inlineNodes(stem)) : null,
@@ -1256,7 +1253,7 @@ window.__ModuleLoader__.load({
               },
               h('span', { className: 'dslc-letter', style: S.letter }, option.key),
               h('span', { className: 'dslc-opttext', style: S.opttext }, inlineNodes(option.text)))
-            }).concat(skipRow === null ? [] : [skipRow]))
+            }))
           : null,
         review
           ? h('div', { className: 'dslc-review', key: 'review', style: S.review },
@@ -2757,8 +2754,9 @@ window.__ModuleLoader__.load({
           }
           : null
         /* 「给点提示」 is a support exit, not an answer: send the phrase so the
-         * fast path returns a knowledge card; do not mark any letter as picked. */
-        const onSkip = canSend
+         * fast path returns a knowledge card; do not mark any letter as picked.
+         * #351: shown in the question header next to 转证明. */
+        const onHint = canSend
           ? () => {
             try {
               inputActions.setDraft('给点提示')
@@ -2767,7 +2765,7 @@ window.__ModuleLoader__.load({
           }
           : null
         try {
-          body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onSkip, inputActions)
+          body = card.kind === 'question' ? questionCard(card.payload, onPick, picked, t, onHint, inputActions)
             : card.kind === 'knowledge' ? knowledgeCard(t, card.payload)
               : card.kind === 'lesson' ? lessonCard(t, card.payload)
                 : card.kind === 'progress' ? progressCard(t, card.payload)
