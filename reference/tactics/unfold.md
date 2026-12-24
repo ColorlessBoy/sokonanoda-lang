@@ -94,6 +94,21 @@ theorem at_hypothesis (α : Type) (a : α) (h : a ∈ {a}) : a = a := by
 
 一次可以点名多个：`unfold Set.mem Set.singleton at h g`。名字写错 ⇒ 当场报错点名。
 
+**`have` 出来的假设也能点名**（与 `intro` 假设同一份上下文）：
+
+```sokonanoda
+def Box (P : Prop) : Prop := P ∧ P
+
+theorem at_have (P : Prop) (h : Box P) : P := by
+  have h1 : Box P := h
+  unfold Box at h1
+  exact And.left h1
+```
+
+`h1` 是 `have` 引入的局部假设，`unfold Box at h1` 把它的类型改成 `P ∧ P`，后面
+`And.left h1` 就能对上。早先这条报「当前上下文里没有假设 `h1`」是前端只查 `intro`
+假设的漏洞（#353 已修）；现在 `intro`/`have` 一视同仁。
+
 ## 相关
 
 - `rfl`：展开之后常常一步收尾。

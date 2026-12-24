@@ -164,6 +164,17 @@ A. …  B. …  C. …  D. …
 - 回归：`test/host.test.mjs` 的 #284 两条（做题回合超时/空回复 ⇒ 无模型调用 +
   重发同一 qid + 不 advance/不写 history；非做题回合仍 fail-open）。把
   `isQuizTurnType` 的集合清空会红（反向验证过）。
+- **#353 增补（证明回合）**：证明动作（`proof-step`/`proof-hint`/…）失败/空回复/**quiz 服务没起来**
+  时也不 `next()`，改为由 Host 直接流一张 `status:'error'` 的 `goal` 错误卡
+  （`diagnostics:[{code:'proof-transport-error',message}]`、`durationMs`、`attempts`、
+  `retryable`、note 可重试；状态不变）；`decisions.jsonl` 记
+  `event:'fallback', mode:'card', rule:'proof-*', text, durationMs, attempts, qid, card:true`
+  （与旧 `mode:'recover'` 的做题恢复区分）。低层传输 `callProxy` 改为 `node:http`/`node:https`
+  （无 fetch/undici 300s headersTimeout；`PROXY_TRANSPORT_TIMEOUTS={headersTimeout:0,bodyTimeout:0}`；
+  显式正 `timeoutMs` 才 destroy；外层 signal 仍 abort；已 abort ⇒ 静默无卡/无 fallback）。
+  正常证明回复可带顶层 `quiz_meta:{outcome,stage,attempts[,literal][,staleStep]}`，Host 记进
+  `fast` 行的 `proof`。回归：`test/host.test.mjs` 的 #353 组（慢 headers 传输、超时/abort、
+  传输 throw/空回复/`quiz_meta` 报错/服务没起来 ⇒ 错误卡且不调用模型、fallback 字段）。
 
 ## 卡片模式（真卡片插件 `@local/dsh-learn-card`）
 

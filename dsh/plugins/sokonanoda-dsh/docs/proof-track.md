@@ -122,27 +122,60 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 
 1. `proof-next --id` 恢复 exercise / body / stage（body 必须属于这道题）；
 2. 组临时文件：`header + body + 新步骤 + sorry`，`query state` 取当前剩余目标；
-3. Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助调用、不进聊天）
-   产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/不是步骤 ⇒ note 卡，
-   **不改 state**。请求降档 `reasoningEffort:'low'`（会话默认 `max` 太慢；模型不支持 effort
-   时 `createProofTranslator` 自动回退不传），默认不限时（0），失败/空回复同 prompt 重试一次。
-   **提示词规则**：16 条 tactic 白名单 + Lean-only 黑名单（`h.elim`/`obtain`/`rcases`/`simp`/
-   `rw`/`intros` 等）；**只做学习者指定的这一步，绝不抢答**——说「分情况讨论 / 用 Or.elim
-   分类讨论 h」时**只输出分解行** `apply Or.elim h`（#309 后 `Or.elim` 参数序 = Lean 4 的
-   `h` 在前，恰好留下 2 个分支目标 `a → c`、`b → c`），不写分支内容、不包 `have hgoal`；
-   只有明说「把两支都证完 / 帮我做完 / 收尾」才写完整块。课程提示（`proof-hint`）只喂给
-   翻译器当策略参考，不发给用户。
-4. **确定性预检** `precheckStep`：交内核前先扫 Lean-4-only 写法（`subset-dot-elim` /
-   `subset-lean-only` / `subset-rename`）与未获许可的 `sorry` 占位（`subset-sorry`）。
-5. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；
-6. `grade --json`：有 diagnostic ⇒ **诊断驱动自查重写**——把「上一轮 step + 诊断」喂回翻译器
-   重写，最多再修 2 次（`MAX_REPAIRS`）；仍不过才出 rejected 卡（code/行/message 原样、正文
-   回填卡片输入框、证明体保持不变，note 说明已自动修 2 次）；无 diagnostic ⇒ `proof-save`；
-7. `decl.checked` ⇒ `mark-proof --solved`（闭合卡）；否则 `query state` 取新目标出目标卡。
+3. **显式 tactic 字面快通道（#353 P1-2）**：`looksLikeExplicitTactic` 判真（无 CJK、首个
+   非空 token 是子集 tactic 关键字，或 `·` 开头的块）时**不调用翻译器**，直接把
+   `[...body, instruction]` 当候选：`precheckStep` → `grade`。过 ⇒ 落账（0 次翻译）；
+   旧步诊断 ⇒ stale 卡；解析/词法级失败（`unexpected-token`/`unexpected-eof`/
+   `entry-parse-failed` 等）才退回下面的翻译器；真实内核错误（含 `elab-unknown-identifier`）
+   ⇒ rejected 卡并**保留原意**：`快思考不会把它换成别的策略`（draft 回填，0 次翻译）。
+4. 自然语言步骤走 Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助
+   调用、不进聊天），产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/
+   不是步骤 ⇒ note 卡，**不改 state**。请求降档 `reasoningEffort:'low'`（会话默认 `max` 太慢；
+   模型不支持 effort 时 `createProofTranslator` 自动回退不传），默认不限时（0），失败/空回复
+   同 prompt 重试一次；仍 `proof-translate-empty` 且次数/预算允许 ⇒ 外层带诊断再试一次
+   （最多 1 次）。
+   **提示词规则（#353 增补）**：16 条 tactic 白名单 + Lean-only 黑名单（`h.elim`/`obtain`/
+   `rcases`/`simp`/`rw`/`intros` 等）；**只做学习者指定的这一步，绝不抢答**——说「分情况讨论 /
+   用 Or.elim 分类讨论 h」时**只输出分解行** `apply Or.elim h`（#309 后 `Or.elim` 参数序 =
+   Lean 4 的 `h` 在前，恰好留下 2 个分支目标 `a → c`、`b → c`），不写分支内容、不包
+   `have hgoal`；只有明说「把两支都证完 / 收尾 / 做完」才写完整块。**等式重写**只用
+   `@Eq.subst`（或 `rel_subst_right`），**禁止**对等式/↔ 假设 `cases`/`match`（Eq 是公理）；
+   `rfl` 只作 tactic 行、项里写 `Eq.refl`；`unfold … at h` 对已有 `intro`/`have` 假设都可用
+   （不再说「不支持」）；`@` 只用于带隐式 binder 的常量；明确 tactic 只修语法/实参、不换策略。
+   课程提示（`proof-hint`）只喂给翻译器当策略参考，不发给用户。
+5. **确定性预检** `precheckStep`：交内核前先扫 Lean-4-only 写法（`subset-dot-elim` /
+   `subset-lean-only` / `subset-rename`）、未获许可的 `sorry` 占位（`subset-sorry`）、
+   等式/↔ 的 `cases`/`match`（`eq-cases`）、非假设被消去项（`cases-non-hyp`）、`rfl` 当项
+   （`rfl-term`）、`@` 局部假设（`at-local`）、单步指令的整段抢答（`over-answer`：≥5 条顶层
+   tactic 且没让「证完/收尾/做完」；`cases … with`/`have … := by` 算 1 条）。
+6. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；同一 candidate/同一步**不
+   重试**（第二次看到它就返回 rejected，不再打 `proof-repair`）。
+7. `grade --json`：
+   - **旧步诊断短路（#353 P0-2）**：候选诊断**全部**可归属（`line > 0`）且落在旧 body 的
+     某个已接受步骤里 ⇒ **不重试、不再调翻译器**，返回 `status:'stale'` 卡：
+     `stale:{step,line,code,message}`（1-based step）、`rewind = stale.step - 1`、映射后的
+     `diagnostics`（每项带 `step`/`hint`）、短 note；**不带 draft**、**不改 state**（旧步不是
+     这一步的错，硬修只会烧时间）。任何新步诊断或 line 0 诊断 ⇒ 不算 stale，走正常修复。
+   - 新步诊断 ⇒ 把「上一轮 step + 诊断」喂回翻译器**自查重写**，最多再修 2 次（`MAX_REPAIRS
+     = 2`）且总预算默认 90s（`SOKO_PROOF_REPAIR_BUDGET_MS` 可调）；超预算/同 candidate 重复
+     ⇒ 立即停；`proof-repair` 只在真的还会再试时打；仍不过才出 rejected 卡（code/行/message
+     原样、正文回填卡片输入框、证明体保持不变，note 说明已自动修 N 次）。
+   - 无 diagnostic ⇒ `proof-save`；`decl.checked` ⇒ `mark-proof --solved`（闭合卡）；否则
+     `query state` 取新目标出目标卡。
+   - 每次 `proof-try` 带 `requestId=<id>#<stage>#<turnSeq>`、`attempt`、`lit=0|1`、`ms`；
+     `proof-stale`/`proof-budget`/`proof-precheck` 一同记日志。回复带
+     `meta:{outcome,stage,attempts[,literal][,staleStep]}` ⇒ quiz-proxy 放进非标准顶层
+     `quiz_meta` ⇒ Host 记进 decisions `fast` 行的 `proof`。
+8. 自然语言多子句（`然后/再/并/；…`）只做了一步（≤1 条顶层 tactic）且 translator note 没提
+   剩余 ⇒ 接受的 open 卡 note 末尾补「（本步只做了其中的一步；其余请下一步继续）」。
 
 **失败语义**：翻译失败（已重试一次）、引擎/判卷失败（或显式配置上限而超时）⇒ 说明卡（不改 state、不判分）；
-证明动作类型属于 `QUIZ_TURN_TYPES` ⇒ 沿用 #284「做题回合绝不回落模型」守卫。补卡只在服务层做：
-`cardNextQuestion`/`cardReplyFromNext` 处理引擎穿插发出的 `kind:"proof"`。
+证明动作类型属于 `QUIZ_TURN_TYPES` ⇒ 沿用 #284「做题回合绝不回落模型」守卫。**传输/空回复/服务明确报错
+（#353 P0-4）**：证明回合由 Host 直接流一张 `status:'error'` 的 goal 错误卡（`diagnostics:
+[{code:'proof-transport-error', message}]`、`durationMs`、`attempts`、`retryable`、note 含
+「再点一次【提交】重试」；不带 hints/solution），**绝不 `next()` 交模型**；decisions 记
+`event:'fallback', mode:'card', rule:'proof-step', text, durationMs, attempts`；用户主动停止 ⇒ 静默返回。
+补卡只在服务层做：`cardNextQuestion`/`cardReplyFromNext` 处理引擎穿插发出的 `kind:"proof"`。
 
 ## 5. 卡片（client.js）
 
@@ -596,3 +629,64 @@ TRANSLATE 30s；code-grade 30s/10s；soko-run 默认 20s。任一步受机器负
   文案仍含 `/没判上/`、`/以引擎为准/`）。
 - 真机验证：重启后发「下一题」，日志 `route=card:next` → `card fp=… ms=…` 正常发卡，无
   `event=fallback mode=recover`。
+
+### 10.10 证明卡快思考合集修复（#353）
+
+**现场**：`set-theory/I.11/unit32-pointwise/isSup_pointwise` 停在阶段 19；用户提交 `exact hwc' a`
+被旧第 11 步的 `elab-implicit-argument-unsolved`（在闭合时才暴露）挡住，`stepFlow` 把旧行诊断
+当成新一步失败原样重试 3 次（112.7s）；同批还有 `apply`/`constructor`+`cases` 闭合判红、
+`unfold … at <have>` 误报「没有假设」、304s `fetch failed` 回落模型、翻译器 `cases`/`match`
+等式与抢答、card 上只给行号/巨型出路/没有恢复按钮等问题（详见 issue #353）。
+
+**修法（六条线，测试与证据见 issue/PR/report）**：
+
+1. **front `apply`/`constructor` 子目标 `cases` 闭合（P0-1）**：`NodeKind::Apply` 的子目标实参
+   记录**创建时**的目标类型；含 `Match` 的证明包成 `let _soko_subgoal : T := proof; _soko_subgoal`
+   （`by/apply_arg.rs`）给 `Match` 期望类型；`Expr::Match` 只需源级期望类型；strict 路由③ 第二趟
+   的 `args.len() <= k` 守卫改为「前 `k` 个实参是否逐位贴合隐式层」（不抢 `Eq.refl.{2} Type A`
+   一类旧写法，但放行 `And.right (hh a) (c a) (证明)`）。修后原始 19 步 + `exact hwc' a` 由
+   `decl.checked` 闭合（阶段 19 直接解开，不必 rewind）。
+2. **front `unfold … at` 支持 `have` 假设（P0-3）**：`find_binder` 认 `NodeKind::Have` 的 `ty`
+   并写回；`intro`/`have` 同一份上下文。`reference/tactics/unfold.md` 增 `have` 例。
+3. **`stepFlow` 旧步诊断短路 + 预算/保意图（P0-2 / P1-2）**：`proofLineMap` 把诊断行号映射到
+   1-based 步骤；所有可归属诊断都在旧 body ⇒ `status:'stale'` 短路卡（`stale:{step,line,code,
+   message}`、`rewind=step-1`、映射诊断带 `step`/`hint`、无 draft、不改 state、不重试）。
+   显式 tactic（无 CJK、首 token 是 tactic 关键字/`·`）走字面通道、0 次翻译；真实内核错误
+   ⇒ rejected 且**不换策略**；解析级失败才回落翻译器。`MAX_REPAIRS=2` + 90s 预算
+   （`SOKO_PROOF_REPAIR_BUDGET_MS`）；同 candidate/同一步不重试；`proof-repair` 只在还会再试
+   时打；空翻译内层 2 次后允许外层 nudge 1 次；多子句只做一步时 note 补「其余请下一步继续」。
+4. **翻译 prompt / precheck（P1-1）**：等式重写只走 `@Eq.subst`/`rel_subst_right`；`rfl` 只作
+   tactic 行；`unfold … at` 对 `intro`/`have` 都可用；`@` 只用于常量；明确 tactic 保原意；
+   不抢答（≥5 条顶层 tactic 且没要求「证完/收尾/做完」⇒ `over-answer`）。`precheckStep` 新增
+   `eq-cases` / `cases-non-hyp` / `rfl-term` / `at-local` / `over-answer`；`↔` 的 `cases` 合法
+   （Iff 是 def），`match` 仍拒；`Or.elim` + 两个 `·` 分支算 1 条（整段补全的已知盲区，靠
+   prompt 规则 4d 拦）。
+5. **Host 传输/错误卡/决策日志（P0-4 / P2）**：`callProxy` 从 `fetch` 改 `node:http`/`node:https`
+   （`PROXY_TRANSPORT_TIMEOUTS = {headersTimeout:0, bodyTimeout:0}`；无 undici 300s 默认；
+   显式正 `timeoutMs` 才 destroy+`TimeoutError`；用户停止 signal 仍 abort）。证明回合的传输失败
+   /空回复/服务没起来/`quiz_meta` 报错 ⇒ Host 流 `status:'error'` 的 goal 错误卡
+   （`proof-transport-error`、`durationMs`、`attempts`、`retryable`、note 含可重试提示），
+   **绝不 `next()` 交模型**；decisions 记 `fallback mode:'card'` + `text/durationMs/attempts`。
+   回复的 `meta` 经 quiz-proxy 顶层 `quiz_meta` 透传，`fast` 行记 `proof:{outcome,stage,attempts,…}`。
+   `/sokonanoda-client-report` 增可选的 `proof/status/cardstage/diags/stale` 字段（只元数据）。
+6. **卡片反馈（P1-3 / P2）**：`goal` 卡支持 `stale`（`旧步骤已失效`）/`error`（`引擎没答上`）
+   状态 chip；诊断带 `step` 时显示「第 K 步 · 第 L 行」（`data-diag-code/step/line/stale`；
+   主诊断缺 step/line 时回退到 `stale.step/line`）；message 含 `\n出路` 或 >260 字 ⇒ 首段
+   短显示、其余折进原生 `<details class="dslc-diag-details" data-diag-folded="1">`（摘要
+   `查看详情 / 出路`）；>120 字的长内核 hint 折进同一 details；error 卡附 `耗时 N ms`/`已尝试
+   N 次` 元数据。stale 卡出主按钮「回到第 N 步」（`data-action="proof-rewind-stale"`、
+   `data-rewind`、`data-sb-proof-rewind`，发 `> <id> · 回到第 N 步`，N=0 文案「回到最初」/
+   `回到第 0 步`），`提交` 降为次要且输入框保持空（stale 无 draft）。`LearnCardFence` 每次不同
+   proof/goal 卡渲染上报 URL `/sokonanoda-client-report?stage=proof-card&kind=goal&problem=
+   <enc>&status=<st>&cardstage=<n>&diags=<n>&stale=<0|1>`（去重键 `kind|problem|status|
+   stage|diags|stale`；不传 note/诊断/题面正文）；点击回退上报
+   `stage=proof-rewind&from=stale&to=<n>`（Host 路由按既有 schema 只持久化 `stage/key/kind/ua`）。
+   **正常卡仍无撤销/回退按钮**；旧 tag 兼容。
+
+**判据**：front `cargo test -p sokonanoda-front --lib` 1217/0/1（含新
+`tests/proof_apply_cases.rs` 8 条）；`repros/` 六件：apply/constructor/close/unfold-at-have/
+param/exact 均 `decl.checked`（`repro-open` 仍 `exercise.open`）、`L03-eq-type-level` 全 checked；
+`node dsh/plugins/sokonanoda-dsh/test/run.mjs` = host 92 / client 82 / proof 45 / preflight 4 全绿。
+Before/After 真机证据与读数见 `reports/2026-12-24-proof-fastpath-fix/`（主对照：同 19 步
+body + `exact hwc' a`，Before 旧卡 rejected + 3 次翻译，After 闭合卡 + 0 次翻译；stale 对照：
+合成 stale body，Before 旧 rejected 卡，After stale 卡 + `回到第 10 步` + 折叠出路）。

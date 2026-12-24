@@ -24,10 +24,13 @@
 
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import http from 'node:http'
+import https from 'node:https'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { classifyProofFast, parseProofAction } from './lib/proof-flow.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -863,22 +866,161 @@ export async function* synthesizeChunks(text, size = 160) {
   yield { type: 'finish', reason: { kind: 'stop' } }
 }
 
-/** Call the in-process quiz service; aborts with the turn signal. */
+/**
+ * Transport timeout policy for the local quiz service (#353 P0-4).
+ * `node:http`/`node:https` requests have **no** default headers/body timeout —
+ * unlike undici's `fetch`, whose 300s headersTimeout cut a 329s proof-step
+ * call at ~302s with an opaque `fetch failed`. 0 = unlimited (matching #330);
+ * an explicit positive `settings.timeoutMs`/`codeTimeoutMs` still bounds the
+ * whole request from the caller. Tests assert these are not the 300s default.
+ */
+export const PROXY_TRANSPORT_TIMEOUTS = Object.freeze({ headersTimeout: 0, bodyTimeout: 0 })
+
+function proxyTimeoutError(timeoutMs) {
+  const error = new Error(`quiz service timeout after ${timeoutMs}ms`)
+  error.name = 'TimeoutError'
+  error.code = 'ETIMEDOUT'
+  return error
+}
+
+function proxyAbortError() {
+  const error = new Error('quiz service request aborted')
+  error.name = 'AbortError'
+  error.code = 'ABORT_ERR'
+  return error
+}
+
+/** Wrap a transport error so the thrown message names the underlying cause/code. */
+function proxyRequestError(error) {
+  const code = error !== null && typeof error === 'object' && typeof error.code === 'string' ? error.code : ''
+  const raw = error !== null && typeof error === 'object' && typeof error.message === 'string'
+    ? error.message
+    : String(error ?? 'unknown error')
+  const message = raw === '' ? 'unknown error' : raw
+  const wrapped = new Error(code !== '' && !message.includes(code)
+    ? `quiz service request failed (${code}): ${message}`
+    : `quiz service request failed: ${message}`)
+  if (code !== '') wrapped.code = code
+  return wrapped
+}
+
+/**
+ * Call the in-process quiz service; aborts with the turn signal.
+ *
+ * Uses `node:http`/`node:https` rather than global `fetch`: undici imposes a
+ * 300s headersTimeout/bodyTimeout that silently broke the ~329s proof-step
+ * (#353 P0-4). With no explicit `settings.timeoutMs > 0` this waits as long as
+ * the local service needs (`PROXY_TRANSPORT_TIMEOUTS` = 0/unlimited); a positive
+ * timeout destroys the request with a `TimeoutError`, and the caller's signal
+ * destroys it with an `AbortError` (already-aborted signals reject immediately).
+ *
+ * @param settings - resolved settings (`proxyUrl`, optional positive `timeoutMs`).
+ * @param body - JSON body for `POST /v1/chat/completions`.
+ * @param signal - outer turn signal (user stop).
+ * @returns parsed JSON reply.
+ */
 export async function callProxy(settings, body, signal) {
   /* 外层默认 **0 = 不限时**：等本地 quiz service 自然答完（用户 2026-12-17
    * 「不应该有时限」）；显式正数 timeoutMs 仍可限时，用户停止信号永远生效。 */
-  const signals = []
-  if (Number.isFinite(settings.timeoutMs) && settings.timeoutMs > 0) signals.push(AbortSignal.timeout(settings.timeoutMs))
-  if (signal !== null && typeof signal === 'object' && typeof signal.aborted === 'boolean') signals.push(signal)
-  const composed = signals.length === 0 ? undefined : signals.length === 1 ? signals[0] : AbortSignal.any(signals)
-  const response = await fetch(settings.proxyUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: composed,
+  const config = settings !== null && typeof settings === 'object' ? settings : {}
+  const outerSignal = signal !== null && typeof signal === 'object' && typeof signal.aborted === 'boolean'
+    ? signal
+    : null
+  if (outerSignal !== null && outerSignal.aborted) throw proxyAbortError()
+  const timeoutMs = Number.isFinite(config.timeoutMs) && config.timeoutMs > 0
+    ? Math.floor(config.timeoutMs)
+    : 0
+  let url
+  try {
+    url = new URL(String(config.proxyUrl || ''))
+  } catch {
+    throw new Error(`quiz service request failed: invalid proxyUrl ${String(config.proxyUrl || '')}`)
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error(`quiz service request failed: unsupported proxy protocol ${url.protocol}`)
+  }
+  const rawBody = JSON.stringify(body === undefined ? null : body)
+  const requestBody = Buffer.from(typeof rawBody === 'string' ? rawBody : '', 'utf8')
+  const transport = url.protocol === 'https:' ? https : http
+  return await new Promise((resolve, reject) => {
+    let settled = false
+    let timer = null
+    let request = null
+    let onAbort = null
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer)
+        timer = null
+      }
+      if (outerSignal !== null && onAbort !== null) {
+        outerSignal.removeEventListener('abort', onAbort)
+        onAbort = null
+      }
+    }
+    const succeed = (value) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      resolve(value)
+    }
+    const fail = (error, destroyRequest = true) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      if (destroyRequest && request !== null) {
+        try { request.destroy() } catch { /* already destroyed */ }
+      }
+      reject(error)
+    }
+    onAbort = () => fail(proxyAbortError())
+    try {
+      request = transport.request(url, {
+        method: 'POST',
+        agent: false,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'content-length': String(requestBody.length),
+          accept: 'application/json',
+        },
+      }, (response) => {
+        const chunks = []
+        response.on('data', (chunk) => {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+        })
+        response.on('error', (error) => fail(proxyRequestError(error)))
+        response.on('aborted', () => fail(new Error('quiz service response aborted')))
+        response.on('end', () => {
+          if (settled) return
+          const status = Number(response.statusCode) || 0
+          if (status < 200 || status >= 300) {
+            fail(new Error(`quiz service HTTP ${status}`), false)
+            return
+          }
+          const raw = Buffer.concat(chunks).toString('utf8')
+          let parsed
+          try {
+            parsed = JSON.parse(raw)
+          } catch (error) {
+            fail(new Error(`quiz service returned invalid JSON: ${String(error?.message || error)}`), false)
+            return
+          }
+          succeed(parsed)
+        })
+      })
+    } catch (error) {
+      fail(proxyRequestError(error), false)
+      return
+    }
+    /* 0 = no socket inactivity timeout; PROXY_TRANSPORT_TIMEOUTS documents that
+     * neither headers nor body has a hidden 300s default. */
+    request.setTimeout(PROXY_TRANSPORT_TIMEOUTS.bodyTimeout)
+    request.on('error', (error) => fail(proxyRequestError(error)))
+    if (timeoutMs > 0) {
+      timer = setTimeout(() => fail(proxyTimeoutError(timeoutMs)), timeoutMs)
+    }
+    if (outerSignal !== null) outerSignal.addEventListener('abort', onAbort, { once: true })
+    request.end(requestBody)
   })
-  if (response.ok !== true) throw new Error(`quiz service HTTP ${response.status}`)
-  return await response.json()
 }
 
 /** Extract the assistant text from an OpenAI chat-completions body. */
@@ -1019,6 +1161,57 @@ export function makeRecorder(logPath) {
   }
 }
 
+/** Sanitize one query/header value for the append-only client-report log. */
+function reportField(value, max) {
+  const raw = value === null || value === undefined ? '' : String(value)
+  return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, Math.max(0, max))
+}
+
+/** Keep only short non-negative int-like query values (`cardstage` / `diags`). */
+function reportIntLike(value, max = 8) {
+  const raw = reportField(value, 32)
+  return /^\d{1,8}$/.test(raw) ? raw.slice(0, max) : ''
+}
+
+/**
+ * Build the `/sokonanoda-client-report` log entry from a request URL + headers.
+ * Existing `stage` is the client event stage (e.g. `proof-card`); `cardstage`
+ * is the proof card's own stage (P2 #353) and never overwrites `stage`.
+ * Optional proof-card fields are dropped when absent/empty/invalid.
+ *
+ * @param requestUrl - raw request URL (with query string).
+ * @param headers - request headers (`user-agent` is kept).
+ * @returns sanitized log entry (without `time`).
+ */
+export function clientReportEntry(requestUrl, headers = {}) {
+  let url
+  try {
+    url = new URL(String(requestUrl || '/'), 'http://dsh.invalid')
+  } catch {
+    url = new URL('http://dsh.invalid/')
+  }
+  const params = url.searchParams
+  const safeHeaders = headers !== null && typeof headers === 'object' ? headers : {}
+  const entry = {
+    stage: reportField(params.get('stage'), 40),
+    key: reportField(params.get('key'), 40),
+    kind: reportField(params.get('kind'), 40),
+    ua: reportField(safeHeaders['user-agent'], 120),
+  }
+  const problemParam = params.get('problem')
+  const proof = reportField(problemParam !== null && problemParam !== '' ? problemParam : params.get('proof'), 120)
+  if (proof !== '') entry.proof = proof
+  const status = reportField(params.get('status'), 24)
+  if (status !== '') entry.status = status
+  const cardstage = reportIntLike(params.get('cardstage'), 8)
+  if (cardstage !== '') entry.cardstage = cardstage
+  const diags = reportIntLike(params.get('diags'), 8)
+  if (diags !== '') entry.diags = diags
+  const stale = reportField(params.get('stale'), 1)
+  if (stale === '1' || stale === '0') entry.stale = stale
+  return entry
+}
+
 function readLogTail(logPath, limit) {
   try {
     const lines = fs.readFileSync(logPath, 'utf8').split('\n').filter((line) => line.trim() !== '')
@@ -1036,6 +1229,266 @@ function quizStateFileOf(settings) {
   if (backend !== null && typeof backend === 'object' && typeof backend.stateFile === 'string'
     && backend.stateFile !== '') return backend.stateFile
   return path.join(settings.quizStateDir, 'default.json')
+}
+
+/* ------------------------------------------- proof failure cards (#353 P0-4) */
+
+/** Diagnostic code on the Host-side proof error card (`proof-transport-error`). */
+export const PROOF_ERROR_DIAGNOSTIC_CODE = 'proof-transport-error'
+
+/** Whether a fast-path rule belongs to the proof track (`proof-step`, ...). */
+export function isProofRule(rule) {
+  return typeof rule === 'string' && rule.startsWith('proof-')
+}
+
+/** Parse the proof id from the composer anchor (`> <proofId> · …`). */
+export function proofIdFromUserText(text) {
+  if (typeof text !== 'string' || text.trim() === '') return ''
+  try {
+    const parsed = parseProofAction(text)
+    if (parsed !== null && typeof parsed.proofId === 'string' && parsed.proofId !== '') {
+      /* `转证明题` carries the question id in the same anchor slot, not a proof id. */
+      if (parsed.action !== 'to-proof') return parsed.proofId
+      return ''
+    }
+  } catch { /* fall through to a tolerant anchor regex */ }
+  const match = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*/.exec(text)
+  return match !== null ? match[1] : ''
+}
+
+/**
+ * Read the current proof snapshot (`issued_proof` / `proof_body`) from the quiz
+ * state file. A missing or malformed state file is empty, never an exception.
+ * `stage` is the current accepted proof body length (0 when unreadable).
+ */
+export function readProofSnapshot(settings) {
+  let state = null
+  try {
+    state = JSON.parse(fs.readFileSync(quizStateFileOf(settings), 'utf8'))
+  } catch {
+    state = null
+  }
+  const record = state !== null && typeof state === 'object' && !Array.isArray(state) ? state : {}
+  const body = Array.isArray(record.proof_body)
+    ? record.proof_body.filter((step) => typeof step === 'string')
+    : []
+  return {
+    issuedProof: typeof record.issued_proof === 'string' ? record.issued_proof : '',
+    stage: body.length,
+    tactics: body.slice(),
+  }
+}
+
+/** Non-standard top-level `quiz_meta` object on a quiz reply, or null. */
+export function quizMetaOf(payload) {
+  if (payload === null || typeof payload !== 'object') return null
+  const meta = payload.quiz_meta
+  return meta !== null && typeof meta === 'object' && !Array.isArray(meta) ? meta : null
+}
+
+/** Normalize `quiz_meta.attempts` (count or attempt array) to a count, or null. */
+export function attemptsOfQuizMeta(meta) {
+  if (meta === null || typeof meta !== 'object') return null
+  const raw = meta.attempts
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return Math.floor(raw)
+  if (Array.isArray(raw)) return raw.length
+  if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return Number(raw.trim())
+  return null
+}
+
+/** Whether `quiz_meta` explicitly reports a failed proof step (even if text is non-empty). */
+function quizMetaError(meta) {
+  if (meta === null || typeof meta !== 'object') return false
+  if (meta.ok === false || meta.error === true) return true
+  if (typeof meta.error === 'string' && meta.error.trim() !== '') return true
+  if (meta.error !== null && typeof meta.error === 'object') return true
+  const outcome = typeof meta.outcome === 'string' ? meta.outcome.trim().toLowerCase() : ''
+  return outcome === 'error' || outcome === 'transport-error' || outcome === 'failed' || outcome === 'failure'
+}
+
+/**
+ * Build the structured `goal` error card for a proof turn that failed in
+ * transport or returned an empty reply. It carries no hints and no solution;
+ * the proof body stays on the previous accepted step and the learner can retry.
+ */
+export function buildProofErrorCard({ proofId = '', snapshot = null, reason = '', durationMs = 0, attempts = null } = {}) {
+  const state = snapshot !== null && typeof snapshot === 'object'
+    ? snapshot
+    : { issuedProof: '', stage: 0, tactics: [] }
+  const problem = typeof proofId === 'string' && proofId !== ''
+    ? proofId
+    : (typeof state.issuedProof === 'string' ? state.issuedProof : '')
+  const cleanReason = String(reason ?? '').replace(/\s+/g, ' ').trim() || 'unknown error'
+  const ms = Number.isFinite(durationMs) && durationMs >= 0 ? Math.round(durationMs) : 0
+  const normalizedAttempts = typeof attempts === 'number' && Number.isFinite(attempts) && attempts >= 0
+    ? Math.floor(attempts)
+    : (typeof attempts === 'string' && /^\d+$/.test(attempts.trim()) ? Number(attempts.trim()) : null)
+  const attemptCount = normalizedAttempts === null ? 0 : normalizedAttempts
+  const tactics = Array.isArray(state.tactics)
+    ? state.tactics.filter((step) => typeof step === 'string')
+    : []
+  return {
+    coach: true,
+    problem,
+    stage: Number.isInteger(state.stage) && state.stage >= 0 ? state.stage : 0,
+    status: 'error',
+    tactics,
+    goals: [],
+    diagnostics: [{ code: PROOF_ERROR_DIAGNOSTIC_CODE, line: 0, message: cleanReason }],
+    note: `这一步没判上：${cleanReason}（耗时 ${ms}ms，已尝试 ${attemptCount} 次）；证明体保持在上一步，没有改状态。再点一次【提交】重试。`,
+    retryable: true,
+    durationMs: ms,
+    attempts: normalizedAttempts,
+  }
+}
+
+/** Render a goal error payload as the display-only learn-card fence. */
+export function proofErrorCardText(payload) {
+  return '```' + LEARN_CARD_FENCE + '\n' + JSON.stringify({ kind: 'goal', payload }) + '\n```'
+}
+
+/**
+ * Why a proof reply had no usable card/text: prefer an explicit error message
+ * from the reply payload or `quiz_meta`, else a clear empty-reply default.
+ */
+function proofEmptyReplyReason(payload, quizMeta) {
+  const error = payload !== null && typeof payload === 'object' ? payload.error : undefined
+  const errorMessage = typeof error === 'string'
+    ? error
+    : (error !== null && typeof error === 'object' && typeof error.message === 'string' ? error.message : '')
+  if (errorMessage.trim() !== '') return errorMessage.trim()
+  if (quizMeta !== null && typeof quizMeta === 'object') {
+    if (quizMeta.error !== null && typeof quizMeta.error === 'object'
+      && typeof quizMeta.error.message === 'string' && quizMeta.error.message.trim() !== '') {
+      return quizMeta.error.message.trim()
+    }
+    for (const key of ['message', 'reason', 'error', 'note']) {
+      if (typeof quizMeta[key] === 'string' && quizMeta[key].trim() !== '') return quizMeta[key].trim()
+    }
+  }
+  if (quizMetaError(quizMeta)) {
+    const outcome = typeof quizMeta.outcome === 'string' && quizMeta.outcome.trim() !== ''
+      ? quizMeta.outcome.trim()
+      : 'error'
+    return `proof step failed (${outcome})`
+  }
+  return 'quiz service returned an empty reply'
+}
+
+/** Whether the learner stopped/cancelled this turn (must stay silent, no card/model). */
+function isSignalAborted(options) {
+  return options !== null && typeof options === 'object' && options.signal !== null
+    && typeof options.signal === 'object' && options.signal.aborted === true
+}
+
+/**
+ * Build the structured failure reply for a proof turn: card payload + fence +
+ * resolved proof id. `proofId` comes from the composer anchor, then the live
+ * state's `issued_proof`, then the classified action.
+ */
+function buildProofFailureReply({ settings, lastUserText, decision, reason, durationMs, attempts = null }) {
+  const snapshot = readProofSnapshot(settings)
+  const textProofId = proofIdFromUserText(lastUserText)
+  const fast = decision !== null && typeof decision === 'object' && decision.fast !== null
+    && typeof decision.fast === 'object' ? decision.fast : null
+  const decisionProofId = fast !== null && typeof fast.proofId === 'string' ? fast.proofId : ''
+  const proofId = textProofId !== ''
+    ? textProofId
+    : (snapshot.issuedProof !== '' ? snapshot.issuedProof : decisionProofId)
+  const payload = buildProofErrorCard({ proofId, snapshot, reason, durationMs, attempts })
+  return { proofId: payload.problem, payload, text: proofErrorCardText(payload) }
+}
+
+/**
+ * Last user text from raw loop messages, without loading the quiz core. Only
+ * the *last* message counts and it must be a user turn (mirrors `decideFast`:
+ * a tool-result continuation or assistant message never becomes a fast turn).
+ */
+function lastUserTextOfLoop(options) {
+  const messages = options !== null && typeof options === 'object' ? options.messages : undefined
+  if (!Array.isArray(messages) || messages.length === 0) return ''
+  const last = messages[messages.length - 1]
+  if (last === null || typeof last !== 'object' || last.role !== 'user') return ''
+  const content = last.content
+  if (typeof content === 'string') return content
+  if (Array.isArray(content)) {
+    let text = ''
+    for (const part of content) {
+      if (typeof part === 'string') text += part
+      else if (part !== null && typeof part === 'object' && typeof part.text === 'string') text += part.text
+    }
+    return text
+  }
+  return ''
+}
+
+/**
+ * Classify a proof action from the raw loop request before the quiz service is
+ * reachable (service start failed / `service.url === ''`). Returns `{fast, text}`
+ * for proof-* turns, else null. Read-only: uses the same classifier as the
+ * service's `classifyFast`.
+ */
+function classifyProofTurnOf(options) {
+  const text = lastUserTextOfLoop(options)
+  if (text.trim() === '') return null
+  try {
+    const fast = classifyProofFast('quiz-auto', text)
+    return fast !== null && typeof fast === 'object' && isProofRule(fast.type) ? { fast, text } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * #353 P0-4 follow-up: the quiz service failed to start (`service.url === ''`).
+ * A proof action must still not fall to the model (deployment fault); emit the
+ * same structured proof error card with reason `proof service unavailable`,
+ * record a `mode:'card'` fallback decision line, and keep non-proof turns on
+ * the existing `next()` path. User abort stays silent.
+ */
+function proofServiceUnavailableStream(options, next, proofTurn, settings, record) {
+  return (async function* proofUnavailable() {
+    const startedAt = Date.now()
+    try {
+      if (!(await isAgentLoopRequestCompat(options))) {
+        yield* next()
+        return
+      }
+    } catch {
+      yield* next()
+      return
+    }
+    if (isSignalAborted(options)) return
+    const sessionId = options !== null && typeof options === 'object' && typeof options.sessionId === 'string'
+      ? options.sessionId
+      : null
+    const text = typeof proofTurn?.text === 'string' ? proofTurn.text : ''
+    const fast = proofTurn !== null && typeof proofTurn === 'object' && proofTurn.fast !== null
+      && typeof proofTurn.fast === 'object' ? proofTurn.fast : null
+    if (fast === null || !isProofRule(fast.type)) {
+      yield* next()
+      return
+    }
+    const durationMs = Math.max(0, Date.now() - startedAt)
+    const reason = 'proof service unavailable'
+    const failure = buildProofFailureReply({
+      settings, lastUserText: text, decision: { fast }, reason, durationMs, attempts: null,
+    })
+    record({
+      event: 'fallback',
+      mode: 'card',
+      reason: 'error',
+      rule: fast.type,
+      sessionId,
+      durationMs,
+      text: text.slice(0, 80),
+      attempts: null,
+      qid: failure.proofId,
+      card: true,
+      message: reason,
+    })
+    yield* synthesizeChunks(failure.text)
+  })()
 }
 
 /**
@@ -1643,13 +2096,9 @@ export async function apply(ctx, config = {}) {
       auth: 'anonymous',
       handler(request, response) {
         try {
-          const url = new URL(request.url || '/', 'http://dsh.invalid')
           const entry = {
             time: new Date().toISOString(),
-            stage: String(url.searchParams.get('stage') || '').slice(0, 40),
-            key: String(url.searchParams.get('key') || '').slice(0, 40),
-            kind: String(url.searchParams.get('kind') || '').slice(0, 40),
-            ua: String(request.headers?.['user-agent'] || '').slice(0, 120),
+            ...clientReportEntry(request.url || '/', request.headers || {}),
           }
           fs.mkdirSync(settings.logDir, { recursive: true })
           fs.appendFileSync(path.join(settings.logDir, 'client-report.log'), `${JSON.stringify(entry)}\n`, 'utf8')
@@ -1771,19 +2220,30 @@ export async function apply(ctx, config = {}) {
     ? config.proxyCall
     : callProxy
   ctx.effect(() => ctx.on('llm/stream', (options, next) => {
-    if (!settings.enabled || service.url === '' || typeof options?.sessionId !== 'string'
+    if (!settings.enabled || typeof options?.sessionId !== 'string'
       || !enabledSessions.has(options.sessionId)) return next()
+    if (service.url === '') {
+      /* #353 P0-4 follow-up：quiz 服务没起来（部署故障）时，证明动作也绝不回落模型 ——
+       * 走同一张结构化错误卡；非证明回合保持原有 next() 行为。 */
+      const proofTurn = classifyProofTurnOf(options)
+      return proofTurn !== null
+        ? proofServiceUnavailableStream(options, next, proofTurn, settings, record)
+        : next()
+    }
     return (async function* fastPath() {
       let decision = null
       let core = null
       let proxyMessages = null
+      let startedAt = 0
+      let lastUserText = ''
       try {
         if (!(await isAgentLoopRequestCompat(options))) {
           yield* next()
           return
         }
         core = await loadQuizCore()
-        const lastUser = core.extractConversation(options.messages).lastUserText
+        lastUserText = core.extractConversation(options.messages).lastUserText
+        const lastUser = lastUserText
         /* #299：证明题不再在 decideFast 之前拦截 —— 它是 quiz service 的第 4 条轨道，
          * 只由卡片显式动作（或显式「证明题」命令）触发；真假判断交给分类表。 */
         const codeIssued = typeof lastUser === 'string' && lastUser.includes('```')
@@ -1801,12 +2261,12 @@ export async function apply(ctx, config = {}) {
           yield* next()
           return
         }
-        const startedAt = Date.now()
+        startedAt = Date.now()
         /* 代码题/证明题要 compose + 真内核判卷（证明题还多一次辅助翻译），
          * 超时比普通问答宽（仍由 codeTimeoutMs 兜住）。 */
         const fastType = String(decision.fast.type || '')
         const codeTurn = fastType === 'code' || fastType === 'code-next'
-        const proofTurn = fastType.startsWith('proof-')
+        const proofTurn = isProofRule(fastType)
         /* 恢复时要用**同一组** messages 复算 fingerprint/stateFile，所以先算好复用。 */
         proxyMessages = toProxyMessages(options, core)
         const payload = await invokeProxy({
@@ -1827,7 +2287,35 @@ export async function apply(ctx, config = {}) {
             }
             : {}),
         }, options.signal)
+        const durationMs = Date.now() - startedAt
         const text = composeReplyText(payload)
+        const quizMeta = quizMetaOf(payload)
+        const attempts = attemptsOfQuizMeta(quizMeta)
+        /* #353 P0-4：服务端明确报了错（quiz_meta outcome/error）时，证明回合同样回错误卡，
+         * 不把任何文本当成功收下；用户已停止则静默返回。 */
+        if (isProofRule(fastType) && quizMetaError(quizMeta)) {
+          if (isSignalAborted(options)) return
+          const reason = proofEmptyReplyReason(payload, quizMeta)
+          const failure = buildProofFailureReply({
+            settings, lastUserText: String(lastUserText || ''), decision, reason, durationMs, attempts,
+          })
+          record({
+            event: 'fallback',
+            mode: 'card',
+            reason: 'error',
+            rule: fastType,
+            sessionId: options.sessionId,
+            durationMs,
+            text: String(lastUserText || '').slice(0, 80),
+            attempts,
+            qid: failure.proofId,
+            card: true,
+            message: reason,
+            proof: quizMeta,
+          })
+          yield* synthesizeChunks(failure.text)
+          return
+        }
         /* The chat reply is the lesson; the notes ledger is the review copy.
          * Record only local quiz replies (knowledge cards + answered questions),
          * never model chatter. A ledger failure must not break the turn. */
@@ -1838,6 +2326,31 @@ export async function apply(ctx, config = {}) {
           record({ event: 'notes-error', phase: 'reply', message: String(error?.message || error) })
         }
         if (text.trim() === '') {
+          /* 用户已停止这一轮：静默返回，不吐错误卡、不恢复、不回落模型。 */
+          if (isSignalAborted(options)) return
+          /* #353 P0-4：证明回合空回复也不回落模型 —— 回结构化错误卡（可重试、证明体不变）。 */
+          if (isProofRule(fastType)) {
+            const reason = proofEmptyReplyReason(payload, quizMeta)
+            const failure = buildProofFailureReply({
+              settings, lastUserText: String(lastUserText || ''), decision, reason, durationMs, attempts,
+            })
+            record({
+              event: 'fallback',
+              mode: 'card',
+              reason: 'empty-reply',
+              rule: fastType,
+              sessionId: options.sessionId,
+              durationMs,
+              text: String(lastUserText || '').slice(0, 80),
+              attempts,
+              qid: failure.proofId,
+              card: true,
+              message: reason,
+              ...(quizMeta !== null ? { proof: quizMeta } : {}),
+            })
+            yield* synthesizeChunks(failure.text)
+            return
+          }
           /* #284：空回复也属于「引擎没答上」——做题回合改为恢复引擎当前题，绝不放模型进来编题。 */
           const recovered = quizFallbackRecovery(core, service, decision, proxyMessages)
           if (recovered !== null) {
@@ -1847,13 +2360,25 @@ export async function apply(ctx, config = {}) {
               reason: 'empty-reply',
               rule: decision.fast.type,
               sessionId: options.sessionId,
+              durationMs,
+              text: String(lastUserText || '').slice(0, 80),
+              attempts,
               qid: recovered.qid,
               card: recovered.card,
+              ...(quizMeta !== null ? { proof: quizMeta } : {}),
             })
             yield* synthesizeChunks(recovered.text)
             return
           }
-          record({ event: 'miss', mode: 'fallback', reason: 'empty-reply', rule: decision.fast.type, sessionId: options.sessionId })
+          record({
+            event: 'miss',
+            mode: 'fallback',
+            reason: 'empty-reply',
+            rule: decision.fast.type,
+            sessionId: options.sessionId,
+            durationMs,
+            text: String(lastUserText || '').slice(0, 80),
+          })
           yield* next()
           return
         }
@@ -1862,19 +2387,52 @@ export async function apply(ctx, config = {}) {
           mode: 'fast',
           rule: decision.fast.type,
           sessionId: options.sessionId,
-          ms: Date.now() - startedAt,
+          ms: durationMs,
+          durationMs,
           chars: text.length,
           text: decision.text.slice(0, 80),
+          ...(quizMeta !== null ? { proof: quizMeta } : {}),
         })
         yield* synthesizeChunks(text)
       } catch (error) {
         const sessionId = options !== null && typeof options === 'object' && typeof options.sessionId === 'string'
           ? options.sessionId
           : null
-        const rule = decision !== null ? decision.fast.type : null
+        const rule = decision !== null && decision !== undefined && decision.fast !== null
+          && typeof decision.fast === 'object' && typeof decision.fast.type === 'string'
+          ? decision.fast.type
+          : null
+        const durationMs = startedAt > 0 ? Math.max(0, Date.now() - startedAt) : 0
+        const rawMessage = String((error !== null && typeof error === 'object' && error.message !== undefined
+          ? error.message
+          : '') || error || 'unknown error')
+        const userText = String(lastUserText || (decision !== null && typeof decision === 'object' && typeof decision.text === 'string'
+          ? decision.text
+          : ''))
         /* 用户主动停止/取消这一轮：不要恢复回复、也不要再走模型。 */
-        if (options !== null && typeof options === 'object' && options.signal !== null && typeof options.signal === 'object'
-          && options.signal.aborted === true) return
+        if (isSignalAborted(options)) return
+        /* #353 P0-4：证明回合传输/运行失败绝不回落模型，也不吐通用文本 —— 回结构化可重试错误卡，
+         * 带上原因 / 耗时 / 尝试次数；证明体保持在上一步，不改状态。 */
+        if (isProofRule(rule)) {
+          const failure = buildProofFailureReply({
+            settings, lastUserText: userText, decision, reason: rawMessage, durationMs, attempts: null,
+          })
+          record({
+            event: 'fallback',
+            mode: 'card',
+            reason: 'error',
+            rule,
+            sessionId,
+            durationMs,
+            text: userText.slice(0, 80),
+            attempts: null,
+            qid: failure.proofId,
+            card: true,
+            message: rawMessage,
+          })
+          yield* synthesizeChunks(failure.text)
+          return
+        }
         /* #284：做题回合（出题/判分/换题/代码题）绝不回落模型 —— 模型会自己编题卡，
          * 判分却读真题库 ⇒ 判分错位/换题。改为只读恢复：重发引擎当前题。 */
         const recovered = quizFallbackRecovery(core, service, decision, proxyMessages)
@@ -1885,9 +2443,12 @@ export async function apply(ctx, config = {}) {
             reason: 'error',
             rule,
             sessionId,
+            durationMs,
+            text: userText.slice(0, 80),
+            attempts: null,
             qid: recovered.qid,
             card: recovered.card,
-            message: String(error?.message || error),
+            message: rawMessage,
           })
           yield* synthesizeChunks(recovered.text)
           return
@@ -1898,7 +2459,10 @@ export async function apply(ctx, config = {}) {
           reason: 'error',
           rule,
           sessionId,
-          message: String(error?.message || error),
+          durationMs,
+          text: userText.slice(0, 80),
+          attempts: null,
+          message: rawMessage,
         })
         yield* next()
       }

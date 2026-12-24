@@ -58,7 +58,16 @@ pub(super) struct CasesArmNode {
 #[derive(Clone)]
 pub(super) enum ApplyArg {
     TypeParam(Expr),
-    SubGoal(usize),
+    /// 子目标证明实参 + 该子目标**创建时**的目标类型（＝装配后那个证明项应有的类型）。
+    ///
+    /// 为什么把类型存在这里、不在 `assemble` 时读 `nodes[node].ty`：节点随后被
+    /// `unfold`/`intro`/`cases` 就地改写（`nodes[node].ty` 只剩「剩余目标」），
+    /// 装配一个已经证完的子目标时那个字段早就不是原目标类型了（#353 P0-1 实测：
+    /// 拿它给 `let` 标注会报 `elab-unknown-identifier a`）。
+    SubGoal {
+        node: usize,
+        ty: Expr,
+    },
 }
 
 /// **`Clone` 是 r22 要的**：失败后的**探针**要在克隆出来的引擎状态上逐条试后面的

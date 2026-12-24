@@ -1,0 +1,387 @@
+{
+  "capturedAt": "2026-12-24T16:40:04.809Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "beforeRevision": "9e3eb4424d749ad92e26a77df789fd540edba6b7",
+  "afterRevision": "98de473a5217acaab431548f25b6cbf272edf9e0",
+  "beforeKernel": "/tmp/pr353-before-wt/target/debug/sokonanoda",
+  "afterKernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-fastpath-bugs-2dea7a1337a9/target/debug/sokonanoda",
+  "beforeKernelVersion": "sokonanoda 0.100.0",
+  "afterKernelVersion": "sokonanoda 0.100.0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "proofId": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+  "stepText": "exact hwc' a",
+  "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+  "fixtures": {
+    "original-19-step-body": {
+      "source": ".artifacts/proof-card-20261224/quiz-state-excerpt.json",
+      "step11": "apply And.right (hh a) (c a)",
+      "expectedClosedAfter": true
+    },
+    "synthetic-stale-body-step11": {
+      "source": "same 19 steps, step 11 replaced to remain rejected at line 23 under both kernels",
+      "step11": "apply And.right (hh a) a",
+      "synthetic": true
+    }
+  },
+  "side": "before",
+  "revision": "9e3eb4424d749ad92e26a77df789fd540edba6b7",
+  "kernel": "/tmp/pr353-before-wt/target/debug/sokonanoda",
+  "kernelVersion": "sokonanoda 0.100.0",
+  "results": {
+    "before-1": {
+      "id": "before-1",
+      "side": "before",
+      "compare": "1",
+      "fixture": "original-19-step-body",
+      "expectStatus": "rejected",
+      "revision": "9e3eb4424d749ad92e26a77df789fd540edba6b7",
+      "kernel": "/tmp/pr353-before-wt/target/debug/sokonanoda",
+      "kernelVersion": "sokonanoda 0.100.0",
+      "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+      "turnMs": 26395,
+      "dom": {
+        "fenceCount": 1,
+        "kind": "goal",
+        "cardText": "这一步内核不认\nset-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19\n\n出处：courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:154\n\n每个坐标的上确界都存在 ⇒ 拼起来的函数是函数族的上确界\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n已落 tactic\n\n1\nunfold IsSup\n2\nconstructor\n3\nunfold UpperBound\n4\nintro f hf\nunfold PointwiseLe\n5\nintro a\n6\nhave hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a\n7\napply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl\n8\nintro c hc\n9\nunfold PointwiseLe\n10\nintro a\n11\napply And.right (hh a) (c a)\n12\nunfold UpperBound\n13\nintro a'\nintro hy\n14\nhave hle : r a' (h a) := And.left (hh a) a' hy\n15\ncases hy\n16\napply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)\n17\nunfold UpperBound at hc\n18\nhave hwc : PointwiseLe α β r w c := hc w (And.left h)\n19\nhave hwc' : ∀ (a : α), r (w a) (c a) := hwc\nα\n:\nType\nβ\n:\nType\nr\n:\nβ → β → Prop\nF\n:\n(α → β) → Prop\nh\n:\nα → β\nhh\n:\n(a : α) → IsSup β r (fun (y : β) => ∃ (f : α → β), (F f) ∧ ((f a) = y)) (h a)\nc\n:\nα → β\nhc\n:\n(a : α → β) → F a → PointwiseLe α β r a c\na\n:\nα\na'\n:\nβ\nhy\n:\n∃ (f : α → β), F f ∧ f a = a'\nhle\n:\nr a' (h a)\nw\n:\nα → β\nh\n:\nF w ∧ w a = a'\nhwc\n:\nPointwiseLe α β r w c\nhwc'\n:\n(a : α) → r (w a) (c a)\n⊢\nr (w a) (c a)\n\n诊断\n\nelab-implicit-argument-unsolved · 第 23 行\n\nAnd.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 3 个位置实参，多出来的落不到任何形参上。 出路 ①（全显式：连隐式位也逐位写下来）⇒ 在函数名前加 @：@And.right (hh a) (c a) (fun (a' : β) => fun (hy : ∃ (f : α → β), (F f) ∧ ((f a) = a')) => let hle : r a' (h a) := And.left (hh a) a' hy; match hy with | intro w h => @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h) (let hwc : PointwiseLe α β r w c := hc w (And.left h); let hwc' : (a : α) → r (w a) (c a) := hwc; hwc' a)) 出路 ②（让推断补：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。\n\n内核仍不接受这一步（快思考已按诊断自动修 2 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "statusData": "rejected",
+        "statusText": "这一步内核不认",
+        "stageText": "set-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19",
+        "metaText": "",
+        "noteText": "内核仍不接受这一步（快思考已按诊断自动修 2 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。",
+        "tacticRows": 19,
+        "firstTacticText": "1\nunfold IsSup",
+        "goalCount": 1,
+        "diagCount": 1,
+        "diags": [
+          {
+            "codeAttr": "",
+            "stepAttr": "",
+            "lineAttr": "",
+            "staleAttr": "",
+            "codeText": "elab-implicit-argument-unsolved · 第 23 行",
+            "msgText": "And.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 3 个位置实参，多出来的落不到任何形参上。 出路 ①（全显式：连隐式位也逐位写下来）⇒ 在函数名前加 @：@And.right (hh a) (c a) (fun (a' : β) => fun (hy : ∃ (f : α → β), (F f) ∧ ((f a) = a')) => let hle : r a' (h a) := And.left (hh a) a' hy; match hy with | intro w h => @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h) (let hwc : PointwiseLe α β r w c := hc w (And.left h); let hwc' : (a : α) → r (w a) (c a) := hwc; hwc' a)) 出路 ②（让推断补：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。",
+            "hintText": "",
+            "detailsPresent": false
+          }
+        ],
+        "details": null,
+        "rewind": null,
+        "submit": {
+          "label": "提交",
+          "className": "dslc-proof-btn dslc-proof-btn-primary",
+          "isPrimary": true,
+          "disabled": false
+        },
+        "input": {
+          "value": "exact hwc' a",
+          "placeholder": "在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）"
+        },
+        "buttonActions": [
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "bubbles": [
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\n\nexact hwc' a"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "locale": "zh-CN",
+        "theme": ""
+      },
+      "cardShot": {
+        "tall": 2175,
+        "top": 76,
+        "height": 2008,
+        "viewportHeight": 2175
+      },
+      "rewindDom": null,
+      "rewindCardShot": null,
+      "rewoundShotTaken": false,
+      "stateAfterTurn": {
+        "issued_proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+        "proof_body": [
+          "unfold IsSup",
+          "constructor",
+          "unfold UpperBound",
+          "intro f hf\nunfold PointwiseLe",
+          "intro a",
+          "have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a",
+          "apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl",
+          "intro c hc",
+          "unfold PointwiseLe",
+          "intro a",
+          "apply And.right (hh a) (c a)",
+          "unfold UpperBound",
+          "intro a'\nintro hy",
+          "have hle : r a' (h a) := And.left (hh a) a' hy",
+          "cases hy",
+          "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+          "unfold UpperBound at hc",
+          "have hwc : PointwiseLe α β r w c := hc w (And.left h)",
+          "have hwc' : ∀ (a : α), r (w a) (c a) := hwc"
+        ],
+        "proof_body_len": 19,
+        "proof_done": {},
+        "proof_stage": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": 19
+        },
+        "proof_skipped": []
+      },
+      "stateAfterRewind": null,
+      "translatorRequestsAfterRewind": null,
+      "clientReportAfterTurn": {
+        "proofCard": [],
+        "proofRewind": []
+      },
+      "decisions": [
+        {
+          "time": "2026-12-24T16:37:36.285Z",
+          "event": "service-start"
+        },
+        {
+          "time": "2026-12-24T16:37:46.755Z",
+          "event": "session",
+          "mode": "on"
+        },
+        {
+          "time": "2026-12-24T16:38:14.043Z",
+          "event": "fast",
+          "mode": "fast",
+          "rule": "proof-step",
+          "ms": 25344,
+          "chars": 7604,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        }
+      ],
+      "proofDecisions": [
+        {
+          "time": "2026-12-24T16:38:14.043Z",
+          "rule": "proof-step",
+          "ms": 25344,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        }
+      ],
+      "translatorRequests": 3,
+      "allMockRequests": 4,
+      "mockLog": "/tmp/pr353cap/mock-before-1.jsonl",
+      "clientReport": {
+        "proofCard": [],
+        "proofRewind": []
+      },
+      "serverLog": {
+        "proofTryLines": [
+          "[2026-12-24T16:37:59.240Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 step=\"exact hwc' a\"",
+          "[2026-12-24T16:38:04.210Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 step=\"exact hwc' a\"",
+          "[2026-12-24T16:38:09.080Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 step=\"exact hwc' a\""
+        ],
+        "proofTryRejectedLines": [
+          "[2026-12-24T16:38:04.203Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -",
+          "[2026-12-24T16:38:09.076Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -",
+          "[2026-12-24T16:38:14.039Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -"
+        ],
+        "proofStaleLines": [],
+        "cardLines": [
+          "[2026-12-24T16:38:14.040Z] card fp=11350f79 kind=goal chars=0 card=1 25204ms"
+        ],
+        "tail": "dsh web: http://127.0.0.1:3981/?token=FKUXnT6K9sx3d8qeoU_BswbnNFlBPS0LSuSI4ag621w\n[2026-12-24T16:37:48.837Z] route=card:proof-step model=quiz-auto tools=1 cards=learn learn=1 ask=0 lastUser=\"> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步 e\"\n[2026-12-24T16:37:59.240Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 step=\"exact hwc' a\"\n[2026-12-24T16:38:04.203Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:38:04.203Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:38:04.210Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 step=\"exact hwc' a\"\n[2026-12-24T16:38:09.076Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:38:09.076Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:38:09.080Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 step=\"exact hwc' a\"\n[2026-12-24T16:38:14.039Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:38:14.039Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:38:14.040Z] card fp=11350f79 kind=goal chars=0 card=1 25204ms\n"
+      }
+    },
+    "before-2": {
+      "id": "before-2",
+      "side": "before",
+      "compare": "2",
+      "fixture": "synthetic-stale-body-step11",
+      "expectStatus": "rejected",
+      "revision": "9e3eb4424d749ad92e26a77df789fd540edba6b7",
+      "kernel": "/tmp/pr353-before-wt/target/debug/sokonanoda",
+      "kernelVersion": "sokonanoda 0.100.0",
+      "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+      "turnMs": 32016,
+      "dom": {
+        "fenceCount": 1,
+        "kind": "goal",
+        "cardText": "这一步内核不认\nset-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19\n\n出处：courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:154\n\n每个坐标的上确界都存在 ⇒ 拼起来的函数是函数族的上确界\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n已落 tactic\n\n1\nunfold IsSup\n2\nconstructor\n3\nunfold UpperBound\n4\nintro f hf\nunfold PointwiseLe\n5\nintro a\n6\nhave hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a\n7\napply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl\n8\nintro c hc\n9\nunfold PointwiseLe\n10\nintro a\n11\napply And.right (hh a) a\n12\nunfold UpperBound\n13\nintro a'\nintro hy\n14\nhave hle : r a' (h a) := And.left (hh a) a' hy\n15\ncases hy\n16\napply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)\n17\nunfold UpperBound at hc\n18\nhave hwc : PointwiseLe α β r w c := hc w (And.left h)\n19\nhave hwc' : ∀ (a : α), r (w a) (c a) := hwc\nα\n:\nType\nβ\n:\nType\nr\n:\nβ → β → Prop\nF\n:\n(α → β) → Prop\nh\n:\nα → β\nhh\n:\n(a : α) → IsSup β r (fun (y : β) => ∃ (f : α → β), (F f) ∧ ((f a) = y)) (h a)\nc\n:\nα → β\nhc\n:\nUpperBound (α → β) (PointwiseLe α β r) F c\na\n:\nα\n⊢\nr (h a) (c a)\n\n诊断\n\nelab-implicit-argument-unsolved · 第 23 行\n\nAnd.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 2 个位置实参，多出来的落不到任何形参上。 出路 ①（全显式：连隐式位也逐位写下来）⇒ 在函数名前加 @：@And.right (hh a) a 出路 ②（让推断补：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。\n\n内核仍不接受这一步（快思考已按诊断自动修 2 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "statusData": "rejected",
+        "statusText": "这一步内核不认",
+        "stageText": "set-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19",
+        "metaText": "",
+        "noteText": "内核仍不接受这一步（快思考已按诊断自动修 2 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。",
+        "tacticRows": 19,
+        "firstTacticText": "1\nunfold IsSup",
+        "goalCount": 1,
+        "diagCount": 1,
+        "diags": [
+          {
+            "codeAttr": "",
+            "stepAttr": "",
+            "lineAttr": "",
+            "staleAttr": "",
+            "codeText": "elab-implicit-argument-unsolved · 第 23 行",
+            "msgText": "And.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 2 个位置实参，多出来的落不到任何形参上。 出路 ①（全显式：连隐式位也逐位写下来）⇒ 在函数名前加 @：@And.right (hh a) a 出路 ②（让推断补：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。",
+            "hintText": "",
+            "detailsPresent": false
+          }
+        ],
+        "details": null,
+        "rewind": null,
+        "submit": {
+          "label": "提交",
+          "className": "dslc-proof-btn dslc-proof-btn-primary",
+          "isPrimary": true,
+          "disabled": false
+        },
+        "input": {
+          "value": "exact hwc' a",
+          "placeholder": "在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）"
+        },
+        "buttonActions": [
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "bubbles": [
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\n\nexact hwc' a"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "locale": "zh-CN",
+        "theme": ""
+      },
+      "cardShot": {
+        "tall": 1925,
+        "top": 76,
+        "height": 1758,
+        "viewportHeight": 1925
+      },
+      "rewindDom": null,
+      "rewindCardShot": null,
+      "rewoundShotTaken": false,
+      "stateAfterTurn": {
+        "issued_proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+        "proof_body": [
+          "unfold IsSup",
+          "constructor",
+          "unfold UpperBound",
+          "intro f hf\nunfold PointwiseLe",
+          "intro a",
+          "have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a",
+          "apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl",
+          "intro c hc",
+          "unfold PointwiseLe",
+          "intro a",
+          "apply And.right (hh a) a",
+          "unfold UpperBound",
+          "intro a'\nintro hy",
+          "have hle : r a' (h a) := And.left (hh a) a' hy",
+          "cases hy",
+          "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+          "unfold UpperBound at hc",
+          "have hwc : PointwiseLe α β r w c := hc w (And.left h)",
+          "have hwc' : ∀ (a : α), r (w a) (c a) := hwc"
+        ],
+        "proof_body_len": 19,
+        "proof_done": {},
+        "proof_stage": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": 19
+        },
+        "proof_skipped": []
+      },
+      "stateAfterRewind": null,
+      "translatorRequestsAfterRewind": null,
+      "clientReportAfterTurn": {
+        "proofCard": [],
+        "proofRewind": []
+      },
+      "decisions": [
+        {
+          "time": "2026-12-24T16:37:39.679Z",
+          "event": "service-start"
+        },
+        {
+          "time": "2026-12-24T16:38:47.917Z",
+          "event": "session",
+          "mode": "on"
+        },
+        {
+          "time": "2026-12-24T16:39:21.033Z",
+          "event": "fast",
+          "mode": "fast",
+          "rule": "proof-step",
+          "ms": 30982,
+          "chars": 4998,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        }
+      ],
+      "proofDecisions": [
+        {
+          "time": "2026-12-24T16:39:21.033Z",
+          "rule": "proof-step",
+          "ms": 30982,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        }
+      ],
+      "translatorRequests": 3,
+      "allMockRequests": 4,
+      "mockLog": "/tmp/pr353cap/mock-before-2.jsonl",
+      "clientReport": {
+        "proofCard": [],
+        "proofRewind": []
+      },
+      "serverLog": {
+        "proofTryLines": [
+          "[2026-12-24T16:39:02.686Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 step=\"exact hwc' a\"",
+          "[2026-12-24T16:39:08.757Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 step=\"exact hwc' a\"",
+          "[2026-12-24T16:39:14.846Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 step=\"exact hwc' a\""
+        ],
+        "proofTryRejectedLines": [
+          "[2026-12-24T16:39:08.751Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -",
+          "[2026-12-24T16:39:14.837Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -",
+          "[2026-12-24T16:39:21.025Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -"
+        ],
+        "proofStaleLines": [],
+        "cardLines": [
+          "[2026-12-24T16:39:21.028Z] card fp=8985965e kind=goal chars=0 card=1 30873ms"
+        ],
+        "tail": "dsh web: http://127.0.0.1:3983/?token=JvjctauhZKH819GsCkzOhzSZ2U8tZVHYufiEPvRuCsU\n[2026-12-24T16:38:50.155Z] route=card:proof-step model=quiz-auto tools=1 cards=learn learn=1 ask=0 lastUser=\"> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步 e\"\n[2026-12-24T16:39:02.686Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 step=\"exact hwc' a\"\n[2026-12-24T16:39:08.751Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:39:08.751Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=1 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:39:08.757Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 step=\"exact hwc' a\"\n[2026-12-24T16:39:14.837Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:39:14.838Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=2 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:39:14.846Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 step=\"exact hwc' a\"\n[2026-12-24T16:39:21.025Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:39:21.026Z] proof-repair id=set-theory/I.11/unit32-pointwise/isSup_pointwise attempt=3 codes=elab-implicit-argument-unsolved\n[2026-12-24T16:39:21.028Z] card fp=8985965e kind=goal chars=0 card=1 30873ms\n"
+      }
+    }
+  },
+  "checks": {
+    "before-1: goal card rendered": true,
+    "before-1: old rejected chip": true,
+    "before-1: diagnostic shows only line 23 (old client, no step)": true,
+    "before-1: raw giant 出路 is unfolded in card body": true,
+    "before-1: no recovery/rewind button": true,
+    "before-1: draft kept in input for retry": true,
+    "before-1: 3 same-step translator calls": true,
+    "before-1: 3 attempt-0/1/2 proof-try lines": true,
+    "before-1: proof_body stays 19 steps and not closed": true,
+    "before-1: decisions line has no structured proof field (old host)": true,
+    "before-2: goal card rendered": true,
+    "before-2: old rejected chip": true,
+    "before-2: diagnostic shows only line 23 (old client, no step)": true,
+    "before-2: 出路 ① is unfolded in card body (no details)": true,
+    "before-2: no recovery/rewind button": true,
+    "before-2: 3 same-step translator calls": true,
+    "before-2: 3 proof-try lines": true,
+    "before-2: proof_body stays 19 steps (stale body unchanged)": true,
+    "before-2: no proof-card client-report event (old client)": true,
+    "compare-1: Before stuck rejected (line 23, 3 translator calls, body 19) vs After closed (stage 20, 0 translator calls, proof_done)": true,
+    "compare-2: Before rejected line-23 unfolded + no recovery vs After stale step-11 folded + rewind button": true
+  },
+  "failures": []
+}

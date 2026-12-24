@@ -4528,14 +4528,29 @@ fn try_implicit_application_with<'a>(
             // ⚠ 只在**第一趟失败**时才算 ⇒ 既有形状**零额外开销、逐字节不变** ✓
             //（`operand_type_expr` 可能要问内核，绝不能无条件提前算 ✗）。
             //
-            // ⚠⚠ **还必须 `args.len() <= k`**（本轮实测踩过 ✗）：旧写法把实参按
-            // `layers[0..]` 逐位装 ⇒ 只有实参个数 **> k** 时才够得着显式层 ✓；
-            // `args.len() <= k` ⇒ 旧写法**结构上不可能**到达显式层 ⇒ 读法唯一 ✓✓。
-            // 不设这一条会抢走 `Eq.refl.{2} Type A` / `Eq.mp.{1} A A h` 这类
-            // **宇宙显式给出**的调用（k 只数得到 `{α}` 那一层）⇒ 实测把
-            // `docs/gaps/repro/L03-eq-type-level.sokonanoda` 从 exit 0 打成 exit 1 ✗
-            // （`期望 Sort(1)，实际是 Sort(2)`）—— 那正是"守卫太宽"的典型面孔 ✓。
-            if tail.len() != surplus && args.len() <= k {
+            // ⚠⚠ **守卫**（2026-12-24 #353 放宽）：旧写法把实参按 `layers[0..]` 逐位装
+            // ⇒ 当实参比隐式层多、且**前 `k` 个实参逐位贴合隐式层**时，读法可能是
+            // 旧写法（`Eq.refl.{2} Type A`、`Eq.mp.{1} A A h`）⇒ 不许抢（以前用
+            // `args.len() <= k` 一刀切，会把 `Eq.refl.{2} Type A` 这类挡住）。
+            // 但「实参比隐式层多」不等于旧写法：`And.right (hh a) (c a) (证明)` 的
+            // 第 1 个实参是 `hh a : IsSup …`（不贴合 `a : Prop` 那一层）⇒ 旧写法本来
+            // 就不贴合，第二趟必须放行 —— 否则 `apply And.right (hh a) (c a)` 在闭合
+            // 时被 strict 拒绝（#353 P0-1；开着时因为整份项不 elaborate 而假绿）。
+            // 判据 = 前 `k` 个实参是否逐位贴合隐式层（与 `fits_old_style` 同一把尺子）。
+            let old_style_prefix = args.len() >= k && k > 0 && {
+                let head_args: Vec<&Expr> = args.iter().take(k).copied().collect();
+                args_fit_layers_in_order(
+                    &layers[..k],
+                    &head_args,
+                    ctx,
+                    scope,
+                    Some(&mut InplaceEnv {
+                        builder: &mut *builder,
+                        known,
+                    }),
+                )
+            };
+            if tail.len() != surplus && (args.len() <= k || !old_style_prefix) {
                 let arg_tys_prefix: Vec<Option<Expr>> = args
                     .iter()
                     .take(explicit_layers)
@@ -6308,7 +6323,15 @@ pub(crate) fn elab_expr<'a>(
             arms,
             span,
         } => {
-            let (Some(_expected_kernel), Some(expected_src)) = (expected, expected_src) else {
+            // **期望类型只需要源级那份**：本臂后面用的是 `expected_src`（结果类型
+            // 源 AST，`infer_expected_level` / motive / 各分支的期望类型都从它来），
+            // 唯一读 `expected` kernel 的地方只是旧写法里的存在性检查。而 `apply`/
+            // `constructor` 的子目标证明从 `Expr::Let` 的标注拿到的是期望类型**源**
+            // （`Lambda` 臂对已注解 binder 会把 kernel `rest` 丢掉：`drop_expected_layer`
+            // 只看内核 `Pi`，不展开 `UpperBound` 这类 def）⇒ 旧检查把合法 `cases`
+            // 子目标误报成 `elab-match-no-expected-type`（#353 P0-1）。本臂后文只需要
+            // `expected_src`（motive 与分支期望类型都从它算），不读 kernel `expected`。
+            let Some(expected_src) = expected_src else {
                 return Err(CompileError::elab(
                     ErrorKind::ElabMatchNoExpectedType,
                     "`match` 的结果类型必须已知：请把它放在有类型标注的位置（声明类型 / \
