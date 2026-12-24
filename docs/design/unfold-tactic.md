@@ -39,7 +39,7 @@
 |---|---|---|
 | `unfold Foo` | `Meta.unfoldTarget`（`Lean/Meta/Tactic/Unfold.lean`）：非递归 `def` ⇒ `deltaExpand e (· == declName)`（`Meta/Tactic/Delta.lean:22`，`Core.transform` + `f.betaRev`） | `spine::unfold_named_in`（源级 delta + `beta_apply`） |
 | 递归 `def` | 用生成的展开引理 `id.eq_def` 走 `simp`（只展开一层） | **n/a**：本语言没有递归 `def`（自引用报 `unknown identifier` ✓，判据防漂移） |
-| `at h` 位置 | 支持（`withLocation`：`hyp*` / `*` / `⊢`） | **做** `at h1 h2`（点名假设，`by::find_binder` + `hyp_rewrite_is_defeq` 内核验收）；**不做** `at *`（没有 `*` token）、`at ⊢` 与不写同义 |
+| `at h` 位置 | 支持（`withLocation`：`hyp*` / `*` / `⊢`） | **做** `at h1 h2`（点名假设：`intro`/`have` 引入的（#353 起），`by::find_binder` + `hyp_rewrite_is_defeq` 内核验收）；**不做** `at *`（没有 `*` token）、`at ⊢` 与不写同义 |
 | `rfl` 的 whnf | `MVarId.applyRfl`：`whnfR <$> goal.getType` ⇒ `isDefEq lhs rhs` ⇒ `mkApp2 Eq.refl α lhs` | 源级**多轮展开逼近** whnf（`unfold_head_deep`，≤4 轮）+ 候选交内核 `judge` |
 
 ## 4. 同一份机械的另一处消费者：`rfl`（台账 G-114）

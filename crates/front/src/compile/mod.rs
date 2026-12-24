@@ -120,6 +120,10 @@ pub use warning::{collect_warnings, CompileWarning, WarningKind, RESERVED_SORT_N
 
 #[cfg(test)]
 mod tests;
+// #353：`apply`/`constructor` 子目标 `cases` 闭合 + `unfold … at` 支持 `have` 假设。
+#[cfg(test)]
+#[path = "tests/proof_apply_cases.rs"]
+mod proof_apply_cases_tests;
 // `Eq.subst` 的谓词位（用户 2026-10-15 亲报 `SUB-eqsubst-clue-order-clash`）：
 // 用例落在 `tests/`（`docs-lint` 判据 ⑨ 把测试聚合文件排除在外 ✓ —— 与
 // `lib.rs` 的 `parser_boundary_tests` 同一条口径 ✓）。

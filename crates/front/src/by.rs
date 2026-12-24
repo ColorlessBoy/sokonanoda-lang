@@ -26,6 +26,7 @@ use crate::spine::{
 };
 use crate::{by_defer, Span};
 
+mod apply_arg;
 mod goal;
 pub(crate) use goal::{open_node, GoalNode};
 use goal::{propagate_closed_layer, ApplyArg, CasesArmNode, NodeKind};
@@ -1899,7 +1900,16 @@ pub(crate) fn run_tactics<'a>(
                         name: "False.elim".to_string(),
                         span: *span,
                     },
-                    args: vec![ApplyArg::TypeParam(goal_ty), ApplyArg::SubGoal(id)],
+                    args: vec![
+                        ApplyArg::TypeParam(goal_ty),
+                        ApplyArg::SubGoal {
+                            node: id,
+                            ty: Expr::Ident {
+                                name: "False".to_string(),
+                                span: *span,
+                            },
+                        },
+                    ],
                     // `@` 形态：两个 arg = `False.elim` 的整条望远镜 ⇒ 不标会被严格档拒 ✗
                     explicit: true,
                 };
@@ -2094,7 +2104,7 @@ pub(crate) fn run_tactics<'a>(
                 // 相等 ✓（走 `judge_terms` 的同一份判等，与 `exact h` 同一条路 ✓）。
                 if let crate::ast::UnfoldAt::Hyps(hyps) = at {
                     for (hyp, hyp_span) in hyps {
-                        let Some((owner, slot)) = find_binder(nodes, Some(cur), hyp) else {
+                        let Some(target) = find_binder(nodes, Some(cur), hyp) else {
                             return Err(tactic_error(
                                 format!(
                                     "`unfold` … `at {hyp}`：当前上下文里没有假设 `{hyp}`（名字写错了？）"
@@ -2102,7 +2112,14 @@ pub(crate) fn run_tactics<'a>(
                                 *hyp_span,
                             ));
                         };
-                        let Some(old_ty) = nodes[owner].intros[slot].ty.as_deref().cloned() else {
+                        let old_ty = match target {
+                            BinderRef::Intro(owner, slot) => nodes[owner].intros[slot].ty.clone(),
+                            BinderRef::Have(owner) => match &nodes[owner].kind {
+                                NodeKind::Have { ty, .. } => Some(Box::new(ty.clone())),
+                                _ => None,
+                            },
+                        };
+                        let Some(old_ty) = old_ty.map(|ty| *ty) else {
                             return Err(tactic_error(
                                 format!("`unfold` … `at {hyp}`：这个假设没有类型标注"),
                                 *hyp_span,
@@ -2151,7 +2168,16 @@ pub(crate) fn run_tactics<'a>(
                             };
                             next = ok;
                         }
-                        nodes[owner].intros[slot].ty = Some(Box::new(next));
+                        match target {
+                            BinderRef::Intro(owner, slot) => {
+                                nodes[owner].intros[slot].ty = Some(Box::new(next));
+                            }
+                            BinderRef::Have(owner) => {
+                                if let NodeKind::Have { ty, .. } = &mut nodes[owner].kind {
+                                    *ty = next;
+                                }
+                            }
+                        }
                     }
                 } else {
                     for (name, _) in names {
@@ -2807,13 +2833,16 @@ fn apply_tactic<'a>(
             let sub_ty = crate::spine::beta_normalize(&substitute(domain, &sigma));
             let id = nodes.len();
             nodes.push(GoalNode {
-                ty: sub_ty,
+                ty: sub_ty.clone(),
                 intros: Vec::new(),
                 parent: Some(cur),
                 kind: NodeKind::Hole,
                 layer: Some(name.clone()),
             });
-            args.push(ApplyArg::SubGoal(id));
+            args.push(ApplyArg::SubGoal {
+                node: id,
+                ty: sub_ty,
+            });
             sub_nodes.push(id);
         }
     }
@@ -3347,13 +3376,22 @@ fn node_body(nodes: &[GoalNode], id: usize, hole_span: Span, tactic_holes: &mut 
             // **实参位的洞（a14）**：装配（含"洞就地填"）在 `compile::hole::assemble_apply` ✓。
             let is_sub: Vec<bool> = args
                 .iter()
-                .map(|a| matches!(a, ApplyArg::SubGoal(_)))
+                .map(|a| matches!(a, ApplyArg::SubGoal { .. }))
                 .collect();
             let exprs: Vec<Expr> = args
                 .iter()
                 .map(|arg| match arg {
                     ApplyArg::TypeParam(e) => e.clone(),
-                    ApplyArg::SubGoal(i) => assemble(nodes, *i, hole_span, tactic_holes),
+                    ApplyArg::SubGoal { node: i, ty } => {
+                        let proof = assemble(nodes, *i, hole_span, tactic_holes);
+                        // 含 `Match` 的子目标证明包一层带类型的 `let`（#353 P0-1；
+                        // 见 `by/apply_arg.rs`）：否则闭合 elaborate 时没有期望类型。
+                        if apply_arg::expr_contains_match(&proof) {
+                            apply_arg::typed_subgoal_arg(ty.clone(), proof)
+                        } else {
+                            proof
+                        }
+                    }
                 })
                 .collect();
             crate::compile::hole::assemble_apply(f, &exprs, &is_sub, *explicit)
@@ -4138,11 +4176,33 @@ fn assumption_first_only() -> bool {
 /// ⇒ 万一这条验收乐观地放过了，`flush_batch` 会当场判红、`run_by` 严格重跑 ⇒
 /// **判定不变** ✓（这正是批次机制的设计前提）。
 /// 在**当前节点及其祖先**里找那个假设（与 [`canonicalize_binder_type`] 同一条路：
-/// `intro` 出来的假设挂在祖先节点的 `intros` 上 ✓）⇒ `(节点下标, intros 里的槽位)`。
-fn find_binder(nodes: &[GoalNode], mut id: Option<usize>, name: &str) -> Option<(usize, usize)> {
+/// `intro` 出来的假设挂在祖先节点的 `intros` 上 ✓；`have` 出来的假设是祖先节点自己的
+/// `NodeKind::Have { ty }`，不在 `intros` 里 ✓）⇒ 「假设住在哪」的两种位置。
+#[derive(Clone, Copy)]
+enum BinderRef {
+    /// 祖先节点 `intros` 里的第 `slot` 个（`intro` 引入）。
+    Intro(usize, usize),
+    /// 祖先节点本身是一个 `have`（`NodeKind::Have`，类型在它的 `ty` 字段）。
+    Have(usize),
+}
+
+fn find_binder(nodes: &[GoalNode], mut id: Option<usize>, name: &str) -> Option<BinderRef> {
     while let Some(i) = id {
+        // `have` 假设：它的 binder 在**组装时**包成 `let`（见 `NodeKind::Have`），
+        // 但语义上它和 `intro` 假设一样在上下文里（`context_binders` 早已把它算进去）；
+        // 之前 `find_binder` 只查 `intros` ⇒ `unfold … at <have 名>` 误报「没有假设」✗。
+        // 同一节点上 `Have` 晚于它的 `intros` 建立（`have` 之后才把节点改成 `Have`）
+        // ⇒ 同名遮蔽时先认 `Have`（与 `context_binders` 的先后一致）。
+        if let NodeKind::Have {
+            name: have_name, ..
+        } = &nodes[i].kind
+        {
+            if have_name == name {
+                return Some(BinderRef::Have(i));
+            }
+        }
         if let Some(slot) = nodes[i].intros.iter().position(|b| b.name == name) {
-            return Some((i, slot));
+            return Some(BinderRef::Intro(i, slot));
         }
         id = nodes[i].parent;
     }
