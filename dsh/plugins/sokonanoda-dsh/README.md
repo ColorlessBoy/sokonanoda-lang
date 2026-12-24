@@ -176,13 +176,31 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   `courses/set-theory/knowledge/README.md` 与插件 docs 子目录的 `proof-track.md`。
 - 只追加：翻译器只能追加一步；空 step / 候选与原证明体相同 ⇒ **不落账、不涨阶段**；
   内核 diagnostics ⇒ rejected 卡且证明体保持不变（不会静默改文件）。判卷只用系统临时目录。
-- **快路径自查（#310）**：翻译器 prompt 只给 16 条 tactic 白名单 + Lean-only 黑名单；
-  `precheckStep` 在交内核前拦 `h.elim`/`simp`/`rw` 等与未获许可的 `sorry` 占位；被预检或内核
-  拒绝时把「上一轮 step + 诊断」喂回翻译器**自动重写最多 2 次**，仍不过才 rejected（note 说明
-  已自动修）。翻译请求降档 `reasoningEffort:'low'`（不支持时回退不传）、超时 30s、失败同 prompt
-  重试一次（默认不限时）。**只做指定这一步、绝不抢答**：说「用 Or.elim 分类讨论 h」只输出分解行
-  `apply Or.elim h`（#309 后正好 2 个分支目标），分支由学习者自己写；只有明说「把两支都证完 /
-  收尾」才写完整块。课程提示只喂翻译器当策略参考，不发给用户。
+- **显式 tactic 字面快通道（#353）**：输入是无中文、以子集 tactic 关键字（或 `·`）开头的
+  明确 tactic 时，先原样交内核（0 次翻译）：过 ⇒ 直接落账/闭合（`exact hwc' a` 之类不再
+  等翻译器）；**内核类型错也不换策略**（rejected 且 draft 回填）；只有解析级失败才回落翻译器。
+- **旧步诊断短路（#353）**：闭合时才暴露的旧步骤诊断（全部可归属且落在旧 body 的步骤里）
+  ⇒ 返回 `stale` 卡（`第 K 步 · 第 L 行`、`回到第 N 步` 主按钮、`rewind=K-1`），**不重试、
+  不再调翻译器、不改 state**；`回到第 N 步` 发原有 `> <id> · 回到第 N 步` tag（0 显示
+  「回到最初」）。新步诊断/line 0 仍走正常修复。
+- **快路径自查与翻译（#310 / #353）**：翻译器 prompt 只给 16 条 tactic 白名单 + Lean-only
+  黑名单；**等式重写只走 `@Eq.subst`/`rel_subst_right`（禁 cases/match 等式）**、`rfl` 只作
+  tactic 行、`unfold … at` 对 `intro`/`have` 假设都可用、`@` 只用于带隐式 binder 的常量；
+  `precheckStep` 在交内核前拦 `h.elim`/`simp`/`rw`、未获许可的 `sorry`（`subset-sorry`）、
+  等式 `cases`/`match`（`eq-cases`）、非假设被消去项（`cases-non-hyp`）、`rfl` 当项
+  （`rfl-term`）、`@` 局部假设（`at-local`）、单步指令整段抢答（`over-answer`）。被拒时把
+  「上一轮 step + 诊断」喂回翻译器**自动重写最多 2 次（`MAX_REPAIRS=2`）**，总预算默认 90s
+  （`SOKO_PROOF_REPAIR_BUDGET_MS` 可调）；同 candidate/同一步不重试；`proof-repair` 只在真的
+  还会再试时打；仍不过才 rejected（note 说明已自动修 N 次）。翻译请求降档
+  `reasoningEffort:'low'`、默认不限时、失败/空回复同 prompt 重试一次（空翻译外层可再 nudge
+  一次）。**只做指定这一步、绝不抢答**：说「用 Or.elim 分类讨论 h」只输出分解行
+  `apply Or.elim h`，分支由学习者自己写；只有明说「把两支都证完 / 收尾 / 做完」才写完整块；
+  多子句只做了一步时 note 补「其余请下一步继续」。课程提示只喂翻译器当策略参考，不发给用户。
+- **失败不落模型（#353）**：证明回合的传输失败 / 空回复 / 服务没起来 / 服务明确报错 ⇒ Host
+  直接流 `status:'error'` 的 goal 错误卡（`proof-transport-error`、耗时、尝试次数、可重试
+  note），**绝不 `next()` 交给模型**；用户主动停止 ⇒ 静默返回。证明卡诊断带步骤号；长
+  `出路` 折进 `<details>`；`/sokonanoda-client-report` 记 `proof-card` 元数据（status/stage/
+  diags/stale，不含正文）。
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
@@ -229,6 +247,8 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 ├── notes/set-theory.json             # 课堂笔记账本（知识点 / 题目 / 易错 / 图解）
 ├── history/
 │   └── decisions.jsonl               # 快/回落/恢复/开关决策 + sokonanoda_fast_think 调用记录
+│                                     # 证明：fast 行带 proof:{outcome,stage,attempts}；传输/空回复
+│                                     # 失败为 fallback mode=card（带 text/durationMs/attempts）
 └── logs/quiz-proxy/                  # 进程内 quiz service 的运行日志
 ```
 
@@ -444,7 +464,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `enabled` | `true` | 总开关（关闭后全部 `next()`） |
 | `dataDir` | `$DSH_HOME/state/sokonanoda-dsh/`（默认 `~/.dsh/...`） | 数据根目录 |
 | `repoRoot` | 自动向上查找 | 含 `courses/set-theory/knowledge/engine.py` 的目录 |
-| `timeoutMs` | `0` | 快路径外层等待上限；**0 = 不限时（默认）**，显式正数才限时（超时 ⇒ 重发引擎当前题） |
+| `timeoutMs` | `0` | 快路径外层等待上限；**0 = 不限时（默认）**，显式正数才限时（超时 ⇒ 重发引擎当前题）。`callProxy` 走 `node:http`/`node:https`（无 fetch/undici 的 300s headersTimeout；`PROXY_TRANSPORT_TIMEOUTS={0,0}`）；证明回合同样绝不回落模型 |
 | `codeTimeoutMs` | `0` | 代码题/证明题快路径外层 + 判卷/引擎上限；**0 = 不限时（默认）**，显式正数才限时 |
 | `stateTimeoutMs` | `0` | 只读 goal 面板 `query state` / `query check` 上限；**0 = 不限时（默认）**，显式正数才限时 |
 | `sokoPath` | `<repoRoot>/scripts/soko` | 只读 goal 面板与代码题判卷共用的启动器路径 |
@@ -490,6 +510,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | 卡片出现但选项点不动 / 样式丢失 | client 半未加载 | 刷新页面；`client.js` 改动靠 HMR 或页面重载 |
 | 代码题提交后只回「这次代码没判上」 | 判卷依赖 / 进程出错（默认不限时） | `scripts/soko doctor --json`；`python3 courses/exercise-dataset/compose.py --help`；缓存过期跑 `scripts/soko update`（#284 后判卷失败**不再**回落模型） |
 | 答题回合回「这道题没判上 … 题目以引擎为准」 | 引擎报错 / 空回复（`decisions.jsonl` 的 `event=fallback mode=recover`；默认不限时，不再有 8s 误杀） | 这是**恢复**不是故障：卡上是引擎当前题，这轮没判分、没换题，按卡再答一次；频繁出现查 `decisions.jsonl` 与引擎错误日志 |
+| 证明卡回「这一步没判上：…（耗时 …ms，已尝试 … 次）」 | 证明传输/服务异常（`decisions.jsonl` 的 `fallback mode=card`、`rule=proof-*`、`message`；`service-error` 看 quiz 服务是否起来） | 这是**结构化错误卡**不是模型文案：证明体没变，按卡 note 再点一次【提交】；仍失败查 `decisions.jsonl` 的 `text/durationMs/attempts` 与 quiz 服务日志 |
+| 证明卡说「旧步骤已失效」 | 旧 body 某步在当前内核下闭合判红（stale 卡，`stale.step`；`decisions.jsonl` fast 行 `proof.outcome=stale`） | 这不是当前步的错：点卡上的「回到第 N 步」或发 `> <id> · 回到第 N 步` 回到旧步之前，再重写那一步 |
 | 判卷通过但进度没变 | 数据目录权限 | `mark-code` 写失败**不改变内核判定**；检查 `$DSH_HOME/state/sokonanoda-dsh/quiz/` 可写 |
 | goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；默认不限时，冷编译会等完；仍怀疑卡住再显式设正数 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
