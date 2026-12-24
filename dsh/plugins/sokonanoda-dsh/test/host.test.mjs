@@ -37,10 +37,15 @@ import {
   decideFast,
   toProxyMessages,
   callProxy,
+  PROXY_TRANSPORT_TIMEOUTS,
   composeReplyText,
   isLoopRequestShape,
   isQuizTurnDecision,
   quizFallbackRecovery,
+  proofIdFromUserText,
+  readProofSnapshot,
+  buildProofErrorCard,
+  clientReportEntry,
   apply,
   findRepoRoot,
   parseFileResource,
@@ -165,6 +170,146 @@ test('callProxy: 默认不限时（等慢引擎答完）；显式正数 timeoutM
     if (typeof server.closeAllConnections === 'function') server.closeAllConnections()
     await new Promise((resolve) => server.close(resolve))
   }
+})
+
+test('callProxy transport: no 300s headers timeout; delayed headers resolve; timeout/abort destroy the request (#353 P0-4)', async () => {
+  /* undici fetch cut headers at 300s (the ~302s `fetch failed`); node:http has
+   * no such default and the exported policy must say so. */
+  assert.deepEqual(PROXY_TRANSPORT_TIMEOUTS, { headersTimeout: 0, bodyTimeout: 0 })
+  assert.notEqual(PROXY_TRANSPORT_TIMEOUTS.headersTimeout, 300000)
+  assert.notEqual(PROXY_TRANSPORT_TIMEOUTS.bodyTimeout, 300000)
+
+  const state = { requests: 0, closed: [] }
+  const server = http.createServer((req, res) => {
+    state.requests += 1
+    const index = state.requests
+    res.on('close', () => {
+      if (!res.writableEnded) state.closed.push(index)
+    })
+    req.resume()
+    /* Delay the HEADERS (not just the body): that is where the old 300s cut sat. */
+    setTimeout(() => {
+      if (res.destroyed) return
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify({ choices: [{ message: { content: 'delayed-ok-' + index } }] }))
+    }, 450)
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const proxyUrl = `http://127.0.0.1:${port}/v1/chat/completions`
+  const waitFor = async (predicate, ms = 1500) => {
+    const start = Date.now()
+    while (Date.now() - start < ms) {
+      if (predicate()) return true
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    return predicate()
+  }
+  try {
+    /* 1) delayed headers (~450ms) under timeoutMs 0 / omitted ⇒ resolves. */
+    const unlimited = await callProxy({ proxyUrl, timeoutMs: 0 }, { model: 'quiz-auto', messages: [] }, undefined)
+    assert.equal(unlimited.choices[0].message.content, 'delayed-ok-1')
+    const omitted = await callProxy({ proxyUrl }, { model: 'quiz-auto', messages: [] }, undefined)
+    assert.equal(omitted.choices[0].message.content, 'delayed-ok-2', 'missing timeoutMs also means no limit')
+
+    /* 2) explicit positive timeoutMs rejects promptly and destroys the request. */
+    const started = Date.now()
+    let timeoutError = null
+    try {
+      await callProxy({ proxyUrl, timeoutMs: 40 }, { model: 'quiz-auto', messages: [] }, undefined)
+    } catch (error) {
+      timeoutError = error
+    }
+    assert.ok(timeoutError !== null, 'an explicit positive timeoutMs must reject')
+    assert.equal(timeoutError.name, 'TimeoutError')
+    assert.match(timeoutError.message, /timeout/i)
+    assert.ok(Date.now() - started < 400, 'timeout must reject promptly, not wait for the delayed headers')
+    assert.equal(await waitFor(() => state.closed.includes(3)), true, 'a timed-out call must destroy the underlying request')
+
+    /* 3) an already-aborted outer signal rejects promptly without touching the server. */
+    const beforeAborted = state.requests
+    await assert.rejects(
+      () => callProxy({ proxyUrl, timeoutMs: 0 }, { model: 'quiz-auto', messages: [] }, AbortSignal.abort()),
+      (error) => error !== null && error.name === 'AbortError',
+      'an already-aborted outer signal must reject promptly',
+    )
+    assert.equal(state.requests, beforeAborted, 'an already-aborted signal must not send a request')
+
+    /* 4) aborting mid-flight rejects promptly with AbortError and destroys the request. */
+    const controller = new AbortController()
+    const abortStarted = Date.now()
+    const pending = callProxy({ proxyUrl, timeoutMs: 0 }, { model: 'quiz-auto', messages: [] }, controller.signal)
+    const expectation = assert.rejects(
+      pending,
+      (error) => error !== null && error.name === 'AbortError',
+      'an aborted outer signal must reject with AbortError',
+    )
+    assert.equal(await waitFor(() => state.requests >= 4), true, 'the in-flight request must reach the server')
+    controller.abort()
+    await expectation
+    assert.ok(Date.now() - abortStarted < 400, 'signal abort must reject promptly')
+    assert.equal(await waitFor(() => state.closed.includes(4)), true, 'an aborted call must destroy the underlying request')
+  } finally {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('callProxy transport: UTF-8/Content-Length, non-2xx, bad JSON and connection errors are clear', async () => {
+  const seen = []
+  const server = http.createServer((req, res) => {
+    const chunks = []
+    req.on('data', (chunk) => chunks.push(chunk))
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8')
+      seen.push({ url: req.url, raw, contentLength: req.headers['content-length'] })
+      if (req.url === '/bad-json') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end('not-json')
+        return
+      }
+      if (req.url === '/http-502') {
+        res.writeHead(502, { 'content-type': 'text/plain' })
+        res.end('bad gateway')
+        return
+      }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify({ echo: JSON.parse(raw), contentLength: req.headers['content-length'] }))
+    })
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const base = `http://127.0.0.1:${port}`
+  try {
+    /* UTF-8 request body + Content-Length header; UTF-8 response decodes intact. */
+    const body = { model: 'quiz-auto', messages: [{ role: 'user', content: '证明 r (h a) (c a) ✓' }] }
+    const echoed = await callProxy({ proxyUrl: `${base}/echo` }, body, undefined)
+    assert.deepEqual(echoed.echo, body)
+    assert.equal(echoed.contentLength, String(Buffer.byteLength(JSON.stringify(body), 'utf8')),
+      'Content-Length must count UTF-8 bytes')
+    assert.equal(seen[0].contentLength, echoed.contentLength)
+
+    /* non-2xx keeps the exact `quiz service HTTP <status>` message. */
+    await assert.rejects(
+      () => callProxy({ proxyUrl: `${base}/http-502` }, { model: 'quiz-auto' }, undefined),
+      (error) => error !== null && error.message === 'quiz service HTTP 502',
+    )
+
+    /* malformed JSON is a clear parse error, not a vague fetch failure. */
+    await assert.rejects(
+      () => callProxy({ proxyUrl: `${base}/bad-json` }, { model: 'quiz-auto' }, undefined),
+      (error) => error !== null && /quiz service returned invalid JSON/.test(error.message),
+    )
+  } finally {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+  }
+  /* Connection errors include the underlying cause/code (e.g. connect ECONNREFUSED). */
+  await assert.rejects(
+    () => callProxy({ proxyUrl: `http://127.0.0.1:${port}/v1/chat/completions` }, { model: 'quiz-auto' }, undefined),
+    (error) => error !== null && /quiz service request failed: .*connect ECONNREFUSED/.test(error.message)
+      && error.code === 'ECONNREFUSED',
+  )
 })
 
 test('resolveOrderMode: sequential is the default, adaptive is explicit', () => {
@@ -1672,6 +1817,378 @@ test('apply(): a timed-out quiz turn recovers to the engine current question, ne
   }
 })
 
+/* --------------------------------- #353 P0-4 proof failure cards / logging */
+
+test('proof error helpers: missing state is graceful; the error card keeps the anchor/body contract', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-state-'))
+  try {
+    assert.deepEqual(readProofSnapshot({ quizStateDir: dir, backend: null }),
+      { issuedProof: '', stage: 0, tactics: [] },
+      'a missing state file is empty, never an exception')
+    assert.equal(
+      proofIdFromUserText('> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\napply And.left hc'),
+      'set-theory/I.11/unit32-pointwise/isSup_pointwise',
+      'the proof anchor must be parsed from the composer tag',
+    )
+    assert.equal(proofIdFromUserText('随便说点什么'), '')
+    const card = buildProofErrorCard({
+      proofId: '',
+      snapshot: { issuedProof: 'set-theory/I.11/unit32-pointwise/isSup_pointwise', stage: 0, tactics: [] },
+      reason: 'quiz service HTTP 502',
+      durationMs: 12.4,
+      attempts: 3,
+    })
+    assert.equal(card.problem, 'set-theory/I.11/unit32-pointwise/isSup_pointwise', 'proof id falls back to issued_proof')
+    assert.equal(card.stage, 0)
+    assert.equal(card.status, 'error')
+    assert.equal(card.durationMs, 12)
+    assert.equal(card.attempts, 3)
+    assert.deepEqual(card.diagnostics,
+      [{ code: 'proof-transport-error', line: 0, message: 'quiz service HTTP 502' }])
+    assert.match(card.note, /已尝试 3 次/)
+    assert.match(card.note, /再点一次【提交】重试/)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('apply(): proof-step failure emits a structured goal error card, never the model, and logs text/durationMs/attempts (#353 P0-4)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-error-'))
+  const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+  const bodySteps = ['unfold IsSup', 'constructor', 'intro a']
+  const stateFile = writeQuizState(dataDir, {
+    version: 1,
+    issued_qid: 'I.11.pointwise-4',
+    issued_proof: proofId,
+    proof_body: bodySteps,
+    proof_stage: { [proofId]: bodySteps.length },
+    history: [],
+  })
+  const stateBefore = fs.readFileSync(stateFile, 'utf8')
+  let proxyMode = 'fail'
+  const host = captureHost()
+  await apply(host.ctx, {
+    dataDir,
+    /* Deterministic proof-turn failure (production: the proxy transport throws). */
+    proxyCall: async () => {
+      if (proxyMode === 'fail') throw new Error('fetch failed')
+      if (proxyMode === 'error-meta') {
+        return {
+          choices: [{ message: { content: '服务端错误文本，不应被当成成功卡片' } }],
+          quiz_meta: { outcome: 'error', stage: 3, attempts: 3, message: 'translator crashed' },
+        }
+      }
+      return { choices: [{ message: { content: '', tool_calls: [] } }], quiz_meta: { outcome: 'note', stage: 3, attempts: 2 } }
+    },
+  })
+  const sessionId = 'proof-error-353'
+  const request = (messages, signal = new AbortController().signal) => Object.freeze({
+    provider: 'opencode-go-7',
+    model: 'deepseek-v4.1-flash',
+    messages,
+    sessionId,
+    signal,
+  })
+  const submitText = '> ' + proofId + ' · 提交这一步\napply And.right (hh a) (c a)'
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+
+    /* 1) transport throw: error card instead of generic text or the model. */
+    const slow = slowStream()
+    const chunks = await collect(host.listeners[0](request([systemMsg(), userMsg(submitText)]), slow))
+    assert.equal(slow.called, false, 'a failed proof turn must never fall through to the model')
+    const reply = collectText(chunks)
+    const fence = reply.match(/```learn-card\n([\s\S]*?)\n```/)
+    assert.ok(fence !== null, 'the reply must carry a learn-card fence')
+    assert.equal(fence[1].includes('\n'), false, 'the card JSON must stay single-line valid')
+    const card = JSON.parse(fence[1])
+    assert.equal(card.kind, 'goal')
+    const payload = card.payload
+    assert.equal(payload.coach, true)
+    assert.equal(payload.problem, proofId)
+    assert.equal(payload.stage, bodySteps.length, 'stage is the current accepted proof body length')
+    assert.equal(payload.status, 'error')
+    assert.deepEqual(payload.tactics, bodySteps, 'the current proof body stays visible on the error card')
+    assert.deepEqual(payload.goals, [])
+    assert.equal(payload.diagnostics.length, 1)
+    assert.equal(payload.diagnostics[0].code, 'proof-transport-error')
+    assert.equal(payload.diagnostics[0].line, 0)
+    assert.match(payload.diagnostics[0].message, /fetch failed/)
+    assert.equal(payload.retryable, true)
+    assert.ok(typeof payload.durationMs === 'number' && payload.durationMs >= 0)
+    assert.equal(payload.attempts, null, 'transport failure has no quiz_meta attempts')
+    assert.match(payload.note, /这一步没判上/)
+    assert.match(payload.note, /fetch failed/)
+    assert.match(payload.note, /已尝试 0 次/)
+    assert.match(payload.note, /证明体保持在上一步，没有改状态/)
+    assert.match(payload.note, /再点一次【提交】重试/)
+    assert.equal(payload.hints, undefined, 'error cards must not leak hints')
+    assert.equal(payload.solution, undefined, 'error cards must not leak a solution')
+    assert.equal(chunks.at(-1).type, 'finish')
+
+    /* State is untouched: proof_body stays at the previous accepted step. */
+    assert.equal(fs.readFileSync(stateFile, 'utf8'), stateBefore, 'the failure must not modify the quiz state')
+    let decisions = readDecisions(dataDir)
+    let fallback = decisions.filter((entry) => entry.event === 'fallback').at(-1)
+    assert.ok(fallback !== undefined, 'a fallback decision line must be recorded')
+    assert.equal(fallback.mode, 'card', 'proof errors are logged as card mode, not as silent model fallback')
+    assert.equal(fallback.reason, 'error')
+    assert.equal(fallback.rule, 'proof-step')
+    assert.equal(fallback.sessionId, sessionId)
+    assert.equal(fallback.text, submitText.slice(0, 80))
+    assert.ok(typeof fallback.durationMs === 'number' && fallback.durationMs >= 0)
+    assert.equal(fallback.attempts, null)
+    assert.equal(fallback.message, 'fetch failed')
+    assert.equal(fallback.card, true)
+    assert.equal(fallback.qid, proofId)
+    assert.equal(decisions.filter((entry) => entry.event === 'fast').length, 0,
+      'a failed proof turn must not be logged as fast')
+
+    /* 2) empty proof reply with quiz_meta: same error card, attempts from quiz_meta. */
+    proxyMode = 'empty'
+    const emptySlow = slowStream()
+    const emptyChunks = await collect(host.listeners[0](request([systemMsg(), userMsg(submitText)]), emptySlow))
+    assert.equal(emptySlow.called, false, 'an empty proof reply must never fall through to the model')
+    const emptyCard = JSON.parse(collectText(emptyChunks).match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(emptyCard.kind, 'goal')
+    assert.equal(emptyCard.payload.status, 'error')
+    assert.equal(emptyCard.payload.stage, bodySteps.length)
+    assert.equal(emptyCard.payload.attempts, 2)
+    assert.match(emptyCard.payload.diagnostics[0].message, /empty reply/i)
+    assert.match(emptyCard.payload.note, /已尝试 2 次/)
+    assert.equal(fs.readFileSync(stateFile, 'utf8'), stateBefore, 'an empty reply must not modify the quiz state')
+    decisions = readDecisions(dataDir)
+    fallback = decisions.filter((entry) => entry.event === 'fallback').at(-1)
+    assert.equal(fallback.mode, 'card')
+    assert.equal(fallback.reason, 'empty-reply')
+    assert.equal(fallback.rule, 'proof-step')
+    assert.equal(fallback.attempts, 2)
+    assert.equal(fallback.text, submitText.slice(0, 80))
+    assert.ok(typeof fallback.durationMs === 'number')
+    assert.deepEqual(fallback.proof, { outcome: 'note', stage: 3, attempts: 2 })
+
+    /* 2b) a reply that explicitly reports an error outcome (even with text) → error card, not fast text. */
+    proxyMode = 'error-meta'
+    const errorMetaSlow = slowStream()
+    const errorMetaChunks = await collect(host.listeners[0](request([systemMsg(), userMsg(submitText)]), errorMetaSlow))
+    assert.equal(errorMetaSlow.called, false, 'an error-outcome proof reply must never fall through to the model')
+    const errorMetaText = collectText(errorMetaChunks)
+    assert.doesNotMatch(errorMetaText, /服务端错误文本/, 'the service error text must not be treated as a successful proof reply')
+    const errorMetaCard = JSON.parse(errorMetaText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(errorMetaCard.kind, 'goal')
+    assert.equal(errorMetaCard.payload.status, 'error')
+    assert.equal(errorMetaCard.payload.attempts, 3)
+    assert.match(errorMetaCard.payload.diagnostics[0].message, /translator crashed/)
+    assert.equal(fs.readFileSync(stateFile, 'utf8'), stateBefore, 'an error-outcome reply must not modify the quiz state')
+    decisions = readDecisions(dataDir)
+    fallback = decisions.filter((entry) => entry.event === 'fallback').at(-1)
+    assert.equal(fallback.mode, 'card')
+    assert.equal(fallback.reason, 'error')
+    assert.equal(fallback.attempts, 3)
+    assert.deepEqual(fallback.proof, { outcome: 'error', stage: 3, attempts: 3, message: 'translator crashed' })
+
+    /* 3) user abort: silent return, no error card, no model, no fallback decision. */
+    for (const mode of ['fail', 'empty']) {
+      proxyMode = mode
+      const beforeAborted = readDecisions(dataDir).length
+      const abortedSlow = slowStream()
+      const abortedChunks = await collect(host.listeners[0](
+        request([systemMsg(), userMsg(submitText)], AbortSignal.abort()), abortedSlow))
+      assert.equal(abortedSlow.called, false, 'an aborted proof turn must not call the model (' + mode + ')')
+      assert.equal(collectText(abortedChunks), '', 'an aborted proof turn must stay silent (' + mode + ')')
+      assert.equal(readDecisions(dataDir).length, beforeAborted, 'an aborted turn must not add a fallback decision (' + mode + ')')
+    }
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
+test('apply(): proof actions emit the structured error card when the quiz service failed to start (#353 P0-4 follow-up)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-down-'))
+  /* Make `dataDir/quiz` a regular file: createQuizProxy's mkdirSync(stateDir) throws,
+   * startQuizService rejects, and the real service.url stays ''. No test-only hook. */
+  fs.writeFileSync(path.join(dataDir, 'quiz'), 'not-a-directory')
+  const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  const sessionId = 'proof-down-353'
+  const request = (messages, signal = new AbortController().signal) => Object.freeze({
+    provider: 'opencode-go-7',
+    model: 'deepseek-v4.1-flash',
+    messages,
+    sessionId,
+    signal,
+  })
+  const submitText = '> ' + proofId + ' · 提交这一步\napply And.left hc'
+  try {
+    /* The service failed to start; the listener is still registered. */
+    assert.equal(host.listeners.length, 1)
+    assert.equal(host.commands.length, 1)
+    const serviceError = readDecisions(dataDir).find((entry) => entry.event === 'service-error')
+    assert.ok(serviceError !== undefined, 'the fixture must actually fail service start')
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+
+    /* 1) proof-step tag with the service down -> structured goal error card, never next(). */
+    const slow = slowStream()
+    const chunks = await collect(host.listeners[0](request([systemMsg(), userMsg(submitText)]), slow))
+    assert.equal(slow.called, false, 'a proof action must never fall through to the model when the service is down')
+    const reply = collectText(chunks)
+    const fence = reply.match(/```learn-card\n([\s\S]*?)\n```/)
+    assert.ok(fence !== null, 'the reply must carry a learn-card fence')
+    assert.equal(fence[1].includes('\n'), false, 'the card JSON must stay single-line valid')
+    const card = JSON.parse(fence[1])
+    assert.equal(card.kind, 'goal')
+    assert.equal(card.payload.status, 'error')
+    assert.equal(card.payload.problem, proofId)
+    /* No readable state file in this fault fixture: missing state degrades to 0 / []. */
+    assert.equal(card.payload.stage, 0)
+    assert.deepEqual(card.payload.tactics, [])
+    assert.equal(card.payload.attempts, null)
+    assert.equal(card.payload.retryable, true)
+    assert.ok(typeof card.payload.durationMs === 'number' && card.payload.durationMs >= 0)
+    assert.equal(card.payload.diagnostics[0].code, 'proof-transport-error')
+    assert.equal(card.payload.diagnostics[0].line, 0)
+    assert.equal(card.payload.diagnostics[0].message, 'proof service unavailable')
+    assert.match(card.payload.note, /这一步没判上：proof service unavailable/)
+    assert.match(card.payload.note, /已尝试 0 次/)
+    assert.match(card.payload.note, /再点一次【提交】重试/)
+    assert.equal(chunks.at(-1).type, 'finish')
+
+    let decisions = readDecisions(dataDir)
+    let fallback = decisions.filter((entry) => entry.event === 'fallback').at(-1)
+    assert.ok(fallback !== undefined, 'service-down proof failure must record a fallback decision line')
+    assert.equal(fallback.mode, 'card')
+    assert.equal(fallback.reason, 'error')
+    assert.equal(fallback.rule, 'proof-step')
+    assert.equal(fallback.sessionId, sessionId)
+    assert.equal(fallback.text, submitText.slice(0, 80))
+    assert.ok(typeof fallback.durationMs === 'number' && fallback.durationMs >= 0)
+    assert.equal(fallback.attempts, null)
+    assert.equal(fallback.qid, proofId)
+    assert.equal(fallback.card, true)
+    assert.equal(fallback.message, 'proof service unavailable')
+    assert.equal(decisions.filter((entry) => entry.event === 'fast').length, 0)
+
+    /* 2) proof-* classification without a tag (`证明题` explicit start) also gets the error card. */
+    const startSlow = slowStream()
+    const startText = collectText(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('证明题')]), startSlow)))
+    assert.equal(startSlow.called, false, 'an explicit proof start must not fall through to the model when the service is down')
+    const startCard = JSON.parse(startText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(startCard.kind, 'goal')
+    assert.equal(startCard.payload.status, 'error')
+    assert.equal(startCard.payload.diagnostics[0].message, 'proof service unavailable')
+    fallback = readDecisions(dataDir).filter((entry) => entry.event === 'fallback').at(-1)
+    assert.equal(fallback.rule, 'proof-next')
+    assert.equal(fallback.mode, 'card')
+    assert.equal(fallback.text, '证明题')
+
+    /* 3) user abort stays silent: no card, no next(), no fallback line. */
+    const beforeAbort = readDecisions(dataDir).length
+    const abortedSlow = slowStream()
+    const abortedChunks = await collect(host.listeners[0](
+      request([systemMsg(), userMsg(submitText)], AbortSignal.abort()), abortedSlow))
+    assert.equal(abortedSlow.called, false, 'an aborted proof turn must not call the model')
+    assert.equal(collectText(abortedChunks), '', 'an aborted proof turn must stay silent')
+    assert.equal(readDecisions(dataDir).length, beforeAbort, 'an aborted turn must not add a fallback decision')
+
+    /* 4) non-proof turns keep the existing fail-open next() behaviour when the service is down. */
+    const quizSlow = slowStream()
+    const quizText = collectText(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('开始做题')]), quizSlow)))
+    assert.equal(quizSlow.called, true, 'non-proof quiz turns must keep falling open when the service is down')
+    assert.equal(quizText, 'SLOW')
+    const chatSlow = slowStream()
+    const chatText = collectText(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('解释一下外延公理')]), chatSlow)))
+    assert.equal(chatSlow.called, true, 'ordinary chat must keep reaching the model when the service is down')
+    assert.equal(chatText, 'SLOW')
+    assert.equal(fs.statSync(path.join(dataDir, 'quiz')).isFile(), true,
+      'a service-down proof error must not write quiz state')
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
+test('apply(): a fast proof reply logs quiz_meta (outcome/stage/attempts) and durationMs on the fast decision line (#353 P2)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-fast-'))
+  const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+  const stateFile = writeQuizState(dataDir, {
+    version: 1,
+    issued_proof: proofId,
+    proof_body: ['unfold IsSup'],
+    proof_stage: { [proofId]: 1 },
+    history: [],
+  })
+  const stateBefore = fs.readFileSync(stateFile, 'utf8')
+  const quizMeta = { outcome: 'accepted', stage: 2, attempts: 2 }
+  const host = captureHost()
+  await apply(host.ctx, {
+    dataDir,
+    proxyCall: async () => ({
+      choices: [{
+        message: {
+          content: '',
+          tool_calls: [{
+            type: 'function',
+            function: {
+              name: 'learn_card',
+              arguments: JSON.stringify({
+                kind: 'goal',
+                payload: {
+                  coach: true,
+                  problem: proofId,
+                  stage: 2,
+                  status: 'open',
+                  tactics: ['unfold IsSup', 'constructor'],
+                  goals: [{ goal: '⊢ True' }],
+                  diagnostics: [],
+                },
+              }),
+            },
+          }],
+        },
+      }],
+      quiz_meta: quizMeta,
+    }),
+  })
+  const sessionId = 'proof-fast-353'
+  const userText = '> ' + proofId + ' · 提交这一步\nconstructor'
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    const slow = slowStream()
+    const chunks = await collect(host.listeners[0](Object.freeze({
+      provider: 'opencode-go-7',
+      model: 'deepseek-v4.1-flash',
+      messages: [systemMsg(), userMsg(userText)],
+      sessionId,
+      signal: new AbortController().signal,
+    }), slow))
+    assert.equal(slow.called, false, 'a proof step is answered locally')
+    const reply = collectText(chunks)
+    assert.match(reply, /```learn-card\n/)
+    const card = JSON.parse(reply.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(card.kind, 'goal')
+    assert.equal(card.payload.stage, 2)
+    assert.equal(fs.readFileSync(stateFile, 'utf8'), stateBefore, 'the Host must not write proof state on a reply')
+    const fast = readDecisions(dataDir).filter((entry) => entry.event === 'fast').at(-1)
+    assert.ok(fast !== undefined, 'a fast decision line must be logged')
+    assert.equal(fast.rule, 'proof-step')
+    assert.equal(fast.sessionId, sessionId)
+    assert.deepEqual(fast.proof, quizMeta, 'quiz_meta must be recorded on the fast line')
+    assert.ok(typeof fast.durationMs === 'number' && fast.durationMs >= 0)
+    assert.equal(fast.ms, fast.durationMs)
+    assert.equal(fast.text, userText.slice(0, 80))
+    assert.equal(fast.chars, reply.length)
+    assert.equal(readDecisions(dataDir).filter((entry) => entry.event === 'fallback').length, 0)
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
 test('code-grade: self-contained bank templates get their name from a multi-line template', () => {
   const exercise = {
     id: 'code.i1.subset-trans',
@@ -2010,6 +2527,31 @@ async function collect(iterable) {
   return chunks
 }
 
+/** Text deltas of a collected stream. */
+function collectText(chunks) {
+  return chunks
+    .filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('')
+}
+
+/** Write one quiz engine state file under `<dataDir>/quiz/default.json`. */
+function writeQuizState(dataDir, state) {
+  const stateDir = path.join(dataDir, 'quiz')
+  fs.mkdirSync(stateDir, { recursive: true })
+  const stateFile = path.join(stateDir, 'default.json')
+  fs.writeFileSync(stateFile, JSON.stringify(state))
+  return stateFile
+}
+
+/** Parsed `history/decisions.jsonl` entries (oldest first). */
+function readDecisions(dataDir) {
+  try {
+    return fs.readFileSync(path.join(dataDir, 'history', 'decisions.jsonl'), 'utf8')
+      .split('\n').filter((line) => line.trim() !== '').map((line) => JSON.parse(line))
+  } catch {
+    return []
+  }
+}
+
 test('apply(): routes wait for a webServer that registers after the plugin', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-late-web-'))
   const host = captureHost({ deferWebServer: true })
@@ -2020,6 +2562,77 @@ test('apply(): routes wait for a webServer that registers after the plugin', asy
     assert.ok(paths.includes('/sokonanoda-state'), 'late webServer must still get the read-only state route')
   } finally {
     await host.disposeAll()
+  }
+})
+
+/* ------------------------------------ #353 P2 client-report proof fields */
+
+test('clientReportEntry: sanitizes proof-card fields, maps problem→proof, drops junk and caps lengths', () => {
+  const longProblem = 'p/' + 'x'.repeat(200)
+  const entry = clientReportEntry(
+    '/sokonanoda-client-report?stage=proof-card&kind=goal&problem=' + encodeURIComponent(longProblem)
+      + '&status=' + encodeURIComponent('s'.repeat(40)) + '&cardstage=19&diags=2&stale=1&key=k1',
+    { 'user-agent': 'UA ' + 'u'.repeat(200) },
+  )
+  assert.equal(entry.stage, 'proof-card', 'entry.stage stays the client event stage')
+  assert.equal(entry.kind, 'goal')
+  assert.equal(entry.key, 'k1')
+  assert.equal(entry.proof.length, 120, 'proof is capped at 120 chars')
+  assert.equal(entry.status.length, 24, 'status is capped at 24 chars')
+  assert.equal(entry.cardstage, '19')
+  assert.equal(entry.diags, '2')
+  assert.equal(entry.stale, '1')
+  assert.equal(entry.ua.length, 120, 'ua is capped at 120 chars')
+
+  /* `proof` is accepted as an alias; stale is only 0/1; int-like fields reject junk/negatives. */
+  const alias = clientReportEntry(
+    '/sokonanoda-client-report?stage=proof-card&proof=set-theory%2Fx&stale=2&cardstage=19abc&diags=-3&status=error%0Ainjected',
+    {},
+  )
+  assert.equal(alias.proof, 'set-theory/x')
+  assert.equal(alias.stale, undefined)
+  assert.equal(alias.cardstage, undefined)
+  assert.equal(alias.diags, undefined)
+  assert.equal(alias.status, 'error injected', 'control characters are flattened')
+  assert.equal(alias.stage, 'proof-card')
+
+  /* legacy report shape has none of the optional proof fields */
+  const legacy = clientReportEntry('/sokonanoda-client-report?stage=fence-loaded&key=learn-card&kind=goal', {})
+  assert.equal(legacy.stage, 'fence-loaded')
+  assert.equal(legacy.proof, undefined)
+  assert.equal(legacy.status, undefined)
+  assert.equal(legacy.cardstage, undefined)
+  assert.equal(legacy.diags, undefined)
+  assert.equal(legacy.stale, undefined)
+})
+
+test('apply(): /sokonanoda-client-report records sanitized proof-card fields without overwriting stage (#353 P2)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-report-'))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  try {
+    const route = host.webServer.routes.find((item) => item.path === '/sokonanoda-client-report')
+    assert.ok(route !== undefined, 'client-report route must be registered')
+    const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+    const url = '/sokonanoda-client-report?stage=proof-card&kind=goal&problem=' + encodeURIComponent(proofId)
+      + '&status=stale&cardstage=19&diags=1&stale=1'
+    const response = await callRouteUrl(route, url, undefined)
+    assert.equal(response.status, 204)
+    const logLines = fs.readFileSync(path.join(dataDir, 'logs', 'client-report.log'), 'utf8').trim().split('\n')
+    const entry = JSON.parse(logLines.at(-1))
+    assert.equal(entry.stage, 'proof-card', 'entry.stage stays the client event stage')
+    assert.equal(entry.kind, 'goal')
+    assert.equal(entry.proof, proofId)
+    assert.equal(entry.status, 'stale')
+    assert.equal(entry.cardstage, '19')
+    assert.equal(entry.diags, '1')
+    assert.equal(entry.stale, '1')
+    assert.ok(typeof entry.time === 'string' && entry.time !== '')
+    assert.equal(entry.key, '')
+    assert.equal(entry.ua, '')
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
   }
 })
 
