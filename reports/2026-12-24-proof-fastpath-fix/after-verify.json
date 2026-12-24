@@ -1,0 +1,549 @@
+{
+  "capturedAt": "2026-12-24T16:40:04.809Z",
+  "dshVersion": "0.3.0-rc.2",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "beforeRevision": "9e3eb4424d749ad92e26a77df789fd540edba6b7",
+  "afterRevision": "98de473a5217acaab431548f25b6cbf272edf9e0",
+  "beforeKernel": "/tmp/pr353-before-wt/target/debug/sokonanoda",
+  "afterKernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-fastpath-bugs-2dea7a1337a9/target/debug/sokonanoda",
+  "beforeKernelVersion": "sokonanoda 0.100.0",
+  "afterKernelVersion": "sokonanoda 0.100.0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locale": "zh-CN",
+  "theme": "light (default)",
+  "proofId": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+  "stepText": "exact hwc' a",
+  "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+  "fixtures": {
+    "original-19-step-body": {
+      "source": ".artifacts/proof-card-20261224/quiz-state-excerpt.json",
+      "step11": "apply And.right (hh a) (c a)",
+      "expectedClosedAfter": true
+    },
+    "synthetic-stale-body-step11": {
+      "source": "same 19 steps, step 11 replaced to remain rejected at line 23 under both kernels",
+      "step11": "apply And.right (hh a) a",
+      "synthetic": true
+    }
+  },
+  "side": "after",
+  "revision": "98de473a5217acaab431548f25b6cbf272edf9e0",
+  "kernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-fastpath-bugs-2dea7a1337a9/target/debug/sokonanoda",
+  "kernelVersion": "sokonanoda 0.100.0",
+  "results": {
+    "after-1": {
+      "id": "after-1",
+      "side": "after",
+      "compare": "1",
+      "fixture": "original-19-step-body",
+      "expectStatus": "closed",
+      "revision": "98de473a5217acaab431548f25b6cbf272edf9e0",
+      "kernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-fastpath-bugs-2dea7a1337a9/target/debug/sokonanoda",
+      "kernelVersion": "sokonanoda 0.100.0",
+      "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+      "turnMs": 15917,
+      "dom": {
+        "fenceCount": 1,
+        "kind": "goal",
+        "cardText": "证明闭合\nset-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 20\n\n出处：courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:154\n\n每个坐标的上确界都存在 ⇒ 拼起来的函数是函数族的上确界\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n已落 tactic\n\n1\nunfold IsSup\n2\nconstructor\n3\nunfold UpperBound\n4\nintro f hf\nunfold PointwiseLe\n5\nintro a\n6\nhave hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a\n7\napply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl\n8\nintro c hc\n9\nunfold PointwiseLe\n10\nintro a\n11\napply And.right (hh a) (c a)\n12\nunfold UpperBound\n13\nintro a'\nintro hy\n14\nhave hle : r a' (h a) := And.left (hh a) a' hy\n15\ncases hy\n16\napply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)\n17\nunfold UpperBound at hc\n18\nhave hwc : PointwiseLe α β r w c := hc w (And.left h)\n19\nhave hwc' : ∀ (a : α), r (w a) (c a) := hwc\n20\nexact hwc' a\n\n没有剩余目标。\n\n证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。\n\n继续做题\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "statusData": "closed",
+        "statusText": "证明闭合",
+        "stageText": "set-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 20",
+        "metaText": "",
+        "noteText": "证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。",
+        "tacticRows": 20,
+        "firstTacticText": "1\nunfold IsSup",
+        "goalCount": 0,
+        "diagCount": 0,
+        "diags": [],
+        "details": null,
+        "rewind": null,
+        "submit": null,
+        "input": null,
+        "buttonActions": [
+          "proof-continue",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "bubbles": [
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\n\nexact hwc' a"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "locale": "zh-CN",
+        "theme": ""
+      },
+      "cardShot": {
+        "tall": 1497,
+        "top": 76,
+        "height": 1331,
+        "viewportHeight": 1497
+      },
+      "rewindDom": null,
+      "rewindCardShot": null,
+      "rewoundShotTaken": false,
+      "stateAfterTurn": {
+        "issued_proof": null,
+        "proof_body": [],
+        "proof_body_len": 0,
+        "proof_done": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": true
+        },
+        "proof_stage": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": 20
+        },
+        "proof_skipped": []
+      },
+      "stateAfterRewind": null,
+      "translatorRequestsAfterRewind": null,
+      "clientReportAfterTurn": {
+        "proofCard": [
+          {
+            "time": "2026-12-24T16:38:39.635Z",
+            "stage": "proof-card",
+            "key": "",
+            "kind": "goal",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa",
+            "proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+            "status": "closed",
+            "cardstage": "20",
+            "diags": "0",
+            "stale": "0"
+          }
+        ],
+        "proofRewind": []
+      },
+      "decisions": [
+        {
+          "time": "2026-12-24T16:37:38.022Z",
+          "event": "service-start"
+        },
+        {
+          "time": "2026-12-24T16:38:22.442Z",
+          "event": "session",
+          "mode": "on"
+        },
+        {
+          "time": "2026-12-24T16:38:39.606Z",
+          "event": "fast",
+          "mode": "fast",
+          "rule": "proof-step",
+          "durationMs": 15062,
+          "ms": 15062,
+          "chars": 1475,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+          "proof": {
+            "outcome": "closed",
+            "stage": 20,
+            "attempts": 0,
+            "literal": true
+          }
+        }
+      ],
+      "proofDecisions": [
+        {
+          "time": "2026-12-24T16:38:39.606Z",
+          "rule": "proof-step",
+          "durationMs": 15062,
+          "ms": 15062,
+          "proof": {
+            "outcome": "closed",
+            "stage": 20,
+            "attempts": 0,
+            "literal": true
+          },
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        }
+      ],
+      "translatorRequests": 0,
+      "allMockRequests": 1,
+      "mockLog": "/tmp/pr353cap/mock-after-1.jsonl",
+      "clientReport": {
+        "proofCard": [
+          {
+            "time": "2026-12-24T16:38:39.635Z",
+            "stage": "proof-card",
+            "key": "",
+            "kind": "goal",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa",
+            "proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+            "status": "closed",
+            "cardstage": "20",
+            "diags": "0",
+            "stale": "0"
+          }
+        ],
+        "proofRewind": []
+      },
+      "serverLog": {
+        "proofTryLines": [
+          "[2026-12-24T16:38:39.393Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 lit=1 ms=4772 step=\"exact hwc' a\""
+        ],
+        "proofTryRejectedLines": [],
+        "proofStaleLines": [],
+        "cardLines": [
+          "[2026-12-24T16:38:39.605Z] card fp=33ebb99c kind=goal chars=0 card=1 14927ms"
+        ],
+        "tail": "dsh web: http://127.0.0.1:3982/?token=Hr3UnkJEqptJPH58uN9qnWAscB_GosXioMdg738MjFY\n[2026-12-24T16:38:24.678Z] route=card:proof-step model=quiz-auto tools=1 cards=learn learn=1 ask=0 lastUser=\"> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步 e\"\n[2026-12-24T16:38:39.393Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 lit=1 ms=4772 step=\"exact hwc' a\"\n[2026-12-24T16:38:39.605Z] card fp=33ebb99c kind=goal chars=0 card=1 14927ms\n"
+      }
+    },
+    "after-2": {
+      "id": "after-2",
+      "side": "after",
+      "compare": "2",
+      "fixture": "synthetic-stale-body-step11",
+      "expectStatus": "stale",
+      "revision": "98de473a5217acaab431548f25b6cbf272edf9e0",
+      "kernel": "/Users/penglingwei/.dsh/state/superagent/work/proof-fastpath-bugs-2dea7a1337a9/target/debug/sokonanoda",
+      "kernelVersion": "sokonanoda 0.100.0",
+      "userMessage": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+      "turnMs": 19579,
+      "dom": {
+        "fenceCount": 1,
+        "kind": "goal",
+        "cardText": "旧步骤已失效\nset-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19\n\n出处：courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:154\n\n每个坐标的上确界都存在 ⇒ 拼起来的函数是函数族的上确界\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n已落 tactic\n\n1\nunfold IsSup\n2\nconstructor\n3\nunfold UpperBound\n4\nintro f hf\nunfold PointwiseLe\n5\nintro a\n6\nhave hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a\n7\napply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl\n8\nintro c hc\n9\nunfold PointwiseLe\n10\nintro a\n11\napply And.right (hh a) a\n12\nunfold UpperBound\n13\nintro a'\nintro hy\n14\nhave hle : r a' (h a) := And.left (hh a) a' hy\n15\ncases hy\n16\napply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)\n17\nunfold UpperBound at hc\n18\nhave hwc : PointwiseLe α β r w c := hc w (And.left h)\n19\nhave hwc' : ∀ (a : α), r (w a) (c a) := hwc\nα\n:\nType\nβ\n:\nType\nr\n:\nβ → β → Prop\nF\n:\n(α → β) → Prop\nh\n:\nα → β\nhh\n:\n(a : α) → IsSup β r (fun (y : β) => ∃ (f : α → β), (F f) ∧ ((f a) = y)) (h a)\nc\n:\nα → β\nhc\n:\nUpperBound (α → β) (PointwiseLe α β r) F c\na\n:\nα\n⊢\nr (h a) (c a)\n\n诊断\n\nelab-implicit-argument-unsolved · 第 11 步 · 第 23 行\n\nAnd.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 2 个位置实参，多出来的落不到任何形参上。\n\n查看详情 / 出路\n\n当前证明体的第 11 步（第 23 行）在当前内核下已失效：And.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) …；建议先回到第 10 步再继续。\n\n回到第 10 步\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "statusData": "stale",
+        "statusText": "旧步骤已失效",
+        "stageText": "set-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 19",
+        "metaText": "",
+        "noteText": "当前证明体的第 11 步（第 23 行）在当前内核下已失效：And.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) …；建议先回到第 10 步再继续。",
+        "tacticRows": 19,
+        "firstTacticText": "1\nunfold IsSup",
+        "goalCount": 1,
+        "diagCount": 1,
+        "diags": [
+          {
+            "codeAttr": "elab-implicit-argument-unsolved",
+            "stepAttr": "11",
+            "lineAttr": "23",
+            "staleAttr": "1",
+            "codeText": "elab-implicit-argument-unsolved · 第 11 步 · 第 23 行",
+            "msgText": "And.right 的签名 {a : Prop} -> {b : Prop} -> (h : And a b) -> b 里，前 2 个形参是隐式的（按位置依次是 a、b），后面的显式形参依次是 h。正常形式（没写 @）的位置实参只按显式形参逐位绑定，隐式形参由推断补—— 这与 Lean 4 一致；你写了 2 个位置实参，多出来的落不到任何形参上。",
+            "hintText": "",
+            "detailsPresent": true
+          }
+        ],
+        "details": {
+          "open": false,
+          "summaryText": "查看详情 / 出路",
+          "bodyText": "出路 ①（全显式：连隐式位也逐位写下来）⇒ 在函数名前加 @：@And.right (hh a) a\n出路 ②（让推断补：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。\n\n这个声明的签名里有隐式参数（{α : Type} 这种），而那些参数补不出来（本子集只按后续显式实参的类型反解，不做搜索）。出路：① 在函数名前加 @，并在最前面把隐式实参按顺序补上（@f <α> a；<…> 是占位符，@ 只关掉自动补、不会替你补）；② 删掉喂给隐式位的那些位置实参，只留显式形参对应的（让推断去补隐式）。⚠ 直接写 f α a（不加 @）不接受 —— 位置实参只按显式形参逐位绑定（与 Lean 4 一致）。",
+          "bodyLength": 318,
+          "innerText": "查看详情 / 出路"
+        },
+        "rewind": {
+          "label": "回到第 10 步",
+          "dataRewind": "10",
+          "className": "dslc-proof-btn dslc-proof-btn-primary",
+          "isPrimary": true
+        },
+        "submit": {
+          "label": "提交",
+          "className": "dslc-proof-btn",
+          "isPrimary": false,
+          "disabled": true
+        },
+        "input": {
+          "value": "",
+          "placeholder": "在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）"
+        },
+        "buttonActions": [
+          "proof-rewind-stale",
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "bubbles": [
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\n\nexact hwc' a"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "locale": "zh-CN",
+        "theme": ""
+      },
+      "cardShot": {
+        "tall": 1920,
+        "top": 76,
+        "height": 1754,
+        "viewportHeight": 1920
+      },
+      "rewindDom": {
+        "fenceCount": 2,
+        "kind": "goal",
+        "cardText": "还差 1 个目标\nset-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 10\n\n出处：courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:154\n\n每个坐标的上确界都存在 ⇒ 拼起来的函数是函数族的上确界\n\ntheorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β)\n    (hh : ∀ (a : α),\n      IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a)) :\n    IsSup (α → β) (PointwiseLe α β r) F h\n\n已落 tactic\n\n1\nunfold IsSup\n2\nconstructor\n3\nunfold UpperBound\n4\nintro f hf\nunfold PointwiseLe\n5\nintro a\n6\nhave hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a\n7\napply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl\n8\nintro c hc\n9\nunfold PointwiseLe\n10\nintro a\nα\n:\nType\nβ\n:\nType\nr\n:\nβ → β → Prop\nF\n:\n(α → β) → Prop\nh\n:\nα → β\nhh\n:\n(a : α) → IsSup β r (fun (y : β) => ∃ (f : α → β), (F f) ∧ ((f a) = y)) (h a)\nc\n:\nα → β\nhc\n:\nUpperBound (α → β) (PointwiseLe α β r) F c\na\n:\nα\n⊢\nr (h a) (c a)\n\n已回到第 10 步（截断后重新判卷）。从这里接着写。\n\n提交\n提示\n换题\n反馈\n\n聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。",
+        "statusData": "open",
+        "statusText": "还差 1 个目标",
+        "stageText": "set-theory/I.11/unit32-pointwise/isSup_pointwise · 阶段 10",
+        "metaText": "",
+        "noteText": "已回到第 10 步（截断后重新判卷）。从这里接着写。",
+        "tacticRows": 10,
+        "firstTacticText": "1\nunfold IsSup",
+        "goalCount": 1,
+        "diagCount": 0,
+        "diags": [],
+        "details": null,
+        "rewind": null,
+        "submit": {
+          "label": "提交",
+          "className": "dslc-proof-btn dslc-proof-btn-primary",
+          "isPrimary": true,
+          "disabled": true
+        },
+        "input": {
+          "value": "",
+          "placeholder": "在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）"
+        },
+        "buttonActions": [
+          "proof-submit",
+          "proof-hint",
+          "proof-swap",
+          "proof-feedback"
+        ],
+        "bubbles": [
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\n\nexact hwc' a",
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise · 回到第 10 步"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "locale": "zh-CN",
+        "theme": ""
+      },
+      "rewindCardShot": {
+        "tall": 1345,
+        "top": 76,
+        "height": 1178,
+        "viewportHeight": 1345
+      },
+      "rewoundShotTaken": true,
+      "stateAfterTurn": {
+        "issued_proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+        "proof_body": [
+          "unfold IsSup",
+          "constructor",
+          "unfold UpperBound",
+          "intro f hf\nunfold PointwiseLe",
+          "intro a",
+          "have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a",
+          "apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl",
+          "intro c hc",
+          "unfold PointwiseLe",
+          "intro a",
+          "apply And.right (hh a) a",
+          "unfold UpperBound",
+          "intro a'\nintro hy",
+          "have hle : r a' (h a) := And.left (hh a) a' hy",
+          "cases hy",
+          "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+          "unfold UpperBound at hc",
+          "have hwc : PointwiseLe α β r w c := hc w (And.left h)",
+          "have hwc' : ∀ (a : α), r (w a) (c a) := hwc"
+        ],
+        "proof_body_len": 19,
+        "proof_done": {},
+        "proof_stage": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": 19
+        },
+        "proof_skipped": []
+      },
+      "stateAfterRewind": {
+        "issued_proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+        "proof_body": [
+          "unfold IsSup",
+          "constructor",
+          "unfold UpperBound",
+          "intro f hf\nunfold PointwiseLe",
+          "intro a",
+          "have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a",
+          "apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl",
+          "intro c hc",
+          "unfold PointwiseLe",
+          "intro a"
+        ],
+        "proof_body_len": 10,
+        "proof_done": {},
+        "proof_stage": {
+          "set-theory/I.11/unit32-pointwise/isSup_pointwise": 10
+        },
+        "proof_skipped": []
+      },
+      "translatorRequestsAfterRewind": 0,
+      "clientReportAfterTurn": {
+        "proofCard": [
+          {
+            "time": "2026-12-24T16:39:50.510Z",
+            "stage": "proof-card",
+            "key": "",
+            "kind": "goal",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa",
+            "proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+            "status": "stale",
+            "cardstage": "19",
+            "diags": "1",
+            "stale": "1"
+          }
+        ],
+        "proofRewind": []
+      },
+      "decisions": [
+        {
+          "time": "2026-12-24T16:37:41.447Z",
+          "event": "service-start"
+        },
+        {
+          "time": "2026-12-24T16:39:29.675Z",
+          "event": "session",
+          "mode": "on"
+        },
+        {
+          "time": "2026-12-24T16:39:50.471Z",
+          "event": "fast",
+          "mode": "fast",
+          "rule": "proof-step",
+          "durationMs": 18647,
+          "ms": 18647,
+          "chars": 5737,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a",
+          "proof": {
+            "outcome": "stale",
+            "stage": 19,
+            "attempts": 0,
+            "literal": true,
+            "staleStep": 11
+          }
+        },
+        {
+          "time": "2026-12-24T16:40:01.828Z",
+          "event": "fast",
+          "mode": "fast",
+          "rule": "proof-rewind",
+          "durationMs": 8228,
+          "ms": 8228,
+          "chars": 4288,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 回到第 10 步"
+        }
+      ],
+      "proofDecisions": [
+        {
+          "time": "2026-12-24T16:39:50.471Z",
+          "rule": "proof-step",
+          "durationMs": 18647,
+          "ms": 18647,
+          "proof": {
+            "outcome": "stale",
+            "stage": 19,
+            "attempts": 0,
+            "literal": true,
+            "staleStep": 11
+          },
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步\nexact hwc' a"
+        },
+        {
+          "time": "2026-12-24T16:40:01.828Z",
+          "rule": "proof-rewind",
+          "durationMs": 8228,
+          "ms": 8228,
+          "text": "> set-theory/I.11/unit32-pointwise/isSup_pointwise · 回到第 10 步"
+        }
+      ],
+      "translatorRequests": 0,
+      "allMockRequests": 1,
+      "mockLog": "/tmp/pr353cap/mock-after-2.jsonl",
+      "clientReport": {
+        "proofCard": [
+          {
+            "time": "2026-12-24T16:39:50.510Z",
+            "stage": "proof-card",
+            "key": "",
+            "kind": "goal",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa",
+            "proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+            "status": "stale",
+            "cardstage": "19",
+            "diags": "1",
+            "stale": "1"
+          },
+          {
+            "time": "2026-12-24T16:40:01.854Z",
+            "stage": "proof-card",
+            "key": "",
+            "kind": "goal",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa",
+            "proof": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+            "status": "open",
+            "cardstage": "10",
+            "diags": "0",
+            "stale": "0"
+          }
+        ],
+        "proofRewind": [
+          {
+            "time": "2026-12-24T16:39:53.555Z",
+            "stage": "proof-rewind",
+            "key": "",
+            "kind": "",
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.7727.15 Safa"
+          }
+        ]
+      },
+      "serverLog": {
+        "proofTryLines": [
+          "[2026-12-24T16:39:50.465Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 lit=1 ms=6051 step=\"exact hwc' a\""
+        ],
+        "proofTryRejectedLines": [
+          "[2026-12-24T16:39:50.466Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 ms=6051 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -"
+        ],
+        "proofStaleLines": [
+          "[2026-12-24T16:39:50.466Z] proof-stale id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 fromStep=11 line=23 code=elab-implicit-argument-unsolved"
+        ],
+        "cardLines": [
+          "[2026-12-24T16:39:50.467Z] card fp=426db4c0 kind=goal chars=0 card=1 18508ms",
+          "[2026-12-24T16:40:01.826Z] card fp=426db4c0 kind=goal chars=0 card=1 8226ms"
+        ],
+        "tail": "dsh web: http://127.0.0.1:3984/?token=-4R5EdGcvmmlrClQJAY4U9t-bdvuc8HRQH0JkdZZVKk\n[2026-12-24T16:39:31.959Z] route=card:proof-step model=quiz-auto tools=1 cards=learn learn=1 ask=0 lastUser=\"> set-theory/I.11/unit32-pointwise/isSup_pointwise · 提交这一步 e\"\n[2026-12-24T16:39:50.465Z] proof-try id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 lit=1 ms=6051 step=\"exact hwc' a\"\n[2026-12-24T16:39:50.466Z] proof-try-rejected id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 attempt=0 ms=6051 diag=elab-implicit-argument-unsolved:`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -\n[2026-12-24T16:39:50.466Z] proof-stale id=set-theory/I.11/unit32-pointwise/isSup_pointwise requestId=set-theory/I.11/unit32-pointwise/isSup_pointwise#19#1 fromStep=11 line=23 code=elab-implicit-argument-unsolved\n[2026-12-24T16:39:50.467Z] card fp=426db4c0 kind=goal chars=0 card=1 18508ms\n[2026-12-24T16:39:53.600Z] route=card:proof-rewind model=quiz-auto tools=1 cards=learn learn=1 ask=0 lastUser=\"> set-theory/I.11/unit32-pointwise/isSup_pointwise · 回到第 10 \"\n[2026-12-24T16:40:01.826Z] card fp=426db4c0 kind=goal chars=0 card=1 8226ms\n"
+      }
+    }
+  },
+  "checks": {
+    "after-1: goal card rendered": true,
+    "after-1: closed chip and stage 20": true,
+    "after-1: no diagnostics / no goals left / no rewind": true,
+    "after-1: closed card offers 继续做题 and no submit/input": true,
+    "after-1: 0 translator calls (explicit-tactic literal path)": true,
+    "after-1: exactly 1 proof-try line with lit=1 and 0 rejected": true,
+    "after-1: state closed (issued_proof null, proof_body [], proof_done true, stage 20)": true,
+    "after-1: decisions proof field {outcome:closed, stage:20, attempts:0, literal:true}": true,
+    "after-1: client-report proof-card event {status:closed, cardstage:20, diags:0, stale:0}": true,
+    "after-2: goal card rendered": true,
+    "after-2: stale chip 旧步骤已失效": true,
+    "after-2: diagnostic shows 第 11 步 · 第 23 行": true,
+    "after-2: summary stays concise and folds 出路 into <details>": true,
+    "after-2: folded details keep full 出路 ①/②": true,
+    "after-2: note names stale step 11 and rewind 10": true,
+    "after-2: primary rewind button data-rewind=10 label 回到第 10 步": true,
+    "after-2: submit demoted to secondary, input available, no draft": true,
+    "after-2: 0 translator calls (stale short-circuit before translator)": true,
+    "after-2: 1 proof-try lit=1 and 1 proof-stale fromStep=11 line=23": true,
+    "after-2: proof_body stays 19 steps after stale turn": true,
+    "after-2: decisions proof field {outcome:stale, stage:19, attempts:0, literal:true, staleStep:11}": true,
+    "after-2: client-report proof-card event {status:stale, cardstage:19, diags:1, stale:1}": true,
+    "after-2 rewind: clicked 回到第 10 步 opens a new open card at stage 10": true,
+    "after-2 rewind: user bubble carries 回到第 10 步": true,
+    "after-2 rewind: state truncated to 10 steps and stage 10": true,
+    "after-2 rewind: still 0 translator calls": true,
+    "after-2 rewind: screenshot taken": true,
+    "after-2 rewind: client-report proof-rewind event logged and open-stage-10 card reported": true,
+    "compare-1: Before stuck rejected (line 23, 3 translator calls, body 19) vs After closed (stage 20, 0 translator calls, proof_done)": true,
+    "compare-2: Before rejected line-23 unfolded + no recovery vs After stale step-11 folded + rewind button": true
+  },
+  "failures": []
+}
