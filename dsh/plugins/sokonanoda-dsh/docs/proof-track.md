@@ -669,12 +669,19 @@ TRANSLATE 30s；code-grade 30s/10s；soko-run 默认 20s。任一步受机器负
    **绝不 `next()` 交模型**；decisions 记 `fallback mode:'card'` + `text/durationMs/attempts`。
    回复的 `meta` 经 quiz-proxy 顶层 `quiz_meta` 透传，`fast` 行记 `proof:{outcome,stage,attempts,…}`。
    `/sokonanoda-client-report` 增可选的 `proof/status/cardstage/diags/stale` 字段（只元数据）。
-6. **卡片反馈（P1-3 / P2）**：`goal` 卡支持 `stale`/`error` 状态 chip；诊断带 `step` 时显示
-   「第 K 步 · 第 L 行」；长 message（含 >1k 的 `@` 出路）首段短显示、其余折进
-   `<details class="dslc-diag-details">`；stale 卡出主按钮「回到第 N 步」（`data-action=
-   "proof-rewind-stale"`、`data-rewind`，发 `> <id> · 回到第 N 步`，0 显示「回到最初」）；
-   `LearnCardFence` 每次不同 proof/goal 卡渲染上报 `proof-card`（只 kind/problem/status/
-   cardstage/diags/stale）；点击回退上报 `proof-rewind`。**正常卡仍无撤销/回退按钮**；旧 tag 兼容。
+6. **卡片反馈（P1-3 / P2）**：`goal` 卡支持 `stale`（`旧步骤已失效`）/`error`（`引擎没答上`）
+   状态 chip；诊断带 `step` 时显示「第 K 步 · 第 L 行」（`data-diag-code/step/line/stale`；
+   主诊断缺 step/line 时回退到 `stale.step/line`）；message 含 `\n出路` 或 >260 字 ⇒ 首段
+   短显示、其余折进原生 `<details class="dslc-diag-details" data-diag-folded="1">`（摘要
+   `查看详情 / 出路`）；>120 字的长内核 hint 折进同一 details；error 卡附 `耗时 N ms`/`已尝试
+   N 次` 元数据。stale 卡出主按钮「回到第 N 步」（`data-action="proof-rewind-stale"`、
+   `data-rewind`、`data-sb-proof-rewind`，发 `> <id> · 回到第 N 步`，N=0 文案「回到最初」/
+   `回到第 0 步`），`提交` 降为次要且输入框保持空（stale 无 draft）。`LearnCardFence` 每次不同
+   proof/goal 卡渲染上报 URL `/sokonanoda-client-report?stage=proof-card&kind=goal&problem=
+   <enc>&status=<st>&cardstage=<n>&diags=<n>&stale=<0|1>`（去重键 `kind|problem|status|
+   stage|diags|stale`；不传 note/诊断/题面正文）；点击回退上报
+   `stage=proof-rewind&from=stale&to=<n>`（Host 路由按既有 schema 只持久化 `stage/key/kind/ua`）。
+   **正常卡仍无撤销/回退按钮**；旧 tag 兼容。
 
 **判据**：front `cargo test -p sokonanoda-front --lib` 1217/0/1（含新
 `tests/proof_apply_cases.rs` 8 条）；`repros/` 六件：apply/constructor/close/unfold-at-have/

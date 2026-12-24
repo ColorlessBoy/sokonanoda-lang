@@ -197,10 +197,15 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   `apply Or.elim h`，分支由学习者自己写；只有明说「把两支都证完 / 收尾 / 做完」才写完整块；
   多子句只做了一步时 note 补「其余请下一步继续」。课程提示只喂翻译器当策略参考，不发给用户。
 - **失败不落模型（#353）**：证明回合的传输失败 / 空回复 / 服务没起来 / 服务明确报错 ⇒ Host
-  直接流 `status:'error'` 的 goal 错误卡（`proof-transport-error`、耗时、尝试次数、可重试
-  note），**绝不 `next()` 交给模型**；用户主动停止 ⇒ 静默返回。证明卡诊断带步骤号；长
-  `出路` 折进 `<details>`；`/sokonanoda-client-report` 记 `proof-card` 元数据（status/stage/
-  diags/stale，不含正文）。
+  直接流 `status:'error'` 的 goal 错误卡（`proof-transport-error`、`耗时 N ms`、`已尝试 N 次`、
+  可重试 note），**绝不 `next()` 交给模型**；用户主动停止 ⇒ 静默返回。
+- **证明卡诊断展示（#353）**：诊断带 `step` 时显示 `第 K 步 · 第 L 行`（`data-diag-code/step/
+  line/stale`）；message 含 `\n出路` 或 >260 字、长 kernel hint >120 字 ⇒ 折进
+  `<details class="dslc-diag-details">`（摘要 `查看详情 / 出路`）；stale 主按钮 `回到第 N 步`
+  （N=0 显示 `回到最初`），`提交` 次要、输入框空；error 卡带耗时/尝试次数元数据。
+  `/sokonanoda-client-report` 上报 `/sokonanoda-client-report?stage=proof-card&kind=goal&problem=
+  <enc>&status=<st>&cardstage=<n>&diags=<n>&stale=<0|1>`（去重、不含正文）与
+  `stage=proof-rewind&from=stale&to=<n>`。
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
