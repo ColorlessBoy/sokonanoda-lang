@@ -3157,14 +3157,14 @@ function splitForStream(text, maxChars = 160) {
   return pieces;
 }
 
-function fastCompletionJson(text, promptChars, toolCall = null, emptyToolCalls = false) {
+function fastCompletionJson(text, promptChars, toolCall = null, emptyToolCalls = false, meta = null) {
   const content = text == null ? '' : String(text);
   const promptTokens = estimateTokens(promptChars);
   const completionTokens = estimateTokens(content.length);
   const message = { role: 'assistant', content };
   if (toolCall) message.tool_calls = [toolCall];
   else if (emptyToolCalls) message.tool_calls = [];
-  return {
+  const completion = {
     id: completionId(),
     object: 'chat.completion',
     created: epochSeconds(),
@@ -3183,6 +3183,10 @@ function fastCompletionJson(text, promptChars, toolCall = null, emptyToolCalls =
       total_tokens: promptTokens + completionTokens,
     },
   };
+  /* #353：快路径回复的可选结构化元数据（如 proof 卡的 {outcome, stage, attempts}）原样放
+   * 在非标准顶层字段 `quiz_meta`，供 Host 记日志；没有 meta 的回复字段集合不变。 */
+  if (meta !== null && typeof meta === 'object') completion.quiz_meta = meta;
+  return completion;
 }
 
 function writeFastStream(res, text, includeUsage = false, promptChars = 0, toolCall = null, extraHeaders = {}) {
@@ -3270,7 +3274,8 @@ function emitFastReply(res, app, reply, options = {}) {
     sendJson(
       res,
       200,
-      fastCompletionJson(reply.text, promptChars, reply.toolCall, reply.emptyToolCalls === true),
+      fastCompletionJson(reply.text, promptChars, reply.toolCall, reply.emptyToolCalls === true,
+        reply.meta !== null && typeof reply.meta === 'object' ? reply.meta : null),
       extra,
     );
   }

@@ -26,7 +26,25 @@ import {
   loadQuizCore,
   toProxyMessages,
 } from '../index.js'
-import { classifyProofFast, composeProofFile, parseProofAction, precheckStep, proofCardPayload, statementOf } from '../lib/proof-flow.mjs'
+import {
+  asksToComplete,
+  classifyProofFast,
+  composeProofFile,
+  countTopLevelStatements,
+  createProofFlow,
+  hasMultipleClauses,
+  looksLikeExplicitTactic,
+  mapDiagnosticsToSteps,
+  parseProofAction,
+  precheckStep,
+  proofCardPayload,
+  proofLineMap,
+  staleBodyOfDiagnostics,
+  statementOf,
+  stepOfLine,
+  verdictOf,
+  withPartialNote,
+} from '../lib/proof-flow.mjs'
 import { QUIZ_TURN_TYPES, isQuizTurnType, startQuizService } from '../lib/quiz-proxy.mjs'
 
 const core = await loadQuizCore()
@@ -274,6 +292,7 @@ async function startService(t, translate) {
   const stateFile = path.join(dir, 'quiz', 'default.json')
   const readState = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'))
   const history = [systemMsg()]
+  const payloads = []
   const send = async (value) => {
     history.push(userMsg(value))
     const payload = await (await fetch(`${service.url}/v1/chat/completions`, {
@@ -288,11 +307,12 @@ async function startService(t, translate) {
         proofSessionId: 'proof-test',
       }),
     })).json()
+    payloads.push(payload)
     const reply = composeReplyText(payload)
     history.push(assistantMsg(reply))
     return reply
   }
-  return { service, stateFile, readState, send, dir }
+  return { service, stateFile, readState, send, dir, payloads }
 }
 
 test('service: issue → append-only steps → close records history; empty/non-step never advances', async (t) => {
@@ -578,8 +598,15 @@ test('service: 翻译出错时先按诊断自查重写（最多 2 次），之�
 })
 
 test('service: 自动修 2 次仍然失败 ⇒ rejected，且提示说明已自动修过', async (t) => {
+  /* #353：同一步不再原样重试（见下面的「同一步不重试」测试），所以这里让翻译器
+   * 每次给出**不同**的非法步骤，才能走满 1 次初始 + 2 次自动修。 */
+  const badSteps = ['  exact h.elim', '  simp', '  apply? h']
   let calls = 0
-  const branch = await startService(t, async () => { calls += 1; return '{"step":"  exact h.elim","note":""}' })
+  const branch = await startService(t, async () => {
+    const step = badSteps[Math.min(calls, badSteps.length - 1)]
+    calls += 1
+    return JSON.stringify({ step, note: '' })
+  })
   const { send, readState } = branch
   fenceCard(await send('证明题 ' + PROOF_ID))
   const before = readState().proof_body
@@ -621,6 +648,8 @@ test('service: 翻译超时/空回复 ⇒ 同 prompt 重试一次（用户 16:08
 })
 
 test('service: 两次都没返回 ⇒ note 说明已重试、不改状态', async (t) => {
+  /* #353：空翻译在内层 2 次尝试之后还会带 nudge 做一次外层重试（2+2 次调用），
+   * 都失败才回 note（预算/次数上限保证不会无限重试）。 */
   let calls = 0
   const branch = await startService(t, async () => { calls += 1; throw new Error('proof-translate-empty') })
   const { send, readState } = branch
@@ -631,7 +660,7 @@ test('service: 两次都没返回 ⇒ note 说明已重试、不改状态', asyn
   assert.ok(String(card.payload.note || '').includes('翻译模型没返回'), 'note must explain the translator never answered: ' + card.payload.note)
   assert.ok(String(card.payload.note || '').includes('【提交】'), 'timeout note must point at the short 提交 label: ' + card.payload.note)
   assert.ok(!String(card.payload.note || '').includes('提交这一步'), 'timeout note must not use the old label: ' + card.payload.note)
-  assert.equal(calls, 2)
+  assert.equal(calls, 4, 'two inner transport tries + one nudge outer retry (two more tries)')
   assert.deepEqual(readState().proof_body, before)
 })
 
@@ -720,4 +749,696 @@ test('service: bullet 步骤后 goal state 正确；下一步 apply And.right h 
   assert.ok(thirdPrompt.includes('constructor\\nintro h c'),
     'translator prompt must show the flattened body: ' + thirdPrompt.slice(0, 300))
   assert.ok(!thirdPrompt.includes('  · intro h c'), 'translator prompt must not echo the bullet back')
+})
+
+/* ============================================================ #353 P0-2 / P1-1 / P1-2 */
+
+/* Fake flow harness: createProofFlow with injected translator/goals/grader so
+ * stale-body / budget / same-step cases are deterministic and engine-free.
+ * Line map for the default template: header lines 1–3; body steps start at
+ * line 4; the trailing `sorry` sits at bodyEndLine + 1. */
+const FAKE_TEMPLATE = 'import lib.Set\n\ntheorem t : True := by\n  sorry\n'
+const FAKE_ID = 'set-theory/test/fake_proof'
+
+function makeFakeFlow(options = {}) {
+  const template = options.template || FAKE_TEMPLATE
+  const exercise = {
+    id: FAKE_ID,
+    source: 'courses/set-theory/test.sokonanoda:1',
+    title: '练习 1：假证明。 思路：测试快思考',
+    template,
+  }
+  const state = {
+    body: Array.isArray(options.body) ? options.body.slice() : [],
+    saved: [],
+    done: false,
+  }
+  const logs = []
+  const translatorCalls = []
+  const translator = options.translator || (async () => JSON.stringify({ step: 'intro x', note: '' }))
+  const defaultGoals = [{ goal: 'P', binders: [{ name: 'hAnd', ty: 'A ∧ B' }] }]
+  const runEngine = async (args) => {
+    const cmd = args[0]
+    if (cmd === 'proof-next') {
+      return {
+        kind: 'proof', exercise, body: state.body.slice(), stage: state.body.length,
+        decision: { reason: 'resume-proof' },
+      }
+    }
+    if (cmd === 'proof-hint') return { hints: [], gloss: '' }
+    if (cmd === 'proof-save') {
+      state.body = JSON.parse(args[args.indexOf('--body') + 1])
+      state.saved.push(state.body.slice())
+      return { ok: true }
+    }
+    if (cmd === 'mark-proof') { state.done = true; return { ok: true } }
+    return { ok: true }
+  }
+  const flow = createProofFlow({
+    repoRoot: REPO,
+    runEngine,
+    readState: () => ({ proof_body: state.body.slice() }),
+    getTranslator: () => async (request) => {
+      translatorCalls.push(request)
+      return translator(request, translatorCalls.length)
+    },
+    gradeBody: options.gradeBody || (async () => ({ diagnostics: [], closed: false })),
+    goalsOf: async () => (typeof options.goals === 'function' ? options.goals(state) : (options.goals || defaultGoals)),
+    log: (line) => logs.push(line),
+  })
+  const send = async (body) => flow.handle('/tmp/fake-proof-state.json', {
+    type: 'proof-step', proofId: FAKE_ID, body,
+  })
+  return { flow, state, logs, translatorCalls, send, exercise }
+}
+
+test('proofLineMap/stepOfLine/mapDiagnosticsToSteps: header, body steps, new step, sorry, line 0', () => {
+  const template = 'import lib.Set\n\ntheorem t : True := by\n  sorry\n'
+  const steps = ['intro x', 'cases h with\n| inl hA =>\n  exact hA', 'constructor\n  · intro h c']
+  const map = proofLineMap(template, steps)
+  assert.equal(map.headerLines, 3)
+  assert.deepEqual(map.steps, [
+    { step: 1, startLine: 4, endLine: 4 },
+    { step: 2, startLine: 5, endLine: 7 },
+    { step: 3, startLine: 8, endLine: 9 },
+  ])
+  assert.equal(map.bodyEndLine, 9)
+  assert.equal(map.sorryLine, 10)
+  const file = composeProofFile(template, steps).split('\n')
+  assert.equal(file[3], 'intro x')
+  assert.equal(file[4], 'cases h with')
+  assert.equal(file[5], '| inl hA =>')
+  assert.equal(file[6], '  exact hA')
+  assert.equal(file[7], 'constructor')
+  assert.equal(file[8], 'intro h c', 'a single bullet step is flattened before line mapping')
+  assert.equal(file[9], '  sorry')
+  const empty = proofLineMap(template, [])
+  assert.deepEqual(empty.steps, [])
+  assert.equal(empty.bodyEndLine, 3)
+  assert.equal(empty.sorryLine, 4)
+  assert.equal(proofLineMap('theorem t : True := sorry', []), null, 'no `:= by` line → no map')
+
+  assert.equal(stepOfLine(map, 0), 0, 'line 0 is not attributable')
+  assert.equal(stepOfLine(map, 2), 0, 'header line is not a body step')
+  assert.equal(stepOfLine(map, 4), 1)
+  assert.equal(stepOfLine(map, 5), 2)
+  assert.equal(stepOfLine(map, 7), 2)
+  assert.equal(stepOfLine(map, 8), 3)
+  assert.equal(stepOfLine(map, 9), 3)
+  assert.equal(stepOfLine(map, 10), 0, 'the trailing sorry is not a step')
+  assert.equal(stepOfLine(map, 11), 0, 'a line past the sorry is not a step')
+  assert.equal(stepOfLine(null, 4), 0)
+
+  const mapped = mapDiagnosticsToSteps([
+    { code: 'elab-tactic-failed', line: 4, message: 'm1' },
+    { code: 'elab-implicit-argument-unsolved', line: 8, message: 'm2', hint: 'kernel hint' },
+    { code: 'elab-match-no-expected-type', line: 0, message: 'm3' },
+    { code: 'elab-x', line: 10, message: 'm4' },
+  ], map)
+  assert.deepEqual(mapped, [
+    { code: 'elab-tactic-failed', line: 4, message: 'm1', step: 1 },
+    { code: 'elab-implicit-argument-unsolved', line: 8, message: 'm2', hint: 'kernel hint', step: 3 },
+    { code: 'elab-match-no-expected-type', line: 0, message: 'm3' },
+    { code: 'elab-x', line: 10, message: 'm4' },
+  ])
+})
+
+test('staleBodyOfDiagnostics: only ALL-attributable old-body diagnostics are stale', () => {
+  const template = 'import lib.Set\n\ntheorem t : True := by\n  sorry\n'
+  /* Old body: step 1 at line 4, step 2 at line 5; new candidate step would be line 6. */
+  const oldMap = proofLineMap(template, ['intro x', 'exact hx'])
+  assert.equal(oldMap.bodyEndLine, 5)
+  const oldDiag = { code: 'elab-implicit-argument-unsolved', line: 5, message: '旧第 2 步失效' }
+  const firstStepDiag = { code: 'elab-tactic-failed', line: 4, message: '旧第 1 步失效' }
+  const newStepDiag = { code: 'elab-tactic-failed', line: 6, message: '新步错误' }
+  const lineZero = { code: 'elab-match-no-expected-type', line: 0, message: 'line 0 不可归属' }
+
+  const staleOld = staleBodyOfDiagnostics([oldDiag], oldMap)
+  assert.equal(staleOld.primary.step, 2)
+  assert.equal(staleOld.primary.line, 5)
+  assert.equal(staleOld.primary.code, 'elab-implicit-argument-unsolved')
+  assert.equal(staleBodyOfDiagnostics([firstStepDiag], oldMap).primary.step, 1)
+  assert.equal(staleBodyOfDiagnostics([firstStepDiag, oldDiag], oldMap).primary.step, 1, 'primary = first diagnostic')
+  assert.equal(staleBodyOfDiagnostics([newStepDiag], oldMap), null, 'new-step diagnostic is not stale')
+  assert.equal(staleBodyOfDiagnostics([lineZero], oldMap), null, 'line 0 is not attributable')
+  assert.equal(staleBodyOfDiagnostics([oldDiag, newStepDiag], oldMap), null, 'mixed old+new is not stale')
+  assert.equal(staleBodyOfDiagnostics([oldDiag, lineZero], oldMap), null, 'old diagnostic plus line 0 is not stale')
+  assert.equal(staleBodyOfDiagnostics([], oldMap), null)
+  assert.equal(staleBodyOfDiagnostics([oldDiag], null), null, 'no map → no stale classification')
+  /* Empty old body: oldMap.bodyEndLine is the header end (3); a line-4 diagnostic is the NEW step. */
+  const emptyOld = proofLineMap(template, [])
+  assert.equal(staleBodyOfDiagnostics([{ code: 'x', line: 4, message: '新步' }], emptyOld), null)
+})
+
+test('verdictOf: keeps the kernel hint when the event carries a string hint', () => {
+  const verdict = verdictOf([
+    { type: 'decl.checked', name: 't' },
+    { type: 'diagnostic', code: 'elab-tactic-failed', message: 'bad', hint: '内核短提示', span: { start: { line: 7 } } },
+    { type: 'diagnostic', code: 'elab-x', message: 'no hint', hint: '', span: { start: { line: 0 } } },
+  ])
+  assert.deepEqual(verdict.checked, ['t'])
+  assert.deepEqual(verdict.diagnostics, [
+    { code: 'elab-tactic-failed', line: 7, message: 'bad', hint: '内核短提示' },
+    { code: 'elab-x', line: 0, message: 'no hint' },
+  ])
+})
+
+test('looksLikeExplicitTactic: explicit tactics vs natural language', () => {
+  for (const value of [
+    'intro x',
+    "exact hwc' a",
+    'apply And.left hc',
+    'cases h with\n| inl hA => exact hA\n| inr hB => exact hB',
+    'constructor\n  · intro h c',
+    '· intro hA',
+    'rfl',
+    'have h : a := ha',
+    'unfold UpperBound\nunfold PointwiseLe',
+    "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+  ]) {
+    assert.equal(looksLikeExplicitTactic(value), true, value + ' must be an explicit tactic')
+  }
+  for (const value of [
+    '', '   ', '用 And.left hc', 'intro a 然后展开', '证明 r (h a) (c a)',
+    '先 apply h', 'apply And.left hc 吧', 'apply the hypothesis\nbecause it works',
+    'intro a\n然后展开',
+  ]) {
+    assert.equal(looksLikeExplicitTactic(value), false, value + ' must be natural language')
+  }
+})
+
+test('countTopLevelStatements: arms, bullets and by-blocks belong to their parent', () => {
+  assert.equal(countTopLevelStatements('intro x'), 1)
+  assert.equal(countTopLevelStatements('  intro x\n  exact hx'), 2)
+  assert.equal(countTopLevelStatements('cases h with\n| inl hA => exact hA\n| inr hB => exact hB'), 1)
+  assert.equal(countTopLevelStatements('cases h with\n  | inl hA => exact hA\n  | inr hB => exact hB'), 1)
+  assert.equal(countTopLevelStatements('have h : a := by\n  intro x\n  exact x\nexact h'), 2)
+  assert.equal(countTopLevelStatements('constructor\n  · intro h c'), 1)
+  assert.equal(countTopLevelStatements('apply Or.elim h\n· intro hA\n  exact hA\n· intro hB\n  exact hB'), 1)
+  assert.equal(countTopLevelStatements('· intro hA\n  exact hA\n· intro hB\n  exact hB'), 2, 'bullet-only block counts its bullets')
+  assert.equal(countTopLevelStatements(''), 0)
+})
+
+test('precheckStep: 抢答整段证明（>=5 条顶层 tactic）被拒；明确要求证完才放行', () => {
+  const six = [
+    'intro a',
+    'apply And.left hsup (f a)',
+    'apply Exists.intro f',
+    'apply And.intro hf',
+    'apply And.intro hg',
+    'rfl',
+  ].join('\n')
+  const codes = precheckStep(six, '用 hc 把目标做掉').map((d) => d.code)
+  assert.ok(codes.includes('over-answer'), 'six top-level tactics must be flagged: ' + codes.join(','))
+  const over = precheckStep(six, '用 hc 把目标做掉')
+  assert.equal(over[0].code, 'over-answer')
+  assert.ok(over[0].message.includes('只做学习者指定的这一步'))
+  assert.deepEqual(precheckStep(six, '证完'), [], 'explicit 证完 allows a full block')
+  assert.deepEqual(precheckStep(six, '收尾'), [], 'explicit 收尾 allows a full block')
+  assert.deepEqual(precheckStep(six, '补全这个证明'), [], 'explicit 补全 allows a full block')
+  assert.deepEqual(precheckStep('  cases h with\n  | inl hA => exact hA\n  | inr hB => exact hB', '分情况讨论'), [],
+    'cases … with arms count as ONE statement')
+  assert.deepEqual(precheckStep('have h : a ∧ b := by\n  apply And.intro\n  exact ha\n  exact hb\nexact h', '记 h 然后收尾'), [],
+    'have … := by counts as one statement')
+  assert.deepEqual(precheckStep(six, six), [], 'an explicit tactic block is never over-answer')
+  assert.equal(asksToComplete('帮我做完'), true)
+  assert.equal(asksToComplete('先 intro'), false)
+})
+
+test('precheckStep: 等式/等价 cases·match、非假设表达式、rfl 项、@ 局部假设', () => {
+  const goals = [{
+    goal: 'P b',
+    binders: [
+      { name: 'hEq', ty: '(f a) = y' },
+      { name: 'hiff', ty: 'A ↔ B' },
+      { name: 'hAnd', ty: 'A ∧ B' },
+      { name: 'hOr', ty: 'A ∨ B' },
+      { name: 'hConjEq', ty: '(a = b) ∧ P' },
+    ],
+  }]
+  /* (a) Eq-headed binder: cases or match are rejected. */
+  assert.deepEqual(precheckStep('cases hEq', '', goals).map((d) => d.code), ['eq-cases'])
+  assert.deepEqual(precheckStep('match hEq with\n| refl => exact hp', '', goals).map((d) => d.code), ['eq-cases'])
+  const eqMessage = precheckStep('cases hEq', '', goals)[0].message
+  assert.ok(eqMessage.includes('@Eq.subst') && eqMessage.includes('rel_subst_right'), eqMessage)
+  /* cases on ↔ is accepted by the kernel (Iff is a def ⇒ And) ⇒ NOT rejected;
+   * match on ↔ is not inductive ⇒ rejected. */
+  assert.deepEqual(precheckStep('cases hiff with\n| intro hmp hmpr => exact hmp', '', goals), [])
+  assert.deepEqual(precheckStep('match hiff with\n| Iff.intro hmp hmpr => exact hmp', '', goals).map((d) => d.code), ['eq-cases'])
+  /* Valid inductive cases stay legal, including a conjunction whose type mentions `=`. */
+  assert.deepEqual(precheckStep('cases hAnd with\n| intro h1 h2 => exact h1', '', goals), [])
+  assert.deepEqual(precheckStep('cases hOr with\n| inl h1 => exact h1\n| inr h2 => exact h2', '', goals), [])
+  assert.deepEqual(precheckStep('cases hConjEq with\n| intro he hp => exact hp', '', goals), [])
+  /* (b) Instruction mentions 等式/Eq/替换/重写: any cases/match is rejected. */
+  assert.deepEqual(precheckStep('cases hAnd with\n| intro h1 h2 => exact h1', '用等式替换目标里的 a', goals).map((d) => d.code), ['eq-cases'])
+  assert.deepEqual(precheckStep('match hAnd with\n| And.intro h1 h2 => exact h1', '重写这个等式', goals).map((d) => d.code), ['eq-cases'])
+  /* (c) Non-identifier scrutinee. */
+  assert.deepEqual(precheckStep('cases And.right h', '', goals).map((d) => d.code), ['cases-non-hyp'])
+  assert.deepEqual(precheckStep('cases And.right h', '用这个等式把目标重写', goals).map((d) => d.code),
+    ['cases-non-hyp', 'eq-cases'], 'an equation-rewriting instruction also points at @Eq.subst')
+  assert.deepEqual(precheckStep('match (And.right h) with\n| intro x y => exact x', '', goals).map((d) => d.code), ['cases-non-hyp'])
+  /* rfl only as a standalone tactic line. */
+  assert.deepEqual(precheckStep('exact And.left hsup (f a) (Exists.intro f (And.intro hf rfl))', '', goals).map((d) => d.code), ['rfl-term'])
+  assert.deepEqual(precheckStep('exact rfl', '', goals).map((d) => d.code), ['rfl-term'])
+  assert.deepEqual(precheckStep('apply h\nrfl', '', goals), [], 'rfl as a standalone tactic line is fine')
+  assert.deepEqual(precheckStep('  · rfl', '', goals), [], 'rfl as a standalone bullet tactic line is fine')
+  assert.deepEqual(precheckStep('exact Eq.refl _', '', goals), [], 'Eq.refl is the term form')
+  /* @ on a local hypothesis (goal binder, or intro/have in the same step). */
+  const withHc = [{ goal: 'D', binders: [{ name: 'hc', ty: 'C → D' }] }]
+  assert.deepEqual(precheckStep('apply @hc w (And.left h)', '', withHc).map((d) => d.code), ['at-local'])
+  assert.deepEqual(precheckStep('intro hx\napply @hx w', '', []).map((d) => d.code), ['at-local'], 'intro-introduced name is local')
+  assert.deepEqual(precheckStep('have hh : P := hp\napply @hh', '', []).map((d) => d.code), ['at-local'], 'have-introduced name is local')
+  assert.deepEqual(precheckStep('apply @And.right h', '', [{ goal: 'B', binders: [{ name: 'h', ty: 'A ∧ B' }] }]), [],
+    '@ on a constant with implicit binders is legal')
+  assert.deepEqual(precheckStep("apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)", '', []), [],
+    '@Eq.subst with explicit universe/type args is legal')
+})
+
+test('hasMultipleClauses / withPartialNote: 多子句只翻一步时补说明', () => {
+  assert.equal(hasMultipleClauses('intro a 然后展开 PointwiseLe'), true)
+  assert.equal(hasMultipleClauses('intro a；再拆两支'), true)
+  assert.equal(hasMultipleClauses('w 和 And.left h 能带入 hc，隐变量你就用隐变量的方式'), true)
+  assert.equal(hasMultipleClauses("用And.right h的等式替换掉目标里的a'，用Eq.subst，这里你经常犯错，rec算子你好好研究研究写法"), true)
+  assert.equal(hasMultipleClauses('intro a'), false)
+  assert.equal(hasMultipleClauses('展开 IsSup'), false)
+  const suffix = '（本步只做了其中的一步；其余请下一步继续）'
+  assert.equal(withPartialNote('intro a 然后展开', 'intro a', ''), suffix)
+  assert.equal(withPartialNote('intro a 然后展开', 'intro a', '先引入 a'), '先引入 a ' + suffix)
+  assert.equal(withPartialNote('intro a 然后展开', 'intro a\nexact h', '先引入 a'), '先引入 a',
+    'a multi-statement step is not "only one of them"')
+  assert.equal(withPartialNote('intro a 然后展开', 'intro a', '其余下一步继续'), '其余下一步继续',
+    'note already mentions what remains')
+  assert.equal(withPartialNote('intro a 然后证完', 'intro a', ''), '', 'completion request skips the suffix')
+  assert.equal(withPartialNote('intro a', 'intro a', ''), '', 'explicit tactic skips the suffix')
+})
+
+test('#353 P0-2: 旧 body 诊断 ⇒ stale 卡（只翻 1 次、不修、不改状态、不带 draft）', async () => {
+  const body = ['intro a', 'apply And.right (hh a) (c a)']
+  const longMessage = '`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -> b` 里，前 2 个形参是隐式的，你写了 3 个位置实参'
+  const fake = makeFakeFlow({
+    body,
+    translator: async () => JSON.stringify({ step: "exact hwc' a", note: '收尾' }),
+    gradeBody: async () => ({
+      diagnostics: [{ code: 'elab-implicit-argument-unsolved', line: 5, message: longMessage, hint: 'kernel hint text' }],
+      closed: false,
+    }),
+    goals: [{ goal: 'r (w a) (c a)', binders: [{ name: 'hc', ty: 'PointwiseLe α β r w c' }] }],
+  })
+  const reply = await fake.send("用 hc 收尾，exact hwc' a")
+  assert.equal(reply.meta.outcome, 'stale')
+  assert.equal(reply.meta.stage, 2)
+  assert.equal(reply.meta.attempts, 1)
+  assert.equal(reply.meta.staleStep, 2)
+  const payload = reply.payload
+  assert.equal(payload.status, 'stale')
+  assert.equal(payload.problem, FAKE_ID)
+  assert.equal(payload.stage, 2, 'stage stays at the accepted body length')
+  assert.deepEqual(payload.tactics, body)
+  assert.equal(payload.goals.length, 1)
+  assert.equal(payload.goals[0].goal, 'r (w a) (c a)')
+  assert.deepEqual(payload.stale, {
+    step: 2, line: 5, code: 'elab-implicit-argument-unsolved', message: longMessage,
+  })
+  assert.equal(payload.rewind, 1, 'rewind = stale.step - 1')
+  assert.equal(payload.draft, undefined, 'stale card must not induce resending the same step')
+  assert.equal(payload.diagnostics.length, 1)
+  assert.equal(payload.diagnostics[0].step, 2)
+  assert.equal(payload.diagnostics[0].line, 5)
+  assert.equal(payload.diagnostics[0].hint, 'kernel hint text')
+  assert.ok(payload.note.includes('第 2 步') && payload.note.includes('第 5 行'), payload.note)
+  assert.ok(payload.note.includes('回到第 1 步'), payload.note)
+  assert.ok(payload.note.length < 160, 'note stays concise: ' + payload.note)
+  assert.ok(!payload.note.includes('kernel hint text'), 'stale note must not paste the kernel hint')
+  assert.equal(fake.translatorCalls.length, 1, 'stale short-circuit: no repair/translator retry')
+  assert.equal(fake.state.saved.length, 0, 'stale card must not save state')
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-repair ')).length, 0)
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-stale ')).length, 1)
+  const staleLog = fake.logs.find((line) => line.startsWith('proof-stale '))
+  assert.ok(/proof-stale id=\S+ .*fromStep=2 line=5 code=elab-implicit-argument-unsolved/.test(staleLog), staleLog)
+  assert.ok(/proof-try id=\S+ requestId=\S+#2#\d+ attempt=1 lit=0 ms=\d+ /.test(fake.logs[0]), fake.logs[0])
+})
+
+test('#353 P0-2: 旧第 1 步失效 ⇒ rewind=0（回到最初）；stale 卡不落账', async () => {
+  const fake = makeFakeFlow({
+    body: ['apply And.right (hh a) (c a)'],
+    translator: async () => JSON.stringify({ step: 'intro a', note: '' }),
+    gradeBody: async () => ({ diagnostics: [{ code: 'elab-tactic-failed', line: 4, message: '第一步现在坏了' }], closed: false }),
+  })
+  const reply = await fake.send('先引入 a')
+  assert.equal(reply.payload.status, 'stale')
+  assert.equal(reply.payload.stale.step, 1)
+  assert.equal(reply.payload.stale.line, 4)
+  assert.equal(reply.payload.rewind, 0)
+  assert.ok(reply.payload.note.includes('回到第 0 步'), reply.payload.note)
+  assert.equal(fake.translatorCalls.length, 1)
+  assert.equal(fake.state.saved.length, 0)
+})
+
+test('#353 P0-2: 旧步诊断 + 新步/line 0 诊断混合 ⇒ 不标 stale，照常修复/拒绝', async () => {
+  const body = ['intro a', 'apply And.right (hh a) (c a)']
+  const replyFor = (diagnostics) => makeFakeFlow({
+    body,
+    translator: async () => JSON.stringify({ step: "exact hwc' a", note: '' }),
+    gradeBody: async () => ({ diagnostics, closed: false }),
+  })
+  /* old line 5 + new line 6: the new step is at fault too → normal repair path. */
+  const mixed = replyFor([
+    { code: 'elab-implicit-argument-unsolved', line: 5, message: '旧步问题' },
+    { code: 'elab-tactic-failed', line: 6, message: '新步问题' },
+  ])
+  const mixedReply = await mixed.send('收尾')
+  assert.equal(mixedReply.payload.status, 'rejected')
+  assert.equal(mixedReply.meta.outcome, 'rejected')
+  assert.equal(mixedReply.payload.stale, undefined)
+  assert.equal(mixedReply.payload.rewind, undefined)
+  assert.equal(mixedReply.payload.draft, '收尾')
+  assert.equal(mixed.translatorCalls.length, 2, 'repair tried once, then identical step is not retried')
+  assert.equal(mixed.logs.filter((line) => line.startsWith('proof-stale ')).length, 0)
+  assert.equal(mixed.state.saved.length, 0)
+  const diagSteps = mixedReply.payload.diagnostics.map((d) => d.step)
+  assert.ok(diagSteps.includes(2) && diagSteps.includes(3), JSON.stringify(mixedReply.payload.diagnostics))
+  /* old line 5 + line 0: line 0 is not attributable to a step → not stale. */
+  const withLineZero = replyFor([
+    { code: 'elab-implicit-argument-unsolved', line: 5, message: '旧步问题' },
+    { code: 'elab-match-no-expected-type', line: 0, message: 'line 0 错误' },
+  ])
+  const zeroReply = await withLineZero.send('收尾')
+  assert.equal(zeroReply.payload.status, 'rejected')
+  assert.equal(zeroReply.payload.stale, undefined)
+  assert.ok(!zeroReply.payload.diagnostics.some((d) => d.step !== undefined && d.line === 0),
+    'a kernel line-0 diagnostic is not given a step')
+})
+
+test('#353 P0-2: 同一步不原样重试（always-same translator ⇒ 2 次调用即停、rejected）', async () => {
+  const body = ['intro a']
+  const fake = makeFakeFlow({
+    body,
+    translator: async () => JSON.stringify({ step: "exact hwc' a", note: '' }),
+    gradeBody: async () => ({
+      diagnostics: [{ code: 'elab-tactic-failed', line: 5, message: '新步类型不对' }],
+      closed: false,
+    }),
+  })
+  const reply = await fake.send('收尾')
+  assert.equal(reply.payload.status, 'rejected')
+  assert.equal(reply.meta.outcome, 'rejected')
+  assert.equal(reply.meta.attempts, 2)
+  assert.equal(fake.translatorCalls.length, 2,
+    'one initial try + one repair try; the identical second candidate is not graded or retried a third time')
+  assert.equal(reply.payload.draft, '收尾', 'rejected card keeps the draft so the learner can edit it')
+  assert.ok(String(reply.payload.note).includes('快思考上次已经试过完全相同的步骤，不再原样重试。'), reply.payload.note)
+  assert.equal(fake.state.saved.length, 0)
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-try ')).length, 2)
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-try-rejected ')).length, 2)
+  const repairLogs = fake.logs.filter((line) => line.startsWith('proof-repair '))
+  assert.equal(repairLogs.length, 1, 'only the repair that actually ran is logged')
+  assert.ok(fake.logs.some((line) => line.includes('diag=same-step')), 'identical retry is visible in the log')
+})
+
+test('#353 P1-2: MAX_REPAIRS=2（3 次尝试）且 proof-repair 只在真的会再试时打', async () => {
+  const steps = ['  exact h.elim', '  simp', '  apply? h', '  exact other.elim']
+  let index = 0
+  const fake = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: steps[Math.min(index++, steps.length - 1)], note: '' }),
+  })
+  const reply = await fake.send('一步把它证掉')
+  assert.equal(reply.payload.status, 'rejected')
+  assert.equal(reply.meta.outcome, 'rejected')
+  assert.equal(reply.meta.attempts, 3)
+  assert.equal(fake.translatorCalls.length, 3, 'one initial attempt + two self-repairs')
+  const repairLogs = fake.logs.filter((line) => line.startsWith('proof-repair '))
+  assert.equal(repairLogs.length, 2, 'proof-repair must not be logged after the last attempt')
+  assert.ok(repairLogs[0].includes('attempt=1') && repairLogs[1].includes('attempt=2'), repairLogs.join(' | '))
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-try ')).length, 3)
+  assert.ok(String(reply.payload.note).includes('自动修 2 次'), reply.payload.note)
+  assert.ok(!fake.logs.some((line) => line.includes('other.elim')), 'no fourth attempt after MAX_REPAIRS')
+})
+
+test('#353 P1-2: 修复总预算 SOKO_PROOF_REPAIR_BUDGET_MS=1 ⇒ 第一次失败后即停（不再调用翻译器）', async () => {
+  const previousBudget = process.env.SOKO_PROOF_REPAIR_BUDGET_MS
+  process.env.SOKO_PROOF_REPAIR_BUDGET_MS = '1'
+  try {
+    let calls = 0
+    const fake = makeFakeFlow({
+      translator: async () => {
+        calls += 1
+        await new Promise((resolve) => setTimeout(resolve, 12))
+        return JSON.stringify({ step: calls === 1 ? '  exact h.elim' : '  simp', note: '' })
+      },
+    })
+    const reply = await fake.send('消去 h')
+    assert.equal(reply.payload.status, 'rejected')
+    assert.equal(reply.meta.outcome, 'rejected')
+    assert.equal(fake.translatorCalls.length, 1, 'budget is checked before starting any repair attempt')
+    assert.equal(calls, 1)
+    assert.ok(String(reply.payload.note).includes('预算'), reply.payload.note)
+    assert.ok(String(reply.payload.note).includes('1 ms'), reply.payload.note)
+    assert.equal(fake.logs.filter((line) => line.startsWith('proof-repair ')).length, 0,
+      'no proof-repair when the next attempt will not run')
+    assert.equal(fake.logs.filter((line) => line.startsWith('proof-budget ')).length, 1)
+    assert.ok(reply.payload.diagnostics.some((d) => d.code === 'subset-dot-elim'), JSON.stringify(reply.payload.diagnostics))
+    assert.equal(fake.state.saved.length, 0)
+  } finally {
+    if (previousBudget === undefined) delete process.env.SOKO_PROOF_REPAIR_BUDGET_MS
+    else process.env.SOKO_PROOF_REPAIR_BUDGET_MS = previousBudget
+  }
+})
+
+test('#353 P0-2: 单步指令返回 6 行整段证明 ⇒ over-answer 拒收、不落账', async () => {
+  const six = [
+    'intro a',
+    'apply And.left hsup (f a)',
+    'apply Exists.intro f',
+    'apply And.intro hf',
+    'apply And.intro hg',
+    'rfl',
+  ].join('\n')
+  const same = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: six, note: '整段证明' }),
+    gradeBody: async () => ({ diagnostics: [], closed: true }),
+  })
+  const reply = await same.send('先 apply And.left hsup')
+  assert.equal(reply.payload.status, 'rejected')
+  assert.equal(reply.meta.outcome, 'rejected')
+  assert.equal(same.translatorCalls.length, 2, 'attempt 1 is rejected by precheck; the identical retry stops')
+  assert.equal(same.state.saved.length, 0, 'over-answer must never be accepted/saved')
+  assert.equal(same.state.done, false)
+  const over = reply.payload.diagnostics.find((d) => d.code === 'over-answer')
+  assert.ok(over !== undefined, JSON.stringify(reply.payload.diagnostics))
+  assert.equal(over.step, 1, 'precheck diagnostic belongs to the would-be new step')
+  assert.ok(String(reply.payload.note).includes('只做学习者指定的这一步'), reply.payload.note)
+  assert.equal(same.logs.filter((line) => line.startsWith('proof-repair ')).length, 1)
+
+  /* Distinct 6-line over-answers walk all 3 attempts and still never get accepted. */
+  const distinct = ['intro a', 'intro b', 'intro c'].map((head) => six.replace(/^intro a/, head))
+  let index = 0
+  const other = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: distinct[Math.min(index++, distinct.length - 1)], note: '' }),
+    gradeBody: async () => ({ diagnostics: [], closed: true }),
+  })
+  const second = await other.send('先 apply And.left hsup')
+  assert.equal(second.payload.status, 'rejected')
+  assert.equal(other.translatorCalls.length, 3)
+  assert.equal(other.state.saved.length, 0)
+  assert.ok(second.payload.diagnostics.some((d) => d.code === 'over-answer'), JSON.stringify(second.payload.diagnostics))
+  assert.ok(String(second.payload.note).includes('自动修 2 次'), second.payload.note)
+})
+
+test('#353 P1-1: 多子句指令只翻出一步 ⇒ accepted note 追加「本步只做了其中的一步」', async () => {
+  const clean = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'intro a', note: '' }),
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const accepted = await clean.send('intro a 然后展开 PointwiseLe')
+  assert.equal(accepted.payload.status, 'open')
+  assert.equal(accepted.meta.outcome, 'accepted')
+  assert.equal(accepted.meta.stage, 1)
+  assert.equal(accepted.meta.attempts, 1)
+  assert.equal(accepted.meta.literal, undefined)
+  assert.ok(String(accepted.payload.note).includes('（本步只做了其中的一步；其余请下一步继续）'), accepted.payload.note)
+
+  /* Translator already says what remains → no duplicate suffix. */
+  const explicitNote = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'intro a', note: '本步只做了 intro a；其余下一步继续' }),
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const kept = await explicitNote.send('intro a 然后展开 PointwiseLe')
+  assert.equal(kept.payload.note, '本步只做了 intro a；其余下一步继续')
+
+  /* Single-clause NL instruction → no suffix. */
+  const single = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'intro a', note: '' }),
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const plain = await single.send('先展开 IsSup')
+  assert.equal(plain.payload.status, 'open')
+  assert.equal(plain.payload.note, undefined)
+
+  /* Explicit tactic literal → no suffix, no translator. */
+  const literal = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'intro a', note: '' }),
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const direct = await literal.send('intro a')
+  assert.equal(direct.payload.status, 'open')
+  assert.equal(direct.payload.note, undefined)
+  assert.equal(direct.meta.outcome, 'accepted')
+  assert.equal(direct.meta.literal, true)
+  assert.equal(direct.meta.attempts, 0)
+  assert.equal(literal.translatorCalls.length, 0)
+})
+
+test('#353 P1-1: 空翻译第 3 次成功（2 次内层 + 1 次带 nudge 的外层重试）', async () => {
+  let calls = 0
+  const requests = []
+  const fake = makeFakeFlow({
+    translator: async (request) => {
+      calls += 1
+      requests.push(request)
+      if (calls <= 2) throw new Error('proof-translate-empty')
+      return JSON.stringify({ step: 'intro x', note: '' })
+    },
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const reply = await fake.send('先引入 x')
+  assert.equal(reply.payload.status, 'open')
+  assert.equal(reply.meta.outcome, 'accepted')
+  assert.equal(reply.meta.attempts, 3)
+  assert.equal(calls, 3, 'two inner transport tries + one nudge outer try')
+  const nudgePrompt = String(requests[2].messages[0].content[0].text)
+  assert.ok(nudgePrompt.includes('上一轮输出为空；请只输出 {"step":"…","note":"…"} 的 JSON'), nudgePrompt.slice(-400))
+  assert.equal(fake.logs.filter((line) => line.startsWith('proof-repair ')).length, 1)
+  assert.ok(fake.logs.some((line) => line.startsWith('proof-try ') && line.includes('attempt=2') && line.includes('lit=0')))
+})
+
+test('#353 P1-2: 显式 tactic 字面快通道保原意（旧第 23 行不再拖死正确的新步）', async () => {
+  /* Body accepted at stage 2; the OLD step 2 is now stale; user writes the correct
+   * literal `exact hwc' a`: literal grading sees the old-body diagnostic → stale card,
+   * ZERO translator calls (would be 112s of retries before #353). */
+  const body = ['intro a', 'apply And.right (hh a) (c a)']
+  const fake = makeFakeFlow({
+    body,
+    translator: async () => { throw new Error('translator must not be called for explicit tactics') },
+    gradeBody: async () => ({
+      diagnostics: [{ code: 'elab-implicit-argument-unsolved', line: 5, message: '旧第 2 步的隐式实参问题' }],
+      closed: false,
+    }),
+  })
+  const reply = await fake.send("exact hwc' a")
+  assert.equal(reply.payload.status, 'stale')
+  assert.equal(reply.payload.stale.step, 2)
+  assert.equal(reply.payload.rewind, 1)
+  assert.equal(fake.translatorCalls.length, 0)
+  assert.equal(reply.meta.outcome, 'stale')
+  assert.equal(reply.meta.attempts, 0)
+  assert.equal(reply.meta.literal, true)
+  assert.equal(reply.payload.draft, undefined)
+  const tryLog = fake.logs.find((line) => line.startsWith('proof-try '))
+  assert.ok(tryLog.includes('attempt=0 lit=1 ms='), tryLog)
+})
+
+test('#353 P1-2: 显式 tactic 字面快通道（真内核）— 有效 `unfold IsInf` 接受且 0 次翻译；`exact no_such_lemma` 直接拒、0 次翻译', async (t) => {
+  const proofId = 'set-theory/I.11/unit30-lattices/inf_empty_iff_top'
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"  apply And.right h c","note":"x"}'
+  })
+  const { send, readState, payloads } = branch
+  const proofCard = fenceCard(await send('证明题 ' + proofId))
+  assert.equal(proofCard.payload.id, proofId)
+
+  /* valid literal tactic: accepted with ZERO translator calls */
+  const accepted = fenceCard(await send('> ' + proofId + ' · 提交这一步\nunfold IsInf'))
+  assert.equal(accepted.payload.status, 'open')
+  assert.equal(accepted.payload.stage, 1)
+  assert.deepEqual(readState().proof_body, ['unfold IsInf'])
+  assert.equal(translatorCalls, 0, 'literal tactic must not call the translator')
+  assert.equal(accepted.payload.draft, undefined)
+  assert.equal(accepted.payload.note, undefined, 'explicit tactic accepted note may be empty')
+  const acceptedJson = payloads[payloads.length - 1]
+  assert.deepEqual(acceptedJson.quiz_meta, { outcome: 'accepted', stage: 1, attempts: 0, literal: true },
+    'quiz_meta must reach the HTTP JSON reply as a top-level field')
+  assert.equal(acceptedJson.choices[0].finish_reason, 'tool_calls', 'existing completion fields stay unchanged')
+
+  /* invalid literal tactic: unknown identifier is a real literal failure (option A),
+   * NOT rewritten by the translator and NOT falling through to NL translation. */
+  const before = readState().proof_body
+  const rejected = fenceCard(await send('> ' + proofId + ' · 提交这一步\nexact no_such_lemma'))
+  assert.equal(rejected.payload.status, 'rejected')
+  assert.equal(rejected.payload.draft, 'exact no_such_lemma', 'the literal intent is preserved in draft')
+  assert.ok(String(rejected.payload.note).includes('你写的是明确 tactic'), rejected.payload.note)
+  assert.ok(String(rejected.payload.note).includes('不会把它换成别的策略'), rejected.payload.note)
+  assert.ok((rejected.payload.diagnostics || []).some((d) => d.code === 'elab-unknown-identifier'),
+    JSON.stringify(rejected.payload.diagnostics))
+  assert.equal(rejected.payload.diagnostics[0].step, 2, 'kernel diagnostic on the new step maps to step 2')
+  assert.equal(translatorCalls, 0, 'invalid literal must not call the translator (unknown identifier ≠ parse error)')
+  assert.deepEqual(readState().proof_body, before, 'a rejected literal must not change the body')
+  const rejectedJson = payloads[payloads.length - 1]
+  assert.deepEqual(rejectedJson.quiz_meta, { outcome: 'rejected', stage: 1, attempts: 0, literal: true })
+})
+
+test('service #353: 预检拦截（非假设 cases / @局部假设 / rfl 项）不调用翻译器', async (t) => {
+  /* Literal cases on an expression, `@` on a local hypothesis and `rfl` as a term are
+   * rejected by precheck before grading, with 0 translator calls. */
+  const proofId = 'set-theory/I.1/unit104-classical/not_forall_imp_exists'
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"  apply Classical.byContradiction","note":"反证"}'
+  })
+  const { send, readState } = branch
+  fenceCard(await send('证明题 ' + proofId))
+  const before = readState().proof_body
+  const nonHyp = fenceCard(await send('> ' + proofId + ' · 提交这一步\ncases And.right h'))
+  assert.equal(nonHyp.payload.status, 'rejected')
+  assert.ok(nonHyp.payload.diagnostics.some((d) => d.code === 'cases-non-hyp'), JSON.stringify(nonHyp.payload.diagnostics))
+  assert.equal(nonHyp.payload.diagnostics[0].step, 1, 'precheck diagnostic is tagged with the would-be new step')
+  assert.equal(translatorCalls, 0)
+  const atCard = fenceCard(await send('> ' + proofId + ' · 提交这一步\napply @h'))
+  assert.equal(atCard.payload.status, 'rejected')
+  assert.ok(atCard.payload.diagnostics.some((d) => d.code === 'at-local'), JSON.stringify(atCard.payload.diagnostics))
+  assert.equal(translatorCalls, 0)
+  const rflCard = fenceCard(await send('> ' + proofId + ' · 提交这一步\nexact rfl'))
+  assert.equal(rflCard.payload.status, 'rejected')
+  assert.ok(rflCard.payload.diagnostics.some((d) => d.code === 'rfl-term'), JSON.stringify(rflCard.payload.diagnostics))
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, before, 'precheck rejections never change the body')
+})
+
+test('service #353: 翻译器 prompt 含新规则（等式只用 @Eq.subst / rfl 项 / @ 常量 / 保原意 / 单步 / 半句 note）', async (t) => {
+  let requests = []
+  const branch = await startService(t, async (request) => {
+    requests.push(request)
+    return JSON.stringify({ step: '  apply Classical.byContradiction (∃ (x : α), P x)', note: '' })
+  })
+  const { send } = branch
+  fenceCard(await send('证明题 ' + PROOF_ID))
+  fenceCard(await send('> ' + PROOF_ID + ' · 提交这一步\n先反证'))
+  assert.equal(requests.length, 1)
+  const system = String(requests[0].system)
+  for (const needle of [
+    '只**追加**',
+    'apply Or.elim h',
+    '只做学习者指定的这一步',
+    '只输出分解目标的那一步',
+    'h.elim',
+    '只输出一个 JSON 对象',
+    '@Eq.subst',
+    'rel_subst_right',
+    "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+    'rfl` 只能单独作一条 tactic 行',
+    'Eq.refl',
+    '绝不写** `@hc`',
+    'unfold … at h',
+    '不要声称本子集不支持',
+    '明确 tactic 保原意',
+    '不要改成 `apply And.right',
+    '证完 / 收尾 / 做完 / 补全',
+    '本步只做了…；其余（…）请下一步继续',
+  ]) {
+    assert.ok(system.includes(needle), 'translator prompt must include: ' + needle)
+  }
+  assert.ok(!system.includes('apply @Or.elim'), 'must not teach the old @Or.elim workaround')
+  assert.ok(!system.includes('rw / rfl'), 'must not whitelist rw / rfl')
 })
