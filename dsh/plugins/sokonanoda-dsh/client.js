@@ -296,6 +296,12 @@ window.__ModuleLoader__.load({
       '.dslc-diag{display:flex;flex-direction:column;gap:2px;margin:0;padding:7px 10px;border:1px solid var(--dsw-alias-state-error-primary,#c4553d);border-radius:8px;background:rgba(196,85,61,.07);min-width:0}',
       '.dslc-diag-code{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:10.5px;line-height:1.45;color:var(--dsw-alias-state-error-primary,#c4553d);overflow-wrap:anywhere}',
       '.dslc-diag-msg{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);overflow-wrap:anywhere}',
+      '.dslc-diag-hint{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      '.dslc-diag-details{margin:0;min-width:0}',
+      '.dslc-diag-details-summary{cursor:pointer;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);user-select:none}',
+      '.dslc-diag-details-summary:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:1px}',
+      '.dslc-diag-details-body{margin:4px 0 0;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dslc-goal-meta{margin:0;font-size:11px;line-height:1.45;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
       '.dslc-goal-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       '.dslc-goal-empty{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-open-hint{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,0.06));color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
@@ -543,6 +549,17 @@ window.__ModuleLoader__.load({
       goalStatusRejected: '这一步内核不认',
       goalStatusNote: '这一步没落成 tactic',
       goalStatusSkipped: '已跳过这道题',
+      goalStatusStale: '旧步骤已失效',
+      goalStatusError: '引擎没答上',
+      proofStaleRewind: '回到第 {n} 步',
+      proofStaleRewindStart: '回到最初',
+      proofStaleRewindHint: '丢弃失效的后续步骤，回到第 {n} 步，再换一种写法提交',
+      proofStaleRewindStartHint: '回到这道证明的最初状态，从头再写',
+      goalStep: '第 {n} 步',
+      goalElapsedMs: '耗时 {n} ms',
+      goalAttempts: '尝试 {n} 次',
+      diagDetails: '查看详情 / 出路',
+      diagHintLabel: '提示',
       goalClosedNote: '没有剩余目标。',
       goalDiagnostics: '诊断',
       goalLine: '第 {n} 行',
@@ -680,6 +697,17 @@ window.__ModuleLoader__.load({
       goalStatusRejected: 'The kernel rejected this step',
       goalStatusNote: 'This step did not become a tactic',
       goalStatusSkipped: 'This proof was skipped',
+      goalStatusStale: 'Earlier step is stale',
+      goalStatusError: 'Engine did not answer',
+      proofStaleRewind: 'Rewind to step {n}',
+      proofStaleRewindStart: 'Back to start',
+      proofStaleRewindHint: 'Drop the stale steps and go back to step {n}, then submit a different step',
+      proofStaleRewindStartHint: 'Go back to the start of this proof and try again',
+      goalStep: 'step {n}',
+      goalElapsedMs: '{n} ms',
+      goalAttempts: '{n} attempt(s)',
+      diagDetails: 'Details / workaround',
+      diagHintLabel: 'Hint',
       goalClosedNote: 'No goals left.',
       goalDiagnostics: 'Diagnostics',
       goalLine: 'line {n}',
@@ -1028,6 +1056,11 @@ window.__ModuleLoader__.load({
       diag: { display: 'flex', flexDirection: 'column', gap: '2px', margin: 0, padding: '7px 10px', border: '1px solid var(--dsw-alias-state-error-primary,#c4553d)', borderRadius: '8px', background: 'rgba(196,85,61,0.07)', minWidth: 0 },
       diagCode: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '10.5px', lineHeight: 1.45, color: 'var(--dsw-alias-state-error-primary,#c4553d)', overflowWrap: 'anywhere' },
       diagMsg: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-primary,#15171a)', overflowWrap: 'anywhere' },
+      diagHint: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      diagDetails: { margin: 0, minWidth: 0 },
+      diagDetailsSummary: { cursor: 'pointer', fontSize: '11px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', userSelect: 'none' },
+      diagDetailsBody: { margin: '4px 0 0', padding: '6px 8px', borderRadius: '6px', background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)', fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+      goalMeta: { margin: 0, fontSize: '11px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,#6b7280)', overflowWrap: 'anywhere' },
       goalNote: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
       goalEmpty: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       progressHead: { display: 'flex', flexDirection: 'column', gap: '4px' },
@@ -2063,6 +2096,32 @@ window.__ModuleLoader__.load({
       return problem !== '' ? problem : textOf(payload.id)
     }
 
+    /* P2（#353）：goal / proof 卡每次内容变化渲染时上报一条**元数据**（kind / problem /
+     * status / cardstage / diags 计数 / stale 标志；绝不含 note、诊断正文或题面）。
+     * 同一内容（去重 key）重复渲染不重复上报；流式半截预览不上报。 */
+    let lastProofCardReportKey = ''
+    function reportProofCard(card) {
+      if (!isRecord(card) || (card.kind !== 'goal' && card.kind !== 'proof')) return
+      const payload = isRecord(card.payload) ? card.payload : {}
+      const problemId = proofAnchorOf(payload)
+      if (problemId === '') return
+      const status = textOf(payload.status) || 'open'
+      const stageNum = Number(payload.stage)
+      const stage = Number.isInteger(stageNum) && stageNum >= 0 ? stageNum : 0
+      const rawDiagCount = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord).length : 0
+      const diagCount = rawDiagCount > 0 ? rawDiagCount : (isRecord(payload.stale) ? 1 : 0)
+      const stale = status === 'stale' ? 1 : 0
+      const key = card.kind + '|' + problemId + '|' + status + '|' + stage + '|' + diagCount + '|' + stale
+      if (key === lastProofCardReportKey) return
+      lastProofCardReportKey = key
+      report('proof-card', 'kind=' + encodeURIComponent(card.kind)
+        + '&problem=' + encodeURIComponent(problemId)
+        + '&status=' + encodeURIComponent(status)
+        + '&cardstage=' + encodeURIComponent(String(stage))
+        + '&diags=' + diagCount
+        + '&stale=' + stale)
+    }
+
     /**
      * Send one explicit proof action through the composer seat (the same path a
      * typed message takes). Cards stay display-only: without the seat nothing is
@@ -2087,20 +2146,21 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function proofActionButton(label, title, action, onClick, state) {
+    function proofActionButton(label, title, action, onClick, state, extra) {
       const opts = isRecord(state) ? state : {}
       const busy = opts.busy === true
-      return h('button', {
+      const primary = opts.primary === true
+      return h('button', Object.assign({
         type: 'button',
         key: action,
-        className: 'dslc-proof-btn' + (busy ? ' is-sending' : ''),
-        style: S.proofButton,
+        className: 'dslc-proof-btn' + (primary ? ' dslc-proof-btn-primary' : '') + (busy ? ' is-sending' : ''),
+        style: primary ? S.proofButtonPrimary : S.proofButton,
         'data-action': action,
         title: title,
         'aria-busy': busy ? 'true' : undefined,
         disabled: opts.disabled === true ? true : undefined,
         onClick: onClick,
-      }, label)
+      }, isRecord(extra) ? extra : {}), label)
     }
 
     /**
@@ -2122,6 +2182,9 @@ window.__ModuleLoader__.load({
       const status = textOf(payload.status) || 'open'
       const closed = status === 'closed'
       const skipped = status === 'skipped'
+      const stale = status === 'stale'
+      const rewindTarget = Number(payload.rewind)
+      const canRewind = stale && Number.isInteger(rewindTarget) && rewindTarget >= 0
       const canSend = isRecord(inputActions)
         && typeof inputActions.setDraft === 'function'
         && typeof inputActions.submit === 'function'
@@ -2159,11 +2222,30 @@ window.__ModuleLoader__.load({
         + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
       const buttons = []
       if (!closed && !skipped) {
+        /* 旧步骤失效（#353 P1-3）：恢复动作优先——先回到失效步之前的已判前缀，
+         * 再换一种写法提交；按钮回退 tag 沿用 `回到第 N 步`（0 = 回到最初）。 */
+        if (canRewind) {
+          const rewindLabel = rewindTarget === 0
+            ? t('proofStaleRewindStart', '回到最初')
+            : fillVars(t('proofStaleRewind', '回到第 {n} 步'), { n: rewindTarget })
+          const rewindTitle = rewindTarget === 0
+            ? t('proofStaleRewindStartHint', '回到这道证明的最初状态，从头再写')
+            : fillVars(t('proofStaleRewindHint', '丢弃失效的后续步骤，回到第 {n} 步，再换一种写法提交'), { n: rewindTarget })
+          buttons.push(proofActionButton([proofIcon('undo'), ' ' + rewindLabel], rewindTitle,
+            'proof-rewind-stale', function () {
+              launch('rewind', function () {
+                const ok = sendProofAction(inputActions, '> ' + anchor + ' · 回到第 ' + rewindTarget + ' 步')
+                if (ok) report('proof-rewind', 'from=stale&to=' + rewindTarget)
+                return ok
+              })
+            }, { busy: sending === 'rewind', disabled: sending !== '', primary: true },
+            { 'data-rewind': String(rewindTarget) }))
+        }
         buttons.push(h('button', {
           type: 'button',
           key: 'submit',
-          className: 'dslc-proof-btn dslc-proof-btn-primary' + (sending === 'submit' ? ' is-sending' : ''),
-          style: S.proofButtonPrimary,
+          className: 'dslc-proof-btn' + (stale ? '' : ' dslc-proof-btn-primary') + (sending === 'submit' ? ' is-sending' : ''),
+          style: stale ? S.proofButton : S.proofButtonPrimary,
           'data-action': 'proof-submit',
           disabled: String(draft).trim() === '' || sending !== '',
           'aria-busy': sending === 'submit' ? 'true' : undefined,
@@ -2343,6 +2425,28 @@ window.__ModuleLoader__.load({
       ])
     }
 
+    /** 诊断消息折叠（#353 P1-3）：`elab-implicit-argument-unsolved` 等消息把 >1k 字的
+     * `出路 ① …` 整段塞在正文里；正文只留第一段（或截到 ~180 字），其余收进
+     * `<details class="dslc-diag-details">`，默认折叠。 */
+    const DIAG_FOLD_CHARS = 180
+    function foldDiagnosticMessage(message) {
+      const text = String(message).replace(/\r\n/g, '\n')
+      const workaround = /\n\s*(?:出路|【出路】|Workaround|Way out)/i.exec(text)
+      if (workaround !== null && workaround.index > 0) {
+        const summary = text.slice(0, workaround.index).trim()
+        const detail = text.slice(workaround.index).trim()
+        if (summary !== '' && detail !== '') return { summary: summary, detail: detail, folded: true }
+      }
+      if (text.length > 260) {
+        let cut = text.search(/\n\s*\n/)
+        if (cut < 20 || cut > DIAG_FOLD_CHARS + 40) cut = DIAG_FOLD_CHARS
+        const summary = text.slice(0, cut).trim()
+        const detail = text.slice(cut).trim()
+        if (summary !== '' && detail !== '') return { summary: summary + '…', detail: detail, folded: true }
+      }
+      return { summary: text, detail: '', folded: false }
+    }
+
     /** 目标卡：阶段判决、已接受步骤（带回退）、剩余目标、提示、诊断、显式动作。 */
     function goalCard(t, payload, inputActions) {
       const status = textOf(payload.status) || 'open'
@@ -2355,29 +2459,55 @@ window.__ModuleLoader__.load({
       const statement = textOf(payload.statement)
       const tactics = normalizePoints(payload.tactics)
       const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
-      const diagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
+      const stale = isRecord(payload.stale) ? payload.stale : null
+      const rawDiagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
+      /* 旧步骤失效卡（#353）：`stale` 是主诊断；即使 diagnostics 为空也把它渲染出来。 */
+      const diagnostics = rawDiagnostics.length > 0
+        ? rawDiagnostics
+        : (stale !== null && (textOf(stale.message) !== '' || textOf(stale.code) !== '') ? [stale] : [])
       const hints = Array.isArray(payload.hints) ? payload.hints.filter(isRecord) : []
       const note = textOf(payload.note)
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
       const statusText = closed
         ? t('goalStatusClosed', '证明闭合')
-        : status === 'rejected'
-          ? t('goalStatusRejected', '这一步内核不认')
-          : status === 'note'
-            ? t('goalStatusNote', '这一步没落成 tactic')
-            : status === 'skipped'
-              ? t('goalStatusSkipped', '已跳过这道题')
-              : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
+        : status === 'stale'
+          ? t('goalStatusStale', '旧步骤已失效')
+          : status === 'error'
+            ? t('goalStatusError', '引擎没答上')
+            : status === 'rejected'
+              ? t('goalStatusRejected', '这一步内核不认')
+              : status === 'note'
+                ? t('goalStatusNote', '这一步没落成 tactic')
+                : status === 'skipped'
+                  ? t('goalStatusSkipped', '已跳过这道题')
+                  : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
       const statusStyle = closed
         ? Object.assign({}, S.chip, S.chipOk)
-        : status === 'rejected'
-          ? Object.assign({}, S.chip, S.chipBad)
-          : status === 'note'
-            ? Object.assign({}, S.chip, S.chipNote)
-            : status === 'skipped'
-              ? Object.assign({}, S.chip, S.chipSkip)
-              : Object.assign({}, S.chip, S.chipOpen)
+        : status === 'stale'
+          ? Object.assign({}, S.chip, S.chipOpen)
+          : status === 'error'
+            ? Object.assign({}, S.chip, S.chipBad)
+            : status === 'rejected'
+              ? Object.assign({}, S.chip, S.chipBad)
+              : status === 'note'
+                ? Object.assign({}, S.chip, S.chipNote)
+                : status === 'skipped'
+                  ? Object.assign({}, S.chip, S.chipSkip)
+                  : Object.assign({}, S.chip, S.chipOpen)
+      /* Host 失败卡（#353）：耗时 / 尝试次数是元数据，不含任何盘面或诊断正文。 */
+      const durationMs = Number(payload.durationMs)
+      const attempts = Number(payload.attempts)
+      const metaParts = []
+      if (status === 'error') {
+        if (Number.isFinite(durationMs) && durationMs >= 0) {
+          metaParts.push(fillVars(t('goalElapsedMs', '耗时 {n} ms'), { n: Math.round(durationMs) }))
+        }
+        if (Number.isInteger(attempts) && attempts > 0) {
+          metaParts.push(fillVars(t('goalAttempts', '尝试 {n} 次'), { n: attempts }))
+        }
+      }
+      const metaText = metaParts.join(' · ')
       const stageText = hasStage ? fillVars(t('goalStage', '阶段 {n}'), { n: stage }) : ''
       const stageDisplay = (problemId !== '' ? problemId + ' · ' : '') + stageText
       const tacticsBlock = tactics.length > 0
@@ -2408,6 +2538,9 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
           h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
           stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null),
+        metaText !== ''
+          ? h('p', { className: 'dslc-goal-meta', key: 'meta', 'data-goal-meta': 'error', style: S.goalMeta }, metaText)
+          : null,
         source !== ''
           ? h('p', { className: 'dslc-proof-source', key: 'source', style: S.proofSource },
             t('sourceLabel', '出处') + '：' + source)
@@ -2432,17 +2565,56 @@ window.__ModuleLoader__.load({
             diagnostics.map(function (diagnostic, index) {
               const code = textOf(diagnostic.code)
               const message = textOf(diagnostic.message)
+              const hint = textOf(diagnostic.hint)
               const line = Number(diagnostic.line)
-              return h('div', { className: 'dslc-diag', key: 'diag-' + index, style: S.diag },
-                code !== ''
-                  ? h('p', { className: 'dslc-diag-code', key: 'code', style: S.diagCode },
-                    code + (Number.isFinite(line) && line > 0
-                      ? ' · ' + fillVars(t('goalLine', '第 {n} 行'), { n: line })
-                      : ''))
-                  : null,
-                message !== ''
-                  ? h('p', { className: 'dslc-diag-msg', key: 'message', style: S.diagMsg }, inlineNodes(message))
-                  : null)
+              const step = Number(diagnostic.step)
+              const hasStep = Number.isInteger(step) && step > 0
+              const hasLine = Number.isFinite(line) && line > 0
+              /* 旧步骤失效卡：诊断自身没带 step/line 时，用 `stale` 主诊断补上（1-based）。 */
+              const staleStep = stale !== null ? Number(stale.step) : 0
+              const staleLine = stale !== null ? Number(stale.line) : 0
+              const isStalePrimary = stale !== null
+                && (diagnostic === stale || (message !== '' && message === textOf(stale.message)))
+              const shownStep = hasStep ? step : (isStalePrimary && Number.isInteger(staleStep) && staleStep > 0 ? staleStep : 0)
+              const shownLine = hasLine ? line : (isStalePrimary && Number.isFinite(staleLine) && staleLine > 0 ? staleLine : 0)
+              const meta = []
+              if (shownStep > 0) meta.push(fillVars(t('goalStep', '第 {n} 步'), { n: shownStep }))
+              if (shownLine > 0) meta.push(fillVars(t('goalLine', '第 {n} 行'), { n: shownLine }))
+              const metaText = meta.join(' · ')
+              const fold = foldDiagnosticMessage(message)
+              /* 内核 hint 也可能很长（如 strict 隐式参数说明 ~240 字）：超过一小段就一并折叠。 */
+              const longHint = hint !== '' && hint.length > 120
+              const detailParts = []
+              if (fold.folded) detailParts.push(fold.detail)
+              if (longHint) detailParts.push(hint)
+              const detailText = detailParts.join('\n\n')
+              return h('div', {
+                className: 'dslc-diag',
+                key: 'diag-' + index,
+                style: S.diag,
+                'data-diag-code': code !== '' ? code : undefined,
+                'data-diag-step': shownStep > 0 ? String(shownStep) : undefined,
+                'data-diag-line': shownLine > 0 ? String(shownLine) : undefined,
+                'data-diag-stale': isStalePrimary ? '1' : undefined,
+              },
+              code !== '' || metaText !== ''
+                ? h('p', { className: 'dslc-diag-code', key: 'code', style: S.diagCode },
+                  code + (metaText !== '' ? (code !== '' ? ' · ' : '') + metaText : ''))
+                : null,
+              message !== ''
+                ? h('p', { className: 'dslc-diag-msg', key: 'message', style: S.diagMsg }, inlineNodes(fold.summary))
+                : null,
+              hint !== '' && !longHint
+                ? h('p', { className: 'dslc-diag-hint', key: 'hint', style: S.diagHint },
+                  t('diagHintLabel', '提示') + '：' + hint)
+                : null,
+              detailText !== ''
+                ? h('details', { className: 'dslc-diag-details', key: 'details', 'data-diag-folded': '1', style: S.diagDetails },
+                  h('summary', { className: 'dslc-diag-details-summary', key: 'summary', style: S.diagDetailsSummary },
+                    t('diagDetails', '查看详情 / 出路')),
+                  h('p', { className: 'dslc-diag-details-body', key: 'body', style: S.diagDetailsBody },
+                    inlineNodes(detailText)))
+                : null)
             }))
           : null,
         note !== '' ? h('p', { className: 'dslc-goal-note', key: 'note', style: S.goalNote }, inlineNodes(note)) : null,
@@ -2779,6 +2951,7 @@ window.__ModuleLoader__.load({
         }
       }
       const showStreaming = streaming && (fullCard === null || body === null)
+      if (fullCard !== null && body !== null) reportProofCard(fullCard)
       if (fullCard !== null && body === null && !streaming) return children === undefined ? null : children
       const shown = body !== null
         ? body
@@ -3870,6 +4043,7 @@ window.__ModuleLoader__.load({
           if (notesWatcher !== null) clearInterval(notesWatcher)
           notesWatcher = null
         },
+        resetProofCardReport: function () { lastProofCardReportKey = '' },
         cardCss: CARD_CSS.join(''),
         zh: zh,
         en: en,

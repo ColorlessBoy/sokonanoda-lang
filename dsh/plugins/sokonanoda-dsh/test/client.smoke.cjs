@@ -1921,6 +1921,260 @@ test('goal card: rejected step keeps diagnostics and the rejected text for one m
     'resubmitting must carry the preserved text, got ' + sent[0])
 })
 
+/* #353 P1-3：旧步骤失效卡（stale）+ 巨型 `出路` 诊断折叠 + 回退主按钮；Host 失败卡（error）。 */
+const GIANT_WORKAROUND = '出路 ①（**全显式**：连隐式位也逐位写下来）⇒ 在函数名前加 `@`：`@And.right (hh a) (c a)`\n'
+  + '出路 ②（**让推断补**：删掉喂给隐式位的那些实参，只留显式形参对应的）⇒ 按显式形参顺序只写 1 个实参。\n'
+  + '（补充说明：' + '这一段是很长的可复制出路说明，用来验证折叠不会把卡片撑爆。'.repeat(45) + '）'
+const GIANT_DIAG_MESSAGE = '`And.right` 的签名 `{a : Prop} -> {b : Prop} -> (h : And a b) -> b` 里，'
+  + '前 2 个形参是**隐式**的（按位置依次是 `a`、`b`），后面的显式形参依次是 `h`。\n' + GIANT_WORKAROUND
+
+const STALE_GOAL = {
+  coach: true,
+  problem: 'set-theory/I.11/unit32-pointwise/isSup_pointwise',
+  source: 'courses/set-theory/units/I.11/unit32-pointwise.sokonanoda:12',
+  title: '逐点确界',
+  statement: 'theorem isSup_pointwise (α β : Type) (r : β → β → Prop) (F : (α → β) → Prop) (h : α → β) :\n'
+    + '    IsSup (α → β) (PointwiseLe α β r) F h',
+  stage: 19,
+  status: 'stale',
+  tactics: ['unfold IsSup', 'constructor', 'apply And.right (hh a) (c a)'],
+  goals: [{
+    goal: 'r (w a) (c a)',
+    goal_runs: [{ text: 'r (w a) (c a)' }],
+    binders: [{ name: 'a', ty: 'α' }],
+  }],
+  diagnostics: [{
+    code: 'elab-implicit-argument-unsolved',
+    line: 23,
+    step: 11,
+    message: GIANT_DIAG_MESSAGE,
+    hint: '旧步骤回到第 10 步后再换一种写法。',
+  }],
+  stale: {
+    step: 11,
+    line: 23,
+    code: 'elab-implicit-argument-unsolved',
+    message: GIANT_DIAG_MESSAGE,
+  },
+  rewind: 10,
+  note: '当前证明体的第 11 步（第 23 行）在当前内核下已失效：建议先回到第 10 步再继续。',
+}
+
+const ERROR_GOAL = {
+  coach: true,
+  problem: 'set-theory/I.11/unit32-pointwise/isSup_pointwise',
+  stage: 19,
+  status: 'error',
+  tactics: ['unfold IsSup', 'constructor'],
+  goals: [{ goal: 'r (w a) (c a)', goal_runs: [{ text: 'r (w a) (c a)' }], binders: [] }],
+  diagnostics: [{ code: 'proof-transport-error', message: '快思考引擎没有返回（请求超时 / 连接断开）', line: 0 }],
+  note: '引擎这次没答上，盘面没有变；可以直接重试这一步。',
+  retryable: true,
+  durationMs: 302000,
+  attempts: 2,
+}
+
+test('goal card stale (#353): 旧步骤已失效 chip、第 K 步 · 第 L 行、折叠出路、回到第 N 步主按钮', () => {
+  const { drafted, sent, inputActions } = composerSeat()
+  plugin.__test.resetProofCardReport()
+  const view = render(LearnCardFence(fenceProps('goal', STALE_GOAL, { inputActions })))
+  const text = textOf(view)
+  for (const needle of ['旧步骤已失效', '第 11 步 · 第 23 行', 'elab-implicit-argument-unsolved',
+    '当前证明体的第 11 步（第 23 行）在当前内核下已失效']) {
+    expect(text.includes(needle), 'stale card missing ' + needle)
+  }
+  const diag = oneByClass(view, 'dslc-diag')
+  expect(diag.props['data-diag-code'] === 'elab-implicit-argument-unsolved',
+    'diagnostic row must expose data-diag-code, got ' + diag.props['data-diag-code'])
+  expect(diag.props['data-diag-step'] === '11' && diag.props['data-diag-line'] === '23',
+    'diagnostic row must expose step/line hooks, got ' + JSON.stringify([diag.props['data-diag-step'], diag.props['data-diag-line']]))
+  expect(diag.props['data-diag-stale'] === '1', 'stale primary diagnostic must be marked')
+  const msg = oneByClass(view, 'dslc-diag-msg')
+  const msgText = textOf(msg)
+  expect(msgText.length > 0 && msgText.length < 260, 'summary must stay concise, got ' + msgText.length + ': ' + msgText)
+  expect(msgText.includes('And.right'), 'summary keeps the first paragraph')
+  expect(!msgText.includes('出路 ①'), 'giant workaround must be folded out of .dslc-diag-msg')
+  const details = oneByClass(view, 'dslc-diag-details')
+  expect(details.type === 'details', 'fold must be a native <details>')
+  expect(details.props['data-diag-folded'] === '1', 'details must be marked folded')
+  const detailText = textOf(details)
+  expect(detailText.includes('出路 ①') && detailText.includes('出路 ②'),
+    'folded details must keep the full workaround text')
+  expect(detailText.length > 1000, 'folded workaround must stay complete, got ' + detailText.length)
+  const summary = nodesOf(details).find((node) => node.type === 'summary')
+  expect(summary !== undefined && textOf(summary).includes('查看详情') && textOf(summary).includes('出路'),
+    'details summary must say 查看详情 / 出路, got ' + (summary === undefined ? 'none' : textOf(summary)))
+  const hint = oneByClass(view, 'dslc-diag-hint')
+  expect(textOf(hint).includes('提示：') && textOf(hint).includes('回到第 10 步'),
+    'short diagnostic hint must be shown, got ' + textOf(hint))
+  /* 恢复按钮：主按钮、data-rewind、点在第一个；提交降为次要按钮且仍可用 */
+  const rewind = actionNodes(view, 'proof-rewind-stale')
+  expect(rewind.length === 1, 'stale card must render exactly one rewind button')
+  expect(rewind[0].props['data-rewind'] === '10', 'rewind button must carry data-rewind=10')
+  expect(textOf(rewind[0]).includes('回到第 10 步'), 'rewind label must name the target step, got ' + textOf(rewind[0]))
+  expect(String(rewind[0].props.className).includes('dslc-proof-btn-primary'),
+    'rewind must be the primary action, got ' + rewind[0].props.className)
+  const actions = actionNodes(view, 'proof-actions')[0]
+  const buttons = nodesOf(actions).filter((node) => node.type === 'button').map((node) => node.props['data-action'])
+  expect(buttons[0] === 'proof-rewind-stale', 'rewind must come before submit, got ' + JSON.stringify(buttons))
+  const submit = actionNodes(view, 'proof-submit')[0]
+  expect(submit !== undefined, 'stale card keeps submit available for a manual retry')
+  expect(!String(submit.props.className).includes('dslc-proof-btn-primary'),
+    'stale submit must not be the primary call to action')
+  expect(actionNodes(view, 'proof-step-input').length === 1, 'stale card keeps the step input')
+  /* 点回退：走同一条 composer 发送路径，tag 精确为 `> id · 回到第 10 步`，随后清空输入框 */
+  actionNodes(view, 'proof-rewind-stale')[0].props.onClick()
+  expect(sent.length === 1 && sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 10 步',
+    'rewind must send the exact rewind tag, got ' + JSON.stringify(sent))
+  expect(drafted[drafted.length - 1] === '', 'composer draft must be cleared after rewind send')
+})
+
+test('goal card stale (#353): rewind 0 → 回到最初（发送仍是 回到第 0 步）；无 diagnostics 时用 stale 主诊断', () => {
+  const zero = Object.assign({}, STALE_GOAL, { rewind: 0, diagnostics: [], stale: Object.assign({}, STALE_GOAL.stale, { step: 1, line: 3 }) })
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', zero, { inputActions })))
+  const text = textOf(view)
+  expect(text.includes('第 1 步 · 第 3 行'), 'diagnostics fallback to stale must keep step/line, got ' + text)
+  const rewind = actionNodes(view, 'proof-rewind-stale')
+  expect(rewind.length === 1 && textOf(rewind[0]).includes('回到最初'),
+    'rewind 0 label must be 回到最初, got ' + textOf(rewind[0]))
+  expect(rewind[0].props['data-rewind'] === '0', 'rewind 0 must carry data-rewind=0')
+  rewind[0].props.onClick()
+  expect(sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 0 步',
+    'rewind 0 must send 回到第 0 步, got ' + JSON.stringify(sent))
+})
+
+test('goal card stale (#353): English labels', () => {
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', STALE_GOAL, { inputActions, t: translator(en) })))
+  const text = textOf(view)
+  for (const needle of ['Earlier step is stale', 'step 11 · line 23', 'Details / workaround', 'Rewind to step 10']) {
+    expect(text.includes(needle), 'English stale card missing ' + needle)
+  }
+  const zero = Object.assign({}, STALE_GOAL, { rewind: 0 })
+  const zeroView = render(LearnCardFence(fenceProps('goal', zero, { inputActions, t: translator(en) })))
+  expect(textOf(zeroView).includes('Back to start'), 'English rewind 0 label must be Back to start')
+})
+
+test('goal card stale (#353): a long kernel hint folds into details too (no giant hint line)', () => {
+  const longHint = '这个声明的签名里有**隐式**参数（`{α : Type}` 这种），而那些参数补不出来：'
+    + '出路：① 在函数名前加 `@`，并在最前面把隐式实参按顺序补上；② 删掉喂给隐式位的那些位置实参。'
+    + '⚠ 直接写 `f α a`（不加 `@`）不接受 —— 位置实参只按显式形参逐位绑定，隐式形参由推断补，与 Lean 4 一致。'
+  const fixture = Object.assign({}, STALE_GOAL, {
+    diagnostics: [Object.assign({}, STALE_GOAL.diagnostics[0], { hint: longHint })],
+  })
+  const { inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', fixture, { inputActions })))
+  expect(byClass(view, 'dslc-diag-hint').length === 0,
+    'a long kernel hint must be folded, not printed inline (got ' + textOf(byClass(view, 'dslc-diag-hint')[0] || '') + ')')
+  const details = oneByClass(view, 'dslc-diag-details')
+  const detailText = textOf(details)
+  expect(detailText.includes('出路 ①') && detailText.includes('这个声明的签名里有'),
+    'details must keep both the workaround and the long hint')
+  expect(textOf(oneByClass(view, 'dslc-diag-msg')).length < 260, 'summary stays concise while hint is folded')
+})
+
+test('goal card: normal open/rejected cards keep old diagnostics and never render rewind', () => {
+  const { inputActions } = composerSeat()
+  const openView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions })))
+  expect(actionNodes(openView, 'proof-rewind-stale').length === 0, 'open goal card must not render a stale rewind button')
+  expect(actionNodes(openView, 'proof-rewind').length === 0 && actionNodes(openView, 'proof-undo').length === 0,
+    'open goal card must not render per-tactic rewind/undo')
+  const rejected = Object.assign({}, PROOF_GOAL, {
+    status: 'rejected',
+    diagnostics: [{ code: 'elab-tactic-failed', line: 13, message: '类型不匹配' }],
+  })
+  const rejectedView = render(LearnCardFence(fenceProps('goal', rejected, { inputActions })))
+  const text = textOf(rejectedView)
+  for (const needle of ['这一步内核不认', 'elab-tactic-failed', '第 13 行', '类型不匹配']) {
+    expect(text.includes(needle), 'legacy rejected diagnostic missing ' + needle)
+  }
+  const diag = oneByClass(rejectedView, 'dslc-diag')
+  expect(diag.props['data-diag-line'] === '13' && diag.props['data-diag-step'] === undefined,
+    'line-only diagnostic must keep data-diag-line and have no step, got ' + JSON.stringify([diag.props['data-diag-step'], diag.props['data-diag-line']]))
+  expect(actionNodes(rejectedView, 'proof-rewind-stale').length === 0,
+    'rejected cards must not render a rewind button')
+  expect(actionNodes(rejectedView, 'proof-submit').length === 1
+    && String(actionNodes(rejectedView, 'proof-submit')[0].props.className).includes('dslc-proof-btn-primary'),
+  'rejected submit stays the primary action')
+})
+
+test('goal card error (#353): 引擎没答上 chip、note、诊断、耗时/尝试元数据，保留重试输入', () => {
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', Object.assign({}, ERROR_GOAL, { draft: 'exact hwc\' a' }), { inputActions })))
+  const text = textOf(view)
+  for (const needle of ['引擎没答上', '引擎这次没答上，盘面没有变', 'proof-transport-error',
+    '快思考引擎没有返回', '耗时 302000 ms · 尝试 2 次']) {
+    expect(text.includes(needle), 'error card missing ' + needle)
+  }
+  const meta = byClass(view, 'dslc-goal-meta')
+  expect(meta.length === 1 && meta[0].props['data-goal-meta'] === 'error', 'error card must expose metadata line')
+  const diag = oneByClass(view, 'dslc-diag')
+  expect(diag.props['data-diag-code'] === 'proof-transport-error', 'error diagnostic code hook missing')
+  expect(!text.includes('第 0 行'), 'line 0 must not print as 第 0 行')
+  expect(actionNodes(view, 'proof-rewind-stale').length === 0, 'error card must not render a stale rewind button')
+  expect(actionNodes(view, 'proof-step-input').length === 1, 'error card keeps the input to retry')
+  const submit = actionNodes(view, 'proof-submit')[0]
+  expect(submit !== undefined && !submit.props.disabled && String(submit.props.className).includes('dslc-proof-btn-primary'),
+    'error card keeps a primary submit for retry')
+  actionNodes(view, 'proof-submit')[0].props.onClick()
+  expect(sent[0] === '> ' + ERROR_GOAL.problem + ' · 提交这一步\nexact hwc\' a',
+    'error card retry must send the typed step, got ' + JSON.stringify(sent))
+  expect(textOf(view).includes('引擎没答上'), 'error chip must remain visible')
+})
+
+test('P2 client-report: goal/proof cards report metadata once per distinct content, never note/message text', () => {
+  const calls = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (url) => { calls.push(String(url)); return Promise.resolve({ ok: true, status: 204 }) }
+  const proofReports = () => calls
+    .map((url) => new URL(url, 'http://dsh.invalid'))
+    .filter((url) => url.pathname === '/sokonanoda-client-report' && url.searchParams.get('stage') === 'proof-card')
+  try {
+    plugin.__test.resetProofCardReport()
+    render(LearnCardFence(fenceProps('goal', STALE_GOAL, { inputActions: composerSeat().inputActions })))
+    let reports = proofReports()
+    expect(reports.length === 1, 'stale goal render must emit exactly one proof-card report, got ' + reports.length)
+    const q = reports[0].searchParams
+    expect(q.get('kind') === 'goal', 'report kind must be goal, got ' + q.get('kind'))
+    expect(q.get('problem') === STALE_GOAL.problem, 'report problem must be the card anchor, got ' + q.get('problem'))
+    expect(q.get('status') === 'stale', 'report status must be stale, got ' + q.get('status'))
+    expect(q.get('cardstage') === '19', 'report cardstage must be 19, got ' + q.get('cardstage'))
+    expect(q.get('diags') === '1', 'report diags must be the diagnostic count, got ' + q.get('diags'))
+    expect(q.get('stale') === '1', 'report stale flag must be 1, got ' + q.get('stale'))
+    const raw = calls.join('\n')
+    for (const secret of ['旧步骤', encodeURIComponent('旧步骤'), 'And.right', '当前证明体', '逐点确界', '出路']) {
+      expect(!raw.includes(secret), 'client-report must not carry note/message/title text: leaked ' + secret)
+    }
+    /* 同一内容重渲染 → 不重复上报（去重） */
+    render(LearnCardFence(fenceProps('goal', STALE_GOAL, { inputActions: composerSeat().inputActions })))
+    expect(proofReports().length === 1, 're-rendering the same card content must not spam proof-card reports')
+    /* 内容不同（普通 open）→ 再报一条 */
+    render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: composerSeat().inputActions })))
+    reports = proofReports()
+    expect(reports.length === 2, 'a distinct goal card content must report once, got ' + reports.length)
+    expect(reports[1].searchParams.get('status') === 'open'
+      && reports[1].searchParams.get('stale') === '0'
+      && reports[1].searchParams.get('cardstage') === '2'
+      && reports[1].searchParams.get('diags') === '0',
+    'open goal report fields wrong: ' + reports[1].search)
+    /* proof 卡也上报（kind=proof, problem=id） */
+    render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: composerSeat().inputActions })))
+    reports = proofReports()
+    expect(reports.length === 3, 'proof card render must report once, got ' + reports.length)
+    expect(reports[2].searchParams.get('kind') === 'proof'
+      && reports[2].searchParams.get('problem') === PROOF_CARD.id
+      && reports[2].searchParams.get('status') === 'open',
+    'proof card report fields wrong: ' + reports[2].search)
+    /* 非 proof/goal 卡不上报 proof-card */
+    render(LearnCardFence(fenceProps('question', QUESTION, { inputActions: composerSeat().inputActions, useInput: () => ({ phase: 'plain', draft: '' }) })))
+    expect(proofReports().length === 3, 'other card kinds must not emit proof-card reports')
+  } finally {
+    globalThis.fetch = realFetch
+    plugin.__test.resetProofCardReport()
+  }
+})
+
 test('proof actions: Enter 提交 / Shift+Enter 换行 / 输入法组合中不提交；点击即发（清空输入框）', () => {
   /* 用户 2026-12-17：「点击按钮到发送，整个过程不是很丝滑」——补手感：
    * 输入框 Enter 直接提交（Shift+Enter 换行，输入法组合中不触发）。 */
@@ -2044,7 +2298,9 @@ test('proof cards without a composer stay display-only (no dead controls)', () =
 
 test('proof card CSS rules and locale keys exist', () => {
   for (const selector of ['.dslc-chip{', '.dslc-goal{', '.dslc-hyp{', '.dslc-diag{',
-    '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{']) {
+    '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{',
+    '.dslc-diag-details{', '.dslc-diag-details-summary{', '.dslc-diag-details-body{',
+    '.dslc-diag-hint{', '.dslc-goal-meta{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
   /* 2026-12-17 手感微交互：按压/禁用/发送中呼吸态、卡片入场、减少动效偏好 */
@@ -2062,7 +2318,9 @@ test('proof card CSS rules and locale keys exist', () => {
     for (const key of ['proofChip', 'proofInitialGoal', 'proofSubmit', 'proofHint', 'proofSkip',
       'proofSwap', 'proofContinue', 'proofContinueHint', 'proofFeedback', 'proofFeedbackHint', 'proofSent', 'proofStepPlaceholder', 'proofHintsTitle',
       'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
-      'goalStatusNote', 'goalStatusSkipped', 'goalClosedNote', 'goalDiagnostics', 'goalLine']) {
+      'goalStatusNote', 'goalStatusSkipped', 'goalStatusStale', 'goalStatusError', 'goalClosedNote',
+      'goalDiagnostics', 'goalLine', 'goalStep', 'goalElapsedMs', 'goalAttempts', 'diagDetails', 'diagHintLabel',
+      'proofStaleRewind', 'proofStaleRewindStart', 'proofStaleRewindHint', 'proofStaleRewindStartHint']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)
     }
     for (const key of ['proofUndo', 'proofUndoHint', 'proofRewindTo', 'proofRewindHint']) {
