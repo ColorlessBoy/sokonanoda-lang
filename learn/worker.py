@@ -10,7 +10,8 @@
 
 命令：next / answer / state / explain / map / history / review / skip-kp /
 skip-code / mark-code / code-next，以及 #307 的证明题动作
-proof-next / proof-save / mark-proof / skip-proof / proof-rewind / proof-hint。
+proof-next / proof-save / mark-proof / skip-proof / proof-rewind / proof-hint；
+#357 增加 proof-reopen / proof-record-reject / proof-pending。
 """
 
 from __future__ import annotations
@@ -76,6 +77,11 @@ def ensure_fresh() -> bool:
     if changed:
         _capture()
     return changed
+
+
+def _stage_invalid(stage) -> bool:
+    """#357：新证明命令的 stage 只接受 int 或省略（None）。"""
+    return stage is not None and (isinstance(stage, bool) or not isinstance(stage, int))
 
 
 def dispatch(req: dict) -> dict:
@@ -199,6 +205,33 @@ def dispatch(req: dict) -> dict:
             code = engine.cmd_proof_rewind(state, data(), req.get("proof"), stage)
         elif cmd == "proof-hint":
             code = engine.cmd_proof_hint(state, data(), req.get("proof"))
+        elif cmd == "proof-reopen":
+            stage = req.get("stage")
+            if _stage_invalid(stage):
+                return {"ok": False, "code": 2, "error": "proof-reopen 的 stage 需要整数或省略"}
+            code = engine.cmd_proof_reopen(state, data(), req.get("proof"), stage)
+        elif cmd == "proof-record-reject":
+            stage = req.get("stage")
+            if _stage_invalid(stage):
+                return {"ok": False, "code": 2,
+                        "error": "proof-record-reject 的 stage 需要整数或省略"}
+            code = engine.cmd_proof_record_reject(
+                state, data(), req.get("proof"), stage,
+                instruction=req.get("instruction") if isinstance(req.get("instruction"), str) else "",
+                step=req.get("step") if isinstance(req.get("step"), str) else "",
+                diagnostics=req.get("diagnostics"),
+                clear=bool(req.get("clear")),
+            )
+        elif cmd == "proof-pending":
+            stage = req.get("stage")
+            if _stage_invalid(stage):
+                return {"ok": False, "code": 2,
+                        "error": "proof-pending 的 stage 需要整数或省略"}
+            code = engine.cmd_proof_pending(
+                state, data(), req.get("proof"), stage,
+                suggestion=req.get("suggestion"),
+                clear=bool(req.get("clear")),
+            )
         else:
             return {"ok": False, "code": 2, "error": "未知 cmd：%r" % (cmd,)}
 

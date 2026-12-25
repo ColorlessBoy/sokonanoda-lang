@@ -28,6 +28,11 @@
     ["mark-proof", "--proof", <id>, "--solved"|"--skipped", "--stage", N]  收口
     ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N]
     ["proof-hint", "--proof", <id>]                      课程提示（只读）
+    ["proof-reopen", "--proof", <id>|..., "--stage", N]   撤销最近闭合（#357；缺省回 last.stage-1）
+    ["proof-record-reject", "--proof", <id>|..., "--instruction", .., "--step", ..,
+     "--diagnostics", '<JSON>', "--clear"]                一次性拒绝记录（#357）
+    ["proof-pending", "--proof", <id>|..., "--suggestion", '<JSON: {step,...}>',
+     "--clear"]                                           一次性待确认建议（#357）
 不想做证明题的客户端：`/next {"noProof":true}` 只走选择题/教学路径（不恢复也不穿插
 proof，`issued_proof` 保留）；或对 proof 调 `/skip {"qid": <proof id>}`（等价
 `mark-proof --skipped` 后推进到下一题）。
@@ -685,6 +690,20 @@ def _str_opt(opts: dict, key: str, default=None):
     return value if isinstance(value, str) else default
 
 
+def _strict_int_opt(opts: dict, key: str, cmd: str):
+    """可选整数参数：省略 → (None, None)；给了但不是整数 → (None, 错误文案)。"""
+    raw = opts.get(key)
+    if raw is None:
+        return None, None
+    flag = "--" + key.replace("_", "-")
+    if isinstance(raw, bool):
+        return None, "%s 的 %s 需要整数" % (cmd, flag)
+    try:
+        return int(raw), None
+    except (TypeError, ValueError):
+        return None, "%s 的 %s 需要整数" % (cmd, flag)
+
+
 def do_engine(body: dict) -> tuple[int, dict]:
     """给本地可信前端（DSH）的透明引擎桥。
 
@@ -753,6 +772,37 @@ def do_engine(body: dict) -> tuple[int, dict]:
         req["stage"] = stage
     elif cmd == "proof-hint":
         req["proof"] = _str_opt(opts, "proof")
+    # #357：证明收口撤销 + 一次性拒绝/待确认记录（语义与 engine.py 同名 CLI 一致）
+    elif cmd == "proof-reopen":
+        stage, error = _strict_int_opt(opts, "stage", cmd)
+        if error:
+            return 2, {"ok": False, "error": error}
+        req["proof"] = _str_opt(opts, "proof")
+        req["stage"] = stage
+    elif cmd == "proof-record-reject":
+        stage, error = _strict_int_opt(opts, "stage", cmd)
+        if error:
+            return 2, {"ok": False, "error": error}
+        req["proof"] = _str_opt(opts, "proof")
+        req["stage"] = stage
+        req["instruction"] = _str_opt(opts, "instruction", "")
+        req["step"] = _str_opt(opts, "step", "")
+        diagnostics = opts.get("diagnostics")
+        if diagnostics is True:
+            return 2, {"ok": False, "error": "proof-record-reject 的 --diagnostics 需要 JSON"}
+        req["diagnostics"] = diagnostics if isinstance(diagnostics, (str, list, dict)) else None
+        req["clear"] = bool(opts.get("clear"))
+    elif cmd == "proof-pending":
+        stage, error = _strict_int_opt(opts, "stage", cmd)
+        if error:
+            return 2, {"ok": False, "error": error}
+        req["proof"] = _str_opt(opts, "proof")
+        req["stage"] = stage
+        suggestion = opts.get("suggestion")
+        if suggestion is True:
+            return 2, {"ok": False, "error": "proof-pending 的 --suggestion 需要 JSON: {step,...}"}
+        req["suggestion"] = suggestion if isinstance(suggestion, (str, dict)) else None
+        req["clear"] = bool(opts.get("clear"))
     else:
         return 2, {"ok": False, "error": "unsupported engine cmd: %r" % (cmd,)}
     with store.locked("write"):
