@@ -28,7 +28,7 @@
 - 图标一律内联 SVG（`proofIcon`），**不用 emoji**（2026-12-14 用户要求）；
 - **流式卡片**（2026-12-17 用户：「针对大模型的流式输出，设计流式渲染卡片的 UI；现在要整个输入完，才会有卡片渲染出来」）：`LearnCardFence` 不再在 `streaming` 时回退源码块——`JSON.parse` 成功（settled 或流式中 fence 已闭合）⇒ 立刻渲染真卡（流式中已可交互）；流式中 JSON 残缺 ⇒ `repairPartialCardJson` 容错解析已到字段，渲染**只读预览卡**（顶部 2px 流式进度条，标题/题面/选项/证明步骤逐字长出来；不给 composer 座位）；还解析不出可见字段 ⇒ **骨架卡**（`正在生成卡片…` + shimmer）；settled 坏 JSON 仍 fail open 到源码；详见 §10.8。
 - **点击→发送的手感**（2026-12-17 用户：「点击按钮到发送，整个过程不是很丝滑」）：① `sendProofAction` 在 `submit()` 后立刻 `setDraft('')`——DSH 发送机在 Host 回执前会把 sent draft 留在可读编辑器里，按钮发的协议原文（多行 `> id · 提交这一步\n…` / 反馈前缀）会闪一下或把输入框撑高；`submit()` 已同步快照 draft/attempt，`sending` 阶段的 `draft-changed` 被状态机忽略 ⇒ 清空安全（失败时按钮可再点）。② 点击后按钮立刻进入 sending（`disabled` + `is-sending` 呼吸动画 + `aria-busy`），底部提示切「已发送，正在等结果…」（`role="status"`），1.5s 后恢复（旧卡可再点）。③ 卡片输入框 `Enter` 提交 / `Shift+Enter` 换行（输入法组合中不触发）。④ CSS：按钮 hover/active/disabled 过渡，输入框 focus 边框+光晕，卡片 `.dslc-fence` 入场 0.16s，`prefers-reduced-motion` 关闭动画/过渡。
-- 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。
+- 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：[最近输入：…；最后一步：…；结果：<status>；diag：N]`（proof 卡或 stage 0 不带阶段段；#355 起自动附现场摘要，见 §10.11），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。闭合卡会把最后追加的那条 tactic 行高亮（`data-tactic-latest="1"` / `.dslc-tactic-row-latest`，见 §10.11）。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
 - 按钮文案保持短标签，图标只做辅助。
 - **默认不限时**（2026-12-17 用户：「不应该有时限，你说的时限是啥东西」）：本地引擎/预检/判卷/compose/证明翻译/慢路径上游/快路径外层/状态查询默认全部 **0 = 不限时**，只有显式正数才限时；此前 `下一题` 实测 10.8s 被旧 8s 外层误杀成「没判上」，详见 §10.9。
@@ -113,10 +113,10 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 | 提示 | `> <id> · 提示` |
 | 跳过（旧 tag 兼容） | `> <id> · 跳过` |
 | 换题 | `> <id> · 换题` |
-| 反馈 | 点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：`（proof 卡或 stage 0 不带阶段段）；有补充在聊天里追一句。消息交主模型，不是快路径动作（§10.1 / §10.6） |
+| 反馈 | 点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：[最近输入：…；最后一步：…；结果：<status>；diag：N]`（proof 卡或 stage 0 不带阶段段；#355 起附最小现场摘要，只含元数据，不含题面/诊断正文）；有补充在聊天里追一句。消息交主模型，不是快路径动作（§10.1 / §10.6 / §10.11） |
 | 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步` / `> <id> · 回到第 N 步`（卡面已无按钮） |
 | 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
-| 继续做题（闭合/跳过卡） | 纯文本 `继续做题`（**不是证明 tag**）→ quiz 快路径 `next` + `noLesson` → 下一道选择题/代码题；证明已记录/跳过，`issued_proof` 为空 |
+| 继续做题（闭合/跳过卡；用户也可直接输入） | 纯文本 `继续做题`（**不是证明 tag**）→ quiz 快路径 `next` + `noLesson`：当前 `issued_qid` 未作答 ⇒ 只走 `--no-proof` 恢复它、**不推进、不记 `skipped`、不碰在飞证明**（#355 P1-A）；证明在飞时第二分支也不 `advance`；闭合/跳过且无待答选择题时再出下一道选择题/代码题 |
 
 **提交链路**（只在点【提交】时发生）：
 
@@ -128,6 +128,11 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
    旧步诊断 ⇒ stale 卡；解析/词法级失败（`unexpected-token`/`unexpected-eof`/
    `entry-parse-failed` 等）才退回下面的翻译器；真实内核错误（含 `elab-unknown-identifier`）
    ⇒ rejected 卡并**保留原意**：`快思考不会把它换成别的策略`（draft 回填，0 次翻译）。
+3b. **输入归一化 + 裸 tactic 预检（#355 P1-B）**：进入字面通道/预检/翻译器之前先把
+   弯引号 `‘’`→`'`、`“”`→`"`（`normalizeProofInput`；iPhone 智能标点会把 `hwc'` 写成 `hwc’`）；
+   翻译器回传的 `step` 也按同一规则防御性归一化。发生转换时记 `proof-normalize … curly=N`
+   （`source=translator` 标明来自翻译器）。裸 `exact`/`apply`/`cases`（整行只有关键字，可带 `·`
+   或行尾注释）由 `precheckStep` 直接给可读诊断 `tactic-missing-arg`（含示例），不送内核。
 4. 自然语言步骤走 Host 注入的翻译器（`proofTranslator`，`purpose:'proof-translate'`，一次辅助
    调用、不进聊天），产出**只追加**的 `{"step":"<tactic 块>","note":"..."}`；`step` 为空/
    不是步骤 ⇒ note 卡，**不改 state**。请求降档 `reasoningEffort:'low'`（会话默认 `max` 太慢；
@@ -146,8 +151,10 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 5. **确定性预检** `precheckStep`：交内核前先扫 Lean-4-only 写法（`subset-dot-elim` /
    `subset-lean-only` / `subset-rename`）、未获许可的 `sorry` 占位（`subset-sorry`）、
    等式/↔ 的 `cases`/`match`（`eq-cases`）、非假设被消去项（`cases-non-hyp`）、`rfl` 当项
-   （`rfl-term`）、`@` 局部假设（`at-local`）、单步指令的整段抢答（`over-answer`：≥5 条顶层
-   tactic 且没让「证完/收尾/做完」；`cases … with`/`have … := by` 算 1 条）。
+   （`rfl-term`）、`@` 局部假设（`at-local`）、`tactic-missing-arg`（裸 `exact`/`apply`/`cases`，
+   #355；带示例如 `` `exact` 后面需要一个项；例如 `exact hwc' a` ``）、单步指令的整段抢答
+   （`over-answer`：≥5 条顶层 tactic 且没让「证完/收尾/做完」；`cases … with`/`have … := by` 算 1 条）。
+   预检诊断的 `line` 在 `stepFlow` 里映射成文件行号（与内核诊断同一口径），卡片显示「第 K 步 · 第 L 行」。
 6. 候选 body 与当前相同（重复提交/原样返回）⇒ 不落账、不涨阶段；同一 candidate/同一步**不
    重试**（第二次看到它就返回 rejected，不再打 `proof-repair`）。
 7. `grade --json`：
@@ -185,7 +192,8 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
   （无撤回/回退按钮；缩进经 `normalizeTacticText` 规范化）+ 目标 + 课程提示 + 诊断 + 同一组动作按钮
   （closed/skipped 为 `继续做题 / 换题 / 反馈`）。`note`/`rejected` 卡有
   `draft` 时输入框回填原文；【提交】发协议 tag + 输入框内容；【反馈】点下去直接发送
-  反馈前缀（`setDraft` + `submit`），不再只预填草稿（#325，§10.6）。
+  反馈前缀 + 最小现场摘要（`setDraft` + `submit`），不再只预填草稿（#325，§10.6；摘要 #355，§10.11）。
+  闭合卡的最后一条 tactic 行带 `data-tactic-latest="1"` / `.dslc-tactic-row-latest` 高亮（#355）。
 - 卡片仍 display-only：没有 composer 座位（`inputActions.setDraft`+`submit`）时不出控件；
   不 autoTag、不往输入框自动插东西。
 
@@ -447,6 +455,8 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
   ⇒ 保留相对缩进。`goal` 卡每个 tactic 行与 `proof` 卡（resume 时）的单块都调用它 ⇒ 旧卡刷新后同样干净。
 - note 文案同步：closed `'证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'`；
   skipped `'已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。'`。
+  （#355 起：自然语言翻译收尾的 closed note 改为「已按你的话「…」追加：<最后一步>（由你的话翻译而来）。<translator note> …」并保留 translator note；
+  字面 tactic 闭合保持上面这条固定文案，见 §10.11。）
 
 **判据**：
 - `test/client.smoke.cjs`：closed 卡有 `proof-continue`（1 个内联 SVG 图标）且点击后 `sent === ['继续做题']`
@@ -510,8 +520,8 @@ state 的 `proof_body` 是 append-only 的翻译器原文：旧步带 `·` bulle
 - **所有按钮自动发送**（`client.js` `ProofActions`，统一 `sendProofAction(inputActions, text)` =
   composer `setDraft` + `submit`）：
   - 【反馈】`proof-feedback`：点击直接发送 `反馈证明卡 bug（<id>）：`（proof 卡或 stage 0 不带阶段段；
-    goal / closed / skipped 带阶段号，如 `，阶段 2`、`，阶段 5`）；有补充由学习者在聊天里追一句。
-    不调引擎、不判分、不推进。
+    goal / closed / skipped 带阶段号，如 `，阶段 5`）；有补充由学习者在聊天里追一句。
+    不调引擎、不判分、不推进。（#355 起前缀后自动附 `[最近输入：…；最后一步：…；结果：<status>；diag：N]`，见 §10.11。）
   - 【继续做题】`proof-continue`（closed/skipped 卡）：保持 `sendProofAction(inputActions, '继续做题')`，
     与【提交】【提示】【换题】同一条 composer 路径。
   - 词典 `proofFeedbackHint`：zh `点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句`；
@@ -690,3 +700,59 @@ param/exact 均 `decl.checked`（`repro-open` 仍 `exercise.open`）、`L03-eq-t
 Before/After 真机证据与读数见 `reports/2026-12-24-proof-fastpath-fix/`（主对照：同 19 步
 body + `exact hwc' a`，Before 旧卡 rejected + 3 次翻译，After 闭合卡 + 0 次翻译；stale 对照：
 合成 stale body，Before 旧 rejected 卡，After stale 卡 + `回到第 10 步` + 折叠出路）。
+
+### 10.11 证明卡收尾回归修复（#355）
+
+**现场**（2026-12-25，`isSup_pointwise` 阶段 20）：用户在证明在飞且待答选择题
+`I.11.pointwise-4` 未作答时发「继续做题」⇒ 系统把该题记 `skipped`、清 `issued_qid`，又重发
+stage 19 证明卡（原题丢掉）；提交 `exact hwc’ a`（iPhone 弯引号 U+2019）被内核报
+`unknown identifier hwc’`；提交裸 `exact` 被报 `elab-tactic-failed … 洞不在可填写的位置`；
+自然语言「证明已经在条件里了」被翻译成 `exact hwc' a` 闭合，但闭合卡只写通用 note，
+翻译器 note 被丢弃、最后一步埋在 20 行列表底部；闭合卡点【反馈】只发空前缀。
+
+**修法（四条线）**：
+
+1. **证明在飞时「继续做题」不跳过待答选择题（P1-A，`lib/quiz-proxy.mjs`）**：
+   `engineNext` 增可选 `noProof`（传 `--no-proof`）；`cardNextQuestion` 把它透传到所有
+   `engineNext` 调用（含预检/卡跳过重试）；`cardNextFlow` 第一分支（当前 `issued_qid`
+   未答且非「换一题」）改走 `{advance:false, noLesson:true, noProof:true}` ⇒ 引擎跳过 a2
+   恢复证明、在 b 恢复 `issued_qid` 题，`issued_qid`/`skipped`/`issued_proof`/`proof_body`
+   全部原样。第二分支 `advance` 改为 `fs.existsSync(stateFile) && !proofInFlight &&
+   (force || currentQid==='' || currentAnswered)`：证明在飞不推进；未答当前题只有显式
+   「换一题/再来一题」才推进；证明闭合后保留的待答问题照常返回。
+2. **iPhone 弯引号 + 裸 tactic 可读诊断（P1-B，`lib/proof-flow.mjs`）**：
+   `normalizeProofInput` 只把 `‘’`→`'`、`“”`→`"`（指令与翻译器 `step` 都归一化；记
+   `proof-normalize … curly=N` / `source=translator` 日志）；`exact hwc’ a` 归一化后走进
+   字面通道并闭合。`precheckStep` 新增 `tactic-missing-arg`：整行只有 `exact`/`apply`/`cases`
+   （可带 `·`/行尾注释）时给可读诊断与示例（`` `exact` 后面需要一个项；例如 `exact hwc' a` ``），
+   不再落到内核的「洞不在可填写的位置」；预检行号在 `stepFlow` 映射成文件行号。
+3. **自然语言闭合透明化（P1-C，`lib/proof-flow.mjs` + `client.js`）**：
+   翻译收尾闭合（`literal === false`）的 note 改为 `证明闭合！已按你的话「<instruction>」追加：
+   <lastStep>（由你的话翻译而来）。<translator note> 点【继续做题】回选择题，或【换题】再来一道
+   证明题。`（`closedTranslatedNote`；指令 ~60 字、步 ~160 字、translator note ~120 字封顶，
+   换行压平、缺句末标点自动补「。」；translator note 为空不留空句）；字面 tactic 闭合保持原固定 note。
+   `goalCardPayload` 增可选 `lastInput`（accepted closed/open、rejected、note、stale 都带最近一次
+   输入；stale 仍不带 `draft`）。闭合卡最后一条 tactic 行加 `data-tactic-latest="1"` 与
+   `.dslc-tactic-row-latest` 高亮（20 行列表里不再埋底）。
+4. **反馈一键发送带最小现场摘要（P2-D，`client.js`）**：仍走 #325 的 composer 自动发送，
+   前缀后附 `[最近输入：…；最后一步：…；结果：<status>；diag：N]`（`proofFeedbackSummary`；
+   最近输入取当前输入框草稿 `>` `payload.lastInput` `>` `payload.draft`，截 ~60/80 字、压成单行、
+   去 `[]|`；不含题面、目标、提示、诊断正文）。`feedback` 的提示文案同步说明会带现场摘要。
+
+**判据**：
+
+- `test/proof-next.test.mjs`（新）：真服务+真引擎——证明在飞+未答 `I.11.pointwise-4` 发
+  「继续做题」⇒ 回该题题卡，`issued_qid` 仍为该题、不在 `skipped`/`history`、`issued_proof` 与
+  19 步 `proof_body` 不变；闭合后再发仍回该题；无待答题时恢复 stage 19 证明卡；「换一题」仍推进。
+- `test/proof.test.mjs`：`normalizeProofInput` 四引号映射；裸 `exact`/`apply`/`cases` 预检诊断
+  （有示例、不带旧内核报错）；弯引号指令归一化后 0 翻译闭合（`lit=1` + `proof-normalize`）；
+  翻译器弯引号 step 归一化；自然语言收尾闭合卡 note 含最后一步 + translator note + 来源说明；
+  note 有界且空 translator note 不留空句；开放接受卡带 `lastInput`；字面闭合保持原 note。
+- `test/client.smoke.cjs`：反馈摘要（proof/goal/closed/skipped、`lastInput`、rejected 草稿+diag、
+  不含题面/诊断正文）；闭合卡仅最后一条 `data-tactic-latest="1"`；开放卡无最新行高亮；
+  `proofFeedbackHint` 中英同步。
+- `test/preflight.test.mjs`：4/4。
+- `node test/run.mjs`（fresh kernel）：host 92 / client 84 / proof 54 / proof-next 4 / preflight 4 全绿。
+- 复现与真机 Before/After 证据：`reports/2026-12-25-proof-closing-fix/`（4 组对照：继续做题、
+  弯引号、裸 `exact`、自然语言闭合+反馈摘要）。引擎侧复现：`next --advance --no-lesson` 在 stage 19
+  会跳题并 resume-proof，`next --no-lesson --no-proof` 保留 `issued_proof` 并恢复 `issued_qid`。

@@ -64,6 +64,32 @@ function isLiteralSyntaxFailure(diagnostics) {
   return diagnostics.every((item) => LITERAL_SYNTAX_FALLTHROUGH_RE.test(String(item?.code ?? '')))
 }
 
+/* ------------------------------------------------------- input normalize */
+
+const CURLY_QUOTE_MAP = Object.freeze({
+  '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
+})
+const CURLY_QUOTE_RE = /[\u2018\u2019\u201c\u201d]/g
+
+/**
+ * Normalize typographic quotes from iOS smart punctuation in proof input (#355 P1-B).
+ *
+ * Maps only `‘’` → `'` and `“”` → `"`; every other character is left untouched.
+ * The tactic subset has no string literals, so curly quotes can never be valid
+ * Lean here (the kernel only reports them as `unknown identifier hwc’`).
+ * @param text - raw learner instruction, translator step, or any proof text.
+ * @returns the text with the four curly quote characters replaced by ASCII.
+ */
+export function normalizeProofInput(text) {
+  return String(text ?? '').replace(CURLY_QUOTE_RE, (ch) => CURLY_QUOTE_MAP[ch] || ch)
+}
+
+/** Number of curly quote characters `normalizeProofInput` maps (for logs). */
+function countCurlyQuotes(text) {
+  const matches = String(text ?? '').match(/[\u2018\u2019\u201c\u201d]/g)
+  return matches === null ? 0 : matches.length
+}
+
 /* ------------------------------------------------------------ message parse */
 
 /**
@@ -198,7 +224,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
 
 /** Goal/status card payload (`#353` adds `stale` + `rewind` for stale-body cards). */
 export function goalCardPayload({
-  proof, stage, status, tactics, goals, diagnostics, note, hints, draft, stale, rewind, available, exercise,
+  proof, stage, status, tactics, goals, diagnostics, note, hints, draft, lastInput, stale, rewind, available, exercise,
 }) {
   const payload = {
     coach: true,
@@ -219,6 +245,8 @@ export function goalCardPayload({
   if (typeof note === 'string' && note !== '') payload.note = note
   if (Array.isArray(hints) && hints.length > 0) payload.hints = hints
   if (typeof draft === 'string' && draft !== '') payload.draft = draft
+  /* #355 P1-C：学习者最近一次输入（反馈按钮现场摘要读 payload.lastInput || payload.draft）。 */
+  if (typeof lastInput === 'string' && lastInput !== '') payload.lastInput = lastInput
   /* #353：stale-body 短路卡 —— 哪一旧步失效（1-based step/line/code/message）+
    * 建议回退到的 stage（`rewind = stale.step - 1`）；不带 draft（避免诱导重发同一步）。 */
   if (stale !== null && typeof stale === 'object') payload.stale = stale
@@ -543,6 +571,35 @@ export function withPartialNote(instruction, step, note) {
   return base === '' ? suffix : base + ' ' + suffix
 }
 
+/** Flatten newlines and cap one note fragment so long inputs never blow up the closed card (#355 P1-C). */
+function boundedNoteText(value, max) {
+  const flat = String(value ?? '').replace(/\s+/g, ' ').trim()
+  if (flat.length <= max) return flat
+  return flat.slice(0, Math.max(0, max - 1)).trimEnd() + '…'
+}
+
+/**
+ * Closed-card note for a step translated from the learner's words (#355 P1-C).
+ *
+ * The closed card must say what was appended, that it was translated from the
+ * learner's words, and keep the translator's own note (when non-empty); the
+ * literal-tactic closed note stays the existing fixed sentence.
+ * @param instruction - the learner's words for this turn.
+ * @param lastStep - the last appended tactic (candidate[candidate.length - 1]).
+ * @param translatorNote - the translator's `note` field (may be empty).
+ */
+export function closedTranslatedNote(instruction, lastStep, translatorNote) {
+  const words = boundedNoteText(instruction, 60)
+  const step = boundedNoteText(lastStep, 160)
+  const extra = boundedNoteText(translatorNote, 120)
+  const head = `证明闭合！已按你的话「${words}」追加：${step}（由你的话翻译而来）。`
+  const tail = '点【继续做题】回选择题，或【换题】再来一道证明题。'
+  if (extra === '') return head + tail
+  /* 翻译器 note 常是不带句号的短句；补一个句末标点，避免和后面的「点【继续做题】…」粘成一句。 */
+  const extraSentence = /[。！？.!?…]$/.test(extra) ? extra : extra + '。'
+  return head + ' ' + extraSentence + ' ' + tail
+}
+
 /**
  * Top-level head kind of a binder type: `'eq'`, `'iff'` or `''`.
  * Only the head matters (e.g. `(a = b) ∧ P` has head `∧`, so `cases h` is
@@ -586,6 +643,15 @@ function headKindOfType(ty) {
   return ''
 }
 
+/* #355 P1-B：tactic 行只有关键字、没有实参（可带 `·` bullet）时给可读预检诊断，
+ * 而不是把裸 `exact` 丢给内核得到「洞不在可填写的位置」。 */
+const MISSING_ARG_MESSAGES = Object.freeze({
+  exact: '`exact` 后面需要一个项；例如 `exact hwc\' a`（结论已经由假设给出时可写 `exact <假设名>`）。',
+  apply: '`apply` 后面需要一条引理或假设；例如 `apply Set.ext`。',
+  cases: '`cases` 后面需要一个局部假设名；例如 `cases h`。',
+})
+const BARE_ARG_TACTIC_RE = /^\s*(?:·\s*)?(exact|apply|cases)\s*$/
+
 /** Scrutinees of `cases`/`match` in a step: `[{kind:'cases'|'match', text, identifier}]`. */
 function scrutineesOf(step) {
   const found = []
@@ -597,7 +663,10 @@ function scrutineesOf(step) {
       const withIndex = rest.search(/\bwith\b/)
       if (withIndex >= 0) rest = rest.slice(0, withIndex)
       const text = rest.trim().replace(/[,;]+$/, '').trim()
-      found.push({ kind: 'cases', text, identifier: /^[A-Za-z_][A-Za-z0-9_']*$/.test(text) })
+      /* #355 P1-B：裸 `cases` 由缺实参规则报可读错，不再叠一条 cases-non-hyp。 */
+      if (!(text === '' && BARE_ARG_TACTIC_RE.test(line))) {
+        found.push({ kind: 'cases', text, identifier: /^[A-Za-z_][A-Za-z0-9_']*$/.test(text) })
+      }
     }
     const matchRe = /\bmatch\b(.*)$/g
     let matchHit = matchRe.exec(line)
@@ -708,6 +777,18 @@ export function precheckStep(step, instruction = '', goals = []) {
       code: 'subset-sorry',
       line: 0,
       message: '不要在 step 里用 sorry 占位（除非学习者明确要求）；每支都要给出收尾，或把能写完的整块写出来。',
+    })
+  }
+  /* #355 P1-B：裸 `exact` / `apply` / `cases` 缺实参——直接给示例，别让内核报
+   * 「洞不在可填写的位置」这类对学习者不可读的诊断。`line` 为 step 内的 1-based 行号。 */
+  const stepLines = text.split('\n')
+  for (let index = 0; index < stepLines.length; index += 1) {
+    const bare = BARE_ARG_TACTIC_RE.exec(stepLines[index].replace(/--.*$/, ''))
+    if (bare === null) continue
+    diagnostics.push({
+      code: 'tactic-missing-arg',
+      line: index + 1,
+      message: MISSING_ARG_MESSAGES[bare[1]],
     })
   }
   /* #353 P1-1：等式/等价不是归纳类型。`cases` 对 Eq 报「不在归纳表里」、`match`
@@ -1099,7 +1180,10 @@ export function createProofFlow(deps = {}) {
   }
 
   async function stepFlow(stateFile, fast) {
-    const instruction = typeof fast.body === 'string' ? fast.body.trim() : ''
+    const rawInstruction = typeof fast.body === 'string' ? fast.body.trim() : ''
+    /* #355 P1-B：iPhone 智能标点会把 `'` 变成 `’`；进入字面/预检/翻译前先归一化弯引号。 */
+    const instruction = normalizeProofInput(rawInstruction)
+    const curlyQuotes = countCurlyQuotes(rawInstruction)
     const issued = await issue(stateFile, fast.proofId)
     if (issued === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
     const exercise = issued.exercise
@@ -1120,6 +1204,9 @@ export function createProofFlow(deps = {}) {
     const explicit = looksLikeExplicitTactic(instruction)
     requestSeq += 1
     const requestId = `${exercise.id}#${stageNow}#${requestSeq}`
+    if (instruction !== rawInstruction) {
+      log(`proof-normalize id=${exercise.id} curly=${curlyQuotes} requestId=${requestId}`)
+    }
     let translatorCalls = 0
 
     const metaOf = (outcome, stage, extra = {}) => {
@@ -1127,10 +1214,17 @@ export function createProofFlow(deps = {}) {
       if (explicit) meta.literal = true
       return Object.assign(meta, extra)
     }
-    /* 预检诊断（line 0，由本模块合成）明确属于“要追加的新步” ⇒ 带 step = candidate.length。 */
-    const withPrecheckStep = (diagnostics, stepIndex) => diagnostics.map((item) => (
-      item.step === undefined ? { ...item, step: stepIndex } : item
-    ))
+    /* 预检诊断（由本模块合成）明确属于“要追加的新步” ⇒ 带 step = candidate.length；
+     * precheckStep 的 `line` 是 step 内的 1-based 行号，这里映射成合成证明的文件行号
+     * （与内核诊断同口径：`第 20 步 · 第 33 行`，不是 `第 20 步 · 第 1 行`）。 */
+    const withPrecheckStep = (diagnostics, stepIndex, candidateMap = null) => diagnostics.map((item) => {
+      const mapped = item.step === undefined ? { ...item, step: stepIndex } : item
+      if (candidateMap !== null && Number.isInteger(item.line) && item.line > 0) {
+        const range = Array.isArray(candidateMap.steps) ? candidateMap.steps[stepIndex - 1] : null
+        if (range !== null && range !== undefined) mapped.line = range.startLine + item.line - 1
+      }
+      return mapped
+    })
 
     /* P0-2 stale-body 短路：所有可归属诊断都落在旧 body 步骤 ⇒ 直接返回 stale 卡，
      * 不重试、不再调用翻译器；不改状态、不带 draft。 */
@@ -1145,6 +1239,7 @@ export function createProofFlow(deps = {}) {
         stale: stale.primary,
         rewind,
         note: `当前证明体的第 ${stale.primary.step} 步（第 ${stale.primary.line} 行）在当前内核下已失效：${shortReasonOf(stale.primary.message)}；建议先回到第 ${rewind} 步再继续。`,
+        lastInput: instruction,
         exercise,
       }), '', metaOf('stale', stageNow, { staleStep: stale.primary.step }))
     }
@@ -1153,6 +1248,7 @@ export function createProofFlow(deps = {}) {
       proof: exercise.id, stage: stageNow, status: 'rejected', tactics: body, goals,
       diagnostics: (Array.isArray(diagnostics) ? diagnostics : []).slice(0, 3),
       draft: instruction,
+      lastInput: instruction,
       note,
       exercise,
     }), '', metaOf('rejected', stageNow))
@@ -1160,6 +1256,7 @@ export function createProofFlow(deps = {}) {
     const noteCard = (note) => reply('goal', goalCardPayload({
       proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
       diagnostics: [], draft: instruction,
+      lastInput: instruction,
       note,
       exercise,
     }), '', metaOf('note', stageNow))
@@ -1172,10 +1269,16 @@ export function createProofFlow(deps = {}) {
       if (graded.closed) {
         await runEngine(['mark-proof', '--state', stateFile, '--proof', exercise.id,
           '--solved', '--stage', String(stageAfter)])
+        /* #355 P1-C：自然语言翻出的收尾步必须在闭合卡上说明「追加了什么、来自你的话」并保留
+         * 翻译器 note；显式 tactic 的闭合卡保持原固定文案。 */
+        const closedNote = literal
+          ? '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'
+          : closedTranslatedNote(instruction, candidate[candidate.length - 1], note)
         return reply('goal', goalCardPayload({
           proof: exercise.id, stage: stageAfter, status: 'closed', tactics: candidate,
           goals: [], diagnostics: [],
-          note: '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。',
+          note: closedNote,
+          lastInput: instruction,
           exercise,
         }), '', metaOf('closed', stageAfter))
       }
@@ -1186,6 +1289,7 @@ export function createProofFlow(deps = {}) {
         proof: exercise.id, stage: stageAfter, status: 'open', tactics: candidate,
         goals: await goalsOfImpl(exercise, candidate), diagnostics: [],
         note: acceptedNote,
+        lastInput: instruction,
         exercise,
       }), '', metaOf('accepted', stageAfter))
     }
@@ -1197,7 +1301,7 @@ export function createProofFlow(deps = {}) {
       const startedAt = performance.now()
       const precheck = precheckStep(instruction, instruction, goals)
       if (precheck.length > 0) {
-        const diagnostics = withPrecheckStep(precheck, candidate.length)
+        const diagnostics = withPrecheckStep(precheck, candidate.length, candidateMap)
         const ms = Math.round(performance.now() - startedAt)
         log(`proof-try id=${exercise.id} requestId=${requestId} attempt=0 lit=1 ms=${ms} step=${JSON.stringify(instruction.slice(0, 200))}`)
         log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=0 ms=${ms} diag=${diagLogOf(diagnostics)}`)
@@ -1318,7 +1422,11 @@ export function createProofFlow(deps = {}) {
         return noteCard(translated.note !== '' ? translated.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。')
       }
       translateNote = translated.note
-      const cleanedStep = translated.step
+      /* #355 P1-B：翻译器也可能带回弯引号（`hwc’`）——子集里没有字符串字面量，防御性归一化。 */
+      const cleanedStep = normalizeProofInput(translated.step)
+      if (cleanedStep !== translated.step) {
+        log(`proof-normalize id=${exercise.id} curly=${countCurlyQuotes(translated.step)} source=translator requestId=${requestId}`)
+      }
       log(`proof-try id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} lit=0 ms=${translateMs} step=${JSON.stringify(cleanedStep.slice(0, 200))}`)
       const candidate = [...body, cleanedStep]
       const candidateKey = candidate.join('\n')
@@ -1337,10 +1445,11 @@ export function createProofFlow(deps = {}) {
           : '快思考上次已经试过完全相同的步骤，不再原样重试。证明体保持在上一步；请按诊断改一下再提交。'
         return rejectedCard(duplicateDiagnostics, sameStepNote)
       }
+      const candidateMap = proofLineMap(template, candidate)
       const precheck = precheckStep(cleanedStep, instruction, goals)
       if (precheck.length > 0) {
         log(`proof-precheck id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} codes=${precheck.map((d) => d.code).join(',')}`)
-        const mapped = withPrecheckStep(precheck, candidate.length)
+        const mapped = withPrecheckStep(precheck, candidate.length, candidateMap)
         previousDiagnostics = mapped
         triedSteps.set(cleanedStep, mapped)
         triedCandidates.set(candidateKey, mapped)
@@ -1352,7 +1461,6 @@ export function createProofFlow(deps = {}) {
         }
         return rejectedCard(mapped, exhaustedNote())
       }
-      const candidateMap = proofLineMap(template, candidate)
       const graded = await gradeBodyImpl(exercise, candidate)
       if (graded.diagnostics.length === 0) {
         accepted = true

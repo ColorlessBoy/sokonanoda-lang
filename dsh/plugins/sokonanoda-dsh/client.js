@@ -273,6 +273,7 @@ window.__ModuleLoader__.load({
       '.dslc-tactic-list{display:flex;flex-direction:column;gap:3px;min-width:0}',
       '.dslc-tactic-row{display:flex;gap:6px;align-items:flex-start;min-width:0}',
       '.dslc-tactic-no{flex:none;min-width:16px;text-align:right;color:var(--dsw-alias-label-tertiary,#6b7280);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.6}',
+      '.dslc-tactic-row-latest{padding:1px 6px 1px 4px;margin:0 -6px 0 -4px;border-radius:6px;background:rgba(15,123,74,.08);box-shadow:inset 2px 0 0 var(--dsw-alias-state-success-primary,#0f7b4a)}',
       '.dslc-proof-actions{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:2px}',
       '.dslc-proof-input{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#15171a);font:inherit;font-size:13px;line-height:1.45;transition:border-color .12s ease,box-shadow .12s ease}',
       '.dslc-proof-input:focus{border-color:var(--dsw-alias-state-business-primary,#0b57d0);box-shadow:0 0 0 3px rgba(11,87,208,.12);outline:none}',
@@ -538,7 +539,7 @@ window.__ModuleLoader__.load({
       proofSent: '已发送，正在等结果…',
       streamingCardLabel: '正在生成卡片…',
       proofFeedback: '反馈',
-      proofFeedbackHint: '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
+      proofFeedbackHint: '点一下直接发送「反馈证明卡 bug（…）：」+ 现场摘要给主模型（不判分、不推进证明）；有补充再追一句',
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）',
       proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
       proofHintsTitle: '课程提示',
@@ -686,7 +687,7 @@ window.__ModuleLoader__.load({
       proofSent: 'Sent — waiting for the result…',
       streamingCardLabel: 'Building card…',
       proofFeedback: 'Feedback',
-      proofFeedbackHint: 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
+      proofFeedbackHint: 'Click to send a proof-card bug report plus a short site summary to the main model right away (no grading, no proof step); add details in a follow-up message',
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic; Enter submits, Shift+Enter adds a line)',
       proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
       proofHintsTitle: 'Course hints',
@@ -2096,6 +2097,38 @@ window.__ModuleLoader__.load({
       return problem !== '' ? problem : textOf(payload.id)
     }
 
+    /** Flatten + cap one snippet for the one-line feedback site summary. */
+    function proofFeedbackSnippet(value, max) {
+      const limit = Number.isInteger(max) && max > 0 ? max : 60
+      const cleaned = String(value === null || value === undefined ? '' : value)
+        .replace(/\s+/g, ' ').replace(/[\[\]|]/g, ' ').trim()
+      if (cleaned === '') return ''
+      return cleaned.length > limit ? cleaned.slice(0, limit - 1) + '…' : cleaned
+    }
+
+    /**
+     * #355 P2: 【反馈】 is one-tap send (#325), so an empty prefix leaves the
+     * main model with no scene at all. Attach a compact site summary —
+     * recent input / last step / status / diagnostics count — and nothing
+     * else (no statement, goals, hints or diagnostics body).
+     */
+    function proofFeedbackSummary(payload, currentDraft) {
+      const source = isRecord(payload) ? payload : {}
+      const tactics = normalizePoints(source.tactics)
+      const lastStep = proofFeedbackSnippet(tactics.length > 0 ? tactics[tactics.length - 1] : '', 80)
+      const typed = typeof currentDraft === 'string' ? currentDraft.trim() : ''
+      const recent = proofFeedbackSnippet(typed !== '' ? typed : (textOf(source.lastInput) || textOf(source.draft)), 60)
+      const status = textOf(source.status) || 'open'
+      const rawDiagCount = Array.isArray(source.diagnostics) ? source.diagnostics.filter(isRecord).length : 0
+      const diagCount = rawDiagCount > 0 ? rawDiagCount : (isRecord(source.stale) ? 1 : 0)
+      const parts = []
+      if (recent !== '') parts.push('最近输入：' + recent)
+      if (lastStep !== '') parts.push('最后一步：' + lastStep)
+      parts.push('结果：' + status)
+      parts.push('diag：' + diagCount)
+      return '[' + parts.join('；') + ']'
+    }
+
     /* P2（#353）：goal / proof 卡每次内容变化渲染时上报一条**元数据**（kind / problem /
      * status / cardstage / diags 计数 / stale 标志；绝不含 note、诊断正文或题面）。
      * 同一内容（去重 key）重复渲染不重复上报；流式半截预览不上报。 */
@@ -2218,8 +2251,11 @@ window.__ModuleLoader__.load({
         })
       }
       const stage = Number(payload.stage)
+      /* #355 P2：一键发送也带上最小现场摘要（最近输入 / 最后一步 / 结果 / diag），
+       * 主模型不必再翻日志还原现场；仍是同一条 composer 自动发送路径（#325）。 */
       const feedbackDraft = '反馈证明卡 bug（' + anchor
         + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
+        + proofFeedbackSummary(payload, draft)
       const buttons = []
       if (!closed && !skipped) {
         /* 旧步骤失效（#353 P1-3）：恢复动作优先——先回到失效步之前的已判前缀，
@@ -2269,7 +2305,7 @@ window.__ModuleLoader__.load({
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { launch('swap', function () { return send('换题') }) }, buttonState('swap')))
       buttons.push(proofActionButton([proofIcon('feedback'), ' ' + t('proofFeedback', '反馈')],
-        t('proofFeedbackHint', '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句'), 'proof-feedback',
+        t('proofFeedbackHint', '点一下直接发送「反馈证明卡 bug（…）：」+ 现场摘要给主模型（不判分、不推进证明）；有补充再追一句'), 'proof-feedback',
         function () { launch('feedback', function () { return sendProofAction(inputActions, feedbackDraft) }) },
         buttonState('feedback')))
       const inputRow = (!closed && !skipped)
@@ -2516,7 +2552,15 @@ window.__ModuleLoader__.load({
             t('goalTactics', '已落 tactic')),
           h('div', { className: 'dslc-tactic-list', key: 'tactics-list', style: S.tacticList },
             tactics.map(function (line, index) {
-              return h('div', { className: 'dslc-tactic-row', key: 'tactic-' + index, style: S.tacticRow },
+              /* #355 P1-C：闭合卡把最后追加的那一步高亮出来——20 行列表里
+               * 新落的 tactic 原本埋在底部，卡面像「系统自己闭合了」。 */
+              const latest = closed && index === tactics.length - 1
+              return h('div', {
+                className: 'dslc-tactic-row' + (latest ? ' dslc-tactic-row-latest' : ''),
+                key: 'tactic-' + index,
+                style: S.tacticRow,
+                'data-tactic-latest': latest ? '1' : undefined,
+              },
                 h('span', { className: 'dslc-tactic-no', style: S.tacticNo }, String(index + 1)),
                 h('pre', { className: 'dslc-def dslc-tactics-code', key: 'code', style: S.def },
                   h('code', {}, highlightLean(normalizeTacticText(line)))))

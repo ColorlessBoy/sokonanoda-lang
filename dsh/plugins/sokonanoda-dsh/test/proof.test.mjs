@@ -29,12 +29,14 @@ import {
 import {
   asksToComplete,
   classifyProofFast,
+  closedTranslatedNote,
   composeProofFile,
   countTopLevelStatements,
   createProofFlow,
   hasMultipleClauses,
   looksLikeExplicitTactic,
   mapDiagnosticsToSteps,
+  normalizeProofInput,
   parseProofAction,
   precheckStep,
   proofCardPayload,
@@ -1441,4 +1443,200 @@ test('service #353: 翻译器 prompt 含新规则（等式只用 @Eq.subst / rfl
   }
   assert.ok(!system.includes('apply @Or.elim'), 'must not teach the old @Or.elim workaround')
   assert.ok(!system.includes('rw / rfl'), 'must not whitelist rw / rfl')
+})
+
+/* ============================================================ #355 P1-B / P1-C */
+
+test('#355 P1-B: normalizeProofInput 只把四个弯引号映射成 ASCII，其它文字不动', () => {
+  assert.equal(normalizeProofInput('exact hwc\u2019 a'), "exact hwc' a")
+  assert.equal(normalizeProofInput('\u2018hwc\u2019'), "'hwc'")
+  assert.equal(normalizeProofInput('\u201cA\u201d'), '"A"')
+  assert.equal(normalizeProofInput("exact hwc' a"), "exact hwc' a", 'ASCII quotes stay untouched')
+  assert.equal(normalizeProofInput('  前后空白  '), '  前后空白  ', 'spacing and CJK stay untouched')
+  assert.equal(normalizeProofInput('a \u2032 b \u2033 c \u2018\u2019\u201c\u201d'), "a \u2032 b \u2033 c ''\"\"",
+    'only the four curly quote characters are mapped')
+  assert.equal(normalizeProofInput('证明已经在条件里了'), '证明已经在条件里了')
+  assert.equal(normalizeProofInput(''), '')
+  assert.equal(normalizeProofInput(null), '')
+})
+
+test('#355 P1-B: 裸 exact/apply/cases 预检给可读诊断；带实参的写法不误伤', () => {
+  const exact = precheckStep('exact')
+  assert.deepEqual(exact.map((d) => d.code), ['tactic-missing-arg'], 'bare exact must not reach the kernel')
+  assert.equal(exact[0].line, 1, 'diagnostic line is the 1-based offending line in the step')
+  assert.ok(exact[0].message.includes('exact'), exact[0].message)
+  assert.ok(exact[0].message.includes("exact hwc' a"), 'exact diagnostic must carry a concrete example: ' + exact[0].message)
+  assert.ok(!exact[0].message.includes('洞不在可填写的位置'), 'must not be the old confusing kernel error')
+
+  const apply = precheckStep('apply')
+  assert.deepEqual(apply.map((d) => d.code), ['tactic-missing-arg'])
+  assert.ok(apply[0].message.includes('apply') && apply[0].message.includes('apply Set.ext'), apply[0].message)
+
+  const cases = precheckStep('cases')
+  assert.deepEqual(cases.map((d) => d.code), ['tactic-missing-arg'],
+    'bare cases reports missing-arg only, not a stacked cases-non-hyp')
+  assert.ok(cases[0].message.includes('cases') && cases[0].message.includes('cases h'), cases[0].message)
+
+  /* bullet + indented lines: the offending line is located */
+  assert.deepEqual(precheckStep('intro h\n· exact').map((d) => ({ code: d.code, line: d.line })),
+    [{ code: 'tactic-missing-arg', line: 2 }])
+  assert.deepEqual(precheckStep('intro h\n  apply').map((d) => ({ code: d.code, line: d.line })),
+    [{ code: 'tactic-missing-arg', line: 2 }])
+  assert.deepEqual(precheckStep('  exact -- 待补').map((d) => d.code), ['tactic-missing-arg'],
+    'a trailing comment does not make bare exact valid')
+
+  /* tactics with their argument are clean */
+  assert.deepEqual(precheckStep("exact hwc' a"), [])
+  assert.deepEqual(precheckStep('apply Set.ext'), [])
+  assert.deepEqual(precheckStep('cases h'), [])
+  assert.deepEqual(precheckStep('intro h\n  exact h'), [], 'indented exact with an item is fine')
+})
+
+test('#355 P1-B: 弯引号指令 `exact hwc’ a` 归一化后走字面通道并闭合（0 次翻译、日志留痕）', async () => {
+  const gradedSteps = []
+  const fake = makeFakeFlow({
+    translator: async () => { throw new Error('translator must not be called for explicit tactics') },
+    gradeBody: async (exercise, steps) => {
+      gradedSteps.push(steps[steps.length - 1])
+      return { diagnostics: [], closed: true }
+    },
+  })
+  const reply = await fake.send('exact hwc\u2019 a')
+  assert.equal(reply.payload.status, 'closed')
+  assert.equal(reply.meta.outcome, 'closed')
+  assert.equal(reply.meta.literal, true, 'normalized text is still an explicit tactic')
+  assert.equal(reply.meta.attempts, 0)
+  assert.equal(fake.translatorCalls.length, 0, 'a curly quote must not derail the explicit literal path')
+  assert.deepEqual(gradedSteps, ["exact hwc' a"], 'the grader must see the ASCII apostrophe')
+  assert.equal(reply.payload.tactics[reply.payload.tactics.length - 1], "exact hwc' a")
+  assert.equal(reply.payload.lastInput, "exact hwc' a")
+  /* literal close keeps the existing fixed note */
+  assert.equal(reply.payload.note, '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。')
+  const normalizeLog = fake.logs.find((line) => line.startsWith('proof-normalize '))
+  assert.ok(normalizeLog !== undefined, 'curly normalization must leave a log line: ' + fake.logs.join(' | '))
+  assert.ok(normalizeLog.includes('id=' + FAKE_ID) && normalizeLog.includes('curly=1'), normalizeLog)
+  const tryLog = fake.logs.find((line) => line.startsWith('proof-try '))
+  assert.ok(tryLog.includes("exact hwc' a"), tryLog)
+})
+
+test('#355 P1-B: 预检 line 映射到合成证明的文件行号（裸 exact 在第 2 步 ⇒ 文件第 5 行）', async () => {
+  const fake = makeFakeFlow({
+    body: ['intro x'],
+    translator: async () => { throw new Error('translator must not be called for explicit tactics') },
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const reply = await fake.send('exact')
+  assert.equal(reply.payload.status, 'rejected')
+  const diagnostic = reply.payload.diagnostics.find((d) => d.code === 'tactic-missing-arg')
+  assert.ok(diagnostic !== undefined, JSON.stringify(reply.payload.diagnostics))
+  assert.equal(diagnostic.step, 2, 'diagnostic belongs to the would-be new step')
+  /* FAKE_TEMPLATE: 3 header lines; step 1 at line 4 ⇒ new step 2 at line 5. */
+  assert.equal(diagnostic.line, 5, 'precheck line is mapped to the composed proof file line')
+})
+
+test('#355 P1-B: 指令与翻译器产出的弯引号都先归一化，再进翻译 prompt / 判卷', async () => {
+  const gradedSteps = []
+  const fake = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'exact hwc\u2019 a', note: '收尾' }),
+    gradeBody: async (exercise, steps) => {
+      gradedSteps.push(steps[steps.length - 1])
+      return { diagnostics: [], closed: true }
+    },
+  })
+  const reply = await fake.send('用 hwc\u2019 a 收尾')
+  assert.equal(reply.payload.status, 'closed')
+  assert.equal(reply.meta.literal, undefined)
+  const promptUser = String(fake.translatorCalls[0].messages[0].content[0].text)
+  assert.ok(promptUser.includes("用 hwc' a 收尾"), 'translator prompt must receive normalized learner words: ' + promptUser.slice(-160))
+  assert.ok(!promptUser.includes('\u2019'), 'translator prompt must not echo curly quotes: ' + promptUser.slice(-160))
+  assert.deepEqual(gradedSteps, ["exact hwc' a"], 'translator-produced curly quotes are normalized before grading')
+  assert.equal(reply.payload.tactics[reply.payload.tactics.length - 1], "exact hwc' a")
+  assert.ok(fake.logs.some((line) => line.startsWith('proof-normalize ') && line.includes('curly=1') && !line.includes('source=translator')),
+    'instruction normalization logged: ' + fake.logs.join(' | '))
+  assert.ok(fake.logs.some((line) => line.startsWith('proof-normalize ') && line.includes('curly=1') && line.includes('source=translator')),
+    'translator step normalization logged: ' + fake.logs.join(' | '))
+})
+
+test('#355 P1-C: 自然语言翻译收尾闭合 ⇒ 闭合卡说明最后一步来自翻译并保留 translator note', async () => {
+  const fake = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: "exact hwc' a", note: "用 hwc' a 收尾即可" }),
+    gradeBody: async () => ({ diagnostics: [], closed: true }),
+  })
+  const reply = await fake.send('证明已经在条件里了')
+  assert.equal(reply.payload.status, 'closed')
+  assert.equal(reply.meta.outcome, 'closed')
+  assert.equal(reply.meta.literal, undefined)
+  const note = String(reply.payload.note || '')
+  for (const needle of ['证明闭合！', "exact hwc' a", "用 hwc' a 收尾即可", '证明已经在条件里了', '由你的话翻译', '继续做题', '换题']) {
+    assert.ok(note.includes(needle), 'closed note must include ' + needle + ': ' + note)
+  }
+  assert.equal(reply.payload.lastInput, '证明已经在条件里了')
+  assert.equal(reply.payload.tactics[reply.payload.tactics.length - 1], "exact hwc' a")
+})
+
+test('#355 P1-C: 闭合卡 note 有界；translator note 为空时不留空句', () => {
+  const longWords = '请'.repeat(80)
+  const longNote = '说'.repeat(200)
+  const withNote = closedTranslatedNote(longWords, "exact hwc' a", longNote)
+  assert.ok(withNote.startsWith('证明闭合！'), withNote)
+  assert.ok(withNote.includes('请'.repeat(59) + '…'), 'instruction is capped at ~60 chars: ' + withNote)
+  assert.ok(withNote.includes('说'.repeat(119) + '…'), 'translator note is capped at ~120 chars: ' + withNote)
+  assert.ok(withNote.length < 320, 'closed note stays bounded: ' + withNote.length)
+  assert.ok(withNote.includes('继续做题') && withNote.includes('换题'))
+  const empty = closedTranslatedNote('证明已经在条件里了', "exact hwc' a", '')
+  assert.equal(empty,
+    "证明闭合！已按你的话「证明已经在条件里了」追加：exact hwc' a（由你的话翻译而来）。点【继续做题】回选择题，或【换题】再来一道证明题。")
+  /* 翻译器 note 没有句末标点 ⇒ 自动补「。」再接下句；已有标点/省略号则不重复补。 */
+  const bareNote = closedTranslatedNote('证明已经在条件里了', "exact hwc' a", "用 hwc' a 收尾即可")
+  assert.ok(bareNote.includes("用 hwc' a 收尾即可。 点【继续做题】"), bareNote)
+  const punctuated = closedTranslatedNote('证明已经在条件里了', "exact hwc' a", "用 hwc' a 收尾即可。")
+  assert.ok(punctuated.includes("用 hwc' a 收尾即可。 点【继续做题】"), punctuated)
+  assert.ok(!punctuated.includes('。。'), 'existing sentence punctuation is not doubled: ' + punctuated)
+})
+
+test('#355 P1-C: 开放接受卡带 lastInput；字面闭合卡保持原固定 note', async () => {
+  const open = makeFakeFlow({
+    translator: async () => JSON.stringify({ step: 'intro x', note: '引入 x' }),
+    gradeBody: async () => ({ diagnostics: [], closed: false }),
+  })
+  const accepted = await open.send('先引入 x')
+  assert.equal(accepted.payload.status, 'open')
+  assert.equal(accepted.payload.lastInput, '先引入 x')
+
+  const literalClosed = makeFakeFlow({
+    translator: async () => { throw new Error('translator must not be called') },
+    gradeBody: async () => ({ diagnostics: [], closed: true }),
+  })
+  const closed = await literalClosed.send('rfl')
+  assert.equal(closed.payload.status, 'closed')
+  assert.equal(closed.payload.note, '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。')
+  assert.equal(closed.payload.lastInput, 'rfl')
+  assert.equal(literalClosed.translatorCalls.length, 0)
+})
+
+test('service #355 P1-B: 裸 `exact` 返回可读 rejected（不再「洞不在可填写的位置」），证明体不变', async (t) => {
+  const proofId = 'set-theory/I.11/unit30-lattices/inf_empty_iff_top'
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"  unfold IsInf","note":"x"}'
+  })
+  const { send, readState } = branch
+  fenceCard(await send('证明题 ' + proofId))
+  const before = readState().proof_body
+  const card = fenceCard(await send('> ' + proofId + ' · 提交这一步\nexact'))
+  assert.equal(card.payload.status, 'rejected')
+  const diagnostic = (card.payload.diagnostics || []).find((item) => item.code === 'tactic-missing-arg')
+  assert.ok(diagnostic !== undefined, JSON.stringify(card.payload.diagnostics))
+  assert.ok(diagnostic.message.includes('exact'), diagnostic.message)
+  assert.ok(diagnostic.message.includes("exact hwc' a"), diagnostic.message)
+  assert.ok(!String(diagnostic.message).includes('洞不在可填写的位置'), diagnostic.message)
+  assert.equal(card.payload.draft, 'exact')
+  assert.equal(card.payload.lastInput, 'exact')
+  assert.equal(card.payload.stage, 0)
+  assert.equal(diagnostic.step, 1, 'precheck diagnostic belongs to the would-be new step')
+  /* inf_empty_iff_top 模板有 7 行头（import×4、空行、theorem 两行）⇒ 第 1 步从文件第 8 行起。 */
+  assert.equal(diagnostic.line, 8, 'precheck line maps to the composed proof file line, like kernel diagnostics')
+  assert.equal(translatorCalls, 0, 'bare exact is caught by precheck before the translator')
+  assert.deepEqual(readState().proof_body, before, 'a rejected bare exact must not change the body')
 })

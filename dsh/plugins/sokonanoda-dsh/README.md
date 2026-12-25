@@ -158,15 +158,17 @@ app 仓库。
 host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal 卡**（阶段、已接受步骤、
 剩余目标、课程提示、诊断；`#324` 起过程卡也保留题面——出处 / 干净标题 / 定理声明，
 与 proof 卡同源，旧消息里的旧 goal 卡缺字段照旧渲染）。「提示 / 换题 / 反馈」是卡片按钮，闭合/跳过卡最前再加
-【继续做题】（发纯文本 `继续做题`，quiz 快路径回选择题）；已落 tactic 显示时规范缩进
+【继续做题】（发纯文本 `继续做题`，quiz 快路径回选择题；`#355`：当前 `issued_qid` 未作答时只恢复它、不推进、
+不记 `skipped`、不碰在飞证明；证明在飞时也不 `advance`）；已落 tactic 显示时规范缩进
 （旧「撤销一步 / 回到第 N 步」tag 仍兼容，卡面不再出按钮）。点击按钮即发送并立刻清空输入框
 （不闪协议原文）、按钮进入 sending 态与「已发送」提示、卡片输入框 Enter 提交 / Shift+Enter 换行、
 按钮/输入框/卡片带过渡微动效。**流式渲染**：fence JSON 完整即出真卡，残缺时容错解析已到字段
 渲染只读预览卡（顶部流式进度条），还看不出内容时渲染骨架卡，不再回退源码块等整条消息结束。
 **所有按钮点一下自动发送**
 （同一条 composer 路径）：【提交】发协议 tag `> <id> · 提交这一步` + 输入框内容（tag 不变，只简化按钮
-文案）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` 给主模型（不判分、不推进；有补充
-再追一句）；
+文案）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` + 最小现场摘要
+`[最近输入：…；最后一步：…；结果：<status>；diag：N]` 给主模型（#355 P2：只含元数据，不含题面/诊断正文；
+不判分、不推进；有补充再追一句）；
 **聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤。
 
 - 整个回合**不产生 tool call、不写工作区**，聊天里不会出现「已编辑 N 个文件」；
@@ -179,6 +181,17 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 - **显式 tactic 字面快通道（#353）**：输入是无中文、以子集 tactic 关键字（或 `·`）开头的
   明确 tactic 时，先原样交内核（0 次翻译）：过 ⇒ 直接落账/闭合（`exact hwc' a` 之类不再
   等翻译器）；**内核类型错也不换策略**（rejected 且 draft 回填）；只有解析级失败才回落翻译器。
+- **输入归一化与裸 tactic 诊断（#355 P1-B）**：进字面/预检/翻译前把 iPhone 弯引号 `‘’`→`'`、
+  `“”`→`"`（`normalizeProofInput`；翻译器回传的 `step` 也归一化；记 `proof-normalize … curly=N`
+  / `source=translator` 日志）；`exact hwc’ a` 归一化成 `exact hwc' a` 后正常闭合。裸
+  `exact`/`apply`/`cases`（整行只有关键字，可带 `·` 或行尾注释）由 `precheckStep` 给可读
+  `tactic-missing-arg`（含示例，如 `` `exact` 后面需要一个项；例如 `exact hwc' a` ``），不再送内核
+  报「洞不在可填写的位置」；预检行号映射成文件行号。
+- **自然语言闭合透明化（#355 P1-C）**：翻译收尾闭合的 note 改为「证明闭合！已按你的话「…」
+  追加：`<lastStep>`（由你的话翻译而来）。`<translator note>` 点【继续做题】…」并保留 translator
+  note（指令/步/note 封顶，空 note 不留空句）；字面 tactic 闭合保持原固定 note。闭合卡最后一条
+  tactic 行带 `data-tactic-latest="1"` / `.dslc-tactic-row-latest` 高亮；open 接受卡带 `lastInput`
+  （反馈摘要的「最近输入」）。
 - **旧步诊断短路（#353）**：闭合时才暴露的旧步骤诊断（全部可归属且落在旧 body 的步骤里）
   ⇒ 返回 `stale` 卡（`第 K 步 · 第 L 行`、`回到第 N 步` 主按钮、`rewind=K-1`），**不重试、
   不再调翻译器、不改 state**；`回到第 N 步` 发原有 `> <id> · 回到第 N 步` tag（0 显示
@@ -227,12 +240,17 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   真内核链路：发题 → 追加一步 → 空 step 不涨阶段 → diagnostics 不落账 → 闭合写 history →
   提示/旧 tag 回退/跳过；预检 + 诊断驱动自查重写 / 降档 low / 超时重试 / `Or.elim` 分解只留 2 个目标；
   bullet 步骤后 goal state 恢复 + 单 bullet 展平后 `apply And.right h c` 不掉出作用域；
-  闭合后 `继续做题` 回选择题；tactic 缩进规范化；
+  闭合后 `继续做题` 回选择题；tactic 缩进规范化；#355：证明在飞+待答 qid 时 `继续做题` 回该题卡
+  且 `issued_qid`/`skipped`/`issued_proof`/`proof_body` 不变、闭合后仍回该题、无待答题时恢复证明、
+  `换一题` 仍推进（`test/proof-next.test.mjs`）；弯引号归一化闭合、裸 `exact` 可读诊断、
+  自然语言闭合卡 note 含最后一步+translator note、`lastInput`（`test/proof.test.mjs`）；
   转证明 tag → 同 source 行对应 / 在飞切换 `replaced` / 对应题 resume 保 body / `issued_qid` 保留；
   反馈前缀交主模型 / 判卷不写工作区；#324 过程卡保留题面：open/note/rejected/closed/hint/skip/resume
   goal 卡的 `source/title/statement` 与 proof 卡相等，skip 只读查题面不切走在飞证明、不丢 `proof_body`）
   与 `node test/client.smoke.cjs` 的 proof/goal 控件断言
-  （含所有按钮点一下自动发送（【反馈】直接发 `反馈证明卡 bug（…）：`，proof/goal/closed/skipped 阶段段）、
+  （含所有按钮点一下自动发送（【反馈】直接发 `反馈证明卡 bug（…）：` + 现场摘要
+  （最近输入/最后一步/结果/diag，均按各夹具算出；rejected 草稿与 diag 计数；不含题面/诊断正文），
+  proof/goal/closed/skipped 阶段段；闭合卡仅最后一条 tactic 行 `data-tactic-latest="1"`、open 卡无）、
   【提交】按钮文本严格「提交」且协议 tag 仍是 `提交这一步`、闭合/跳过卡的【继续做题】、无撤销/回退按钮、
   tactic 缩进规范化、过程卡保留题目与旧卡缺字段照旧渲染）与选择题卡【转证明】、
   以及 #315/#351 头两行 / 无徽标 /「给点提示」断言（题号 chip 与右端动作组
@@ -544,7 +562,8 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行 |
-| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区 |
+| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput` |
+| `test/proof-next.test.mjs` | #355 P1-A 回归（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；`换一题` 仍推进 |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |
 | `docs/` 下的 `cards-research.md` | 卡片渲染方案调研（fence 层、action-cards、槽位） |
