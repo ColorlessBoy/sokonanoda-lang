@@ -1847,9 +1847,10 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(proofSeat.sent.length === 2, 'hint and feedback must each send one message, got ' + proofSeat.sent.length)
   expect(proofSeat.sent[0] === '> ' + PROOF_CARD.id + ' · 提示',
     'hint must send the explicit hint tag, got ' + proofSeat.sent[0])
-  expect(proofSeat.sent[1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：',
-    'proof feedback must send the bug prefix without a stage, got ' + proofSeat.sent[1])
-  expect(proofSeat.drafted.includes('反馈证明卡 bug（' + PROOF_CARD.id + '）：'),
+  /* #355 P2：反馈仍是一键发送，但必须带最小现场摘要（最近输入 / 最后一步 / 结果 / diag）。 */
+  expect(proofSeat.sent[1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：[结果：open；diag：0]',
+    'proof feedback must send the bug prefix + site summary without a stage, got ' + proofSeat.sent[1])
+  expect(proofSeat.drafted.includes('反馈证明卡 bug（' + PROOF_CARD.id + '）：[结果：open；diag：0]'),
     'feedback must go through the composer (setDraft + submit)')
   expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '',
     'composer cleared immediately after feedback send')
@@ -1865,8 +1866,8 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(String(goalFeedback[0].props.title).includes('主模型'), 'goal feedback title must name the main model')
   goalFeedback[0].props.onClick()
   expect(goalSeat.sent.length === 1 && goalSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：',
-  'goal feedback must send the bug prefix with the stage, got ' + JSON.stringify(goalSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
+  'goal feedback must send the bug prefix with the stage + site summary, got ' + JSON.stringify(goalSeat.sent))
 
   const closedSeat = composerSeat()
   const closed = render(LearnCardFence(fenceProps('goal', {
@@ -1876,8 +1877,8 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(closedFeedback.length === 1, 'closed proof must keep the feedback control')
   closedFeedback[0].props.onClick()
   expect(closedSeat.sent.length === 1 && closedSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5）：',
-  'closed feedback must send the bug prefix with the stage, got ' + JSON.stringify(closedSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5）：[最后一步：rfl；结果：closed；diag：0]',
+  'closed feedback must send the bug prefix with the stage + site summary, got ' + JSON.stringify(closedSeat.sent))
 
   const skippedSeat = composerSeat()
   const skipped = render(LearnCardFence(fenceProps('goal', {
@@ -1887,14 +1888,76 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(skippedFeedback.length === 1, 'skipped proof must keep the feedback control')
   skippedFeedback[0].props.onClick()
   expect(skippedSeat.sent.length === 1 && skippedSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '）：',
-  'skipped feedback (stage 0) must send the bug prefix without a stage, got ' + JSON.stringify(skippedSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '）：[结果：skipped；diag：0]',
+  'skipped feedback (stage 0) must send the bug prefix without a stage + site summary, got ' + JSON.stringify(skippedSeat.sent))
   /* skipped 卡的【继续做题】同样自动发送纯文本命令（同一条 composer 路径） */
   const skippedCont = actionNodes(skipped, 'proof-continue')
   expect(skippedCont.length === 1, 'skipped card must offer 继续做题')
   skippedCont[0].props.onClick()
   expect(skippedSeat.sent.length === 2 && skippedSeat.sent[1] === '继续做题',
     'skipped 继续做题 must send the plain quiz command, got ' + JSON.stringify(skippedSeat.sent))
+})
+
+test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，且不泄露题面正文（#355 P2）', () => {
+  const seat = composerSeat()
+  const closedPayload = {
+    coach: true,
+    problem: PROOF_GOAL.problem,
+    title: '右逆 ⇒ 满射',
+    statement: 'theorem surjective_of_rightInverse (α β : Type) : True',
+    stage: 20,
+    status: 'closed',
+    tactics: ['unfold IsSup', 'constructor', "exact hwc' a"],
+    goals: [],
+    diagnostics: [],
+    lastInput: '证明已经在条件里了',
+  }
+  const closed = render(LearnCardFence(fenceProps('goal', closedPayload, { inputActions: seat.inputActions })))
+  /* 闭合卡第 20 条（新增的最后一步）高亮；其他行不高亮 */
+  const rows = nodesOf(closed).filter((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-tactic-row'))
+  expect(rows.length === 3, 'closed card must render 3 tactic rows, got ' + rows.length)
+  expect(rows[2].props['data-tactic-latest'] === '1' && rows[2].props.className.includes('dslc-tactic-row-latest'),
+    'closed card must highlight the newly appended last tactic')
+  expect(rows[0].props['data-tactic-latest'] === undefined && rows[1].props['data-tactic-latest'] === undefined,
+    'earlier tactic rows must not be marked as latest')
+  actionNodes(closed, 'proof-feedback')[0].props.onClick()
+  expect(seat.sent.length === 1, 'feedback sends exactly one message')
+  const expected = '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 20）：'
+    + '[最近输入：证明已经在条件里了；最后一步：exact hwc\' a；结果：closed；diag：0]'
+  expect(seat.sent[0] === expected, 'closed feedback summary drifted: ' + JSON.stringify(seat.sent[0]))
+  expect(!seat.sent[0].includes('theorem') && !seat.sent[0].includes('右逆'),
+    'feedback summary must not include the statement/title body: ' + seat.sent[0])
+
+  /* rejected 卡：回填的输入就是最近输入，诊断计数如实带上（不发诊断正文） */
+  const rejectedSeat = composerSeat()
+  const rejected = render(LearnCardFence(fenceProps('goal', {
+    coach: true,
+    problem: PROOF_GOAL.problem,
+    stage: 19,
+    status: 'rejected',
+    tactics: ['apply Set.ext'],
+    goals: [],
+    diagnostics: [{ code: 'elab-tactic-failed', line: 23, message: '内核长诊断正文' }],
+    draft: "exact hwc' a",
+  }, { inputActions: rejectedSeat.inputActions })))
+  actionNodes(rejected, 'proof-feedback')[0].props.onClick()
+  expect(rejectedSeat.sent.length === 1 && rejectedSeat.sent[0]
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 19）：[最近输入：exact hwc\' a；最后一步：apply Set.ext；结果：rejected；diag：1]',
+  'rejected feedback summary drifted: ' + JSON.stringify(rejectedSeat.sent))
+  expect(!rejectedSeat.sent[0].includes('内核长诊断正文'), 'feedback must not inline diagnostic bodies')
+
+  /* open 卡没有最新行高亮（只有闭合卡才标最后一步） */
+  const openSeat = composerSeat()
+  const open = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: openSeat.inputActions })))
+  const openRows = nodesOf(open).filter((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-tactic-row'))
+  expect(openRows.every((row) => row.props['data-tactic-latest'] === undefined),
+    'open goal card must not highlight a last tactic')
+  /* 旧卡（没有 lastInput）仍只带可得字段 */
+  actionNodes(open, 'proof-feedback')[0].props.onClick()
+  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
+    'open feedback summary drifted: ' + JSON.stringify(openSeat.sent))
 })
 
 test('goal card: rejected step keeps diagnostics and the rejected text for one more try', () => {
@@ -2300,7 +2363,7 @@ test('proof card CSS rules and locale keys exist', () => {
   for (const selector of ['.dslc-chip{', '.dslc-goal{', '.dslc-hyp{', '.dslc-diag{',
     '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{',
     '.dslc-diag-details{', '.dslc-diag-details-summary{', '.dslc-diag-details-body{',
-    '.dslc-diag-hint{', '.dslc-goal-meta{']) {
+    '.dslc-diag-hint{', '.dslc-goal-meta{', '.dslc-tactic-row-latest{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
   /* 2026-12-17 手感微交互：按压/禁用/发送中呼吸态、卡片入场、减少动效偏好 */
@@ -2333,10 +2396,10 @@ test('proof card CSS rules and locale keys exist', () => {
   expect(zh.proofSubmitHint === '把这一步交给内核判卷；判不过会回诊断，证明体保持在上一步',
     'zh proofSubmitHint drifted: ' + JSON.stringify(zh.proofSubmitHint))
   expect(zh.proofFeedbackHint
-    === '点一下直接发送「反馈证明卡 bug（…）：」给主模型（不判分、不推进证明）；有补充再追一句',
+    === '点一下直接发送「反馈证明卡 bug（…）：」+ 现场摘要给主模型（不判分、不推进证明）；有补充再追一句',
   'zh proofFeedbackHint drifted: ' + JSON.stringify(zh.proofFeedbackHint))
   expect(en.proofFeedbackHint
-    === 'Click to send a proof-card bug report to the main model right away (no grading, no proof step); add details in a follow-up message',
+    === 'Click to send a proof-card bug report plus a short site summary to the main model right away (no grading, no proof step); add details in a follow-up message',
   'en proofFeedbackHint drifted: ' + JSON.stringify(en.proofFeedbackHint))
   for (const dict of [zh, en]) {
     expect(!dict.proofFeedbackHint.includes('填进输入框'),

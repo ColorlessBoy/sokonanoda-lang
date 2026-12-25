@@ -12,6 +12,7 @@ const entries = [
   ['host', join(TEST_DIR, 'host.test.mjs')],
   ['client smoke', join(TEST_DIR, 'client.smoke.cjs')],
   ['proof', join(TEST_DIR, 'proof.test.mjs')],
+  ['proof-next', join(TEST_DIR, 'proof-next.test.mjs')],
   ['preflight', join(TEST_DIR, 'preflight.test.mjs')],
 ]
 

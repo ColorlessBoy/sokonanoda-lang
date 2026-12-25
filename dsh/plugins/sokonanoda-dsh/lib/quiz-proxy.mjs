@@ -1271,11 +1271,13 @@ export async function runEngineCommand(app, args) {
 }
 
 /** @see engineNext */
-export async function engineNext(app, stateFile, advance, noLesson = false) {
+export async function engineNext(app, stateFile, advance, noLesson = false, noProof = false) {
   const args = ['next', '--state', stateFile];
   if (advance) args.push('--advance');
   /* 「下一题」= 我就要题目：跳过教学环节卡与 primer 卡，否则连出两张课/卡很烦。 */
   if (noLesson) args.push('--no-lesson');
+  /* #355：只恢复待答选择题（不恢复进行中的证明 / 不穿插证明），issued_proof 原样保留。 */
+  if (noProof) args.push('--no-proof');
   /* 顺序模式（#256）由引擎切换并持久化；每轮都传，保证状态与配置一致。 */
   if (app.orderMode === 'adaptive' || app.orderMode === 'sequential') {
     args.push('--order-mode', app.orderMode);
@@ -2379,10 +2381,10 @@ async function explainReply(app, stateFile, qidOverride = '') {
  * 连续取步骤直到拿到一道题（知识卡 primer 先并入正文）。
  * 返回 { blocks, question }；question 为 null 表示这轮没有题目（如代码练习）。
  */
-async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = false }) {
+async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = false, noProof = false }) {
   const blocks = [];
   const learn = app.cardsMode === 'learn';
-  let step = await engineNext(app, stateFile, advance, noLesson);
+  let step = await engineNext(app, stateFile, advance, noLesson, noProof);
   let preflightSkips = 0;
   for (let guard = 0; guard < 6 + PREFLIGHT_MAX_SKIPS; guard += 1) {
     if (step.kind === 'lesson') {
@@ -2404,7 +2406,7 @@ async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = 
           return { blocks, question: null, position: null, maintenance: preflightMaintenanceLine() };
         }
         try {
-          step = await engineNext(app, stateFile, true, noLesson);
+          step = await engineNext(app, stateFile, true, noLesson, noProof);
         } catch {
           return { blocks, question: null, position: null, maintenance: preflightMaintenanceLine() };
         }
@@ -2427,7 +2429,7 @@ async function cardNextQuestion(app, stateFile, stateKey, { advance, noLesson = 
         return { blocks, question: null, position: step.position || null, knowledgeCard: step.card };
       }
       blocks.push(formatCard(step.card));
-      step = await engineNext(app, stateFile, true);
+      step = await engineNext(app, stateFile, true, false, noProof);
       continue;
     }
     if (step.kind === 'code') {
@@ -2487,9 +2489,13 @@ async function cardNextFlow(app, stateKey, stateFile, noLesson = false, force = 
   const currentAnswered = currentQid !== ''
     && history.some((entry) => entry && entry.qid === currentQid);
   /* 只要当前 issued 题还没作答，普通「下一题」就重发它，不推进。
-   * 中间聊 bug、看知识卡、隔多少页都不影响；明确想跳题用「换一题 / 再来一题」。 */
+   * 中间聊 bug、看知识卡、隔多少页都不影响；明确想跳题用「换一题 / 再来一题」。
+   * #355：证明在飞时引擎先恢复证明（a2）再恢复 issued_qid（b）；不传 --no-proof 会
+   * 先拿到证明卡而丢掉待答选择题，随后落到 advance 分支把该题记 skipped。 */
   if (currentQid !== '' && currentAnswered !== true && force !== true) {
-    const current = await cardNextQuestion(app, stateFile, stateKey, { advance: false, noLesson: true });
+    const current = await cardNextQuestion(app, stateFile, stateKey, {
+      advance: false, noLesson: true, noProof: true,
+    });
     if (current && current.question) {
       return cardReplyFromNext(
         app, stateKey, stateFile, current,
@@ -2498,8 +2504,16 @@ async function cardNextFlow(app, stateKey, stateFile, noLesson = false, force = 
       );
     }
   }
+  /* #355：证明在飞时不能 advance（会把未答 issued_qid 记 skipped 并清空）；
+   * 未答当前题也只有显式「换一题 / 再来一题」（force）才推进。 */
+  const proofId = typeof state.issued_proof === 'string' && state.issued_proof !== '' ? state.issued_proof : '';
+  const proofDone = state.proof_done && typeof state.proof_done === 'object' ? state.proof_done : {};
+  const proofInFlight = proofId !== '' && proofDone[proofId] !== true;
+  const advance = fs.existsSync(stateFile)
+    && proofInFlight !== true
+    && (force === true || currentQid === '' || currentAnswered === true);
   const next = await cardNextQuestion(app, stateFile, stateKey, {
-    advance: fs.existsSync(stateFile),
+    advance,
     noLesson,
   });
   return cardReplyFromNext(app, stateKey, stateFile, next, '', 'next', '📝 题目');
