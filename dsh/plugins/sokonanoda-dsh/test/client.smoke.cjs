@@ -2592,6 +2592,256 @@ test('exercise panel CSS rules exist (surface, editor, result states)', () => {
   }
 })
 
+
+/* ----------------------------- #357 A/B/C: suggestion / reopen / confirm / consult ----------------------------- */
+
+const SMART_ANCHOR = PROOF_GOAL.problem
+
+function suggestionPayload(extra) {
+  return Object.assign({}, PROOF_GOAL, {
+    status: 'note',
+    stage: 3,
+    tactics: ['apply Set.ext', 'intro x'],
+    note: "还差 1 个目标（当前目标：`x ∈ Aᶜ ∩ Bᶜ`）。可选下一步：`exact hwc' a`（这一步可以闭合）——假设 `hwc'` 对 `a` 正好给出目标。",
+    suggestion: { step: "exact hwc' a", why: "假设 `hwc'` 对 `a` 正好给出目标。", closes: true, family: 'pi-exact', source: 'advisor' },
+  }, extra || {})
+}
+
+function closedPayload(extra) {
+  return Object.assign({}, PROOF_GOAL, {
+    status: 'closed',
+    stage: 4,
+    tactics: ['apply Set.ext', 'intro x', "exact hwc' a"],
+    goals: [],
+    note: '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。',
+    reopen: 3,
+    canReopen: true,
+  }, extra || {})
+}
+
+const CONFIRM_PAYLOAD = Object.assign({}, PROOF_GOAL, {
+  status: 'confirm',
+  stage: 19,
+  note: '要回到最初（清空当前 19 步）吗？点【回到第 0 步】确认；或说「撤销一步」只退一步。',
+  confirm: {
+    actions: [
+      { label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true },
+      { label: '撤销闭合', tag: '撤销闭合', action: 'proof-confirm', primary: false },
+    ],
+  },
+})
+
+test('suggestion block (#357 C): step + why + 确认闭合 sends the literal step and clears the draft', () => {
+  const { drafted, sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', suggestionPayload(), { inputActions })))
+  const blocks = byClass(view, 'dslc-suggestion')
+  expect(blocks.length === 1, 'one suggestion block expected, got ' + blocks.length)
+  const roots = nodesOf(view).filter((node) => node.props?.['data-suggestion'] === '1')
+  expect(roots.length === 1, 'expected one [data-suggestion="1"] root, got ' + roots.length)
+  expect(roots[0].props['data-suggestion-closes'] === '1', 'closing suggestion must carry data-suggestion-closes="1"')
+  const stepNode = nodesOf(view).find((node) => node.props?.['data-suggestion-step'] === '1')
+  expect(stepNode !== undefined && textOf(stepNode).includes("exact hwc' a"), 'suggestion step text missing')
+  const whyNode = nodesOf(view).find((node) => node.props?.['data-suggestion-why'] === '1')
+  expect(whyNode !== undefined && textOf(whyNode).includes("假设 hwc' 对 a 正好给出目标"), 'suggestion why text missing')
+  const buttons = actionNodes(view, 'proof-use-suggestion')
+  expect(buttons.length === 1, 'exactly one proof-use-suggestion button expected')
+  expect(textOf(buttons[0]).trim() === '确认闭合', 'closing suggestion label must be 确认闭合, got ' + JSON.stringify(textOf(buttons[0]).trim()))
+  expect(buttons[0].props['data-closes'] === '1', 'closing button must expose data-closes="1"')
+  buttons[0].props.onClick()
+  expect(sent.length === 1, 'click must send exactly once')
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nexact hwc' a", 'literal step tag mismatch: ' + JSON.stringify(sent[0]))
+  expect(drafted[drafted.length - 1] === '', 'draft must be cleared after sending')
+  expect(byClass(view, 'dslc-goal').length >= 1, 'goal card structure must stay intact')
+})
+
+test('suggestion block (#357 C): non-closing suggestion uses 用这一步 and no closes marker', () => {
+  const { sent, inputActions } = composerSeat()
+  const payload = suggestionPayload({ suggestion: { step: 'intro z', why: '先引入参数', closes: false, family: 'intro', source: 'advisor' } })
+  const view = render(LearnCardFence(fenceProps('goal', payload, { inputActions })))
+  const buttons = actionNodes(view, 'proof-use-suggestion')
+  expect(buttons.length === 1, 'non-closing suggestion button missing')
+  expect(textOf(buttons[0]).trim() === '用这一步', 'non-closing label must be 用这一步, got ' + JSON.stringify(textOf(buttons[0]).trim()))
+  const root = nodesOf(view).find((node) => node.props?.['data-suggestion'] === '1')
+  expect(root !== undefined && root.props['data-suggestion-closes'] === undefined, 'non-closing suggestion must not set data-suggestion-closes')
+  expect(buttons[0].props['data-closes'] === '0', 'non-closing button must expose data-closes="0"')
+  buttons[0].props.onClick()
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nintro z", 'non-closing send mismatch: ' + JSON.stringify(sent[0]))
+})
+
+test('hint card (#357 C): advisor step folds into details[data-hint-suggestion="1"] with course hints first', () => {
+  const { sent, inputActions } = composerSeat()
+  const payload = suggestionPayload({
+    hints: [{ label: '思路', body: '先把目标展开成逐点命题。' }, { label: '关键件', body: "用 hwc' 的逐点式。" }],
+    hintSuggestionFolded: true,
+    note: '课程提示（不含答案）：按「思路 → 目标形态 → 关键件」看。',
+  })
+  const view = render(LearnCardFence(fenceProps('goal', payload, { inputActions })))
+  const text = textOf(view)
+  expect(text.includes('课程提示'), 'hint chip must read 课程提示; got: ' + text.slice(0, 80))
+  expect(!text.includes('这一步没落成 tactic'), 'hint card must not reuse the fallback note chip')
+  expect(text.includes('先把目标展开成逐点命题'), 'course hints must render')
+  const details = nodesOf(view).filter((node) => node.type === 'details' && node.props?.['data-hint-suggestion'] === '1')
+  expect(details.length === 1, 'details[data-hint-suggestion="1"] missing')
+  const summary = nodesOf(view).find((node) => node.type === 'summary')
+  expect(summary !== undefined && textOf(summary).includes('可选下一步（1 步）'), 'fold summary must explain the optional next step')
+  expect(summary !== undefined && textOf(summary).includes('先按课程提示想'), 'fold summary must tell learners to think with hints first')
+  expect(nodesOf(view).some((node) => node.props?.['data-suggestion-step'] === '1'), 'folded suggestion step missing')
+  const useButton = actionNodes(view, 'proof-use-suggestion')[0]
+  expect(useButton !== undefined, 'folded suggestion button missing')
+  useButton.props.onClick()
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nexact hwc' a", 'folded suggestion click must send the literal step')
+})
+
+test('closed card (#357 C): 撤销闭合 button order, data-reopen, sends 撤销闭合, English label', () => {
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', closedPayload(), { inputActions })))
+  const actions = nodesOf(view)
+    .filter((node) => node.type === 'button' && typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+    .map((node) => node.props['data-action'])
+  expect(actions.join(',') === 'proof-continue,proof-reopen,proof-swap,proof-feedback',
+    'closed card button order must be continue → reopen → swap → feedback, got ' + actions.join(','))
+  const reopen = actionNodes(view, 'proof-reopen')[0]
+  expect(reopen !== undefined, 'proof-reopen button missing on a closed card with reopen')
+  expect(reopen.props['data-reopen'] === '3', 'data-reopen must carry the target step, got ' + reopen.props['data-reopen'])
+  expect(textOf(reopen).includes('撤销闭合'), 'reopen label must read 撤销闭合')
+  expect(textOf(reopen).includes('撤销闭合') && reopen.props.title.includes('第 3 步'), 'reopen title must name the target step')
+  reopen.props.onClick()
+  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 撤销闭合', 'reopen click send mismatch: ' + JSON.stringify(sent))
+  /* English locale. */
+  const enView = render(LearnCardFence(fenceProps('goal', closedPayload(), { inputActions: composerSeat().inputActions, t: translator(en) })))
+  expect(textOf(actionNodes(enView, 'proof-reopen')[0]).includes('Undo close'), 'English reopen label must be "Undo close"')
+  /* Old closed card without reopen: no dead button (existing order test covers the rest). */
+  const oldClosed = Object.assign({}, PROOF_GOAL, { status: 'closed', stage: 3, goals: [], note: '证明闭合！' })
+  const oldView = render(LearnCardFence(fenceProps('goal', oldClosed, { inputActions: composerSeat().inputActions })))
+  expect(actionNodes(oldView, 'proof-reopen').length === 0, 'closed card without reopen/canReopen must not show 撤销闭合')
+})
+
+test('closed card (#357 C): closeOrigin is exposed as data-close-origin', () => {
+  const view = render(LearnCardFence(fenceProps('goal', closedPayload({ closeOrigin: 'claim' }), { inputActions: composerSeat().inputActions })))
+  const marked = nodesOf(view).filter((node) => node.props?.['data-close-origin'] === 'claim')
+  expect(marked.length === 1, 'expected one [data-close-origin="claim"] node, got ' + marked.length)
+  const plain = render(LearnCardFence(fenceProps('goal', closedPayload(), { inputActions: composerSeat().inputActions })))
+  expect(nodesOf(plain).every((node) => node.props?.['data-close-origin'] === undefined), 'ordinary close must not set data-close-origin')
+})
+
+test('confirm card (#357 C): 请确认 chip, no input/submit/hint, confirm buttons send their tags', () => {
+  const { sent, inputActions } = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', CONFIRM_PAYLOAD, { inputActions })))
+  const text = textOf(view)
+  expect(text.includes('请确认'), 'confirm card chip must read 请确认; got: ' + text.slice(0, 80))
+  expect(text.includes('要回到最初（清空当前 19 步）吗？'), 'confirm note must render')
+  for (const action of ['proof-step-input', 'proof-submit', 'proof-hint', 'proof-skip', 'proof-continue']) {
+    expect(actionNodes(view, action).length === 0, 'confirm card must not show ' + action)
+  }
+  expect(actionNodes(view, 'proof-swap').length === 1, 'confirm card keeps 换题')
+  expect(actionNodes(view, 'proof-feedback').length === 1, 'confirm card keeps 反馈')
+  const buttons = actionNodes(view, 'proof-confirm')
+  expect(buttons.length === 2, 'confirm card must render 2 confirm buttons, got ' + buttons.length)
+  expect(buttons[0].props['data-confirm-tag'] === '回到第 0 步', 'first confirm tag mismatch')
+  expect(textOf(buttons[0]).trim() === '回到第 0 步', 'first confirm label mismatch')
+  expect(buttons[1].props['data-confirm-tag'] === '撤销闭合', 'second confirm tag mismatch')
+  buttons[0].props.onClick()
+  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 回到第 0 步', 'confirm click send mismatch: ' + JSON.stringify(sent))
+  buttons[1].props.onClick()
+  expect(sent.length === 2 && sent[1] === '> ' + SMART_ANCHOR + ' · 撤销闭合', 'second confirm click send mismatch: ' + JSON.stringify(sent))
+})
+
+test('consult cards (#357 C): kind chips, data-consult-kind, goals fallback, why explanation + lastReject', () => {
+  const inputActions = composerSeat().inputActions
+  /* next: consult.goals fallback (no payload.goals), chip 下一步建议 + suggestion block. */
+  const nextPayload = Object.assign({}, PROOF_GOAL, {
+    status: 'note', stage: 19, tactics: [], goals: [], diagnostics: [],
+    note: "还差 1 个目标（当前目标：`r (w a) (c a)`）。可选下一步：`exact hwc' a`（这一步可以闭合）——假设 `hwc'` 对 `a` 正好给出目标。",
+    suggestion: { step: "exact hwc' a", why: "假设 `hwc'` 对 `a` 正好给出目标。", closes: true, source: 'advisor' },
+    consult: { kind: 'next', goals: ['r (w a) (c a)'], lastReject: null },
+  })
+  const nextView = render(LearnCardFence(fenceProps('goal', nextPayload, { inputActions })))
+  expect(textOf(nextView).includes('下一步建议'), 'next consult chip must read 下一步建议')
+  expect(!textOf(nextView).includes('这一步没落成 tactic'), 'consult note card must not use the fallback note chip')
+  expect(byClass(nextView, 'dslc-consult').length === 1, 'one .dslc-consult block expected')
+  expect(byClass(nextView, 'dslc-consult')[0].props['data-consult-kind'] === 'next', '.dslc-consult must carry data-consult-kind="next"')
+  expect(textOf(nextView).includes('r (w a) (c a)'), 'consult.goals fallback must render as goal text')
+  expect(actionNodes(nextView, 'proof-use-suggestion').length === 1, 'consult suggestion must offer its use button')
+  expect(actionNodes(nextView, 'proof-step-input').length === 1, 'note card keeps its step input')
+
+  /* check. */
+  const checkPayload = Object.assign({}, nextPayload, {
+    suggestion: undefined,
+    note: '还差 1 个目标（当前目标：`r (w a) (c a)`）；证明还没闭合。',
+    consult: { kind: 'check', goals: ['r (w a) (c a)'], lastReject: null },
+  })
+  const checkView = render(LearnCardFence(fenceProps('goal', checkPayload, { inputActions })))
+  expect(textOf(checkView).includes('检查结果'), 'check consult chip must read 检查结果')
+  expect(byClass(checkView, 'dslc-consult')[0].props['data-consult-kind'] === 'check', 'check consult data attr missing')
+  expect(actionNodes(checkView, 'proof-use-suggestion').length === 0, 'check without suggestion must not show a suggestion button')
+
+  /* why: explanation + lastReject summary + diagnostics preserved. */
+  const whyPayload = {
+    problem: SMART_ANCHOR,
+    coach: true,
+    stage: 19,
+    status: 'note',
+    tactics: [],
+    goals: [],
+    diagnostics: [{ code: 'tactic-missing-arg', line: 0, message: '`exact` 后面需要一个项；例如 `exact hwc\' a`（结论已经由假设给出时可写 `exact <假设名>`）' }],
+    note: "上一步 「exact」 被拒：少了实参：`exact` / `apply` / `cases` 后面要跟一个项、引理或假设名，所以内核没法判这一步。 证明体仍停在第 19 步，还差 1 个目标。 可以先试下面这条已通过内核验证的一步：`exact hwc' a`。",
+    suggestion: { step: "exact hwc' a", why: '假设 `hwc\'` 对 `a` 正好给出目标。', closes: true, source: 'advisor' },
+    consult: {
+      kind: 'why',
+      goals: ['r (w a) (c a)'],
+      explanation: "上一步 「exact」 被拒：少了实参：`exact` / `apply` / `cases` 后面要跟一个项、引理或假设名，所以内核没法判这一步。 证明体仍停在第 19 步，还差 1 个目标。",
+      lastReject: { step: 'exact', stage: 19, instruction: 'exact', diagnostics: [{ code: 'tactic-missing-arg', message: '缺少实参' }] },
+    },
+  }
+  const whyView = render(LearnCardFence(fenceProps('goal', whyPayload, { inputActions })))
+  const whyText = textOf(whyView)
+  expect(whyText.includes('为什么错'), 'why consult chip must read 为什么错')
+  expect(whyText.includes('少了实参'), 'why note must carry the plain-language explanation')
+  expect(nodesOf(whyView).some((node) => node.props?.['data-consult-last-reject'] === '1'), 'why card must expose [data-consult-last-reject]')
+  expect(whyText.includes('上次被拒：') && whyText.includes('exact'), 'why card must name the last rejected step')
+  expect(byClass(whyView, 'dslc-diag').length === 1, 'why card must keep its diagnostics')
+  expect(textOf(oneByClass(whyView, 'dslc-diag')).includes('tactic-missing-arg'), 'why diagnostics must keep the code')
+  /* Explanation must not be duplicated when the note already carries it. */
+  expect(whyText.split('少了实参').length - 1 === 1, 'explanation must not be rendered twice')
+  expect(actionNodes(whyView, 'proof-use-suggestion').length === 1, 'why card must offer the verified suggestion')
+})
+
+test('proof-smart cards stay display-only without a composer (#357)', () => {
+  const payloads = [
+    suggestionPayload(),
+    suggestionPayload({ hintSuggestionFolded: true }),
+    closedPayload({ closeOrigin: 'claim' }),
+    CONFIRM_PAYLOAD,
+  ]
+  for (const payload of payloads) {
+    const view = render(LearnCardFence(fenceProps('goal', payload)))
+    const actions = nodesOf(view)
+      .filter((node) => typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+      .map((node) => node.props['data-action'])
+    expect(actions.length === 0, 'without inputActions there must be no proof controls, got ' + actions.join(','))
+  }
+  /* The suggestion text itself still renders display-only. */
+  const view = render(LearnCardFence(fenceProps('goal', suggestionPayload())))
+  expect(textOf(view).includes("exact hwc' a"), 'display-only suggestion must still show its step text')
+})
+
+test('proof-smart CSS rules and locale keys exist (#357)', () => {
+  for (const selector of ['.dslc-suggestions{', '.dslc-suggestion{', '.dslc-suggestion-step{', '.dslc-suggestion-why{',
+    '.dslc-hint-suggestion{', '.dslc-hint-suggestion-summary{', '.dslc-consult{', '.dslc-consult-reject{']) {
+    expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
+  }
+  const newKeys = ['proofReopen', 'proofReopenHint', 'proofUseSuggestion', 'proofUseSuggestionHint',
+    'proofConfirmClose', 'proofHintFoldSummary', 'proofHintFoldHint', 'proofConsultNext', 'proofConsultCheck',
+    'proofConsultWhy', 'proofHintCard', 'proofConfirmHint', 'goalStatusConfirm', 'proofLastRejectLabel']
+  for (const key of newKeys) {
+    expect(typeof zh[key] === 'string' && zh[key] !== '', 'zh missing locale key ' + key)
+    expect(typeof en[key] === 'string' && en[key] !== '', 'en missing locale key ' + key)
+  }
+  expect(zh.proofReopen === '撤销闭合' && en.proofReopen === 'Undo close', 'proofReopen labels drifted')
+  expect(zh.proofUseSuggestion === '用这一步' && en.proofUseSuggestion === 'Use this step', 'proofUseSuggestion labels drifted')
+  expect(zh.proofConfirmClose === '确认闭合' && en.proofConfirmClose === 'Confirm close', 'proofConfirmClose labels drifted')
+})
+
 console.log('')
 console.log('CLIENT SMOKE: ' + passes + ' passed, ' + failures.length + ' failed')
 if (failures.length > 0) process.exitCode = 1

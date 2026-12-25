@@ -13,6 +13,8 @@ const entries = [
   ['client smoke', join(TEST_DIR, 'client.smoke.cjs')],
   ['proof', join(TEST_DIR, 'proof.test.mjs')],
   ['proof-next', join(TEST_DIR, 'proof-next.test.mjs')],
+  ['proof-intent', join(TEST_DIR, 'proof-intent.test.mjs')],
+  ['proof-smart', join(TEST_DIR, 'proof-smart.test.mjs')],
   ['preflight', join(TEST_DIR, 'preflight.test.mjs')],
 ]
 

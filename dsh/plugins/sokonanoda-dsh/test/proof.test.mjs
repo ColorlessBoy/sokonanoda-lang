@@ -133,22 +133,36 @@ test('parseProofAction: only explicit card tags are actions', () => {
   assert.equal(parseProofAction('> ' + PROOF_ID + ' · 随便说说'), null)
 })
 
-test('#315: 给点提示 / 给个提示 stay ordinary chat during a proof', () => {
-  /* 真实教学流：历史里已有「开始做题」，证明在飞时再打「给点提示」（不再只是全新会话）。 */
+test('#315/#357: 短提示命令在证明在飞时走 proof-hint；开放式 explain 仍交主模型', () => {
+  /* 真实教学流：历史里已有「开始做题」，证明在飞时再打短提示命令（不再只是全新会话）。 */
   const active = (value) => [
     systemMsg(), userMsg('开始做题'),
     assistantMsg('```learn-card\n{"kind":"question","payload":{}}\n```'), userMsg(value),
   ]
-  for (const value of ['给点提示', '给个提示', '来点提示', '给点思路', '给些提示', '提示一下', '提示下']) {
+  /* #357 §3.2：短提示命令（提示/给点提示/看提示/提示一下…）在飞时走 proof-hint。 */
+  for (const value of ['提示', '给点提示', '给个提示', '来点提示', '提示一下', '提示下']) {
+    assert.equal(parseProofAction(value), null, value + ' must not parse as a proof action tag')
+    assert.equal(classifyProofFast('quiz-auto', value), null, value + ' is state-aware intent, not a tag action')
+    const decision = decideFast({ messages: active(value) }, core, { proofIssued: true })
+    assert.ok(decision !== null && decision.fast.type === 'proof-hint',
+      value + ' must route to proof-hint while a proof is in flight, got ' + JSON.stringify(decision === null ? null : decision.fast))
+    const choice = decideFast({ messages: active(value) }, core, { proofIssued: false })
+    if (value === '提示') {
+      /* 裸「提示」只在证明在飞时是 proof-hint；无证明时不是旧 explain 口令（交主模型；
+       * 测试夹具的空 options 题卡可能被当成开放题作答，故只要求不是 proof-hint/explain）。 */
+      assert.ok(choice === null || choice.fast.type === 'open',
+        '裸 提示 without a proof must not be a proof/explain fast turn, got ' + JSON.stringify(choice && choice.fast))
+    } else {
+      assert.ok(choice !== null && choice.fast.type === 'explain',
+        value + ' must stay an explain turn when no proof is in flight, got ' + JSON.stringify(choice && choice.fast))
+    }
+  }
+  /* 开放式 explain（给点思路 / 给些提示）仍交主模型（#315 边界保留）。 */
+  for (const value of ['给点思路', '给些提示']) {
     assert.equal(parseProofAction(value), null, value + ' must not parse as a proof action')
-    assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must not classify as proof fast')
-    /* 新会话（无前置 开始做题）：本来就不进快路径。 */
-    assert.equal(decideFast({ messages: [systemMsg(), userMsg(value)] }, core, { proofIssued: true }), null,
-      value + ' must be a model turn in a fresh session')
-    /* 已开启会话 + 证明在飞：同样是模型回合（不许被 explain 抢答成旧选择题知识卡）。 */
+    assert.equal(classifyProofFast('quiz-auto', value), null, value + ' must fall through to the model')
     assert.equal(decideFast({ messages: active(value) }, core, { proofIssued: true }), null,
-      value + ' must be a model turn even while a proof is in flight')
-    /* 没有在飞证明时，已开启会话里仍是 explain 知识卡（选择题卡上的正常路径）。 */
+      value + ' must stay a model turn even while a proof is in flight')
     const choice = decideFast({ messages: active(value) }, core, { proofIssued: false })
     assert.ok(choice !== null && choice.fast.type === 'explain',
       value + ' must stay an explain turn when no proof is in flight, got ' + JSON.stringify(choice && choice.fast))
@@ -212,10 +226,16 @@ test('decideFast: free text and tool continuations go to the model; actions need
   const only = (value) => [systemMsg(), userMsg(value)]
   const active = (value) => [systemMsg(), userMsg('开始做题'), assistantMsg('…'), userMsg(value)]
   for (const value of ['给我提示', '走慢思考', '我不懂', '退出证明卡', '放弃',
-    '证明题卡片的后台是不是有问题', '给点提示', '给个提示']) {
+    '证明题卡片的后台是不是有问题', '给点思路', '给些提示']) {
     /* 用已开启会话的历史（不是空会话）——否则 `!priorStart` 分支会让本断言空转。 */
     const decision = decideFast({ messages: active(value) }, core, { proofIssued: true })
     assert.equal(decision, null, value + ' must be a model turn even when a proof is in flight')
+  }
+  /* #357：短提示命令在证明在飞时是本地 proof-hint（见上一条测试），不再落到模型。 */
+  for (const value of ['给点提示', '给个提示']) {
+    const decision = decideFast({ messages: active(value) }, core, { proofIssued: true })
+    assert.ok(decision !== null && decision.fast.type === 'proof-hint',
+      value + ' must route to proof-hint while a proof is in flight')
   }
   const action = only('> ' + PROOF_ID + ' · 提交这一步\n先拆')
   assert.equal(decideFast({ messages: action }, core, { proofIssued: false }), null,
@@ -799,6 +819,9 @@ function makeFakeFlow(options = {}) {
   const flow = createProofFlow({
     repoRoot: REPO,
     runEngine,
+    /* #357：真实实现用真内核批量验证 advisor 候选；engine-free 假流程默认返回
+     * 空批（等价「没有已验证候选」），需要建议的用例可注入 advisorBatch。 */
+    advisorBatch: options.advisorBatch || (async () => []),
     readState: () => ({ proof_body: state.body.slice() }),
     getTranslator: () => async (request) => {
       translatorCalls.push(request)
@@ -1359,8 +1382,9 @@ test('#353 P1-2: 显式 tactic 字面快通道（真内核）— 有效 `unfold 
   assert.equal(accepted.payload.draft, undefined)
   assert.equal(accepted.payload.note, undefined, 'explicit tactic accepted note may be empty')
   const acceptedJson = payloads[payloads.length - 1]
-  assert.deepEqual(acceptedJson.quiz_meta, { outcome: 'accepted', stage: 1, attempts: 0, literal: true },
-    'quiz_meta must reach the HTTP JSON reply as a top-level field')
+  assert.deepEqual(acceptedJson.quiz_meta,
+    { outcome: 'accepted', stage: 1, attempts: 0, intent: 'literal-step', literal: true, source: 'literal' },
+    'quiz_meta must reach the HTTP JSON reply as a top-level field (#357 adds intent/source)')
   assert.equal(acceptedJson.choices[0].finish_reason, 'tool_calls', 'existing completion fields stay unchanged')
 
   /* invalid literal tactic: unknown identifier is a real literal failure (option A),
@@ -1377,7 +1401,16 @@ test('#353 P1-2: 显式 tactic 字面快通道（真内核）— 有效 `unfold 
   assert.equal(translatorCalls, 0, 'invalid literal must not call the translator (unknown identifier ≠ parse error)')
   assert.deepEqual(readState().proof_body, before, 'a rejected literal must not change the body')
   const rejectedJson = payloads[payloads.length - 1]
-  assert.deepEqual(rejectedJson.quiz_meta, { outcome: 'rejected', stage: 1, attempts: 0, literal: true })
+  const rejectedMeta = rejectedJson.quiz_meta
+  assert.equal(rejectedMeta.outcome, 'rejected')
+  assert.equal(rejectedMeta.stage, 1)
+  assert.equal(rejectedMeta.attempts, 0)
+  assert.equal(rejectedMeta.literal, true)
+  assert.equal(rejectedMeta.source, 'literal')
+  assert.equal(rejectedMeta.intent, 'literal-step')
+  assert.ok(rejectedMeta.suggestion !== null && typeof rejectedMeta.suggestion === 'object',
+    'rejected literal carries the diagnostic-coach suggestion metadata (#357 B)')
+  assert.equal(typeof rejectedMeta.suggestion.offered, 'boolean')
 })
 
 test('service #353: 预检拦截（非假设 cases / @局部假设 / rfl 项）不调用翻译器', async (t) => {
@@ -1558,20 +1591,28 @@ test('#355 P1-B: 指令与翻译器产出的弯引号都先归一化，再进翻
 })
 
 test('#355 P1-C: 自然语言翻译收尾闭合 ⇒ 闭合卡说明最后一步来自翻译并保留 translator note', async () => {
+  /* #357 B：完成声明（「证明已经在条件里了」）改为 advisor close-policy（见 proof-smart.test.mjs）；
+   * 这里用普通单步指令走 grounded 翻译器，验证闭合卡的翻译来源说明仍成立。 */
+  const words = "用 exact hwc' a 把最后一步接上"
   const fake = makeFakeFlow({
     translator: async () => JSON.stringify({ step: "exact hwc' a", note: "用 hwc' a 收尾即可" }),
     gradeBody: async () => ({ diagnostics: [], closed: true }),
   })
-  const reply = await fake.send('证明已经在条件里了')
+  const reply = await fake.send(words)
   assert.equal(reply.payload.status, 'closed')
   assert.equal(reply.meta.outcome, 'closed')
   assert.equal(reply.meta.literal, undefined)
+  assert.equal(reply.meta.source, 'translator')
+  assert.equal(reply.meta.closePolicy, 'translated')
   const note = String(reply.payload.note || '')
-  for (const needle of ['证明闭合！', "exact hwc' a", "用 hwc' a 收尾即可", '证明已经在条件里了', '由你的话翻译', '继续做题', '换题']) {
+  for (const needle of ['证明闭合！', "exact hwc' a", "用 hwc' a 收尾即可", words, '由你的话翻译', '继续做题', '换题']) {
     assert.ok(note.includes(needle), 'closed note must include ' + needle + ': ' + note)
   }
-  assert.equal(reply.payload.lastInput, '证明已经在条件里了')
+  assert.equal(reply.payload.lastInput, words)
   assert.equal(reply.payload.tactics[reply.payload.tactics.length - 1], "exact hwc' a")
+  /* #357 C：闭合卡带 reopen / canReopen（【撤销闭合】按钮的 data-reopen）。 */
+  assert.equal(reply.payload.reopen, 0, 'stage 1 closure can undo back to step 0')
+  assert.equal(reply.payload.canReopen, true)
 })
 
 test('#355 P1-C: 闭合卡 note 有界；translator note 为空时不留空句', () => {

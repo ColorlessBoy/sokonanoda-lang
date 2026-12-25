@@ -302,6 +302,15 @@ window.__ModuleLoader__.load({
       '.dslc-diag-details-summary{cursor:pointer;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);user-select:none}',
       '.dslc-diag-details-summary:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#0b57d0);outline-offset:1px}',
       '.dslc-diag-details-body{margin:4px 0 0;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2,#f7f8fa);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dslc-suggestions{display:flex;flex-direction:column;gap:6px;min-width:0}',
+      '.dslc-suggestion{display:flex;flex-direction:column;gap:4px;padding:7px 10px;border:1px solid var(--dsw-alias-state-business-primary,#0b57d0);border-radius:8px;background:rgba(11,87,208,.05);min-width:0}',
+      '.dslc-suggestion-step{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dslc-suggestion-why{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      '.dslc-hint-suggestion{margin:0;min-width:0}',
+      '.dslc-hint-suggestion-summary{cursor:pointer;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);user-select:none}',
+      '.dslc-consult{display:flex;flex-direction:column;gap:3px;min-width:0}',
+      '.dslc-consult-reject{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
+      '.dslc-confirm-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:0}',
       '.dslc-goal-meta{margin:0;font-size:11px;line-height:1.45;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
       '.dslc-goal-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       '.dslc-goal-empty{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
@@ -536,6 +545,19 @@ window.__ModuleLoader__.load({
       proofSwapHint: '换一道证明题',
       proofContinue: '继续做题',
       proofContinueHint: '回到普通做题（选择题）；证明已记录',
+      proofReopen: '撤销闭合',
+      proofReopenHint: '回到闭合前一步（第 {n} 步），证明重新打开；可再提交/修改',
+      proofUseSuggestion: '用这一步',
+      proofConfirmClose: '确认闭合',
+      proofUseSuggestionHint: '把这条已通过内核验证的一步填进输入并提交（0 次翻译；不自动执行任何别的步骤）',
+      proofHintFoldSummary: '可选下一步（1 步）',
+      proofHintFoldHint: '先按课程提示想；需要时展开',
+      proofConsultNext: '下一步建议',
+      proofConsultCheck: '检查结果',
+      proofConsultWhy: '为什么错',
+      proofHintCard: '课程提示',
+      proofConfirmHint: '确认后才会执行；不会自动清空进度',
+      proofLastRejectLabel: '上次被拒：',
       proofSent: '已发送，正在等结果…',
       streamingCardLabel: '正在生成卡片…',
       proofFeedback: '反馈',
@@ -552,6 +574,7 @@ window.__ModuleLoader__.load({
       goalStatusSkipped: '已跳过这道题',
       goalStatusStale: '旧步骤已失效',
       goalStatusError: '引擎没答上',
+      goalStatusConfirm: '请确认',
       proofStaleRewind: '回到第 {n} 步',
       proofStaleRewindStart: '回到最初',
       proofStaleRewindHint: '丢弃失效的后续步骤，回到第 {n} 步，再换一种写法提交',
@@ -684,6 +707,19 @@ window.__ModuleLoader__.load({
       proofSwapHint: 'Switch to another proof exercise',
       proofContinue: 'Continue quiz',
       proofContinueHint: 'Go back to the regular quiz (choice questions); the proof is already recorded',
+      proofReopen: 'Undo close',
+      proofReopenHint: 'Go back to the step before closing (step {n}) and reopen the proof for another edit',
+      proofUseSuggestion: 'Use this step',
+      proofConfirmClose: 'Confirm close',
+      proofUseSuggestionHint: 'Put this kernel-verified step into the composer and submit it (no translation; nothing else runs automatically)',
+      proofHintFoldSummary: 'Optional next step (1 step)',
+      proofHintFoldHint: 'Think with the course hints first; expand when needed',
+      proofConsultNext: 'Next-step advice',
+      proofConsultCheck: 'Check result',
+      proofConsultWhy: 'Why it failed',
+      proofHintCard: 'Course hints',
+      proofConfirmHint: 'Nothing runs until you confirm; progress is not cleared automatically',
+      proofLastRejectLabel: 'Last rejected: ',
       proofSent: 'Sent — waiting for the result…',
       streamingCardLabel: 'Building card…',
       proofFeedback: 'Feedback',
@@ -700,6 +736,7 @@ window.__ModuleLoader__.load({
       goalStatusSkipped: 'This proof was skipped',
       goalStatusStale: 'Earlier step is stale',
       goalStatusError: 'Engine did not answer',
+      goalStatusConfirm: 'Please confirm',
       proofStaleRewind: 'Rewind to step {n}',
       proofStaleRewindStart: 'Back to start',
       proofStaleRewindHint: 'Drop the stale steps and go back to step {n}, then submit a different step',
@@ -1061,6 +1098,15 @@ window.__ModuleLoader__.load({
       diagDetails: { margin: 0, minWidth: 0 },
       diagDetailsSummary: { cursor: 'pointer', fontSize: '11px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', userSelect: 'none' },
       diagDetailsBody: { margin: '4px 0 0', padding: '6px 8px', borderRadius: '6px', background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)', fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+      suggestions: { display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 },
+      suggestion: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '7px 10px', border: '1px solid var(--dsw-alias-state-business-primary,#0b57d0)', borderRadius: '8px', background: 'rgba(11,87,208,0.05)', minWidth: 0 },
+      suggestionStep: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-primary,#15171a)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+      suggestionWhy: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      hintSuggestion: { margin: 0, minWidth: 0 },
+      hintSuggestionSummary: { cursor: 'pointer', fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', userSelect: 'none' },
+      consult: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 },
+      consultReject: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,#6b7280)', overflowWrap: 'anywhere' },
+      confirmActions: { display: 'flex', flexWrap: 'wrap', gap: '6px', minWidth: 0 },
       goalMeta: { margin: 0, fontSize: '11px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,#6b7280)', overflowWrap: 'anywhere' },
       goalNote: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
       goalEmpty: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)' },
@@ -2196,6 +2242,104 @@ window.__ModuleLoader__.load({
       }, isRecord(extra) ? extra : {}), label)
     }
 
+    /** Normalize `suggestion` / `suggestions` / `consult.suggestions` into one list (#357 C). */
+    function suggestionListOf(payload) {
+      const out = []
+      const add = function (raw) {
+        if (!isRecord(raw)) return
+        const step = textOf(raw.step)
+        if (step === '') return
+        if (out.some(function (item) { return item.step === step })) return
+        out.push({
+          step: step,
+          why: textOf(raw.why),
+          closes: raw.closes === true,
+          family: textOf(raw.family),
+          source: textOf(raw.source) || 'advisor',
+        })
+      }
+      if (isRecord(payload)) {
+        add(payload.suggestion)
+        if (Array.isArray(payload.suggestions)) payload.suggestions.forEach(add)
+        const consult = isRecord(payload.consult) ? payload.consult : null
+        if (consult !== null) {
+          add(consult.suggestion)
+          if (Array.isArray(consult.suggestions)) consult.suggestions.forEach(add)
+        }
+      }
+      return out
+    }
+
+    /**
+     * Advisor suggestion block (#357 C): verified step + why + 【用这一步】 /
+     * 【确认闭合】. `payload.hintSuggestionFolded === true` renders the block
+     * inside `<details data-hint-suggestion="1">` (hint cards: think first,
+     * expand only if needed). The button sends `> <id> · 提交这一步\n<step>` —
+     * the literal channel, 0 translation — and only when clicked.
+     */
+    function SuggestionBlock(props) {
+      const t = props.t
+      const payload = isRecord(props.payload) ? props.payload : {}
+      const inputActions = props.inputActions
+      const [sending, setSending] = React.useState('')
+      const items = suggestionListOf(payload)
+      if (items.length === 0) return null
+      const anchor = textOf(props.anchor) || proofAnchorOf(payload)
+      if (anchor === '') return null
+      const folded = payload.hintSuggestionFolded === true && props.allowFold !== false
+      const canSend = isRecord(inputActions)
+        && typeof inputActions.setDraft === 'function'
+        && typeof inputActions.submit === 'function'
+      const sendOne = function (item, index) {
+        if (sending !== '' || !canSend || item.step === '') return
+        setSending(String(index))
+        let ok = false
+        try {
+          ok = sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + item.step)
+        } catch (error) { ok = false }
+        if (!ok) setSending('')
+        else if (typeof setTimeout === 'function') setTimeout(function () { setSending('') }, 1500)
+        if (ok) report('proof-use-suggestion', 'index=' + index + '&closes=' + (item.closes ? 1 : 0))
+      }
+      const blocks = items.map(function (item, index) {
+        const label = item.closes ? t('proofConfirmClose', '确认闭合') : t('proofUseSuggestion', '用这一步')
+        return h('div', {
+          className: 'dslc-suggestion',
+          key: 'suggestion-' + index,
+          style: S.suggestion,
+          'data-suggestion': '1',
+          'data-suggestion-closes': item.closes ? '1' : undefined,
+        }, [
+          h('pre', { className: 'dslc-suggestion-step', key: 'step', style: S.suggestionStep, 'data-suggestion-step': '1' },
+            h('code', {}, highlightLean(item.step))),
+          item.why !== ''
+            ? h('p', { className: 'dslc-suggestion-why', key: 'why', style: S.suggestionWhy, 'data-suggestion-why': '1' }, inlineNodes(item.why))
+            : null,
+          canSend
+            ? proofActionButton([proofIcon('submit'), ' ' + label],
+              t('proofUseSuggestionHint', '把这条已通过内核验证的一步填进输入并提交（0 次翻译；不自动执行任何别的步骤）'),
+              'proof-use-suggestion',
+              function () { sendOne(item, index) },
+              { busy: sending === String(index), disabled: sending !== '', primary: item.closes === true },
+              { key: 'use-suggestion-' + index, 'data-suggestion-index': String(index), 'data-closes': item.closes ? '1' : '0' })
+            : null,
+        ])
+      })
+      if (folded) {
+        return h('details', {
+          className: 'dslc-hint-suggestion',
+          key: 'hint-suggestion',
+          style: S.hintSuggestion,
+          'data-hint-suggestion': '1',
+        }, [
+          h('summary', { className: 'dslc-hint-suggestion-summary', key: 'summary', style: S.hintSuggestionSummary },
+            t('proofHintFoldSummary', '可选下一步（1 步）') + ' · ' + t('proofHintFoldHint', '先按课程提示想；需要时展开')),
+          ...blocks,
+        ])
+      }
+      return h('div', { className: 'dslc-suggestions', key: 'suggestions', style: S.suggestions, 'data-suggestions': '1' }, blocks)
+    }
+
     /**
      * In-card step input + explicit action buttons.
      *
@@ -2218,6 +2362,14 @@ window.__ModuleLoader__.load({
       const stale = status === 'stale'
       const rewindTarget = Number(payload.rewind)
       const canRewind = stale && Number.isInteger(rewindTarget) && rewindTarget >= 0
+      /* #357: confirm card (重来/重做这题) + closed-card 撤销闭合 (gated on the
+       * server-provided `reopen`/`canReopen` so old cards never show a dead button). */
+      const confirm = isRecord(payload.confirm) ? payload.confirm : null
+      const reopenRaw = Number(payload.reopen)
+      const canReopen = (Number.isInteger(reopenRaw) && reopenRaw >= 0) || payload.canReopen === true
+      const reopenTarget = Number.isInteger(reopenRaw) && reopenRaw >= 0
+        ? reopenRaw
+        : Math.max(0, (Number.isInteger(Number(payload.stage)) ? Number(payload.stage) : 1) - 1)
       const canSend = isRecord(inputActions)
         && typeof inputActions.setDraft === 'function'
         && typeof inputActions.submit === 'function'
@@ -2257,7 +2409,25 @@ window.__ModuleLoader__.load({
         + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
         + proofFeedbackSummary(payload, draft)
       const buttons = []
-      if (!closed && !skipped) {
+      if (confirm !== null && Array.isArray(confirm.actions)) {
+        confirm.actions.forEach(function (item, index) {
+          if (!isRecord(item) || textOf(item.tag) === '') return
+          const tag = textOf(item.tag)
+          const action = textOf(item.action) || 'proof-confirm'
+          const key = 'confirm-' + index
+          buttons.push(proofActionButton(textOf(item.label) || tag,
+            t('proofConfirmHint', '确认后才会执行；不会自动清空进度'), action,
+            function () {
+              launch(key, function () {
+                const ok = sendProofAction(inputActions, '> ' + anchor + ' · ' + tag)
+                if (ok) report('proof-confirm', 'tag=' + encodeURIComponent(tag))
+                return ok
+              })
+            }, { busy: sending === key, disabled: sending !== '', primary: item.primary === true },
+            { key: key, 'data-confirm-tag': tag }))
+        })
+      }
+      if (!closed && !skipped && confirm === null) {
         /* 旧步骤失效（#353 P1-3）：恢复动作优先——先回到失效步之前的已判前缀，
          * 再换一种写法提交；按钮回退 tag 沿用 `回到第 N 步`（0 = 回到最初）。 */
         if (canRewind) {
@@ -2301,6 +2471,18 @@ window.__ModuleLoader__.load({
           function () { launch('continue', function () { return sendProofAction(inputActions, '继续做题') }) },
           buttonState('continue')))
       }
+      if (closed && canReopen) {
+        buttons.push(proofActionButton([proofIcon('undo'), ' ' + t('proofReopen', '撤销闭合')],
+          fillVars(t('proofReopenHint', '回到闭合前一步（第 {n} 步），证明重新打开；可再提交/修改'), { n: reopenTarget }),
+          'proof-reopen',
+          function () {
+            launch('reopen', function () {
+              const ok = sendProofAction(inputActions, '> ' + anchor + ' · 撤销闭合')
+              if (ok) report('proof-reopen', 'to=' + reopenTarget)
+              return ok
+            })
+          }, buttonState('reopen'), { 'data-reopen': String(reopenTarget) }))
+      }
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
         function () { launch('swap', function () { return send('换题') }) }, buttonState('swap')))
@@ -2308,7 +2490,7 @@ window.__ModuleLoader__.load({
         t('proofFeedbackHint', '点一下直接发送「反馈证明卡 bug（…）：」+ 现场摘要给主模型（不判分、不推进证明）；有补充再追一句'), 'proof-feedback',
         function () { launch('feedback', function () { return sendProofAction(inputActions, feedbackDraft) }) },
         buttonState('feedback')))
-      const inputRow = (!closed && !skipped)
+      const inputRow = (!closed && !skipped && confirm === null)
         ? h('textarea', {
           className: 'dslc-proof-input',
           key: 'input',
@@ -2494,7 +2676,17 @@ window.__ModuleLoader__.load({
       const title = textOf(payload.title)
       const statement = textOf(payload.statement)
       const tactics = normalizePoints(payload.tactics)
-      const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
+      /* #357 C: read-only consult payloads (`consult.goals` may be plain strings). */
+      const consult = isRecord(payload.consult) ? payload.consult : null
+      const consultKind = consult !== null ? textOf(consult.kind) : ''
+      const consultGoals = consult !== null && Array.isArray(consult.goals)
+        ? consult.goals.map(function (item) {
+          return typeof item === 'string' ? { goal: item, goal_runs: [], binders: [] } : item
+        }).filter(isRecord)
+        : []
+      const rawGoals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
+      const goals = rawGoals.length > 0 ? rawGoals : consultGoals
+      const closeOrigin = textOf(payload.closeOrigin)
       const stale = isRecord(payload.stale) ? payload.stale : null
       const rawDiagnostics = Array.isArray(payload.diagnostics) ? payload.diagnostics.filter(isRecord) : []
       /* 旧步骤失效卡（#353）：`stale` 是主诊断；即使 diagnostics 为空也把它渲染出来。 */
@@ -2505,6 +2697,13 @@ window.__ModuleLoader__.load({
       const note = textOf(payload.note)
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
+      const consultChip = consultKind === 'next'
+        ? t('proofConsultNext', '下一步建议')
+        : consultKind === 'check'
+          ? t('proofConsultCheck', '检查结果')
+          : consultKind === 'why'
+            ? t('proofConsultWhy', '为什么错')
+            : ''
       const statusText = closed
         ? t('goalStatusClosed', '证明闭合')
         : status === 'stale'
@@ -2514,10 +2713,14 @@ window.__ModuleLoader__.load({
             : status === 'rejected'
               ? t('goalStatusRejected', '这一步内核不认')
               : status === 'note'
-                ? t('goalStatusNote', '这一步没落成 tactic')
-                : status === 'skipped'
-                  ? t('goalStatusSkipped', '已跳过这道题')
-                  : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
+                ? (consultChip !== ''
+                  ? consultChip
+                  : (hints.length > 0 ? t('proofHintCard', '课程提示') : t('goalStatusNote', '这一步没落成 tactic')))
+                : status === 'confirm'
+                  ? t('goalStatusConfirm', '请确认')
+                  : status === 'skipped'
+                    ? t('goalStatusSkipped', '已跳过这道题')
+                    : fillVars(t('goalStatusOpen', '还差 {n} 个目标'), { n: goals.length })
       const statusStyle = closed
         ? Object.assign({}, S.chip, S.chipOk)
         : status === 'stale'
@@ -2579,7 +2782,13 @@ window.__ModuleLoader__.load({
           }))
         : null
       return cardShell('goal', [
-        h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
+        h('div', {
+          className: 'dslc-proof-head',
+          key: 'head',
+          style: S.proofHead,
+          'data-close-origin': closeOrigin !== '' ? closeOrigin : undefined,
+          'data-consult-kind': consultKind !== '' ? consultKind : undefined,
+        },
           h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
           stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null),
         metaText !== ''
@@ -2661,7 +2870,31 @@ window.__ModuleLoader__.load({
                 : null)
             }))
           : null,
+        consult !== null
+          ? h('div', {
+            className: 'dslc-consult',
+            key: 'consult',
+            style: S.consult,
+            'data-consult-kind': consultKind !== '' ? consultKind : undefined,
+          }, [
+            (textOf(consult.explanation) !== '' && !note.includes(textOf(consult.explanation)))
+              ? h('p', { className: 'dslc-consult-explanation', key: 'explanation', style: S.suggestionWhy, 'data-consult-explanation': '1' },
+                inlineNodes(textOf(consult.explanation)))
+              : null,
+            (isRecord(consult.lastReject) && textOf(consult.lastReject.step) !== '')
+              ? h('p', { className: 'dslc-consult-reject', key: 'last-reject', style: S.consultReject, 'data-consult-last-reject': '1' },
+                t('proofLastRejectLabel', '上次被拒：') + '`' + textOf(consult.lastReject.step) + '`')
+              : null,
+          ])
+          : null,
         note !== '' ? h('p', { className: 'dslc-goal-note', key: 'note', style: S.goalNote }, inlineNodes(note)) : null,
+        h(SuggestionBlock, {
+          key: 'suggestion',
+          t: t,
+          payload: payload,
+          anchor: problemId,
+          inputActions: inputActions,
+        }),
         h(ProofActions, {
           key: 'actions',
           t: t,
@@ -2897,7 +3130,7 @@ window.__ModuleLoader__.load({
       if (card.kind === 'progress') return isRecord(p.summary) || list('chapters', 'heatRows', 'hotspots', 'recent')
       if (card.kind === 'code') return text('id', 'title', 'prompt', 'template', 'chapter', 'unit') || list('hints')
       if (card.kind === 'proof') return text('id', 'title', 'statement', 'ask') || list('goals', 'available')
-      if (card.kind === 'goal') return text('problem', 'title', 'statement', 'note', 'source') || list('tactics', 'goals', 'diagnostics')
+      if (card.kind === 'goal') return text('problem', 'title', 'statement', 'note', 'source') || list('tactics', 'goals', 'diagnostics') || isRecord(p.suggestion) || isRecord(p.consult) || isRecord(p.confirm)
       return false
     }
 
