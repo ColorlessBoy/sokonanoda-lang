@@ -1592,7 +1592,7 @@ test('apply(): quizOpen state gate lets letters and 继续 route fast without a 
   }
 })
 
-test('apply(): 证明在飞时「给点提示」交主模型，无在飞证明时仍走本地 explain（#315）', async () => {
+test('apply(): 证明在飞时短提示命令走 proof-hint，开放式 explain（给点思路）仍交主模型（#315/#357）', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-hint-'))
   const host = captureHost()
   await apply(host.ctx, { dataDir, timeoutMs: 20000 })
@@ -1637,14 +1637,30 @@ test('apply(): 证明在飞时「给点提示」交主模型，无在飞证明�
     assert.equal(readState().issued_proof, proofId, 'state must carry the in-flight proof')
     const proofHistory = [...history, assistantMsg(switchText)]
 
-    /* 4) 证明在飞：给点提示 不再被 explain 抢答（否则会出旧选择题的知识卡），交主模型 */
+    /* 4) 证明在飞：#357 把 #315 的 explain 收窄为「仅短提示命令走 proof-hint」。
+     * 开放式 explain（给点思路）仍交主模型，且不被 explain 抢答成旧选择题知识卡。 */
     const inProofSlow = slowStream()
     const inProofText = textOfChunks(await collect(host.listeners[0](
-      request([...proofHistory, userMsg('给点提示')]), inProofSlow)))
-    assert.equal(inProofSlow.called, true, '给点提示 during an in-flight proof must fall through to the model')
+      request([...proofHistory, userMsg('给点思路')]), inProofSlow)))
+    assert.equal(inProofSlow.called, true, '开放式 explain during an in-flight proof must fall through to the model')
     assert.equal(inProofText, 'SLOW', 'the model stream must be forwarded unchanged')
     assert.equal(readState().issued_qid, qid, 'the choice question must stay issued')
     assert.equal(readState().issued_proof, proofId, 'the proof in flight must stay issued')
+
+    /* 5) 证明在飞：短提示命令（提示 / 给点提示）→ 本地 proof-hint 卡（0 写盘、不落模型）。 */
+    const proofHintSlow = slowStream()
+    const proofHintText = textOfChunks(await collect(host.listeners[0](
+      request([...proofHistory, userMsg('给点提示')]), proofHintSlow)))
+    assert.equal(proofHintSlow.called, false, '短提示命令 during an in-flight proof must stay on the fast path')
+    assert.match(proofHintText, /```learn-card\n/, '提示 must return a learn-card')
+    const proofHintCard = JSON.parse(proofHintText.match(/```learn-card\n([\s\S]*?)\n```/)[1])
+    assert.equal(proofHintCard.kind, 'goal')
+    assert.equal(proofHintCard.payload.problem, proofId)
+    assert.equal(proofHintCard.payload.status, 'note')
+    assert.ok(Array.isArray(proofHintCard.payload.hints), 'hint card carries course hints')
+    assert.equal(readState().issued_qid, qid, 'proof-hint must not touch the pending choice question')
+    assert.equal(readState().issued_proof, proofId, 'proof-hint must not touch the in-flight proof')
+    assert.equal(readState().proof_body.length, 0, 'proof-hint must not write proof steps')
   } finally {
     await host.disposeAll()
     fs.rmSync(dataDir, { recursive: true, force: true })

@@ -1,0 +1,515 @@
+{
+  "description": " #357 B/C eval corpus — real 2026-12-24/25 proof-smart scenarios. Each case drives the real quiz service + real course engine (real kernel) with the stage fixture; `fakeTranslator` stands in for the host slow model. `state.stage` is the number of accepted steps (the stage-19 proof is `isSup_pointwise`; step 20 is `exact hwc' a`). Commands use `{id}` for the proof id.",
+  "proofId": "set-theory/I.11/unit32-pointwise/isSup_pointwise",
+  "pendingQid": "I.11.pointwise-4",
+  "cases": [
+    {
+      "id": "claim-auto-close",
+      "title": "完成声明「证明已经在条件里了」→ advisor 0 翻译闭合 + 撤销闭合",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "证明已经在条件里了",
+      "expect": {
+        "cardKind": "goal",
+        "status": "closed",
+        "source": "advisor",
+        "intent": "completion-claim",
+        "closeOrigin": "claim",
+        "closePolicy": "claim",
+        "reopen": 19,
+        "canReopen": true,
+        "noteIncludes": ["证明闭合！", "你说「证明已经在条件里了」", "exact hwc' a", "已验证", "0 次翻译", "撤销闭合", "继续做题"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1, "pendingQid": null }
+      },
+      "then": [
+        {
+          "mode": "tag",
+          "text": "> {id} · 撤销闭合",
+          "expect": {
+            "cardKind": "goal",
+            "status": "open",
+            "source": "reopen",
+            "intent": "reopen",
+            "stage": 19,
+            "noteIncludes": ["已撤销闭合", "第 19 步", "重新提交"],
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0, "pendingQid": null }
+          }
+        }
+      ]
+    },
+    {
+      "id": "claim-no-closing-candidate",
+      "title": "stage 8 完成声明：没有一步闭合候选 → 不写盘、0 翻译、说明原因",
+      "state": { "stage": 8, "pending": false },
+      "mode": "step",
+      "instruction": "证明已经在条件里了",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "advisor",
+        "intent": "completion-claim",
+        "closePolicy": "claim-no-closing",
+        "noteIncludes": ["没找到一步闭合的写法", "没有写盘", "当前目标：`PointwiseLe α β r h c`"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 8, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "comment-not-a-step",
+      "title": "纯评论「这个假设很强」→ 不猜、不翻译、不写盘",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "这个假设很强",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "note",
+        "intent": "comment",
+        "noteIncludes": ["不像可提交的一步", "没有判分", "没有改状态"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "question-check-no-write",
+      "title": "「证完了吗？」→ 只读检查，不写盘、0 翻译（旧路径会误闭合）",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "证完了吗？",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "consult",
+        "intent": "question",
+        "consultKind": "check",
+        "noteIncludes": ["还差 1 个目标", "证明还没闭合"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "question-why-after-reject",
+      "title": "「上一步为什么错？」（有 proof_last_reject）→ 人话解释 + 建议，只读",
+      "state": {
+        "stage": 19,
+        "pending": false,
+        "lastReject": {
+          "instruction": "exact",
+          "step": "exact",
+          "diagnostics": [
+            { "code": "tactic-missing-arg", "message": "`exact` 后面需要一个项；例如 `exact hwc' a`（结论已经由假设给出时可写 `exact <假设名>`）" }
+          ]
+        }
+      },
+      "mode": "step",
+      "instruction": "上一步为什么错？",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "consult",
+        "intent": "question",
+        "consultKind": "why",
+        "noteIncludes": ["上一步 「exact」 被拒", "少了实参", "还差 1 个目标", "exact hwc' a"],
+        "suggestion": { "step": "exact hwc' a", "closes": true },
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "chat-next-then-confirm-then-reopen",
+      "title": "「下一步」只读建议 → 「确认」字面步闭合（0 翻译）→ 「撤销闭合」回第 19 步",
+      "state": { "stage": 19, "pending": false },
+      "mode": "chat",
+      "instruction": "下一步",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "consult",
+        "intent": "consult",
+        "consultKind": "next",
+        "noteIncludes": ["还差 1 个目标", "可选下一步", "exact hwc' a", "这一步可以闭合"],
+        "suggestion": { "step": "exact hwc' a", "closes": true, "source": "advisor" },
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      },
+      "then": [
+        {
+          "mode": "chat",
+          "text": "确认",
+          "expect": {
+            "cardKind": "goal",
+            "status": "closed",
+            "source": "advisor",
+            "intent": "confirm",
+            "closeOrigin": "confirm",
+            "closePolicy": "confirm",
+            "reopen": 19,
+            "canReopen": true,
+            "noteIncludes": ["证明闭合！已用已验证的一步收尾", "exact hwc' a", "0 次翻译", "撤销闭合", "继续做题"],
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+          }
+        },
+        {
+          "mode": "chat",
+          "text": "撤销闭合",
+          "expect": {
+            "cardKind": "goal",
+            "status": "open",
+            "source": "reopen",
+            "intent": "reopen",
+            "stage": 19,
+            "noteIncludes": ["已撤销闭合", "第 19 步"],
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat-check-readonly",
+      "title": "纯文本「证完了吗？」→ 只读检查（不写盘、0 翻译）",
+      "state": { "stage": 19, "pending": false },
+      "mode": "chat",
+      "instruction": "证完了吗？",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "consult",
+        "intent": "consult",
+        "consultKind": "check",
+        "noteIncludes": ["还差 1 个目标", "证明还没闭合"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "literal-curly-quotes-close",
+      "title": "弯引号 `exact hwc’ a` 字面通道 → 0 翻译闭合（#355 行为保留）",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "exact hwc’ a",
+      "expect": {
+        "cardKind": "goal",
+        "status": "closed",
+        "source": "literal",
+        "intent": "literal-step",
+        "literal": true,
+        "reopen": 19,
+        "canReopen": true,
+        "noteIncludes": ["证明闭合！", "继续做题", "换题"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+      }
+    },
+    {
+      "id": "bare-exact-reject-suggestion",
+      "title": "裸 `exact` → 可读预检诊断 + 已验证建议；「为什么错」→ 解释；「确认」→ 闭合",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "exact",
+      "expect": {
+        "cardKind": "goal",
+        "status": "rejected",
+        "source": "literal",
+        "intent": "literal-step",
+        "literal": true,
+        "diagnosticsInclude": ["tactic-missing-arg"],
+        "noteIncludes": ["这一步没有通过预检", "已通过内核验证", "exact hwc' a"],
+        "suggestion": { "step": "exact hwc' a", "closes": true },
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      },
+      "then": [
+        {
+          "mode": "chat",
+          "text": "为什么错",
+          "expect": {
+            "cardKind": "goal",
+            "status": "note",
+            "source": "consult",
+            "intent": "consult",
+            "consultKind": "why",
+            "noteIncludes": ["上一步 「exact」 被拒", "少了实参", "还差 1 个目标", "exact hwc' a"],
+            "suggestion": { "step": "exact hwc' a", "closes": true },
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+          }
+        },
+        {
+          "mode": "chat",
+          "text": "确认",
+          "expect": {
+            "cardKind": "goal",
+            "status": "closed",
+            "source": "advisor",
+            "intent": "confirm",
+            "closeOrigin": "confirm",
+            "noteIncludes": ["已用已验证的一步收尾", "exact hwc' a", "0 次翻译"],
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unfold-accepted-literal",
+      "title": "stage 18 `unfold PointwiseLe at hwc` → 字面通道接受（0 翻译，开放卡）",
+      "state": { "stage": 18, "pending": false },
+      "mode": "step",
+      "instruction": "unfold PointwiseLe at hwc",
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "literal",
+        "intent": "literal-step",
+        "literal": true,
+        "stage": 19,
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "explicit-wrong-tactic-not-rewritten",
+      "title": "显式错 tactic `apply And.left hc` → 拒绝、不换策略、给建议",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "apply And.left hc",
+      "expect": {
+        "cardKind": "goal",
+        "status": "rejected",
+        "source": "literal",
+        "intent": "literal-step",
+        "literal": true,
+        "diagnosticsAtLeast": 1,
+        "noteIncludes": ["明确 tactic", "不会把它换成别的策略", "已通过内核验证", "exact hwc' a"],
+        "suggestion": { "step": "exact hwc' a", "closes": true },
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "over-answer-rejected",
+      "title": "「很容易证明…」+ 翻译器给整段 → over-answer 拒收（重试 2 次）、不写盘",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "h是上确界 很容易证明 r (h a) (c a)",
+      "fakeTranslator": {
+        "step": "have h1 : r (h a) (c a) := hwc' a\nhave h2 : r (h a) (c a) := h1\nexact h2\nintro z\napply hwc' z\nrfl",
+        "note": "整段证明"
+      },
+      "expect": {
+        "cardKind": "goal",
+        "status": "rejected",
+        "source": "translator",
+        "intent": "single-step",
+        "noteIncludes": ["快思考上次已经试过完全相同的步骤", "已通过内核验证", "exact hwc' a"],
+        "suggestion": { "step": "exact hwc' a", "closes": true },
+        "translatorCalls": 2,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "partial-note-single-step",
+      "title": "多子句指令只翻一步 → 只落一步 + note 补「本步只做了其中的一步」",
+      "state": { "stage": 3, "pending": false },
+      "mode": "step",
+      "instruction": "intro a 然后 hh a 可以展开成两个条件",
+      "fakeTranslator": { "step": "intro z", "note": "先引入参数 z" },
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "translator",
+        "intent": "single-step",
+        "stage": 4,
+        "noteIncludes": ["先引入参数 z", "本步只做了其中的一步", "其余请下一步继续"],
+        "translatorCalls": 1,
+        "stateAfter": { "bodyLen": 4, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "cases-hy-accepted",
+      "title": "stage 14「把hy里的f和hf析取出来」→ `cases hy` 接受（∃/∧ 假设不被误判成等式）",
+      "state": { "stage": 14, "pending": false },
+      "mode": "step",
+      "instruction": "把hy里的f和hf析取出来",
+      "fakeTranslator": { "step": "cases hy", "note": "按 f 与 hf 分两支" },
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "translator",
+        "intent": "single-step",
+        "stage": 15,
+        "noteIncludes": ["按 f 与 hf 分两支"],
+        "translatorCalls": 1,
+        "stateAfter": { "bodyLen": 15, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "eq-subst-grounded-translator",
+      "title": "stage 15 用 Eq.subst 重写 + 弯引号 a’ → 翻译器按原意接受、partial note、a’ 归一化成 a'",
+      "state": { "stage": 15, "pending": false },
+      "mode": "step",
+      "instruction": "用And.right h的等式替换掉目标里的a’，用Eq.subst重写",
+      "fakeTranslator": {
+        "step": "apply @Eq.subst β (fun (x : β) => r x (c a)) (w a) a' (And.right h)",
+        "note": "用 And.right h 重写目标"
+      },
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "translator",
+        "intent": "imperative-complete",
+        "stage": 16,
+        "noteIncludes": ["用 And.right h 重写目标", "本步只做了其中的一步"],
+        "promptIncludes": ["a'"],
+        "promptExcludes": ["a’"],
+        "translatorCalls": 1,
+        "stateAfter": { "bodyLen": 16, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "imperative-close-primary",
+      "title": "「用 hwc' 收尾」→ advisor 命名/唯一闭合候选 0 翻译闭合（closeOrigin imperative）",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "用 hwc' 收尾",
+      "expect": {
+        "cardKind": "goal",
+        "status": "closed",
+        "source": "advisor",
+        "intent": "imperative-complete",
+        "closeOrigin": "imperative",
+        "closePolicy": "imperative",
+        "reopen": 19,
+        "noteIncludes": ["已按你的话", "用已验证的一步收尾", "exact hwc' a", "0 次翻译", "撤销闭合"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+      }
+    },
+    {
+      "id": "grounded-translator-prompt",
+      "title": "stage 19 单步指令 → 翻译器 prompt 带已验证候选；翻译结果闭合并保留 translator note",
+      "state": { "stage": 19, "pending": false },
+      "mode": "step",
+      "instruction": "用 And.right h 的等式替换掉目标里的 a'",
+      "fakeTranslator": { "step": "exact hwc' a", "note": "按 hwc' a 收尾" },
+      "expect": {
+        "cardKind": "goal",
+        "status": "closed",
+        "source": "translator",
+        "intent": "single-step",
+        "closePolicy": "translated",
+        "reopen": 19,
+        "noteIncludes": ["证明闭合！已按你的话", "由你的话翻译而来", "exact hwc' a", "按 hwc' a 收尾", "继续做题"],
+        "promptIncludes": ["已由内核验证的候选", "exact hwc' a"],
+        "translatorCalls": 1,
+        "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+      }
+    },
+    {
+      "id": "chat-hint-folded-suggestion",
+      "title": "「提示」→ 课程 hints 在前 + 折叠 advisor 建议；0 写盘、0 翻译",
+      "state": { "stage": 19, "pending": false },
+      "mode": "chat",
+      "instruction": "提示",
+      "expect": {
+        "cardKind": "goal",
+        "status": "note",
+        "source": "hint",
+        "intent": "hint",
+        "hintsAtLeast": 1,
+        "hintSuggestionFolded": true,
+        "suggestion": { "step": "exact hwc' a", "closes": true, "source": "advisor" },
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0 }
+      }
+    },
+    {
+      "id": "chat-resume-keeps-pending-qid",
+      "title": "「回到证明」（在飞+待答）→ 恢复 stage 19 goal 卡，待答 qid 保留",
+      "state": { "stage": 19, "pending": true },
+      "mode": "chat",
+      "instruction": "回到证明",
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "resume",
+        "intent": "resume-proof",
+        "stage": 19,
+        "noteIncludes": ["已回到证明", "第 19 步", "1 个目标待证"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0, "pendingQid": "I.11.pointwise-4" }
+      }
+    },
+    {
+      "id": "chat-check-closed-card",
+      "title": "已闭证明「检查」→ 只读 closed 卡（带 撤销闭合），不重开、0 翻译",
+      "state": { "stage": 19, "pending": false, "closed": true },
+      "mode": "chat",
+      "instruction": "检查",
+      "expect": {
+        "cardKind": "goal",
+        "status": "closed",
+        "source": "consult",
+        "intent": "check",
+        "stage": 20,
+        "reopen": 19,
+        "canReopen": true,
+        "noteIncludes": ["已在第 20 步闭合", "撤销闭合", "回到第 19 步"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 20, "closed": true, "historyProofSolved": 1 }
+      }
+    },
+    {
+      "id": "closed-tag-reopen",
+      "title": "已闭证明 tag「撤销闭合」→ 回到第 19 步，history/proof_done 回滚、0 翻译",
+      "state": { "stage": 19, "pending": true, "closed": true },
+      "mode": "tag",
+      "text": "> {id} · 撤销闭合",
+      "expect": {
+        "cardKind": "goal",
+        "status": "open",
+        "source": "reopen",
+        "intent": "reopen",
+        "stage": 19,
+        "noteIncludes": ["已撤销闭合", "第 19 步"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0, "pendingQid": "I.11.pointwise-4" }
+      }
+    },
+    {
+      "id": "chat-reset-confirm-then-zero",
+      "title": "「重来」→ confirm 卡（回到第 0 步 / 撤销闭合）→ tag「回到第 0 步」→ stage 0，待答 qid 保留",
+      "state": { "stage": 19, "pending": true },
+      "mode": "chat",
+      "instruction": "重来",
+      "expect": {
+        "cardKind": "goal",
+        "status": "confirm",
+        "source": "confirm",
+        "intent": "reset",
+        "stage": 19,
+        "confirmTags": ["回到第 0 步"],
+        "noteIncludes": ["要回到最初", "清空当前 19 步", "回到第 0 步", "撤销一步"],
+        "translatorCalls": 0,
+        "stateAfter": { "bodyLen": 19, "closed": false, "historyProofSolved": 0, "pendingQid": "I.11.pointwise-4" }
+      },
+      "then": [
+        {
+          "mode": "tag",
+          "text": "> {id} · 回到第 0 步",
+          "expect": {
+            "cardKind": "proof",
+            "stage": 0,
+            "noteIncludes": [],
+            "translatorCalls": 0,
+            "stateAfter": { "bodyLen": 0, "closed": false, "historyProofSolved": 0, "pendingQid": "I.11.pointwise-4" }
+          }
+        }
+      ]
+    }
+  ]
+}

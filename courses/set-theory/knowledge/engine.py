@@ -14,6 +14,8 @@ CLI（插件 Host 半通过子进程调用；stdout 永远是一个 JSON 对象�
 状态：由调用方指定路径（Host 半落在 ~/.dsh/learn/<sessionId>.json）。
 """
 import argparse
+import contextlib
+import io
 import json
 import math
 import os
@@ -30,6 +32,8 @@ import learning_path
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA_DIR = ROOT / "data"
 ISO = "%Y-%m-%dT%H:%M:%SZ"
+# `last_card`：最近一次发到用户面前的卡类型（#357；证明/代码命令也记）。
+CARD_KINDS = ("question", "card", "lesson", "code", "proof")
 
 
 # ───────────────────────── 数据 ─────────────────────────
@@ -765,6 +769,11 @@ def new_state(session: str = "") -> dict:
         "proof_skipped": [],
         "kp_theta": {},
         "order_mode": "adaptive",
+        # #357：证明收口/撤销与一次性反馈（旧 state 由 load_state 合并 new_state 补齐）
+        "last_card": None,
+        "last_proof_close": None,
+        "proof_last_reject": None,
+        "proof_pending_suggestion": None,
     }
 
 
@@ -2336,6 +2345,7 @@ def cmd_code_next(state_path: Path, data: dict, course: str) -> int:
     state = load_state(state_path)
     step = code_next_step(state, data, course=course)
     state["last_decision"] = step.get("decision")
+    state["last_card"] = "code"
     save_state(state_path, state)
     print(json.dumps({"ok": True, **step,
                       "codeDone": len(state.get("code_done") or {})}, ensure_ascii=False))
@@ -2350,12 +2360,91 @@ def _resolve_proof_id(state: dict, exercise: str) -> str:
     return proof_id if isinstance(proof_id, str) else ""
 
 
+# #357：`proof_last_reject` / `proof_pending_suggestion` 是一次性反馈槽：
+# 证明进度一变（save/rewind/reopen/mark-proof）就整对清掉；`proof-next` / `next`
+# 只在记录仍对应当前在飞证明、且 stage == len(proof_body) 时保留。
+def _clear_proof_ephemeral(state: dict) -> None:
+    state["proof_last_reject"] = None
+    state["proof_pending_suggestion"] = None
+
+
+def _invalidate_proof_ephemeral(state: dict) -> None:
+    issued = state.get("issued_proof")
+    body_len = len(state.get("proof_body") or [])
+    done = state.get("proof_done") or {}
+    live = (isinstance(issued, str) and issued != ""
+            and not (isinstance(done, dict) and done.get(issued) is True))
+    for key in ("proof_last_reject", "proof_pending_suggestion"):
+        record = state.get(key)
+        if record is None:
+            continue
+        if (not live or not isinstance(record, dict)
+                or record.get("proofId") != issued or record.get("stage") != body_len):
+            state[key] = None
+
+
+def _short_text(value, limit: int) -> str:
+    if value is None:
+        return ""
+    return (value if isinstance(value, str) else str(value))[:limit]
+
+
+def _optional_int(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def _normalize_proof_diagnostics(diagnostics) -> list:
+    """把 reject 诊断规整成最多 3 条有界记录；坏 JSON / 非字典条目直接丢弃。"""
+    if diagnostics is None:
+        return []
+    parsed = diagnostics
+    if isinstance(parsed, str):
+        text = parsed.strip()
+        if text == "":
+            return []
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            return []
+    if isinstance(parsed, dict):
+        parsed = [parsed]
+    if not isinstance(parsed, list):
+        return []
+    entries = []
+    for item in parsed:
+        if not isinstance(item, dict):
+            continue
+        entry = {
+            "code": _short_text(item.get("code"), 80),
+            "step": _optional_int(item.get("step")),
+            "line": _optional_int(item.get("line")),
+            "message": _short_text(item.get("message"), 400),
+        }
+        if "hint" in item and item.get("hint") is not None:
+            entry["hint"] = _short_text(item.get("hint"), 600)
+        entries.append(entry)
+        if len(entries) >= 3:
+            break
+    return entries
+
+
 def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None,
                    from_qid: str = None) -> int:
     """显式要一道证明题（不穿插手也能要；--id 指定题号，--from 选择题 qid 对应）。"""
     state = load_state(state_path)
     step = proof_next_step(state, data, exercise_id=exercise_id, from_qid=from_qid)
+    _invalidate_proof_ephemeral(state)
     state["last_decision"] = step.get("decision")
+    state["last_card"] = "proof" if step.get("kind") == "proof" else None
     save_state(state_path, state)
     progress = proof_progress(state, data)
     print(json.dumps({"ok": True, **step, "proofDone": progress["solved"],
@@ -2381,6 +2470,7 @@ def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str) -> in
     state["issued_proof"] = proof_id
     state["proof_body"] = clean
     state.setdefault("proof_stage", {})[proof_id] = len(clean)
+    _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
     save_state(state_path, state)
     print(json.dumps({"ok": True, "proof": proof_id, "body": clean, "stage": len(clean)},
                      ensure_ascii=False))
@@ -2417,8 +2507,18 @@ def cmd_mark_proof(state_path: Path, data: dict, exercise: str, solved: bool, sk
         state.setdefault("proof_done", {})[proof_id] = True
         if proof_id in skipped_list:
             skipped_list.remove(proof_id)
+        # #357：闭合快照供 `proof-reopen` 撤销（必须在下面清 proof_body 之前取）。
+        # 跳过分枝不写/不覆盖它：只有更晚的「已解闭合」才覆盖，撤销/重做才清。
+        state["last_proof_close"] = {
+            "proofId": proof_id,
+            "body": list(state.get("proof_body") or []),
+            "stage": stage_value,
+            "at": now_iso(),
+        }
         skipped_flag = False
         solved_flag = True
+    _clear_proof_ephemeral(state)
+    state["last_card"] = "proof"
     state["history"].append({
         "qid": proof_id, "kind": "proof", "stage": stage_value,
         "solved": solved_flag, "at": now_iso(), "decision": "mark-proof",
@@ -2449,8 +2549,164 @@ def cmd_proof_rewind(state_path: Path, data: dict, exercise: str, stage: int) ->
     state["issued_proof"] = proof_id
     state["proof_body"] = body
     state.setdefault("proof_stage", {})[proof_id] = target
+    _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
+    state["last_card"] = "proof"
     save_state(state_path, state)
     print(json.dumps({"ok": True, "proof": proof_id, "stage": target, "body": body},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_reopen(state_path: Path, data: dict, exercise: str = None,
+                     stage: int = None) -> int:
+    """撤销最近一次「已解闭合」：回到闭合前一步（默认 last.stage - 1）。
+
+    #357：只撤销证明轨道的收口（删 proof_done[pid]、从 proof_skipped 去掉 pid、
+    删最新一条该题的 solved mark-proof history），不碰 issued_qid / issued_at；
+    闭合快照随撤销清空，之后可再次 mark-proof（已解/跳过均可）。
+    """
+    state = load_state(state_path)
+    last = state.get("last_proof_close")
+    proof_id = exercise if isinstance(exercise, str) and exercise != "" else None
+    if isinstance(last, dict) and proof_id is None:
+        candidate = last.get("proofId")
+        proof_id = candidate if isinstance(candidate, str) else ""
+    if (not isinstance(last, dict) or not isinstance(proof_id, str) or proof_id == ""
+            or last.get("proofId") != proof_id
+            or (state.get("proof_done") or {}).get(proof_id) is not True):
+        print(json.dumps({"ok": False, "error": "没有可撤销的闭合记录"}, ensure_ascii=False))
+        return 1
+    raw_body = last.get("body")
+    body = list(raw_body) if isinstance(raw_body, list) else list(state.get("proof_body") or [])
+    try:
+        last_stage = int(last.get("stage") or len(body))
+    except (TypeError, ValueError):
+        last_stage = len(body)
+    try:
+        target = int(stage) if stage is not None else last_stage - 1
+    except (TypeError, ValueError):
+        target = last_stage - 1
+    target = max(0, min(target, last_stage, len(body)))
+    done = state.get("proof_done")
+    if isinstance(done, dict):
+        done.pop(proof_id, None)
+    skipped = state.get("proof_skipped")
+    state["proof_skipped"] = [item for item in (skipped if isinstance(skipped, list) else [])
+                              if item != proof_id]
+    history = state.get("history")
+    if isinstance(history, list):
+        for index in range(len(history) - 1, -1, -1):
+            entry = history[index]
+            if (isinstance(entry, dict) and entry.get("qid") == proof_id
+                    and entry.get("decision") == "mark-proof"
+                    and entry.get("solved") is True):
+                del history[index]
+                break
+    state["issued_proof"] = proof_id
+    state["proof_body"] = body[:target]
+    stages = state.get("proof_stage")
+    if not isinstance(stages, dict):
+        stages = state["proof_stage"] = {}
+    stages[proof_id] = target
+    state["last_proof_close"] = None
+    _clear_proof_ephemeral(state)
+    state["last_card"] = "proof"
+    previous = state.get("last_decision")
+    decision = dict(previous) if isinstance(previous, dict) else {}
+    decision.update({"reason": "proof-reopen", "proofId": proof_id, "stage": target})
+    state["last_decision"] = decision
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": target,
+                      "body": body[:target], "reopened": True}, ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_record_reject(state_path: Path, data: dict, exercise: str = None,
+                            stage: int = None, instruction: str = "", step: str = "",
+                            diagnostics=None, clear: bool = False) -> int:
+    """记录一次被内核/判卷拒绝的尝试（只挂一次性反馈槽，不动进度/history）。"""
+    state = load_state(state_path)
+    if clear:
+        state["proof_last_reject"] = None
+        save_state(state_path, state)
+        print(json.dumps({"ok": True, "proof": None, "cleared": True}, ensure_ascii=False))
+        return 0
+    proof_id = exercise if isinstance(exercise, str) and exercise != "" else (state.get("issued_proof") or "")
+    if not isinstance(proof_id, str) or proof_id == "":
+        print(json.dumps({"ok": False,
+                          "error": "proof-record-reject 需要 --proof 或进行中的 issued_proof"},
+                         ensure_ascii=False))
+        return 1
+    stage_value = stage if isinstance(stage, int) and not isinstance(stage, bool) else len(state.get("proof_body") or [])
+    state["proof_last_reject"] = {
+        "proofId": proof_id,
+        "stage": stage_value,
+        "instruction": _short_text(instruction, 300),
+        "step": _short_text(step, 400),
+        "diagnostics": _normalize_proof_diagnostics(diagnostics),
+        "at": now_iso(),
+    }
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": stage_value, "recorded": True},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_pending(state_path: Path, data: dict, exercise: str = None,
+                      stage: int = None, suggestion=None, clear: bool = False) -> int:
+    """记录「这一步通过后的下一步建议」（一次性；只挂状态，不动进度/history）。"""
+    state = load_state(state_path)
+    if clear:
+        state["proof_pending_suggestion"] = None
+        save_state(state_path, state)
+        print(json.dumps({"ok": True, "proof": None, "cleared": True}, ensure_ascii=False))
+        return 0
+    proof_id = exercise if isinstance(exercise, str) and exercise != "" else (state.get("issued_proof") or "")
+    if not isinstance(proof_id, str) or proof_id == "":
+        print(json.dumps({"ok": False,
+                          "error": "proof-pending 需要 --proof 或进行中的 issued_proof"},
+                         ensure_ascii=False))
+        return 1
+    parsed = suggestion
+    if isinstance(parsed, str):
+        try:
+            parsed = json.loads(parsed)
+        except Exception:
+            parsed = None
+    error = {"ok": False, "error": "proof-pending 需要 --suggestion <JSON: {step,...}>"}
+    if not isinstance(parsed, dict):
+        print(json.dumps(error, ensure_ascii=False))
+        return 1
+    step_text = parsed.get("step")
+    if not isinstance(step_text, str) or step_text.strip() == "":
+        print(json.dumps(error, ensure_ascii=False))
+        return 1
+    stage_value = stage if isinstance(stage, int) and not isinstance(stage, bool) else len(state.get("proof_body") or [])
+    why_text = parsed.get("why")
+    why_text = why_text[:300] if isinstance(why_text, str) else ""
+    closes_raw = parsed.get("closes", False)
+    if isinstance(closes_raw, str):
+        closes = closes_raw.strip().lower() in ("1", "true", "yes", "on")
+    else:
+        closes = bool(closes_raw)
+    family = parsed.get("family")
+    family = family if isinstance(family, str) and family != "" else None
+    source = parsed.get("source")
+    source = source if isinstance(source, str) and source != "" else None
+    state["proof_pending_suggestion"] = {
+        "proofId": proof_id,
+        "stage": stage_value,
+        "suggestion": {
+            "step": step_text[:400],
+            "why": why_text,
+            "closes": closes,
+            "family": family,
+            "source": source,
+        },
+        "at": now_iso(),
+    }
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": stage_value, "recorded": True},
                      ensure_ascii=False))
     return 0
 
@@ -2698,7 +2954,9 @@ def cmd_next(state_path: Path, data: dict, chapter: str, seed: int, advance: boo
     state = load_state(state_path)
     step = next_step(state, data, advance=advance, chapter=chapter, no_lesson=no_lesson,
                      level=level, kp=kp, order_mode=order_mode, no_proof=no_proof)
+    _invalidate_proof_ephemeral(state)
     state["last_decision"] = step.get("decision")
+    state["last_card"] = step.get("kind") if step.get("kind") in CARD_KINDS else None
     save_state(state_path, state)
     payload = {"ok": True, **step, "progress": progress_snapshot(state, data),
                "positive": positive_snapshot(state, data),
@@ -2766,6 +3024,13 @@ def cmd_answer(state_path: Path, data: dict, qid: str, choice: int, text: str = 
 def cmd_state(state_path: Path, data: dict) -> int:
     """**Agent 感知接口**：返回学习系统的全部可观察状态（客户端 UI 与 agent 共用同一份）。"""
     state = load_state(state_path)
+    last_close = state.get("last_proof_close")
+    last_close_view = None
+    if isinstance(last_close, dict):
+        # 只给轻量元信息；body 留在 state / reopen 返回值里（#357）。
+        last_close_view = {"proofId": last_close.get("proofId"),
+                           "stage": last_close.get("stage"),
+                           "at": last_close.get("at")}
     print(json.dumps({"ok": True,
                       "progress": progress_snapshot(state, data),
                       "metrics": metrics_snapshot(state, data),
@@ -2790,6 +3055,10 @@ def cmd_state(state_path: Path, data: dict) -> int:
                       "proofStage": state.get("proof_stage", {}),
                       "proofDone": sorted((state.get("proof_done") or {}).keys()),
                       "proofSkipped": state.get("proof_skipped") or [],
+                      "lastProofClose": last_close_view,
+                      "proofLastReject": state.get("proof_last_reject"),
+                      "proofPendingSuggestion": state.get("proof_pending_suggestion"),
+                      "lastCard": state.get("last_card"),
                       "confusions": state.get("confusions", {}),
                       "last_decision": state.get("last_decision")}, ensure_ascii=False))
     return 0
@@ -3448,6 +3717,560 @@ def cmd_selftest(data: dict) -> int:
                   str(cov_step.get("kind")))
             data["params"]["proof"] = {"minChoicePerKp": 3, "exerciseEvery": 0}
 
+            # 16a) #357：证明收口撤销（proof-reopen）+ 一次性 reject/pending + last_card。
+            def run_cmd(fn, *args, **kwargs):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = fn(*args, **kwargs)
+                text = buf.getvalue().strip()
+                payload = json.loads(text.splitlines()[-1]) if text else None
+                return rc, payload
+
+            pid = bank[-1]["id"]
+            pid_other = bank[0]["id"]
+            body20 = ["step-%02d" % index for index in range(1, 21)]
+            reopen_path = tmp / "proof-reopen.json"
+            s_close = new_state()
+            s_close["issued_qid"] = "I.11.pointwise-2"
+            s_close["issued_at"] = "2026-01-01T00:00:00Z"
+            s_close["last_decision"] = {"reason": "resume-proof", "keep": "me"}
+            s_close["history"] = [{"qid": "I.11.mono-1", "choice": 1, "correct": True,
+                                   "at": "2020-01-01T00:00:00Z"}]
+            save_state(reopen_path, s_close)
+            rc_save20, _ = run_cmd(cmd_proof_save, reopen_path, data, pid, json.dumps(body20))
+            rc_mark20, _ = run_cmd(cmd_mark_proof, reopen_path, data, pid, True, False, 20)
+            closed = load_state(reopen_path)
+            last_close = closed.get("last_proof_close") or {}
+            check("proof-close-records-last",
+                  rc_save20 == 0 and rc_mark20 == 0
+                  and last_close.get("proofId") == pid
+                  and last_close.get("body") == body20
+                  and last_close.get("stage") == 20
+                  and isinstance(last_close.get("at"), str) and last_close.get("at") != ""
+                  and (closed.get("proof_done") or {}).get(pid) is True
+                  and (closed.get("proof_stage") or {}).get(pid) == 20
+                  and closed.get("issued_proof") is None and closed.get("proof_body") == []
+                  and closed.get("issued_qid") == "I.11.pointwise-2"
+                  and closed.get("issued_at") == "2026-01-01T00:00:00Z"
+                  and closed.get("last_card") == "proof",
+                  str((last_close.get("proofId"), last_close.get("stage"),
+                       len(last_close.get("body") or []), closed.get("last_card"))))
+
+            # 跳过分枝：不创建、也不覆盖 last_proof_close。
+            rc_skip_other, _ = run_cmd(cmd_mark_proof, reopen_path, data, pid_other, False, True, None)
+            after_skip_other = load_state(reopen_path)
+            skip_close = after_skip_other.get("last_proof_close") or {}
+            check("proof-skip-keeps-last-close",
+                  rc_skip_other == 0
+                  and skip_close.get("proofId") == pid and skip_close.get("body") == body20
+                  and skip_close.get("stage") == 20
+                  and pid_other in (after_skip_other.get("proof_skipped") or []),
+                  str((skip_close.get("proofId"), after_skip_other.get("proof_skipped"))))
+            skip_fresh = tmp / "proof-skip-fresh.json"
+            save_state(skip_fresh, new_state())
+            rc_skip_fresh, _ = run_cmd(cmd_mark_proof, skip_fresh, data, pid_other, False, True, None)
+            fresh_skip_state = load_state(skip_fresh)
+            check("proof-skip-no-close",
+                  rc_skip_fresh == 0 and fresh_skip_state.get("last_proof_close") is None
+                  and fresh_skip_state.get("last_card") == "proof",
+                  str((fresh_skip_state.get("last_proof_close"), fresh_skip_state.get("last_card"))))
+
+            # 默认 target = last.stage - 1（20 → 19）；撤销：删 done/从 skipped 去掉 pid/
+            # 删最新一条 solved mark-proof history/清 last_proof_close+reject+pending；
+            # issued_qid/issued_at 保留、last_decision 复制并覆盖 reason/proofId/stage。
+            seeded = load_state(reopen_path)
+            seeded["proof_skipped"] = [pid, pid_other, pid]
+            seeded["proof_last_reject"] = {"proofId": pid, "stage": 20, "instruction": "",
+                                           "step": "", "diagnostics": [], "at": "x"}
+            seeded["proof_pending_suggestion"] = {"proofId": pid, "stage": 20,
+                                                  "suggestion": {"step": "s"}, "at": "x"}
+            save_state(reopen_path, seeded)
+            rc_reopen, pl_reopen = run_cmd(cmd_proof_reopen, reopen_path, data, None, None)
+            reopened = load_state(reopen_path)
+            re_history = reopened.get("history") or []
+            check("proof-reopen-default",
+                  rc_reopen == 0
+                  and pl_reopen == {"ok": True, "proof": pid, "stage": 19,
+                                    "body": body20[:19], "reopened": True}
+                  and reopened.get("issued_proof") == pid
+                  and reopened.get("proof_body") == body20[:19]
+                  and (reopened.get("proof_stage") or {}).get(pid) == 19
+                  and pid not in (reopened.get("proof_done") or {})
+                  and reopened.get("proof_skipped") == [pid_other]
+                  and reopened.get("issued_qid") == "I.11.pointwise-2"
+                  and reopened.get("issued_at") == "2026-01-01T00:00:00Z"
+                  and reopened.get("last_proof_close") is None
+                  and reopened.get("proof_last_reject") is None
+                  and reopened.get("proof_pending_suggestion") is None
+                  and reopened.get("last_card") == "proof"
+                  and reopened.get("last_decision") == {"reason": "proof-reopen", "proofId": pid,
+                                                        "stage": 19, "keep": "me"}
+                  and len(re_history) == 2
+                  and re_history[0].get("qid") == "I.11.mono-1"
+                  and re_history[1].get("qid") == pid_other
+                  and re_history[1].get("solved") is False
+                  and not any(e.get("qid") == pid and e.get("decision") == "mark-proof"
+                              and e.get("solved") is True for e in re_history),
+                  str((pl_reopen, reopened.get("proof_body")[-2:], reopened.get("proof_skipped"),
+                       [e.get("qid") for e in re_history])))
+
+            # 再次 reopen（无闭合记录）失败；无 close / 错 proof / 未 done 都拒绝且不改 state。
+            rc_reopen_again, pl_reopen_again = run_cmd(cmd_proof_reopen, reopen_path, data, None, None)
+            fail_none = tmp / "proof-reopen-none.json"
+            save_state(fail_none, new_state())
+            rc_f1, pl_f1 = run_cmd(cmd_proof_reopen, fail_none, data, None, None)
+            s_wrong = new_state()
+            s_wrong["proof_done"] = {pid_other: True}
+            s_wrong["last_proof_close"] = {"proofId": pid_other, "body": body20,
+                                           "stage": 5, "at": "t"}
+            save_state(fail_none, s_wrong)
+            rc_f2, pl_f2 = run_cmd(cmd_proof_reopen, fail_none, data, pid, None)
+            after_f2 = load_state(fail_none)
+            s_not_done = new_state()
+            s_not_done["last_proof_close"] = {"proofId": pid, "body": body20, "stage": 5, "at": "t"}
+            save_state(fail_none, s_not_done)
+            rc_f3, pl_f3 = run_cmd(cmd_proof_reopen, fail_none, data, None, None)
+            no_close_error = {"ok": False, "error": "没有可撤销的闭合记录"}
+            check("proof-reopen-refuses-without-close",
+                  rc_reopen_again == 1 and pl_reopen_again == no_close_error
+                  and rc_f1 == 1 and pl_f1 == no_close_error
+                  and rc_f2 == 1 and pl_f2 == no_close_error
+                  and (after_f2.get("proof_done") or {}).get(pid_other) is True
+                  and (after_f2.get("last_proof_close") or {}).get("proofId") == pid_other
+                  and rc_f3 == 1 and pl_f3 == no_close_error,
+                  str((pl_reopen_again, pl_f1, pl_f2, pl_f3)))
+
+            # 历史精确性：只删「最新一条该题的 solved mark-proof」，更早的 solved/skipped 与其他条目保留。
+            hist_path = tmp / "proof-reopen-history.json"
+            s_hist = new_state()
+            s_hist["proof_done"] = {pid: True}
+            s_hist["proof_skipped"] = [pid]
+            s_hist["proof_stage"] = {pid: 20}
+            s_hist["last_proof_close"] = {"proofId": pid, "body": body20, "stage": 3,
+                                          "at": "2020-01-01T00:00:00Z"}
+            s_hist["history"] = [
+                {"qid": "q-other-1", "choice": 1, "correct": True, "at": "t1"},
+                {"qid": pid, "kind": "proof", "decision": "mark-proof", "solved": True,
+                 "stage": 1, "at": "t2"},
+                {"qid": "q-other-2", "choice": 2, "correct": False, "at": "t3"},
+                {"qid": pid, "kind": "proof", "decision": "mark-proof", "solved": False,
+                 "stage": 2, "at": "t4"},
+                {"qid": pid, "kind": "proof", "decision": "mark-proof", "solved": True,
+                 "stage": 3, "at": "t5"},
+                {"qid": "q-other-3", "choice": 3, "correct": True, "at": "t6"},
+            ]
+            save_state(hist_path, s_hist)
+            rc_hist, pl_hist = run_cmd(cmd_proof_reopen, hist_path, data, None, 1)
+            hist_state = load_state(hist_path)
+            hist_at = [entry.get("at") for entry in (hist_state.get("history") or [])]
+            check("proof-reopen-history-precise",
+                  rc_hist == 0 and pl_hist.get("reopened") is True
+                  and hist_state.get("proof_body") == body20[:1]
+                  and (hist_state.get("proof_stage") or {}).get(pid) == 1
+                  and pid not in (hist_state.get("proof_done") or {})
+                  and hist_state.get("proof_skipped") == []
+                  and hist_at == ["t1", "t2", "t3", "t4", "t6"],
+                  str(hist_at))
+
+            # 默认 reopen 的目标取 last.stage - 1（不是 len(body)）；显式 stage 夹在
+            # [0, min(last_stage, len(body))]（99 → 5，-9 → 0）。
+            clamp_path = tmp / "proof-reopen-clamp.json"
+            s_clamp = new_state()
+            s_clamp["proof_done"] = {pid_other: True}
+            s_clamp["proof_skipped"] = [pid_other]
+            s_clamp["proof_stage"] = {pid_other: 20}
+            s_clamp["last_proof_close"] = {"proofId": pid_other, "body": body20, "stage": 5,
+                                           "at": "2020-01-01T00:00:00Z"}
+            save_state(clamp_path, s_clamp)
+            rc_c1, pl_c1 = run_cmd(cmd_proof_reopen, clamp_path, data, None, None)
+            c1 = load_state(clamp_path)
+            save_state(clamp_path, s_clamp)
+            rc_c2, pl_c2 = run_cmd(cmd_proof_reopen, clamp_path, data, None, 99)
+            c2 = load_state(clamp_path)
+            save_state(clamp_path, s_clamp)
+            rc_c3, pl_c3 = run_cmd(cmd_proof_reopen, clamp_path, data, None, -9)
+            c3 = load_state(clamp_path)
+            check("proof-reopen-stage-clamp",
+                  rc_c1 == 0 and pl_c1.get("stage") == 4 and c1.get("proof_body") == body20[:4]
+                  and c1.get("last_decision") == {"reason": "proof-reopen",
+                                                  "proofId": pid_other, "stage": 4}
+                  and rc_c2 == 0 and pl_c2.get("stage") == 5 and c2.get("proof_body") == body20[:5]
+                  and rc_c3 == 0 and pl_c3.get("stage") == 0 and c3.get("proof_body") == [],
+                  str((pl_c1.get("stage"), pl_c2.get("stage"), pl_c3.get("stage"),
+                       c1.get("last_decision"))))
+
+            # 撤销后重新闭合：done 为 True、history 里该题 solved mark-proof 恰好 1 条
+            # （旧的已删、新的追加）；随后可再撤销到 stage 0。
+            rc_re_save, _ = run_cmd(cmd_proof_save, reopen_path, data, pid, json.dumps(body20))
+            rc_re_mark, _ = run_cmd(cmd_mark_proof, reopen_path, data, pid, True, False, 20)
+            reclosed = load_state(reopen_path)
+            solved_marks = [entry for entry in (reclosed.get("history") or [])
+                            if entry.get("qid") == pid and entry.get("decision") == "mark-proof"
+                            and entry.get("solved") is True]
+            check("proof-reopen-reclose-once",
+                  rc_re_save == 0 and rc_re_mark == 0
+                  and (reclosed.get("proof_done") or {}).get(pid) is True
+                  and len(solved_marks) == 1
+                  and (reclosed.get("last_proof_close") or {}).get("stage") == 20
+                  and (reclosed.get("last_proof_close") or {}).get("body") == body20,
+                  str((len(solved_marks), (reclosed.get("last_proof_close") or {}).get("stage"))))
+            rc_zero, pl_zero = run_cmd(cmd_proof_reopen, reopen_path, data, pid, 0)
+            zero_state = load_state(reopen_path)
+            check("proof-reopen-stage-zero",
+                  rc_zero == 0 and pl_zero.get("stage") == 0 and pl_zero.get("body") == []
+                  and pl_zero.get("reopened") is True
+                  and zero_state.get("proof_body") == []
+                  and (zero_state.get("proof_stage") or {}).get(pid) == 0
+                  and zero_state.get("issued_proof") == pid
+                  and pid not in (zero_state.get("proof_done") or {}),
+                  str((pl_zero.get("stage"), zero_state.get("proof_body"))))
+
+            # 撤销后 mark-proof --skipped 仍可用；issued_qid 全程不被碰。
+            rc_after_reopen_next, pl_after_reopen_next = run_cmd(cmd_proof_next, reopen_path, data, None, None)
+            rc_skip_after, pl_skip_after = run_cmd(cmd_mark_proof, reopen_path, data, pid, False, True, None)
+            skipped_after = load_state(reopen_path)
+            check("proof-reopen-then-skip-works",
+                  rc_after_reopen_next == 0 and pl_after_reopen_next.get("kind") == "proof"
+                  and pl_after_reopen_next.get("decision", {}).get("reason") == "resume-proof"
+                  and rc_skip_after == 0 and pl_skip_after.get("skipped") is True
+                  and pid in (skipped_after.get("proof_skipped") or [])
+                  and pid not in (skipped_after.get("proof_done") or {})
+                  and skipped_after.get("issued_proof") is None
+                  and skipped_after.get("last_proof_close") is None
+                  and skipped_after.get("issued_qid") == "I.11.pointwise-2"
+                  and skipped_after.get("issued_at") == "2026-01-01T00:00:00Z"
+                  and skipped_after.get("last_card") == "proof",
+                  str((pl_after_reopen_next.get("decision"), skipped_after.get("proof_skipped"))))
+
+            # 旧 state（没有新键）经 load_state 安全补齐；cmd_state 字段为 None。
+            legacy_path = tmp / "proof-legacy-state.json"
+            legacy_path.write_text(json.dumps({"version": 1, "session": "s", "history": []}),
+                                   encoding="utf-8")
+            legacy_state = load_state(legacy_path)
+            rc_legacy, pl_legacy = run_cmd(cmd_state, legacy_path, data)
+            check("proof-state-backward-compat",
+                  legacy_state.get("last_card") is None
+                  and legacy_state.get("last_proof_close") is None
+                  and legacy_state.get("proof_last_reject") is None
+                  and legacy_state.get("proof_pending_suggestion") is None
+                  and legacy_state.get("proof_body") == [] and legacy_state.get("proof_skipped") == []
+                  and rc_legacy == 0
+                  and pl_legacy.get("lastProofClose") is None
+                  and pl_legacy.get("proofLastReject") is None
+                  and pl_legacy.get("proofPendingSuggestion") is None
+                  and pl_legacy.get("lastCard") is None,
+                  str((legacy_state.get("last_card"), pl_legacy.get("lastCard"))))
+
+            # 16b) #357：reject 一次性记录（有界 + 诊断规整 + 不动进度/history）。
+            reject_path = tmp / "proof-reject.json"
+            s_rej = new_state()
+            s_rej["issued_proof"] = pid
+            s_rej["proof_body"] = ["a", "b", "c"]
+            s_rej["proof_stage"] = {pid: 3}
+            s_rej["issued_qid"] = "q-keep"
+            s_rej["issued_at"] = "2026-01-02T00:00:00Z"
+            s_rej["last_decision"] = {"reason": "resume-proof"}
+            s_rej["last_card"] = "proof"
+            s_rej["history"] = [{"qid": "q-keep", "correct": True}]
+            save_state(reject_path, s_rej)
+            diag_entries = [
+                {"code": "C" * 100, "step": 2, "line": 12, "message": "M" * 500,
+                 "hint": "H" * 700, "extra": "drop"},
+                {"code": "E2", "step": "3", "line": None, "message": "short"},
+                {"code": 4001, "message": "num-code"},
+                {"code": "FOURTH", "message": "dropped"},
+            ]
+            rc_rej, pl_rej = run_cmd(cmd_proof_record_reject, reject_path, data, None, 2,
+                                     "I" * 350, "S" * 450, json.dumps(diag_entries))
+            rej_state = load_state(reject_path)
+            rej = rej_state.get("proof_last_reject") or {}
+            rej_diag = rej.get("diagnostics") or []
+            check("proof-reject-records-bounded",
+                  rc_rej == 0
+                  and pl_rej == {"ok": True, "proof": pid, "stage": 2, "recorded": True}
+                  and rej.get("proofId") == pid and rej.get("stage") == 2
+                  and len(rej.get("instruction") or "") == 300
+                  and len(rej.get("step") or "") == 400
+                  and isinstance(rej.get("at"), str) and rej.get("at") != ""
+                  and len(rej_diag) == 3
+                  and len(rej_diag[0].get("code") or "") == 80
+                  and rej_diag[0].get("step") == 2 and rej_diag[0].get("line") == 12
+                  and len(rej_diag[0].get("message") or "") == 400
+                  and len(rej_diag[0].get("hint") or "") == 600
+                  and "extra" not in rej_diag[0]
+                  and rej_diag[1].get("step") == 3 and rej_diag[1].get("line") is None
+                  and rej_diag[2].get("code") == "4001",
+                  str((rej.get("proofId"), rej.get("stage"), len(rej_diag),
+                       rej_diag[0].get("step") if rej_diag else None,
+                       rej_diag[2].get("code") if len(rej_diag) > 2 else None)))
+            check("proof-reject-keeps-progress",
+                  rej_state.get("history") == [{"qid": "q-keep", "correct": True}]
+                  and rej_state.get("proof_done") == {}
+                  and rej_state.get("proof_stage") == {pid: 3}
+                  and rej_state.get("proof_body") == ["a", "b", "c"]
+                  and rej_state.get("issued_qid") == "q-keep"
+                  and rej_state.get("issued_proof") == pid
+                  and rej_state.get("last_card") == "proof"
+                  and rej_state.get("last_proof_close") is None,
+                  str((rej_state.get("proof_body"), rej_state.get("proof_stage"),
+                       rej_state.get("issued_proof"))))
+
+            # 坏 JSON 诊断 → []；dict 单条也接受；stage 缺省 = len(proof_body)。
+            rc_bad_diag, _ = run_cmd(cmd_proof_record_reject, reject_path, data, pid, None,
+                                     "", "", "not-json")
+            bad_diag_state = load_state(reject_path)
+            rc_dict_diag, _ = run_cmd(cmd_proof_record_reject, reject_path, data, pid, None,
+                                      "", "", {"code": "D", "message": "dict"})
+            dict_rec = load_state(reject_path).get("proof_last_reject") or {}
+            check("proof-reject-diagnostics-defensive",
+                  rc_bad_diag == 0
+                  and (bad_diag_state.get("proof_last_reject") or {}).get("diagnostics") == []
+                  and rc_dict_diag == 0 and dict_rec.get("stage") == 3
+                  and dict_rec.get("diagnostics") == [{"code": "D", "step": None,
+                                                       "line": None, "message": "dict"}],
+                  str((dict_rec.get("stage"), dict_rec.get("diagnostics"))))
+
+            rc_rej_clear, pl_rej_clear = run_cmd(cmd_proof_record_reject, reject_path, data,
+                                                 None, None, "", "", None, True)
+            check("proof-reject-clear",
+                  rc_rej_clear == 0
+                  and pl_rej_clear == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(reject_path).get("proof_last_reject") is None,
+                  str(load_state(reject_path).get("proof_last_reject")))
+
+            no_proof_path = tmp / "proof-reject-no-proof.json"
+            save_state(no_proof_path, new_state())
+            rc_rej_np, pl_rej_np = run_cmd(cmd_proof_record_reject, no_proof_path, data,
+                                           None, None, "i", "s", None)
+            rc_rej_clr_np, pl_rej_clr_np = run_cmd(cmd_proof_record_reject, no_proof_path, data,
+                                                   None, None, "", "", None, True)
+            check("proof-reject-needs-proof-and-clear",
+                  rc_rej_np == 1
+                  and pl_rej_np == {"ok": False,
+                                    "error": "proof-record-reject 需要 --proof 或进行中的 issued_proof"}
+                  and rc_rej_clr_np == 0
+                  and pl_rej_clr_np == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(no_proof_path).get("proof_last_reject") is None,
+                  str((pl_rej_np, pl_rej_clr_np)))
+
+            # save / rewind 都会把 reject + pending 一起清掉。
+            run_cmd(cmd_proof_record_reject, reject_path, data, None, 2, "i", "s", None)
+            run_cmd(cmd_proof_pending, reject_path, data, None, 2, '{"step": "p"}')
+            before_save = load_state(reject_path)
+            rc_resave, _ = run_cmd(cmd_proof_save, reject_path, data, pid, json.dumps(["a"]))
+            after_save = load_state(reject_path)
+            check("proof-reject-cleared-by-save",
+                  before_save.get("proof_last_reject") is not None
+                  and before_save.get("proof_pending_suggestion") is not None
+                  and rc_resave == 0
+                  and after_save.get("proof_last_reject") is None
+                  and after_save.get("proof_pending_suggestion") is None,
+                  str((after_save.get("proof_last_reject"),
+                       after_save.get("proof_pending_suggestion"))))
+            run_cmd(cmd_proof_record_reject, reject_path, data, None, None, "i", "s", None)
+            run_cmd(cmd_proof_pending, reject_path, data, None, None, '{"step": "p"}')
+            before_rw = load_state(reject_path)
+            rc_rw, _ = run_cmd(cmd_proof_rewind, reject_path, data, pid, 0)
+            after_rw = load_state(reject_path)
+            check("proof-reject-cleared-by-rewind",
+                  before_rw.get("proof_last_reject") is not None
+                  and before_rw.get("proof_pending_suggestion") is not None
+                  and rc_rw == 0
+                  and after_rw.get("proof_last_reject") is None
+                  and after_rw.get("proof_pending_suggestion") is None
+                  and after_rw.get("last_card") == "proof"
+                  and after_rw.get("proof_body") == [],
+                  str((after_rw.get("proof_last_reject"), after_rw.get("last_card"))))
+
+            # 16c) #357：pending suggestion 一次性记录（step/why 截断；closes/family/source 规整）。
+            pending_path = tmp / "proof-pending.json"
+            s_pend = new_state()
+            s_pend["issued_proof"] = pid
+            s_pend["proof_body"] = ["a", "b"]
+            s_pend["proof_stage"] = {pid: 2}
+            s_pend["issued_qid"] = "q-pending"
+            s_pend["history"] = [{"qid": "q-pending", "correct": True}]
+            save_state(pending_path, s_pend)
+            rc_pend, pl_pend = run_cmd(
+                cmd_proof_pending, pending_path, data, None, None,
+                json.dumps({"step": "T" * 450, "why": "W" * 350, "closes": True,
+                            "family": "intro", "source": "model"}))
+            pend_state = load_state(pending_path)
+            pend_rec = pend_state.get("proof_pending_suggestion") or {}
+            pend_sug = pend_rec.get("suggestion") or {}
+            check("proof-pending-records-bounded",
+                  rc_pend == 0
+                  and pl_pend == {"ok": True, "proof": pid, "stage": 2, "recorded": True}
+                  and pend_rec.get("proofId") == pid and pend_rec.get("stage") == 2
+                  and len(pend_sug.get("step") or "") == 400
+                  and len(pend_sug.get("why") or "") == 300
+                  and pend_sug.get("closes") is True
+                  and pend_sug.get("family") == "intro" and pend_sug.get("source") == "model"
+                  and isinstance(pend_rec.get("at"), str) and pend_rec.get("at") != ""
+                  and pend_state.get("issued_qid") == "q-pending"
+                  and pend_state.get("history") == [{"qid": "q-pending", "correct": True}]
+                  and pend_state.get("proof_body") == ["a", "b"]
+                  and pend_state.get("proof_stage") == {pid: 2}
+                  and pend_state.get("last_card") is None,
+                  str((pend_rec.get("proofId"), pend_rec.get("stage"),
+                       len(pend_sug.get("step") or ""))))
+            rc_pend0, pl_pend0 = run_cmd(cmd_proof_pending, pending_path, data, None, 0,
+                                         '{"step": "next"}')
+            pend0 = load_state(pending_path).get("proof_pending_suggestion") or {}
+            pend0_sug = pend0.get("suggestion") or {}
+            check("proof-pending-stage-zero-and-defaults",
+                  rc_pend0 == 0 and pl_pend0.get("stage") == 0
+                  and pend0_sug.get("closes") is False
+                  and pend0_sug.get("family") is None and pend0_sug.get("source") is None
+                  and pend0_sug.get("why") == "",
+                  str((pend0.get("stage"), pend0_sug)))
+            pending_error = {"ok": False, "error": "proof-pending 需要 --suggestion <JSON: {step,...}>"}
+            rc_bad_sug, pl_bad_sug = run_cmd(cmd_proof_pending, pending_path, data, pid, None,
+                                             '{"why": "no step"}')
+            rc_bad_json, pl_bad_json = run_cmd(cmd_proof_pending, pending_path, data, pid, None,
+                                               "not-json")
+            rc_no_sug, pl_no_sug = run_cmd(cmd_proof_pending, pending_path, data, pid, None, None)
+            check("proof-pending-validates-suggestion",
+                  rc_bad_sug == 1 and pl_bad_sug == pending_error
+                  and rc_bad_json == 1 and pl_bad_json == pending_error
+                  and rc_no_sug == 1 and pl_no_sug == pending_error,
+                  str((pl_bad_sug, pl_bad_json, pl_no_sug)))
+            nostate_path = tmp / "proof-pending-no-proof.json"
+            save_state(nostate_path, new_state())
+            rc_pend_np, pl_pend_np = run_cmd(cmd_proof_pending, nostate_path, data, None, None,
+                                             '{"step": "x"}')
+            rc_pend_clr_np, pl_pend_clr_np = run_cmd(cmd_proof_pending, nostate_path, data,
+                                                     None, None, None, True)
+            check("proof-pending-needs-proof-and-clear",
+                  rc_pend_np == 1
+                  and pl_pend_np == {"ok": False,
+                                     "error": "proof-pending 需要 --proof 或进行中的 issued_proof"}
+                  and rc_pend_clr_np == 0
+                  and pl_pend_clr_np == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(nostate_path).get("proof_pending_suggestion") is None,
+                  str((pl_pend_np, pl_pend_clr_np)))
+            rc_pend_clear, pl_pend_clear = run_cmd(cmd_proof_pending, pending_path, data, None,
+                                                   None, None, True)
+            check("proof-pending-clear",
+                  rc_pend_clear == 0
+                  and pl_pend_clear == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(pending_path).get("proof_pending_suggestion") is None,
+                  str(load_state(pending_path).get("proof_pending_suggestion")))
+
+            # proof-next：stage 与当前 body 等长 ⇒ 保留；不等长 ⇒ 清掉。
+            run_cmd(cmd_proof_pending, pending_path, data, None, 2, '{"step": "match"}')
+            run_cmd(cmd_proof_record_reject, pending_path, data, None, 2, "i", "s", None)
+            rc_pn_match, pl_pn_match = run_cmd(cmd_proof_next, pending_path, data, None, None)
+            match_state = load_state(pending_path)
+            kept = (match_state.get("proof_pending_suggestion") is not None
+                    and match_state.get("proof_last_reject") is not None)
+            run_cmd(cmd_proof_pending, pending_path, data, None, 1, '{"step": "mismatch"}')
+            run_cmd(cmd_proof_record_reject, pending_path, data, None, 1, "i", "s", None)
+            before_inval = load_state(pending_path)
+            rc_pn_mis, pl_pn_mis = run_cmd(cmd_proof_next, pending_path, data, None, None)
+            mis_state = load_state(pending_path)
+            check("proof-ephemeral-stage-match-kept-and-mismatch-cleared",
+                  rc_pn_match == 0 and pl_pn_match.get("kind") == "proof"
+                  and pl_pn_match.get("stage") == 2 and pl_pn_match.get("body") == ["a", "b"]
+                  and kept
+                  and rc_pn_mis == 0 and pl_pn_mis.get("stage") == 2
+                  and before_inval.get("proof_pending_suggestion") is not None
+                  and before_inval.get("proof_last_reject") is not None
+                  and mis_state.get("proof_pending_suggestion") is None
+                  and mis_state.get("proof_last_reject") is None
+                  and mis_state.get("last_card") == "proof",
+                  str((kept, mis_state.get("proof_pending_suggestion"),
+                       mis_state.get("proof_last_reject"))))
+
+            # mark-proof 清 reject + pending；跳过分枝不创建 last_proof_close。
+            clear_path = tmp / "proof-mark-clears.json"
+            s_mc = new_state()
+            s_mc["issued_proof"] = pid
+            s_mc["proof_body"] = ["x"]
+            s_mc["proof_stage"] = {pid: 1}
+            s_mc["proof_pending_suggestion"] = {"proofId": pid, "stage": 1,
+                                                "suggestion": {"step": "s"}, "at": "t"}
+            s_mc["proof_last_reject"] = {"proofId": pid, "stage": 1, "instruction": "",
+                                         "step": "", "diagnostics": [], "at": "t"}
+            save_state(clear_path, s_mc)
+            rc_mc, _ = run_cmd(cmd_mark_proof, clear_path, data, pid, False, True, None)
+            mc_state = load_state(clear_path)
+            check("proof-mark-clears-ephemeral",
+                  rc_mc == 0
+                  and mc_state.get("proof_pending_suggestion") is None
+                  and mc_state.get("proof_last_reject") is None
+                  and mc_state.get("last_proof_close") is None
+                  and mc_state.get("last_card") == "proof"
+                  and pid in (mc_state.get("proof_skipped") or []),
+                  str((mc_state.get("proof_pending_suggestion"),
+                       mc_state.get("proof_last_reject"))))
+
+            # 16d) #357：last_card（cmd_next / cmd_code_next / proof-next none 分支）+ state 视图。
+            next_inval_path = tmp / "proof-next-inval.json"
+            s_ni = new_state()
+            s_ni["calibration"] = {"step": 6, "done": True}
+            s_ni["taught"] = {"|".join(key): True for key in (data.get("lesson_by_unit") or {})}
+            s_ni["order_mode"] = "sequential"
+            s_ni["proof_pending_suggestion"] = {"proofId": "gone-proof", "stage": 0,
+                                                "suggestion": {"step": "old"}, "at": "t"}
+            s_ni["proof_last_reject"] = {"proofId": "gone-proof", "stage": 0, "instruction": "",
+                                         "step": "", "diagnostics": [], "at": "t"}
+            save_state(next_inval_path, s_ni)
+            rc_ni, pl_ni = run_cmd(cmd_next, next_inval_path, data, None, 0, True, no_lesson=True)
+            ni_state = load_state(next_inval_path)
+            check("proof-ephemeral-cleared-by-next",
+                  rc_ni == 0
+                  and ni_state.get("proof_pending_suggestion") is None
+                  and ni_state.get("proof_last_reject") is None
+                  and ni_state.get("last_card") == pl_ni.get("kind")
+                  and ni_state.get("last_card") == "question",
+                  str((ni_state.get("last_card"), pl_ni.get("kind"))))
+
+            lc_proof_path = tmp / "last-card-proof.json"
+            save_state(lc_proof_path, new_state())
+            rc_lc_none, pl_lc_none = run_cmd(cmd_proof_next, lc_proof_path, data,
+                                             "no-such-proof", None)
+            lc_none_state = load_state(lc_proof_path)
+            rc_lc_ok, pl_lc_ok = run_cmd(cmd_proof_next, lc_proof_path, data, None, None)
+            lc_ok_state = load_state(lc_proof_path)
+            check("last-card-proof-next",
+                  rc_lc_none == 0 and pl_lc_none.get("kind") == "none"
+                  and lc_none_state.get("last_card") is None
+                  and rc_lc_ok == 0 and pl_lc_ok.get("kind") == "proof"
+                  and lc_ok_state.get("last_card") == "proof",
+                  str((pl_lc_none.get("kind"), lc_none_state.get("last_card"),
+                       pl_lc_ok.get("kind"), lc_ok_state.get("last_card"))))
+
+            lc_code_path = tmp / "last-card-code.json"
+            save_state(lc_code_path, new_state())
+            rc_lc_code, pl_lc_code = run_cmd(cmd_code_next, lc_code_path, data, "__selftest__")
+            check("last-card-code-next",
+                  rc_lc_code == 0 and pl_lc_code.get("kind") == "code"
+                  and load_state(lc_code_path).get("last_card") == "code",
+                  str((pl_lc_code.get("kind"), load_state(lc_code_path).get("last_card"))))
+
+            view_path = tmp / "proof-state-view.json"
+            s_view = new_state()
+            s_view["last_proof_close"] = {"proofId": pid, "body": ["hidden"] * 3,
+                                          "stage": 2, "at": "2026-01-03T00:00:00Z"}
+            s_view["proof_last_reject"] = {"proofId": pid, "stage": 1, "instruction": "i",
+                                           "step": "s", "diagnostics": [],
+                                           "at": "2026-01-03T00:00:00Z"}
+            s_view["proof_pending_suggestion"] = {"proofId": pid, "stage": 1,
+                                                  "suggestion": {"step": "go"},
+                                                  "at": "2026-01-03T00:00:00Z"}
+            s_view["last_card"] = "proof"
+            save_state(view_path, s_view)
+            rc_view, pl_view = run_cmd(cmd_state, view_path, data)
+            check("state-exposes-proof-close-and-ephemeral",
+                  rc_view == 0
+                  and pl_view.get("lastProofClose") == {"proofId": pid, "stage": 2,
+                                                        "at": "2026-01-03T00:00:00Z"}
+                  and pl_view.get("proofLastReject") == s_view["proof_last_reject"]
+                  and pl_view.get("proofPendingSuggestion") == s_view["proof_pending_suggestion"]
+                  and pl_view.get("lastCard") == "proof",
+                  str((pl_view.get("lastProofClose"), pl_view.get("lastCard"))))
+
         # 16) 状态文件坏文件降级
         bad = tmp / "bad.json"
         bad.write_text("{not json", encoding="utf-8")
@@ -3826,6 +4649,28 @@ def main() -> int:
     p_proof_hint.add_argument("--state", required=True)
     p_proof_hint.add_argument("--proof", default=None)
 
+    # #357：撤销已闭合的证明 + 一次性拒绝/待确认记录
+    p_proof_reopen = sub.add_parser("proof-reopen")
+    p_proof_reopen.add_argument("--state", required=True)
+    p_proof_reopen.add_argument("--proof", default=None)
+    p_proof_reopen.add_argument("--stage", type=int, default=None)
+
+    p_proof_reject = sub.add_parser("proof-record-reject")
+    p_proof_reject.add_argument("--state", required=True)
+    p_proof_reject.add_argument("--proof", default=None)
+    p_proof_reject.add_argument("--stage", type=int, default=None)
+    p_proof_reject.add_argument("--instruction", default="")
+    p_proof_reject.add_argument("--step", default="")
+    p_proof_reject.add_argument("--diagnostics", default=None)
+    p_proof_reject.add_argument("--clear", action="store_true")
+
+    p_proof_pending = sub.add_parser("proof-pending")
+    p_proof_pending.add_argument("--state", required=True)
+    p_proof_pending.add_argument("--proof", default=None)
+    p_proof_pending.add_argument("--stage", type=int, default=None)
+    p_proof_pending.add_argument("--suggestion", default=None)
+    p_proof_pending.add_argument("--clear", action="store_true")
+
     sub.add_parser("selftest")
 
     p_sim = sub.add_parser("simulate")
@@ -3900,6 +4745,15 @@ def main() -> int:
         return cmd_proof_rewind(Path(args.state).expanduser(), data, args.proof, args.stage)
     if args.command == "proof-hint":
         return cmd_proof_hint(Path(args.state).expanduser(), data, args.proof)
+    if args.command == "proof-reopen":
+        return cmd_proof_reopen(Path(args.state).expanduser(), data, args.proof, args.stage)
+    if args.command == "proof-record-reject":
+        return cmd_proof_record_reject(Path(args.state).expanduser(), data, args.proof,
+                                       args.stage, args.instruction, args.step,
+                                       args.diagnostics, getattr(args, "clear", False))
+    if args.command == "proof-pending":
+        return cmd_proof_pending(Path(args.state).expanduser(), data, args.proof,
+                                 args.stage, args.suggestion, getattr(args, "clear", False))
     if args.command == "selftest":
         return cmd_selftest(data)
     if args.command == "simulate":

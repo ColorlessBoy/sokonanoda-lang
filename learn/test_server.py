@@ -546,6 +546,11 @@ class ProofTrackTest(unittest.TestCase):
     def engine(self, *args):
         return self.call("POST", "/engine", {"args": list(args)})
 
+    def assert_fields(self, payload: dict, expected: dict):
+        """HTTP 响应会附带 server 字段：只逐键断言引擎 payload 的字段。"""
+        for key, value in expected.items():
+            self.assertEqual(payload.get(key), value, (key, payload))
+
     def next_payload(self, **extra):
         body = {"advance": True, "noLesson": True, "full": True, **extra}
         code, payload = self.call("POST", "/next", body)
@@ -885,6 +890,285 @@ class ProofTrackTest(unittest.TestCase):
         unsupported = self.engine("not-a-command")
         self.assertEqual(unsupported[0], 400, unsupported)
         self.assertIn("unsupported engine cmd", unsupported[1].get("error", ""))
+
+    # —— 5. #357：证明收口撤销 / last_card / state 新字段（经 /engine 桥）——
+    def test_proof_reopen_bridge_and_last_card(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("lastCard"), "proof", state.get("lastCard"))
+
+        body = ["intro x", "exact hx", "rfl"]
+        code, saved = self.engine("proof-save", "--proof", pid, "--body", json.dumps(body))
+        self.assertEqual(code, 200, saved)
+        code, marked = self.engine("mark-proof", "--proof", pid, "--solved", "--stage", "3")
+        self.assertEqual(code, 200, marked)
+        self.assertTrue(marked.get("solved"))
+        state = self.engine("state")[1]
+        close = state.get("lastProofClose") or {}
+        self.assertEqual(close.get("proofId"), pid)
+        self.assertEqual(close.get("stage"), 3)
+        self.assertTrue(close.get("at"))
+        self.assertNotIn("body", close, "lastProofClose 不应带 body")
+        self.assertIn(pid, state.get("proofDone") or [])
+        self.assertIsNone(state.get("issuedProof"))
+        self.assertEqual(state.get("lastCard"), "proof")
+
+        # 跳过另一题不覆盖 last_proof_close；skip-proof 别名同样不覆盖。
+        code, another = self.engine("proof-next")
+        self.assertEqual(code, 200, another)
+        pid2 = another["exercise"]["id"]
+        self.assertNotEqual(pid2, pid)
+        code, skipped = self.engine("skip-proof", "--proof", pid2)
+        self.assertEqual(code, 200, skipped)
+        state = self.engine("state")[1]
+        self.assertEqual((state.get("lastProofClose") or {}).get("proofId"), pid,
+                         "跳过分枝不应覆盖 last_proof_close")
+        self.assertIn(pid2, state.get("proofSkipped") or [])
+
+        # 注入 issued_qid/issued_at/last_decision，验证 reopen 不碰前两者、复制更新后者。
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        raw["issued_qid"] = "I.11.pointwise-2"
+        raw["issued_at"] = "2026-01-01T00:00:00Z"
+        raw["last_decision"] = {"reason": "resume-proof", "keep": "me"}
+        self.store.state_path().write_text(json.dumps(raw) + "\n", encoding="utf-8")
+
+        code, reopened = self.engine("proof-reopen")
+        self.assertEqual(code, 200, reopened)
+        self.assert_fields(reopened, {"ok": True, "proof": pid, "stage": 2,
+                                      "body": ["intro x", "exact hx"], "reopened": True})
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("issuedProof"), pid)
+        self.assertEqual(state.get("proofBody"), ["intro x", "exact hx"])
+        self.assertEqual((state.get("proofStage") or {}).get(pid), 2)
+        self.assertNotIn(pid, state.get("proofDone") or {})
+        self.assertNotIn(pid, state.get("proofSkipped") or [])
+        self.assertIsNone(state.get("lastProofClose"))
+        self.assertEqual(state.get("lastCard"), "proof")
+        self.assertEqual(state.get("issued_qid"), "I.11.pointwise-2")
+        self.assertEqual(state.get("issued_at"), "2026-01-01T00:00:00Z")
+        self.assertEqual(state.get("last_decision"),
+                         {"reason": "proof-reopen", "proofId": pid, "stage": 2, "keep": "me"})
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        history = raw.get("history") or []
+        solved_marks = [e for e in history if e.get("qid") == pid
+                        and e.get("decision") == "mark-proof" and e.get("solved") is True]
+        self.assertEqual(solved_marks, [], "reopen 应删掉该题已解的 mark-proof 记录")
+        self.assertEqual(history[-1].get("qid"), pid2, "其他 history 记录应保留")
+        self.assertEqual(raw.get("issued_qid"), "I.11.pointwise-2")
+
+        # 再次 reopen（无闭合记录）→ 400 + ok False；state 不变。
+        code, again = self.engine("proof-reopen")
+        self.assertEqual(code, 400, again)
+        self.assert_fields(again, {"ok": False, "error": "没有可撤销的闭合记录"})
+        self.assertEqual(self.engine("state")[1].get("issuedProof"), pid)
+        self.assertEqual(self.engine("state")[1].get("proofBody"), ["intro x", "exact hx"])
+
+        # 撤销后 mark-proof --skipped 仍可用。
+        code, skipped_again = self.engine("mark-proof", "--proof", pid, "--skipped")
+        self.assertEqual(code, 200, skipped_again)
+        self.assertTrue(skipped_again.get("skipped"))
+        state = self.engine("state")[1]
+        self.assertIn(pid, state.get("proofSkipped") or [])
+        self.assertNotIn(pid, state.get("proofDone") or {})
+        self.assertIsNone(state.get("issuedProof"))
+        self.assertEqual(state.get("issued_qid"), "I.11.pointwise-2")
+
+        # 重新闭合后再撤到 --stage 0（显式 0 可用）；re-close 后 done 为 True、solved 记录 1 条。
+        code, saved = self.engine("proof-save", "--proof", pid, "--body", json.dumps(body))
+        self.assertEqual(code, 200, saved)
+        code, marked = self.engine("mark-proof", "--proof", pid, "--solved", "--stage", "3")
+        self.assertEqual(code, 200, marked)
+        state = self.engine("state")[1]
+        self.assertIn(pid, state.get("proofDone") or [])
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        solved_marks = [e for e in (raw.get("history") or []) if e.get("qid") == pid
+                        and e.get("decision") == "mark-proof" and e.get("solved") is True]
+        self.assertEqual(len(solved_marks), 1, solved_marks)
+        code, zero = self.engine("proof-reopen", "--proof", pid, "--stage", "0")
+        self.assertEqual(code, 200, zero)
+        self.assertEqual(zero.get("stage"), 0)
+        self.assertEqual(zero.get("body"), [])
+        self.assertTrue(zero.get("reopened"))
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofBody"), [])
+        self.assertEqual((state.get("proofStage") or {}).get(pid), 0)
+        self.assertEqual(state.get("issuedProof"), pid)
+
+        # last_card：/next 后等于返回的 kind。
+        payload = self.next_payload()
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("lastCard"), payload.get("kind"),
+                         (state.get("lastCard"), payload.get("kind")))
+
+        # 非法 stage 经桥 → 400 清晰报错（三个新命令同口径）。
+        for args in (("proof-reopen", "--stage", "abc"),
+                     ("proof-record-reject", "--stage", "abc"),
+                     ("proof-pending", "--stage", "abc",
+                      "--suggestion", json.dumps({"step": "x"}))):
+            code, bad_stage = self.engine(*args)
+            self.assertEqual(code, 400, (args, bad_stage))
+            self.assertIn("stage", bad_stage.get("error", ""))
+
+    # —— 6. #357：reject / pending 一次性记录（有界、清空、自动失效，经 /engine 桥）——
+    def test_proof_reject_and_pending_bridge(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(["a", "b"]))
+        self.assertEqual(code, 200, saved)
+
+        diag = [
+            {"code": "C" * 100, "step": 2, "line": 9, "message": "M" * 500,
+             "hint": "H" * 700},
+            {"code": "E2", "step": "3", "message": "second"},
+            {"code": "E3", "message": "third"},
+            {"code": "E4", "message": "dropped"},
+        ]
+        code, recorded = self.engine(
+            "proof-record-reject", "--instruction", "试 rfl", "--step", "rfl",
+            "--diagnostics", json.dumps(diag))
+        self.assertEqual(code, 200, recorded)
+        self.assert_fields(recorded, {"ok": True, "proof": pid, "stage": 2, "recorded": True})
+        state = self.engine("state")[1]
+        reject = state.get("proofLastReject") or {}
+        self.assertEqual(reject.get("proofId"), pid)
+        self.assertEqual(reject.get("stage"), 2)
+        self.assertEqual(reject.get("instruction"), "试 rfl")
+        self.assertEqual(reject.get("step"), "rfl")
+        self.assertTrue(reject.get("at"))
+        got = reject.get("diagnostics") or []
+        self.assertEqual(len(got), 3)
+        self.assertEqual(len(got[0].get("code", "")), 80)
+        self.assertEqual(got[0].get("step"), 2)
+        self.assertEqual(got[0].get("line"), 9)
+        self.assertEqual(len(got[0].get("message", "")), 400)
+        self.assertEqual(len(got[0].get("hint", "")), 600)
+        self.assertEqual(got[1].get("step"), 3)
+        self.assertIsNone(got[1].get("line"))
+        self.assertNotIn("hint", got[1])
+        self.assertEqual(state.get("proofBody"), ["a", "b"])
+        self.assertEqual((state.get("proofStage") or {}).get(pid), 2)
+        self.assertNotIn(pid, state.get("proofDone") or {})
+        self.assertEqual(state.get("issuedProof"), pid)
+        self.assertEqual(state.get("lastCard"), "proof")
+
+        # 坏 JSON → diagnostics=[] 仍记录。
+        code, bad = self.engine("proof-record-reject", "--diagnostics", "not-json")
+        self.assertEqual(code, 200, bad)
+        self.assertEqual((self.engine("state")[1].get("proofLastReject") or {}).get("diagnostics"), [])
+
+        code, cleared = self.engine("proof-record-reject", "--clear")
+        self.assertEqual(code, 200, cleared)
+        self.assert_fields(cleared, {"ok": True, "proof": None, "cleared": True})
+        self.assertIsNone(self.engine("state")[1].get("proofLastReject"))
+
+        # pending：step/why 截断 + closes/family/source 规整；不改 progress/body。
+        suggestion = {"step": "T" * 450, "why": "W" * 350, "closes": True,
+                      "family": "intro", "source": "model"}
+        code, pending = self.engine("proof-pending", "--suggestion", json.dumps(suggestion))
+        self.assertEqual(code, 200, pending)
+        self.assert_fields(pending, {"ok": True, "proof": pid, "stage": 2, "recorded": True})
+        state = self.engine("state")[1]
+        pend = state.get("proofPendingSuggestion") or {}
+        sug = pend.get("suggestion") or {}
+        self.assertEqual(pend.get("proofId"), pid)
+        self.assertEqual(pend.get("stage"), 2)
+        self.assertEqual(len(sug.get("step") or ""), 400)
+        self.assertEqual(len(sug.get("why") or ""), 300)
+        self.assertIs(sug.get("closes"), True)
+        self.assertEqual(sug.get("family"), "intro")
+        self.assertEqual(sug.get("source"), "model")
+        self.assertTrue(pend.get("at"))
+        self.assertEqual(state.get("proofBody"), ["a", "b"])
+
+        # --stage 0 显式可用；缺 suggestion / 坏 JSON / 缺 step → 400 且不覆盖。
+        code, p0 = self.engine("proof-pending", "--stage", "0",
+                               "--suggestion", json.dumps({"step": "next"}))
+        self.assertEqual(code, 200, p0)
+        self.assertEqual(p0.get("stage"), 0)
+        sug0 = (self.engine("state")[1].get("proofPendingSuggestion") or {}).get("suggestion") or {}
+        self.assertIs(sug0.get("closes"), False)
+        self.assertIsNone(sug0.get("family"))
+        self.assertIsNone(sug0.get("source"))
+        for args in (("proof-pending",),
+                     ("proof-pending", "--suggestion", "not-json"),
+                     ("proof-pending", "--suggestion", json.dumps({"why": "no step"}))):
+            code, bad = self.engine(*args)
+            self.assertEqual(code, 400, (args, bad))
+            self.assertIn("--suggestion", bad.get("error", ""))
+        self.assertEqual((self.engine("state")[1].get("proofPendingSuggestion") or {}).get("stage"), 0)
+
+        # stage 与 body 等长 ⇒ proof-next 保留；不等长 ⇒ 清掉（reject 同理）。
+        code, p1 = self.engine("proof-pending", "--stage", "1",
+                               "--suggestion", json.dumps({"step": "stale"}))
+        self.assertEqual(code, 200, p1)
+        code, r1 = self.engine("proof-record-reject", "--stage", "1", "--step", "stale")
+        self.assertEqual(code, 200, r1)
+        state = self.engine("state")[1]
+        self.assertIsNotNone(state.get("proofPendingSuggestion"))
+        self.assertIsNotNone(state.get("proofLastReject"))
+        code, resumed = self.engine("proof-next")
+        self.assertEqual(code, 200, resumed)
+        self.assertEqual(resumed.get("kind"), "proof")
+        self.assertEqual(resumed.get("decision", {}).get("reason"), "resume-proof")
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingSuggestion"), "stage 失配的 pending 应被 proof-next 清掉")
+        self.assertIsNone(state.get("proofLastReject"), "stage 失配的 reject 应被 proof-next 清掉")
+
+        # 匹配记录保留。
+        self.assertEqual(self.engine("proof-pending", "--suggestion",
+                                     json.dumps({"step": "match"}))[0], 200)
+        self.assertEqual(self.engine("proof-record-reject", "--step", "match")[0], 200)
+        code, resumed = self.engine("proof-next")
+        self.assertEqual(code, 200, resumed)
+        state = self.engine("state")[1]
+        self.assertIsNotNone(state.get("proofPendingSuggestion"))
+        self.assertIsNotNone(state.get("proofLastReject"))
+
+        # proof-save / proof-rewind / mark-proof 都清掉这对记录。
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(["a", "b"]))
+        self.assertEqual(code, 200, saved)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingSuggestion"), "proof-save 应清 pending")
+        self.assertIsNone(state.get("proofLastReject"), "proof-save 应清 reject")
+
+        self.assertEqual(self.engine("proof-pending", "--suggestion",
+                                     json.dumps({"step": "rw"}))[0], 200)
+        self.assertEqual(self.engine("proof-record-reject", "--step", "rw")[0], 200)
+        code, rewound = self.engine("proof-rewind", "--proof", pid, "--stage", "0")
+        self.assertEqual(code, 200, rewound)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingSuggestion"), "proof-rewind 应清 pending")
+        self.assertIsNone(state.get("proofLastReject"), "proof-rewind 应清 reject")
+
+        self.assertEqual(self.engine("proof-pending", "--suggestion",
+                                     json.dumps({"step": "skip"}))[0], 200)
+        self.assertEqual(self.engine("proof-record-reject", "--step", "skip")[0], 200)
+        code, skipped = self.engine("mark-proof", "--proof", pid, "--skipped")
+        self.assertEqual(code, 200, skipped)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingSuggestion"), "mark-proof 应清 pending")
+        self.assertIsNone(state.get("proofLastReject"), "mark-proof 应清 reject")
+        self.assertIn(pid, state.get("proofSkipped") or [])
+
+        # clear 无需 issued_proof；无 proof 的记录动作报清晰错误。
+        code, pend_clear = self.engine("proof-pending", "--clear")
+        self.assertEqual(code, 200, pend_clear)
+        self.assert_fields(pend_clear, {"ok": True, "proof": None, "cleared": True})
+        code, rej_clear = self.engine("proof-record-reject", "--clear")
+        self.assertEqual(code, 200, rej_clear)
+        self.assert_fields(rej_clear, {"ok": True, "proof": None, "cleared": True})
+        code, pend_np = self.engine("proof-pending", "--suggestion", json.dumps({"step": "x"}))
+        self.assertEqual(code, 400, pend_np)
+        self.assertIn("--proof", pend_np.get("error", ""))
+        code, rej_np = self.engine("proof-record-reject", "--step", "x")
+        self.assertEqual(code, 400, rej_np)
+        self.assertIn("--proof", rej_np.get("error", ""))
+        code, reopen_none = self.engine("proof-reopen")
+        self.assertEqual(code, 400, reopen_none)
+        self.assert_fields(reopen_none, {"ok": False, "error": "没有可撤销的闭合记录"})
 
 
 if __name__ == "__main__":

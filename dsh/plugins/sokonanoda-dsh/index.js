@@ -31,6 +31,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { classifyProofFast, parseProofAction } from './lib/proof-flow.mjs'
+import { factsOfState } from './lib/proof-intent.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -755,6 +756,43 @@ export function readIssuedQuestion(stateDirOrFile) {
 }
 
 /**
+ * Read the state-aware routing facts (#357 A) from the shared quiz state.
+ * Host and quiz service both derive facts with `factsOfState` so the same
+ * sentence reaches the same intent on both sides. Missing/broken state reads
+ * as empty facts (never throws).
+ * @param stateDirOrFile - quiz state directory or state JSON file.
+ * @returns facts object (`proofLive`, `lastClosed`, `pendingQid`, ...).
+ */
+export function readQuizFacts(stateDirOrFile) {
+  const target = String(stateDirOrFile || '')
+  if (target === '') return factsOfState(null)
+  try {
+    const file = target.endsWith('.json') ? target : path.join(target, 'default.json')
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'))
+    return factsOfState(state)
+  } catch {
+    return factsOfState(null)
+  }
+}
+
+/** Build routing facts from `extras.facts` (full) or legacy boolean extras. */
+function factsFromExtras(extras, priorStart) {
+  const given = extras !== null && typeof extras === 'object'
+    && extras.facts !== null && typeof extras.facts === 'object' ? extras.facts : null
+  const facts = Object.assign(factsOfState(null), given !== null ? given : {})
+  if (facts.hasPriorStart !== true) facts.hasPriorStart = priorStart === true
+  if (facts.proofLive !== true && extras.proofIssued === true) facts.proofLive = true
+  if (facts.pendingQid === '' && extras.quizOpen === true) facts.pendingQid = '?'
+  if (given === null || typeof given.lastCardWasProof !== 'boolean') {
+    facts.lastCardWasProof = facts.proofLive === true || facts.lastClosed !== null
+  }
+  if (facts.proofId === '' && (facts.proofLive === true || facts.lastClosed !== null)) {
+    facts.proofId = facts.lastClosed !== null ? facts.lastClosed.proofId : '?'
+  }
+  return facts
+}
+
+/**
  * 引擎 `next` 的 question + decision → 客户端 question 卡 payload（#316）。
  * 形状与快路径卡一致；`decision.path` 是顺序模式的路径快照（`unitIndex` 等）。
  */
@@ -799,7 +837,12 @@ export function decideFast(options, helpers, extras = {}) {
   const conversation = helpers.extractConversation(messages)
   const text = conversation.lastUserText
   if (typeof text !== 'string' || text.trim() === '') return null
-  const fast = helpers.classifyFast('quiz-auto', text)
+
+  const priorStart = extras.priorStart === true || hasPriorStart(messages, helpers)
+  /* #357 A：Host 与 quiz service 共用 `proof-intent.mjs` 的同一份状态快照；
+   * 旧调用方只传 {proofIssued, quizOpen} 布尔量时按兼容方式合成最小 facts。 */
+  const facts = factsFromExtras(extras, priorStart)
+  const fast = helpers.classifyFast('quiz-auto', text, facts)
   if (fast === null) {
     /* 屏幕上最后一张是开放性问答题卡：这段自由文本就是它的回答，
      * 交给本地引擎判卷（dry-run 指出缺口 / 记账后出下一卡）。 */
@@ -818,25 +861,33 @@ export function decideFast(options, helpers, extras = {}) {
    * 会话里没出现过「开始做题」、或对话被截断/重启时，只要引擎里还有已发出的题，
    * 字母与「继续 / 继续做题」等做题回合就仍走快路径（用户肯定会有含糊的判断词，
    * 不能要求对话里必须留下固定口令）。 */
-  const priorStart = extras.priorStart === true || hasPriorStart(messages, helpers)
-  const quizOpen = extras.quizOpen === true
-  /* #299：证明题动作是卡片显式动作（只有卡片会发这些 tag），且「证明题」是显式开局命令；
-   * 有进行中的证明题时放行动作，没有时只放「证明题」开局。
-   * #314：`proof-switch`（转证明题）同属显式开局动作——不需要已有在飞证明。 */
+  const quizOpen = extras.quizOpen === true || facts.pendingQid !== ''
+  const proofExists = facts.proofLive === true || facts.lastClosed !== null
+  /* #299/#357：证明题动作是卡片显式动作（只有卡片会发这些 tag），自然语言只有
+   * 白名单短口令会映射到 proof-*；没有在飞证明时只放行「证明题」开局与转证明题。
+   * 已闭合的证明仍放行 撤销闭合 / 回到证明 / 检查（只读或 reopen），但 提交/提示/跳过
+   * 仍要求证明在飞。 */
   const proofTurn = typeof fast.type === 'string' && fast.type.startsWith('proof-')
   if (proofTurn) {
     const explicitStart = fast.type === 'proof-next' || fast.type === 'proof-switch'
-    if (!explicitStart && extras.proofIssued !== true) return null
+    const needsLiveProof = fast.type === 'proof-step' || fast.type === 'proof-hint' || fast.type === 'proof-skip'
+    if (!explicitStart && !(needsLiveProof ? facts.proofLive === true : (facts.proofLive === true || proofExists))) {
+      return null
+    }
     return { fast, text, conversation }
   }
-  /* #315：证明在飞时，`给点提示` / `不懂` / `讲讲` 等 explain 口令也不抢答成旧选择题的
-   * 知识卡 —— 交回主模型（证明卡提示走显式 `> <id> · 提示`；与 §4「求提示…交主模型」一致）。 */
-  if (extras.proofIssued === true && fast.type === 'explain') return null
+  /* #315（#357 收窄）：证明在飞时仅短提示命令由 proof-hint 接管（classifyFast 已先判）；
+   * 其余 explain（给点思路 / 讲讲 / 为什么…）仍交主模型。 */
+  if (facts.proofLive === true && fast.type === 'explain') return null
   if (fast.type === 'next') {
-    if (!START_ONLY_RE.test(helpers.normalizeUserText(text)) && !priorStart && !quizOpen) return null
+    const explicitOpen = START_ONLY_RE.test(helpers.normalizeUserText(text))
+    const allowByState = priorStart || quizOpen || proofExists
+    if (!explicitOpen && !allowByState) return null
+    return { fast, text, conversation }
   } else if (!priorStart && !quizOpen && fast.type !== 'map' && fast.type !== 'code-next') {
     /* 「进度/地图」是只读快照，可以在任何会话里直接看；「代码题」也能开局；
-     * 其余（字母/继续/跳过…）需要已有 quiz 会话（对话里开过，或引擎里还有已发题）。 */
+     * 其余（字母/旧 explain/跳过…）需要已有 quiz 会话（对话里开过，或引擎里还有已发题）。
+     * 证明态只放行 proof-* 动作与上面的 next（已闭证明不把旧 explain 拉回快路径）。 */
     return null
   }
   return { fast, text, conversation }
@@ -1269,12 +1320,21 @@ export function readProofSnapshot(settings) {
     state = null
   }
   const record = state !== null && typeof state === 'object' && !Array.isArray(state) ? state : {}
-  const body = Array.isArray(record.proof_body)
+  const lastClose = record.last_proof_close !== null && typeof record.last_proof_close === 'object'
+    && !Array.isArray(record.last_proof_close) ? record.last_proof_close : null
+  const liveBody = Array.isArray(record.proof_body)
     ? record.proof_body.filter((step) => typeof step === 'string')
     : []
+  const closedBody = lastClose !== null && Array.isArray(lastClose.body)
+    ? lastClose.body.filter((step) => typeof step === 'string')
+    : []
+  const body = liveBody.length > 0 ? liveBody : closedBody
+  const closedStage = lastClose !== null && Number.isInteger(lastClose.stage) && lastClose.stage >= 0 ? lastClose.stage : 0
   return {
-    issuedProof: typeof record.issued_proof === 'string' ? record.issued_proof : '',
-    stage: body.length,
+    issuedProof: typeof record.issued_proof === 'string' && record.issued_proof !== ''
+      ? record.issued_proof
+      : (lastClose !== null && typeof lastClose.proofId === 'string' ? lastClose.proofId : ''),
+    stage: body.length > 0 ? body.length : closedStage,
     tactics: body.slice(),
   }
 }
@@ -2256,7 +2316,10 @@ export async function apply(ctx, config = {}) {
         /* #316 状态闸门：引擎里还留着已发出的题 ⇒ 做题会话仍开着（重启/截断对话
          * 之后字母与「继续」也走快路径）。每次只读一个小 JSON。 */
         const quizOpen = readIssuedQuestion(settings.backend?.stateFile || settings.quizStateDir) !== ''
-        decision = decideFast(options, core, { codeIssued, proofIssued, quizOpen })
+        /* #357 A：一次读全量路由事实（证明在飞/已闭、待答题、last_card、pending 建议…），
+         * 与 quiz service 用同一个 `factsOfState`。 */
+        const facts = readQuizFacts(settings.backend?.stateFile || settings.quizStateDir)
+        decision = decideFast(options, core, { codeIssued, proofIssued, quizOpen, facts })
         if (decision === null) {
           yield* next()
           return
@@ -2391,6 +2454,10 @@ export async function apply(ctx, config = {}) {
           durationMs,
           chars: text.length,
           text: decision.text.slice(0, 80),
+          /* #357 A: routing intent is visible on every fast row (proof or choice track). */
+          ...(quizMeta !== null && typeof quizMeta === 'object' && quizMeta.intent !== undefined
+            ? { intent: quizMeta.intent }
+            : {}),
           ...(quizMeta !== null ? { proof: quizMeta } : {}),
         })
         yield* synthesizeChunks(text)

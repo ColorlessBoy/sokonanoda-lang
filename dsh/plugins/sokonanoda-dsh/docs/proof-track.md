@@ -756,3 +756,100 @@ stage 19 证明卡（原题丢掉）；提交 `exact hwc’ a`（iPhone 弯引�
 - 复现与真机 Before/After 证据：`reports/2026-12-25-proof-closing-fix/`（4 组对照：继续做题、
   弯引号、裸 `exact`、自然语言闭合+反馈摘要）。引擎侧复现：`next --advance --no-lesson` 在 stage 19
   会跳题并 resume-proof，`next --no-lesson --no-proof` 保留 `issued_proof` 并恢复 `issued_qid`。
+
+### 10.12 证明卡「聪明一档」：A 状态感知意图路由 + C 目标导向助教 + B 自然语言步骤可靠性（#357）
+
+> 设计先行 + 完整契约/as-built 见插件 docs 子目录的 **`proof-smart.md`**（原计划另立独立 design 文档；
+> 因 docs-lint 设计类字节余量仅 23 B 且新设计文档需登记预算/过期表，改落插件 docs）。前置 #353（§10.10）/
+> #355（§10.11）不重做；`crates/**` 未动；实现顺序 A → C → B（C 的 advisor 被 B 复用）。
+
+**A — 状态感知意图路由（`lib/proof-intent.mjs`，Host 与 service 共用一份 facts + 白名单）**：
+
+- `factsOfState(state)` 抽 `proofLive/proofStage/lastClosed/pendingQid/pendingQidAnswered/lastCardWasProof/
+  proofPendingSuggestion/proofLastReject`；`classifyIntent(text, facts)` 只认封闭短口令，其余 `chat`；
+  显式 `> <id> · …` tag 仍由 `parseProofAction` 先判（tag 是协议，不猜）。
+- `index.js::decideFast` 与 `quiz-proxy.mjs::classifyFast(model, text, facts)` 同句同 facts 同路由
+  （`test/proof-intent.test.mjs` 对拍）；Host 决定拦不拦、service 权威映射 `fast`。
+- 行为表（4 状态 × 命令，全表见 `proof-smart.md` §1）：`继续做题` = 待答题优先→在飞证明→下一题；
+  `下一题` 在飞无待答时**出选择题并保留证明**（`--no-proof`）；`换一题` 跳过待答题且保留证明；
+  `退出证明/先做选择题` 同下一题；`回到证明` 恢复 goal / 已闭转 closed 卡；`换题`（纯文本）按
+  `last_card` 决定 proof-swap 或 force-next-choice；`提示` 短口令在飞走 `proof-hint`（开放式 explain
+  仍交主模型，`#315` 收窄）；`下一步/检查/为什么错` 只读 consult；`撤销/回到第 N 步` live→rewind、
+  closed→reopen；`重来/重做这题` 带 confirm 卡；`确认/用这个` 有匹配 pending 建议则字面步提交（0 翻译），
+  否则再 consult；其余交模型。
+- 引擎新字段 `last_card`（`next`/`proof-next`/`mark-proof`/`proof-rewind`/`proof-reopen`/`code-next` 写）
+  支撑纯文本 `换题` 的「最近卡是不是证明卡」；`换题` 修复旧 latent bug：以前 `proof-next --id` 会把同一道
+  证明重开；现在 live 先 `mark-proof --skipped` 再发下一道未做未跳过证明题，已闭证明**不被改成 skipped**。
+- **新 tag**：`> <id> · 下一步` / `检查` / `为什么错` / `撤销闭合` / `回到证明`；旧 tag/旧卡兼容。
+  `decisions.jsonl` 的 fast 行新增顶层 `intent` + `proof: quiz_meta`（含 `intent/source/action/candidates/
+  suggestion/closePolicy/closeOrigin...`）。
+
+**C — 目标导向助教层（`lib/proof-advisor.mjs` + `proof-flow.mjs` + `engine.py` + `client.js`）**：
+
+- 候选生成只看当前 goal + binders（不读 `solution`）：Π/∀ 假设应用（`exact hwc' a` / `apply hwc' a`）、
+  直接假设、合取投影（仅当某半就是目标；`∃ … ∧ …` 不误拆）、目标 `intro`/`constructor`/`rfl`、
+  箭头结论 `apply h`；按指令点名 > closing > 家族排序，≤24 条。
+- 真内核**一次批量**验证（同一模板 + 唯一 `theorem _soko_cand_<i>`；`decl.checked`→闭合、块内零诊断→有效未闭、
+  诊断→丢弃；批量失败/块外诊断→`[]`）；`proof-flow` 内 LRU（proof+body+goals，60s/24 条）避免重复编译；
+  日志 `proof-advisor … ms=… cache=0|1`。
+- `下一步`→consult next（`exact hwc' a` + why + 剩余目标数）；`检查/证完了吗？`→只读 check（`还差 N 个目标`，
+  不写盘）；`为什么错`→读 `proof_last_reject` 由 `summarizeReject` 人话解释 + 短诊断（≤3）+ 建议；
+  已闭时 `检查/回到证明` 返回只读 closed 卡（带【撤销闭合】）。`提示` 保留课程 hints 在前，advisor 一步
+  折叠在 `details[data-hint-suggestion="1"]`（默认收起，0 写盘）；卡片【用这一步】/【确认闭合】发
+  `> id · 提交这一步\n<step>`（字面通道，0 翻译）。consult/reject 只可能写 ephemeral `proof_pending_suggestion`
+  （供输入「确认」用），不改 body/history/done。
+- 引擎：`mark-proof --solved` 清 body 前记 `last_proof_close:{proofId,body,stage,at}`（skipped 不写不覆盖）；
+  新命令 `proof-reopen`（默认 `last.stage-1`，clamp `0..min(stage,len(body))`，删 `proof_done`/`proof_skipped`/
+  最近一条 solved `mark-proof` history，恢复 body/stage/issued_proof，**保留 `issued_qid`/`issued_at`**，
+  清 `last_proof_close`；无记录 `{ok:false,error:'没有可撤销的闭合记录'}` rc 1）、`proof-record-reject`、
+  `proof-pending`（全部有界截断、不写 history/进度/body；save/rewind/reopen/mark-proof 清两条；
+  proof-next/next 仅在 proof/stage 不匹配时清）；`cmd_state` 暴露新字段；`learn/server.py`+`worker.py`
+  后端桥同步三命令（`--stage` 严格整数）。
+- 客户端：闭合卡【撤销闭合】`data-action="proof-reopen"` + `data-reopen="19"`（按服务端 `reopen`/`canReopen`
+  门控，旧卡不显示；按钮序 `继续做题 → 撤销闭合 → 换题 → 反馈`）；`confirm` 卡（`status:'confirm'`，
+  无输入/提交/提示，`data-action="proof-confirm"` + `data-confirm-tag`）；consult 卡 chip 按 `consult.kind`
+  显示 `下一步建议/检查结果/为什么错`（提示卡 `课程提示`）、`data-consult-kind`、`[data-consult-last-reject]`；
+  `[data-close-origin="claim|imperative|confirm"]`；`[data-suggestion*]`/`data-hint-suggestion`；
+  `hasPartialCardContent` 认新字段；zh/en keys 对齐。
+- `重来/重做这题`：live 且 `body.length>2` → confirm（`回到第 0 步`）；`body<=2` 直接 rewind 0；
+  已闭 → confirm（`回到第 0 步` / `撤销闭合`），确认后 reopen 到 0（`issued_qid` 保留）。
+
+**B — 自然语言步骤可靠性（`lib/proof-instruction.mjs` + `proof-flow.mjs::stepFlow`）**：
+
+- `analyzeInstruction`：`question`（问号/吗/呢/为什么/怎么/… 且非「帮我/请/能帮…」请求句）> `completionClaim`
+  （证明已经在条件里了/已经证完/这就证完了/剩下的就是/还差最后一步/显然成立…）> `imperativeComplete`
+  （收尾/证完/闭合/做完/完成/搞定/结束/「用…来」/「按…来」/裸提交）> `comment`（无动作线索，如「这个假设很强」
+  「等一下」）> `single-step`。
+- close policy：问句→只读 consult，**不翻译、不写盘**（旧路径会把「证完了吗？」翻成 `exact hwc' a` 误闭合）；
+  评论→note 不翻译不写盘；完成声明→advisor 有闭合候选则 **0 翻译直接闭合**（`closeOrigin:'claim'`，note
+  含假设依据 + 追加步 + 【撤销闭合】；无候选→不写盘 + 说明 + 可选建议）；明确收尾→候选点名匹配或唯一闭合
+  候选则 0 翻译闭合（`closeOrigin:'imperative'`），多候选未点名交翻译器；单步→grounded 翻译器。
+- 翻译器 prompt 增「已由内核验证的候选（含闭合/留子目标 + why）」「指令类型（close policy）」与规则 4f/4g/4h；
+  返回 `{step,note,plan?,evidence?}`（旧 `{step,note}` 兼容；`plan` 记 `proof-plan` 日志）。
+- 拒绝路径：写 `proof_last_reject` → `coachSuggestion` 重新批量验证候选（过滤刚被拒的同一步与已在 body 的步）
+  → 卡片 `suggestion` + 写 pending + note 追加「也可以点【确认闭合/用这一步】试下面这条已通过内核验证的写法」；
+  显式 tactic 仍不自动改写；stale 卡仍优先。接受→`proof-save` 自动清 reject/pending。
+- 归一化：`normalizeProofTactic` 在 #355 弯引号基础上映射固定全角 ASCII 标点（`（），：；＝　【】｛｝`）+
+  去零宽字符、不动数学符号；**只**用于字面 tactic 与翻译器 step，自然语言原句保留给 note/分析/prompt。
+- 字面通道「确认」：`stepFlow({advisor:true})` 字面步 0 翻译；闭合 note「已用已验证的一步收尾：`step`
+  （0 次翻译）…」，`intent:'confirm'`、`source:'advisor'`、`closeOrigin:'confirm'`。
+
+**判据**（fresh kernel：`SOKONANODA_BIN=...`）：
+
+- 新增 `test/proof-intent.test.mjs`（≥30 条纯函数 + Host/service 对拍）、`test/proof-smart.test.mjs` +
+  `test/fixtures/proof-smart/cases.json`（真内核+假翻译器 eval 语料 22 条 + 1 条正则回归，含完成声明/问题不写/裸 exact
+  建议/为什么错/确认/换题/撤销闭合/partial note/over-answer/grounded translator）；`test/proof-next.test.mjs`
+  扩展 A/C 真服务回归；`test/client.smoke.cjs` 新增 suggestion/折叠 hint/撤销闭合/确认卡/consult 渲染；
+  `test/proof.test.mjs` 54 条（#315 收窄、`quiz_meta` 新字段、完成声明改走 proof-smart）；
+  `test/host.test.mjs` 92 条（#315 收窄：短提示走 proof-hint、`给点思路` 仍交主模型）。
+- `python3 courses/set-theory/knowledge/engine.py selftest`：原 83 → **112 PASS**（+29：close 记录 / reopen
+  默认+clamp+history 只回滚最近一条 / 再闭只记一次 / stage 0 / skipped 语义 / pending qid 保留 /
+  reject+pending 有界清理 / 旧 state 兼容 / last_card / cmd_state）；`learn/test_server.py` +2（37 条）、
+  `learn/test_learn.py` 9 条。
+- 真机 Before/After 证据：`reports/2026-12-25-proof-smart/`（Before `62d41d99` vs After 本实现；9 组：
+  A 继续做题/下一题/换一题/提示/回到证明，C 下一步→用这一步→撤销闭合，B 完成声明/问题不写/裸 exact 建议；
+  同 kernel 0.100.0、1440×1000 zh-CN 浅色、真实 DSH Web + Chrome CDP + mock translator；断言 Before 27/27、
+  After 36/36、`compare-*` 11/11 全 ✓，`failures=[]`）。
+- 已知边界：advisor v1 不做 `∃/∨/unfold/have` 候选；建议最多 1 条；`重来`/`重做这题` 带确认卡，
+  `撤销一步`/`撤销闭合` 单步直达；`proof_last_reject`/`proof_pending_suggestion` 是 ephemeral 元数据
+  （写入 state 但不改进度）；独立 design 文档落为插件 `proof-smart.md`（预算原因）。

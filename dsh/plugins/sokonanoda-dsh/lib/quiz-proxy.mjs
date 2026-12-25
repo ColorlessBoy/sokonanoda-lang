@@ -31,6 +31,7 @@ import {
 /* #299：证明题第 4 条轨道 —— 显式卡片动作的分类与流程（引擎命令/判卷/卡片）。
  * 翻译由 Host 注入（LLM 只在 Host 侧），本文件不持有任何证明题状态。 */
 import { PROOF_ACTION_TYPES, classifyProofFast, createProofFlow } from './proof-flow.mjs';
+import { classifyIntent, factsOfState } from './proof-intent.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -2481,40 +2482,76 @@ function cardReplyFromNext(app, stateKey, stateFile, next, leadingText, kind, he
   return { kind, text, toolCall };
 }
 
-/** 「开始做题 / 下一题」：发一张卡片；content 留空（或只带知识卡原文）。 */
-async function cardNextFlow(app, stateKey, stateFile, noLesson = false, force = false) {
+/**
+ * 「开始做题 / 继续做题 / 下一题 / 换一题」：发一张卡片；content 留空（或只带知识卡原文）。
+ *
+ * #357 A: `options.intent` (from `classifyFast` → `proof-intent.mjs`) selects one
+ * of two families:
+ *   - `continue` (继续/开始做题, legacy default): unanswered pending question →
+ *     resend it; else in-flight proof → resume the proof; else next question.
+ *   - `next-choice` / `exit-proof` (下一题/退出证明): pending unanswered → resend;
+ *     else NEXT choice question, keeping the in-flight proof intact (`--no-proof`,
+ *     never advance it into `skipped` / never resume it).
+ *   - `force-next-choice` (换一题/再来一题, or plain 换题 when the last card was
+ *     not a proof): skip the pending question and issue the next choice question,
+ *     keeping any in-flight proof.
+ * `--no-proof` suppresses both proof restore AND proof interleaving, so choice
+ * track turns never touch a live proof; `continue` passes no `--no-proof` so the
+ * engine resumes the live proof when there is no pending question.
+ */
+async function cardNextFlow(app, stateKey, stateFile, noLesson = false, force = false, options = null) {
   const state = readStateJson(stateFile) || {};
+  const opts = options !== null && typeof options === 'object' ? options : {};
+  const intent = typeof opts.intent === 'string' ? opts.intent : '';
   const currentQid = typeof state.issued_qid === 'string' && state.issued_qid !== '' ? state.issued_qid : '';
   const history = Array.isArray(state.history) ? state.history : [];
   const currentAnswered = currentQid !== ''
     && history.some((entry) => entry && entry.qid === currentQid);
-  /* 只要当前 issued 题还没作答，普通「下一题」就重发它，不推进。
+  const proofId = typeof state.issued_proof === 'string' && state.issued_proof !== '' ? state.issued_proof : '';
+  const proofDone = state.proof_done && typeof state.proof_done === 'object' ? state.proof_done : {};
+  const proofInFlight = proofId !== '' && proofDone[proofId] !== true;
+  const proofBodyLen = Array.isArray(state.proof_body) ? state.proof_body.length : 0;
+  const proofReservedNote = proofInFlight
+    ? ` 证明进度已保留在第 ${proofBodyLen} 步；做完这题说「回到证明」可继续。`
+    : '';
+  const choiceTrack = intent === 'next-choice' || intent === 'exit-proof';
+  const forceChoice = intent === 'force-next-choice' || force === true;
+  /* 只要当前 issued 题还没作答，普通「下一题 / 继续做题」就重发它，不推进。
    * 中间聊 bug、看知识卡、隔多少页都不影响；明确想跳题用「换一题 / 再来一题」。
    * #355：证明在飞时引擎先恢复证明（a2）再恢复 issued_qid（b）；不传 --no-proof 会
    * 先拿到证明卡而丢掉待答选择题，随后落到 advance 分支把该题记 skipped。 */
-  if (currentQid !== '' && currentAnswered !== true && force !== true) {
+  if (currentQid !== '' && currentAnswered !== true && forceChoice !== true) {
     const current = await cardNextQuestion(app, stateFile, stateKey, {
       advance: false, noLesson: true, noProof: true,
     });
     if (current && current.question) {
       return cardReplyFromNext(
         app, stateKey, stateFile, current,
-        '这道题还没作答；先完成它，或者回「换一题」跳过。',
+        '这道题还没作答；先完成它，或者回「换一题」跳过。' + proofReservedNote,
         'next', '📝 当前题',
       );
     }
   }
-  /* #355：证明在飞时不能 advance（会把未答 issued_qid 记 skipped 并清空）；
-   * 未答当前题也只有显式「换一题 / 再来一题」（force）才推进。 */
-  const proofId = typeof state.issued_proof === 'string' && state.issued_proof !== '' ? state.issued_proof : '';
-  const proofDone = state.proof_done && typeof state.proof_done === 'object' ? state.proof_done : {};
-  const proofInFlight = proofId !== '' && proofDone[proofId] !== true;
-  const advance = fs.existsSync(stateFile)
-    && proofInFlight !== true
-    && (force === true || currentQid === '' || currentAnswered === true);
+  const stateExists = fs.existsSync(stateFile);
+  let advance;
+  let noProofForNext;
+  if (choiceTrack || forceChoice) {
+    /* #357 A: choice track — advance to the next CHOICE question, never resume or
+     * skip the in-flight proof; `--no-proof` suppresses both restore + interleave. */
+    advance = stateExists;
+    noProofForNext = true;
+  } else {
+    /* #355: 证明在飞时不能 advance（会把未答 issued_qid 记 skipped 并清空）；
+     * 未答当前题也只有显式「换一题 / 再来一题」（force）才推进。 */
+    advance = stateExists
+      && proofInFlight !== true
+      && (force === true || currentQid === '' || currentAnswered === true);
+    noProofForNext = opts.noProof === true;
+  }
   const next = await cardNextQuestion(app, stateFile, stateKey, {
     advance,
     noLesson,
+    noProof: noProofForNext,
   });
   return cardReplyFromNext(app, stateKey, stateFile, next, '', 'next', '📝 题目');
 }
@@ -3046,15 +3083,38 @@ async function cardReviewFlow(app, stateKey, stateFile) {
   };
 }
 
+/** #357 A: attach the routing intent metadata to one fast reply (`quiz_meta`). */
+function withIntentMeta(reply, fast) {
+  if (reply === null || typeof reply !== 'object') return reply;
+  if (fast === null || typeof fast !== 'object' || typeof fast.intent !== 'string' || fast.intent === '') return reply;
+  const meta = reply.meta !== null && typeof reply.meta === 'object' ? reply.meta : {};
+  const existingIntent = typeof meta.intent === 'string' && meta.intent !== '' ? meta.intent : '';
+  const action = typeof fast.action === 'string' && fast.action !== ''
+    ? fast.action
+    : (typeof meta.action === 'string' ? meta.action : undefined);
+  reply.meta = Object.assign({}, meta, {
+    /* Keep the flow's more specific intent (e.g. `confirm` / `literal-step`) when it
+     * already set one; otherwise record the routing intent as a string. */
+    intent: existingIntent !== '' ? existingIntent : fast.intent,
+    ...(action !== undefined ? { action } : {}),
+    reason: typeof fast.reason === 'string' ? fast.reason : (typeof meta.reason === 'string' ? meta.reason : ''),
+    confidence: 'high',
+  });
+  return reply;
+}
+
 async function cardFastReply(app, fingerprint, fast, requestHandle = null) {
   const stateKey = stateKeyOf(app, fingerprint);
   const stateFile = stateFileOf(app, fingerprint);
   /* #299：证明题卡片动作（状态全在引擎；翻译由 host 注入的 translator 完成） */
-  if (PROOF_ACTION_TYPES.includes(fast.type)) return app.proofFlow.handle(stateFile, fast);
+  if (PROOF_ACTION_TYPES.includes(fast.type)) return withIntentMeta(await app.proofFlow.handle(stateFile, fast), fast);
   if (fast.type === 'explain') return cardExplainFlow(app, stateKey, stateFile, fast.qid || '');
   if (fast.type === 'map') return cardMapFlow(app, stateKey, stateFile);
   if (fast.type === 'next') {
-    return cardNextFlow(app, stateKey, stateFile, fast.noLesson === true, fast.forceNext === true);
+    return withIntentMeta(
+      await cardNextFlow(app, stateKey, stateFile, fast.noLesson === true, fast.forceNext === true, fast),
+      fast,
+    );
   }
   if (fast.type === 'back') return cardReviewFlow(app, stateKey, stateFile);
   if (fast.type === 'code-next') return codeNextFlow(app, stateKey, stateFile, true);
@@ -3079,7 +3139,7 @@ async function skipFlow(app, stateFile, fingerprint) {
 async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) {
   const stateFile = stateFileOf(app, fingerprint);
   if (fast !== null && PROOF_ACTION_TYPES.includes(fast.type)) {
-    return app.proofFlow.handle(stateFile, fast);
+    return withIntentMeta(await app.proofFlow.handle(stateFile, fast), fast);
   }
   if (fast === null) {
     /* 不是命令也不是字母：若当前是开放题，这段文字就是它的回答 —— 本地 rubric 判分，
@@ -3127,13 +3187,87 @@ export function parseQuestionTag(text) {
   return { qid: match[1], rest };
 }
 
-export function classifyFast(model, lastUserText) {
+/**
+ * Map one state-aware intent (#357 A) to the `fast` action object the flows
+ * understand. Only the closed whitelist in `proof-intent.mjs` reaches here.
+ */
+function fastFromIntent(intent, lastUserText, facts) {
+  const normalized = normalizeUserText(lastUserText);
+  const wantsQuestion = /下一题|下一道|换一题|换一道|再来一题|再来一道|继续做题|继续练习|继续答题|接着做题|继续做|继续练/.test(normalized);
+  const base = { intent: intent.kind, reason: intent.reason || '' };
+  if (typeof intent.action === 'string' && intent.action !== '') base.action = intent.action;
+  switch (intent.kind) {
+    case 'continue':
+      return { type: 'next', noLesson: wantsQuestion, forceNext: false, ...base };
+    case 'next-choice':
+    case 'exit-proof':
+      return { type: 'next', noLesson: true, noProof: true, forceNext: false, ...base };
+    case 'force-next-choice':
+      return { type: 'next', noLesson: true, noProof: true, forceNext: true, ...base };
+    case 'proof-swap':
+      return { type: 'proof-next', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', swap: true, ...base };
+    case 'resume-proof':
+      return { type: 'proof-resume', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
+    case 'proof-hint':
+      return { type: 'proof-hint', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
+    case 'consult':
+      return { type: 'proof-consult', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', kind: intent.action || 'next', ...base };
+    case 'rewind':
+      return {
+        type: 'proof-rewind',
+        proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '',
+        ...(Number.isInteger(intent.stage) ? { stage: intent.stage } : {}),
+        ...base,
+      };
+    case 'reopen':
+      return {
+        type: 'proof-reopen',
+        proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '',
+        ...(Number.isInteger(intent.stage) ? { stage: intent.stage } : {}),
+        ...base,
+      };
+    case 'reset':
+      return {
+        type: 'proof-rewind',
+        proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '',
+        stage: 0,
+        confirm: true,
+        resetMode: intent.action || '',
+        ...base,
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Classify one user turn for the fast path (#299/#315/#316/#357).
+ *
+ * @param model - request model; only `quiz-auto` takes the fast path.
+ * @param lastUserText - raw user text.
+ * @param facts - optional `factsOfState(state)` snapshot (#357 A). When given,
+ *   a closed whitelist of state-aware commands (继续做题 / 下一题 / 换一题 /
+ *   回到证明 / 提示 / 下一步 / 检查 / 为什么错 / 撤销 / 撤销闭合 / 重来 /
+ *   确认 ...) is routed by `classifyIntent`; everything else falls through to
+ *   the legacy classifier (letters, question tags, 开始做题, explain, ...).
+ *   Omitted/`null` keeps the historical tag-only behavior (Host `hasPriorStart`,
+ *   `sokonanoda_fast_think explain`, unit tests).
+ */
+export function classifyFast(model, lastUserText, facts = null) {
   if (typeof lastUserText !== 'string') return null;
   if (model && model !== QUIZ_MODEL) return null; // 其它 model 一律直连转发
   /* #299：证明题只认**卡片显式动作**（`> <id> · 提交这一步` 等）和显式「证明题」命令；
-   * 普通自然语言永远落到 null（交主模型），不猜意图、不全局拦截。 */
+   * 普通自然语言永远落到 null（交主模型），不猜意图、不全局拦截。
+   * #357：显式 tag 优先于自然语言意图（tag 是协议，不是猜测）。 */
   const proofFast = classifyProofFast(model, lastUserText);
   if (proofFast !== null) return proofFast;
+  if (facts !== null && typeof facts === 'object') {
+    const intent = classifyIntent(lastUserText, facts);
+    if (intent.kind !== 'chat') {
+      const mapped = fastFromIntent(intent, lastUserText, facts);
+      if (mapped !== null) return mapped;
+    }
+  }
   const tag = parseQuestionTag(lastUserText);
   const body = tag !== null ? tag.rest : lastUserText;
   /* 只发了 tag（点编号后直接发送）：按「讲讲这道题」处理，anchor = 那道题。 */
@@ -3603,7 +3737,16 @@ async function handleChat(req, res, app) {
     (learnToolDeclared || askToolDeclared) &&
     cardCallsAllowed(body, cardsMode === 'learn' ? LEARN_CARD_TOOL_NAME : ASK_TOOL_NAME);
   const conversation = extractConversation(messages);
-  const fast = endsWithTool ? null : classifyFast(model, conversation.lastUserText);
+  /* #357 A：服务侧也按同一份引擎状态做状态感知路由（与 Host decideFast 共用
+   * `proof-intent.mjs`）；state 读不到时 facts 为空，等价于旧行为。 */
+  let fast = null;
+  if (!endsWithTool && (!model || model === QUIZ_MODEL)) {
+    const classifyFingerprint = fingerprintOf(messages);
+    const classifyFacts = factsOfState(readStateJson(stateFileOf(app, classifyFingerprint)));
+    fast = classifyFast(model, conversation.lastUserText, classifyFacts);
+  } else if (!endsWithTool) {
+    fast = classifyFast(model, conversation.lastUserText);
+  }
   /* #299：证明题翻译要走到 Host 的辅助模型调用 —— 路由由 Host 随请求带过来，
    * 这里只转交给 proof flow（proof flow 自己不知道 LLM 从哪来）。 */
   if (fast !== null && PROOF_ACTION_TYPES.includes(fast.type)) {
