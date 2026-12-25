@@ -1,0 +1,17 @@
+# #355 engine `next` + grade reproduction (fresh repo binary)
+kernel: /Users/penglingwei/Documents/lean/sokonanoda/sokonanoda-lang/target/release/sokonanoda (0.100.0, tree d9ddbffb)
+state source: /tmp/live-default-backup-353.json (stage-19 live backup; issued_qid=I.11.pointwise-4, issued_proof=set-theory/I.11/unit32-pointwise/isSup_pointwise, proof_body=19 steps)
+
+## 1. `next --advance --no-lesson` (the Before path cardNextFlow used to take)
+kind=proof reason=resume-proof stage=19 decision={"reason": "resume-proof", "proofId": "set-theory/I.11/unit32-pointwise/isSup_pointwise"}
+issued_qid=None skipped_has_qid=True issued_proof=set-theory/I.11/unit32-pointwise/isSup_pointwise
+
+## 2. `next --no-proof --no-lesson` (the After path for the pending-question branch)
+kind=question question="I.11.pointwise-4" decision={"qid": "I.11.pointwise-4", "reason": "resume", "p": 0.191, "path": {"mode": "sequential", "reason": "resume", "qid": "I.11.pointwise-4", "chapter": "I.11", "unit": "㉜ 函数空间上的逐点序", "unitIndex": 248, "unitTotal": 275, "level": 1, "levelTotal": 1, "levelDone": 3, "levelNeed": 4, "levelAsked": 3, "levelPassed": false, "levelSize": 5, "questionIndex": 4, "questionTotal": 5}}
+issued_qid='I.11.pointwise-4' skipped_has_qid=False issued_proof=set-theory/I.11/unit32-pointwise/isSup_pointwise proof_body_len=19
+
+## 3. `scripts/soko grade --root courses/set-theory /tmp/t355-proof.sokonanoda --json`
+(19 accepted steps + `exact hwc' a`; composeProofFile adds the trailing sorry placeholder)
+grade exit code: 0
+decl.checked: isSup_pointwise (event type=decl.checked)
+warning: redundant-sorry (the composer trailing `sorry` is redundant once the proof is complete)
