@@ -169,7 +169,9 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 文案）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` + 最小现场摘要
 `[最近输入：…；最后一步：…；结果：<status>；diag：N]` 给主模型（#355 P2：只含元数据，不含题面/诊断正文；
 不判分、不推进；有补充再追一句）；
-**聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤。
+**聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤（#357：短口令白名单除外——
+`继续做题/下一题/换一题/退出证明/回到证明/提示/下一步/检查/为什么错/撤销/回到第 N 步/撤销闭合/重来/确认`
+等由状态感知路由处理；自由提问与 `给点思路` 这类开放式 explain 仍交主模型）。
 
 - 整个回合**不产生 tool call、不写工作区**，聊天里不会出现「已编辑 N 个文件」；
   与 quiz 快路径同一形状（`llm/stream` 里 yield 一张 learn-card 围栏）。
@@ -192,6 +194,34 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   note（指令/步/note 封顶，空 note 不留空句）；字面 tactic 闭合保持原固定 note。闭合卡最后一条
   tactic 行带 `data-tactic-latest="1"` / `.dslc-tactic-row-latest` 高亮；open 接受卡带 `lastInput`
   （反馈摘要的「最近输入」）。
+- **聪明一档（#357 · A 状态感知意图路由 / C 目标导向助教 / B 自然语言步骤可靠性）**：
+  - **A**：`lib/proof-intent.mjs` 一份纯函数（`factsOfState` + 封闭短口令白名单 `classifyIntent`）供
+    Host `decideFast` 与 service `classifyFast` 共用；`continue`（待答题优先→在飞证明→下一题）、
+    `next-choice`（在飞无待答时出选择题、`--no-proof` 保留证明）、`force-next-choice`（跳待答题、保留证明）、
+    `exit-proof`、`resume-proof`（`回到证明`）、`proof-hint`（短提示命令；开放式 explain 仍交主模型）、
+    `consult`（`下一步/检查/为什么错` 只读）、`rewind`/`reopen`（`撤销/回到第 N 步` 按 live/closed 归位）、
+    `reset`（`重来/重做这题` → confirm 卡）、`confirm`（`确认/用这个` 用 pending 建议字面步提交）分别归位；
+    `换题` 修复：live 先 `skipped` 再发下一道未做证明题，已闭证明不被改成 skipped/重开；引擎 `last_card`
+    支撑「最近卡是不是证明卡」；`decisions.jsonl` fast 行带顶层 `intent`。新 tag：`下一步` / `检查` /
+    `为什么错` / `撤销闭合` / `回到证明`（旧 tag 兼容）。
+  - **C**：`lib/proof-advisor.mjs` 只看当前 goal+binders 生成 ≤24 个候选（Π 假设应用 `exact hwc' a`、
+    直接假设、合取投影、`intro/constructor/rfl`、箭头 `apply`），**一次批量**真内核验证（`decl.checked`
+    →闭合；块内零诊断→有效未闭；诊断→丢弃），`proof-flow` 60s LRU；`下一步` 给已验证 1 步（why+闭合标记）、
+    `检查/证完了吗？` 只读剩余目标数、`为什么错` 读 `proof_last_reject` 人话解释 + 短诊断 + 建议；`提示`
+    保留课程 hints，advisor 一步折叠在 `<details data-hint-suggestion="1">`；建议块【用这一步】/【确认闭合】发
+    `> id · 提交这一步\n<step>`（0 翻译）。引擎 `last_proof_close` + `proof-reopen`（默认 `last.stage-1`、
+    clamp、只回滚最近一条 solved `mark-proof` history、保留 `issued_qid`）+ 后端桥同步；闭合卡新增
+    【撤销闭合】`data-action="proof-reopen"` + `data-reopen="N"`（按钮序 继续做题 → 撤销闭合 → 换题 → 反馈）；
+    `重来/重做这题` 带 confirm 卡（`data-action="proof-confirm"` + `data-confirm-tag`）；consult 卡 chip
+    `下一步建议/检查结果/为什么错`。
+  - **B**：`lib/proof-instruction.mjs`：问句/完成声明/收尾请求/纯评论/单步分类；**问句不写盘不翻译**
+    （旧路径会把「证完了吗？」翻成 `exact hwc' a` 误闭合）；**完成声明**有已验证闭合候选 → 0 翻译直接闭合
+    （note 写明假设依据 + 【撤销闭合】+ `data-close-origin="claim"`），无候选 → 不写盘 + 说明；纯评论
+    （「这个假设很强」）→ note 不猜不写；明确收尾（收尾/证完/闭合/做完/完成）候选点名或唯一闭合 → 0 翻译，
+    多候选交翻译器在候选中选。翻译器 prompt 带「已验证候选 + 指令类型」；拒绝路径写 `proof_last_reject`
+    + 诊断教练建议（过滤刚被拒同一步/旧步）+ note 提示【确认闭合/用这一步】；接受即清；显式 tactic 仍不
+    自动改写。归一化 `normalizeProofTactic`：弯引号 + 固定全角 ASCII 标点/全角空格 + 零宽字符（不动数学
+    符号），只用于字面 tactic 与翻译器 step。完整契约见插件 `docs/` 子目录的 `proof-smart.md` / `proof-track.md §10.12`。
 - **旧步诊断短路（#353）**：闭合时才暴露的旧步骤诊断（全部可归属且落在旧 body 的步骤里）
   ⇒ 返回 `stale` 卡（`第 K 步 · 第 L 行`、`回到第 N 步` 主按钮、`rewind=K-1`），**不重试、
   不再调翻译器、不改 state**；`回到第 N 步` 发原有 `> <id> · 回到第 N 步` tag（0 显示
@@ -563,7 +593,9 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行 |
 | `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput` |
-| `test/proof-next.test.mjs` | #355 P1-A 回归（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；`换一题` 仍推进 |
+| `test/proof-next.test.mjs` | #355 P1-A 回归 + #357 A/C（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；#357：`下一题`/`换一题` 保留在飞证明、`回到证明`、`提示` 折叠建议、`撤销闭合`（回滚 history/proof_done、保留 pending qid）、重来 confirm、`检查`/`为什么错` 只读 |
+| `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍 |
+| `test/proof-smart.test.mjs` + `test/fixtures/proof-smart/cases.json` | #357 B/C eval 语料（真内核+假翻译器，22 条真实场景 + 1 条正则 `lastIndex` 回归）：完成声明 0 翻译闭合+撤销、问题不写、裸 exact 建议→为什么错→确认、换题、下一步/检查、多子句 partial note、over-answer、显式 tactic 不改写、归一化、grounded translator |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |
 | `docs/` 下的 `cards-research.md` | 卡片渲染方案调研（fence 层、action-cards、槽位） |
@@ -573,7 +605,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs        # host 62 + client 62 + proof 15 + preflight 4（CI gates-fast 也跑）
+node test/run.mjs        # host 92 + client 93 + proof 54 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
 node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 

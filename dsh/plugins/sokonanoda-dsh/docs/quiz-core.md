@@ -358,7 +358,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 | 最后一条 user 消息 | 行为（无工具声明 / 卡片模式） |
 |---|---|
 | `A` / `B` / `C` / `D`（大小写、两侧空白都行） | 快路径判卷 → 正确答案 + 解析 + 出处 + **自动附下一题**（卡片模式：下一题作为卡片 tool_call 发出） |
-| `开始做题` / `练几题` / `出题` / `下一题` / `继续` / `再来一题` / `next` | 快路径出题（新对话新建 state；已有对话推进一题；卡片模式发卡片） |
+| `开始做题` / `练几题` / `出题` / `下一题` / `继续` / `再来一题` / `next` | 快路径出题（新对话新建 state；已有对话推进一题；卡片模式发卡片）；**#357**：`继续做题` 待答题优先→在飞证明→下一题；`下一题` 在飞无待答时 `--no-proof` 出选择题并保留在飞证明；`换一题` 跳过待答题且保留证明；`退出证明/先做选择题` 同 `下一题` 选择题轨；`换题` 按 `last_card` 决定 proof-swap 或 force-next-choice |
 | `代码题` / `来道代码题` / `写代码` | 快路径发代码练习卡（`engine.py code-next`；不调模型） |
 | `跳过这道代码题` | 快路径 `engine.py skip-code`（记 skipped，清 issued_code） |
 | 已发代码题 + 带围栏代码 | 快路径 `scripts/soko grade` 真内核判卷（通过 `mark-code`；失败显示诊断可重试） |
@@ -370,10 +370,21 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 
 - 题卡头「给点提示」按钮（与「转证明」并排的幽灵 pill，`data-action="hint"`）点一下 = 发一条
   `给点提示` 文本（与字母同一 composer 提交路径）→ 走上表 explain 行出知识卡；它不判分、
-  不换题；选项下不再有虚线行（旧 `.dslc-opt-skip` / `.dslc-skip-options` 已删）。证明在飞
-  （`issued_proof` 非空）时，自由文本 `给点提示` / `不懂` / `讲讲` 也不拦截、交模型
-  （`decideFast` 对 `proofIssued && explain` 返回 `null`；无在飞证明时仍出知识卡；证明卡
-  提示仍走 `> <id> · 提示`，见 `proof-track.md` §4）。
+  不换题；选项下不再有虚线行（旧 `.dslc-opt-skip` / `.dslc-skip-options` 已删）。
+  **#357 收窄**：证明在飞（`issued_proof` 且在飞）时，短提示命令 `提示/给点提示/给个提示/来点提示/
+  看提示/提示一下/提示下` 由 `lib/proof-intent.mjs` 路由为 `proof-hint`（课程 hints + 折叠 advisor
+  一步，0 翻译）；`给点思路/给些提示/不懂/讲讲` 等开放式 explain 仍交模型（`decideFast` 对
+  `proofLive && explain` 返回 `null`）；无在飞证明时这些短提示仍出知识卡（裸 `提示` 只在证明在飞时是
+  `proof-hint`，否则交模型）。证明卡提示也可走 `> <id> · 提示` tag（见 `proof-track.md` §4/§10.12）。
+- **状态感知意图路由（#357 A）**：Host `decideFast` 与 service `classifyFast(model, text, facts)` 共用
+  `lib/proof-intent.mjs` 的 `factsOfState(state)` + 封闭短口令白名单 `classifyIntent`。除上表外：
+  `回到证明`→`proof-resume`（回 goal 卡；已闭→只读 closed 卡）；`下一步/检查/证完了吗？/为什么错`→
+  `proof-consult`（只读，不写盘）；`撤销/撤销一步/回到第 N 步`→ live `proof-rewind` / closed `proof-reopen`；
+  `撤销闭合/回到闭合前`→`proof-reopen`；`重来/重做这题`→`proof-rewind(confirm)`（confirm 卡，按钮
+  `回到第 0 步`/`撤销闭合`）；`确认/用这个`→有匹配 pending 建议则字面步提交（0 翻译），否则再 consult；
+  `换一道证明题`→`proof-swap`；`证明题`→旧 `PROOF_START_RE`。其余自由文本仍交模型。显式动作 tag
+  新增 `> <id> · 下一步` / `检查` / `为什么错` / `撤销闭合` / `回到证明`（旧 tag 兼容）。
+  `decisions.jsonl` fast 行带顶层 `intent` 与 `proof: quiz_meta`。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
   所以同一对话始终落到同一个 `state/<fp>.json`；新对话天然隔离。
@@ -408,7 +419,7 @@ node test/run.mjs                 # host 24 + client 22（2026-11-23 当时；�
 node --test test/host.test.mjs    # 或只跑一半
 ```
 
-测试覆盖：快路径出题/判卷/自动下一题、「不懂」/「给点提示」知识卡（旧词 `我不知道` 兼容、长句交模型、证明在飞交主模型）、无效字母与未知消息走慢路径、
+测试覆盖：快路径出题/判卷/自动下一题、「不懂」/「给点提示」知识卡（旧词 `我不知道` 兼容、长句交模型；#357：证明在飞短提示→proof-hint、开放式 explain 交主模型）、状态感知意图路由与 Host/service 对拍（`test/proof-intent.test.mjs`）、无效字母与未知消息走慢路径、
 共享学习流与并发串行锁、快路径 SSE、慢路径 JSON/SSE 透传（model 映射 / Authorization /
 x-opencode 头）、上游错误映射、坏 JSON / 缺 messages / 请求体超限 / 缺 key / 上游超时、
 credentials 解析（断言日志不泄露 key）；**卡片模式**的 learn_card 真卡片（payload 形状、
