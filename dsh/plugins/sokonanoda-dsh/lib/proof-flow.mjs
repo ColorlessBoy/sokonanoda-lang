@@ -2295,18 +2295,19 @@ export function createProofFlow(deps = {}) {
     const reopenedBody = Array.isArray(result.body) ? result.body.map((item) => String(item)) : []
     const stage = Number.isInteger(result.stage) ? result.stage : reopenedBody.length
     const exercise = await exerciseOf(stateFile, result.proof)
+    const lead = fromChoiceLead(exercise)
     if (stage === 0) {
       const goals = exercise !== null ? await goalsOfImpl(exercise, []) : []
       const base = exercise !== null ? exercise : { id: result.proof, title: '', source: '', template: '' }
-      return reply('proof', proofCardPayload(base, { goals, tactics: reopenedBody, stage: 0 }), '',
+      return replyWithLead('proof', proofCardPayload(base, { goals, tactics: reopenedBody, stage: 0 }), lead,
         flowMeta('note', 0, { source: 'reopen', reopened: true }))
     }
     const goals = exercise !== null ? await goalsOfImpl(exercise, reopenedBody) : []
-    return reply('goal', goalCardPayload({
+    return replyWithLead('goal', goalCardPayload({
       proof: result.proof, stage, status: 'open', tactics: reopenedBody, goals, diagnostics: [],
       note: `已撤销闭合，回到第 ${stage} 步；可以重新提交或继续写（再闭合会重新记录一次收口）。`,
       exercise,
-    }), '', flowMeta('reopen', stage, { source: 'reopen', reopened: true, intent: 'reopen' }))
+    }), lead, flowMeta('reopen', stage, { source: 'reopen', reopened: true, intent: 'reopen' }))
   }
 
   /** 回到证明: live → open goal card at the current stage; closed → read-only closed card (with 撤销闭合). */
@@ -2319,15 +2320,16 @@ export function createProofFlow(deps = {}) {
       const issuedNow = await issue(stateFile, fast.proofId || issued)
       if (issuedNow === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
       const goals = await goalsOfImpl(issuedNow.exercise, issuedNow.body)
+      const lead = fromChoiceLead(issuedNow.exercise)
       if (issuedNow.stage > 0) {
-        return reply('goal', goalCardPayload({
+        return replyWithLead('goal', goalCardPayload({
           proof: issuedNow.exercise.id, stage: issuedNow.stage, status: 'open', tactics: issuedNow.body,
           goals, diagnostics: [],
           note: `已回到证明（第 ${issuedNow.stage} 步，${goals.length} 个目标待证）；写下一步，点【提交】。`,
           exercise: issuedNow.exercise,
-        }), '', flowMeta('note', issuedNow.stage, { source: 'resume', intent: 'resume-proof' }))
+        }), lead, flowMeta('note', issuedNow.stage, { source: 'resume', intent: 'resume-proof' }))
       }
-      return reply('proof', proofCardPayload(issuedNow.exercise, { goals, tactics: issuedNow.body, stage: 0 }), '',
+      return replyWithLead('proof', proofCardPayload(issuedNow.exercise, { goals, tactics: issuedNow.body, stage: 0 }), lead,
         flowMeta('note', 0, { source: 'resume', intent: 'resume-proof' }))
     }
     const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'
@@ -2336,11 +2338,11 @@ export function createProofFlow(deps = {}) {
       const exercise = await exerciseOf(stateFile, lastClose.proofId)
       const body = Array.isArray(lastClose.body) ? lastClose.body.map((item) => String(item)) : []
       const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
-      return reply('goal', goalCardPayload({
+      return replyWithLead('goal', goalCardPayload({
         proof: lastClose.proofId, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
         note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
         reopen: Math.max(0, stage - 1), canReopen: true, exercise,
-      }), '', flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
+      }), fromChoiceLead(exercise), flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
     }
     return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
   }
@@ -2373,7 +2375,7 @@ export function createProofFlow(deps = {}) {
      * written until the learner clicks 【用这一步】. No pending/metadata write. */
     const advice = await suggestFor(issued.exercise, issued.body, goals, '')
     const suggestion = advice.verified.length > 0 ? publicSuggestion(advice.verified[0]) : null
-    return reply('goal', goalCardPayload({
+    return replyWithLead('goal', goalCardPayload({
       proof: issued.exercise.id,
       stage: issued.stage,
       status: 'note',
@@ -2384,7 +2386,7 @@ export function createProofFlow(deps = {}) {
       note,
       ...(suggestion !== null ? { suggestion, hintSuggestionFolded: true } : {}),
       exercise: issued.exercise,
-    }), '', flowMeta('note', issued.stage, {
+    }), fromChoiceLead(issued.exercise), flowMeta('note', issued.stage, {
       source: 'hint',
       intent: 'hint',
       candidates: {

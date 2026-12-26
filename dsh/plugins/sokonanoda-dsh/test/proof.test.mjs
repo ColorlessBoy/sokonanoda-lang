@@ -838,7 +838,7 @@ test('#361 service: 派生卡上提交 Set.ext 被接受；卡内「题目不是
   const branch = await startService(t, async () => {
     translatorCalls += 1
     return '{"step":"","note":""}'
-  })
+  }, { orderMode: 'sequential' })
   const { stateFile, readState, send, payloads } = branch
   seedState(stateFile, SYMDIFF_SEED)
   const card = fenceCard(await send(SYMDIFF_TYPED))
@@ -917,6 +917,39 @@ test('#361 service: 派生卡上提交 Set.ext 被接受；卡内「题目不是
   assert.deepEqual(state.proof_body, ['apply Set.ext'])
   assert.equal(state.proof_last_reject, null)
   assert.equal(state.history.length, SYMDIFF_HISTORY.length)
+  assert.equal(translatorCalls, 0)
+
+  /* 继续做题（#361 追加现场修复）：待答选择题优先（I.11.symdiff-sdiff-1 仍未作答）⇒ 重发该题，
+   * 但在飞派生证明与 body/stage 必须保留（next_step 的 a2 恢复要认 derived_proofs，不能被清掉）。 */
+  const continueReply = await send('继续做题')
+  const continueMatch = /```learn-card\n([\s\S]*?)\n```/.exec(String(continueReply))
+  assert.ok(continueMatch !== null, '继续做题 reply must contain a learn-card fence: ' + String(continueReply).slice(0, 200))
+  const continueCard = JSON.parse(continueMatch[1])
+  assert.equal(continueCard.kind, 'question')
+  assert.equal(continueCard.payload.code, 'I.11.symdiff-sdiff-1')
+  assert.ok(String(continueReply).includes('这道题还没作答'), '继续做题 keeps the pending-question lead: ' + String(continueReply).slice(0, 240))
+  assert.ok(String(continueReply).includes('证明进度已保留在第 1 步'), '继续做题 must report the in-flight derived proof progress: ' + String(continueReply).slice(0, 260))
+  state = readState()
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED, '继续做题 must keep the in-flight derived proof')
+  assert.deepEqual(state.proof_body, ['apply Set.ext'], '继续做题 must keep the in-flight derived body/stage')
+  assert.equal(state.last_card, 'question')
+  /* 「回到证明」：认 state.derived_proofs 恢复派生题 stage 1 + 原题说明（卡面仍是同一道原题）。 */
+  const backReply = await send('> ' + SYMDIFF_DERIVED + ' · 回到证明')
+  const backCard = fenceCard(backReply)
+  assert.equal(backCard.kind, 'goal')
+  assert.equal(backCard.payload.status, 'open')
+  assert.equal(backCard.payload.stage, 1)
+  assert.equal(backCard.payload.problem, SYMDIFF_DERIVED)
+  assert.deepEqual(backCard.payload.tactics, ['apply Set.ext'])
+  assert.equal(backCard.payload.choice.qid, 'I.11.symdiff-4')
+  assert.equal(backCard.payload.reading, 'A △ univ = Aᶜ')
+  assert.ok(String(backReply).includes('原选择题「I.11.symdiff-4」'), 'resumed derived goal card keeps the original-question lead: ' + String(backReply).slice(0, 260))
+  assert.ok(String(backReply).includes('已回到证明（第 1 步'), 'resume note: ' + String(backReply).slice(0, 260))
+  state = readState()
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
+  assert.deepEqual(state.proof_body, ['apply Set.ext'])
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
   assert.equal(translatorCalls, 0)
 })
 
