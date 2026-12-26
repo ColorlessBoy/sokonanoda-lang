@@ -59,6 +59,7 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 "proof_done": {},       // id → true
 "proof_stage": {},      // id → 已接受步骤数
 "proof_skipped": [],    // 跳过/换题放弃的 id
+"derived_proofs": {},   // #361：现场转证明派生的证明题（id → exercise，有界 16；不进全局题库）
 "flow": {"served": 0, "lastExercise": 0}  // lastExercise = 上次练习时的已答选择题数（冷却）
 ```
 
@@ -66,7 +67,8 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 
 | 命令 | 作用 |
 |---|---|
-| `proof-next [--id] [--from <选择题 qid>]` | 恢复 `issued_proof`，否则按候选序发下一道；`--id` 指定题号（不需要改题库/重启 host）；`--from` 按「对应」挑证明题（#314，见 §8）。返回 `{kind:"proof", exercise, body, stage, decision}`。 |
+| `proof-next [--id] [--from <选择题 qid>]` | 恢复 `issued_proof`，否则发下一道；`--id` 指定题号（题库题或 `derived_proofs` 里的派生题）；`--from` = 转证明（**现场派生**，`proof-from-choice`；不查题库、不 fallback，见 §8）。返回 `{kind:"proof", exercise, body, stage, decision}` 或 `{kind:"none", decision}`。 |
+| `proof-from-choice --qid <选择题 qid> [--json]` | **#361 现场脚本化转证明**（只读）：由 `source` 行/块 + 题干/正确选项派生对应定理与独立模板；输出 `{ok, qid, kind, exercise?, match?, decision}`；public exercise 不带 solution/hints（`--json` 是显式书写，默认即 JSON）。 |
 | `proof-save --proof --body <json>` | 落一条已判过的步骤（`proof_body`/`proof_stage`，不写 history）。 |
 | `mark-proof --proof [--solved\|--skipped] [--stage N]` | 收口：写 `proof_done`/`proof_skipped`、清 `issued_proof`；`history` 追加 `{qid, kind:"proof", stage, solved, at}`（与选择题同表）。 |
 | `skip-proof --proof` | 等价 `mark-proof --skipped`。 |
@@ -81,9 +83,12 @@ learn 后端 `POST /engine` 的白名单同样放行这 6 个命令（#307），
 
 - 恢复顺序：`issued_proof` → `issued_code` → `issued_qid`；
 - 穿插：**adaptive 与默认的 sequential（闯关）模式都插**。判据 = ①没有进行中的 proof/code、
-  ②距上次练习的**已答选择题数** ≥ `params.proof.exerciseEvery`、③存在候选（候选 = 未做/未跳过，
-  其 KP 被 ≥ `params.proof.minChoicePerKp` 道已答选择题覆盖、且该 KP 还没有 proof 收口；
-  挂不上 KP 的题按章覆盖兜底），同章优先、按难度与 id 排序；④一次只插一道。
+  ②距上次练习的**已答选择题数** ≥ `params.proof.exerciseEvery`、③有可发题：**当前章**（优先
+  当前单元的锚点题）的 ready 候选（未做/未跳过，其 KP 被 ≥ `params.proof.minChoicePerKp` 道
+  已答选择题覆盖、且该 KP 还没有 proof 收口；挂不上 KP 的题按章覆盖兜底；同章优先、按难度与
+  id 排序）⇒ 否；**#361**：否则用最近/当前选择题现场派生（`derive_proof_from_choice`，如
+  unit46 收口 `I.11.symdiff-sdiff-1` → `sdiff_eq_inter_compl`）⇒ 否；**都没有 ⇒ 跳过穿插**
+  （继续选择题；不再跨章落最简单池发 I.1）；④一次只插一道。
 - 显式入口 `proof-next` 不穿插手也能要；「证明题 <id>」= 传题号。
 - 默认参数（`params.json`，身份 `proof`）：`minChoicePerKp=3`、`exerciseEvery=8`；`exerciseEvery=0` 关闭穿插。
 
@@ -115,7 +120,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 | 换题 | `> <id> · 换题` |
 | 反馈 | 点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：[最近输入：…；最后一步：…；结果：<status>；diag：N]`（proof 卡或 stage 0 不带阶段段；#355 起附最小现场摘要，只含元数据，不含题面/诊断正文）；有补充在聊天里追一句。消息交主模型，不是快路径动作（§10.1 / §10.6 / §10.11） |
 | 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步` / `> <id> · 回到第 N 步`（卡面已无按钮） |
-| 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作） |
+| 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作）。**#361**：手打 `> <qid>` + 换行 + `转证明` / `转证明题` / `转证明一下` / `转成证明` / `转成证明题` 同义（`fromQid` 取 tag 题号，不取当前题）；裸 `> <qid>` 仍是 explain |
 | 继续做题（闭合/跳过卡；用户也可直接输入） | 纯文本 `继续做题`（**不是证明 tag**）→ quiz 快路径 `next` + `noLesson`：当前 `issued_qid` 未作答 ⇒ 只走 `--no-proof` 恢复它、**不推进、不记 `skipped`、不碰在飞证明**（#355 P1-A）；证明在飞时第二分支也不 `advance`；闭合/跳过且无待答选择题时再出下一道选择题/代码题 |
 
 **提交链路**（只在点【提交】时发生）：
@@ -269,124 +274,176 @@ GUI 渲染（`test/client.smoke.cjs`）。闭环脚本入口与快速路径调�
 **已知限制**：真实翻译耗时随 relay 波动（低档 `low` effort 下秒级到十几秒；失败会重试一次，
 两次失败给 note 不改状态；默认不限时，显式配置上限时才可能超时）；脚本需要宿主在跑，不能进 CI（CI 跑单元层）。
 
-## 8. 转证明快速通道（「对应优先」· #314）
+## 8. 转证明：现场脚本化（`proof-from-choice` · #361）
 
-用户 2026-12-16：「转证明，搭好适配架构的快速通道，**不要现场临时转**」「证明题不是选择题的对应」。
-旧的路径在选择题卡上发自由文本「证明题」，引擎按同单元候选序发题 ⇒ 点
-`I.11.lattice-void-2`（空集下确界，`source :92`）拿到同单元的 `upper_bound_mono`（上界单调，
-`:100`）。#314 把这条路径改成**卡片动作 tag → 引擎确定性对应**，不做现场临时转。
+用户 2026-12-26 17:56（方向修正，**取代**本节初版「`--from` 题库对应 + 同章替代」）：
+「转证明还是做成脚本吧，现场转证明，现场总能看到选择题题目题干的吧」。
+旧路径把转证明当「从 prebuilt 证明题库找对手」：`I.11.symdiff-4`（`A △ univ = Aᶜ`）在题库里
+没有对手（unit46 的 `symmDiff_univ` 是 1 步 L 类，被 `build-proof-exercises.py` 选型排除），
+fallback 跨章发 I.1 `singleton_ne_empty` / `singleton_eq_singleton_iff`；改同章替代也只能发
+`compl_union` 这种「别题」；用户点进卡问「题目不是这个吗？」还被当成一步证明（`open/diag 0`）。
+现在改为**确定性现场脚本**：输入选择题 `qid`，从该题 `source` 的课程单元行 / 题干 + 正确选项
+现场派生对应定理与独立证明模板；**不做题库匹配、不做 fallback、不跨章**；派生不出就
+`no-proof` 保留当前题。18:06 追加现场：自动穿插在 unit46 收口后也落进同一 fallback 坑（发
+I.1），一并改为「同章候选 → 现场派生 → 跳过穿插」。
 
-### 8.1 动作 tag 与分类
+### 8.1 触发入口（按钮与手打同一个脚本）
 
-- 选择题卡【转证明】按钮（`button.dslc-to-proof[data-action="to-proof"]`）点击发送
-  `> <选择题 qid> · 转证明题`（`setDraft` + `submit`）；别名 `转证明` 同义。**不再**发自由文本
-  「证明题」。按钮只在「非回看 · 有 composer 座位 · 未点选字母 · `code` 非空」时出现。
-  **视觉/排版已落地（#315/#351）**：选择题卡头两行 —— `.dslc-question-header`（flex column,
-  gap 2px）包 `.dslc-question-head`（flex, space-between；左=可点题号 chip
-  `button.dslc-code-line.dslc-code-tag`，右=动作组 `.dslc-question-actions` =
-  `[给点提示] [转证明]`（两枚 `button.dslc-to-proof`，同款幽灵 pill，同高 22px、同一中心线）
-  ）+ 第二行 `p.dslc-path-line`（11.5px / tertiary 字色 / tabular-nums）；题号 chip
-  `padding:0 7px; margin-left:-7px`，文字左缘与路径行左缘对齐。
-  「给点提示」按钮带 `data-action="hint"`，点击发 `给点提示`（不判卷、不记答案）；选项下
-  旧的虚线行已删（`.dslc-opt-skip` / `.dslc-skip-options` / `.dslc-letter-hint` CSS 一并移除）。
-  无 composer 座位时题号保持只读 `<p class="dslc-code-line">`、不出现动作按钮；回看卡
-  不出现动作按钮；已点选字母后按钮隐藏；卡片不显示任何徽标（`⚡ 快思考` 标记已移除）。
-- `lib/proof-flow.mjs`：`TAG_RE` 动词表含 `转证明题|转证明`；
-  `parseProofAction` → `{ action: 'to-proof', proofId: <qid>, body: '' }`；
-  `classifyProofFast('quiz-auto', tag)` → `{ type: 'proof-switch', fromQid: <qid> }`；
-  `PROOF_ACTION_TYPES` 含 `'proof-switch'`（因此自动进 `QUIZ_TURN_TYPES`：失败/显式超时**绝不**
-  回落慢模型，沿用 #284 守卫）。
-- `index.js` `decideFast`：`proof-switch` 与 `proof-next` 一样是**显式开局动作**（不需要
-  `extras.proofIssued`）；其余证明动作（step/hint/skip/swap/rewind）仍要求有在飞证明。
-- `proof-flow.mjs`：`issue(stateFile, proofId, fromQid)` 在 `fromQid` 非空时给
-  `proof-next` 加 `--from <qid>`；`nextStep` 透传；`handle()` 的 `proof-switch` 分支走
-  `nextStep(stateFile, '', String(fast.fromQid))`。裸 `> <qid>` 仍是 explain，不会变 proof-switch。
-- 失败语义：`proof-switch` 属做题回合 ⇒ 引擎出错（或显式配置上限而超时）给可重试说明，**不换题、不改状态、不交模型**。
+- 选择题卡【转证明】按钮发 `> <选择题 qid> · 转证明题`（#315/#351 头两行排版见 §8.5 测试）；
+  别名 `转证明`。**不再**发自由文本「证明题」。
+- **#361 手打**：`quiz-proxy.mjs::classifyFast` 在 `parseQuestionTag` 命中后，把 `rest` 归一化
+  （`normalizeUserText`）并整句匹配封闭短口令 `TO_PROOF_NL_RE`：`转证明` / `转证明题` /
+  `转证明一下` / `转成证明` / `转成证明题` / `转个证明题` / `把这道题转成证明` / `帮我转证明` 等
+  （可带 `请/麻烦/帮我`、`这题/把这道题`、语气词与尾标点）⇒ `{type:'proof-switch', fromQid: tag.qid}`
+  —— 与按钮 tag 同一个 `proof-switch` 分支、同一个 `--from` 引擎入口；`fromQid` 永远是消息里的
+  题号（引用旧题卡时用该 qid 的问题记录现场派生，同时保留当前 `issued_qid` 不动）。
+  长句 / 问句（`…转证明题怎么做`、`能转证明吗`）与无题号的裸 `转证明` 仍回 `null` 交模型。
+  Host `decideFast` 对 `proof-switch` 是显式开局（不需 `priorStart`/在飞证明）；`quiz_meta` 记
+  `{source:'proof-switch', from, derived:true, theorem, choiceQid}`。
+- 失败语义：`proof-switch` 属做题回合 ⇒ 引擎出错给可重试说明，**不换题、不改状态、不交模型**。
 
-### 8.2 引擎对应优先级（`engine.py`）
+### 8.2 现场派生脚本（`engine.py::proof-from-choice`）
 
-CLI：`proof-next --from <qid>`（dest `from_qid`）→
-`cmd_proof_next(..., from_qid)` → `proof_next_step(state, data, exercise_id=None, from_qid=None)`。
-learn 后端 `/engine` 同名同参转发（#314 一并补 `--from`）。
+CLI：`engine.py proof-from-choice --qid <qid> [--json]`（只读：输出 `{ok, qid, kind, exercise,
+match, decision}`；public exercise 不含 solution/hints），与 `proof-next --from <qid>` /
+learn 后端 `/engine` 共用 `derive_proof_from_choice(data, qid)`：
 
-`proof_source_parts(source)` 只比「单元号 + 行号」`((章, 单元号), 行号)`（与 `proof_unit_key`
-同口径）：选择题 `units/I.11/unit30-lattices.sokonanoda:92` 与证明题
-`courses/set-theory/units/I.11/unit30-lattices.sokonanoda:92` 路径前缀不同不影响。
-`proof_kp_lines(data)` 由 `questions.json` 派生 KP → 该 KP 的选择题引用的行号集合
-（如 `kp.i11.lattice.void` → `{84, 92}`）。
+1. **源码定位**：拆 `question.source`（可多段 `A / B`）；只认课程单元文件
+   `courses/set-theory/units/<章>/<unit>.sokonanoda`（lib / solution 文件不当习题来源）。
+2. **首选：对应行定理**：按单元声明解析（`theorem|lemma`；行号 = 声明起始行）找 `source` 行
+   对应定理；`I.11.symdiff-4`（`unit46:130`）→ `symmDiff_univ`；`I.11.symdiff-3`（`:104`）→
+   `symmDiff_self`；`I.11.symdiff-2`（`:113`）→ `symmDiff_empty_apply`。
+3. **同 source 块**：`source` 行是注释/定义（或指向 hint 注释行）时，在 `-- ─────` 分块内找
+   定理，按「答案 token 覆盖 → 题干 token 覆盖 → 行距 → 行号 → 名字」取最优；
+   `I.11.symdiff-sdiff-1` 两段 source：`unit46:40`（`def symmDiff` 所在块无定理）→
+   `unit28:59`（28.2 块，60 行 `sdiff_eq_inter_compl`）。
+4. **对照校验（可打印）**：把题干 + 正确选项做概念 token 归一（`△→symmDiff`、`ᶜ→compl`、
+   `∅→empty`、`univ→univ`、`∪/∩/\`、`⊆`、`上确界/IsSup`、`上界/UpperBound` 等；theorem header
+   含假设）；至少一个非通用概念 token 重叠；**数学型答案**（含 `△∪∩\ᶜ∅⊆∈=∀∃¬∧∨→↔⋃⋂`）还要
+   答案 token 重叠（如 `symmDiff_univ` 覆盖 `Aᶜ`→`compl`）。`verification` 记录
+   `{matched, how, theorem, statement, question:{qid,prompt,answerText,reading}, overlap,
+   answerOverlap}` —— 卡前说明 / `proof-from-choice` JSON 都能直接打印对照。
+5. **方程题合成兜底**：source 行/块都没有定理时（如 lib 的 `Set.ext` 公理题 `I.1.ext-2`），
+   用题干内联表达式 + 正确选项合成 `E = opt`（或答案本身就是等式），要求必需 token 全被同章
+   某定理 header 覆盖（且至少一个核心运算 token）；候选按「source 单元优先 → 行距 → 行号 →
+   名字」确定性取。合成不出 ⇒ `no-proof`（`detail:no-theorem` / `no-equation`）。
+6. **不命中即 `no-proof`**：`decision:{reason:'no-proof', from, detail?:'unknown-question'|
+   'statement-mismatch'|'no-theorem'|'no-equation', chapter?}`；有定理但对不上 ⇒
+   `statement-mismatch`（不换题、不再去全库乱找）；题号查不到 ⇒ `unknown-question`。
+7. **独立证明模板**（不污染题库）：`imports` + 目标定理之前本单元的**定义与非练习辅助引理**
+   （`def` / 无 `sorry` 的 `theorem`/`lemma` / 已证 helper） + 目标定理 `:= by sorry`；
+   前面的练习定理（带 `sorry`）不进模板（否则可被当成公理用）。
+   `symmDiff_univ` 模板 = 3 行 imports + `def symmDiff` + `demo_mem_union/inter/sdiff` +
+   `theorem symmDiff_univ … := by sorry`（可独立 elaborate / 判卷；`apply Set.ext` 被真内核接受）。
+8. **派生 exercise 形状**：`id:"from-choice/<qid>/<定理名>"`（如
+   `from-choice/I.11.symdiff-4/symmDiff_univ`）、`chapter/unit/title`（`<qid> · <干净标题>`）、
+   `source`（`courses/set-theory/units/...:<行>`）、`template`、`statement`（结论）、`reading`
+   （`A △ univ = Aᶜ`）、`choice:{qid,prompt,options,answer,answerText,source}`、`theorem`、
+   `derived:true`、`fromChoice`、`verification`、`hints`（首条「现场转出」说明 + 数据集课程
+   hints）、`difficulty`（章映射）、`kps`（选择题的 kps）；**不含 `solution`**。
+   挂 `state.derived_proofs`（有界 16；不写 `proof-exercises.json` / 选型 / 生成指纹 / 全局
+   进度计数），`find_proof_exercise(data, id, state)` 同时认题库与 `derived_proofs` ⇒
+   `proof-next --id` / `proof-save` / `proof-rewind` / `proof-hint` / `mark-proof` /
+   `proof-reopen` 全部可用；`--id` 找不到派生题（state 里没有）仍 `unknown-proof`。
 
-`prefer_proof_for_question(candidates, data, prefer_qid)` 稳定排序（组内保持原候选序：
+### 8.3 `--from` 与穿插语义
 
-同章 > 难度 > complexity > id）：
-
-| 级 | 条件 |
-|---|---|
-| 0 | **同 source 行**：同单元 + 同行号（题与证明题指向同一行定理/定义） |
-| 1 | 同单元，且证明题的 source 行 ∈ 该题的 KP 所对应的 `kp_lines` 集合 |
-| 2 | 证明题显式 `kps` 与题的 `kps` 相交（题库将来补 KP 时生效） |
-| 3 | 同单元（或题无 source 单元时按 `chapter` + 去「单元」前缀的 `unit` 比） |
-| 4 | 其余（保持候选序） |
-
-- 候选池（`proof_candidates`）与 fallback 池（无 KP 覆盖时按难度排的「最简单」池）都过这个排序
-  （`pick_proof_exercise(state, data, prefer_qid)`）。
-- **显式 `--from` 先找对应对手（#345）**：`pick_proof_exercise` 在**完整未做池**
-  （`_unsolved_proof_pool`，只排除 `proof_done`/`proof_skipped`，**不过** `minChoicePerKp`
-  门禁）里筛档位 ≤ 2 的对手，按 `(档位, difficulty, complexity, id)` 取第一道直接发 ——
-  刚开单元的对应证明题不再因为该 KP 还没答够 3 道而被别的单元的题顶掉
-  （`I.11.pointwise-2` → 同 source 行 `:77` 的 `pointwiseLe_trans`，而不是 unit31 的
-  `monotone_comp`）。找不到档位 ≤ 2 的对手 ⇒ 回落到上面两个池（同样过对应排序）。
-  档位 3/4 仍受 `minChoicePerKp` 门禁约束；无 `prefer_qid`（自动穿插 / 「证明题」）不走
-  对手捷径，行为不变。
-- 已知题库 `kps` 为空、`unit` 带「单元」前缀（选择题不带）⇒ 不按 unit 字符串硬碰，按 `source`
-  的 `(章, 单元号, 行号)` 对齐。
-- 实测对应（`proof-next --from`，真实 state 副本）：`I.11.lattice-void-1`（:84）→
-  `sup_empty_iff_bot`；`I.11.lattice-void-2`（:92）→ `inf_empty_iff_top`；`I.11.lattice-1`
-  （:115）→ `sup_of_upperBounds_inf`；`I.11.lattice-2`（:137）→ `sUnion_subset_iff`；
-  `I.11.lattice-3`（:147）→ `subset_sInter_iff`。
-
-### 8.3 `--from` 时的在飞语义
+`proof-next --from <qid>`（`proof_next_step`）：`--from` 只走现场派生（不走旧题库对应）：
 
 | 现状 | 行为 | `decision` |
 |---|---|---|
-| 在飞证明题 **就是** 对应题（`issued_proof == preferred.id`） | **resume**：保留 `proof_body` / stage，不换题 | `{reason:'resume-proof', proofId, from}` |
-| 在飞证明题是**别的**题 | **切到对应题**：`issued_proof = preferred.id`、`proof_body = []`；旧题**不**记 `proof_done`/`proof_skipped`（之后被「证明题」抽到仍可做） | `{reason:'proof-switch', proofId, from, replaced: <旧id>}` |
-| 无在飞证明题 | 直接发对应题：`proof_body = []`、stage 0 | `{reason:'proof-switch', proofId, from}` |
-| 没有任何可发证明题 | 不发题 | `{kind:'none', decision:{reason:'no-unsolved-proof'}}` |
+| 派生成功、无在飞证明 | 发派生题：`issued_proof = derived.id`、`proof_body = []`、stage 0；`derived_proofs` 记入 | `{reason:'proof-switch', proofId, from, derived:true, theorem}` |
+| 派生成功、在飞**就是**该派生题（未闭合） | **resume**：保留 `proof_body` / stage | `{reason:'resume-proof', proofId, from, derived:true, theorem}` |
+| 派生成功、在飞别的证明（题库题或别的派生题） | **切到派生题**：清 `proof_body`；旧题**不**记 done/skipped；`replaced` 记旧 id | `{reason:'proof-switch', …, replaced:<旧id>}` |
+| 派生失败（`no-proof`） | **不发题、不动状态**（保留在飞证明/`proof_body`/`issued_qid`/`last_card`；不写 `derived_proofs`） | `{kind:'none', decision:{reason:'no-proof', from, detail, chapter?}}` |
+| 显式 `--id` 派生题 | 认 `state.derived_proofs`：切/恢复该题（`derived:true, from, theorem`） | `{reason:'proof-next-id', proofId, derived:true, …}` |
+| 普通 `proof-next`（无 `--from`） | 见下（ready 候选池 → 锚点现场派生 → 全新会话最简池；有章节锚点但都没题 ⇒ `no-same-chapter-proof`，不跨章落最简单池） | `{reason:'proof-next', …}` / `{kind:'none', …}` |
 
 - 始终**不动** `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
-- 旧题不记 done/skipped；`proof_stage[旧]` 保留但不影响下次发题（stage 以 `proof_body` 长度为准）。
-- 对应题在完整未做池里按档位 ≤ 2 找（#345），不受 `minChoicePerKp` 门禁限制；切题/恢复语义同表。
+- 回话（`proof-flow.mjs::nextStep`）：派生成功时在证明卡/过程卡前加 3 行说明 —— 原选择题
+  qid + 题干、正确选项（+ 读作 `reading`）、现场转出的定理 + 读法 + 目标形式陈述
+  （`fromChoiceLead`）；过程卡 payload 也带 `derived/fromChoice/theorem/reading/choice`。
+  `no-proof` 只回纯文本（不发卡、不改状态、不调翻译器）：
+  - `no-theorem` / `no-equation`：`「<qid>」这道选择题没能现场转出对应的证明题（source/题库里
+    没有匹配的定理）；没有换题，当前题目保持不动；可以继续当前题目，或说「证明题」另开一道。`
+  - `statement-mismatch`：`「<qid>」对应的课程定理与题干/正确选项对不上，现场转证明没有生成
+    题目；没有换题，当前题目保持不动。`
+  - `unknown-question`：`没有在题库里找到题号「<qid>」对应的选择题，无法转证明；没有换题，
+    当前题目保持不动。`
+  `quiz_meta`：`{outcome:'none', stage:0, source:'proof-switch', from, detail}`；
+  `last_decision` 记 `no-proof`；`last_card` 保留原值（`cmd_proof_next` 只在 `no-proof` /
+  `no-same-chapter-proof` 保留，其它 none 清空）。
+- **自动穿插（#361 追加现场 18:06）**：`proof_due_step` 不再跨章落最简单池 ——
+  ①当前章（优先当前单元的锚点题）有 ready 候选 ⇒ 发同章候选；②没有 ⇒ 用最近/当前选择题
+  `_anchor_choice_qid` 现场派生（unit46 收口：`I.11.symdiff-sdiff-1` →
+  `from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl`）；③还不行 ⇒ 返回 None（跳过穿插、
+  继续选择题），**不再发 I.1**。`decision` 记 `{reason:'interleave-proof', proofId, derived:true,
+  from, theorem}`；`flow.lastExercise` 仅在真的发题时更新；自动穿插派生的证明卡同样带原题说明
+  （`cardFromStep` → `cardReplyFromNext` 把 `proofReply.text` 并入正文）。
+- **显式「证明题」/ 换题**：`proof_next_step` 无 `--from` —— 有 ready 候选（同章优先）照旧发；
+  候选为空时用锚点题现场派生；全新会话（无锚点）仍走最简未做池（保持显式「证明题」行为），
+  有锚点但派生不出 ⇒ `no-same-chapter-proof`（不跨章落最简单池）。`换题`（`swap`）由
+  `proof-flow` 跳过当前证明后走同一 `nextStep(stateFile,'')`。
 
-### 8.4 判据
+### 8.4 证明卡 meta 输入（原题/定理对照，修 `open/diag 0`）
 
-- `engine.py selftest`：`proof-switch-from-same-unit`、`proof-switch-counterpart`、
-  `proof-switch-replaces-other`、`proof-switch-resumes-counterpart`（另有
-  `proof-switch-no-unsolved`）；#345 加 `proof-switch-counterpart-not-ready`
-  （unit32 被门禁滤掉、unit31 已 ready ⇒ 仍发同 source 行 `pointwiseLe_trans`，`replaced`
-  记在飞的 `monotone_comp`）与 `proof-switch-counterpart-gated`（只剩档位 3 的题时
-  仍回落到 ready 候选池，不走对手捷径）。
-- `test/proof.test.mjs`：纯函数（`parseProofAction` / `classifyProofFast` / 裸 `> qid` 仍
-  explain / `decideFast` 放行 `proof-switch` / `isQuizTurnType`）与三条 service 用例
-  （同 source 行对应 + `issued_qid` 保留；在飞别的证明被 Replace 后 body 清空、`replaced`
-  记录、再发同 tag ⇒ resume 保 body；#345 `I.11.pointwise-2` + mono history 被门禁
-  拦住时仍发 `pointwiseLe_trans` `:77`、stage 0、`last_decision` 记 `replaced:monotone_comp`）。
-- `learn/test_server.py::ProofTrackTest`：`/engine proof-next --from` 经后端转发同语义。
-- `test/run.mjs` 全绿；`test/client.smoke.cjs` 断言选择题卡【转证明】按钮发
-  `> <qid> · 转证明题`（不是自由文本「证明题」）。
+证明卡输入框收到的疑问句/元问题不再被当成一步证明：
+
+- `proof-instruction.mjs::analyzeInstruction`：
+  - `META_QUESTION_RE`：`题目/原题/题干/题面/这题/这道题/证明卡/卡片` + `不是/不对/不一样/错/
+    发错/弄错/换错/贴错/是什么/是哪/哪道`；`题目/这题/… 是`；`发错了/弄错了/换错了/贴错了`；
+    `不是这个题/题不对/题目与` 等；即使没写问号也按元问题（`metaQuestion:true`，`kind:'question'`）。
+  - 普通问句（`为什么`/`怎么`/`证完了吗`/`是不是` 等）仍是 `kind:'question'`（`metaQuestion:false`）。
+- `proof-flow.mjs::stepFlow` 在 `analysis.question` 时**先于**字面 tactic/翻译器/advisor 处理：
+  - `metaQuestion` ⇒ `consultReply(kind:'meta')`：**只读**（不写盘、不调 translator、不跑
+    `suggestFor`/advisor 候选、不 proof-try），直接回单张 note 过程卡，说明中给出
+    原选择题 qid + 题干 + 正确选项 + 当前证明定理（`symmDiff_univ` + 形式陈述）+「没有改证明体
+    （仍停在第 N 步，还差 M 个目标），也没有判分、没有调用翻译器」；`lastInput` 保留输入（反馈
+    摘要仍带最近输入/结果/diag）；`consult:{kind:'meta', question:{qid,prompt,answerText,
+    theorem,statement,reading}}`；meta `{source:'consult', intent:'question', action:'meta',
+    consultKind:'meta', candidates:{generated:0,verified:0,closes:0}, suggestion:{offered:false}}`。
+  - 其它问句（`why`/`next`/`check`）仍走只读 `consultReply`（advisor 建议照旧），但说明前
+    加同一段原题/当前定理对照（旧题库证明题无原选择题记录时说明「旧题库证明题，没有记录原
+    选择题题号」）；不写盘、0 翻译。
+- 回归：`proof-smart` 既有 `question-check-no-write` / `question-why-after-reject` 的
+  `noteIncludes` 仍在（前置对照不改写原解释）；`proof.test.mjs` 新增派生卡上 `apply Set.ext`
+  被接受（stage 1、逐点目标 `(x' : α) → x' ∈ symmDiff α A (@Set.univ α) ↔ x' ∈ (fun x => ¬ A x)`）
+  + 元问题只读说明 + `proof_body`/`proof_last_reject`/`history` 不变 + 0 翻译 + advisor 0 候选。
+
+### 8.5 判据
+
+- `engine.py selftest`（125 PASS）：`proof-from-choice-symdiff-4/3`、
+  `proof-from-choice-matrix`、`proof-from-choice-multi-source-block`、
+  `proof-from-choice-cli`、`proof-from-choice-no-theorem`、`proof-from-choice-unknown-qid`、
+  `proof-switch-from-choice`（`--from I.11.symdiff-4` → 派生 `symmDiff_univ`、`issued_qid`/
+  `issued_code` 保留、`derived_proofs` 记入）、`…-resume`、`…-replaces`、`…-switches-derived`、
+  `proof-switch-no-proof-preserves`（`I.1.ext-2` → 在飞证明/body/`issued_qid`/`last_card` 保留）、
+  `proof-switch-unknown-qid`、`proof-derived-save-rewind-hint`（`apply Set.ext`/`intro x` 落盘 +
+  rewind + hints 含「现场转出」）、`proof-derived-mark` / `proof-derived-reopen`、
+  `proof-next-id-derived`、`proof-interleave-unit46-no-cross-chapter`（I.11 题库全做完 +
+  history 末尾 `I.11.symdiff-sdiff-1` ⇒ 派生 `sdiff_eq_inter_compl`、不发 I.1/`singleton_ne_empty`）、
+  `proof-interleave-skips-when-nothing-derives`（锚点派生不出 ⇒ 跳过穿插、继续选择题）、
+  `proof-explicit-next-keeps-behavior` / `proof-explicit-fresh-uses-pool`，以及原
+  `proof-next-issues`/`resumes`/`explicit-id`、`proof-interleave-*`、`no-proof-skips-proof-track`。
+- `test/proof.test.mjs`（58）：纯函数 + #361 六条 service：按钮/手打派生 `symmDiff_univ` 且回复
+  逐字一致（含原题/选项/读法/定理/模板含 `def symmDiff` 不含练习定理）、切到派生题 `replaced`
+  与 resume 保 body/卡面原题、`I.11.symdiff-3`→`symmDiff_self` 与多 source `symdiff-sdiff-1`→
+  `sdiff_eq_inter_compl`、`no-proof`（`I.1.ext-2`）纯文本保留状态、unknown qid、派生卡
+  `apply Set.ext` 被接受 + 元问题只读说明 + 一般「为什么」带原题对照。
+- `test/host.test.mjs`：`decideFast` 对手打 `> 题号`+换行+转证明放行 `proof-switch`（无
+  `priorStart`/在飞证明），长句仍交模型。
+- `learn/test_server.py::ProofTrackTest`：`/engine proof-from-choice --qid`、`/engine proof-next
+  --from I.11.symdiff-4`（派生 `symmDiff_univ`、`issued_qid` 保留、resume、`proof-hint`
+  现场转出提示）、`--from I.11.pointwise-2` 替换在飞 `monotone_comp`、`--from I.1.ext-2`
+  → no-proof 保留状态。
 - `test/client.smoke.cjs`（#315/#351）：头两行结构（`.dslc-question-header` →
   `.dslc-question-head` 恰 2 个控件：题号 chip + `.dslc-question-actions`（`[给点提示][转证明]`）
   + `p.dslc-path-line`；题号 chip 与两枚按钮同高 22px、`align-self:center`、两端对齐；
   两枚按钮共用 `.dslc-to-proof` 与同一 style 对象；题号 `padding:0 7px` + `margin-left:-7px`）；
-  全卡种无 `⚡ 快思考` 文本与 `.dslc-fast-badge` / `.dslc-fast-row`（旧 CSS 规则已删）；
-  选项只有 4 行（无 `.dslc-opt-skip` / `.dslc-skip-options` / 旧 CSS）；
+  全卡种无 `⚡ 快思考` 文本与 `.dslc-fast-badge` / `.dslc-fast-row`；选项只有 4 行；
   卡头「给点提示」点击 `setDraft('给点提示')+submit`；无 composer 座位 / 回看卡无动作按钮。
-  `test/proof.test.mjs` 另证：证明语境里的自由文本 `给点提示` 仍不当证明动作
-  （`parseProofAction` / `classifyProofFast` 为 `null`）。
-- `test/proof.test.mjs` / `test/host.test.mjs`（#315 证明语境）：**已开启会话**（历史有「开始做题」）
-  且证明在飞时，`给点提示` / `不懂` 等 explain 口令在 `decideFast` 返回 `null`，`apply()` 的
-  `llm/stream` 交主模型（不抢答成旧选择题知识卡）；无在飞证明时 `给点提示` 仍走本地 explain
-  知识卡且 `issued_qid` 不变。
-
+- 真机 Before/After 见 `reports/2026-12-26-proof-natural/`（README 列场景/断言/计数；
+  Before `1915a470` vs After 实现提交）。
 
 ## 10. 证明卡反馈与 bullet 作用域修复（#318 / #319）
 
@@ -853,3 +910,58 @@ stage 19 证明卡（原题丢掉）；提交 `exact hwc’ a`（iPhone 弯引�
 - 已知边界：advisor v1 不做 `∃/∨/unfold/have` 候选；建议最多 1 条；`重来`/`重做这题` 带确认卡，
   `撤销一步`/`撤销闭合` 单步直达；`proof_last_reject`/`proof_pending_suggestion` 是 ephemeral 元数据
   （写入 state 但不改进度）；独立 design 文档落为插件 `proof-smart.md`（预算原因）。
+
+### 10.13 转证明现场脚本化 `proof-from-choice`（#361；方向修正 17:56 / 追加现场 18:06）
+
+用户 2026-12-26 17:49 现场：引用 `> I.11.symdiff-4` 后手打「转证明」落主模型；按钮路径在
+unit46 对称差没有 proof-bank 对手时 fallback 跨章发 I.1 `singleton_ne_empty` /
+`singleton_eq_singleton_iff`；23:56 用户方向修正：「转证明还是做成脚本吧，现场转证明，现场总
+能看到选择题题目题干的吧」（**取代**初版「`--from` 题库对应 + 同章替代」）；18:06 追加现场：
+答对 `I.11.symdiff-sdiff-1`（unit46 最后一题）后自动穿插又发 I.1 证明
+（`interleave-proof` → `singleton_ne_empty`），同一 fallback 坑；用户点进替代卡输入
+「题目不是这个吗？A △ univ 与下面哪个集合相等？」还被当成一步证明（`open/diag 0`）。
+
+**修法**（契约见 §8）：
+
+- **路由**（`lib/quiz-proxy.mjs::classifyFast`）：`parseQuestionTag` 命中后 `rest` 整句匹配
+  `TO_PROOF_NL_RE`（`转证明`/`转证明题`/`转证明一下`/`转成证明`/`转成证明题`/`转个证明题`/
+  `把这道题转成证明`/`帮我转证明` 等）⇒ `{type:'proof-switch', fromQid: tag.qid}`；按钮
+  `> qid · 转证明题` 与手打同一分支；`fromQid` 取消息题号；长句/问句/无题号裸 `转证明` 仍交模型。
+- **现场派生**（`engine.py::derive_proof_from_choice` / CLI `proof-from-choice --qid`）：
+  拆 `question.source` → 单元行定理（`I.11.symdiff-4` `unit46:130` → `symmDiff_univ`；
+  `I.11.symdiff-3` `:104` → `symmDiff_self`）或同 `-- ─────` 块定理
+  （`I.11.symdiff-sdiff-1`：`unit46:40` def → `unit28:59` 块 → `sdiff_eq_inter_compl`）；
+  题干+正确选项 token 对照校验（`verification` 可打印）；无 source 定理的方程题用题干表达式 +
+  正确选项合成兜底；不命中 ⇒ `no-proof`（`unknown-question` / `statement-mismatch` /
+  `no-theorem` / `no-equation`）。**不再**调用旧 `--from` 题库对应/同章替代/最简单池。
+- **独立模板 / 派生题**：`imports` + 目标前本单元定义与非练习辅助引理 + 目标 `:= by sorry`
+  （不夹带前面练习定理）；`id:from-choice/<qid>/<定理名>`；挂 `state.derived_proofs`（有界 16）
+  → `proof-next --id` / `proof-save` / `proof-rewind` / `proof-hint`（首条「现场转出」+ 课程
+  hints）/ `mark-proof` / `proof-reopen` 都认；不改 `proof-exercises.json` / 选型 / 全局计数；
+  public 不带 solution/hints。`--from` 成功 ⇒ `proof_body=[]` / 在飞同题 resume / 在飞别题替换
+  `replaced`；`issued_qid`/`issued_code` 始终不动。
+- **回话**（`lib/proof-flow.mjs`）：派生成功 ⇒ 证明卡/过程卡前 3 行（原选择题 qid+题干、正确
+  选项+读法、现场转出的定理+读法+形式陈述）；`no-proof` ⇒ 纯文本说明、不发卡、不改状态；
+  `no-*` 的 `last_card` 保留原值。
+- **自动穿插**（`proof_due_step`）：当前章（优先锚点题同单元）ready 候选 → 否则用最近/当前
+  选择题现场派生（`I.11.symdiff-sdiff-1` → `sdiff_eq_inter_compl`）→ 否则 `None` 跳过穿插
+  （继续选择题）；不再跨章落最简单池/发 I.1；派生卡同样带原题说明（`cardReplyFromNext` 并入
+  `proofReply.text`）。显式「证明题」/换题保持候选池→派生→最简未做池兜底（行为不回归）。
+- **证明卡 meta 输入**（`proof-instruction.mjs` + `proof-flow.mjs`）：`META_QUESTION_RE`
+  识别「题目不是这个吗？…」「这题是…」「发错了」等（`metaQuestion:true`）；`stepFlow` 在任何
+  tactic/翻译器/advisor 之前转 `consultReply(kind:'meta')` 只读说明：原选择题 qid+题干+正确
+  选项+当前证明定理（`symmDiff_univ` 形式陈述）+「没有改证明体…没有判分、没有调用翻译器」；
+  不写盘、0 翻译、0 advisor 候选、不 proof-try、`proof_last_reject` 不动；一般问句（为什么/
+  怎么/证完了吗）保留原 consult 解释并前置同一段原题对照。
+
+**判据**（详见 §8.5）：`engine.py selftest` **125 PASS**；`test/proof.test.mjs` 58、
+`host` 93、`client smoke` 94、`proof-next` 11、`proof-intent` 11、`proof-smart` 23、
+`answer-qid` 10、`preflight` 4 全绿；`learn/test_server.py::ProofTrackTest` 10/10；真机
+Before/After 见 `reports/2026-12-26-proof-natural/`（Before `1915a470`；After 实现提交；
+场景：a-button / b-typed / c-no-proof / d-meta-step / e-interleave；同 kernel 0.100.0、
+1440×1000 zh-CN 浅色、真实 DSH Web + Chrome CDP + mock LLM；断言与计数见该报告 README）。
+
+**已知边界**：`unit46` 的 `symmDiff_*` 仍按 `scripts/build-proof-exercises.py` 选型不进
+`proof-exercises.json`（本轮不改题库生成/选型；转证明改走现场脚本后已不需要它入库）；
+显式「证明题」/换题在锚点派生不出时仍可落最简未做池（保持旧行为；自动穿插不会）；
+测试/教学用的 `proof-exercises.json` 与 `scripts/build-proof-exercises.py --check` 不变。
