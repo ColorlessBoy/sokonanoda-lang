@@ -78,7 +78,7 @@ dsh-superagent 工单要配 `restartCommand` 并让 `resumeExclude` 继续排除
 | **多页画册 `dsh-images`（翻页 / 放大 / 移动端）** | ✅ 装插件 | `dsh/plugins/dsh-inline-image`：把一组同画布的图渲染成可左右滑动的画册，点页开全屏 lightbox（双指/滚轮缩放、拖拽、`Esc`），首屏只 eager 第一页、相邻页预加载，失败保留路径并可重试。规范见 `sokonanoda-figure` §9，回归测试 `node test/run.mjs` |
 | **标准重启 `dsh-restart`（可选）** | ✅ 装插件 | `dsh/plugins/dsh-restart`：`/restart`/loopback API/SIGUSR2 三入口；重启前给在跑会话注入收尾通知并等 turn 边界，写下重启清单；重启后 `appReady` 时续跑被中断的会话（稳定消息 id，重试不重复）。对 superagent 工单用 `resumeExclude` 让 superagent 自己续跑。回归测试 `node test/run.mjs` |
 | **页面更新提示 `dsh-update-notice`（可选）** | ✅ 装插件 | `dsh/plugins/dsh-update-notice`：Host 插件图 rev 变了（跨 release / HMR 没接上）就在输入框上方提示「有新版本，刷新以加载」；自动刷新受控（页面可见 + 输入框为空 + 未 dismiss + 60s 冷却外），探测失败 fail-open。回归测试 `node test/run.mjs` |
-| **做题卡 + 代码题真内核判卷** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`（`dsh plugin --profile web add …`）：本地题库出选择题卡；代码题贴围栏 ⇒ `compose.py` + `scripts/soko grade --json`。开关是按会话的 `/sokonanoda-fast-think on`，默认关闭 |
+| **做题卡 + 代码题真内核判卷** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`（`dsh plugin --profile web add …`）：本地题库出选择题卡；代码题贴围栏 ⇒ `compose.py` + `scripts/soko grade --json`。开关是按会话的 `/sokonanoda-fast-think on`，默认关闭。**#359**：点选项发 `> <题号>\n<字母>`（用户气泡可见）；服务端按当前 `issued_qid` 校验，旧卡/排队晚到 ⇒ 回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」不判分、不推进、不写 history；判卷反馈与首次答错提示首行都是 `题号：<qid> · 你的选择：<字母>`；手打裸字母仍按当前题判 |
 | **证明题轨道（卡片显式动作 → 真内核判卷，`#299`）** | ✅ 装插件 | `dsh/plugins/sokonanoda-dsh`：聊天说「证明题」出 proof 卡；在**卡片内输入框**写一步（或一条 tactic）后点【提交】，host 侧辅助模型翻成 tactic、**真内核判卷**后回 goal 卡（阶段 / 已接受步骤 / 剩余目标 / 课程提示 / 诊断；`#324` 起过程卡保留题面：出处 / 干净标题 / 定理声明，与 proof 卡同源，旧卡缺字段照旧渲染）。流式输出时卡片骨架→预览→真卡渐进渲染（不再等整条消息流完、不闪源码块）；提示/换题/反馈是卡片按钮，闭合/跳过卡多一个【继续做题】（发纯文本 `继续做题` 走 quiz 快路径回选择题；#355：待答 `issued_qid` 未作答时只恢复该题、不推进、不记 `skipped`、不碰在飞证明）；已落 tactic 显示时规范缩进（旧「撤销一步 / 回到第 N 步」tag 仍兼容，卡面已无按钮）。点击按钮后输入框立即清空（不闪协议原文）、按钮进入 sending 态并提示「已发送，正在等结果…」、卡片输入框 Enter 提交 / Shift+Enter 换行、按钮/输入框/卡片带按压与入场微动效（`prefers-reduced-motion` 关闭）。**所有按钮点一下自动发送**（composer `setDraft` + `submit`）：【提交】发协议 tag `> <id> · 提交这一步` + 输入框内容（tag 不变，按钮文案 `提交`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` + 最小现场摘要 `[最近输入：…；最后一步：…；结果：<status>；diag：N]` 交主模型（只含元数据；不判分、不推进，有补充再追一句）；选择题卡【转证明】发动作 tag，引擎 `proof-next --from` 按同 source 行挑对应证明题（`#314`）；**聊天输入框的自由文字永远给主模型**。状态只有引擎 state 一份（无第二套会话目录），回合内不产生 tool call、不写工作区；**#353**：明确 tactic 字面直通内核（0 次翻译、不换策略）、旧步诊断短路成 `stale` 卡（带「回到第 N 步」恢复按钮，不重试）、传输/服务异常出结构化错误卡（不回落模型）、步骤号+折叠长出路、结论日志带 `proof:{outcome,stage,attempts}`；**#355**：证明在飞时「继续做题」先回待答选择题且不跳题/不丢证明、弯引号 `‘’`→`'` 归一化、裸 `exact` 可读预检诊断（`tactic-missing-arg`）、自然语言翻译闭合卡写明最后一步来源并保留 translator note、最后一条 tactic 行高亮、反馈带现场摘要；**#357 聪明一档**：A 状态感知意图路由（`继续做题/下一题/换一题/退出证明/回到证明/提示/下一步/检查/为什么错/撤销/回到第 N 步/撤销闭合/重来/确认` 按 state 归位；`换题` 跳过当前证明并发下一道）、C 目标导向助教（已验证一步建议 + 提示折叠建议 + 只读 consult + 闭合卡【撤销闭合】/confirm 卡 + 引擎 `last_proof_close`/`proof-reopen`/reject/pending）、B 自然语言步骤可靠性（问句不写盘、完成声明 0 翻译闭合+可撤销、纯评论不猜、拒绝诊断教练、全角/零宽归一化）；契约见插件 docs 子目录的 `proof-track.md` §10.12 与 `proof-smart.md` |
 | 模型的 `lsp` 工具 hover `.sokonanoda` | ✅ 需 `--patch` | hover 文本来自内核 pretty printer（真类型/真目标态） |
 | 跳定义 / 找引用 / 找实现 | ✅ 需 `--patch` | 比纯文本 grep 精确 |
@@ -180,7 +180,7 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
 
 它做什么：
 
-- **快思考**：在 `llm/stream` waterfall 里拦截 agent-loop 的做题消息（字母 / 开始 /
+- **快思考**：在 `llm/stream` waterfall 里拦截 agent-loop 的做题消息（字母 / 带题号作答 / 开始 /
   继续 / 不懂 / 地图…），交给**进程内**的本地课程引擎作答；不换模型、不新增
   provider、不改变普通消息的走向。命中失败、服务没起来（或显式配置了上限而超时）都回落 `next()`。
 - **卡片**：快路径回复里的 ```learn-card 围栏被客户端渲染成 question / knowledge /
@@ -202,10 +202,9 @@ cd dsh/plugins/sokonanoda-dsh && node test/run.mjs
 - **显式开关**：快思考**默认关闭**，只在学习会话里执行 `/sokonanoda-fast-think on` 后才接管
   （`/sokonanoda-fast-think off` 关闭，`status` 查看）。开关按 session 持久化在
   `~/.dsh/state/sokonanoda-dsh/sessions.json`，普通会话不会触发。
-- **题目卡可点击**：点选项 → 发一条**普通字母消息**（与打字同一 composer 提交路径）；
-  选择题卡头两行（#315/#351）：第一行左=可点题号 chip、右=动作组 `[给点提示] [转证明]`（两枚同款幽灵 pill，同高 22px、同一中心线、两端对齐；无 composer 座位 / 回看卡 / 已点选字母时不出现，空题号时只留「给点提示」），第二行是路径行（顺序模式：`章 · 单元 · 第 x/y 题`，如 `I.1 · ① 集合与隶属 · 第 7/8 题`；#316 起统一一层，不再显示「第 x/y 关 · 本关 … 题 · 单元 …」；11.5px tertiary / tabular-nums）；选项下不再有「给点提示」虚线行，点卡头「给点提示」发送 `给点提示` → 回知识卡（不判分、不换题；旧词 `我不知道` 仍兼容）。知识卡 / 课卡 / 进展卡仍然纯展示；知识卡可带可选内联 SVG 演示块（`knowledgeDemo(t, demo)`，不用 emoji / 外链图；`i11-sup` 的上确界阶梯即第一个例子）。
+- **题目卡可点击**：点选项 → 发一条带题号的**普通作答消息** `> <题号>\n<字母>`（#359；与打字同一 composer 提交路径，用户气泡可见题号 + 字母；无 `code` 的老卡/手工卡回退裸字母；手打裸字母仍按当前 `issued_qid` 判）。服务端校验消息题号：≠ 当前 `issued_qid`（点旧卡 / 排队点击晚到）⇒ 不判分、不推进、不写 history，回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」+ 当前题卡（`x-quiz-stale:1`）；判卷反馈与首次答错提示首行都带 `题号：<qid> · 你的选择：<字母>`（开放题 `题号：<qid>`）；选择题卡头两行（#315/#351）：第一行左=可点题号 chip、右=动作组 `[给点提示] [转证明]`（两枚同款幽灵 pill，同高 22px、同一中心线、两端对齐；无 composer 座位 / 回看卡 / 已点选字母时不出现，空题号时只留「给点提示」），第二行是路径行（顺序模式：`章 · 单元 · 第 x/y 题`，如 `I.1 · ① 集合与隶属 · 第 7/8 题`；#316 起统一一层，不再显示「第 x/y 关 · 本关 … 题 · 单元 …」；11.5px tertiary / tabular-nums）；选项下不再有「给点提示」虚线行，点卡头「给点提示」发送 `给点提示` → 回知识卡（不判分、不换题；旧词 `我不知道` 仍兼容）。知识卡 / 课卡 / 进展卡仍然纯展示；知识卡可带可选内联 SVG 演示块（`knowledgeDemo(t, demo)`，不用 emoji / 外链图；`i11-sup` 的上确界阶梯即第一个例子）。
 - **感知/开关**：注册 `sokonanoda_fast_think` 工具（status / explain / progress / log / enable / disable / next / answer），
-  模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；分类不明确时用 `next` / `answer`（+ 字母）显式驱动引擎出题/判卷（返回卡片 + 题干/选项文本，不外编题卡）；学习者明确要求时可切换当前会话开关。`quizOpen` 状态闸门（引擎 `issued_qid` 非空）让重启/截断对话后的字母与「继续」仍走快路径（#316）。
+  模型可查看快路径状态与决策历史、对一段话做 dry-run 分类；分类不明确时用 `next` / `answer`（+ `letter`；`answer` 可选 `qid`：与当前 issued 题不符 ⇒ 返回 `stale:true`、不判分不推进，匹配时 `feedbackText` 首行带 `题号：<qid> · 你的选择：<字母>`）显式驱动引擎出题/判卷（返回卡片 + 题干/选项文本，不外编题卡）；学习者明确要求时可切换当前会话开关。`quizOpen` 状态闸门（引擎 `issued_qid` 非空）让重启/截断对话后的字母与「继续」仍走快路径（#316）。
 
 **题目集与代码题（C9）**：插件不内置题目，只读仓库里的两份派生物——
 选择题库 `courses/set-theory/knowledge/data/questions.json`（1938 道 / 1929 可服务，

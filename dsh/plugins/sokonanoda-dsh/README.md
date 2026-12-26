@@ -341,9 +341,29 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   （composer 的 quote 座位负责 `> ` 前缀；只插入、不发送）。语义：只发 tag ⇒ 讲讲
   **那道题**（anchor 是 tag 里的题号，不是当前 issued 题；不推进、不写 history）；
   tag + 字母 ⇒ 照常作答；tag + 其它文字 ⇒ 交给模型（tag 只做 anchor，不把那段文字当
-  开放题作答）。实现：客户端 `questionCard` 的编号按钮 + `lib/quiz-proxy.mjs` 的
-  `parseQuestionTag` / `classifyFast`（`qid` 透传到 `explainReply` / `cardExplainFlow`）。
+  开放题作答）。**#359**：点选项本身也发带题号的作答 `> <题号>\n<字母>`（用户气泡显示
+  题号行 + 字母；无 `code` 的老卡/手工卡回退裸字母）；消息里 qid 与当前 `issued_qid`
+  不一致（点旧卡 / 排队后才到 / 换题后）⇒ 不判分、不推进、不写 history，回
+  `你点的是 <旧题>，但当前已经换到 <新题> 了；这条没有记分。` + 当前题卡（详见下一条）；
+  手打裸字母仍按当前题判（兼容）。实现：客户端 `questionCard` 的编号按钮 +
+  `LearnCardFence` 的 `onPick` + `lib/quiz-proxy.mjs` 的 `parseQuestionTag` /
+  `classifyFast` / `answerFlow` / `cardAnswerByLetterFlow`（`qid` 透传到 `explainReply` /
+  `cardExplainFlow` / 判分校验）。
   没有 composer 座位时编号保持纯文本（卡片仍是 display-only，不出现死控件）。
+- **点选项作答与判卷反馈（#359）**：点题卡任一选项 ⇒ composer 发 `> <题号>\n<字母>`
+  （与打字同一 `setDraft` + `submit` 路径；所点选项标 `data-picked`、其余不可再点，`picked`
+  行为不变）；`classifyFast` 对带 tag 的字母返回 `{type:'answer', letter, index, qid}`，
+  手打裸字母不带 qid、仍判当前 `issued_qid`（兼容）。服务端在 I3 显式句柄缓存之后校验
+  消息 qid：与 `state.issued_qid` 不一致 ⇒ **不判分、不推进、不写 history、不走 #270
+  自愈 reset**；回 `你点的是 <点的那题>，但当前已经换到 <当前题> 了；这条没有记分。` +
+  `下面是当前题，按它重新作答就行。` + 当前题卡（文本模式为 `📝 当前题` + 当前题文本；
+  当前没有在作答的题 ⇒ `你点的是 <点的那题>，但当前已经没有在作答的题了；这条没有记分。`
+  + `回「继续做题」取当前题再答。`），响应头 `x-quiz-stale: 1`、`decisions.jsonl` 行带
+  `kind=stale … stale=1`。**判卷反馈**首行 `题号：<qid> · 你的选择：<字母>`
+  （开放题 `题号：<qid>`），其后 `✅ 对了！…` / `差一点。…`、`正确答案：…`、`解析：…`、
+  `出处：…` 不变；**首次答错**只回 `题号：<qid> · 你的选择：<字母>` + `❌ 这个不对，
+  再想一次 —— 先看提示，别急着换题：` + `💡 <hint>`（文本模式）/ 同题卡（卡片模式），
+  不写 history、不推进；`answer` 卡工具调用（`cardAnswerFromToolFlow`）同样带首行题号。
 - **选择题卡头两行（#315/#351）**：`.dslc-question-header`（flex column, gap 2px）包
   `.dslc-question-head`（flex, space-between；左=可点题号 chip
   `button.dslc-code-line.dslc-code-tag`，右=动作组 `.dslc-question-actions` =
@@ -361,7 +381,7 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
 - **卡头「给点提示」（#351，原 #315 的选项末行）**：与「转证明」并排的 `[给点提示]`
   按钮（`button.dslc-to-proof[data-action="hint"]`，共用 `.dslc-to-proof` 与同一
   `S.toProof` style），文案「给点提示」（en `Give me a hint`；旧文案「我不知道」已替换）。
-  点击发送 `给点提示`（`setDraft` + `submit`，与字母同一提交路径）→ explain 知识卡
+  点击发送 `给点提示`（`setDraft` + `submit`，与作答同一提交路径）→ explain 知识卡
   （不判分、不换题）；无 composer 座位 / 回看卡 / 已点选字母时不出现，空 `code` 时只留
   这一枚。选项列表只有 A–D 四行；旧虚线行与灯泡圆圈（`.dslc-opt-skip` /
   `.dslc-skip-options` / `.dslc-letter-hint` 在选项区）已删，`proofIcon('hint')` 仍留给
@@ -377,11 +397,15 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   记「探针中」，`engine.py map` 的调度 v2 口径），数字来自
   `engine.py map`（与聊天里「学习地图」命令同一份快照）；不做云同步、不新增账号。
 - **主模型显式接快路径（#316）**：`sokonanoda_fast_think` 增加 `action="next"` /
-  `action="answer"`（+ `letter: A-D`）。`next` 调引擎 `next --no-lesson` 发下一题，返回
+  `action="answer"`（+ `letter: A-D`，可选 `qid`）。`next` 调引擎 `next --no-lesson` 发下一题，返回
   `questionCardPayload` 的 learn-card 卡 + 题干/选项文本；`answer` 先读
   `readIssuedQuestion`（无已发题报「引擎里没有已发出的题；先 action="next" 发一题」），
   按字母判卷（`engine answer --choice`）再 `next --advance --no-lesson` 取下一题，
-  返回判分反馈 + 下一张卡。分类不明确时由主模型显式驱动快路径，不再自己编题卡；
+  返回判分反馈 + 下一张卡；`feedbackText` 首行 `题号：<qid> · 你的选择：<字母>`。
+  **#359**：传了 `qid` 且它 ≠ 当前已发题 ⇒ 不判分、不推进、不写 history，返回
+  `{ok:false, action:'answer', qid:<当前题>, expectedQid:<点的那题>, stale:true,
+  error:'你点的是 …；这条没有记分。'}`（不给 `qid` 或与当前一致时照旧判分）。
+  分类不明确时由主模型显式驱动快路径，不再自己编题卡；
   `next/answer` 会改做题状态，其余 action 只读。
 - **知识卡可选演示块（#316）**：卡片数据可带可选 `demo`（`i11-sup` 是
   `kind:"sup-ladder"`：`caption` + `setLabel` + `bounds[{label,note,least?}]`，三条上界线
@@ -569,6 +593,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | goal 面板一直「状态后端不可用」 | 只读预览依赖 | 确认 `scripts/soko doctor --json` 就绪；改了 Host 半要重启 `dsh web`；默认不限时，冷编译会等完；仍怀疑卡住再显式设正数 `stateTimeoutMs` |
 | 进度 / 答题记录像丢了 | 数据目录被换 | `DSH_HOME` / `SOKO_DSH_DATA` 变了；记录在 `$DSH_HOME/state/sokonanoda-dsh/` |
 | 设置了 `backendUrl` 却报「learn backend … 失败 / token 缺失」 | backend 模式硬失败（设计） | 先起后端（`python3 learn/server.py start`）；token 在 `$SOKO_LEARN_HOME/token`；不想要后端就清空 `backendUrl`（或 `backendMode:false`）重启 |
+| 点选项回「你点的是 `<旧题>`，但当前已经换到 `<当前题>` 了；这条没有记分。」 | 消息里的题号 ≠ 当前 `issued_qid`（点了旧卡 / 排队后才到的点击 / 换题后；#359） | 正常防线：这条**没判分、没推进、没写 history**，也不是 #270 的「这道题已更新」自愈；回复里附了当前题卡（无当前题时提示回「继续做题」），按当前卡重新作答即可；手打裸字母仍按当前题判 |
 | 答完题回「这道题已更新，请按屏幕上的题重答」 | 本地状态与题库分叉（#270） | 修好后第一次会回「状态已重置」+ 新题并自愈（两次重置之间必须有成功判分）；仍重复就重启 `dsh web`；backend 模式请重启 learn 后端让 worker 重载 |
 | `dsh plugin add` 失败 | 路径 / 包结构 | 目标目录必须有 `package.json` 与 `dsh.bundle.patch`；本地安装不需要网络 |
 | 引擎 / 题库报路径错 | 仓库根 | 从仓库目录启动 `dsh web`（或设 `repoRoot`）；插件向上找 `courses/set-theory/knowledge/engine.py` |
@@ -590,12 +615,13 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染（全页两栏/复习/搜索/导出/打印）、轮询与主题镜像 |
 | `lib/class-notes-figures.mjs` | 知识卡 → 白名单 PNG 图解映射 |
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
-| `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由 |
-| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行 |
+| `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由；#359 带题号作答分类 `{type:'answer', letter, index, qid}` / 裸字母不带 `qid`、`formatFeedback` 题号首行（传 details 才加、旧调用不变）、`sokonanoda_fast_think` `action="answer"` 的 `qid` 参数与 stale 不判分/不写 history |
+| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行；#359 点选项发 `> <题号>\n<字母>`（无 `code` 回退裸字母）、`picked` 高亮不变 |
 | `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput` |
 | `test/proof-next.test.mjs` | #355 P1-A 回归 + #357 A/C（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；#357：`下一题`/`换一题` 保留在飞证明、`回到证明`、`提示` 折叠建议、`撤销闭合`（回滚 history/proof_done、保留 pending qid）、重来 confirm、`检查`/`为什么错` 只读 |
 | `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍 |
 | `test/proof-smart.test.mjs` + `test/fixtures/proof-smart/cases.json` | #357 B/C eval 语料（真内核+假翻译器，22 条真实场景 + 1 条正则 `lastIndex` 回归）：完成声明 0 翻译闭合+撤销、问题不写、裸 exact 建议→为什么错→确认、换题、下一步/检查、多子句 partial note、over-answer、显式 tactic 不改写、归一化、grounded translator |
+| `test/answer-qid.test.mjs` | #359 真服务+真引擎回归（临时 state，不碰 `~/.dsh`）：带题号命中当前题 → 判分/推进/反馈首行 `题号：<qid> · 你的选择：<字母>`；旧题号（换题后 / 无当前题）→ 不判分、不推进、不写 history、回 stale 说明 + 当前题卡；手打裸字母按当前题判且反馈带题号；首次答错提示带题号不推进、第二次才判；显式句柄重放幂等、旧 tag+当前句柄 / 旧句柄+旧 tag 都不误判；`answer` 工具 `qid` 校验；Host `llm/stream` 端到端 |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
 | `docs/` 下的 `research.md` | 快思考方案调研（llm/stream、生态对照） |
 | `docs/` 下的 `cards-research.md` | 卡片渲染方案调研（fence 层、action-cards、槽位） |
@@ -605,7 +631,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs        # host 92 + client 93 + proof 54 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
+node test/run.mjs        # host 93 + client 94 + proof 54 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
 node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 

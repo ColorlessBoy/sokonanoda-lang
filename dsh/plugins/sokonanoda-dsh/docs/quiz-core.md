@@ -14,7 +14,8 @@
 - **卡片模式**（`QUIZ_PROXY_CARDS=learn` + DSH 装了真卡片插件 `@local/dsh-learn-card`）：
   代理直接以 assistant 身份发 `learn_card` 的 tool_call ⇒ DSH 聊天里渲染**真卡片**
   （选择题 / 知识卡 / 教学环节）；工具执行完的回显按 `tool_call_id` 认领并回空 stop
-  （不再走慢模型）；用户在输入框回字母 → 本地判卷 → 再发下一张卡片。
+  （不再走慢模型）；用户点选项（客户端发带题号的消息 `> <题号>\n<字母>`）或手打字母
+  → 本地判卷 → 再发下一张卡片。
   卡片 + 零模型延迟，全程不经过慢思考模型；**默认关闭**（安全档是纯文本快路径）；
 - **其它消息** → 原样转发到 `https://opencode.ai/zen/go/v1/chat/completions`
   （用你自己的 `OPENCODE_GO_API_KEY_6`，慢思考不改变）。
@@ -68,7 +69,7 @@ curl -sS -X POST http://127.0.0.1:3090/v1/chat/completions \
         {"role":"user","content":"开始做题"},
         {"role":"assistant","content":"（上一步返回的题目）"},
         {"role":"user","content":"D"}]}'
-#    → 差一点。/✅ 对了！ + 正确答案 X. … + 解析：… + 出处：… + --- + 📝 下一题
+#    → 题号：<qid> · 你的选择：D + 差一点。/✅ 对了！ + 正确答案 X. … + 解析：… + 出处：… + --- + 📝 下一题
 
 # 3) 流式（快路径也是 SSE：delta.content 分块 → finish_reason stop → [DONE]）
 curl -sN -X POST http://127.0.0.1:3090/v1/chat/completions \
@@ -90,10 +91,11 @@ curl -sS -X POST http://127.0.0.1:3090/v1/chat/completions \
 
 A. …  B. …  C. …  D. …
 
-（回复字母作答：A / B / C / D）
+（回复字母作答：A / B / C / D；点选项发 `> <题号>\n<字母>` 也照常判）
 ```
 
 ```text
+题号：I.1.empty-1 · 你的选择：B
 差一点。保持这个节奏。
 正确答案：B. <答案文本>
 解析：<why>
@@ -105,7 +107,7 @@ A. …  B. …  C. …  D. …
 
 <题干 + A/B/C/D>
 
-（回复字母作答：A / B / C / D）
+（回复字母作答：A / B / C / D；点选项发 `> <题号>\n<字母>` 也照常判）
 ```
 
 ## 正确性不变量（I2 题目句柄 / I3 幂等与单一写者 / I4 模型不自作题 / I5 兜底不出题）
@@ -116,23 +118,35 @@ A. …  B. …  C. …  D. …
 
 ### I2 题目句柄（qid + nonce）
 
+- **消息题号校验（#359，新的一层，先于句柄/issued 对齐）**：点选项发的作答带
+  `> <题号>\n<字母>`（`parseQuestionTag` 取 qid，`classifyFast` 返回
+  `{type:'answer', letter, index, qid}`）；消息里的 qid 与 `state.issued_qid` 不一致
+  （旧卡被点 / 排队点击晚到 / 换题后）⇒ **不判分、不推进、不写 history**，也不走
+  #270 的 stale 自愈 reset；回「你点的是 <旧题>，但当前已经换到 <新题> 了；这条没有
+  记分。」+ 当前题（卡片模式重发当前卡 / 文本模式给当前题文本；无当前题回「回『继续
+  做题』取当前题再答。」），响应头 `x-quiz-stale: 1`。手打裸字母（无 tag）仍按当前
+  `issued_qid` 判分（兼容），反馈照样带题号。
 - `nonce = sha1(qid + plain/prompt + 选项).slice(0,16)`，**可由 engine 题面随时复算**。
 - 每次出题（文本题 / learn_card / ask 卡片）都记录 `stateKey → {qid, nonce}`，
   并在**响应头**随题返回（对用户不可见、DSH 忽略）：
   `x-quiz-qid: I.1.empty-1`、`x-quiz-nonce: 3f2a…`。SSE/JSON 两种响应都有。
-- 判分前先对齐「屏幕上的题」和 engine 当前 issued 题；**对不上 ⇒ 不记分**，返回
+- 再对齐「屏幕上的题（句柄）」和 engine 当前 issued 题；**对不上 ⇒ 不记分**，返回
   「这道题已更新，请按屏幕上的题重答。」+ engine 当前题（不 advance、不写历史、
-  响应头 `x-quiz-stale: 1` 带当前题句柄）。
-- 高级用法：判分请求可回显句柄（`x-quiz-qid`/`x-quiz-nonce` 头，或 body
-  `quiz_handle:{qid,nonce}`），这样代理能识别「针对旧题的迟到答案」并拒绝记分。
-  不回显也安全：代理用自己 per-state-key 的出题记录对齐 engine issued 题。
+  响应头 `x-quiz-stale: 1` 带当前题句柄）。消息 qid 校验通过后才走这一层。
+- 高级用法：消息 tag 已是题号的主载体（用户可见、可审计）；判分请求仍可回显句柄
+  （`x-quiz-qid`/`x-quiz-nonce` 头，或 body `quiz_handle:{qid,nonce}`）用于**显式
+  句柄的幂等缓存/自愈**（I3），不再作为认题的唯一依据；不回显也安全（代理用
+  per-state-key 的出题记录对齐 engine issued 题 + 消息 tag 校验）。
 
 ### I3 幂等 + 单一写者
 
 - 锁的键 = **state key**（不是 fingerprint）：同一状态文件同一时刻只有一个写者；
   `perConversation: true` 时 state key 退化为每个对话的 fingerprint（隔离/调试用）。
 - 同一 `(qid, nonce)` 的显式句柄重试判分**幂等**：返回第一次结果，历史只 +1、θ 不变。
-  （不带句柄的旧式字母作答保持原语义：每封答案判当前题。）
+  （不带句柄且不带 tag 的旧式裸字母作答保持原语义：每封答案判当前题。）
+- **#359 顺序**：显式句柄缓存 → 消息 tag 的 qid 校验（不匹配 ⇒ stale-qid 回复：不判分、
+  不推进、不写 history）→ I2 句柄/issued 对齐 → 判分；句柄缓存先查（重试时 engine
+  已推进到下一题，缓存里能取回第一次结果）。
 
 ### I4 模型不得产出题目
 
@@ -187,7 +201,9 @@ QUIZ_PROXY_CARDS=learn ./start.sh     # 启用 learn_card 真卡片
 ./start.sh                            # 默认：纯文本快路径
 ```
 
-事件序列（`learn_card` 是**只读展示**工具：不点选、不判卷，用户直接在输入框回字母）：
+事件序列（`learn_card` 是**只读展示**工具：不注册可执行工具、不判卷、不经过 tool
+call 认领；用户**点选项**时客户端发一条带题号的普通消息 `> <题号>\n<字母>`，手打裸
+字母也照常作答）：
 
 ```text
 ① 用户：「开始做题」
@@ -203,8 +219,14 @@ QUIZ_PROXY_CARDS=learn ./start.sh     # 启用 learn_card 真卡片
      直接回 content=""、tool_calls:[]、finish_reason:"stop"
      —— 绝不转发慢路径（否则每张卡后面都会多一条慢模型回复、还要花 key）
 
-③ 用户在输入框回「A/B/C/D」
-   ← 本地 engine 判卷：content="✅ 对了！/ 差一点 + 正确答案 + 解析 + 出处"
+③ 用户点选项（发 `> <题号>\n<字母>`；无 `code` 的老卡/手工卡发裸字母）或手打「A/B/C/D」
+   ← 本地 engine 判卷：content="题号：<qid> · 你的选择：<字母> + ✅ 对了！/ 差一点 +
+     正确答案 + 解析 + 出处"
+     · 首次答错：只回「题号：… + ❌ 这个不对，再想一次 … + 💡 <hint>」+ 同题卡
+       （不写 history、不推进）
+     · 消息题号 ≠ 当前 `issued_qid`（点旧卡 / 排队晚到 / 换题后）：不判分、不推进、
+       不写 history，回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」
+       + 当前题卡（`x-quiz-stale: 1`）
      同一条响应再发下一张 learn_card（新单元的 lesson / primer 知识卡会先出卡，
      用户回「继续」或「开始做题」再出题）
 ```
@@ -357,13 +379,13 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 
 | 最后一条 user 消息 | 行为（无工具声明 / 卡片模式） |
 |---|---|
-| `A` / `B` / `C` / `D`（大小写、两侧空白都行） | 快路径判卷 → 正确答案 + 解析 + 出处 + **自动附下一题**（卡片模式：下一题作为卡片 tool_call 发出） |
+| `A` / `B` / `C` / `D`（大小写、两侧空白都行；手打裸字母）或 `> <题号>\n<字母>`（点选项发的带题号作答；#359） | 快路径判卷：首行 `题号：<qid> · 你的选择：<字母>` → 正确答案 + 解析 + 出处 + **自动附下一题**（卡片模式：下一题作为卡片 tool_call 发出）；首次答错只给 `题号：…` + 提示 + 同题（不推进、不写 history）；带题号且 ≠ 当前 `issued_qid` ⇒ 不判分、不推进、不写 history，回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」+ 当前题（`x-quiz-stale:1`） |
 | `开始做题` / `练几题` / `出题` / `下一题` / `继续` / `再来一题` / `next` | 快路径出题（新对话新建 state；已有对话推进一题；卡片模式发卡片）；**#357**：`继续做题` 待答题优先→在飞证明→下一题；`下一题` 在飞无待答时 `--no-proof` 出选择题并保留在飞证明；`换一题` 跳过待答题且保留证明；`退出证明/先做选择题` 同 `下一题` 选择题轨；`换题` 按 `last_card` 决定 proof-swap 或 force-next-choice |
 | `代码题` / `来道代码题` / `写代码` | 快路径发代码练习卡（`engine.py code-next`；不调模型） |
 | `跳过这道代码题` | 快路径 `engine.py skip-code`（记 skipped，清 issued_code） |
 | 已发代码题 + 带围栏代码 | 快路径 `scripts/soko grade` 真内核判卷（通过 `mark-code`；失败显示诊断可重试） |
 | `不懂` / `讲讲` / `解释一下` / `知识卡` / `给点提示`（题卡头 `[给点提示] [转证明]` 动作组里，与转证明同款 pill；不再放选项下）/ `给个提示` / `来点提示` / `给点思路` / `给些提示` / `提示一下` / `提示下` … | 快路径给**知识卡文本**（`engine explain`，不判卷、不换题；卡片模式下再附一张原题卡片；`EXPLAIN_RE` 保留旧词 `我不知道`，长句如 `给点提示这题怎么做` 仍走慢路径） |
-| 最后一条是 `role=tool` 且 `id` 前缀 `quiz-` | **卡片被点了**：按 `selected` 的 label 判卷 → 反馈文本 + 下一张卡片 |
+| 最后一条是 `role=tool` 且 `id` 前缀 `quiz-` | **旧 ask 卡被点**（legacy；`learn_card` 不产生此类 tool call，答案走上一条 user 消息）：按 `selected` 的 label 判卷 → 反馈文本 + 下一张卡片 |
 | 最后一条是 `role=tool` 但 `id` 不是 `quiz-` | 慢路径：原样转发 opencode-go（其它工具的结果） |
 | 其它任何文本 | **慢路径**：原样转发 opencode-go |
 | `model` 不是 `quiz-auto` | 慢路径（该请求不参与分流） |
@@ -424,6 +446,9 @@ node --test test/host.test.mjs    # 或只跑一半
 x-opencode 头）、上游错误映射、坏 JSON / 缺 messages / 请求体超限 / 缺 key / 上游超时、
 credentials 解析（断言日志不泄露 key）；**卡片模式**的 learn_card 真卡片（payload 形状、
 tool_call_id 回显认领、knowledge/lesson 卡、字母判卷 + 下一张卡、默认 off 回归）；
+**#359 题号作答**（`test/answer-qid.test.mjs` + 真服务用例）：带题号命中当前题 → 正常判分/推进、
+反馈首行 `题号：<qid> · 你的选择：<字母>`；带题号指向旧题 → 不判分、不推进、不写 history、
+回 stale 说明 + 当前题；手打裸字母按当前题判且反馈带题号；首次答错提示带题号；句柄幂等不回归；
 **正确性不变量**（I2 句柄 / I3 幂等 / I4 模型不自作题 / I5 兜底不出题）；以及 **C9.4 代码题**：
 `代码题` 命令发数据集题卡（带 `sorry` 模板、无 solution）、错误提交显示内核诊断且
 `issued_code` 不变、同题重试用数据集 solution 通过并 `mark-code` 记进度、`skip-code`
@@ -440,14 +465,15 @@ tool_call_id 回显认领、knowledge/lesson 卡、字母判卷 + 下一张卡�
 | 快路径报 `engine_error` | 先手动跑 `python3 courses/set-theory/knowledge/engine.py next --state /tmp/q.json` 看引擎是否正常 |
 | 聊天里看不到真卡片（还是文本题目） | 看 `/health` 的 `cardsMode` 是不是 `off`（默认；用 `QUIZ_PROXY_CARDS=learn ./start.sh` 开启）；看日志 `route=` 行里的 `learn=1` —— `learn=0` 说明本次请求 `tools` 里没有 `learn_card`（插件未 applied / 该请求来自无工具子 agent）；`learn=1` 但 `route=slow` 说明消息没被判定为做题 |
 | 每张卡后面都多一条慢模型回复 | 正常不该有：看日志是否有 `route=card:echo`；没有说明回显走了慢路径（旧代理 / 没识别 tool_call_id），工具回显必须回空 stop |
-| 点卡片后提示工具错误/无反应 | learn_card 是只读展示卡（不点选）；用户应在输入框回字母。若工具报 schema 错误，检查 payload 形状（`{kind, payload}`） |
+| 点卡片后提示工具错误/无反应 | 点选项是客户端发带题号消息（`> <题号>\n<字母>`，普通 composer 提交，不走工具调用）；也可在输入框手打字母。若工具报 schema 错误，检查 payload 形状（`{kind, payload}`）；卡片点不动看 client 半是否加载（刷新页面） |
 | 判分提示「这道题已更新，请按屏幕上的题重答」 | 正常防线：屏幕上的题与 engine 当前 issued 题不一致（换题/并发/模型自作题）。按提示重答即可；响应头 `x-quiz-stale:1` |
+| 点选项回「你点的是 <旧题>，但当前已经换到 <新题> 了；这条没有记分。」 | 正常防线（#359）：消息里的题号与当前 `issued_qid` 不一致（点了旧卡 / 排队点击晚到 / 换题后）。这条不判分、不推进、不写 history，也不是「这道题已更新」的 #270 自愈；按回复里的当前题卡/当前题重新作答即可；响应头 `x-quiz-stale:1` |
 | 日志出现 `guard:model-question` | 慢模型自己出了道题，被代理拦下并改回引擎题（正常防线，不记分） |
 | 想重置某个对话 | 删掉 `state/default.json`（共享学习流；fp 见日志里的 `fp=xxxxxxxx`） |
 
 ## 已知限制
 
-- 快路径处理**选择题字母**、出题口令与证明题卡片动作；简答/解释会被提示「直接写回答」，
+- 快路径处理**选择题字母 / 带题号作答**、出题口令与证明题卡片动作；简答/解释会被提示「直接写回答」，
   随后由慢路径的 opencode-go 接手（不做本地判分）。证明题见 `proof-track.md`（本目录）。
 - 不做工具调用（tools / function calling）转发加工；慢路径为纯透传。
 - 状态目录按 fingerprint 累积，长期使用可定期清理 `state/`（不影响 DSH 对话历史）。
