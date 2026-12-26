@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-26T04:06:07.725Z",
+  "source": "/Users/penglingwei/.dsh/state/sokonanoda-dsh/quiz/default.json",
+  "message": "> I.11.symdiff-2\nA",
+  "cases": [
+    {
+      "case": "current-live-state (as-is: issued has moved on; stale-qid guard)",
+      "liveStateAtCopy": {
+        "issued_qid": "I.11.symdiff-4",
+        "historyLen": 237,
+        "oldQidInLiveHistory": true
+      },
+      "seed": {
+        "issued_qid": "I.11.symdiff-4",
+        "historyLen": 237
+      },
+      "userMessage": "> I.11.symdiff-2\nA",
+      "replyFirstLine": "你点的是 I.11.symdiff-2，但当前已经换到 I.11.symdiff-4 了；这条没有记分。",
+      "replyHasGrade": false,
+      "replyHasStaleText": true,
+      "replyText": "你点的是 I.11.symdiff-2，但当前已经换到 I.11.symdiff-4 了；这条没有记分。\n\n下面是当前题，按它重新作答就行。\n\n[learn-card fence]",
+      "replyCardCode": "I.11.symdiff-4",
+      "staleHeader": "1",
+      "historyBefore": 237,
+      "historyAfter": 237,
+      "issuedBefore": "I.11.symdiff-4",
+      "issuedAfter": "I.11.symdiff-4",
+      "lastHistoryEntry": {
+        "qid": "I.11.symdiff-3",
+        "choice": 4,
+        "correct": true
+      }
+    },
+    {
+      "case": "pre-answer copy (issued put back to I.11.symdiff-2; the two later answers removed from history)",
+      "liveStateAtCopy": {
+        "issued_qid": "I.11.symdiff-4",
+        "historyLen": 237,
+        "oldQidInLiveHistory": true
+      },
+      "seed": {
+        "issued_qid": "I.11.symdiff-2",
+        "historyLen": 235
+      },
+      "userMessage": "> I.11.symdiff-2\nA",
+      "replyFirstLine": "题号：I.11.symdiff-2 · 你的选择：A",
+      "replyHasGrade": true,
+      "replyHasStaleText": false,
+      "replyText": "题号：I.11.symdiff-2 · 你的选择：A\n\n✅ 对了！这一步很稳。\n正确答案：A. `A △ ∅ = A`\n解析：空集没有成员，所以只有「在 `A` 里且不在空集里」这一支可能成立。于是 `A △ ∅` 与 `A` 逐点同成员。`A △ univ` 才等于 `A` 的补。\n出处：[units/I.11/unit46-symmetric-difference.sokonanoda:113](courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda#L113)\n\n[learn-card fence]",
+      "replyCardCode": "I.11.symdiff-3",
+      "staleHeader": null,
+      "historyBefore": 235,
+      "historyAfter": 236,
+      "issuedBefore": "I.11.symdiff-2",
+      "issuedAfter": "I.11.symdiff-3",
+      "lastHistoryEntry": {
+        "qid": "I.11.symdiff-2",
+        "choice": 1,
+        "correct": true
+      }
+    }
+  ]
+}

@@ -1615,6 +1615,23 @@ async function fastThinkNext(core, app, stateFile, enabled) {
 /** `action="answer"`: grade the issued question by letter, then advance to the next card (#316). */
 async function fastThinkAnswer(core, app, stateFile, args, enabled) {
   const qid = readIssuedQuestion(stateFile)
+  const requestedQid = args !== null && typeof args === 'object' && typeof args.qid === 'string' ? args.qid.trim() : ''
+  /* #359：题号校验 —— 调用方带了题号（学习者消息里 `> <题号>`）而当前已换题 ⇒ 不判分、
+   * 不推进、不写 history，返回「点的是哪题、当前是哪题」的明确说明。 */
+  if (requestedQid !== '' && requestedQid !== qid) {
+    const staleText = typeof core.expectedQidStaleText === 'function'
+      ? core.expectedQidStaleText(requestedQid, qid)
+      : '你点的是 ' + requestedQid + '，但当前题号是 ' + (qid === '' ? '（无）' : qid) + '；这条没有记分。'
+    return {
+      ok: false,
+      action: 'answer',
+      enabled,
+      qid,
+      expectedQid: requestedQid,
+      stale: true,
+      error: staleText,
+    }
+  }
   if (qid === '') {
     return { ok: false, action: 'answer', enabled, error: '引擎里没有已发出的题；先 action="next" 发一题' }
   }
@@ -1629,7 +1646,9 @@ async function fastThinkAnswer(core, app, stateFile, args, enabled) {
   const answer = await core.runEngineCommand(app, [
     'answer', '--state', stateFile, '--qid', qid, '--choice', String(choice),
   ])
-  const feedbackText = typeof core.formatFeedback === 'function' ? core.formatFeedback(answer) : ''
+  const feedbackText = typeof core.formatFeedback === 'function'
+    ? core.formatFeedback(answer, { qid, letter: 'ABCD'[choice - 1] })
+    : ''
   const nextStep = await core.engineNext(app, stateFile, true, true)
   const nextResult = fastThinkQuestionResult(core, 'answer', nextStep, enabled)
   const nextKind = nextResult !== null
@@ -1661,14 +1680,17 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
       + 'through the llm/stream waterfall, not by a model call. Use action="status" for the in-process quiz '
       + 'service state and the latest decisions, action="explain" with `text` to classify one message without '
       + 'side effects, action="log" for recent decision lines, action="progress" for the progress card payload, '
-      + 'and action="next" / action="answer" (+ `letter`) when the main model wants to hand an ambiguous quiz '
-      + 'turn to the engine without inventing a question card. next/answer change quiz state; other actions are read-only.',
+      + 'and action="next" / action="answer" (+ `letter`, optional `qid`) when the main model wants to hand an ambiguous quiz '
+      + 'turn to the engine without inventing a question card. For answer, pass `qid` when the learner message carries '
+      + 'a `> <qid>` tag: a mismatch with the currently issued question is NOT graded (stale error, no history). '
+      + 'next/answer change quiz state; other actions are read-only.',
     parameters: {
       type: 'object',
       properties: {
         action: { type: 'string', enum: ['status', 'explain', 'progress', 'log', 'enable', 'disable', 'client', 'reload-client', 'next', 'answer'], description: 'status / explain / progress / log / enable / disable / client / next / answer.' },
         text: { type: 'string', description: 'For action="explain": the user text to classify.' },
         letter: { type: 'string', description: 'For action="answer": the chosen option letter A/B/C/D.' },
+        qid: { type: 'string', description: 'For action="answer": optional question id the learner answered (from the `> <qid>` tag); defaults to the current issued question. When it is not the current issued question the answer is stale: not graded, no history, error names both question ids.' },
         limit: { type: 'number', description: 'For action="log": number of recent lines (1-100, default 10).' },
       },
       required: ['action'],
@@ -1693,6 +1715,8 @@ export function createFastThinkTool(settings, record, service, enabledSessions =
           fence: { type: 'string' },
           text: { type: 'string' },
           qid: { type: 'string' },
+          expectedQid: { type: 'string' },
+          stale: { type: 'boolean' },
           letter: { type: 'string' },
           correct: { type: 'boolean' },
           feedback: { type: 'object', additionalProperties: true },

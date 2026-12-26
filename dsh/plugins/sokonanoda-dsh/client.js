@@ -3187,6 +3187,10 @@ window.__ModuleLoader__.load({
             + (fullCard === null ? '|streaming=1' : '')))
         }
         const isReviewCard = isRecord(card.payload) && card.payload.review === true
+        /* #359：选项点击把题号一起发出去（`> <题号>\n<字母>`，复用题目 tag 约定）——
+         * 消息里看得见点的是哪道题，服务端也按题号校验（旧卡/排队时不会记到当前题）。
+         * 没有题号的老卡/手工卡回退裸字母。 */
+        const pickQid = card.kind === 'question' && isRecord(card.payload) ? textOf(card.payload.code) : ''
         const canSend = card.kind === 'question' && !isReviewCard && picked === null
           && inputActions !== undefined
           && typeof inputActions.setDraft === 'function'
@@ -3195,7 +3199,7 @@ window.__ModuleLoader__.load({
           ? (key) => {
             setPicked(key)
             try {
-              inputActions.setDraft(key)
+              inputActions.setDraft(pickQid !== '' ? '> ' + pickQid + '\n' + key : key)
               inputActions.submit()
             } catch (error) {
               setPicked(null)
