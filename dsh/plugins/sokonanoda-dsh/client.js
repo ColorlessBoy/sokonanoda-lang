@@ -555,6 +555,7 @@ window.__ModuleLoader__.load({
       proofConsultNext: '下一步建议',
       proofConsultCheck: '检查结果',
       proofConsultWhy: '为什么错',
+      proofConsultMeta: '只读说明',
       proofHintCard: '课程提示',
       proofConfirmHint: '确认后才会执行；不会自动清空进度',
       proofLastRejectLabel: '上次被拒：',
@@ -717,6 +718,7 @@ window.__ModuleLoader__.load({
       proofConsultNext: 'Next-step advice',
       proofConsultCheck: 'Check result',
       proofConsultWhy: 'Why it failed',
+      proofConsultMeta: 'Read-only note',
       proofHintCard: 'Course hints',
       proofConfirmHint: 'Nothing runs until you confirm; progress is not cleared automatically',
       proofLastRejectLabel: 'Last rejected: ',
@@ -2697,13 +2699,15 @@ window.__ModuleLoader__.load({
       const note = textOf(payload.note)
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
-      const consultChip = consultKind === 'next'
-        ? t('proofConsultNext', '下一步建议')
-        : consultKind === 'check'
-          ? t('proofConsultCheck', '检查结果')
-          : consultKind === 'why'
-            ? t('proofConsultWhy', '为什么错')
-            : ''
+      const consultChip = consultKind === 'meta'
+        ? t('proofConsultMeta', '只读说明')
+        : consultKind === 'next'
+          ? t('proofConsultNext', '下一步建议')
+          : consultKind === 'check'
+            ? t('proofConsultCheck', '检查结果')
+            : consultKind === 'why'
+              ? t('proofConsultWhy', '为什么错')
+              : ''
       const statusText = closed
         ? t('goalStatusClosed', '证明闭合')
         : status === 'stale'

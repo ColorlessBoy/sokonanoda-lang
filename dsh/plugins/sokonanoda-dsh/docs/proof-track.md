@@ -398,7 +398,8 @@ learn 后端 `/engine` 共用 `derive_proof_from_choice(data, qid)`：
   - 普通问句（`为什么`/`怎么`/`证完了吗`/`是不是` 等）仍是 `kind:'question'`（`metaQuestion:false`）。
 - `proof-flow.mjs::stepFlow` 在 `analysis.question` 时**先于**字面 tactic/翻译器/advisor 处理：
   - `metaQuestion` ⇒ `consultReply(kind:'meta')`：**只读**（不写盘、不调 translator、不跑
-    `suggestFor`/advisor 候选、不 proof-try），直接回单张 note 过程卡，说明中给出
+    `suggestFor`/advisor 候选、不 proof-try），直接回单张 note 过程卡（client chip 显示
+    「只读说明」`proofConsultMeta`，不再落成「这一步没落成 tactic」），说明中给出
     原选择题 qid + 题干 + 正确选项 + 当前证明定理（`symmDiff_univ` + 形式陈述）+「没有改证明体
     （仍停在第 N 步，还差 M 个目标），也没有判分、没有调用翻译器」；`lastInput` 保留输入（反馈
     摘要仍带最近输入/结果/diag）；`consult:{kind:'meta', question:{qid,prompt,answerText,
@@ -949,10 +950,12 @@ unit46 对称差没有 proof-bank 对手时 fallback 跨章发 I.1 `singleton_ne
   选择题现场派生（`I.11.symdiff-sdiff-1` → `sdiff_eq_inter_compl`）→ 否则 `None` 跳过穿插
   （继续选择题）；不再跨章落最简单池/发 I.1；派生卡同样带原题说明（`cardReplyFromNext` 并入
   `proofReply.text`）。显式「证明题」/换题保持候选池→派生→最简未做池兜底（行为不回归）。
-- **证明卡 meta 输入**（`proof-instruction.mjs` + `proof-flow.mjs`）：`META_QUESTION_RE`
+- **证明卡 meta 输入**（`proof-instruction.mjs` + `proof-flow.mjs` + `client.js`）：`META_QUESTION_RE`
   识别「题目不是这个吗？…」「这题是…」「发错了」等（`metaQuestion:true`）；`stepFlow` 在任何
   tactic/翻译器/advisor 之前转 `consultReply(kind:'meta')` 只读说明：原选择题 qid+题干+正确
   选项+当前证明定理（`symmDiff_univ` 形式陈述）+「没有改证明体…没有判分、没有调用翻译器」；
+  client `consultChip` 给 `meta` 映射 `proofConsultMeta`「只读说明」（不再用 note 兜底
+  「这一步没落成 tactic」）；
   不写盘、0 翻译、0 advisor 候选、不 proof-try、`proof_last_reject` 不动；一般问句（为什么/
   怎么/证完了吗）保留原 consult 解释并前置同一段原题对照。
 

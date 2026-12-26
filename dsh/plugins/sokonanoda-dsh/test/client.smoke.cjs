@@ -2842,6 +2842,18 @@ test('consult cards (#357 C): kind chips, data-consult-kind, goals fallback, why
   expect(byClass(checkView, 'dslc-consult')[0].props['data-consult-kind'] === 'check', 'check consult data attr missing')
   expect(actionNodes(checkView, 'proof-use-suggestion').length === 0, 'check without suggestion must not show a suggestion button')
 
+  /* meta (#361): read-only original-question explanation — chip must not say a step failed. */
+  const metaPayload = Object.assign({}, nextPayload, {
+    suggestion: undefined,
+    note: '是的，这张证明卡就是由原选择题现场转出的同一道题：原选择题「I.11.symdiff-4」：`A △ univ` 与下面哪个集合相等？（正确选项：B. `Aᶜ`，读作 `A △ univ = Aᶜ`）；当前证明题：`symmDiff_univ`：`symmDiff α A (@Set.univ α) = (fun (x : α) => ¬ (A x))`。 没有改证明体（仍停在第 1 步，还差 1 个目标），也没有判分、没有调用翻译器。',
+    consult: { kind: 'meta', goals: ['r (w a) (c a)'], lastReject: null },
+  })
+  const metaView = render(LearnCardFence(fenceProps('goal', metaPayload, { inputActions })))
+  expect(textOf(metaView).includes('只读说明'), 'meta consult chip must read 只读说明')
+  expect(!textOf(metaView).includes('这一步没落成 tactic'), 'meta consult card must not use the fallback note chip')
+  expect(byClass(metaView, 'dslc-consult')[0].props['data-consult-kind'] === 'meta', 'meta consult data attr missing')
+  expect(textOf(metaView).includes('没有改证明体'), 'meta note text must render')
+
   /* why: explanation + lastReject summary + diagnostics preserved. */
   const whyPayload = {
     problem: SMART_ANCHOR,
@@ -2899,7 +2911,7 @@ test('proof-smart CSS rules and locale keys exist (#357)', () => {
   }
   const newKeys = ['proofReopen', 'proofReopenHint', 'proofUseSuggestion', 'proofUseSuggestionHint',
     'proofConfirmClose', 'proofHintFoldSummary', 'proofHintFoldHint', 'proofConsultNext', 'proofConsultCheck',
-    'proofConsultWhy', 'proofHintCard', 'proofConfirmHint', 'goalStatusConfirm', 'proofLastRejectLabel']
+    'proofConsultWhy', 'proofConsultMeta', 'proofHintCard', 'proofConfirmHint', 'goalStatusConfirm', 'proofLastRejectLabel']
   for (const key of newKeys) {
     expect(typeof zh[key] === 'string' && zh[key] !== '', 'zh missing locale key ' + key)
     expect(typeof en[key] === 'string' && en[key] !== '', 'en missing locale key ' + key)
