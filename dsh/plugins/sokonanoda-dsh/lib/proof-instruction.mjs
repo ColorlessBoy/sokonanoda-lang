@@ -34,6 +34,10 @@ const IMPERATIVE_COMPLETE_RE = /(?:收尾|证完|闭合|做完|完成|搞定|结
  * not sent to the translator. */
 const ACTION_CUE_RE = /用|把|给|将|证明|展开|引入|应用|构造|填|写|取|做|加|改|试|继续|带入|替换|消去|析取|拆|分解|分类|讨论|假设一下|(?<!假)设(?=[\sA-Za-z`'"(:：])|记(?![得了住])|(?<!命)令|换|代|套用|化简|整理|使用|利用|通过|引用|调用|重写|改写|推|证|收尾|完成/
 const QUESTION_WORD_RE = /(?:吗|呢|为什么|怎么|如何|是不是|能否|可以吗|对不对|行不行|有没有)/
+/* #361：证明卡输入框里的「题目不是这个吗？…」「这题是…」「你是不是发错了」等
+ * 元问题/对题面的疑问 —— 只读说明（原题 qid+题干+当前证明定理），绝不当作一步证明。
+ * 即使没写问号（如「题目不是这个」「这题发错了」）也按元问题处理。 */
+const META_QUESTION_RE = /(?:题目|原题|题干|题面|这题|这道题|证明卡|卡片).{0,16}(?:不是|不对|不一样|错了|发错|弄错|换错|贴错|是什么|是啥|哪道|是哪)|(?:题目|原题|题干|题面|这题|这道题|证明卡|卡片).{0,4}是|(?:发错|弄错|换错|贴错)了|不是这个题|题不对|题目与|与题目不/
 const REQUEST_CUE_RE = /(?:帮我|帮忙|麻烦你|请你|请帮|能帮|可以帮|直接帮|你帮我|给我)/
 const TACTIC_WORD_RE = /\b(?:intro|exact|apply|assumption|rfl|unfold|match|constructor|left|right|use|exfalso|cases|have|sorry)\b/
 
@@ -87,6 +91,7 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
   const compact = raw.replace(/\s+/g, ' ')
   const base = {
     question: false,
+    metaQuestion: false,
     completionClaim: false,
     imperativeComplete: false,
     mentions: [],
@@ -97,7 +102,8 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
   const hasQuestionMark = /[?？]\s*$/.test(raw)
   const hasQuestionWord = QUESTION_WORD_RE.test(compact)
   const requestCue = REQUEST_CUE_RE.test(compact)
-  const question = (hasQuestionMark || hasQuestionWord) && !requestCue
+  const metaQuestion = META_QUESTION_RE.test(compact)
+  const question = (hasQuestionMark || hasQuestionWord || metaQuestion) && !requestCue
   const completionClaim = !question && COMPLETION_CLAIM_PATTERNS.some((re) => re.test(compact))
   const imperativeComplete = !question && !completionClaim && IMPERATIVE_COMPLETE_RE.test(compact)
   const hasActionCue = ACTION_CUE_RE.test(compact) || TACTIC_WORD_RE.test(compact)
@@ -123,6 +129,7 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
     ...base,
     kind,
     question,
+    metaQuestion,
     completionClaim,
     imperativeComplete,
     mentions,

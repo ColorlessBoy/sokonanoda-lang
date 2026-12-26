@@ -191,6 +191,50 @@ test('classifyProofFast: explicit commands only, other models pass through', () 
   assert.ok(isQuizTurnType('proof-switch'))
 })
 
+test('#361 手打「> <题号> + 换行 + 转证明」= 题卡【转证明】按钮：proof-switch，fromQid 来自题号', () => {
+  const facts = {
+    proofId: '', proofLive: false, proofStage: 0, proofDone: false, lastClosed: null,
+    pendingQid: 'I.11.symdiff-sdiff-1', pendingQidAnswered: false, pendingQidSkipped: false,
+    issuedCode: '', issuedCard: null, proofPendingSuggestion: null, lastProofReject: null,
+    lastCardWasProof: false, lastCardKind: '', hasPriorStart: true,
+  }
+  const typed = [
+    '> I.11.symdiff-4\n\n转证明',
+    '> I.11.symdiff-4\n转证明',
+    '> I.11.symdiff-4\n\n转证明题',
+    '> I.11.symdiff-4\n转证明一下',
+    '> I.11.symdiff-4\n转成证明',
+    '> I.11.symdiff-4\n转成证明题',
+    '> I.11.symdiff-4\n把这道题转成证明',
+    '> I.11.symdiff-4\n转证明题吧！',
+    '> I.11.symdiff-4\n转个证明题',
+    '> I.11.symdiff-4\n帮我转证明',
+  ]
+  for (const text of typed) {
+    assert.deepEqual(core.classifyFast('quiz-auto', text, facts),
+      { type: 'proof-switch', fromQid: 'I.11.symdiff-4' }, JSON.stringify(text))
+    assert.deepEqual(core.classifyFast('quiz-auto', text, null),
+      { type: 'proof-switch', fromQid: 'I.11.symdiff-4' },
+      'the no-facts Host/service call must route the same way: ' + JSON.stringify(text))
+  }
+  /* 按钮单行 tag 不回归；裸 tag 仍是 explain；长句/问句/无题号仍交模型。 */
+  assert.deepEqual(core.classifyFast('quiz-auto', '> I.11.symdiff-4 · 转证明题', facts),
+    { type: 'proof-switch', fromQid: 'I.11.symdiff-4' })
+  assert.deepEqual(core.classifyFast('quiz-auto', '> I.11.symdiff-4 · 转证明', facts),
+    { type: 'proof-switch', fromQid: 'I.11.symdiff-4' })
+  assert.deepEqual(core.classifyFast('quiz-auto', '> I.11.symdiff-4', facts),
+    { type: 'explain', qid: 'I.11.symdiff-4' })
+  for (const text of [
+    '> I.11.symdiff-4\n转证明题怎么做',
+    '> I.11.symdiff-4\n转证明和反证有什么区别',
+    '> I.11.symdiff-4\n能转证明吗',
+    '转证明',
+  ]) {
+    assert.equal(core.classifyFast('quiz-auto', text, facts), null,
+      JSON.stringify(text) + ' must stay off the fast path')
+  }
+})
+
 test('composeProofFile: header + accepted steps + a trailing sorry', () => {
   const template = 'import lib.Set\n\ntheorem t (A : Set Nat) : A ⊆ A := by\n  sorry\n'
   const file = composeProofFile(template, ['  intro x hx', '  exact hx'])
@@ -299,7 +343,7 @@ function assertGoalKeepsProblem(goalCard, proofCard) {
   }
 }
 
-async function startService(t, translate) {
+async function startService(t, translate, options = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-proof-test-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   const service = await startQuizService({
@@ -307,7 +351,7 @@ async function startService(t, translate) {
     stateDir: path.join(dir, 'quiz'),
     runDir: path.join(dir, 'logs'),
     cardsMode: 'learn',
-    orderMode: 'adaptive',
+    orderMode: options.orderMode || 'adaptive',
     proofTranslator: translate,
   })
   t.after(() => service.close())
@@ -462,16 +506,12 @@ test('service: hint / rewind / skip are explicit actions on the same engine stat
     'skip read-only lookup must not drop the in-flight proof_body')
 })
 
-/* #314 转证明快速通道：选择题卡动作 tag → proof-next --from 按 source 行对应。 */
-const LATTICE_HISTORY = ['I.11.lattice-1', 'I.11.lattice-2', 'I.11.lattice-3', 'I.11.lattice-4']
-  .map((qid) => ({ qid, choice: 1, correct: true, at: '2020-01-01T00:00:00Z' }))
-
 function seedState(stateFile, extra) {
   fs.mkdirSync(path.dirname(stateFile), { recursive: true })
   fs.writeFileSync(stateFile, JSON.stringify(Object.assign({
-    issued_qid: 'I.11.lattice-void-2',
+    issued_qid: 'I.11.symdiff-sdiff-1',
     issued_code: null,
-    history: LATTICE_HISTORY,
+    history: [],
     flow: { served: 0, lastExercise: 0 },
     issued_proof: null,
     proof_body: [],
@@ -480,115 +520,437 @@ function seedState(stateFile, extra) {
   }, extra)))
 }
 
-test('service: 转证明题 tag → 同 source 行对应证明题（inf_empty_iff_top，:92），issued_qid 保留', async (t) => {
+/* #361 现场脚本化转证明（proof-from-choice）：选择题 qid → source/题干+正确选项
+ * 现场派生定理（I.11.symdiff-4 → symmDiff_univ），不做题库对应/同章替代/跨章 fallback。 */
+const SYMDIFF_HISTORY = ['I.11.symdiff-1', 'I.11.symdiff-2', 'I.11.symdiff-3']
+  .map((qid) => ({ qid, choice: 1, correct: true, at: '2020-01-01T00:00:00Z' }))
+const SYMDIFF_SEED = {
+  order_mode: 'sequential',
+  issued_qid: 'I.11.symdiff-sdiff-1',
+  issued_code: null,
+  history: SYMDIFF_HISTORY,
+  flow: { served: 0, lastExercise: 0 },
+  issued_proof: null,
+  proof_body: [],
+  proof_done: {},
+  proof_skipped: [],
+  skipped: ['I.11.symdiff-4'],
+}
+const SYMDIFF_TYPED = '> I.11.symdiff-4\n\n转证明'
+const SYMDIFF_BUTTON = '> I.11.symdiff-4 · 转证明题'
+const SYMDIFF_DERIVED = 'from-choice/I.11.symdiff-4/symmDiff_univ'
+
+test('#361 service: 按钮与手打转证明 → 现场派生 symmDiff_univ（原题 qid+题干+正确选项+定理），逐字一致', async (t) => {
   let translatorCalls = 0
   const branch = await startService(t, async () => {
     translatorCalls += 1
     return '{"step":"","note":""}'
   })
-  const { stateFile, readState, send } = branch
-  seedState(stateFile, {})
-  const card = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
-  assert.equal(card.kind, 'proof')
-  assert.equal(card.payload.id, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.ok(String(card.payload.source).endsWith(':92'),
-    'proof source must be the same source line :92, got ' + String(card.payload.source))
-  const state = readState()
-  assert.equal(state.issued_qid, 'I.11.lattice-void-2', 'issued_qid must stay on the choice question')
-  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
+  const { stateFile, readState, send, payloads } = branch
+  seedState(stateFile, SYMDIFF_SEED)
+  const typedReply = await send(SYMDIFF_TYPED)
+  const typedCard = fenceCard(typedReply)
+  assert.equal(typedCard.kind, 'proof')
+  assert.equal(typedCard.payload.id, SYMDIFF_DERIVED)
+  assert.equal(typedCard.payload.derived, true)
+  assert.equal(typedCard.payload.fromChoice, 'I.11.symdiff-4')
+  assert.equal(typedCard.payload.theorem, 'symmDiff_univ')
+  assert.equal(typedCard.payload.reading, 'A △ univ = Aᶜ')
+  assert.equal(typedCard.payload.title, 'I.11.symdiff-4 · 全集是补（方程形态）')
+  assert.ok(String(typedCard.payload.source).endsWith('unit46-symmetric-difference.sokonanoda:130'),
+    'source must be the chosen theorem line: ' + typedCard.payload.source)
+  assert.ok(String(typedCard.payload.statement).includes('theorem symmDiff_univ'))
+  assert.ok(String(typedCard.payload.statement).includes('symmDiff α A (@Set.univ α)'))
+  const choice = typedCard.payload.choice
+  assert.equal(choice.qid, 'I.11.symdiff-4')
+  assert.ok(String(choice.prompt).includes('A △ univ'), 'choice.prompt keeps original stem')
+  assert.ok(String(choice.answerText).includes('Aᶜ'), 'choice.answerText keeps correct option')
+  /* 卡前说明：原题 qid + 题干 + 正确选项 + 现场转出的定理/读法；不再有「暂无对应 / 同章替代」。 */
+  for (const part of [
+    '原选择题「I.11.symdiff-4」：', '`A △ univ` 与下面哪个集合相等？', '正确选项：B. `Aᶜ`',
+    '读作 `A △ univ = Aᶜ`', '现场转出的证明题：`symmDiff_univ`', '下面证明的是原题对应的定理',
+  ]) {
+    assert.ok(String(typedReply).includes(part), 'lead-in must include ' + part + ': ' + String(typedReply).slice(0, 260))
+  }
+  assert.ok(!/暂无对应|同章替代|I\.1\//.test(String(typedReply)), 'must not be the old fallback/substitute: ' + String(typedReply).slice(0, 260))
+  let state = readState()
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1', 'issued_qid must stay on the choice question')
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
   assert.deepEqual(state.proof_body, [])
   assert.equal(state.last_decision.reason, 'proof-switch')
-  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
-  assert.equal(state.last_decision.proofId, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.equal(translatorCalls, 0, '转证明题 is an engine switch; it must not call the translator')
-})
+  assert.equal(state.last_decision.from, 'I.11.symdiff-4')
+  assert.equal(state.last_decision.proofId, SYMDIFF_DERIVED)
+  assert.equal(state.last_decision.derived, true)
+  assert.equal(state.last_decision.theorem, 'symmDiff_univ')
+  assert.equal(state.last_decision.fallback, undefined, 'no same-chapter fallback marker')
+  assert.equal(state.last_card, 'proof')
+  assert.ok(state.derived_proofs && state.derived_proofs[SYMDIFF_DERIVED], 'derived proof is stashed in state.derived_proofs')
+  const derivedTpl = state.derived_proofs[SYMDIFF_DERIVED].template
+  assert.ok(String(derivedTpl).includes('def symmDiff'),
+    'derived template must include the unit-local def symmDiff so it elaborates')
+  assert.ok(!String(derivedTpl).includes('symmDiff_univ_apply'),
+    'earlier exercise lemmas must not be smuggled into the template')
+  assert.ok(!String(derivedTpl).includes('symmDiff_self'),
+    'earlier exercise lemmas must not be smuggled into the template')
+  const typedMeta = payloads.at(-1).quiz_meta
+  assert.equal(typedMeta.source, 'proof-switch')
+  assert.equal(typedMeta.from, 'I.11.symdiff-4')
+  assert.equal(typedMeta.derived, true)
+  assert.equal(typedMeta.theorem, 'symmDiff_univ')
+  assert.equal(typedMeta.choiceQid, 'I.11.symdiff-4')
+  assert.equal(translatorCalls, 0, '转证明 is an engine script; it must not call the translator')
 
-test('service: 在飞别的证明被切到对应题（stage 0 + replaced），再发同一 tag ⇒ resume 保 body', async (t) => {
-  let translatorCalls = 0
-  const branch = await startService(t, async () => {
-    translatorCalls += 1
-    return '{"step":"","note":""}'
-  })
-  const { stateFile, readState, send } = branch
-  const other = 'set-theory/I.11/unit30-lattices/upper_bound_mono'
-  seedState(stateFile, { issued_proof: other, proof_body: ['intro x'] })
+  /* 题卡【转证明】按钮发的是同一动作（单行 `> qid · 转证明题`）：同 seed 下回复与状态一致。 */
+  seedState(stateFile, SYMDIFF_SEED)
+  const buttonReply = await send(SYMDIFF_BUTTON)
+  assert.equal(buttonReply, typedReply, '手打「tag + 换行 + 转证明」与按钮 tag 的回复必须逐字一致')
+  assert.equal(fenceCard(buttonReply).payload.id, SYMDIFF_DERIVED)
+  const buttonState = readState()
+  assert.equal(buttonState.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(buttonState.issued_proof, SYMDIFF_DERIVED)
+  assert.equal(buttonState.last_decision.reason, 'proof-switch')
+  assert.equal(buttonState.last_decision.from, 'I.11.symdiff-4')
+  assert.equal(buttonState.last_decision.derived, true)
+  assert.equal(translatorCalls, 0)
 
-  const switched = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
-  assert.equal(switched.kind, 'proof')
-  assert.equal(switched.payload.id, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.equal(switched.payload.stage, 0)
-  let state = readState()
-  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.deepEqual(state.proof_body, [], 'switching to the counterpart clears the old body')
-  assert.equal(state.issued_qid, 'I.11.lattice-void-2')
-  assert.equal(state.last_decision.reason, 'proof-switch')
-  assert.equal(state.last_decision.replaced, other)
-  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
-  assert.ok(!(state.proof_done || {})[other], 'the replaced proof must not be marked done')
-  assert.ok(!(state.proof_skipped || []).includes(other), 'the replaced proof must not be marked skipped')
-
-  /* 对应题上已有一步（模拟学习者提交过），再发同一 tag ⇒ resume，body/stage 保留、不换题。 */
-  state = readState()
-  state.issued_proof = 'set-theory/I.11/unit30-lattices/inf_empty_iff_top'
-  state.proof_body = ['  intro x']
-  fs.writeFileSync(stateFile, JSON.stringify(state))
-  const resumed = fenceCard(await send('> I.11.lattice-void-2 · 转证明题'))
-  assert.equal(resumed.kind, 'goal')
-  assert.equal(resumed.payload.problem, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.equal(resumed.payload.source, switched.payload.source, 'resume goal card keeps source')
-  assert.equal(resumed.payload.title, switched.payload.title, 'resume goal card keeps title')
-  assert.equal(resumed.payload.statement, switched.payload.statement, 'resume goal card keeps statement')
-  assert.equal(resumed.payload.stage, 1)
-  assert.deepEqual(resumed.payload.tactics, ['  intro x'])
-  /* #325：恢复 goal 卡的提示同步短文案【提交】，不再出现旧标签。 */
-  assert.ok(String(resumed.payload.note).includes('点【提交】'), 'resume goal note must point at the short 提交 label: ' + resumed.payload.note)
-  assert.ok(!String(resumed.payload.note).includes('提交这一步'), 'resume goal note must not use the old label: ' + resumed.payload.note)
-  state = readState()
-  assert.equal(state.issued_proof, 'set-theory/I.11/unit30-lattices/inf_empty_iff_top')
-  assert.deepEqual(state.proof_body, ['  intro x'], 'resume keeps the accepted body')
-  assert.equal(state.issued_qid, 'I.11.lattice-void-2')
-  assert.equal(state.last_decision.reason, 'resume-proof')
-  assert.equal(state.last_decision.from, 'I.11.lattice-void-2')
+  /* 其它现场：I.11.symdiff-3（source 行 104）→ symmDiff_self；多 source I.11.symdiff-sdiff-1
+   * （unit46:40 是 def；第二段 unit28:59 同块 60 行）→ sdiff_eq_inter_compl（block）。 */
+  seedState(stateFile, { ...SYMDIFF_SEED, issued_qid: 'I.11.symdiff-sdiff-1' })
+  const selfReply = await send('> I.11.symdiff-3\n\n转证明')
+  const selfCard = fenceCard(selfReply)
+  assert.equal(selfCard.payload.id, 'from-choice/I.11.symdiff-3/symmDiff_self')
+  assert.equal(selfCard.payload.reading, 'A △ A = ∅')
+  assert.ok(String(selfReply).includes('原选择题「I.11.symdiff-3」'))
+  assert.ok(String(selfReply).includes('正确选项：D. `∅`'))
+  assert.ok(String(selfReply).includes('现场转出的证明题：`symmDiff_self`（`A △ A = ∅`）'))
+  assert.ok(String(selfReply).includes('symmDiff α A A = (fun (_ : α) => False)'))
+  seedState(stateFile, { ...SYMDIFF_SEED })
+  const multiReply = await send('> I.11.symdiff-sdiff-1 · 转证明题')
+  const multiCard = fenceCard(multiReply)
+  assert.equal(multiCard.payload.id, 'from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl')
+  assert.equal(multiCard.payload.theorem, 'sdiff_eq_inter_compl')
+  assert.equal(multiCard.payload.reading, 'A △ B = (A ∪ B) ∩ (A ∩ B)ᶜ')
+  assert.ok(String(multiReply).includes('原选择题「I.11.symdiff-sdiff-1」'))
+  assert.ok(String(multiReply).includes('把 `A △ B` 写成'))
+  assert.ok(String(multiReply).includes('现场转出的证明题：`sdiff_eq_inter_compl`（`A △ B = (A ∪ B) ∩ (A ∩ B)ᶜ`）'))
+  const multiState = readState()
+  assert.equal(multiState.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(multiState.issued_proof, 'from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl')
+  assert.equal(multiState.last_decision.reason, 'proof-switch')
+  assert.equal(multiState.last_decision.from, 'I.11.symdiff-sdiff-1')
+  assert.equal(multiState.last_decision.derived, true)
+  assert.equal(multiState.last_decision.theorem, 'sdiff_eq_inter_compl')
   assert.equal(translatorCalls, 0)
 })
 
-/* #345：目标单元 KP 还没答够（被 minChoicePerKp 门禁滤掉）、别单元已 ready 时，
- * 显式 --from 仍应发同 source 行的对应对手，而不是候选池里别的单元的题。 */
-test('service: #345 对应证明题被 KP 门禁滤掉时仍按同 source 行发（pointwise-2 → pointwiseLe_trans）', async (t) => {
+test('#361 service: 在飞别的证明被切到派生题（replaced）；再发同一 tag ⇒ resume 保 body，卡面仍带原题', async (t) => {
   let translatorCalls = 0
   const branch = await startService(t, async () => {
     translatorCalls += 1
     return '{"step":"","note":""}'
   })
   const { stateFile, readState, send } = branch
-  const notReadyHistory = ['I.11.mono-1', 'I.11.mono-2', 'I.11.mono-3',
-    'I.11.mono-4', 'I.11.mono-bounds-1', 'I.11.pointwise-1']
+  const other = 'set-theory/I.11/unit31-monotone/monotone_comp'
+  seedState(stateFile, { ...SYMDIFF_SEED, issued_proof: other, proof_body: ['  intro x'] })
+
+  const switched = fenceCard(await send(SYMDIFF_BUTTON))
+  assert.equal(switched.kind, 'proof')
+  assert.equal(switched.payload.id, SYMDIFF_DERIVED)
+  assert.equal(switched.payload.stage, 0)
+  let state = readState()
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
+  assert.deepEqual(state.proof_body, [], 'switching to the derived proof clears the old body')
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.last_decision.reason, 'proof-switch')
+  assert.equal(state.last_decision.replaced, other)
+  assert.equal(state.last_decision.from, 'I.11.symdiff-4')
+  assert.equal(state.last_decision.derived, true)
+  assert.ok(!(state.proof_done || {})[other], 'the replaced proof must not be marked done')
+  assert.ok(!(state.proof_skipped || []).includes(other), 'the replaced proof must not be marked skipped')
+
+  /* 派生题上已有一行（模拟学习者提交过），再发同一 tag ⇒ resume，body/stage 保留；
+   * 过程卡仍保留 title/statement/choice/reading（同一道原题）。 */
+  state = readState()
+  state.issued_proof = SYMDIFF_DERIVED
+  state.proof_body = ['  apply Set.ext']
+  fs.writeFileSync(stateFile, JSON.stringify(state))
+  const resumed = fenceCard(await send(SYMDIFF_BUTTON))
+  assert.equal(resumed.kind, 'goal')
+  assert.equal(resumed.payload.problem, SYMDIFF_DERIVED)
+  assert.equal(resumed.payload.source, switched.payload.source, 'resume goal card keeps source')
+  assert.equal(resumed.payload.title, switched.payload.title, 'resume goal card keeps title')
+  assert.equal(resumed.payload.statement, switched.payload.statement, 'resume goal card keeps statement')
+  assert.equal(resumed.payload.choice.qid, 'I.11.symdiff-4')
+  assert.equal(resumed.payload.reading, 'A △ univ = Aᶜ')
+  assert.equal(resumed.payload.stage, 1)
+  assert.deepEqual(resumed.payload.tactics, ['  apply Set.ext'])
+  assert.ok(String(resumed.payload.note).includes('点【提交】'), 'resume goal note must point at the short 提交 label: ' + resumed.payload.note)
+  state = readState()
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
+  assert.deepEqual(state.proof_body, ['  apply Set.ext'], 'resume keeps the accepted body')
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.last_decision.reason, 'resume-proof')
+  assert.equal(state.last_decision.from, 'I.11.symdiff-4')
+  assert.equal(state.last_decision.derived, true)
+  assert.equal(state.last_decision.theorem, 'symmDiff_univ')
+
+  /* 换一个题号：切到该题号的派生题（replaced 记旧派生题；旧题不记 done/skipped）。 */
+  const changed = fenceCard(await send('> I.11.symdiff-3 · 转证明题'))
+  assert.equal(changed.kind, 'proof')
+  assert.equal(changed.payload.id, 'from-choice/I.11.symdiff-3/symmDiff_self')
+  assert.equal(changed.payload.stage, 0)
+  state = readState()
+  assert.equal(state.issued_proof, 'from-choice/I.11.symdiff-3/symmDiff_self')
+  assert.deepEqual(state.proof_body, [])
+  assert.equal(state.last_decision.reason, 'proof-switch')
+  assert.equal(state.last_decision.replaced, SYMDIFF_DERIVED)
+  assert.equal(state.last_decision.from, 'I.11.symdiff-3')
+  assert.equal(state.last_decision.derived, true)
+  assert.ok(!(state.proof_done || {})[SYMDIFF_DERIVED])
+  assert.equal(translatorCalls, 0)
+})
+
+test('#361 service: no-proof（I.1.ext-2 无 source 定理）⇒ 纯文本说明、不换题/不改状态（保留在飞证明与选择题）', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { stateFile, readState, send, payloads } = branch
+  const keepProof = 'set-theory/I.11/unit28-set-algebra/compl_union'
+  seedState(stateFile, {
+    ...SYMDIFF_SEED,
+    issued_proof: keepProof,
+    proof_body: ['  intro x'],
+    last_card: 'proof',
+  })
+  /* 引用旧题号 I.1.ext-2（Set.ext 公理题，现场没有可派生定理）；当前 issued_qid 仍是
+   * I.11.symdiff-sdiff-1 —— 派不出来就保留当前题与在飞证明，不发卡、不跨章回退。 */
+  const reply = await send('> I.1.ext-2\n\n转证明')
+  assert.ok(!String(reply).includes('```learn-card'), 'no-proof must not issue a proof card: ' + String(reply).slice(0, 200))
+  assert.ok(String(reply).includes('「I.1.ext-2」'), reply)
+  assert.ok(String(reply).includes('没能现场转出对应的证明题'), reply)
+  assert.ok(String(reply).includes('没有换题，当前题目保持不动'), reply)
+  const state = readState()
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1', 'current choice question stays issued')
+  assert.equal(state.issued_proof, keepProof, 'the in-flight proof must be preserved')
+  assert.deepEqual(state.proof_body, ['  intro x'], 'the in-flight proof body must be preserved')
+  assert.equal(state.last_card, 'proof', 'last_card must stay on the preserved proof')
+  assert.equal(state.last_decision.reason, 'no-proof')
+  assert.equal(state.last_decision.from, 'I.1.ext-2')
+  assert.equal(state.last_decision.detail, 'no-theorem')
+  assert.equal(state.last_decision.fallback, undefined)
+  assert.deepEqual(state.derived_proofs || {}, {}, 'no derived proof is stashed on no-proof')
+  const meta = payloads.at(-1).quiz_meta
+  assert.equal(meta.outcome, 'none')
+  assert.equal(meta.source, 'proof-switch')
+  assert.equal(meta.from, 'I.1.ext-2')
+  assert.equal(meta.detail, 'no-theorem')
+  assert.equal(translatorCalls, 0)
+})
+
+test('#361 service: 题号查不到 ⇒ 纯文本说明（no-proof/unknown-question），不猜章节、不改状态', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { stateFile, readState, send } = branch
+  seedState(stateFile, SYMDIFF_SEED)
+  const reply = await send('> I.11.not-a-real-question\n\n转证明')
+  assert.ok(!String(reply).includes('```learn-card'), 'unknown qid must not issue a proof card')
+  assert.ok(String(reply).includes('没有在题库里找到题号「I.11.not-a-real-question」对应的选择题'), reply)
+  assert.ok(String(reply).includes('没有换题，当前题目保持不动'), reply)
+  const state = readState()
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.issued_proof, null)
+  assert.equal(state.last_decision.reason, 'no-proof')
+  assert.equal(state.last_decision.detail, 'unknown-question')
+  assert.equal(state.last_decision.from, 'I.11.not-a-real-question')
+  assert.equal(translatorCalls, 0)
+})
+
+test('#361 service: unit46 收口后「继续做题」自动穿插 → 现场派生 sdiff_eq_inter_compl（I.11），不发 I.1', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  }, { orderMode: 'sequential' })
+  const { stateFile, readState, send } = branch
+  const bank = JSON.parse(fs.readFileSync(
+    path.join(REPO, 'courses/set-theory/knowledge/data/proof-exercises.json'), 'utf8'))
+  const i11Done = Object.fromEntries((bank.exercises || [])
+    .filter((exercise) => exercise.chapter === 'I.11')
+    .map((exercise) => [exercise.id, true]))
+  assert.equal(Object.keys(i11Done).length, 35, 'the I.11 proof bank has 35 exercises')
+  const lessons = JSON.parse(fs.readFileSync(
+    path.join(REPO, 'courses/set-theory/knowledge/data/lessons.json'), 'utf8'))
+  const taught = Object.fromEntries((lessons.lessons || []).map((lesson) => [
+    String(lesson.chapter) + '|' + String(lesson.unit), true,
+  ]))
+  /* 现场 18:06：答对 unit46 最后一题 I.11.symdiff-sdiff-1（history 末尾 = 最近作答锚点）；
+   * I.11 题库证明全部做完 ⇒ 旧逻辑 candidates 为空 → 落最简单池发 I.1。 */
+  const closureHistory = ['I.11.symdiff-1', 'I.11.symdiff-2', 'I.11.symdiff-3', 'I.11.symdiff-4',
+    'I.11.lattice-1', 'I.11.lattice-2', 'I.11.lattice-3', 'I.11.symdiff-sdiff-1']
     .map((qid) => ({ qid, choice: 1, correct: true, at: '2020-01-01T00:00:00Z' }))
   seedState(stateFile, {
-    issued_qid: 'I.11.pointwise-2',
-    history: notReadyHistory,
-    issued_proof: 'set-theory/I.11/unit31-monotone/monotone_comp',
-    proof_body: ['  intro x'],
+    order_mode: 'sequential',
+    issued_qid: null,
+    issued_code: null,
+    history: closureHistory,
+    flow: { served: 0, lastExercise: 0 },
+    issued_proof: null,
+    proof_body: [],
+    proof_done: i11Done,
+    proof_skipped: [],
+    calibration: { step: 6, done: true },
+    taught,
   })
-  const card = fenceCard(await send('> I.11.pointwise-2 · 转证明题'))
+  const reply = await send('继续做题')
+  const card = fenceCard(reply)
   assert.equal(card.kind, 'proof')
-  assert.equal(card.payload.id, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
-  assert.ok(String(card.payload.source).endsWith(':77'),
-    'proof source must be the same source line :77, got ' + String(card.payload.source))
-  assert.equal(card.payload.stage, 0)
+  assert.equal(card.payload.id, 'from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl')
+  assert.equal(card.payload.derived, true)
+  assert.equal(card.payload.fromChoice, 'I.11.symdiff-sdiff-1')
+  assert.equal(card.payload.theorem, 'sdiff_eq_inter_compl')
+  assert.equal(card.payload.reading, 'A △ B = (A ∪ B) ∩ (A ∩ B)ᶜ')
+  assert.ok(String(card.payload.source).includes('/I.11/'), 'derived source stays in I.11: ' + card.payload.source)
+  assert.ok(!String(card.payload.source).includes('/I.1/'), 'must not be a cross-chapter I.1 proof: ' + card.payload.source)
+  assert.ok(String(reply).includes('原选择题「I.11.symdiff-sdiff-1」：'), 'auto-interleave derived card keeps the original question lead: ' + String(reply).slice(0, 260))
+  assert.ok(String(reply).includes('现场转出的证明题：`sdiff_eq_inter_compl`'), String(reply).slice(0, 320))
+  assert.ok(!/singleton_ne_empty|set-theory\/I\.1\//.test(String(reply)), 'must not emit the old cross-chapter I.1 fallback: ' + String(reply).slice(0, 320))
   const state = readState()
-  assert.equal(state.issued_qid, 'I.11.pointwise-2', 'issued_qid must stay on the choice question')
-  assert.equal(state.issued_proof, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
-  assert.deepEqual(state.proof_body, [], 'switching to the counterpart clears the old body')
-  assert.equal(state.last_decision.reason, 'proof-switch')
-  assert.equal(state.last_decision.from, 'I.11.pointwise-2')
-  assert.equal(state.last_decision.proofId, 'set-theory/I.11/unit32-pointwise/pointwiseLe_trans')
-  assert.equal(state.last_decision.replaced, 'set-theory/I.11/unit31-monotone/monotone_comp')
-  assert.ok(!(state.proof_done || {})['set-theory/I.11/unit31-monotone/monotone_comp'],
-    'the replaced proof must not be marked done')
-  assert.ok(!(state.proof_skipped || []).includes('set-theory/I.11/unit31-monotone/monotone_comp'),
-    'the replaced proof must not be marked skipped')
-  assert.equal(translatorCalls, 0, '转证明题 is an engine switch; it must not call the translator')
+  assert.equal(state.issued_proof, 'from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl')
+  assert.deepEqual(state.proof_body, [])
+  assert.equal(state.last_card, 'proof')
+  assert.equal(state.last_decision.reason, 'interleave-proof')
+  assert.equal(state.last_decision.proofId, 'from-choice/I.11.symdiff-sdiff-1/sdiff_eq_inter_compl')
+  assert.equal(state.last_decision.derived, true)
+  assert.equal(state.last_decision.from, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.last_decision.theorem, 'sdiff_eq_inter_compl')
+  assert.equal(state.flow.lastExercise, 8)
+  assert.ok(state.derived_proofs && state.derived_proofs[state.issued_proof], 'derived interleave proof is stashed in state')
+  assert.equal(translatorCalls, 0, 'auto-interleave is a deterministic engine script; 0 translator calls')
+})
+
+test('#361 service: 派生卡上提交 Set.ext 被接受；卡内「题目不是这个吗？…」只读说明原题+当前定理，不改 proof_body / 不设 last_reject / 0 翻译', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  }, { orderMode: 'sequential' })
+  const { stateFile, readState, send, payloads } = branch
+  seedState(stateFile, SYMDIFF_SEED)
+  const card = fenceCard(await send(SYMDIFF_TYPED))
+  assert.equal(card.payload.id, SYMDIFF_DERIVED)
+
+  /* 字面 tactic 通道：`apply Set.ext` 真内核接受（stage 1、开放 goal；不调翻译器）。 */
+  const stepReply = await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\napply Set.ext')
+  const stepCard = fenceCard(stepReply)
+  assert.equal(stepCard.kind, 'goal')
+  assert.equal(stepCard.payload.status, 'open')
+  assert.equal(stepCard.payload.stage, 1)
+  assert.equal(stepCard.payload.proof, undefined)
+  assert.equal(stepCard.payload.problem, SYMDIFF_DERIVED)
+  assert.ok(stepCard.payload.goals.length >= 1, 'apply Set.ext must leave the pointwise goal')
+  assert.ok(String(stepCard.payload.goals[0].goal).includes('↔'), 'pointwise goal after apply Set.ext: ' + JSON.stringify(stepCard.payload.goals[0].goal))
+  assert.ok(String(stepCard.payload.goals[0].goal).includes('symmDiff α A (@Set.univ α)'), 'pointwise goal after apply Set.ext: ' + JSON.stringify(stepCard.payload.goals[0].goal))
+  assert.ok(String(stepCard.payload.goals[0].goal).includes('∈'), 'pointwise goal after apply Set.ext: ' + JSON.stringify(stepCard.payload.goals[0].goal))
+  assert.equal(stepCard.payload.choice.qid, 'I.11.symdiff-4', 'goal card keeps original choice qid')
+  assert.equal(stepCard.payload.reading, 'A △ univ = Aᶜ')
+  assert.deepEqual(readState().proof_body, ['apply Set.ext'])
+  assert.equal(readState().proof_last_reject, null)
+  assert.equal(translatorCalls, 0, 'literal tactic step must not call the translator')
+
+  /* 卡内输入疑问句/元问题：只读说明（原题 qid+题干+正确选项+当前证明定理）；不写盘、
+   * 不调 translator、不跑助教候选/内核判分；proof_body / proof_last_reject 不变。 */
+  const beforeMeta = readState()
+  const metaText = '题目不是这个吗？A △ univ 与下面哪个集合相等？'
+  const metaReply = await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n' + metaText)
+  const metaCard = fenceCard(metaReply)
+  assert.equal(metaCard.kind, 'goal')
+  assert.equal(metaCard.payload.status, 'note')
+  assert.equal(metaCard.payload.stage, 1, 'meta question keeps stage 1')
+  assert.deepEqual(metaCard.payload.tactics, ['apply Set.ext'], 'meta question keeps the body')
+  for (const part of [
+    'I.11.symdiff-4', '`A △ univ` 与下面哪个集合相等？', '正确选项：B. `Aᶜ`',
+    'symmDiff_univ', 'symmDiff α A (@Set.univ α) = (fun (x : α) => ¬ (A x))',
+    '没有改证明体', '第 1 步', '还差 1 个目标', '没有判分', '没有调用翻译器',
+  ]) {
+    assert.ok(String(metaCard.payload.note).includes(part), 'meta note must include ' + part + ': ' + String(metaCard.payload.note))
+  }
+  assert.ok(String(metaCard.payload.lastInput).includes(metaText), 'meta card keeps lastInput for the feedback summary')
+  assert.equal(metaCard.payload.consult.kind, 'meta')
+  assert.equal(metaCard.payload.consult.question.qid, 'I.11.symdiff-4')
+  assert.equal(metaCard.payload.consult.question.theorem, 'symmDiff_univ')
+  const metaMeta = payloads.at(-1).quiz_meta
+  assert.equal(metaMeta.source, 'consult')
+  assert.equal(metaMeta.intent, 'question')
+  assert.equal(metaMeta.action, 'meta')
+  assert.equal(metaMeta.consultKind, 'meta')
+  assert.equal(metaMeta.candidates.generated, 0, 'meta question must not run advisor candidates')
+  assert.equal(metaMeta.candidates.verified, 0)
+  assert.equal(metaMeta.suggestion.offered, false)
+  let state = readState()
+  assert.deepEqual(state.proof_body, ['apply Set.ext'], 'meta question must not change proof_body')
+  assert.equal(state.proof_last_reject, null, 'meta question must not set proof_last_reject')
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.deepEqual(state.last_decision, beforeMeta.last_decision, 'meta question must not overwrite last_decision')
+  assert.equal(state.history.length, SYMDIFF_HISTORY.length, 'meta question must not write history')
+  assert.equal(translatorCalls, 0, 'meta question must not call the translator')
+
+  /* 一般疑问句（为什么）：仍是只读 consult（有原题对照 + 解释），不写盘、0 翻译。 */
+  const whyReply = await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n为什么第一步要先用 Set.ext？')
+  const whyCard = fenceCard(whyReply)
+  assert.equal(whyCard.kind, 'goal')
+  assert.equal(whyCard.payload.status, 'note')
+  assert.equal(whyCard.payload.stage, 1)
+  assert.deepEqual(whyCard.payload.tactics, ['apply Set.ext'])
+  assert.ok(String(whyCard.payload.note).includes('原选择题「I.11.symdiff-4」'), 'why consult carries the original choice context: ' + String(whyCard.payload.note))
+  assert.ok(String(whyCard.payload.note).includes('当前证明题：`symmDiff_univ`'), 'why consult names the current theorem')
+  const whyMeta = payloads.at(-1).quiz_meta
+  assert.equal(whyMeta.source, 'consult')
+  assert.equal(whyMeta.intent, 'question')
+  assert.equal(whyMeta.consultKind, 'why')
+  state = readState()
+  assert.deepEqual(state.proof_body, ['apply Set.ext'])
+  assert.equal(state.proof_last_reject, null)
+  assert.equal(state.history.length, SYMDIFF_HISTORY.length)
+  assert.equal(translatorCalls, 0)
+
+  /* 继续做题（#361 追加现场修复）：待答选择题优先（I.11.symdiff-sdiff-1 仍未作答）⇒ 重发该题，
+   * 但在飞派生证明与 body/stage 必须保留（next_step 的 a2 恢复要认 derived_proofs，不能被清掉）。 */
+  const continueReply = await send('继续做题')
+  const continueMatch = /```learn-card\n([\s\S]*?)\n```/.exec(String(continueReply))
+  assert.ok(continueMatch !== null, '继续做题 reply must contain a learn-card fence: ' + String(continueReply).slice(0, 200))
+  const continueCard = JSON.parse(continueMatch[1])
+  assert.equal(continueCard.kind, 'question')
+  assert.equal(continueCard.payload.code, 'I.11.symdiff-sdiff-1')
+  assert.ok(String(continueReply).includes('这道题还没作答'), '继续做题 keeps the pending-question lead: ' + String(continueReply).slice(0, 240))
+  assert.ok(String(continueReply).includes('证明进度已保留在第 1 步'), '继续做题 must report the in-flight derived proof progress: ' + String(continueReply).slice(0, 260))
+  state = readState()
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED, '继续做题 must keep the in-flight derived proof')
+  assert.deepEqual(state.proof_body, ['apply Set.ext'], '继续做题 must keep the in-flight derived body/stage')
+  assert.equal(state.last_card, 'question')
+  /* 「回到证明」：认 state.derived_proofs 恢复派生题 stage 1 + 原题说明（卡面仍是同一道原题）。 */
+  const backReply = await send('> ' + SYMDIFF_DERIVED + ' · 回到证明')
+  const backCard = fenceCard(backReply)
+  assert.equal(backCard.kind, 'goal')
+  assert.equal(backCard.payload.status, 'open')
+  assert.equal(backCard.payload.stage, 1)
+  assert.equal(backCard.payload.problem, SYMDIFF_DERIVED)
+  assert.deepEqual(backCard.payload.tactics, ['apply Set.ext'])
+  assert.equal(backCard.payload.choice.qid, 'I.11.symdiff-4')
+  assert.equal(backCard.payload.reading, 'A △ univ = Aᶜ')
+  assert.ok(String(backReply).includes('原选择题「I.11.symdiff-4」'), 'resumed derived goal card keeps the original-question lead: ' + String(backReply).slice(0, 260))
+  assert.ok(String(backReply).includes('已回到证明（第 1 步'), 'resume note: ' + String(backReply).slice(0, 260))
+  state = readState()
+  assert.equal(state.issued_proof, SYMDIFF_DERIVED)
+  assert.deepEqual(state.proof_body, ['apply Set.ext'])
+  assert.equal(state.issued_qid, 'I.11.symdiff-sdiff-1')
+  assert.equal(translatorCalls, 0)
 })
 
 test('service: 翻译出错时先按诊断自查重写（最多 2 次），之后才报 rejected', async (t) => {

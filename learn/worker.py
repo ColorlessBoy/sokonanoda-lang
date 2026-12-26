@@ -190,6 +190,10 @@ def dispatch(req: dict) -> dict:
         elif cmd == "proof-next":
             code = engine.cmd_proof_next(state, data(), req.get("proofId") or None,
                                          req.get("from") or None)
+        elif cmd == "proof-from-choice":
+            if not isinstance(req.get("qid"), str) or req["qid"].strip() == "":
+                return {"ok": False, "code": 2, "error": "proof-from-choice 需要 --qid <选择题 qid>"}
+            code = engine.cmd_proof_from_choice(data(), req["qid"].strip())
         elif cmd == "proof-save":
             code = engine.cmd_proof_save(state, data(), req.get("proof"), req.get("body"))
         elif cmd == "mark-proof":

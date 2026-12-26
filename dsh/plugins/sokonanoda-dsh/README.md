@@ -252,14 +252,26 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 - 穿插：默认的 sequential（闯关）与 adaptive 模式都会在「已答选择题够 N 道 + KP 覆盖够」
   时插一道证明题收口（`params.json` 的 `proof.minChoicePerKp=3` / `proof.exerciseEvery=8`，
   `exerciseEvery=0` 关闭）；显式「证明题」入口不依赖穿插。
-- **转证明快速通道（#314）**：选择题卡的【转证明】按钮（#315 起在头一行右端；#351 起与
+- **转证明现场脚本化（#361；取代 #314 题库对应 / 同章替代）**：选择题卡的【转证明】按钮（#315 起在头一行右端；#351 起与
   【给点提示】并排成动作组 `[给点提示] [转证明]`，两枚同款 pill、与题号 chip 同高 22px、
-  同一中心线、两端对齐；见「行为边界」）发送动作 tag
-  `> <选择题 qid> · 转证明题`（别名 `转证明`）→ 引擎 `proof-next --from <qid>` 按
-  「同 source 行 > 同 KP 的行 > 显式 kps 相交 > 同单元 > 其余」稳定挑对应证明题；
-  在飞别的证明被切到对应题（`decision.replaced`，旧题不记 done/skipped），在飞就是
-  对应题 ⇒ resume 保 body；`issued_qid`/`issued_code` 始终不动（做完证明回来继续这道选择题）。
-  设计/契约见插件 docs 子目录的 `proof-track.md` §8。
+  同一中心线、两端对齐；见「行为边界」）与手打 `> <题号>` + 换行 + `转证明`（/`转证明题`/
+  `转证明一下`/`转成证明`/`转成证明题` 等短口令；长句/问句/无题号裸 `转证明` 仍交模型）都走
+  同一个 `proof-switch` → `proof-next --from <qid>` → **现场脚本 `proof-from-choice`**：从该题
+  `source` 的课程单元行/同块定理现场派生对应定理（`I.11.symdiff-4` → `symmDiff_univ`；
+  `I.11.symdiff-sdiff-1` 多 source → `sdiff_eq_inter_compl`），不做题库匹配、不跨章回退、
+  不发无关 I.1；卡前 3 行说明原题 qid+题干+正确选项+读法+现场转出的定理/形式陈述；派生题
+  id `from-choice/<qid>/<定理名>` 挂 `state.derived_proofs`（不进全局题库），`--id`/`proof-save`/
+  `proof-hint`（首条「现场转出」）/`mark-proof`/`proof-reopen` 都认；在飞别的证明被切到派生题
+  （`replaced`），同题 resume 保 body；`issued_qid`/`issued_code` 始终不动。派生不出
+  （如 `I.1.ext-2` 无 source 定理）⇒ 纯文本 `no-proof` 说明（`no-theorem`/`no-equation`/
+  `statement-mismatch`/`unknown-question`），不发卡、不改状态、保留在飞证明与当前题。
+  自动穿插同样不再跨章落最简单池：同章（优先锚点同单元）ready 候选 → 最近/当前选择题现场
+  派生（unit46 收口 `I.11.symdiff-sdiff-1` → `sdiff_eq_inter_compl`）→ 跳过穿插继续选择题。
+  证明卡输入框里的疑问句/元问题（「题目不是这个吗？…」「这题是…」「你是不是发错了」）走只读
+  `consult(kind:'meta')`：给原题 qid+题干+正确选项+当前证明定理 +「没有改证明体」，不写盘、
+  0 翻译、不跑 advisor 候选、不 proof-try；一般问句（为什么/怎么/证完了吗）保留原 consult
+  解释并前置同一段原题对照。
+  设计/契约见插件 docs 子目录的 `proof-track.md` §8 / §10.13。
 - 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（**221 道**派生题：
   `#289` 519 道经 `#316` 的 `proof_form_worthy` 证明含量筛选——保留有分支/构造/经典步骤或
   声明逻辑结构足够的题，排除一步机械题与纯展开/纯重写；`selection` 字段记录规则，选型表
@@ -274,7 +286,13 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   且 `issued_qid`/`skipped`/`issued_proof`/`proof_body` 不变、闭合后仍回该题、无待答题时恢复证明、
   `换一题` 仍推进（`test/proof-next.test.mjs`）；弯引号归一化闭合、裸 `exact` 可读诊断、
   自然语言闭合卡 note 含最后一步+translator note、`lastInput`（`test/proof.test.mjs`）；
-  转证明 tag → 同 source 行对应 / 在飞切换 `replaced` / 对应题 resume 保 body / `issued_qid` 保留；
+  #361 转证明现场脚本化：手打「`> 题号` + 换行 + 转证明/转证明题/转成证明 等」与按钮
+  `> qid · 转证明题` 逐字一致 → `symmDiff_univ`（原题 qid+题干+正确选项+读法+定理/模板含
+  `def symmDiff` 不含练习定理）；`I.11.symdiff-3`→`symmDiff_self`、多 source
+  `I.11.symdiff-sdiff-1`→`sdiff_eq_inter_compl`；在飞切换 `replaced`/派生题 resume 保 body/
+  卡面仍带原题；`I.1.ext-2` ⇒ `no-proof` 纯文本保留状态；unknown qid；派生卡 `apply Set.ext`
+  被接受（stage 1 逐点目标）+ 元问题只读说明（原题/定理、`proof_body`/`proof_last_reject`/
+  history 不动、0 翻译、advisor 0 候选）+ 一般「为什么」带原题对照；
   反馈前缀交主模型 / 判卷不写工作区；#324 过程卡保留题面：open/note/rejected/closed/hint/skip/resume
   goal 卡的 `source/title/statement` 与 proof 卡相等，skip 只读查题面不切走在飞证明、不丢 `proof_body`）
   与 `node test/client.smoke.cjs` 的 proof/goal 控件断言
@@ -617,7 +635,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由；#359 带题号作答分类 `{type:'answer', letter, index, qid}` / 裸字母不带 `qid`、`formatFeedback` 题号首行（传 details 才加、旧调用不变）、`sokonanoda_fast_think` `action="answer"` 的 `qid` 参数与 stale 不判分/不写 history |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行；#359 点选项发 `> <题号>\n<字母>`（无 `code` 回退裸字母）、`picked` 高亮不变 |
-| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput` |
+| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput`；#361 转证明现场脚本化（按钮/手打 → `symmDiff_univ`，`symmDiff_self`/`sdiff_eq_inter_compl`，派生题切换/resume，`no-proof` 保留状态，unknown qid，派生卡 `apply Set.ext` + 元问题只读说明/一般问句原题对照） |
 | `test/proof-next.test.mjs` | #355 P1-A 回归 + #357 A/C（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；#357：`下一题`/`换一题` 保留在飞证明、`回到证明`、`提示` 折叠建议、`撤销闭合`（回滚 history/proof_done、保留 pending qid）、重来 confirm、`检查`/`为什么错` 只读 |
 | `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍 |
 | `test/proof-smart.test.mjs` + `test/fixtures/proof-smart/cases.json` | #357 B/C eval 语料（真内核+假翻译器，22 条真实场景 + 1 条正则 `lastIndex` 回归）：完成声明 0 翻译闭合+撤销、问题不写、裸 exact 建议→为什么错→确认、换题、下一步/检查、多子句 partial note、over-answer、显式 tactic 不改写、归一化、grounded translator |
@@ -631,7 +649,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs        # host 93 + client 94 + proof 54 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
+node test/run.mjs        # host 93 + client 94 + proof 58 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
 node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 

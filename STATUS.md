@@ -1,4 +1,3 @@
-## 当前快照（2026-12-26 · 选择题选项带题号 + 服务端校验 + 反馈题号（#359））
+## 当前快照（2026-12-26 · 转证明现场脚本化 `proof-from-choice`（#361））
 
-**选项带题号**：`client.js` `LearnCardFence.onPick` 发 `> <题号>\n<字母>`（气泡可见）；`classifyFast` 对带 tag 的字母返回 `{type:'answer',letter,index,qid}`，手打裸字母仍判当前 `issued_qid`。**服务端** `answerFlow`/`cardAnswerByLetterFlow` 在 I3 句柄缓存之后校验消息 qid：≠ `state.issued_qid` ⇒ 不判分、不推进、不写 history、不走 #270 自愈 reset，回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」+ 当前题卡（无当前题回「继续做题」；`x-quiz-stale:1`、`kind=stale … stale=1`）。**反馈**：`formatFeedback`/`formatOpenFeedback` 与首次答错 `choiceRetryHint`/`cardChoiceRetryHint` 首行 `题号：<qid> · 你的选择：<字母>`；`sokonanoda_fast_think action="answer"` 可带 `qid`（不匹配 → `stale:true` 不判分）。未做：DSH 排队点击即时应答（后续）；live 状态不改。
-判据：`run.mjs` host 93/client 94/proof 54/proof-next 11/proof-intent 11/proof-smart 23/preflight 4/answer-qid 10；docs-lint/status-lint ✓；Before/After 真机证据见 `reports/2026-12-26-answer-qid/`。
+`proof-from-choice`：按钮/手打短口令 → `proof-switch` → 现场按 `source` 派生（`I.11.symdiff-4`→`symmDiff_univ` 等）；派生题挂 `state.derived_proofs`（不进题库）；卡前 3 行给原题+正确选项+定理；`no-proof` 只回文本保留当前题；自动穿插同章候选→现场派生→跳过（unit46 不发 I.1）；卡内元问题只读说明原题/定理（不写盘/0 翻译/不 proof-try）。判据：`run.mjs` 全绿（host 93/client 94/proof 58/其余同前）；selftest 126 PASS；learn 10 ✓；证据 `reports/2026-12-26-proof-natural/`。

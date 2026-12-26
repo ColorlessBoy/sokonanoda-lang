@@ -212,7 +212,15 @@ export function slimGoal(goal) {
 /** Declaration statement from a template (`:= by` tail dropped). */
 export function statementOf(template) {
   const lines = String(template ?? '').split('\n')
-  const start = lines.findIndex((line) => /^(theorem|def|lemma|example)\b/.test(line))
+  /* #361：现场派生的模板前面带本单元 def / 已证辅助引理 —— statement 取**目标定理**
+   * （`sorry` 所在声明），不是前面第一个 def。 */
+  const sorryIndex = lines.findIndex((line) => /\bsorry\b/.test(line))
+  let start = lines.findIndex((line) => /^(theorem|def|lemma|example)\b/.test(line))
+  if (sorryIndex >= 0) {
+    for (let index = sorryIndex; index >= 0; index -= 1) {
+      if (/^(theorem|def|lemma|example)\b/.test(lines[index])) { start = index; break }
+    }
+  }
   if (start < 0) return ''
   const kept = []
   for (let index = start; index < lines.length; index += 1) {
@@ -223,8 +231,16 @@ export function statementOf(template) {
   return kept.join('\n').replace(/\s*:=\s*by\s*$/, '').trim()
 }
 
-/** Declaration name from a statement/template first line. */
+/** Declaration name of the target declaration (the one holding `sorry` when present). */
 export function declNameOf(source) {
+  const lines = String(source ?? '').split('\n')
+  const sorryIndex = lines.findIndex((line) => /\bsorry\b/.test(line))
+  if (sorryIndex >= 0) {
+    for (let index = sorryIndex; index >= 0; index -= 1) {
+      const match = /^(?:theorem|def|lemma|example)\s+([^\s(:]+)/.exec(lines[index])
+      if (match !== null) return match[1]
+    }
+  }
   const match = /^(?:theorem|def|lemma|example)\s+([^\s(:]+)/m.exec(String(source ?? ''))
   return match === null ? '' : match[1]
 }
@@ -240,7 +256,7 @@ export function cleanProofTitle(value) {
 }
 
 export function proofCardPayload(exercise, { goals, tactics, stage }) {
-  return {
+  const payload = {
     coach: true,
     id: exercise.id,
     source: exercise.source,
@@ -255,6 +271,11 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
     ],
     ask: STATEMENT_ASK,
   }
+  /* #361：现场转出的证明题带上原选择题/定理对照，卡面与 payload 都能核对同一道题。 */
+  for (const key of ['derived', 'fromChoice', 'theorem', 'reading', 'choice']) {
+    if (exercise !== null && typeof exercise === 'object' && exercise[key] !== undefined) payload[key] = exercise[key]
+  }
+  return payload
 }
 
 /**
@@ -281,6 +302,10 @@ export function goalCardPayload({
     payload.source = exercise.source
     payload.title = cleanProofTitle(exercise.title)
     payload.statement = statementOf(exercise.template)
+    /* #361：派生证明题的过程卡同样携带原选择题/定理对照（旧题库题无这些字段照旧）。 */
+    for (const key of ['derived', 'fromChoice', 'theorem', 'reading', 'choice']) {
+      if (exercise[key] !== undefined) payload[key] = exercise[key]
+    }
   }
   if (typeof note === 'string' && note !== '') payload.note = note
   if (Array.isArray(hints) && hints.length > 0) payload.hints = hints
@@ -1090,13 +1115,19 @@ export function createProofFlow(deps = {}) {
     return merged
   }
 
-  /** Engine resume/issue of one proof (optionally pinned to an id / a choice qid). */
-  async function issue(stateFile, proofId, fromQid = '') {
+  /** Raw engine `proof-next` step: `{kind:'proof'|'none', decision?, ...}` or null on engine failure. */
+  async function issueStep(stateFile, proofId, fromQid = '') {
     const args = ['proof-next', '--state', stateFile]
     if (typeof proofId === 'string' && proofId !== '') args.push('--id', proofId)
     if (typeof fromQid === 'string' && fromQid !== '') args.push('--from', fromQid)
     const step = await runEngine(args)
-    if (step === null || typeof step !== 'object' || step.kind !== 'proof') return null
+    return step !== null && typeof step === 'object' ? step : null
+  }
+
+  /** Engine resume/issue of one proof (optionally pinned to an id / a choice qid). */
+  async function issue(stateFile, proofId, fromQid = '') {
+    const step = await issueStep(stateFile, proofId, fromQid)
+    if (step === null || step.kind !== 'proof') return null
     return {
       exercise: step.exercise,
       body: Array.isArray(step.body) ? step.body.map((item) => String(item)) : [],
@@ -1119,6 +1150,27 @@ export function createProofFlow(deps = {}) {
     }
   }
 
+  /** `from-choice/<qid>/<定理名>` → qid（#361 派生题；qid 本身不含 `/`）。 */
+  function derivedQidOf(proofId) {
+    if (typeof proofId !== 'string' || !proofId.startsWith('from-choice/')) return ''
+    const rest = proofId.slice('from-choice/'.length)
+    const cut = rest.indexOf('/')
+    return cut > 0 ? rest.slice(0, cut) : ''
+  }
+
+  /** Read-only lookup of a derived proof by re-running the deterministic script (no state write). */
+  async function derivedExerciseOf(proofId) {
+    const qid = derivedQidOf(proofId)
+    if (qid === '') return null
+    try {
+      const task = await runEngine(['proof-from-choice', '--qid', qid])
+      if (task === null || typeof task !== 'object' || task.kind !== 'proof') return null
+      return task.exercise !== null && typeof task.exercise === 'object' ? task.exercise : null
+    } catch (error) {
+      return null
+    }
+  }
+
   /**
    * Read-only public exercise lookup for #324 (skip 卡不再持有 exercise）。
    *
@@ -1127,11 +1179,17 @@ export function createProofFlow(deps = {}) {
    * in-flight proof is not switched away. Backend mode: `/engine` ignores
    * `--state` and always writes the backend's own store, so never call
    * proof-next there — read the public fields straight from the proof bank.
+   * #361: derived `from-choice/<qid>/<name>` proofs are re-derived read-only via
+   * `proof-from-choice --qid` (bank lookup / temp state both cover it), so goal/
+   * closed/skip cards keep title/source/statement/choice.
    * Unknown/errored lookups return null ⇒ the card omits the three fields.
    */
   async function exerciseOf(stateFile, proofId) {
     if (typeof proofId !== 'string' || proofId === '') return null
-    if (backendMode) return bankExerciseOf(proofId)
+    if (backendMode) {
+      const bank = bankExerciseOf(proofId)
+      return bank !== null ? bank : derivedExerciseOf(proofId)
+    }
     let dir = ''
     try {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soko-proof-exercise-'))
@@ -1140,10 +1198,13 @@ export function createProofFlow(deps = {}) {
         fs.copyFileSync(stateFile, tempState)
       }
       const step = await runEngine(['proof-next', '--state', tempState, '--id', proofId])
-      if (step === null || typeof step !== 'object' || step.kind !== 'proof') return null
-      return step.exercise !== null && typeof step.exercise === 'object' ? step.exercise : null
+      if (step !== null && typeof step === 'object' && step.kind === 'proof'
+        && step.exercise !== null && typeof step.exercise === 'object') {
+        return step.exercise
+      }
+      return await derivedExerciseOf(proofId)
     } catch (error) {
-      return null
+      return await derivedExerciseOf(proofId)
     } finally {
       try { if (dir !== '') fs.rmSync(dir, { recursive: true, force: true }) } catch (error) { /* temp only */ }
     }
@@ -1332,14 +1393,138 @@ export function createProofFlow(deps = {}) {
 
   /* ------------------------------------------------------------- actions */
 
+  /** #361：原选择题 qid+题干+正确选项 + 现场转出的定理/读法/形式陈述（卡前说明与原题对照）。 */
+  function fromChoiceLead(exercise) {
+    if (exercise === null || typeof exercise !== 'object' || exercise.derived !== true) return ''
+    const choice = exercise.choice !== null && typeof exercise.choice === 'object' && !Array.isArray(exercise.choice)
+      ? exercise.choice
+      : null
+    if (choice === null) return ''
+    const qid = typeof choice.qid === 'string' && choice.qid !== ''
+      ? choice.qid
+      : (typeof exercise.fromChoice === 'string' ? exercise.fromChoice : '')
+    const prompt = typeof choice.prompt === 'string' ? choice.prompt : ''
+    const answer = typeof choice.answerText === 'string' ? choice.answerText.trim() : ''
+    const index = Number(choice.answer)
+    const label = Number.isInteger(index) && index >= 1 && index <= 26 ? String.fromCharCode(64 + index) : ''
+    const reading = typeof exercise.reading === 'string' && exercise.reading !== '' ? exercise.reading : ''
+    const theorem = typeof exercise.theorem === 'string' && exercise.theorem !== ''
+      ? exercise.theorem
+      : declNameOf(exercise.template)
+    const formal = typeof exercise.statement === 'string' && exercise.statement !== ''
+      ? exercise.statement
+      : statementOf(exercise.template)
+    const lines = []
+    lines.push(`原选择题「${qid}」：${prompt}`)
+    lines.push(`正确选项：${label !== '' ? label + '. ' : ''}${answer}`
+      + (reading !== '' ? `（读作 \`${reading}\`）` : ''))
+    lines.push(`现场转出的证明题：\`${theorem}\`${reading !== '' ? `（\`${reading}\`）` : ''}；`
+      + `下面证明的是原题对应的定理：\`${formal}\`。`)
+    return lines.join('\n')
+  }
+
+  /** 只读对题说明：原选择题 qid+题干+正确选项 + 当前证明定理（旧题库证明题给当前定理）。 */
+  function choiceContextLine(exercise) {
+    if (exercise === null || typeof exercise !== 'object') return ''
+    if (exercise.derived === true && exercise.choice !== null && typeof exercise.choice === 'object'
+      && !Array.isArray(exercise.choice)) {
+      const choice = exercise.choice
+      const index = Number(choice.answer)
+      const label = Number.isInteger(index) && index >= 1 && index <= 26 ? String.fromCharCode(64 + index) : ''
+      const reading = typeof exercise.reading === 'string' && exercise.reading !== '' ? exercise.reading : ''
+      const theorem = typeof exercise.theorem === 'string' && exercise.theorem !== ''
+        ? exercise.theorem
+        : declNameOf(exercise.template)
+      const formal = typeof exercise.statement === 'string' && exercise.statement !== ''
+        ? exercise.statement
+        : statementOf(exercise.template)
+      return `原选择题「${choice.qid}」：${choice.prompt}（正确选项：${label !== '' ? label + '. ' : ''}`
+        + `${choice.answerText || ''}${reading !== '' ? `，读作 \`${reading}\`` : ''}）；`
+        + `当前证明题：\`${theorem}\`：\`${formal}\`。`
+    }
+    const theorem = declNameOf(exercise.template) || String(exercise.id || '')
+    const formal = statementOf(exercise.template)
+    return `当前证明题：\`${theorem}\`${formal !== '' ? `：\`${formal}\`` : ''}`
+      + '（旧题库证明题，没有记录原选择题题号）。'
+  }
+
+  /** 元问题/对题面的疑问的只读说明（不写盘、不调翻译器、不跑助教候选/内核判分）。 */
+  function metaQuestionNote(exercise, goals, stageNow, instruction) {
+    const context = choiceContextLine(exercise)
+    const goalCount = Array.isArray(goals) ? goals.length : 0
+    const body = `没有改证明体（仍停在第 ${stageNow} 步${goalCount > 0 ? `，还差 ${goalCount} 个目标` : ''}），`
+      + '也没有判分、没有调用翻译器。'
+    const saysNotThis = /不是这个|不是这题|题目不对|发错|弄错|换错|贴错|题不对|原题是|这题是|这道题是/.test(String(instruction || ''))
+    return (saysNotThis ? '是的，这张证明卡就是由原选择题现场转出的同一道题：' : '这张证明卡对应：') + context + ' ' + body
+  }
+
+  /** 转证明没成功（no-proof）：纯文本说明原因，不发卡、不换题、不改状态。 */
+  function switchUnavailableReply(fromQid, decision) {
+    const detail = decision !== null && typeof decision === 'object' && typeof decision.detail === 'string'
+      ? decision.detail
+      : ''
+    const messages = {
+      'unknown-question': `没有在题库里找到题号「${fromQid}」对应的选择题，无法转证明；没有换题，当前题目保持不动。`,
+      'statement-mismatch': `「${fromQid}」对应的课程定理与题干/正确选项对不上，现场转证明没有生成题目；没有换题，当前题目保持不动。`,
+      'no-theorem': `「${fromQid}」这道选择题没能现场转出对应的证明题（source/题库里没有匹配的定理）；没有换题，当前题目保持不动；可以继续当前题目，或说「证明题」另开一道。`,
+      'no-equation': `「${fromQid}」这道选择题的题干/正确选项不足以现场合成对应的证明题（没有可匹配的等价定理）；没有换题，当前题目保持不动；可以继续当前题目，或说「证明题」另开一道。`,
+    }
+    return {
+      kind: 'proof',
+      text: messages[detail] || `「${fromQid}」暂时没能现场转出对应的证明题；没有换题，当前题目保持不动；可以继续当前题目，或说「证明题」另开一道。`,
+      toolCall: null,
+      meta: {
+        outcome: 'none',
+        stage: 0,
+        source: 'proof-switch',
+        from: fromQid,
+        detail: detail || 'no-proof',
+      },
+    }
+  }
+
+  /** reply() that keeps the legacy non-card text complete when a card + lead-in are both present. */
+  function replyWithLead(kind, payload, lead, meta = null) {
+    if (lead === '') return reply(kind, payload, '', meta)
+    if (cardMode) return reply(kind, payload, lead, meta)
+    const body = payloadText(kind, payload)
+    return reply(kind, payload, body !== '' ? lead + '\n\n' + body : lead, meta)
+  }
+
   async function nextStep(stateFile, proofId, fromQid = '') {
-    const issued = await issue(stateFile, proofId, fromQid)
-    if (issued === null) {
+    const step = await issueStep(stateFile, proofId, fromQid)
+    if (step === null) {
       return { kind: 'proof', text: '证明题题库里暂时没有可发的题目。', toolCall: null }
     }
+    if (step.kind !== 'proof') {
+      const decision = step.decision !== null && typeof step.decision === 'object' ? step.decision : {}
+      if (typeof fromQid === 'string' && fromQid !== '') return switchUnavailableReply(fromQid, decision)
+      return { kind: 'proof', text: '证明题题库里暂时没有可发的题目。', toolCall: null }
+    }
+    const issued = {
+      exercise: step.exercise,
+      body: Array.isArray(step.body) ? step.body.map((item) => String(item)) : [],
+      stage: Number.isInteger(step.stage) ? step.stage : 0,
+      decision: step.decision !== null && typeof step.decision === 'object' ? step.decision : {},
+    }
+    const lead = fromChoiceLead(issued.exercise)
+    const derivedMeta = issued.exercise !== null && typeof issued.exercise === 'object' && issued.exercise.derived === true
+      ? {
+        derived: true,
+        theorem: issued.exercise.theorem,
+        choiceQid: issued.exercise.fromChoice || fromQid,
+      }
+      : {}
+    const fromMeta = typeof fromQid === 'string' && fromQid !== ''
+      ? flowMeta(issued.stage > 0 ? 'open' : 'note', issued.stage, {
+        source: 'proof-switch',
+        from: fromQid,
+        ...derivedMeta,
+      })
+      : null
     const goals = await goalsOfImpl(issued.exercise, issued.body)
     if (issued.stage > 0) {
-      return reply('goal', goalCardPayload({
+      return replyWithLead('goal', goalCardPayload({
         proof: issued.exercise.id,
         stage: issued.stage,
         status: 'open',
@@ -1348,11 +1533,11 @@ export function createProofFlow(deps = {}) {
         diagnostics: [],
         note: '接着上次的进度继续；在卡片里写下一步，点【提交】。',
         exercise: issued.exercise,
-      }))
+      }), lead, fromMeta)
     }
-    return reply('proof', proofCardPayload(issued.exercise, {
+    return replyWithLead('proof', proofCardPayload(issued.exercise, {
       goals, tactics: issued.body, stage: issued.stage,
-    }))
+    }), lead, fromMeta)
   }
 
   function buildTranslatePrompt(exercise, body, goals, instruction, repair = null, hintText = '', verified = [], policy = null) {
@@ -1646,11 +1831,15 @@ export function createProofFlow(deps = {}) {
       closes: advice.verified.filter((candidate) => candidate.closes === true).length,
     })
 
-    /* 问句：绝不写盘/绝不交给翻译器；只读 consult（当前目标 / 为什么错 / 下一步）。 */
+    /* 问句：绝不写盘/绝不交给翻译器/绝不 proof-try；只读 consult。
+     * #361：元问题（「题目不是这个吗？…」「这题是…」「你是不是发错了」）走 `meta`：
+     * 不跑助教候选/内核判分，直接回原题 qid+题干+当前证明定理 + 「没有改证明体」。
+     * 其余问句（为什么/怎么/证完了吗）也带同一段原题对照，再给 consult 解释/建议。 */
     if (analysis.question) {
+      const metaQ = analysis.metaQuestion === true
       const whyQ = /为什么|为何|哪里错|错在哪|怎么错/.test(instruction)
       const nextQ = /怎么|如何|下一步|怎么做|怎么写|怎么证|该做什么/.test(instruction)
-      const kind = whyQ ? 'why' : (nextQ ? 'next' : 'check')
+      const kind = metaQ ? 'meta' : (whyQ ? 'why' : (nextQ ? 'next' : 'check'))
       return await consultReply({
         stateFile, exercise, body, goals, kind, instruction,
         intent: 'question', extraMeta: { questionKind: kind },
@@ -1909,6 +2098,43 @@ export function createProofFlow(deps = {}) {
     const stageNow = Array.isArray(body) ? body.length : 0
     const goalList = Array.isArray(goals) ? goals : []
     const goalLine = goalList.length > 0 ? String(goalList[0].goal ?? '') : ''
+    const contextLine = choiceContextLine(exercise)
+    /* #361 元问题：只读说明原题/当前定理；不跑助教候选（0 内核判分/0 翻译）、不写盘。 */
+    if (kind === 'meta') {
+      const note = metaQuestionNote(exercise, goalList, stageNow, instruction)
+      const questionInfo = exercise !== null && typeof exercise === 'object' && exercise.choice !== null
+        && typeof exercise.choice === 'object' && !Array.isArray(exercise.choice)
+        ? {
+          qid: exercise.choice.qid,
+          prompt: exercise.choice.prompt,
+          answerText: exercise.choice.answerText,
+          theorem: exercise.theorem || declNameOf(exercise.template),
+          statement: exercise.statement || statementOf(exercise.template),
+          reading: exercise.reading || '',
+        }
+        : {
+          qid: '',
+          prompt: '',
+          answerText: '',
+          theorem: declNameOf(exercise.template) || String(exercise.id || ''),
+          statement: statementOf(exercise.template),
+          reading: '',
+        }
+      const meta = Object.assign(flowMeta('note', stageNow, {
+        source: 'consult',
+        intent: intent || 'question',
+        action: 'meta',
+        consultKind: 'meta',
+        candidates: { generated: 0, verified: 0, closes: 0 },
+        suggestion: { offered: false },
+      }), extraMeta)
+      return reply('goal', goalCardPayload({
+        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals: goalList,
+        diagnostics: [], note, lastInput: instruction,
+        consult: { kind: 'meta', goals: goalList.map((goal) => String(goal.goal ?? '')), question: questionInfo },
+        exercise,
+      }), '', meta)
+    }
     const advice = await suggestFor(exercise, body, goalList, instruction)
     const suggestion = advice.verified.length > 0 ? publicSuggestion(advice.verified[0]) : null
     let diagnostics = []
@@ -1960,6 +2186,7 @@ export function createProofFlow(deps = {}) {
         note = `还差 ${goalList.length} 个目标${goalLine !== '' ? `（当前目标：\`${goalLine}\`）` : ''}。当前目标下没找到可自动验证的一步；可以点【提示】看课程提示，或直接写下你想做的一步。`
       }
     }
+    if (contextLine !== '') note = contextLine + ' ' + note
     if (suggestion !== null) await rememberSuggestion(stateFile, exercise.id, stageNow, suggestion)
     const meta = Object.assign(flowMeta('note', stageNow, {
       source: 'consult',
@@ -2068,18 +2295,19 @@ export function createProofFlow(deps = {}) {
     const reopenedBody = Array.isArray(result.body) ? result.body.map((item) => String(item)) : []
     const stage = Number.isInteger(result.stage) ? result.stage : reopenedBody.length
     const exercise = await exerciseOf(stateFile, result.proof)
+    const lead = fromChoiceLead(exercise)
     if (stage === 0) {
       const goals = exercise !== null ? await goalsOfImpl(exercise, []) : []
       const base = exercise !== null ? exercise : { id: result.proof, title: '', source: '', template: '' }
-      return reply('proof', proofCardPayload(base, { goals, tactics: reopenedBody, stage: 0 }), '',
+      return replyWithLead('proof', proofCardPayload(base, { goals, tactics: reopenedBody, stage: 0 }), lead,
         flowMeta('note', 0, { source: 'reopen', reopened: true }))
     }
     const goals = exercise !== null ? await goalsOfImpl(exercise, reopenedBody) : []
-    return reply('goal', goalCardPayload({
+    return replyWithLead('goal', goalCardPayload({
       proof: result.proof, stage, status: 'open', tactics: reopenedBody, goals, diagnostics: [],
       note: `已撤销闭合，回到第 ${stage} 步；可以重新提交或继续写（再闭合会重新记录一次收口）。`,
       exercise,
-    }), '', flowMeta('reopen', stage, { source: 'reopen', reopened: true, intent: 'reopen' }))
+    }), lead, flowMeta('reopen', stage, { source: 'reopen', reopened: true, intent: 'reopen' }))
   }
 
   /** 回到证明: live → open goal card at the current stage; closed → read-only closed card (with 撤销闭合). */
@@ -2092,15 +2320,16 @@ export function createProofFlow(deps = {}) {
       const issuedNow = await issue(stateFile, fast.proofId || issued)
       if (issuedNow === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
       const goals = await goalsOfImpl(issuedNow.exercise, issuedNow.body)
+      const lead = fromChoiceLead(issuedNow.exercise)
       if (issuedNow.stage > 0) {
-        return reply('goal', goalCardPayload({
+        return replyWithLead('goal', goalCardPayload({
           proof: issuedNow.exercise.id, stage: issuedNow.stage, status: 'open', tactics: issuedNow.body,
           goals, diagnostics: [],
           note: `已回到证明（第 ${issuedNow.stage} 步，${goals.length} 个目标待证）；写下一步，点【提交】。`,
           exercise: issuedNow.exercise,
-        }), '', flowMeta('note', issuedNow.stage, { source: 'resume', intent: 'resume-proof' }))
+        }), lead, flowMeta('note', issuedNow.stage, { source: 'resume', intent: 'resume-proof' }))
       }
-      return reply('proof', proofCardPayload(issuedNow.exercise, { goals, tactics: issuedNow.body, stage: 0 }), '',
+      return replyWithLead('proof', proofCardPayload(issuedNow.exercise, { goals, tactics: issuedNow.body, stage: 0 }), lead,
         flowMeta('note', 0, { source: 'resume', intent: 'resume-proof' }))
     }
     const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'
@@ -2109,11 +2338,11 @@ export function createProofFlow(deps = {}) {
       const exercise = await exerciseOf(stateFile, lastClose.proofId)
       const body = Array.isArray(lastClose.body) ? lastClose.body.map((item) => String(item)) : []
       const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
-      return reply('goal', goalCardPayload({
+      return replyWithLead('goal', goalCardPayload({
         proof: lastClose.proofId, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
         note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
         reopen: Math.max(0, stage - 1), canReopen: true, exercise,
-      }), '', flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
+      }), fromChoiceLead(exercise), flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
     }
     return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
   }
@@ -2146,7 +2375,7 @@ export function createProofFlow(deps = {}) {
      * written until the learner clicks 【用这一步】. No pending/metadata write. */
     const advice = await suggestFor(issued.exercise, issued.body, goals, '')
     const suggestion = advice.verified.length > 0 ? publicSuggestion(advice.verified[0]) : null
-    return reply('goal', goalCardPayload({
+    return replyWithLead('goal', goalCardPayload({
       proof: issued.exercise.id,
       stage: issued.stage,
       status: 'note',
@@ -2157,7 +2386,7 @@ export function createProofFlow(deps = {}) {
       note,
       ...(suggestion !== null ? { suggestion, hintSuggestionFolded: true } : {}),
       exercise: issued.exercise,
-    }), '', flowMeta('note', issued.stage, {
+    }), fromChoiceLead(issued.exercise), flowMeta('note', issued.stage, {
       source: 'hint',
       intent: 'hint',
       candidates: {
@@ -2294,20 +2523,29 @@ export function createProofFlow(deps = {}) {
     const body = Array.isArray(step.body) ? step.body.map((item) => String(item)) : []
     const stage = Number.isInteger(step.stage) ? step.stage : 0
     const goals = await goalsOfImpl(exercise, body)
+    const lead = fromChoiceLead(exercise)
+    const derived = exercise !== null && typeof exercise === 'object' && exercise.derived === true
+    const meta = derived
+      ? { outcome: stage > 0 ? 'open' : 'note', stage, source: 'interleave', derived: true,
+        from: exercise.fromChoice, theorem: exercise.theorem }
+      : null
     if (stage > 0) {
-      return reply('goal', goalCardPayload({
+      return replyWithLead('goal', goalCardPayload({
         proof: exercise.id, stage, status: 'open', tactics: body, goals, diagnostics: [],
         note: '接着上次的进度继续；写下一步，点【提交】。',
         exercise: step.exercise,
-      }))
+      }), lead, meta)
     }
-    return reply('proof', proofCardPayload(exercise, { goals, tactics: body, stage }))
+    return replyWithLead('proof', proofCardPayload(exercise, { goals, tactics: body, stage }), lead, meta)
   }
 
   /** Plain-text rendering for the legacy non-card mode. */
   function textOf(step) {
     const exercise = step.exercise || {}
-    const lines = ['证明题 · ' + String(exercise.id || '')]
+    const lines = []
+    const lead = fromChoiceLead(exercise)
+    if (lead !== '') lines.push(lead, '')
+    lines.push('证明题 · ' + String(exercise.id || ''))
     if (typeof exercise.title === 'string' && exercise.title !== '') lines.push(exercise.title)
     const statement = statementOf(exercise.template)
     if (statement !== '') lines.push('', statement)

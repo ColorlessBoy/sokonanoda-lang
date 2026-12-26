@@ -413,6 +413,16 @@ test('quiz-open state gate: letters and 继续 route fast without a start phrase
     'a proof action still needs proofIssued even when quizOpen')
   const proofSwitch = decideFast({ messages: [systemMsg(), userMsg('> I.1.subset-1 · 转证明题')] }, core, { quizOpen: true })
   assert.equal(proofSwitch.fast.type, 'proof-switch', 'explicit proof start keeps its own gate')
+  /* #361：手打「> 题号 + 换行 + 转证明」与题卡【转证明】按钮同属显式开局动作，
+   * 不需要 priorStart / 在飞证明；fromQid 取消息里的题号。 */
+  for (const typed of ['> I.11.symdiff-4\n\n转证明', '> I.11.symdiff-4\n转证明题', '> I.11.symdiff-4\n转成证明']) {
+    const typedSwitch = decideFast({ messages: [systemMsg(), userMsg(typed)] }, core)
+    assert.ok(typedSwitch !== null, JSON.stringify(typed) + ' must route fast without any prior start')
+    assert.equal(typedSwitch.fast.type, 'proof-switch', JSON.stringify(typed))
+    assert.equal(typedSwitch.fast.fromQid, 'I.11.symdiff-4', JSON.stringify(typed))
+  }
+  assert.equal(decideFast({ messages: [systemMsg(), userMsg('> I.11.symdiff-4\n转证明题怎么做')] }, core), null,
+    'a question/sentence after the tag still goes to the model')
 })
 
 test('decideFast: map only on an exact short progress command, never a sentence containing 进度', () => {
