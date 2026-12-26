@@ -366,6 +366,25 @@ test('quiz-open state gate: letters and 继续 route fast without a start phrase
   assert.ok(openLetter !== null, 'quizOpen must let the issued question be answered')
   assert.equal(openLetter.fast.type, 'answer')
   assert.equal(openLetter.fast.letter, 'B')
+  assert.equal('qid' in openLetter.fast, false, 'a hand-typed bare letter must not carry a qid')
+
+  /* #359: a tagged answer (`> <qid>\n<letter>`, what an option click sends) carries
+   * the clicked qid and is gated like a bare letter (priorStart / quizOpen). */
+  const taggedMessages = [systemMsg(), userMsg('> I.1.sdiff-3\nB')]
+  assert.equal(decideFast({ messages: taggedMessages }, core), null,
+    'without priorStart or quizOpen a tagged answer stays with the model')
+  const openTagged = decideFast({ messages: taggedMessages }, core, { quizOpen: true })
+  assert.ok(openTagged !== null, 'quizOpen must let a tagged answer route fast')
+  assert.equal(openTagged.fast.type, 'answer')
+  assert.equal(openTagged.fast.letter, 'B')
+  assert.equal(openTagged.fast.index, 2)
+  assert.equal(openTagged.fast.qid, 'I.1.sdiff-3', 'a tagged answer must carry the clicked qid')
+  const priorStartTagged = decideFast({
+    messages: [systemMsg(), userMsg('开始做题'), assistantMsg('📝 题目…'), userMsg('> I.1.sdiff-3\nB')],
+  }, core)
+  assert.ok(priorStartTagged !== null, 'priorStart must let a tagged answer route fast')
+  assert.equal(priorStartTagged.fast.type, 'answer')
+  assert.equal(priorStartTagged.fast.qid, 'I.1.sdiff-3')
 
   const continueMessages = [systemMsg(), userMsg('继续')]
   assert.equal(decideFast({ messages: continueMessages }, core), null,
@@ -677,11 +696,64 @@ test('question tag: 点编号插入的那行只做 anchor，不吞正常分类',
   assert.equal(explain.qid, 'I.1.sdiff-3', 'explain must anchor the tagged question')
 
   const answer = core.classifyFast('quiz-auto', '> I.1.sdiff-3\n\nB')
-  assert.equal(answer.type, 'answer')
-  assert.equal(answer.letter, 'B', 'tag must not stop a normal letter answer')
+  assert.deepEqual(answer, { type: 'answer', letter: 'B', index: 2, qid: 'I.1.sdiff-3' },
+    'tag + letter must carry the tagged qid (#359)')
+
+  /* #359: a hand-typed bare letter carries NO qid key (legacy compatibility); the
+   * client only adds the tag when it actually sends `> <qid>\n<letter>`. */
+  const bare = core.classifyFast('quiz-auto', 'B')
+  assert.deepEqual(bare, { type: 'answer', letter: 'B', index: 2 }, 'bare letter must stay qid-less')
+  assert.equal('qid' in bare, false, 'bare letter must not carry a qid key')
 
   assert.equal(core.classifyFast('quiz-auto', '> I.1.sdiff-3\n\n随便聊聊'), null,
     'tag + 普通闲聊仍交给模型')
+})
+
+test('formatFeedback: 题号/你的选择 first line only with details; legacy callers unchanged (#359)', () => {
+  const answer = (correct, answerIndex, answerText) => ({
+    kind: 'choice',
+    correct,
+    feedback: {
+      answerIndex,
+      answerText,
+      why: '解析文字',
+      source: 'units/I.1/unit60-compl-algebra.sokonanoda:58',
+    },
+  })
+  const correct = answer(true, 1, '`h`')
+  const wrong = answer(false, 2, '`g`')
+
+  /* The 题号 line is its own paragraph: a blank line follows it so DSH markdown
+   * (single newlines collapse) keeps it visually separate from the grade block. */
+  const taggedCorrect = core.formatFeedback(correct, { qid: 'I.1.compl-4', letter: 'A' })
+  const lines = taggedCorrect.split('\n')
+  assert.equal(lines[0], '题号：I.1.compl-4 · 你的选择：A', 'first line must name 题号 + 你的选择')
+  assert.equal(lines[1], '', 'the 题号 line must be its own paragraph (blank line after it)')
+  assert.match(lines[2], /^✅ 对了！/, 'existing 对了 line must stay right after the blank line')
+  assert.equal(lines[3], '正确答案：A. `h`', 'existing 正确答案 line must stay unchanged')
+  assert.equal(lines[4], '解析：解析文字', 'existing 解析 line must stay unchanged')
+  assert.match(lines[5], /^出处：\[units\/I\.1\/unit60-compl-algebra\.sokonanoda:58\]/,
+    'existing 出处 line must stay unchanged')
+  assert.equal(lines.length, 6, 'no extra lines beyond the 题号 paragraph + existing feedback block')
+
+  const taggedWrong = core.formatFeedback(wrong, { qid: 'I.1.compl-4', letter: 'D' })
+  const wrongLines = taggedWrong.split('\n')
+  assert.equal(wrongLines[0], '题号：I.1.compl-4 · 你的选择：D', 'wrong feedback opens with 题号 + 你的选择')
+  assert.equal(wrongLines[1], '', 'wrong feedback also keeps the 题号 paragraph separate')
+  assert.match(wrongLines[2], /^差一点。/, 'existing 差一点 line must stay right after the blank line')
+  assert.equal(wrongLines[3], '正确答案：B. `g`', 'existing 正确答案 line must stay unchanged')
+
+  const qidOnly = core.formatFeedback(correct, { qid: 'I.1.compl-4' })
+  const qidOnlyLines = qidOnly.split('\n')
+  assert.equal(qidOnlyLines[0], '题号：I.1.compl-4', 'qid without a letter prints 题号 only')
+  assert.equal(qidOnlyLines[1], '', 'qid-only 题号 line is its own paragraph too')
+  assert.match(qidOnlyLines[2], /^✅ 对了！/)
+  assert.doesNotMatch(qidOnly, /你的选择/, 'no letter ⇒ no 你的选择 segment')
+
+  const legacy = core.formatFeedback(correct)
+  assert.doesNotMatch(legacy, /题号：/, 'legacy callers with no details must keep the old output')
+  assert.match(legacy.split('\n')[0], /^✅ 对了！/, 'legacy first line is still the 对了 line')
+  assert.equal(legacy.split('\n').length, 4, 'legacy output keeps its four existing lines')
 })
 
 async function reachChoiceQuestionCard(ask, fenceOf) {
@@ -1484,6 +1556,7 @@ test('sokonanoda_fast_think exposes next/answer for model-decided handoff', asyn
       assert.ok(tool.parameters.properties.action.enum.includes(action), 'tool enum must expose ' + action)
     }
     assert.equal(tool.parameters.properties.letter.type, 'string')
+    assert.equal(tool.parameters.properties.qid.type, 'string', 'answer must accept the clicked qid (#359)')
     assert.match(tool.description, /action="next"/)
     assert.match(tool.description, /action="answer"/)
 
@@ -1538,6 +1611,49 @@ test('sokonanoda_fast_think exposes next/answer for model-decided handoff', asyn
     assert.equal(bad.ok, false)
     assert.match(bad.error, /A\/B\/C\/D/)
     assert.equal(readIssuedQuestion(path.join(dataDir, 'quiz')), answered.payload.code, 'bad letter must not change state')
+
+    /* #359：qid 校验 —— 旧题号（next 已推进到下一题）不判分、不写 history、不推进；
+     * 与当前 issued 一致的 qid 正常判分并在 feedbackText 首行写 题号 + 你的选择；
+     * 不带 qid 沿用旧行为（按当前题判分），feedbackText 同样带题号。 */
+    const currentQid = readIssuedQuestion(path.join(dataDir, 'quiz'))
+    assert.equal(currentQid, answered.payload.code, 'the tool answer must leave the next question issued')
+    const beforeQid = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    const stale = await tool.execute({ action: 'answer', letter: 'A', qid: next.payload.code })
+    assert.equal(stale.ok, false, 'a qid mismatch must not grade: ' + JSON.stringify(stale))
+    assert.equal(stale.action, 'answer')
+    assert.equal(stale.stale, true)
+    assert.equal(stale.expectedQid, next.payload.code, 'stale result must echo the clicked qid')
+    assert.equal(stale.qid, currentQid, 'stale result must report the current qid')
+    assert.ok(stale.error.includes('你点的是 ' + next.payload.code), 'stale error must name the clicked qid: ' + stale.error)
+    assert.ok(stale.error.includes('当前已经换到 ' + currentQid), 'stale error must name the current qid: ' + stale.error)
+    assert.ok(stale.error.includes('没有记分'), 'stale error must say 没有记分: ' + stale.error)
+    const afterStale = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    assert.equal(afterStale.history.length, beforeQid.history.length, 'stale qid must not write history')
+    assert.deepEqual(afterStale.history, beforeQid.history, 'stale qid must not touch history')
+    assert.equal(afterStale.issued_qid, currentQid, 'stale qid must not advance')
+
+    const currentQuestion = bank.questions.find((question) => question.id === currentQid)
+    assert.ok(currentQuestion !== undefined, 'current issued question must exist in the bank')
+    const currentLetter = 'ABCD'[Number(currentQuestion.answer) - 1]
+    const qidGraded = await tool.execute({ action: 'answer', letter: currentLetter, qid: currentQid })
+    assert.equal(qidGraded.ok, true, 'matching qid must grade: ' + JSON.stringify(qidGraded))
+    assert.equal(qidGraded.action, 'answer')
+    assert.equal(qidGraded.qid, currentQid)
+    assert.equal(qidGraded.feedbackText.split('\n')[0], '题号：' + currentQid + ' · 你的选择：' + currentLetter,
+      'matching-qid feedbackText must open with 题号 + 你的选择')
+    assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).history.length, beforeQid.history.length + 1,
+      'matching qid must record exactly one history entry')
+
+    const legacyQid = readIssuedQuestion(path.join(dataDir, 'quiz'))
+    assert.notEqual(legacyQid, currentQid, 'grading with qid must advance to the next question')
+    const legacyQuestion = bank.questions.find((question) => question.id === legacyQid)
+    assert.ok(legacyQuestion !== undefined, 'legacy question must exist in the bank')
+    const legacyLetter = 'ABCD'[Number(legacyQuestion.answer) - 1]
+    const legacy = await tool.execute({ action: 'answer', letter: legacyLetter })
+    assert.equal(legacy.ok, true, 'answer without qid must still grade the current question: ' + JSON.stringify(legacy))
+    assert.equal(legacy.qid, legacyQid)
+    assert.equal(legacy.feedbackText.split('\n')[0], '题号：' + legacyQid + ' · 你的选择：' + legacyLetter,
+      'legacy (no qid) feedbackText must still open with 题号 + 你的选择')
   } finally {
     await host.disposeAll()
   }

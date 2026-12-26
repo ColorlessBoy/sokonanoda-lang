@@ -2,12 +2,14 @@
 // quiz-proxy —— 本地 OpenAI 兼容「中转模型站」（零依赖，Node >= 20，实测 Node 24）。
 //
 // 分流（按请求里【最后一条 user 消息】的文本，model 为 quiz-auto 时）：
-//   ① 字母答案 A–D  → 本地题库引擎判卷（毫秒级、不调任何模型），反馈里自动附下一题；
+//   ① 字母答案 A–D（可带 `> <题号>` 首行；#359 起点选项自动带上）→ 本地题库引擎判卷
+//      （毫秒级、不调任何模型），反馈带题号并自动附下一题；题号与当前 issued 不一致 ⇒
+//      stale 回复（不判分、不推进、不写 history）。
 //   ② 开始做题/下一题/继续/… → 本地引擎出题（不调任何模型）；
 //   ③ 其它消息       → 慢路径：原样转发到 opencode-go（用户现有 key 的慢思考）。
 //   ④ 卡片模式（QUIZ_PROXY_CARDS=learn，且请求 tools 里声明了 learn_card 时）：
 //      快路径直接以 assistant 身份发 learn_card 的 tool_call → DSH 聊天里渲染真卡片；
-//      卡片是「只读展示」的，用户直接在输入框回字母；工具结果回来（role=tool）时按
+//      点选项发带题号的普通消息（文字输入框回字母也照常判当前题）；工具结果回来（role=tool）时按
 //      tool_call_id 认领并回一条空 content + finish_reason=stop（绝不走慢路径）。
 //      QUIZ_PROXY_CARDS=1 保留旧的 ask_user_question 点选卡片逻辑（legacy，默认关闭）。
 //
@@ -543,6 +545,55 @@ async function buildStaleQuestionReply(app, stateKey, stateFile, resolved, cardM
     }
   } else {
     lines.push('回「开始做题」重新发一题吧。');
+  }
+  return { kind: 'stale', text: lines.join('\n\n'), toolCall, handle, stale: true };
+}
+
+/**
+ * #359：回答消息里自带题号（点旧卡发的 `> <题号>\n<字母>`）而当前 `issued_qid` 已换题时
+ * 的说明文字。旧题/排队/换题后点旧卡 ⇒ 这条不记分，并点明「你点的是哪题、当前是哪题」。
+ */
+export function expectedQidStaleText(expectedQid, currentQid) {
+  const expected = String(expectedQid || '');
+  const current = String(currentQid || '');
+  if (current !== '') {
+    return '你点的是 ' + expected + '，但当前已经换到 ' + current + ' 了；这条没有记分。';
+  }
+  return '你点的是 ' + expected + '，但当前已经没有在作答的题了；这条没有记分。';
+}
+
+/**
+ * #359：消息里的题号 ≠ 当前 `issued_qid` ⇒ **不判分、不推进、不写 history**，也不走
+ * #270 的 stale 自愈 reset（不碰 `issued_qid`）；只回明确说明 + 引擎当前题（有就重发，
+ * 没有就提示回「继续做题」）。与 I2 的「状态分叉 stale」是两条不同的防线：
+ * I2 对齐屏幕题与引擎题，本函数对齐**用户点的题**与当前 issued 题。
+ */
+async function expectedQidStaleReply(app, stateKey, stateFile, expectedQid, currentQid, cardMode) {
+  const lines = [expectedQidStaleText(expectedQid, currentQid)];
+  let toolCall = null;
+  let handle = null;
+  let current = null;
+  if (currentQid !== '') {
+    const probe = await currentIssuedQuestion(app, stateFile);
+    if (probe !== null && probe.question && String(probe.question.id || '') === currentQid) {
+      current = probe;
+    }
+  }
+  if (current !== null) {
+    const question = current.question;
+    handle = rememberQuestionHandle(app, stateKey, question);
+    if (cardMode && isChoiceQuestion(question)) {
+      toolCall = app.cardsMode === 'learn'
+        ? buildLearnQuestionCard(question, current.position)
+        : buildQuestionCard(app, stateKey, stateFile, question);
+      lines.push('下面是当前题，按它重新作答就行。');
+    } else {
+      lines.push(formatQuestion(question, '📝 当前题', current.position));
+    }
+  } else {
+    lines.push(currentQid !== ''
+      ? '当前题暂时取不到；按屏幕上的当前题重新作答，或回「继续做题」。'
+      : '回「继续做题」取当前题再答。');
   }
   return { kind: 'stale', text: lines.join('\n\n'), toolCall, handle, stale: true };
 }
@@ -1881,12 +1932,29 @@ export function formatPathLine(pathInfo) {
   return parts.join(' · ');
 }
 
-export function formatFeedback(answer) {
+/**
+ * #359：选择题判分反馈。`details`（可选）`{ qid, letter }` 时首行加
+ * `题号：<qid> · 你的选择：<letter>`，用户能对照自己点的是哪道题、选了哪个；
+ * 旧调用不传 `details` 时输出保持原样。
+ */
+export function formatFeedback(answer, details = {}) {
   const value = answer || {};
   const feedback = value.feedback || {};
   const kind = value.kind || 'choice';
   const correct = value.correct === true;
-  const lines = [(correct ? '✅ 对了！' : '差一点。') + pickEncouragement()];
+  const info = typeof details === 'string'
+    ? { qid: details }
+    : (details !== null && typeof details === 'object' ? details : {});
+  const qid = typeof info.qid === 'string' ? info.qid.trim() : '';
+  const rawLetter = typeof info.letter === 'string' ? info.letter.trim().toUpperCase() : '';
+  const chosenLetter = /^[ABCD]$/.test(rawLetter) ? rawLetter : '';
+  const lines = [];
+  if (qid !== '') {
+    /* 单独一段：聊天 markdown 里单换行会折成同一行，空行让「题号 · 你的选择」自成首行。 */
+    lines.push('题号：' + qid + (chosenLetter !== '' ? ' · 你的选择：' + chosenLetter : ''));
+    lines.push('');
+  }
+  lines.push((correct ? '✅ 对了！' : '差一点。') + pickEncouragement());
   if (kind === 'choice' && feedback.answerIndex != null) {
     const index = Number(feedback.answerIndex);
     const letter = index >= 1 && index <= 4 ? 'ABCD'[index - 1] : '?';
@@ -1971,7 +2039,14 @@ function formatOpenFeedback(question, result) {
   const matched = Array.isArray(feedback.matched) ? feedback.matched : [];
   const missed = Array.isArray(feedback.missed) ? feedback.missed : [];
   const reference = typeof feedback.reference === 'string' ? feedback.reference.trim() : '';
+  const qid = question !== null && typeof question === 'object' && typeof question.id === 'string'
+    ? question.id.trim()
+    : '';
   const lines = [];
+  if (qid !== '') {
+    lines.push('题号：' + qid);
+    lines.push('');
+  }
   lines.push(correct ? '✅ 要点都答到了。' : '⚠️ 要点还不全，再看看。');
   if (Number.isFinite(score)) lines.push('得分：' + Math.round(score * 100) + '%（要点覆盖）');
   if (matched.length > 0) {
@@ -2069,21 +2144,49 @@ async function choiceRetryHint(app, fingerprint, stateFile, question, choice, re
   const hint = typeof trial.hint === 'string' && trial.hint.trim() !== ''
     ? trial.hint.trim()
     : '回到定义：把题干里的符号展开成「逐个元素」的命题，再看哪个选项与它一字不差。';
-  const lines = ['❌ 这个不对，再想一次 —— 先看提示，别急着换题：', '', '💡 ' + hint, '', '---', ''];
+  const lines = [
+    '题号：' + String(resolved.qid) + ' · 你的选择：' + 'ABCD'[choice - 1],
+    '',
+    '❌ 这个不对，再想一次 —— 先看提示，别急着换题：',
+    '',
+    '💡 ' + hint,
+    '',
+    '---',
+    '',
+  ];
   lines.push(formatQuestion(question, '', null, question.lemmas));
   return { kind: 'answer', text: lines.join('\n') };
 }
 
-async function answerFlow(app, fingerprint, stateFile, letter, requestHandle = null) {
-  if (!fs.existsSync(stateFile)) {
+async function answerFlow(app, fingerprint, stateFile, letter, requestHandle = null, expectedQid = '') {
+  const stateKey = stateKeyOf(app, fingerprint);
+  const expected = typeof expectedQid === 'string' ? expectedQid.trim() : '';
+  const stateExists = fs.existsSync(stateFile);
+  if (!stateExists && expected === '') {
     return { kind: 'answer', text: '这轮还没有正在做的题目。想练题就回我「开始做题」～' };
   }
-  const stateKey = stateKeyOf(app, fingerprint);
   let state = null;
-  try {
-    state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-  } catch {
-    state = null;
+  if (stateExists) {
+    try {
+      state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    } catch {
+      state = null;
+    }
+  }
+  /* I3：显式句柄的重复判分幂等（同一 qid+nonce 只记一次历史）。
+   * 必须在句柄/题号校验之前查：重试请求里的句柄指向「上一题」，而 engine 已推进到下一题。 */
+  if (requestHandle) {
+    const cachedReply = readGradeCache(app, stateKey, requestHandle.qid, requestHandle.nonce);
+    if (cachedReply) return cachedReply;
+  }
+  /* #359：消息里带的题号（用户点的旧卡/排队后才到的点击）与当前 issued 不一致 ⇒
+   * 不判分、不推进、不写 history，也不走 stale 自愈 reset。 */
+  if (expected !== '' && String((state && state.issued_qid) || '') !== expected) {
+    return expectedQidStaleReply(app, stateKey, stateFile, expected,
+      state && state.issued_qid ? String(state.issued_qid) : '', false);
+  }
+  if (!stateExists) {
+    return { kind: 'answer', text: '这轮还没有正在做的题目。想练题就回我「开始做题」～' };
   }
   if (!state || !state.issued_qid) {
     const blocks = await nextBlocks(app, stateFile, fingerprint, {
@@ -2091,12 +2194,6 @@ async function answerFlow(app, fingerprint, stateFile, letter, requestHandle = n
       heading: '',
     });
     return { kind: 'answer', text: ['这轮还没有在做的题，先来一道：', ...blocks].join('\n\n') };
-  }
-  /* I3：显式句柄的重复判分幂等（同一 qid+nonce 只记一次历史）。
-   * 必须在句柄校验之前查：重试请求里的句柄指向「上一题」，而 engine 已推进到下一题。 */
-  if (requestHandle) {
-    const cachedReply = readGradeCache(app, stateKey, requestHandle.qid, requestHandle.nonce);
-    if (cachedReply) return cachedReply;
   }
   /* I2：判分前先把「屏幕上的题（句柄）」和 engine 当前 issued 题对齐；对不上就不记分。 */
   const resolved = await resolveGradeTarget(app, stateKey, stateFile, requestHandle);
@@ -2142,7 +2239,7 @@ async function answerFlow(app, fingerprint, stateFile, letter, requestHandle = n
     return { kind: 'answer', text: ['这道题的状态对不上，先换一道：', ...blocks].join('\n\n') };
   }
   // 反馈块 + 分隔线 + 自动附上的下一题（模板见 README）
-  const feedbackBlock = formatFeedback(answer);
+  const feedbackBlock = formatFeedback(answer, { qid: resolved.qid, letter: 'ABCD'[choice - 1] });
   const next = await nextBlocks(app, stateFile, fingerprint, {
     advance: true,
     heading: '📝 下一题',
@@ -2666,6 +2763,8 @@ async function cardChoiceRetryHint(app, stateKey, stateFile, question, choice, r
     ? trial.hint.trim()
     : '回到定义：把题干里的符号展开成「逐个元素」的命题，再看哪个选项与它一字不差。';
   const lines = [
+    '题号：' + String(resolved.qid) + ' · 你的选择：' + 'ABCD'[choice - 1],
+    '',
     '❌ 这个不对，再想一次 —— 先看提示，别急着换题：',
     '',
     '💡 ' + hint,
@@ -2734,15 +2833,22 @@ async function cardOpenAnswerFlow(app, stateKey, stateFile, text, position = nul
   return cardReplyFromNext(app, stateKey, stateFile, next, lead, 'answer', '📝 下一题');
 }
 
-async function cardAnswerByLetterFlow(app, stateKey, stateFile, letter, requestHandle = null) {
+async function cardAnswerByLetterFlow(app, stateKey, stateFile, letter, requestHandle = null, expectedQid = '') {
   const state = readStateJson(stateFile);
-  if (!state || !state.issued_qid) {
-    return { kind: 'answer', text: '先回我「开始做题」，我给你发第一张卡片 😊', toolCall: null };
-  }
-  /* I3：显式句柄重复判分幂等（先查缓存，再校验句柄 —— 重试时 engine 已推进到下一题）。 */
+  const expected = typeof expectedQid === 'string' ? expectedQid.trim() : '';
+  /* I3：显式句柄重复判分幂等（先查缓存，再校验句柄/题号 —— 重试时 engine 已推进到下一题）。 */
   if (requestHandle) {
     const cachedReply = readGradeCache(app, stateKey, requestHandle.qid, requestHandle.nonce);
     if (cachedReply) return cachedReply;
+  }
+  /* #359：消息里带的题号（用户点的旧卡/排队后才到的点击）与当前 issued 不一致 ⇒
+   * 不判分、不推进、不写 history，也不走 stale 自愈 reset。 */
+  if (expected !== '' && String((state && state.issued_qid) || '') !== expected) {
+    return expectedQidStaleReply(app, stateKey, stateFile, expected,
+      state && state.issued_qid ? String(state.issued_qid) : '', true);
+  }
+  if (!state || !state.issued_qid) {
+    return { kind: 'answer', text: '先回我「开始做题」，我给你发第一张卡片 😊', toolCall: null };
   }
   /* I2：句柄校验（卡片模式下屏幕上的题 = learn_card/ask 卡里的那道）。 */
   const resolved = await resolveGradeTarget(app, stateKey, stateFile, requestHandle);
@@ -2794,7 +2900,11 @@ async function cardAnswerByLetterFlow(app, stateKey, stateFile, letter, requestH
     );
   }
   const next = await cardNextQuestion(app, stateFile, stateKey, { advance: true });
-  const reply = cardReplyFromNext(app, stateKey, stateFile, next, formatFeedback(answer), 'answer', '📝 下一题');
+  const reply = cardReplyFromNext(
+    app, stateKey, stateFile, next,
+    formatFeedback(answer, { qid: resolved.qid, letter: 'ABCD'[choice - 1] }),
+    'answer', '📝 下一题',
+  );
   reply.handle = app.questionHandles.get(stateKey) || null;
   if (requestHandle) writeGradeCache(app, stateKey, resolved.qid, resolved.nonce, reply);
   return reply;
@@ -2968,7 +3078,7 @@ async function cardAnswerFromToolFlow(app, stateKey, stateFile, cardAnswer) {
     stateKey,
     stateFile,
     next,
-    formatFeedback(answer),
+    formatFeedback(answer, { qid, letter: 'ABCD'[choiceIndex - 1] }),
     'answer',
     '📝 下一题',
   );
@@ -3119,7 +3229,8 @@ async function cardFastReply(app, fingerprint, fast, requestHandle = null) {
   if (fast.type === 'back') return cardReviewFlow(app, stateKey, stateFile);
   if (fast.type === 'code-next') return codeNextFlow(app, stateKey, stateFile, true);
   if (fast.type === 'code-skip') return codeSkipFlow(app, stateFile);
-  return cardAnswerByLetterFlow(app, stateKey, stateFile, fast.letter, requestHandle);
+  return cardAnswerByLetterFlow(app, stateKey, stateFile, fast.letter, requestHandle,
+    typeof fast.qid === 'string' ? fast.qid : '');
 }
 
 /** 「我会了 / 太简单」：把这个知识点标记为已会，直接换下一个知识点。 */
@@ -3166,7 +3277,8 @@ async function fastReply(app, fingerprint, fast, rawText, requestHandle = null) 
     return { kind: 'code', text: reply.text };
   }
   if (fast.type === 'code-skip') return codeSkipFlow(app, stateFile);
-  return answerFlow(app, fingerprint, stateFile, fast.letter, requestHandle);
+  return answerFlow(app, fingerprint, stateFile, fast.letter, requestHandle,
+    typeof fast.qid === 'string' ? fast.qid : '');
 }
 
 /**
@@ -3273,7 +3385,16 @@ export function classifyFast(model, lastUserText, facts = null) {
   /* 只发了 tag（点编号后直接发送）：按「讲讲这道题」处理，anchor = 那道题。 */
   if (tag !== null && body === '') return { type: 'explain', qid: tag.qid };
   const choice = parseChoiceLetter(body);
-  if (choice >= 1) return { type: 'answer', letter: 'ABCD'[choice - 1], index: choice };
+  /* #359：消息带题目 tag（`> <题号>`，客户端点选项时自动带上）⇒ 把 tag 的题号一起交给
+   * 判分流程校验：旧卡/排队时带着旧题号 ⇒ 不记到当前题。手打裸字母无 tag ⇒ 沿用当前题。 */
+  if (choice >= 1) {
+    return {
+      type: 'answer',
+      letter: 'ABCD'[choice - 1],
+      index: choice,
+      ...(tag !== null ? { qid: tag.qid } : {}),
+    };
+  }
   const normalized = normalizeUserText(body);
   if (START_RE.test(normalized)) {
     /* 「下一题 / 换一题 / 继续做题…」= 我就要题：跳过教学环节与 primer 卡；

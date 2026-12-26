@@ -15,6 +15,7 @@ const entries = [
   ['proof-next', join(TEST_DIR, 'proof-next.test.mjs')],
   ['proof-intent', join(TEST_DIR, 'proof-intent.test.mjs')],
   ['proof-smart', join(TEST_DIR, 'proof-smart.test.mjs')],
+  ['answer-qid', join(TEST_DIR, 'answer-qid.test.mjs')],
   ['preflight', join(TEST_DIR, 'preflight.test.mjs')],
 ]
 

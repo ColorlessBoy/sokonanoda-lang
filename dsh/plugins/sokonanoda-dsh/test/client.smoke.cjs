@@ -3,7 +3,8 @@
  *
  * It pins the user-visible rendering contract:
  *   - module id/package manifest match the profile loader;
- *   - question options send their letter as a normal composer message on click;
+ *   - question options send `> <qid>\n<letter>` as a normal composer message on
+ *     click (#359; a card without a question id falls back to the bare letter);
  *     the question id is a tag button that inserts (never sends) `> <id>` (#297);
  *     knowledge / lesson / progress cards stay display-only;
  *   - exactly three Markdown fence layers (`learn-card`, `lean`, `sokonanoda`)
@@ -630,7 +631,7 @@ function fenceProps(kind, payload, extra) {
   }, extra)
 }
 
-test('question fence: option rows render, and a click sends the letter through the composer', () => {
+test('question fence: option rows render, and a click sends `> <qid>\\n<letter>` through the composer', () => {
   const calls = []
   const inputActions = {
     setDraft: (value) => calls.push(['setDraft', value]),
@@ -684,8 +685,74 @@ test('question fence: option rows render, and a click sends the letter through t
   expect(typeof letterOptions[0].props.onClick === 'function', 'options must be clickable when inputActions exist')
   expect(letterOptions[0].props['data-pickable'] === '1', 'clickable option must advertise it')
   letterOptions[0].props.onClick()
-  expect(JSON.stringify(letterCalls) === JSON.stringify([['setDraft', 'A'], ['submit']]),
-    'a click must send exactly the option letter as a normal composer message, got ' + JSON.stringify(letterCalls))
+  expect(JSON.stringify(letterCalls) === JSON.stringify([['setDraft', '> I.9.family-3\nA'], ['submit']]),
+    'a click must send the question-tagged answer as a normal composer message, got ' + JSON.stringify(letterCalls))
+})
+
+test('question card: #359 option click carries the question id; no code falls back to the bare letter; picked state stays', () => {
+  /* 旧卡 / 手工卡没有题号（code 为空或缺字段）⇒ 回退裸字母（旧行为兼容）。 */
+  const noCodePayloads = [
+    Object.assign({}, QUESTION, { code: '' }),
+    (() => { const copy = Object.assign({}, QUESTION); delete copy.code; return copy })(),
+  ]
+  for (const payload of noCodePayloads) {
+    const calls = []
+    const view = render(LearnCardFence(fenceProps('question', payload, {
+      inputActions: {
+        setDraft: (value) => calls.push(['setDraft', value]),
+        submit: () => calls.push(['submit']),
+      },
+      useInput: () => ({ phase: 'plain', draft: '' }),
+    })))
+    const options = byClass(view, 'dslc-opt')
+    expect(options.length === 4, 'question card without a code must still render 4 options')
+    expect(typeof options[1].props.onClick === 'function', 'options must stay clickable without a code')
+    options[1].props.onClick()
+    expect(JSON.stringify(calls) === JSON.stringify([['setDraft', 'B'], ['submit']]),
+      'without a payload.code the click must fall back to the bare letter, got ' + JSON.stringify(calls))
+  }
+
+  /* picked 状态不变：setPicked(key) 先于发送；选中后选项不再可点、保留 data-picked。
+   * smoke 的 useState setter 是 no-op，这里临时替换 React.useState 驱动一次（finally 还原）。 */
+  const originalUseState = React.useState
+  try {
+    const events = []
+    React.useState = (initial) => [initial, (next) => events.push(['setPicked', next])]
+    const clickView = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, { code: 'I.11.symdiff-2' }), {
+      inputActions: {
+        setDraft: (value) => events.push(['setDraft', value]),
+        submit: () => events.push(['submit']),
+      },
+      useInput: () => ({ phase: 'plain', draft: '' }),
+    })))
+    expect(typeof byClass(clickView, 'dslc-opt')[0].props.onClick === 'function',
+      'the card must stay clickable before a pick')
+    byClass(clickView, 'dslc-opt')[0].props.onClick()
+    expect(JSON.stringify(events) === JSON.stringify([
+      ['setPicked', 'A'], ['setDraft', '> I.11.symdiff-2\nA'], ['submit'],
+    ]), 'setPicked(key) must run first, then the tagged draft is sent, got ' + JSON.stringify(events))
+
+    React.useState = () => ['A', () => {}]
+    const pickedView = render(LearnCardFence(fenceProps('question', Object.assign({}, QUESTION, { code: 'I.11.symdiff-2' }), {
+      inputActions: {
+        setDraft: () => { throw new Error('must not send again after a pick') },
+        submit: () => { throw new Error('must not submit again after a pick') },
+      },
+      useInput: () => ({ phase: 'plain', draft: '' }),
+    })))
+    const pickedOptions = byClass(pickedView, 'dslc-opt')
+    expect(pickedOptions.length === 4, 'picked card must still render 4 options')
+    expect(pickedOptions[0].props['data-picked'] === '1', 'the picked option keeps its picked marker')
+    expect(pickedOptions[0].props['aria-label'] === undefined, 'the picked option is no longer an active button')
+    for (const option of pickedOptions) {
+      expect(option.props.onClick === undefined, 'no option may stay clickable after a pick')
+      expect(option.props['data-pickable'] === undefined, 'no option may advertise pickable after a pick')
+    }
+    expect(byClass(pickedView, 'dslc-opt')[0].props.style.borderColor !== undefined,
+      'the picked option keeps its picked style')
+  } finally {
+    React.useState = originalUseState
+  }
 })
 
 test('question card: 点左上角编号往输入框插题目 tag（只插入，不发送）', () => {
