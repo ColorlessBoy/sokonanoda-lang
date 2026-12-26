@@ -362,7 +362,9 @@ learn 后端 `/engine` 共用 `derive_proof_from_choice(data, qid)`：
 - 始终**不动** `issued_qid` / `issued_code`（做完证明回来还能继续这道选择题）。
 - 回话（`proof-flow.mjs::nextStep`）：派生成功时在证明卡/过程卡前加 3 行说明 —— 原选择题
   qid + 题干、正确选项（+ 读作 `reading`）、现场转出的定理 + 读法 + 目标形式陈述
-  （`fromChoiceLead`）；过程卡 payload 也带 `derived/fromChoice/theorem/reading/choice`。
+  （`fromChoiceLead`）；过程卡 payload 也带 `derived/fromChoice/theorem/reading/choice`；
+  `继续做题`/`回到证明`/`提示`/`撤销闭合` 回来的派生卡同样带这段说明
+  （`resumeFlow`/`reopenFlow`/`hintFlow`）。
   `no-proof` 只回纯文本（不发卡、不改状态、不调翻译器）：
   - `no-theorem` / `no-equation`：`「<qid>」这道选择题没能现场转出对应的证明题（source/题库里
     没有匹配的定理）；没有换题，当前题目保持不动；可以继续当前题目，或说「证明题」另开一道。`
