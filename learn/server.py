@@ -23,7 +23,8 @@
 证明题（#299/#307）：`/next` 可能返回 `kind:"proof"`（带 `exercise`/`body`/`stage`）。
 推进/收口走 `/engine` 的 `{"args":[...]}`，与 `engine.py` CLI 同形：
     ["proof-next", "--id", <id>]                         取题/恢复/换题
-    ["proof-next", "--from", <选择题 qid>]                转证明：按 source 行对应挑证明题（#314）
+    ["proof-next", "--from", <选择题 qid>]                转证明：现场从 source/题干+答案派生证明题（#361；无回退）
+    ["proof-from-choice", "--qid", <选择题 qid>]          现场派生证明任务 JSON（只读；#361）
     ["proof-save", "--proof", <id>, "--body", '<json>']  提交已判过的步骤（JSON 字符串数组）
     ["mark-proof", "--proof", <id>, "--solved"|"--skipped", "--stage", N]  收口
     ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N]
@@ -752,6 +753,11 @@ def do_engine(body: dict) -> tuple[int, dict]:
             return 2, {"ok": False, "error": "proof-next 的 --from 需要选择题 qid"}
         req["proofId"] = _str_opt(opts, "id")
         req["from"] = _str_opt(opts, "from")
+    elif cmd == "proof-from-choice":
+        qid = opts.get("qid")
+        if not isinstance(qid, str) or qid.strip() == "":
+            return 2, {"ok": False, "error": "proof-from-choice 需要 --qid <选择题 qid>"}
+        req["qid"] = qid.strip()
     elif cmd == "proof-save":
         req["proof"] = _str_opt(opts, "proof")
         if not isinstance(opts.get("body"), str):

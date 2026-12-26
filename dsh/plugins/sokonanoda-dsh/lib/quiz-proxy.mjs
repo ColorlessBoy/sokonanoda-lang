@@ -79,6 +79,11 @@ const EXPLAIN_RE = /^(?:我)?(?:不懂|不会|不明白|不知道|看不懂|没�
 /* C9.4：代码练习（真内核判卷）。命令是**短口令**，不做句子内匹配。 */
 const CODE_CMD_RE = /^\s*(?:来|出|给|看|练)?(?:一?道|个)?(?:代码题|代码练习|编程题|写代码|写代码题|code)\s*[!！。.~～?？]*\s*$/i;
 const CODE_SKIP_RE = /^\s*(?:跳过|放弃|不会|不做|不想做|先不)(?:这|本)?(?:道)?(?:代码)(?:题|练习)?\s*[!！。.~～?？]*\s*$/i;
+/* #361：手打「> <题号> + 换行 + 转证明」= 题卡【转证明】按钮（`> <题号> · 转证明题`）的
+ * 自然语言写法。只认**带题号 tag 的整句短口令**（`转证明` / `转证明题` / `转证明一下` /
+ * `转成证明` / `转成证明题` / `转个证明题` 等，可带「请/帮我/把这道题」）；长句、疑问句
+ * 和没有题号的裸「转证明」仍交模型，不猜意图。 */
+const TO_PROOF_NL_RE = /^(?:请|麻烦)?\s*(?:帮我)?\s*(?:把)?\s*(?:这?道?题|这题|它)?\s*(?:转|改|变)(?:成|为)?\s*(?:一下)?\s*(?:一?道|一?个)?\s*(?:证明题?|证明)(?:一下|题)?(?:吧|啊|呀)?[!！。.~～?？]*$/;
 
 // 卡片模式常量
 export const ASK_TOOL_NAME = 'ask_user_question'; // legacy：点选卡片（QUIZ_PROXY_CARDS=1）
@@ -2573,10 +2578,19 @@ function cardReplyFromNext(app, stateKey, stateFile, next, leadingText, kind, he
   } else if (learn && next.lessonObject) {
     toolCall = buildLearnCardToolCall('lesson', next.lessonObject);
   }
-  const text = [leadingText, ...blocks]
+  /* #361：自动穿插/现场转出的证明卡可能带一段说明（原选择题 + 转出的定理）；
+   * 卡片模式原先只取 tool_call 丢掉 text，这里把 proofReply.text 也并进正文。 */
+  const proofLead = next.proofReply !== null && typeof next.proofReply === 'object'
+    && typeof next.proofReply.text === 'string' ? next.proofReply.text : '';
+  const text = [leadingText, proofLead, ...blocks]
     .filter((part) => typeof part === 'string' && part !== '')
     .join('\n\n');
-  return { kind, text, toolCall };
+  const out = { kind, text, toolCall };
+  if (next.proofReply !== null && typeof next.proofReply === 'object'
+    && next.proofReply.meta !== null && typeof next.proofReply.meta === 'object') {
+    out.meta = next.proofReply.meta;
+  }
+  return out;
 }
 
 /**
@@ -3384,6 +3398,11 @@ export function classifyFast(model, lastUserText, facts = null) {
   const body = tag !== null ? tag.rest : lastUserText;
   /* 只发了 tag（点编号后直接发送）：按「讲讲这道题」处理，anchor = 那道题。 */
   if (tag !== null && body === '') return { type: 'explain', qid: tag.qid };
+  /* #361：`> <题号>` + 换行 + 手打「转证明」= 题卡【转证明】按钮（`> <题号> · 转证明题`）：
+   * 走同一个 `proof-switch`（fromQid 取消息里的题号，不取当前题），不再落到慢模型。 */
+  if (tag !== null && TO_PROOF_NL_RE.test(normalizeUserText(body))) {
+    return { type: 'proof-switch', fromQid: tag.qid };
+  }
   const choice = parseChoiceLetter(body);
   /* #359：消息带题目 tag（`> <题号>`，客户端点选项时自动带上）⇒ 把 tag 的题号一起交给
    * 判分流程校验：旧卡/排队时带着旧题号 ⇒ 不记到当前题。手打裸字母无 tag ⇒ 沿用当前题。 */

@@ -716,38 +716,80 @@ class ProofTrackTest(unittest.TestCase):
         self.assertNotEqual((nxt.get("exercise") or {}).get("id"), pid)
         self.assertIsNone(self.engine("state")[1].get("issuedProof"))
 
-    # —— 1c. #314：proof-next --from 选择题 qid → 同 source 行对应证明题，issued_qid 不动 ——
-    def test_proof_next_from_picks_counterpart_and_keeps_issued_qid(self):
+    # —— 1c. #361：现场脚本化转证明（proof-from-choice / proof-next --from）——
+    # 选择题 qid → source/题干+选项现场派生定理；不做题库对应/回退；issued_qid 不动。
+    def test_proof_from_choice_and_from_keep_issued_qid(self):
+        # standalone CLI/桥：只读派生任务 JSON（public exercise 不带 solution/hints）。
+        code, task = self.engine("proof-from-choice", "--qid", "I.11.symdiff-4")
+        self.assertEqual(code, 200, task)
+        self.assertEqual(task.get("kind"), "proof", task)
+        self.assertEqual(task.get("qid"), "I.11.symdiff-4")
+        exercise = task.get("exercise") or {}
+        self.assertEqual(exercise.get("id"), "from-choice/I.11.symdiff-4/symmDiff_univ")
+        self.assertEqual(exercise.get("theorem"), "symmDiff_univ")
+        self.assertEqual(exercise.get("reading"), "A △ univ = Aᶜ")
+        self.assertIn("A △ univ", exercise.get("choice", {}).get("prompt", ""))
+        self.assertIn("Aᶜ", exercise.get("choice", {}).get("answerText", ""))
+        self.assertIn("symmDiff α A (@Set.univ α)", exercise.get("statement", ""))
+        self.assertNotIn("solution", exercise)
+        self.assertNotIn("hints", exercise)
+        self.assertEqual(task.get("match", {}).get("how"), "exact")
+
         history = [{"qid": q, "choice": 1, "correct": True,
                     "at": "2020-01-01T00:00:00Z"} for q in
-                   ("I.11.lattice-1", "I.11.lattice-2", "I.11.lattice-3", "I.11.lattice-4")]
+                   ("I.11.symdiff-1", "I.11.symdiff-2", "I.11.symdiff-3")]
         self.store.state_path().write_text(json.dumps({
             "order_mode": "sequential",
-            "issued_qid": "I.11.lattice-void-2",
+            "issued_qid": "I.11.symdiff-sdiff-1",
             "history": history,
         }) + "\n", encoding="utf-8")
-        code, issued = self.engine("proof-next", "--from", "I.11.lattice-void-2")
+        code, issued = self.engine("proof-next", "--from", "I.11.symdiff-4")
         self.assertEqual(code, 200, issued)
         self.assertEqual(issued.get("kind"), "proof", issued)
-        self.assertEqual(issued["exercise"]["id"],
-                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
-        self.assertTrue(issued["exercise"]["source"].endswith(":92"),
-                        issued["exercise"]["source"])
+        derived_id = "from-choice/I.11.symdiff-4/symmDiff_univ"
+        self.assertEqual(issued["exercise"]["id"], derived_id)
+        self.assertEqual(issued["exercise"].get("derived"), True)
+        self.assertEqual(issued["exercise"].get("reading"), "A △ univ = Aᶜ")
+        self.assertIn("A △ univ", issued["exercise"].get("choice", {}).get("prompt", ""))
         decision = issued.get("decision") or {}
         self.assertEqual(decision.get("reason"), "proof-switch")
-        self.assertEqual(decision.get("from"), "I.11.lattice-void-2")
+        self.assertEqual(decision.get("from"), "I.11.symdiff-4")
+        self.assertEqual(decision.get("derived"), True)
+        self.assertEqual(decision.get("theorem"), "symmDiff_univ")
+        self.assertNotIn("fallback", decision)
         state = self.engine("state")[1]
-        self.assertEqual(state.get("issued_qid"), "I.11.lattice-void-2")
-        self.assertEqual(state.get("issuedProof"),
-                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
+        self.assertEqual(state.get("issued_qid"), "I.11.symdiff-sdiff-1")
+        self.assertEqual(state.get("issuedProof"), derived_id)
+        self.assertEqual(state.get("proofBody"), [])
         # 再发同一 --from ⇒ resume（不换题）
-        resumed = self.engine("proof-next", "--from", "I.11.lattice-void-2")[1]
+        resumed = self.engine("proof-next", "--from", "I.11.symdiff-4")[1]
         self.assertEqual(resumed.get("decision", {}).get("reason"), "resume-proof")
-        self.assertEqual(resumed["exercise"]["id"],
-                         "set-theory/I.11/unit30-lattices/inf_empty_iff_top")
+        self.assertEqual(resumed["exercise"]["id"], derived_id)
+        # 派生题的 hints 经 /engine proof-hint 可读（现场转出说明 + 课程提示），不带 solution。
+        code, hint = self.engine("proof-hint", "--proof", derived_id)
+        self.assertEqual(code, 200, hint)
+        self.assertTrue(hint.get("ok"), hint)
+        self.assertEqual(hint["hints"][0].get("label"), "现场转出")
+        # 派不出来（I.1.ext-2：Set.ext 公理题）⇒ no-proof 纯文本；在飞证明/当前题保留。
+        kept = "set-theory/I.11/unit28-set-algebra/compl_union"
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        raw["issued_proof"] = kept
+        raw["proof_body"] = ["intro x"]
+        raw["last_card"] = "proof"
+        self.store.state_path().write_text(json.dumps(raw) + "\n", encoding="utf-8")
+        code, none = self.engine("proof-next", "--from", "I.1.ext-2")
+        self.assertEqual(code, 200, none)
+        self.assertEqual(none.get("kind"), "none", none)
+        self.assertEqual(none.get("decision", {}).get("reason"), "no-proof")
+        self.assertEqual(none.get("decision", {}).get("detail"), "no-theorem")
+        self.assertEqual(none.get("decision", {}).get("from"), "I.1.ext-2")
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("issued_qid"), "I.11.symdiff-sdiff-1")
+        self.assertEqual(state.get("issuedProof"), kept)
+        self.assertEqual(state.get("proofBody"), ["intro x"])
 
-    # —— 1d. #345：目标单元 KP 被门禁滤掉 ⇒ `/engine proof-next --from` 仍发同 source 行对手 ——
-    def test_proof_next_from_finds_counterpart_when_kp_gate_not_ready(self):
+    # —— 1d. #361：在飞别的证明被替换成派生题（replaced）——
+    def test_proof_next_from_replaces_other_proof(self):
         history = [{"qid": q, "choice": 1, "correct": True,
                     "at": "2020-01-01T00:00:00Z"} for q in
                    ("I.11.mono-1", "I.11.mono-2", "I.11.mono-3", "I.11.mono-4",
@@ -762,20 +804,21 @@ class ProofTrackTest(unittest.TestCase):
         code, issued = self.engine("proof-next", "--from", "I.11.pointwise-2")
         self.assertEqual(code, 200, issued)
         self.assertEqual(issued.get("kind"), "proof", issued)
-        self.assertEqual(issued["exercise"]["id"],
-                         "set-theory/I.11/unit32-pointwise/pointwiseLe_trans")
-        self.assertTrue(issued["exercise"]["source"].endswith(":77"),
-                        issued["exercise"]["source"])
+        derived_id = "from-choice/I.11.pointwise-2/pointwiseLe_trans"
+        self.assertEqual(issued["exercise"]["id"], derived_id)
+        self.assertEqual(issued["exercise"].get("theorem"), "pointwiseLe_trans")
         decision = issued.get("decision") or {}
         self.assertEqual(decision.get("reason"), "proof-switch")
         self.assertEqual(decision.get("from"), "I.11.pointwise-2")
+        self.assertEqual(decision.get("derived"), True)
         self.assertEqual(decision.get("replaced"),
                          "set-theory/I.11/unit31-monotone/monotone_comp")
         state = self.engine("state")[1]
         self.assertEqual(state.get("issued_qid"), "I.11.pointwise-2")
-        self.assertEqual(state.get("issuedProof"),
-                         "set-theory/I.11/unit32-pointwise/pointwiseLe_trans")
+        self.assertEqual(state.get("issuedProof"), derived_id)
         self.assertEqual(state.get("proofBody"), [])
+        self.assertNotIn("set-theory/I.11/unit31-monotone/monotone_comp",
+                         state.get("proofDone") or {})
 
     # —— 2. /skip 兼容 issued_proof ——
     def test_skip_route_closes_issued_proof_and_advances(self):
