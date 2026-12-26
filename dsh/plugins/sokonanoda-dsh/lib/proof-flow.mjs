@@ -1150,6 +1150,27 @@ export function createProofFlow(deps = {}) {
     }
   }
 
+  /** `from-choice/<qid>/<定理名>` → qid（#361 派生题；qid 本身不含 `/`）。 */
+  function derivedQidOf(proofId) {
+    if (typeof proofId !== 'string' || !proofId.startsWith('from-choice/')) return ''
+    const rest = proofId.slice('from-choice/'.length)
+    const cut = rest.indexOf('/')
+    return cut > 0 ? rest.slice(0, cut) : ''
+  }
+
+  /** Read-only lookup of a derived proof by re-running the deterministic script (no state write). */
+  async function derivedExerciseOf(proofId) {
+    const qid = derivedQidOf(proofId)
+    if (qid === '') return null
+    try {
+      const task = await runEngine(['proof-from-choice', '--qid', qid])
+      if (task === null || typeof task !== 'object' || task.kind !== 'proof') return null
+      return task.exercise !== null && typeof task.exercise === 'object' ? task.exercise : null
+    } catch (error) {
+      return null
+    }
+  }
+
   /**
    * Read-only public exercise lookup for #324 (skip 卡不再持有 exercise）。
    *
@@ -1158,11 +1179,17 @@ export function createProofFlow(deps = {}) {
    * in-flight proof is not switched away. Backend mode: `/engine` ignores
    * `--state` and always writes the backend's own store, so never call
    * proof-next there — read the public fields straight from the proof bank.
+   * #361: derived `from-choice/<qid>/<name>` proofs are re-derived read-only via
+   * `proof-from-choice --qid` (bank lookup / temp state both cover it), so goal/
+   * closed/skip cards keep title/source/statement/choice.
    * Unknown/errored lookups return null ⇒ the card omits the three fields.
    */
   async function exerciseOf(stateFile, proofId) {
     if (typeof proofId !== 'string' || proofId === '') return null
-    if (backendMode) return bankExerciseOf(proofId)
+    if (backendMode) {
+      const bank = bankExerciseOf(proofId)
+      return bank !== null ? bank : derivedExerciseOf(proofId)
+    }
     let dir = ''
     try {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soko-proof-exercise-'))
@@ -1171,10 +1198,13 @@ export function createProofFlow(deps = {}) {
         fs.copyFileSync(stateFile, tempState)
       }
       const step = await runEngine(['proof-next', '--state', tempState, '--id', proofId])
-      if (step === null || typeof step !== 'object' || step.kind !== 'proof') return null
-      return step.exercise !== null && typeof step.exercise === 'object' ? step.exercise : null
+      if (step !== null && typeof step === 'object' && step.kind === 'proof'
+        && step.exercise !== null && typeof step.exercise === 'object') {
+        return step.exercise
+      }
+      return await derivedExerciseOf(proofId)
     } catch (error) {
-      return null
+      return await derivedExerciseOf(proofId)
     } finally {
       try { if (dir !== '') fs.rmSync(dir, { recursive: true, force: true }) } catch (error) { /* temp only */ }
     }

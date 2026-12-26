@@ -412,7 +412,7 @@ learn 后端 `/engine` 共用 `derive_proof_from_choice(data, qid)`：
 
 ### 8.5 判据
 
-- `engine.py selftest`（125 PASS）：`proof-from-choice-symdiff-4/3`、
+- `engine.py selftest`（126 PASS）：`proof-from-choice-symdiff-4/3`、
   `proof-from-choice-matrix`、`proof-from-choice-multi-source-block`、
   `proof-from-choice-cli`、`proof-from-choice-no-theorem`、`proof-from-choice-unknown-qid`、
   `proof-switch-from-choice`（`--from I.11.symdiff-4` → 派生 `symmDiff_univ`、`issued_qid`/
@@ -420,7 +420,7 @@ learn 后端 `/engine` 共用 `derive_proof_from_choice(data, qid)`：
   `proof-switch-no-proof-preserves`（`I.1.ext-2` → 在飞证明/body/`issued_qid`/`last_card` 保留）、
   `proof-switch-unknown-qid`、`proof-derived-save-rewind-hint`（`apply Set.ext`/`intro x` 落盘 +
   rewind + hints 含「现场转出」）、`proof-derived-mark` / `proof-derived-reopen`、
-  `proof-next-id-derived`、`proof-interleave-unit46-no-cross-chapter`（I.11 题库全做完 +
+  `proof-next-id-derived`、`proof-derived-resume-via-next`（在飞派生题经 `next_step` 继续做题/刷新恢复）、`proof-interleave-unit46-no-cross-chapter`（I.11 题库全做完 +
   history 末尾 `I.11.symdiff-sdiff-1` ⇒ 派生 `sdiff_eq_inter_compl`、不发 I.1/`singleton_ne_empty`）、
   `proof-interleave-skips-when-nothing-derives`（锚点派生不出 ⇒ 跳过穿插、继续选择题）、
   `proof-explicit-next-keeps-behavior` / `proof-explicit-fresh-uses-pool`，以及原
@@ -954,7 +954,7 @@ unit46 对称差没有 proof-bank 对手时 fallback 跨章发 I.1 `singleton_ne
   不写盘、0 翻译、0 advisor 候选、不 proof-try、`proof_last_reject` 不动；一般问句（为什么/
   怎么/证完了吗）保留原 consult 解释并前置同一段原题对照。
 
-**判据**（详见 §8.5）：`engine.py selftest` **125 PASS**；`test/proof.test.mjs` 58、
+**判据**（详见 §8.5）：`engine.py selftest` **126 PASS**；`test/proof.test.mjs` 58、
 `host` 93、`client smoke` 94、`proof-next` 11、`proof-intent` 11、`proof-smart` 23、
 `answer-qid` 10、`preflight` 4 全绿；`learn/test_server.py::ProofTrackTest` 10/10；真机
 Before/After 见 `reports/2026-12-26-proof-natural/`（Before `1915a470`；After 实现提交；

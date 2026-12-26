@@ -1946,12 +1946,17 @@ def next_step(state: dict, data: dict, advance: bool = False, chapter: str = Non
     # a2) 恢复进行中的证明题（#299：与 code 同一条恢复链，进行中的证明题优先）
     issued_proof = state.get("issued_proof")
     if not no_proof and issued_proof and not state.get("proof_done", {}).get(issued_proof):
-        exercise = find_proof_exercise(data, issued_proof)
+        # #361：题库题与现场派生题（state.derived_proofs）都要能恢复；派生题不能因换
+        # 文件/继续做题被清掉（否则「继续做题」回来证明丢了）。
+        exercise = find_proof_exercise(data, issued_proof, state)
         if exercise is not None:
             body = list(state.get("proof_body") or [])
+            decision = {"reason": "resume-proof", "proofId": issued_proof}
+            if exercise.get("derived"):
+                decision.update({"derived": True, "from": exercise.get("fromChoice"),
+                                 "theorem": exercise.get("theorem")})
             return {"kind": "proof", "exercise": public_proof_exercise(exercise),
-                    "body": body, "stage": len(body),
-                    "decision": {"reason": "resume-proof", "proofId": issued_proof}}
+                    "body": body, "stage": len(body), "decision": decision}
         state["issued_proof"] = None
         state["proof_body"] = []
     # a2.5) 恢复已发出但未完成的代码练习（数据集 id 也认；懒加载）
@@ -4312,6 +4317,26 @@ def cmd_selftest(data: dict) -> int:
                   and no_id_step.get("kind") == "none"
                   and no_id_step.get("decision", {}).get("reason") == "unknown-proof",
                   str((id_step.get("decision"), no_id_step.get("decision"))))
+            # 派生题在飞时 next_step（继续做题 / 刷新恢复）必须认 state.derived_proofs：
+            # a2 恢复签发证明题 → resume-proof 保 body/stage，不能因 state 里查不到而清掉。
+            s_next_resume = symdiff_state()
+            proof_next_step(s_next_resume, data, from_qid="I.11.symdiff-4")
+            s_next_resume["proof_body"] = ["apply Set.ext"]
+            s_next_resume["proof_stage"] = {ex4["id"]: 1}
+            s_next_resume["issued_qid"] = None
+            nxt_resume = next_step(s_next_resume, data, advance=True, no_lesson=True,
+                                   order_mode="sequential")
+            check("proof-derived-resume-via-next",
+                  nxt_resume.get("kind") == "proof"
+                  and nxt_resume["exercise"].get("id") == ex4["id"]
+                  and nxt_resume.get("body") == ["apply Set.ext"]
+                  and nxt_resume.get("stage") == 1
+                  and nxt_resume.get("decision", {}).get("reason") == "resume-proof"
+                  and nxt_resume.get("decision", {}).get("derived") is True
+                  and s_next_resume.get("issued_proof") == ex4["id"]
+                  and s_next_resume.get("proof_body") == ["apply Set.ext"],
+                  str((nxt_resume.get("kind"), nxt_resume.get("exercise", {}).get("id"),
+                       nxt_resume.get("decision"), nxt_resume.get("body"))))
 
             # ── #361 自动穿插：unit46 收口（I.11 题库证明全做完）不再跨章发 I.1；
             #    优先把最近选择题现场转成同章证明（I.11.symdiff-sdiff-1 → sdiff_eq_inter_compl）。
