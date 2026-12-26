@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "round": 14,
-  "head": "a20dae721149805a7b7f576b24c00e77bef50b65",
-  "at": "2026-12-17T05:16:55+00:00",
+  "round": 15,
+  "head": "4ff22b183a5bf60c2472c7150067e5b5cd2153c8",
+  "at": "2026-12-26T12:02:53+00:00",
   "caps": {
-    "ratio_max": 5.0,
-    "ratio_warn": 3.0,
+    "ratio_max": 4.0,
+    "ratio_warn": 2.0,
     "share_max": 0.4,
     "share_warn": 0.37
   },
@@ -324,6 +324,27 @@
       },
       "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主）；node dsh/plugins/sokonanoda-dsh/test/run.mjs ⇒ host 76 / client 71 / proof 22 / preflight 4 全绿（#321 闭合/跳过卡继续做题 + 步骤缩进规范化）",
       "user_case": "courses/set-theory/units/I.11/unit30-lattices.sokonanoda"
+    },
+    {
+      "round": 15,
+      "head": "4ff22b183a5bf60c2472c7150067e5b5cd2153c8",
+      "at": "2026-12-26T12:02:53+00:00",
+      "caps": {
+        "ratio_max": 4.0,
+        "ratio_warn": 2.0,
+        "share_max": 0.4,
+        "share_warn": 0.37
+      },
+      "reading": {
+        "ratio": 0.6417477637968265,
+        "share": 0.2198019801980198,
+        "commits": 2020,
+        "bookkeeping_commits": 444,
+        "product_lines": 452441,
+        "gen_lines": 290353
+      },
+      "user_reading": "node editor/vscode/test-extension-host.js ⇒ 82/82 passed（stub 宿主）；node dsh/plugins/sokonanoda-dsh/test/run.mjs ⇒ host 93 / client 94 / proof 58 / proof-next 11 / proof-intent 11 / proof-smart 23 / answer-qid 10 / preflight 4 全绿（#361 转证明现场脚本化 proof-from-choice + 自动穿插不跨章 + 证明卡 meta 只读说明）",
+      "user_case": "courses/set-theory/units/I.11/unit46-symmetric-difference.sokonanoda"
     }
   ]
 }
