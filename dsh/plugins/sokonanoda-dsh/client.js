@@ -308,6 +308,13 @@ window.__ModuleLoader__.load({
       '.dslc-suggestion{display:flex;flex-direction:column;gap:4px;padding:7px 10px;border:1px solid var(--dsw-alias-state-business-primary,#0b57d0);border-radius:8px;background:rgba(11,87,208,.05);min-width:0}',
       '.dslc-suggestion-step{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);white-space:pre-wrap;overflow-wrap:anywhere}',
       '.dslc-suggestion-why{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      /* #366：跨目标待执行计划块——虚线边框比 suggestion（实线=已通过的下一步建议）更轻，
+       * 和「待执行」语义对齐；正文 pre 保留换行，长目标/长指令都允许任意断行。 */
+      '.dslc-pending-plan{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px dashed var(--dsw-alias-state-business-primary,#0b57d0);border-radius:8px;background:rgba(11,87,208,.04);min-width:0}',
+      '.dslc-pending-plan-text{margin:0;font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-primary,#15171a);white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dslc-pending-plan-goal{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      '.dslc-pending-plan-status{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
+      '.dslc-pending-plan-status[data-pending-plan-status="ready"]{color:var(--dsw-alias-state-business-primary,#0b57d0);font-weight:600}',
       '.dslc-hint-suggestion{margin:0;min-width:0}',
       '.dslc-hint-suggestion-summary{cursor:pointer;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);user-select:none}',
       '.dslc-consult{display:flex;flex-direction:column;gap:3px;min-width:0}',
@@ -570,6 +577,14 @@ window.__ModuleLoader__.load({
       proofStepPlaceholder: '在这里写这一步想做什么（中文或一条 tactic；Enter 提交，Shift+Enter 换行）',
       proofActionHint: '聊天框里的自由文字会交给老师模型；证明步骤请写在上面的输入框里。',
       proofHintsTitle: '课程提示',
+      pendingPlanTitle: '待执行计划（目标 {k}/{n}）',
+      pendingPlanReady: '目标已轮到：点【执行计划】立即追加这组步骤，或等它随下一步自动执行。',
+      pendingPlanWait: '完成当前目标 1/{n} 后自动执行（本子集不能跨目标跳转）；也可先发「执行计划」查看状态，或「取消计划」。',
+      pendingPlanTarget: '目标 {k}：',
+      proofPlanExecute: '执行计划',
+      proofPlanExecuteHint: '立即按顺序执行已记下的待执行计划；目标还没轮到时会说明当前还差什么',
+      proofPlanCancel: '取消计划',
+      proofPlanCancelHint: '丢弃已记下的待执行计划；当前证明步骤不受影响',
       goalTactics: '已落 tactic',
       goalStage: '阶段 {n}',
       goalStatusOpen: '还差 {n} 个目标',
@@ -736,6 +751,14 @@ window.__ModuleLoader__.load({
       proofStepPlaceholder: 'Describe this step (Chinese or one tactic; Enter submits, Shift+Enter adds a line)',
       proofActionHint: 'Free text in the composer goes to the tutor model; write proof steps in the input above.',
       proofHintsTitle: 'Course hints',
+      pendingPlanTitle: 'Pending plan (goal {k}/{n})',
+      pendingPlanReady: 'The target goal is now current: click Execute plan to append these steps now, or let it run with your next submission.',
+      pendingPlanWait: 'Runs automatically once goal 1/{n} is done (this subset cannot jump across goals); you can also send Execute plan to check status or Cancel plan.',
+      pendingPlanTarget: 'Goal {k}: ',
+      proofPlanExecute: 'Execute plan',
+      proofPlanExecuteHint: 'Append the recorded pending plan in order now; if the target goal is not current yet it explains what is still missing',
+      proofPlanCancel: 'Cancel plan',
+      proofPlanCancelHint: 'Drop the recorded pending plan; the current proof step is untouched',
       goalTactics: 'Tactics so far',
       goalStage: 'Stage {n}',
       goalStatusOpen: '{n} goal(s) left',
@@ -1115,6 +1138,11 @@ window.__ModuleLoader__.load({
       suggestion: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '7px 10px', border: '1px solid var(--dsw-alias-state-business-primary,#0b57d0)', borderRadius: '8px', background: 'rgba(11,87,208,0.05)', minWidth: 0 },
       suggestionStep: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-primary,#15171a)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
       suggestionWhy: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      /* #366：待执行计划块（虚线框，比 suggestion 更轻；CSS 规则同款，内联兜底）。 */
+      pendingPlan: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', border: '1px dashed var(--dsw-alias-state-business-primary,#0b57d0)', borderRadius: '8px', background: 'rgba(11,87,208,0.04)', minWidth: 0 },
+      pendingPlanText: { margin: 0, fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-primary,#15171a)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+      pendingPlanGoal: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      pendingPlanStatus: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
       hintSuggestion: { margin: 0, minWidth: 0 },
       hintSuggestionSummary: { cursor: 'pointer', fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', userSelect: 'none' },
       consult: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 },
@@ -2452,6 +2480,9 @@ window.__ModuleLoader__.load({
      * recent input / last step / status / diagnostics count — and nothing
      * else (no statement, goals, hints or diagnostics body).
      * #364: `最近输入` keeps up to 200 chars (was 60); `最后一步` stays 80.
+     * #366: append-only context after `diag：N` — `目标：1/N` (multi-goal cards),
+     * `partial=1` (partial plan subset), `计划：目标 k/N 待执行` (+`（已就绪）` when
+     * ready). Counts/indexes only; never the plan/instruction or target-goal body.
      */
     function proofFeedbackSummary(payload, currentDraft) {
       const source = isRecord(payload) ? payload : {}
@@ -2467,6 +2498,19 @@ window.__ModuleLoader__.load({
       if (lastStep !== '') parts.push('最后一步：' + lastStep)
       parts.push('结果：' + status)
       parts.push('diag：' + diagCount)
+      /* #366：多目标卡当前只呈现 goals[0]（目标 1），带出 1/N 让主模型知道不是只剩一个目标。 */
+      if (Array.isArray(source.goals) && source.goals.length > 1) {
+        parts.push('目标：1/' + source.goals.length)
+      }
+      if (source.partial === true) parts.push('partial=1')
+      if (isRecord(source.pendingPlan)) {
+        const plan = source.pendingPlan
+        const rawTarget = Number(plan.targetIndex)
+        const rawTotal = Number(plan.total)
+        const target = Number.isInteger(rawTarget) && rawTarget > 0 ? rawTarget : 1
+        const total = Number.isInteger(rawTotal) && rawTotal > 0 ? rawTotal : target
+        parts.push('计划：目标 ' + target + '/' + total + ' 待执行' + (plan.ready === true ? '（已就绪）' : ''))
+      }
       return '[' + parts.join('；') + ']'
     }
 
@@ -2666,6 +2710,14 @@ window.__ModuleLoader__.load({
       /* #357: confirm card (重来/重做这题) + closed-card 撤销闭合 (gated on the
        * server-provided `reopen`/`canReopen` so old cards never show a dead button). */
       const confirm = isRecord(payload.confirm) ? payload.confirm : null
+      /* #366：跨目标待执行计划由服务端挂在目标卡 payload 上（open/note/rejected）；
+       * 闭合/跳过/确认卡按契约不带，即使旧卡带着也不出按钮。编号沿用入队时的
+       * `目标 k/N`（当前目标视图恒为 1，k 是计划要执行的那一个）。 */
+      const pendingPlan = isRecord(payload.pendingPlan) ? payload.pendingPlan : null
+      const pendingRawTarget = pendingPlan !== null ? Number(pendingPlan.targetIndex) : 0
+      const pendingRawTotal = pendingPlan !== null ? Number(pendingPlan.total) : 0
+      const pendingTarget = Number.isInteger(pendingRawTarget) && pendingRawTarget > 0 ? pendingRawTarget : 1
+      const pendingTotal = Number.isInteger(pendingRawTotal) && pendingRawTotal > 0 ? pendingRawTotal : pendingTarget
       const reopenRaw = Number(payload.reopen)
       const canReopen = (Number.isInteger(reopenRaw) && reopenRaw >= 0) || payload.canReopen === true
       const reopenTarget = Number.isInteger(reopenRaw) && reopenRaw >= 0
@@ -2763,6 +2815,31 @@ window.__ModuleLoader__.load({
         buttons.push(proofActionButton([proofIcon('hint'), ' ' + t('proofHint', '提示')],
           t('proofHintHint', '看这道题的课程提示（不含答案）'), 'proof-hint',
           function () { launch('hint', function () { return send('提示') }) }, buttonState('hint')))
+        /* #366：待执行计划按钮紧跟在【提示】之后、换题/反馈之前——按钮顺序保持
+         * 提交 → 提示 → [执行计划, 取消计划] → [恢复第 N 步] → 换题 → 反馈。
+         * 两者都走同一 action tag 通道（`> anchor · 执行计划 @token`），无正文。 */
+        if (pendingPlan !== null) {
+          buttons.push(proofActionButton([proofIcon('submit'), ' ' + t('proofPlanExecute', '执行计划')],
+            t('proofPlanExecuteHint', '立即按顺序执行已记下的待执行计划；目标还没轮到时会说明当前还差什么'),
+            'proof-plan-execute',
+            function () {
+              launch('plan-execute', function () {
+                const ok = send('执行计划')
+                if (ok) report('proof-plan-execute', 'target=' + pendingTarget + '/' + pendingTotal)
+                return ok
+              })
+            }, buttonState('plan-execute'), { 'data-execute-plan': '1' }))
+          buttons.push(proofActionButton(t('proofPlanCancel', '取消计划'),
+            t('proofPlanCancelHint', '丢弃已记下的待执行计划；当前证明步骤不受影响'),
+            'proof-plan-cancel',
+            function () {
+              launch('plan-cancel', function () {
+                const ok = send('取消计划')
+                if (ok) report('proof-plan-cancel', 'target=' + pendingTarget + '/' + pendingTotal)
+                return ok
+              })
+            }, buttonState('plan-cancel'), { 'data-cancel-plan': '1' }))
+        }
       }
       /* 「继续做题」（用户 2026-12-17）：闭合/跳过卡给按钮回选择题——发**纯文本** `继续做题`
        * （不是证明 tag：quiz 快路径把它当 `next` + noLesson 直接出下一道选择题/代码题；
@@ -3025,6 +3102,16 @@ window.__ModuleLoader__.load({
       const hints = Array.isArray(payload.hints) ? payload.hints.filter(isRecord) : []
       const note = textOf(payload.note)
       const stateNotice = textOf(payload.stateNotice)
+      /* #366：跨目标待执行计划（服务端在目标卡上挂 `pendingPlan`）。有 instruction
+       * 才渲染计划块；编号沿用入队时的 `目标 k/N`（当前目标视图恒为 1）。 */
+      const pendingPlan = isRecord(payload.pendingPlan) ? payload.pendingPlan : null
+      const pendingInstruction = pendingPlan !== null ? textOf(pendingPlan.instruction) : ''
+      const pendingRawTarget = pendingPlan !== null ? Number(pendingPlan.targetIndex) : 0
+      const pendingRawTotal = pendingPlan !== null ? Number(pendingPlan.total) : 0
+      const pendingTarget = Number.isInteger(pendingRawTarget) && pendingRawTarget > 0 ? pendingRawTarget : 1
+      const pendingTotal = Number.isInteger(pendingRawTotal) && pendingRawTotal > 0 ? pendingRawTotal : pendingTarget
+      const pendingReady = pendingPlan !== null && pendingPlan.ready === true
+      const pendingTargetGoal = pendingPlan !== null ? textOf(pendingPlan.targetGoal) : ''
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
       const consultChip = consultKind === 'meta'
@@ -3113,6 +3200,47 @@ window.__ModuleLoader__.load({
               (label !== '' ? '【' + label + '】' : '') + body)
           }))
         : null
+      /* #366：待执行计划块——放在目标区之后、诊断/说明之前，和「还差哪些目标」紧挨着；
+       * 指令保留换行（pre，纯文本，不做 Lean 高亮）；目标行任意断行。闭合/跳过/确认卡
+       * 按契约不带 pendingPlan；即使旧卡带着，也不渲染一个没有【执行计划】按钮的死块。 */
+      const pendingPlanBlock = pendingPlan !== null && pendingInstruction !== ''
+        && !closed && status !== 'skipped' && !isRecord(payload.confirm)
+        ? h('div', {
+          className: 'dslc-pending-plan',
+          key: 'pending-plan',
+          style: S.pendingPlan,
+          'data-pending-plan': '1',
+          'data-pending-plan-target': pendingTarget + '/' + pendingTotal,
+        },
+          h('p', {
+            className: 'dslc-sheading',
+            key: 'title',
+            style: S.sheading,
+            'data-pending-plan-title': '1',
+          }, fillVars(t('pendingPlanTitle', '待执行计划（目标 {k}/{n}）'), { k: pendingTarget, n: pendingTotal })),
+          h('p', {
+            className: 'dslc-pending-plan-status',
+            key: 'status',
+            style: S.pendingPlanStatus,
+            'data-pending-plan-status': pendingReady ? 'ready' : 'waiting',
+          }, pendingReady
+            ? t('pendingPlanReady', '目标已轮到：点【执行计划】立即追加这组步骤，或等它随下一步自动执行。')
+            : fillVars(t('pendingPlanWait', '完成当前目标 1/{n} 后自动执行（本子集不能跨目标跳转）；也可先发「执行计划」查看状态，或「取消计划」。'), { n: pendingTotal })),
+          h('pre', {
+            className: 'dslc-pending-plan-text',
+            key: 'instruction',
+            style: S.pendingPlanText,
+            'data-pending-plan-instruction': '1',
+          }, pendingInstruction),
+          pendingTargetGoal !== ''
+            ? h('p', {
+              className: 'dslc-pending-plan-goal',
+              key: 'goal',
+              style: S.pendingPlanGoal,
+              'data-pending-plan-goal': '1',
+            }, fillVars(t('pendingPlanTarget', '目标 {k}：'), { k: pendingTarget }) + pendingTargetGoal)
+            : null)
+        : null
       return cardShell('goal', [
         h('div', {
           className: 'dslc-proof-head',
@@ -3144,6 +3272,7 @@ window.__ModuleLoader__.load({
             ? h('p', { className: 'dslc-goal-empty', key: 'empty', style: S.goalEmpty },
               t('goalClosedNote', '没有剩余目标。'))
             : null),
+        pendingPlanBlock,
         diagnostics.length > 0
           ? h('div', { className: 'dslc-diagnostics', key: 'diagnostics', style: S.diagnostics },
             h('p', { className: 'dslc-sheading', key: 'diag-head', style: S.sheading },

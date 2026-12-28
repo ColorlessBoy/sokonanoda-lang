@@ -21,6 +21,11 @@
  *     `/sokonanoda-proof-current` (real browser only; cached/timed poller);
  *     `payload.future` renders 【恢复第 n 步】; `payload.stateNotice` renders as a
  *     separate muted line;
+ *   - #366: goal cards can carry `pendingPlan` (cross-goal pending plan): a
+ *     `.dslc-pending-plan` block (waiting/ready status, instruction, target goal)
+ *     plus 【执行计划】/【取消计划】 buttons sending `> <anchor> · 执行计划|取消计划
+ *     @token` (no body); feedback summary appends `目标：1/N`, `partial=1`,
+ *     `计划：目标 k/N 待执行` (+`（已就绪）` when ready) after `diag：N`;
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
  *   - the card surface, Lean block and token CSS rules exist.
@@ -1991,7 +1996,7 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(String(goalFeedback[0].props.title).includes('主模型'), 'goal feedback title must name the main model')
   goalFeedback[0].props.onClick()
   expect(goalSeat.sent.length === 1 && goalSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0]',
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0；目标：1/2]',
   'goal feedback must send the bug prefix with the stage + token + site summary, got ' + JSON.stringify(goalSeat.sent))
 
   const closedSeat = composerSeat()
@@ -2081,7 +2086,7 @@ test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，
     'open goal card must not highlight a last tactic')
   /* 旧卡（没有 lastInput）仍只带可得字段 */
   actionNodes(open, 'proof-feedback')[0].props.onClick()
-  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0]',
+  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0；目标：1/2]',
     'open feedback summary drifted: ' + JSON.stringify(openSeat.sent))
 })
 
@@ -2488,9 +2493,20 @@ test('proof card CSS rules and locale keys exist', () => {
   for (const selector of ['.dslc-chip{', '.dslc-goal{', '.dslc-hyp{', '.dslc-diag{',
     '.dslc-proof-input{', '.dslc-proof-btn{', '.dslc-tactic-row{', '.dslc-proof-hint{',
     '.dslc-diag-details{', '.dslc-diag-details-summary{', '.dslc-diag-details-body{',
-    '.dslc-diag-hint{', '.dslc-goal-meta{', '.dslc-tactic-row-latest{']) {
+    '.dslc-diag-hint{', '.dslc-goal-meta{', '.dslc-tactic-row-latest{',
+    '.dslc-pending-plan{', '.dslc-pending-plan-text{', '.dslc-pending-plan-goal{', '.dslc-pending-plan-status{']) {
     expect(cardCss.includes(selector), 'stylesheet missing ' + selector)
   }
+  /* #366：待执行计划块——虚线框 + 圆角 + 内边距 + 可换行正文（与 suggestion 实线框区分）。 */
+  const pendingPlanRule = cssRule('.dslc-pending-plan')
+  for (const needle of ['display:flex', 'flex-direction:column', 'padding:8px 10px', 'border:1px dashed', 'border-radius:8px', 'background:rgba(11,87,208,.04)']) {
+    expect(pendingPlanRule.includes(needle), '.dslc-pending-plan missing ' + needle)
+  }
+  for (const needle of ['white-space:pre-wrap', 'overflow-wrap:anywhere']) {
+    expect(cssRule('.dslc-pending-plan-text').includes(needle), '.dslc-pending-plan-text missing ' + needle)
+  }
+  expect(cssRule('.dslc-pending-plan-goal').includes('overflow-wrap:anywhere'), '.dslc-pending-plan-goal must allow long target goals to wrap')
+  expect(cardCss.includes('.dslc-pending-plan-status[data-pending-plan-status="ready"]{'), 'ready plan status accent rule missing')
   /* 2026-12-17 手感微交互：按压/禁用/发送中呼吸态、卡片入场、减少动效偏好 */
   for (const selector of ['.dslc-proof-btn:active:not(:disabled)', '.dslc-proof-btn:hover:not(:disabled)',
     '.dslc-proof-btn.is-sending{', '@keyframes dslc-btn-pulse{', '@keyframes dslc-fence-in{',
@@ -2508,7 +2524,9 @@ test('proof card CSS rules and locale keys exist', () => {
       'goalTactics', 'goalStage', 'goalStatusOpen', 'goalStatusClosed', 'goalStatusRejected',
       'goalStatusNote', 'goalStatusSkipped', 'goalStatusStale', 'goalStatusError', 'goalClosedNote',
       'goalDiagnostics', 'goalLine', 'goalStep', 'goalElapsedMs', 'goalAttempts', 'diagDetails', 'diagHintLabel',
-      'proofStaleRewind', 'proofStaleRewindStart', 'proofStaleRewindHint', 'proofStaleRewindStartHint']) {
+      'proofStaleRewind', 'proofStaleRewindStart', 'proofStaleRewindHint', 'proofStaleRewindStartHint',
+      'pendingPlanTitle', 'pendingPlanReady', 'pendingPlanWait', 'pendingPlanTarget',
+      'proofPlanExecute', 'proofPlanExecuteHint', 'proofPlanCancel', 'proofPlanCancelHint']) {
       expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)
     }
     for (const key of ['proofUndo', 'proofUndoHint', 'proofRewindTo', 'proofRewindHint']) {
@@ -2530,6 +2548,22 @@ test('proof card CSS rules and locale keys exist', () => {
     expect(!dict.proofFeedbackHint.includes('填进输入框'),
       'proofFeedbackHint must not mention 填进输入框: ' + dict.proofFeedbackHint)
   }
+  /* #366：待执行计划文案（zh 按契约逐字钉死；en 同键 + 占位符 {k}/{n}）。 */
+  expect(zh.pendingPlanTitle === '待执行计划（目标 {k}/{n}）',
+    'zh pendingPlanTitle drifted: ' + JSON.stringify(zh.pendingPlanTitle))
+  expect(en.pendingPlanTitle === 'Pending plan (goal {k}/{n})',
+    'en pendingPlanTitle drifted: ' + JSON.stringify(en.pendingPlanTitle))
+  expect(zh.pendingPlanReady === '目标已轮到：点【执行计划】立即追加这组步骤，或等它随下一步自动执行。',
+    'zh pendingPlanReady drifted: ' + JSON.stringify(zh.pendingPlanReady))
+  expect(zh.pendingPlanWait === '完成当前目标 1/{n} 后自动执行（本子集不能跨目标跳转）；也可先发「执行计划」查看状态，或「取消计划」。',
+    'zh pendingPlanWait drifted: ' + JSON.stringify(zh.pendingPlanWait))
+  expect(zh.pendingPlanTarget === '目标 {k}：', 'zh pendingPlanTarget drifted: ' + JSON.stringify(zh.pendingPlanTarget))
+  expect(zh.proofPlanExecute === '执行计划' && en.proofPlanExecute === 'Execute plan',
+    'proofPlanExecute locale drifted: ' + JSON.stringify([zh.proofPlanExecute, en.proofPlanExecute]))
+  expect(zh.proofPlanCancel === '取消计划' && en.proofPlanCancel === 'Cancel plan',
+    'proofPlanCancel locale drifted: ' + JSON.stringify([zh.proofPlanCancel, en.proofPlanCancel]))
+  expect(en.pendingPlanWait.includes('1/{n}') && en.pendingPlanTarget.includes('{k}'),
+    'en plan placeholders must keep {n} / {k}')
 })
 
 
@@ -3078,7 +3112,7 @@ test('proof action tags (#364): every button sends `> <anchor> · <verb> @s=<sta
     '> ' + PROOF_GOAL.problem + ' · 提示 @' + TOKEN.proofGoal,
     '> ' + PROOF_GOAL.problem + ' · 换题 @' + TOKEN.proofGoal,
     '> ' + PROOF_GOAL.problem + ' · 提交这一步 @' + TOKEN.proofGoal + '\nrfl',
-    '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最近输入：rfl；最后一步：intro x；结果：open；diag：0]',
+    '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最近输入：rfl；最后一步：intro x；结果：open；diag：0；目标：1/2]',
   ]), 'goal card action tags drifted: ' + JSON.stringify(goalSeat.sent, null, 2))
 
   /* closed card: swap / feedback carry the token; 继续做题 stays plain text. */
@@ -3164,6 +3198,242 @@ test('feedback summary (#364): 最近输入 cap 60 → 200 chars, 最后一步 s
   actionNodes(view4, 'proof-feedback')[0].props.onClick()
   expect(seat4.sent[0].includes('最后一步：' + 'd'.repeat(79) + '…；'), '最后一步 must stay capped at 80 chars (79 + ellipsis)')
   expect(!seat4.sent[0].includes('d'.repeat(80)), '最后一步 must not exceed 80 chars')
+})
+
+/* ----------------------------- #366: proof-card pending plan (multi-tactic plan subset) ----------------------------- */
+
+const PENDING_PLAN = {
+  targetIndex: 2,
+  total: 2,
+  targetGoal: 'x ∈ Aᶜ ∩ Bᶜ → x ∈ (A ∪ B)ᶜ',
+  instruction: 'intro h\napply Set.ext\n· exact h.1\n· exact h.2',
+  ready: false,
+  stage: 3,
+}
+
+/** PROOF_GOAL + a pendingPlan (stage/tactics unchanged ⇒ token stays TOKEN.proofGoal). */
+function pendingPlanPayload(extra, planExtra) {
+  return Object.assign({}, PROOF_GOAL, {
+    pendingPlan: Object.assign({}, PENDING_PLAN, planExtra || {}),
+  }, extra || {})
+}
+
+test('pending plan (#366): goal card renders the plan block (title/status/instruction/target goal) after goals and before note', () => {
+  const payload = pendingPlanPayload()
+  const view = render(LearnCardFence(fenceProps('goal', payload, { inputActions: composerSeat().inputActions })))
+  const roots = byClass(view, 'dslc-pending-plan')
+  expect(roots.length === 1, 'expected one .dslc-pending-plan block, got ' + roots.length)
+  const root = roots[0]
+  expect(root.props['data-pending-plan'] === '1', 'root must carry data-pending-plan="1"')
+  expect(root.props['data-pending-plan-target'] === '2/2',
+    'root must carry data-pending-plan-target="2/2", got ' + String(root.props['data-pending-plan-target']))
+  expect(root.props.style !== undefined, 'plan root must carry inline style (same shape as S.suggestion)')
+  expect(nodesOf(view).includes(root) && byClass(view, 'dslc-card').length === 1, 'plan block must be inside the card')
+  /* after the goals section, before the note */
+  const all = nodesOf(view)
+  const rootIndex = all.indexOf(root)
+  const goalIndex = all.indexOf(byClass(view, 'dslc-goal-section')[0])
+  const noteIndex = all.findIndex((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-goal-note') && textOf(node) === payload.note)
+  expect(goalIndex >= 0 && noteIndex >= 0, 'goal section / note must still render')
+  expect(rootIndex > goalIndex && rootIndex < noteIndex,
+    'plan block must sit after the goals section and before the note, got ' + goalIndex + '/' + rootIndex + '/' + noteIndex)
+
+  const title = nodesOf(view).find((node) => node.props?.['data-pending-plan-title'] === '1')
+  expect(title !== undefined, 'missing [data-pending-plan-title="1"]')
+  expect(textOf(title) === '待执行计划（目标 2/2）', 'plan title drifted: ' + JSON.stringify(textOf(title)))
+  expect(title.props.className.split(' ').includes('dslc-sheading'), 'plan title must reuse .dslc-sheading')
+
+  const status = nodesOf(view).find((node) => node.props?.['data-pending-plan-status'] !== undefined)
+  expect(status !== undefined, 'missing [data-pending-plan-status]')
+  expect(status.props['data-pending-plan-status'] === 'waiting', 'waiting plan status must be "waiting"')
+  expect(textOf(status) === '完成当前目标 1/2 后自动执行（本子集不能跨目标跳转）；也可先发「执行计划」查看状态，或「取消计划」。',
+    'waiting status text drifted: ' + JSON.stringify(textOf(status)))
+
+  const instruction = nodesOf(view).find((node) => node.props?.['data-pending-plan-instruction'] === '1')
+  expect(instruction !== undefined && instruction.type === 'pre', 'instruction must be a pre node')
+  expect(instruction.props.className === 'dslc-pending-plan-text', 'instruction class must be dslc-pending-plan-text')
+  expect(textOf(instruction) === PENDING_PLAN.instruction,
+    'instruction text must be exact (newlines preserved, plain text); got ' + JSON.stringify(textOf(instruction)))
+  expect(instruction.props.style !== undefined, 'instruction must carry inline style')
+
+  const goalLine = nodesOf(view).find((node) => node.props?.['data-pending-plan-goal'] === '1')
+  expect(goalLine !== undefined, 'missing [data-pending-plan-goal="1"]')
+  expect(textOf(goalLine) === '目标 2：' + PENDING_PLAN.targetGoal,
+    'target goal line drifted: ' + JSON.stringify(textOf(goalLine)))
+  expect(goalLine.props.className === 'dslc-pending-plan-goal', 'target goal class must be dslc-pending-plan-goal')
+})
+
+test('pending plan (#366): ready status flips to "ready"; no block without a plan / with empty instruction; en locale', () => {
+  const readyView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({}, { ready: true }), { inputActions: composerSeat().inputActions })))
+  const readyStatus = nodesOf(readyView).find((node) => node.props?.['data-pending-plan-status'] !== undefined)
+  expect(readyStatus !== undefined && readyStatus.props['data-pending-plan-status'] === 'ready',
+    'ready plan must expose data-pending-plan-status="ready"')
+  expect(textOf(readyStatus) === '目标已轮到：点【执行计划】立即追加这组步骤，或等它随下一步自动执行。',
+    'ready status text drifted: ' + JSON.stringify(textOf(readyStatus)))
+
+  /* no pendingPlan on the plain fixtures ⇒ no block */
+  for (const [kind, payload] of [['goal', PROOF_GOAL], ['proof', PROOF_CARD], ['goal', closedPayload()]]) {
+    const plain = render(LearnCardFence(fenceProps(kind, payload, { inputActions: composerSeat().inputActions })))
+    expect(byClass(plain, 'dslc-pending-plan').length === 0, kind + ' card without pendingPlan must not render a plan block')
+    expect(nodesOf(plain).every((node) => node.props?.['data-pending-plan'] === undefined), 'no data-pending-plan root without a plan')
+  }
+  /* empty instruction ⇒ no block (nothing to execute) */
+  const emptyView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({}, { instruction: '   ' }), { inputActions: composerSeat().inputActions })))
+  expect(byClass(emptyView, 'dslc-pending-plan').length === 0, 'a plan with an empty instruction must not render')
+  /* empty targetGoal ⇒ no target-goal line, the rest of the block stays */
+  const noGoalView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({}, { targetGoal: '' }), { inputActions: composerSeat().inputActions })))
+  expect(byClass(noGoalView, 'dslc-pending-plan').length === 1, 'plan block must still render without targetGoal')
+  expect(nodesOf(noGoalView).every((node) => node.props?.['data-pending-plan-goal'] === undefined), 'empty targetGoal must not render a goal line')
+
+  /* English locale renders the en keys + fills {k}/{n} */
+  const enView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload(), { inputActions: composerSeat().inputActions, t: translator(en) })))
+  const enText = textOf(enView)
+  for (const needle of ['Pending plan (goal 2/2)',
+    'Runs automatically once goal 1/2 is done (this subset cannot jump across goals); you can also send Execute plan to check status or Cancel plan.',
+    'Goal 2: ' + PENDING_PLAN.targetGoal, PENDING_PLAN.instruction]) {
+    expect(enText.includes(needle), 'en plan block missing ' + JSON.stringify(needle))
+  }
+  const enReadyView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({}, { ready: true }), { inputActions: composerSeat().inputActions, t: translator(en) })))
+  expect(textOf(enReadyView).includes('The target goal is now current: click Execute plan to append these steps now, or let it run with your next submission.'),
+    'en ready status text missing')
+  expect(textOf(actionNodes(enReadyView, 'proof-plan-execute')[0]).includes('Execute plan'), 'en execute label must be "Execute plan"')
+  expect(textOf(actionNodes(enReadyView, 'proof-plan-cancel')[0]).includes('Cancel plan'), 'en cancel label must be "Cancel plan"')
+})
+
+test('pending plan (#366): 【执行计划】/【取消计划】 sit after 提示, send tagged plain commands, and hide on closed/skipped/confirm cards', () => {
+  const seat = composerSeat()
+  const view = render(LearnCardFence(fenceProps('goal', pendingPlanPayload(), { inputActions: seat.inputActions })))
+  const actions = nodesOf(view)
+    .filter((node) => node.type === 'button' && typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+    .map((node) => node.props['data-action'])
+  expect(actions.join(',') === 'proof-submit,proof-hint,proof-plan-execute,proof-plan-cancel,proof-swap,proof-feedback',
+    'open goal card button order must be submit → hint → execute plan → cancel plan → swap → feedback, got ' + actions.join(','))
+
+  const execute = actionNodes(view, 'proof-plan-execute')
+  expect(execute.length === 1, 'exactly one proof-plan-execute button expected')
+  expect(execute[0].props['data-execute-plan'] === '1', 'execute button must carry data-execute-plan="1"')
+  expect(textOf(execute[0]).trim() === '执行计划', 'execute label must be 执行计划, got ' + JSON.stringify(textOf(execute[0]).trim()))
+  expect(typeof execute[0].props.title === 'string' && execute[0].props.title.includes('待执行计划'),
+    'execute title must explain the pending plan, got ' + String(execute[0].props.title))
+  const cancel = actionNodes(view, 'proof-plan-cancel')
+  expect(cancel.length === 1, 'exactly one proof-plan-cancel button expected')
+  expect(cancel[0].props['data-cancel-plan'] === '1', 'cancel button must carry data-cancel-plan="1"')
+  expect(textOf(cancel[0]).trim() === '取消计划', 'cancel label must be 取消计划, got ' + JSON.stringify(textOf(cancel[0]).trim()))
+  expect(typeof cancel[0].props.title === 'string' && cancel[0].props.title.includes('当前证明步骤不受影响'),
+    'cancel title must state the current proof step is untouched')
+
+  /* client-report carries the plan action stage + target only (never the instruction body). */
+  const calls = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (url) => { calls.push(String(url)); return Promise.resolve({ ok: true, status: 204 }) }
+  try {
+    execute[0].props.onClick()
+    cancel[0].props.onClick()
+  } finally {
+    globalThis.fetch = realFetch
+  }
+  const reportUrls = calls.map((url) => new URL(url, 'http://dsh.invalid'))
+  expect(reportUrls.some((url) => url.searchParams.get('stage') === 'proof-plan-execute' && url.searchParams.get('target') === '2/2'),
+    'execute must report stage=proof-plan-execute&target=2/2, got ' + JSON.stringify(calls))
+  expect(reportUrls.some((url) => url.searchParams.get('stage') === 'proof-plan-cancel' && url.searchParams.get('target') === '2/2'),
+    'cancel must report stage=proof-plan-cancel&target=2/2, got ' + JSON.stringify(calls))
+  expect(!calls.join('\n').includes('intro h'), 'plan reports must not carry the instruction body')
+  expect(seat.sent.length === 2, 'execute + cancel must each send one message, got ' + seat.sent.length)
+  expect(seat.sent[0] === '> ' + PROOF_GOAL.problem + ' · 执行计划 @' + TOKEN.proofGoal,
+    'execute must send `> <problem> · 执行计划 @<token>` with no body, got ' + JSON.stringify(seat.sent[0]))
+  expect(seat.sent[1] === '> ' + PROOF_GOAL.problem + ' · 取消计划 @' + TOKEN.proofGoal,
+    'cancel must send `> <problem> · 取消计划 @<token>` with no body, got ' + JSON.stringify(seat.sent[1]))
+  expect(!seat.sent[0].includes('\n') && !seat.sent[1].includes('\n'), 'plan commands must be single-line tags (no trailing body)')
+  expect(seat.drafted[seat.drafted.length - 1] === '', 'composer cleared immediately after plan command send')
+
+  /* closed / skipped / confirm cards never show the plan UI (block or buttons), even if a payload carries pendingPlan */
+  const closed = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({ status: 'closed', stage: 5, tactics: ['rfl'], goals: [] }), { inputActions: composerSeat().inputActions })))
+  expect(actionNodes(closed, 'proof-plan-execute').length === 0 && actionNodes(closed, 'proof-plan-cancel').length === 0,
+    'closed card must not show plan buttons even with pendingPlan present')
+  expect(byClass(closed, 'dslc-pending-plan').length === 0, 'closed card must not render the pending-plan block even with pendingPlan present')
+  const skipped = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({ status: 'skipped', stage: 0, tactics: [], goals: [] }), { inputActions: composerSeat().inputActions })))
+  expect(actionNodes(skipped, 'proof-plan-execute').length === 0 && actionNodes(skipped, 'proof-plan-cancel').length === 0,
+    'skipped card must not show plan buttons even with pendingPlan present')
+  expect(byClass(skipped, 'dslc-pending-plan').length === 0, 'skipped card must not render the pending-plan block even with pendingPlan present')
+  const confirm = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({
+    status: 'confirm',
+    stage: 19,
+    confirm: { actions: [{ label: '重来这题', tag: '重来这题', action: 'proof-confirm', primary: true }] },
+  }), { inputActions: composerSeat().inputActions })))
+  expect(actionNodes(confirm, 'proof-plan-execute').length === 0 && actionNodes(confirm, 'proof-plan-cancel').length === 0,
+    'confirm card must not show plan buttons even with pendingPlan present')
+  expect(byClass(confirm, 'dslc-pending-plan').length === 0, 'confirm card must not render the pending-plan block even with pendingPlan present')
+  expect(actionNodes(confirm, 'proof-confirm').length === 1, 'confirm actions must still render')
+
+  /* rejected / note cards are executable card states ⇒ they keep the plan block + buttons */
+  for (const status of ['rejected', 'note']) {
+    const other = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({ status: status }), { inputActions: composerSeat().inputActions })))
+    expect(byClass(other, 'dslc-pending-plan').length === 1, status + ' card must keep the pending-plan block')
+    expect(actionNodes(other, 'proof-plan-execute').length === 1 && actionNodes(other, 'proof-plan-cancel').length === 1,
+      status + ' card must keep the plan buttons')
+  }
+
+  /* with a preserved future branch the restore button stays AFTER the plan buttons */
+  const futurePlanView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({ future: { stage: 7, baseStage: 2 } }), { inputActions: composerSeat().inputActions })))
+  const futurePlanActions = nodesOf(futurePlanView)
+    .filter((node) => node.type === 'button' && typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+    .map((node) => node.props['data-action'])
+  expect(futurePlanActions.join(',') === 'proof-submit,proof-hint,proof-plan-execute,proof-plan-cancel,proof-restore-future,proof-swap,proof-feedback',
+    'plan buttons must come before 恢复第 N 步 / 换题, got ' + futurePlanActions.join(','))
+
+  /* existing cards without pendingPlan keep their exact old button set/order */
+  const plainView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: composerSeat().inputActions })))
+  const plainActions = nodesOf(plainView)
+    .filter((node) => node.type === 'button' && typeof node.props?.['data-action'] === 'string' && node.props['data-action'].startsWith('proof-'))
+    .map((node) => node.props['data-action'])
+  expect(plainActions.join(',') === 'proof-submit,proof-hint,proof-swap,proof-feedback',
+    'plain goal card button order must stay submit → hint → swap → feedback, got ' + plainActions.join(','))
+  expect(actionNodes(plainView, 'proof-plan-execute').length === 0 && actionNodes(plainView, 'proof-plan-cancel').length === 0,
+    'cards without pendingPlan must not grow plan buttons')
+})
+
+test('feedback summary (#366): 目标/partial/计划 append after diag in order; ready says （已就绪）; no instruction/target-goal/statement/title/diag body leaks', () => {
+  const instruction = '先 exact hplan_step 再 apply Set.ext'
+  const targetGoal = 'x ∈ Aᶜ ∩ Bᶜ → x ∈ (A ∪ B)ᶜ'
+  const seat = composerSeat()
+  const payload = pendingPlanPayload({
+    partial: true,
+    title: 'PLAN_TITLE_NO_LEAK',
+    statement: 'theorem PLAN_STATEMENT_NO_LEAK : True',
+    diagnostics: [{ code: 'elab-tactic-failed', line: 7, message: 'DIAG_BODY_NO_LEAK' }],
+  }, { instruction: instruction, targetGoal: targetGoal })
+  const view = render(LearnCardFence(fenceProps('goal', payload, { inputActions: seat.inputActions })))
+  actionNodes(view, 'proof-feedback')[0].props.onClick()
+  const expected = '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：'
+    + '[最后一步：intro x；结果：open；diag：1；目标：1/2；partial=1；计划：目标 2/2 待执行]'
+  expect(seat.sent.length === 1 && seat.sent[0] === expected,
+    'multi-goal + partial + plan feedback drifted: ' + JSON.stringify(seat.sent[0]))
+  for (const body of ['hplan_step', '→', 'PLAN_TITLE_NO_LEAK', 'PLAN_STATEMENT_NO_LEAK', 'DIAG_BODY_NO_LEAK']) {
+    expect(!seat.sent[0].includes(body), 'feedback must not inline the body ' + JSON.stringify(body) + ': ' + seat.sent[0])
+  }
+
+  /* ready plan: append （已就绪）; a single-goal card must not add 目标：1/1 */
+  const readySeat = composerSeat()
+  const readyView = render(LearnCardFence(fenceProps('goal', pendingPlanPayload({ goals: [PROOF_GOAL.goals[0]] }, { ready: true }), { inputActions: readySeat.inputActions })))
+  actionNodes(readyView, 'proof-feedback')[0].props.onClick()
+  expect(readySeat.sent[0].includes('；diag：0；计划：目标 2/2 待执行（已就绪）]'),
+    'ready plan feedback must mark （已就绪） after 待执行, got ' + JSON.stringify(readySeat.sent[0]))
+  expect(!readySeat.sent[0].includes('目标：1/1'), 'single-goal card must not emit 目标：1/1: ' + readySeat.sent[0])
+
+  /* 2 goals, no plan/partial: only 目标：1/N is added */
+  const twoSeat = composerSeat()
+  const twoView = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: twoSeat.inputActions })))
+  actionNodes(twoView, 'proof-feedback')[0].props.onClick()
+  expect(twoSeat.sent[0].includes('；diag：0；目标：1/2]'), 'two-goal card must add 目标：1/2 after diag, got ' + JSON.stringify(twoSeat.sent[0]))
+  expect(!twoSeat.sent[0].includes('计划：') && !twoSeat.sent[0].includes('partial=1'), 'no plan/partial parts without pendingPlan/partial')
+
+  /* single-goal card keeps the exact pre-#366 summary */
+  const oneSeat = composerSeat()
+  const oneView = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { goals: [PROOF_GOAL.goals[0]] }), { inputActions: oneSeat.inputActions })))
+  actionNodes(oneView, 'proof-feedback')[0].props.onClick()
+  expect(oneSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0]',
+    'single-goal feedback must stay unchanged, got ' + JSON.stringify(oneSeat.sent[0]))
 })
 
 test('proof state badge (#364): old/future cards show 旧卡 · 第 S 步（当前第 C 步） near the stage id on goal + proof cards', () => {
