@@ -596,7 +596,9 @@ test('#366 C: at goal 2/2 a multi-tactic sentence appends all 5 tactics in ONE s
   assert.equal(r.card.payload.stage, 14)
   assert.equal(r.card.payload.reopen, 9)
   assert.equal(translatorCalls.length, 1)
-  assert.ok(String(prompts[0]).includes('"steps"') && String(prompts[0]).includes('多步必须用 steps 数组'), 'prompt must request multi-step steps JSON')
+  for (const needle of ['"steps"', '多步必须用 steps 数组', '不得改写或用别的策略替换', '候选不能替换它们', '用户明确给出的多步计划必须一次输出完整']) {
+    assert.ok(String(prompts[0]).includes(needle), 'multi-step prompt missing ' + needle)
+  }
   for (const needle of ['一次追加 5 步', '第 10–14 步', '`intro h`', '`apply Or.inr`', '`apply And.intro`', '`exact True.intro`', '`exact h`', '整批回到第 9 步']) {
     assert.ok(String(r.card.payload.note).includes(needle), 'C note missing ' + needle + ': ' + r.card.payload.note)
   }
