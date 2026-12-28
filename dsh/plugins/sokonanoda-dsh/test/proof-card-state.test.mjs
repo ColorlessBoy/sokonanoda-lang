@@ -234,6 +234,16 @@ test('#364 future card submit: no write, explains + offers restore; restore swap
   assert.deepEqual(readState().proof_body, body5, 'future-card submit must not write')
   assert.equal(readState().proof_future.stage, 7)
 
+  /* Future card `撤销闭合`: no close record ⇒ friendly note on the current card, no write. */
+  const futReopen = await send('> ' + PROOF_ID + ' · 撤销闭合 @' + tok7)
+  assert.equal(futReopen.card.payload.stage, 5)
+  assert.equal(futReopen.meta.cardState, 'future')
+  const futReopenNote = String(futReopen.card.payload.note)
+  assert.ok(futReopenNote.includes('没有可撤销的闭合记录'), futReopenNote)
+  assert.ok(futReopenNote.includes('保留的第 7 步后续分支'), futReopenNote)
+  assert.deepEqual(futReopen.card.payload.future, { stage: 7, baseStage: 4 })
+  assert.deepEqual(readState().proof_body, body5, 'future-card 撤销闭合 must not write')
+
   /* Restore → stage 7 (old branch), current 5-step branch preserved as the new future. */
   const restored = await send('> ' + PROOF_ID + ' · 恢复后续 @' + tok5)
   assert.equal(restored.card.payload.status, 'open')
@@ -352,6 +362,17 @@ test('#364 old-card hint / consult: answered at the card stage (read-only, no st
   assert.equal(curHint.meta.cardState, 'current')
   assert.ok(!String(curHint.card.payload.note).includes('旧卡'))
   assert.equal(JSON.stringify(readState()), before, 'current hint stays read-only')
+
+  /* `恢复后续` with no preserved branch: friendly note, no internal command/path leak. */
+  const noFuture = await send('> ' + PROOF_ID + ' · 恢复后续 @' + curTok)
+  const noFutureNote = String(noFuture.card.payload.note)
+  assert.equal(noFuture.card.payload.stage, 7)
+  assert.ok(noFutureNote.includes('恢复后续没有执行'), noFutureNote)
+  assert.ok(noFutureNote.includes('没有可恢复的保留分支'), noFutureNote)
+  assert.equal(/Command failed|python3|engine\.py|\/Users\/|\/tmp\//.test(noFutureNote), false, noFutureNote)
+  assert.equal(noFuture.meta.reason, 'restore-failed')
+  assert.equal(noFuture.meta.cardState, 'current')
+  assert.equal(JSON.stringify(readState()), before, 'failed restore must not touch state')
 })
 
 /* ========================================================= old-card rewinds */
@@ -499,6 +520,21 @@ test('#364 old card of ANOTHER proof: no switch, no write, explains + returns th
   assert.ok(String(legStale.card.payload.stateNotice).includes('没有指定旧卡状态'), legStale.card.payload.stateNotice)
   assert.equal(String(legStale.card.payload.stateNotice).includes('已按当前第'), false)
   assert.equal(JSON.stringify(readState()), before, 'legacy stale submit must not write')
+
+  /* Closed-card `撤销闭合` when the close record is already gone but the live branch's
+   * prefix still matches the old closed card: old-card path ⇒ friendly note, never 502
+   * and never a leaked `Command failed: python3 …` path. */
+  const staleCloseTok = proofStateToken(PROOF_ID, 5, B7.slice(0, 5))
+  const lateReopen = await send('> ' + PROOF_ID + ' · 撤销闭合 @' + staleCloseTok)
+  assert.equal(lateReopen.meta.cardState, 'old')
+  assert.equal(lateReopen.meta.cardStage, 5)
+  assert.equal(lateReopen.meta.currentStage, 7)
+  assert.equal(lateReopen.card.payload.stage, 7)
+  const lateNote = String(lateReopen.card.payload.note)
+  assert.ok(lateNote.includes('没有可撤销的闭合记录'), lateNote)
+  assert.ok(lateNote.includes('旧卡'), lateNote)
+  assert.equal(/Command failed|python3|engine\.py|\/Users\/|\/tmp\//.test(lateNote), false, lateNote)
+  assert.equal(JSON.stringify(readState()), before, 'no-record reopen must not write')
 })
 
 test('#364 closed card 撤销闭合 while another proof is live: no write; closed card of another proof is stale', async (t) => {

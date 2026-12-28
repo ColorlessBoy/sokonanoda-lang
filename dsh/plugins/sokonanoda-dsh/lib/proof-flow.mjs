@@ -37,6 +37,15 @@ export const PROOF_ACTION_TYPES = Object.freeze([
  * #364：显式动作 tag 可带卡片状态指纹 `@s=<stage>#<hash>`（仅首行；放在动作词之后）。
  * 旧标签 / 手打无指纹仍认（legacy：按当前状态处理）。 */
 const TAG_RE = /^\s*>\s*(?<proofId>[A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(?<verb>提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|撤销闭合|回到证明|下一步|检查|为什么错|恢复后续|回到第\s*(?<target>\d+)\s*步)(?:\s+@(?<token>s=(?<stage>\d+)#(?<hash>[0-9a-f]{8})))?\s*(?:\n(?<body>[\s\S]*))?$/
+/** User-facing engine failure text: strip the `engine.py 返回失败：` prefix and never
+ * leak the spawn command / absolute paths (`Command failed: python3 …`); long kernel
+ * errors are shortened. */
+function engineErrorText(error, fallback = '引擎暂时没答上，请稍后再试') {
+  const raw = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '').trim()
+  if (raw === '' || /Command failed|python3|engine\.py|spawn|ENOENT|ETIMEDOUT|\/Users\/|\/tmp\/|\/var\//.test(raw)) return fallback
+  return raw.length > 160 ? raw.slice(0, 159) + '…' : raw
+}
+
 const PROOF_START_RE = /^\s*(?:(?:给|帮)我)?\s*(?:出|来|给|要|看)?\s*(?:一?道|个)?\s*(?:证明题|证明练习|proof)\s*(?:([A-Za-z0-9][A-Za-z0-9._/-]*))?\s*[!！。.~～?？]*\s*$/i
 /* 默认 0 = 不限时（用户 2026-12-17「不应该有时限」）；显式正数才限时。 */
 const GRADE_TIMEOUT_MS = 0
@@ -2326,12 +2335,17 @@ export function createProofFlow(deps = {}) {
     if (proofId !== '') args.push('--proof', proofId)
     if (Number.isInteger(fast.stage) && fast.stage >= 0) args.push('--stage', String(fast.stage))
     let result = null
+    let reopenFailure = ''
     try {
       result = await runEngine(args)
     } catch (error) {
-      const message = String((error && error.message) || error)
-      if (!/没有可撤销的闭合记录/.test(message)) throw error
-      result = null
+      const message = engineErrorText(error)
+      if (/没有可撤销的闭合记录/.test(message)) result = null
+      else reopenFailure = message
+    }
+    if (reopenFailure !== '') {
+      return currentStateReply(stateFile, `撤销闭合没有执行（${reopenFailure}）；当前状态未改动。`,
+        { extraMeta: { source: 'reopen', reopened: false, reason: 'reopen-failed' } })
     }
     if (result === null || result.ok !== true || typeof result.proof !== 'string') {
       const exercise = proofId !== '' ? await exerciseOf(stateFile, proofId) : null
@@ -2605,8 +2619,9 @@ export function createProofFlow(deps = {}) {
     try {
       result = await runEngine(args)
     } catch (error) {
-      const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
-      return currentStateReply(stateFile, `没有恢复保留分支（${message}）；当前状态未改动。`,
+      const message = engineErrorText(error)
+      const reason = /没有可恢复的保留分支/.test(message) ? '没有可恢复的保留分支（可能已被新的操作覆盖）' : message
+      return currentStateReply(stateFile, `恢复后续没有执行（${reason}）；当前状态未改动。`,
         { extraMeta: { source: 'restore-future', reason: 'restore-failed' } })
     }
     const body = Array.isArray(result.body) ? result.body.map((item) => String(item)) : []
@@ -2782,8 +2797,7 @@ export function createProofFlow(deps = {}) {
     try {
       await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
     } catch (error) {
-      const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
-      return currentStateReply(stateFile, `跳过没有执行（${message}）；当前状态未改动。`)
+      return currentStateReply(stateFile, `跳过没有执行（${engineErrorText(error)}）；当前状态未改动。`)
     }
     const note = resolved.mode === 'old'
       ? `已按第 ${resolved.cardStage} 步旧卡跳过这道证明题（当前第 ${resolved.currentStage} 步）；原后续分支已回退。点【继续做题】回选择题，或说「证明题」再来一道。`
@@ -2910,7 +2924,10 @@ export function createProofFlow(deps = {}) {
       if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
       if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
       if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
-      if (type === 'proof-reopen') return settle(await reopenFlow(stateFile, { proofId: resolved.proofId }))
+      if (type === 'proof-reopen') {
+        return settle(await currentStateReply(stateFile,
+          `这张卡是保留的第 ${resolved.cardStage} 步后续分支（当前在第 ${resolved.currentStage} 步），没有可撤销的闭合记录；当前状态未改动。`))
+      }
       const note = `这张卡是保留的第 ${resolved.cardStage} 步后续分支，当前在第 ${resolved.currentStage} 步；没有直接跳到第 ${resolved.cardStage} 步，也没有${type === 'proof-step' ? '写入这一步' : '改动当前状态'}。要恢复该分支请点【恢复第 ${resolved.cardStage} 步】（当前分支会保留，可再切回）；或从当前第 ${resolved.currentStage} 步继续。`
       return settle(await currentStateReply(stateFile, note, {
         draft: type === 'proof-step' && typeof fast.body === 'string' ? fast.body : '',
@@ -2926,8 +2943,7 @@ export function createProofFlow(deps = {}) {
           await runEngine(['proof-rewind', '--state', stateFile, '--proof', resolved.proofId,
             '--stage', String(S), '--keep-future'])
         } catch (error) {
-          const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
-          return settle(await currentStateReply(stateFile, `没能回到第 ${S} 步（旧卡）继续（${message}）；当前状态未改动。`))
+          return settle(await currentStateReply(stateFile, `没能回到第 ${S} 步（旧卡）继续（${engineErrorText(error)}）；当前状态未改动。`))
         }
         const future = futureInfoOf(rawStateOf(stateFile))
         const result = await stepFlow(stateFile, fast)
@@ -2947,7 +2963,10 @@ export function createProofFlow(deps = {}) {
       if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
       if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
       if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
-      if (type === 'proof-reopen') return settle(await reopenFlow(stateFile, { proofId: resolved.proofId }))
+      if (type === 'proof-reopen') {
+        return settle(await currentStateReply(stateFile,
+          `这张卡是第 ${resolved.cardStage} 步的旧卡（当前最新第 ${resolved.currentStage} 步），没有可撤销的闭合记录；当前状态未改动。`))
+      }
       if (type === 'proof-restore-future') {
         return settle(await currentStateReply(stateFile,
           `这张卡（第 ${resolved.cardStage} 步）已不是当前卡（当前第 ${resolved.currentStage} 步）；没有按旧卡恢复保留分支，当前状态未改动。请点当前卡上的【恢复第 N 步】。`))
