@@ -2405,18 +2405,21 @@ export function createProofFlow(deps = {}) {
     let noteLead = ''
     if (resolved.mode === 'current' && resolved.base !== null && resolved.base.kind === 'live') {
       live = resolved.base
-    } else if (resolved.mode === 'stale' && resolved.reason === 'other-proof') {
-      /* Legacy no-suffix `> <old-proof> · 回到证明` while another proof is live: show
-       * the current proof read-only (never claim there is no proof in flight). */
+    } else if (resolved.mode === 'stale') {
+      /* Legacy no-suffix `> <old-proof> · 回到证明` whose anchor is not the current
+       * proof: show whatever proof IS current (live, else closed) read-only with a
+       * lead note — never claim there is no proof in flight when one is closed. */
       const st = proofStateOf(rawStateOf(stateFile))
+      const c = st.closed
       if (st.live !== null && st.live.proofId !== resolved.proofId) {
         live = { stage: st.live.stage, body: st.live.body }
         liveProofId = st.live.proofId
         noteLead = `这张卡属于另一道证明（\`${resolved.proofId}\`）；已回到当前证明（第 ${st.live.stage} 步）。`
-      } else if (st.live === null && st.closed !== null && st.closed.proofId !== resolved.proofId) {
-        const c = st.closed
+      } else if (c !== null) {
         const cExercise = await exerciseOf(stateFile, c.proofId)
-        const cLead = `这张卡属于另一道证明（\`${resolved.proofId}\`）；当前已闭合另一道证明（\`${c.proofId}\`，第 ${c.stage} 步）。`
+        const cLead = c.proofId !== resolved.proofId
+          ? `这张卡属于另一道证明（\`${resolved.proofId}\`）；当前已闭合另一道证明（\`${c.proofId}\`，第 ${c.stage} 步）。`
+          : `当前已闭合证明（第 ${c.stage} 步）。`
         return replyWithLead('goal', goalCardPayload({
           proof: c.proofId, stage: c.stage, status: 'closed', tactics: c.body, goals: [], diagnostics: [],
           note: cLead + `这道证明已在第 ${c.stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, c.stage - 1)} 步继续修改，或【继续做题】/【换题】。`,

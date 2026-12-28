@@ -535,6 +535,32 @@ test('#364 old card of ANOTHER proof: no switch, no write, explains + returns th
   assert.ok(lateNote.includes('旧卡'), lateNote)
   assert.equal(/Command failed|python3|engine\.py|\/Users\/|\/tmp\//.test(lateNote), false, lateNote)
   assert.equal(JSON.stringify(readState()), before, 'no-record reopen must not write')
+
+  /* Legacy `> <older done proof> · 回到证明` while ANOTHER proof is the closed current
+   * one: show that closed card + lead note (never "no proof in flight"). */
+  seedState(stateFile, {
+    issued_proof: null,
+    proof_body: [],
+    proof_done: { [PROOF_ID]: true, [OTHER_PROOF]: true },
+    proof_stage: { [PROOF_ID]: 7, [OTHER_PROOF]: 5 },
+    proof_skipped: [],
+    last_card: 'proof',
+    last_proof_close: { proofId: OTHER_PROOF, body: ['a', 'b', 'c', 'd', 'e'], stage: 5, at: 't' },
+    history: [],
+  })
+  const beforeClosed = JSON.stringify(readState())
+  const closeResume = await send('> ' + PROOF_ID + ' · 回到证明')
+  assert.equal(closeResume.card.kind, 'goal')
+  assert.equal(closeResume.card.payload.problem, OTHER_PROOF, 'shows the currently closed proof')
+  assert.equal(closeResume.card.payload.status, 'closed')
+  assert.equal(closeResume.card.payload.stage, 5)
+  const closeResumeNote = String(closeResume.card.payload.note)
+  assert.ok(closeResumeNote.includes('属于另一道证明'), closeResumeNote)
+  assert.ok(closeResumeNote.includes('当前已闭合另一道证明'), closeResumeNote)
+  assert.equal(closeResumeNote.includes('没有进行中的证明题'), false)
+  assert.equal(closeResume.meta.cardState, 'legacy')
+  assert.equal(closeResume.meta.currentStage, 5)
+  assert.equal(JSON.stringify(readState()), beforeClosed, 'legacy 回到证明 is read-only')
 })
 
 test('#364 closed card 撤销闭合 while another proof is live: no write; closed card of another proof is stale', async (t) => {
