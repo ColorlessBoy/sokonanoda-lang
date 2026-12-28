@@ -1318,6 +1318,9 @@ def new_state(session: str = "") -> dict:
         "last_proof_close": None,
         "proof_last_reject": None,
         "proof_pending_suggestion": None,
+        # #364：旧卡回退时保留的被跳过后续分支（{proofId, baseStage, stage, body, at}；
+        # 与当前在飞分支共享 trunk 时可恢复/切回；一次只保留一条）。
+        "proof_future": None,
         # #361：现场转证明派生的证明题（id → exercise，有界 16；不进全局题库）。
         "derived_proofs": {},
     }
@@ -2934,6 +2937,67 @@ def _invalidate_proof_ephemeral(state: dict) -> None:
             state[key] = None
 
 
+# #364：旧卡回退保留的后续分支（proof_future）—— 只保留「与当前在飞分支共享 trunk、
+# 但分歧后可恢复」的一条；任何改动证明体的命令之后都要校验，不再成立就清掉。
+def _proof_future_view(state: dict):
+    """轻量视图（不含 body）：{proofId, baseStage, stage, at} 或 None。"""
+    future = state.get("proof_future")
+    if not isinstance(future, dict):
+        return None
+    proof_id = future.get("proofId")
+    if not isinstance(proof_id, str) or proof_id == "":
+        return None
+    base_stage = future.get("baseStage")
+    stage = future.get("stage")
+    if isinstance(base_stage, bool) or not isinstance(base_stage, int):
+        base_stage = 0
+    if isinstance(stage, bool) or not isinstance(stage, int):
+        raw_body = future.get("body")
+        stage = len(raw_body) if isinstance(raw_body, list) else 0
+    view = {"proofId": proof_id, "baseStage": base_stage, "stage": stage}
+    if isinstance(future.get("at"), str):
+        view["at"] = future["at"]
+    return view
+
+
+def _proof_future_valid(state: dict) -> bool:
+    """保留分支是否仍是当前在飞证明的合法替代分支（共享 trunk、确有分歧）。"""
+    future = state.get("proof_future")
+    if not isinstance(future, dict):
+        return False
+    proof_id = future.get("proofId")
+    issued = state.get("issued_proof")
+    done = state.get("proof_done") or {}
+    if not isinstance(proof_id, str) or proof_id == "" or issued != proof_id:
+        return False
+    if isinstance(done, dict) and done.get(proof_id) is True:
+        return False
+    raw_body = state.get("proof_body")
+    body = [item for item in raw_body if isinstance(item, str)] if isinstance(raw_body, list) else []
+    raw_fbody = future.get("body")
+    if not isinstance(raw_fbody, list):
+        return False
+    fbody = [item for item in raw_fbody if isinstance(item, str)]
+    base_stage = future.get("baseStage")
+    if isinstance(base_stage, bool) or not isinstance(base_stage, int) or base_stage < 0:
+        return False
+    fstage = future.get("stage")
+    if isinstance(fstage, bool) or not isinstance(fstage, int) or fstage < 0:
+        fstage = len(fbody)
+    if base_stage > len(body) or base_stage > fstage or base_stage > len(fbody):
+        return False
+    if body[:base_stage] != fbody[:base_stage]:
+        return False
+    if len(body) == fstage and body == fbody:
+        return False
+    return True
+
+
+def _drop_invalid_proof_future(state: dict) -> None:
+    if state.get("proof_future") is not None and not _proof_future_valid(state):
+        state["proof_future"] = None
+
+
 def _short_text(value, limit: int) -> str:
     if value is None:
         return ""
@@ -3011,6 +3075,7 @@ def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None,
     state = load_state(state_path)
     step = proof_next_step(state, data, exercise_id=exercise_id, from_qid=from_qid)
     _invalidate_proof_ephemeral(state)
+    _drop_invalid_proof_future(state)
     state["last_decision"] = step.get("decision")
     decision = step.get("decision")
     reason = decision.get("reason") if isinstance(decision, dict) else None
@@ -3045,6 +3110,7 @@ def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str) -> in
     state["proof_body"] = clean
     state.setdefault("proof_stage", {})[proof_id] = len(clean)
     _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
+    _drop_invalid_proof_future(state)  # 新步骤/新分支后，旧保留分支不再兼容就清掉
     save_state(state_path, state)
     print(json.dumps({"ok": True, "proof": proof_id, "body": clean, "stage": len(clean)},
                      ensure_ascii=False))
@@ -3100,6 +3166,7 @@ def cmd_mark_proof(state_path: Path, data: dict, exercise: str, solved: bool, sk
     if state.get("issued_proof") == proof_id:
         state["issued_proof"] = None
         state["proof_body"] = []
+    _drop_invalid_proof_future(state)  # 收口/换题后旧保留分支不再可恢复
     save_state(state_path, state)
     progress = proof_progress(state, data)
     print(json.dumps({"ok": True, "proof": proof_id, "solved": solved_flag,
@@ -3110,23 +3177,101 @@ def cmd_mark_proof(state_path: Path, data: dict, exercise: str, solved: bool, sk
     return 0
 
 
-def cmd_proof_rewind(state_path: Path, data: dict, exercise: str, stage: int) -> int:
-    """把证明体截断到第 stage 步（撤销一步 = len-1；不存快照）。"""
+def cmd_proof_rewind(state_path: Path, data: dict, exercise: str, stage: int,
+                     keep_future: bool = False) -> int:
+    """把证明体截断到第 stage 步（撤销一步 = len-1；不存快照）。
+
+    #364：`--keep-future` 在旧卡回退时把被截掉的当前分支存进 `proof_future`
+    （{proofId, baseStage: target, stage: 旧长度, body: 旧 body}），之后可
+    `proof-restore-future` 切回；不带该开关时按常规撤销，只在仍兼容时保留旧保留分支。
+    """
     state = load_state(state_path)
     proof_id = _resolve_proof_id(state, exercise)
     if find_proof_exercise(data, proof_id, state) is None:
         print(json.dumps({"ok": False, "error": "题库里没有这道证明题：" + str(proof_id)}, ensure_ascii=False))
         return 1
     body = list(state.get("proof_body") or [])
-    target = max(0, min(int(stage), len(body)))
+    old_len = len(body)
+    target = max(0, min(int(stage), old_len))
+    issued = state.get("issued_proof")
+    done = state.get("proof_done") or {}
+    live_same = (issued == proof_id and proof_id != ""
+                 and not (isinstance(done, dict) and done.get(proof_id) is True))
+    if keep_future and live_same and target < old_len:
+        # 被跳过的第 target+1..old_len 步保留为可恢复的后续分支（共享 [0,target) trunk）。
+        state["proof_future"] = {
+            "proofId": proof_id,
+            "baseStage": target,
+            "stage": old_len,
+            "body": list(body),
+            "at": now_iso(),
+        }
     body = body[:target]
     state["issued_proof"] = proof_id
     state["proof_body"] = body
     state.setdefault("proof_stage", {})[proof_id] = target
     _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
+    _drop_invalid_proof_future(state)  # target 低于 baseStage / 前缀变了 ⇒ 旧保留分支失效
     state["last_card"] = "proof"
     save_state(state_path, state)
-    print(json.dumps({"ok": True, "proof": proof_id, "stage": target, "body": body},
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": target, "body": body,
+                      "future": _proof_future_view(state)},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_restore_future(state_path: Path, data: dict, exercise: str = None) -> int:
+    """恢复旧卡回退时保留的后续分支（#364；与当前分支互换，可再切回）。
+
+    `proof_future` 只在它与当前在飞分支共享 trunk（[0, baseStage)）且确有分歧时有效；
+    恢复 = 当前 body 存成新的 proof_future、旧 proof_future.body 变成当前 body。
+    只动证明体/阶段/保留分支 + last_decision；不动 history / proof_done /
+    issued_qid / last_proof_close；清 reject/pending。
+    """
+    state = load_state(state_path)
+    future = state.get("proof_future")
+    if not isinstance(future, dict) or not _proof_future_valid(state):
+        print(json.dumps({"ok": False,
+                          "error": "没有可恢复的保留分支（可能已被新的操作覆盖）"},
+                         ensure_ascii=False))
+        return 1
+    proof_id = future.get("proofId")
+    requested = exercise if isinstance(exercise, str) and exercise != "" else ""
+    if requested != "" and requested != proof_id:
+        print(json.dumps({"ok": False, "error": "保留分支属于另一道证明：" + str(proof_id)},
+                         ensure_ascii=False))
+        return 1
+    cur_body = list(state.get("proof_body") or [])
+    cur_stage = len(cur_body)
+    fbody = [item for item in future.get("body") if isinstance(item, str)]
+    fstage = future.get("stage")
+    if isinstance(fstage, bool) or not isinstance(fstage, int) or fstage < 0:
+        fstage = len(fbody)
+    base_stage = future.get("baseStage")
+    if isinstance(base_stage, bool) or not isinstance(base_stage, int) or base_stage < 0:
+        base_stage = 0
+    state["proof_future"] = {
+        "proofId": proof_id,
+        "baseStage": base_stage,
+        "stage": cur_stage,
+        "body": list(cur_body),
+        "at": now_iso(),
+    }
+    state["issued_proof"] = proof_id
+    state["proof_body"] = fbody
+    state.setdefault("proof_stage", {})[proof_id] = fstage
+    _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
+    _drop_invalid_proof_future(state)
+    state["last_card"] = "proof"
+    previous = state.get("last_decision")
+    decision = dict(previous) if isinstance(previous, dict) else {}
+    decision.update({"reason": "proof-restore-future", "proofId": proof_id,
+                     "stage": fstage, "fromStage": cur_stage})
+    state["last_decision"] = decision
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "stage": fstage, "body": fbody,
+                      "fromStage": cur_stage, "restored": True,
+                      "future": _proof_future_view(state)},
                      ensure_ascii=False))
     return 0
 
@@ -3183,6 +3328,7 @@ def cmd_proof_reopen(state_path: Path, data: dict, exercise: str = None,
         stages = state["proof_stage"] = {}
     stages[proof_id] = target
     state["last_proof_close"] = None
+    state["proof_future"] = None  # 撤销闭合回到闭合前；旧保留分支不再适用（#364）
     _clear_proof_ephemeral(state)
     state["last_card"] = "proof"
     previous = state.get("last_decision")
@@ -3533,6 +3679,7 @@ def cmd_next(state_path: Path, data: dict, chapter: str, seed: int, advance: boo
     step = next_step(state, data, advance=advance, chapter=chapter, no_lesson=no_lesson,
                      level=level, kp=kp, order_mode=order_mode, no_proof=no_proof)
     _invalidate_proof_ephemeral(state)
+    _drop_invalid_proof_future(state)  # 发出/切换证明题后，旧保留分支不再兼容就清掉（#364）
     state["last_decision"] = step.get("decision")
     state["last_card"] = step.get("kind") if step.get("kind") in CARD_KINDS else None
     save_state(state_path, state)
@@ -3636,6 +3783,7 @@ def cmd_state(state_path: Path, data: dict) -> int:
                       "lastProofClose": last_close_view,
                       "proofLastReject": state.get("proof_last_reject"),
                       "proofPendingSuggestion": state.get("proof_pending_suggestion"),
+                      "proofFuture": _proof_future_view(state),
                       "lastCard": state.get("last_card"),
                       "confusions": state.get("confusions", {}),
                       "last_decision": state.get("last_decision")}, ensure_ascii=False))
@@ -4762,6 +4910,147 @@ def cmd_selftest(data: dict) -> int:
                   and pl_legacy.get("lastCard") is None,
                   str((legacy_state.get("last_card"), pl_legacy.get("lastCard"))))
 
+            # 16a2) #364：旧卡回退保留后续分支（proof_future）+ 恢复/互换 + 失效清理。
+            future_path = tmp / "proof-future.json"
+            s_fut = new_state()
+            s_fut["issued_proof"] = pid
+            s_fut["proof_body"] = body20[:7]
+            s_fut["proof_stage"] = {pid: 7}
+            s_fut["history"] = [{"qid": "q-fut", "choice": 1, "correct": True, "at": "t0"}]
+            save_state(future_path, s_fut)
+            rc_fut_rw, pl_fut_rw = run_cmd(cmd_proof_rewind, future_path, data, pid, 4,
+                                           keep_future=True)
+            fut_after_rw = load_state(future_path)
+            fut_saved = fut_after_rw.get("proof_future") or {}
+            check("proof-future-rewind-keeps-branch",
+                  rc_fut_rw == 0 and pl_fut_rw.get("stage") == 4
+                  and pl_fut_rw.get("body") == body20[:4]
+                  and pl_fut_rw.get("future") == {"proofId": pid, "baseStage": 4,
+                                                  "stage": 7, "at": fut_saved.get("at")}
+                  and fut_after_rw.get("proof_body") == body20[:4]
+                  and (fut_after_rw.get("proof_stage") or {}).get(pid) == 4
+                  and fut_saved.get("body") == body20[:7]
+                  and isinstance(fut_saved.get("at"), str) and fut_saved.get("at") != ""
+                  and fut_after_rw.get("history") == [{"qid": "q-fut", "choice": 1,
+                                                       "correct": True, "at": "t0"}],
+                  str((pl_fut_rw, fut_saved.get("baseStage"))))
+            # 在新分支上落一步（stage 5），保留分支仍共享 [0,4) trunk ⇒ 仍有效。
+            body5 = body20[:4] + ["step-05-new"]
+            rc_fut_save, _ = run_cmd(cmd_proof_save, future_path, data, pid, json.dumps(body5))
+            s_fut5 = load_state(future_path)
+            check("proof-future-survives-new-step",
+                  rc_fut_save == 0
+                  and s_fut5.get("proof_body") == body5
+                  and (s_fut5.get("proof_future") or {}).get("stage") == 7
+                  and (s_fut5.get("proof_future") or {}).get("body") == body20[:7]
+                  and _proof_future_valid(s_fut5) is True,
+                  str(((s_fut5.get("proof_future") or {}).get("stage"),
+                       _proof_future_valid(s_fut5))))
+            # 恢复保留分支：当前分支（stage 5）存成新的 proof_future，可再切回。
+            rc_fut_restore, pl_fut_restore = run_cmd(cmd_proof_restore_future,
+                                                     future_path, data, pid)
+            s_fut7 = load_state(future_path)
+            new_fut = s_fut7.get("proof_future") or {}
+            check("proof-restore-future-swaps-branches",
+                  rc_fut_restore == 0 and pl_fut_restore.get("stage") == 7
+                  and pl_fut_restore.get("body") == body20[:7]
+                  and pl_fut_restore.get("fromStage") == 5
+                  and pl_fut_restore.get("restored") is True
+                  and s_fut7.get("proof_body") == body20[:7]
+                  and (s_fut7.get("proof_stage") or {}).get(pid) == 7
+                  and s_fut7.get("issued_proof") == pid
+                  and new_fut.get("baseStage") == 4 and new_fut.get("stage") == 5
+                  and new_fut.get("body") == body5
+                  and s_fut7.get("history") == [{"qid": "q-fut", "choice": 1,
+                                                 "correct": True, "at": "t0"}]
+                  and (s_fut7.get("last_decision") or {}).get("reason") == "proof-restore-future"
+                  and (s_fut7.get("last_decision") or {}).get("stage") == 7
+                  and (s_fut7.get("last_decision") or {}).get("fromStage") == 5,
+                  str((pl_fut_restore.get("stage"), new_fut.get("stage"),
+                       new_fut.get("baseStage"))))
+            # 再切回：stage 7 分支又回到 proof_future；当前回到 stage 5。
+            rc_fut_back, pl_fut_back = run_cmd(cmd_proof_restore_future,
+                                               future_path, data, pid)
+            s_fut_back = load_state(future_path)
+            back_fut = s_fut_back.get("proof_future") or {}
+            check("proof-restore-future-toggles-back",
+                  rc_fut_back == 0 and pl_fut_back.get("stage") == 5
+                  and s_fut_back.get("proof_body") == body5
+                  and back_fut.get("stage") == 7 and back_fut.get("baseStage") == 4
+                  and back_fut.get("body") == body20[:7],
+                  str((pl_fut_back.get("stage"), back_fut.get("stage"))))
+            # 恢复分支不属于另一道题 ⇒ 拒绝、状态不变；没有保留分支 ⇒ 明确报错。
+            rc_fut_other, pl_fut_other = run_cmd(cmd_proof_restore_future,
+                                                 future_path, data, pid_other)
+            after_other = load_state(future_path)
+            plain_path = tmp / "proof-future-none.json"
+            save_state(plain_path, new_state())
+            rc_fut_plain, pl_fut_plain = run_cmd(cmd_proof_restore_future,
+                                                 plain_path, data, None)
+            check("proof-restore-future-rejects-wrong-proof-and-empty",
+                  rc_fut_other == 1
+                  and pl_fut_other == {"ok": False,
+                                       "error": "保留分支属于另一道证明：" + str(pid)}
+                  and after_other.get("proof_body") == body5
+                  and (after_other.get("proof_future") or {}).get("stage") == 7
+                  and rc_fut_plain == 1
+                  and pl_fut_plain == {"ok": False,
+                                       "error": "没有可恢复的保留分支（可能已被新的操作覆盖）"},
+                  str((pl_fut_other, rc_fut_plain)))
+
+            # 不兼容的新操作会清掉保留分支：
+            # a) 普通回退到 baseStage 之下；b) mark-proof 收口；c) proof-next 换题；d) reopen。
+            inv_path = tmp / "proof-future-invalid.json"
+            s_inv = new_state()
+            s_inv["issued_proof"] = pid
+            s_inv["proof_body"] = body20[:7]
+            s_inv["proof_stage"] = {pid: 7}
+            save_state(inv_path, s_inv)
+            run_cmd(cmd_proof_rewind, inv_path, data, pid, 4, keep_future=True)
+            run_cmd(cmd_proof_rewind, inv_path, data, pid, 3)  # target 3 < base 4
+            inv_rw = load_state(inv_path)
+            check("proof-future-cleared-when-rewound-below-base",
+                  inv_rw.get("proof_future") is None
+                  and inv_rw.get("proof_body") == body20[:3]
+                  and _proof_future_valid(inv_rw) is False,
+                  str((inv_rw.get("proof_future"), inv_rw.get("proof_body"))))
+            save_state(inv_path, s_inv)
+            run_cmd(cmd_proof_rewind, inv_path, data, pid, 4, keep_future=True)
+            rc_inv_mark, _ = run_cmd(cmd_mark_proof, inv_path, data, pid, True, False, None)
+            inv_mark = load_state(inv_path)
+            check("proof-future-cleared-on-close",
+                  rc_inv_mark == 0 and inv_mark.get("proof_future") is None
+                  and (inv_mark.get("last_proof_close") or {}).get("stage") == 4
+                  and (inv_mark.get("last_proof_close") or {}).get("body") == body20[:4],
+                  str((inv_mark.get("proof_future"),
+                       (inv_mark.get("last_proof_close") or {}).get("stage"))))
+            save_state(inv_path, s_inv)
+            run_cmd(cmd_proof_rewind, inv_path, data, pid, 4, keep_future=True)
+            rc_inv_next, pl_inv_next = run_cmd(cmd_proof_next, inv_path, data, pid_other, None)
+            inv_next = load_state(inv_path)
+            check("proof-future-cleared-on-switch-proof",
+                  rc_inv_next == 0 and pl_inv_next.get("kind") == "proof"
+                  and inv_next.get("issued_proof") == pid_other
+                  and inv_next.get("proof_body") == []
+                  and inv_next.get("proof_future") is None,
+                  str((inv_next.get("issued_proof"), inv_next.get("proof_future"))))
+            # reopen 清 future（闭合态里即使有遗留 future 也不恢复）。
+            close_fut_path = tmp / "proof-future-reopen.json"
+            s_cf = new_state()
+            s_cf["proof_done"] = {pid: True}
+            s_cf["proof_stage"] = {pid: 20}
+            s_cf["last_proof_close"] = {"proofId": pid, "body": body20, "stage": 20, "at": "t"}
+            s_cf["proof_future"] = {"proofId": pid, "baseStage": 4, "stage": 7,
+                                    "body": body20[:7], "at": "t"}
+            save_state(close_fut_path, s_cf)
+            rc_cf, pl_cf = run_cmd(cmd_proof_reopen, close_fut_path, data, pid, 6)
+            cf_state = load_state(close_fut_path)
+            check("proof-future-cleared-on-reopen",
+                  rc_cf == 0 and pl_cf.get("stage") == 6
+                  and cf_state.get("proof_body") == body20[:6]
+                  and cf_state.get("proof_future") is None,
+                  str((pl_cf.get("stage"), cf_state.get("proof_future"))))
+
             # 16b) #357：reject 一次性记录（有界 + 诊断规整 + 不动进度/history）。
             reject_path = tmp / "proof-reject.json"
             s_rej = new_state()
@@ -5451,6 +5740,13 @@ def main() -> int:
     p_proof_rewind.add_argument("--state", required=True)
     p_proof_rewind.add_argument("--proof", default=None)
     p_proof_rewind.add_argument("--stage", type=int, required=True)
+    p_proof_rewind.add_argument("--keep-future", action="store_true",
+                                help="旧卡回退：把被截掉的当前分支保留为可恢复的后续分支（#364）")
+
+    # #364：恢复旧卡回退时保留的后续分支（与当前分支互换，可再切回）。
+    p_proof_restore_future = sub.add_parser("proof-restore-future")
+    p_proof_restore_future.add_argument("--state", required=True)
+    p_proof_restore_future.add_argument("--proof", default=None)
 
     p_proof_hint = sub.add_parser("proof-hint")
     p_proof_hint.add_argument("--state", required=True)
@@ -5551,7 +5847,10 @@ def main() -> int:
         return cmd_mark_proof(Path(args.state).expanduser(), data, args.proof,
                               False, True, None)
     if args.command == "proof-rewind":
-        return cmd_proof_rewind(Path(args.state).expanduser(), data, args.proof, args.stage)
+        return cmd_proof_rewind(Path(args.state).expanduser(), data, args.proof, args.stage,
+                                keep_future=getattr(args, "keep_future", False))
+    if args.command == "proof-restore-future":
+        return cmd_proof_restore_future(Path(args.state).expanduser(), data, args.proof)
     if args.command == "proof-hint":
         return cmd_proof_hint(Path(args.state).expanduser(), data, args.proof)
     if args.command == "proof-reopen":

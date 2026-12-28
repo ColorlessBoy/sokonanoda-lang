@@ -1300,13 +1300,28 @@ export async function runEngineBackend(app, args) {
 async function runEngine(app, args) {
   /* backend 模式：所有 engine 命令走同一个入口，插件侧不 spawn 引擎、不写本地游标。 */
   if (app && app.backend) return runEngineBackend(app, args);
-  const { stdout } = await execFileAsync('python3', [app.enginePath, ...args], {
-    cwd: app.repoRoot,
-    timeout: app.engineTimeoutMs > 0 ? app.engineTimeoutMs : 0,
-    maxBuffer: 32 * 1024 * 1024,
-    encoding: 'utf8',
-    env: engineEnv,
-  });
+  let stdout;
+  try {
+    ({ stdout } = await execFileAsync('python3', [app.enginePath, ...args], {
+      cwd: app.repoRoot,
+      timeout: app.engineTimeoutMs > 0 ? app.engineTimeoutMs : 0,
+      maxBuffer: 32 * 1024 * 1024,
+      encoding: 'utf8',
+      env: engineEnv,
+    }));
+  } catch (error) {
+    /* engine.py 的业务失败（rc=1）把 `{ok:false,error}` 打到 stdout；execFile 对非 0
+     * 退出抛 `Command failed: python3 <abs path>…`（含内部路径，不能给用户看）。
+     * #364：先读 stdout JSON，翻译回原来的 `engine.py 返回失败：<error>` 契约；
+     * 非 JSON 的崩溃仍原样抛出（调用方负责兜底/脱敏）。 */
+    const raw = String((error && error.stdout) || '');
+    let parsedFail = null;
+    try { parsedFail = JSON.parse(raw.trim()); } catch { parsedFail = null; }
+    if (parsedFail && parsedFail.ok === false) {
+      throw new Error('engine.py 返回失败：' + String(parsedFail.error || 'unknown error'));
+    }
+    throw error;
+  }
   let parsed;
   try {
     parsed = JSON.parse(String(stdout).trim());

@@ -33,8 +33,8 @@
 | token | `backendTokenFile`（默认 `$SOKO_LEARN_HOME/token`，默认 `~/.soko-learn/token`，0600） |
 | 游标 | `stateFileOf()` → `backendStateFile`（默认 `$SOKO_LEARN_HOME/store/state.json`，**只读**） |
 | 写路径 | 只走 `POST {backendUrl}/engine`：`{"args": ["next" \| "answer" \| "state" \| "map" \| …]}`，响应与 `engine.py --json` 同形 |
-| 证明题（#299 / #307） | `proof-next` / `proof-save` / `mark-proof` / `skip-proof` / `proof-rewind` / `proof-hint` 也走同一 `runEngine` 传输；learn 后端 `/engine` 白名单已放行这 6 个命令（#307），与 `engine.py` CLI 同名同参。缺命令时 proof flow 回可读提示，**绝不**静默退回本地状态（否则又分叉）。 |
-| 失败语义 | **backend 模式缺席 = 配置错误**：`backendUrl` 非空但 token 缺失 / 连不上 / `/engine` 报错 ⇒ engine 命令**响亮报错**，**禁止**静默退回本地状态（那会写第二份游标 ⇒ 分叉，正是 #270 现场） |
+| 证明题（#299 / #307 / #364） | `proof-next` / `proof-save` / `mark-proof` / `skip-proof` / `proof-rewind` / `proof-hint` 也走同一 `runEngine` 传输；learn 后端 `/engine` 白名单已放行这 6 个命令（#307），与 `engine.py` CLI 同名同参；#357 增 `proof-reopen`/`proof-record-reject`/`proof-pending`；#364 增 `proof-rewind --keep-future`（布尔开关 → `keepFuture`）与 `proof-restore-future`（`--proof` 可选）。缺命令时 proof flow 回可读提示，**绝不**静默退回本地状态（否则又分叉）。 |
+| 失败语义 | **backend 模式缺席 = 配置错误**：`backendUrl` 非空但 token 缺失 / 连不上 / `/engine` 报错 ⇒ engine 命令**响亮报错**，**禁止**静默退回本地状态（那会写第二份游标 ⇒ 分叉，正是 #270 现场）；#364：本地 `runEngine` 对 engine.py rc=1 的业务失败（stdout `{ok:false,error}`）先读出 `error` 再抛 `engine.py 返回失败：<error>`，不把 `Command failed: python3 <abs>` 当用户可见错误 |
 
 ### 2.1 公开 HTTP 的证明题推进（#307）
 
@@ -47,7 +47,8 @@
   | 取题/恢复/换题/转证明 | `["proof-next"]` / `["proof-next", "--id", <id>]` / `["proof-next", "--from", <选择题 qid>]`（#314，按 source 行对应） |
   | 提交已判过的步骤 | `["proof-save", "--proof", <id>, "--body", '<json 字符串数组>']` |
   | 收口（写 `history` 的 `kind:"proof"` 条目） | `["mark-proof", "--proof", <id>, "--solved"\|"--skipped", "--stage", N]` |
-  | 跳过 / 回退 / 提示 | `["skip-proof", "--proof", <id>]` / `["proof-rewind", "--proof", <id>, "--stage", N]` / `["proof-hint", "--proof", <id>]` |
+  | 跳过 / 回退 / 提示 | `["skip-proof", "--proof", <id>]` / `["proof-rewind", "--proof", <id>, "--stage", N]`（#364 可加 `"--keep-future"` 保留被跳过的当前分支）/ `["proof-hint", "--proof", <id>]` |
+  | 恢复保留的后续分支（#364） | `["proof-restore-future", "--proof", <id>]`（`--proof` 可选；与当前分支互换，可再切回） |
 
 - 不想做证明题的公开客户端：
   - `POST /next {"noProof":true}`（与 `noLesson` 同层）：不恢复也不穿插 proof，
