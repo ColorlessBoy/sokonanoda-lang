@@ -706,7 +706,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs        # host 93 + client 94 + proof 58 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
+node test/run.mjs        # host 95 + client 105 + proof 58 + proof-state 8 + proof-card-state 9 + proof-next 11 + proof-intent 11 + proof-smart 23 + answer-qid 10 + preflight 4（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN；默认 2 路并行，SOKO_TEST_JOBS=1 顺序）
 node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 

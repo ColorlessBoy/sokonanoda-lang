@@ -1205,11 +1205,7 @@ jobs:
         # 判卷/目标查询走真内核（`scripts/soko` 解析上一步 `cargo build` 的 `target/debug/sokonanoda`）。
         # 闭环层 `test/e2e-live.mjs` 需要正在跑的宿主 + 真模型，不进 CI（见 `docs/proof-track.md` §7）。
         # 只改 `dsh/plugins/sokonanoda-dsh/**` 时也跑（`changes` 的 `dsh` 组）。
-        # ⚠ 2026-12-28（#364）：debug 内核下 12 个套件实测 ~10.1 分钟（host 1m24 + proof 1m52 +
-        # proof-card-state 2m02 + proof-next 1m18 + proof-smart 2m36 + …；见 docs/CI-FAILURES.md
-        # 2026-12-28 条）。原 10 分钟在 preflight 4/4 跑完、run.mjs 将退出时被杀 ⇒ 放宽到 20 分钟
-        # 只防挂死，不放宽任何断言（job 总上限 45 分钟不变；本地 release 内核会低估 ~1.8×）。
-        timeout-minutes: 20
+        timeout-minutes: 10
         run: node dsh/plugins/sokonanoda-dsh/test/run.mjs
   gates-course:
     # ⚠ **分片试过、实测无效 ⇒ 已回退**（2026-09-29，用户 14:45「如果分片没用那就改回去」）：
