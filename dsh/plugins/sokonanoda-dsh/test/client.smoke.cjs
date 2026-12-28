@@ -15,6 +15,12 @@
  *   - proof cards (`proof` / `goal`) render the kernel goal state and expose only
  *     explicit controls: the in-card step input + 提交 / 提示 / 换题 / 反馈
  *     (no undo/rewind buttons, #318); chat free text never becomes a proof step (#299);
+ *   - #364: every proof-card action tag carries `@s=<stage>#<hash>` (FNV-1a over
+ *     `(proofId, stage, tactics)`); feedback includes stage + token and a 200-char
+ *     最近输入 snippet; old/future cards show `旧卡 · 第 S 步（当前第 C 步）` from
+ *     `/sokonanoda-proof-current` (real browser only; cached/timed poller);
+ *     `payload.future` renders 【恢复第 n 步】; `payload.stateNotice` renders as a
+ *     separate muted line;
  *   - streaming / malformed fences fail open to the raw code block;
  *   - `lean` fences highlight keywords/tactics/comments without changing text;
  *   - the card surface, Lean block and token CSS rules exist.
@@ -43,6 +49,9 @@ function test(name, body) {
     console.error('      ' + (error instanceof Error ? error.message : String(error)))
   }
 }
+/* Async tests (the #364 poller needs to await a mocked fetch); run after the sync ones. */
+const asyncTests = []
+function testAsync(name, body) { asyncTests.push({ name, body }) }
 
 /* ------------------------------------------------------- module execution */
 
@@ -1755,6 +1764,52 @@ const GOAL_WITH_PROBLEM = Object.assign({}, PROOF_GOAL, {
     + '    (h : Function.RightInverse α β g f) : Function.Surjective α β f',
 })
 
+/* ---- #364: exact state tokens for the fixtures below ----
+ * s=<stage>#<FNV-1a-32(JSON.stringify([anchor, stage, tactics]))>. Pinned as
+ * literals (not recomputed through the client) so a hash/format drift is caught. */
+const TOKEN = {
+  proofCard: 's=0#7c1a5642',          /* mem_of_subset, stage 0, [] */
+  proofGoal: 's=2#220b1831',          /* mem_of_subset, stage 2, [apply Set.ext, intro x] (contract vector) */
+  suggestion: 's=3#acd516ac',         /* mem_of_subset, stage 3, [apply Set.ext, intro x] */
+  closed4: 's=4#c3c6020a',            /* mem_of_subset, stage 4, [apply Set.ext, intro x, exact hwc' a] */
+  closed5: 's=5#bdfe2753',            /* mem_of_subset, stage 5, [rfl] */
+  confirm19: 's=19#f528bfc7',         /* mem_of_subset, stage 19, [apply Set.ext, intro x] */
+  rejected1: 's=1#56e8dc08',          /* mem_of_subset, stage 1, [apply Set.ext] */
+  rejected19: 's=19#17768e41',        /* mem_of_subset, stage 19, [apply Set.ext] */
+  feedback20: 's=20#dcdbe29d',        /* mem_of_subset, stage 20, [unfold IsSup, constructor, exact hwc' a] */
+  stale19: 's=19#2063a3ea',           /* isSup_pointwise, stage 19, 3 stale tactics */
+  error19: 's=19#0cd94782',           /* isSup_pointwise, stage 19, [unfold IsSup, constructor] */
+  isup4: 's=4#3b438605',              /* isSup_pointwise, stage 4 (contract vector) */
+  isup5: 's=5#521695b3',              /* isSup_pointwise, stage 5 = first 4 + intro a */
+  isup7: 's=7#c4776f5d',              /* isSup_pointwise, stage 7 = first 5 + have hsup + apply And.left */
+  isup0: 's=0#f725e73a',              /* isSup_pointwise, stage 0, [] */
+}
+
+/* #364 old/future fixtures: the isSup_pointwise branch from the contract. */
+const ISUP_PROBLEM = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+const ISUP_STEPS_4 = [
+  'unfold IsSup',
+  'constructor',
+  'unfold UpperBound',
+  'intro f hf\nunfold PointwiseLe',
+]
+const ISUP_STEPS_5 = ISUP_STEPS_4.concat(['intro a'])
+const ISUP_STEPS_7 = ISUP_STEPS_5.concat([
+  'have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a',
+  'apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl',
+])
+
+function isupPayload(stage, tactics, extra) {
+  return Object.assign({
+    coach: true,
+    problem: ISUP_PROBLEM,
+    stage: stage,
+    status: 'open',
+    tactics: tactics,
+    goals: [],
+  }, extra || {})
+}
+
 function actionNodes(view, action) {
   return nodesOf(view).filter((node) => node.props?.['data-action'] === action)
 }
@@ -1799,7 +1854,8 @@ test('proof card: statement, goal, in-card input and explicit controls', () => {
     'submit must stay disabled while the step input is empty')
   /* typing then clicking submit is the ONLY way a step reaches the proof track */
   actionNodes(view, 'proof-hint')[0].props.onClick()
-  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示', 'hint must send the explicit hint tag, got ' + sent[0])
+  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提示 @' + TOKEN.proofCard,
+    'hint must send the explicit hint tag + state token, got ' + sent[0])
   /* 发送后输入框立刻清空（不再把协议原文留在输入框里闪一下/撑高） */
   expect(drafted[drafted.length - 1] === '',
     'composer draft must be cleared right after submit (no raw tag flash), got ' + JSON.stringify(drafted[drafted.length - 1]))
@@ -1839,8 +1895,8 @@ test('proof card: a prefilled step + 提交 sends one tagged step message', () =
   actionNodes(view, 'proof-submit')[0].props.onClick()
   expect(sent.length === 1, 'submit must send exactly one message')
   /* 协议 tag 不变（仍是 提交这一步），只简化按钮文案（#325） */
-  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\n先 intro 掉假设，再 exact h a ha',
-    'submit must send the action tag + the step text, got ' + sent[0])
+  expect(sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步 @' + TOKEN.proofCard + '\n先 intro 掉假设，再 exact h a ha',
+    'submit must send the action tag + state token + the step text, got ' + sent[0])
   expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after submit button send')
 })
 
@@ -1912,12 +1968,14 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   actionNodes(proofView, 'proof-hint')[0].props.onClick()
   proofFeedback[0].props.onClick()
   expect(proofSeat.sent.length === 2, 'hint and feedback must each send one message, got ' + proofSeat.sent.length)
-  expect(proofSeat.sent[0] === '> ' + PROOF_CARD.id + ' · 提示',
-    'hint must send the explicit hint tag, got ' + proofSeat.sent[0])
-  /* #355 P2：反馈仍是一键发送，但必须带最小现场摘要（最近输入 / 最后一步 / 结果 / diag）。 */
-  expect(proofSeat.sent[1] === '反馈证明卡 bug（' + PROOF_CARD.id + '）：[结果：open；diag：0]',
-    'proof feedback must send the bug prefix + site summary without a stage, got ' + proofSeat.sent[1])
-  expect(proofSeat.drafted.includes('反馈证明卡 bug（' + PROOF_CARD.id + '）：[结果：open；diag：0]'),
+  expect(proofSeat.sent[0] === '> ' + PROOF_CARD.id + ' · 提示 @' + TOKEN.proofCard,
+    'hint must send the explicit hint tag + state token, got ' + proofSeat.sent[0])
+  /* #355 P2：反馈仍是一键发送，但必须带最小现场摘要（最近输入 / 最后一步 / 结果 / diag）。
+   * #364：stage 0 的反馈写 `（anchor，@s=0#hash）`，不写「阶段 0」。 */
+  const proofFeedbackExpected = '反馈证明卡 bug（' + PROOF_CARD.id + '，@' + TOKEN.proofCard + '）：[结果：open；diag：0]'
+  expect(proofSeat.sent[1] === proofFeedbackExpected,
+    'proof feedback must send the bug prefix + token + site summary without a stage, got ' + proofSeat.sent[1])
+  expect(proofSeat.drafted.includes(proofFeedbackExpected),
     'feedback must go through the composer (setDraft + submit)')
   expect(proofSeat.drafted[proofSeat.drafted.length - 1] === '',
     'composer cleared immediately after feedback send')
@@ -1933,8 +1991,8 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(String(goalFeedback[0].props.title).includes('主模型'), 'goal feedback title must name the main model')
   goalFeedback[0].props.onClick()
   expect(goalSeat.sent.length === 1 && goalSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
-  'goal feedback must send the bug prefix with the stage + site summary, got ' + JSON.stringify(goalSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0]',
+  'goal feedback must send the bug prefix with the stage + token + site summary, got ' + JSON.stringify(goalSeat.sent))
 
   const closedSeat = composerSeat()
   const closed = render(LearnCardFence(fenceProps('goal', {
@@ -1944,8 +2002,8 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(closedFeedback.length === 1, 'closed proof must keep the feedback control')
   closedFeedback[0].props.onClick()
   expect(closedSeat.sent.length === 1 && closedSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5）：[最后一步：rfl；结果：closed；diag：0]',
-  'closed feedback must send the bug prefix with the stage + site summary, got ' + JSON.stringify(closedSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5，@' + TOKEN.closed5 + '）：[最后一步：rfl；结果：closed；diag：0]',
+  'closed feedback must send the bug prefix with the stage + token + site summary, got ' + JSON.stringify(closedSeat.sent))
 
   const skippedSeat = composerSeat()
   const skipped = render(LearnCardFence(fenceProps('goal', {
@@ -1955,8 +2013,8 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(skippedFeedback.length === 1, 'skipped proof must keep the feedback control')
   skippedFeedback[0].props.onClick()
   expect(skippedSeat.sent.length === 1 && skippedSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '）：[结果：skipped；diag：0]',
-  'skipped feedback (stage 0) must send the bug prefix without a stage + site summary, got ' + JSON.stringify(skippedSeat.sent))
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，@' + TOKEN.proofCard + '）：[结果：skipped；diag：0]',
+  'skipped feedback (stage 0) must send the bug prefix with token but without a stage + site summary, got ' + JSON.stringify(skippedSeat.sent))
   /* skipped 卡的【继续做题】同样自动发送纯文本命令（同一条 composer 路径） */
   const skippedCont = actionNodes(skipped, 'proof-continue')
   expect(skippedCont.length === 1, 'skipped card must offer 继续做题')
@@ -1990,7 +2048,7 @@ test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，
     'earlier tactic rows must not be marked as latest')
   actionNodes(closed, 'proof-feedback')[0].props.onClick()
   expect(seat.sent.length === 1, 'feedback sends exactly one message')
-  const expected = '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 20）：'
+  const expected = '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 20，@' + TOKEN.feedback20 + '）：'
     + '[最近输入：证明已经在条件里了；最后一步：exact hwc\' a；结果：closed；diag：0]'
   expect(seat.sent[0] === expected, 'closed feedback summary drifted: ' + JSON.stringify(seat.sent[0]))
   expect(!seat.sent[0].includes('theorem') && !seat.sent[0].includes('右逆'),
@@ -2010,7 +2068,7 @@ test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，
   }, { inputActions: rejectedSeat.inputActions })))
   actionNodes(rejected, 'proof-feedback')[0].props.onClick()
   expect(rejectedSeat.sent.length === 1 && rejectedSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 19）：[最近输入：exact hwc\' a；最后一步：apply Set.ext；结果：rejected；diag：1]',
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 19，@' + TOKEN.rejected19 + '）：[最近输入：exact hwc\' a；最后一步：apply Set.ext；结果：rejected；diag：1]',
   'rejected feedback summary drifted: ' + JSON.stringify(rejectedSeat.sent))
   expect(!rejectedSeat.sent[0].includes('内核长诊断正文'), 'feedback must not inline diagnostic bodies')
 
@@ -2023,7 +2081,7 @@ test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，
     'open goal card must not highlight a last tactic')
   /* 旧卡（没有 lastInput）仍只带可得字段 */
   actionNodes(open, 'proof-feedback')[0].props.onClick()
-  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
+  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最后一步：intro x；结果：open；diag：0]',
     'open feedback summary drifted: ' + JSON.stringify(openSeat.sent))
 })
 
@@ -2047,8 +2105,8 @@ test('goal card: rejected step keeps diagnostics and the rejected text for one m
   const input = actionNodes(view, 'proof-step-input')[0]
   expect(input.props.value === '乱写一个', 'the rejected text must be preserved in the in-card input')
   actionNodes(view, 'proof-submit')[0].props.onClick()
-  expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 提交这一步\n乱写一个',
-    'resubmitting must carry the preserved text, got ' + sent[0])
+  expect(sent[0] === '> ' + PROOF_GOAL.problem + ' · 提交这一步 @' + TOKEN.rejected1 + '\n乱写一个',
+    'resubmitting must carry the preserved text + state token, got ' + sent[0])
 })
 
 /* #353 P1-3：旧步骤失效卡（stale）+ 巨型 `出路` 诊断折叠 + 回退主按钮；Host 失败卡（error）。 */
@@ -2152,10 +2210,10 @@ test('goal card stale (#353): 旧步骤已失效 chip、第 K 步 · 第 L 行�
   expect(!String(submit.props.className).includes('dslc-proof-btn-primary'),
     'stale submit must not be the primary call to action')
   expect(actionNodes(view, 'proof-step-input').length === 1, 'stale card keeps the step input')
-  /* 点回退：走同一条 composer 发送路径，tag 精确为 `> id · 回到第 10 步`，随后清空输入框 */
+  /* 点回退：走同一条 composer 发送路径，tag 为 `> id · 回到第 10 步 @s=<卡自己的 stage>#hash`，随后清空输入框 */
   actionNodes(view, 'proof-rewind-stale')[0].props.onClick()
-  expect(sent.length === 1 && sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 10 步',
-    'rewind must send the exact rewind tag, got ' + JSON.stringify(sent))
+  expect(sent.length === 1 && sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 10 步 @' + TOKEN.stale19,
+    'rewind must send the exact rewind tag with the card state token, got ' + JSON.stringify(sent))
   expect(drafted[drafted.length - 1] === '', 'composer draft must be cleared after rewind send')
 })
 
@@ -2170,8 +2228,8 @@ test('goal card stale (#353): rewind 0 → 回到最初（发送仍是 回到第
     'rewind 0 label must be 回到最初, got ' + textOf(rewind[0]))
   expect(rewind[0].props['data-rewind'] === '0', 'rewind 0 must carry data-rewind=0')
   rewind[0].props.onClick()
-  expect(sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 0 步',
-    'rewind 0 must send 回到第 0 步, got ' + JSON.stringify(sent))
+  expect(sent[0] === '> ' + STALE_GOAL.problem + ' · 回到第 0 步 @' + TOKEN.stale19,
+    'rewind 0 must send 回到第 0 步 with the card state token, got ' + JSON.stringify(sent))
 })
 
 test('goal card stale (#353): English labels', () => {
@@ -2248,8 +2306,8 @@ test('goal card error (#353): 引擎没答上 chip、note、诊断、耗时/尝�
   expect(submit !== undefined && !submit.props.disabled && String(submit.props.className).includes('dslc-proof-btn-primary'),
     'error card keeps a primary submit for retry')
   actionNodes(view, 'proof-submit')[0].props.onClick()
-  expect(sent[0] === '> ' + ERROR_GOAL.problem + ' · 提交这一步\nexact hwc\' a',
-    'error card retry must send the typed step, got ' + JSON.stringify(sent))
+  expect(sent[0] === '> ' + ERROR_GOAL.problem + ' · 提交这一步 @' + TOKEN.error19 + '\nexact hwc\' a',
+    'error card retry must send the typed step + state token, got ' + JSON.stringify(sent))
   expect(textOf(view).includes('引擎没答上'), 'error chip must remain visible')
 })
 
@@ -2325,8 +2383,8 @@ test('proof actions: Enter 提交 / Shift+Enter 换行 / 输入法组合中不�
   const enter = key({})
   input.props.onKeyDown(enter)
   expect(enter.prevented === true, 'Enter must prevent the default newline and submit')
-  expect(sent.length === 1 && sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步\napply Set.ext',
-    'Enter must send the tagged step, got ' + JSON.stringify(sent))
+  expect(sent.length === 1 && sent[0] === '> ' + PROOF_CARD.id + ' · 提交这一步 @' + TOKEN.proofCard + '\napply Set.ext',
+    'Enter must send the tagged step + state token, got ' + JSON.stringify(sent))
   expect(drafted[drafted.length - 1] === '', 'composer cleared immediately after Enter submit')
 })
 
@@ -2716,7 +2774,7 @@ test('suggestion block (#357 C): step + why + 确认闭合 sends the literal ste
   expect(buttons[0].props['data-closes'] === '1', 'closing button must expose data-closes="1"')
   buttons[0].props.onClick()
   expect(sent.length === 1, 'click must send exactly once')
-  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nexact hwc' a", 'literal step tag mismatch: ' + JSON.stringify(sent[0]))
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步 @" + TOKEN.suggestion + "\nexact hwc' a", 'literal step tag mismatch: ' + JSON.stringify(sent[0]))
   expect(drafted[drafted.length - 1] === '', 'draft must be cleared after sending')
   expect(byClass(view, 'dslc-goal').length >= 1, 'goal card structure must stay intact')
 })
@@ -2732,7 +2790,7 @@ test('suggestion block (#357 C): non-closing suggestion uses 用这一步 and no
   expect(root !== undefined && root.props['data-suggestion-closes'] === undefined, 'non-closing suggestion must not set data-suggestion-closes')
   expect(buttons[0].props['data-closes'] === '0', 'non-closing button must expose data-closes="0"')
   buttons[0].props.onClick()
-  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nintro z", 'non-closing send mismatch: ' + JSON.stringify(sent[0]))
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步 @" + TOKEN.suggestion + "\nintro z", 'non-closing send mismatch: ' + JSON.stringify(sent[0]))
 })
 
 test('hint card (#357 C): advisor step folds into details[data-hint-suggestion="1"] with course hints first', () => {
@@ -2756,7 +2814,7 @@ test('hint card (#357 C): advisor step folds into details[data-hint-suggestion="
   const useButton = actionNodes(view, 'proof-use-suggestion')[0]
   expect(useButton !== undefined, 'folded suggestion button missing')
   useButton.props.onClick()
-  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步\nexact hwc' a", 'folded suggestion click must send the literal step')
+  expect(sent[0] === "> " + SMART_ANCHOR + " · 提交这一步 @" + TOKEN.suggestion + "\nexact hwc' a", 'folded suggestion click must send the literal step')
 })
 
 test('closed card (#357 C): 撤销闭合 button order, data-reopen, sends 撤销闭合, English label', () => {
@@ -2773,7 +2831,7 @@ test('closed card (#357 C): 撤销闭合 button order, data-reopen, sends 撤销
   expect(textOf(reopen).includes('撤销闭合'), 'reopen label must read 撤销闭合')
   expect(textOf(reopen).includes('撤销闭合') && reopen.props.title.includes('第 3 步'), 'reopen title must name the target step')
   reopen.props.onClick()
-  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 撤销闭合', 'reopen click send mismatch: ' + JSON.stringify(sent))
+  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 撤销闭合 @' + TOKEN.closed4, 'reopen click send mismatch: ' + JSON.stringify(sent))
   /* English locale. */
   const enView = render(LearnCardFence(fenceProps('goal', closedPayload(), { inputActions: composerSeat().inputActions, t: translator(en) })))
   expect(textOf(actionNodes(enView, 'proof-reopen')[0]).includes('Undo close'), 'English reopen label must be "Undo close"')
@@ -2808,9 +2866,9 @@ test('confirm card (#357 C): 请确认 chip, no input/submit/hint, confirm butto
   expect(textOf(buttons[0]).trim() === '回到第 0 步', 'first confirm label mismatch')
   expect(buttons[1].props['data-confirm-tag'] === '撤销闭合', 'second confirm tag mismatch')
   buttons[0].props.onClick()
-  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 回到第 0 步', 'confirm click send mismatch: ' + JSON.stringify(sent))
+  expect(sent.length === 1 && sent[0] === '> ' + SMART_ANCHOR + ' · 回到第 0 步 @' + TOKEN.confirm19, 'confirm click send mismatch: ' + JSON.stringify(sent))
   buttons[1].props.onClick()
-  expect(sent.length === 2 && sent[1] === '> ' + SMART_ANCHOR + ' · 撤销闭合', 'second confirm click send mismatch: ' + JSON.stringify(sent))
+  expect(sent.length === 2 && sent[1] === '> ' + SMART_ANCHOR + ' · 撤销闭合 @' + TOKEN.confirm19, 'second confirm click send mismatch: ' + JSON.stringify(sent))
 })
 
 test('consult cards (#357 C): kind chips, data-consult-kind, goals fallback, why explanation + lastReject', () => {
@@ -2921,6 +2979,776 @@ test('proof-smart CSS rules and locale keys exist (#357)', () => {
   expect(zh.proofConfirmClose === '确认闭合' && en.proofConfirmClose === 'Confirm close', 'proofConfirmClose labels drifted')
 })
 
-console.log('')
-console.log('CLIENT SMOKE: ' + passes + ' passed, ' + failures.length + ' failed')
-if (failures.length > 0) process.exitCode = 1
+/* ------------------------- #364: state token / old-future badge / restore-future / poller ------------------------- */
+
+test('proof state token (#364): FNV-1a vectors match lib/proof-state.mjs; tokenOf uses (anchor, stage, tactics)', () => {
+  const { proofStateHash, proofStateTokenOf } = plugin.__test
+  expect(typeof proofStateHash === 'function' && typeof proofStateTokenOf === 'function',
+    'client must export proofStateHash + proofStateTokenOf test hooks')
+  /* Contract vectors (§1): the same values must hold in client.js and lib/proof-state.mjs. */
+  expect(proofStateHash('set-theory/I.1/unit104-classical/not_forall_imp_exists', 0, []) === 'ac0701ed',
+    'vector 1 (stage 0, []) hash drifted')
+  expect(proofStateHash('set-theory/I.1/unit01-sets-membership/mem_of_subset', 2, ['apply Set.ext', 'intro x']) === '220b1831',
+    'vector 2 (stage 2, two tactics) hash drifted')
+  expect(proofStateHash(ISUP_PROBLEM, 4, ISUP_STEPS_4) === '3b438605',
+    'vector 3 (stage 4, 4 tactics with newline) hash drifted')
+  expect(proofStateTokenOf({ problem: ISUP_PROBLEM, stage: 4, tactics: ISUP_STEPS_4 }) === 's=4#3b438605',
+    'tokenOf vector 3 must be s=4#3b438605')
+  expect(proofStateTokenOf({ problem: PROOF_GOAL.problem, stage: 2, tactics: ['apply Set.ext', 'intro x'] }) === 's=2#220b1831',
+    'tokenOf vector 2 must be s=2#220b1831')
+  expect(proofStateTokenOf({ id: PROOF_CARD.id, stage: 0, tactics: [] }) === TOKEN.proofCard,
+    'PROOF_CARD token must be ' + TOKEN.proofCard + ', got ' + proofStateTokenOf({ id: PROOF_CARD.id, stage: 0, tactics: [] }))
+
+  /* Independent reference implementation (from the contract pseudocode) over varied inputs:
+   * ASCII, CJK, Greek, multi-line steps, empty id, stage 0, long arrays. */
+  const referenceHash = (proofId, stage, tactics) => {
+    const st = Number.isInteger(stage) && stage >= 0 ? stage : 0
+    const arr = (Array.isArray(tactics) ? tactics : []).map((item) => String(item))
+    const input = JSON.stringify([String(proofId), st, arr])
+    let h = 0x811c9dc5 >>> 0
+    for (let i = 0; i < input.length; i += 1) {
+      h ^= input.charCodeAt(i)
+      h = Math.imul(h, 0x01000193) >>> 0
+    }
+    return (h >>> 0).toString(16).padStart(8, '0')
+  }
+  const cases = [
+    ['x', 0, []],
+    ['x', 1, ['a']],
+    ['中文/α', 3, ['unfold IsSup', 'intro x\n  exact h']],
+    ['', 0, []],
+    ['a', 0, ['a', 'b', 'c', 'd', 'e']],
+    [PROOF_CARD.id, 12, ['𝒫', 'α → β', "exact hwc' a"]],
+    [ISUP_PROBLEM, 7, ISUP_STEPS_7],
+  ]
+  for (const [id, stage, tactics] of cases) {
+    const got = proofStateHash(id, stage, tactics)
+    expect(/^[0-9a-f]{8}$/.test(got), 'hash must be 8 lowercase hex chars, got ' + got)
+    expect(got === referenceHash(id, stage, tactics), 'hash mismatch for ' + JSON.stringify([id, stage, tactics]))
+  }
+
+  /* anchor = problem || id; token ignores non-state fields (status/note/goals/draft/selection). */
+  expect(proofStateTokenOf({ problem: PROOF_GOAL.problem, id: 'ignored/id', stage: 2, tactics: ['apply Set.ext', 'intro x'] }) === TOKEN.proofGoal,
+    'problem must win over id as the proofId')
+  expect(proofStateTokenOf({
+    problem: PROOF_GOAL.problem, stage: 2, tactics: ['apply Set.ext', 'intro x'],
+    status: 'closed', note: 'changed note', goals: [{ goal: 'x' }], draft: 'typed', selection: ['r1c1'],
+  }) === TOKEN.proofGoal, 'token must depend only on (anchor, stage, tactics)')
+
+  /* stage/tactics normalization: missing/negative/non-integer stage → 0; non-array tactics → []; items stringified. */
+  expect(proofStateTokenOf({ id: PROOF_CARD.id }) === TOKEN.proofCard, 'missing stage/tactics must normalize to 0 / []')
+  expect(proofStateTokenOf({ id: PROOF_CARD.id, stage: -3, tactics: [] }) === TOKEN.proofCard, 'negative stage must normalize to 0')
+  expect(proofStateTokenOf({ id: PROOF_CARD.id, stage: 2.5, tactics: [] }) === TOKEN.proofCard, 'non-integer stage must normalize to 0')
+  expect(proofStateTokenOf({ id: PROOF_CARD.id, stage: '2', tactics: ['apply Set.ext', 'intro x'] }) === TOKEN.proofGoal,
+    'numeric-string stage must normalize to the same integer')
+  expect(proofStateHash(PROOF_CARD.id, 1, [42]) === proofStateHash(PROOF_CARD.id, 1, ['42']), 'tactics items must be String()-ed')
+  expect(proofStateHash(PROOF_CARD.id, 1, 'not-an-array') === proofStateHash(PROOF_CARD.id, 1, []), 'non-array tactics must read as []')
+  /* no mutation of the payload/tactics. */
+  const frozenTactics = Object.freeze(['apply Set.ext', 'intro x'])
+  expect(proofStateTokenOf(Object.freeze({ problem: PROOF_GOAL.problem, stage: 2, tactics: frozenTactics })) === TOKEN.proofGoal,
+    'tokenOf must not mutate its payload')
+  /* PROOF_CARD / PROOF_GOAL tokens must be baked into the fixtures, not invented: */
+  expect(TOKEN.proofCard === proofStateTokenOf(PROOF_CARD), 'TOKEN.proofCard fixture drifted')
+  expect(TOKEN.proofGoal === proofStateTokenOf(PROOF_GOAL), 'TOKEN.proofGoal fixture drifted')
+})
+
+test('proof action tags (#364): every button sends `> <anchor> · <verb> @s=<stage>#<hash>`; 提交 puts it on the first line', () => {
+  /* proof card (stage 0, []): hint / swap / submit / feedback. */
+  const proofSeat = composerSeat()
+  const proofView = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, { draft: 'apply Set.ext' }), { inputActions: proofSeat.inputActions })))
+  actionNodes(proofView, 'proof-hint')[0].props.onClick()
+  actionNodes(proofView, 'proof-swap')[0].props.onClick()
+  actionNodes(proofView, 'proof-submit')[0].props.onClick()
+  actionNodes(proofView, 'proof-feedback')[0].props.onClick()
+  expect(JSON.stringify(proofSeat.sent) === JSON.stringify([
+    '> ' + PROOF_CARD.id + ' · 提示 @' + TOKEN.proofCard,
+    '> ' + PROOF_CARD.id + ' · 换题 @' + TOKEN.proofCard,
+    '> ' + PROOF_CARD.id + ' · 提交这一步 @' + TOKEN.proofCard + '\napply Set.ext',
+    '反馈证明卡 bug（' + PROOF_CARD.id + '，@' + TOKEN.proofCard + '）：[最近输入：apply Set.ext；结果：open；diag：0]',
+  ]), 'proof card action tags drifted: ' + JSON.stringify(proofSeat.sent, null, 2))
+
+  /* goal card (stage 2): hint / swap / submit / feedback. */
+  const goalSeat = composerSeat()
+  const goalView = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { draft: 'rfl' }), { inputActions: goalSeat.inputActions })))
+  actionNodes(goalView, 'proof-hint')[0].props.onClick()
+  actionNodes(goalView, 'proof-swap')[0].props.onClick()
+  actionNodes(goalView, 'proof-submit')[0].props.onClick()
+  actionNodes(goalView, 'proof-feedback')[0].props.onClick()
+  expect(JSON.stringify(goalSeat.sent) === JSON.stringify([
+    '> ' + PROOF_GOAL.problem + ' · 提示 @' + TOKEN.proofGoal,
+    '> ' + PROOF_GOAL.problem + ' · 换题 @' + TOKEN.proofGoal,
+    '> ' + PROOF_GOAL.problem + ' · 提交这一步 @' + TOKEN.proofGoal + '\nrfl',
+    '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2，@' + TOKEN.proofGoal + '）：[最近输入：rfl；最后一步：intro x；结果：open；diag：0]',
+  ]), 'goal card action tags drifted: ' + JSON.stringify(goalSeat.sent, null, 2))
+
+  /* closed card: swap / feedback carry the token; 继续做题 stays plain text. */
+  const closedSeat = composerSeat()
+  const closedView = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 5, status: 'closed', tactics: ['rfl'], goals: [],
+  }, { inputActions: closedSeat.inputActions })))
+  actionNodes(closedView, 'proof-swap')[0].props.onClick()
+  actionNodes(closedView, 'proof-continue')[0].props.onClick()
+  actionNodes(closedView, 'proof-feedback')[0].props.onClick()
+  expect(JSON.stringify(closedSeat.sent) === JSON.stringify([
+    '> ' + PROOF_GOAL.problem + ' · 换题 @' + TOKEN.closed5,
+    '继续做题',
+    '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 5，@' + TOKEN.closed5 + '）：[最后一步：rfl；结果：closed；diag：0]',
+  ]), 'closed card action tags drifted: ' + JSON.stringify(closedSeat.sent, null, 2))
+  expect(closedSeat.sent[1] === '继续做题' && !closedSeat.sent[1].includes('@s='),
+    '继续做题 must stay plain text (no tag, no token)')
+
+  /* skipped card: 换题 carries s=0 token; feedback stage 0 format; 继续做题 plain. */
+  const skippedSeat = composerSeat()
+  const skippedView = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
+  }, { inputActions: skippedSeat.inputActions })))
+  actionNodes(skippedView, 'proof-swap')[0].props.onClick()
+  actionNodes(skippedView, 'proof-continue')[0].props.onClick()
+  actionNodes(skippedView, 'proof-feedback')[0].props.onClick()
+  expect(JSON.stringify(skippedSeat.sent) === JSON.stringify([
+    '> ' + PROOF_GOAL.problem + ' · 换题 @' + TOKEN.proofCard,
+    '继续做题',
+    '反馈证明卡 bug（' + PROOF_GOAL.problem + '，@' + TOKEN.proofCard + '）：[结果：skipped；diag：0]',
+  ]), 'skipped card action tags drifted: ' + JSON.stringify(skippedSeat.sent, null, 2))
+
+  /* multi-line step: the state suffix stays on the FIRST line; the step body is untouched. */
+  const multiSeat = composerSeat()
+  const multiView = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { draft: 'apply Set.ext\nintro x' }), { inputActions: multiSeat.inputActions })))
+  actionNodes(multiView, 'proof-submit')[0].props.onClick()
+  expect(multiSeat.sent[0] === '> ' + PROOF_GOAL.problem + ' · 提交这一步 @' + TOKEN.proofGoal + '\napply Set.ext\nintro x',
+    'multi-line submit must keep the token on the first line, got ' + JSON.stringify(multiSeat.sent))
+  expect(multiSeat.sent[0].split('\n')[0] === '> ' + PROOF_GOAL.problem + ' · 提交这一步 @' + TOKEN.proofGoal,
+    'submit first line must be exactly `> anchor · 提交这一步 @token`')
+
+  /* a goal card at stage 0 uses the stage-0 token and the stage-0 feedback format (no 阶段 0). */
+  const stage0Seat = composerSeat()
+  const stage0View = render(LearnCardFence(fenceProps('goal', {
+    coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'open', tactics: [], goals: [],
+  }, { inputActions: stage0Seat.inputActions })))
+  actionNodes(stage0View, 'proof-feedback')[0].props.onClick()
+  expect(stage0Seat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，@s=0#7c1a5642）：[结果：open；diag：0]',
+    'stage-0 goal feedback drifted: ' + JSON.stringify(stage0Seat.sent))
+})
+
+test('feedback summary (#364): 最近输入 cap 60 → 200 chars, 最后一步 stays 80, token rides the prefix', () => {
+  const snippetOf = (text) => text.slice(text.indexOf('[最近输入：') + '[最近输入：'.length, text.indexOf('；最后一步：'))
+  /* 150-char input: truncated at 60 before #364, now complete. */
+  const longInput = 'a'.repeat(150)
+  const seat1 = composerSeat()
+  const view1 = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { lastInput: longInput }), { inputActions: seat1.inputActions })))
+  actionNodes(view1, 'proof-feedback')[0].props.onClick()
+  expect(seat1.sent.length === 1 && seat1.sent[0].includes('最近输入：' + longInput + '；'), '150-char recent input must not be truncated at 60')
+  expect(snippetOf(seat1.sent[0]) === longInput, 'recent snippet must be the full 150 chars, got ' + snippetOf(seat1.sent[0]).length)
+
+  /* 260-char input: capped at 200 (199 chars + ellipsis). */
+  const hugeInput = 'b'.repeat(260)
+  const seat2 = composerSeat()
+  const view2 = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { lastInput: hugeInput }), { inputActions: seat2.inputActions })))
+  actionNodes(view2, 'proof-feedback')[0].props.onClick()
+  const snippet2 = snippetOf(seat2.sent[0])
+  expect(snippet2.length === 200, 'recent snippet must cap at 200 chars, got ' + snippet2.length)
+  expect(snippet2 === 'b'.repeat(199) + '…', 'recent snippet must be 199 chars + ellipsis, got ' + JSON.stringify(snippet2.slice(-6)))
+  expect(!seat2.sent[0].includes('b'.repeat(201)), 'no more than 200 b chars may appear in the summary')
+
+  /* typed draft beats lastInput and is also capped at 200. */
+  const typed = 'c'.repeat(180)
+  const seat3 = composerSeat()
+  const view3 = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { lastInput: longInput, draft: typed }), { inputActions: seat3.inputActions })))
+  actionNodes(view3, 'proof-feedback')[0].props.onClick()
+  expect(seat3.sent[0].includes('最近输入：' + typed + '；'), 'typed draft must be the 最近输入 and keep up to 200 chars')
+
+  /* 最后一步 stays 80: a 120-char last tactic is 79 chars + ellipsis. */
+  const longStep = 'd'.repeat(120)
+  const seat4 = composerSeat()
+  const view4 = render(LearnCardFence(fenceProps('goal', Object.assign({}, PROOF_GOAL, { tactics: ['apply Set.ext', 'intro x', longStep] }), { inputActions: seat4.inputActions })))
+  actionNodes(view4, 'proof-feedback')[0].props.onClick()
+  expect(seat4.sent[0].includes('最后一步：' + 'd'.repeat(79) + '…；'), '最后一步 must stay capped at 80 chars (79 + ellipsis)')
+  expect(!seat4.sent[0].includes('d'.repeat(80)), '最后一步 must not exceed 80 chars')
+})
+
+test('proof state badge (#364): old/future cards show 旧卡 · 第 S 步（当前第 C 步） near the stage id on goal + proof cards', () => {
+  const badgeOf = (view) => byClass(view, 'dslc-proof-state-badge')
+  const live = (stage) => ({ ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: stage })
+  try {
+    /* old card: S < C. */
+    plugin.__test.setProofCurrent(live(7))
+    const oldGoal = isupPayload(4, ISUP_STEPS_4)
+    const view = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: composerSeat().inputActions })))
+    const badges = badgeOf(view)
+    expect(badges.length === 1, 'old goal card must show exactly one badge, got ' + badges.length)
+    expect(badges[0].props['data-proof-state-badge'] === '1', 'badge must carry data-proof-state-badge')
+    expect(badges[0].props['data-proof-card-state'] === 'old', 'badge must carry data-proof-card-state="old", got ' + badges[0].props['data-proof-card-state'])
+    expect(textOf(badges[0]) === '旧卡 · 第 4 步（当前第 7 步）', 'old badge text drifted: ' + JSON.stringify(textOf(badges[0])))
+    const head = oneByClass(view, 'dslc-proof-head')
+    const headNodes = nodesOf(head)
+    const stageIndex = headNodes.findIndex((node) => node.props?.['data-status'] === undefined
+      && typeof node.props?.className === 'string' && node.props.className.split(' ').includes('dslc-proof-id')
+      && textOf(node).includes('阶段 4'))
+    const badgeIndex = headNodes.findIndex((node) => node.props?.['data-proof-state-badge'] !== undefined)
+    expect(stageIndex >= 0, 'goal head must still show `阶段 4` as the stage id')
+    expect(badgeIndex > stageIndex, 'badge must sit after the stage id inside .dslc-proof-head (stage=' + stageIndex + ', badge=' + badgeIndex + ')')
+    /* the stage id / status / other card content stays intact. */
+    const text = textOf(view)
+    expect(text.includes('阶段 4') && text.includes('还差 0 个目标') && !text.includes('恢复第'),
+      'old card badge must not disturb the rest of the card: ' + text.slice(0, 120))
+
+    /* future card: S > C AND current.future matches (same proof + same stage) → state="future"; same wording. */
+    const future5 = { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: { proofId: ISUP_PROBLEM, stage: 7, baseStage: 5 } }
+    plugin.__test.setProofCurrent(future5)
+    const futureView = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7), { inputActions: composerSeat().inputActions })))
+    const futureBadges = badgeOf(futureView)
+    expect(futureBadges.length === 1, 'future goal card must show exactly one badge')
+    expect(futureBadges[0].props['data-proof-card-state'] === 'future', 'future badge must carry data-proof-card-state="future", got ' + futureBadges[0].props['data-proof-card-state'])
+    expect(textOf(futureBadges[0]) === '旧卡 · 第 7 步（当前第 5 步）', 'future badge text drifted: ' + JSON.stringify(textOf(futureBadges[0])))
+    /* the same stage-4 card is still old relative to current 5. */
+    const oldView5 = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: composerSeat().inputActions })))
+    expect(textOf(badgeOf(oldView5)[0]) === '旧卡 · 第 4 步（当前第 5 步）', 'old badge must track the live current stage (5)')
+    /* the current stage-5 card itself is current → no badge (even though a future branch exists). */
+    const currentView5 = render(LearnCardFence(fenceProps('goal', isupPayload(5, ISUP_STEPS_5), { inputActions: composerSeat().inputActions })))
+    expect(badgeOf(currentView5).length === 0, 'current card must have no badge even when a future branch exists')
+
+    /* S > C on the same proof is `future` by stage order, whatever current.future says
+     * (evidence a: stage-6 card is `future` even though the saved branch is stage 7;
+     * evidence b: stage-4 card is `future` after undo to 3; evidence f: old stage-7
+     * stays `future` when the saved branch is stage 5). */
+    for (const current of [
+      { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5 },
+      { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: null },
+      { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: { proofId: ISUP_PROBLEM, stage: 6, baseStage: 5 } },
+      { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: { proofId: ISUP_PROBLEM, stage: 7, baseStage: 4 } },
+    ]) {
+      plugin.__test.setProofCurrent(current)
+      const v = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7), { inputActions: composerSeat().inputActions })))
+      const b = badgeOf(v)
+      expect(b.length === 1 && textOf(b[0]) === '旧卡 · 第 7 步（当前第 5 步）' && b[0].props['data-proof-card-state'] === 'future',
+        'S > C on the same proof must be state=future: ' + JSON.stringify(current) + ' → '
+          + JSON.stringify(b.map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+    }
+    /* stage-6 card is future when the live stage is 5 (saved branch at 7). */
+    plugin.__test.setProofCurrent(future5)
+    const stage6View = render(LearnCardFence(fenceProps('goal', isupPayload(6, ISUP_STEPS_7.slice(0, 6)), { inputActions: composerSeat().inputActions })))
+    expect(badgeOf(stage6View).length === 1 && badgeOf(stage6View)[0].props['data-proof-card-state'] === 'future'
+      && textOf(badgeOf(stage6View)[0]) === '旧卡 · 第 6 步（当前第 5 步）',
+    'stage-6 card under current 5 must be future (stage order, not future.stage equality)')
+    /* a closed/skipped card (not live-type) at a higher stage is old, never future. */
+    const closedHigherCard = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7, { status: 'closed' }), { inputActions: composerSeat().inputActions })))
+    expect(badgeOf(closedHigherCard).length === 1 && badgeOf(closedHigherCard)[0].props['data-proof-card-state'] === 'old'
+      && textOf(badgeOf(closedHigherCard)[0]) === '旧卡 · 第 7 步（当前第 5 步）', 'a closed card at a higher stage under a live current is old')
+    const skippedHigherCard = render(LearnCardFence(fenceProps('goal', { problem: ISUP_PROBLEM, stage: 7, status: 'skipped', tactics: ISUP_STEPS_7 }, { inputActions: composerSeat().inputActions })))
+    expect(badgeOf(skippedHigherCard).length === 1 && badgeOf(skippedHigherCard)[0].props['data-proof-card-state'] === 'old',
+      'a skipped card at a higher stage under a live current is old')
+
+    /* proof cards too: anchor = id; badge after the stage chip. */
+    plugin.__test.setProofCurrent(live(7))
+    const proofOld = Object.assign({}, PROOF_CARD, { id: ISUP_PROBLEM, stage: 4, tactics: ISUP_STEPS_4, goals: [] })
+    const proofView = render(LearnCardFence(fenceProps('proof', proofOld, { inputActions: composerSeat().inputActions })))
+    const proofBadges = badgeOf(proofView)
+    expect(proofBadges.length === 1 && proofBadges[0].props['data-proof-card-state'] === 'old'
+      && textOf(proofBadges[0]) === '旧卡 · 第 4 步（当前第 7 步）',
+    'proof old card badge drifted: ' + JSON.stringify(proofBadges.map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+    const proofHead = nodesOf(oneByClass(proofView, 'dslc-proof-head'))
+    const proofStageIndex = proofHead.findIndex((node) => typeof node.props?.className === 'string'
+      && node.props.className.includes('dslc-chip-open') && textOf(node).includes('阶段 4'))
+    const proofBadgeIndex = proofHead.findIndex((node) => node.props?.['data-proof-state-badge'] !== undefined)
+    expect(proofStageIndex >= 0, 'proof head must still show the 阶段 4 chip')
+    expect(proofBadgeIndex > proofStageIndex, 'proof badge must sit after the stage chip (stage=' + proofStageIndex + ', badge=' + proofBadgeIndex + ')')
+    plugin.__test.setProofCurrent(future5)
+    const proofFutureView = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, {
+      id: ISUP_PROBLEM, stage: 7, tactics: ISUP_STEPS_7, goals: [],
+    }), { inputActions: composerSeat().inputActions })))
+    expect(textOf(badgeOf(proofFutureView)[0]) === '旧卡 · 第 7 步（当前第 5 步）'
+      && badgeOf(proofFutureView)[0].props['data-proof-card-state'] === 'future',
+    'proof future card badge drifted (must reflect current=5 + matching future)')
+
+    /* evidence a/c (current 7): stages 4/5/6 are all old; stage 7 is current (none). */
+    plugin.__test.setProofCurrent(live(7))
+    for (const [stage, steps] of [[4, ISUP_STEPS_4], [5, ISUP_STEPS_5], [6, ISUP_STEPS_7.slice(0, 6)]]) {
+      const v = render(LearnCardFence(fenceProps('goal', isupPayload(stage, steps), { inputActions: composerSeat().inputActions })))
+      expect(badgeOf(v).length === 1 && badgeOf(v)[0].props['data-proof-card-state'] === 'old'
+        && textOf(badgeOf(v)[0]) === '旧卡 · 第 ' + stage + ' 步（当前第 7 步）',
+      'stage ' + stage + ' under current 7 must be old, got ' + JSON.stringify(badgeOf(v).map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+    }
+    /* evidence b (after old-base undo → current 3, future branch at 7): stage 4 is future by stage order. */
+    plugin.__test.setProofCurrent({ ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 3, future: { proofId: ISUP_PROBLEM, stage: 7, baseStage: 3 } })
+    const stage4Under3 = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: composerSeat().inputActions })))
+    expect(badgeOf(stage4Under3).length === 1 && badgeOf(stage4Under3)[0].props['data-proof-card-state'] === 'future'
+      && textOf(badgeOf(stage4Under3)[0]) === '旧卡 · 第 4 步（当前第 3 步）',
+    'stage 4 under current 3 must be future (evidence b), got ' + JSON.stringify(badgeOf(stage4Under3).map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+
+    /* English badge wording. */
+    plugin.__test.setProofCurrent(live(7))
+    const enView = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: composerSeat().inputActions, t: translator(en) })))
+    expect(textOf(badgeOf(enView)[0]) === 'Old card · step 4 (current step 7)',
+      'English badge drifted: ' + JSON.stringify(textOf(badgeOf(enView)[0])))
+    expect(en.proofStateBadge === 'Old card · step {s} (current step {c})', 'en.proofStateBadge drifted')
+    expect(zh.proofStateBadge === '旧卡 · 第 {s} 步（当前第 {c} 步）', 'zh.proofStateBadge drifted')
+  } finally {
+    plugin.__test.resetProofCurrent()
+  }
+})
+
+test('proof state badge (#364): no badge for current cards / other proofs / closed-skipped edge cases; pure proofStateBadge hook', () => {
+  const badgeOf = (view) => byClass(view, 'dslc-proof-state-badge')
+  const live = (stage) => ({ ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: stage })
+  const seat = () => composerSeat().inputActions
+  try {
+    /* current live card at the same stage → no badge node, no empty attrs. */
+    plugin.__test.setProofCurrent(live(7))
+    const cur = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7), { inputActions: seat() })))
+    expect(badgeOf(cur).length === 0, 'current goal card must not show a badge')
+    expect(!textOf(cur).includes('旧卡') && !textOf(cur).includes('当前第'), 'current card must not mention 旧卡/当前第')
+    expect(nodesOf(cur).every((node) => node.props?.['data-proof-state-badge'] === undefined
+      && node.props?.['data-proof-card-state'] === undefined), 'current card must not carry empty badge data attrs')
+    const proofCur = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, {
+      id: ISUP_PROBLEM, stage: 7, tactics: ISUP_STEPS_7, goals: [],
+    }), { inputActions: seat() })))
+    expect(badgeOf(proofCur).length === 0, 'current proof card must not show a badge')
+
+    /* a different live proof → NOT current, so it gets the old badge (current stage = the live proof's stage). */
+    plugin.__test.setProofCurrent({ ok: true, kind: 'live', proofId: PROOF_GOAL.problem, stage: 2 })
+    const isupCardUnderOtherCurrent = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: seat() })))
+    const sameProofCurrent = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: seat() })))
+    expect(badgeOf(isupCardUnderOtherCurrent).length === 1
+      && badgeOf(isupCardUnderOtherCurrent)[0].props['data-proof-card-state'] === 'old'
+      && textOf(badgeOf(isupCardUnderOtherCurrent)[0]) === '旧卡 · 第 4 步（当前第 2 步）',
+    'a card for another proof must get the old badge with the live current stage, got '
+      + JSON.stringify(badgeOf(isupCardUnderOtherCurrent).map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+    expect(badgeOf(sameProofCurrent).length === 0, 'the current proof card must not show a badge')
+    /* another proof stays old even when its stage is above the live stage. */
+    const isupHigherUnderOtherCurrent = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7), { inputActions: seat() })))
+    expect(badgeOf(isupHigherUnderOtherCurrent).length === 1
+      && badgeOf(isupHigherUnderOtherCurrent)[0].props['data-proof-card-state'] === 'old'
+      && textOf(badgeOf(isupHigherUnderOtherCurrent)[0]) === '旧卡 · 第 7 步（当前第 2 步）',
+    'another proof card with a higher stage is old (never future), got '
+      + JSON.stringify(badgeOf(isupHigherUnderOtherCurrent).map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+
+    /* closed current (stage 5): only a closed card on the same proof at stage 5 is current;
+     * everything else is old (no future branch exists when the proof is closed). */
+    plugin.__test.setProofCurrent({ ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } })
+    const closedSame = render(LearnCardFence(fenceProps('goal', isupPayload(5, ISUP_STEPS_5, { status: 'closed', reopen: 4, canReopen: true }), { inputActions: seat() })))
+    expect(badgeOf(closedSame).length === 0, 'closed card matching the closed current state must not show a badge')
+    const closedOld = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: seat() })))
+    expect(badgeOf(closedOld).length === 1 && textOf(badgeOf(closedOld)[0]) === '旧卡 · 第 4 步（当前第 5 步）'
+      && badgeOf(closedOld)[0].props['data-proof-card-state'] === 'old', 'old card relative to a closed current must show 旧卡 · 第 4 步（当前第 5 步）')
+    const closedHigher = render(LearnCardFence(fenceProps('goal', isupPayload(7, ISUP_STEPS_7), { inputActions: seat() })))
+    expect(badgeOf(closedHigher).length === 1 && textOf(badgeOf(closedHigher)[0]) === '旧卡 · 第 7 步（当前第 5 步）'
+      && badgeOf(closedHigher)[0].props['data-proof-card-state'] === 'old', 'a higher-stage card under a closed current is old (never future)')
+    const liveTypeAtClosedStage = render(LearnCardFence(fenceProps('goal', isupPayload(5, ISUP_STEPS_5), { inputActions: seat() })))
+    expect(badgeOf(liveTypeAtClosedStage).length === 1 && textOf(badgeOf(liveTypeAtClosedStage)[0]) === '旧卡 · 第 5 步（当前第 5 步）'
+      && badgeOf(liveTypeAtClosedStage)[0].props['data-proof-card-state'] === 'old',
+    'a live-type card at the closed stage is not the closed card → old badge')
+    const otherProofUnderClosed = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: seat() })))
+    expect(badgeOf(otherProofUnderClosed).length === 1 && textOf(badgeOf(otherProofUnderClosed)[0]) === '旧卡 · 第 2 步（当前第 5 步）'
+      && badgeOf(otherProofUnderClosed)[0].props['data-proof-card-state'] === 'old', 'another proof card under a closed current gets the old badge')
+
+    /* skipped current (stage 0, empty body): a skipped card for the skipped proof at stage 0 is current;
+     * everything else is old with current stage 0. */
+    plugin.__test.setProofCurrent({ ok: true, kind: 'skipped', proofId: '', stage: 0, skipped: [ISUP_PROBLEM] })
+    const skippedCard = render(LearnCardFence(fenceProps('goal', {
+      coach: true, problem: ISUP_PROBLEM, stage: 0, status: 'skipped', tactics: [], goals: [],
+    }, { inputActions: seat() })))
+    expect(badgeOf(skippedCard).length === 0, 'skipped card matching the skipped current state must not show a badge')
+    const oldOnSkipped = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: seat() })))
+    expect(badgeOf(oldOnSkipped).length === 1 && textOf(badgeOf(oldOnSkipped)[0]) === '旧卡 · 第 4 步（当前第 0 步）'
+      && badgeOf(oldOnSkipped)[0].props['data-proof-card-state'] === 'old',
+    'stage-4 card on a skipped proof must read 旧卡 · 第 4 步（当前第 0 步） as a past card (old), got '
+      + JSON.stringify(badgeOf(oldOnSkipped).map((node) => [node.props['data-proof-card-state'], textOf(node)])))
+    const liveTypeOnSkipped = render(LearnCardFence(fenceProps('goal', isupPayload(0, []), { inputActions: seat() })))
+    expect(badgeOf(liveTypeOnSkipped).length === 1 && textOf(badgeOf(liveTypeOnSkipped)[0]) === '旧卡 · 第 0 步（当前第 0 步）'
+      && badgeOf(liveTypeOnSkipped)[0].props['data-proof-card-state'] === 'old',
+    'a live-type stage-0 card on a skipped proof is not the skipped card → old badge')
+    const otherOnSkipped = render(LearnCardFence(fenceProps('goal', PROOF_GOAL, { inputActions: seat() })))
+    expect(badgeOf(otherOnSkipped).length === 1 && textOf(badgeOf(otherOnSkipped)[0]) === '旧卡 · 第 2 步（当前第 0 步）'
+      && badgeOf(otherOnSkipped)[0].props['data-proof-card-state'] === 'old', 'another proof card under a skipped current gets the old badge')
+    const otherSkippedCard = render(LearnCardFence(fenceProps('goal', {
+      coach: true, problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [], goals: [],
+    }, { inputActions: seat() })))
+    expect(badgeOf(otherSkippedCard).length === 1 && textOf(badgeOf(otherSkippedCard)[0]) === '旧卡 · 第 0 步（当前第 0 步）'
+      && badgeOf(otherSkippedCard)[0].props['data-proof-card-state'] === 'old',
+    'a skipped card for a DIFFERENT proof is not the current skipped card → old badge')
+    /* route may also put the skipped proof id in `proofId` instead of `skipped[]`. */
+    plugin.__test.setProofCurrent({ ok: true, kind: 'skipped', proofId: ISUP_PROBLEM, stage: 0, skipped: [] })
+    const skippedById = render(LearnCardFence(fenceProps('goal', {
+      coach: true, problem: ISUP_PROBLEM, stage: 0, status: 'skipped', tactics: [], goals: [],
+    }, { inputActions: seat() })))
+    expect(badgeOf(skippedById).length === 0, 'skipped card current via current.proofId must not show a badge')
+
+    /* none / null / malformed current → no badge even for a stage-4 card. */
+    for (const current of [
+      { ok: true, kind: 'none', proofId: '', stage: 0 },
+      null,
+      undefined,
+      { ok: false, kind: 'live', proofId: ISUP_PROBLEM, stage: 7 },
+      {},
+      { ok: true, kind: 'live', proofId: ISUP_PROBLEM },
+      { ok: true, kind: 'closed' },
+      { ok: true, kind: 'live', proofId: '', stage: 7 },
+    ]) {
+      plugin.__test.setProofCurrent(current)
+      const v = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: seat() })))
+      expect(badgeOf(v).length === 0, 'no badge expected for current=' + JSON.stringify(current))
+    }
+
+    /* pure hook proofStateBadge(payload, current). */
+    const badgeFn = plugin.__test.proofStateBadge
+    expect(typeof badgeFn === 'function', 'client must export proofStateBadge test hook')
+    const oldPayload = isupPayload(4, ISUP_STEPS_4)
+    const b1 = badgeFn(oldPayload, live(7))
+    expect(b1 !== null && b1.state === 'old' && b1.stage === 4 && b1.currentStage === 7, 'badgeFn old shape wrong: ' + JSON.stringify(b1))
+    const future5 = { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: { proofId: ISUP_PROBLEM, stage: 7, baseStage: 5 } }
+    const b2 = badgeFn(isupPayload(7, ISUP_STEPS_7), future5)
+    expect(b2 !== null && b2.state === 'future' && b2.stage === 7 && b2.currentStage === 5, 'badgeFn future shape wrong: ' + JSON.stringify(b2))
+    expect(badgeFn(isupPayload(7, ISUP_STEPS_7), live(7)) === null, 'badgeFn current must be null')
+    expect(badgeFn(oldPayload, null) === null, 'badgeFn without current must be null')
+    expect(badgeFn(oldPayload, { kind: 'live', proofId: ISUP_PROBLEM, stage: 7 }).state === 'old', 'badgeFn must tolerate a bare view without ok')
+    expect(badgeFn({ id: ISUP_PROBLEM, stage: 4, tactics: ISUP_STEPS_4 }, live(7)).state === 'old', 'badgeFn must use id when problem is absent')
+    expect(badgeFn({ problem: ISUP_PROBLEM, id: 'other', stage: 4, tactics: ISUP_STEPS_4 }, live(7)).state === 'old', 'badgeFn must prefer problem over id')
+    expect(badgeFn({ problem: '', id: '', stage: 4, tactics: ISUP_STEPS_4 }, live(7)) === null, 'badgeFn without an anchor must be null')
+    /* S > C on the same proof is future by stage order (evidence: stage-6 card future
+     * under current 5; stage-4 future after undo to 3; old-7 future when future=5). */
+    const higher = isupPayload(7, ISUP_STEPS_7)
+    expect(badgeFn(higher, live(5)).state === 'future', 'S > C on the same proof must be future (no future field)')
+    expect(badgeFn(higher, { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: null }).state === 'future', 'S > C with future:null is still future by stage order')
+    expect(badgeFn(higher, { ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5, future: { proofId: ISUP_PROBLEM, stage: 5, baseStage: 4 } }).state === 'future',
+      'old stage-7 card stays future when the saved branch is stage 5 (evidence f)')
+    expect(badgeFn(higher, future5).state === 'future', 'matching future must be future')
+    /* another proof is never future, even when its stage is higher. */
+    const otherHigher = badgeFn(higher, { ok: true, kind: 'live', proofId: PROOF_GOAL.problem, stage: 5 })
+    expect(otherHigher !== null && otherHigher.state === 'old' && otherHigher.stage === 7 && otherHigher.currentStage === 5,
+      'a higher-stage card for another proof must be old: ' + JSON.stringify(otherHigher))
+    /* closed/skipped cards while current is live → old. */
+    const closedCard = isupPayload(7, ISUP_STEPS_7, { status: 'closed' })
+    expect(badgeFn(closedCard, live(7)).state === 'old', 'a closed card while current is live must be old, not current')
+    const skippedCardPayload = { problem: ISUP_PROBLEM, stage: 0, status: 'skipped', tactics: [] }
+    expect(badgeFn(skippedCardPayload, live(7)).state === 'old', 'a skipped card while current is live must be old, not current')
+    /* different proof while current live → old with the live current stage. */
+    const otherProof = badgeFn(PROOF_GOAL, live(7))
+    expect(otherProof !== null && otherProof.state === 'old' && otherProof.stage === 2 && otherProof.currentStage === 7,
+      'a different proof card must get old + live current stage: ' + JSON.stringify(otherProof))
+    const bClosed = badgeFn(oldPayload, { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } })
+    expect(bClosed !== null && bClosed.state === 'old' && bClosed.currentStage === 5, 'badgeFn closed view shape wrong: ' + JSON.stringify(bClosed))
+    const bClosedFlat = badgeFn(oldPayload, { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5 })
+    expect(bClosedFlat !== null && bClosedFlat.state === 'old' && bClosedFlat.currentStage === 5,
+      'badgeFn closed view must fall back to top-level proofId/stage when closed is omitted: ' + JSON.stringify(bClosedFlat))
+    expect(badgeFn(isupPayload(7, ISUP_STEPS_7), { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } }).state === 'old',
+      'a higher-stage card under a closed current is old')
+    expect(badgeFn(isupPayload(5, ISUP_STEPS_5), { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } }).state === 'old',
+      'a live-type card at the closed stage is old')
+    expect(badgeFn(closedCard, { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } }).state === 'old',
+      'a closed card at a different stage is old')
+    expect(badgeFn(isupPayload(5, ISUP_STEPS_5, { status: 'closed', reopen: 4 }), { ok: true, kind: 'closed', proofId: ISUP_PROBLEM, stage: 5, closed: { proofId: ISUP_PROBLEM, stage: 5 } }) === null,
+      'the closed card matching the closed current state is current → no badge')
+    const bSkipped = badgeFn(oldPayload, { ok: true, kind: 'skipped', skipped: [ISUP_PROBLEM] })
+    expect(bSkipped !== null && bSkipped.state === 'old' && bSkipped.currentStage === 0, 'badgeFn skipped view shape wrong: ' + JSON.stringify(bSkipped))
+    expect(badgeFn({ problem: ISUP_PROBLEM, stage: 0, status: 'skipped', tactics: [] }, { ok: true, kind: 'skipped', skipped: [ISUP_PROBLEM] }) === null,
+      'the skipped proof card itself (stage 0) is current → no badge')
+    expect(badgeFn({ problem: PROOF_GOAL.problem, stage: 0, status: 'skipped', tactics: [] }, { ok: true, kind: 'skipped', skipped: [ISUP_PROBLEM] }).state === 'old',
+      'a skipped card for another proof is not current → old')
+    expect(badgeFn({ problem: ISUP_PROBLEM, stage: 0, tactics: [] }, { ok: true, kind: 'skipped', skipped: [ISUP_PROBLEM] }).state === 'old',
+      'a live-type stage-0 card is not the skipped card → old')
+
+    /* resetProofCurrent(): no current → no badge. */
+    plugin.__test.resetProofCurrent()
+    const resetView = render(LearnCardFence(fenceProps('goal', oldPayload, { inputActions: seat() })))
+    expect(badgeOf(resetView).length === 0, 'after resetProofCurrent there must be no badge')
+  } finally {
+    plugin.__test.resetProofCurrent()
+  }
+})
+
+test('future restore (#364): payload.future renders 恢复第 n 步, sends 恢复后续 @s=<card stage>#hash, order before 换题', () => {
+  const FUTURE_5 = isupPayload(5, ISUP_STEPS_5, {
+    future: { stage: 7, baseStage: 5 },
+    note: '这张卡是保留的第 7 步后续分支，当前在第 5 步；点【恢复第 7 步】可切回该分支（当前分支会保留）。',
+  })
+  const buttonOrder = (view) => nodesOf(view)
+    .filter((node) => node.type === 'button' && typeof node.props?.className === 'string'
+      && node.props.className.includes('dslc-proof-btn'))
+    .map((node) => node.props['data-action'])
+  try {
+    plugin.__test.setProofCurrent({ ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 5 })
+    /* current card at stage 5 with a saved future at 7. */
+    const seat = composerSeat()
+    const view = render(LearnCardFence(fenceProps('goal', FUTURE_5, { inputActions: seat.inputActions })))
+    const restore = actionNodes(view, 'proof-restore-future')
+    expect(restore.length === 1, 'payload.future must render exactly one restore button, got ' + restore.length)
+    expect(restore[0].props['data-restore-future'] === '7', 'data-restore-future must be the future stage (7), got ' + restore[0].props['data-restore-future'])
+    expect(textOf(restore[0]).trim() === '恢复第 7 步', 'restore label must be 恢复第 7 步, got ' + JSON.stringify(textOf(restore[0]).trim()))
+    expect(nodesOf(restore[0]).filter((node) => node.type === 'svg').length === 1, 'restore button must carry one inline SVG icon')
+    const title = String(restore[0].props.title)
+    expect(title.includes('保留') && title.includes('当前') && title.includes('切回'),
+      'restore title must explain the preserved branch + kept current branch + switching back, got ' + JSON.stringify(title))
+    expect(JSON.stringify(buttonOrder(view)) === JSON.stringify(['proof-submit', 'proof-hint', 'proof-restore-future', 'proof-swap', 'proof-feedback']),
+      'restore button must come after submit/hint and before 换题, got ' + JSON.stringify(buttonOrder(view)))
+    /* card is the current state (stage 5 == current 5) → no old/future badge. */
+    expect(byClass(view, 'dslc-proof-state-badge').length === 0, 'the current card carrying payload.future must not show a badge')
+    expect(textOf(view).includes('保留的第 7 步后续分支'), 'note explaining the preserved branch must render')
+    /* click sends 恢复后续 with the CARD's own stage (5), not the future stage (7). */
+    restore[0].props.onClick()
+    expect(seat.sent.length === 1 && seat.sent[0] === '> ' + ISUP_PROBLEM + ' · 恢复后续 @' + TOKEN.isup5,
+      'restore click must send 恢复后续 @s=5#..., got ' + JSON.stringify(seat.sent))
+    expect(!seat.sent[0].includes('@s=7'), 'restore tag must carry the card stage (5), never the future stage')
+    expect(seat.drafted[seat.drafted.length - 1] === '', 'composer draft must be cleared after restore-future send')
+
+    /* English label + title. */
+    const enView = render(LearnCardFence(fenceProps('goal', FUTURE_5, { inputActions: composerSeat().inputActions, t: translator(en) })))
+    const enRestore = actionNodes(enView, 'proof-restore-future')[0]
+    expect(textOf(enRestore).trim() === 'Restore step 7', 'English restore label must be `Restore step 7`, got ' + JSON.stringify(textOf(enRestore).trim()))
+    expect(String(enRestore.props.title).includes('preserved') && String(enRestore.props.title).includes('switch back'),
+      'English restore title must explain preserved branch + switch back, got ' + JSON.stringify(enRestore.props.title))
+    expect(en.proofRestoreFuture === 'Restore step {n}', 'en.proofRestoreFuture drifted')
+    expect(zh.proofRestoreFuture === '恢复第 {n} 步', 'zh.proofRestoreFuture drifted')
+
+    /* proof card with future: anchor = id; stage-5 token. */
+    const pSeat = composerSeat()
+    const proofFuture = Object.assign({}, PROOF_CARD, {
+      id: ISUP_PROBLEM, stage: 5, tactics: ISUP_STEPS_5, goals: [], future: { stage: 7, baseStage: 5 },
+    })
+    const pView = render(LearnCardFence(fenceProps('proof', proofFuture, { inputActions: pSeat.inputActions })))
+    const pRestore = actionNodes(pView, 'proof-restore-future')
+    expect(pRestore.length === 1 && pRestore[0].props['data-restore-future'] === '7', 'proof card must render the restore-future button')
+    expect(JSON.stringify(buttonOrder(pView)) === JSON.stringify(['proof-submit', 'proof-hint', 'proof-restore-future', 'proof-swap', 'proof-feedback']),
+      'proof card restore order wrong: ' + JSON.stringify(buttonOrder(pView)))
+    pRestore[0].props.onClick()
+    expect(pSeat.sent.length === 1 && pSeat.sent[0] === '> ' + ISUP_PROBLEM + ' · 恢复后续 @' + TOKEN.isup5,
+      'proof restore click send mismatch: ' + JSON.stringify(pSeat.sent))
+
+    /* stale card with future: after the rewind button, before 换题; token = stale card stage 19. */
+    const sSeat = composerSeat()
+    const sView = render(LearnCardFence(fenceProps('goal', Object.assign({}, STALE_GOAL, { future: { stage: 7, baseStage: 5 } }), { inputActions: sSeat.inputActions })))
+    expect(JSON.stringify(buttonOrder(sView)) === JSON.stringify(['proof-rewind-stale', 'proof-submit', 'proof-hint', 'proof-restore-future', 'proof-swap', 'proof-feedback']),
+      'stale+future button order wrong: ' + JSON.stringify(buttonOrder(sView)))
+    actionNodes(sView, 'proof-restore-future')[0].props.onClick()
+    expect(sSeat.sent.length === 1 && sSeat.sent[0] === '> ' + ISUP_PROBLEM + ' · 恢复后续 @' + TOKEN.stale19,
+      'stale restore click must use the card stage (19), got ' + JSON.stringify(sSeat.sent))
+
+    /* closed / skipped cards never show the restore button, even if payload.future is present. */
+    const closedFuture = Object.assign({}, FUTURE_5, { status: 'closed', reopen: 4, canReopen: true })
+    const closedFutureView = render(LearnCardFence(fenceProps('goal', closedFuture, { inputActions: composerSeat().inputActions })))
+    expect(actionNodes(closedFutureView, 'proof-restore-future').length === 0, 'closed card must not show 恢复第 n 步')
+    expect(JSON.stringify(buttonOrder(closedFutureView)) === JSON.stringify(['proof-continue', 'proof-reopen', 'proof-swap', 'proof-feedback']),
+      'closed card order must stay unchanged, got ' + JSON.stringify(buttonOrder(closedFutureView)))
+    const skippedFuture = Object.assign({}, FUTURE_5, { status: 'skipped', stage: 0, tactics: [], goals: [] })
+    const skippedFutureView = render(LearnCardFence(fenceProps('goal', skippedFuture, { inputActions: composerSeat().inputActions })))
+    expect(actionNodes(skippedFutureView, 'proof-restore-future').length === 0, 'skipped card must not show 恢复第 n 步')
+    expect(JSON.stringify(buttonOrder(skippedFutureView)) === JSON.stringify(['proof-continue', 'proof-swap', 'proof-feedback']),
+      'skipped card order must stay unchanged, got ' + JSON.stringify(buttonOrder(skippedFutureView)))
+    /* confirm cards never show the restore button either (confirm carries no future). */
+    const confirmFuture = Object.assign({}, CONFIRM_PAYLOAD, { future: { stage: 7, baseStage: 5 } })
+    const confirmFutureView = render(LearnCardFence(fenceProps('goal', confirmFuture, { inputActions: composerSeat().inputActions })))
+    expect(actionNodes(confirmFutureView, 'proof-restore-future').length === 0, 'confirm card must not show 恢复第 n 步')
+    expect(JSON.stringify(buttonOrder(confirmFutureView)) === JSON.stringify(['proof-confirm', 'proof-confirm', 'proof-swap', 'proof-feedback']),
+      'confirm card order must stay unchanged, got ' + JSON.stringify(buttonOrder(confirmFutureView)))
+
+    /* malformed / absent future → no restore button and no empty data-restore-future attribute. */
+    for (const future of [undefined, null, {}, { stage: 'x' }, { stage: -1 }, { stage: 7.5 }, '7']) {
+      const payload = isupPayload(5, ISUP_STEPS_5, future === undefined ? {} : { future })
+      const v = render(LearnCardFence(fenceProps('goal', payload, { inputActions: composerSeat().inputActions })))
+      expect(actionNodes(v, 'proof-restore-future').length === 0, 'malformed/absent future must not render restore: ' + JSON.stringify(future))
+      expect(nodesOf(v).every((node) => node.props?.['data-restore-future'] === undefined), 'no data-restore-future attr for ' + JSON.stringify(future))
+    }
+  } finally {
+    plugin.__test.resetProofCurrent()
+  }
+})
+
+test('old cards without future/badge data render exactly as before (#364 regression)', () => {
+  plugin.__test.resetProofCurrent()
+  const seat = composerSeat()
+  const oldGoal = isupPayload(4, ISUP_STEPS_4)
+  const view = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: seat.inputActions })))
+  expect(byClass(view, 'dslc-proof-state-badge').length === 0, 'no badge without current state')
+  expect(nodesOf(view).every((node) => node.props?.['data-proof-state-badge'] === undefined
+    && node.props?.['data-proof-card-state'] === undefined
+    && node.props?.['data-restore-future'] === undefined), 'old cards must not gain empty badge/restore props')
+  const text = textOf(view)
+  expect(!text.includes('旧卡') && !text.includes('当前第') && !text.includes('恢复第') && !text.includes('恢复后续'),
+    'old cards must not mention the badge/restore wording: ' + text.slice(0, 120))
+  const order = nodesOf(view)
+    .filter((node) => node.type === 'button' && typeof node.props?.className === 'string'
+      && node.props.className.includes('dslc-proof-btn'))
+    .map((node) => node.props['data-action'])
+  expect(JSON.stringify(order) === JSON.stringify(['proof-submit', 'proof-hint', 'proof-swap', 'proof-feedback']),
+    'old open card button order must stay submit → hint → swap → feedback, got ' + JSON.stringify(order))
+  expect(actionNodes(view, 'proof-step-input').length === 1, 'old card keeps its in-card input')
+  expect(actionNodes(view, 'proof-hint').length === 1 && actionNodes(view, 'proof-swap').length === 1
+    && actionNodes(view, 'proof-feedback').length === 1 && actionNodes(view, 'proof-submit').length === 1,
+  'old card keeps submit/hint/swap/feedback')
+  /* old chat cards still get the state token when clicked (token is derived from their payload). */
+  actionNodes(view, 'proof-hint')[0].props.onClick()
+  expect(seat.sent.length === 1 && seat.sent[0] === '> ' + ISUP_PROBLEM + ' · 提示 @' + TOKEN.isup4,
+    'old card hint must send its own state token, got ' + JSON.stringify(seat.sent))
+  /* proof card too (PROOF_CARD: stage 0, no problem/id-only anchor). */
+  const proofView = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: seat.inputActions })))
+  expect(byClass(proofView, 'dslc-proof-state-badge').length === 0, 'old proof card must not show a badge')
+  expect(nodesOf(proofView).every((node) => node.props?.['data-proof-state-badge'] === undefined
+    && node.props?.['data-proof-card-state'] === undefined
+    && node.props?.['data-restore-future'] === undefined), 'old proof card must not gain empty badge/restore props')
+  actionNodes(proofView, 'proof-hint')[0].props.onClick()
+  expect(seat.sent[1] === '> ' + PROOF_CARD.id + ' · 提示 @' + TOKEN.proofCard, 'old proof card hint token mismatch: ' + seat.sent[1])
+})
+
+test('stateNotice (#364): legacy/old-tag notice renders as a muted separate line, note stays exact', () => {
+  const notice = '未带卡片 state，已按当前第 4 步处理；从旧卡操作请点卡片上的按钮。'
+  const note = '旧卡说明：当前证明已到第 4 步。'
+  /* goal card: note stays exact in .dslc-goal-note; stateNotice is a separate line after note, before actions. */
+  const goalView = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4, { note, stateNotice: notice }), {
+    inputActions: composerSeat().inputActions,
+  })))
+  const notices = byClass(goalView, 'dslc-card-state-notice')
+  expect(notices.length === 1, 'goal card must render exactly one .dslc-card-state-notice, got ' + notices.length)
+  expect(notices[0].props['data-card-state-notice'] === '1', 'state notice must carry data-card-state-notice="1"')
+  expect(textOf(notices[0]) === notice, 'goal state notice text drifted: ' + JSON.stringify(textOf(notices[0])))
+  const goalNodes = nodesOf(goalView)
+  const noteNodes = goalNodes.filter((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-goal-note'))
+  const noteNode = noteNodes.find((node) => textOf(node) === note)
+  expect(noteNode !== undefined, 'payload.note must render in its own .dslc-goal-note line')
+  expect(textOf(noteNode) === note, 'payload.note must stay exact (stateNotice is a separate field), got ' + JSON.stringify(textOf(noteNode)))
+  expect(noteNodes.every((node) => !textOf(node).includes('未带卡片 state')), 'stateNotice must not be folded into payload.note')
+  const noteIndex = goalNodes.indexOf(noteNode)
+  const noticeIndex = goalNodes.findIndex((node) => node.props?.['data-card-state-notice'] === '1')
+  const actionsIndex = goalNodes.findIndex((node) => node.props?.['data-action'] === 'proof-actions')
+  expect(noteIndex >= 0 && noticeIndex > noteIndex && actionsIndex > noticeIndex,
+    'state notice must sit after note and above the action hint (note=' + noteIndex + ', notice=' + noticeIndex + ', actions=' + actionsIndex + ')')
+
+  /* proof card: stateNotice renders too (proof cards have no payload.note). */
+  const proofView = render(LearnCardFence(fenceProps('proof', Object.assign({}, PROOF_CARD, { stateNotice: notice }), {
+    inputActions: composerSeat().inputActions,
+  })))
+  const proofNotices = byClass(proofView, 'dslc-card-state-notice')
+  expect(proofNotices.length === 1 && textOf(proofNotices[0]) === notice, 'proof card must render stateNotice')
+  const proofNodes = nodesOf(proofView)
+  const proofNoticeIndex = proofNodes.findIndex((node) => node.props?.['data-card-state-notice'] === '1')
+  const proofActionsIndex = proofNodes.findIndex((node) => node.props?.['data-action'] === 'proof-actions')
+  expect(proofActionsIndex > proofNoticeIndex && proofNoticeIndex >= 0, 'proof state notice must sit above the actions')
+  expect(nodesOf(proofView).every((node) => !(typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-goal-note') && textOf(node) === notice)),
+  'proof card must not invent a note line from stateNotice')
+
+  /* absent stateNotice → no notice node / no empty attribute (old cards unchanged). */
+  const plainGoal = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4, { note }), { inputActions: composerSeat().inputActions })))
+  expect(byClass(plainGoal, 'dslc-card-state-notice').length === 0, 'no stateNotice → no notice node')
+  expect(nodesOf(plainGoal).every((node) => node.props?.['data-card-state-notice'] === undefined), 'no empty data-card-state-notice attr')
+  expect(nodesOf(plainGoal).some((node) => typeof node.props?.className === 'string'
+    && node.props.className.split(' ').includes('dslc-goal-note') && textOf(node) === note), 'plain goal note must stay exact')
+  const plainProof = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: composerSeat().inputActions })))
+  expect(byClass(plainProof, 'dslc-card-state-notice').length === 0, 'proof card without stateNotice must not add a notice')
+  expect(cardCss.includes('.dslc-card-state-notice{'), 'stylesheet missing .dslc-card-state-notice')
+})
+
+test('proof-state CSS + locale keys exist (#364)', () => {
+  expect(cardCss.includes('.dslc-proof-state-badge{'), 'stylesheet missing .dslc-proof-state-badge')
+  const rule = cssRule('.dslc-proof-state-badge')
+  expect(rule.includes('border-radius') && rule.includes('font-size') && rule.includes('white-space:nowrap'),
+    'badge CSS must be a compact pill: ' + rule)
+  for (const dict of [zh, en]) {
+    for (const key of ['proofStateBadge', 'proofRestoreFuture', 'proofRestoreFutureHint']) {
+      expect(typeof dict[key] === 'string' && dict[key] !== '', 'locale missing ' + key)
+    }
+  }
+  expect(zh.proofRestoreFutureHint.includes('保留') && zh.proofRestoreFutureHint.includes('切回'), 'zh restore hint must explain the preserved branch')
+  expect(en.proofRestoreFutureHint.includes('preserved') && en.proofRestoreFutureHint.includes('switch back'), 'en restore hint must explain the preserved branch')
+})
+
+test('proof-current poller (#364): no fetch/timer in the smoke runtime (window.fetch absent)', () => {
+  const calls = []
+  const intervals = []
+  const realFetch = globalThis.fetch
+  const realSetInterval = globalThis.setInterval
+  globalThis.fetch = (url) => { calls.push(String(url)); return Promise.resolve({ ok: true, status: 204 }) }
+  globalThis.setInterval = (fn, ms) => { intervals.push(ms); return realSetInterval(fn, ms) }
+  try {
+    plugin.__test.resetProofCurrent()
+    const view = render(LearnCardFence(fenceProps('goal', isupPayload(4, ISUP_STEPS_4), { inputActions: composerSeat().inputActions })))
+    const proofView = render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: composerSeat().inputActions })))
+    expect(calls.every((url) => !url.includes('/sokonanoda-proof-current')),
+      'the poller must not fetch when window.fetch is absent (smoke runtime): ' + calls.join(', '))
+    expect(intervals.every((ms) => ms !== 2500), 'the poller must not start a 2.5s timer in the smoke runtime: ' + JSON.stringify(intervals))
+    expect(byClass(view, 'dslc-proof-state-badge').length === 0 && byClass(proofView, 'dslc-proof-state-badge').length === 0,
+      'no badge may appear in the smoke runtime without a current state')
+  } finally {
+    globalThis.fetch = realFetch
+    globalThis.setInterval = realSetInterval
+    plugin.__test.resetProofCurrent()
+  }
+})
+
+testAsync('proof-current poller (#364): real-browser path starts one shared 2.5s timer, caches the response, cleans up', async () => {
+  const realSetInterval = globalThis.setInterval
+  const realClearInterval = globalThis.clearInterval
+  const hadWindowFetch = Object.prototype.hasOwnProperty.call(globalThis.window, 'fetch')
+  const previousWindowFetch = globalThis.window.fetch
+  const fetched = []
+  const intervals = []
+  const cleared = []
+  try {
+    plugin.__test.resetProofCurrent()
+    globalThis.window.fetch = (url, options) => {
+      fetched.push({ url: String(url), options: options || null })
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ok: true, kind: 'live', proofId: ISUP_PROBLEM, stage: 7, updatedAt: 't1' }),
+      })
+    }
+    globalThis.setInterval = (fn, ms) => { const handle = { fn, ms }; intervals.push(handle); return handle }
+    globalThis.clearInterval = (handle) => { cleared.push(handle) }
+    const oldGoal = isupPayload(4, ISUP_STEPS_4)
+    const seat = () => composerSeat().inputActions
+    /* first mounted proof/goal card: immediate GET + one shared 2.5s timer. */
+    const firstView = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: seat() })))
+    expect(fetched.length === 1 && fetched[0].url === '/sokonanoda-proof-current',
+      'first mounted card must GET /sokonanoda-proof-current, got ' + JSON.stringify(fetched))
+    expect(fetched[0].options !== null && fetched[0].options.cache === 'no-store', 'poll must use cache: no-store')
+    expect(intervals.length === 1 && intervals[0].ms === 2500, 'one shared 2.5s timer expected, got ' + JSON.stringify(intervals.map((item) => item.ms)))
+    expect(byClass(firstView, 'dslc-proof-state-badge').length === 0, 'no badge before the first response arrives')
+    /* another mounted card shares the timer + cache; no extra timer or request. */
+    render(LearnCardFence(fenceProps('proof', PROOF_CARD, { inputActions: seat() })))
+    expect(intervals.length === 1, 'second mounted card must reuse the shared timer, got ' + intervals.length)
+    expect(fetched.length === 1, 'second mounted card must not fire another immediate fetch, got ' + fetched.length)
+    /* let the resolved response reach the shared cache; a fresh render picks it up. */
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const cachedView = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: seat() })))
+    const badges = byClass(cachedView, 'dslc-proof-state-badge')
+    expect(badges.length === 1 && badges[0].props['data-proof-card-state'] === 'old'
+      && textOf(badges[0]) === '旧卡 · 第 4 步（当前第 7 步）',
+    'polled /sokonanoda-proof-current response must drive the badge, got ' + JSON.stringify(badges.map((node) => textOf(node))))
+    /* interval tick polls again; the timer stays alive while cards are mounted. */
+    intervals[0].fn()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(fetched.length === 2, 'an interval tick must poll /sokonanoda-proof-current again, got ' + fetched.length)
+    expect(cleared.length === 0, 'the timer must stay alive while cards are mounted')
+    /* reset clears the shared timer + cache; with window.fetch gone nothing restarts. */
+    plugin.__test.resetProofCurrent()
+    expect(cleared.length === 1 && cleared[0] === intervals[0], 'resetProofCurrent must clear the shared timer')
+    globalThis.window.fetch = undefined
+    const afterView = render(LearnCardFence(fenceProps('goal', oldGoal, { inputActions: seat() })))
+    expect(intervals.length === 1 && fetched.length === 2, 'no poller may start after reset when window.fetch is absent')
+    expect(byClass(afterView, 'dslc-proof-state-badge').length === 0, 'badge must clear after resetProofCurrent')
+  } finally {
+    plugin.__test.resetProofCurrent()
+    globalThis.setInterval = realSetInterval
+    globalThis.clearInterval = realClearInterval
+    if (hadWindowFetch) globalThis.window.fetch = previousWindowFetch
+    else delete globalThis.window.fetch
+  }
+})
+
+async function runAsyncTests() {
+  for (const item of asyncTests) {
+    try {
+      await item.body()
+      passes += 1
+      console.log('PASS  ' + item.name)
+    } catch (error) {
+      failures.push(item.name)
+      console.error('FAIL  ' + item.name)
+      console.error('      ' + (error instanceof Error ? error.message : String(error)))
+    }
+  }
+  console.log('')
+  console.log('CLIENT SMOKE: ' + passes + ' passed, ' + failures.length + ' failed')
+  if (failures.length > 0) process.exitCode = 1
+}
+runAsyncTests()

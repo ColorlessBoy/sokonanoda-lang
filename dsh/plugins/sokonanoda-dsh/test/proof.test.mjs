@@ -1184,7 +1184,22 @@ function makeFakeFlow(options = {}) {
     /* #357：真实实现用真内核批量验证 advisor 候选；engine-free 假流程默认返回
      * 空批（等价「没有已验证候选」），需要建议的用例可注入 advisorBatch。 */
     advisorBatch: options.advisorBatch || (async () => []),
-    readState: () => ({ proof_body: state.body.slice() }),
+    /* #364: model the engine state fields the flow resolves against (live body,
+     * close snapshot after mark-proof, no skip). */
+    readState: () => (state.done
+      ? {
+        issued_proof: null,
+        proof_body: [],
+        proof_done: { [FAKE_ID]: true },
+        last_proof_close: { proofId: FAKE_ID, body: state.body.slice(), stage: state.body.length, at: 't' },
+        proof_skipped: [],
+      }
+      : {
+        issued_proof: FAKE_ID,
+        proof_body: state.body.slice(),
+        proof_done: {},
+        proof_skipped: [],
+      }),
     getTranslator: () => async (request) => {
       translatorCalls.push(request)
       return translator(request, translatorCalls.length)
@@ -1745,8 +1760,12 @@ test('#353 P1-2: 显式 tactic 字面快通道（真内核）— 有效 `unfold 
   assert.equal(accepted.payload.note, undefined, 'explicit tactic accepted note may be empty')
   const acceptedJson = payloads[payloads.length - 1]
   assert.deepEqual(acceptedJson.quiz_meta,
-    { outcome: 'accepted', stage: 1, attempts: 0, intent: 'literal-step', literal: true, source: 'literal' },
-    'quiz_meta must reach the HTTP JSON reply as a top-level field (#357 adds intent/source)')
+    {
+      outcome: 'accepted', stage: 1, attempts: 0, intent: 'literal-step', literal: true, source: 'literal',
+      /* #364: no-suffix legacy tag audited as legacy on the current stage. */
+      currentStage: 0, cardState: 'legacy',
+    },
+    'quiz_meta must reach the HTTP JSON reply as a top-level field (#357 adds intent/source/#364 legacy audit)')
   assert.equal(acceptedJson.choices[0].finish_reason, 'tool_calls', 'existing completion fields stay unchanged')
 
   /* invalid literal tactic: unknown identifier is a real literal failure (option A),

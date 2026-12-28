@@ -27,7 +27,9 @@
     ["proof-from-choice", "--qid", <选择题 qid>]          现场派生证明任务 JSON（只读；#361）
     ["proof-save", "--proof", <id>, "--body", '<json>']  提交已判过的步骤（JSON 字符串数组）
     ["mark-proof", "--proof", <id>, "--solved"|"--skipped", "--stage", N]  收口
-    ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N]
+    ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N,
+                                        "--keep-future"]  回退；#364 --keep-future 保留被截掉的当前分支
+    ["proof-restore-future", "--proof", <id>|...]        恢复保留的后续分支（与当前分支互换，可再切回；#364）
     ["proof-hint", "--proof", <id>]                      课程提示（只读）
     ["proof-reopen", "--proof", <id>|..., "--stage", N]   撤销最近闭合（#357；缺省回 last.stage-1）
     ["proof-record-reject", "--proof", <id>|..., "--instruction", .., "--step", ..,
@@ -713,7 +715,8 @@ def do_engine(body: dict) -> tuple[int, dict]:
     所以「一个后端」不破。
     #307 起证明题动作（`proof-next`/`proof-save`/`mark-proof`/`skip-proof`/
     `proof-rewind`/`proof-hint`）也走这里：proof 响应本身不含 `solution`，公开客户端
-    用同一 token 即可推进 proof。
+    用同一 token 即可推进 proof。#364 起再加 `proof-rewind --keep-future` 与
+    `proof-restore-future`（旧卡回退保留/恢复后续分支）。
     """
     cmd, opts = _parse_engine_args(body.get("args"))
     if cmd == "next":
@@ -776,6 +779,12 @@ def do_engine(body: dict) -> tuple[int, dict]:
         if stage is None:
             return 2, {"ok": False, "error": "proof-rewind 需要 --stage N"}
         req["stage"] = stage
+        # #364：布尔开关（同 --clear/--solved）；`--keep-future` 由 _parse_engine_args
+        # 归一成 opts["keep_future"]（无值 = True）。
+        req["keepFuture"] = bool(opts.get("keep_future"))
+    # #364：恢复旧卡回退时保留的后续分支（与当前分支互换，可再切回）。
+    elif cmd == "proof-restore-future":
+        req["proof"] = _str_opt(opts, "proof")
     elif cmd == "proof-hint":
         req["proof"] = _str_opt(opts, "proof")
     # #357：证明收口撤销 + 一次性拒绝/待确认记录（语义与 engine.py 同名 CLI 一致）

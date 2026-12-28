@@ -249,6 +249,8 @@ window.__ModuleLoader__.load({
       /* proof cards (#299): explicit controls, in-card step input, feedback (#318). */
       '.dslc-proof-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}',
       '.dslc-proof-id{font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11px;color:var(--dsw-alias-label-tertiary,#6b7280)}',
+      /* #364：卡片不是当前盘面时的状态徽标（旧卡 / 保留的后续分支）。 */
+      '.dslc-proof-state-badge{display:inline-flex;align-items:center;padding:0 7px;border-radius:999px;border:1px dashed var(--dsw-alias-state-warn-primary,#9a5b00);background:rgba(154,91,0,.08);color:var(--dsw-alias-state-warn-primary,#9a5b00);font-size:10.5px;line-height:17px;white-space:nowrap}',
       '.dslc-proof-source{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280));overflow-wrap:anywhere}',
       '.dslc-chip{display:inline-flex;align-items:center;padding:0 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-secondary,#4b5563);font-size:10.5px;line-height:17px;white-space:nowrap}',
       '.dslc-chip-proof{color:var(--dsw-alias-state-business-primary,#0b57d0);border-color:var(--dsw-alias-state-business-primary,#0b57d0)}',
@@ -312,6 +314,8 @@ window.__ModuleLoader__.load({
       '.dslc-consult-reject{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
       '.dslc-confirm-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:0}',
       '.dslc-goal-meta{margin:0;font-size:11px;line-height:1.45;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
+      /* #364：旧标签/手打标签（未带 state）的只读提示——比 note 更轻的一行。 */
+      '.dslc-card-state-notice{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#6b7280);overflow-wrap:anywhere}',
       '.dslc-goal-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563);overflow-wrap:anywhere}',
       '.dslc-goal-empty{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#4b5563)}',
       '.dslc-open-hint{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1,#e6e8ec);background:var(--dsw-alias-bg-base,rgba(127,127,127,0.06));color:var(--dsw-alias-label-secondary,#4b5563);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}',
@@ -580,6 +584,9 @@ window.__ModuleLoader__.load({
       proofStaleRewindStart: '回到最初',
       proofStaleRewindHint: '丢弃失效的后续步骤，回到第 {n} 步，再换一种写法提交',
       proofStaleRewindStartHint: '回到这道证明的最初状态，从头再写',
+      proofStateBadge: '旧卡 · 第 {s} 步（当前第 {c} 步）',
+      proofRestoreFuture: '恢复第 {n} 步',
+      proofRestoreFutureHint: '切换到保留的第 {n} 步后续分支；当前分支会保留，可随时切回',
       goalStep: '第 {n} 步',
       goalElapsedMs: '耗时 {n} ms',
       goalAttempts: '尝试 {n} 次',
@@ -743,6 +750,9 @@ window.__ModuleLoader__.load({
       proofStaleRewindStart: 'Back to start',
       proofStaleRewindHint: 'Drop the stale steps and go back to step {n}, then submit a different step',
       proofStaleRewindStartHint: 'Go back to the start of this proof and try again',
+      proofStateBadge: 'Old card · step {s} (current step {c})',
+      proofRestoreFuture: 'Restore step {n}',
+      proofRestoreFutureHint: 'Switch to the preserved step-{n} branch; the current branch is kept so you can switch back',
       goalStep: 'step {n}',
       goalElapsedMs: '{n} ms',
       goalAttempts: '{n} attempt(s)',
@@ -1062,6 +1072,7 @@ window.__ModuleLoader__.load({
       /* proof cards (#299): explicit controls, in-card step input, feedback (#318). */
       proofHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 },
       proofId: { fontFamily: 'var(--dsw-font-mono,ui-monospace,monospace)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))' },
+      proofStateBadge: { display: 'inline-flex', alignItems: 'center', padding: '0 7px', borderRadius: '999px', border: '1px dashed var(--dsw-alias-state-warn-primary,#9a5b00)', background: 'rgba(154,91,0,.08)', color: 'var(--dsw-alias-state-warn-primary,#9a5b00)', fontSize: '10.5px', lineHeight: '17px', whiteSpace: 'nowrap' },
       proofSource: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary,#6b7280))', overflowWrap: 'anywhere' },
       chip: { display: 'inline-flex', alignItems: 'center', padding: '0 7px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1,#e6e8ec)', background: 'var(--dsw-alias-bg-base,#fff)', color: 'var(--dsw-alias-label-secondary,#4b5563)', fontSize: '10.5px', lineHeight: '17px', whiteSpace: 'nowrap' },
       chipProof: { color: 'var(--dsw-alias-state-business-primary,#0b57d0)', borderColor: 'var(--dsw-alias-state-business-primary,#0b57d0)' },
@@ -1111,6 +1122,7 @@ window.__ModuleLoader__.load({
       confirmActions: { display: 'flex', flexWrap: 'wrap', gap: '6px', minWidth: 0 },
       goalMeta: { margin: 0, fontSize: '11px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary,#6b7280)', overflowWrap: 'anywhere' },
       goalNote: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)', overflowWrap: 'anywhere' },
+      cardStateNotice: { margin: 0, fontSize: '11.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary,#6b7280)', overflowWrap: 'anywhere' },
       goalEmpty: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary,#4b5563)' },
       progressHead: { display: 'flex', flexDirection: 'column', gap: '4px' },
       statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: '8px' },
@@ -2145,9 +2157,289 @@ window.__ModuleLoader__.load({
       return problem !== '' ? problem : textOf(payload.id)
     }
 
+    /* #364：一张 proof/goal 卡的状态是 `(proofId, stage, tactics)`（tactics = 卡面
+     * 展示的已接受证明体）。每个动作 tag 末尾带 `@s=<stage>#<hash>`，服务端据此
+     * 解析「用户点的是哪张卡」。`proofStateHash` 必须与 `lib/proof-state.mjs`
+     * 逐字节一致（两边都有向量测试钉死）。 */
+    function proofStateHash(proofId, stage, tactics) {
+      const st = Number.isInteger(stage) && stage >= 0 ? stage : 0
+      const arr = (Array.isArray(tactics) ? tactics : []).map(function (item) { return String(item) })
+      const input = JSON.stringify([String(proofId), st, arr])
+      let h = 0x811c9dc5 >>> 0
+      for (let i = 0; i < input.length; i += 1) {
+        h ^= input.charCodeAt(i)
+        h = Math.imul(h, 0x01000193) >>> 0
+      }
+      return (h >>> 0).toString(16).padStart(8, '0')
+    }
+
+    /** Canonical state token `s=<stage>#<hash>` (same shape as lib/proof-state.mjs). */
+    function proofStateToken(proofId, stage, tactics) {
+      const st = Number.isInteger(stage) && stage >= 0 ? stage : 0
+      return 's=' + st + '#' + proofStateHash(proofId, st, tactics)
+    }
+
+    /** Normalize a card payload's `stage` the same way the hash does. */
+    function proofStageOf(payload) {
+      const raw = isRecord(payload) ? Number(payload.stage) : 0
+      return Number.isInteger(raw) && raw >= 0 ? raw : 0
+    }
+
+    /** State token `s=<stage>#<hash>` of one proof/goal card payload. */
+    function proofStateTokenOf(payload) {
+      const source = isRecord(payload) ? payload : {}
+      return proofStateToken(proofAnchorOf(source), proofStageOf(source), source.tactics)
+    }
+
+    /** Token anchored on the exact tag anchor (problem || id fallback). */
+    function proofStateTokenFor(anchor, payload) {
+      const source = isRecord(payload) ? payload : {}
+      const id = textOf(anchor) !== '' ? textOf(anchor) : proofAnchorOf(source)
+      return proofStateToken(id, proofStageOf(source), source.tactics)
+    }
+
+    /** `<anchor> · <verb> @<token>` — first line of every proof-card action tag. */
+    function proofActionTag(anchor, payload, verb) {
+      return '> ' + anchor + ' · ' + verb + ' @' + proofStateTokenFor(anchor, payload)
+    }
+
+    /** Submit tag: the state suffix rides the first line, before the step body. */
+    function proofSubmitTag(anchor, payload, step) {
+      return proofActionTag(anchor, payload, '提交这一步') + '\n' + step
+    }
+
+    /**
+     * #364 old/future badge: which state is this card relative to the current
+     * engine state? `current` is the `/sokonanoda-proof-current` view
+     * (`{ok, kind:'live'|'closed'|'skipped'|'none', proofId, stage,
+     * closed:{proofId,stage}|null, skipped:[ids], future:{proofId,stage,baseStage}|null}`).
+     * Returns `null` when the card is genuinely current (or current is absent /
+     * malformed), else `{state:'old'|'future', stage, currentStage}`:
+     *  - live: a live-type card (not closed/skipped) on the current proof at the
+     *    current stage is current; a live-type card on the same proof beyond the
+     *    current stage is `future` (the preserved-branch case, S > C); every
+     *    other card is `old` (S < C, another proof, or a closed/skipped card);
+     *  - closed: only a closed card on the closed proof at the closed stage is
+     *    current; everything else is `old` (no future branch exists when closed);
+     *  - skipped: only a skipped card on the skipped proof at stage 0 is current;
+     *    everything else is `old` with current stage 0.
+     * `current.future` is tolerated on the route but not used for gating: the
+     * badge follows stage order, matching the evidence expectations (a stage-6
+     * card is `future` when the live stage is 5 and a 7-step branch is saved).
+     */
+    function proofStateBadge(payload, current) {
+      if (!isRecord(payload) || !isRecord(current)) return null
+      if (current.ok === false) return null
+      const kind = textOf(current.kind)
+      if (kind !== 'live' && kind !== 'closed' && kind !== 'skipped') return null
+      const anchor = proofAnchorOf(payload)
+      if (anchor === '') return null
+      const status = textOf(payload.status) || 'open'
+      const cardClosed = status === 'closed'
+      const cardSkipped = status === 'skipped'
+      const liveType = !cardClosed && !cardSkipped
+      const cardStage = proofStageOf(payload)
+      const oldBadge = function (currentStage) {
+        return { state: 'old', stage: cardStage, currentStage: currentStage }
+      }
+      if (kind === 'live') {
+        const currentId = textOf(current.proofId)
+        const rawStage = Number(current.stage)
+        const currentStage = Number.isInteger(rawStage) && rawStage >= 0 ? rawStage : NaN
+        if (currentId === '' || !Number.isInteger(currentStage)) return null
+        const sameProof = anchor === currentId
+        if (sameProof && liveType && cardStage === currentStage) return null
+        if (sameProof && liveType && cardStage > currentStage) {
+          return { state: 'future', stage: cardStage, currentStage: currentStage }
+        }
+        return oldBadge(currentStage)
+      }
+      if (kind === 'closed') {
+        const closed = isRecord(current.closed) ? current.closed : {}
+        const currentId = textOf(closed.proofId) || textOf(current.proofId)
+        const rawStage = Number(closed.stage !== undefined ? closed.stage : current.stage)
+        const currentStage = Number.isInteger(rawStage) && rawStage >= 0 ? rawStage : NaN
+        if (currentId === '' || !Number.isInteger(currentStage)) return null
+        if (cardClosed && anchor === currentId && cardStage === currentStage) return null
+        return oldBadge(currentStage)
+      }
+      /* skipped: the skipped state is stage 0 (empty body); the skipped proof id
+       * rides `current.skipped` (or `current.proofId` when the route sets it). */
+      const skipped = Array.isArray(current.skipped)
+        ? current.skipped.filter(function (item) { return typeof item === 'string' && item !== '' })
+        : []
+      const currentId = textOf(current.proofId)
+      if (cardSkipped && cardStage === 0 && (anchor === currentId || skipped.includes(anchor))) return null
+      return oldBadge(0)
+    }
+
+    /** `payload.future` is `{stage, baseStage}` when a recoverable branch exists. */
+    function proofFutureStageOf(payload) {
+      if (!isRecord(payload) || !isRecord(payload.future)) return -1
+      const stage = Number(payload.future.stage)
+      return Number.isInteger(stage) && stage >= 0 ? stage : -1
+    }
+
+    /* ---- #364 current-proof poller: GET /sokonanoda-proof-current (~2.5s) ----
+     * Real browser only (`window.fetch`); the smoke-test runtime has no
+     * `window.fetch`, so it never fetches and never starts a timer. One shared
+     * cache + timer + subscriber list across every mounted proof/goal card. */
+    const PROOF_CURRENT_URL = '/sokonanoda-proof-current'
+    const PROOF_CURRENT_POLL_MS = 2500
+    let proofCurrentCache = null
+    let proofCurrentTimer = null
+    let proofCurrentSubscribers = []
+    let proofCurrentFetching = false
+    let proofCurrentEpoch = 0
+
+    function proofCurrentPollingSupported() {
+      return typeof window !== 'undefined' && typeof window.fetch === 'function'
+    }
+
+    /** Only the fields the badge compares — a poll with the same view is silent. */
+    function proofCurrentSignature(current) {
+      if (!isRecord(current)) return ''
+      const closed = isRecord(current.closed) ? current.closed : {}
+      const future = isRecord(current.future) ? current.future : null
+      const skipped = Array.isArray(current.skipped) ? current.skipped.join(',') : ''
+      return [
+        textOf(current.kind),
+        textOf(current.proofId),
+        current.stage === undefined ? '' : String(current.stage),
+        textOf(closed.proofId),
+        closed.stage === undefined ? '' : String(closed.stage),
+        skipped,
+        future === null ? '' : textOf(future.proofId),
+        future === null || future.stage === undefined ? '' : String(future.stage),
+        future === null || future.baseStage === undefined ? '' : String(future.baseStage),
+      ].join('|')
+    }
+
+    function notifyProofCurrent() {
+      const snapshot = proofCurrentCache
+      proofCurrentSubscribers.slice().forEach(function (listener) {
+        try { listener(snapshot) } catch (error) { /* a subscriber never breaks polling */ }
+      })
+    }
+
+    function fetchProofCurrent() {
+      if (!proofCurrentPollingSupported() || proofCurrentFetching) return
+      proofCurrentFetching = true
+      const epoch = proofCurrentEpoch
+      let request = null
+      try {
+        request = window.fetch(PROOF_CURRENT_URL, { cache: 'no-store' })
+      } catch (error) {
+        proofCurrentFetching = false
+        return
+      }
+      if (request === null || request === undefined || typeof request.then !== 'function') {
+        proofCurrentFetching = false
+        return
+      }
+      let chain = null
+      try {
+        chain = request.then(function (response) {
+          if (response === null || response === undefined || response.ok !== true) return null
+          if (typeof response.json !== 'function') return null
+          return response.json()
+        })
+      } catch (error) {
+        proofCurrentFetching = false
+        return
+      }
+      if (chain === null || chain === undefined || typeof chain.then !== 'function') {
+        proofCurrentFetching = false
+        return
+      }
+      chain.then(function (data) {
+        if (epoch !== proofCurrentEpoch) return
+        proofCurrentFetching = false
+        if (!isRecord(data) || data.ok !== true) return
+        const previous = proofCurrentSignature(proofCurrentCache)
+        proofCurrentCache = data
+        if (proofCurrentSignature(data) !== previous) notifyProofCurrent()
+      }, function () {
+        if (epoch === proofCurrentEpoch) proofCurrentFetching = false
+      })
+    }
+
+    function subscribeProofCurrent(listener) {
+      if (typeof listener !== 'function') return function () {}
+      proofCurrentSubscribers.push(listener)
+      if (proofCurrentPollingSupported() && proofCurrentTimer === null) {
+        fetchProofCurrent()
+        proofCurrentTimer = setInterval(fetchProofCurrent, PROOF_CURRENT_POLL_MS)
+        if (proofCurrentTimer !== null && proofCurrentTimer !== undefined
+          && typeof proofCurrentTimer.unref === 'function') proofCurrentTimer.unref()
+      }
+      return function unsubscribeProofCurrent() {
+        const index = proofCurrentSubscribers.indexOf(listener)
+        if (index >= 0) proofCurrentSubscribers.splice(index, 1)
+        if (proofCurrentSubscribers.length === 0 && proofCurrentTimer !== null) {
+          clearInterval(proofCurrentTimer)
+          proofCurrentTimer = null
+        }
+      }
+    }
+
+    /** Shared current-proof view for mounted proof/goal cards (real browser only). */
+    function useProofCurrent() {
+      const [current, setCurrent] = React.useState(proofCurrentCache)
+      React.useEffect(function () {
+        if (!proofCurrentPollingSupported()) return undefined
+        return subscribeProofCurrent(function (value) { setCurrent(value) })
+      }, [])
+      return current
+    }
+
+    /** Test hook: seed the shared cache without a network (smoke tests). */
+    function setProofCurrent(current) {
+      proofCurrentCache = isRecord(current) ? current : null
+      notifyProofCurrent()
+    }
+
+    /** Test hook: clear cache + subscribers + timer. */
+    function resetProofCurrent() {
+      proofCurrentEpoch += 1
+      proofCurrentCache = null
+      proofCurrentSubscribers = []
+      proofCurrentFetching = false
+      if (proofCurrentTimer !== null) {
+        clearInterval(proofCurrentTimer)
+        proofCurrentTimer = null
+      }
+    }
+
+    /**
+     * #364 state badge rendered next to the stage id on proof/goal cards.
+     * Subscribes to the shared poller only while the card is mounted; renders
+     * nothing when the card matches the current state (or is not comparable).
+     */
+    function ProofStateBadge(props) {
+      const current = useProofCurrent()
+      const payload = isRecord(props) && isRecord(props.payload) ? props.payload : {}
+      const badge = proofStateBadge(payload, current)
+      if (badge === null) return null
+      const t = isRecord(props) && typeof props.t === 'function'
+        ? props.t
+        : function (key, fallback) { return fallback }
+      const label = fillVars(t('proofStateBadge', '旧卡 · 第 {s} 步（当前第 {c} 步）'), {
+        s: badge.stage,
+        c: badge.currentStage,
+      })
+      return h('span', {
+        className: 'dslc-proof-state-badge',
+        key: 'proof-state-badge',
+        style: S.proofStateBadge,
+        'data-proof-state-badge': '1',
+        'data-proof-card-state': badge.state,
+      }, label)
+    }
+
     /** Flatten + cap one snippet for the one-line feedback site summary. */
     function proofFeedbackSnippet(value, max) {
-      const limit = Number.isInteger(max) && max > 0 ? max : 60
+      const limit = Number.isInteger(max) && max > 0 ? max : 200
       const cleaned = String(value === null || value === undefined ? '' : value)
         .replace(/\s+/g, ' ').replace(/[\[\]|]/g, ' ').trim()
       if (cleaned === '') return ''
@@ -2159,13 +2451,14 @@ window.__ModuleLoader__.load({
      * main model with no scene at all. Attach a compact site summary —
      * recent input / last step / status / diagnostics count — and nothing
      * else (no statement, goals, hints or diagnostics body).
+     * #364: `最近输入` keeps up to 200 chars (was 60); `最后一步` stays 80.
      */
     function proofFeedbackSummary(payload, currentDraft) {
       const source = isRecord(payload) ? payload : {}
       const tactics = normalizePoints(source.tactics)
       const lastStep = proofFeedbackSnippet(tactics.length > 0 ? tactics[tactics.length - 1] : '', 80)
       const typed = typeof currentDraft === 'string' ? currentDraft.trim() : ''
-      const recent = proofFeedbackSnippet(typed !== '' ? typed : (textOf(source.lastInput) || textOf(source.draft)), 60)
+      const recent = proofFeedbackSnippet(typed !== '' ? typed : (textOf(source.lastInput) || textOf(source.draft)), 200)
       const status = textOf(source.status) || 'open'
       const rawDiagCount = Array.isArray(source.diagnostics) ? source.diagnostics.filter(isRecord).length : 0
       const diagCount = rawDiagCount > 0 ? rawDiagCount : (isRecord(source.stale) ? 1 : 0)
@@ -2276,8 +2569,9 @@ window.__ModuleLoader__.load({
      * Advisor suggestion block (#357 C): verified step + why + 【用这一步】 /
      * 【确认闭合】. `payload.hintSuggestionFolded === true` renders the block
      * inside `<details data-hint-suggestion="1">` (hint cards: think first,
-     * expand only if needed). The button sends `> <id> · 提交这一步\n<step>` —
-     * the literal channel, 0 translation — and only when clicked.
+     * expand only if needed). The button sends `> <id> · 提交这一步 @s=...#...\n<step>`
+     * (#364: the card's state token rides the first line) — the literal channel,
+     * 0 translation — and only when clicked.
      */
     function SuggestionBlock(props) {
       const t = props.t
@@ -2297,7 +2591,7 @@ window.__ModuleLoader__.load({
         setSending(String(index))
         let ok = false
         try {
-          ok = sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + item.step)
+          ok = sendProofAction(inputActions, proofSubmitTag(anchor, payload, item.step))
         } catch (error) { ok = false }
         if (!ok) setSending('')
         else if (typeof setTimeout === 'function') setTimeout(function () { setSending('') }, 1500)
@@ -2358,6 +2652,11 @@ window.__ModuleLoader__.load({
       const payload = isRecord(props.payload) ? props.payload : {}
       const inputActions = props.inputActions
       const anchor = proofAnchorOf(payload)
+      /* #364: every action tag carries the card's own state token on the first
+       * line (`> anchor · 提示 @s=2#220b1831`) so the server resolves the base
+       * from the card the learner clicked, not from the latest stage. */
+      const token = proofStateTokenFor(anchor, payload)
+      const actionTag = function (verb) { return '> ' + anchor + ' · ' + verb + ' @' + token }
       const status = textOf(payload.status) || 'open'
       const closed = status === 'closed'
       const skipped = status === 'skipped'
@@ -2384,7 +2683,7 @@ window.__ModuleLoader__.load({
       const [sending, setSending] = React.useState('')
       React.useEffect(function () { setDraft(draftValue) }, [draftValue])
       if (!canSend || anchor === '') return null
-      const send = function (suffix) { return sendProofAction(inputActions, '> ' + anchor + ' · ' + suffix) }
+      const send = function (suffix) { return sendProofAction(inputActions, actionTag(suffix)) }
       const launch = function (action, run) {
         if (sending !== '') return false
         setSending(action)
@@ -2399,16 +2698,17 @@ window.__ModuleLoader__.load({
         const step = String(draft).trim()
         if (step === '') return
         launch('submit', function () {
-          const ok = sendProofAction(inputActions, '> ' + anchor + ' · 提交这一步\n' + step)
+          const ok = sendProofAction(inputActions, actionTag('提交这一步') + '\n' + step)
           if (ok) setDraft('')
           return ok
         })
       }
-      const stage = Number(payload.stage)
+      const stage = proofStageOf(payload)
       /* #355 P2：一键发送也带上最小现场摘要（最近输入 / 最后一步 / 结果 / diag），
-       * 主模型不必再翻日志还原现场；仍是同一条 composer 自动发送路径（#325）。 */
+       * 主模型不必再翻日志还原现场；仍是同一条 composer 自动发送路径（#325）。
+       * #364：反馈带阶段 + 状态 token；stage 0 不写「阶段 0」，只带 token。 */
       const feedbackDraft = '反馈证明卡 bug（' + anchor
-        + (Number.isInteger(stage) && stage > 0 ? '，阶段 ' + stage : '') + '）：'
+        + (stage > 0 ? '，阶段 ' + stage : '') + '，@' + token + '）：'
         + proofFeedbackSummary(payload, draft)
       const buttons = []
       if (confirm !== null && Array.isArray(confirm.actions)) {
@@ -2421,7 +2721,7 @@ window.__ModuleLoader__.load({
             t('proofConfirmHint', '确认后才会执行；不会自动清空进度'), action,
             function () {
               launch(key, function () {
-                const ok = sendProofAction(inputActions, '> ' + anchor + ' · ' + tag)
+                const ok = sendProofAction(inputActions, actionTag(tag))
                 if (ok) report('proof-confirm', 'tag=' + encodeURIComponent(tag))
                 return ok
               })
@@ -2442,7 +2742,7 @@ window.__ModuleLoader__.load({
           buttons.push(proofActionButton([proofIcon('undo'), ' ' + rewindLabel], rewindTitle,
             'proof-rewind-stale', function () {
               launch('rewind', function () {
-                const ok = sendProofAction(inputActions, '> ' + anchor + ' · 回到第 ' + rewindTarget + ' 步')
+                const ok = sendProofAction(inputActions, actionTag('回到第 ' + rewindTarget + ' 步'))
                 if (ok) report('proof-rewind', 'from=stale&to=' + rewindTarget)
                 return ok
               })
@@ -2479,11 +2779,28 @@ window.__ModuleLoader__.load({
           'proof-reopen',
           function () {
             launch('reopen', function () {
-              const ok = sendProofAction(inputActions, '> ' + anchor + ' · 撤销闭合')
+              const ok = sendProofAction(inputActions, actionTag('撤销闭合'))
               if (ok) report('proof-reopen', 'to=' + reopenTarget)
               return ok
             })
           }, buttonState('reopen'), { 'data-reopen': String(reopenTarget) }))
+      }
+      /* #364：有保留的后续分支（payload.future = {stage, baseStage}）时给【恢复第 N 步】。
+       * 发 `恢复后续`（带本卡 stage/token）→ 引擎交换当前分支与保留分支；当前分支会存成
+       * 新的 future，所以可再切回。闭合/跳过卡不显示。 */
+      const futureStage = proofFutureStageOf(payload)
+      if (futureStage >= 0 && !closed && !skipped && confirm === null) {
+        buttons.push(proofActionButton(
+          [proofIcon('undo'), ' ' + fillVars(t('proofRestoreFuture', '恢复第 {n} 步'), { n: futureStage })],
+          fillVars(t('proofRestoreFutureHint', '切换到保留的第 {n} 步后续分支；当前分支会保留，可随时切回'), { n: futureStage }),
+          'proof-restore-future',
+          function () {
+            launch('restore-future', function () {
+              const ok = sendProofAction(inputActions, actionTag('恢复后续'))
+              if (ok) report('proof-restore-future', 'to=' + futureStage)
+              return ok
+            })
+          }, buttonState('restore-future'), { 'data-restore-future': String(futureStage) }))
       }
       buttons.push(proofActionButton([proofIcon('swap'), ' ' + t('proofSwap', '换题')],
         t('proofSwapHint', '换一道证明题'), 'proof-swap',
@@ -2594,11 +2911,16 @@ window.__ModuleLoader__.load({
       const gloss = textOf(payload.gloss)
       const statement = textOf(payload.statement)
       const ask = textOf(payload.ask)
+      const stateNotice = textOf(payload.stateNotice)
       const available = normalizePoints(payload.available)
       const tactics = normalizePoints(payload.tactics)
       const goals = Array.isArray(payload.goals) ? payload.goals.filter(isRecord) : []
       const stage = Number(payload.stage)
       const hasStage = Number.isInteger(stage) && stage > 0
+      /* #364: the tag anchor is the id (fall back to `problem` for id-less cards);
+       * badge + action token use the same anchor so the hash matches the tag. */
+      const anchor = id !== '' ? id : proofAnchorOf(payload)
+      const statePayload = Object.assign({}, payload, { problem: anchor })
       return cardShell('proof', [
         h('div', { className: 'dslc-proof-head', key: 'head', style: S.proofHead },
           h('span', { className: 'dslc-chip dslc-chip-proof', key: 'kind', style: Object.assign({}, S.chip, S.chipProof) },
@@ -2607,7 +2929,8 @@ window.__ModuleLoader__.load({
           hasStage
             ? h('span', { className: 'dslc-chip dslc-chip-open', key: 'stage', style: Object.assign({}, S.chip, S.chipOpen) },
               fillVars(t('proofStage', '阶段 {n}'), { n: stage }))
-            : null),
+            : null,
+          h(ProofStateBadge, { key: 'state-badge', payload: statePayload, t: t })),
         source !== ''
           ? h('p', { className: 'dslc-proof-source', key: 'source', style: S.proofSource },
             t('sourceLabel', '出处') + '：' + source)
@@ -2636,10 +2959,14 @@ window.__ModuleLoader__.load({
             t('proofAvailable', '可用') + '：' + available.join(' · '))
           : null,
         ask !== '' ? h('p', { className: 'dslc-code-hint', key: 'ask', style: S.codeHint }, ask) : null,
+        stateNotice !== ''
+          ? h('p', { className: 'dslc-card-state-notice', key: 'state-notice', 'data-card-state-notice': '1', style: S.cardStateNotice },
+            inlineNodes(stateNotice))
+          : null,
         h(ProofActions, {
           key: 'actions',
           t: t,
-          payload: Object.assign({}, payload, { problem: id, status: textOf(payload.status) || 'open' }),
+          payload: Object.assign({}, payload, { problem: anchor, status: textOf(payload.status) || 'open' }),
           inputActions: inputActions,
         }),
       ])
@@ -2697,6 +3024,7 @@ window.__ModuleLoader__.load({
         : (stale !== null && (textOf(stale.message) !== '' || textOf(stale.code) !== '') ? [stale] : [])
       const hints = Array.isArray(payload.hints) ? payload.hints.filter(isRecord) : []
       const note = textOf(payload.note)
+      const stateNotice = textOf(payload.stateNotice)
       const problemId = proofAnchorOf(payload)
       const closed = status === 'closed'
       const consultChip = consultKind === 'meta'
@@ -2794,7 +3122,8 @@ window.__ModuleLoader__.load({
           'data-consult-kind': consultKind !== '' ? consultKind : undefined,
         },
           h('span', { className: 'dslc-chip', key: 'status', 'data-status': status, style: statusStyle }, statusText),
-          stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null),
+          stageDisplay !== '' ? h('span', { className: 'dslc-proof-id', key: 'stage', style: S.proofId }, stageDisplay) : null,
+          h(ProofStateBadge, { key: 'state-badge', payload: payload, t: t })),
         metaText !== ''
           ? h('p', { className: 'dslc-goal-meta', key: 'meta', 'data-goal-meta': 'error', style: S.goalMeta }, metaText)
           : null,
@@ -2892,6 +3221,10 @@ window.__ModuleLoader__.load({
           ])
           : null,
         note !== '' ? h('p', { className: 'dslc-goal-note', key: 'note', style: S.goalNote }, inlineNodes(note)) : null,
+        stateNotice !== ''
+          ? h('p', { className: 'dslc-card-state-notice', key: 'state-notice', 'data-card-state-notice': '1', style: S.cardStateNotice },
+            inlineNodes(stateNotice))
+          : null,
         h(SuggestionBlock, {
           key: 'suggestion',
           t: t,
@@ -4329,6 +4662,13 @@ window.__ModuleLoader__.load({
           notesWatcher = null
         },
         resetProofCardReport: function () { lastProofCardReportKey = '' },
+        /* #364: proof-card state token + old/future badge hooks. */
+        proofStateHash: proofStateHash,
+        proofStateToken: proofStateToken,
+        proofStateTokenOf: proofStateTokenOf,
+        proofStateBadge: proofStateBadge,
+        setProofCurrent: setProofCurrent,
+        resetProofCurrent: resetProofCurrent,
         cardCss: CARD_CSS.join(''),
         zh: zh,
         en: en,

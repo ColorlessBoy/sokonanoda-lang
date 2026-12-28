@@ -602,6 +602,17 @@ class ProofTrackTest(unittest.TestCase):
             seen.append(self.answer_choice(payload))
         self.fail("14 次 /next 内没有遇到 kind=proof：%r" % (seen,))
 
+    def seed_proof_steps(self, steps):
+        """#364：经 /engine 取一道真实题库证明题并落 steps 步；返回 proof id。"""
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(list(steps)))
+        self.assertEqual(code, 200, saved)
+        self.assertEqual(saved.get("body"), list(steps))
+        self.assertEqual(saved.get("stage"), len(steps))
+        return pid
+
     # —— 1. 六类 proof 动作都能经 /engine 推进/收口 ——
     def test_engine_proof_actions_and_next_resume(self):
         proof, seen = self.reach_proof()
@@ -1212,6 +1223,177 @@ class ProofTrackTest(unittest.TestCase):
         code, reopen_none = self.engine("proof-reopen")
         self.assertEqual(code, 400, reopen_none)
         self.assert_fields(reopen_none, {"ok": False, "error": "没有可撤销的闭合记录"})
+
+    # —— 7. #364：旧卡回退保留后续分支（--keep-future）+ 恢复/互换（proof-restore-future）——
+    def test_proof_future_rewind_restore_toggle_bridge(self):
+        body7 = ["step-%02d" % i for i in range(1, 8)]
+        pid = self.seed_proof_steps(body7)
+        self.assertIsNone(self.engine("state")[1].get("proofFuture"))
+
+        # 旧卡回退：--keep-future 把被截掉的 7 步分支存进 proof_future。
+        code, rewound = self.engine("proof-rewind", "--proof", pid,
+                                    "--stage", "4", "--keep-future")
+        self.assertEqual(code, 200, rewound)
+        self.assert_fields(rewound, {"ok": True, "proof": pid, "stage": 4,
+                                     "body": body7[:4]})
+        future = rewound.get("future") or {}
+        self.assertEqual(set(future), {"proofId", "baseStage", "stage", "at"})
+        self.assertEqual({k: future.get(k) for k in ("proofId", "baseStage", "stage")},
+                         {"proofId": pid, "baseStage": 4, "stage": 7})
+        self.assertTrue(future.get("at"))
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual(raw.get("proof_body"), body7[:4])
+        self.assertEqual((raw.get("proof_stage") or {}).get(pid), 4)
+        saved_future = raw.get("proof_future") or {}
+        self.assertEqual(saved_future.get("body"), body7)
+        self.assertEqual((saved_future.get("proofId"), saved_future.get("baseStage"),
+                          saved_future.get("stage"), saved_future.get("at")),
+                         (pid, 4, 7, future.get("at")))
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofFuture"), future)
+        self.assertEqual(state.get("proofBody"), body7[:4])
+
+        # 新分支上再落第 5 步：保留分支仍共享 [0,4) trunk ⇒ 仍有效。
+        body5 = body7[:4] + ["step-05-new"]
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(body5))
+        self.assertEqual(code, 200, saved)
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual(raw.get("proof_body"), body5)
+        self.assertEqual((raw.get("proof_future") or {}).get("stage"), 7)
+        self.assertEqual((raw.get("proof_future") or {}).get("body"), body7)
+        state = self.engine("state")[1]
+        self.assertEqual((state.get("proofFuture") or {}).get("stage"), 7)
+        self.assertEqual(state.get("proofBody"), body5)
+
+        # 恢复保留分支：stage 7 / 旧 7 步 / fromStage 5；当前 5 步分支存成新的 proof_future。
+        code, restored = self.engine("proof-restore-future", "--proof", pid)
+        self.assertEqual(code, 200, restored)
+        self.assert_fields(restored, {"ok": True, "proof": pid, "stage": 7,
+                                      "body": body7, "fromStage": 5,
+                                      "restored": True})
+        swapped = restored.get("future") or {}
+        self.assertEqual({k: swapped.get(k) for k in ("proofId", "baseStage", "stage")},
+                         {"proofId": pid, "baseStage": 4, "stage": 5})
+        self.assertTrue(swapped.get("at"))
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual(raw.get("proof_body"), body7)
+        self.assertEqual((raw.get("proof_stage") or {}).get(pid), 7)
+        self.assertEqual(raw.get("issued_proof"), pid)
+        back = raw.get("proof_future") or {}
+        self.assertEqual((back.get("proofId"), back.get("baseStage"), back.get("stage")),
+                         (pid, 4, 5))
+        self.assertEqual(back.get("body"), body5)
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofFuture"), swapped)
+        self.assertEqual(state.get("proofBody"), body7)
+
+        # 再恢复一次（省略 --proof，proof 可选）：换回 stage 5，原 7 步分支回到 proof_future。
+        code, back_again = self.engine("proof-restore-future")
+        self.assertEqual(code, 200, back_again)
+        self.assert_fields(back_again, {"ok": True, "proof": pid, "stage": 5,
+                                        "body": body5, "fromStage": 7,
+                                        "restored": True})
+        again_future = back_again.get("future") or {}
+        self.assertEqual({k: again_future.get(k) for k in ("proofId", "baseStage", "stage")},
+                         {"proofId": pid, "baseStage": 4, "stage": 7})
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual(raw.get("proof_body"), body5)
+        self.assertEqual((raw.get("proof_stage") or {}).get(pid), 5)
+        self.assertEqual((raw.get("proof_future") or {}).get("body"), body7)
+        self.assertEqual((raw.get("proof_future") or {}).get("stage"), 7)
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofBody"), body5)
+        self.assertEqual((state.get("proofFuture") or {}).get("stage"), 7)
+
+    def test_proof_future_restore_errors_and_clear_bridge(self):
+        # 没有保留分支（干净 state）→ 400 + 明确错误。
+        code, none = self.engine("proof-restore-future")
+        self.assertEqual(code, 400, none)
+        self.assert_fields(none, {"ok": False,
+                                  "error": "没有可恢复的保留分支（可能已被新的操作覆盖）"})
+
+        body7 = ["step-%02d" % i for i in range(1, 8)]
+        pid = self.seed_proof_steps(body7)
+        code, rewound = self.engine("proof-rewind", "--proof", pid, "--stage", "4",
+                                    "--keep-future")
+        self.assertEqual(code, 200, rewound)
+
+        # 保留分支属于另一道证明 → 拒绝、状态不变。
+        code, other = self.engine("proof-restore-future", "--proof", "some-other-proof")
+        self.assertEqual(code, 400, other)
+        self.assert_fields(other, {"ok": False,
+                                   "error": "保留分支属于另一道证明：" + pid})
+        # worker/engine 层返回码：恢复失败是 code 1（HTTP 桥把它映射成 400）。
+        resp = self.server.WORKER.call({"cmd": "proof-restore-future",
+                                        "state": str(self.store.state_path()),
+                                        "proof": "some-other-proof"})
+        self.assertFalse(resp.get("ok"), resp)
+        self.assertEqual(resp.get("code"), 1, resp)
+        self.assertEqual((resp.get("payload") or {}).get("error"),
+                         "保留分支属于另一道证明：" + pid)
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual(raw.get("proof_body"), body7[:4])
+        self.assertEqual((raw.get("proof_future") or {}).get("stage"), 7)
+        self.assertEqual((raw.get("proof_future") or {}).get("body"), body7)
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofBody"), body7[:4])
+        self.assertEqual((state.get("proofFuture") or {}).get("stage"), 7)
+
+        # 不带 --keep-future 回退到 baseStage 之下 → 保留分支失效并清掉。
+        code, lower = self.engine("proof-rewind", "--proof", pid, "--stage", "2")
+        self.assertEqual(code, 200, lower)
+        self.assert_fields(lower, {"ok": True, "stage": 2, "body": body7[:2],
+                                   "future": None})
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertIsNone(raw.get("proof_future"))
+        self.assertEqual(raw.get("proof_body"), body7[:2])
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofFuture"))
+        self.assertEqual(state.get("proofBody"), body7[:2])
+
+        # 之后恢复 → 400 + 明确错误；worker 层 code 1、状态不变。
+        code, gone = self.engine("proof-restore-future", "--proof", pid)
+        self.assertEqual(code, 400, gone)
+        self.assert_fields(gone, {"ok": False,
+                                  "error": "没有可恢复的保留分支（可能已被新的操作覆盖）"})
+        resp = self.server.WORKER.call({"cmd": "proof-restore-future",
+                                        "state": str(self.store.state_path())})
+        self.assertFalse(resp.get("ok"), resp)
+        self.assertEqual(resp.get("code"), 1, resp)
+        self.assertEqual((resp.get("payload") or {}).get("error"),
+                         "没有可恢复的保留分支（可能已被新的操作覆盖）")
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofBody"), body7[:2])
+        self.assertIsNone(state.get("proofFuture"))
+
+    def test_proof_future_keep_flag_at_current_length(self):
+        body7 = ["step-%02d" % i for i in range(1, 8)]
+        pid = self.seed_proof_steps(body7)
+        # --keep-future 且 --stage == 当前长度（没有截掉任何步骤）→ 不新建保留分支。
+        code, same = self.engine("proof-rewind", "--proof", pid, "--stage", "7",
+                                 "--keep-future")
+        self.assertEqual(code, 200, same)
+        self.assert_fields(same, {"ok": True, "proof": pid, "stage": 7,
+                                  "body": body7, "future": None})
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertIsNone(raw.get("proof_future"))
+        self.assertEqual(raw.get("proof_body"), body7)
+        self.assertIsNone(self.engine("state")[1].get("proofFuture"))
+
+        # 已有保留分支时，--keep-future 的 no-op 回退（stage == 当前长度）不动它。
+        code, rewound = self.engine("proof-rewind", "--proof", pid, "--stage", "4",
+                                    "--keep-future")
+        self.assertEqual(code, 200, rewound)
+        self.assertEqual((rewound.get("future") or {}).get("stage"), 7)
+        code, noop = self.engine("proof-rewind", "--proof", pid, "--stage", "4",
+                                 "--keep-future")
+        self.assertEqual(code, 200, noop)
+        self.assert_fields(noop, {"ok": True, "stage": 4, "body": body7[:4]})
+        self.assertEqual((noop.get("future") or {}).get("stage"), 7)
+        raw = json.loads(self.store.state_path().read_text(encoding="utf-8"))
+        self.assertEqual((raw.get("proof_future") or {}).get("body"), body7)
+        self.assertEqual((raw.get("proof_future") or {}).get("baseStage"), 4)
 
 
 if __name__ == "__main__":

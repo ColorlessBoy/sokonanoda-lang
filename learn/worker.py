@@ -11,7 +11,9 @@
 命令：next / answer / state / explain / map / history / review / skip-kp /
 skip-code / mark-code / code-next，以及 #307 的证明题动作
 proof-next / proof-save / mark-proof / skip-proof / proof-rewind / proof-hint；
-#357 增加 proof-reopen / proof-record-reject / proof-pending。
+#357 增加 proof-reopen / proof-record-reject / proof-pending；
+#364 增加 proof-restore-future（恢复保留的后续分支）与 proof-rewind --keep-future
+（旧卡回退时保留被截掉的当前分支，存进 state.proof_future）。
 """
 
 from __future__ import annotations
@@ -206,7 +208,11 @@ def dispatch(req: dict) -> dict:
             stage = req.get("stage")
             if isinstance(stage, bool) or not isinstance(stage, int):
                 return {"ok": False, "code": 2, "error": "proof-rewind 需要整数 stage"}
-            code = engine.cmd_proof_rewind(state, data(), req.get("proof"), stage)
+            code = engine.cmd_proof_rewind(state, data(), req.get("proof"), stage,
+                                           keep_future=bool(req.get("keepFuture")))
+        elif cmd == "proof-restore-future":
+            # #364：恢复旧卡回退时保留的后续分支（与当前分支互换，可再切回）。
+            code = engine.cmd_proof_restore_future(state, data(), req.get("proof"))
         elif cmd == "proof-hint":
             code = engine.cmd_proof_hint(state, data(), req.get("proof"))
         elif cmd == "proof-reopen":

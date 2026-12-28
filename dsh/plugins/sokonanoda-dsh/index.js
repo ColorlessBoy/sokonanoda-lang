@@ -32,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { classifyProofFast, parseProofAction } from './lib/proof-flow.mjs'
 import { factsOfState } from './lib/proof-intent.mjs'
+import { currentProofView } from './lib/proof-state.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -89,6 +90,8 @@ const MAX_STATE_DIAGNOSTICS = 3
 const FILE_RESOURCE_PREFIX = 'dsh-resource://file/'
 /** Same-origin read-only route the preview body polls while the cursor moves. */
 const STATE_ROUTE = '/sokonanoda-state'
+/** #364: read-only current proof stage for the old-card badge poll (`{ok,kind,proofId,stage,...}`). */
+const PROOF_CURRENT_ROUTE = '/sokonanoda-proof-current'
 /** Class-notes ledger, read-only view/Markdown and whitelisted figure assets. */
 const NOTES_ROUTE = '/sokonanoda-notes'
 const NOTES_VIEW_ROUTE = '/sokonanoda-notes-view'
@@ -866,12 +869,19 @@ export function decideFast(options, helpers, extras = {}) {
   /* #299/#357：证明题动作是卡片显式动作（只有卡片会发这些 tag），自然语言只有
    * 白名单短口令会映射到 proof-*；没有在飞证明时只放行「证明题」开局与转证明题。
    * 已闭合的证明仍放行 撤销闭合 / 回到证明 / 检查（只读或 reopen），但 提交/提示/跳过
-   * 仍要求证明在飞。 */
+   * 仍要求证明在飞。
+   * #364：带卡片 state 指纹（`@s=…#<hash>`）的旧卡动作一律交给证明 flow —— 即使状态
+   * 已闭合/跳过/换到别的证明/没有在飞证明，也要由服务端回「已过期/状态对不上」的
+   * 说明卡（不落到主模型、不写盘），而不是被闸门挡回模型。 */
   const proofTurn = typeof fast.type === 'string' && fast.type.startsWith('proof-')
   if (proofTurn) {
     const explicitStart = fast.type === 'proof-next' || fast.type === 'proof-switch'
     const needsLiveProof = fast.type === 'proof-step' || fast.type === 'proof-hint' || fast.type === 'proof-skip'
-    if (!explicitStart && !(needsLiveProof ? facts.proofLive === true : (facts.proofLive === true || proofExists))) {
+      || fast.type === 'proof-restore-future'
+    const taggedState = typeof fast.stateToken === 'string' && fast.stateToken !== ''
+      && (fast.type !== 'proof-next' || fast.swap === true) && fast.type !== 'proof-switch'
+    if (!explicitStart && !taggedState
+      && !(needsLiveProof ? facts.proofLive === true : (facts.proofLive === true || proofExists))) {
       return null
     }
     return { fast, text, conversation }
@@ -1320,6 +1330,10 @@ export function readProofSnapshot(settings) {
     state = null
   }
   const record = state !== null && typeof state === 'object' && !Array.isArray(state) ? state : {}
+  const done = record.proof_done !== null && typeof record.proof_done === 'object'
+    && !Array.isArray(record.proof_done) ? record.proof_done : {}
+  const issued = typeof record.issued_proof === 'string' ? record.issued_proof : ''
+  const live = issued !== '' && done[issued] !== true
   const lastClose = record.last_proof_close !== null && typeof record.last_proof_close === 'object'
     && !Array.isArray(record.last_proof_close) ? record.last_proof_close : null
   const liveBody = Array.isArray(record.proof_body)
@@ -1328,15 +1342,38 @@ export function readProofSnapshot(settings) {
   const closedBody = lastClose !== null && Array.isArray(lastClose.body)
     ? lastClose.body.filter((step) => typeof step === 'string')
     : []
-  const body = liveBody.length > 0 ? liveBody : closedBody
   const closedStage = lastClose !== null && Number.isInteger(lastClose.stage) && lastClose.stage >= 0 ? lastClose.stage : 0
+  /* #364: while a proof is live (even at stage 0) the live body is the snapshot;
+   * the close snapshot is only the fallback when no proof is in flight. */
+  const useLive = live || closedBody.length === 0
+  const body = useLive ? liveBody : closedBody
   return {
-    issuedProof: typeof record.issued_proof === 'string' && record.issued_proof !== ''
-      ? record.issued_proof
+    issuedProof: live
+      ? issued
       : (lastClose !== null && typeof lastClose.proofId === 'string' ? lastClose.proofId : ''),
-    stage: body.length > 0 ? body.length : closedStage,
+    stage: useLive ? liveBody.length : closedStage,
     tactics: body.slice(),
   }
+}
+
+/**
+ * #364: proof-card audit fields for one `decisions.jsonl` row
+ * (`cardStage` / `stateToken` from the clicked card, `currentStage` from the
+ * live engine state). Empty for non-proof turns or tags without a state suffix.
+ * `rewoundFrom` (when a rebase happened) comes from `quiz_meta` (`proof.rewoundFrom`).
+ */
+export function proofCardAuditFields(decision, settings) {
+  const fast = decision !== null && typeof decision === 'object' && decision.fast !== null
+    && typeof decision.fast === 'object' ? decision.fast : null
+  const type = fast !== null && typeof fast.type === 'string' ? fast.type : ''
+  if (!type.startsWith('proof-')) return {}
+  const out = {}
+  if (Number.isInteger(fast.cardStage) && fast.cardStage >= 0) out.cardStage = fast.cardStage
+  if (typeof fast.stateToken === 'string' && fast.stateToken !== '') out.stateToken = fast.stateToken
+  try {
+    out.currentStage = readProofSnapshot(settings).stage
+  } catch { /* best effort */ }
+  return out
 }
 
 /** Non-standard top-level `quiz_meta` object on a quiz reply, or null. */
@@ -1384,13 +1421,16 @@ export function buildProofErrorCard({ proofId = '', snapshot = null, reason = ''
     ? Math.floor(attempts)
     : (typeof attempts === 'string' && /^\d+$/.test(attempts.trim()) ? Number(attempts.trim()) : null)
   const attemptCount = normalizedAttempts === null ? 0 : normalizedAttempts
-  const tactics = Array.isArray(state.tactics)
+  /* #364: only show the snapshot body when it belongs to the anchored proof;
+   * an old card of another proof must not claim the current proof's steps. */
+  const sameProof = typeof state.issuedProof !== 'string' || state.issuedProof === '' || state.issuedProof === problem
+  const tactics = sameProof && Array.isArray(state.tactics)
     ? state.tactics.filter((step) => typeof step === 'string')
     : []
   return {
     coach: true,
     problem,
-    stage: Number.isInteger(state.stage) && state.stage >= 0 ? state.stage : 0,
+    stage: sameProof && Number.isInteger(state.stage) && state.stage >= 0 ? state.stage : 0,
     status: 'error',
     tactics,
     goals: [],
@@ -2193,6 +2233,32 @@ export async function apply(ctx, config = {}) {
         }
       },
     }), 'sokonanoda-dsh: client report route')
+    /* #364: read-only current proof view for the old-card badge poll. Anonymous
+     * metadata only (kind / proof id / stages / future stage) — never body text. */
+    ctx.effect(() => server.register({
+      kind: 'exact',
+      path: PROOF_CURRENT_ROUTE,
+      auth: 'anonymous',
+      handler(request, response) {
+        try {
+          let state = null
+          try {
+            state = JSON.parse(fs.readFileSync(quizStateFileOf(settings), 'utf8'))
+          } catch { state = null }
+          const payload = Object.assign({ ok: true }, currentProofView(state), { updatedAt: Date.now() })
+          response.writeHead(200, {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+          })
+          response.end(JSON.stringify(payload))
+        } catch {
+          try {
+            response.writeHead(500, { 'content-type': 'application/json; charset=utf-8' })
+            response.end('{"ok":false}')
+          } catch { /* the socket is already gone */ }
+        }
+      },
+    }), 'sokonanoda-dsh: proof-current read-only route')
     ctx.effect(() => server.register({
       kind: 'exact',
       path: STATE_ROUTE,
@@ -2320,6 +2386,8 @@ export async function apply(ctx, config = {}) {
       let proxyMessages = null
       let startedAt = 0
       let lastUserText = ''
+      /* #364: proof-card audit fields captured before the service runs (also visible in catch). */
+      let proofAudit = {}
       try {
         if (!(await isAgentLoopRequestCompat(options))) {
           yield* next()
@@ -2354,6 +2422,9 @@ export async function apply(ctx, config = {}) {
         const fastType = String(decision.fast.type || '')
         const codeTurn = fastType === 'code' || fastType === 'code-next'
         const proofTurn = isProofRule(fastType)
+        /* #364: capture the card stage / current stage BEFORE the service runs
+         * (the reply's `meta.currentStage` uses the same action-time snapshot). */
+        proofAudit = proofCardAuditFields(decision, settings)
         /* 恢复时要用**同一组** messages 复算 fingerprint/stateFile，所以先算好复用。 */
         proxyMessages = toProxyMessages(options, core)
         const payload = await invokeProxy({
@@ -2399,6 +2470,7 @@ export async function apply(ctx, config = {}) {
             card: true,
             message: reason,
             proof: quizMeta,
+            ...proofAudit,
           })
           yield* synthesizeChunks(failure.text)
           return
@@ -2434,6 +2506,7 @@ export async function apply(ctx, config = {}) {
               card: true,
               message: reason,
               ...(quizMeta !== null ? { proof: quizMeta } : {}),
+              ...proofAudit,
             })
             yield* synthesizeChunks(failure.text)
             return
@@ -2483,6 +2556,8 @@ export async function apply(ctx, config = {}) {
             ? { intent: quizMeta.intent }
             : {}),
           ...(quizMeta !== null ? { proof: quizMeta } : {}),
+          /* #364: cardStage / stateToken / currentStage on every proof fast row. */
+          ...proofAudit,
         })
         yield* synthesizeChunks(text)
       } catch (error) {
@@ -2520,6 +2595,7 @@ export async function apply(ctx, config = {}) {
             qid: failure.proofId,
             card: true,
             message: rawMessage,
+            ...proofAudit,
           })
           yield* synthesizeChunks(failure.text)
           return

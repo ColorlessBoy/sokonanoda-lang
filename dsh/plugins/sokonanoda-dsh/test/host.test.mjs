@@ -56,6 +56,7 @@ import {
   createProofTranslator,
 } from '../index.js'
 import { assembleSubmission, evaluateGrade, expectedDeclarationName } from '../lib/code-grade.mjs'
+import { proofStateToken } from '../lib/proof-state.mjs'
 import {
   PANEL_EXERCISE_PATH,
   PANEL_GRADE_PATH,
@@ -4151,5 +4152,153 @@ test('preflight: 真脚本 + 真 state 跑通（#151 接口），缺脚本时诚
     assert.match(missing.degraded, /找不到预检脚本/)
   } finally {
     await service.close()
+  }
+})
+
+
+/* --------------------------------------- #364 proof card state/stage audit */
+
+test('apply(): /sokonanoda-proof-current exposes only the current proof stage view (no body content)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-proof-current-'))
+  const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+  const body = ['unfold IsSup', 'constructor', 'unfold UpperBound']
+  writeQuizState(dataDir, {
+    version: 1,
+    issued_proof: proofId,
+    proof_body: body,
+    proof_done: {},
+    proof_stage: { [proofId]: body.length },
+    proof_skipped: [],
+    last_proof_close: null,
+    proof_future: null,
+    history: [],
+  })
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 20000 })
+  try {
+    const route = host.webServer.routes.find((item) => item.path === '/sokonanoda-proof-current')
+    assert.ok(route !== undefined, 'the proof-current route must be registered')
+    assert.equal(route.auth, 'anonymous', 'the read-only proof stage badge route is same-origin anonymous')
+    const live = await callRouteUrl(route, '/sokonanoda-proof-current', {})
+    assert.equal(live.status, 200)
+    assert.equal(live.headers['cache-control'], 'no-store')
+    const view = JSON.parse(live.body)
+    assert.deepEqual(
+      { ok: view.ok, kind: view.kind, proofId: view.proofId, stage: view.stage, closed: view.closed, skipped: view.skipped, future: view.future },
+      { ok: true, kind: 'live', proofId, stage: 3, closed: null, skipped: [], future: null },
+    )
+    assert.ok(typeof view.updatedAt === 'number' && view.updatedAt > 0)
+    assert.equal(JSON.stringify(view).includes('unfold IsSup'), false, 'route must never expose proof body content')
+    assert.equal('tactics' in view, false)
+    assert.equal('values' in view, false)
+
+    /* Closed proof + preserved branch view. */
+    writeQuizState(dataDir, {
+      version: 1,
+      issued_proof: null,
+      proof_body: [],
+      proof_done: { [proofId]: true },
+      proof_stage: { [proofId]: 5 },
+      proof_skipped: ['set-theory/I.1/unit104-classical/not_forall_imp_exists'],
+      last_proof_close: { proofId, body: body.slice(0, 2), stage: 2, at: 't' },
+      proof_future: { proofId, baseStage: 1, stage: 3, body: body.slice(0, 3), at: 't' },
+    })
+    const closedView = JSON.parse((await callRouteUrl(route, '/sokonanoda-proof-current', {})).body)
+    assert.equal(closedView.kind, 'closed')
+    assert.equal(closedView.proofId, proofId)
+    assert.equal(closedView.stage, 2)
+    assert.deepEqual(closedView.closed, { proofId, stage: 2 })
+    assert.deepEqual(closedView.skipped, ['set-theory/I.1/unit104-classical/not_forall_imp_exists'])
+    assert.equal(closedView.future, null, 'a closed proof has no live future branch view')
+
+    /* No state file ⇒ kind none (never a 500). */
+    fs.rmSync(path.join(dataDir, 'quiz', 'default.json'), { force: true })
+    const noneView = JSON.parse((await callRouteUrl(route, '/sokonanoda-proof-current', {})).body)
+    assert.equal(noneView.ok, true)
+    assert.equal(noneView.kind, 'none')
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+})
+
+test('#364 apply(): old-card submit over the fast path rebases to that card and audits cardStage/stateToken/currentStage/rewoundFrom in decisions', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sokonanoda-dsh-card-state-'))
+  const proofId = 'set-theory/I.11/unit32-pointwise/isSup_pointwise'
+  const B4 = ['unfold IsSup', 'constructor', 'unfold UpperBound', 'intro f hf\nunfold PointwiseLe']
+  const B7 = B4.concat([
+    'intro a',
+    'have hsup : IsSup β r (fun (y : β) => ∃ (f : α → β), F f ∧ (f a) = y) (h a) := hh a',
+    'apply And.left hsup (f a)\napply Exists.intro f\napply And.intro hf\nrfl',
+  ])
+  const oldToken = proofStateToken(proofId, 4, B4)
+  const state = (body, stage) => ({
+    version: 1,
+    issued_qid: null,
+    issued_at: null,
+    issued_code: null,
+    history: [],
+    flow: { served: 0, lastExercise: 0 },
+    issued_proof: proofId,
+    proof_body: body.slice(),
+    proof_done: {},
+    proof_stage: { [proofId]: stage },
+    proof_skipped: [],
+    last_card: 'proof',
+    last_proof_close: null,
+    last_decision: null,
+  })
+  writeQuizState(dataDir, state(B7, 7))
+  const host = captureHost()
+  await apply(host.ctx, { dataDir, timeoutMs: 30000 })
+  const sessionId = 'card-state-364'
+  const request = (messages) => Object.freeze({
+    provider: 'opencode-go-7',
+    model: 'deepseek-v4.1-flash',
+    messages,
+    sessionId,
+    signal: new AbortController().signal,
+  })
+  try {
+    host.commands[0].handler({ agent: { session: { id: sessionId } }, rawInput: 'on' })
+    const slow = slowStream()
+    const text = collectText(await collect(host.listeners[0](
+      request([systemMsg(), userMsg('> ' + proofId + ' · 提交这一步 @' + oldToken + '\nintro a')]), slow)))
+    assert.equal(slow.called, false, 'an old-card proof step must stay on the fast path')
+    const fence = text.match(/```learn-card\n([\s\S]*?)\n```/)
+    assert.ok(fence !== null, 'old-card submit must return a learn-card fence')
+    const card = JSON.parse(fence[1])
+    assert.equal(card.kind, 'goal')
+    assert.equal(card.payload.stage, 5, 'old stage-4 card lands at 4+1=5, not 8')
+    assert.deepEqual(card.payload.tactics, B4.concat(['intro a']))
+    assert.ok(String(card.payload.note).startsWith('已回到第 4 步（旧卡）继续；'), card.payload.note)
+    assert.ok(String(card.payload.note).includes('原第 5–7 步（共 3 步）已保留为可恢复的后续分支（第 7 步）'), card.payload.note)
+    assert.deepEqual(card.payload.future, { stage: 7, baseStage: 4 })
+    assert.equal(card.payload.stateNotice, undefined, 'tagged card action carries its own state')
+
+    const after = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz', 'default.json'), 'utf8'))
+    assert.deepEqual(after.proof_body, B4.concat(['intro a']))
+    assert.equal(after.proof_future.stage, 7)
+    assert.equal(after.proof_future.baseStage, 4)
+    assert.deepEqual(after.proof_future.body, B7)
+
+    const decisions = readDecisions(dataDir)
+    const fast = decisions.filter((entry) => entry.event === 'fast').at(-1)
+    assert.ok(fast !== undefined, 'a fast decision row must be recorded')
+    assert.equal(fast.rule, 'proof-step')
+    assert.equal(fast.cardStage, 4, 'top-level audit: clicked card stage')
+    assert.equal(fast.stateToken, oldToken, 'top-level audit: state token')
+    assert.equal(fast.currentStage, 7, 'top-level audit: latest stage BEFORE the action')
+    assert.equal(fast.proof.cardState, 'old')
+    assert.equal(fast.proof.cardStage, 4)
+    assert.equal(fast.proof.stateToken, oldToken)
+    assert.equal(fast.proof.currentStage, 7)
+    assert.equal(fast.proof.rewoundFrom, 7)
+    assert.equal(fast.proof.stage, 5)
+    assert.equal(fast.proof.outcome, 'accepted')
+    assert.equal(fast.proof.rewoundFrom, 7)
+  } finally {
+    await host.disposeAll()
+    fs.rmSync(dataDir, { recursive: true, force: true })
   }
 })

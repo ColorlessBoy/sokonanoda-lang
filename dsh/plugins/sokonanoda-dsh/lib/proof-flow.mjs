@@ -25,15 +25,18 @@ import {
   generateCandidates, identifiersOf, verifyCandidates, rankVerified, publicSuggestion,
 } from './proof-advisor.mjs'
 import { analyzeInstruction, summarizeReject } from './proof-instruction.mjs'
+import { proofStateOf, resolveCardState, futureInfoOf } from './proof-state.mjs'
 
 /** Fast-path action types this flow answers (also added to QUIZ_TURN_TYPES). */
 export const PROOF_ACTION_TYPES = Object.freeze([
   'proof-step', 'proof-hint', 'proof-skip', 'proof-next', 'proof-rewind', 'proof-switch',
-  'proof-consult', 'proof-reopen', 'proof-resume',
+  'proof-consult', 'proof-reopen', 'proof-resume', 'proof-restore-future',
 ])
 
-/* #357：新增只读助教/撤销闭合/回到证明 tag；旧 tag 原样兼容。 */
-const TAG_RE = /^\s*>\s*([A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|撤销闭合|回到证明|下一步|检查|为什么错|回到第\s*(\d+)\s*步)\s*(?:\n([\s\S]*))?$/
+/* #357：新增只读助教/撤销闭合/回到证明 tag；旧 tag 原样兼容。
+ * #364：显式动作 tag 可带卡片状态指纹 `@s=<stage>#<hash>`（仅首行；放在动作词之后）。
+ * 旧标签 / 手打无指纹仍认（legacy：按当前状态处理）。 */
+const TAG_RE = /^\s*>\s*(?<proofId>[A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(?<verb>提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|撤销闭合|回到证明|下一步|检查|为什么错|恢复后续|回到第\s*(?<target>\d+)\s*步)(?:\s+@(?<token>s=(?<stage>\d+)#(?<hash>[0-9a-f]{8})))?\s*(?:\n(?<body>[\s\S]*))?$/
 const PROOF_START_RE = /^\s*(?:(?:给|帮)我)?\s*(?:出|来|给|要|看)?\s*(?:一?道|个)?\s*(?:证明题|证明练习|proof)\s*(?:([A-Za-z0-9][A-Za-z0-9._/-]*))?\s*[!！。.~～?？]*\s*$/i
 /* 默认 0 = 不限时（用户 2026-12-17「不应该有时限」）；显式正数才限时。 */
 const GRADE_TIMEOUT_MS = 0
@@ -121,50 +124,79 @@ export function normalizeProofTactic(text) {
 
 /**
  * Parse the explicit card action carried by a composer message.
+ *
+ * #364: the first line may carry the card's state fingerprint
+ * (`@s=4#a1b2c3d4`, see `proof-state.mjs`); it is returned as
+ * `cardStage`/`stateHash`/`stateToken` and passed through `classifyProofFast`
+ * so the flow resolves the base state from the card the learner clicked.
+ * Tags without a fingerprint keep the historical shape (legacy = current state).
+ *
  * @param text - raw user text.
- * @returns `{action, proofId, body, stage?}` or null (ordinary chat text).
+ * @returns `{action, proofId, body, stage?, cardStage?, stateHash?, stateToken?}` or null.
  */
 export function parseProofAction(text) {
   if (typeof text !== 'string') return null
   const match = TAG_RE.exec(text)
   if (match === null) return null
-  const proofId = match[1]
-  const verb = match[2]
-  const body = typeof match[4] === 'string' ? match[4].trim() : ''
-  if (verb === '提交这一步') return { action: 'step', proofId, body }
-  if (verb === '提示') return { action: 'hint', proofId, body: '' }
-  if (verb === '跳过') return { action: 'skip', proofId, body: '' }
-  if (verb === '换题') return { action: 'swap', proofId, body: '' }
-  if (verb === '转证明题' || verb === '转证明') return { action: 'to-proof', proofId, body: '' }
-  if (verb === '撤销一步') return { action: 'rewind', proofId, body: '' }
-  if (verb === '撤销闭合') return { action: 'reopen', proofId, body: '' }
-  if (verb === '回到证明') return { action: 'resume', proofId, body: '' }
-  if (verb === '下一步') return { action: 'consult', kind: 'next', proofId, body: '' }
-  if (verb === '检查') return { action: 'consult', kind: 'check', proofId, body: '' }
-  if (verb === '为什么错') return { action: 'consult', kind: 'why', proofId, body: '' }
-  const stage = Number(match[3])
-  return { action: 'rewind', proofId, body: '', stage: Number.isInteger(stage) && stage >= 0 ? stage : 0 }
+  const groups = match.groups || {}
+  const proofId = String(groups.proofId || '')
+  const verb = String(groups.verb || '')
+  const body = typeof groups.body === 'string' ? groups.body.trim() : ''
+  const cardFields = typeof groups.token === 'string' && groups.token !== ''
+    ? {
+      cardStage: Number(groups.stage),
+      stateHash: String(groups.hash || ''),
+      stateToken: String(groups.token),
+    }
+    : {}
+  const withCard = (out) => Object.assign(out, cardFields)
+  if (verb === '提交这一步') return withCard({ action: 'step', proofId, body })
+  if (verb === '提示') return withCard({ action: 'hint', proofId, body: '' })
+  if (verb === '跳过') return withCard({ action: 'skip', proofId, body: '' })
+  if (verb === '换题') return withCard({ action: 'swap', proofId, body: '' })
+  if (verb === '转证明题' || verb === '转证明') return withCard({ action: 'to-proof', proofId, body: '' })
+  if (verb === '撤销一步') return withCard({ action: 'rewind', proofId, body: '' })
+  if (verb === '撤销闭合') return withCard({ action: 'reopen', proofId, body: '' })
+  if (verb === '回到证明') return withCard({ action: 'resume', proofId, body: '' })
+  if (verb === '下一步') return withCard({ action: 'consult', kind: 'next', proofId, body: '' })
+  if (verb === '检查') return withCard({ action: 'consult', kind: 'check', proofId, body: '' })
+  if (verb === '为什么错') return withCard({ action: 'consult', kind: 'why', proofId, body: '' })
+  if (verb === '恢复后续') return withCard({ action: 'restore-future', proofId, body: '' })
+  const stage = Number(groups.target)
+  return withCard({
+    action: 'rewind', proofId, body: '',
+    stage: Number.isInteger(stage) && stage >= 0 ? stage : 0,
+  })
 }
 
 /**
  * Classify an explicit proof command/action for the fast path.
  * @param model - request model; proof actions only exist for `quiz-auto`.
  * @param text - raw user text.
- * @returns `{type, proofId, body, stage?}` or null.
+ * @returns `{type, proofId, body, stage?, cardStage?, stateHash?, stateToken?}` or null.
  */
 export function classifyProofFast(model, text) {
   if (model !== 'quiz-auto') return null
   const action = parseProofAction(text)
   if (action !== null) {
-    if (action.action === 'step') return { type: 'proof-step', proofId: action.proofId, body: action.body }
-    if (action.action === 'hint') return { type: 'proof-hint', proofId: action.proofId }
-    if (action.action === 'skip') return { type: 'proof-skip', proofId: action.proofId }
-    if (action.action === 'swap') return { type: 'proof-next', proofId: action.proofId, swap: true }
-    if (action.action === 'to-proof') return { type: 'proof-switch', fromQid: action.proofId }
-    if (action.action === 'consult') return { type: 'proof-consult', proofId: action.proofId, kind: action.kind }
-    if (action.action === 'reopen') return { type: 'proof-reopen', proofId: action.proofId }
-    if (action.action === 'resume') return { type: 'proof-resume', proofId: action.proofId }
-    return { type: 'proof-rewind', proofId: action.proofId, stage: action.stage }
+    /* #364: carry the card state fingerprint (if any) on every proof action. */
+    const card = {}
+    if (typeof action.cardStage === 'number' && typeof action.stateToken === 'string') {
+      card.cardStage = action.cardStage
+      card.stateHash = action.stateHash
+      card.stateToken = action.stateToken
+    }
+    const withCard = (out) => Object.assign(out, card)
+    if (action.action === 'step') return withCard({ type: 'proof-step', proofId: action.proofId, body: action.body })
+    if (action.action === 'hint') return withCard({ type: 'proof-hint', proofId: action.proofId })
+    if (action.action === 'skip') return withCard({ type: 'proof-skip', proofId: action.proofId })
+    if (action.action === 'swap') return withCard({ type: 'proof-next', proofId: action.proofId, swap: true })
+    if (action.action === 'to-proof') return withCard({ type: 'proof-switch', fromQid: action.proofId })
+    if (action.action === 'consult') return withCard({ type: 'proof-consult', proofId: action.proofId, kind: action.kind })
+    if (action.action === 'reopen') return withCard({ type: 'proof-reopen', proofId: action.proofId })
+    if (action.action === 'resume') return withCard({ type: 'proof-resume', proofId: action.proofId })
+    if (action.action === 'restore-future') return withCard({ type: 'proof-restore-future', proofId: action.proofId })
+    return withCard({ type: 'proof-rewind', proofId: action.proofId, stage: action.stage })
   }
   const start = PROOF_START_RE.exec(typeof text === 'string' ? text : '')
   if (start !== null) {
@@ -285,7 +317,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
  */
 export function goalCardPayload({
   proof, stage, status, tactics, goals, diagnostics, note, hints, draft, lastInput, stale, rewind, available, exercise,
-  suggestion, suggestions, consult, closeOrigin, reopen, canReopen, confirm, hintSuggestionFolded,
+  suggestion, suggestions, consult, closeOrigin, reopen, canReopen, confirm, hintSuggestionFolded, future,
 }) {
   const payload = {
     coach: true,
@@ -298,6 +330,9 @@ export function goalCardPayload({
   }
   /* #324 过程卡保留题目：与 proofCardPayload 同源（出处/干净标题/定理声明）；
    * 不带 hints 与 solution（提示仍只在显式【提示】动作里给），旧卡无这些字段照旧渲染。 */
+  if (future !== null && typeof future === 'object' && Number.isInteger(future.stage)) {
+    payload.future = { stage: future.stage, ...(Number.isInteger(future.baseStage) ? { baseStage: future.baseStage } : {}) }
+  }
   if (exercise !== null && typeof exercise === 'object') {
     payload.source = exercise.source
     payload.title = cleanProofTitle(exercise.title)
@@ -2094,6 +2129,7 @@ export function createProofFlow(deps = {}) {
    */
   async function consultReply({
     stateFile, exercise, body, goals, kind, instruction = '', intent = 'consult', extraMeta = {},
+    stateNote = '', allowPending = true,
   }) {
     const stageNow = Array.isArray(body) ? body.length : 0
     const goalList = Array.isArray(goals) ? goals : []
@@ -2187,7 +2223,8 @@ export function createProofFlow(deps = {}) {
       }
     }
     if (contextLine !== '') note = contextLine + ' ' + note
-    if (suggestion !== null) await rememberSuggestion(stateFile, exercise.id, stageNow, suggestion)
+    if (stateNote !== '') note = note + ' ' + stateNote
+    if (suggestion !== null && allowPending) await rememberSuggestion(stateFile, exercise.id, stageNow, suggestion)
     const meta = Object.assign(flowMeta('note', stageNow, {
       source: 'consult',
       intent,
@@ -2225,44 +2262,56 @@ export function createProofFlow(deps = {}) {
     return stepFlow(stateFile, { type: 'proof-step', proofId: exercise.id, body: step, advisor: true })
   }
 
-  /** Read-only proof-consult action: 下一步 / 检查 / 为什么错 (live or closed). */
-  async function consultFlow(stateFile, fast) {
-    const state = rawStateOf(stateFile) || {}
-    const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
-    const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
-    const live = issued !== '' && done[issued] !== true
-    const kind = typeof fast.kind === 'string' && ['next', 'check', 'why', 'confirm'].includes(fast.kind) ? fast.kind : 'next'
-    if (live) {
-      const anchor = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : issued
-      if (anchor !== issued) {
-        if (done[anchor] === true) return closedProofReply(stateFile, anchor)
-        return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
-      }
-      const exercise = await exerciseOf(stateFile, anchor)
-      if (exercise === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
-      const body = Array.isArray(state.proof_body) ? state.proof_body.map((item) => String(item)) : []
-      const goals = await goalsOfImpl(exercise, body)
-      if (kind === 'confirm') return confirmSuggestionFlow(stateFile, fast, exercise, body, goals)
-      return consultReply({
-        stateFile, exercise, body, goals, kind, instruction: '',
-        intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : kind,
-      })
+  /** Read-only note describing a non-current base (old card / future branch). */
+  function readOnlyBaseNote(resolved) {
+    if (resolved.mode === 'old') {
+      return `（按第 ${resolved.cardStage} 步旧卡；当前最新第 ${resolved.currentStage} 步；只读动作不改动进度）`
     }
-    const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'
-      && !Array.isArray(state.last_proof_close) ? state.last_proof_close : null
-    const anchor = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : ''
-    if (lastClose !== null && typeof lastClose.proofId === 'string' && lastClose.proofId !== ''
-      && (anchor === '' || anchor === lastClose.proofId)) {
-      const exercise = await exerciseOf(stateFile, lastClose.proofId)
-      const body = Array.isArray(lastClose.body) ? lastClose.body.map((item) => String(item)) : []
-      const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
+    if (resolved.mode === 'future') {
+      return `（按保留的第 ${resolved.cardStage} 步后续分支；当前第 ${resolved.currentStage} 步；只读动作不改动进度）`
+    }
+    return ''
+  }
+
+  /**
+   * Read-only proof-consult action: 下一步 / 检查 / 为什么错. #364: resolved from
+   * the clicked card's base (current live, old prefix, future branch, or closed);
+   * old/future bases never write the ephemeral pending suggestion.
+   */
+  async function consultFlow(stateFile, fast, resolved) {
+    const kind = typeof fast.kind === 'string' && ['next', 'check', 'why', 'confirm'].includes(fast.kind) ? fast.kind : 'next'
+    if (resolved.mode === 'closed') {
+      const closed = resolved.closed
+      if (closed === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+      const exercise = await exerciseOf(stateFile, closed.proofId)
+      const stage = closed.stage
       return reply('goal', goalCardPayload({
-        proof: lastClose.proofId, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
+        proof: closed.proofId, stage, status: 'closed', tactics: closed.body, goals: [], diagnostics: [],
         note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改。`,
         reopen: Math.max(0, stage - 1), canReopen: true, exercise,
       }), '', flowMeta('note', stage, { source: 'consult', intent: kind, closed: true }))
     }
-    return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    if (resolved.mode === 'skipped') {
+      return { kind: 'proof', text: '这道证明已跳过，没有剩余目标；可以点【换题】再来一道，或从当前进度继续。', toolCall: null }
+    }
+    const proofId = resolved.proofId
+    const exercise = await exerciseOf(stateFile, proofId)
+    if (exercise === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const body = resolved.base !== null ? resolved.base.body : []
+    const goals = await goalsOfImpl(exercise, body)
+    const readOnly = resolved.mode === 'old' || resolved.mode === 'future'
+    if (kind === 'confirm' && !readOnly) return confirmSuggestionFlow(stateFile, fast, exercise, body, goals)
+    if (kind === 'confirm') {
+      return consultReply({
+        stateFile, exercise, body, goals, kind: 'next', instruction: '', intent: 'confirm-no-pending',
+        stateNote: readOnlyBaseNote(resolved), allowPending: false,
+      })
+    }
+    return consultReply({
+      stateFile, exercise, body, goals, kind, instruction: '',
+      intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : kind,
+      stateNote: readOnlyBaseNote(resolved), allowPending: !readOnly,
+    })
   }
 
   /** 撤销闭合 (closed → open at the pre-close step or an explicit stage). */
@@ -2310,41 +2359,74 @@ export function createProofFlow(deps = {}) {
     }), lead, flowMeta('reopen', stage, { source: 'reopen', reopened: true, intent: 'reopen' }))
   }
 
-  /** 回到证明: live → open goal card at the current stage; closed → read-only closed card (with 撤销闭合). */
-  async function resumeFlow(stateFile, fast) {
-    const state = rawStateOf(stateFile) || {}
-    const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
-    const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
-    const live = issued !== '' && done[issued] !== true
-    if (live) {
-      const issuedNow = await issue(stateFile, fast.proofId || issued)
-      if (issuedNow === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
-      const goals = await goalsOfImpl(issuedNow.exercise, issuedNow.body)
-      const lead = fromChoiceLead(issuedNow.exercise)
-      if (issuedNow.stage > 0) {
-        return replyWithLead('goal', goalCardPayload({
-          proof: issuedNow.exercise.id, stage: issuedNow.stage, status: 'open', tactics: issuedNow.body,
-          goals, diagnostics: [],
-          note: `已回到证明（第 ${issuedNow.stage} 步，${goals.length} 个目标待证）；写下一步，点【提交】。`,
-          exercise: issuedNow.exercise,
-        }), lead, flowMeta('note', issuedNow.stage, { source: 'resume', intent: 'resume-proof' }))
-      }
-      return replyWithLead('proof', proofCardPayload(issuedNow.exercise, { goals, tactics: issuedNow.body, stage: 0 }), lead,
-        flowMeta('note', 0, { source: 'resume', intent: 'resume-proof' }))
+  /**
+   * 回到证明: current live → open goal card at the current stage; closed → read-only
+   * closed card (with 撤销闭合). #364: an old/future card's `回到证明` never rewinds
+   * state by itself — it returns the current progress card with an explicit note;
+   * submitting/rewinding on the old card is what rebases to its state.
+   */
+  async function resumeFlow(stateFile, fast, resolved) {
+    if (resolved.mode === 'old' || resolved.mode === 'future') {
+      const note = resolved.mode === 'old'
+        ? `这张卡是第 ${resolved.cardStage} 步的旧卡；当前证明已到第 ${resolved.currentStage} 步。已回到证明当前进度（第 ${resolved.currentStage} 步）；要回到第 ${resolved.cardStage} 步请用当前卡上的【回到第 N 步】，或直接在该旧卡提交/撤销（会按旧卡状态继续）。`
+        : `这张卡是保留的第 ${resolved.cardStage} 步后续分支；当前在第 ${resolved.currentStage} 步。已回到证明当前进度（第 ${resolved.currentStage} 步）；要切回第 ${resolved.cardStage} 步请点【恢复第 ${resolved.cardStage} 步】。`
+      return currentStateReply(stateFile, note, { extraMeta: { intent: 'resume-proof' } })
     }
-    const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'
-      && !Array.isArray(state.last_proof_close) ? state.last_proof_close : null
-    if (lastClose !== null && typeof lastClose.proofId === 'string' && lastClose.proofId !== '') {
+    if (resolved.mode === 'skipped') {
+      return { kind: 'proof', text: '这道证明已跳过；可以说「证明题」再来一道，或「继续做题」回选择题。', toolCall: null }
+    }
+    if (resolved.mode === 'closed' && resolved.closed !== null) {
+      const lastClose = resolved.closed
       const exercise = await exerciseOf(stateFile, lastClose.proofId)
-      const body = Array.isArray(lastClose.body) ? lastClose.body.map((item) => String(item)) : []
-      const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
+      const body = lastClose.body
+      const stage = lastClose.stage
       return replyWithLead('goal', goalCardPayload({
         proof: lastClose.proofId, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
         note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
         reopen: Math.max(0, stage - 1), canReopen: true, exercise,
       }), fromChoiceLead(exercise), flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
     }
-    return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    let live = null
+    let liveProofId = resolved.proofId
+    let noteLead = ''
+    if (resolved.mode === 'current' && resolved.base !== null && resolved.base.kind === 'live') {
+      live = resolved.base
+    } else if (resolved.mode === 'stale' && resolved.reason === 'other-proof') {
+      /* Legacy no-suffix `> <old-proof> · 回到证明` while another proof is live: show
+       * the current proof read-only (never claim there is no proof in flight). */
+      const st = proofStateOf(rawStateOf(stateFile))
+      if (st.live !== null && st.live.proofId !== resolved.proofId) {
+        live = { stage: st.live.stage, body: st.live.body }
+        liveProofId = st.live.proofId
+        noteLead = `这张卡属于另一道证明（\`${resolved.proofId}\`）；已回到当前证明（第 ${st.live.stage} 步）。`
+      } else if (st.live === null && st.closed !== null && st.closed.proofId !== resolved.proofId) {
+        const c = st.closed
+        const cExercise = await exerciseOf(stateFile, c.proofId)
+        const cLead = `这张卡属于另一道证明（\`${resolved.proofId}\`）；当前已闭合另一道证明（\`${c.proofId}\`，第 ${c.stage} 步）。`
+        return replyWithLead('goal', goalCardPayload({
+          proof: c.proofId, stage: c.stage, status: 'closed', tactics: c.body, goals: [], diagnostics: [],
+          note: cLead + `这道证明已在第 ${c.stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, c.stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
+          reopen: Math.max(0, c.stage - 1), canReopen: true, exercise: cExercise,
+        }), fromChoiceLead(cExercise), flowMeta('note', c.stage, { source: 'resume', intent: 'resume-proof', closed: true }))
+      }
+    }
+    if (live === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const exercise = await exerciseOf(stateFile, liveProofId)
+    if (exercise === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const goals = await goalsOfImpl(exercise, live.body)
+    const lead = fromChoiceLead(exercise)
+    if (live.stage > 0) {
+      return replyWithLead('goal', goalCardPayload({
+        proof: exercise.id, stage: live.stage, status: 'open', tactics: live.body,
+        goals, diagnostics: [],
+        note: noteLead + `已回到证明（第 ${live.stage} 步，${goals.length} 个目标待证）；写下一步，点【提交】。`,
+        exercise,
+      }), lead, flowMeta('note', live.stage, { source: 'resume', intent: 'resume-proof' }))
+    }
+    const out = replyWithLead('proof', proofCardPayload(exercise, { goals, tactics: live.body, stage: 0 }), lead,
+      flowMeta('note', 0, { source: 'resume', intent: 'resume-proof' }))
+    if (noteLead !== '') annotateCardReply(out, { textPrefix: noteLead })
+    return out
   }
 
   /** Confirm card for destructive reset (`重来` / `重做这题`). */
@@ -2355,38 +2437,328 @@ export function createProofFlow(deps = {}) {
     }), '', flowMeta('confirm', stage, { source: 'confirm', intent: 'reset' }))
   }
 
-  async function hintFlow(stateFile, fast) {
-    const anchorProofId = typeof fast.proofId === 'string' ? fast.proofId : ''
-    const snapshot = rawStateOf(stateFile) || {}
-    if (anchorProofId !== '' && snapshot.proof_done !== undefined && snapshot.proof_done !== null
-      && snapshot.proof_done[anchorProofId] === true) {
-      return closedProofReply(stateFile, anchorProofId)
+  /* ------------------------------------------------ #364 card state helpers */
+
+  /** Card state descriptor carried by `fast` (or `{}` for legacy/no-suffix tags). */
+  function cardDescriptorOf(fast) {
+    const proofId = typeof fast.proofId === 'string' ? fast.proofId : ''
+    const stage = Number.isInteger(fast.cardStage) && fast.cardStage >= 0 ? fast.cardStage : null
+    const hash = typeof fast.stateHash === 'string' && /^[0-9a-f]{8}$/.test(fast.stateHash) ? fast.stateHash : null
+    return { proofId, stage, hash }
+  }
+
+  /** Text for a `state` that could not be resolved (stale card / legacy mismatch). */
+  function staleCardNote(resolved) {
+    const C = resolved.currentStage
+    const S = resolved.cardStage !== null ? resolved.cardStage : '?'
+    const pid = resolved.proofId || ''
+    switch (resolved.reason) {
+      case 'rewritten':
+        return `这张卡的状态已经过期：第 ${S} 步对应的内容在当前分支里已被改写（当前最新第 ${C} 步）；没有提交/改动状态。当前最新卡在下面，请从第 ${C} 步继续。`
+      case 'future-unsaved':
+        return `这张卡是第 ${S} 步（比当前最新第 ${C} 步更靠后）；该后续分支没有保留（可能已被新的回退覆盖），不能直接跳回第 ${S} 步；没有改动状态。请从当前第 ${C} 步继续。`
+      case 'closed': {
+        const closedStage = resolved.closed !== null && resolved.closed.proofId === pid ? resolved.closed.stage : null
+        return (closedStage !== null
+          ? `这道证明已在第 ${closedStage} 步闭合；这张卡是第 ${S} 步，不能继续提交/撤销；没有改动状态。`
+          : '这道证明已闭合（闭合快照已不在当前记录中）；没有改动状态。')
+          + ' 请点闭合卡上的【撤销闭合】重新打开，或用【换题】/【继续做题】。'
+      }
+      case 'skipped':
+        return '这张卡对应的证明已跳过；没有改动当前进度。可以点【换题】再来一道，或从当前进度继续。'
+      case 'other-proof': {
+        const cur = resolved.live !== null
+          ? `当前在做另一道证明（\`${resolved.live.proofId}\`，第 ${resolved.currentStage} 步）`
+          : (resolved.closed !== null
+            ? `当前已闭合另一道证明（\`${resolved.closed.proofId}\`，第 ${resolved.currentStage} 步）`
+            : `当前最新第 ${resolved.currentStage} 步`)
+        return `这张卡属于另一道证明${pid !== '' ? `（\`${pid}\`）` : ''}；${cur}；没有改动当前状态。请以最新卡为准继续。`
+      }
+      default:
+        return `现在没有进行中的证明题（当前第 ${C} 步）；这张卡（第 ${S} 步）无法应用，没有改动状态。可以点最新卡，或说「证明题」来一道。`
     }
-    const issued = await issue(stateFile, fast.proofId)
-    if (issued === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
-    const goals = await goalsOfImpl(issued.exercise, issued.body)
-    const hint = await runEngine(['proof-hint', '--state', stateFile, '--proof', issued.exercise.id])
+  }
+
+  /** Apply a `note`/`text` prefix (and optional meta) to an existing reply in place. */
+  function annotateCardReply(out, opts = {}) {
+    if (out === null || typeof out !== 'object') return out
+    const notePrefix = typeof opts.notePrefix === 'string' ? opts.notePrefix : ''
+    const noteSuffix = typeof opts.noteSuffix === 'string' ? opts.noteSuffix : ''
+    const textPrefix = typeof opts.textPrefix === 'string' ? opts.textPrefix : ''
+    const payload = out.payload !== null && typeof out.payload === 'object' && !Array.isArray(out.payload)
+      ? out.payload : null
+    if (payload !== null) {
+      const existing = typeof payload.note === 'string' ? payload.note : ''
+      const parts = [notePrefix, existing, noteSuffix].filter((part) => part !== '')
+      if (parts.length > 0) payload.note = parts.join(' ')
+      if (textPrefix !== '') {
+        out.text = textPrefix + (typeof out.text === 'string' && out.text !== '' ? '\n\n' + out.text : '')
+      }
+    } else if (textPrefix !== '' || notePrefix !== '') {
+      const lead = [textPrefix, notePrefix].filter((part) => part !== '').join(' ')
+      out.text = lead + (typeof out.text === 'string' && out.text !== '' ? '\n\n' + out.text : '')
+    }
+    if (opts.meta !== undefined && opts.meta !== null && typeof opts.meta === 'object') {
+      out.meta = Object.assign({}, out.meta !== null && typeof out.meta === 'object' ? out.meta : {}, opts.meta)
+    }
+    return out
+  }
+
+  /**
+   * Return a card for the CURRENT state with an explanatory note (no state write).
+   * Used for stale/future cards and old-card `回到证明`: the learner lands back on
+   * the latest card instead of a dead end; `future` adds the restore button.
+   */
+  async function currentStateReply(stateFile, note, opts = {}) {
+    const raw = rawStateOf(stateFile)
+    const st = proofStateOf(raw)
+    const future = futureInfoOf(raw)
+    const extra = opts.extraMeta !== null && typeof opts.extraMeta === 'object' ? opts.extraMeta : {}
+    const draft = typeof opts.draft === 'string' && opts.draft !== '' ? opts.draft : ''
+    const lastInput = typeof opts.lastInput === 'string' && opts.lastInput !== '' ? opts.lastInput : ''
+    if (st.live !== null) {
+      const exercise = await exerciseOf(stateFile, st.live.proofId)
+      const goals = exercise !== null ? await goalsOfImpl(exercise, st.live.body) : []
+      const status = st.live.stage > 0 ? 'open' : 'note'
+      return replyWithLead('goal', goalCardPayload({
+        proof: st.live.proofId, stage: st.live.stage, status, tactics: st.live.body,
+        goals, diagnostics: [], note,
+        ...(draft !== '' ? { draft } : {}),
+        ...(lastInput !== '' ? { lastInput } : {}),
+        ...(future !== null ? { future } : {}),
+        exercise,
+      }), fromChoiceLead(exercise), Object.assign(flowMeta(status === 'open' ? 'open' : 'note', st.live.stage, { source: 'card-state' }), extra))
+    }
+    if (st.closed !== null) {
+      const exercise = await exerciseOf(stateFile, st.closed.proofId)
+      const stage = st.closed.stage
+      return replyWithLead('goal', goalCardPayload({
+        proof: st.closed.proofId, stage, status: 'closed', tactics: st.closed.body,
+        goals: [], diagnostics: [], note,
+        reopen: Math.max(0, stage - 1), canReopen: true, exercise,
+      }), fromChoiceLead(exercise), Object.assign(flowMeta('note', stage, { source: 'card-state', closed: true }), extra))
+    }
+    if (st.skipped.length > 0) {
+      const pid = typeof opts.proofId === 'string' && opts.proofId !== '' ? opts.proofId : st.skipped[st.skipped.length - 1]
+      const exercise = await exerciseOf(stateFile, pid)
+      return reply('goal', goalCardPayload({
+        proof: pid, stage: 0, status: 'skipped', tactics: [], goals: [], diagnostics: [], note, exercise,
+      }), '', Object.assign(flowMeta('note', 0, { source: 'card-state' }), extra))
+    }
+    return { kind: 'proof', text: note, toolCall: null, meta: Object.assign(flowMeta('note', 0, { source: 'card-state' }), extra) }
+  }
+
+  /** Stale/contradictory card action: never writes; shows the current card + why. */
+  async function staleCardReply(stateFile, fast, resolved) {
+    const note = staleCardNote(resolved)
+    const isStep = fast.type === 'proof-step' && typeof fast.body === 'string' && fast.body.trim() !== ''
+    return currentStateReply(stateFile, note, {
+      draft: isStep ? fast.body : '',
+      lastInput: isStep ? fast.body : '',
+      proofId: resolved.proofId,
+      extraMeta: { outcome: 'note', staleCard: true, reason: resolved.reason || 'stale' },
+    })
+  }
+
+  /** #364: old-card rewind (`撤销一步` / `回到第 N 步`) rebases to the card's base. */
+  async function oldRewindFlow(stateFile, fast, resolved) {
+    const C = resolved.currentStage
+    const S = resolved.cardStage
+    const target = Number.isInteger(fast.stage)
+      ? Math.max(0, Math.min(fast.stage, S))
+      : Math.max(0, S - 1)
+    const result = await runEngine(['proof-rewind', '--state', stateFile, '--proof', resolved.proofId,
+      '--stage', String(target), '--keep-future'])
+    const rawAfter = rawStateOf(stateFile)
+    const stAfter = proofStateOf(rawAfter)
+    const steps = stAfter.live !== null ? stAfter.live.body : resolved.base.body.slice(0, target)
+    const exercise = await exerciseOf(stateFile, resolved.proofId)
+    const future = futureInfoOf(rawAfter)
+    const kept = future !== null && future.stage === C
+    const futureNote = kept
+      ? `原第 ${target + 1}–${C} 步（共 ${C - target} 步）已保留为可恢复的后续分支（第 ${C} 步）。`
+      : `原第 ${target + 1}–${C} 步（共 ${C - target} 步）已回退。`
+    const note = `已按第 ${S} 步旧卡回到第 ${target} 步；${futureNote}`
+    const intent = typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind'
+    if (target === 0) {
+      const goals = exercise !== null ? await goalsOfImpl(exercise, []) : []
+      return reply('goal', goalCardPayload({
+        proof: resolved.proofId, stage: 0, status: 'note', tactics: [], goals,
+        diagnostics: [], note: note + ' 从这里接着写，点【提交】。',
+        ...(future !== null ? { future } : {}), exercise,
+      }), '', flowMeta('note', 0, { source: 'rewind', intent, rewoundFrom: C }))
+    }
+    return reply('goal', goalCardPayload({
+      proof: resolved.proofId, stage: target, status: 'open', tactics: steps,
+      goals: exercise !== null ? await goalsOfImpl(exercise, steps) : [],
+      diagnostics: [], note: note + ' 从这里接着写，点【提交】。',
+      ...(future !== null ? { future } : {}), exercise,
+    }), '', flowMeta('open', target, { source: 'rewind', intent, rewoundFrom: C }))
+  }
+
+  /** #364: restore the preserved future branch (swap with the current branch). */
+  async function restoreFutureFlow(stateFile, fast, resolved) {
+    const proofId = resolved.proofId
+    const args = ['proof-restore-future', '--state', stateFile]
+    if (proofId !== '') args.push('--proof', proofId)
+    let result = null
+    try {
+      result = await runEngine(args)
+    } catch (error) {
+      const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
+      return currentStateReply(stateFile, `没有恢复保留分支（${message}）；当前状态未改动。`,
+        { extraMeta: { source: 'restore-future', reason: 'restore-failed' } })
+    }
+    const body = Array.isArray(result.body) ? result.body.map((item) => String(item)) : []
+    const stage = Number.isInteger(result.stage) ? result.stage : body.length
+    const exercise = await exerciseOf(stateFile, result.proof)
+    const future = futureInfoOf(rawStateOf(stateFile))
+    const fromStage = Number.isInteger(result.fromStage) ? result.fromStage : null
+    const note = `已恢复保留的第 ${stage} 步后续分支`
+      + (fromStage !== null
+        ? `（原当前第 ${fromStage} 步分支已保留${future !== null ? `，再点【恢复第 ${future.stage} 步】可切回` : ''}）`
+        : '') + '。'
+    return replyWithLead('goal', goalCardPayload({
+      proof: result.proof, stage, status: stage > 0 ? 'open' : 'note', tactics: body,
+      goals: exercise !== null ? await goalsOfImpl(exercise, body) : [],
+      diagnostics: [], note,
+      ...(future !== null ? { future } : {}), exercise,
+    }), fromChoiceLead(exercise), flowMeta(stage > 0 ? 'open' : 'note', stage, {
+      source: 'restore-future', restored: true, intent: 'restore-future',
+      ...(fromStage !== null ? { fromStage } : {}),
+      ...(future !== null ? { futureStage: future.stage } : {}),
+    }))
+  }
+
+  /** 换题: skip the live proof (never un-solve a closed one), then issue the NEXT proof. */
+  async function swapProof(stateFile, fast, resolved) {
+    const state = rawStateOf(stateFile) || {}
+    const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
+    const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
+    const proofId = typeof fast.proofId === 'string' && fast.proofId !== ''
+      ? fast.proofId : (resolved.proofId || '')
+    const live = proofId !== '' && done[proofId] !== true && (issued === proofId || issued === '')
+    if (live) {
+      try {
+        await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
+      } catch (error) { /* best effort */ }
+    }
+    const out = await nextStep(stateFile, '')
+    const prefix = resolved.mode === 'old'
+      ? `已按第 ${resolved.cardStage} 步旧卡换题（当前第 ${resolved.currentStage} 步）：跳过当前证明，发下一道。`
+      : resolved.mode === 'future'
+        ? `已按保留的第 ${resolved.cardStage} 步后续分支换题（当前第 ${resolved.currentStage} 步）：跳过当前证明，发下一道。`
+        : ''
+    if (prefix !== '') {
+      const hasNote = out !== null && typeof out === 'object' && out.payload !== null && typeof out.payload === 'object'
+        && typeof out.payload.note === 'string' && out.payload.note !== ''
+      annotateCardReply(out, hasNote ? { notePrefix: prefix } : { textPrefix: prefix })
+    }
+    return out
+  }
+
+  /** Attach #364 audit fields + `future`/legacy notice to every proof reply. */
+  function finalizeActionReply(stateFile, fast, resolved, out) {
+    if (out === null || typeof out !== 'object') return out
+    const freshRaw = rawStateOf(stateFile)
+    const freshState = proofStateOf(freshRaw)
+    const future = futureInfoOf(freshRaw)
+    const payload = out.payload !== null && typeof out.payload === 'object' && !Array.isArray(out.payload)
+      ? out.payload : null
+    if (payload !== null && future !== null && payload.status !== 'closed' && payload.status !== 'skipped'
+      && payload.status !== 'confirm'
+      && (payload.stage === freshState.currentStage
+        || (resolved.mode === 'future' && payload.stage === resolved.cardStage))) {
+      payload.future = future
+    }
+    const isIntentCommand = typeof fast.intent === 'string' && fast.intent !== ''
+    if (payload !== null && !resolved.token && !isIntentCommand) {
+      payload.stateNotice = resolved.mode === 'current'
+        ? `未带卡片 state，已按当前第 ${resolved.currentStage} 步处理；从旧卡操作请点卡片上的按钮。`
+        : '未带卡片 state；这张旧标签没有指定旧卡状态，服务端按当前证明状态处理（不能回到旧卡）；从旧卡操作请点卡片上的按钮。'
+    }
+    const meta = out.meta !== null && typeof out.meta === 'object' ? out.meta : {}
+    const rewoundFrom = Number.isInteger(meta.rewoundFrom) ? meta.rewoundFrom : null
+    /* `currentStage` = the latest stage when the action arrived (before any
+     * rebase); the reply's own `meta.stage` is the resulting stage. Token-bearing
+     * card actions carry the #364 audit fields on quiz_meta; legacy (no suffix) /
+     * plain-text intent replies keep their historical meta shape unchanged (the
+     * `proof-card-state` log line still records the audit fields). */
+    if (resolved.token) {
+      out.meta = Object.assign({}, meta, {
+        currentStage: resolved.currentStage,
+        cardState: resolved.mode,
+        ...(resolved.cardStage !== null ? { cardStage: resolved.cardStage } : {}),
+        ...(resolved.stateToken !== null ? { stateToken: resolved.stateToken } : {}),
+        ...(rewoundFrom !== null ? { rewoundFrom } : {}),
+      })
+    } else if (!isIntentCommand) {
+      /* Hand-typed / pre-#364 tag without a state suffix: audit it as
+       * `cardState: 'legacy'` (current stage at action time) and show the notice. */
+      out.meta = Object.assign({}, meta, {
+        currentStage: resolved.currentStage,
+        cardState: 'legacy',
+        ...(rewoundFrom !== null ? { rewoundFrom } : {}),
+      })
+    } else if (rewoundFrom !== null) {
+      out.meta = Object.assign({}, meta, { rewoundFrom })
+    }
+    /* `reply()` serializes the card payload into `toolCall.function.arguments`
+     * eagerly; the old/future/stale annotations above mutate the payload after
+     * that, so rebuild the tool call from the final payload. */
+    if (payload !== null && out.toolCall !== null && out.toolCall !== undefined
+      && cardMode && cardToolCall !== null) {
+      out.toolCall = cardToolCall(out.kind, payload)
+    }
+    const auditState = isIntentCommand ? 'command' : (resolved.token ? resolved.mode : 'legacy')
+    log(`proof-card-state id=${resolved.proofId || '-'} action=${String(fast.type || '')}`
+      + ` cardState=${auditState}`
+      + ` cardStage=${resolved.cardStage !== null ? resolved.cardStage : '-'}`
+      + ` currentStage=${resolved.currentStage}`
+      + ` stateToken=${resolved.stateToken !== null ? resolved.stateToken : '-'}`
+      + ` rewoundFrom=${rewoundFrom !== null ? rewoundFrom : '-'}`
+      + ` reason=${resolved.reason || '-'}`)
+    return out
+  }
+
+  async function hintFlow(stateFile, fast, resolved) {
+    if (resolved.mode === 'closed') {
+      return closedProofReply(stateFile, resolved.proofId
+        || (resolved.closed !== null ? resolved.closed.proofId : ''))
+    }
+    if (resolved.mode === 'skipped') {
+      return { kind: 'proof', text: '这道证明已跳过，没有可提示的步骤；可以点【换题】再来一道，或从当前进度继续。', toolCall: null }
+    }
+    const proofId = resolved.proofId
+    const exercise = await exerciseOf(stateFile, proofId)
+    if (exercise === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const body = resolved.base !== null ? resolved.base.body : []
+    const stageNow = body.length
+    const goals = await goalsOfImpl(exercise, body)
+    const hint = await runEngine(['proof-hint', '--state', stateFile, '--proof', exercise.id])
     const hints = Array.isArray(hint.hints) ? hint.hints : []
-    const note = hints.length === 0
+    const readOnlyNote = readOnlyBaseNote(resolved)
+    const baseNote = hints.length === 0
       ? '这题没有课程提示。可以按「目标形态」从下面这句话想起：' + String(hint.gloss || '')
       : '课程提示（不含答案）：按「思路 → 目标形态 → 关键件」看。'
+    const note = baseNote + (readOnlyNote !== '' ? ' ' + readOnlyNote : '')
     /* #357 C §4.3: hint keeps the course hints first; the verified next step is
      * folded by the client (`<details data-hint-suggestion="1">`) and never
      * written until the learner clicks 【用这一步】. No pending/metadata write. */
-    const advice = await suggestFor(issued.exercise, issued.body, goals, '')
+    const advice = await suggestFor(exercise, body, goals, '')
     const suggestion = advice.verified.length > 0 ? publicSuggestion(advice.verified[0]) : null
     return replyWithLead('goal', goalCardPayload({
-      proof: issued.exercise.id,
-      stage: issued.stage,
+      proof: exercise.id,
+      stage: stageNow,
       status: 'note',
-      tactics: issued.body,
+      tactics: body,
       goals,
       diagnostics: [],
       hints,
       note,
       ...(suggestion !== null ? { suggestion, hintSuggestionFolded: true } : {}),
-      exercise: issued.exercise,
-    }), fromChoiceLead(issued.exercise), flowMeta('note', issued.stage, {
+      exercise,
+    }), fromChoiceLead(exercise), flowMeta('note', stageNow, {
       source: 'hint',
       intent: 'hint',
       candidates: {
@@ -2400,121 +2772,237 @@ export function createProofFlow(deps = {}) {
     }))
   }
 
-  async function skipFlow(stateFile, fast) {
-    const state = typeof deps.readState === 'function' ? deps.readState(stateFile) : null
-    const proofId = typeof fast.proofId === 'string' && fast.proofId !== ''
-      ? fast.proofId
-      : (state && typeof state.issued_proof === 'string' ? state.issued_proof : '')
+  async function skipFlow(stateFile, fast, resolved) {
+    if (resolved.mode === 'closed' || resolved.mode === 'skipped') {
+      return currentStateReply(stateFile, '这张卡对应的证明已结束（闭合/跳过），跳过没有执行，未改动当前状态。')
+    }
+    const proofId = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : resolved.proofId
     if (proofId === '') return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
     const exercise = await exerciseOf(stateFile, proofId)
-    await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
+    try {
+      await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
+    } catch (error) {
+      const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
+      return currentStateReply(stateFile, `跳过没有执行（${message}）；当前状态未改动。`)
+    }
+    const note = resolved.mode === 'old'
+      ? `已按第 ${resolved.cardStage} 步旧卡跳过这道证明题（当前第 ${resolved.currentStage} 步）；原后续分支已回退。点【继续做题】回选择题，或说「证明题」再来一道。`
+      : resolved.mode === 'future'
+        ? `已按保留的第 ${resolved.cardStage} 步后续分支跳过这道证明题（当前第 ${resolved.currentStage} 步）；点【继续做题】回选择题，或说「证明题」再来一道。`
+        : resolved.mode === 'stale'
+          ? '已跳过这张旧卡对应的证明题（不影响当前进行中的证明）。点【继续做题】回选择题，或说「证明题」再来一道。'
+          : '已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。'
     return reply('goal', goalCardPayload({
       proof: proofId, stage: 0, status: 'skipped', tactics: [], goals: [], diagnostics: [],
-      note: '已跳过这道证明题。点【继续做题】回选择题，或说「证明题」再来一道。',
-      exercise,
+      note, exercise,
     }), '', flowMeta('note', 0, { source: 'skip' }))
   }
 
-  async function rewindFlow(stateFile, fast) {
-    const state = rawStateOf(stateFile) || {}
-    const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
-    const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
-    const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'
-      && !Array.isArray(state.last_proof_close) ? state.last_proof_close : null
-    const requested = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : ''
-    const anchor = requested !== ''
-      ? requested
-      : (issued !== '' ? issued : (lastClose !== null && typeof lastClose.proofId === 'string' ? lastClose.proofId : ''))
-    const live = issued !== '' && done[issued] !== true && (anchor === issued || requested === '')
-    if (!live) {
-      /* Closed proof: `撤销/撤销一步/回到第 N 步` become reopen (see #357 A table / §4.4). */
-      if (lastClose !== null && lastClose.proofId === anchor && done[anchor] === true) {
-        if (fast.confirm === true) {
-          const exercise = await exerciseOf(stateFile, anchor)
-          const body = Array.isArray(lastClose.body) ? lastClose.body.map((item) => String(item)) : []
-          const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
-          return confirmCardReply({
-            proofId: anchor, stage, body, goals: [], exercise,
-            actions: [
-              { label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true },
-              { label: '撤销闭合', tag: '撤销闭合', action: 'proof-confirm', primary: false },
-            ],
-            note: `这道证明已在第 ${stage} 步闭合。要重做这题（回到最初，第 0 步）吗？点【回到第 0 步】确认；或点【撤销闭合】只退回闭合前一步（第 ${Math.max(0, stage - 1)} 步）。`,
-          })
-        }
-        return reopenFlow(stateFile, {
-          proofId: anchor,
-          ...(Number.isInteger(fast.stage) ? { stage: fast.stage } : {}),
+  async function rewindFlow(stateFile, fast, resolved) {
+    if (resolved.mode === 'old') return oldRewindFlow(stateFile, fast, resolved)
+    if (resolved.mode === 'closed') {
+      if (resolved.liveOther !== null) {
+        return currentStateReply(stateFile, `当前正在做另一道证明（\`${resolved.liveOther.proofId}\`，第 ${resolved.liveOther.stage} 步）；这张闭合卡上的撤销没有执行，未改动当前状态。请先完成/换题后再撤销闭合。`)
+      }
+      const lastClose = resolved.closed
+      if (lastClose === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+      if (fast.confirm === true) {
+        const exercise = await exerciseOf(stateFile, lastClose.proofId)
+        return confirmCardReply({
+          proofId: lastClose.proofId, stage: lastClose.stage, body: lastClose.body, goals: [], exercise,
+          actions: [
+            { label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true },
+            { label: '撤销闭合', tag: '撤销闭合', action: 'proof-confirm', primary: false },
+          ],
+          note: `这道证明已在第 ${lastClose.stage} 步闭合。要重做这题（回到最初，第 0 步）吗？点【回到第 0 步】确认；或点【撤销闭合】只退回闭合前一步（第 ${Math.max(0, lastClose.stage - 1)} 步）。`,
         })
       }
-      return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+      return reopenFlow(stateFile, {
+        proofId: lastClose.proofId,
+        ...(Number.isInteger(fast.stage) ? { stage: Math.max(0, Math.min(fast.stage, lastClose.stage)) } : {}),
+      })
     }
+    if (resolved.mode === 'skipped') {
+      return currentStateReply(stateFile, '这道证明已跳过，没有可撤销的步骤；未改动当前状态。')
+    }
+    const before = resolved.base
+    if (before === null || before.kind !== 'live') return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    const body = before.body
+    const proofId = resolved.proofId
     /* Live proof: natural-language 重来/重做这题 asks for confirmation when the
      * body is non-trivial (>2 steps); short bodies reset directly. */
-    if (fast.confirm === true) {
-      const bodyNow = Array.isArray(state.proof_body) ? state.proof_body.map((item) => String(item)) : []
-      if (bodyNow.length > 2) {
-        const exercise = await exerciseOf(stateFile, issued)
-        const goals = exercise !== null ? await goalsOfImpl(exercise, bodyNow) : []
-        return confirmCardReply({
-          proofId: issued, stage: bodyNow.length, body: bodyNow, goals, exercise,
-          actions: [{ label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true }],
-          note: `要回到最初（清空当前 ${bodyNow.length} 步）吗？点【回到第 0 步】确认；或说「撤销一步」只退一步。`,
-        })
-      }
+    if (fast.confirm === true && body.length > 2) {
+      const exercise = await exerciseOf(stateFile, proofId)
+      const goals = exercise !== null ? await goalsOfImpl(exercise, body) : []
+      return confirmCardReply({
+        proofId, stage: body.length, body, goals, exercise,
+        actions: [{ label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true }],
+        note: `要回到最初（清空当前 ${body.length} 步）吗？点【回到第 0 步】确认；或说「撤销一步」只退一步。`,
+      })
     }
-    const before = await issue(stateFile, issued)
-    if (before === null) return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
-    const body = before.body
     const target = Number.isInteger(fast.stage)
       ? Math.max(0, Math.min(fast.stage, body.length))
       : Math.max(0, body.length - 1)
-    await runEngine(['proof-rewind', '--state', stateFile, '--proof', before.exercise.id,
+    await runEngine(['proof-rewind', '--state', stateFile, '--proof', proofId,
       '--stage', String(target)])
-    const after = await issue(stateFile, before.exercise.id)
-    const steps = after !== null ? after.body : body.slice(0, target)
+    const rawAfter = rawStateOf(stateFile)
+    const stAfter = proofStateOf(rawAfter)
+    const steps = stAfter.live !== null ? stAfter.live.body : body.slice(0, target)
+    const exercise = await exerciseOf(stateFile, proofId)
     if (steps.length === 0) {
-      return reply('proof', proofCardPayload(before.exercise, { goals: await goalsOfImpl(before.exercise, []), tactics: [], stage: 0 }), '',
-        flowMeta('note', 0, { source: 'rewind', intent: 'rewind' }))
+      const base = exercise !== null ? exercise : { id: proofId, title: '', source: '', template: '' }
+      return reply('proof', proofCardPayload(base, {
+        goals: exercise !== null ? await goalsOfImpl(exercise, []) : [], tactics: [], stage: 0,
+      }), '', flowMeta('note', 0, {
+        source: 'rewind',
+        intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind',
+      }))
     }
     return reply('goal', goalCardPayload({
-      proof: before.exercise.id, stage: steps.length, status: 'open', tactics: steps,
-      goals: await goalsOfImpl(before.exercise, steps), diagnostics: [],
+      proof: proofId, stage: steps.length, status: 'open', tactics: steps,
+      goals: exercise !== null ? await goalsOfImpl(exercise, steps) : [], diagnostics: [],
       note: '已回到第 ' + steps.length + ' 步（截断后重新判卷）。从这里接着写。',
-      exercise: before.exercise,
-    }), '', flowMeta('open', steps.length, { source: 'rewind', intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind' }))
+      exercise,
+    }), '', flowMeta('open', steps.length, {
+      source: 'rewind',
+      intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind',
+    }))
   }
 
   async function handle(stateFile, fast) {
-    if (fast.type === 'proof-step') return stepFlow(stateFile, fast)
-    if (fast.type === 'proof-hint') return hintFlow(stateFile, fast)
-    if (fast.type === 'proof-skip') return skipFlow(stateFile, fast)
-    if (fast.type === 'proof-rewind') return rewindFlow(stateFile, fast)
-    if (fast.type === 'proof-reopen') return reopenFlow(stateFile, fast)
-    if (fast.type === 'proof-resume') return resumeFlow(stateFile, fast)
-    if (fast.type === 'proof-consult') return consultFlow(stateFile, fast)
-    if (fast.type === 'proof-switch') {
+    const type = fast.type
+    const isIntentCommand = typeof fast.intent === 'string' && fast.intent !== ''
+    /* Explicit starts / 转证明 carry no card state: keep the original entry points. */
+    if (type === 'proof-switch') {
       return nextStep(stateFile, '', typeof fast.fromQid === 'string' ? fast.fromQid : '')
     }
-    if (fast.type === 'proof-next') {
-      if (fast.swap === true) {
-        /* #357 A: 换题 = skip the live proof (never un-solve a closed one) and issue
-         * the NEXT unsolved proof — not the same id again (`--id` would restart it). */
-        const state = rawStateOf(stateFile) || {}
-        const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
-        const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
-        const proofId = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : ''
-        const live = proofId !== '' && done[proofId] !== true && (issued === proofId || issued === '')
-        if (live) {
-          try {
-            await runEngine(['mark-proof', '--state', stateFile, '--proof', proofId, '--skipped'])
-          } catch (error) { /* best effort */ }
-        }
-        return nextStep(stateFile, '')
-      }
+    if (type === 'proof-next' && fast.swap !== true) {
       return nextStep(stateFile, fast.proofId)
     }
-    return null
+    const rawNow = rawStateOf(stateFile)
+    const resolved = resolveCardState(rawNow, cardDescriptorOf(fast))
+    const mode = resolved.mode
+    const settle = (out) => finalizeActionReply(stateFile, fast, resolved, out)
+    /* Plain-text `换题` intent: keep the historical behavior (skip live proof, next). */
+    if (type === 'proof-next' && fast.swap === true && isIntentCommand) {
+      return settle(await swapProof(stateFile, fast, resolved))
+    }
+    /* `跳过` on an old card / another proof: marks THAT proof skipped without touching
+     * the current in-flight proof (existing #324 behavior); closed/skipped/expired
+     * targets never write. */
+    if (type === 'proof-skip') {
+      if (mode === 'stale' && resolved.reason !== 'other-proof' && resolved.reason !== 'none') {
+        return settle(await currentStateReply(stateFile, '这张卡的状态已过期/已结束；跳过没有执行，未改动当前状态。'))
+      }
+      return settle(await skipFlow(stateFile, fast, resolved))
+    }
+    /* Legacy (no token) hand-typed tag whose anchor is not the current proof: do not
+     * switch proofs; explain and show the current state instead (`回到证明` still works). */
+    if (!resolved.token && mode === 'stale') {
+      if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+      return settle(await staleCardReply(stateFile, fast, resolved))
+    }
+    if (mode === 'stale') return settle(await staleCardReply(stateFile, fast, resolved))
+    if (mode === 'future') {
+      if (type === 'proof-restore-future') return settle(await restoreFutureFlow(stateFile, fast, resolved))
+      if (type === 'proof-hint') return settle(await hintFlow(stateFile, fast, resolved))
+      if (type === 'proof-consult') return settle(await consultFlow(stateFile, fast, resolved))
+      if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+      if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
+      if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
+      if (type === 'proof-reopen') return settle(await reopenFlow(stateFile, { proofId: resolved.proofId }))
+      const note = `这张卡是保留的第 ${resolved.cardStage} 步后续分支，当前在第 ${resolved.currentStage} 步；没有直接跳到第 ${resolved.cardStage} 步，也没有${type === 'proof-step' ? '写入这一步' : '改动当前状态'}。要恢复该分支请点【恢复第 ${resolved.cardStage} 步】（当前分支会保留，可再切回）；或从当前第 ${resolved.currentStage} 步继续。`
+      return settle(await currentStateReply(stateFile, note, {
+        draft: type === 'proof-step' && typeof fast.body === 'string' ? fast.body : '',
+        lastInput: type === 'proof-step' && typeof fast.body === 'string' ? fast.body : '',
+        extraMeta: { outcome: 'note', futureCard: true, reason: 'future-card' },
+      }))
+    }
+    if (mode === 'old') {
+      if (type === 'proof-step') {
+        const C = resolved.currentStage
+        const S = resolved.cardStage
+        try {
+          await runEngine(['proof-rewind', '--state', stateFile, '--proof', resolved.proofId,
+            '--stage', String(S), '--keep-future'])
+        } catch (error) {
+          const message = String((error && error.message) || error).replace(/^engine\.py 返回失败：/, '')
+          return settle(await currentStateReply(stateFile, `没能回到第 ${S} 步（旧卡）继续（${message}）；当前状态未改动。`))
+        }
+        const future = futureInfoOf(rawStateOf(stateFile))
+        const result = await stepFlow(stateFile, fast)
+        const closedNow = result !== null && typeof result === 'object'
+          && result.payload !== null && typeof result.payload === 'object'
+          && (result.payload.status === 'closed' || result.payload.status === 'skipped')
+        const preserved = future !== null && future.stage === C && !closedNow
+        const notePrefix = `已回到第 ${S} 步（旧卡）继续；` + (preserved
+          ? `原第 ${S + 1}–${C} 步（共 ${C - S} 步）已保留为可恢复的后续分支（第 ${C} 步）。`
+          : `原第 ${S + 1}–${C} 步（共 ${C - S} 步）已回退（未保留）。`)
+        annotateCardReply(result, { notePrefix, meta: { rewoundFrom: C } })
+        return settle(result)
+      }
+      if (type === 'proof-rewind') return settle(await rewindFlow(stateFile, fast, resolved))
+      if (type === 'proof-hint') return settle(await hintFlow(stateFile, fast, resolved))
+      if (type === 'proof-consult') return settle(await consultFlow(stateFile, fast, resolved))
+      if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+      if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
+      if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
+      if (type === 'proof-reopen') return settle(await reopenFlow(stateFile, { proofId: resolved.proofId }))
+      if (type === 'proof-restore-future') {
+        return settle(await currentStateReply(stateFile,
+          `这张卡（第 ${resolved.cardStage} 步）已不是当前卡（当前第 ${resolved.currentStage} 步）；没有按旧卡恢复保留分支，当前状态未改动。请点当前卡上的【恢复第 N 步】。`))
+      }
+      return settle(await currentStateReply(stateFile, '这张旧卡的动作没有执行，当前状态未改动。'))
+    }
+    if (mode === 'closed') {
+      const closed = resolved.closed
+      if (type === 'proof-step') {
+        /* Old open card at the closed stage / hand-written submit on a closed proof:
+         * never write; explain and point at the closed card. */
+        const closedReply = await closedProofReply(stateFile, resolved.proofId)
+        annotateCardReply(closedReply, {
+          notePrefix: closed !== null && resolved.cardStage !== null && resolved.cardStage !== closed.stage
+            ? `这张卡是第 ${resolved.cardStage} 步；证明已在第 ${closed.stage} 步闭合，提交没有执行（未改动状态）。`
+            : '证明已闭合，提交没有执行（未改动状态）。',
+        })
+        return settle(closedReply)
+      }
+      if (type === 'proof-hint') return settle(await hintFlow(stateFile, fast, resolved))
+      if (type === 'proof-consult') return settle(await consultFlow(stateFile, fast, resolved))
+      if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+      if (type === 'proof-skip') {
+        return settle(await currentStateReply(stateFile, '这道证明已闭合，跳过没有执行（未改动状态）；可用【撤销闭合】重新打开，或【换题】/【继续做题】。'))
+      }
+      if (type === 'proof-next' && fast.swap === true) {
+        if (resolved.liveOther !== null) {
+          return settle(await currentStateReply(stateFile,
+            `当前正在做另一道证明（第 ${resolved.liveOther.stage} 步）；这张已闭合旧卡上的【换题】没有执行，未改动当前状态。`))
+        }
+        return settle(await swapProof(stateFile, fast, resolved))
+      }
+      if (type === 'proof-rewind' || type === 'proof-reopen') return settle(await rewindFlow(stateFile, fast, resolved))
+      if (type === 'proof-restore-future') {
+        return settle(await currentStateReply(stateFile, '证明已闭合，没有在飞分支可恢复保留后续；当前状态未改动。'))
+      }
+      return settle(await currentStateReply(stateFile, '这张闭合卡的动作没有执行，当前状态未改动。'))
+    }
+    if (mode === 'skipped') {
+      if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
+      if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
+      if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+      return settle(await currentStateReply(stateFile, '这道证明已跳过，没有剩余步骤；没有执行该动作，未改动当前状态。可以点【换题】再来一道，或从当前进度继续。'))
+    }
+    /* mode === 'current' (live current, or legacy tag whose anchor is the current proof). */
+    if (type === 'proof-step') return settle(await stepFlow(stateFile, fast))
+    if (type === 'proof-hint') return settle(await hintFlow(stateFile, fast, resolved))
+    if (type === 'proof-consult') return settle(await consultFlow(stateFile, fast, resolved))
+    if (type === 'proof-rewind') return settle(await rewindFlow(stateFile, fast, resolved))
+    if (type === 'proof-reopen') return settle(await reopenFlow(stateFile, fast))
+    if (type === 'proof-resume') return settle(await resumeFlow(stateFile, fast, resolved))
+    if (type === 'proof-restore-future') return settle(await restoreFutureFlow(stateFile, fast, resolved))
+    if (type === 'proof-skip') return settle(await skipFlow(stateFile, fast, resolved))
+    if (type === 'proof-next' && fast.swap === true) return settle(await swapProof(stateFile, fast, resolved))
+    return settle(await currentStateReply(stateFile, '这个证明卡动作没有执行，当前状态未改动。'))
   }
 
   /** Card/short text for a `next`-issued proof (used by the generic next flows). */
