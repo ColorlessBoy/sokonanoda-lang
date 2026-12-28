@@ -2088,7 +2088,15 @@ test('#363 pure: goalHeadKind / crossGoalGuard / goalGuardNote / editMetaNote / 
   assert.equal(crossGoalGuard('intro x 然后 constructor 分成两个目标', goals3), null)
   assert.equal(crossGoalGuard('用 Or.elim 来分类讨论 h', goals4), null)
   assert.equal(crossGoalGuard('不要用 Or.inr，改用别的', goals3), null)
+  assert.equal(crossGoalGuard('Or.inr 不行，应该用 Or.elim h', goals3), null, 'post-negation is not a plan')
+  assert.equal(crossGoalGuard('Or.inr 用不到这儿，用 Or.elim', goals4), null, 'post-negation is not a plan')
   assert.equal(crossGoalGuard('右边那支先放一放', goals4), null)
+  /* And.intro on a goal that (after intro) is a disjunction can be a later step of the
+   * same goal (intro → Or.inr → And.intro): legitimate multi-step plan, never blocked. */
+  assert.equal(crossGoalGuard('intro h，右半部分是一个And，用 And.intro', [{ goal: REVERSE, binders: [] }]), null)
+  assert.equal(crossGoalGuard('右半部分是一个And，用 And.intro', [{ goal: REVERSE, binders: [] }]), null)
+  assert.equal(crossGoalGuard('intro h，右支用 And.intro', [{ goal: REVERSE, binders: [] }]), null)
+  assert.equal(crossGoalGuard('用 Or.elim h 分情况，右支用 And.intro', [{ goal: 'A ∨ B', binders: [] }]), null)
   assert.equal(crossGoalGuard('apply Or.inr', [{ goal: 'x ∈ A ∪ B', binders: [] }]), null,
     'uncertain membership shape is left to the kernel/translator')
   /* And.intro on a non-conjunction goal with no later conjunction goal → not-this-goal. */

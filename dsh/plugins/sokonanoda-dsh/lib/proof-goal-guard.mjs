@@ -168,6 +168,8 @@ const SHAPE_MENTIONS = Object.freeze([
   { shape: 'and', trigger: 'And.intro', source: '\\bAnd\\.intro\\b' },
 ])
 const NEGATED_MENTION_RE = /(?:不要|别|不用|不是|不能|不该|无需|不需要|避免|不使用|不写|不采用)[^，。；,;]{0,6}$/
+/* Post-negation: 「Or.inr 不行，应该用 Or.elim h」/「Or.inr 用不到这儿」 are NOT plans. */
+const NEGATED_AFTER_RE = /^\s*(?:不行|不对|不对的|用不了|用不上|用不到|不合适|不适用|不需要|不可以|不能|别|不要|不是)/
 
 /** First non-negated goal-shape constructor mention in the instruction, or null. */
 function shapeMentionOf(instruction) {
@@ -178,7 +180,8 @@ function shapeMentionOf(instruction) {
     let match = re.exec(text)
     while (match !== null) {
       const prefix = text.slice(Math.max(0, match.index - 10), match.index)
-      if (!NEGATED_MENTION_RE.test(prefix)) {
+      const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 10)
+      if (!NEGATED_MENTION_RE.test(prefix) && !NEGATED_AFTER_RE.test(suffix)) {
         if (best === null || match.index < best.index) best = { index: match.index, shape: item.shape, trigger: item.trigger }
         break
       }
@@ -212,6 +215,11 @@ export function crossGoalGuard(instruction, goals) {
   const hasIntro = /(?<![.\w])intro\b|引入|假设/.test(String(instruction ?? ''))
   const current = shapeAcceptance(list[0].goal, mention.shape, hasIntro)
   if (current.accepts || !current.confident) return null
+  /* A conjunction plan can be a later step *of the current goal* when that goal
+   * is (or becomes) a disjunction: `intro h` → `apply Or.inr` (branch) → `And.intro`.
+   * E.g. on goal 2/2 `P → (Q ∧ R)` the plan `intro h，右半部分是一个And，用 And.intro`
+   * is legitimate multi-step work on the same goal and must not be blocked. */
+  if (mention.shape === 'and' && shapeAcceptance(list[0].goal, 'or', true).accepts) return null
   let otherIndex = 0
   for (let index = 1; index < list.length; index += 1) {
     /* A later goal is described as the plan's home even when it needs `intro`
@@ -300,6 +308,6 @@ export function goalGuardNote(guard, stageNow) {
   }
   const hint = guard.hasIntro
     ? `请先证当前目标（或换一步）；一次只执行当前目标的一步。`
-    : `请先证当前目标（若引入假设后会变成${word}，先 \`intro\` 再写；否则换一步）；一次只执行当前目标的一步。`
+    : `请先证当前目标（若先 \`intro\` / \`apply Or.inr\` 等能把它变成${word}，先做那步再写；否则换一步）；一次只执行当前目标的一步。`
   return `${head}${cur}${hint}`
 }
