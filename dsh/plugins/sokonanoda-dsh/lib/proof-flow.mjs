@@ -25,6 +25,12 @@ import {
   generateCandidates, identifiersOf, verifyCandidates, rankVerified, publicSuggestion,
 } from './proof-advisor.mjs'
 import { analyzeInstruction, summarizeReject } from './proof-instruction.mjs'
+import {
+  crossGoalGuard, editMetaNote, goalGuardNote, goalHeadKind,
+} from './proof-goal-guard.mjs'
+
+/* #363: re-export the pure goal-shape helpers for callers/tests that already import from proof-flow. */
+export { crossGoalGuard, editMetaNote, goalGuardNote, goalHeadKind }
 
 /** Fast-path action types this flow answers (also added to QUIZ_TURN_TYPES). */
 export const PROOF_ACTION_TYPES = Object.freeze([
@@ -285,7 +291,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
  */
 export function goalCardPayload({
   proof, stage, status, tactics, goals, diagnostics, note, hints, draft, lastInput, stale, rewind, available, exercise,
-  suggestion, suggestions, consult, closeOrigin, reopen, canReopen, confirm, hintSuggestionFolded,
+  suggestion, suggestions, consult, closeOrigin, reopen, canReopen, confirm, hintSuggestionFolded, partial,
 }) {
   const payload = {
     coach: true,
@@ -326,6 +332,8 @@ export function goalCardPayload({
   if (canReopen === true) payload.canReopen = true
   if (confirm !== null && typeof confirm === 'object') payload.confirm = confirm
   if (hintSuggestionFolded === true) payload.hintSuggestionFolded = true
+  /* #363：一句话多动作只做了一步（反馈摘要 / 客户端据此显示 partial=1）。 */
+  if (partial === true) payload.partial = true
   return payload
 }
 
@@ -542,6 +550,30 @@ const ACTION_CUE_RE = /用|把|给|将|证明|展开|引入|应用|构造|填|�
 /** 显式 tactic 判卷：只有语法/词法/解析失败才退回翻译器；`elab-unknown-identifier` 视为真实失败（保原意）。 */
 const LITERAL_SYNTAX_FALLTHROUGH_RE = /^(?:unexpected-token|unexpected-eof|entry-parse-failed|parse-|token-|lex-|entry-parse-)/
 
+/* #363: undo / reset commands typed directly into the card input box (same
+ * semantics as the composer short commands in `proof-intent.mjs`). There is no
+ * undo button on normal cards (#318); the note tells the learner to type
+ * 「撤销一步」/「回到第 K 步」/「重做这题」 — accept those in the card box too. */
+const CARD_UNDO_RE = /^(?:撤销|撤销一步|回到上一步|回退|退回上一步|后退一步|回退一步|undo)$/i
+const CARD_UNDO_STAGE_RE = /^(?:回到第?\s*(\d+)\s*步|回到\s*(\d+)\s*步)$/
+const CARD_RESET_RE = /^(?:回到最初|重来|重新开始|重做这题|从头开始|重新做这题|重来一次)$/
+const CARD_TAIL_PUNCT_RE = /[!！。.~～?？]+$/u
+
+/** Parse one undo/reset command typed in the card box → rewindFlow `fast` fields, or null. */
+export function parseCardRewind(text) {
+  const t = String(text ?? '').trim().replace(CARD_TAIL_PUNCT_RE, '').trim()
+  if (t === '') return null
+  if (CARD_UNDO_RE.test(t)) return {}
+  const stageMatch = CARD_UNDO_STAGE_RE.exec(t)
+  if (stageMatch !== null) {
+    const stage = Number(stageMatch[1] !== undefined ? stageMatch[1] : stageMatch[2])
+    if (Number.isInteger(stage) && stage >= 0) return { stage }
+    return null
+  }
+  if (CARD_RESET_RE.test(t)) return { stage: 0, confirm: true }
+  return null
+}
+
 /** First ASCII identifier of one tactic line (after an optional `·`). */
 function firstTacticToken(line) {
   const match = /^·?\s*([A-Za-z_][A-Za-z0-9_']*)/.exec(String(line ?? '').trim())
@@ -633,16 +665,42 @@ export function hasMultipleClauses(instruction) {
  * learner's sentence has multiple clauses and the accepted step only advances
  * one tactic statement (#353 P1-1). Skipped for explicit tactics, completion
  * requests, and notes that already mention what remains.
+ *
+ * #363: `context.goalCount` adds which goal the step applied to (`当前目标 1/N`)
+ * and, when N>1, warns that actions belonging to later goals must wait until the
+ * current goal is done instead of unconditionally saying "下一步继续".
+ * Returns `{note, partial}` where `partial` is true whenever this sentence only
+ * carried out one of several actions (even if the translator note already said
+ * so — the card still marks `partial` for the feedback summary).
  */
-export function withPartialNote(instruction, step, note) {
+export function partialNoteOf(instruction, step, note, context = null) {
   const base = String(note ?? '')
-  if (looksLikeExplicitTactic(instruction)) return base
-  if (asksToComplete(instruction)) return base
-  if (!hasMultipleClauses(instruction)) return base
-  if (countTopLevelStatements(step) > 1) return base
-  if (PARTIAL_NOTE_RE.test(base)) return base
-  const suffix = '（本步只做了其中的一步；其余请下一步继续）'
-  return base === '' ? suffix : base + ' ' + suffix
+  if (looksLikeExplicitTactic(instruction)) return { note: base, partial: false }
+  if (asksToComplete(instruction)) return { note: base, partial: false }
+  if (!hasMultipleClauses(instruction)) return { note: base, partial: false }
+  if (countTopLevelStatements(step) > 1) return { note: base, partial: false }
+  const goalCount = context !== null && typeof context === 'object' && Number.isInteger(context.goalCount) && context.goalCount > 0
+    ? context.goalCount
+    : 0
+  /* #363: goal context is added only when another goal is waiting (N>1); a
+   * single-goal step keeps the #353 wording verbatim. */
+  const multiGoal = goalCount > 1
+  const goalNow = `作用于当前目标 1/${goalCount}`
+  const laterGoalHint = `——若它们属于后面的目标，需先完成当前目标 1/${goalCount}`
+  if (PARTIAL_NOTE_RE.test(base)) {
+    if (!multiGoal || /目标|作用于/.test(base)) return { note: base, partial: true }
+    const closing = /[。！？.!?…]$/.test(base) ? ' ' : '。'
+    return { note: base + closing + `（本步${goalNow}；其余若属于后面的目标，需先完成当前目标 1/${goalCount}）`, partial: true }
+  }
+  const suffix = multiGoal
+    ? `（本步只做了其中的一步，${goalNow}；其余请下一步继续${laterGoalHint}）`
+    : '（本步只做了其中的一步；其余请下一步继续）'
+  return { note: base === '' ? suffix : base + ' ' + suffix, partial: true }
+}
+
+/** Backwards-compatible string form of `partialNoteOf` (#353 callers/tests). */
+export function withPartialNote(instruction, step, note, context = null) {
+  return partialNoteOf(instruction, step, note, context).note
 }
 
 /** Flatten newlines and cap one note fragment so long inputs never blow up the closed card (#355 P1-C). */
@@ -1543,7 +1601,7 @@ export function createProofFlow(deps = {}) {
   function buildTranslatePrompt(exercise, body, goals, instruction, repair = null, hintText = '', verified = [], policy = null) {
     const system = [
       '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。只输出一个 JSON 对象 {"step":"<要追加的 tactic 块>","note":"<一句话>","plan":{"uses":["<用到的假设名>"],"closes":true|false},"evidence":"<一句话依据>"}，不要解释、不要 Markdown 围栏。plan/evidence 可选但推荐。',
-      '1) 只**追加**一步（可多行，2 空格缩进）；已有步骤一个字都别改；按「当前第一个未完成目标」推进。不要用 `·` bullet 列表——多目标按顺序换行写 tactic（`cases h with | …` 分支块除外）。',
+      '1) 只**追加**一步（可多行，2 空格缩进）；已有步骤一个字都别改；按「当前目标 1/N」（剩余目标列表的第一个）推进。**不要把属于后面目标（目标 2/N…）的动作套到当前目标上**：若学习者整句计划看起来是后面目标的证法（例如当前目标不是析取式却要 `Or.inr`、不是合取式却要 `And.intro`），`step` 返回空字符串，`note` 说明它属于哪个目标、需先完成当前目标。不要用 `·` bullet 列表——多目标按顺序换行写 tactic（`cases h with | …` 分支块除外）。',
       '2) 本子集只有 16 条 tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / ·，',
       '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext、And.left/And.right、Or.elim、Exists.intro/elim、False.elim、Classical.byContradiction、Classical.em）。',
       '3) Lean 4 有但本子集没有（不要写）：h.elim 点记法、hab.1 / hab.left 点投影、obtain、rcases、calc、simp/simpa、omega/linarith、rw/rewrite、intros。',
@@ -1556,7 +1614,7 @@ export function createProofFlow(deps = {}) {
       '   完整收尾时用：`apply Or.elim h` / `· intro hA` / `  <收尾第一支>` / `· intro hB` / `  <收尾第二支>`；例：`apply Or.elim h` / `· intro hA` / `  intro hab` / `  exact hA (And.left hab)` / `· intro hB` / `  intro hab` / `  exact hB (And.right hab)`。',
       '4c) **明确 tactic 保原意**：学习者直接写的 tactic（如独占一行的 `apply And.left hc`、`exact hwc\' a`、`cases h`）只修语法/实参，**绝不**换成另一条 tactic 或另一种策略（例：他写 `apply And.left hc`，不要改成 `apply And.right …`）。',
       '4d) **单步规则（加强）**：除非学习者明确说「证完 / 收尾 / 做完 / 补全」，**绝不**自动补全剩余多步或整段证明——即使剩余目标一步可证；分情况讨论只输出分解那一步（`apply Or.elim h` 或 `cases … with`）就停。`cases h with | …` 的分支体、`have … := by` 的 by 块都算那一步的一部分。',
-      '4e) 若学习者一句话有多个动作、而这一步只翻出其中一部分，note 必须明说「本步只做了…；其余（…）请下一步继续」，不要默默丢掉后半句。',
+      '4e) 若学习者一句话有多个动作、而这一步只翻出其中一部分，note 必须明说「本步只做了…；其余（…）请下一步继续」，不要默默丢掉后半句。**但只有当其余动作仍属于当前目标 1/N 时**才说「下一步继续」；若其余动作属于后面的目标（目标 2/N…），note 要明说它属于目标 k/N、需先完成当前目标，**不要**说「下一步继续」。',
       '5) 反证用 `apply Classical.byContradiction`（`p` 由目标反解；写全实参 `apply Classical.byContradiction (<当前目标>)` 也可），新的目标是 `¬ 目标 → False`，通常下一步 `intro hne`。',
       '6) 不要在 step 里用 sorry 占位（除非学习者明确说「占位/先跳过/不会」）；只有学习者要求证完时，一个动作才写完整块（每支收尾），但不要多做学习者没要求的事。',
       '7) 若给了「上一轮被拒 + 内核诊断」，逐条针对诊断修正后重写，不要原样重试（同一 step 不要重复提交）。',
@@ -1651,11 +1709,25 @@ export function createProofFlow(deps = {}) {
         exercise,
       }), '', { outcome: 'note', stage: stageNow, attempts: 0, source: 'note', intent: 'empty' })
     }
+    /* #363: 「撤销一步 / 回到第 K 步 / 重做这题」typed in the card input are the
+     * same rewind/reopen actions as the composer short commands (no undo button on
+     * normal cards, so the meta-edit note tells the learner to type them here). */
+    const cardRewind = parseCardRewind(instruction)
+    if (cardRewind !== null) {
+      if (cardRewind.confirm === true && cardRewind.stage === 0) {
+        log(`proof-card-rewind id=${exercise.id} stage=${stageNow} reset=confirm`)
+      }
+      return await rewindFlow(stateFile, { proofId: exercise.id, ...cardRewind, intent: 'rewind' })
+    }
     const goals = await goalsOfImpl(exercise, body)
     const template = exercise.template
     /* 旧 body 的行→步映射：新步从 oldMap.bodyEndLine + 1 开始（#353 P0-2）。 */
     const oldMap = proofLineMap(template, body)
     const explicit = looksLikeExplicitTactic(literalText)
+    /* #363: deterministic cross-goal guard — an Or.inr/Or.inl/And.intro plan that
+     * cannot fit the current goal 1/N (but matches a later goal or nothing) is
+     * explained and not applied; never translated, never graded, never written. */
+    const goalGuard = crossGoalGuard(instruction, goals)
     requestSeq += 1
     const requestId = `${exercise.id}#${stageNow}#${requestSeq}`
     /* 只有真正用于判卷的文本被归一化时才记 proof-normalize：字面 tactic 看
@@ -1672,7 +1744,36 @@ export function createProofFlow(deps = {}) {
     const metaOf = (outcome, stage, extra = {}) => {
       const meta = { outcome, stage, attempts: translatorCalls, intent: requestIntent }
       if (explicit) meta.literal = true
+      /* #363: target context when several goals are open (current = goals[0] = 1/N). */
+      if (Array.isArray(goals) && goals.length > 1) meta.goals = { current: 1, total: goals.length }
       return Object.assign(meta, extra)
+    }
+    /* #363: cross-goal / wrong-target guard reply — note card, 0 translation, 0 kernel
+     * grading; proof_body / history untouched. The attempted step is recorded as a
+     * `goal-mismatch` reject (truthful: the kernel was not called) so a follow-up
+     * 「为什么错」 explains the target mismatch instead of saying "no reject record". */
+    const guardReply = async (guard) => {
+      log(`proof-goal-guard id=${exercise.id} trigger=${guard.trigger} current=${guard.currentIndex}/${guard.total} other=${guard.otherIndex} stage=${stageNow}`)
+      await recordReject(stateFile, exercise.id, stageNow, instruction, explicit ? literalText : guard.trigger, [{
+        code: 'goal-mismatch',
+        message: `当前目标 1/${guard.total} 不是 ${guard.trigger} 要证的${guard.shape === 'or' ? '析取' : '合取'}式`
+          + (guard.otherIndex > 0 ? `；它属于目标 ${guard.otherIndex}/${guard.total}` : '') + '。',
+      }])
+      const meta = Object.assign(flowMeta('note', stageNow, {
+        source: 'goal-guard',
+        intent: guard.kind === 'other-goal' ? 'cross-goal' : 'wrong-target',
+        attempts: 0,
+        goals: { current: 1, total: guard.total },
+      }), guard.otherIndex > 0 ? { otherGoal: guard.otherIndex } : {})
+      return reply('goal', goalCardPayload({
+        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
+        diagnostics: [],
+        note: goalGuardNote(guard, stageNow),
+        draft: instruction,
+        lastInput: instruction,
+        consult: { kind: 'meta', goals: goals.map((goal) => String(goal.goal ?? '')) },
+        exercise,
+      }), '', meta)
     }
     /* 预检诊断（由本模块合成）明确属于“要追加的新步” ⇒ 带 step = candidate.length；
      * precheckStep 的 `line` 是 step 内的 1-based 行号，这里映射成合成证明的文件行号
@@ -1708,12 +1809,19 @@ export function createProofFlow(deps = {}) {
     const buildRejected = async (mapped, note, rejectedStep, extraMeta = {}) => {
       const diagnostics = (Array.isArray(mapped) ? mapped : []).slice(0, 3)
       const source = explicit ? sourceForLiteral : 'translator'
+      /* #363: if the translator picked a plan that belongs to a later goal (or a
+       * shape the current goal cannot take), explain the target mismatch instead
+       * of a generic kernel rejection. */
+      const rejectGuard = goalGuard !== null
+        ? goalGuard
+        : crossGoalGuard(`${rejectedStep}\n${instruction}`, goals)
+      const baseNote = rejectGuard !== null ? goalGuardNote(rejectGuard, stageNow) : note
       await recordReject(stateFile, exercise.id, stageNow, instruction, rejectedStep, diagnostics)
       const suggestion = await coachSuggestion(exercise, body, goals, instruction, rejectedStep)
       if (suggestion !== null) await rememberSuggestion(stateFile, exercise.id, stageNow, suggestion)
       const withSuggestion = suggestion !== null
-        ? `${note} 也可以点【${suggestion.closes ? '确认闭合' : '用这一步'}】试下面这条已通过内核验证的写法：\`${suggestion.step}\`。`
-        : note
+        ? `${baseNote} 也可以点【${suggestion.closes ? '确认闭合' : '用这一步'}】试下面这条已通过内核验证的写法：\`${suggestion.step}\`。`
+        : baseNote
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'rejected', tactics: body, goals,
         diagnostics, draft: instruction, lastInput: instruction,
@@ -1725,7 +1833,9 @@ export function createProofFlow(deps = {}) {
         suggestion: suggestion !== null
           ? { offered: true, step: suggestion.step, closes: suggestion.closes === true }
           : { offered: false },
-      }, extraMeta)))
+      }, rejectGuard !== null
+        ? { goalGuard: { kind: rejectGuard.kind, trigger: rejectGuard.trigger, otherGoal: rejectGuard.otherIndex } }
+        : {}, extraMeta)))
     }
 
     const noteCard = (note, extra = {}) => reply('goal', goalCardPayload({
@@ -1753,6 +1863,12 @@ export function createProofFlow(deps = {}) {
             ? '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'
             : closedTranslatedNote(instruction, candidate[candidate.length - 1], note))
         const closePolicy = closeOrigin !== '' ? closeOrigin : (literal ? 'literal' : 'translated')
+        const closedMeta = metaOf('closed', stageAfter, {
+          source,
+          closePolicy,
+          ...(closeOrigin !== '' ? { closeOrigin } : {}),
+        })
+        delete closedMeta.goals
         return reply('goal', goalCardPayload({
           proof: exercise.id, stage: stageAfter, status: 'closed', tactics: candidate,
           goals: [], diagnostics: [],
@@ -1762,26 +1878,30 @@ export function createProofFlow(deps = {}) {
           canReopen: true,
           ...(closeOrigin !== '' ? { closeOrigin } : {}),
           exercise,
-        }), '', metaOf('closed', stageAfter, {
-          source,
-          closePolicy,
-          ...(closeOrigin !== '' ? { closeOrigin } : {}),
-        }))
+        }), '', closedMeta)
       }
-      const acceptedNote = literal
-        ? note
-        : withPartialNote(instruction, candidate[candidate.length - 1], note)
+      const nextGoals = await goalsOfImpl(exercise, candidate)
+      const partial = literal
+        ? { note, partial: false }
+        : partialNoteOf(instruction, candidate[candidate.length - 1], note, { goalCount: nextGoals.length })
+      const acceptedMeta = metaOf('accepted', stageAfter, { source, ...(partial.partial ? { partial: true } : {}) })
+      if (nextGoals.length > 1) acceptedMeta.goals = { current: 1, total: nextGoals.length }
+      else delete acceptedMeta.goals
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageAfter, status: 'open', tactics: candidate,
-        goals: await goalsOfImpl(exercise, candidate), diagnostics: [],
-        note: acceptedNote,
+        goals: nextGoals, diagnostics: [],
+        note: partial.note,
         lastInput: instruction,
+        ...(partial.partial ? { partial: true } : {}),
         exercise,
-      }), '', metaOf('accepted', stageAfter, { source }))
+      }), '', acceptedMeta)
     }
 
     /* ---- 显式 tactic 字面快通道（P1-2）：不经翻译器，直接预检 + 判卷 ---- */
     if (explicit) {
+      /* #363: an explicit `apply Or.inr` etc. on the wrong goal gets the target
+       * explanation instead of a generic kernel rejection. */
+      if (goalGuard !== null) return await guardReply(goalGuard)
       const candidate = [...body, literalText]
       const candidateMap = proofLineMap(template, candidate)
       const startedAt = performance.now()
@@ -1837,9 +1957,15 @@ export function createProofFlow(deps = {}) {
      * 其余问句（为什么/怎么/证完了吗）也带同一段原题对照，再给 consult 解释/建议。 */
     if (analysis.question) {
       const metaQ = analysis.metaQuestion === true
+      /* #363: edit/undo questions (「这个能改吗」) and one-step-capability questions
+       * (「一次能走多步吗」) are read-only meta replies, not generic check consults. */
+      const capabilityQ = analysis.metaCapability === true
+      const editQ = analysis.metaEdit === true || capabilityQ
       const whyQ = /为什么|为何|哪里错|错在哪|怎么错/.test(instruction)
       const nextQ = /怎么|如何|下一步|怎么做|怎么写|怎么证|该做什么/.test(instruction)
-      const kind = metaQ ? 'meta' : (whyQ ? 'why' : (nextQ ? 'next' : 'check'))
+      const kind = editQ
+        ? (capabilityQ ? 'meta-capability' : 'meta-edit')
+        : (metaQ ? 'meta' : (whyQ ? 'why' : (nextQ ? 'next' : 'check')))
       return await consultReply({
         stateFile, exercise, body, goals, kind, instruction,
         intent: 'question', extraMeta: { questionKind: kind },
@@ -1853,6 +1979,10 @@ export function createProofFlow(deps = {}) {
         { meta: { source: 'note', intent: 'comment' } },
       )
     }
+
+    /* #363: the plan (or literal step) names a constructor that cannot fit the
+     * current goal 1/N — explain which goal it belongs to and do not apply. */
+    if (goalGuard !== null) return await guardReply(goalGuard)
 
     /* 先算已验证候选（completion-claim / imperative-complete 的短路；single-step 的 grounded 翻译）。 */
     let advisorResult = { generated: 0, verified: [] }
@@ -2099,9 +2229,15 @@ export function createProofFlow(deps = {}) {
     const goalList = Array.isArray(goals) ? goals : []
     const goalLine = goalList.length > 0 ? String(goalList[0].goal ?? '') : ''
     const contextLine = choiceContextLine(exercise)
-    /* #361 元问题：只读说明原题/当前定理；不跑助教候选（0 内核判分/0 翻译）、不写盘。 */
-    if (kind === 'meta') {
-      const note = metaQuestionNote(exercise, goalList, stageNow, instruction)
+    /* #361 元问题：只读说明原题/当前定理；不跑助教候选（0 内核判分/0 翻译）、不写盘。
+     * #363：`meta-edit` / `meta-capability` 回答「这个能改吗 / 一次能走多步吗」，
+     * 同样只读（0 翻译 / 0 advisor / 0 写盘），chip 仍是「只读说明」。 */
+    const metaKind = kind === 'meta' || kind === 'meta-edit' || kind === 'meta-capability'
+    if (metaKind) {
+      const editQ = kind !== 'meta'
+      const note = editQ
+        ? editMetaNote(exercise, goalList, stageNow, instruction, { capability: kind === 'meta-capability' })
+        : metaQuestionNote(exercise, goalList, stageNow, instruction)
       const questionInfo = exercise !== null && typeof exercise === 'object' && exercise.choice !== null
         && typeof exercise.choice === 'object' && !Array.isArray(exercise.choice)
         ? {
@@ -2123,15 +2259,21 @@ export function createProofFlow(deps = {}) {
       const meta = Object.assign(flowMeta('note', stageNow, {
         source: 'consult',
         intent: intent || 'question',
-        action: 'meta',
+        action: editQ ? kind : 'meta',
         consultKind: 'meta',
         candidates: { generated: 0, verified: 0, closes: 0 },
         suggestion: { offered: false },
+        ...(goalList.length > 1 ? { goals: { current: 1, total: goalList.length } } : {}),
+        ...(editQ ? { metaEdit: true, capability: kind === 'meta-capability' } : {}),
       }), extraMeta)
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals: goalList,
         diagnostics: [], note, lastInput: instruction,
-        consult: { kind: 'meta', goals: goalList.map((goal) => String(goal.goal ?? '')), question: questionInfo },
+        consult: {
+          kind: 'meta',
+          goals: goalList.map((goal) => String(goal.goal ?? '')),
+          ...(editQ ? {} : { question: questionInfo }),
+        },
         exercise,
       }), '', meta)
     }
@@ -2193,6 +2335,7 @@ export function createProofFlow(deps = {}) {
       intent,
       action: kind,
       consultKind: kind,
+      ...(goalList.length > 1 ? { goals: { current: 1, total: goalList.length } } : {}),
       candidates: {
         generated: advice.generated,
         verified: advice.verified.length,
@@ -2231,7 +2374,9 @@ export function createProofFlow(deps = {}) {
     const done = state.proof_done !== null && typeof state.proof_done === 'object' ? state.proof_done : {}
     const issued = typeof state.issued_proof === 'string' ? state.issued_proof : ''
     const live = issued !== '' && done[issued] !== true
-    const kind = typeof fast.kind === 'string' && ['next', 'check', 'why', 'confirm'].includes(fast.kind) ? fast.kind : 'next'
+    const kind = typeof fast.kind === 'string'
+      && ['next', 'check', 'why', 'confirm', 'meta-edit', 'meta-capability'].includes(fast.kind)
+      ? fast.kind : 'next'
     if (live) {
       const anchor = typeof fast.proofId === 'string' && fast.proofId !== '' ? fast.proofId : issued
       if (anchor !== issued) {
@@ -2243,9 +2388,14 @@ export function createProofFlow(deps = {}) {
       const body = Array.isArray(state.proof_body) ? state.proof_body.map((item) => String(item)) : []
       const goals = await goalsOfImpl(exercise, body)
       if (kind === 'confirm') return confirmSuggestionFlow(stateFile, fast, exercise, body, goals)
+      /* #363: composer-typed 「这个能改吗 / 一次能走几步」 are read-only meta replies
+       * (same consult kinds the in-card question branch uses). */
+      const editKind = kind === 'meta-edit' || kind === 'meta-capability'
       return consultReply({
-        stateFile, exercise, body, goals, kind, instruction: '',
-        intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : kind,
+        stateFile, exercise, body, goals, kind,
+        instruction: editKind && typeof fast.instruction === 'string' ? fast.instruction : '',
+        intent: editKind ? 'question' : (typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : kind),
+        ...(editKind ? { extraMeta: { questionKind: kind } } : {}),
       })
     }
     const lastClose = state.last_proof_close !== null && typeof state.last_proof_close === 'object'

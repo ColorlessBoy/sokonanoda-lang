@@ -2169,11 +2169,21 @@ window.__ModuleLoader__.load({
       const status = textOf(source.status) || 'open'
       const rawDiagCount = Array.isArray(source.diagnostics) ? source.diagnostics.filter(isRecord).length : 0
       const diagCount = rawDiagCount > 0 ? rawDiagCount : (isRecord(source.stale) ? 1 : 0)
+      /* #363：多目标（N>1）时给出目标上下文（当前目标 1/N、剩余 N 个；partial 标一句
+       * 多动作只做了一步）。单目标或没有 goals 的卡（closed/skipped/旧卡）保持旧形态。 */
+      const rawGoals = Array.isArray(source.goals) ? source.goals.filter(isRecord) : []
+      const goalTotal = rawGoals.length
+      const stageNum = Number(source.stage)
+      const hasStage = Number.isInteger(stageNum) && stageNum >= 0
+      const goalInfo = goalTotal > 1
+        ? '（' + (hasStage ? '阶段 ' + stageNum + '，' : '') + '当前目标 1/' + goalTotal + '，剩余 ' + goalTotal + ' 个）'
+        : ''
       const parts = []
       if (recent !== '') parts.push('最近输入：' + recent)
       if (lastStep !== '') parts.push('最后一步：' + lastStep)
-      parts.push('结果：' + status)
+      parts.push('结果：' + status + goalInfo)
       parts.push('diag：' + diagCount)
+      if (source.partial === true) parts.push('partial=1')
       return '[' + parts.join('；') + ']'
     }
 

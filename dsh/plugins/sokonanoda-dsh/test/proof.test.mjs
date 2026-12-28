@@ -33,11 +33,17 @@ import {
   composeProofFile,
   countTopLevelStatements,
   createProofFlow,
+  crossGoalGuard,
+  editMetaNote,
+  goalGuardNote,
+  goalHeadKind,
   hasMultipleClauses,
   looksLikeExplicitTactic,
   mapDiagnosticsToSteps,
   normalizeProofInput,
+  parseCardRewind,
   parseProofAction,
+  partialNoteOf,
   precheckStep,
   proofCardPayload,
   proofLineMap,
@@ -2042,4 +2048,376 @@ test('service #355 P1-B: 裸 `exact` 返回可读 rejected（不再「洞不在�
   assert.equal(diagnostic.line, 8, 'precheck line maps to the composed proof file line, like kernel diagnostics')
   assert.equal(translatorCalls, 0, 'bare exact is caught by precheck before the translator')
   assert.deepEqual(readState().proof_body, before, 'a rejected bare exact must not change the body')
+})
+
+/* ============================================================ #363 多子目标 + 多动作 */
+
+test('#363 pure: goalHeadKind / crossGoalGuard / goalGuardNote / editMetaNote / partialNoteOf', () => {
+  const FORWARD = 'x ∈ (fun (x : α) => ((A x) ∧ (¬ (@Set.univ α x))) ∨ ((@Set.univ α x) ∧ (¬ (A x)))) → x ∈ (fun (x : α) => ¬ (A x))'
+  const REVERSE = 'x ∈ (fun (x : α) => ¬ (A x)) → x ∈ (fun (x : α) => ((A x) ∧ (¬ (@Set.univ α x))) ∨ ((@Set.univ α x) ∧ (¬ (A x))))'
+  const AFTER_INTRO = 'x ∈ (fun (x : α) => ¬ (A x))'
+  const goals3 = [{ goal: FORWARD, binders: [] }, { goal: REVERSE, binders: [] }]
+  const goals4 = [{ goal: AFTER_INTRO, binders: [{ name: 'h', ty: 'x ∈ (fun (x : α) => ((A x) ∧ (¬ (@Set.univ α x))) ∨ ((@Set.univ α x) ∧ (¬ (A x))))' }] }, { goal: REVERSE, binders: [] }]
+
+  assert.equal(goalHeadKind(FORWARD), 'arrow')
+  assert.equal(goalHeadKind(REVERSE), 'arrow')
+  assert.equal(goalHeadKind(AFTER_INTRO), 'not')
+  assert.equal(goalHeadKind('x ∈ (fun (x : α) => ((A x) ∧ (¬ (@Set.univ α x))) ∨ ((@Set.univ α x) ∧ (¬ (A x))))'), 'or')
+  assert.equal(goalHeadKind('(A x ∧ B x)'), 'and')
+  assert.equal(goalHeadKind('a = b'), 'eq')
+  assert.equal(goalHeadKind('A ↔ B'), 'iff')
+  assert.equal(goalHeadKind('x ∈ A ∪ B'), 'membership', 'set-union membership is not a confident ∨ goal text')
+  assert.equal(goalHeadKind('a ∈ A → a ∈ B'), 'arrow')
+
+  /* Incident sentence at stage 3: Or.inr cannot fit goal 1; it is goal 2's plan. */
+  const incident = 'intro h ，接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h'
+  const g3 = crossGoalGuard(incident, goals3)
+  assert.equal(g3.kind, 'other-goal')
+  assert.equal(g3.trigger, 'Or.inr')
+  assert.equal(g3.total, 2)
+  assert.equal(g3.otherIndex, 2)
+  assert.equal(g3.hasIntro, true)
+  /* Stage 4 `apply Or.inr`: no intro in the sentence, yet goal 2 (intro then disjunction) is identified. */
+  const g4 = crossGoalGuard('apply Or.inr', goals4)
+  assert.equal(g4.kind, 'other-goal')
+  assert.equal(g4.otherIndex, 2)
+  assert.equal(g4.hasIntro, false)
+  /* Goal 2 is the current (only) goal and the plan starts with intro → Or.inr fits it: no guard. */
+  assert.equal(crossGoalGuard('intro h 然后证明Or.inr', [{ goal: REVERSE, binders: [] }]), null)
+  /* Legit current-goal multi-action / Or.elim on a hypothesis / negated mention / vague wording → no guard. */
+  assert.equal(crossGoalGuard('intro x 然后 constructor 分成两个目标', goals3), null)
+  assert.equal(crossGoalGuard('用 Or.elim 来分类讨论 h', goals4), null)
+  assert.equal(crossGoalGuard('不要用 Or.inr，改用别的', goals3), null)
+  assert.equal(crossGoalGuard('右边那支先放一放', goals4), null)
+  assert.equal(crossGoalGuard('apply Or.inr', [{ goal: 'x ∈ A ∪ B', binders: [] }]), null,
+    'uncertain membership shape is left to the kernel/translator')
+  /* And.intro on a non-conjunction goal with no later conjunction goal → not-this-goal. */
+  const gAnd = crossGoalGuard('接着 apply And.intro', goals4)
+  assert.equal(gAnd.kind, 'not-this-goal')
+  assert.equal(gAnd.trigger, 'And.intro')
+
+  const note3 = goalGuardNote(g3, 3)
+  for (const part of ['没有写盘', '第 3 步', '剩余 2 个目标', '当前目标 1/2', '不是析取式', '目标 2/2', '整句都没有执行', '撤销一步']) {
+    assert.ok(note3.includes(part), 'guard note missing ' + part + ': ' + note3)
+  }
+  assert.ok(!note3.includes('请下一步继续'), 'guard note must not promise 下一步继续: ' + note3)
+  const note4 = goalGuardNote(g4, 4)
+  for (const part of ['没有写盘', '第 4 步', '当前目标 1/2', '不是析取式', '目标 2/2', 'Or.inr', '先 `intro` 后才是析取式']) {
+    assert.ok(note4.includes(part), 'guard note 4 missing ' + part + ': ' + note4)
+  }
+
+  const edit = editMetaNote({}, goals4, 4, '这个能改吗')
+  for (const part of ['能改', '第 4 步', '当前目标 1/2', '撤销一步', '回到第 3 步', '一次只执行当前目标的一步', '没有写盘']) {
+    assert.ok(edit.includes(part), 'edit meta note missing ' + part + ': ' + edit)
+  }
+  const editPlan = editMetaNote({}, goals4, 4, '接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h。这个能改吗')
+  for (const part of ['能改', '目标 2/2', 'Or.inr', '不是当前目标 1/2', '没有写盘']) {
+    assert.ok(editPlan.includes(part), 'edit meta note plan missing ' + part + ': ' + editPlan)
+  }
+  const cap = editMetaNote({}, goals4, 4, '现在一次就能走一步tactic吗？谁限制的？', { capability: true })
+  for (const part of ['一步 tactic', '不是内核限制', '撤销一步', '当前目标 1/2', '没有写盘']) {
+    assert.ok(cap.includes(part), 'capability note missing ' + part + ': ' + cap)
+  }
+
+  /* partial notes: N=1 keeps the #353 wording; N>1 adds goal context + later-goal warning. */
+  const oldSuffix = '（本步只做了其中的一步；其余请下一步继续）'
+  assert.deepEqual(partialNoteOf('intro a 然后展开', 'intro a', '', { goalCount: 1 }), { note: oldSuffix, partial: true })
+  assert.deepEqual(partialNoteOf('intro a 然后展开', 'intro a', '', { goalCount: 0 }), { note: oldSuffix, partial: true })
+  assert.equal(partialNoteOf('intro a 然后展开', 'intro a', '', { goalCount: 2 }).note,
+    '（本步只做了其中的一步，作用于当前目标 1/2；其余请下一步继续——若它们属于后面的目标，需先完成当前目标 1/2）')
+  const keptMulti = partialNoteOf('intro a 然后展开', 'intro a', '只做了 intro a；其余请下一步继续', { goalCount: 2 })
+  assert.ok(keptMulti.note.startsWith('只做了 intro a；其余请下一步继续'), keptMulti.note)
+  assert.ok(keptMulti.note.includes('本步作用于当前目标 1/2'), keptMulti.note)
+  assert.equal(keptMulti.partial, true)
+  assert.equal(partialNoteOf('intro a 然后证完', 'intro a', '', { goalCount: 2 }).partial, false)
+
+  /* Undo/reset commands typed in the card input box. */
+  assert.deepEqual(parseCardRewind('撤销一步'), {})
+  assert.deepEqual(parseCardRewind('撤销一步。'), {})
+  assert.deepEqual(parseCardRewind('撤销'), {})
+  assert.deepEqual(parseCardRewind('回到第 2 步'), { stage: 2 })
+  assert.deepEqual(parseCardRewind('回到 2 步'), { stage: 2 })
+  assert.deepEqual(parseCardRewind('重做这题'), { stage: 0, confirm: true })
+  assert.equal(parseCardRewind('intro h'), null)
+  assert.equal(parseCardRewind('证明右边'), null)
+  assert.equal(parseCardRewind('撤销闭合'), null, 'closed-only reopen stays with the closed-card path')
+})
+
+const SYMDIFF_S3 = ['unfold symmDiff', 'apply Set.ext', 'intro x\n  constructor']
+const SYMDIFF_STEPS = [...SYMDIFF_S3, 'intro h']
+
+/** Derive `symmDiff_univ` via the real #361 script and advance to the requested stage. */
+async function seedSymdiffStage(branch, stage) {
+  const { stateFile, readState, send } = branch
+  seedState(stateFile, SYMDIFF_SEED)
+  fenceCard(await send(SYMDIFF_TYPED))
+  for (const step of SYMDIFF_STEPS.slice(0, stage)) {
+    const card = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n' + step))
+    assert.equal(card.payload.status, 'open', 'seed step failed: ' + step + ' => ' + JSON.stringify(card.payload.diagnostics || card.payload.note))
+  }
+  assert.deepEqual(readState().proof_body, SYMDIFF_STEPS.slice(0, stage))
+}
+
+test('#363 service: stage 3 两目标多动作句（intro h + Or.inr 计划）不写盘、说明属于目标 2/2；末尾元问题回答能改；stage 4 apply Or.inr 有目标解释；撤销一步回 stage 3', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return JSON.stringify({ step: 'intro h', note: '本步只做了 intro h；其余（用 Or.inr 构造，并利用 univ 为真与 h 证明 And）请下一步继续。' })
+  })
+  const { send, readState, payloads } = branch
+  await seedSymdiffStage(branch, 3)
+  translatorCalls = 0
+
+  const incident = 'intro h ，接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h'
+  const beforeStage3 = readState()
+  const card = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n' + incident))
+  assert.equal(card.kind, 'goal')
+  assert.equal(card.payload.status, 'note')
+  assert.equal(card.payload.stage, 3)
+  assert.deepEqual(card.payload.tactics, SYMDIFF_S3)
+  assert.equal(card.payload.goals.length, 2)
+  const note = String(card.payload.note)
+  for (const part of ['没有写盘', '第 3 步', '剩余 2 个目标', '当前目标 1/2', '不是析取式', '目标 2/2', 'Or.inr', '整句都没有执行', '撤销一步']) {
+    assert.ok(note.includes(part), 'incident note missing ' + part + ': ' + note)
+  }
+  assert.ok(!note.includes('请下一步继续'), 'guard note must not say 请下一步继续: ' + note)
+  assert.equal(card.payload.draft, incident)
+  assert.equal(card.payload.lastInput, incident)
+  assert.equal(card.payload.partial, undefined)
+  assert.equal(card.payload.consult.kind, 'meta')
+  const guardMeta = payloads.at(-1).quiz_meta
+  assert.equal(guardMeta.outcome, 'note')
+  assert.equal(guardMeta.source, 'goal-guard')
+  assert.equal(guardMeta.intent, 'cross-goal')
+  assert.deepEqual(guardMeta.goals, { current: 1, total: 2 })
+  assert.equal(guardMeta.otherGoal, 2)
+  assert.equal(guardMeta.attempts, 0)
+  let state = readState()
+  assert.deepEqual(state.proof_body, beforeStage3.proof_body, 'guard must not write proof_body')
+  /* The guard records a `goal-mismatch` reject (kernel not called) so 「为什么错」 explains it. */
+  assert.equal(state.proof_last_reject.stage, 3)
+  assert.equal(state.proof_last_reject.diagnostics[0].code, 'goal-mismatch')
+  assert.equal(state.history.length, beforeStage3.history.length)
+  assert.equal(translatorCalls, 0, 'cross-goal guard must not call the translator')
+  /* Follow-up 「为什么错」: read-only consult explains the target mismatch from that record. */
+  const whyCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n为什么错'))
+  assert.equal(whyCard.payload.status, 'note')
+  assert.ok(String(whyCard.payload.note).includes('与当前目标对不上'), 'why consult must explain goal-mismatch: ' + String(whyCard.payload.note))
+  assert.equal(translatorCalls, 0)
+
+  /* Same sentence with the trailing 「这个能改吗」: read-only meta reply answers it + explains the plan. */
+  const withQ = incident + '。这个能改吗'
+  const qCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n' + withQ))
+  assert.equal(qCard.payload.status, 'note')
+  assert.equal(qCard.payload.stage, 3)
+  assert.deepEqual(qCard.payload.tactics, SYMDIFF_S3)
+  const qNote = String(qCard.payload.note)
+  for (const part of ['能改', '第 3 步', '回到第 2 步', '当前目标 1/2', '目标 2/2', 'Or.inr', '没有写盘']) {
+    assert.ok(qNote.includes(part), 'meta+plan note missing ' + part + ': ' + qNote)
+  }
+  assert.ok(!qNote.includes('请下一步继续'), qNote)
+  const qMeta = payloads.at(-1).quiz_meta
+  assert.equal(qMeta.source, 'consult')
+  assert.equal(qMeta.intent, 'question')
+  assert.equal(qMeta.action, 'meta-edit')
+  assert.equal(qMeta.consultKind, 'meta')
+  assert.equal(qMeta.questionKind, 'meta-edit')
+  assert.deepEqual(qMeta.goals, { current: 1, total: 2 })
+  assert.equal(translatorCalls, 0)
+
+  /* Single-action regression: literal `intro h` still applies to goal 1 (stage 3 → 4), no partial note. */
+  const stepCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\nintro h'))
+  assert.equal(stepCard.payload.status, 'open')
+  assert.equal(stepCard.payload.stage, 4)
+  assert.equal(stepCard.payload.goals.length, 2)
+  assert.equal(stepCard.payload.tactics[3], 'intro h')
+  assert.equal(stepCard.payload.note, undefined, 'single-action intro h keeps no partial note')
+  assert.equal(stepCard.payload.partial, undefined)
+  const stepMeta = payloads.at(-1).quiz_meta
+  assert.equal(stepMeta.outcome, 'accepted')
+  assert.equal(stepMeta.intent, 'literal-step')
+  assert.deepEqual(stepMeta.goals, { current: 1, total: 2 })
+  assert.equal(stepMeta.partial, undefined)
+
+  /* Stage 4 + literal `apply Or.inr`: target explanation (current goal is not a disjunction), not a generic rejection. */
+  const stage4 = readState()
+  const wtCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\napply Or.inr'))
+  assert.equal(wtCard.payload.status, 'note')
+  assert.equal(wtCard.payload.stage, 4)
+  assert.deepEqual(wtCard.payload.tactics, stage4.proof_body)
+  assert.equal(wtCard.payload.draft, 'apply Or.inr')
+  const wtNote = String(wtCard.payload.note)
+  for (const part of ['没有写盘', '当前目标 1/2', '不是析取式', '目标 2/2', 'Or.inr', '先 `intro` 后才是析取式', '撤销一步']) {
+    assert.ok(wtNote.includes(part), 'wrong-target note missing ' + part + ': ' + wtNote)
+  }
+  assert.ok(!wtNote.includes('内核不接受'), 'must not be the generic kernel rejection: ' + wtNote)
+  const wtMeta = payloads.at(-1).quiz_meta
+  assert.equal(wtMeta.outcome, 'note')
+  assert.equal(wtMeta.source, 'goal-guard')
+  assert.equal(wtMeta.intent, 'cross-goal')
+  assert.deepEqual(wtMeta.goals, { current: 1, total: 2 })
+  assert.equal(wtMeta.otherGoal, 2)
+  assert.equal(translatorCalls, 0)
+  state = readState()
+  assert.deepEqual(state.proof_body, stage4.proof_body)
+  assert.equal(state.proof_last_reject.stage, 4)
+  assert.equal(state.proof_last_reject.diagnostics[0].code, 'goal-mismatch')
+
+  /* Stage 4 + NL plan only for goal 2: same guard, no translator, no write. */
+  const planCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h'))
+  assert.equal(planCard.payload.status, 'note')
+  assert.equal(planCard.payload.stage, 4)
+  const planNote = String(planCard.payload.note)
+  for (const part of ['没有写盘', '当前目标 1/2', '不是析取式', '目标 2/2', 'Or.inr']) {
+    assert.ok(planNote.includes(part), 'stage-4 plan note missing ' + part + ': ' + planNote)
+  }
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, stage4.proof_body)
+
+  /* Stage 4 + bare 「这个能改吗」: meta-edit reply answers can-change/undo, no translator, no write. */
+  const metaCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n这个能改吗'))
+  assert.equal(metaCard.payload.status, 'note')
+  assert.equal(metaCard.payload.stage, 4)
+  assert.deepEqual(metaCard.payload.tactics, stage4.proof_body)
+  const metaNote = String(metaCard.payload.note)
+  for (const part of ['能改', '第 4 步', '当前目标 1/2', '撤销一步', '回到第 3 步', '没有写盘']) {
+    assert.ok(metaNote.includes(part), 'stage-4 meta note missing ' + part + ': ' + metaNote)
+  }
+  const metaEdit = payloads.at(-1).quiz_meta
+  assert.equal(metaEdit.source, 'consult')
+  assert.equal(metaEdit.intent, 'question')
+  assert.equal(metaEdit.action, 'meta-edit')
+  assert.equal(metaEdit.consultKind, 'meta')
+  assert.equal(metaEdit.questionKind, 'meta-edit')
+  assert.deepEqual(metaEdit.goals, { current: 1, total: 2 })
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, stage4.proof_body)
+
+  /* Stage 4 + plan + trailing meta question: answers 能改 AND says Or.inr belongs to goal 2. */
+  const bothCard = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h。这个能改吗'))
+  assert.equal(bothCard.payload.status, 'note')
+  assert.equal(bothCard.payload.stage, 4)
+  const bothNote = String(bothCard.payload.note)
+  for (const part of ['能改', '目标 2/2', 'Or.inr', '不是当前目标 1/2', '没有写盘']) {
+    assert.ok(bothNote.includes(part), 'plan+meta note missing ' + part + ': ' + bothNote)
+  }
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, stage4.proof_body)
+
+  /* 「撤销一步」typed in the card input box also rewinds (same as the composer command;
+   * normal cards have no undo button — the meta note tells the learner to type it). */
+  const cardUndo = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n撤销一步'))
+  assert.equal(cardUndo.kind, 'goal')
+  assert.equal(cardUndo.payload.status, 'open')
+  assert.equal(cardUndo.payload.stage, 3)
+  assert.deepEqual(cardUndo.payload.tactics, SYMDIFF_S3)
+  assert.ok(String(cardUndo.payload.note).includes('已回到第 3 步'), String(cardUndo.payload.note))
+  assert.deepEqual(readState().proof_body, SYMDIFF_S3)
+  /* 撤销一步（proof-rewind）clears ephemeral reject metadata. */
+  assert.equal(readState().proof_last_reject, null)
+  /* Re-apply `intro h` (stage 4), then plain composer `撤销一步` returns to stage 3 too. */
+  fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\nintro h'))
+  assert.equal(readState().proof_body.length, 4)
+  const rewound = fenceCard(await send('撤销一步'))
+  assert.equal(rewound.kind, 'goal')
+  assert.equal(rewound.payload.status, 'open')
+  assert.equal(rewound.payload.stage, 3)
+  assert.deepEqual(readState().proof_body, SYMDIFF_S3)
+})
+
+test('#363 service: 两目标 stage 3 兼容的多动作句只做第一步 ⇒ note 带「作用于当前目标 1/2」+ partial（反馈摘要由 client 断言）', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return JSON.stringify({ step: 'intro h', note: '先做 intro h' })
+  })
+  const { send, readState, payloads } = branch
+  await seedSymdiffStage(branch, 3)
+  translatorCalls = 0
+  const card = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\nintro h 然后先看 h 的情况'))
+  assert.equal(card.payload.status, 'open')
+  assert.equal(card.payload.stage, 4)
+  assert.equal(card.payload.goals.length, 2)
+  assert.equal(card.payload.partial, true)
+  assert.equal(card.payload.tactics[3], 'intro h')
+  const note = String(card.payload.note)
+  for (const part of ['先做 intro h', '本步只做了其中的一步', '作用于当前目标 1/2', '其余请下一步继续', '若它们属于后面的目标，需先完成当前目标 1/2']) {
+    assert.ok(note.includes(part), 'partial note missing ' + part + ': ' + note)
+  }
+  const meta = payloads.at(-1).quiz_meta
+  assert.equal(meta.outcome, 'accepted')
+  assert.equal(meta.partial, true)
+  assert.deepEqual(meta.goals, { current: 1, total: 2 })
+  assert.equal(translatorCalls, 1, 'compatible current-goal multi-action still uses the grounded translator')
+  assert.deepEqual(readState().proof_body, [...SYMDIFF_S3, 'intro h'])
+})
+
+test('#363 service: 翻译器自己给出错目标的 apply Or.inr ⇒ rejected 也带跨目标解释（不是通用失败）', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return JSON.stringify({ step: 'apply Or.inr', note: '用 Or.inr' })
+  })
+  const { send, readState, payloads } = branch
+  await seedSymdiffStage(branch, 4)
+  translatorCalls = 0
+  const before = readState()
+  const card = fenceCard(await send('> ' + SYMDIFF_DERIVED + ' · 提交这一步\n接着证明右半边'))
+  assert.equal(card.payload.status, 'rejected')
+  assert.equal(card.payload.stage, 4)
+  assert.deepEqual(card.payload.tactics, before.proof_body)
+  const note = String(card.payload.note)
+  for (const part of ['当前目标 1/2', '不是析取式', '目标 2/2', 'Or.inr']) {
+    assert.ok(note.includes(part), 'rejected wrong-target note missing ' + part + ': ' + note)
+  }
+  assert.ok(!note.includes('快思考上次已经试过完全相同的步骤'), 'must not fall back to the generic duplicate note: ' + note)
+  const meta = payloads.at(-1).quiz_meta
+  assert.equal(meta.outcome, 'rejected')
+  assert.equal(meta.goalGuard.kind, 'other-goal')
+  assert.equal(meta.goalGuard.otherGoal, 2)
+  assert.deepEqual(readState().proof_body, before.proof_body)
+  assert.equal(readState().proof_last_reject.stage, 4)
+  assert.ok(translatorCalls >= 1)
+})
+
+test('#363 service: 聊天框短口令「这个能改吗 / 一次能走多步吗」在飞证明上走只读 meta（0 翻译、不写盘）', async (t) => {
+  let translatorCalls = 0
+  const branch = await startService(t, async () => {
+    translatorCalls += 1
+    return '{"step":"","note":""}'
+  })
+  const { send, readState, payloads } = branch
+  await seedSymdiffStage(branch, 4)
+  translatorCalls = 0
+  const before = readState()
+
+  const editCard = fenceCard(await send('这个能改吗'))
+  assert.equal(editCard.payload.status, 'note')
+  assert.equal(editCard.payload.stage, 4)
+  const editNote = String(editCard.payload.note)
+  for (const part of ['能改', '第 4 步', '当前目标 1/2', '撤销一步', '回到第 3 步', '没有写盘']) {
+    assert.ok(editNote.includes(part), 'composer meta note missing ' + part + ': ' + editNote)
+  }
+  const editMeta = payloads.at(-1).quiz_meta
+  assert.equal(editMeta.source, 'consult')
+  assert.equal(editMeta.intent, 'question')
+  /* Composer short command: withIntentMeta exposes the routing action (meta-edit);
+   * the in-card question branch (test above) uses action 'meta'. */
+  assert.equal(editMeta.action, 'meta-edit')
+  assert.equal(editMeta.questionKind, 'meta-edit')
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, before.proof_body)
+
+  const capCard = fenceCard(await send('现在一次就能走一步tactic吗？谁限制的？'))
+  assert.equal(capCard.payload.status, 'note')
+  assert.equal(capCard.payload.stage, 4)
+  const capNote = String(capCard.payload.note)
+  for (const part of ['一步 tactic', '不是内核限制', '撤销一步', '当前目标 1/2', '没有写盘']) {
+    assert.ok(capNote.includes(part), 'capability note missing ' + part + ': ' + capNote)
+  }
+  const capMeta = payloads.at(-1).quiz_meta
+  assert.equal(capMeta.action, 'meta-capability')
+  assert.equal(capMeta.questionKind, 'meta-capability')
+  assert.equal(translatorCalls, 0)
+  assert.deepEqual(readState().proof_body, before.proof_body)
 })

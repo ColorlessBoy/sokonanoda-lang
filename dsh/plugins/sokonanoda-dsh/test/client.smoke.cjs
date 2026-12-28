@@ -1933,7 +1933,7 @@ test('proof / goal card: 所有按钮点一下直接发送（反馈不再只预�
   expect(String(goalFeedback[0].props.title).includes('主模型'), 'goal feedback title must name the main model')
   goalFeedback[0].props.onClick()
   expect(goalSeat.sent.length === 1 && goalSeat.sent[0]
-    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
+    === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open（阶段 2，当前目标 1/2，剩余 2 个）；diag：0]',
   'goal feedback must send the bug prefix with the stage + site summary, got ' + JSON.stringify(goalSeat.sent))
 
   const closedSeat = composerSeat()
@@ -2023,8 +2023,56 @@ test('goal card: 反馈摘要带最近输入/最后一步/结果/诊断计数，
     'open goal card must not highlight a last tactic')
   /* 旧卡（没有 lastInput）仍只带可得字段 */
   actionNodes(open, 'proof-feedback')[0].props.onClick()
-  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open；diag：0]',
+  expect(openSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 2）：[最后一步：intro x；结果：open（阶段 2，当前目标 1/2，剩余 2 个）；diag：0]',
     'open feedback summary drifted: ' + JSON.stringify(openSeat.sent))
+})
+
+test('#363 goal card: 两目标反馈摘要带「阶段 N，当前目标 1/N，剩余 N 个」+ partial=1；只读 meta 卡 chip 仍为只读说明', () => {
+  const seat = composerSeat()
+  const open = render(LearnCardFence(fenceProps('goal', {
+    coach: true,
+    problem: PROOF_GOAL.problem,
+    stage: 4,
+    status: 'open',
+    tactics: ['unfold symmDiff', 'apply Set.ext', 'intro x\n  constructor', 'intro h'],
+    goals: PROOF_GOAL.goals,
+    diagnostics: [],
+    lastInput: 'intro h 然后先看 h 的情况',
+    partial: true,
+  }, { inputActions: seat.inputActions })))
+  actionNodes(open, 'proof-feedback')[0].props.onClick()
+  expect(seat.sent.length === 1, 'partial open feedback sends exactly one message')
+  expect(seat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 4）：'
+    + '[最近输入：intro h 然后先看 h 的情况；最后一步：intro h；结果：open（阶段 4，当前目标 1/2，剩余 2 个）；diag：0；partial=1]',
+  'two-goal partial feedback summary drifted: ' + JSON.stringify(seat.sent[0]))
+  expect(!seat.sent[0].includes('theorem') && !seat.sent[0].includes('右逆'),
+    'feedback summary must only send counts / target context, not statement text: ' + seat.sent[0])
+
+  /* Non-partial two-goal card: goal context but no partial flag. */
+  const plainSeat = composerSeat()
+  const plain = render(LearnCardFence(fenceProps('goal', {
+    coach: true,
+    problem: PROOF_GOAL.problem,
+    stage: 4,
+    status: 'note',
+    tactics: ['unfold symmDiff', 'apply Set.ext', 'intro x\n  constructor', 'intro h'],
+    goals: PROOF_GOAL.goals,
+    diagnostics: [],
+    note: '没有写盘（证明还停在第 4 步，剩余 2 个目标）。',
+    draft: 'apply Or.inr',
+    lastInput: 'apply Or.inr',
+    consult: { kind: 'meta', goals: PROOF_GOAL.goals.map((goal) => goal.goal) },
+  }, { inputActions: plainSeat.inputActions })))
+  actionNodes(plain, 'proof-feedback')[0].props.onClick()
+  expect(plainSeat.sent.length === 1
+    && plainSeat.sent[0] === '反馈证明卡 bug（' + PROOF_GOAL.problem + '，阶段 4）：'
+      + '[最近输入：apply Or.inr；最后一步：intro h；结果：note（阶段 4，当前目标 1/2，剩余 2 个）；diag：0]',
+  'note-card feedback summary with two goals drifted: ' + JSON.stringify(plainSeat.sent[0]))
+  expect(!plainSeat.sent[0].includes('partial=1'), 'non-partial card must not carry partial=1')
+  expect(textOf(plain).includes('只读说明'), 'guard/meta note card chip must read 只读说明')
+  expect(byClass(plain, 'dslc-consult').length === 1
+    && byClass(plain, 'dslc-consult')[0].props['data-consult-kind'] === 'meta',
+  'guard/meta note card must mark data-consult-kind="meta"')
 })
 
 test('goal card: rejected step keeps diagnostics and the rejected text for one more try', () => {

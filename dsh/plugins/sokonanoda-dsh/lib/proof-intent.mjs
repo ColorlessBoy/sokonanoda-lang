@@ -208,6 +208,11 @@ const REWIND_STAGE_RE = /^(?:回到第?\s*(\d+)\s*步|回到\s*(\d+)\s*步)$/
 const REOPEN_RE = /^(?:撤销闭合|回到闭合前|撤销闭合回到上一步|撤销闭合一步)$/
 const RESET_RE = /^(?:回到最初|重来|重新开始|重做这题|从头开始|重新做这题|重来一次)$/
 const CONFIRM_RE = /^(?:确认|用这个|按建议来|好[，,]?就它|就它|用这个建议|确认提交|好就这个|用这个吧|就按这个来|按这个来)$/
+/* #363：短口令式元问题（只读，live proof only）。长句/带动作的句子不走这里：
+ * 卡片输入框里的元问题由 `proof-instruction.mjs` 的 metaEdit/metaCapability 识别；
+ * 聊天框里的长句仍交主模型。 */
+const META_EDIT_CMD_RE = /^(?:这个|这步|这一步|这句|刚才|上一步|现在|这里|它|整题|题目)?\s*(?:能|能否|能不能|可以|可不可以|还能|还可以|怎么|如何|想|要)\s*(?:改|修改|撤销|撤回|撤掉|重来|重做)\s*(?:一下|一遍|这步|这一步|上一步|刚才|掉|好吗|好么|行吗|行么|吗|么|呢|不)?$|^(?:改|修改|撤销|撤回|撤掉|重来|重做)(?:一下|一遍)?(?:这步|这一步|上一步|刚才)?(?:吗|么|呢)$/
+const META_CAPABILITY_CMD_RE = /^(?:(?:现在|这里)?(?:一次|单次|一句|每步)?\s*(?:就?能|可以|能否|能不能|可不可以|只)?\s*(?:一次)?\s*(?:走|做|执行|提交|写|翻)\s*(?:多步|几步|一步|两步|多个动作|多动作|多条|一条|tactic)(?:\s*tactic)?\s*(?:吗|么|呢|不)?(?:[?？].*)?|(?:多步|多动作|多个动作|批量|一次多).{0,4}(?:吗|么|支持|可以|能|行).*|(?:为什么|为啥|为何|谁|什么)\s*(?:一次)?\s*(?:只能|只做|只收|只执行|限制).*)$/
 
 const chat = (reason = 'no-command-match') => ({ kind: 'chat', reason, confidence: 'high' })
 
@@ -278,6 +283,14 @@ export function classifyIntent(text, facts) {
       return { kind: 'reset', action: 'closed', proofId: proofId || f.lastClosed.proofId, stage: 0, reason: 'reset-closed', confidence: 'high' }
     }
     return chat('reset-without-proof')
+  }
+
+  /* --- 这个能改吗 / 能撤销吗 / 一次能走多步吗 (#363): read-only meta replies while a proof is live */
+  if (hasProof && META_EDIT_CMD_RE.test(t)) {
+    return { kind: 'consult', action: 'meta-edit', proofId, reason: 'meta-edit-command', confidence: 'high' }
+  }
+  if (hasProof && META_CAPABILITY_CMD_RE.test(t)) {
+    return { kind: 'consult', action: 'meta-capability', proofId, reason: 'meta-capability-command', confidence: 'high' }
   }
 
   /* --- 确认 / 用这个 / 按建议来: submit the persisted advisor suggestion, else re-consult */

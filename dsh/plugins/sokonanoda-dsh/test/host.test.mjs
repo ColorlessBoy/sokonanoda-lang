@@ -684,6 +684,41 @@ test('classifyFast: 证明卡反馈前缀走主模型', () => {
     'feedback about a proof card must reach the main model, never the fast path')
 })
 
+test('#363: 多子目标+多动作的卡片提交与「这个能改吗 / 一次能走多步吗」元问题都走证明快路径', () => {
+  const PROOF = 'from-choice/I.11.symdiff-4/symmDiff_univ'
+  const liveFacts = {
+    proofId: PROOF, proofLive: true, proofStage: 4, proofDone: false,
+    lastClosed: null, lastCardWasProof: true, lastCardKind: 'proof',
+    pendingQid: '', pendingQidAnswered: false, pendingQidSkipped: false,
+    proofPendingSuggestion: null, lastProofReject: null,
+  }
+  const messages = (value) => [systemMsg(), userMsg(value)]
+  const incident = 'intro h ，接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h'
+  /* The card's 提交这一步 tag carries the full multi-action sentence; Host must
+   * still hand it to the proof fast path (the service guard/translator decides). */
+  const tagged = decideFast({ messages: messages('> ' + PROOF + ' · 提交这一步\n' + incident) }, core, { facts: liveFacts })
+  assert.ok(tagged !== null, 'multi-action card submission must stay on the fast path')
+  assert.equal(tagged.fast.type, 'proof-step')
+  assert.equal(tagged.fast.proofId, PROOF)
+  assert.ok(tagged.fast.body.includes('Or.inr') && tagged.fast.body.includes('intro h'))
+  /* Composer meta questions about editing / the one-step limit are read-only consults
+   * while the proof is live — they never reach the slow model. */
+  const edit = decideFast({ messages: messages('这个能改吗') }, core, { facts: liveFacts })
+  assert.ok(edit !== null && edit.fast.type === 'proof-consult', 'edit meta question must be intercepted: ' + JSON.stringify(edit && edit.fast))
+  assert.equal(edit.fast.kind, 'meta-edit')
+  assert.equal(edit.fast.instruction, '这个能改吗')
+  const cap = decideFast({ messages: messages('一次能走多步吗') }, core, { facts: liveFacts })
+  assert.ok(cap !== null && cap.fast.type === 'proof-consult', 'capability question must be intercepted')
+  assert.equal(cap.fast.kind, 'meta-capability')
+  /* Closed proof / no proof / non-command variants stay with the model. */
+  const closedFacts = { ...liveFacts, proofLive: false, proofDone: true, lastClosed: { proofId: PROOF, stage: 4 } }
+  assert.equal(decideFast({ messages: messages('这个能改吗') }, core, { facts: closedFacts }), null,
+    'closed proof meta-edit goes to the model')
+  assert.equal(decideFast({ messages: messages('这个能改吗') }, core, {}), null, 'no proof state → model')
+  assert.equal(decideFast({ messages: messages('这个假设能改吗') }, core, { facts: liveFacts }), null,
+    'ordinary how-to question is not a meta command')
+})
+
 test('question tag: 点编号插入的那行只做 anchor，不吞正常分类', () => {
   assert.deepEqual(core.parseQuestionTag('> I.1.sdiff-3'), { qid: 'I.1.sdiff-3', rest: '' })
   assert.deepEqual(

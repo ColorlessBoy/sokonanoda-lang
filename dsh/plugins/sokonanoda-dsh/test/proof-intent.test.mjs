@@ -196,6 +196,15 @@ const TABLE = [
   ['回到最初', 'reset:live', 'reset:live', 'reset:closed', 'reset:closed'],
   ['重来', 'reset:live', 'reset:live', 'reset:closed', 'reset:closed'],
   ['重做这题', 'reset:live', 'reset:live', 'reset:closed', 'reset:closed'],
+  /* #363: read-only meta questions on a live proof; closed / no proof → chat. */
+  ['这个能改吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['能撤销吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['可以改吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['怎么改', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['改一下上一步吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['能不能撤销上一步', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['一次能走多步吗', 'consult:meta-capability', 'consult:meta-capability', 'chat', 'chat'],
+  ['现在一次就能走一步tactic吗？谁限制的？', 'consult:meta-capability', 'consult:meta-capability', 'chat', 'chat'],
 ]
 
 function expectedOf(token) {
@@ -262,6 +271,7 @@ test('classifyIntent: 「换题」 depends on the last card (proof card vs choic
 test('classifyIntent: chat / letters / tags / words containing command substrings stay chat', () => {
   const chatTexts = [
     '为什么这里要 intro', '这题怎么做？', '这个假设很强', '等一下', '帮我看看这个想法',
+    '这个假设能改吗', '把目标改成什么', '能改一下这个吗', '撤回上一步',
     '继续把这个思路讲讲', '提示一下这里为什么用 hc', '下一步该怎么想？', '为什么这一步不对？',
     '我卡住了', '证明题卡片的后台是不是有问题', '走慢思考', '我不懂', '放弃', '给点思路', '给些提示',
     'A', 'B', 'C', 'D', 'a',
@@ -350,6 +360,10 @@ test('classifyFast: state-aware whitelist maps to the expected fast actions', ()
     ['回到第 2 步', 'closedPlain', 'proof-reopen', { proofId: PROOF, stage: 2 }],
     ['重来', 'livePlain', 'proof-rewind', { stage: 0, confirm: true }],
     ['重来', 'closedPlain', 'proof-rewind', { stage: 0, confirm: true }],
+    ['这个能改吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['能撤销吗', 'livePending', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['一次能走多步吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-capability' }],
+    ['现在一次就能走一步tactic吗？谁限制的？', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-capability' }],
   ]
   for (const [text, stateName, type, fields] of cases) {
     const fast = classifyFast('quiz-auto', text, STATES[stateName])
@@ -379,6 +393,7 @@ test('decideFast ↔ classifyFast parity on the same (text, facts) matrix', asyn
     '继续做题', '继续', '开始做题', '下一题', '下一道', '换一题', '退出证明', '先做选择题',
     '回到证明', '换题', '换一道证明题', '提示', '给点提示', '下一步', '检查', '证完了吗？',
     '为什么错', '撤销', '回到第 2 步', '撤销闭合', '重来', '重做这题', '确认', '给点思路',
+    '这个能改吗', '能撤销吗', '怎么改', '一次能走多步吗', '这个假设能改吗',
     '这个假设很强', 'A', '进度', '证明题',
   ]
   for (const column of columns) {
@@ -417,7 +432,8 @@ test('decideFast gating: proof actions require live/closed state; open explain s
   for (const text of ['继续做题', '开始做题', '下一题', '换一题', '换一道证明题', '证明题', '进度', '代码题']) {
     assert.ok(decide(text, {}) !== null, 'fresh session should intercept ' + text)
   }
-  for (const text of ['继续', '换题', '提示', '给点提示', '下一步', '检查', '撤销', '撤销闭合', '重来', '确认']) {
+  for (const text of ['继续', '换题', '提示', '给点提示', '下一步', '检查', '撤销', '撤销闭合', '重来', '确认',
+    '这个能改吗', '能撤销吗', '一次能走多步吗']) {
     assert.equal(decide(text, {}), null, 'fresh session must send ' + text + ' to the model')
   }
 
@@ -432,6 +448,12 @@ test('decideFast gating: proof actions require live/closed state; open explain s
   assert.equal(decide('给点思路', { facts: STATES.livePending }), null, 'open explain stays with the model while a proof is live')
   assert.equal(decide('给点思路', { facts: STATES.closedPending }).fast.type, 'explain')
   assert.equal(decide('下一步', { facts: STATES.closedPending }), null, '下一步 is live-only')
+  assert.equal(decide('这个能改吗', { facts: STATES.livePlain }).fast.type, 'proof-consult')
+  assert.equal(decide('这个能改吗', { facts: STATES.livePlain }).fast.kind, 'meta-edit')
+  assert.equal(decide('这个能改吗', { facts: STATES.livePlain }).fast.instruction, '这个能改吗')
+  assert.equal(decide('这个能改吗', { facts: STATES.closedPlain }), null, 'meta-edit is live-only (closed falls to the model)')
+  assert.equal(decide('一次能走多步吗', { facts: STATES.livePending }).fast.kind, 'meta-capability')
+  assert.equal(decide('这个假设能改吗', { facts: STATES.livePlain }), null, 'non-command question stays with the model')
   assert.equal(decide('检查', { facts: STATES.closedPending }).fast.type, 'proof-consult')
   assert.equal(decide('撤销闭合', { facts: STATES.closedPending }).fast.type, 'proof-reopen')
   assert.equal(decide('撤销闭合', { facts: STATES.livePending }), null, '撤销闭合 is closed-only')

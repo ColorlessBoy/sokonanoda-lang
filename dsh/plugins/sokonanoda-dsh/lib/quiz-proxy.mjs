@@ -3336,8 +3336,13 @@ function fastFromIntent(intent, lastUserText, facts) {
       return { type: 'proof-resume', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
     case 'proof-hint':
       return { type: 'proof-hint', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
-    case 'consult':
-      return { type: 'proof-consult', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', kind: intent.action || 'next', ...base };
+    case 'consult': {
+      /* #363：元问题（这个能改吗 / 一次能走多步吗）走只读 consult，带上原句让说明
+       * 能引用同一句话里的跨目标计划。 */
+      const mapped = { type: 'proof-consult', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', kind: intent.action || 'next', ...base };
+      if (intent.action === 'meta-edit' || intent.action === 'meta-capability') mapped.instruction = lastUserText;
+      return mapped;
+    }
     case 'rewind':
       return {
         type: 'proof-rewind',

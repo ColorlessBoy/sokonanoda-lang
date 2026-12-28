@@ -33,13 +33,18 @@ const IMPERATIVE_COMPLETE_RE = /(?:收尾|证完|闭合|做完|完成|搞定|结
  * Deliberately excludes 假设/条件/显然 so pure comments like「这个假设很强」are
  * not sent to the translator. */
 const ACTION_CUE_RE = /用|把|给|将|证明|展开|引入|应用|构造|填|写|取|做|加|改|试|继续|带入|替换|消去|析取|拆|分解|分类|讨论|假设一下|(?<!假)设(?=[\sA-Za-z`'"(:：])|记(?![得了住])|(?<!命)令|换|代|套用|化简|整理|使用|利用|通过|引用|调用|重写|改写|推|证|收尾|完成/
-const QUESTION_WORD_RE = /(?:吗|呢|为什么|怎么|如何|是不是|能否|可以吗|对不对|行不行|有没有)/
+const QUESTION_WORD_RE = /(?:吗|呢|为什么|怎么|如何|是不是|能否|可以吗|能不能|可不可以|对不对|行不行|有没有)/
 /* #361：证明卡输入框里的「题目不是这个吗？…」「这题是…」「你是不是发错了」等
  * 元问题/对题面的疑问 —— 只读说明（原题 qid+题干+当前证明定理），绝不当作一步证明。
  * 即使没写问号（如「题目不是这个」「这题发错了」）也按元问题处理。 */
 const META_QUESTION_RE = /(?:题目|原题|题干|题面|这题|这道题|证明卡|卡片).{0,16}(?:不是|不对|不一样|错了|发错|弄错|换错|贴错|是什么|是啥|哪道|是哪)|(?:题目|原题|题干|题面|这题|这道题|证明卡|卡片).{0,4}是|(?:发错|弄错|换错|贴错)了|不是这个题|题不对|题目与|与题目不/
 const REQUEST_CUE_RE = /(?:帮我|帮忙|麻烦你|请你|请帮|能帮|可以帮|直接帮|你帮我|给我)/
 const TACTIC_WORD_RE = /\b(?:intro|exact|apply|assumption|rfl|unfold|match|constructor|left|right|use|exfalso|cases|have|sorry)\b/
+/* #363：问「这一步能不能改 / 撤销 / 重来」的元问题（只读、不写盘），例如
+ * 「这个能改吗」「能撤销吗」「可以改吗」「怎么改」「能重来吗」。只在 question 为真时使用。 */
+const META_EDIT_RE = /(?:这个|这步|这一步|这句|刚才|上一步|现在|这里|它|整题|题目|我).{0,8}(?:能|可以|能否|能不能|可不可以|还能|还可以|怎么|如何|想|要|改|撤销|撤回|撤掉|重来|重做).{0,6}(?:改|修改|撤销|撤回|撤掉|重来|重做)|(?:能|可以|能否|能不能|可不可以|还能|还可以|怎么|如何)(?:改|修改|撤销|撤回|撤掉|重来|重做)(?:吗|么|呢|不|得|了|一下|一遍|这步|这一步|上一步|好吗|好么|行吗|行么)?|(?:改|修改|撤销|撤回|撤掉|重来|重做)(?:一下|一遍)?(?:这步|这一步|上一步|刚才)?(?:得|的)?(?:了|掉)?(?:吗|么|呢)|(?:改不了|改不掉|不能改|无法改|没法改|撤不了|不能撤|不能撤销|无法撤销)/
+/* #363：问「一次能走多步吗 / 一次只走一步吗 / 谁限制的」的元能力问题（只读）。 */
+const META_CAPABILITY_RE = /(?:一次|单次|一句|一轮|每步|现在).{0,10}(?:走|做|执行|提交|写|翻|给).{0,6}(?:多步|几步|一步|两步|多动作|多个动作|多条|一条|tactic)|(?:只能|只收|只做|最多|限制).{0,8}(?:一步|单步|一条|多步|动作|tactic)|(?:多步|多动作|多个动作|批量|一次多).{0,8}(?:吗|么|支持|可以|能|行)|(?:谁|什么|为啥|为什么|为何).{0,8}限制/
 
 /* Rejection codes → one human sentence (the "coach" part of #357 B). */
 const REJECT_TEMPLATES = Object.freeze({
@@ -56,6 +61,9 @@ const REJECT_TEMPLATES = Object.freeze({
   'cases-non-hyp': '`cases` / `match` 的被消去项必须是一个局部假设名（如 `cases h`）。',
   'rfl-term': '`rfl` 只能单独作一条 tactic 行；项里请写 `Eq.refl`。',
   'at-local': '`@` 只用于带隐式 binder 的常量；局部假设直接写名字，不要写 `@hc`。',
+  /* #363: deterministic cross-goal guard (the kernel was not called: the plan is
+   * another goal's proof / the current goal is not that shape). */
+  'goal-mismatch': '这一步与当前目标对不上（跨目标/形状不符）：当前目标 1/N 不是它要证的析取/合取式，不能直接套用；先证当前目标，或先 `撤销一步`/换一步。',
 })
 
 /** Compact one-line snippet (used in notes / why). */
@@ -92,6 +100,8 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
   const base = {
     question: false,
     metaQuestion: false,
+    metaEdit: false,
+    metaCapability: false,
     completionClaim: false,
     imperativeComplete: false,
     mentions: [],
@@ -104,6 +114,11 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
   const requestCue = REQUEST_CUE_RE.test(compact)
   const metaQuestion = META_QUESTION_RE.test(compact)
   const question = (hasQuestionMark || hasQuestionWord || metaQuestion) && !requestCue
+  /* #363: questions about editing/undoing the current step or about the one-step
+   * limit stay read-only (never a proof step); metaCapability wins the questionKind
+   * when both appear so the note explains the one-step rule first. */
+  const metaEdit = question && META_EDIT_RE.test(compact)
+  const metaCapability = question && META_CAPABILITY_RE.test(compact)
   const completionClaim = !question && COMPLETION_CLAIM_PATTERNS.some((re) => re.test(compact))
   const imperativeComplete = !question && !completionClaim && IMPERATIVE_COMPLETE_RE.test(compact)
   const hasActionCue = ACTION_CUE_RE.test(compact) || TACTIC_WORD_RE.test(compact)
@@ -130,6 +145,8 @@ export function analyzeInstruction(text, { goals, binders } = {}) {
     kind,
     question,
     metaQuestion,
+    metaEdit,
+    metaCapability,
     completionClaim,
     imperativeComplete,
     mentions,
