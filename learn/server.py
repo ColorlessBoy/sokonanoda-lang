@@ -25,7 +25,8 @@
     ["proof-next", "--id", <id>]                         取题/恢复/换题
     ["proof-next", "--from", <选择题 qid>]                转证明：现场从 source/题干+答案派生证明题（#361；无回退）
     ["proof-from-choice", "--qid", <选择题 qid>]          现场派生证明任务 JSON（只读；#361）
-    ["proof-save", "--proof", <id>, "--body", '<json>']  提交已判过的步骤（JSON 字符串数组）
+    ["proof-save", "--proof", <id>, "--body", '<json>', "--batch-start", N]  提交已判过的步骤
+                                                          （JSON 字符串数组；#366 多步批次起点，0 基）
     ["mark-proof", "--proof", <id>, "--solved"|"--skipped", "--stage", N]  收口
     ["skip-proof", "--proof", <id>] / ["proof-rewind", "--proof", <id>, "--stage", N,
                                         "--keep-future"]  回退；#364 --keep-future 保留被截掉的当前分支
@@ -36,6 +37,9 @@
      "--diagnostics", '<JSON>', "--clear"]                一次性拒绝记录（#357）
     ["proof-pending", "--proof", <id>|..., "--suggestion", '<JSON: {step,...}>',
      "--clear"]                                           一次性待确认建议（#357）
+    ["proof-pending-plan", "--proof", <id>|..., "--plan",
+     '<JSON: {instruction, targetGoalKey, targetIndex, total}>', "--clear"]
+                                                         待执行的跨目标计划（#366；有界）
 不想做证明题的客户端：`/next {"noProof":true}` 只走选择题/教学路径（不恢复也不穿插
 proof，`issued_proof` 保留）；或对 proof 调 `/skip {"qid": <proof id>}`（等价
 `mark-proof --skipped` 后推进到下一题）。
@@ -653,7 +657,8 @@ def do_skip(body: dict) -> tuple[int, dict]:
 
 def _parse_engine_args(args) -> tuple[str, dict]:
     """把 `engine.py <cmd> --flag value ...` 拆成 (cmd, opts)；`--state` 一律丢弃。"""
-    argv = [str(item) for item in (args or [])]
+    raw_args = list(args or [])
+    argv = [str(item) for item in raw_args]
     if not argv:
         return "", {}
     cmd = argv[0]
@@ -670,7 +675,9 @@ def _parse_engine_args(args) -> tuple[str, dict]:
         key = token[2:].replace("-", "_")
         nxt = argv[index + 1] if index + 1 < len(argv) else None
         if nxt is not None and not nxt.startswith("--"):
-            opts[key] = nxt
+            # #366：`--plan` 允许直接传 JSON 对象（dict/list 原样保留，不 str() 成败 JSON）。
+            raw_value = raw_args[index + 1] if index + 1 < len(raw_args) else nxt
+            opts[key] = raw_value if isinstance(raw_value, (dict, list)) else nxt
             index += 2
         else:
             opts[key] = True
@@ -716,7 +723,8 @@ def do_engine(body: dict) -> tuple[int, dict]:
     #307 起证明题动作（`proof-next`/`proof-save`/`mark-proof`/`skip-proof`/
     `proof-rewind`/`proof-hint`）也走这里：proof 响应本身不含 `solution`，公开客户端
     用同一 token 即可推进 proof。#364 起再加 `proof-rewind --keep-future` 与
-    `proof-restore-future`（旧卡回退保留/恢复后续分支）。
+    `proof-restore-future`（旧卡回退保留/恢复后续分支）。#366 起再加
+    `proof-save --batch-start`（多步提交批次）与 `proof-pending-plan`（跨目标计划队列）。
     """
     cmd, opts = _parse_engine_args(body.get("args"))
     if cmd == "next":
@@ -766,6 +774,11 @@ def do_engine(body: dict) -> tuple[int, dict]:
         if not isinstance(opts.get("body"), str):
             return 2, {"ok": False, "error": "proof-save 需要 --body <JSON 字符串数组>"}
         req["body"] = opts["body"]
+        # #366：多步提交批次的 0 基起点（省略 = 不追踪批次 → 旧撤销语义）。
+        batch_start, batch_error = _strict_int_opt(opts, "batch_start", cmd)
+        if batch_error:
+            return 2, {"ok": False, "error": batch_error}
+        req["batchStart"] = batch_start
     elif cmd == "mark-proof":
         req["proof"] = _str_opt(opts, "proof")
         req["solved"] = bool(opts.get("solved"))
@@ -817,6 +830,15 @@ def do_engine(body: dict) -> tuple[int, dict]:
         if suggestion is True:
             return 2, {"ok": False, "error": "proof-pending 的 --suggestion 需要 JSON: {step,...}"}
         req["suggestion"] = suggestion if isinstance(suggestion, (str, dict)) else None
+        req["clear"] = bool(opts.get("clear"))
+    # #366：待执行的跨目标计划（有界；proof-save 保留，收口/换题/回退失效）。
+    elif cmd == "proof-pending-plan":
+        req["proof"] = _str_opt(opts, "proof")
+        plan = opts.get("plan")
+        if plan is True:
+            return 2, {"ok": False,
+                       "error": "proof-pending-plan 的 --plan 需要 JSON: {instruction,...}"}
+        req["plan"] = plan if isinstance(plan, (str, dict)) else None
         req["clear"] = bool(opts.get("clear"))
     else:
         return 2, {"ok": False, "error": "unsupported engine cmd: %r" % (cmd,)}

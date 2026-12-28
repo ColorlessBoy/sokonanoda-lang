@@ -1318,6 +1318,10 @@ def new_state(session: str = "") -> dict:
         "last_proof_close": None,
         "proof_last_reject": None,
         "proof_pending_suggestion": None,
+        # #366：跨目标计划队列（待执行的多步计划；proof-save 保留，收口/换题/回退失效）
+        # 与最近一次被接受的提交批次（{proofId, start, end}；0 基 proof_body 下标）。
+        "proof_pending_plan": None,
+        "proof_last_batch": None,
         # #364：旧卡回退时保留的被跳过后续分支（{proofId, baseStage, stage, body, at}；
         # 与当前在飞分支共享 trunk 时可恢复/切回；一次只保留一条）。
         "proof_future": None,
@@ -3076,6 +3080,13 @@ def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None,
     step = proof_next_step(state, data, exercise_id=exercise_id, from_qid=from_qid)
     _invalidate_proof_ephemeral(state)
     _drop_invalid_proof_future(state)
+    # #366：待执行计划属于另一道题（换题/发新题）就丢弃；同一道在飞/恢复保留。
+    plan = state.get("proof_pending_plan")
+    if plan is not None:
+        issued = state.get("issued_proof")
+        if (not isinstance(plan, dict) or not isinstance(issued, str) or issued == ""
+                or plan.get("proofId") != issued):
+            state["proof_pending_plan"] = None
     state["last_decision"] = step.get("decision")
     decision = step.get("decision")
     reason = decision.get("reason") if isinstance(decision, dict) else None
@@ -3091,8 +3102,16 @@ def cmd_proof_next(state_path: Path, data: dict, exercise_id: str = None,
     return 0
 
 
-def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str) -> int:
-    """落一条已经过内核判卷的步骤（不写 history；收口走 mark-proof）。"""
+def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str,
+                   batch_start: int = None) -> int:
+    """落一条已经过内核判卷的步骤（不写 history；收口走 mark-proof）。
+
+    #366：`batch_start` 是本次提交批次在 body 里的 0 基起点（一次提交多步）；
+    合法（`0 <= batch_start < len(clean)`）时记入 `proof_last_batch`，收口
+    （mark-proof --solved）据此在闭合快照里写 `batchStart`，`proof-reopen`
+    缺省回到整批起点。缺省/非法一律清空 → 旧撤销语义（reopen 回 `last.stage-1`）。
+    注意：`proof_pending_plan` 不在这里清（收口第一步后还要靠它接着自动执行）。
+    """
     state = load_state(state_path)
     proof_id = _resolve_proof_id(state, exercise)
     if find_proof_exercise(data, proof_id, state) is None:
@@ -3109,6 +3128,13 @@ def cmd_proof_save(state_path: Path, data: dict, exercise: str, body: str) -> in
     state["issued_proof"] = proof_id
     state["proof_body"] = clean
     state.setdefault("proof_stage", {})[proof_id] = len(clean)
+    # #366：批次追踪（旧状态里的 proof_last_batch 被本次 save 覆盖）。
+    if (isinstance(batch_start, int) and not isinstance(batch_start, bool)
+            and 0 <= batch_start < len(clean)):
+        state["proof_last_batch"] = {"proofId": proof_id, "start": batch_start,
+                                     "end": len(clean)}
+    else:
+        state["proof_last_batch"] = None
     _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
     _drop_invalid_proof_future(state)  # 新步骤/新分支后，旧保留分支不再兼容就清掉
     save_state(state_path, state)
@@ -3149,15 +3175,35 @@ def cmd_mark_proof(state_path: Path, data: dict, exercise: str, solved: bool, sk
             skipped_list.remove(proof_id)
         # #357：闭合快照供 `proof-reopen` 撤销（必须在下面清 proof_body 之前取）。
         # 跳过分枝不写/不覆盖它：只有更晚的「已解闭合」才覆盖，撤销/重做才清。
-        state["last_proof_close"] = {
+        close = {
             "proofId": proof_id,
             "body": list(state.get("proof_body") or []),
             "stage": stage_value,
             "at": now_iso(),
         }
+        # #366：只有本次提交确实被 proof_last_batch 追踪（同题且 end == 当前
+        # body 长）才写 batchStart；旧/种子保存没有批次 ⇒ 不写键（reopen 仍回
+        # last.stage-1，向后兼容）。
+        last_batch = state.get("proof_last_batch")
+        batch_start = None
+        if (isinstance(last_batch, dict) and last_batch.get("proofId") == proof_id
+                and last_batch.get("end") == body_stage):
+            raw_start = last_batch.get("start")
+            if (isinstance(raw_start, int) and not isinstance(raw_start, bool)
+                    and 0 <= raw_start <= body_stage):
+                batch_start = raw_start
+        if batch_start is None:
+            batch_start = max(0, body_stage - 1)  # 兼容旧语义（仅用于 reopen 缺省）
+        else:
+            close["batchStart"] = batch_start
+        state["last_proof_close"] = close
         skipped_flag = False
         solved_flag = True
     _clear_proof_ephemeral(state)
+    # #366：收口（已解或跳过）后待执行计划与批次都失效；已解时 batchStart 已
+    # 在闭合快照里抄好。
+    state["proof_pending_plan"] = None
+    state["proof_last_batch"] = None
     state["last_card"] = "proof"
     state["history"].append({
         "qid": proof_id, "kind": "proof", "stage": stage_value,
@@ -3210,6 +3256,26 @@ def cmd_proof_rewind(state_path: Path, data: dict, exercise: str, stage: int,
     state["issued_proof"] = proof_id
     state["proof_body"] = body
     state.setdefault("proof_stage", {})[proof_id] = target
+    # #366：提交批次随截断收缩——同题且 target 仍严格越过批次起点才保留，
+    # 否则清空（回退到批次起点 == 整批撤销）。
+    batch = state.get("proof_last_batch")
+    batch_start = batch.get("start") if isinstance(batch, dict) else None
+    if (isinstance(batch, dict) and batch.get("proofId") == proof_id
+            and isinstance(batch_start, int) and not isinstance(batch_start, bool)
+            and target > batch_start):
+        state["proof_last_batch"] = {"proofId": proof_id, "start": batch_start,
+                                     "end": target}
+    else:
+        state["proof_last_batch"] = None
+    # #366：待执行计划排队在 stage S ⇒ 回退到 < S 才失效（回退到 >= S 仍保留）；
+    # 计划属于另一道题也清掉。
+    plan = state.get("proof_pending_plan")
+    if plan is not None:
+        plan_stage = plan.get("stage") if isinstance(plan, dict) else None
+        if (not isinstance(plan, dict) or plan.get("proofId") != proof_id
+                or not isinstance(plan_stage, int) or isinstance(plan_stage, bool)
+                or plan_stage > target):
+            state["proof_pending_plan"] = None
     _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
     _drop_invalid_proof_future(state)  # target 低于 baseStage / 前缀变了 ⇒ 旧保留分支失效
     state["last_card"] = "proof"
@@ -3260,6 +3326,9 @@ def cmd_proof_restore_future(state_path: Path, data: dict, exercise: str = None)
     state["issued_proof"] = proof_id
     state["proof_body"] = fbody
     state.setdefault("proof_stage", {})[proof_id] = fstage
+    # #366：分支互换后旧的提交批次与待执行计划都不再对应当前分支。
+    state["proof_last_batch"] = None
+    state["proof_pending_plan"] = None
     _clear_proof_ephemeral(state)  # 证明体变了：旧拒绝/待确认记录失效
     _drop_invalid_proof_future(state)
     state["last_card"] = "proof"
@@ -3283,6 +3352,9 @@ def cmd_proof_reopen(state_path: Path, data: dict, exercise: str = None,
     #357：只撤销证明轨道的收口（删 proof_done[pid]、从 proof_skipped 去掉 pid、
     删最新一条该题的 solved mark-proof history），不碰 issued_qid / issued_at；
     闭合快照随撤销清空，之后可再次 mark-proof（已解/跳过均可）。
+    #366：闭合快照带 `batchStart`（多步提交批次起点）时缺省回到批次起点
+    （整批撤销）；无 batchStart 的旧快照仍回 `last.stage - 1`；显式 --stage 优先。
+    撤销时清 `proof_pending_plan` 与 `proof_last_batch`。
     """
     state = load_state(state_path)
     last = state.get("last_proof_close")
@@ -3301,11 +3373,17 @@ def cmd_proof_reopen(state_path: Path, data: dict, exercise: str = None,
         last_stage = int(last.get("stage") or len(body))
     except (TypeError, ValueError):
         last_stage = len(body)
-    try:
-        target = int(stage) if stage is not None else last_stage - 1
-    except (TypeError, ValueError):
-        target = last_stage - 1
-    target = max(0, min(target, last_stage, len(body)))
+    raw_close_batch = last.get("batchStart")
+    if (stage is None and isinstance(raw_close_batch, int)
+            and not isinstance(raw_close_batch, bool) and raw_close_batch >= 0):
+        # #366：多步提交批次收口 → 缺省整批撤销，回到批次起点（clamp 到闭合范围）。
+        target = max(0, min(max(raw_close_batch, 0), last_stage, len(body)))
+    else:
+        try:
+            target = int(stage) if stage is not None else last_stage - 1
+        except (TypeError, ValueError):
+            target = last_stage - 1
+        target = max(0, min(target, last_stage, len(body)))
     done = state.get("proof_done")
     if isinstance(done, dict):
         done.pop(proof_id, None)
@@ -3329,6 +3407,9 @@ def cmd_proof_reopen(state_path: Path, data: dict, exercise: str = None,
     stages[proof_id] = target
     state["last_proof_close"] = None
     state["proof_future"] = None  # 撤销闭合回到闭合前；旧保留分支不再适用（#364）
+    # #366：撤销闭合后待执行计划与提交批次都失效。
+    state["proof_pending_plan"] = None
+    state["proof_last_batch"] = None
     _clear_proof_ephemeral(state)
     state["last_card"] = "proof"
     previous = state.get("last_decision")
@@ -3428,6 +3509,87 @@ def cmd_proof_pending(state_path: Path, data: dict, exercise: str = None,
     save_state(state_path, state)
     print(json.dumps({"ok": True, "proof": proof_id, "stage": stage_value, "recorded": True},
                      ensure_ascii=False))
+    return 0
+
+
+def cmd_proof_pending_plan(state_path: Path, data: dict, exercise: str = None,
+                           plan=None, clear: bool = False) -> int:
+    """#366：记录/清除「待执行的跨目标计划」（有界；不是进度、不写 history）。
+
+    计划挂在 `state.proof_pending_plan`：`{proofId, stage, targetIndex, total,
+    targetGoal, targetGoalKey, instruction, at}`（各字段有界）。`--clear` 无需
+    proof；记录需要 `--proof` 或进行中的 `issued_proof`。计划在以下时机失效：
+    mark-proof（收口，已解/跳过）、proof-next 换到另一道证明、proof-rewind 回退
+    到计划 stage 之前、proof-restore-future 分支互换、proof-reopen 撤销闭合；
+    `proof-save` **不**清它（收口第一步提交后还要靠它接着自动执行）。
+    """
+    state = load_state(state_path)
+    if clear:
+        state["proof_pending_plan"] = None
+        save_state(state_path, state)
+        print(json.dumps({"ok": True, "proof": None, "cleared": True}, ensure_ascii=False))
+        return 0
+    proof_id = exercise if isinstance(exercise, str) and exercise != "" else (state.get("issued_proof") or "")
+    if not isinstance(proof_id, str) or proof_id == "":
+        print(json.dumps({"ok": False,
+                          "error": "proof-pending-plan 需要 --proof 或进行中的 issued_proof"},
+                         ensure_ascii=False))
+        return 1
+    parsed = plan
+    if isinstance(parsed, str):
+        try:
+            parsed = json.loads(parsed)
+        except Exception:
+            parsed = None
+    error = {"ok": False,
+             "error": "proof-pending-plan 需要 --plan <JSON: {instruction, targetGoalKey, targetIndex, total}>"}
+    if not isinstance(parsed, dict):
+        print(json.dumps(error, ensure_ascii=False))
+        return 1
+    instruction = parsed.get("instruction")
+    if not isinstance(instruction, str) or instruction.strip() == "":
+        print(json.dumps(error, ensure_ascii=False))
+        return 1
+    instruction = instruction.strip()[:600]
+
+    def bounded_int(key: str, default: int, minimum: int):
+        value = parsed.get(key)
+        if value is None:
+            return default, True
+        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+            return None, False
+        return value, True
+
+    target_index, ok_index = bounded_int("targetIndex", 2, 1)
+    total, ok_total = bounded_int("total", 2, 1)
+    stage_value, ok_stage = bounded_int(
+        "stage", len(state.get("proof_body") or []), 0)
+    raw_goal = parsed.get("targetGoal")
+    if raw_goal is None:
+        raw_goal = ""
+    ok_goal = isinstance(raw_goal, str)
+    raw_key = parsed.get("targetGoalKey")
+    if raw_key is None:
+        # 缺省目标键回退到目标名（两者都可为空串，但类型必须对）。
+        raw_key = raw_goal if ok_goal else None
+    ok_key = isinstance(raw_key, str)
+    if not (ok_index and ok_total and ok_stage and ok_goal and ok_key):
+        print(json.dumps(error, ensure_ascii=False))
+        return 1
+    stored = {
+        "proofId": proof_id,
+        "stage": stage_value,
+        "targetIndex": target_index,
+        "total": total,
+        "targetGoal": raw_goal[:400],
+        "targetGoalKey": raw_key[:600],
+        "instruction": instruction,
+        "at": now_iso(),
+    }
+    state["proof_pending_plan"] = stored
+    save_state(state_path, state)
+    print(json.dumps({"ok": True, "proof": proof_id, "pendingPlan": stored,
+                      "recorded": True}, ensure_ascii=False))
     return 0
 
 
@@ -3756,6 +3918,10 @@ def cmd_state(state_path: Path, data: dict) -> int:
         last_close_view = {"proofId": last_close.get("proofId"),
                            "stage": last_close.get("stage"),
                            "at": last_close.get("at")}
+        # #366：只有闭合快照确实带批次起点时才暴露 batchStart（旧快照不加键）。
+        raw_batch_start = last_close.get("batchStart")
+        if isinstance(raw_batch_start, int) and not isinstance(raw_batch_start, bool):
+            last_close_view["batchStart"] = raw_batch_start
     print(json.dumps({"ok": True,
                       "progress": progress_snapshot(state, data),
                       "metrics": metrics_snapshot(state, data),
@@ -3783,6 +3949,8 @@ def cmd_state(state_path: Path, data: dict) -> int:
                       "lastProofClose": last_close_view,
                       "proofLastReject": state.get("proof_last_reject"),
                       "proofPendingSuggestion": state.get("proof_pending_suggestion"),
+                      "proofPendingPlan": state.get("proof_pending_plan"),
+                      "proofLastBatch": state.get("proof_last_batch"),
                       "proofFuture": _proof_future_view(state),
                       "lastCard": state.get("last_card"),
                       "confusions": state.get("confusions", {}),
@@ -5361,6 +5529,407 @@ def cmd_selftest(data: dict) -> int:
                   and pl_view.get("lastCard") == "proof",
                   str((pl_view.get("lastProofClose"), pl_view.get("lastCard"))))
 
+            # 16e) #366：多步提交批次（proof_last_batch + last_proof_close.batchStart）
+            #      与跨目标待执行计划（proof_pending_plan）的记录/失效/撤销语义。
+            batch_path = tmp / "proof-batch.json"
+            s_batch = new_state()
+            s_batch["issued_proof"] = pid
+            s_batch["issued_qid"] = "I.11.pointwise-2"
+            save_state(batch_path, s_batch)
+            rc_bs1, pl_bs1 = run_cmd(cmd_proof_save, batch_path, data, pid,
+                                     json.dumps(body20[:5]), 2)
+            bs_state = load_state(batch_path)
+            rc_bs_state, pl_bs_state = run_cmd(cmd_state, batch_path, data)
+            check("proof-batch-save-tracks-range",
+                  rc_bs1 == 0 and pl_bs1.get("stage") == 5
+                  and bs_state.get("proof_last_batch") == {"proofId": pid, "start": 2, "end": 5}
+                  and rc_bs_state == 0
+                  and pl_bs_state.get("proofLastBatch") == {"proofId": pid, "start": 2, "end": 5}
+                  and pl_bs_state.get("proofPendingPlan") is None,
+                  str((pl_bs1.get("stage"), bs_state.get("proof_last_batch"),
+                       pl_bs_state.get("proofLastBatch"))))
+            # 不带 --batch-start（或越界 / 负数 / bool）→ 清空批次追踪。
+            rc_bs2, _ = run_cmd(cmd_proof_save, batch_path, data, pid,
+                                json.dumps(body20[:5]))
+            bs2 = load_state(batch_path)
+            rc_bs3, _ = run_cmd(cmd_proof_save, batch_path, data, pid,
+                                json.dumps(body20[:5]), 5)
+            bs3 = load_state(batch_path)
+            rc_bs4, _ = run_cmd(cmd_proof_save, batch_path, data, pid,
+                                json.dumps(body20[:5]), -1)
+            bs4 = load_state(batch_path)
+            rc_bs5, _ = run_cmd(cmd_proof_save, batch_path, data, pid,
+                                json.dumps(body20[:5]), True)
+            bs5 = load_state(batch_path)
+            check("proof-batch-save-clears-without-valid-batch-start",
+                  rc_bs2 == 0 and bs2.get("proof_last_batch") is None
+                  and rc_bs3 == 0 and bs3.get("proof_last_batch") is None
+                  and rc_bs4 == 0 and bs4.get("proof_last_batch") is None
+                  and rc_bs5 == 0 and bs5.get("proof_last_batch") is None,
+                  str((bs2.get("proof_last_batch"), bs3.get("proof_last_batch"),
+                       bs4.get("proof_last_batch"), bs5.get("proof_last_batch"))))
+
+            # 批次收口：last_proof_close 带 batchStart；proof-reopen 缺省回到批次起点。
+            run_cmd(cmd_proof_save, batch_path, data, pid, json.dumps(body20[:5]), 2)
+            rc_bm1, pl_bm1 = run_cmd(cmd_mark_proof, batch_path, data, pid, True, False, 5)
+            bm_state = load_state(batch_path)
+            bm_close = bm_state.get("last_proof_close") or {}
+            rc_bm_view, pl_bm_view = run_cmd(cmd_state, batch_path, data)
+            check("proof-batch-close-records-batch-start",
+                  rc_bm1 == 0 and pl_bm1.get("solved") is True
+                  and bm_close.get("proofId") == pid and bm_close.get("stage") == 5
+                  and bm_close.get("batchStart") == 2
+                  and bm_close.get("body") == body20[:5]
+                  and bm_state.get("proof_last_batch") is None
+                  and bm_state.get("proof_pending_plan") is None
+                  and pl_bm_view.get("lastProofClose") == {
+                      "proofId": pid, "stage": 5, "at": bm_close.get("at"), "batchStart": 2}
+                  and pl_bm_view.get("proofLastBatch") is None,
+                  str((bm_close.get("batchStart"), pl_bm_view.get("lastProofClose"))))
+            rc_br1, pl_br1 = run_cmd(cmd_proof_reopen, batch_path, data, None, None)
+            br1 = load_state(batch_path)
+            check("proof-reopen-default-batch-start",
+                  rc_br1 == 0 and pl_br1 == {"ok": True, "proof": pid, "stage": 2,
+                                             "body": body20[:2], "reopened": True}
+                  and br1.get("proof_body") == body20[:2]
+                  and (br1.get("proof_stage") or {}).get(pid) == 2
+                  and br1.get("last_proof_close") is None
+                  and br1.get("proof_pending_plan") is None
+                  and br1.get("proof_last_batch") is None,
+                  str((pl_br1.get("stage"), br1.get("proof_body"))))
+            # 显式 --stage 仍优先于 batchStart。
+            run_cmd(cmd_proof_save, batch_path, data, pid, json.dumps(body20[:5]), 2)
+            run_cmd(cmd_mark_proof, batch_path, data, pid, True, False, 5)
+            rc_br2, pl_br2 = run_cmd(cmd_proof_reopen, batch_path, data, pid, 4)
+            br2 = load_state(batch_path)
+            check("proof-reopen-explicit-stage-wins-over-batch",
+                  rc_br2 == 0 and pl_br2.get("stage") == 4
+                  and pl_br2.get("body") == body20[:4]
+                  and br2.get("proof_body") == body20[:4]
+                  and (br2.get("proof_stage") or {}).get(pid) == 4,
+                  str((pl_br2.get("stage"), pl_br2.get("body"))))
+            # 旧式闭合（没追踪批次）→ 闭合快照无 batchStart 键，reopen 缺省仍回 stage-1。
+            legacy_close_path = tmp / "proof-legacy-close.json"
+            s_lc = new_state()
+            s_lc["issued_proof"] = pid
+            save_state(legacy_close_path, s_lc)
+            run_cmd(cmd_proof_save, legacy_close_path, data, pid, json.dumps(body20[:5]))
+            rc_lc_mark, _ = run_cmd(cmd_mark_proof, legacy_close_path, data, pid, True, False, 5)
+            lc_close = (load_state(legacy_close_path).get("last_proof_close") or {})
+            rc_lc_reopen, pl_lc_reopen = run_cmd(cmd_proof_reopen, legacy_close_path, data,
+                                                 None, None)
+            check("proof-legacy-close-has-no-batch-start",
+                  rc_lc_mark == 0 and "batchStart" not in lc_close
+                  and lc_close.get("proofId") == pid and lc_close.get("stage") == 5
+                  and set(lc_close) == {"proofId", "body", "stage", "at"}
+                  and rc_lc_reopen == 0 and pl_lc_reopen.get("stage") == 4
+                  and pl_lc_reopen.get("body") == body20[:4],
+                  str((sorted(lc_close), pl_lc_reopen.get("stage"))))
+
+            # 16e-2) #366：proof-pending-plan 记录（有界）/ --clear / 校验错误。
+            plan_path = tmp / "proof-pending-plan.json"
+            s_plan = new_state()
+            s_plan["issued_proof"] = pid
+            s_plan["proof_body"] = ["a", "b", "c"]
+            s_plan["proof_stage"] = {pid: 3}
+            save_state(plan_path, s_plan)
+            plan_error = {"ok": False,
+                          "error": "proof-pending-plan 需要 --plan <JSON: {instruction, targetGoalKey, targetIndex, total}>"}
+            plan_need = {"ok": False,
+                         "error": "proof-pending-plan 需要 --proof 或进行中的 issued_proof"}
+            rc_plan1, pl_plan1 = run_cmd(
+                cmd_proof_pending_plan, plan_path, data, None,
+                json.dumps({"instruction": "I" * 650, "targetGoal": "G" * 450,
+                            "targetGoalKey": "K" * 650, "targetIndex": 3, "total": 4,
+                            "stage": 2}))
+            plan_state = load_state(plan_path)
+            stored_plan = plan_state.get("proof_pending_plan") or {}
+            rc_plan_view, pl_plan_view = run_cmd(cmd_state, plan_path, data)
+            check("proof-pending-plan-records-bounded",
+                  rc_plan1 == 0
+                  and pl_plan1 == {"ok": True, "proof": pid,
+                                   "pendingPlan": stored_plan, "recorded": True}
+                  and stored_plan.get("proofId") == pid
+                  and stored_plan.get("stage") == 2
+                  and stored_plan.get("targetIndex") == 3
+                  and stored_plan.get("total") == 4
+                  and stored_plan.get("targetGoal") == "G" * 400
+                  and stored_plan.get("targetGoalKey") == "K" * 600
+                  and stored_plan.get("instruction") == "I" * 600
+                  and isinstance(stored_plan.get("at"), str) and stored_plan.get("at") != ""
+                  and set(stored_plan) == {"proofId", "stage", "targetIndex", "total",
+                                           "targetGoal", "targetGoalKey", "instruction", "at"}
+                  and plan_state.get("proof_body") == ["a", "b", "c"]
+                  and plan_state.get("issued_proof") == pid
+                  and rc_plan_view == 0
+                  and pl_plan_view.get("proofPendingPlan") == stored_plan,
+                  str((stored_plan.get("stage"), len(stored_plan.get("instruction") or ""),
+                       pl_plan_view.get("proofPendingPlan") == stored_plan)))
+            # 缺省 targetIndex/total/stage + 目标键回退目标名（--proof 显式指定）。
+            rc_plan2, pl_plan2 = run_cmd(
+                cmd_proof_pending_plan, plan_path, data, pid_other,
+                json.dumps({"instruction": "  接着做目标二  ", "targetGoal": "目标二"}))
+            fallback_plan = load_state(plan_path).get("proof_pending_plan") or {}
+            check("proof-pending-plan-defaults-and-name-fallback",
+                  rc_plan2 == 0 and pl_plan2.get("proof") == pid_other
+                  and fallback_plan.get("proofId") == pid_other
+                  and fallback_plan.get("instruction") == "接着做目标二"
+                  and fallback_plan.get("stage") == 3
+                  and fallback_plan.get("targetIndex") == 2
+                  and fallback_plan.get("total") == 2
+                  and fallback_plan.get("targetGoal") == "目标二"
+                  and fallback_plan.get("targetGoalKey") == "目标二"
+                  and isinstance(fallback_plan.get("at"), str) and fallback_plan.get("at") != "",
+                  str((fallback_plan.get("instruction"), fallback_plan.get("stage"),
+                       fallback_plan.get("targetIndex"), fallback_plan.get("targetGoalKey"))))
+            # 只有 instruction 的最小计划：目标字段空串、默认 2/2、stage=len(body)。
+            rc_plan_min, _ = run_cmd(cmd_proof_pending_plan, plan_path, data, None,
+                                     json.dumps({"instruction": "仅指令"}))
+            min_plan = load_state(plan_path).get("proof_pending_plan") or {}
+            check("proof-pending-plan-minimal-defaults",
+                  rc_plan_min == 0 and min_plan.get("proofId") == pid
+                  and min_plan.get("instruction") == "仅指令"
+                  and min_plan.get("targetGoal") == ""
+                  and min_plan.get("targetGoalKey") == ""
+                  and min_plan.get("targetIndex") == 2 and min_plan.get("total") == 2
+                  and min_plan.get("stage") == 3,
+                  str(min_plan))
+            # 校验失败：错误文案一致且不改动已有计划。
+            before_bad_plan = load_state(plan_path).get("proof_pending_plan")
+            bad_plans = [
+                ('{"targetGoalKey": "x"}', "missing-instruction"),
+                ('{"instruction": "   "}', "blank-instruction"),
+                ("not-json", "bad-json"),
+                (None, "no-plan"),
+                ('"[1,2]"', "non-object"),
+                ('{"instruction": 123}', "instruction-non-string"),
+                ('{"instruction": "x", "targetIndex": 0}', "target-index-zero"),
+                ('{"instruction": "x", "targetIndex": "2"}', "target-index-string"),
+                ('{"instruction": "x", "targetIndex": true}', "target-index-bool"),
+                ('{"instruction": "x", "total": 0}', "total-zero"),
+                ('{"instruction": "x", "total": "2"}', "total-string"),
+                ('{"instruction": "x", "stage": -1}', "stage-negative"),
+                ('{"instruction": "x", "stage": "2"}', "stage-string"),
+                ('{"instruction": "x", "stage": true}', "stage-bool"),
+                ('{"instruction": "x", "targetGoal": 123}', "target-goal-non-string"),
+                ('{"instruction": "x", "targetGoalKey": 123}', "target-goal-key-non-string"),
+            ]
+            bad_results = []
+            for bad_text, label in bad_plans:
+                rc_bad, pl_bad = run_cmd(cmd_proof_pending_plan, plan_path, data, pid, bad_text)
+                bad_results.append((label, rc_bad == 1 and pl_bad == plan_error))
+            after_bad_plan = load_state(plan_path).get("proof_pending_plan")
+            check("proof-pending-plan-validates",
+                  all(ok for _label, ok in bad_results)
+                  and after_bad_plan == before_bad_plan,
+                  str([label for label, ok in bad_results if not ok]))
+            # 无 issued_proof 且无 --proof → 记录报错；--clear 无需 proof 且总成功。
+            nostate_plan = tmp / "proof-pending-plan-empty.json"
+            save_state(nostate_plan, new_state())
+            rc_plan_np, pl_plan_np = run_cmd(cmd_proof_pending_plan, nostate_plan, data, None,
+                                             '{"instruction": "x"}')
+            rc_plan_clr_np, pl_plan_clr_np = run_cmd(cmd_proof_pending_plan, nostate_plan,
+                                                     data, None, None, True)
+            rc_plan_clr, pl_plan_clr = run_cmd(cmd_proof_pending_plan, plan_path, data,
+                                               None, None, True)
+            check("proof-pending-plan-needs-proof-and-clear",
+                  rc_plan_np == 1 and pl_plan_np == plan_need
+                  and rc_plan_clr_np == 0
+                  and pl_plan_clr_np == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(nostate_plan).get("proof_pending_plan") is None
+                  and rc_plan_clr == 0
+                  and pl_plan_clr == {"ok": True, "proof": None, "cleared": True}
+                  and load_state(plan_path).get("proof_pending_plan") is None,
+                  str((pl_plan_np, pl_plan_clr_np, pl_plan_clr)))
+
+            # 16e-3) #366：待执行计划的失效矩阵。
+            inv_plan_path = tmp / "proof-plan-inval.json"
+
+            def plan_rec(proof_id=None, stage=2, instruction="计划"):
+                return {"proofId": proof_id if proof_id is not None else pid,
+                        "stage": stage, "targetIndex": 2, "total": 2,
+                        "targetGoal": "G", "targetGoalKey": "G",
+                        "instruction": instruction, "at": "t"}
+
+            def seed_plan_state(body, plan):
+                seeded = new_state()
+                seeded["issued_proof"] = pid
+                seeded["proof_body"] = list(body)
+                seeded["proof_stage"] = {pid: len(body)}
+                seeded["proof_pending_plan"] = plan
+                return seeded
+
+            # a) proof-save 保留计划（收口第一步提交后还要靠它继续自动执行）。
+            s_save_keep = seed_plan_state(["a", "b"], plan_rec(stage=2))
+            save_state(inv_plan_path, s_save_keep)
+            rc_sk, _ = run_cmd(cmd_proof_save, inv_plan_path, data, pid,
+                               json.dumps(["a", "b", "c"]), 1)
+            sk_state = load_state(inv_plan_path)
+            check("proof-plan-survives-save",
+                  rc_sk == 0
+                  and sk_state.get("proof_pending_plan") == s_save_keep["proof_pending_plan"]
+                  and sk_state.get("proof_last_batch") == {"proofId": pid, "start": 1, "end": 3},
+                  str((sk_state.get("proof_pending_plan"),
+                       sk_state.get("proof_last_batch"))))
+            # b) rewind：target < plan.stage 清；target >= plan.stage 留（含相等）。
+            s_rw = seed_plan_state(body20[:5], plan_rec(stage=3))
+            s_rw["proof_last_batch"] = {"proofId": pid, "start": 2, "end": 5}
+            save_state(inv_plan_path, s_rw)
+            rc_rw_keep, _ = run_cmd(cmd_proof_rewind, inv_plan_path, data, pid, 4)
+            rw_keep = load_state(inv_plan_path)
+            save_state(inv_plan_path, s_rw)
+            rc_rw_equal, _ = run_cmd(cmd_proof_rewind, inv_plan_path, data, pid, 3)
+            rw_equal = load_state(inv_plan_path)
+            save_state(inv_plan_path, s_rw)
+            rc_rw_drop, _ = run_cmd(cmd_proof_rewind, inv_plan_path, data, pid, 2)
+            rw_drop = load_state(inv_plan_path)
+            check("proof-plan-rewind-stage-gating",
+                  rc_rw_keep == 0
+                  and rw_keep.get("proof_pending_plan") == s_rw["proof_pending_plan"]
+                  and rw_keep.get("proof_last_batch") == {"proofId": pid, "start": 2, "end": 4}
+                  and rc_rw_equal == 0
+                  and rw_equal.get("proof_pending_plan") == s_rw["proof_pending_plan"]
+                  and rw_equal.get("proof_last_batch") == {"proofId": pid, "start": 2, "end": 3}
+                  and rc_rw_drop == 0 and rw_drop.get("proof_pending_plan") is None
+                  and rw_drop.get("proof_last_batch") is None,
+                  str((rw_keep.get("proof_pending_plan") is not None,
+                       rw_keep.get("proof_last_batch"), rw_equal.get("proof_last_batch"),
+                       rw_drop.get("proof_pending_plan"), rw_drop.get("proof_last_batch"))))
+            # c) rewind 到另一道证明 / 批次属于另一道题 → 都清。
+            s_rw_other = seed_plan_state(body20[:5], plan_rec(proof_id=pid_other, stage=2))
+            s_rw_other["proof_last_batch"] = {"proofId": pid_other, "start": 2, "end": 5}
+            save_state(inv_plan_path, s_rw_other)
+            rc_rw_other, _ = run_cmd(cmd_proof_rewind, inv_plan_path, data, pid, 4)
+            rw_other = load_state(inv_plan_path)
+            check("proof-plan-rewind-other-proof-clears",
+                  rc_rw_other == 0 and rw_other.get("proof_pending_plan") is None
+                  and rw_other.get("proof_last_batch") is None,
+                  str((rw_other.get("proof_pending_plan"), rw_other.get("proof_last_batch"))))
+            # d) mark-proof（已解与跳过）都清 plan + batch；已解把批次起点写进闭合快照。
+            s_mark = seed_plan_state(["a", "b"], plan_rec(stage=2))
+            s_mark["proof_last_batch"] = {"proofId": pid, "start": 1, "end": 2}
+            save_state(inv_plan_path, s_mark)
+            rc_mark_solved, _ = run_cmd(cmd_mark_proof, inv_plan_path, data, pid, True, False, 2)
+            mark_solved = load_state(inv_plan_path)
+            save_state(inv_plan_path, s_mark)
+            rc_mark_skip, _ = run_cmd(cmd_mark_proof, inv_plan_path, data, pid, False, True, None)
+            mark_skip = load_state(inv_plan_path)
+            solved_close = mark_solved.get("last_proof_close") or {}
+            check("proof-plan-mark-proof-clears",
+                  rc_mark_solved == 0 and mark_solved.get("proof_pending_plan") is None
+                  and mark_solved.get("proof_last_batch") is None
+                  and solved_close.get("batchStart") == 1
+                  and rc_mark_skip == 0 and mark_skip.get("proof_pending_plan") is None
+                  and mark_skip.get("proof_last_batch") is None
+                  and mark_skip.get("last_proof_close") is None,
+                  str((mark_solved.get("proof_pending_plan"),
+                       mark_solved.get("proof_last_batch"), solved_close.get("batchStart"),
+                       mark_skip.get("proof_pending_plan"), mark_skip.get("proof_last_batch"))))
+            # e) proof-restore-future（分支互换）清 plan + batch。
+            s_fut_plan = seed_plan_state(body20[:7], plan_rec(stage=4))
+            s_fut_plan["proof_last_batch"] = {"proofId": pid, "start": 2, "end": 7}
+            save_state(inv_plan_path, s_fut_plan)
+            run_cmd(cmd_proof_rewind, inv_plan_path, data, pid, 4, keep_future=True)
+            fut_before_restore = load_state(inv_plan_path)
+            rc_rf, _ = run_cmd(cmd_proof_restore_future, inv_plan_path, data, pid)
+            rf_state = load_state(inv_plan_path)
+            check("proof-plan-restore-future-clears",
+                  rc_rf == 0
+                  and fut_before_restore.get("proof_pending_plan") == s_fut_plan["proof_pending_plan"]
+                  and fut_before_restore.get("proof_last_batch") == {"proofId": pid,
+                                                                     "start": 2, "end": 4}
+                  and rf_state.get("proof_pending_plan") is None
+                  and rf_state.get("proof_last_batch") is None,
+                  str((fut_before_restore.get("proof_pending_plan") is not None,
+                       fut_before_restore.get("proof_last_batch"),
+                       rf_state.get("proof_pending_plan"), rf_state.get("proof_last_batch"))))
+            # f) proof-reopen（撤销闭合）清 plan + batch。
+            s_reopen_plan = new_state()
+            s_reopen_plan["proof_done"] = {pid: True}
+            s_reopen_plan["proof_stage"] = {pid: 5}
+            s_reopen_plan["last_proof_close"] = {"proofId": pid, "body": body20[:5],
+                                                 "stage": 5, "at": "t", "batchStart": 2}
+            s_reopen_plan["proof_pending_plan"] = plan_rec(stage=2)
+            s_reopen_plan["proof_last_batch"] = {"proofId": pid, "start": 2, "end": 5}
+            save_state(inv_plan_path, s_reopen_plan)
+            rc_reopen_plan, pl_reopen_plan = run_cmd(cmd_proof_reopen, inv_plan_path, data,
+                                                     None, None)
+            reopen_plan_state = load_state(inv_plan_path)
+            check("proof-plan-reopen-clears",
+                  rc_reopen_plan == 0 and pl_reopen_plan.get("stage") == 2
+                  and reopen_plan_state.get("proof_pending_plan") is None
+                  and reopen_plan_state.get("proof_last_batch") is None,
+                  str((pl_reopen_plan.get("stage"),
+                       reopen_plan_state.get("proof_pending_plan"),
+                       reopen_plan_state.get("proof_last_batch"))))
+            # g) proof-next：同题恢复/指定保留；换到另一道题才清；no-proof 空操作保留。
+            s_pn = seed_plan_state(["a", "b"], plan_rec(stage=2))
+            save_state(inv_plan_path, s_pn)
+            rc_pn_resume, pl_pn_resume = run_cmd(cmd_proof_next, inv_plan_path, data, None, None)
+            pn_resume = load_state(inv_plan_path)
+            rc_pn_same, _ = run_cmd(cmd_proof_next, inv_plan_path, data, pid, None)
+            pn_same = load_state(inv_plan_path)
+            rc_pn_switch, pl_pn_switch = run_cmd(cmd_proof_next, inv_plan_path, data,
+                                                 pid_other, None)
+            pn_switch = load_state(inv_plan_path)
+            save_state(inv_plan_path, s_pn)
+            rc_pn_nop, pl_pn_nop = run_cmd(cmd_proof_next, inv_plan_path, data,
+                                           None, "I.1.ext-2")
+            pn_nop = load_state(inv_plan_path)
+            check("proof-plan-proof-next-clears-only-on-switch",
+                  rc_pn_resume == 0 and pl_pn_resume.get("kind") == "proof"
+                  and pn_resume.get("proof_pending_plan") == s_pn["proof_pending_plan"]
+                  and rc_pn_same == 0
+                  and pn_same.get("proof_pending_plan") == s_pn["proof_pending_plan"]
+                  and rc_pn_switch == 0 and pl_pn_switch.get("kind") == "proof"
+                  and pn_switch.get("issued_proof") == pid_other
+                  and pn_switch.get("proof_pending_plan") is None
+                  and rc_pn_nop == 0 and pl_pn_nop.get("kind") == "none"
+                  and pn_nop.get("issued_proof") == pid
+                  and pn_nop.get("proof_pending_plan") == s_pn["proof_pending_plan"],
+                  str((pl_pn_resume.get("decision"),
+                       pn_resume.get("proof_pending_plan") is not None,
+                       pn_same.get("proof_pending_plan") is not None,
+                       pn_switch.get("proof_pending_plan"),
+                       pl_pn_nop.get("kind"),
+                       pn_nop.get("proof_pending_plan") is not None)))
+
+            # 16e-4) #366：回退时批次收缩：{2,5} → 4 ⇒ {2,4}；→ 2 ⇒ None；→ 0 ⇒ None。
+            shrink_path = tmp / "proof-batch-shrink.json"
+
+            def seed_batch_state():
+                seeded = new_state()
+                seeded["issued_proof"] = pid
+                seeded["proof_body"] = body20[:5]
+                seeded["proof_stage"] = {pid: 5}
+                seeded["proof_last_batch"] = {"proofId": pid, "start": 2, "end": 5}
+                return seeded
+
+            save_state(shrink_path, seed_batch_state())
+            run_cmd(cmd_proof_rewind, shrink_path, data, pid, 4)
+            shrink4 = load_state(shrink_path)
+            save_state(shrink_path, seed_batch_state())
+            run_cmd(cmd_proof_rewind, shrink_path, data, pid, 2)
+            shrink2 = load_state(shrink_path)
+            save_state(shrink_path, seed_batch_state())
+            run_cmd(cmd_proof_rewind, shrink_path, data, pid, 0)
+            shrink0 = load_state(shrink_path)
+            s_other_batch = seed_batch_state()
+            s_other_batch["proof_last_batch"] = {"proofId": pid_other, "start": 2, "end": 5}
+            save_state(shrink_path, s_other_batch)
+            run_cmd(cmd_proof_rewind, shrink_path, data, pid, 4)
+            shrink_other = load_state(shrink_path)
+            check("proof-batch-rewind-shrinks",
+                  shrink4.get("proof_last_batch") == {"proofId": pid, "start": 2, "end": 4}
+                  and shrink4.get("proof_body") == body20[:4]
+                  and shrink2.get("proof_last_batch") is None
+                  and shrink2.get("proof_body") == body20[:2]
+                  and shrink0.get("proof_last_batch") is None
+                  and shrink0.get("proof_body") == []
+                  and shrink_other.get("proof_last_batch") is None,
+                  str((shrink4.get("proof_last_batch"), shrink2.get("proof_last_batch"),
+                       shrink0.get("proof_last_batch"), shrink_other.get("proof_last_batch"))))
+
         # 16) 状态文件坏文件降级
         bad = tmp / "bad.json"
         bad.write_text("{not json", encoding="utf-8")
@@ -5724,6 +6293,8 @@ def main() -> int:
     p_proof_save.add_argument("--proof", default=None)
     p_proof_save.add_argument("--body", required=True,
                               help='已接受步骤的 JSON 字符串数组，如 ["intro x", "exact hx"]')
+    p_proof_save.add_argument("--batch-start", type=int, default=None, dest="batch_start",
+                              help="本次多步提交批次的 0 基起点（#366；缺省不追踪批次）")
 
     p_mark_proof = sub.add_parser("mark-proof")
     p_mark_proof.add_argument("--state", required=True)
@@ -5773,6 +6344,14 @@ def main() -> int:
     p_proof_pending.add_argument("--stage", type=int, default=None)
     p_proof_pending.add_argument("--suggestion", default=None)
     p_proof_pending.add_argument("--clear", action="store_true")
+
+    # #366：待执行的跨目标计划（有界；proof-save 保留，收口/换题/回退失效）。
+    p_proof_pending_plan = sub.add_parser("proof-pending-plan")
+    p_proof_pending_plan.add_argument("--state", required=True)
+    p_proof_pending_plan.add_argument("--proof", default=None)
+    p_proof_pending_plan.add_argument("--plan", default=None,
+                                      help='JSON: {instruction, targetGoalKey, targetIndex, total, ...}')
+    p_proof_pending_plan.add_argument("--clear", action="store_true")
 
     sub.add_parser("selftest")
 
@@ -5838,7 +6417,8 @@ def main() -> int:
     if args.command == "proof-from-choice":
         return cmd_proof_from_choice(data, args.qid)
     if args.command == "proof-save":
-        return cmd_proof_save(Path(args.state).expanduser(), data, args.proof, args.body)
+        return cmd_proof_save(Path(args.state).expanduser(), data, args.proof, args.body,
+                              getattr(args, "batch_start", None))
     if args.command == "mark-proof":
         return cmd_mark_proof(Path(args.state).expanduser(), data, args.proof,
                               getattr(args, "solved", False), getattr(args, "skipped", False),
@@ -5862,6 +6442,9 @@ def main() -> int:
     if args.command == "proof-pending":
         return cmd_proof_pending(Path(args.state).expanduser(), data, args.proof,
                                  args.stage, args.suggestion, getattr(args, "clear", False))
+    if args.command == "proof-pending-plan":
+        return cmd_proof_pending_plan(Path(args.state).expanduser(), data, args.proof,
+                                      args.plan, getattr(args, "clear", False))
     if args.command == "selftest":
         return cmd_selftest(data)
     if args.command == "simulate":
