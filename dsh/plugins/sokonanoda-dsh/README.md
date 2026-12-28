@@ -165,10 +165,11 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 按钮/输入框/卡片带过渡微动效。**流式渲染**：fence JSON 完整即出真卡，残缺时容错解析已到字段
 渲染只读预览卡（顶部流式进度条），还看不出内容时渲染骨架卡，不再回退源码块等整条消息结束。
 **所有按钮点一下自动发送**
-（同一条 composer 路径）：【提交】发协议 tag `> <id> · 提交这一步` + 输入框内容（tag 不变，只简化按钮
-文案）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` + 最小现场摘要
+（同一条 composer 路径）：【提交】发协议 tag `> <id> · 提交这一步 @s=<stage>#<hash>` + 输入框内容（tag 仍是
+`提交这一步`；#364 起首行带卡片状态，旧标签无后缀仍兼容）；【反馈】点一下直接发送
+`反馈证明卡 bug（<id>，阶段 N，@s=N#hash）：` + 最小现场摘要
 `[最近输入：…；最后一步：…；结果：<status>；diag：N]` 给主模型（#355 P2：只含元数据，不含题面/诊断正文；
-不判分、不推进；有补充再追一句）；
+#364：stage 0 不带「阶段 0」只带 `@s=`、`最近输入` 上限 60→200 字；不判分、不推进；有补充再追一句）；
 **聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤（#357：短口令白名单除外——
 `继续做题/下一题/换一题/退出证明/回到证明/提示/下一步/检查/为什么错/撤销/回到第 N 步/撤销闭合/重来/确认`
 等由状态感知路由处理；自由提问与 `给点思路` 这类开放式 explain 仍交主模型）。
@@ -272,6 +273,52 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   0 翻译、不跑 advisor 候选、不 proof-try；一般问句（为什么/怎么/证完了吗）保留原 consult
   解释并前置同一段原题对照。
   设计/契约见插件 docs 子目录的 `proof-track.md` §8 / §10.13。
+- **证明卡动作带 state/stage（#364）**：每张 proof/goal 卡的动作 tag 首行带自己的状态指纹
+  `@s=<stage>#<hash>`（`hash = FNV-1a 32-bit over [proofId, stage, tactics]`，`client.js` 与
+  `lib/proof-state.mjs` 各一份、向量钉死：`s=0#ac0701ed` / `s=2#220b1831` / `s=4#3b438605`）。
+  `resolveCardState` 判 `current / old / future / stale`（closed/skipped/legacy 各归位）：
+  **旧卡**（stage S < 当前 C）提交 = 先 `proof-rewind --stage S --keep-future` 回到 S 再应用
+  （→ S+1，不是 C+1），被跳过的 S+1…C 存进 `state.proof_future` 作为**可恢复后续分支**，note 写明
+  `已回到第 S 步（旧卡）继续；原第 S+1–C 步（共 C−S 步）已保留为可恢复的后续分支（第 C 步）。`
+  （直接闭合/无法保留 ⇒ `已回退（未保留）`）；旧卡 `撤销一步`/`回到第 N 步` 按卡片基准计算、
+  提示/下一步/检查/为什么错 按卡片基准只读（不写 pending）；**未来卡**（S > C，保留分支）提交/
+  回退/reopen **不写盘**，回当前卡 + 说明 + `future` ⇒ 客户端出【恢复第 N 步】
+  （`data-action="proof-restore-future"`，发 `恢复后续 @s=<本卡 stage>#<hash>` → 引擎
+  `proof-restore-future` 与当前分支**互换**、可再切回；换题/跳过仍按保留分支记录并跳过当前证明，
+  `proof_future` 随 `mark-proof` 清空）；**stale**（hash 不再匹配：`rewritten` /
+  `future-unsaved` / `closed` / `skipped` / `other-proof` / `none`）不写盘；**legacy**（手打/旧标签
+  无后缀）仍按当前 stage + 卡片独立提示行 `stateNotice`：legacy-current 为
+  `未带卡片 state，已按当前第 C 步处理；从旧卡操作请点卡片上的按钮。`；若解析模式不是 current
+  （stale `other-proof`/`closed`/`skipped`）则用中性提示 `未带卡片 state；这张旧标签没有指定旧卡状态，服务端按当前证明状态处理（不能回到旧卡）；从旧卡操作请点卡片上的按钮。`；
+  legacy `回到证明` 指向旧题而当前在飞另一道证明时，只读回**当前在飞那道**的卡（note 前缀
+  `这张卡属于另一道证明（<old>）；已回到当前证明（第 C 步）。`；当前无在飞而已闭合另一道证明 ⇒ 回当前闭合卡 + 同类前缀）。
+  旧卡/已闭卡不会改动别题在飞证明（别题旧卡 stale 不切题；闭合旧卡【撤销闭合】在另一题在飞时拒绝）。
+  Host 闸门：任何带 `@s=` 的证明动作 tag 都交给 proof-flow（即使当前没有在飞/已闭证明）⇒ stale/skipped/别题
+  旧卡得到说明卡、**不落主模型**；无后缀旧标签仍走旧 live/closed 闸门。同 stage 不同内容的保留分支也显示
+  【恢复第 N 步】（N 与当前阶段相同；恢复=互换、可切回；同 stage 旧卡按 hash 解析为 stale `rewritten`）。
+  旧卡 `回到第 0 步`/stage-1 旧卡 `撤销一步` 返回 `goal` stage 0 **`open`** 卡（tactics `[]` + 初始 goals + `future`，chip `还差 N 个目标`，token `s=0#hash(pid,0,[])`），
+  在它上面提交 = stage-0 旧卡提交 → stage 1。旧卡提交 `preserved` 在 `stepFlow` 之后按实际 `proof_future` 重算：`C=S+1` 且提交与旧分支相同的一步 ⇒ 引擎判 sameBody 清掉 future，note `已回退（未保留）`、无 `future`；步骤不同 ⇒ 保留为同 stage 不同内容分支（`已保留…（第 5 步）`、`future {stage:5,baseStage:4}`）。
+  **无操作/失败路径一律 200 + 当前卡 + 友好 note（不写盘、不 502、不泄漏内部命令/路径）**：`恢复后续` 无保留分支
+  ⇒ `恢复后续没有执行（没有可恢复的保留分支（可能已被新的操作覆盖））；当前状态未改动。`（`reason:'restore-failed'`）；
+  旧卡/未来卡/当前卡无闭合记录的 `撤销闭合` ⇒ 当前卡 + `…没有可撤销的闭合记录；当前状态未改动。`（当前卡/旧 closed 卡 token 重新命中 `current` 时回 stage C `open` 卡 + token `s=C#…`，下一步仍在 C 继续；此前会 502 或返回脱离的 stage-0 note 卡）；
+  `quiz-proxy::runEngine` 对 rc=1 业务失败先读 stdout JSON 再抛 `engine.py 返回失败：<error>`，
+  `proof-flow::engineErrorText` 去前缀并把 `Command failed|python3|engine.py|绝对路径` 折成 `引擎暂时没答上，请稍后再试`（截 160 字）。
+  卡片状态头显示徽标 `旧卡 · 第 S 步（当前第 C 步）`（`span.dslc-proof-state-badge[data-proof-state-badge]`
+  + `data-proof-card-state="old"|"future"`；当前卡不显示），来自匿名只读路由
+  `GET /sokonanoda-proof-current`（只返回 `{ok,kind,proofId,stage,closed,skipped,future,updatedAt}`，
+  **不含 body 正文**；客户端仅真实浏览器挂卡时 2.5s 轮询、共享缓存/计时器）。引擎新增 state 字段
+  `proof_future`、`proof-rewind --keep-future`、`proof-restore-future --state [--proof]`、
+  `state.proofFuture` 视图与 `learn/` 后端桥；失效清理：回退到 base 之下/收口/换题/reopen 都清 future。
+  审计：`quiz_meta` 带 `cardState/cardStage/stateToken/currentStage/rewoundFrom`（legacy 无 token ⇒
+  `cardState:'legacy'` + `currentStage`；纯文本 intent 命令不记；`恢复后续` 另带
+  `source:'restore-future', restored:true, fromStage, futureStage?`，**不设 `rewoundFrom`**——它只用于旧卡
+  rebase/回退），Host `decisions.jsonl` fast 行 `proof` + 顶层 `cardStage/stateToken/currentStage`，
+  日志另落 `proof-card-state id=… action=… cardState=… cardStage=… currentStage=… stateToken=… rewoundFrom=… reason=…`
+  （legacy 标签记 `cardState=legacy` + `reason=legacy`；stale 旧标签记 `cardState=legacy` + `reason=other-proof|closed|skipped|none`；
+  纯文本 intent 命令记 `cardState=command`）。Host fast 行**顶层 `currentStage` 对所有 `proof-*` 回合都记**（含 legacy/纯文本 intent；`cardStage`/`stateToken` 仅带 token 时）；
+  徽标按阶段顺序：当前为 skipped（stage 0）时 live 型 stage-0 卡/别题卡仍显示 `旧卡 · 第 0 步（当前第 0 步）`（纯提示，动作以回复说明为准）。
+  与 #363（多 tactic 批量，尚未合入）兼容：旧卡提交先 rebase 到 S 再交给 `stepFlow(fast)`，将来一次追加 k 步时结果 = S+k、`rewoundFrom` 仍为动作前 C、future 仍为原 S+1…C（闭合则清空）；`撤销/提示/反馈` 已按卡基准。
+  契约/判据/边界见插件 docs 子目录的 `proof-track.md` §10.14；真机证据 `reports/2026-12-28-proof-card-state/`。
 - 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（**221 道**派生题：
   `#289` 519 道经 `#316` 的 `proof_form_worthy` 证明含量筛选——保留有分支/构造/经典步骤或
   声明逻辑结构足够的题，排除一步机械题与纯展开/纯重写；`selection` 字段记录规则，选型表
@@ -294,13 +341,18 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   被接受（stage 1 逐点目标）+ 元问题只读说明（原题/定理、`proof_body`/`proof_last_reject`/
   history 不动、0 翻译、advisor 0 候选）+ 一般「为什么」带原题对照；
   反馈前缀交主模型 / 判卷不写工作区；#324 过程卡保留题面：open/note/rejected/closed/hint/skip/resume
-  goal 卡的 `source/title/statement` 与 proof 卡相等，skip 只读查题面不切走在飞证明、不丢 `proof_body`）
+  goal 卡的 `source/title/statement` 与 proof 卡相等，skip 只读查题面不切走在飞证明、不丢 `proof_body`；
+  #364 新增 `test/proof-state.test.mjs`（8）、`test/proof-card-state.test.mjs`（9，真服务+真引擎+真内核：
+  旧卡提交/回退/提示只读/未来卡不写+恢复互换/stale/legacy/别题/闭合换题/旧卡换题）、`host.test.mjs` +2
+  （`/sokonanoda-proof-current` 只给 id/阶段无正文；旧卡提交 decisions 审计字段）、`test/run.mjs` 增两项）
   与 `node test/client.smoke.cjs` 的 proof/goal 控件断言
   （含所有按钮点一下自动发送（【反馈】直接发 `反馈证明卡 bug（…）：` + 现场摘要
   （最近输入/最后一步/结果/diag，均按各夹具算出；rejected 草稿与 diag 计数；不含题面/诊断正文），
   proof/goal/closed/skipped 阶段段；闭合卡仅最后一条 tactic 行 `data-tactic-latest="1"`、open 卡无）、
   【提交】按钮文本严格「提交」且协议 tag 仍是 `提交这一步`、闭合/跳过卡的【继续做题】、无撤销/回退按钮、
-  tactic 缩进规范化、过程卡保留题目与旧卡缺字段照旧渲染）与选择题卡【转证明】、
+  tactic 缩进规范化、过程卡保留题目与旧卡缺字段照旧渲染；#364：每个按钮 tag 带 `@s=…`（提交首行）、
+  反馈带 token/200 字摘要、徽标 old/future 位置+文案、【恢复第 N 步】渲染/发送/顺序、`stateNotice` 独立行、
+  轮询（smoke 不 fetch / 假 `window.fetch` 共享 2.5s 计时器+缓存+清理）、CSS/词典）与选择题卡【转证明】、
   以及 #315/#351 头两行 / 无徽标 /「给点提示」断言（题号 chip 与右端动作组
   `[给点提示][转证明]` 同高 22px、两端对齐；两枚按钮共用 `.dslc-to-proof` 与同一 style
   对象；全卡种 0 个 `⚡ 快思考` 徽标；卡头「给点提示」发送 `给点提示`，选项下无旧虚线行）。
@@ -314,12 +366,14 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖整个目录
 ├── config.json                       # 可选配置（bundle 行 config 覆盖它）
 ├── sessions.json                     # /sokonanoda-fast-think on 的会话白名单（默认空）
-├── quiz/                             # 课程引擎状态（等价旧 quiz-proxy/state/）
+├── quiz/                             # 课程引擎状态（等价旧 quiz-proxy/state/；#364 `proof_future` 存旧卡回退保留的后续分支）
 ├── notes/set-theory.json             # 课堂笔记账本（知识点 / 题目 / 易错 / 图解）
 ├── history/
 │   └── decisions.jsonl               # 快/回落/恢复/开关决策 + sokonanoda_fast_think 调用记录
 │                                     # 证明：fast 行带 proof:{outcome,stage,attempts}；传输/空回复
 │                                     # 失败为 fallback mode=card（带 text/durationMs/attempts）
+│                                     # #364：proof 另带 cardState/cardStage/stateToken/currentStage/rewoundFrom，
+│                                     # 顶层另带 cardStage/stateToken/currentStage
 └── logs/quiz-proxy/                  # 进程内 quiz service 的运行日志
 ```
 
@@ -334,6 +388,7 @@ $DSH_HOME/state/sokonanoda-dsh/       # 默认 ~/.dsh；SOKO_DSH_DATA 可覆盖�
   `$DSH_HOME/state/sokonanoda-dsh/`（`SOKO_DSH_DATA` 可整体搬走）；分享 `git clone`
   不会带上这些记录。笔记路由只接受本机 owner，图片只服务白名单 PNG。
 - 插件对课程/数据集**只读**；`compose.py` 的产物也只落临时目录。
+- 证明卡状态徽标路由 `GET /sokonanoda-proof-current` 是匿名只读、同源，只返回当前 proof id / 阶段 / 保留分支阶段（`kind/proofId/stage/closed/skipped/future/updatedAt`），**不含证明体正文**；客户端只在真实浏览器且 proof/goal 卡挂载时轮询。
 - 公开材料（README / 技能 / 站点）只写路径与命令，不写个人目录、密钥或真实做题记录。
 
 ## 行为边界
@@ -623,11 +678,12 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 | 文件 | 作用 |
 |---|---|
-| `index.js` | Host 半：数据目录、进程内 quiz service、`llm/stream` 快路径、`sokonanoda_fast_think` 工具、只读 `GET /sokonanoda-state` |
+| `index.js` | Host 半：数据目录、进程内 quiz service、`llm/stream` 快路径、`sokonanoda_fast_think` 工具、只读 `GET /sokonanoda-state`；#364 匿名只读 `GET /sokonanoda-proof-current`（只给当前证明 id/阶段视图，无 body）+ `proofCardAuditFields`（fast/fallback 行顶层 `cardStage/stateToken/currentStage`） |
 | `client.js` | Client 半：`learn-card` / `lean` / `sokonanoda` 三个 fence 层 + 卡片表面 CSS + `.sokonanoda` 只读预览（光标行 / goal 面板） |
 | `lib/quiz-proxy.mjs` | 从旧 `quiz-proxy/server.mjs` 迁入的本地题库服务（`startQuizService` 在进程内起 loopback 端口）；保留 I2/I3/I4 正确性不变量；`app.backend` 存在时 `runEngine()` 走 learn 后端 `POST /engine`，stale 守卫按「可自愈 / 响亮失败」两档处置（#270） |
 | `lib/code-grade.mjs` | C9.4 判卷桥：围栏提取 / 只取证明体贴回可信签名 / `scripts/soko grade --json` 事件判定；失败抛 `code` 交调用方 fail-open |
-| `lib/proof-flow.mjs` | #299 证明题轨道：显式动作分类 / 引擎命令 / 临时文件判卷 + `query state` 取目标 / 卡片 payload；翻译由 Host 注入（LLM 只在 Host 侧） |
+| `lib/proof-flow.mjs` | #299 证明题轨道：显式动作分类 / 引擎命令 / 临时文件判卷 + `query state` 取目标 / 卡片 payload；翻译由 Host 注入（LLM 只在 Host 侧）；#364 按卡片 state 解析基准（旧卡 rebase/`--keep-future`、未来卡只读+恢复、stale/legacy）+ 审计/`proof-card-state` 日志 |
+| `lib/proof-state.mjs` | #364 卡状态指纹：`proofStateHash`（FNV-1a over `[proofId, stage, tactics]`，与 `client.js` 逐字节一致）/`proofStateToken`/`parseProofStateToken`/`resolveCardState`/`futureInfoOf`/`currentProofView` |
 | `lib/exercise-panel.mjs` | C9.7 面板的 Host 桥：可信题目解析（数据集 / 引擎小题库，白名单不含答案）、两条 loopback 路由、请求体上限；判卷复用 `code-grade.mjs` |
 | `lib/class-notes.mjs` | 课堂笔记账本：知识卡提取/upsert、quiz history 对账、标签匹配、原子写 |
 | `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染（全页两栏/复习/搜索/导出/打印）、轮询与主题镜像 |
@@ -636,6 +692,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由；#359 带题号作答分类 `{type:'answer', letter, index, qid}` / 裸字母不带 `qid`、`formatFeedback` 题号首行（传 details 才加、旧调用不变）、`sokonanoda_fast_think` `action="answer"` 的 `qid` 参数与 stale 不判分/不写 history |
 | `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行；#359 点选项发 `> <题号>\n<字母>`（无 `code` 回退裸字母）、`picked` 高亮不变 |
 | `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput`；#361 转证明现场脚本化（按钮/手打 → `symmDiff_univ`，`symmDiff_self`/`sdiff_eq_inter_compl`，派生题切换/resume，`no-proof` 保留状态，unknown qid，派生卡 `apply Set.ext` + 元问题只读说明/一般问句原题对照） |
+| `test/proof-state.test.mjs` / `test/proof-card-state.test.mjs` | #364：向量/解析/legacy/closed/skipped/future 纯函数（8）；真服务+真引擎+真内核的旧卡提交 rebase、未来卡不写+恢复互换、stale 不写、旧卡只读/回退按基准、legacy 提示、别题/闭合旧卡不踩当前活证（9） |
 | `test/proof-next.test.mjs` | #355 P1-A 回归 + #357 A/C（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；#357：`下一题`/`换一题` 保留在飞证明、`回到证明`、`提示` 折叠建议、`撤销闭合`（回滚 history/proof_done、保留 pending qid）、重来 confirm、`检查`/`为什么错` 只读 |
 | `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍 |
 | `test/proof-smart.test.mjs` + `test/fixtures/proof-smart/cases.json` | #357 B/C eval 语料（真内核+假翻译器，22 条真实场景 + 1 条正则 `lastIndex` 回归）：完成声明 0 翻译闭合+撤销、问题不写、裸 exact 建议→为什么错→确认、换题、下一步/检查、多子句 partial note、over-answer、显式 tactic 不改写、归一化、grounded translator |

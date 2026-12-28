@@ -13,6 +13,7 @@
 - **显式动作**：自由聊天不自动当证明步骤；步骤只从 `> <id> · 提交这一步` tag 或显式动作按钮进入。
 - **不读 `solution`、不写工作区、不抢答、不剧透**；候选只来自当前 goal + binders。
 - 旧 tag / 旧卡片兼容；`crates/**` 不动。
+- **#364 起**：所有证明卡动作 tag 首行带卡片状态 `@s=<stage>#<hash>`（`提交这一步`/`提示`/`撤销闭合`/`回到第 N 步`/`恢复后续`/反馈前缀…）；**本文里的 tag 示例省略了 `@s=` 后缀**（是 #357 当时的形状）。旧卡按卡片基准（`proof_future`）、未来卡不写盘+【恢复第 N 步】、旧标签无 state 仍按当前 stage + `stateNotice`；`quiz_meta`/`decisions.jsonl` 的 `proof` 另带 `cardState/cardStage/stateToken/currentStage/rewoundFrom`。完整契约与判据见 `proof-track.md` §10.14。
 
 ## 1. 方案 A：状态感知的意图路由（`lib/proof-intent.mjs`）
 
@@ -126,6 +127,7 @@
     （≤3 条诊断，message ≤400，hint ≤600，instruction ≤300，step ≤400；不写 history/进度/body）。
   - `proof_pending_suggestion: {proofId, stage, suggestion:{step,why,closes,family,source}, at}`。
   - `last_card: 'question'|'proof'|...`。
+  - **#364 追加**：`proof_future: {proofId, baseStage, stage, body, at} | null`（旧卡回退保留的后续分支）、`proof-rewind --keep-future`、`proof-restore-future --state [--proof]`、`state.proofFuture`；详见 `proof-track.md` §10.14。
 - 新命令：
   - `proof-reopen --state --proof [--stage N]`：要求 `proof_done[proofId]===true` 且
     `last_proof_close.proofId===proofId`，否则 `{ok:false,error:"没有可撤销的闭合记录"}` rc 1；
@@ -147,13 +149,13 @@
   - 建议块：`[data-suggestion="1"]`（根，`data-suggestion-closes="1"` 当闭合）、
     `[data-suggestion-step="1"]`（Lean 高亮 + 原文 step）、`[data-suggestion-why="1"]`、
     `button[data-action="proof-use-suggestion"]`（文案 `确认闭合` / `用这一步`，`data-suggestion-index`、
-    `data-closes`）；点击发 `> <id> · 提交这一步\n<step>`（字面通道，0 翻译）。
+    `data-closes`）；点击发 `> <id> · 提交这一步 @s=<卡片 stage>#<hash>\n<step>`（#364 起带卡片状态；字面通道，0 翻译）。
   - 提示折叠：`details[data-hint-suggestion="1"]` + `summary`（「可选下一步（1 步）· 先按课程提示想；
     需要时展开」），内部同一建议块；只在 `hintSuggestionFolded===true` 时折叠。
   - 闭合卡【撤销闭合】：`button[data-action="proof-reopen"]` + `data-reopen="<N>"`（文案 `撤销闭合`/
     `Undo close`，title「回到闭合前一步（第 N 步）…」）；位置在【继续做题】之后、【换题】之前
     （`['proof-continue','proof-reopen','proof-swap','proof-feedback']`）；仅在服务端给
-    `reopen`/`canReopen` 时出现，旧闭合卡无此字段→不显示死按钮；点击发 `> <id> · 撤销闭合`。
+    `reopen`/`canReopen` 时出现，旧闭合卡无此字段→不显示死按钮；点击发 `> <id> · 撤销闭合 @s=<卡片 stage>#<hash>`（#364 起带卡片状态）。
   - 确认卡（`status:'confirm'`）：chip「请确认」；无输入框/提交/提示；`confirm.actions[]` 渲染为
     `button[data-action="proof-confirm"]` + `data-confirm-tag`，点击发 `> <id> · <tag>`。
   - Consult 卡：chip 按 `consult.kind` 显示 `下一步建议`/`检查结果`/`为什么错`（提示卡显示 `课程提示`）；

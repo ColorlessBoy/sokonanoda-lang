@@ -408,6 +408,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
   `换一道证明题`→`proof-swap`；`证明题`→旧 `PROOF_START_RE`。其余自由文本仍交模型。显式动作 tag
   新增 `> <id> · 下一步` / `检查` / `为什么错` / `撤销闭合` / `回到证明`（旧 tag 兼容）。
   `decisions.jsonl` fast 行带顶层 `intent` 与 `proof: quiz_meta`。
+- **证明卡动作带 state/stage（#364）**：所有证明卡动作 tag 首行带卡片状态 `@s=<stage>#<hash>`（`> <id> · 提交这一步 @s=4#3b438605`；新动词 `恢复后续`；建议/confirm/stale 回退/反馈前缀同）；`proof-flow` 按卡片基准解析：旧卡（S < C）提交/回退先 `proof-rewind --stage S --keep-future` 再继续、被跳过的 S+1…C 存 `proof_future` 可恢复；旧卡提示/下一步/检查/为什么错 按 S 步只读；未来卡（S > C）不写盘 + 卡上【恢复第 N 步】→ `恢复后续`（`proof-restore-future` 互换分支）；stale（hash 不匹配）不写盘；旧标签无 state 仍按当前 stage + `stateNotice`。**纯文本 intent 短口令（`撤销一步`/`提示`/`回到证明` 等）不带卡片 state，按当前 state 处理**；旧卡请点卡上按钮。`decisions.jsonl` fast 行 `proof` 另带 `cardState/cardStage/stateToken/currentStage/rewoundFrom`、顶层 `cardStage/stateToken/currentStage`；`GET /sokonanoda-proof-current` 匿名只读（只给当前证明 id/阶段/保留分支阶段，无正文）供卡片徽标 `旧卡 · 第 S 步（当前第 C 步）` 轮询。详见 `proof-track.md` §10.14。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
   所以同一对话始终落到同一个 `state/<fp>.json`；新对话天然隔离。
