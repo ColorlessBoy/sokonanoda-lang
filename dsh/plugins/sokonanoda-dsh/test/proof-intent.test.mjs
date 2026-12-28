@@ -203,6 +203,12 @@ const TABLE = [
   ['怎么改', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
   ['改一下上一步吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
   ['能不能撤销上一步', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['改不了吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['能改一下吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['改一下可以吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['能回到上一步吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['能回到第3步吗', 'consult:meta-edit', 'consult:meta-edit', 'chat', 'chat'],
+  ['一次只能走一步吗', 'consult:meta-capability', 'consult:meta-capability', 'chat', 'chat'],
   ['一次能走多步吗', 'consult:meta-capability', 'consult:meta-capability', 'chat', 'chat'],
   ['现在一次就能走一步tactic吗？谁限制的？', 'consult:meta-capability', 'consult:meta-capability', 'chat', 'chat'],
 ]
@@ -362,7 +368,12 @@ test('classifyFast: state-aware whitelist maps to the expected fast actions', ()
     ['重来', 'closedPlain', 'proof-rewind', { stage: 0, confirm: true }],
     ['这个能改吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
     ['能撤销吗', 'livePending', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['改不了吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['能改一下吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['改一下可以吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
+    ['能回到第3步吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-edit' }],
     ['一次能走多步吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-capability' }],
+    ['一次只能走一步吗', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-capability' }],
     ['现在一次就能走一步tactic吗？谁限制的？', 'livePlain', 'proof-consult', { proofId: PROOF, kind: 'meta-capability' }],
   ]
   for (const [text, stateName, type, fields] of cases) {
@@ -394,6 +405,7 @@ test('decideFast ↔ classifyFast parity on the same (text, facts) matrix', asyn
     '回到证明', '换题', '换一道证明题', '提示', '给点提示', '下一步', '检查', '证完了吗？',
     '为什么错', '撤销', '回到第 2 步', '撤销闭合', '重来', '重做这题', '确认', '给点思路',
     '这个能改吗', '能撤销吗', '怎么改', '一次能走多步吗', '这个假设能改吗',
+    '改不了吗', '能改一下吗', '改一下可以吗', '能回到第3步吗', '一次只能走一步吗',
     '这个假设很强', 'A', '进度', '证明题',
   ]
   for (const column of columns) {
@@ -453,6 +465,9 @@ test('decideFast gating: proof actions require live/closed state; open explain s
   assert.equal(decide('这个能改吗', { facts: STATES.livePlain }).fast.instruction, '这个能改吗')
   assert.equal(decide('这个能改吗', { facts: STATES.closedPlain }), null, 'meta-edit is live-only (closed falls to the model)')
   assert.equal(decide('一次能走多步吗', { facts: STATES.livePending }).fast.kind, 'meta-capability')
+  assert.equal(decide('能回到第3步吗', { facts: STATES.livePlain }).fast.kind, 'meta-edit')
+  assert.equal(decide('改不了吗', { facts: STATES.livePlain }).fast.kind, 'meta-edit')
+  assert.equal(decide('一次只能走一步吗', { facts: STATES.livePlain }).fast.kind, 'meta-capability')
   assert.equal(decide('这个假设能改吗', { facts: STATES.livePlain }), null, 'non-command question stays with the model')
   assert.equal(decide('检查', { facts: STATES.closedPending }).fast.type, 'proof-consult')
   assert.equal(decide('撤销闭合', { facts: STATES.closedPending }).fast.type, 'proof-reopen')

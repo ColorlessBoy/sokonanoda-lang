@@ -54,6 +54,7 @@ import {
   withPartialNote,
 } from '../lib/proof-flow.mjs'
 import { QUIZ_TURN_TYPES, isQuizTurnType, startQuizService } from '../lib/quiz-proxy.mjs'
+import { analyzeInstruction } from '../lib/proof-instruction.mjs'
 
 const core = await loadQuizCore()
 const REPO = findRepoRoot()
@@ -2091,6 +2092,15 @@ test('#363 pure: goalHeadKind / crossGoalGuard / goalGuardNote / editMetaNote / 
   assert.equal(crossGoalGuard('Or.inr 不行，应该用 Or.elim h', goals3), null, 'post-negation is not a plan')
   assert.equal(crossGoalGuard('Or.inr 用不到这儿，用 Or.elim', goals4), null, 'post-negation is not a plan')
   assert.equal(crossGoalGuard('右边那支先放一放', goals4), null)
+  /* B2: NL plan without intro on a goal that becomes the shape after intro (last goal
+   * `P → (Q ∨ R)` + 「接着证明 Or.inr」) is left to the translator (it can prepend intro);
+   * an explicit literal `apply Or.inr` before the intro is still guarded with the hint. */
+  assert.equal(crossGoalGuard('接着证明 Or.inr', [{ goal: REVERSE, binders: [] }]), null)
+  assert.equal(crossGoalGuard('接着证明 Or.inr', goals4).kind, 'other-goal',
+    'stage 4 goal 1 (¬A x) does not become a disjunction even after intro → still guarded')
+  const litGuard = crossGoalGuard('apply Or.inr', [{ goal: REVERSE, binders: [] }], { literal: true })
+  assert.equal(litGuard.kind, 'not-this-goal')
+  assert.ok(goalGuardNote(litGuard, 8).includes('先 `intro`'), 'literal guard hint teaches intro first')
   /* And.intro on a goal that (after intro) is a disjunction can be a later step of the
    * same goal (intro → Or.inr → And.intro): legitimate multi-step plan, never blocked. */
   assert.equal(crossGoalGuard('intro h，右半部分是一个And，用 And.intro', [{ goal: REVERSE, binders: [] }]), null)
@@ -2117,6 +2127,23 @@ test('#363 pure: goalHeadKind / crossGoalGuard / goalGuardNote / editMetaNote / 
   const edit = editMetaNote({}, goals4, 4, '这个能改吗')
   for (const part of ['能改', '第 4 步', '当前目标 1/2', '撤销一步', '回到第 3 步', '一次只执行当前目标的一步', '没有写盘']) {
     assert.ok(edit.includes(part), 'edit meta note missing ' + part + ': ' + edit)
+  }
+  /* Meta regex coverage (verifier C): edit variants / step-back questions / capability wording. */
+  const editVariants = ['改一下可以吗', '修改一下可以吗', '能改一下吗', '改不了吗', '不能改吗', '怎样改',
+    '能回到上一步吗', '能回到第3步吗', '可以回到上一步吗', '为什么我改不了', '能不能撤销上一步']
+  for (const text of editVariants) {
+    const info = analyzeInstruction(text, {})
+    assert.equal(info.kind, 'question', text + ' must be a question: ' + JSON.stringify(info))
+    assert.equal(info.metaEdit, true, text + ' must be metaEdit')
+  }
+  for (const text of ['为什么只能一步', '谁限制的', '现在一次能走几步', '一次只能走一步吗']) {
+    const info = analyzeInstruction(text, {})
+    assert.equal(info.kind, 'question', text + ' must be a question: ' + JSON.stringify(info))
+    assert.equal(info.metaCapability, true, text + ' must be metaCapability')
+  }
+  /* How-to / rewrite questions must NOT be swept into meta-edit. */
+  for (const text of ['用 h 改写目标，可以吗', '可以把 h 改成 And.left h 吗', '用 h 改写目标吗']) {
+    assert.equal(analyzeInstruction(text, {}).metaEdit, false, text + ' must not be metaEdit')
   }
   const editPlan = editMetaNote({}, goals4, 4, '接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h。这个能改吗')
   for (const part of ['能改', '目标 2/2', 'Or.inr', '不是当前目标 1/2', '没有写盘']) {
@@ -2428,4 +2455,36 @@ test('#363 service: 聊天框短口令「这个能改吗 / 一次能走多步吗
   assert.equal(capMeta.questionKind, 'meta-capability')
   assert.equal(translatorCalls, 0)
   assert.deepEqual(readState().proof_body, before.proof_body)
+})
+
+
+test('#363 fakeflow: 最后只剩反向目标（P → Q∨R）时 NL「接着证明 Or.inr」交翻译器补 intro；字面 apply Or.inr 仍给目标解释；后置否定不拦', async () => {
+  const REVERSE = 'x ∈ (fun (x : α) => ¬ (A x)) → x ∈ (fun (x : α) => ((A x) ∧ (¬ (@Set.univ α x))) ∨ ((@Set.univ α x) ∧ (¬ (A x))))'
+  const singleGoal = async () => [{ goal: REVERSE, binders: [] }]
+  /* NL without intro: the translator may prepend `intro h` then `apply Or.inr` — accepted. */
+  const nl = makeFakeFlow({
+    goals: singleGoal,
+    translator: async () => JSON.stringify({ step: 'intro h\napply Or.inr', note: '先 intro 再取右支' }),
+  })
+  const nlReply = await nl.send('接着证明 Or.inr')
+  assert.equal(nlReply.payload.status, 'open')
+  assert.equal(nlReply.meta.outcome, 'accepted')
+  assert.equal(nl.translatorCalls.length, 1, 'NL same-goal plan must reach the translator')
+  assert.equal(nlReply.payload.tactics[0], 'intro h\napply Or.inr')
+  /* Explicit literal `apply Or.inr` before intro: guarded with the intro hint, 0 translator. */
+  const lit = makeFakeFlow({ goals: singleGoal })
+  const litReply = await lit.send('apply Or.inr')
+  assert.equal(litReply.payload.status, 'note')
+  assert.equal(lit.translatorCalls.length, 0)
+  assert.ok(String(litReply.payload.note).includes('先 `intro`'), 'literal guard must teach intro first: ' + litReply.payload.note)
+  assert.equal(lit.logs.filter((line) => line.startsWith('proof-goal-guard ')).length, 1)
+  /* Post-negation: 「Or.inr 不行，应该用 Or.elim h」 is not a plan; translator handles Or.elim. */
+  const neg = makeFakeFlow({
+    goals: singleGoal,
+    translator: async () => JSON.stringify({ step: 'apply Or.elim h', note: '对 h 分类讨论' }),
+  })
+  const negReply = await neg.send('Or.inr 不行，应该用 Or.elim h')
+  assert.equal(neg.translatorCalls.length, 1, 'post-negation mention must not be guarded')
+  assert.equal(negReply.meta.outcome, 'accepted')
+  assert.equal(negReply.payload.tactics[0], 'apply Or.elim h')
 })

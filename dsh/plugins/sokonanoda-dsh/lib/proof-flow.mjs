@@ -1727,7 +1727,7 @@ export function createProofFlow(deps = {}) {
     /* #363: deterministic cross-goal guard — an Or.inr/Or.inl/And.intro plan that
      * cannot fit the current goal 1/N (but matches a later goal or nothing) is
      * explained and not applied; never translated, never graded, never written. */
-    const goalGuard = crossGoalGuard(instruction, goals)
+    const goalGuard = crossGoalGuard(instruction, goals, { literal: explicit })
     requestSeq += 1
     const requestId = `${exercise.id}#${stageNow}#${requestSeq}`
     /* 只有真正用于判卷的文本被归一化时才记 proof-normalize：字面 tactic 看
@@ -1814,7 +1814,7 @@ export function createProofFlow(deps = {}) {
        * of a generic kernel rejection. */
       const rejectGuard = goalGuard !== null
         ? goalGuard
-        : crossGoalGuard(`${rejectedStep}\n${instruction}`, goals)
+        : crossGoalGuard(`${rejectedStep}\n${instruction}`, goals, { literal: explicit })
       const baseNote = rejectGuard !== null ? goalGuardNote(rejectGuard, stageNow) : note
       await recordReject(stateFile, exercise.id, stageNow, instruction, rejectedStep, diagnostics)
       const suggestion = await coachSuggestion(exercise, body, goals, instruction, rejectedStep)

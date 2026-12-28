@@ -203,9 +203,14 @@ function shapeMentionOf(instruction) {
  * abbreviations) — the normal translator/kernel path then decides.
  * @param instruction - learner sentence (or literal tactic text).
  * @param goals - remaining kernel goals (current = goals[0]).
+ * @param options - `{literal}`: true for explicit tactic text. An NL sentence on a
+ *   current goal whose conclusion is the shape (e.g. last goal `P → (Q ∨ R)` with
+ *   「接着证明 Or.inr」) is left to the translator, which may prepend `intro`;
+ *   explicit literal `apply Or.inr` before the intro is still guarded.
  * @returns `null` or `{kind, shape, trigger, hasIntro, currentIndex, total, currentGoal, otherIndex, otherGoal}`.
  */
-export function crossGoalGuard(instruction, goals) {
+export function crossGoalGuard(instruction, goals, options = {}) {
+  const literal = options !== null && typeof options === 'object' && options.literal === true
   const list = Array.isArray(goals) ? goals.filter((goal) => goal && typeof goal.goal === 'string') : []
   if (list.length === 0) return null
   const mention = shapeMentionOf(instruction)
@@ -215,6 +220,11 @@ export function crossGoalGuard(instruction, goals) {
   const hasIntro = /(?<![.\w])intro\b|引入|假设/.test(String(instruction ?? ''))
   const current = shapeAcceptance(list[0].goal, mention.shape, hasIntro)
   if (current.accepts || !current.confident) return null
+  /* #363 verifier B2: a natural-language plan without `intro` on a goal that
+   * becomes the shape after `intro` (last goal `P → (Q ∨ R)` + 「接着证明 Or.inr」)
+   * is a same-goal plan; the translator can prepend the intro. Explicit literal
+   * `apply Or.inr` (no intro) is still guarded with the 「先 intro」 hint. */
+  if (!literal && shapeAcceptance(list[0].goal, mention.shape, true).accepts) return null
   /* A conjunction plan can be a later step *of the current goal* when that goal
    * is (or becomes) a disjunction: `intro h` → `apply Or.inr` (branch) → `And.intro`.
    * E.g. on goal 2/2 `P → (Q ∧ R)` the plan `intro h，右半部分是一个And，用 And.intro`
