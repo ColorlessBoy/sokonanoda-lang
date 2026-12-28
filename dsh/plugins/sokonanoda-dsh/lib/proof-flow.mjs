@@ -24,19 +24,28 @@ import { runSoko } from './soko-run.mjs'
 import {
   generateCandidates, identifiersOf, verifyCandidates, rankVerified, publicSuggestion,
 } from './proof-advisor.mjs'
-import { analyzeInstruction, summarizeReject } from './proof-instruction.mjs'
+import {
+  analyzeInstruction, summarizeReject, splitMetaQuestion, metaQuestionAnswer, explicitMultiStepRequest,
+} from './proof-instruction.mjs'
+import {
+  crossGoalGuard, goalHeadKind, goalMismatchNote, queuedPlanNote, goalShapeLabel, clipGoalText,
+} from './proof-goal-guard.mjs'
 import { proofStateOf, resolveCardState, futureInfoOf } from './proof-state.mjs'
+
+/* #366: re-export the pure goal-shape helpers for callers/tests. */
+export { crossGoalGuard, goalHeadKind, goalMismatchNote, queuedPlanNote } from './proof-goal-guard.mjs'
 
 /** Fast-path action types this flow answers (also added to QUIZ_TURN_TYPES). */
 export const PROOF_ACTION_TYPES = Object.freeze([
   'proof-step', 'proof-hint', 'proof-skip', 'proof-next', 'proof-rewind', 'proof-switch',
   'proof-consult', 'proof-reopen', 'proof-resume', 'proof-restore-future',
+  'proof-plan-execute', 'proof-plan-cancel',
 ])
 
 /* #357：新增只读助教/撤销闭合/回到证明 tag；旧 tag 原样兼容。
  * #364：显式动作 tag 可带卡片状态指纹 `@s=<stage>#<hash>`（仅首行；放在动作词之后）。
  * 旧标签 / 手打无指纹仍认（legacy：按当前状态处理）。 */
-const TAG_RE = /^\s*>\s*(?<proofId>[A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(?<verb>提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|撤销闭合|回到证明|下一步|检查|为什么错|恢复后续|回到第\s*(?<target>\d+)\s*步)(?:\s+@(?<token>s=(?<stage>\d+)#(?<hash>[0-9a-f]{8})))?\s*(?:\n(?<body>[\s\S]*))?$/
+const TAG_RE = /^\s*>\s*(?<proofId>[A-Za-z0-9][A-Za-z0-9._/-]*)\s*·\s*(?<verb>提交这一步|提示|跳过|换题|转证明题|转证明|撤销一步|撤销闭合|回到证明|下一步|检查|为什么错|恢复后续|执行计划|取消计划|回到第\s*(?<target>\d+)\s*步)(?:\s+@(?<token>s=(?<stage>\d+)#(?<hash>[0-9a-f]{8})))?\s*(?:\n(?<body>[\s\S]*))?$/
 /** User-facing engine failure text: strip the `engine.py 返回失败：` prefix and never
  * leak the spawn command / absolute paths (`Command failed: python3 …`); long kernel
  * errors are shortened. */
@@ -171,6 +180,8 @@ export function parseProofAction(text) {
   if (verb === '检查') return withCard({ action: 'consult', kind: 'check', proofId, body: '' })
   if (verb === '为什么错') return withCard({ action: 'consult', kind: 'why', proofId, body: '' })
   if (verb === '恢复后续') return withCard({ action: 'restore-future', proofId, body: '' })
+  if (verb === '执行计划') return withCard({ action: 'plan-execute', proofId, body: '' })
+  if (verb === '取消计划') return withCard({ action: 'plan-cancel', proofId, body: '' })
   const stage = Number(groups.target)
   return withCard({
     action: 'rewind', proofId, body: '',
@@ -205,6 +216,8 @@ export function classifyProofFast(model, text) {
     if (action.action === 'reopen') return withCard({ type: 'proof-reopen', proofId: action.proofId })
     if (action.action === 'resume') return withCard({ type: 'proof-resume', proofId: action.proofId })
     if (action.action === 'restore-future') return withCard({ type: 'proof-restore-future', proofId: action.proofId })
+    if (action.action === 'plan-execute') return withCard({ type: 'proof-plan-execute', proofId: action.proofId })
+    if (action.action === 'plan-cancel') return withCard({ type: 'proof-plan-cancel', proofId: action.proofId })
     return withCard({ type: 'proof-rewind', proofId: action.proofId, stage: action.stage })
   }
   const start = PROOF_START_RE.exec(typeof text === 'string' ? text : '')
@@ -327,6 +340,7 @@ export function proofCardPayload(exercise, { goals, tactics, stage }) {
 export function goalCardPayload({
   proof, stage, status, tactics, goals, diagnostics, note, hints, draft, lastInput, stale, rewind, available, exercise,
   suggestion, suggestions, consult, closeOrigin, reopen, canReopen, confirm, hintSuggestionFolded, future,
+  partial, pendingPlan,
 }) {
   const payload = {
     coach: true,
@@ -370,6 +384,9 @@ export function goalCardPayload({
   if (canReopen === true) payload.canReopen = true
   if (confirm !== null && typeof confirm === 'object') payload.confirm = confirm
   if (hintSuggestionFolded === true) payload.hintSuggestionFolded = true
+  /* #366: multi-step batch / pending cross-goal plan annotations (optional). */
+  if (partial === true) payload.partial = true
+  if (pendingPlan !== null && typeof pendingPlan === 'object' && !Array.isArray(pendingPlan)) payload.pendingPlan = pendingPlan
   return payload
 }
 
@@ -977,15 +994,213 @@ export function precheckStep(step, instruction = '', goals = []) {
       message: '`@` 只用于带隐式 binder 的常量；局部假设（如 hc）直接写名字，不要写 `@hc`。',
     })
   }
-  /* #353 P0-2 / P1-1 抢答守卫：单步指令不许替学习者补全后续多步/整段证明。 */
-  if (countTopLevelStatements(text) >= 5 && !asksToComplete(words) && !looksLikeExplicitTactic(words)) {
+  /* #353 P0-2 / P1-1 抢答守卫：单步指令不许替学习者补全后续多步/整段证明。
+   * #366：学习者明确给出多步计划（接着/然后/再/多句动作、多个动作子句）时放行——
+   * over-answer 只限制模型自行脑补的后续步骤，不压掉用户明确要求的步骤。 */
+  if (countTopLevelStatements(text) >= 5 && !asksToComplete(words) && !looksLikeExplicitTactic(words)
+    && !explicitMultiStepRequest(words)) {
     diagnostics.push({
       code: 'over-answer',
       line: 0,
-      message: '只做学习者指定的这一步，不要替学习者补全后续多步/整段证明（只有学习者明确说「证完/收尾/做完」才可整段收尾）。',
+      message: '只做学习者指定的这一步，不要替学习者补全后续多步/整段证明（只有学习者明确说「证完/收尾/做完/补全」或给出多步计划才可整段收尾）。',
     })
   }
   return diagnostics
+}
+
+/* ------------------------------------------- #366 goal keys / batch helpers */
+
+/** Identity of one kernel goal (goal text + binders) for pending-plan matching. */
+export function proofGoalKey(goal) {
+  const binders = Array.isArray(goal?.binders)
+    ? goal.binders.map((binder) => String(binder?.name ?? '') + ':' + String(binder?.ty ?? '')).join(',')
+    : ''
+  return String(goal?.goal ?? '') + '\u0000' + binders
+}
+
+/** 0-based index of the pending plan's target goal in the current goals; -1 gone. */
+export function targetGoalIndexOf(plan, goals) {
+  const list = Array.isArray(goals) ? goals : []
+  if (plan === null || typeof plan !== 'object') return -1
+  const key = typeof plan.targetGoalKey === 'string' ? plan.targetGoalKey : ''
+  const text = typeof plan.targetGoal === 'string' ? plan.targetGoal : ''
+  if (key !== '') {
+    for (let index = 0; index < list.length; index += 1) {
+      if (proofGoalKey(list[index]) === key) return index
+    }
+  }
+  if (text !== '') {
+    for (let index = 0; index < list.length; index += 1) {
+      if (String(list[index]?.goal ?? '') === text) return index
+    }
+  }
+  return -1
+}
+
+/** Compact inline list of appended tactics for one note (each capped, total capped). */
+export function stepsInlineText(steps, { each = 52, total = 300 } = {}) {
+  const list = (Array.isArray(steps) ? steps : [])
+    .map((step) => String(step ?? '').replace(/\s+/g, ' ').trim())
+    .filter((step) => step !== '')
+  const out = []
+  let used = 0
+  for (const step of list) {
+    const cut = step.length > each ? step.slice(0, each - 1) + '…' : step
+    const piece = '`' + cut + '`'
+    if (used + piece.length > total && out.length > 0) { out.push('…'); break }
+    out.push(piece)
+    used += piece.length + 1
+  }
+  return out.join('、')
+}
+
+/** Sanitize the engine `proof_pending_plan` record (or null). */
+export function sanitizePendingPlan(raw, proofId = '') {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const id = typeof raw.proofId === 'string' ? raw.proofId : ''
+  if (id === '' || (proofId !== '' && id !== proofId)) return null
+  const instruction = typeof raw.instruction === 'string' ? raw.instruction.trim() : ''
+  if (instruction === '') return null
+  const targetIndex = Number.isInteger(raw.targetIndex) && raw.targetIndex >= 1 ? raw.targetIndex : 2
+  const total = Number.isInteger(raw.total) && raw.total >= 1 ? raw.total : Math.max(2, targetIndex)
+  return {
+    proofId: id,
+    stage: Number.isInteger(raw.stage) && raw.stage >= 0 ? raw.stage : 0,
+    targetIndex,
+    total,
+    targetGoal: typeof raw.targetGoal === 'string' ? raw.targetGoal : '',
+    targetGoalKey: typeof raw.targetGoalKey === 'string' ? raw.targetGoalKey : '',
+    instruction,
+    at: typeof raw.at === 'string' ? raw.at : '',
+  }
+}
+
+/** View of a pending plan attached to a card: readiness computed from the card's goals. */
+export function pendingPlanView(plan, goals) {
+  if (plan === null || typeof plan !== 'object') return null
+  const index = targetGoalIndexOf(plan, goals)
+  if (index < 0) return null
+  return {
+    targetIndex: plan.targetIndex,
+    total: plan.total,
+    targetGoal: plan.targetGoal,
+    instruction: plan.instruction,
+    ready: index === 0,
+    stage: plan.stage,
+  }
+}
+
+/** Normalize a short card-input command (full-width, punctuation, spaces). */
+function normalizeProofIntentText(text) {
+  return String(text ?? '').trim().replace(/[!！。.~～?？,，;；:：、\s]+$/u, '').trim()
+}
+
+/** Reopen target for a closed proof: prefer the closing batch start (batch undo). */
+export function reopenTargetOfClose(close) {
+  if (close === null || typeof close !== 'object') return 0
+  const stage = Number.isInteger(close.stage) && close.stage >= 0 ? close.stage : 0
+  if (Number.isInteger(close.batchStart) && close.batchStart >= 0 && close.batchStart <= stage) return close.batchStart
+  return Math.max(0, stage - 1)
+}
+
+/** 0-based index of the first NEW step carrying a diagnostic (0 when none attributable). */
+export function failIndexFromMapped(mapped, baseLen) {
+  let min = Infinity
+  for (const item of Array.isArray(mapped) ? mapped : []) {
+    if (Number.isInteger(item?.step) && item.step > baseLen) min = Math.min(min, item.step)
+  }
+  if (!Number.isFinite(min)) return 0
+  return Math.max(0, min - baseLen - 1)
+}
+
+/** Join two note fragments keeping their own sentence punctuation. */
+function joinNote(a, b) {
+  const left = String(a ?? '').trim()
+  const right = String(b ?? '').trim()
+  if (left === '') return right
+  if (right === '') return left
+  if (/[。！？.!?…]$/.test(left)) return left + ' ' + right
+  return left + '。 ' + right
+}
+
+/** Failure note for a `translateAndVerify` rejected/duplicate/budget outcome. */
+export function failureNoteOf(outcome, { baseLen = 0 } = {}) {
+  if (outcome === null || typeof outcome !== 'object') return '证明体保持在上一步。'
+  const multi = Array.isArray(outcome.steps) && outcome.steps.length > 1
+  const failed = clipGoalText(outcome.failedStep || '', 40)
+  if (outcome.budget === true) {
+    const head = `快思考本轮自动修复已到时间预算（${outcome.budgetMs} ms），停止重试；`
+    return multi
+      ? `${head}整批没有写盘，证明体保持在第 ${baseLen} 步；请按诊断改一下再提交或换个说法。`
+      : `${head}证明体保持在上一步，请按诊断改一下再提交或换个说法。`
+  }
+  if (outcome.duplicate === true) {
+    const over = Array.isArray(outcome.diagnostics) && outcome.diagnostics.some((d) => d.code === 'over-answer')
+    if (over) {
+      return '快思考上次已经试过完全相同的步骤，不再原样重试。只做学习者指定的这一步，不要替学习者补完后续多步/整段证明（只有学习者明确说「证完/收尾/做完/补全」或给出多步计划才可整段收尾）。'
+    }
+    return multi
+      ? `快思考上次已经试过完全相同的步骤，不再原样重试。第 ${outcome.failedIndex + 1} 步 \`${failed}\` 仍被拒；整批没有写盘，证明体保持在第 ${baseLen} 步；请按诊断改一下再提交。`
+      : '快思考上次已经试过完全相同的步骤，不再原样重试。证明体保持在上一步；请按诊断改一下再提交。'
+  }
+  const exhausted = `内核仍不接受这一步（快思考已按诊断自动修 ${outcome.repairCount ?? 0} 次）；`
+  return multi
+    ? `第 ${outcome.failedIndex + 1} 步 \`${failed}\` 内核不认：${exhausted}整批没有写盘，证明体保持在第 ${baseLen} 步。改一下再提交剩余步骤。`
+    : `${exhausted}证明体保持在上一步。可以换个说法或直接写一条 tactic。`
+}
+
+/** Human reason why an auto/manual pending-plan execution did not succeed. */
+export function planFailureText(outcome) {
+  if (outcome === null || typeof outcome !== 'object') return '没有执行'
+  if (outcome.kind === 'translate-error') return '翻译模型没返回'
+  if (outcome.kind === 'invalid-json') return '翻译结果不是合法 JSON'
+  if (outcome.kind === 'empty-translation') return '翻译器没给出可执行步骤'
+  if (outcome.kind === 'stale') return '旧步骤已失效'
+  if (outcome.kind === 'rejected') {
+    return `第 ${Number.isInteger(outcome.failedIndex) ? outcome.failedIndex + 1 : 1} 步 \`${clipGoalText(outcome.failedStep || '', 40)}\` 内核不认`
+  }
+  return '没有执行'
+}
+
+/** Diagnostics to show for a failed pending-plan execution. */
+export function planDiagnosticsOf(outcome) {
+  if (outcome === null || typeof outcome !== 'object') return []
+  if (Array.isArray(outcome.diagnostics)) return outcome.diagnostics.slice(0, 3)
+  if (Array.isArray(outcome.rawDiagnostics)) return outcome.rawDiagnostics.slice(0, 3)
+  return []
+}
+
+/** One short actionable hint appended to a failed plan note. */
+export function planOutcomeHint(outcome) {
+  if (outcome === null || typeof outcome !== 'object') return ''
+  if (outcome.kind === 'translate-error') return '再点一次【执行计划】或发「取消计划」后重新写。'
+  if (outcome.kind === 'stale') return '先「撤销一步」回到失效步之前，再重新写计划。'
+  if (outcome.kind === 'rejected') return '可以按诊断改写说法后再发「执行计划」。'
+  return ''
+}
+
+/** Bounded audit record for a pending-plan execution (meta `planExecution`). */
+export function planAuditOf(plan, outcome) {
+  const target = plan !== null && typeof plan === 'object'
+    ? { target: plan.targetIndex, total: plan.total, instruction: String(plan.instruction || '').slice(0, 200) }
+    : {}
+  const audit = Object.assign({}, target, {
+    outcome: outcome?.kind || 'none',
+    attempts: Number.isInteger(outcome?.translatorCalls) ? outcome.translatorCalls : 0,
+  })
+  if (outcome?.kind === 'accepted' || outcome?.kind === 'partial') {
+    const steps = outcome.kind === 'accepted' ? outcome.steps : outcome.acceptedSteps
+    audit.acceptedSteps = Array.isArray(steps) ? steps.length : 0
+    audit.steps = (Array.isArray(steps) ? steps : []).slice(0, 12).map((s) => String(s).slice(0, 200))
+  }
+  if (outcome?.kind === 'partial' || outcome?.kind === 'rejected') {
+    audit.failedStepIndex = Number.isInteger(outcome.failedIndex) ? outcome.failedIndex + 1 : 1
+    audit.failedStep = String(outcome.failedStep || '').slice(0, 200)
+  }
+  if (outcome?.plan !== null && outcome?.plan !== undefined) audit.plan = outcome.plan
+  if (outcome?.evidence) audit.evidence = String(outcome.evidence).slice(0, 200)
+  if (outcome?.note) audit.note = String(outcome.note).slice(0, 120)
+  return audit
 }
 
 /**
@@ -1428,8 +1643,8 @@ export function createProofFlow(deps = {}) {
     const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : body.length
     return reply('goal', goalCardPayload({
       proof: id, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
-      note: `这道证明已在第 ${stage} 步闭合；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步，或【继续做题】/【换题】。`,
-      reopen: Math.max(0, stage - 1), canReopen: true, exercise,
+      note: `这道证明已在第 ${stage} 步闭合；可按【撤销闭合】回到第 ${reopenTargetOfClose(lastClose)} 步，或【继续做题】/【换题】。`,
+      reopen: reopenTargetOfClose(lastClose), canReopen: true, exercise,
     }), '', flowMeta('note', stage, { source: 'closed-guard', closed: true }))
   }
 
@@ -1586,8 +1801,9 @@ export function createProofFlow(deps = {}) {
 
   function buildTranslatePrompt(exercise, body, goals, instruction, repair = null, hintText = '', verified = [], policy = null) {
     const system = [
-      '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。只输出一个 JSON 对象 {"step":"<要追加的 tactic 块>","note":"<一句话>","plan":{"uses":["<用到的假设名>"],"closes":true|false},"evidence":"<一句话依据>"}，不要解释、不要 Markdown 围栏。plan/evidence 可选但推荐。',
-      '1) 只**追加**一步（可多行，2 空格缩进）；已有步骤一个字都别改；按「当前第一个未完成目标」推进。不要用 `·` bullet 列表——多目标按顺序换行写 tactic（`cases h with | …` 分支块除外）。',
+      '你是 sokonanoda（Lean 4 教学子集）的 tactic 翻译器。只输出一个 JSON 对象，不要解释、不要 Markdown 围栏。形状：{"steps":[{"step":"<要追加的 tactic 块>","note":"<可选一句话>"}],"note":"<一句话总说明>","plan":{"uses":["<用到的假设名>"],"closes":true|false,"goalIndex":<可选 1-based 目标号>},"evidence":"<一句话依据>"}。旧形状 {"step":"…","note":"…"} 也接受（单步），但多步必须用 steps 数组。',
+      '1) 只**追加**：已有步骤一个字都别改；每个 steps 元素是一步（可多行，2 空格缩进；一个语法单元如 `have … := by` 块、`cases … with | …` 分支块、或一条 tactic + 它的子目标收尾可以放同一个 step）。多步必须拆成多个 steps 元素，按学习者说的顺序排列。不要用 `·` bullet 列表（顶层）。',
+      '1b) **当前目标 = 剩余目标列表的第一个（目标 1/N）**：只做当前目标能接受的步骤。若学习者的整句计划明显属于后面的目标（例如当前目标不是析取式却要 `Or.inr`、不是合取式却要 `And.intro`，而目标 k/N 才是），**不要在当前目标上执行**：`steps` 返回 `[]`，`note` 说明它属于目标 k/N、需先完成当前目标，`plan.goalIndex` 填那个 1-based 目标号（流程会把它记成待执行计划）。',
       '2) 本子集只有 16 条 tactic：intro / exact / apply / assumption / rfl / unfold / match / constructor / left / right / use / exfalso / cases / have / sorry / ·，',
       '   以及库引理（lib.Set 的 ∈ ⊆ ∪ ∩ \\ ᶜ、Set.ext、And.left/And.right、Or.elim、Exists.intro/elim、False.elim、Classical.byContradiction、Classical.em）。',
       '3) Lean 4 有但本子集没有（不要写）：h.elim 点记法、hab.1 / hab.left 点投影、obtain、rcases、calc、simp/simpa、omega/linarith、rw/rewrite、intros。',
@@ -1595,19 +1811,20 @@ export function createProofFlow(deps = {}) {
       '3c) `rfl` 只能单独作一条 tactic 行；项里写 `Eq.refl`（不要写 `exact … rfl`、`And.intro hf rfl` 这类项）。',
       '3d) `@` 只用于带隐式 binder 的常量（如 `@Eq.subst`、`@And.right`、`@Or.elim`、`@Exists.intro`、`@Eq.refl`）；局部假设（如 `hc`、`h`）直接写名字，**绝不写** `@hc`。',
       '3e) `unfold … at h` 对 `intro` 假设和已在上下文里的 `have` 假设都可用，不要声称本子集不支持；若同一 step 里刚 `have h` 紧接着 `unfold … at h` 仍报「没有假设 `h`」，把 `unfold … at h` 放到下一步。',
-      '4) **只做学习者指定的这一步，绝不抢答**：说「用 have 记 h」就只写那一行；说「用 Or.elim 分类讨论 h / 分情况讨论 / 拆目标」时**只输出分解目标的那一步** `apply Or.elim h`（见 4b），**不写分支内容**，也不要包 `have hgoal …`；分支目标由内核留下、学习者下一步自己写。**不要顺手把后续目标证完**——即使剩余目标一步可证，也不要替学习者做。只有学习者明确说「把两支都证完 / 帮我做完 / 收尾」时，才写完整块。',
+      '4) **学习者明确给出的步骤必须完整执行（#366 最高优先级）**：学习者明确说出的多步计划——`接着/然后/再/先…再…`、`先…，接着…，最后…`、多个动作句子/逗号子句、或直接写出的多条 tactic（如 `intro h，接着证明 Or.inr。右半部分是一个 And，univ 就是 True，然后另一个就是 h`）——必须按顺序全部翻成 `steps`，一步都不能少、不能压成一步、不能只做第一步。**旧「只做一步」规则只限制学习者没要求的后续步骤**（模型自己脑补的收尾/补全）；用户明确要求了就不受限制。',
       '4b) 本子集 `Or.elim` 是 Lean 4 参数序：`Or.elim (h : a ∨ b) (f : a → c) (g : b → c) : c`——**主前提 h 在最前**。`apply Or.elim h` 正好留下 **2 个目标**：`a → c`、`b → c`（每支先 `intro` 再 `exact`）；h 必须是 `have h : a ∨ b := …` 这种析取假设，不是 `hx : x ∈ A ∪ B`。不要写 `h.elim`，也不要用旧的 `@Or.elim (a) (b) (c)` 三实参写法（#309 后那会留下 3 个目标、`a ∨ b` 在前）。',
       '   完整收尾时用：`apply Or.elim h` / `· intro hA` / `  <收尾第一支>` / `· intro hB` / `  <收尾第二支>`；例：`apply Or.elim h` / `· intro hA` / `  intro hab` / `  exact hA (And.left hab)` / `· intro hB` / `  intro hab` / `  exact hB (And.right hab)`。',
-      '4c) **明确 tactic 保原意**：学习者直接写的 tactic（如独占一行的 `apply And.left hc`、`exact hwc\' a`、`cases h`）只修语法/实参，**绝不**换成另一条 tactic 或另一种策略（例：他写 `apply And.left hc`，不要改成 `apply And.right …`）。',
-      '4d) **单步规则（加强）**：除非学习者明确说「证完 / 收尾 / 做完 / 补全」，**绝不**自动补全剩余多步或整段证明——即使剩余目标一步可证；分情况讨论只输出分解那一步（`apply Or.elim h` 或 `cases … with`）就停。`cases h with | …` 的分支体、`have … := by` 的 by 块都算那一步的一部分。',
-      '4e) 若学习者一句话有多个动作、而这一步只翻出其中一部分，note 必须明说「本步只做了…；其余（…）请下一步继续」，不要默默丢掉后半句。',
+      '4c) **明确 tactic 保原意**（并扩展到自然语言明确计划）：学习者直接写的 tactic（如 `apply And.left hc`、`exact hwc\' a`、`cases h`）只修语法/实参，**绝不**换成另一条 tactic 或另一种策略（例：他写 `apply And.left hc`，不要改成 `apply And.right …`）；学习者用自然语言明确描述的计划（如「先 intro h，再证明 Or.inr，右半部分 And 用 And.intro，univ 用 True.intro，最后用 h」）按原顺序翻成 steps，不得改写或用别的策略替换（例：不要改成 `have h\' …; apply Or.elim h\'`，除非学习者自己要求用 Or.elim/have）。',
+      '4d) **不脑补**：除非学习者明确说「证完 / 收尾 / 做完 / 补全」或明确列出了多步计划，**不要**自动补全学习者没要求的剩余步骤——即使剩余目标一步可证；学习者没明确要求时，只做学习者指定的这一步，不要补全。分情况讨论时只输出分解目标的那一步（`apply Or.elim h` 或 `cases … with`），分支内容留到学习者下一步（除非是学习者明确计划的一部分）。`cases h with | …` 的分支体、`have … := by` 的 by 块算该步的一部分。',
+      '4e) 若学习者一句话有多个动作、而输出只覆盖了一部分：若其余动作仍属当前目标 1/N，note 必须明说「本步只做了…；其余（…）请下一步继续」；若其余动作属于后面的目标 k/N，note 要明说归属，**不要**说「下一步继续」。但注意 4：用户明确给出的多步计划必须一次输出完整，不要拆成「只做第一步」。',
+      '4f) 若给了「已由内核验证的候选」，它们只用于**学习者没指定具体步骤**的场合（如「下一步」「你看着办」「帮我想一步」「用哪个」）；此时优先选一条合适的候选（标「闭合」的可一步收尾）。若学习者已明确给出 tactic 或计划步骤，**候选不能替换它们**（只能作为排错参考，不要输出候选本身）。',
+      '4g) 问句/评论不翻成收尾：学习者只是问「证完了吗 / 还差什么 / 这个假设…」时 `steps` 返回 `[]`，note 说明；绝不要替他把证明闭合。',
+      '4h) 候选里有闭合步且学习者明确要求收尾（收尾 / 证完 / 闭合 / 做完 / 完成）时，优先选闭合候选；只有指令明确要求证完才可返回闭合步，否则仍遵守 4d 不脑补。',
       '5) 反证用 `apply Classical.byContradiction`（`p` 由目标反解；写全实参 `apply Classical.byContradiction (<当前目标>)` 也可），新的目标是 `¬ 目标 → False`，通常下一步 `intro hne`。',
-      '6) 不要在 step 里用 sorry 占位（除非学习者明确说「占位/先跳过/不会」）；只有学习者要求证完时，一个动作才写完整块（每支收尾），但不要多做学习者没要求的事。',
-      '7) 若给了「上一轮被拒 + 内核诊断」，逐条针对诊断修正后重写，不要原样重试（同一 step 不要重复提交）。',
-      '8) 学习者的话不是可执行步骤（求提示/聊天/退出）时，step 返回空字符串，note 说明原因。',
-      '4f) 若给了「已由内核验证的候选」，它们是当前目标下**确定可用**的写法：能用就优先直接选用（step 照抄那一行），不要改写成别的策略；不适用就忽略。标了「闭合」的候选可一步收尾。',
-      '4g) 问句/评论不翻成收尾：学习者只是问「证完了吗 / 还差什么 / 这个假设…」时 step 返回空字符串，note 说明；绝不要替他把证明闭合。',
-      '4h) 候选里有闭合步且学习者明确要求收尾（收尾 / 证完 / 闭合 / 做完 / 完成）时，优先选闭合候选；只有指令明确要求证完才可返回闭合步，否则仍遵守 4d 只做一步。',
+      '6) 不要在 step 里用 sorry 占位（除非学习者明确说「占位/先跳过/不会」）。',
+      '7) 若给了「上一轮被拒 + 内核诊断」，逐条针对诊断修正后重写**完整** steps（保持学习者原计划的顺序与步骤数，不要丢掉已经正确的步骤，也不要替换学习者明确写的 tactic）；同一候选不要原样重试。',
+      '8) 学习者的话不是可执行步骤（求提示/聊天/退出/纯提问）时，`steps` 返回 `[]`，note 说明原因。',
+      '9) 当前目标是蕴含/∀ 且学习者的计划从构造/应用开始（没写 `intro`）时，先输出 `intro <名字>`（把前提引入），再按计划继续。',
     ].join('\n')
     const goalText = goals.length === 0
       ? '（没有剩余目标）'
@@ -1622,8 +1839,11 @@ export function createProofFlow(deps = {}) {
       '当前证明体（已接受的步骤，按顺序）：', flattenedBody.length > 0 ? flattenedBody.join('\n') : '（空）', '',
       '剩余目标：', goalText, '',
     ]
+    if (policy !== null && typeof policy === 'object' && policy.plan === true) {
+      user.push('注意：这是在执行学习者之前记下的跨目标计划——目标已经轮到；按学习者原计划顺序输出全部 steps，不要替换成别的候选。', '')
+    }
     if (Array.isArray(verified) && verified.length > 0) {
-      user.push('已由内核验证的候选（可直接选用；不适用就忽略；「闭合」= 这一步后没有剩余目标）：')
+      user.push('已由内核验证的候选（仅当学习者没指定具体步骤时可选一条；不能替换学习者明确给出的 tactic/计划步骤；「闭合」= 这一步后没有剩余目标）：')
       for (const candidate of verified.slice(0, 8)) {
         user.push(`- ${candidate.step}   （${candidate.closes === true ? '闭合' : '留子目标'}；${candidate.why || ''}）`)
       }
@@ -1635,12 +1855,18 @@ export function createProofFlow(deps = {}) {
     }
     user.push('学习者这一步：', instruction)
     if (repair !== null) {
-      user.push('', '上一轮尝试（被内核拒绝）：', repair.previousStep || '（未产出合法步骤）')
+      user.push('', '上一轮尝试（被内核拒绝）：')
+      const prevSteps = Array.isArray(repair.steps) && repair.steps.length > 0
+        ? repair.steps
+        : [repair.previousStep || '（未产出合法步骤）']
+      for (const [index, step] of prevSteps.entries()) {
+        user.push(`第 ${index + 1} 步：${step}`)
+      }
       user.push('内核诊断：')
       for (const item of repair.diagnostics || []) {
-        user.push(`- ${item.code || 'error'}（第 ${item.line ?? '?'} 行）：${item.message || ''}`)
+        user.push(`- ${item.code || 'error'}（第 ${item.line ?? '?'} 行${Number.isInteger(item.step) && item.step > 0 ? '，第 ' + item.step + ' 步' : ''}）：${item.message || ''}`)
       }
-      user.push('请针对上面的诊断自查并修正这一步；只输出新的 JSON（step 仍只是要追加的一步）。')
+      user.push('请针对上面的诊断自查并修正，重新输出完整 JSON（steps 仍按学习者原计划的顺序；保留已经正确的步骤，不要替换学习者明确写的 tactic）。')
     }
     return { system, user: user.join('\n') }
   }
@@ -1652,25 +1878,591 @@ export function createProofFlow(deps = {}) {
     if (start < 0 || end <= start) return null
     let parsed = null
     try { parsed = JSON.parse(text.slice(start, end + 1)) } catch (error) { return null }
-    if (parsed === null || typeof parsed !== 'object') return null
-    if (typeof parsed.step !== 'string') return null
-    const out = { step: parsed.step.trim(), note: typeof parsed.note === 'string' ? parsed.note : '' }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    /* #366: accept the new multi-step shape `{steps:[{step,note},...], note, plan, evidence}`
+     * and the legacy single-step `{step, note}` (normalized to a one-item batch).
+     * `steps` entries may also be plain strings. Empty entries are dropped. */
+    const list = []
+    if (Array.isArray(parsed.steps)) {
+      for (const item of parsed.steps) {
+        if (typeof item === 'string') {
+          const step = item.trim()
+          if (step !== '') list.push({ step, note: '' })
+        } else if (item !== null && typeof item === 'object' && typeof item.step === 'string') {
+          const step = item.step.trim()
+          if (step !== '') list.push({ step, note: typeof item.note === 'string' ? item.note : '' })
+        }
+      }
+    }
+    if (list.length === 0 && typeof parsed.step === 'string') {
+      const step = parsed.step.trim()
+      if (step !== '') list.push({ step, note: '' })
+    }
+    if (list.length === 0 && !Array.isArray(parsed.steps) && typeof parsed.step !== 'string') return null
+    const topNote = typeof parsed.note === 'string' ? parsed.note : ''
+    const stepNotes = list.map((item) => item.note).filter((value) => value !== '')
+    const out = {
+      steps: list,
+      step: list.length === 1 ? list[0].step : list.map((item) => item.step).join('\n'),
+      note: topNote !== '' ? topNote : stepNotes.join(' '),
+      stepNotes: list.map((item) => item.note),
+    }
     /* #357 B §5.2: plan/evidence are optional provenance fields; old {step,note} stays valid. */
     if (parsed.plan !== null && typeof parsed.plan === 'object' && !Array.isArray(parsed.plan)) {
       const plan = {}
       if (Array.isArray(parsed.plan.uses)) plan.uses = parsed.plan.uses.filter((item) => typeof item === 'string').slice(0, 8)
       if (typeof parsed.plan.closes === 'boolean') plan.closes = parsed.plan.closes
+      /* #366: translator fallback attribution — 1-based goal index when the whole
+       * sentence is a plan for a later goal (current goal cannot take it). */
+      for (const key of ['goalIndex', 'targetGoal']) {
+        const value = parsed.plan[key]
+        if (Number.isInteger(value) && value >= 1 && value <= 12) plan.goalIndex = value
+      }
       if (Object.keys(plan).length > 0) out.plan = plan
     }
     if (typeof parsed.evidence === 'string' && parsed.evidence.trim() !== '') out.evidence = parsed.evidence.trim().slice(0, 300)
     return out
   }
 
+  /** #366 pending cross-goal plan stored in engine state (single source of truth). */
+  function pendingPlanOf(stateFile, proofId = '') {
+    const raw = rawStateOf(stateFile) || {}
+    return sanitizePendingPlan(raw.proof_pending_plan, proofId)
+  }
+
+  async function savePendingPlan(stateFile, proofId, plan) {
+    try {
+      await runEngine(['proof-pending-plan', '--state', stateFile, '--proof', proofId, '--plan', JSON.stringify(plan)])
+      return true
+    } catch (error) {
+      log(`proof-plan-save-error id=${proofId} ${String((error && error.message) || error)}`)
+      return false
+    }
+  }
+
+  async function clearPendingPlan(stateFile) {
+    try {
+      await runEngine(['proof-pending-plan', '--state', stateFile, '--clear'])
+    } catch (error) { /* metadata only; never break the card */ }
+  }
+
+  /**
+   * Translate one learner instruction into an ordered tactic batch and verify it
+   * against the kernel, with bounded repair (#366). Pure of card/state writes:
+   * returns a structured outcome the callers turn into replies / saves.
+   *
+   * Outcome kinds:
+   *   accepted        — every step verified; `candidate = [...baseBody, ...steps]`
+   *   partial         — multi-step batch: valid prefix verified (`acceptedSteps`),
+   *                     the first failing step + diagnostics reported, rest not run
+   *   rejected        — nothing written; `diagnostics` / `failedStep` / `failedIndex`
+   *   stale           — all diagnostics belong to OLD body steps
+   *   empty-translation / invalid-json / translate-error — translator produced nothing usable
+   */
+  async function translateAndVerify({
+    exercise, fast, baseBody, baseGoals, instruction, policyKind = 'single-step', policyPlan = false,
+    requestId, hintText = '', verified = [], candidatesMeta = null,
+  }) {
+    const template = exercise.template
+    const bodyNow = Array.isArray(baseBody) ? baseBody : []
+    const goalsNow = Array.isArray(baseGoals) ? baseGoals : []
+    const repairBudgetMs = readRepairBudgetMs()
+    const loopStartedAt = performance.now()
+    let repair = null
+    let translateNote = ''
+    let translatePlan = null
+    let translateEvidence = ''
+    let translatorCalls = 0
+    let usedRepairs = 0
+    let emptyOuterRetryUsed = false
+    let lastFailure = null
+    let lastTranslator = { steps: [], note: '', plan: null, evidence: '' }
+    const triedCandidates = new Map()
+    const triedSteps = new Map()
+    const goalLine = goalsNow.length > 0 ? String(goalsNow[0].goal ?? '') : ''
+    const translator = getTranslator()
+
+    const logRepair = (attempt) => {
+      const codes = (lastFailure?.mapped ?? []).map((d) => d.code).join(',')
+      log(`proof-repair id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} codes=${codes}`)
+      usedRepairs += 1
+    }
+    const attemptOutcome = (kind, extra = {}) => Object.assign({
+      kind, plan: translatePlan, evidence: translateEvidence, translator: lastTranslator,
+      candidates: candidatesMeta, translatorCalls, attempts: usedRepairs + 1,
+    }, extra)
+
+    /** Terminal failure handling: keep a verified prefix for multi-step batches, else reject. */
+    const finishFailure = async (flags = {}) => {
+      const failure = lastFailure
+      const stepTexts = Array.isArray(failure?.steps) ? failure.steps : []
+      const failIndex = Number.isInteger(failure?.failIndex) && failure.failIndex >= 0 ? failure.failIndex : 0
+      const mapped = Array.isArray(failure?.mapped) ? failure.mapped : []
+      const elapsed = Math.round(performance.now() - loopStartedAt)
+      if (flags.budget === true) log(`proof-budget id=${exercise.id} requestId=${requestId} elapsed=${elapsed}ms budget=${repairBudgetMs}ms`)
+      /* Multi-step batch: keep the successful prefix when its first k steps grade clean. */
+      if (stepTexts.length > 1 && failIndex > 0) {
+        const prefix = stepTexts.slice(0, failIndex)
+        const prefixCandidate = [...bodyNow, ...prefix]
+        try {
+          const prefixGraded = await gradeBodyImpl(exercise, prefixCandidate)
+          if (prefixGraded.diagnostics.length === 0) {
+            log(`proof-partial id=${exercise.id} requestId=${requestId} appended=${prefix.length} failedIndex=${failIndex + 1} total=${stepTexts.length}`)
+            return attemptOutcome('partial', {
+              acceptedSteps: prefix, steps: stepTexts, candidate: prefixCandidate, graded: prefixGraded,
+              failedStep: stepTexts[failIndex] ?? '', failedIndex: failIndex, diagnostics: mapped,
+              duplicate: flags.duplicate === true, budget: flags.budget === true, budgetMs: repairBudgetMs,
+            })
+          }
+        } catch (error) { /* prefix could not be verified → fall through to full rejection */ }
+      }
+      return attemptOutcome('rejected', {
+        steps: stepTexts, failedStep: stepTexts[Math.min(failIndex, Math.max(0, stepTexts.length - 1))] ?? '',
+        failedIndex: failIndex, diagnostics: mapped,
+        duplicate: flags.duplicate === true, budget: flags.budget === true, budgetMs: repairBudgetMs,
+        repairCount: usedRepairs,
+      })
+    }
+
+    for (let attempt = 0; attempt <= MAX_REPAIRS; attempt += 1) {
+      if (attempt > 0 && performance.now() - loopStartedAt >= repairBudgetMs) return await finishFailure({ budget: true })
+      const prompt = buildTranslatePrompt(exercise, bodyNow, goalsNow, instruction, repair, hintText, verified,
+        { kind: policyKind, plan: policyPlan === true })
+      const startedAt = performance.now()
+      let raw = ''
+      let translateError = ''
+      for (let transport = 0; transport < 2; transport += 1) {
+        try {
+          translatorCalls += 1
+          raw = await translator({
+            provider: fast?.proofRoute?.provider,
+            model: fast?.proofRoute?.model,
+            /* 会话默认 effort 可能是 max；翻译是机械活，降档 low（route 没有 effort 标记时不传）。 */
+            reasoningEffort: fast?.proofRoute?.reasoningEffort ? 'low' : undefined,
+            sessionId: typeof fast?.proofSessionId === 'string' ? fast.proofSessionId : undefined,
+            purpose: 'proof-translate',
+            timeoutMs: TRANSLATE_TIMEOUT_MS,
+            system: prompt.system,
+            messages: [{ role: 'user', content: [{ type: 'text', text: prompt.user }] }],
+          })
+          translateError = ''
+          break
+        } catch (error) {
+          translateError = String((error && error.message) || error)
+          log(`proof-translate-error id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} try=${transport + 1} ${translateError}`)
+        }
+      }
+      const translateMs = Math.round(performance.now() - startedAt)
+      if (translateError !== '') {
+        /* 空翻译：内层已试 2 次；预算/次数允许时，带诊断 nudge 再给外层一次机会（仅一次）。 */
+        const emptyTranslation = /proof-translate-empty/.test(translateError)
+        if (emptyTranslation && !emptyOuterRetryUsed && attempt < MAX_REPAIRS) {
+          if (performance.now() - loopStartedAt >= repairBudgetMs) {
+            lastFailure = { mapped: [{ code: 'translate-empty', line: 0, message: '上一轮输出为空；请只输出 {"step":"…","note":"…"} 的 JSON' }], steps: [], failIndex: 0 }
+            return await finishFailure({ budget: true })
+          }
+          emptyOuterRetryUsed = true
+          lastFailure = { mapped: [{ code: 'translate-empty', line: 0, message: '上一轮输出为空；请只输出 {"step":"…","note":"…"} 的 JSON' }], steps: [], failIndex: 0 }
+          repair = { previousStep: '', diagnostics: lastFailure.mapped }
+          logRepair(attempt)
+          continue
+        }
+        return attemptOutcome('translate-error', { message: translateError })
+      }
+      const translated = parseTranslation(raw)
+      if (translated === null) {
+        if (attempt < MAX_REPAIRS) {
+          lastFailure = { mapped: [{ code: 'translate-json', line: 0, message: '上一轮输出不是合法 JSON：必须只输出 {"step":"…","note":"…"}' }], steps: [], failIndex: 0 }
+          if (performance.now() - loopStartedAt >= repairBudgetMs) return await finishFailure({ budget: true })
+          repair = { previousStep: '', diagnostics: lastFailure.mapped }
+          logRepair(attempt)
+          continue
+        }
+        return attemptOutcome('invalid-json')
+      }
+      translateNote = translated.note
+      if (translated.plan !== undefined) translatePlan = translated.plan
+      if (translated.evidence !== undefined) translateEvidence = translated.evidence
+      lastTranslator = {
+        steps: translated.steps.map((item) => item.step),
+        plan: translated.plan !== undefined ? translated.plan : null,
+        evidence: translated.evidence !== undefined ? translated.evidence : '',
+        note: translated.note,
+      }
+      /* #355 P1-B + #357 B §5.5：翻译器也可能带回弯引号/全角标点——防御性归一化。 */
+      const normalizedSteps = translated.steps.map((item) => normalizeProofTactic(item.step))
+      const rawStepTexts = translated.steps.map((item) => item.step)
+      if (normalizedSteps.some((step, index) => step !== rawStepTexts[index])) {
+        log(`proof-normalize id=${exercise.id} curly=${countCurlyQuotes(rawStepTexts.join('\n'))} source=translator requestId=${requestId}`)
+      }
+      const stepTexts = normalizedSteps.filter((step) => step !== '')
+      if (stepTexts.length === 0) {
+        return attemptOutcome('empty-translation', { note: translated.note })
+      }
+      for (const [index, step] of stepTexts.entries()) {
+        log(`proof-try id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} lit=0 ms=${translateMs}${stepTexts.length > 1 ? ` idx=${index + 1}/${stepTexts.length}` : ''} step=${JSON.stringify(step.slice(0, 200))}`)
+      }
+      const candidate = [...bodyNow, ...stepTexts]
+      if (candidate.join('\n') === bodyNow.join('\n')) {
+        return attemptOutcome('empty-translation', { note: '这一步和当前证明体一样：不落账、不涨阶段。' })
+      }
+      const candidateMap = proofLineMap(template, candidate)
+      const isSingle = stepTexts.length === 1
+      const candidateKey = candidate.join('\n')
+      const batchKey = 'batch:' + stepTexts.join('\n')
+      /* 同一 candidate / 同一步不重试（#353：exact hwc' a 三次原样重试烧 112s）。 */
+      const duplicateDiagnostics = isSingle
+        ? (triedCandidates.has(candidateKey)
+          ? triedCandidates.get(candidateKey)
+          : (triedSteps.has(stepTexts[0]) ? triedSteps.get(stepTexts[0]) : null))
+        : (triedCandidates.has(batchKey) ? triedCandidates.get(batchKey) : null)
+      if (duplicateDiagnostics !== null) {
+        log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} ms=${translateMs} diag=same-step`)
+        lastFailure = {
+          mapped: duplicateDiagnostics, steps: stepTexts, kind: 'duplicate', candidateMap,
+          failIndex: failIndexFromMapped(duplicateDiagnostics, bodyNow.length),
+        }
+        return await finishFailure({ duplicate: true })
+      }
+      /* 预检：逐 step 跑，step 号/行号映射到合成证明文件。 */
+      const precheckMapped = []
+      for (let index = 0; index < stepTexts.length; index += 1) {
+        const pre = precheckStep(stepTexts[index], instruction, goalsNow)
+        if (pre.length > 0) {
+          const mappedStep = pre.map((item) => {
+            const mapped = item.step === undefined ? { ...item, step: bodyNow.length + index + 1 } : item
+            if (Number.isInteger(item.line) && item.line > 0) {
+              const range = Array.isArray(candidateMap?.steps) ? candidateMap.steps[bodyNow.length + index] : null
+              if (range !== null && range !== undefined) mapped.line = range.startLine + item.line - 1
+            }
+            return mapped
+          })
+          precheckMapped.push(...mappedStep)
+        }
+      }
+      if (precheckMapped.length > 0) {
+        const failIndex = failIndexFromMapped(precheckMapped, bodyNow.length)
+        log(`proof-precheck id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} codes=${precheckMapped.map((d) => d.code).join(',')}${stepTexts.length > 1 ? ` step=${bodyNow.length + failIndex + 1}` : ''}`)
+        triedSteps.set(stepTexts[0], precheckMapped)
+        triedCandidates.set(isSingle ? candidateKey : batchKey, precheckMapped)
+        lastFailure = { mapped: precheckMapped, steps: stepTexts, kind: 'precheck', candidateMap, failIndex }
+        if (attempt < MAX_REPAIRS) {
+          if (performance.now() - loopStartedAt >= repairBudgetMs) return await finishFailure({ budget: true })
+          repair = { previousStep: stepTexts.join('\n'), steps: stepTexts, diagnostics: precheckMapped.slice(0, 3) }
+          logRepair(attempt)
+          continue
+        }
+        return await finishFailure({})
+      }
+      const graded = await gradeBodyImpl(exercise, candidate)
+      if (graded.diagnostics.length === 0) {
+        return attemptOutcome('accepted', {
+          steps: stepTexts, candidate, graded, note: translateNote,
+          stepNotes: translated.stepNotes,
+        })
+      }
+      const mapped = mapDiagnosticsToSteps(graded.diagnostics, candidateMap)
+      log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} ms=${translateMs} diag=${diagLogOf(mapped)}`)
+      const stale = staleBodyOfDiagnostics(graded.diagnostics, proofLineMap(template, bodyNow))
+      if (stale !== null) {
+        return attemptOutcome('stale', {
+          rawDiagnostics: graded.diagnostics, candidateMap, stale,
+          diagnostics: mapDiagnosticsToSteps(graded.diagnostics, candidateMap),
+        })
+      }
+      const failIndex = failIndexFromMapped(mapped, bodyNow.length)
+      triedSteps.set(stepTexts[0], mapped)
+      triedCandidates.set(isSingle ? candidateKey : batchKey, mapped)
+      lastFailure = { mapped, steps: stepTexts, kind: 'kernel', candidateMap, failIndex }
+      if (attempt < MAX_REPAIRS) {
+        if (performance.now() - loopStartedAt >= repairBudgetMs) return await finishFailure({ budget: true })
+        repair = { previousStep: stepTexts.join('\n'), steps: stepTexts, diagnostics: mapped.slice(0, 3) }
+        logRepair(attempt)
+        continue
+      }
+      return await finishFailure({})
+    }
+    return await finishFailure({ budget: true })
+  }
+
+  /**
+   * #366 pure-meta reply: a sentence that is ONLY meta questions (`这个能改吗` /
+   * `一次能走多步吗` / `谁限制的` …) gets a read-only note answering them; never
+   * writes proof body/history, never calls the translator, never drops a plan.
+   */
+  async function metaOnlyFlow(stateFile, fast, fullInstruction, metaSplit) {
+    const anchorProofId = typeof fast.proofId === 'string' ? fast.proofId : ''
+    const issued = await issue(stateFile, fast.proofId)
+    if (issued === null) {
+      const raw = rawStateOf(stateFile) || {}
+      const lastClose = raw.last_proof_close !== null && typeof raw.last_proof_close === 'object'
+        && !Array.isArray(raw.last_proof_close) ? raw.last_proof_close : null
+      if (lastClose !== null && (anchorProofId === '' || lastClose.proofId === anchorProofId)) {
+        const stage = Number.isInteger(lastClose.stage) ? lastClose.stage : 0
+        const exercise = await exerciseOf(stateFile, lastClose.proofId)
+        const note = metaQuestionAnswer({
+          metaTexts: metaSplit.metaTexts, edit: metaSplit.edit, capability: metaSplit.capability,
+          stageNow: stage, goals: [], pendingPlan: null,
+        })
+        return reply('goal', goalCardPayload({
+          proof: lastClose.proofId, stage, status: 'closed',
+          tactics: Array.isArray(lastClose.body) ? lastClose.body : [], goals: [], diagnostics: [],
+          note, lastInput: fullInstruction,
+          reopen: reopenTargetOfClose(lastClose), canReopen: true, exercise,
+        }), '', flowMeta('note', stage, {
+          source: 'meta', intent: 'meta', attempts: 0, metaQuestions: metaSplit.metaTexts,
+        }))
+      }
+      return { kind: 'proof', text: NO_PROOF_TEXT, toolCall: null }
+    }
+    const exercise = issued.exercise
+    const body = issued.body
+    const stageNow = body.length
+    const goals = await goalsOfImpl(exercise, body)
+    const plan = pendingPlanOf(stateFile, exercise.id)
+    const note = metaQuestionAnswer({
+      metaTexts: metaSplit.metaTexts, edit: metaSplit.edit, capability: metaSplit.capability,
+      stageNow, goals, pendingPlan: plan,
+    })
+    log(`proof-meta id=${exercise.id} stage=${stageNow} questions=${metaSplit.metaTexts.join('|')} plan=${plan !== null ? '1' : '0'}`)
+    return reply('goal', goalCardPayload({
+      proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
+      note, lastInput: fullInstruction,
+      consult: { kind: 'meta', goals: goals.map((goal) => String(goal.goal ?? '')) },
+      exercise,
+    }), '', flowMeta('note', stageNow, {
+      source: 'meta', intent: 'meta', attempts: 0, metaQuestions: metaSplit.metaTexts,
+      ...(goals.length > 1 ? { goals: { current: 1, total: goals.length } } : {}),
+    }))
+  }
+
+  /**
+   * `执行计划` / `取消计划` (#366): run or drop the queued cross-goal plan.
+   * Only valid for the current state; old/future/stale/closed cards are refused
+   * read-only (plan actions never rebase an old card).
+   */
+  async function planExecuteFlow(stateFile, fast, resolved, exercise, body, goals) {
+    const stageNow = body.length
+    const plan = pendingPlanOf(stateFile, exercise.id)
+    if (plan === null) {
+      return currentStateReply(stateFile, '当前没有待执行计划（可能已自动执行或已取消）；没有改动状态。',
+        { extraMeta: { source: 'plan-execute', executed: false, reason: 'no-plan' } })
+    }
+    const targetIndex = targetGoalIndexOf(plan, goals)
+    if (targetIndex < 0) {
+      await clearPendingPlan(stateFile)
+      return currentStateReply(stateFile,
+        `之前记下的待执行计划（目标 ${plan.targetIndex}/${plan.total}）针对的目标已不存在，已丢弃该计划；没有执行任何步骤。`,
+        { extraMeta: { source: 'plan-execute', executed: false, reason: 'target-gone' } })
+    }
+    if (targetIndex > 0) {
+      const note = `待执行计划属于目标 ${plan.targetIndex}/${plan.total}（\`${clipGoalText(plan.targetGoal, 150)}\`）；当前目标 1/${goals.length} 还没完成，暂时不能执行。先完成当前目标后会自动执行，也可以发「取消计划」丢弃它。`
+      return reply('goal', goalCardPayload({
+        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
+        note, lastInput: plan.instruction,
+        consult: { kind: 'next', goals: goals.map((goal) => String(goal.goal ?? '')) },
+        exercise,
+      }), '', flowMeta('note', stageNow, {
+        source: 'plan-execute', intent: 'plan-execute', executed: false, reason: 'not-ready',
+        pendingPlan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+      }))
+    }
+    const translator = getTranslator()
+    if (typeof translator !== 'function') {
+      return currentStateReply(stateFile, '翻译器不可用（host 没注入），计划没有执行；当前状态未改动。')
+    }
+    let hintText = ''
+    try {
+      const hint = await runEngine(['proof-hint', '--state', stateFile, '--proof', exercise.id])
+      const hints = Array.isArray(hint.hints) ? hint.hints.filter((item) => typeof item === 'string' && item !== '') : []
+      hintText = hints.length > 0 ? hints.join('；') : (typeof hint.gloss === 'string' ? hint.gloss : '')
+    } catch { hintText = '' }
+    requestSeq += 1
+    const requestId = `${exercise.id}#${stageNow}#plan${requestSeq}`
+    const outcome = await translateAndVerify({
+      exercise, fast, baseBody: body, baseGoals: goals, instruction: plan.instruction,
+      policyKind: 'single-step', policyPlan: true, requestId, hintText, verified: [],
+      candidatesMeta: { generated: 0, verified: 0, closes: 0 },
+    })
+    const planLabel = `目标 ${plan.targetIndex}/${plan.total}`
+    const logExec = (result, accepted = 0) => log(`proof-plan-execute id=${exercise.id} requestId=${requestId} target=${plan.targetIndex}/${plan.total} source=manual outcome=${result}${accepted > 0 ? ` accepted=${accepted}` : ''}${outcome.steps ? ` steps=${outcome.steps.length}` : ''}`)
+    if (outcome.kind === 'accepted') {
+      logExec('accepted', outcome.steps.length)
+      const candidate = [...body, ...outcome.steps]
+      await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id, '--body', JSON.stringify(candidate), '--batch-start', String(stageNow)])
+      const stageAfter = candidate.length
+      await clearPendingPlan(stateFile)
+      const stepsInline = stepsInlineText(outcome.steps)
+      if (outcome.graded.closed) {
+        await runEngine(['mark-proof', '--state', stateFile, '--proof', exercise.id, '--solved', '--stage', String(stageAfter)])
+        return replyWithLead('goal', goalCardPayload({
+          proof: exercise.id, stage: stageAfter, status: 'closed', tactics: candidate, goals: [], diagnostics: [],
+          note: `已执行你记下的计划（${planLabel}，一次追加 ${outcome.steps.length} 步：${stepsInline}）；证明闭合！可按【撤销闭合】整批回到第 ${stageNow} 步，或【继续做题】。`,
+          lastInput: plan.instruction, reopen: stageNow, canReopen: true, exercise,
+        }), fromChoiceLead(exercise), flowMeta('closed', stageAfter, {
+          source: 'plan-execute', intent: 'plan-execute', executed: true, closePolicy: 'plan',
+          appendedSteps: outcome.steps.length, batchStart: stageNow, steps: outcome.steps.slice(0, 12).map((s) => s.slice(0, 200)),
+          plan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+          planExecution: planAuditOf(plan, outcome),
+          candidates: outcome.candidates,
+          ...(outcome.note ? { translatorNote: boundedNoteText(outcome.note, 120) } : {}),
+        }))
+      }
+      const newGoals = await goalsOfImpl(exercise, candidate)
+      return replyWithLead('goal', goalCardPayload({
+        proof: exercise.id, stage: stageAfter, status: 'open', tactics: candidate, goals: newGoals,
+        diagnostics: [],
+        note: `已执行你记下的计划（${planLabel}，一次追加 ${outcome.steps.length} 步：${stepsInline}）。${outcome.note !== '' ? boundedNoteText(outcome.note, 120) + ' ' : ''}接着写下一步。`,
+        lastInput: plan.instruction, exercise,
+      }), fromChoiceLead(exercise), flowMeta('accepted', stageAfter, {
+        source: 'plan-execute', intent: 'plan-execute', executed: true,
+        appendedSteps: outcome.steps.length, batchStart: stageNow, steps: outcome.steps.slice(0, 12).map((s) => s.slice(0, 200)),
+        plan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+        planExecution: planAuditOf(plan, outcome),
+        candidates: outcome.candidates,
+      }))
+    }
+    if (outcome.kind === 'partial') {
+      logExec('partial', outcome.acceptedSteps.length)
+      const candidate = [...body, ...outcome.acceptedSteps]
+      await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id, '--body', JSON.stringify(candidate), '--batch-start', String(stageNow)])
+      const stageAfter = candidate.length
+      const diagnostics = (outcome.diagnostics || []).slice(0, 3)
+      await recordReject(stateFile, exercise.id, stageAfter, plan.instruction, outcome.failedStep, diagnostics)
+      /* accepted prefix consumed the plan start → drop it; draft carries the original
+       * plan text so the learner can edit the remaining steps (a retry would re-apply
+       * the applied prefix). */
+      await clearPendingPlan(stateFile)
+      if (outcome.graded.closed) {
+        await runEngine(['mark-proof', '--state', stateFile, '--proof', exercise.id, '--solved', '--stage', String(stageAfter)])
+        await clearPendingPlan(stateFile)
+        return replyWithLead('goal', goalCardPayload({
+          proof: exercise.id, stage: stageAfter, status: 'closed', tactics: candidate, goals: [], diagnostics,
+          note: `执行你记下的计划：已先追加前 ${outcome.acceptedSteps.length} 步：${stepsInlineText(outcome.acceptedSteps)}；第 ${outcome.failedIndex + 1} 步 \`${clipGoalText(outcome.failedStep, 48)}\` 内核不认（诊断见下），证明已闭合，后面的步骤没有执行。可按【撤销闭合】整批回到第 ${stageNow} 步，或【继续做题】。`,
+          lastInput: plan.instruction, reopen: stageNow, canReopen: true, partial: true, exercise,
+        }), fromChoiceLead(exercise), flowMeta('partial', stageAfter, {
+          source: 'plan-execute', intent: 'plan-execute', executed: false, closePolicy: 'plan',
+          appendedSteps: outcome.acceptedSteps.length, batchStart: stageNow, totalSteps: outcome.steps.length,
+          failedStepIndex: outcome.failedIndex + 1, failedStep: outcome.failedStep,
+          steps: outcome.acceptedSteps.slice(0, 12).map((s) => s.slice(0, 200)),
+          plan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+          planExecution: planAuditOf(plan, outcome),
+          candidates: outcome.candidates,
+        }))
+      }
+      const newGoals = await goalsOfImpl(exercise, candidate)
+      return replyWithLead('goal', goalCardPayload({
+        proof: exercise.id, stage: stageAfter, status: 'open', tactics: candidate, goals: newGoals,
+        diagnostics,
+        note: `执行你记下的计划：已先追加前 ${outcome.acceptedSteps.length} 步（第 ${stageNow + 1}–${stageAfter} 步）：${stepsInlineText(outcome.acceptedSteps)}；第 ${outcome.failedIndex + 1} 步 \`${clipGoalText(outcome.failedStep, 48)}\` 内核不认（诊断见下），其余没有执行；计划已取消（已把原计划放回输入框，可改一下后把剩余步骤重新提交，或重新写计划）。`,
+        lastInput: plan.instruction, draft: plan.instruction, partial: true, exercise,
+      }), fromChoiceLead(exercise), flowMeta('partial', stageAfter, {
+        source: 'plan-execute', intent: 'plan-execute', executed: false, partial: true,
+        appendedSteps: outcome.acceptedSteps.length, batchStart: stageNow, totalSteps: outcome.steps.length,
+        failedStepIndex: outcome.failedIndex + 1, failedStep: outcome.failedStep,
+        steps: outcome.acceptedSteps.slice(0, 12).map((s) => s.slice(0, 200)),
+        plan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+        planExecution: planAuditOf(plan, outcome),
+        candidates: outcome.candidates,
+      }))
+    }
+    logExec(outcome.kind, 0)
+    const failText = planFailureText(outcome)
+    const diagnostics = planDiagnosticsOf(outcome)
+    const note = `执行你记下的计划没有成功：${failText}；证明体保持在当前第 ${stageNow} 步，计划仍保留（可再点【执行计划】重试，或【取消计划】后重新写）。${planOutcomeHint(outcome)}`
+    return replyWithLead('goal', goalCardPayload({
+      proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics,
+      note, lastInput: plan.instruction,
+      consult: { kind: 'meta', goals: goals.map((goal) => String(goal.goal ?? '')) },
+      exercise,
+    }), fromChoiceLead(exercise), flowMeta('note', stageNow, {
+      source: 'plan-execute', intent: 'plan-execute', executed: false, reason: outcome.kind,
+      plan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+      planExecution: planAuditOf(plan, outcome),
+      candidates: outcome.candidates,
+    }))
+  }
+
+  /** `取消计划` (#366): drop the queued cross-goal plan; body/history untouched. */
+  async function planCancelFlow(stateFile, fast, resolved, exercise, body, goals) {
+    const stageNow = body.length
+    const plan = pendingPlanOf(stateFile, exercise.id)
+    if (plan === null) {
+      return currentStateReply(stateFile, '当前没有待执行计划；没有改动状态。',
+        { extraMeta: { source: 'plan-cancel', cancelled: false, reason: 'no-plan' } })
+    }
+    await clearPendingPlan(stateFile)
+    log(`proof-plan-cancel id=${exercise.id} stage=${stageNow} target=${plan.targetIndex}/${plan.total}`)
+    return reply('goal', goalCardPayload({
+      proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
+      note: `已取消待执行计划（原话：「${boundedNoteText(plan.instruction, 100)}」）；当前证明体仍停在第 ${stageNow} 步，没有改动步骤。需要时把计划重新写一遍即可。`,
+      lastInput: plan.instruction,
+      consult: { kind: 'next', goals: goals.map((goal) => String(goal.goal ?? '')) },
+      exercise,
+    }), '', flowMeta('note', stageNow, {
+      source: 'plan-cancel', intent: 'plan-cancel', cancelled: true,
+      pendingPlan: { target: plan.targetIndex, total: plan.total, instruction: plan.instruction.slice(0, 200) },
+    }))
+  }
+
+  /**
+   * One `提交这一步` turn (#366). Wraps the action part so trailing meta
+   * questions (`这个能改吗` …) are stripped first and answered separately,
+   * without dropping the plan or turning the whole sentence into a question.
+   */
   async function stepFlow(stateFile, fast) {
+    const rawInstruction = typeof fast.body === 'string' ? fast.body.trim() : ''
+    const fullInstruction = normalizeProofInput(rawInstruction)
+    const metaSplit = splitMetaQuestion(fullInstruction)
+    /* Pure meta question: read-only answer, no translator/kernel, plan kept. */
+    if (metaSplit.metaTexts.length > 0 && metaSplit.actionText === '') {
+      return await metaOnlyFlow(stateFile, fast, fullInstruction, metaSplit)
+    }
+    /* Card-input shortcuts for the plan queue (`执行计划` / `取消计划` typed in the card box). */
+    const actionTrim = normalizeProofIntentText(metaSplit.actionText)
+    if (actionTrim === '执行计划' || actionTrim === '取消计划') {
+      const issued = await issue(stateFile, fast.proofId)
+      if (issued !== null) {
+        const actionFast = metaSplit.metaTexts.length === 0 ? fast : Object.assign({}, fast, { body: metaSplit.actionText })
+        return actionTrim === '执行计划'
+          ? await planExecuteFlow(stateFile, actionFast, null, issued.exercise, issued.body, await goalsOfImpl(issued.exercise, issued.body))
+          : await planCancelFlow(stateFile, actionFast, null, issued.exercise, issued.body, await goalsOfImpl(issued.exercise, issued.body))
+      }
+    }
+    const forwarded = metaSplit.metaTexts.length === 0 ? fast : Object.assign({}, fast, { body: metaSplit.actionText })
+    const out = await rawStepFlow(stateFile, forwarded, fullInstruction)
+    if (metaSplit.metaTexts.length === 0) return out
+    /* Action + meta: attach the meta answer separately after the action reply. */
+    const payload = out !== null && typeof out === 'object' && out.payload !== null && typeof out.payload === 'object'
+      ? out.payload : null
+    const stageNow = payload !== null && Number.isInteger(payload.stage) ? payload.stage : 0
+    const goals = payload !== null && Array.isArray(payload.goals) ? payload.goals : []
+    const plan = pendingPlanOf(stateFile, typeof fast.proofId === 'string' ? fast.proofId : '')
+    const metaAnswer = metaQuestionAnswer({
+      metaTexts: metaSplit.metaTexts, edit: metaSplit.edit, capability: metaSplit.capability,
+      stageNow, goals, pendingPlan: plan,
+    })
+    if (payload !== null) {
+      const existing = typeof payload.note === 'string' ? payload.note : ''
+      payload.note = existing !== '' ? existing.replace(/[。.\s]+$/, '') + ' ' + metaAnswer : metaAnswer
+      payload.metaAnswer = metaAnswer
+    } else if (typeof out.text === 'string') {
+      out.text = (out.text !== '' ? out.text + '\n\n' : '') + metaAnswer
+    }
+    if (out !== null && typeof out === 'object') {
+      out.meta = Object.assign({}, out.meta !== null && typeof out.meta === 'object' ? out.meta : {}, {
+        metaQuestions: metaSplit.metaTexts,
+      })
+    }
+    return out
+  }
+
+  async function rawStepFlow(stateFile, fast, fullRaw) {
     const rawInstruction = typeof fast.body === 'string' ? fast.body.trim() : ''
     /* #355 P1-B：iPhone 智能标点会把 `'` 变成 `’`；instruction 先归一化弯引号。
      * #357 B §5.5：字面 tactic / 翻译器 step 另走固定表的全角+零宽归一化（自然语言原句保留）。 */
     const instruction = normalizeProofInput(rawInstruction)
+    const fullInstruction = normalizeProofInput(typeof fullRaw === 'string' && fullRaw !== '' ? fullRaw : rawInstruction).trim()
     const literalText = normalizeProofTactic(rawInstruction)
     const curlyQuotes = countCurlyQuotes(rawInstruction)
     /* #357 safety: a closed proof is never re-issued/cleared by a step tag. */
@@ -1700,6 +2492,7 @@ export function createProofFlow(deps = {}) {
     /* 旧 body 的行→步映射：新步从 oldMap.bodyEndLine + 1 开始（#353 P0-2）。 */
     const oldMap = proofLineMap(template, body)
     const explicit = looksLikeExplicitTactic(literalText)
+    const pendingPlanBefore = pendingPlanOf(stateFile, exercise.id)
     requestSeq += 1
     const requestId = `${exercise.id}#${stageNow}#${requestSeq}`
     /* 只有真正用于判卷的文本被归一化时才记 proof-normalize：字面 tactic 看
@@ -1716,7 +2509,15 @@ export function createProofFlow(deps = {}) {
     const metaOf = (outcome, stage, extra = {}) => {
       const meta = { outcome, stage, attempts: translatorCalls, intent: requestIntent }
       if (explicit) meta.literal = true
-      return Object.assign(meta, extra)
+      /* #363/#366: target context when several goals are open (current = goals[0] = 1/N).
+       * `extra.goals` overrides it with the post-action goal count; `null` removes it
+       * (closed/no-goal replies). */
+      if (Array.isArray(goals) && goals.length > 1 && extra.goals !== null && extra.goals === undefined) {
+        meta.goals = { current: 1, total: goals.length }
+      }
+      const merged = Object.assign(meta, extra)
+      if (extra.goals === null) delete merged.goals
+      return merged
     }
     /* 预检诊断（由本模块合成）明确属于“要追加的新步” ⇒ 带 step = candidate.length；
      * precheckStep 的 `line` 是 step 内的 1-based 行号，这里映射成合成证明的文件行号
@@ -1743,7 +2544,7 @@ export function createProofFlow(deps = {}) {
         stale: stale.primary,
         rewind,
         note: `当前证明体的第 ${stale.primary.step} 步（第 ${stale.primary.line} 行）在当前内核下已失效：${shortReasonOf(stale.primary.message)}；建议先回到第 ${rewind} 步再继续。`,
-        lastInput: instruction,
+        lastInput: fullInstruction,
         exercise,
       }), '', metaOf('stale', stageNow, { staleStep: stale.primary.step, source: explicit ? sourceForLiteral : 'translator' }))
     }
@@ -1760,7 +2561,7 @@ export function createProofFlow(deps = {}) {
         : note
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'rejected', tactics: body, goals,
-        diagnostics, draft: instruction, lastInput: instruction,
+        diagnostics, draft: instruction, lastInput: fullInstruction,
         note: withSuggestion,
         ...(suggestion !== null ? { suggestion } : {}),
         exercise,
@@ -1775,98 +2576,284 @@ export function createProofFlow(deps = {}) {
     const noteCard = (note, extra = {}) => reply('goal', goalCardPayload({
       proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals,
       diagnostics: [], draft: instruction,
-      lastInput: instruction,
+      lastInput: fullInstruction,
       note,
       exercise,
       ...(extra.payload !== undefined ? extra.payload : {}),
     }), '', metaOf('note', stageNow, Object.assign({ source: 'note' }, extra.meta !== undefined ? extra.meta : {})))
 
-    /* 接受：保存 body → 闭合则 mark-proof，否则返回后续目标。仅此路径改状态。 */
-    const acceptedReply = async (candidate, graded, { literal, note, source = 'translator', closeOrigin = '', closedNote = '' }) => {
-      await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id,
-        '--body', JSON.stringify(candidate)])
+    /* #366: queue a cross-goal plan (from the deterministic guard or translator fallback). */
+    const queuePlanReply = async ({ targetIndex, trigger = '', shape = 'or', translatorNote = '' }) => {
+      const target = goals[targetIndex - 1]
+      if (target === undefined) return noteCard('没找到对应的计划目标；没有写盘。')
+      const plan = {
+        proofId: exercise.id,
+        stage: stageNow,
+        targetIndex,
+        total: goals.length,
+        targetGoal: String(target.goal ?? ''),
+        targetGoalKey: proofGoalKey(target),
+        instruction: instruction.slice(0, 600),
+      }
+      await savePendingPlan(stateFile, exercise.id, plan)
+      const advisor = await suggestFor(exercise, body, goals, '')
+      const suggestion = advisor.verified.length > 0 ? publicSuggestion(advisor.verified[0]) : null
+      if (suggestion !== null) await rememberSuggestion(stateFile, exercise.id, stageNow, suggestion)
+      const guardForNote = {
+        kind: 'other-goal', shape, trigger, hasIntro: false, currentIndex: 1, total: goals.length,
+        currentGoal: String(goals[0].goal ?? ''), otherIndex: targetIndex, otherGoal: String(target.goal ?? ''),
+      }
+      const replaced = pendingPlanBefore !== null
+      let note = queuedPlanNote(guardForNote, { stageNow, suggestion, replaced })
+      if (translatorNote !== '') note += `（${boundedNoteText(translatorNote, 120)}）`
+      const view = pendingPlanView(plan, goals)
+      log(`proof-plan-queue id=${exercise.id} requestId=${requestId} stage=${stageNow} current=1/${goals.length} target=${targetIndex}/${goals.length} trigger=${trigger || '-'} source=${trigger === '' ? 'translator' : 'guard'} pending=1 replaced=${replaced ? 1 : 0} suggestion=${suggestion !== null ? 1 : 0}`)
+      return reply('goal', goalCardPayload({
+        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
+        note, lastInput: fullInstruction,
+        ...(suggestion !== null ? { suggestion } : {}),
+        consult: { kind: 'meta', goals: goals.map((goal) => String(goal.goal ?? '')) },
+        ...(view !== null ? { pendingPlan: view } : {}),
+        exercise,
+      }), '', metaOf('note', stageNow, {
+        source: 'goal-plan', intent: 'cross-goal-plan', attempts: 0,
+        goalGuard: { kind: 'other-goal', shape, trigger, otherGoal: targetIndex, total: goals.length },
+        pendingPlan: { target: targetIndex, total: goals.length, instruction: plan.instruction.slice(0, 200), replaced },
+        suggestion: suggestion !== null
+          ? { offered: true, step: suggestion.step, closes: suggestion.closes === true }
+          : { offered: false },
+        candidates: {
+          generated: advisor.generated, verified: advisor.verified.length,
+          closes: advisor.verified.filter((candidate) => candidate.closes === true).length,
+        },
+      }))
+    }
+
+    /* 接受：保存 body（+ 必要时自动执行待执行计划）→ 闭合则 mark-proof，否则返回后续目标。
+     * 仅此路径改状态（#366：一条提交 = 一个 batch，撤销/撤销闭合整批退回）。 */
+    const acceptedReply = async (candidate, graded, opts = {}) => {
+      const literal = opts.literal === true
+      const note = typeof opts.note === 'string' ? opts.note : ''
+      const source = typeof opts.source === 'string' ? opts.source : 'translator'
+      const closeOrigin = typeof opts.closeOrigin === 'string' ? opts.closeOrigin : ''
+      const closedNote = typeof opts.closedNote === 'string' ? opts.closedNote : ''
+      const batchStart = Number.isInteger(opts.batchStart) ? opts.batchStart : body.length
+      const appended = Array.isArray(opts.appended) ? opts.appended : candidate.slice(body.length)
+      const partialReport = opts.partialReport !== null && typeof opts.partialReport === 'object' ? opts.partialReport : null
+      const allowPlan = opts.allowPlan !== false
+      const translatorInfo = opts.translatorInfo !== undefined && opts.translatorInfo !== null ? opts.translatorInfo : null
+      const candidatesInfo = opts.candidates !== undefined ? opts.candidates : null
       const stageAfter = candidate.length
-      if (graded.closed) {
+
+      /* #366: auto-run the queued cross-goal plan when its target goal becomes current. */
+      let finalCandidate = candidate
+      let finalGraded = graded
+      let ranPlan = null
+      let planRun = null
+      let planGone = false
+      let goalsAfterCache = null
+      if (allowPlan && graded.closed !== true) {
+        const plan = pendingPlanOf(stateFile, exercise.id)
+        if (plan !== null) {
+          const goalsAfter = await goalsOfImpl(exercise, candidate)
+          goalsAfterCache = goalsAfter
+          const targetIndex = targetGoalIndexOf(plan, goalsAfter)
+          if (targetIndex === 0) {
+            ranPlan = plan
+            const planRequestId = `${exercise.id}#${candidate.length}#plan${++requestSeq}`
+            planRun = await translateAndVerify({
+              exercise, fast, baseBody: candidate, baseGoals: goalsAfter, instruction: plan.instruction,
+              policyKind: 'single-step', policyPlan: true, requestId: planRequestId, hintText: '',
+              verified: [], candidatesMeta: { generated: 0, verified: 0, closes: 0 },
+            })
+            log(`proof-plan-execute id=${exercise.id} requestId=${planRequestId} target=${plan.targetIndex}/${plan.total} source=auto outcome=${planRun.kind}${planRun.acceptedSteps !== undefined ? ` accepted=${planRun.acceptedSteps.length}` : ''}${planRun.steps !== undefined ? ` steps=${planRun.steps.length}` : ''}`)
+            if (planRun.kind === 'accepted') {
+              finalCandidate = [...candidate, ...planRun.steps]
+              finalGraded = planRun.graded
+            } else if (planRun.kind === 'partial') {
+              finalCandidate = [...candidate, ...planRun.acceptedSteps]
+              finalGraded = planRun.graded
+            }
+          } else if (targetIndex < 0) {
+            await clearPendingPlan(stateFile)
+            planGone = true
+            log(`proof-plan-drop id=${exercise.id} reason=target-gone stage=${stageNow}`)
+          }
+        }
+      }
+      const finalStage = finalCandidate.length
+      const totalAppended = finalCandidate.slice(body.length)
+      const multiAll = totalAppended.length > 1
+      const planOk = planRun !== null && planRun.kind === 'accepted'
+      const planPartial = planRun !== null && planRun.kind === 'partial'
+      const planFailed = planRun !== null && !planOk && !planPartial
+      if (multiAll) {
+        log(`proof-batch id=${exercise.id} requestId=${requestId} appended=${totalAppended.length} start=${batchStart} end=${finalStage} autoPlan=${planRun !== null ? 1 : 0}`)
+      }
+      /* ---- save (one batch = one undo unit) ---- */
+      await runEngine(['proof-save', '--state', stateFile, '--proof', exercise.id,
+        '--body', JSON.stringify(finalCandidate), '--batch-start', String(batchStart)])
+      if (finalGraded.closed) {
         await runEngine(['mark-proof', '--state', stateFile, '--proof', exercise.id,
-          '--solved', '--stage', String(stageAfter)])
-        /* #355 P1-C：自然语言翻出的收尾步必须在闭合卡上说明「追加了什么、来自你的话」并保留
-         * 翻译器 note；显式 tactic 的闭合卡保持原固定文案；#357 advisor 闭合有自己的 note。 */
-        const finalNote = closedNote !== ''
-          ? closedNote
-          : (literal
-            ? '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'
-            : closedTranslatedNote(instruction, candidate[candidate.length - 1], note))
+          '--solved', '--stage', String(finalStage)])
+      } else if (planOk || planPartial) {
+        /* planOk: fully executed. planPartial: the accepted prefix consumed the plan
+         * start; retrying the same original instruction would re-apply applied steps
+         * → drop the plan and let the learner edit the remaining steps (draft). */
+        await clearPendingPlan(stateFile)
+      }
+      /* ---- notes ---- */
+      const planDiag = planRun !== null && Array.isArray(planRun.diagnostics) ? planRun.diagnostics.slice(0, 3) : []
+      const planLabel = ranPlan !== null ? `目标 ${ranPlan.targetIndex}/${ranPlan.total}` : ''
+      let planSentence = ''
+      if (planOk) {
+        planSentence = `${planLabel} 已轮到：已自动执行你记下的计划（一次追加 ${planRun.steps.length} 步）：${stepsInlineText(planRun.steps)}。`
+      } else if (planPartial) {
+        planSentence = `${planLabel} 已轮到：已自动执行你记下的计划的前 ${planRun.acceptedSteps.length} 步（${stepsInlineText(planRun.acceptedSteps)}）；第 ${planRun.failedIndex + 1} 步 \`${clipGoalText(planRun.failedStep, 48)}\` 内核不认（诊断见下），其余没有执行；计划已取消（已把原计划放回输入框，可改一下后把剩余步骤重新提交，或重新写计划）。`
+      } else if (planFailed) {
+        planSentence = `${planLabel} 已轮到，但自动执行你记下的计划没有成功：${planFailureText(planRun)}；计划仍保留（可发「执行计划」重试，或「取消计划」后重新写）。`
+      } else if (planGone) {
+        planSentence = '之前记下的待执行计划针对的目标已不存在，已丢弃计划。'
+      }
+      const extraDiag = [...(Array.isArray(opts.diagnostics) ? opts.diagnostics : []), ...planDiag].slice(0, 3)
+      const partialSuffix = partialReport !== null
+        ? `第 ${partialReport.failedIndex + 1} 步 \`${clipGoalText(partialReport.failedStep, 48)}\` 内核不认（诊断见下）${partialReport.totalSteps - appended.length - 1 > 0 ? `，其余 ${partialReport.totalSteps - appended.length - 1} 步没有执行` : ''}；证明体现在到第 ${finalStage} 步。改一下再提交剩余步骤。`
+        : ''
+      if (finalGraded.closed) {
+        /* old path (single literal / translated / advisor closed) keeps exact notes. */
+        const oldPlain = !multiAll && planRun === null && !planGone
+        let finalNote = ''
+        if (oldPlain) {
+          finalNote = closedNote !== ''
+            ? closedNote
+            : (literal
+              ? '证明闭合！点【继续做题】回选择题，或【换题】再来一道证明题。'
+              : closedTranslatedNote(instruction, totalAppended[totalAppended.length - 1] ?? finalCandidate[finalCandidate.length - 1], note))
+        } else {
+          const core = closedNote !== ''
+            ? closedNote
+            : (multiAll
+              ? `证明闭合！本次一次追加 ${totalAppended.length} 步（第 ${batchStart + 1}–${finalStage} 步）：${stepsInlineText(totalAppended)}。`
+              : (literal ? '证明闭合！' : closedTranslatedNote(instruction, totalAppended[totalAppended.length - 1] ?? finalCandidate[finalCandidate.length - 1], note)))
+          const tail = multiAll
+            ? `可按【撤销闭合】整批回到第 ${batchStart} 步${planRun !== null ? '（含自动执行的计划）' : ''}，或【继续做题】。`
+            : '点【继续做题】回选择题，或【换题】再来一道证明题。'
+          finalNote = planSentence + core + (core.endsWith(tail) || core.includes('【撤销闭合】') ? '' : tail)
+          if (partialSuffix !== '') finalNote += ' ' + partialSuffix
+        }
         const closePolicy = closeOrigin !== '' ? closeOrigin : (literal ? 'literal' : 'translated')
+        const audit = {}
+        if (multiAll || planRun !== null) {
+          Object.assign(audit, {
+            appendedSteps: totalAppended.length, batchStart,
+            steps: totalAppended.slice(0, 12).map((s) => s.slice(0, 200)),
+          })
+          if (translatorInfo !== null) audit.translator = translatorInfo
+          if (planRun !== null) audit.planExecution = planAuditOf(ranPlan, planRun)
+        }
+        const closedExtra = Object.assign({
+          source, closePolicy,
+          ...(closeOrigin !== '' ? { closeOrigin } : {}),
+          ...(candidatesInfo !== null ? { candidates: candidatesInfo } : {}),
+        }, audit, { goals: null }, planRun !== null ? { planExecution: planAuditOf(ranPlan, planRun) } : {})
         return reply('goal', goalCardPayload({
-          proof: exercise.id, stage: stageAfter, status: 'closed', tactics: candidate,
-          goals: [], diagnostics: [],
+          proof: exercise.id, stage: finalStage, status: 'closed', tactics: finalCandidate,
+          goals: [], diagnostics: extraDiag,
           note: finalNote,
-          lastInput: instruction,
-          reopen: Math.max(0, stageAfter - 1),
+          lastInput: fullInstruction,
+          reopen: batchStart,
           canReopen: true,
           ...(closeOrigin !== '' ? { closeOrigin } : {}),
+          ...(partialReport !== null || planPartial === true ? { partial: true } : {}),
           exercise,
-        }), '', metaOf('closed', stageAfter, {
-          source,
-          closePolicy,
-          ...(closeOrigin !== '' ? { closeOrigin } : {}),
-        }))
+        }), '', metaOf(partialReport !== null ? 'partial' : 'closed', finalStage, closedExtra))
       }
-      const acceptedNote = literal
-        ? note
-        : withPartialNote(instruction, candidate[candidate.length - 1], note)
+      /* open */
+      let userHead = ''
+      if (partialReport !== null) {
+        userHead = appended.length > 1
+          ? `已先按你的步骤追加前 ${appended.length} 步（第 ${batchStart + 1}–${stageAfter} 步）：${stepsInlineText(appended)}。`
+          : `已先按你的步骤追加 1 步（第 ${batchStart + 1} 步）：${stepsInlineText(appended)}。`
+      } else if (planRun !== null) {
+        /* Auto plan runs after a user step; when the proof stays open the note is
+         * built here (a closed proof uses the closed note with 本次一次追加 N 步). */
+        userHead = appended.length > 0
+          ? (appended.length > 1
+            ? `已按你的步骤一次追加 ${appended.length} 步（第 ${batchStart + 1}–${batchStart + appended.length} 步）：${stepsInlineText(appended)}。`
+            : `已按你的步骤追加 1 步（第 ${batchStart + 1} 步）：${stepsInlineText(appended)}。`)
+          : (literal ? note : '')
+      } else if (literal) {
+        userHead = note
+      } else if (multiAll) {
+        userHead = `已按你的步骤一次追加 ${appended.length} 步（第 ${batchStart + 1}–${stageAfter} 步）：${stepsInlineText(appended)}。${note}`
+      } else {
+        userHead = withPartialNote(instruction, appended[appended.length - 1] ?? '', note)
+      }
+      let acceptedNote = userHead
+      if (planRun !== null) {
+        acceptedNote = joinNote(acceptedNote, planSentence)
+        if (planOk && note !== '') acceptedNote = joinNote(acceptedNote, boundedNoteText(note, 140))
+        if (partialSuffix !== '') acceptedNote = joinNote(acceptedNote, partialSuffix)
+      } else if (partialReport !== null) {
+        acceptedNote = joinNote(acceptedNote, note)
+        acceptedNote = joinNote(acceptedNote, partialSuffix)
+      } else if (planGone) {
+        acceptedNote = joinNote(acceptedNote, planSentence)
+      }
+      if (partialReport !== null) {
+        /* record the failing step for 为什么错, at the new stage so it matches */
+        await recordReject(stateFile, exercise.id, finalStage, instruction, partialReport.failedStep, partialReport.diagnostics || [])
+      } else if (planPartial && ranPlan !== null) {
+        /* same for a partially-applied auto plan: 为什么错 explains the plan's failing step */
+        await recordReject(stateFile, exercise.id, finalStage, ranPlan.instruction, planRun.failedStep, planRun.diagnostics || [])
+      }
+      const newGoals = goalsAfterCache !== null && finalCandidate === candidate
+        ? goalsAfterCache
+        : await goalsOfImpl(exercise, finalCandidate)
+      const openAudit = {}
+      if (multiAll || planRun !== null || partialReport !== null) {
+        Object.assign(openAudit, {
+          appendedSteps: totalAppended.length, batchStart,
+          steps: totalAppended.slice(0, 12).map((s) => s.slice(0, 200)),
+        })
+        if (translatorInfo !== null) openAudit.translator = translatorInfo
+        if (planRun !== null) openAudit.planExecution = planAuditOf(ranPlan, planRun)
+      }
+      if (partialReport !== null) {
+        Object.assign(openAudit, {
+          failedStepIndex: partialReport.failedIndex + 1,
+          failedStep: partialReport.failedStep,
+          totalSteps: partialReport.totalSteps,
+        })
+      } else if (planPartial && planRun !== null) {
+        Object.assign(openAudit, {
+          failedStepIndex: planRun.failedIndex + 1,
+          failedStep: planRun.failedStep,
+          totalSteps: Array.isArray(planRun.steps) ? planRun.steps.length : undefined,
+        })
+      }
+      const outcomeName = partialReport !== null || planPartial ? 'partial' : 'accepted'
+      const openExtra = Object.assign({
+        source,
+        ...(candidatesInfo !== null ? { candidates: candidatesInfo } : {}),
+      }, { goals: newGoals.length > 1 ? { current: 1, total: newGoals.length } : null }, openAudit)
       return reply('goal', goalCardPayload({
-        proof: exercise.id, stage: stageAfter, status: 'open', tactics: candidate,
-        goals: await goalsOfImpl(exercise, candidate), diagnostics: [],
+        proof: exercise.id, stage: finalStage, status: 'open', tactics: finalCandidate,
+        goals: newGoals, diagnostics: extraDiag,
         note: acceptedNote,
-        lastInput: instruction,
+        lastInput: fullInstruction,
+        ...(partialReport !== null ? { draft: instruction } : (planPartial && ranPlan !== null ? { draft: ranPlan.instruction } : {})),
+        ...(partialReport !== null || planPartial === true ? { partial: true } : {}),
         exercise,
-      }), '', metaOf('accepted', stageAfter, { source }))
+      }), '', metaOf(outcomeName, finalStage, openExtra))
     }
 
-    /* ---- 显式 tactic 字面快通道（P1-2）：不经翻译器，直接预检 + 判卷 ---- */
-    if (explicit) {
-      const candidate = [...body, literalText]
-      const candidateMap = proofLineMap(template, candidate)
-      const startedAt = performance.now()
-      const precheck = precheckStep(literalText, literalText, goals)
-      if (precheck.length > 0) {
-        const diagnostics = withPrecheckStep(precheck, candidate.length, candidateMap)
-        const ms = Math.round(performance.now() - startedAt)
-        log(`proof-try id=${exercise.id} requestId=${requestId} attempt=0 lit=1 ms=${ms} step=${JSON.stringify(literalText.slice(0, 200))}`)
-        log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=0 ms=${ms} diag=${diagLogOf(diagnostics)}`)
-        return await buildRejected(diagnostics, '这一步没有通过预检（未调用翻译器）；按诊断改一下再提交，证明体保持在上一步。', literalText)
-      }
-      const graded = await gradeBodyImpl(exercise, candidate)
-      const ms = Math.round(performance.now() - startedAt)
-      log(`proof-try id=${exercise.id} requestId=${requestId} attempt=0 lit=1 ms=${ms} step=${JSON.stringify(literalText.slice(0, 200))}`)
-      if (graded.diagnostics.length === 0) {
-        if (fast.advisor === true) {
-          /* #357 C: typed 「确认/用这个」 submits the verified suggestion as a literal
-           * step; the closed card says which verified step was used and offers 撤销闭合. */
-          const confirmNote = `证明闭合！已用已验证的一步收尾：${literalText}（0 次翻译）。可按【撤销闭合】回到第 ${stageNow} 步，或【继续做题】。`
-          return acceptedReply(candidate, graded, {
-            literal: true, note: '', source: 'advisor', closeOrigin: 'confirm',
-            closedNote: graded.closed ? confirmNote : '',
-          })
-        }
-        return acceptedReply(candidate, graded, { literal: true, note: '', source: sourceForLiteral })
-      }
-      const mapped = mapDiagnosticsToSteps(graded.diagnostics, candidateMap)
-      log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=0 ms=${ms} diag=${diagLogOf(mapped)}`)
-      const stale = staleReply(graded.diagnostics, candidateMap)
-      if (stale !== null) return stale
-      if (!isLiteralSyntaxFailure(mapped)) {
-        /* 真实内核错误（类型/tactic/未知标识符等）：明确 tactic 不能被翻译器改写。 */
-        return await buildRejected(mapped, '你写的是明确 tactic，内核不接受；快思考不会把它换成别的策略。按诊断改一下再提交。', literalText)
-      }
-      /* 连 tactic 块都没解析成（parse/lex 级）⇒ 退回下面的正常翻译器路径。 */
-    }
-
-    /* ---- 自然语言路径：先分析指令 + close policy（#357 B），再由 advisor 候选 grounding ---- */
+    /* ---- 目标形状 / 跨目标归属（#366）：先判，再进字面/翻译/close policy ---- */
     const binders = bindersOfGoals(goals)
     const analysis = analyzeInstruction(instruction, { goals, binders })
-    requestIntent = analysis.kind
+    /* Literal tactics keep intent='literal-step' (or 'confirm' for advisor submits);
+     * only natural-language instructions take the analysis kind. */
+    if (!explicit && fast.advisor !== true) requestIntent = analysis.kind
     const goalLine = goals.length > 0 ? String(goals[0].goal ?? '') : ''
     const goalSnippet = goalLine.length > 80 ? goalLine.slice(0, 79) + '…' : goalLine
     const adviceCounts = (advice) => ({
@@ -1898,6 +2885,84 @@ export function createProofFlow(deps = {}) {
       )
     }
 
+    /* #366 跨目标计划：确定性的形状归属守卫。
+     *  - NL 计划属于后面的目标（other-goal）→ 记成待执行计划（不执行、不换候选、不丢）。
+     *  - 明确 tactic 却指向后面的目标，或当前目标根本不吃这个形状 → 目标解释（非通用失败）。
+     */
+    const goalGuard = crossGoalGuard(instruction, goals, { literal: explicit })
+    if (goalGuard !== null) {
+      if (goalGuard.kind === 'other-goal' && !explicit) {
+        requestIntent = 'cross-goal-plan'
+        return await queuePlanReply({ targetIndex: goalGuard.otherIndex, trigger: goalGuard.trigger, shape: goalGuard.shape })
+      }
+      requestIntent = explicit ? 'wrong-target' : 'wrong-target'
+      const note = goalMismatchNote(goalGuard, { literal: explicit })
+      log(`proof-goal-guard id=${exercise.id} requestId=${requestId} kind=${goalGuard.kind} trigger=${goalGuard.trigger} current=1/${goalGuard.total} other=${goalGuard.otherIndex} stage=${stageNow} literal=${explicit ? 1 : 0}`)
+      try {
+        await recordReject(stateFile, exercise.id, stageNow, instruction, explicit ? literalText : goalGuard.trigger, [{
+          code: 'goal-mismatch',
+          message: `当前目标 1/${goalGuard.total} 不是 ${goalGuard.trigger} 要证的${goalGuard.shape === 'or' ? '析取' : '合取'}式`
+            + (goalGuard.otherIndex > 0 ? `；它属于目标 ${goalGuard.otherIndex}/${goalGuard.total}` : '') + '。',
+        }])
+      } catch (error) { /* metadata only */ }
+      return reply('goal', goalCardPayload({
+        proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
+        note, draft: instruction, lastInput: fullInstruction,
+        consult: { kind: 'meta', goals: goals.map((goal) => String(goal.goal ?? '')) },
+        exercise,
+      }), '', metaOf('note', stageNow, {
+        source: 'goal-guard', intent: requestIntent, attempts: 0,
+        goalGuard: {
+          kind: explicit && goalGuard.kind === 'other-goal' ? 'literal-other-goal' : goalGuard.kind,
+          shape: goalGuard.shape, trigger: goalGuard.trigger, otherGoal: goalGuard.otherIndex, total: goalGuard.total,
+        },
+      }))
+    }
+
+    /* ---- 显式 tactic 字面快通道（P1-2）：不经翻译器，直接预检 + 判卷 ---- */
+    if (explicit) {
+      const candidate = [...body, literalText]
+      const candidateMap = proofLineMap(template, candidate)
+      const startedAt = performance.now()
+      const precheck = precheckStep(literalText, literalText, goals)
+      if (precheck.length > 0) {
+        const diagnostics = withPrecheckStep(precheck, candidate.length, candidateMap)
+        const ms = Math.round(performance.now() - startedAt)
+        log(`proof-try id=${exercise.id} requestId=${requestId} attempt=0 lit=1 ms=${ms} step=${JSON.stringify(literalText.slice(0, 200))}`)
+        log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=0 ms=${ms} diag=${diagLogOf(diagnostics)}`)
+        return await buildRejected(diagnostics, '这一步没有通过预检（未调用翻译器）；按诊断改一下再提交，证明体保持在上一步。', literalText)
+      }
+      const graded = await gradeBodyImpl(exercise, candidate)
+      const ms = Math.round(performance.now() - startedAt)
+      log(`proof-try id=${exercise.id} requestId=${requestId} attempt=0 lit=1 ms=${ms} step=${JSON.stringify(literalText.slice(0, 200))}`)
+      if (graded.diagnostics.length === 0) {
+        if (fast.advisor === true) {
+          /* #357 C: typed 「确认/用这个」 submits the verified suggestion as a literal
+           * step; the closed card says which verified step was used and offers 撤销闭合. */
+          const confirmNote = `证明闭合！已用已验证的一步收尾：${literalText}（0 次翻译）。可按【撤销闭合】回到第 ${stageNow} 步，或【继续做题】。`
+          return acceptedReply(candidate, graded, {
+            literal: true, note: '', source: 'advisor', closeOrigin: 'confirm',
+            closedNote: graded.closed ? confirmNote : '',
+            appended: [literalText], batchStart: body.length,
+          })
+        }
+        return acceptedReply(candidate, graded, {
+          literal: true, note: '', source: sourceForLiteral,
+          appended: [literalText], batchStart: body.length,
+        })
+      }
+      const mapped = mapDiagnosticsToSteps(graded.diagnostics, candidateMap)
+      log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=0 ms=${ms} diag=${diagLogOf(mapped)}`)
+      const stale = staleReply(graded.diagnostics, candidateMap)
+      if (stale !== null) return stale
+      if (!isLiteralSyntaxFailure(mapped)) {
+        /* 真实内核错误（类型/tactic/未知标识符等）：明确 tactic 不能被翻译器改写。 */
+        return await buildRejected(mapped, '你写的是明确 tactic，内核不接受；快思考不会把它换成别的策略。按诊断改一下再提交。', literalText)
+      }
+      /* 连 tactic 块都没解析成（parse/lex 级）⇒ 退回下面的正常翻译器路径。 */
+    }
+
+    /* ---- 自然语言路径：close policy（#357 B）+ 已验证候选 grounding ---- */
     /* 先算已验证候选（completion-claim / imperative-complete 的短路；single-step 的 grounded 翻译）。 */
     let advisorResult = { generated: 0, verified: [] }
     if (analysis.kind === 'single-step' || analysis.kind === 'completion-claim' || analysis.kind === 'imperative-complete') {
@@ -1914,6 +2979,7 @@ export function createProofFlow(deps = {}) {
         const closedNote = `证明闭合！你说「${boundedNoteText(instruction, 60)}」——${chosen.why}；已追加：${chosen.step}（已验证；0 次翻译）。可按【撤销闭合】回到第 ${stageNow} 步，或【继续做题】。`
         return acceptedReply(candidate, { diagnostics: [], closed: chosen.closes === true }, {
           literal: false, note: chosen.why, source: 'advisor', closeOrigin: 'claim', closedNote,
+          appended: [chosen.step], batchStart: body.length, candidates: adviceMeta,
         })
       }
       const fallback = advisorResult.verified.find((candidate) => candidate.closes !== true) || null
@@ -1922,7 +2988,7 @@ export function createProofFlow(deps = {}) {
       const note = `听着像可以收尾，但当前目标下我没找到一步闭合的写法${goalLine !== '' ? `（当前目标：\`${goalSnippet}\`）` : ''}；没有写盘。${suggestion !== null ? `可以先试下面这条已通过内核验证的一步：\`${suggestion.step}\`。` : '可以点【提示】看课程提示，或把你想用的写法写出来。'}`
       return reply('goal', goalCardPayload({
         proof: exercise.id, stage: stageNow, status: 'note', tactics: body, goals, diagnostics: [],
-        note, lastInput: instruction,
+        note, lastInput: fullInstruction,
         ...(suggestion !== null ? { suggestion } : {}),
         consult: { kind: 'next', goals: goals.map((goal) => String(goal.goal ?? '')), lastReject: null },
         exercise,
@@ -1950,6 +3016,7 @@ export function createProofFlow(deps = {}) {
         const closedNote = `证明闭合！已按你的话「${boundedNoteText(instruction, 60)}」用已验证的一步收尾：${chosen.step}（${chosen.why}；0 次翻译）。可按【撤销闭合】回到第 ${stageNow} 步，或【继续做题】。`
         return acceptedReply(candidate, { diagnostics: [], closed: chosen.closes === true }, {
           literal: false, note: chosen.why, source: 'advisor', closeOrigin: 'imperative', closedNote,
+          appended: [chosen.step], batchStart: body.length, candidates: adviceMeta,
         })
       }
     }
@@ -1965,169 +3032,84 @@ export function createProofFlow(deps = {}) {
       const hints = Array.isArray(hint.hints) ? hint.hints.filter((item) => typeof item === 'string' && item !== '') : []
       hintText = hints.length > 0 ? hints.join('；') : (typeof hint.gloss === 'string' ? hint.gloss : '')
     } catch { hintText = '' }
-    /* 翻译 → 预检/判卷 → 被拒就带着诊断让翻译器自查重写（最多再修 MAX_REPAIRS 次）。
-     * 用户 2026-12-15：「让快思考自己先检查一下报错信息，它的问题它自己修」。
-     * #353：旧 body 诊断短路；同一步不重试；总预算 repairBudgetMs；空翻译可再外层重试一次。
-     * #357 B：把已验证候选与指令类型作为 grounding 带进 prompt。 */
-    const repairBudgetMs = readRepairBudgetMs()
-    const loopStartedAt = performance.now()
-    let repair = null
-    let translateNote = ''
-    let translatePlan = null
-    let accepted = false
-    let acceptedCandidate = null
-    let acceptedGraded = null
-    let previousDiagnostics = []
-    let lastRejectedStep = ''
-    const triedCandidates = new Map()
-    const triedSteps = new Map()
-    let usedRepairs = 0
-    let emptyOuterRetryUsed = false
-
-    const exhaustedNote = () => `内核仍不接受这一步（快思考已按诊断自动修 ${usedRepairs} 次）；证明体保持在上一步。可以换个说法或直接写一条 tactic。`
-    const budgetStop = async () => {
-      const elapsed = Math.round(performance.now() - loopStartedAt)
-      log(`proof-budget id=${exercise.id} requestId=${requestId} elapsed=${elapsed}ms budget=${repairBudgetMs}ms`)
-      return await buildRejected(previousDiagnostics,
-        `快思考本轮自动修复已到时间预算（${repairBudgetMs} ms），停止重试；证明体保持在上一步，请按诊断改一下再提交或换个说法。`,
-        lastRejectedStep)
+    /* 翻译 → 预检/判卷 → 被拒就带着诊断让翻译器自查重写（最多再修 MAX_REPAIRS 次）。 */
+    const outcome = await translateAndVerify({
+      exercise, fast, baseBody: body, baseGoals: goals, instruction,
+      policyKind: analysis.kind, requestId, hintText, verified: advisorResult.verified,
+      candidatesMeta: adviceMeta,
+    })
+    translatorCalls = Number.isInteger(outcome.translatorCalls) ? outcome.translatorCalls : translatorCalls
+    if (outcome.plan !== null && outcome.plan !== undefined) {
+      log(`proof-plan id=${exercise.id} requestId=${requestId} closes=${outcome.plan.closes === true ? 1 : 0} uses=${(outcome.plan.uses || []).join(',')}${Number.isInteger(outcome.plan.goalIndex) ? ` goalIndex=${outcome.plan.goalIndex}` : ''} steps=${Array.isArray(outcome.steps) ? outcome.steps.length : 0}${outcome.evidence ? ` evidence=${JSON.stringify(boundedNoteText(outcome.evidence, 120))}` : ''}${outcome.note ? ` note=${JSON.stringify(boundedNoteText(outcome.note, 120))}` : ''}`)
     }
-    /* proof-repair 只在真的还会再跑一次翻译时打（最后一次失败后不打）。 */
-    const logRepair = (attempt) => {
-      log(`proof-repair id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} codes=${previousDiagnostics.map((d) => d.code).join(',')}`)
-      usedRepairs += 1
+    if (outcome.kind === 'translate-error') {
+      return noteCard(`翻译模型没返回（${outcome.message}；已重试）：没有判分、也没有改状态。再点一次【提交】或换个说法。`)
     }
-
-    for (let attempt = 0; attempt <= MAX_REPAIRS; attempt += 1) {
-      if (attempt > 0 && performance.now() - loopStartedAt >= repairBudgetMs) return budgetStop()
-      const prompt = buildTranslatePrompt(exercise, body, goals, instruction, repair, hintText, advisorResult.verified, { kind: analysis.kind })
-      const startedAt = performance.now()
-      const callTranslator = (system, user, timeoutMs) => {
-        translatorCalls += 1
-        return translator({
-          provider: fast.proofRoute?.provider,
-          model: fast.proofRoute?.model,
-          /* 会话默认 effort 可能是 max；翻译是机械活，降档 low（route 没有 effort 标记时不传）。 */
-          reasoningEffort: fast.proofRoute?.reasoningEffort ? 'low' : undefined,
-          sessionId: typeof fast.proofSessionId === 'string' ? fast.proofSessionId : undefined,
-          purpose: 'proof-translate',
-          timeoutMs,
-          system,
-          messages: [{ role: 'user', content: [{ type: 'text', text: user }] }],
-        })
-      }
-      let raw = ''
-      let translateError = ''
-      for (let transport = 0; transport < 2; transport += 1) {
-        try {
-          raw = await callTranslator(prompt.system, prompt.user, TRANSLATE_TIMEOUT_MS)
-          translateError = ''
-          break
-        } catch (error) {
-          translateError = String((error && error.message) || error)
-          log(`proof-translate-error id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} try=${transport + 1} ${translateError}`)
-        }
-      }
-      const translateMs = Math.round(performance.now() - startedAt)
-      if (translateError !== '') {
-        /* 空翻译：内层已试 2 次；预算/次数允许时，带诊断 nudge 再给外层一次机会（仅一次）。 */
-        const emptyTranslation = /proof-translate-empty/.test(translateError)
-        if (emptyTranslation && !emptyOuterRetryUsed && attempt < MAX_REPAIRS) {
-          if (performance.now() - loopStartedAt >= repairBudgetMs) return budgetStop()
-          emptyOuterRetryUsed = true
-          previousDiagnostics = [{ code: 'translate-empty', line: 0, message: '上一轮输出为空；请只输出 {"step":"…","note":"…"} 的 JSON' }]
-          repair = { previousStep: '', diagnostics: previousDiagnostics }
-          logRepair(attempt)
-          continue
-        }
-        return noteCard(`翻译模型没返回（${translateError}；已重试）：没有判分、也没有改状态。再点一次【提交】或换个说法。`)
-      }
-      const translated = parseTranslation(raw)
-      if (translated === null) {
-        if (attempt < MAX_REPAIRS) {
-          if (performance.now() - loopStartedAt >= repairBudgetMs) return budgetStop()
-          previousDiagnostics = [{ code: 'translate-json', line: 0, message: '上一轮输出不是合法 JSON：必须只输出 {"step":"…","note":"…"}' }]
-          repair = { previousStep: '', diagnostics: previousDiagnostics }
-          logRepair(attempt)
-          continue
-        }
-        return noteCard('这一步没翻成合法 JSON 步骤：没有判分、也没有改状态。换个说法再提交。')
-      }
-      if (translated.step === '') {
-        return noteCard(translated.note !== '' ? translated.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。')
-      }
-      translateNote = translated.note
-      if (translated.plan !== undefined) translatePlan = translated.plan
-      /* #355 P1-B + #357 B §5.5：翻译器也可能带回弯引号/全角标点——防御性归一化。 */
-      const cleanedStep = normalizeProofTactic(translated.step)
-      if (cleanedStep !== translated.step) {
-        log(`proof-normalize id=${exercise.id} curly=${countCurlyQuotes(translated.step)} source=translator requestId=${requestId}`)
-      }
-      log(`proof-try id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} lit=0 ms=${translateMs} step=${JSON.stringify(cleanedStep.slice(0, 200))}`)
-      const candidate = [...body, cleanedStep]
-      const candidateKey = candidate.join('\n')
-      if (candidateKey === body.join('\n')) {
-        return noteCard('这一步和当前证明体一样：不落账、不涨阶段。')
-      }
-      /* 同一 candidate / 同一步不重试（#353：exact hwc' a 三次原样重试烧 112s）。 */
-      const duplicateDiagnostics = triedCandidates.has(candidateKey)
-        ? triedCandidates.get(candidateKey)
-        : (triedSteps.has(cleanedStep) ? triedSteps.get(cleanedStep) : null)
-      if (duplicateDiagnostics !== null) {
-        log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} ms=${translateMs} diag=same-step`)
-        const dupOverAnswer = Array.isArray(duplicateDiagnostics) && duplicateDiagnostics.some((d) => d.code === 'over-answer')
-        const sameStepNote = dupOverAnswer
-          ? '快思考上次已经试过完全相同的步骤，不再原样重试。只做学习者指定的这一步，不要替学习者补完后续多步/整段证明（只有学习者明确说「证完/收尾/做完」才可整段收尾）。'
-          : '快思考上次已经试过完全相同的步骤，不再原样重试。证明体保持在上一步；请按诊断改一下再提交。'
-        return await buildRejected(duplicateDiagnostics, sameStepNote, cleanedStep, { duplicate: true })
-      }
-      const candidateMap = proofLineMap(template, candidate)
-      const precheck = precheckStep(cleanedStep, instruction, goals)
-      if (precheck.length > 0) {
-        log(`proof-precheck id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} codes=${precheck.map((d) => d.code).join(',')}`)
-        const mapped = withPrecheckStep(precheck, candidate.length, candidateMap)
-        previousDiagnostics = mapped
-        lastRejectedStep = cleanedStep
-        triedSteps.set(cleanedStep, mapped)
-        triedCandidates.set(candidateKey, mapped)
-        repair = { previousStep: cleanedStep, diagnostics: mapped.slice(0, 3) }
-        if (attempt < MAX_REPAIRS) {
-          if (performance.now() - loopStartedAt >= repairBudgetMs) return budgetStop()
-          logRepair(attempt)
-          continue
-        }
-        return await buildRejected(mapped, exhaustedNote(), cleanedStep)
-      }
-      const graded = await gradeBodyImpl(exercise, candidate)
-      if (graded.diagnostics.length === 0) {
-        accepted = true
-        acceptedCandidate = candidate
-        acceptedGraded = graded
-        break
-      }
-      const mapped = mapDiagnosticsToSteps(graded.diagnostics, candidateMap)
-      log(`proof-try-rejected id=${exercise.id} requestId=${requestId} attempt=${attempt + 1} ms=${translateMs} diag=${diagLogOf(mapped)}`)
-      const stale = staleReply(graded.diagnostics, candidateMap)
-      if (stale !== null) return stale
-      previousDiagnostics = mapped
-      lastRejectedStep = cleanedStep
-      triedSteps.set(cleanedStep, mapped)
-      triedCandidates.set(candidateKey, mapped)
-      repair = { previousStep: cleanedStep, diagnostics: mapped.slice(0, 3) }
-      if (attempt < MAX_REPAIRS) {
-        if (performance.now() - loopStartedAt >= repairBudgetMs) return budgetStop()
-        logRepair(attempt)
-        continue
-      }
-      return await buildRejected(mapped, exhaustedNote(), cleanedStep)
+    if (outcome.kind === 'invalid-json') {
+      return noteCard('这一步没翻成合法 JSON 步骤：没有判分、也没有改状态。换个说法再提交。')
     }
-    if (!accepted || acceptedCandidate === null || acceptedGraded === null) {
-      return await buildRejected(previousDiagnostics, exhaustedNote(), lastRejectedStep)
+    if (outcome.kind === 'empty-translation') {
+      const planIndex = outcome.plan !== null && outcome.plan !== undefined && Number.isInteger(outcome.plan.goalIndex)
+        ? outcome.plan.goalIndex : 0
+      if (planIndex > 1 && planIndex <= goals.length) {
+        requestIntent = 'cross-goal-plan'
+        return await queuePlanReply({ targetIndex: planIndex, trigger: '', shape: 'or', translatorNote: outcome.note || '' })
+      }
+      return noteCard(outcome.note !== '' ? outcome.note : '这一步没翻成可执行的 tactic：没有判分、也没有改状态。')
     }
-    if (translatePlan !== null) {
-      log(`proof-plan id=${exercise.id} requestId=${requestId} closes=${translatePlan.closes === true ? 1 : 0} uses=${(translatePlan.uses || []).join(',')}`)
+    if (outcome.kind === 'stale') {
+      const staleOut = staleReply(outcome.rawDiagnostics, outcome.candidateMap)
+      if (staleOut !== null) return staleOut
+      return noteCard('旧步骤在当前内核下已失效；证明体保持在上一步，请先回到失效步之前。')
     }
-    return acceptedReply(acceptedCandidate, acceptedGraded, { literal: false, note: translateNote, source: 'translator' })
+    if (outcome.kind === 'rejected') {
+      const failedStep = outcome.failedStep || ''
+      const note = failureNoteOf(outcome, { baseLen: body.length })
+      return await buildRejected(outcome.diagnostics, note, failedStep, {
+        ...(outcome.duplicate === true ? { duplicate: true } : {}),
+        ...(outcome.steps.length > 1 ? { appendedSteps: 0, totalSteps: outcome.steps.length, failedStepIndex: outcome.failedIndex + 1 } : {}),
+        ...(outcome.translator !== null && outcome.translator !== undefined ? {
+          translator: {
+            steps: (outcome.translator.steps || []).slice(0, 12).map((s) => s.slice(0, 200)),
+            plan: outcome.translator.plan !== null && outcome.translator.plan !== undefined ? outcome.translator.plan : null,
+            note: boundedNoteText(outcome.translator.note || '', 120),
+            evidence: boundedNoteText(outcome.translator.evidence || '', 160),
+          },
+        } : {}),
+      })
+    }
+    if (outcome.kind === 'partial') {
+      const prefixCandidate = outcome.candidate
+      const translatorInfo = outcome.translator !== null && outcome.translator !== undefined ? {
+        steps: (outcome.translator.steps || []).slice(0, 12).map((s) => s.slice(0, 200)),
+        plan: outcome.translator.plan !== null && outcome.translator.plan !== undefined ? outcome.translator.plan : null,
+        note: boundedNoteText(outcome.translator.note || '', 120),
+        evidence: boundedNoteText(outcome.translator.evidence || '', 160),
+      } : null
+      return acceptedReply(prefixCandidate, outcome.graded, {
+        literal: false, note: outcome.note || '', source: 'translator',
+        appended: outcome.acceptedSteps, batchStart: body.length,
+        translatorInfo, candidates: adviceMeta,
+        diagnostics: outcome.diagnostics,
+        partialReport: {
+          failedStep: outcome.failedStep, failedIndex: outcome.failedIndex,
+          totalSteps: outcome.steps.length, diagnostics: outcome.diagnostics,
+        },
+      })
+    }
+    /* accepted */
+    const acceptedSteps = outcome.steps
+    const translatorInfo = outcome.translator !== null && outcome.translator !== undefined ? {
+      steps: (outcome.translator.steps || []).slice(0, 12).map((s) => s.slice(0, 200)),
+      plan: outcome.translator.plan !== null && outcome.translator.plan !== undefined ? outcome.translator.plan : null,
+      note: boundedNoteText(outcome.translator.note || '', 120),
+      evidence: boundedNoteText(outcome.translator.evidence || '', 160),
+    } : null
+    return acceptedReply(outcome.candidate, outcome.graded, {
+      literal: false, note: outcome.note || '', source: 'translator',
+      appended: acceptedSteps, batchStart: body.length,
+      translatorInfo, candidates: adviceMeta,
+    })
   }
 
   /**
@@ -2296,8 +3278,8 @@ export function createProofFlow(deps = {}) {
       const stage = closed.stage
       return reply('goal', goalCardPayload({
         proof: closed.proofId, stage, status: 'closed', tactics: closed.body, goals: [], diagnostics: [],
-        note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改。`,
-        reopen: Math.max(0, stage - 1), canReopen: true, exercise,
+        note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${reopenTargetOfClose(closed)} 步继续修改。`,
+        reopen: reopenTargetOfClose(closed), canReopen: true, exercise,
       }), '', flowMeta('note', stage, { source: 'consult', intent: kind, closed: true }))
     }
     if (resolved.mode === 'skipped') {
@@ -2396,8 +3378,8 @@ export function createProofFlow(deps = {}) {
       const stage = lastClose.stage
       return replyWithLead('goal', goalCardPayload({
         proof: lastClose.proofId, stage, status: 'closed', tactics: body, goals: [], diagnostics: [],
-        note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
-        reopen: Math.max(0, stage - 1), canReopen: true, exercise,
+        note: `这道证明已在第 ${stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${reopenTargetOfClose(lastClose)} 步继续修改，或【继续做题】/【换题】。`,
+        reopen: reopenTargetOfClose(lastClose), canReopen: true, exercise,
       }), fromChoiceLead(exercise), flowMeta('note', stage, { source: 'resume', intent: 'resume-proof', closed: true }))
     }
     let live = null
@@ -2422,8 +3404,8 @@ export function createProofFlow(deps = {}) {
           : `当前已闭合证明（第 ${c.stage} 步）。`
         return replyWithLead('goal', goalCardPayload({
           proof: c.proofId, stage: c.stage, status: 'closed', tactics: c.body, goals: [], diagnostics: [],
-          note: cLead + `这道证明已在第 ${c.stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${Math.max(0, c.stage - 1)} 步继续修改，或【继续做题】/【换题】。`,
-          reopen: Math.max(0, c.stage - 1), canReopen: true, exercise: cExercise,
+          note: cLead + `这道证明已在第 ${c.stage} 步闭合，没有剩余目标；可按【撤销闭合】回到第 ${reopenTargetOfClose(c)} 步继续修改，或【继续做题】/【换题】。`,
+          reopen: reopenTargetOfClose(c), canReopen: true, exercise: cExercise,
         }), fromChoiceLead(cExercise), flowMeta('note', c.stage, { source: 'resume', intent: 'resume-proof', closed: true }))
       }
     }
@@ -2554,7 +3536,7 @@ export function createProofFlow(deps = {}) {
       return replyWithLead('goal', goalCardPayload({
         proof: st.closed.proofId, stage, status: 'closed', tactics: st.closed.body,
         goals: [], diagnostics: [], note,
-        reopen: Math.max(0, stage - 1), canReopen: true, exercise,
+        reopen: reopenTargetOfClose(st.closed), canReopen: true, exercise,
       }), fromChoiceLead(exercise), Object.assign(flowMeta('note', stage, { source: 'card-state', closed: true }), extra))
     }
     if (st.skipped.length > 0) {
@@ -2690,6 +3672,28 @@ export function createProofFlow(deps = {}) {
       && (payload.stage === freshState.currentStage
         || (resolved.mode === 'future' && payload.stage === resolved.cardStage))) {
       payload.future = future
+    }
+    /* #366: attach the queued cross-goal plan to the CURRENT card (ready computed
+     * from the card's goals); stale plans for a gone target are not attached. */
+    if (payload !== null && freshState.live !== null && payload.status !== 'closed' && payload.status !== 'skipped'
+      && payload.status !== 'confirm' && payload.stage === freshState.currentStage
+      && payload.problem === freshState.live.proofId) {
+      const planRaw = freshRaw !== null && freshRaw !== undefined ? freshRaw.proof_pending_plan : null
+      const plan = sanitizePendingPlan(planRaw, freshState.live.proofId)
+      const view = plan !== null && Array.isArray(payload.goals) ? pendingPlanView(plan, payload.goals) : null
+      if (view !== null) {
+        payload.pendingPlan = view
+        const note = typeof payload.note === 'string' ? payload.note : ''
+        const planMentioned = note.includes('计划')
+        if (!planMentioned) {
+          const suffix = view.ready === true
+            ? `已记下的目标 ${view.targetIndex}/${view.total} 计划已就绪：点【执行计划】立即追加，或随下一步自动执行；也可【取消计划】。`
+            : `你的目标 ${view.targetIndex}/${view.total} 待执行计划仍保留（先完成当前目标；提示/下一步不会清掉它，也可【取消计划】）。`
+          payload.note = note !== '' ? note.replace(/[。.\s]+$/, '') + ' ' + suffix : suffix
+        }
+      } else if (payload.pendingPlan !== undefined) {
+        delete payload.pendingPlan
+      }
     }
     const isIntentCommand = typeof fast.intent === 'string' && fast.intent !== ''
     if (payload !== null && !resolved.token && !isIntentCommand) {
@@ -2833,7 +3837,7 @@ export function createProofFlow(deps = {}) {
             { label: '回到第 0 步', tag: '回到第 0 步', action: 'proof-confirm', primary: true },
             { label: '撤销闭合', tag: '撤销闭合', action: 'proof-confirm', primary: false },
           ],
-          note: `这道证明已在第 ${lastClose.stage} 步闭合。要重做这题（回到最初，第 0 步）吗？点【回到第 0 步】确认；或点【撤销闭合】只退回闭合前一步（第 ${Math.max(0, lastClose.stage - 1)} 步）。`,
+          note: `这道证明已在第 ${lastClose.stage} 步闭合。要重做这题（回到最初，第 0 步）吗？点【回到第 0 步】确认；或点【撤销闭合】只退回闭合前一步（第 ${reopenTargetOfClose(lastClose)} 步）。`,
         })
       }
       return reopenFlow(stateFile, {
@@ -2859,9 +3863,23 @@ export function createProofFlow(deps = {}) {
         note: `要回到最初（清空当前 ${body.length} 步）吗？点【回到第 0 步】确认；或说「撤销一步」只退一步。`,
       })
     }
-    const target = Number.isInteger(fast.stage)
-      ? Math.max(0, Math.min(fast.stage, body.length))
-      : Math.max(0, body.length - 1)
+    /* #366: no explicit stage ⇒ `撤销一步`; a multi-step submission is ONE batch
+     * (`proof_last_batch`) → undo the whole batch back to its start. Legacy
+     * single-step submissions have start=len-1 (same as before); explicit
+     * `回到第 N 步` stays exact. */
+    let target = Math.max(0, body.length - 1)
+    if (Number.isInteger(fast.stage)) {
+      target = Math.max(0, Math.min(fast.stage, body.length))
+    } else {
+      const rawNow = rawStateOf(stateFile) || {}
+      const batch = rawNow.proof_last_batch
+      if (batch !== null && typeof batch === 'object' && batch.proofId === proofId
+        && rawNow.issued_proof === proofId && batch.end === body.length
+        && Number.isInteger(batch.start) && batch.start >= 0 && batch.start < body.length) {
+        target = batch.start
+        log(`proof-batch-undo id=${proofId} from=${body.length} to=${target}`)
+      }
+    }
     await runEngine(['proof-rewind', '--state', stateFile, '--proof', proofId,
       '--stage', String(target)])
     const rawAfter = rawStateOf(stateFile)
@@ -2875,6 +3893,7 @@ export function createProofFlow(deps = {}) {
       }), '', flowMeta('note', 0, {
         source: 'rewind',
         intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind',
+        ...(body.length > 0 ? { rewoundFrom: body.length } : {}),
       }))
     }
     return reply('goal', goalCardPayload({
@@ -2885,6 +3904,7 @@ export function createProofFlow(deps = {}) {
     }), '', flowMeta('open', steps.length, {
       source: 'rewind',
       intent: typeof fast.intent === 'string' && fast.intent !== '' ? fast.intent : 'rewind',
+      ...(body.length > 0 ? { rewoundFrom: body.length } : {}),
     }))
   }
 
@@ -2902,6 +3922,13 @@ export function createProofFlow(deps = {}) {
     const resolved = resolveCardState(rawNow, cardDescriptorOf(fast))
     const mode = resolved.mode
     const settle = (out) => finalizeActionReply(stateFile, fast, resolved, out)
+    /* #366: pending-plan actions belong to the CURRENT state; old/future/stale/closed
+     * cards cannot rebase or execute/drop the queued plan (read-only explanation). */
+    if ((type === 'proof-plan-execute' || type === 'proof-plan-cancel') && mode !== 'current') {
+      const verb = type === 'proof-plan-execute' ? '执行计划' : '取消计划'
+      return settle(await currentStateReply(stateFile,
+        `这张卡不是当前状态（旧卡/保留分支/已闭合/已过期）；待执行计划属于当前进度，${verb}没有执行，当前状态未改动。`))
+    }
     /* Plain-text `换题` intent: keep the historical behavior (skip live proof, next). */
     if (type === 'proof-next' && fast.swap === true && isIntentCommand) {
       return settle(await swapProof(stateFile, fast, resolved))
@@ -3020,6 +4047,15 @@ export function createProofFlow(deps = {}) {
       return settle(await currentStateReply(stateFile, '这道证明已跳过，没有剩余步骤；没有执行该动作，未改动当前状态。可以点【换题】再来一道，或从当前进度继续。'))
     }
     /* mode === 'current' (live current, or legacy tag whose anchor is the current proof). */
+    if (type === 'proof-plan-execute' || type === 'proof-plan-cancel') {
+      const exercise = await exerciseOf(stateFile, resolved.proofId)
+      if (exercise === null) return settle(await currentStateReply(stateFile, NO_PROOF_TEXT))
+      const baseBody = resolved.base !== null && resolved.base.kind === 'live' ? resolved.base.body : []
+      const planGoals = await goalsOfImpl(exercise, baseBody)
+      return settle(type === 'proof-plan-execute'
+        ? await planExecuteFlow(stateFile, fast, resolved, exercise, baseBody, planGoals)
+        : await planCancelFlow(stateFile, fast, resolved, exercise, baseBody, planGoals))
+    }
     if (type === 'proof-step') return settle(await stepFlow(stateFile, fast))
     if (type === 'proof-hint') return settle(await hintFlow(stateFile, fast, resolved))
     if (type === 'proof-consult') return settle(await consultFlow(stateFile, fast, resolved))

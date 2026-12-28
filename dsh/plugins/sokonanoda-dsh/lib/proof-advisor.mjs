@@ -398,9 +398,17 @@ export const BATCH_MAX = 12
 export function buildBatchProof(exercise, body, candidates, flattenStep = (step) => String(step ?? '')) {
   const template = String(exercise?.template ?? '')
   const lines = template.split('\n')
-  const headIndex = lines.findIndex((line) => /^(?:theorem|lemma|def|example)\b/.test(line))
   const byIndex = lines.findIndex((line) => line.includes(':= by'))
-  if (headIndex < 0 || byIndex < headIndex) return null
+  if (byIndex < 0) return null
+  /* #366: pick the LAST declaration head at/before `:= by` — derived templates
+   * (`from-choice/...`) start with the unit-local `def symmDiff` + demo lemmas,
+   * so the FIRST declaration head is NOT the theorem that owns the `by` block
+   * (renaming `symmDiff` broke every candidate → verified=0). */
+  let headIndex = -1
+  for (let index = byIndex; index >= 0; index -= 1) {
+    if (/^(?:theorem|lemma|def|example)\b/.test(lines[index])) { headIndex = index; break }
+  }
+  if (headIndex < 0) return null
   const declHead = lines.slice(headIndex, byIndex + 1).join('\n')
   const nameMatch = /^(?:theorem|lemma|def|example)\s+([^\s(:]+)/.exec(declHead)
   if (nameMatch === null) return null

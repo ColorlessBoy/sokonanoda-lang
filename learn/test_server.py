@@ -1395,6 +1395,174 @@ class ProofTrackTest(unittest.TestCase):
         self.assertEqual((raw.get("proof_future") or {}).get("body"), body7)
         self.assertEqual((raw.get("proof_future") or {}).get("baseStage"), 4)
 
+    # —— 8. #366：多步提交批次（--batch-start）+ 批次收口/整批撤销 ——
+    def test_proof_batch_start_and_reopen_bridge(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingPlan"))
+        self.assertIsNone(state.get("proofLastBatch"))
+
+        body5 = ["a", "b", "c", "d", "e"]
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(body5), "--batch-start", "2")
+        self.assertEqual(code, 200, saved)
+        self.assertEqual(saved.get("stage"), 5, saved)
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofLastBatch"), {"proofId": pid, "start": 2, "end": 5})
+
+        # 收口：lastProofClose 带 batchStart（不带 body）；batch 清空。
+        code, marked = self.engine("mark-proof", "--proof", pid, "--solved")
+        self.assertEqual(code, 200, marked)
+        state = self.engine("state")[1]
+        close = state.get("lastProofClose") or {}
+        self.assertEqual(close.get("proofId"), pid)
+        self.assertEqual(close.get("stage"), 5)
+        self.assertEqual(close.get("batchStart"), 2)
+        self.assertTrue(close.get("at"))
+        self.assertNotIn("body", close, "lastProofClose 不应带 body")
+        self.assertIsNone(state.get("proofLastBatch"))
+        self.assertIn(pid, state.get("proofDone") or [])
+
+        # 缺省 reopen 回到批次起点 2（不是 stage-1 = 4），即整批撤销。
+        code, reopened = self.engine("proof-reopen")
+        self.assertEqual(code, 200, reopened)
+        self.assert_fields(reopened, {"ok": True, "proof": pid, "stage": 2,
+                                      "body": ["a", "b"], "reopened": True})
+        state = self.engine("state")[1]
+        self.assertEqual(state.get("proofBody"), ["a", "b"])
+        self.assertEqual((state.get("proofStage") or {}).get(pid), 2)
+        self.assertIsNone(state.get("lastProofClose"))
+        self.assertIsNone(state.get("proofLastBatch"))
+
+        # 旧式保存（无 --batch-start）：不追踪批次；闭合快照无 batchStart，
+        # reopen 缺省仍回 stage-1（3 → 2）。
+        code, saved_legacy = self.engine("proof-save", "--proof", pid,
+                                         "--body", json.dumps(["x", "y", "z"]))
+        self.assertEqual(code, 200, saved_legacy)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofLastBatch"))
+        code, marked_legacy = self.engine("mark-proof", "--proof", pid, "--solved")
+        self.assertEqual(code, 200, marked_legacy)
+        state = self.engine("state")[1]
+        legacy_close = state.get("lastProofClose") or {}
+        self.assertEqual(legacy_close.get("stage"), 3)
+        self.assertNotIn("batchStart", legacy_close, "无批次的旧式闭合不应带 batchStart")
+        code, reopened_legacy = self.engine("proof-reopen")
+        self.assertEqual(code, 200, reopened_legacy)
+        self.assert_fields(reopened_legacy, {"ok": True, "proof": pid, "stage": 2,
+                                             "body": ["x", "y"], "reopened": True})
+
+        # 显式 --stage 仍优先于 batchStart。
+        code, saved2 = self.engine("proof-save", "--proof", pid,
+                                   "--body", json.dumps(body5), "--batch-start", "2")
+        self.assertEqual(code, 200, saved2)
+        code, marked2 = self.engine("mark-proof", "--proof", pid, "--solved")
+        self.assertEqual(code, 200, marked2)
+        self.assertEqual((self.engine("state")[1].get("lastProofClose") or {}).get("batchStart"), 2)
+        code, reopened_explicit = self.engine("proof-reopen", "--stage", "4")
+        self.assertEqual(code, 200, reopened_explicit)
+        self.assert_fields(reopened_explicit, {"ok": True, "proof": pid, "stage": 4,
+                                               "body": body5[:4], "reopened": True})
+
+        # 越界 batch-start：不追踪（清空）；非法/缺值报 400。
+        code, out_of_range = self.engine("proof-save", "--proof", pid,
+                                         "--body", json.dumps(["a", "b"]),
+                                         "--batch-start", "2")
+        self.assertEqual(code, 200, out_of_range)
+        self.assertIsNone(self.engine("state")[1].get("proofLastBatch"))
+        code, bad_batch = self.engine("proof-save", "--proof", pid,
+                                      "--body", json.dumps(["a"]), "--batch-start", "abc")
+        self.assertEqual(code, 400, bad_batch)
+        self.assertIn("--batch-start", bad_batch.get("error", ""))
+        code, bare_batch = self.engine("proof-save", "--proof", pid,
+                                       "--body", json.dumps(["a"]), "--batch-start")
+        self.assertEqual(code, 400, bare_batch)
+        self.assertIn("--batch-start", bare_batch.get("error", ""))
+
+    # —— 9. #366：待执行的跨目标计划（proof-pending-plan 记录/校验/清空/失效）——
+    def test_proof_pending_plan_bridge(self):
+        proof, _ = self.reach_proof()
+        pid = proof["exercise"]["id"]
+        code, saved = self.engine("proof-save", "--proof", pid,
+                                  "--body", json.dumps(["a", "b", "c"]))
+        self.assertEqual(code, 200, saved)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingPlan"))
+        self.assertIsNone(state.get("proofLastBatch"))
+        plan_error = {"ok": False,
+                      "error": "proof-pending-plan 需要 --plan <JSON: {instruction, targetGoalKey, targetIndex, total}>"}
+
+        # 记录：缺省 --proof 取进行中的 issued_proof；缺省 target 字段有默认/回退。
+        code, recorded = self.engine(
+            "proof-pending-plan", "--plan",
+            json.dumps({"instruction": "接着做目标二", "targetGoal": "目标二"}))
+        self.assertEqual(code, 200, recorded)
+        self.assert_fields(recorded, {"ok": True, "proof": pid, "recorded": True})
+        pending = recorded.get("pendingPlan") or {}
+        self.assertEqual(pending.get("proofId"), pid)
+        self.assertEqual(pending.get("stage"), 3)
+        self.assertEqual(pending.get("targetIndex"), 2)
+        self.assertEqual(pending.get("total"), 2)
+        self.assertEqual(pending.get("targetGoal"), "目标二")
+        self.assertEqual(pending.get("targetGoalKey"), "目标二")
+        self.assertEqual(pending.get("instruction"), "接着做目标二")
+        self.assertTrue(pending.get("at"))
+        self.assertEqual(self.engine("state")[1].get("proofPendingPlan"), pending)
+
+        # 显式 --proof + dict 形式 --plan（不经 json.dumps）；键优先于目标名。
+        code, recorded2 = self.engine(
+            "proof-pending-plan", "--proof", pid, "--plan",
+            {"instruction": "plan-2", "targetGoal": "目标二", "targetGoalKey": "goal-key",
+             "targetIndex": 3, "total": 4, "stage": 1})
+        self.assertEqual(code, 200, recorded2)
+        pending2 = recorded2.get("pendingPlan") or {}
+        self.assertEqual((pending2.get("proofId"), pending2.get("stage"),
+                          pending2.get("targetIndex"), pending2.get("total"),
+                          pending2.get("targetGoal"), pending2.get("targetGoalKey"),
+                          pending2.get("instruction")),
+                         (pid, 1, 3, 4, "目标二", "goal-key", "plan-2"))
+        self.assertEqual(self.engine("state")[1].get("proofPendingPlan"), pending2)
+
+        # 校验错误：错误文案一致、状态不变（含 stage 非整数）。
+        for bad in ({"targetGoalKey": "x"}, {"instruction": "   "}, "not-json",
+                    {"instruction": "x", "targetIndex": 0},
+                    {"instruction": "x", "total": "2"},
+                    {"instruction": "x", "stage": "2"},
+                    {"instruction": "x", "stage": True}):
+            code, bad_payload = self.engine(
+                "proof-pending-plan", "--proof", pid,
+                "--plan", bad if isinstance(bad, str) else json.dumps(bad))
+            self.assertEqual(code, 400, (bad, bad_payload))
+            self.assert_fields(bad_payload, plan_error)
+        code, bare_plan = self.engine("proof-pending-plan", "--proof", pid, "--plan")
+        self.assertEqual(code, 400, bare_plan)
+        self.assert_fields(bare_plan, {"ok": False,
+                                       "error": "proof-pending-plan 的 --plan 需要 JSON: {instruction,...}"})
+        self.assertEqual(self.engine("state")[1].get("proofPendingPlan"), pending2)
+
+        # proof-save 保留计划（收口第一步后自动执行还要用）；mark-proof 收口才清。
+        code, saved2 = self.engine("proof-save", "--proof", pid,
+                                   "--body", json.dumps(["a", "b", "c", "d"]))
+        self.assertEqual(code, 200, saved2)
+        self.assertEqual(self.engine("state")[1].get("proofPendingPlan"), pending2)
+        code, marked = self.engine("mark-proof", "--proof", pid, "--solved")
+        self.assertEqual(code, 200, marked)
+        state = self.engine("state")[1]
+        self.assertIsNone(state.get("proofPendingPlan"), "mark-proof 应清 pending plan")
+        self.assertIsNone(state.get("proofLastBatch"))
+
+        # --clear 无需 proof 且总成功；之后无 issued_proof 时记录动作清晰报错。
+        code, cleared = self.engine("proof-pending-plan", "--clear")
+        self.assertEqual(code, 200, cleared)
+        self.assert_fields(cleared, {"ok": True, "proof": None, "cleared": True})
+        code, no_proof = self.engine("proof-pending-plan", "--plan",
+                                     json.dumps({"instruction": "x"}))
+        self.assertEqual(code, 400, no_proof)
+        self.assert_fields(no_proof, {
+            "ok": False,
+            "error": "proof-pending-plan 需要 --proof 或进行中的 issued_proof"})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

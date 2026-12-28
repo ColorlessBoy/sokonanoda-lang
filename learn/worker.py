@@ -13,7 +13,8 @@ skip-code / mark-code / code-next，以及 #307 的证明题动作
 proof-next / proof-save / mark-proof / skip-proof / proof-rewind / proof-hint；
 #357 增加 proof-reopen / proof-record-reject / proof-pending；
 #364 增加 proof-restore-future（恢复保留的后续分支）与 proof-rewind --keep-future
-（旧卡回退时保留被截掉的当前分支，存进 state.proof_future）。
+（旧卡回退时保留被截掉的当前分支，存进 state.proof_future）；
+#366 增加 proof-save --batch-start（多步提交批次）与 proof-pending-plan（跨目标计划队列）。
 """
 
 from __future__ import annotations
@@ -197,7 +198,8 @@ def dispatch(req: dict) -> dict:
                 return {"ok": False, "code": 2, "error": "proof-from-choice 需要 --qid <选择题 qid>"}
             code = engine.cmd_proof_from_choice(data(), req["qid"].strip())
         elif cmd == "proof-save":
-            code = engine.cmd_proof_save(state, data(), req.get("proof"), req.get("body"))
+            code = engine.cmd_proof_save(state, data(), req.get("proof"), req.get("body"),
+                                         req.get("batchStart"))
         elif cmd == "mark-proof":
             code = engine.cmd_mark_proof(state, data(), req.get("proof"),
                                          bool(req.get("solved")), bool(req.get("skipped")),
@@ -242,6 +244,10 @@ def dispatch(req: dict) -> dict:
                 suggestion=req.get("suggestion"),
                 clear=bool(req.get("clear")),
             )
+        elif cmd == "proof-pending-plan":
+            # #366：待执行的跨目标计划（plan 可为 JSON 字符串或对象；校验在 engine）。
+            code = engine.cmd_proof_pending_plan(
+                state, data(), req.get("proof"), req.get("plan"), bool(req.get("clear")))
         else:
             return {"ok": False, "code": 2, "error": "未知 cmd：%r" % (cmd,)}
 

@@ -196,6 +196,11 @@
   （`closeOrigin:'imperative'`）；多候选且未点名 → 交翻译器在候选中选。
 - `single-step` → grounded 翻译器；`advisor` 候选（含「闭合/留子目标」与 why）与指令类型写进
   prompt；翻译器返回 `{step,note,plan?,evidence?}`（旧 `{step,note}` 兼容）。
+  **#366**：明示多动作句（`explicitMultiStepRequest`，如「先 A，然后 B；C；D」）放宽 `over-answer` 预检，
+  翻译器返回 `{steps:[{step,note}],note,plan,evidence}`，一次判卷/一次 `proof-save --batch-start` 追加整批；
+  多步部分失败保留已验证前缀（`partial:true`）；步骤属于后面目标时由 `proof-goal-guard.mjs` 的
+  `crossGoalGuard` 转成 `proof_pending_plan`（自然语言）或目标形状解释（字面 tactic，`goal-mismatch`）；
+  句尾元问题由 `splitMetaQuestion` 剥离并单独回答；详见 `proof-track.md` §10.15。
 - 仍保留既有预检（`tactic-missing-arg`、`over-answer`、`@`/`rfl`/`cases` 限制）、自查重写
   （MAX_REPAIRS=2、90s 预算、同一步/同一 candidate 不重试）、stale 短路（先于一切拒绝处理）。
 - 拒绝路径（字面预检 / 字面内核拒绝 / 翻译器重写耗尽 / 重复步）：

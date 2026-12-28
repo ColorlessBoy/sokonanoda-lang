@@ -30,6 +30,7 @@
 - **点击→发送的手感**（2026-12-17 用户：「点击按钮到发送，整个过程不是很丝滑」）：① `sendProofAction` 在 `submit()` 后立刻 `setDraft('')`——DSH 发送机在 Host 回执前会把 sent draft 留在可读编辑器里，按钮发的协议原文（多行 `> id · 提交这一步\n…` / 反馈前缀）会闪一下或把输入框撑高；`submit()` 已同步快照 draft/attempt，`sending` 阶段的 `draft-changed` 被状态机忽略 ⇒ 清空安全（失败时按钮可再点）。② 点击后按钮立刻进入 sending（`disabled` + `is-sending` 呼吸动画 + `aria-busy`），底部提示切「已发送，正在等结果…」（`role="status"`），1.5s 后恢复（旧卡可再点）。③ 卡片输入框 `Enter` 提交 / `Shift+Enter` 换行（输入法组合中不触发）。④ CSS：按钮 hover/active/disabled 过渡，输入框 focus 边框+光晕，卡片 `.dslc-fence` 入场 0.16s，`prefers-reduced-motion` 关闭动画/过渡。
 - 卡片动作只有【提交】【提示】【换题】【反馈】（closed/skipped 为【继续做题】【换题】【反馈】，见 §10.4）：**不单设「跳过」**——引擎里「跳过」与「换题」都是 `mark-proof --skipped` + 取下一道，留两个按钮只会让人问「有区别吗」（2026-12-14 用户反馈）；文本/旧卡里的「跳过」tag 仍兼容，走同一条 `proof-skip` 路径。**不再出【撤销一步】/「回到第 N 步」按钮**（旧 tag 仍兼容，见 §10.1）。**所有按钮点一下自动发送**（同一条 `sendProofAction` = composer `setDraft` + `submit`，见 §10.6）：【提交】发协议 tag + 卡片内输入框内容（tag 仍是 `提交这一步`）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N，@s=N#hash）：[最近输入：…；最后一步：…；结果：<status>；diag：N]`（stage 0 不带「阶段 0」只带 `@s=0#hash`；#355 起自动附现场摘要，见 §10.11；#364 起前缀带卡片 state，`最近输入` 上限 200 字，见 §10.14），有补充由学习者在聊天里追一句；【反馈】不判分、不推进。闭合卡会把最后追加的那条 tactic 行高亮（`data-tactic-latest="1"` / `.dslc-tactic-row-latest`，见 §10.11）。**#364**：所有动作按钮的 tag 首行都带卡片状态 `@s=<stage>#<hash>`；旧卡/未来卡在状态头显示徽标（`旧卡 · 第 S 步（当前第 C 步）`），有可恢复后续分支时多一个【恢复第 N 步】（`data-action="proof-restore-future"`），见 §10.14。
 - **已落 tactic 的缩进规范化**（2026-12-17 用户：「证明过程的各个步骤缩进有问题，乱七八糟的」）：state 的 `proof_body` 保留 append-only 的翻译器原文；卡片显示走 `normalizeTacticText`——单 `·` bullet 展平、去公共前导空格；**无嵌套**（无 `|` 分支 / `by` 块 / 剩余 `·`）时每行对齐行首；**有嵌套**（`cases h with | inl … | inr …`、`have … := by`）时保留相对缩进。`proof` 卡（resume 时）与 `goal` 卡都走同一规范化，旧消息里的旧卡刷新后也变干净。
+- **待执行计划块（#366）**：回复带 `payload.pendingPlan`（`{targetIndex, total, targetGoal, instruction, ready, stage}`；`ready = 目标已轮到`）且卡片不是 closed/skipped/confirm 时，在目标区之后、诊断/说明之前渲染 `div.dslc-pending-plan[data-pending-plan][data-pending-plan-target="2/2"]`：`[data-pending-plan-title]` = `待执行计划（目标 2/2）`、`[data-pending-plan-status="waiting"|"ready"]`（waiting：`完成当前目标 1/N 后自动执行（本子集不能跨目标跳转）；也可先发「执行计划」查看状态，或「取消计划」。`；ready：`目标已轮到：点【执行计划】立即追加这组步骤，或等它随下一步自动执行。`）、`[data-pending-plan-instruction]`（原话）、`[data-pending-plan-goal]`（`目标：<targetGoal>`）；动作按钮行在【提交】【提示】之后、`撤销闭合/继续做题`之前插入【执行计划】（`data-action="proof-plan-execute"` + `data-execute-plan="1"`）与【取消计划】（`data-action="proof-plan-cancel"` + `data-cancel-plan="1"`），点击发 `> <id> · 执行计划 @<token>` / `> <id> · 取消计划 @<token>`（无正文）。**待执行计划块只在 open/note/rejected 卡且 `pendingPlan` 存在时渲染**；旧卡/未来卡/stale/closed/skipped/confirm 不渲染死块。反馈摘要（§10.11）在 `diag：N` 后追加：`目标：1/N`（多目标卡）、`partial=1`（部分追加）、`计划：目标 k/N 待执行`（`ready` 时再加 `（已就绪）`），字段来自 `payload.goals` / `payload.partial` / `payload.pendingPlan`。
 - 按钮文案保持短标签，图标只做辅助。
 - **默认不限时**（2026-12-17 用户：「不应该有时限，你说的时限是啥东西」）：本地引擎/预检/判卷/compose/证明翻译/慢路径上游/快路径外层/状态查询默认全部 **0 = 不限时**，只有显式正数才限时；此前 `下一题` 实测 10.8s 被旧 8s 外层误杀成「没判上」，详见 §10.9。
 - **过程卡保留题目（#324）**：goal 卡（open/rejected/note/hint/closed/skipped）在状态头下方、已落 tactic 之前，与 proof 卡同源渲染三个题面块：`dslc-proof-source`（`出处：…`）、`dslc-heading`（干净标题）、`dslc-def dslc-statement`（定理声明，高亮）。字段由 `goalCardPayload({ ..., exercise })` 带出：`source`（`exercise.source`）、`title`（`cleanProofTitle(exercise.title)`，不含「思路/关键件」）、`statement`（`statementOf(exercise.template)`）；**不带 hints 与 solution**（提示仍只在显式【提示】动作里给）。旧消息里的旧 goal 卡没有这些字段就不渲染、不造空块。
@@ -60,6 +61,8 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 "proof_stage": {},      // id → 已接受步骤数
 "proof_skipped": [],    // 跳过/换题放弃的 id
 "proof_future": null,   // #364：旧卡回退时保留的被跳过后续分支（{proofId, baseStage, stage, body, at}；一次一条，不共享 trunk 即清）
+"proof_pending_plan": null, // #366：跨目标待执行计划（{proofId, stage, targetIndex, total, targetGoal, targetGoalKey, instruction, at}；一条，后写覆盖）
+"proof_last_batch": null,   // #366：最近一次提交批次（{proofId, start, end}；`撤销一步` 默认回 start）
 "derived_proofs": {},   // #361：现场转证明派生的证明题（id → exercise，有界 16；不进全局题库）
 "flow": {"served": 0, "lastExercise": 0}  // lastExercise = 上次练习时的已答选择题数（冷却）
 ```
@@ -70,11 +73,12 @@ state 字段（`new_state` 已加；`load_state` 兼容旧文件）：
 |---|---|
 | `proof-next [--id] [--from <选择题 qid>]` | 恢复 `issued_proof`，否则发下一道；`--id` 指定题号（题库题或 `derived_proofs` 里的派生题）；`--from` = 转证明（**现场派生**，`proof-from-choice`；不查题库、不 fallback，见 §8）。返回 `{kind:"proof", exercise, body, stage, decision}` 或 `{kind:"none", decision}`。 |
 | `proof-from-choice --qid <选择题 qid> [--json]` | **#361 现场脚本化转证明**（只读）：由 `source` 行/块 + 题干/正确选项派生对应定理与独立模板；输出 `{ok, qid, kind, exercise?, match?, decision}`；public exercise 不带 solution/hints（`--json` 是显式书写，默认即 JSON）。 |
-| `proof-save --proof --body <json>` | 落一条已判过的步骤（`proof_body`/`proof_stage`，不写 history）。 |
-| `mark-proof --proof [--solved\|--skipped] [--stage N]` | 收口：写 `proof_done`/`proof_skipped`、清 `issued_proof`；`history` 追加 `{qid, kind:"proof", stage, solved, at}`（与选择题同表）。 |
+| `proof-save --proof --body <json> [--batch-start N]` | 落一条已判过的步骤（`proof_body`/`proof_stage`，不写 history）。**#366**：`--batch-start N`（0 基，`0 ≤ N < 新 body 长度`）把本次提交批次记成 `proof_last_batch={proofId,start:N,end:len}`；不带该 flag 则清空 `proof_last_batch`（旧语义 `撤销一步`=len-1 仍成立）；不清 `proof_pending_plan`（收口第一步后还要自动执行计划）。 |
+| `mark-proof --proof [--solved\|--skipped] [--stage N]` | 收口：写 `proof_done`/`proof_skipped`、清 `issued_proof`；`history` 追加 `{qid, kind:"proof", stage, solved, at}`（与选择题同表）。**#366**：清 `proof_pending_plan` 与 `proof_last_batch`；若本次收口提交被批次追踪，`last_proof_close` 带 `batchStart`（该提交起点）⇒ `撤销闭合` 默认整批回到它；`proof_future` 仍由 `_drop_invalid_proof_future` 收口清掉（`issued_proof=None` ⇒ 无效）。 |
 | `skip-proof --proof` | 等价 `mark-proof --skipped`。 |
-| `proof-rewind --proof --stage N [--keep-future]` | 把 `proof_body` 截断到 N 步（撤销一步 = len-1）；每个被接受的前缀都是判过的状态。**#364**：`--keep-future` 在 live 同题且 `N < 旧长度` 时把被截掉的当前分支存进 `proof_future`（`baseStage=N, stage=旧长度`）；返回多 `future` 视图。 |
+| `proof-rewind --proof --stage N [--keep-future]` | 把 `proof_body` 截断到 N 步（旧语义撤销一步 = len-1）；每个被接受的前缀都是判过的状态。**#364**：`--keep-future` 在 live 同题且 `N < 旧长度` 时把被截掉的当前分支存进 `proof_future`（`baseStage=N, stage=旧长度`）；返回多 `future` 视图。**#366**：批次随截断收缩——同题且 `N > batch.start` 时保留 `proof_last_batch={proofId,start,end:N}`，`N ≤ batch.start` 则清空（回退到批次起点 = 整批撤销）；计划在 `N < plan.stage` 时清空。 |
 | `proof-restore-future --state [--proof]` | **#364**：恢复保留的后续分支——与当前分支**互换**（旧 future 变当前，旧当前存为新 future，可再切回）；不动 history/`proof_done`/`issued_qid`/`last_proof_close`；无有效分支 rc 1。 |
+| `proof-pending-plan [--proof <id>] (--plan <json> \| --clear)` | **#366**：记录/清除跨目标待执行计划（`proof_pending_plan`；`--plan` 需 `{instruction, targetGoalKey, targetIndex, total, targetGoal?, stage?}`，各字段有界；不是进度、不写 history）。失效时机：`mark-proof` 收口、`proof-next` 换题、`proof-rewind` 回退到计划 stage **之前**（回退到 ≥ stage 仍保留）、`proof-restore-future` 分支互换、`proof-reopen` 撤销闭合、`proof-rewind` 回到 0；`proof-save` 不清。 |
 | `proof-hint --proof` | 返回课程 hints（无 hint 回退 gloss）；只读。 |
 
 learn 后端 `POST /engine` 的白名单同样放行这些证明命令（#307；#364 起 `proof-rewind` 接受 `--keep-future`、放行 `proof-restore-future`），所以 backend 模式
@@ -126,8 +130,9 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 | 跳过（旧 tag 兼容） | `> <id> · 跳过 @s=<卡片 stage>#<hash>`（旧卡/未来卡允许，注明按旧卡/保留分支） |
 | 换题 | `> <id> · 换题 @s=<卡片 stage>#<hash>` |
 | 反馈 | 点一下直接发送 `反馈证明卡 bug（<id>，阶段 N，@s=N#hash）：[最近输入：…；最后一步：…；结果：<status>；diag：N]`（stage 0 不带「阶段 0」只带 `@s=`；#355 起附最小现场摘要，只含元数据，不含题面/诊断正文；#364：`最近输入` 上限 60→200 字）；有补充在聊天里追一句。消息交主模型，不是快路径动作（§10.1 / §10.6 / §10.11 / §10.14） |
-| 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步 @s=<卡片 stage>#<hash>` / `> <id> · 回到第 N 步 @s=<卡片 stage>#<hash>`（卡面已无按钮；#364：旧卡上按**卡片基准**计算——撤销一步 = `max(0, S−1)`、回到第 N 步 = `clamp(N, 0, S)`；被跳过的 C 分支保留为可恢复后续，§10.14） |
+| 撤销一步 / 回到第 N 步（旧 tag 兼容） | `> <id> · 撤销一步 @s=<卡片 stage>#<hash>` / `> <id> · 回到第 N 步 @s=<卡片 stage>#<hash>`（卡面已无按钮；#364：旧卡上按**卡片基准**计算——撤销一步 = `max(0, S−1)`、回到第 N 步 = `clamp(N, 0, S)`；被跳过的 C 分支保留为可恢复后续，§10.14）。**#366**：当前卡的 `撤销一步` = **批次撤销**——有同题 `proof_last_batch` 且 `end==当前长度` 时回 `batch.start`（一次多步提交整批退回一步），否则回 `len-1`；显式 `回到第 N 步` 仍精确截断到 N；`撤销闭合`/`proof-reopen` 默认回 `last_proof_close.batchStart`（无则 `stage-1`）。 |
 | 恢复后续（#364 新 tag；卡面【恢复第 N 步】） | `> <id> · 恢复后续 @s=<卡片 stage>#<hash>` → `proof-restore-future`：与保留分支互换（可再切回）；仅当前卡/未来卡可用，旧卡/closed 卡不执行 |
+| 执行计划 / 取消计划（#366 新 tag；卡面按钮 + 纯文本） | `> <id> · 执行计划 @s=<卡片 stage>#<hash>` / `> <id> · 取消计划 @s=<卡片 stage>#<hash>`（无正文）；纯文本 `执行计划` / `取消计划` 走状态感知意图（`plan-execute`/`plan-cancel`，需正在飞证明；Host 快路径同样放行）。只对 `current` 卡有效；旧卡/未来卡/stale/closed/skipped 一律不写盘 + 说明（计划属于当前进度）。`执行计划`：无计划 ⇒ note；未就绪（目标还不是当前目标）⇒ 说明+计划保留；就绪 ⇒ 调翻译器按原话多步校验追加（失败保留计划）；`取消计划`：清 `proof_pending_plan`（无计划也友好说明）。 |
 | 回到证明 / 下一步 / 检查 / 为什么错 / 撤销闭合（#357） | `> <id> · 回到证明 @s=…` / `下一步` / `检查` / `为什么错` / `撤销闭合`（#364 起同样带 `@s=`；回到证明只回当前进度卡、不隐式回退；下一步/检查/为什么错 按卡片基准只读；撤销闭合在另一道证明在飞时不执行） |
 | 转证明（选择题卡，见 §8） | `> <选择题 qid> · 转证明题`（别名 `转证明`；不带 `> ` 前缀的自由文本不算动作）。**#361**：手打 `> <qid>` + 换行 + `转证明` / `转证明题` / `转证明一下` / `转成证明` / `转成证明题` 同义（`fromQid` 取 tag 题号，不取当前题）；裸 `> <qid>` 仍是 explain |
 | 继续做题（闭合/跳过卡；用户也可直接输入） | 纯文本 `继续做题`（**不是证明 tag**、不带 token）→ quiz 快路径 `next` + `noLesson`：当前 `issued_qid` 未作答 ⇒ 只走 `--no-proof` 恢复它、**不推进、不记 `skipped`、不碰在飞证明**（#355 P1-A）；证明在飞时第二分支也不 `advance`；闭合/跳过且无待答选择题时再出下一道选择题/代码题 |
@@ -210,6 +215,7 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
   反馈前缀 + 最小现场摘要（`setDraft` + `submit`），不再只预填草稿（#325，§10.6；摘要 #355，§10.11）。
   闭合卡的最后一条 tactic 行带 `data-tactic-latest="1"` / `.dslc-tactic-row-latest` 高亮（#355）。
 - **#364 状态/徽标/恢复/提示行**：所有动作按钮的 tag 首行带 `@s=<stage>#<hash>`（`actionTag` = `> <anchor> · <verb> @<token>`；提交/建议/confirm/stale 回退同一函数/同源）；proof 卡与 goal 卡状态头（阶段 chip / 阶段行之后）渲染 `span.dslc-proof-state-badge[data-proof-state-badge][data-proof-card-state="old"|"future"]`（`旧卡 · 第 S 步（当前第 C 步）`；当前卡不显示；数据来自 `GET /sokonanoda-proof-current` 的 2.5s 轮询，仅真实浏览器）；`payload.future` 存在且非 closed/skipped/confirm 时出【恢复第 N 步】（`data-action="proof-restore-future"`、`data-restore-future="N"`，位置在提交/提示/撤销闭合之后、换题之前，发 `恢复后续 @s=<本卡 stage>#<hash>`）；legacy 回复的 `payload.stateNotice` 渲染为独立 muted 行 `p.dslc-card-state-notice[data-card-state-notice]`（`note` 原文不变）。旧消息里的旧卡没有 `future`/徽标数据时照旧渲染。
+- **#366 待执行计划块**：`[data-pending-plan]`（见 §2.1）；【执行计划】/【取消计划】只在 `pendingPlan` 存在时出现，位置在【提交】【提示】之后、`撤销闭合/继续做题` 之前；发 `执行计划`/`取消计划` tag（无正文）。状态块 `data-pending-plan-status="waiting"|"ready"`；`ready` 时高亮提示「目标已轮到…」。反馈摘要追加 `目标：1/N` / `partial=1` / `计划：目标 k/N 待执行（已就绪）`（§10.11）。
 - 卡片仍 display-only：没有 composer 座位（`inputActions.setDraft`+`submit`）时不出控件；
   不 autoTag、不往输入框自动插东西。
 
@@ -246,8 +252,22 @@ Host 在快速路径里无条件读一次在飞证明并传 `proofIssued:true`�
 | 失效指纹（前缀被改写/未来未保留）写盘 | hash 不匹配 ⇒ `stale`（`rewritten`/`future-unsaved`/…）不写盘、回当前卡 + 说明 | `proof-card-state.test.mjs` stale fingerprints；真机 `f-stale-token` |
 | 反馈/审计无法追溯用户来自哪张卡 | 反馈前缀 `阶段 N，@s=N#hash` + `最近输入` ≤200；`quiz_meta` + Host fast 行顶层审计 + `proof-card-state` 日志；徽标 | `client.smoke.cjs` feedback/badge；`host.test.mjs` 路由/审计；真机 `b-old-readonly` |
 
-引擎自检：`python3 courses/set-theory/knowledge/engine.py selftest`（**135 PASS**；含题库加载/public 白名单/
-发题恢复/`--id`/收口 history/rewind/穿插 KP 与冷却闸门；#364 新增 9 条 `proof-future-*`/`proof-restore-future-*`/`proof-future-cleared-*`）。
+**#366（多 tactic 批量执行 + 跨目标待执行计划）新增的守卫**：
+
+| 现场 bug | 结构上如何避免 | 回归件 |
+|---|---|---|
+| 用户一句给了多步计划，只做一步/多步 | 翻译器协议 `{steps:[{step,note}],note,plan,evidence}`（旧 `{step,note}` 兼容）；一次 `proof-save --batch-start` 追加 N 步 = 一个批次；`explicitMultiStepRequest` 只对「明示多动作」放宽 `over-answer` 预检；prompt 4d–4g | `proof-multi-tactic.test.mjs` C；`proof.test.mjs` prompt 契约 |
+| 目标 2/2 的计划被套到当前目标 1/2（写错盘） | `crossGoalGuard` 先判「这组步骤属于后面的目标（or/and/arrow 形状 + `Or.inr`/`And.intro` 等触发词）」：自然语言 ⇒ 只排队 `proof_pending_plan`（0 翻译、不写盘、note 归属说明 + 当前目标已验证建议）；字面 tactic ⇒ 目标形状解释 note（`goal-mismatch`，不写盘、0 翻译、草稿保留） | 纯函数 `crossGoalGuard`/`goalMismatchNote`；`proof-multi-tactic` A/B/D |
+| 计划永远不自动执行或重复执行 | 收口目标 1 的**同一次提交**里：`stepFlow` 先读 `pendingPlanOf`，用 `goalsOfImpl` 重算目标、`targetGoalIndexOf` 命中 ⇒ 自动 `translateAndVerify` + `proof-save --batch-start=提交前 stage`（用户步 + 计划步同一批）；成功即 `mark-proof`（清计划）；失败/部分失败保留计划（`ready:true`）+ note + 可手动重试/取消 | `proof-multi-tactic` A→close→auto、auto-fail→manual、fallback |
+| 自动执行失败后计划丢了 | `mark-proof` 只在成功后清；自动执行失败分支不调 `clearPendingPlan`；`pendingPlan` 视图按 `proofId+stage+goals` 命中重算 `ready` | `proof-multi-tactic` auto-fail（state 仍存计划、卡片 `ready:true`）|
+| `撤销一步` 只退最后一步、把半批提交留在账上 | `proof_last_batch` 与 `proof-save --batch-start` 同写；当前 `撤销一步` 默认回 `batch.start`；`撤销闭合` 默认回 `last_proof_close.batchStart`；显式 `回到第 N 步` 仍精确 | `proof-multi-tactic` U、C；`engine.py selftest` `proof-last-batch-*`/`proof-reopen-batch-*` |
+| 多步里第 k 步错 ⇒ 整批白做 | 第 k 步（`k>0`）之前已验证前缀先用 `proof-save --batch-start` 落盘并记 status/progress，失败步诊断按 body 步号映射回卡片；`partial:true` + 原句草稿 + `proof_last_reject` 在 **新** stage（`为什么错` 可解释失败步）；前缀 0 步仍走普通 rejected（不写盘） | `proof-multi-tactic` partial；`proof.test.mjs` 既有重复/预算文案回归 |
+| 中文计划/汇报问题混在一句里被当步骤或被丢掉 | `splitMetaQuestion` 只剥尾部的「能改吗/能撤销吗/能重来吗/一次能走多步吗/为什么只做了一步…」；纯问题 ⇒ 只读 meta 卡（0 翻译、不写盘）；动作用句照常执行并把 `metaAnswer` 附在 note + `meta.metaQuestions` | 纯函数 `splitMetaQuestion`/`metaQuestionAnswer`；`proof-multi-tactic` B |
+| 多步 + 旧卡（#364） | 旧卡提交先 rebase 到 S 再走同一 `stepFlow`：批 `start=S`、结果 S+k、`batchStart=S`、`rewoundFrom=C`；直接闭合 ⇒ `mark-proof` 使 `proof_future` 失效并清空（note「已回退（未保留）」与 state 一致） | `proof-multi-tactic` old-card；`proof-card-state` 既有旧卡回归 |
+
+引擎自检：`python3 courses/set-theory/knowledge/engine.py selftest`（**154 PASS**；含题库加载/public 白名单/
+发题恢复/`--id`/收口 history/rewind/穿插 KP 与冷却闸门；#364 9 条 `proof-future-*`；#366 新增 `proof-pending-plan-*`、`proof-last-batch-*`、`proof-reopen-batch-*` 等 19 条）。
+`learn/test_server.py` **42 tests OK**（含 `proof_pending_plan_bridge` / `--batch-start` 桥接）；插件套件 `node test/run.mjs` 全绿（见 §10.15 计数）。
 
 ## 7. 闭环检测环境（live e2e · 用户 2026-12-15 要求）
 
@@ -1076,3 +1096,59 @@ Before/After 见 `reports/2026-12-26-proof-natural/`（Before `1915a470`；After
     - **与 #363（多 tactic 批量）的兼容**（#363 未合入本 PR，按 issue 12:59 补充预留）：旧卡提交先 `proof-rewind --stage S --keep-future` 再调用 `stepFlow(stateFile, fast)`（token 在首行、正文 `fast.body` 原样透传），因此 #363 将来一次追加 k 个 tactic 时结果 = S+k（`meta.stage` = 结果阶段、`rewoundFrom` = 动作前 C、被跳过分支仍为原 S+1…C；直接闭合则 future 清空并 `已回退（未保留）`；`rewoundFrom`/`future` 不依赖单步）；旧卡 `撤销一步`/`回到第 N 步`/提示/下一步/检查/为什么错/反馈 已按卡片基准，不受批量提交影响。
     - 无操作/失败路径一律「不写盘 + 当前卡 + 友好说明」：`恢复后续` 无保留分支、旧卡/未来卡/当前卡无闭合记录的 `撤销闭合`、旧卡回退引擎失败、跳过失败 —— 均 200、无 502、不泄漏 `Command failed`/`python3`/绝对路径（`proof-card-state.test.mjs` 回归；verifier 的 `restore-no-future-leak` / `old-closed-card-reopen-*` 探针）。
     - 真机证据的场景清单、断言数与 `failures` 以 `reports/2026-12-28-proof-card-state/README.md` + `after-verify.json` 为准；本文只给指针与摘要。
+
+### 10.15 多 tactic 批量执行 + 跨目标待执行计划（#366；用户 2026-12-28 11:39「多 tactic 批量执行：一次能走多步，智能判断计划」）
+
+> 前置 #353/#355/#357/#361/#364；`crates/**` 未动；引擎/插件/客户端/证据同轮。本节是 as-built 契约；§2.1/§3/§4/§5/§6 已按本节同步。
+
+**1. 一次提交多条 tactic（`proof_body` 仍一条 = 一步）**
+
+- 翻译器协议升级为多步（旧 `{step,note}` 仍接受）：
+  `{"steps":[{"step":"…","note":"…"}, …], "note":"…", "plan":{"uses":["h"],"closes":true,"goalIndex":2}, "evidence":"…"}`。
+  `steps` 每项是一条 body 条目（与旧 `step` 同格式/同预检/同自动清理）；`note` 是一句说明；`plan.uses` 列出用到的新假设；`closes` 是翻译器对「这组步骤是否闭合」的判断（最终仍以真内核判卷为准）；`evidence` 是选这条路的依据（日志/审计用）。
+- **prompt 新增（`buildTranslatePrompt`）**：4d 一条消息含多个动作/明确计划 ⇒ 必须输出完整 `steps`（不要只做第一步）；4e 每步独立可判、顺序按原计划；4f 不替学习者补完未要求的后续/收尾（只有明说「证完/收尾/做完/补全/给多步计划」才可整段）；4g `plan`/`evidence` 字段；保留 #353 既有 needle（`只**追加**`/`只做学习者指定的这一步`/`只输出分解目标的那一步`/`明确 tactic 保原意`/`不要改成 apply And.right`/`不要用 · bullet`）。旧 `step` 单步路径与文案不变（`proof.test.mjs` 钉死）。
+- **`explicitMultiStepRequest`**（`proof-instruction.mjs`）：仅当用户句里**明示多个动作/步骤**（如「…，接着…」「先…再…然后…」「先 A，然后 B；C；D」「用 h 收尾/证完」）才放宽 `over-answer` 预检；"先 apply And.left hsup" 这类**单动作**句仍被预检拦（#353 反向）。`plan.goalIndex` 出现（空 steps + 归属后面的目标）走排队（见 §2）。
+- **一次 `proof-save` 落整批**：`rawStepFlow` 在本地把 `steps` 拼成 `[...body, ...steps]` 一次判卷；接受后 `proof-save --proof --body <新 body 尾部（或全量）> --batch-start <stageNow>` 一次落盘；`proof_last_batch = {proofId, start: stageNow, end: stageNow + accepted.length}`。适配器 `TranslateOutcome`：`{kind:'accepted'|'partial'|'rejected'|'duplicate'|'budget'|'stale'|'empty-translation'|…, steps, acceptedSteps, failedStep, failedIndex, diagnostics, translatorCalls, repairCount, plan, evidence, note}`。
+- 记录/审计：`appendedSteps`（本次提交实际追加的步数，含自动计划）、`batchStart`（本次提交前 stage）、`steps`（本次提交的 tactic 数组）、`translator:{steps, plan, note, evidence}`；`proof-try` 日志每步一行：单步旧格式不变，多步在 `step=` 前插 `idx=k/N`（`attempt=1 lit=0 ms=0 idx=2/5 step="…"`）。
+
+**2. 目标归属：跨目标计划排队（不写盘）**
+
+- 新模块 `lib/proof-goal-guard.mjs`（纯函数，适配 #363 的形状判定）：
+  - `goalHeadKind(goal)`：剥 `∀`/binder/λ/`x ∈ … →`/`↔` 后判 head：`or`（含 `∨` / `Or`）、`and`（`∧`/`And`）、`arrow`、`other`；`arrow` 只剥一层（`intro` 一次）。
+  - `crossGoalGuard(instruction, goals, {literal})`：从指令抽「要求的目标形状」——NL：`Or.inr`/`Or.inl`/取右支/取左支/析取/合取/`And.intro`/拆开合取/`And.left`/`And.right`/`constructor`/`intro` 等词 + 是否已 `intro`；字面：`apply Or.inr`（or）、`apply And.intro`/`constructor`（and）、`apply Or.elim` 等。判当前目标（`goals[0]`）是否接受：`or` 要求 head or（箭头目标需 `hasIntro` 或字面 `apply Or.…` 前有 intro 语境）；`and` 要求 head and；层层 `arrow` 只能 `intro`。不接受 ⇒ 看**后面**的目标里有没有能接受的：有 ⇒ `{kind:'other-goal', shape, trigger, hasIntro, currentIndex:1, total, currentGoal, otherIndex, otherGoal}`；没有 ⇒ `{kind:'not-this-goal', …}`。接受 ⇒ `null`。
+  - NL `other-goal` ⇒ **排队计划**（下）；NL `not-this-goal` ⇒ 目标形状解释 note（不写盘，0 翻译）；字面 `other-goal`/`not-this-goal` ⇒ 目标形状解释 note（`goalMismatchNote`；`goal-mismatch` 进 `proof_last_reject` 供 `为什么错`；草稿保留；`consult.kind='meta'`；不消耗翻译）。
+- **排队（`queuePlanReply`）**：`state.proof_pending_plan = {proofId, stage, targetIndex, total, targetGoal, targetGoalKey, instruction, at}`（`targetGoalKey = goal + "\0" + binders.name:type,…`；`instruction` = 去掉尾部 meta 问句的原话，≤600 字；`at` ISO）。**不写 `proof_body`、不调翻译器、不写 history**。note：`你的这组步骤（含 \`Or.inr\`）属于目标 2/2（…），不是当前目标 1/2（…）——本子集没有 swap/跨目标跳转，现在不能直接执行。已记下你的计划：等目标 2/2 成为当前目标后按顺序自动执行（也可发「执行计划」/「取消计划」）；没有写盘。…`；若 advisor 为**当前目标**验证出候选，追加 `可先做：\`intro h\`（…）。` 并把 `suggestion:{offered,step,closes}` 带上；若同句带 meta 问句，`metaNote` 拼在 note 末尾。`meta`：`outcome:'note', source:'goal-plan', intent:'cross-goal-plan', goals:{current:1,total:2}, goalGuard, pendingPlan:{target,total,instruction,replaced:false}, suggestion, candidates`；日志 `proof-plan-queue id=… requestId=… stage=3 current=1/2 target=2/2 trigger=Or.inr source=guard pending=1 replaced=0 suggestion=1`（`source=translator` 用于 §2 的 `plan.goalIndex` 回退）。
+- 重复排队：同题新计划覆盖旧的（`replaced:1`）；不同题/已清则 `replaced:0`。
+- 翻译器回退：`steps` 为空（或仅写归属）且 `plan.goalIndex = k (≥2)` ⇒ 也走 `queuePlanReply`（`source:'translator'`，`goalGuard.trigger:''`，note 无 `（含 …）` 片段；不把「属于后面目标」当失败重试）。
+
+**3. 自动执行 / 手动执行 / 取消**
+
+- **自动执行**（`acceptedReply` 内，恰好发生在「本次提交把目标 1 收口、计划目标成为当前目标」时）：`pendingPlanOf(stateFile, exercise.id)` 命中 `proofId` 且 `targetGoalKey` 在提交后目标列表中 = 索引 0 ⇒ `translateAndVerify`（指令 = 原话；prompt 带 `注意：这是在执行学习者之前记下的跨目标计划——目标已经轮到；按学习者原计划顺序输出全部 steps，不要替换成别的候选。`；`closePolicy` 沿用本次提交）→ 成功：与用户步**同一次** `proof-save --batch-start=提交前 stage`（`appendedSteps` = 用户步数 + 计划步数；`steps` 顺序 = 用户步 + 计划步）、`mark-proof`（清计划/批）；note 前缀：`目标 2/2 已轮到：已自动执行你记下的计划（一次追加 5 步）：\`intro h\`、…。` + 原闭合/接受 note + `本次一次追加 6 步（第 9–14 步）…`；`meta.planExecution = planAuditOf(plan, outcome)`（`{target,total,instruction,outcome,attempts,acceptedSteps,steps?,plan?,evidence?,note?}`）；日志 `proof-plan-execute … source=auto outcome=accepted steps=5`、`proof-batch … appended=6 start=8 end=14 autoPlan=1`。**失败**（0 步落盘）：不落计划步，计划**保留**（state 仍存，卡片 `pendingPlan.ready=true`），note：`目标 2/2 已轮到，但自动执行你记下的计划没有成功：<原因>；计划仍保留（可发「执行计划」重试，或「取消计划」后重新写）。`；`meta.outcome` 仍为本次提交的 accepted（或 closed 若用户步本身闭合），`meta.planExecution.outcome` 记 `empty-translation`/`rejected`/…；日志 `proof-plan-execute … source=auto outcome=<kind>`。**部分失败**（前缀 k>0 步落盘）：前缀保留并记 `partial:true`、诊断、`failedStepIndex/failedStep/totalSteps`（`meta.outcome:'partial'`）、`proof_last_reject` 在**新** stage（`为什么错` 可解释失败的计划步）；计划被**消费后取消**（重跑原话会重放已执行的步），`draft = 原计划原话`（可改一下再交剩余步骤或重新写计划），note：`目标 2/2 已轮到：已自动执行你记下的计划的前 k 步（…）；第 k+1 步 \`…\` 内核不认（诊断见下），其余没有执行；计划已取消（已把原计划放回输入框，可改一下后把剩余步骤重新提交，或重新写计划）。`；`meta.outcome:'partial'`、`planExecution.outcome:'partial'`。
+- **手动【执行计划】**（`planExecuteFlow`；tag 或纯文本 intent；仅 `mode='current'`）：无计划 ⇒ open 卡 note `当前没有待执行计划（可能已自动执行或已取消）；没有改动状态。`（`source:'plan-execute', executed:false, reason:'no-plan'`）；计划 `proofId` 不符/目标已不在 ⇒ note + `reason:'target-gone'`，保留计划；目标还没轮到（`targetGoalIndexOf` 非 0）⇒ note `待执行计划属于目标 2/2（…）；当前目标 1/2 还没完成，暂时不能执行。先完成当前目标后会自动执行，也可以发「取消计划」丢弃它。`（`executed:false, reason:'not-ready'`，计划保留）；就绪 ⇒ `translateAndVerify`（同自动执行的 prompt 标记；`closePolicy` 由目标是否闭合决定）→ 接受：`proof-save --batch-start=stageNow` +（闭合则 `mark-proof`；否则清计划）+ note `已执行你记下的计划（目标 2/2，一次追加 5 步：…）；证明闭合！可按【撤销闭合】整批回到第 9 步，或【继续做题】。` / 开放：`已执行你记下的计划（目标 k/N，一次追加 m 步：…）；证明体现在到第 <stage> 步。`；`meta:{source:'plan-execute', intent:'plan-execute', executed:true, closePolicy:'plan'|'translated', appendedSteps, batchStart, steps, plan:{target,total,instruction}, planExecution, candidates, translatorNote?}`；整批失败（0 步落盘）：计划保留（`ready:true`），note 说明原因 + `计划仍保留（可再点【执行计划】重试，或【取消计划】后重新写）`（`executed:false`, `planExecution`）；**部分失败**：前缀保留（`partial:true` + 诊断 + `draft = 原计划原话`），计划**消费后取消**（`state.proof_pending_plan=null`；`为什么错` 解释失败步），note 说明前 k 步已落 + `计划已取消（已把原计划放回输入框…）`（`executed:false`, `partial:true`, `planExecution.outcome:'partial'`）；日志 `proof-plan-execute … source=manual outcome=<kind>`。
+- **【取消计划】**（`planCancelFlow`）：有计划 ⇒ 清 `proof_pending_plan`，note `已取消待执行计划（原话：「…」）；当前证明体仍停在第 3 步，没有改动步骤。需要时把计划重新写一遍即可。`，`meta:{source:'plan-cancel', intent:'plan-cancel', cancelled:true, pendingPlan:{target,total,instruction}}`；无计划 ⇒ `当前没有待执行计划可取消；没有改动状态。`；日志 `proof-plan-cancel`。
+- **只读动作保留计划**：`提示`/`下一步`/`检查`/`为什么错` 都不清 `proof_pending_plan`；命中 `proofId + stage + goals` 的 open/note/rejected 卡由 `finalizeActionReply` 附 `payload.pendingPlan = pendingPlanView(plan, payload.goals)`（`{targetIndex, total, targetGoal, instruction, ready, stage}`；`ready = targetGoalIndexOf===0`；计划已消费/取消/失效时自然无此字段，卡片不渲染计划块），且 note 未提「计划」时追加后缀：waiting ⇒ `你的目标 2/2 待执行计划仍保留（先完成当前目标；提示/下一步不会清掉它，也可【取消计划】）。`；ready ⇒ `已记下的目标 2/2 计划已就绪：点【执行计划】立即追加，或随下一步自动执行；也可【取消计划】。`；`提示`/`下一步` 照常给当前目标已验证建议（`suggestion.step`）。
+- `pendingPlan` 只对 open/note/rejected 的当前卡出现；closed/skipped/confirm 即使字段在也被客户端隐藏；旧卡/未来卡/stale 的操作不执行计划（`这张卡不是当前状态…；待执行计划属于当前进度，执行计划没有执行，当前状态未改动。`）。
+
+**4. 部分失败（`partial`）**
+
+- 多步里首个失败步索引 `k`（0 基）：`k > 0` ⇒ 已验证前缀 `steps[0..k-1]` 先 `proof-save --batch-start=stageNow` 落盘（prefix 判卷；status/progress 按前缀；`proof_last_reject` 记在新 stage，`step = 失败步`，诊断按 body 步号映射：`step = 3 + i + 1`）；`partial:true`、`draft = 原句`、`diagnostics = outcome.diagnostics`；note：`已先按你的步骤追加前 4 步（第 10–13 步）：\`…\`。第 5 步 \`exact h2\` 内核不认（诊断见下）；证明体现在到第 13 步。改一下再提交剩余步骤。`；`meta:{outcome:'partial', appendedSteps:4, batchStart:9, steps:[前4], translator:{…}, failedStepIndex:5, failedStep, totalSteps:5, candidates}`；日志 `proof-partial … appended=4 failedIndex=5 total=5` + `proof-batch`。`k = 0` ⇒ 不落盘，走普通 rejected（note 保留 #353 预算/重复/耗尽文案）；powered by `failureNoteOf`。`为什么错` 读新 stage 的 reject 解释失败步。重复尝试（repair 后仍同批）：`duplicate` 路径也走上述拆分（前缀落盘 + partial）。
+
+**5. 撤销 / 回溯语义（统一历史节点仍 = 一次提交一个节点）**
+
+- `撤销一步`（当前 live，无显式 stage）：读 `raw.proof_last_batch`；同题且 `end === body.length` 且 `0 ≤ start < end` ⇒ target = `batch.start`（**整批退回**）；否则 `len-1`。显式 `回到第 N 步`：target = clamp(N, 0, len)。`proof-rewind` 同步收缩 `proof_last_batch`（`N > start` 保留 `end=N`，否则清空）。
+- `撤销闭合`/`proof-reopen` 缺省：`last_proof_close.batchStart`（该次收口提交的起点；无则 `stage-1`）；显式 stage 仍精确。`proof-reopen` 清 `proof_pending_plan`/`proof_last_batch`。
+- 旧卡（#364）：`撤销一步` = S−1、`回到第 N 步` = clamp(N, 0, S) 不变；旧卡提交多步：先 `proof-rewind --stage S --keep-future` 再 `stepFlow` ⇒ body 长度 S+k、`batchStart=S`、闭合时 `rewoundFrom=C`；直接闭合 ⇒ `mark-proof` 后 `issued_proof=None` 使 `proof_future` 自动清空（`proof_future=null`，note「已回退（未保留）」；`proof-reopen` 同样清）。未来卡（S>C）/stale/closed 仍只读不写盘（#364）。
+- 新操作（编辑/记录撤销）在 future 存在时丢 future 仍由 #364 引擎处理；计划仍保留（`proof-rewind` 只在回退到计划 stage 之前清）。
+
+**6. 同一句里的元问题（改/撤销/多步能力）**
+
+- `splitMetaQuestion(text)`（`proof-instruction.mjs`）：只剥**句尾**的元问题小句（问号/句号分隔，可连续多句）：改（`这个能改吗`/`能撤销吗`/`能回到第 N 步吗`/`能重来吗`…）、能力（`一次能走多步吗`/`现在一次就能走一步tactic吗`/`谁限制的`/`为什么只做了一步`/`为什么没有全部执行`…）；`证完了吗？`/`为什么错？`/`上一步为什么错？` 与普通指令**不剥**。返回 `{actionText, metaTexts, edit, capability}`；`actionText` 去尾部标点。
+- 纯 meta（`actionText === ''`）⇒ `metaOnlyFlow`：**0 翻译、不写盘**、不改 plan/日期；回 open/note 卡（`consult.kind:'meta'`，`payload.pendingPlan` 照常附）note = `metaQuestionAnswer`：`关于「这个能改吗」：能改。现在停在第 3 步（…）——…撤销一步…整批提交会整批退回…回到第 K 步只截断到 K…重做这题…` + 当前目标/计划状态 + `没有改证明体、也没有执行步骤。`；能力问句解释：一次提交可按顺序追加多个 tactic（整批执行/整批撤销；计划只自动跟到目标；`执行计划`/`取消计划`）。`meta:{outcome:'note', source:'meta', metaQuestions, goals?, pendingPlan?}`；日志 `proof-meta`。
+- 动作 + meta：动作照常走（排队/翻译/…），`metaAnswer` 附到 note（排队时拼入 queued note；其它成功回复附在 note 后），`meta.metaQuestions` 记录；不额外调翻译器。
+
+**7. 测试与证据**
+
+- 新单测 `test/proof-multi-tactic.test.mjs`：**18 tests**（纯函数 7 + 真服务/真引擎/真内核 11：A 排队、A→闭合→自动执行→`撤销闭合` 整批回 8、B 元问题+提示/下一步保留计划+执行/取消命令、C 目标 2 直接 5 步闭合→回 9、U 开放 3 步批次 `撤销一步` 12→9 + `回到第 11 步` 精确、partial 前缀 4 步/诊断/草稿/`为什么错`、字面 `apply Or.inr` 两处目标形状解释、自动执行整批失败保留→手动【执行计划】闭合、自动执行部分失败→前缀 4 步/失败步诊断/计划取消+草稿/`为什么错`、#364 旧卡多步 rebase、翻译器 `plan.goalIndex` 回退）；`run.mjs` 已登记（11 个文件、2 路并行）。
+- 引擎：`engine.py selftest` **154 PASS**（#366 新增 `proof-pending-plan-*` 9 条、`proof-last-batch-*` / `proof-reopen-batch-*` 等）；`learn/test_server.py` **42 tests OK**（`proof_pending_plan_bridge`、`--batch-start` 透传）。
+- 既有套件：`proof.test.mjs`（58）、`proof-intent`（…）、`proof-state`（8）、`proof-card-state`（9）、`proof-next`、`proof-smart`、`host`（95）、`client smoke`（109）、`answer-qid`、`preflight` 同轮回归；`node test/run.mjs` 计数见 `reports/2026-12-28-proof-multi-tactic/README.md`。
+- 真机 Before/After（真 `dsh web` + 真 Chrome CDP + 隔离 `DSH_HOME`/`SOKO_DSH_DATA` + mock LLM）：`reports/2026-12-28-proof-multi-tactic/`（Before 在 `1a60e483` worktree；After 在本分支；场景 a 排队→6 步闭合→自动执行→closed 14、b 同句能改吗+提示/下一步、c 直接多步、d 字面 `Or.inr` 两处、e 自动执行失败→手动【执行计划】、f 旧卡多步、h 计划后提示/下一步、i 计划保留/取消/无计划、k-partial；Before 断言失败项 = 本 ticket 要修的缺口）。
