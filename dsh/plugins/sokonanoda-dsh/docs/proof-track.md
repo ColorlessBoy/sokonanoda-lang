@@ -1088,7 +1088,8 @@ consult（只报原题 + 还差 2 个目标，不回答能不能改）；反馈�
 `reports/2026-12-28-proof-multi-goal/`（Before `76860770` vs After 本轮提交（行为提交 `6a4c0abf` +
 守卫收窄 `b95d5231` + 复核收窄 `c5ec96fd`；确切修订见该目录 README）；同场景、1440×1000、
 zh-CN light、真实 DSH Web + Chrome CDP + mock LLM；`README.md` 场景表 + `capture.mjs` + `before-*`/`after-*` 截图 + `before-verify.json`/`after-verify.json`；
-场景与断言计数以该目录 README / verify 为准）。
+10 场景 a–j（Before/After 各 10 场景 + 对照断言）、断言计数与修订链以该目录 README / verify 为准
+（实测全 ✓、`failures=[]`；`token=` 0 次）。
 
 **已知边界**：① **不做目标切换 / 不做批量多步**：目标 2 只能在目标 1 闭合后成为当前目标；跨目标计划守卫只给只读说明，不自动排队执行。
 ② 守卫是**启发式形状判断**：`Or.inr`/`Or.inl`/`取右支`/`取左支`/`And.intro` 之外的构造子写法、以及 `x ∈ A ∪ B` 这类 membership 缩写不守
@@ -1097,3 +1098,6 @@ zh-CN light、真实 DSH Web + Chrome CDP + mock LLM；`README.md` 场景表 + `
 consult 或主模型；聊天框短口令 live-only（closed/无证明交模型）；卡片输入框的撤回/重置口令只认整句短口令（尾部标点忽略），带动作的长句仍按自然语言步骤走。
 ⑤ 守卫**只**写 ephemeral `proof_last_reject`（`goal-mismatch`，内核未调用；供 `为什么错` 解释，`proof-save`/`proof-rewind` 清），不写 `proof_body`/
 stage/history/进度；元问题不写 state/history/reject；`proof_pending_suggestion` 仍是 ephemeral 元数据；普通卡没有撤销按钮（#318）。
+⑥ 测试/真机证据以 **N=2** 两目标为主（N=1 由 `#363 pure` / `#363 fakeflow` 覆盖）；N≥3（如阶段 5 `apply Or.elim h'` 后 3 个目标）
+沿用同一 `1/N` 逻辑（守卫/反馈摘要用 `total=N`），未单独真机采集；真机证据的 translator 是确定性 mock（按指令生成），
+翻译器自己翻出 `apply Or.inr` 被拒的 `goalGuard` 路径由服务测试覆盖。
