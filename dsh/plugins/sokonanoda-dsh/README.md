@@ -168,10 +168,12 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
 （同一条 composer 路径）：【提交】发协议 tag `> <id> · 提交这一步` + 输入框内容（tag 不变，只简化按钮
 文案）；【反馈】点一下直接发送 `反馈证明卡 bug（<id>，阶段 N）：` + 最小现场摘要
 `[最近输入：…；最后一步：…；结果：<status>；diag：N]` 给主模型（#355 P2：只含元数据，不含题面/诊断正文；
-不判分、不推进；有补充再追一句）；
+不判分、不推进；有补充再追一句；#363：多目标卡为 `结果：<status>（阶段 N，当前目标 1/N，剩余 N 个）`、
+多动作单步卡追加 `；partial=1`）；
 **聊天输入框里的自由文字永远交给老师模型**，不会被当成证明步骤（#357：短口令白名单除外——
 `继续做题/下一题/换一题/退出证明/回到证明/提示/下一步/检查/为什么错/撤销/回到第 N 步/撤销闭合/重来/确认`
-等由状态感知路由处理；自由提问与 `给点思路` 这类开放式 explain 仍交主模型）。
+等由状态感知路由处理；#363 增 `这个能改吗/能撤销吗/可以改吗/怎么改/一次能走多步吗` 只读元问题短口令，
+live-only——closed/无证明/长句仍交主模型；自由提问与 `给点思路` 这类开放式 explain 仍交主模型）。
 
 - 整个回合**不产生 tool call、不写工作区**，聊天里不会出现「已编辑 N 个文件」；
   与 quiz 快路径同一形状（`llm/stream` 里 yield 一张 learn-card 围栏）。
@@ -272,6 +274,25 @@ host 侧辅助模型把它翻成一条 tactic、**真内核判卷**，回 **goal
   0 翻译、不跑 advisor 候选、不 proof-try；一般问句（为什么/怎么/证完了吗）保留原 consult
   解释并前置同一段原题对照。
   设计/契约见插件 docs 子目录的 `proof-track.md` §8 / §10.13。
+- **多子目标 + 多动作自然语言（#363）**：当前目标始终 = 第一个未完成目标（`当前目标 1/N`），
+  不做目标切换/批量多步（目标 2 要等目标 1 闭合）。`lib/proof-goal-guard.mjs::crossGoalGuard`
+  （纯函数，先于翻译器/内核；`proof-flow.mjs` 调用并再导出）：句子出现 `Or.inr`/`Or.inl`/`取右支`/
+  `取左支`/`And.intro` 且当前目标顶层（`intro` 剥箭头后）明显不是析取/合取 ⇒ 只读 note
+  （`status:'note'`、chip 只读说明、`draft/lastInput` 保留；不写 `proof_body`/history、0 翻译、0 内核），
+  说明当前目标 1/N、触发词属于目标 k/N（需先 `intro` 的会点明）、句带 `intro` 时整句未执行、出路
+  （先证完目标 1/N / 发 `撤销一步` / 改成当前目标的一步）；守卫顺带记 `goal-mismatch` reject 到
+  ephemeral `proof_last_reject`（内核未调用）供后续「为什么错」解释目标不符（`proof-save`/
+  `proof-rewind` 清）。字面 `apply Or.inr` 与自然语言计划同样拦截；翻译器自己翻出错目标步被拒 ⇒
+  保留内核诊断 + note 换守卫解释 + `quiz_meta.goalGuard`；membership/`∪` 等不确定形状不守（交内核）。
+  多动作单步 note 带目标上下文（N>1：「作用于当前目标 1/N；其余若属于后面的目标，需先完成当前目标
+  1/N」；N=1 保持 #353 原文），接受卡 `partial:true`。元问题 `这个能改吗`/`能撤销吗`/`一次能走多步吗`
+  等（卡内 `metaEdit`/`metaCapability`；聊天框整句短口令 live-only → `consult` `meta-edit`/
+  `meta-capability`）⇒ 只读说明能改、在卡片输入框或聊天框发 `撤销一步`/`回到第 K 步`、`重做这题`
+  （先确认）、单步是快路径约定不是内核限制、同句跨目标计划归属；0 翻译/0 写盘。普通证明卡没有撤销
+  按钮（#318 已移除；stale 卡才可能带【回到第 N 步】）；卡片输入框直接发 `撤销`/`撤销一步`/`回到
+  第 N 步`/`重来`/`重做这题` 也收成同一回退/确认（`parseCardRewind`）。翻译器 prompt 增「当前目标
+  1/N + 不把后面目标的动作套到当前目标」与 4e 目标限定。契约 `proof-track.md` §10.14 /
+  `proof-smart.md` §6。
 - 题库读仓库内的 `courses/set-theory/knowledge/data/proof-exercises.json`（**221 道**派生题：
   `#289` 519 道经 `#316` 的 `proof_form_worthy` 证明含量筛选——保留有分支/构造/经典步骤或
   声明逻辑结构足够的题，排除一步机械题与纯展开/纯重写；`selection` 字段记录规则，选型表
@@ -633,11 +654,11 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 | `lib/class-notes-view.mjs` | 课堂笔记 HTML / Markdown 渲染（全页两栏/复习/搜索/导出/打印）、轮询与主题镜像 |
 | `lib/class-notes-figures.mjs` | 知识卡 → 白名单 PNG 图解映射 |
 | `docs/figures/` | 课堂笔记图解（TikZ + PNG + 生成说明） |
-| `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由；#359 带题号作答分类 `{type:'answer', letter, index, qid}` / 裸字母不带 `qid`、`formatFeedback` 题号首行（传 details 才加、旧调用不变）、`sokonanoda_fast_think` `action="answer"` 的 `qid` 参数与 stale 不判分/不写 history |
-| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行；#359 点选项发 `> <题号>\n<字母>`（无 `code` 回退裸字母）、`picked` 高亮不变 |
-| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput`；#361 转证明现场脚本化（按钮/手打 → `symmDiff_univ`，`symmDiff_self`/`sdiff_eq_inter_compl`，派生题切换/resume，`no-proof` 保留状态，unknown qid，派生卡 `apply Set.ext` + 元问题只读说明/一般问句原题对照） |
+| `test/host.test.mjs` | Host 契约：数据目录、判定、fence 转换、进程内服务、llm/stream 放行、只读 state 路由（owner/越权/超时）、面板路由、课堂笔记账本/对账/四条路由；#359 带题号作答分类 `{type:'answer', letter, index, qid}` / 裸字母不带 `qid`、`formatFeedback` 题号首行（传 details 才加、旧调用不变）、`sokonanoda_fast_think` `action="answer"` 的 `qid` 参数与 stale 不判分/不写 history；#363 多动作卡片提交走证明快路径、`这个能改吗`/`一次能走多步吗` 在 live 拦截（closed/无证明/非口令句交模型） |
+| `test/client.smoke.cjs` | Client 渲染契约：3 个 fence 层、卡片/高亮、fail-open、CSS、光标行与 goal 面板、面板 deep link 与结果状态、课堂笔记 page tab/guide/iframe、主区面板与左栏入口；#315/#351 选择题卡头两行（题号 chip + 动作组 `[给点提示][转证明]` 同高 22px 两端对齐）、全卡种无快思考徽标、卡头「给点提示」发送 `给点提示`、选项下无旧虚线行；#359 点选项发 `> <题号>\n<字母>`（无 `code` 回退裸字母）、`picked` 高亮不变；#363 两目标反馈摘要（阶段 N/当前目标 1/N/剩余 N 个）+ `partial=1`、单目标旧格式不变、守卫/meta note 卡「只读说明」chip |
+| `test/proof.test.mjs` | 证明题契约：显式动作分类、自由文字/tool 续轮不拦截、真内核链路（追加/诊断不落账/闭合 history/提示/回退/跳过）、预检 + 自查重写 / 降档 low / 超时重试 / `Or.elim` 2 目标分解、判卷不写工作区；#355 弯引号归一化、裸 tactic 诊断、自然语言闭合卡 note/`lastInput`；#361 转证明现场脚本化（按钮/手打 → `symmDiff_univ`，`symmDiff_self`/`sdiff_eq_inter_compl`，派生题切换/resume，`no-proof` 保留状态，unknown qid，派生卡 `apply Set.ext` + 元问题只读说明/一般问句原题对照）；#363 多子目标+多动作：`goalHeadKind`/`crossGoalGuard`/`editMetaNote`/`goalGuardNote`/`partialNoteOf`/`parseCardRewind` + 真内核两目标场景（守卫只读说明归属目标 2/2 并记 `goal-mismatch`、`为什么错` 解释、阶段 4 `apply Or.inr` 目标解释、多动作 partial、卡片输入框 `撤销一步`/composer `撤销一步` 回阶段 3、聊天框元问题短口令只读 meta）+ `#363 fakeflow`（最后反向目标 NL 交翻译器补 intro / 字面仍解释 / 后置否定不拦） |
 | `test/proof-next.test.mjs` | #355 P1-A 回归 + #357 A/C（真服务+真引擎）：证明在飞+待答 qid 发 `继续做题` 回该题卡且不跳题；闭合后仍回该题；无待答题恢复证明；#357：`下一题`/`换一题` 保留在飞证明、`回到证明`、`提示` 折叠建议、`撤销闭合`（回滚 history/proof_done、保留 pending qid）、重来 confirm、`检查`/`为什么错` 只读 |
-| `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍 |
+| `test/proof-intent.test.mjs` | #357 A 纯函数表驱动（≥30 条：4 状态 × 命令 / 聊天·字母·tag 不误判 / 标点全角变体）+ `factsOfState` + Host `decideFast` ↔ service `classifyFast` 同句同 facts 对拍；#363 元问题短口令 live-only（`这个能改吗`/`能撤销吗`/`可以改吗`/`怎么改`/`改不了吗`/`能改一下吗`/`改一下可以吗`/`能回到上一步吗`/`能回到第3步吗`/`一次能走多步吗`/`一次只能走一步吗`/`现在一次就能走一步tactic吗？谁限制的？`）+ 非口令句与 closed/无证明不误判 |
 | `test/proof-smart.test.mjs` + `test/fixtures/proof-smart/cases.json` | #357 B/C eval 语料（真内核+假翻译器，22 条真实场景 + 1 条正则 `lastIndex` 回归）：完成声明 0 翻译闭合+撤销、问题不写、裸 exact 建议→为什么错→确认、换题、下一步/检查、多子句 partial note、over-answer、显式 tactic 不改写、归一化、grounded translator |
 | `test/answer-qid.test.mjs` | #359 真服务+真引擎回归（临时 state，不碰 `~/.dsh`）：带题号命中当前题 → 判分/推进/反馈首行 `题号：<qid> · 你的选择：<字母>`；旧题号（换题后 / 无当前题）→ 不判分、不推进、不写 history、回 stale 说明 + 当前题卡；手打裸字母按当前题判且反馈带题号；首次答错提示带题号不推进、第二次才判；显式句柄重放幂等、旧 tag+当前句柄 / 旧句柄+旧 tag 都不误判；`answer` 工具 `qid` 校验；Host `llm/stream` 端到端 |
 | `test/e2e-live.mjs` | 闭环层（需宿主在跑）：真模型翻译 → 真内核 → 引擎 state → 卡片；默认 `open(1) → open(1) → open(2)`，不符即 `WRONG_STATE` 退出 1；`--json` 机读 |
@@ -649,7 +670,7 @@ plugin_manager({ action: "install_bundle", target: "<repo>/dsh/plugins/sokonanod
 
 ```bash
 cd dsh/plugins/sokonanoda-dsh
-node test/run.mjs        # host 93 + client 94 + proof 58 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
+node test/run.mjs        # host 94 + client 95 + proof 64 + proof-next 11 + proof-intent 11 + proof-smart 23 + preflight 4 + answer-qid 10（CI gates-fast 也跑；fresh kernel 设 SOKONANODA_BIN）
 node test/e2e-live.mjs   # 闭环层：需正在跑的宿主（真翻译 + 真内核）；node test/e2e-live.mjs --help
 ```
 

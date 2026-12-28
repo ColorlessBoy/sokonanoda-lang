@@ -381,7 +381,7 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
 |---|---|
 | `A` / `B` / `C` / `D`（大小写、两侧空白都行；手打裸字母）或 `> <题号>\n<字母>`（点选项发的带题号作答；#359） | 快路径判卷：首行 `题号：<qid> · 你的选择：<字母>` → 正确答案 + 解析 + 出处 + **自动附下一题**（卡片模式：下一题作为卡片 tool_call 发出）；首次答错只给 `题号：…` + 提示 + 同题（不推进、不写 history）；带题号且 ≠ 当前 `issued_qid` ⇒ 不判分、不推进、不写 history，回「你点的是 <旧>，但当前已经换到 <新> 了；这条没有记分。」+ 当前题（`x-quiz-stale:1`） |
 | `开始做题` / `练几题` / `出题` / `下一题` / `继续` / `再来一题` / `next` | 快路径出题（新对话新建 state；已有对话推进一题；卡片模式发卡片）；**#357**：`继续做题` 待答题优先→在飞证明→下一题；`下一题` 在飞无待答时 `--no-proof` 出选择题并保留在飞证明；`换一题` 跳过待答题且保留证明；`退出证明/先做选择题` 同 `下一题` 选择题轨；`换题` 按 `last_card` 决定 proof-swap 或 force-next-choice |
-| `> <题号>` + 换行 + `转证明`（/`转证明题`/`转证明一下`/`转成证明`/`转成证明题` 等短口令；#361；题卡【转证明】按钮发 `> <题号> · 转证明题` 同义） | 快路径 `proof-switch`（`fromQid` = 消息里的题号，不取 `issued_qid`）→ 现场脚本 `proof-from-choice`（不查证明题库、不 fallback）：按 `source` 单元行/同块定理派生（`I.11.symdiff-4`→`symmDiff_univ`）+ 题干/答案 token 对照校验，卡前 3 行说明原题+正确选项+现场转出的定理/形式陈述；派生题 id `from-choice/<qid>/<定理名>` 挂 `state.derived_proofs`，`issued_qid`/`issued_code` 不动；派生不出（`no-proof`）⇒ 纯文本说明原因、不发卡、不改状态。自动穿插也不跨章落最简单池：同章候选 → 最近/当前题现场派生 → 跳过穿插；显式「证明题」/换题保持候选池→派生→最简池兜底。证明卡输入框疑问句/元问题 ⇒ 只读说明（原题 qid+题干+正确选项+当前定理，不写盘/0 翻译/不 proof-try） |
+| `> <题号>` + 换行 + `转证明`（/`转证明题`/`转证明一下`/`转成证明`/`转成证明题` 等短口令；#361；题卡【转证明】按钮发 `> <题号> · 转证明题` 同义） | 快路径 `proof-switch`（`fromQid` = 消息里的题号，不取 `issued_qid`）→ 现场脚本 `proof-from-choice`（不查证明题库、不 fallback）：按 `source` 单元行/同块定理派生（`I.11.symdiff-4`→`symmDiff_univ`）+ 题干/答案 token 对照校验，卡前 3 行说明原题+正确选项+现场转出的定理/形式陈述；派生题 id `from-choice/<qid>/<定理名>` 挂 `state.derived_proofs`，`issued_qid`/`issued_code` 不动；派生不出（`no-proof`）⇒ 纯文本说明原因、不发卡、不改状态。自动穿插也不跨章落最简单池：同章候选 → 最近/当前题现场派生 → 跳过穿插；显式「证明题」/换题保持候选池→派生→最简池兜底。证明卡输入框疑问句/元问题 ⇒ 只读说明（原题 qid+题干+正确选项+当前定理，不写盘/0 翻译/不 proof-try）；#363 输入框/字面 tactic 里的跨目标构造子计划（`Or.inr`/`Or.inl`/`And.intro` 等不适用于当前目标 1/N）⇒ 只读目标说明（不写 `proof_body`/history、0 翻译/0 内核；记 `goal-mismatch` reject 供「为什么错」；见 `proof-track.md` §10.14） |
 | `代码题` / `来道代码题` / `写代码` | 快路径发代码练习卡（`engine.py code-next`；不调模型） |
 | `跳过这道代码题` | 快路径 `engine.py skip-code`（记 skipped，清 issued_code） |
 | 已发代码题 + 带围栏代码 | 快路径 `scripts/soko grade` 真内核判卷（通过 `mark-code`；失败显示诊断可重试） |
@@ -408,6 +408,16 @@ payload 形状（照 card-dev README §Exact proxy change spec，逐条对齐）
   `换一道证明题`→`proof-swap`；`证明题`→旧 `PROOF_START_RE`。其余自由文本仍交模型。显式动作 tag
   新增 `> <id> · 下一步` / `检查` / `为什么错` / `撤销闭合` / `回到证明`（旧 tag 兼容）。
   `decisions.jsonl` fast 行带顶层 `intent` 与 `proof: quiz_meta`。
+- **#363 元问题短口令（live-only）**：`这个能改吗/能撤销吗/可以改吗/怎么改` → `proof-consult`
+  `kind:'meta-edit'`；`一次能走多步吗/现在一次就能走一步tactic吗？谁限制的？` → `kind:'meta-capability'`；
+  两者只读说明（能改 + 在卡片输入框或聊天框发 `撤销一步`/`回到第 K 步`、`重做这题`；单步是快路径
+  约定不是内核限制；同句跨目标计划归属），`quiz_meta.action` 同 kind、`consultKind:'meta'`（chip
+  只读说明）；closed/无证明/长句/非口令句（如 `这个假设能改吗`）仍交模型。卡内输入框的元问题走
+  `proof-instruction` 的 `metaEdit` / `metaCapability`（同上只读语义）。**卡片输入框直接发
+  `撤销`/`撤销一步`/`回到第 N 步`/`重来`/`重做这题`** 也收成同一回退/确认（`parseCardRewind`；普通卡
+  没有撤销按钮，#318）；跨目标构造子计划（`Or.inr` 等不适用于当前目标 1/N）⇒ 只读目标说明
+  （守卫记 `goal-mismatch` reject 供「为什么错」解释，不写 proof_body/history）。见
+  `proof-track.md` §10.14。
 - 快路径只认**最后一条** user 消息；状态按 fingerprint 隔离。
 - fingerprint = `sha1(system 内容 + "\n" + 第一条 user 内容)`：DSH 每次都会带完整历史，
   所以同一对话始终落到同一个 `state/<fp>.json`；新对话天然隔离。

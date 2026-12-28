@@ -970,3 +970,128 @@ Before/After 见 `reports/2026-12-26-proof-natural/`（Before `1915a470`；After
 `proof-exercises.json`（本轮不改题库生成/选型；转证明改走现场脚本后已不需要它入库）；
 显式「证明题」/换题在锚点派生不出时仍可落最简未做池（保持旧行为；自动穿插不会）；
 测试/教学用的 `proof-exercises.json` 与 `scripts/build-proof-exercises.py --check` 不变。
+
+### 10.14 多子目标 + 多动作自然语言（#363；2026-12-28）
+
+用户 2026-12-28 11:18 现场：`from-choice/I.11.symdiff-4/symmDiff_univ`（`symmDiff_univ : A △ univ = Aᶜ`）
+阶段 3（body = `['unfold symmDiff','apply Set.ext','intro x\n  constructor']`）**有 2 个目标**：目标
+1/2（正向，`x ∈ (fun x => (A x ∧ ¬ univ x) ∨ (univ x ∧ ¬ A x)) → x ∈ ¬A x`）、目标 2/2（反向）。输入
+`intro h ，接着证明Or.inr。右半部分是一个And，univ就是True，然后另一个就是h`。**Before**（`76860770`）：
+翻译器只取 `intro h`，note 说「本步只做了 intro h；其余（用 Or.inr 构造…）请下一步继续」→ 接受，
+`intro h` 落在目标 1/2 上（留下 `h : x ∈ A△univ`，当前目标是 `x ∈ ¬A x`）；但 Or.inr/And/univ/h 整套是
+**目标 2/2** 的证法（目标 2 先 `intro` 后才是析取）⇒ note 的「请下一步继续」把学习者引向错目标。
+阶段 4 直接 `apply Or.inr` 只得到通用 rejected（`elab-tactic-failed`）；`这个能改吗` 落通用 `check`
+consult（只报原题 + 还差 2 个目标，不回答能不能改）；反馈摘要 `[最近输入：…；最后一步：intro h；
+结果：open；diag：0]` 无目标上下文/无 partial。**根因**：流程只认「当前目标 = `goals[0]`」，但不知道
+**一句话的计划可能属于后面的目标**；元问题（能改吗 / 一次能走多步吗）与多动作 note 都没有目标维度。
+
+**契约**（as-built 以工作树为准；纯函数在 `lib/proof-goal-guard.mjs`（`goalHeadKind` /
+`crossGoalGuard` / `editMetaNote` / `goalGuardNote`，`proof-flow.mjs` 再导出）、
+`lib/proof-instruction.mjs`、`lib/proof-intent.mjs`，客户端 `client.js::proofFeedbackSummary`）：
+
+1. **目标约定不变**：当前目标 = 第一个未完成目标 = 「当前目标 1/N」（`goals[0]`）；后续 `goals[i]` =
+   「目标 (i+1)/N」。**不做目标切换、不做批量多步执行**（已知边界）：一次提交只做当前目标的一步；
+   目标 2 要等目标 1 闭合后才是当前目标。
+2. **跨目标守卫 `crossGoalGuard(instruction, goals)`（纯函数，先于翻译器/内核）**：句子出现明确构造子
+   信号 `Or.inr` / `Or.inl` / `取右支` / `取左支`（`右支证/写/用` 等）/ `And.intro`，前面带
+   `不要/别/不用/不是/不能/无需/避免…` 的否定提及跳过；**后置否定**（`Or.inr 不行，应该用 Or.elim h` /
+   `Or.inr 用不到这儿`）也不算计划。`And.intro` 在当前目标（`intro` 剥箭头后）是析取式、或可经 `intro`
+   变成析取式时**不拦**（`intro → Or.inr → And.intro` 是同目标后续多步，如「intro h，右半部分是一个
+   And，用 And.intro」）。用 `goalHeadKind` 剥 `x ∈ (fun x => BODY)`
+   与（句子/字面 tactic 带 `intro` 时）顶层 `→`，看当前目标顶层是否 `∨`（Or.*）或 `∧`（And.intro）；
+   `¬`/`→`/`∧`/`↔`/`=`/`∀`/`∃` 可判，**membership / `∪` 等集合缩写算不确定 ⇒ 不守**（交翻译器/内核）。
+   当前目标明显不是所需形状时：看后面哪个目标（允许先 `intro` 再剥一层或多层）符合 ⇒
+   `kind:'other-goal'`、`otherIndex:k`；没有 ⇒ `kind:'not-this-goal'`。命中后**不调翻译器、不判内核、
+   不写 `proof_body` / `history`**；只顺带记一条 `goal-mismatch` reject 到 ephemeral
+   `proof_last_reject`（内核没被调用，如实标注；后续「为什么错」/consult `why` 据此说明「这一步与
+   当前目标对不上…」；`proof-save` / `proof-rewind` 清掉它），回 `status:'note'` 目标卡
+   （`draft`/`lastInput` = 原句，`consult:{kind:'meta'}` ⇒ chip「只读说明」）；`goalGuardNote` 说明：
+   没有写盘、仍停在第 stage 步/剩余 N 个目标、当前目标 1/N 的文本且不是析取/合取、触发词属于目标
+   k/N（若目标 k 需先 `intro` 后才是析取/合取则点明）、若句里带 `intro` 则说明**整句都没有执行**
+   （避免把目标 k 的证法套到目标 1）、出路先证完目标 1/N（或先 `撤销一步` 回到上一步 / 改成当前目标
+   的一步）再写目标 k/N；**绝不出现「请下一步继续」**。`not-this-goal`（没有目标匹配）时提示「若先
+   `intro` / `apply Or.inr` 等能把它变成析取/合取式，先做那步再写；否则换一步」。阶段 4 的字面 `apply Or.inr`
+   与自然语言 `接着证明Or.inr` 同被拦下
+   （说明当前目标 1/2 不是析取、`Or.inr` 是目标 2/2 先 `intro` 后的证法）。未命中的 `intro h`、
+   `intro x 然后 constructor` 保持旧行为；`apply Or.elim h`（用假设分类讨论）、模糊措辞（`右边那支
+   先放一放`）、后置否定（`Or.inr 不行，应该用 Or.elim h`）与析取目标上的 `And.intro` 多步计划
+   （`intro h，右半部分是一个And，用 And.intro` / `用 Or.elim h 分情况，右支用 And.intro`）不误伤。
+   **B2（NL 同目标计划）**：最后只剩 `P → (Q∨R)` 这类目标时，自然语言「接着证明 Or.inr」不拦
+   （交翻译器补 `intro`；只有显式字面 `apply Or.inr` 未 `intro` 时才给「先 `intro`」解释；
+   stage 3/4 的 `intro` 后仍是 `¬A x`、不变成析取 ⇒ 仍拦）。后置否定（`Or.inr 不行，应该用
+   Or.elim h` / `Or.inr 用不到这儿`）不算计划；`Or.inr 是干嘛的` 按评论只读 note。
+3. **翻译器自己翻出错目标步**：句子没有明显 Or/And 字样、翻译器仍给出 `apply Or.inr` 被内核拒时，
+   rejected 路径保留内核诊断并把 `proof_last_reject` 写入（照旧），但 note 换成同一段守卫解释
+   （不再是通用重复/失败文案），`quiz_meta.goalGuard = {kind, trigger, otherGoal}`。
+4. **多动作单步的 partial note**（原条件不变：非显式 tactic、非完成请求、`hasMultipleClauses`、
+   step ≤1 顶层语句）：`partialNoteOf(instruction, step, note, context)` 返回 `{note, partial}`（旧
+   `withPartialNote` 保留为字符串形式）：
+   - N=1：保持 #353 原文 `（本步只做了其中的一步；其余请下一步继续）`，仍标 `partial:true`；
+   - N>1、翻译器 note 未提剩余：`（本步只做了其中的一步，作用于当前目标 1/N；其余请下一步继续
+     ——若它们属于后面的目标，需先完成当前目标 1/N）`；
+   - N>1、note 已提剩余（命中旧 `PARTIAL_NOTE_RE`）：追加 `（本步作用于当前目标 1/N；其余若属于
+     后面的目标，需先完成当前目标 1/N）`；
+   - 接受卡 payload 增 `partial:true`；`quiz_meta` 增 `partial:true` 与 `goals:{current:1,total:N}`
+     （`goals` 只在 N>1 时出现）。
+5. **元问题 `metaEdit` / `metaCapability`**（`analyzeInstruction`）：`metaEdit`（这个能改吗/能撤销吗/
+   可以改吗/怎么改/怎样改/能重来吗/改不了吗/不能改吗/改一下可以吗/能改一下吗/能回到上一步吗/
+   能回到第3步吗/为什么我改不了…）、`metaCapability`（一次能走多步吗/一次只走一步吗/一次能走几步/
+   谁限制的/一次只能走一步吗/现在一次就能走一步 tactic 吗？谁限制的？…）都 `kind:'question'`
+   （只读、永不写盘；同时命中时按能力问题回答）。`改` 后接 `成/写/为`（`可以把 h 改成 … 吗`）
+   不误判成元编辑（仍走 check/next/why）。
+   `stepFlow` 在任何 tactic/翻译器/advisor 之前转 `consultReply`：卡内路径与聊天框短口令路径都回
+   `consult.kind:'meta'`（chip 只读说明）、`quiz_meta = {outcome:'note', source:'consult',
+   intent:'question', action:'meta-edit'|'meta-capability', consultKind:'meta',
+   questionKind:'meta-edit'|'meta-capability', ...}`（#361 的题目/定理元问题仍是 `action:'meta'` /
+   `questionKind:'meta'`）；0 翻译 / 0 advisor / 0 写盘。`editMetaNote` 回答：「能改」；当前停在第
+   stage 步 + 当前目标 1/N（引 goal 文本）；改上一步 = **在卡片输入框或聊天框发 `撤销一步`** 回到第 N-1 步
+   （也可发 `回到第 K 步`），再重新提交；整题重来 `重做这题`（先确认）；**普通证明卡没有撤销按钮**
+   （#318 已移除；stale 卡才可能带【回到第 N 步】）；**一次只执行当前目标的一步是快路径单步
+   约定，不是内核限制**；跨目标多步计划不会自动执行；同一句里若带跨目标计划（`接着证明Or.inr。…
+   这个能改吗`）说明它属于目标 k/N、不是当前目标 1/N 的下一步；同一句里若还带动作，说明「提问
+   不执行动作；去掉问句再单独提交」；都明确「没有写盘」。
+6. **短口令 / 卡片输入框的撤回与重置**：① 聊天框（`proof-intent.mjs` + `quiz-proxy.mjs::fastFromIntent`）：
+   整句短口令 `这个能改吗`/`能撤销吗`/`可以改吗`/`怎么改`/`一次能走多步吗`/`现在一次就能走一步
+   tactic吗？谁限制的？` 在 live 证明上 → `consult` action `meta-edit` / `meta-capability`
+   （`fast.instruction` 带原句）；**closed / 无证明 / 长句 / `这个假设能改吗` 这类非口令句仍交模型**
+   （白名单不变，live-only）。② 卡片输入框（`proof-flow.mjs::stepFlow` 开头 `parseCardRewind`，与
+   composer 同语义）：`撤销`/`撤销一步`/`回到上一步`/`回退`/`退回上一步`/`后退一步`/`回退一步`/`undo` →
+   回退一步；`回到第 N 步`/`回到 N 步` → 回退到第 N 步；`回到最初`/`重来`/`重新开始`/`重做这题`/
+   `从头开始`/`重新做这题`/`重来一次` → 重置（`stage:0, confirm:true`；body>2 先出确认卡，短 body
+   直接重置）；尾部标点忽略；`撤销闭合` 仍只走 closed 路径 / 聊天框。回退走 `proof-rewind`（清
+   `proof_last_reject`），阶段 4 发 `撤销一步` 回阶段 3。
+7. **反馈摘要**（`client.js::proofFeedbackSummary`）：`goals.length > 1` 时 `结果：<status>（阶段 N，
+   当前目标 1/N，剩余 N 个）`；`payload.partial === true` 在 `diag：N` 之后追加 `；partial=1`；
+   单目标/无 goals 的卡（closed/skipped/旧卡）保持旧格式。摘要仍只含元数据（不含题面/诊断正文）。
+8. **翻译器 prompt**：规则 1 改为按「当前目标 1/N」推进 + **不得把后面目标（目标 2/N…）的动作套到
+   当前目标**（当前目标不是析取却要 `Or.inr`、不是合取却要 `And.intro` 等 ⇒ `step` 回空、note 说明
+   属于哪个目标、需先完成当前目标）；规则 4e 增加「只有其余动作仍属于当前目标 1/N 时才说『下一步
+   继续』；属于后面目标要明说目标 k/N 并先完成当前目标」。
+9. **日志 / meta**（`decisions.jsonl` 的 `proof` 字段）：守卫打 `proof-goal-guard id=… trigger=…
+   current=1/N other=k stage=S`，`quiz_meta = {outcome:'note', source:'goal-guard',
+   intent:'cross-goal'|'wrong-target', attempts:0, goals:{current:1,total:N}, otherGoal:k?}`；
+   accepted 带 `goals:{current:1,total:N}`（N>1）与 `partial:true`；元问题如上。
+
+**判据**（真内核；`SOKONANODA_BIN=<release 二进制> node dsh/plugins/sokonanoda-dsh/test/run.mjs`，本轮实测计数见 [README](../README.md) 测试节）：
+`test/proof.test.mjs` 新增 `#363 pure`（goalHeadKind / crossGoalGuard / goalGuardNote / editMetaNote / partialNoteOf + `parseCardRewind`；含后置否定 2 条与析取目标 `And.intro` 4 条防误伤）+
+服务级 4 条（阶段 3 原句 + 带 `这个能改吗`；守卫记 `goal-mismatch` reject + 后续 `为什么错` 解释「与当前目标对不上」；单动作 `intro h` 回归；
+阶段 4 字面 `apply Or.inr` / 自然语言计划 / `这个能改吗` / 计划+元问题；卡片输入框 `撤销一步` 回阶段 3 并清 reject + composer `撤销一步` 回阶段 3；
+两目标兼容多动作 partial；翻译器错目标 `apply Or.inr` rejected 带 `goalGuard`；聊天框短口令只读 meta）；`test/proof.test.mjs` 另加 `#363 fakeflow`（最后反向目标 NL `接着证明 Or.inr` 交翻译器补 intro /
+字面 `apply Or.inr` 仍给目标解释 / 后置否定不拦）；`test/proof-intent.test.mjs` 补 14 条短口令（TABLE）
+（`这个能改吗`/`能撤销吗`/`可以改吗`/`怎么改`/`改一下上一步吗`/`能不能撤销上一步`/`一次能走多步吗`/
+`现在一次就能走一步tactic吗？谁限制的？`；live 路由 / closed·无证明交模型 / 非口令句 `这个假设能改吗`
+不误判）；`test/client.smoke.cjs` 新增两目标反馈摘要（阶段 N + 当前目标 1/N + 剩余 N 个；
+`partial=1`；单目标旧格式不变；note 卡 chip 只读说明 + `data-consult-kind="meta"`）；`test/host.test.mjs` 新增 1 条（多动作卡片提交走证明快路径 +
+`这个能改吗`/`一次能走多步吗` 在 live 被拦截、closed/无证明/非口令句交模型）；`test/proof-smart.test.mjs` 跑既有回归。真机 Before/After 证据：
+`reports/2026-12-28-proof-multi-goal/`（Before `76860770` vs After 本轮提交（行为提交 `6a4c0abf` +
+守卫收窄 `b95d5231` + 复核收窄 `c5ec96fd`；确切修订见该目录 README）；同场景、1440×1000、
+zh-CN light、真实 DSH Web + Chrome CDP + mock LLM；`README.md` 场景表 + `capture.mjs` + `before-*`/`after-*` 截图 + `before-verify.json`/`after-verify.json`；
+场景与断言计数以该目录 README / verify 为准）。
+
+**已知边界**：① **不做目标切换 / 不做批量多步**：目标 2 只能在目标 1 闭合后成为当前目标；跨目标计划守卫只给只读说明，不自动排队执行。
+② 守卫是**启发式形状判断**：`Or.inr`/`Or.inl`/`取右支`/`取左支`/`And.intro` 之外的构造子写法、以及 `x ∈ A ∪ B` 这类 membership 缩写不守
+（不置信 ⇒ 交翻译器/内核）；`intro` 剥箭头只看顶层，复杂目标仍可能由内核给出真实诊断。③ 非 Or/And-intro 的跨目标计划（例如目标 2 也是
+`unfold`/`apply`）不触发守卫，靠翻译器 prompt 规则 1/4e + 翻译器自觉。④ 元问题只识别封闭的编辑/能力问法；自由提问仍走原 `check`/`why`/`next`/`meta`
+consult 或主模型；聊天框短口令 live-only（closed/无证明交模型）；卡片输入框的撤回/重置口令只认整句短口令（尾部标点忽略），带动作的长句仍按自然语言步骤走。
+⑤ 守卫**只**写 ephemeral `proof_last_reject`（`goal-mismatch`，内核未调用；供 `为什么错` 解释，`proof-save`/`proof-rewind` 清），不写 `proof_body`/
+stage/history/进度；元问题不写 state/history/reject；`proof_pending_suggestion` 仍是 ephemeral 元数据；普通卡没有撤销按钮（#318）。

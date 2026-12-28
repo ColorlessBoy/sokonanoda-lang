@@ -252,3 +252,38 @@ NL 翻译 p50 ≤8s / p95 ≤30s（90s 预算）。
   它们**不影响**证明进度（body/stage/done/history），但会出现在 state 文件里（plan §4.4 明确选择
   state 而非 sidecar 文件）。
 - 旧 state（无新字段）可读；旧快照/旧 tag 兼容；独立 design 文档因 docs-lint 预算改落本文档（见文首）。
+
+## 6. #363 增补（2026-12-28，多子目标 + 多动作自然语言）
+
+> 现场、完整契约与判据见 `proof-track.md` §10.14；本节只记对本文 A/B/C 三块的增量（不重写上文）。
+
+- **B 分类**（`lib/proof-instruction.mjs`）：`analyzeInstruction` 增 `metaEdit`（这个能改吗/能撤销吗/
+  可以改吗/怎么改/能重来吗…）与 `metaCapability`（一次能走多步吗/一次只走一步吗/谁限制的…），
+  两者都 `kind:'question'`（只读、不写盘；同时命中按能力问题回答）；`metaQuestion`（#361 题目/定理
+  身份问）保持原样。
+- **B 守卫**（`lib/proof-goal-guard.mjs`；`proof-flow.mjs` 调用并再导出）：`crossGoalGuard(instruction,
+  goals)` 在**翻译器/内核之前**判「`Or.inr`/`Or.inl`/`取右支`/`取左支`/`And.intro` + `intro` 剥箭头后
+  的当前目标顶层形状」；当前目标明显不是所需形状 ⇒ 只读 note（`status:'note'`,
+  `consult:{kind:'meta'}`, `draft/lastInput` 保留，不写 `proof_body`/history，0 翻译 0 内核），
+  说明属于目标 k/N 或当前目标不适用；守卫顺带记一条 `goal-mismatch` reject 到 ephemeral
+  `proof_last_reject`（内核没被调用；后续「为什么错」据此解释「与当前目标对不上」，`proof-save`/
+  `proof-rewind` 清掉它）。翻译器自己翻出错目标步被拒时，保留内核诊断但 note 换守卫解释 +
+  `quiz_meta.goalGuard`。未命中/不确定（membership 缩写）交原路径。`goalHeadKind` 是纯函数，可单测。
+- **B partial note**：`partialNoteOf(instruction, step, note, {goalCount})` → `{note, partial}`；
+  N=1 保持 #353 原文；N>1 加「作用于当前目标 1/N」+「其余若属于后面的目标，需先完成当前目标 1/N」；
+  接受卡 payload 增 `partial:true`（N>1 时 `quiz_meta.goals:{current:1,total:N}`）。
+- **B prompt**：规则 1 = 按当前目标 1/N + 不得把后面目标动作套到当前目标；规则 4e = 只有其余动作
+  属于当前目标 1/N 才说「下一步继续」。
+- **A 路由**（`lib/proof-intent.mjs` + `quiz-proxy.mjs::fastFromIntent`）：聊天框整句短口令
+  `这个能改吗`/`能撤销吗`/`可以改吗`/`怎么改` → `consult(meta-edit)`、`一次能走多步吗`/
+  `现在一次就能走一步tactic吗？谁限制的？` → `consult(meta-capability)`（live-only；closed/无证明/
+  长句/非口令句仍交模型）；`fast.instruction` 带原句。
+- **C / 元问题 consult**：`meta-edit`/`meta-capability` 走只读 `consultReply`（`questionKind` =
+  `meta-edit`/`meta-capability`，`quiz_meta.action` 同值，`consultKind:'meta'` ⇒ chip 只读说明），
+  `editMetaNote` 回答能改 + **在卡片输入框或聊天框发 `撤销一步`/`回到第 K 步`** 回退、`重做这题`
+  整题重来（先确认）+ 单步是快路径约定不是内核限制 + 同句跨目标计划归属；普通卡无撤销按钮
+  （#318；stale 卡才可能带【回到第 N 步】）。卡片输入框的 `撤销`/`撤销一步`/`回到第 N 步`/`重来`/
+  `重做这题` 由 `stepFlow` 开头 `parseCardRewind` 收成同类回退/确认（与聊天框短口令 `proof-intent`
+  同语义；`撤销闭合` 仍只走 closed 路径）。#361 的 `meta` 仍 `action:'meta'`。
+- **客户端**：`proofFeedbackSummary` 在 `goals.length > 1` 时输出 `结果：<status>（阶段 N，当前目标
+  1/N，剩余 N 个）`，`partial:true` 追加 `；partial=1`；单目标/无 goals 保持旧格式。
