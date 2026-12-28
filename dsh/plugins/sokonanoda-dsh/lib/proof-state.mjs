@@ -92,6 +92,7 @@ export function proofStateOf(rawState) {
         ? rawClose.stage
         : (Array.isArray(rawClose.body) ? rawClose.body.length : 0),
       body: Array.isArray(rawClose.body) ? rawClose.body.map((item) => String(item)) : [],
+      ...(Number.isInteger(rawClose.batchStart) && rawClose.batchStart >= 0 ? { batchStart: rawClose.batchStart } : {}),
     }
     : null
   const skipped = Array.isArray(state.proof_skipped)

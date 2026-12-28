@@ -876,8 +876,8 @@ export function decideFast(options, helpers, extras = {}) {
   const proofTurn = typeof fast.type === 'string' && fast.type.startsWith('proof-')
   if (proofTurn) {
     const explicitStart = fast.type === 'proof-next' || fast.type === 'proof-switch'
-    const needsLiveProof = fast.type === 'proof-step' || fast.type === 'proof-hint' || fast.type === 'proof-skip'
-      || fast.type === 'proof-restore-future'
+        const needsLiveProof = fast.type === 'proof-step' || fast.type === 'proof-hint' || fast.type === 'proof-skip'
+      || fast.type === 'proof-restore-future' || fast.type === 'proof-plan-execute' || fast.type === 'proof-plan-cancel'
     const taggedState = typeof fast.stateToken === 'string' && fast.stateToken !== ''
       && (fast.type !== 'proof-next' || fast.swap === true) && fast.type !== 'proof-switch'
     if (!explicitStart && !taggedState

@@ -37,6 +37,7 @@ export function emptyFacts() {
     issuedCode: '',
     issuedCard: null,
     proofPendingSuggestion: null,
+    proofPendingPlan: null,
     lastProofReject: null,
     lastCardWasProof: false,
     lastCardKind: '',
@@ -143,11 +144,40 @@ export function factsOfState(state) {
     issuedCode: typeof record.issued_code === 'string' ? record.issued_code : '',
     issuedCard: record.issued_card !== undefined ? record.issued_card : null,
     proofPendingSuggestion: sanitizePendingSuggestion(record.proof_pending_suggestion),
+    proofPendingPlan: sanitizePendingPlanFacts(record.proof_pending_plan),
     lastProofReject: sanitizeLastReject(record.proof_last_reject),
     lastCardWasProof,
     lastCardKind,
     hasPriorStart: false,
   }
+}
+
+/** Keep the bounded pending cross-goal plan record (or null). */
+export function sanitizePendingPlanFacts(raw) {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const proofId = typeof raw.proofId === 'string' ? raw.proofId : ''
+  const instruction = typeof raw.instruction === 'string' ? raw.instruction.trim() : ''
+  if (proofId === '' || instruction === '') return null
+  const targetIndex = Number.isInteger(raw.targetIndex) && raw.targetIndex >= 1 ? raw.targetIndex : 2
+  const total = Number.isInteger(raw.total) && raw.total >= 1 ? raw.total : targetIndex
+  return {
+    proofId,
+    stage: Number.isInteger(raw.stage) && raw.stage >= 0 ? raw.stage : 0,
+    targetIndex,
+    total,
+    targetGoal: typeof raw.targetGoal === 'string' ? raw.targetGoal.slice(0, 300) : '',
+    targetGoalKey: typeof raw.targetGoalKey === 'string' ? raw.targetGoalKey.slice(0, 600) : '',
+    instruction: instruction.slice(0, 600),
+  }
+}
+
+/** Whether a live proof has a pending cross-goal plan (with its target still named). */
+export function matchingPendingPlan(facts) {
+  const plan = facts !== null && typeof facts === 'object' ? facts.proofPendingPlan : null
+  if (plan === null || plan === undefined) return null
+  if (facts.proofLive !== true) return null
+  if (plan.proofId !== facts.proofId) return null
+  return plan
 }
 
 /** Whether a live proof has a pending suggestion that matches its current stage. */
@@ -208,6 +238,9 @@ const REWIND_STAGE_RE = /^(?:回到第?\s*(\d+)\s*步|回到\s*(\d+)\s*步)$/
 const REOPEN_RE = /^(?:撤销闭合|回到闭合前|撤销闭合回到上一步|撤销闭合一步)$/
 const RESET_RE = /^(?:回到最初|重来|重新开始|重做这题|从头开始|重新做这题|重来一次)$/
 const CONFIRM_RE = /^(?:确认|用这个|按建议来|好[，,]?就它|就它|用这个建议|确认提交|好就这个|用这个吧|就按这个来|按这个来)$/
+/* #366: pending cross-goal plan commands (only while a live proof exists). */
+const PLAN_EXECUTE_RE = /^(?:执行计划|执行待执行计划|执行那个计划|按计划执行|运行计划|跑计划|把计划执行了)$/
+const PLAN_CANCEL_RE = /^(?:取消计划|清除计划|放弃计划|删掉计划|不要这个计划|不要计划了|取消待执行计划)$/
 
 const chat = (reason = 'no-command-match') => ({ kind: 'chat', reason, confidence: 'high' })
 
@@ -235,6 +268,16 @@ export function classifyIntent(text, facts) {
   const hasProof = f.proofLive === true
   const closed = f.lastClosed !== null && f.lastClosed !== undefined
   const proofId = typeof f.proofId === 'string' ? f.proofId : ''
+
+  /* --- #366: 执行计划 / 取消计划 (live proof, pending plan; read the facts snapshot) */
+  if (PLAN_EXECUTE_RE.test(t)) {
+    if (hasProof) return { kind: 'plan-execute', proofId, reason: 'plan-execute-command', confidence: 'high' }
+    return chat('plan-execute-without-proof')
+  }
+  if (PLAN_CANCEL_RE.test(t)) {
+    if (hasProof) return { kind: 'plan-cancel', proofId, reason: 'plan-cancel-command', confidence: 'high' }
+    return chat('plan-cancel-without-proof')
+  }
 
   /* --- 撤销闭合 / 回到闭合前 (closed only; never reopen an older close while another proof is live) */
   if (REOPEN_RE.test(t)) {

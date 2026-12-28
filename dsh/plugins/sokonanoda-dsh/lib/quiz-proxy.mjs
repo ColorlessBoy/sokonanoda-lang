@@ -3236,7 +3236,11 @@ function withIntentMeta(reply, fast) {
      * already set one; otherwise record the routing intent as a string. */
     intent: existingIntent !== '' ? existingIntent : fast.intent,
     ...(action !== undefined ? { action } : {}),
-    reason: typeof fast.reason === 'string' ? fast.reason : (typeof meta.reason === 'string' ? meta.reason : ''),
+    /* #366: a flow-specific `reason` (e.g. plan-execute `not-ready`) wins over the
+     * routing reason; otherwise keep the historical routing reason. */
+    reason: typeof meta.reason === 'string' && meta.reason !== ''
+      ? meta.reason
+      : (typeof fast.reason === 'string' ? fast.reason : ''),
     confidence: 'high',
   });
   return reply;
@@ -3376,6 +3380,10 @@ function fastFromIntent(intent, lastUserText, facts) {
         resetMode: intent.action || '',
         ...base,
       };
+    case 'plan-execute':
+      return { type: 'proof-plan-execute', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
+    case 'plan-cancel':
+      return { type: 'proof-plan-cancel', proofId: facts && typeof facts.proofId === 'string' ? facts.proofId : '', ...base };
     default:
       return null;
   }
