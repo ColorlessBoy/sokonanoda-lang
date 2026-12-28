@@ -1004,7 +1004,9 @@ consult（只报原题 + 还差 2 个目标，不回答能不能改）；反馈�
    `kind:'other-goal'`、`otherIndex:k`；没有 ⇒ `kind:'not-this-goal'`。命中后**不调翻译器、不判内核、
    不写 `proof_body` / `history`**；只顺带记一条 `goal-mismatch` reject 到 ephemeral
    `proof_last_reject`（内核没被调用，如实标注；后续「为什么错」/consult `why` 据此说明「这一步与
-   当前目标对不上…」；`proof-save` / `proof-rewind` 清掉它），回 `status:'note'` 目标卡
+   当前目标对不上…」；`proof-save` / `proof-rewind` 清掉它；reject 的 `step` = 显式字面原文
+   （`apply Or.inr`）/ 自然语言触发词（`Or.inr`），诊断 message 用触发词照原话点名，便于
+   「为什么错」引用），回 `status:'note'` 目标卡
    （`draft`/`lastInput` = 原句，`consult:{kind:'meta'}` ⇒ chip「只读说明」）；`goalGuardNote` 说明：
    没有写盘、仍停在第 stage 步/剩余 N 个目标、当前目标 1/N 的文本且不是析取/合取、触发词属于目标
    k/N（若目标 k 需先 `intro` 后才是析取/合取则点明）、若句里带 `intro` 则说明**整句都没有执行**
