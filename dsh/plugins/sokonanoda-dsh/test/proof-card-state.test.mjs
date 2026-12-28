@@ -206,6 +206,38 @@ test('#364 old-card submit: stage-4 card while state is at 7 → rewinds to 4, a
   assert.deepEqual(after.history, [], 'history is not written by a step')
   assert.deepEqual(after.proof_done, {})
   assert.equal(translatorCalls(), 0, 'explicit tactic literal channel: 0 translator calls')
+
+  /* C = S+1: submitting the SAME step as the displaced branch reproduces it exactly;
+   * the engine drops `proof_future` as sameBody ⇒ note must say 已回退（未保留） and
+   * no `future` is reported (matches docs "直接闭合/把后续清掉 ⇒ 已回退（未保留）"). */
+  const B5 = B4.concat(['intro a'])
+  seedState(stateFile, liveAt(B5))
+  const same = await send('> ' + PROOF_ID + ' · 提交这一步 @' + tok4 + '\nintro a')
+  assert.equal(same.card.payload.stage, 5)
+  assert.deepEqual(same.card.payload.tactics, B5)
+  assert.equal(same.card.payload.future, undefined, 'no future reported when the branch is identical')
+  const sameNote = String(same.card.payload.note)
+  assert.ok(sameNote.startsWith('已回到第 4 步（旧卡）继续；'), sameNote)
+  assert.ok(sameNote.includes('原第 5–5 步（共 1 步）已回退（未保留）'), sameNote)
+  assert.equal(readState().proof_future, null)
+  assert.deepEqual(readState().proof_body, B5)
+  assert.equal(same.meta.rewoundFrom, 5)
+  assert.equal(same.meta.currentStage, 5)
+
+  /* Same C=S+1 but a DIFFERENT step: the displaced stage-5 branch is genuinely
+   * recoverable (same stage, different content) and is reported as 已保留. */
+  seedState(stateFile, liveAt(B4.concat(['intro z'])))
+  const different = await send('> ' + PROOF_ID + ' · 提交这一步 @' + tok4 + '\nintro a')
+  assert.equal(different.card.payload.stage, 5)
+  assert.deepEqual(different.card.payload.tactics, B5)
+  assert.deepEqual(different.card.payload.future, { stage: 5, baseStage: 4 })
+  const diffNote = String(different.card.payload.note)
+  assert.ok(diffNote.startsWith('已回到第 4 步（旧卡）继续；'), diffNote)
+  assert.ok(diffNote.includes('原第 5–5 步（共 1 步）已保留为可恢复的后续分支（第 5 步）'), diffNote)
+  assert.deepEqual(readState().proof_future, {
+    proofId: PROOF_ID, baseStage: 4, stage: 5, body: B4.concat(['intro z']), at: readState().proof_future.at,
+  })
+  assert.deepEqual(readState().proof_body, B5)
 })
 
 test('#364 future card submit: no write, explains + offers restore; restore swaps branches and toggles back', async (t) => {
@@ -427,8 +459,9 @@ test('#364 old-card 撤销一步 / 回到第 N 步 use the card base (4 → 3, 4
   const zero = await send('> ' + PROOF_ID + ' · 回到第 0 步 @' + tok4)
   assert.equal(zero.card.kind, 'goal')
   assert.equal(zero.card.payload.stage, 0)
-  assert.equal(zero.card.payload.status, 'note')
+  assert.equal(zero.card.payload.status, 'open', 'rewind-to-0 card is open/ready (chip 还差 N 个目标, not 没落成 tactic)')
   assert.deepEqual(zero.card.payload.tactics, [])
+  assert.ok(Array.isArray(zero.card.payload.goals) && zero.card.payload.goals.length > 0)
   assert.ok(String(zero.card.payload.note).startsWith('已按第 4 步旧卡回到第 0 步；'), zero.card.payload.note)
   assert.ok(String(zero.card.payload.note).includes('原第 1–7 步（共 7 步）已保留为可恢复的后续分支（第 7 步）'), zero.card.payload.note)
   assert.deepEqual(zero.card.payload.future, { stage: 7, baseStage: 0 })
@@ -561,6 +594,40 @@ test('#364 old card of ANOTHER proof: no switch, no write, explains + returns th
   assert.equal(closeResume.meta.cardState, 'legacy')
   assert.equal(closeResume.meta.currentStage, 5)
   assert.equal(JSON.stringify(readState()), beforeClosed, 'legacy 回到证明 is read-only')
+
+  /* R1: an old closed-card token matches the live branch again (reopen → re-progress
+   * to the same stage/body) ⇒ resolves `current`; `撤销闭合` must return the current
+   * stage-5 card + note (NOT a detached s=0 note card), so the next submit continues
+   * 5→6 instead of silently rebasing to 0. */
+  const B5 = B4.concat(['intro a'])
+  seedState(stateFile, liveAt(B5))
+  const b5Tok = proofStateToken(PROOF_ID, 5, B5)
+  const beforeR1 = JSON.stringify(readState())
+  const curReopen = await send('> ' + PROOF_ID + ' · 撤销闭合 @' + b5Tok)
+  assert.equal(curReopen.meta.cardState, 'current')
+  assert.equal(curReopen.meta.currentStage, 5)
+  assert.equal(curReopen.card.payload.stage, 5, 'current card, not a stage-0 note card')
+  assert.equal(curReopen.card.payload.status, 'open')
+  assert.deepEqual(curReopen.card.payload.tactics, B5)
+  assert.ok(String(curReopen.card.payload.note).includes('没有可撤销的闭合记录'), curReopen.card.payload.note)
+  assert.equal(JSON.stringify(readState()), beforeR1, 'no-record reopen must not write')
+
+  /* Legacy hand-typed `> P · 撤销闭合` on the live card: same current card + legacy
+   * notice that now agrees with the card's own stage/token. */
+  const legReopen = await send('> ' + PROOF_ID + ' · 撤销闭合')
+  assert.equal(legReopen.card.payload.stage, 5)
+  assert.equal(legReopen.card.payload.status, 'open')
+  assert.equal(legReopen.meta.cardState, 'legacy')
+  assert.equal(legReopen.meta.currentStage, 5)
+  assert.ok(String(legReopen.card.payload.stateNotice).includes('未带卡片 state，已按当前第 5 步处理'), legReopen.card.payload.stateNotice)
+  assert.ok(String(legReopen.card.payload.note).includes('没有可撤销的闭合记录'), legReopen.card.payload.note)
+  assert.equal(JSON.stringify(readState()), beforeR1, 'legacy no-record reopen must not write')
+
+  /* Next submit from that current card's token continues at the current stage 5→6. */
+  const cont = await send('> ' + PROOF_ID + ' · 提交这一步 @' + b5Tok + '\n' + B7[5])
+  assert.equal(cont.card.payload.stage, 6, 'next submit continues at the current stage')
+  assert.deepEqual(readState().proof_body, B5.concat([B7[5]]))
+  assert.equal(readState().proof_future ?? null, null)
 })
 
 test('#364 closed card 撤销闭合 while another proof is live: no write; closed card of another proof is stale', async (t) => {

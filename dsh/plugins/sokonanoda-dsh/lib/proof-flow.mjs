@@ -2348,12 +2348,12 @@ export function createProofFlow(deps = {}) {
         { extraMeta: { source: 'reopen', reopened: false, reason: 'reopen-failed' } })
     }
     if (result === null || result.ok !== true || typeof result.proof !== 'string') {
-      const exercise = proofId !== '' ? await exerciseOf(stateFile, proofId) : null
-      return reply('goal', goalCardPayload({
-        proof: proofId, stage: 0, status: 'note', tactics: [], goals: [], diagnostics: [],
-        note: '没有可撤销的闭合记录（可能已经撤销过，或已被新的闭合覆盖）。',
-        exercise,
-      }), '', flowMeta('note', 0, { source: 'reopen', reopened: false }))
+      /* No close record to undo: return the CURRENT state card + note. A detached
+       * stage-0 note card would carry `s=0#…`, so the next submit on it would rebase
+       * to stage 0 (e.g. old closed-card token re-resolving `current` after reopen +
+       * re-progress). Never change state here. */
+      return currentStateReply(stateFile, '没有可撤销的闭合记录（可能已经撤销过，或已被新的闭合覆盖）；当前状态未改动。',
+        { extraMeta: { source: 'reopen', reopened: false } })
     }
     const reopenedBody = Array.isArray(result.body) ? result.body.map((item) => String(item)) : []
     const stage = Number.isInteger(result.stage) ? result.stage : reopenedBody.length
@@ -2536,7 +2536,9 @@ export function createProofFlow(deps = {}) {
     if (st.live !== null) {
       const exercise = await exerciseOf(stateFile, st.live.proofId)
       const goals = exercise !== null ? await goalsOfImpl(exercise, st.live.body) : []
-      const status = st.live.stage > 0 ? 'open' : 'note'
+      /* Live target = ready to continue: `open` even at stage 0 (chip 还差 N 个目标,
+       * not the fallback `这一步没落成 tactic`). */
+      const status = 'open'
       return replyWithLead('goal', goalCardPayload({
         proof: st.live.proofId, stage: st.live.stage, status, tactics: st.live.body,
         goals, diagnostics: [], note,
@@ -2600,7 +2602,7 @@ export function createProofFlow(deps = {}) {
     if (target === 0) {
       const goals = exercise !== null ? await goalsOfImpl(exercise, []) : []
       return reply('goal', goalCardPayload({
-        proof: resolved.proofId, stage: 0, status: 'note', tactics: [], goals,
+        proof: resolved.proofId, stage: 0, status: 'open', tactics: [], goals,
         diagnostics: [], note: note + ' 从这里接着写，点【提交】。',
         ...(future !== null ? { future } : {}), exercise,
       }), '', flowMeta('note', 0, { source: 'rewind', intent, rewoundFrom: C }))
@@ -2637,7 +2639,7 @@ export function createProofFlow(deps = {}) {
         ? `（原当前第 ${fromStage} 步分支已保留${future !== null ? `，再点【恢复第 ${future.stage} 步】可切回` : ''}）`
         : '') + '。'
     return replyWithLead('goal', goalCardPayload({
-      proof: result.proof, stage, status: stage > 0 ? 'open' : 'note', tactics: body,
+      proof: result.proof, stage, status: 'open', tactics: body,
       goals: exercise !== null ? await goalsOfImpl(exercise, body) : [],
       diagnostics: [], note,
       ...(future !== null ? { future } : {}), exercise,
@@ -2948,12 +2950,15 @@ export function createProofFlow(deps = {}) {
         } catch (error) {
           return settle(await currentStateReply(stateFile, `没能回到第 ${S} 步（旧卡）继续（${engineErrorText(error)}）；当前状态未改动。`))
         }
-        const future = futureInfoOf(rawStateOf(stateFile))
         const result = await stepFlow(stateFile, fast)
         const closedNow = result !== null && typeof result === 'object'
           && result.payload !== null && typeof result.payload === 'object'
           && (result.payload.status === 'closed' || result.payload.status === 'skipped')
-        const preserved = future !== null && future.stage === C && !closedNow
+        /* Recompute after the step: if the new body reproduces the displaced branch
+         * exactly (C === S+1 and the same step), the engine drops `proof_future` as
+         * sameBody — the note must then say 已回退（未保留）, not 已保留. */
+        const futureAfter = futureInfoOf(rawStateOf(stateFile))
+        const preserved = futureAfter !== null && futureAfter.stage === C && !closedNow
         const notePrefix = `已回到第 ${S} 步（旧卡）继续；` + (preserved
           ? `原第 ${S + 1}–${C} 步（共 ${C - S} 步）已保留为可恢复的后续分支（第 ${C} 步）。`
           : `原第 ${S + 1}–${C} 步（共 ${C - S} 步）已回退（未保留）。`)
