@@ -1,3 +1,11 @@
+## 2027-01-01 · main run 52990817131 的 `ledger (2)` 报 G-29 环境异常，原因是复现件读 LSP trace 的管道竞态
+
+main 提交 `aa44b0559` 的 run `52990817131` 里，job `ledger (2)` 在 `gap.py check --shard 2/3` 判红：G-29 复现件返回 exit 2（环境异常），输出「读不到 `LSP_TRACE compile` 的结构计数（冷开 ok / 改一行 缺失）」。同一复现件在 PR #369 的分支 CI 与本机通过，冷开读到的 `modules=5`，改一行 `modules=1`，exit 1。
+
+根因在探针的读取时序：`LSP_TRACE compile` 行写 stderr，诊断写 stdout，两条管道由 Node 异步读取，没有顺序保证。旧脚本收到诊断后立刻 `child.kill()` 并同步读取已累积的 stderr，CI 负载下那一块 stderr 还没投递就被截断，于是结构计数臂判缺失并按设计报 exit 2。这与 2026-10-15 的 G-25 探针和 2026-10-16 的 LSP 探针竞态同形。
+
+修法在 `docs/gaps/repro/G29-edit-recompiles-whole-closure.js`：冷开与改一行的诊断之后按版本号有界等待完整的 `LSP_TRACE compile ... v<N> ... modules=<n>` 行（最多 5 秒）再结束子进程；判据未改，缺失 trace 仍报 exit 2。本地连跑三次均为 exit 1（冷开 `modules=5`，改一行 `modules=1`），`gap.py selftest` 与 `docs-lint` 均为 rc 0。预防：从子进程 stderr 读 trace 的判据必须按版本号等到完整行，不得在收到 stdout 诊断后立即同步读取并 kill。
+
 ## 2026-12-28 · PR #367 `gates-fast` 的 DSH 插件单测 step 超时 10 分钟（run `52232928255` · job `161524737634` · step 12）—— 不是测试红
 
 **事实**：`DSH proof-card plugin tests (host + client + proof + preflight)` 于 05:39:45 开始、05:49:48 报 `##[error]The action 'DSH proof-card plugin tests (host + client + proof + preflight)' has timed out after 10 minutes`；**被杀前所有套件均 `# fail 0` / `CLIENT SMOKE: 105 passed, 0 failed`**：host 95（1m24s）· client 105（~0.2s）· proof 58（1m52s）· proof-state 8（~0.1s）· proof-card-state 9（2m03s）· proof-next 11（1m18s）· proof-intent 11（~0.1s）· proof-smart 23（2m36s）· answer-qid 10（45s）· preflight 4（3s）—— preflight 4/4 在 05:49:48 已跑完，只差 `run.mjs` 汇总退出就被步骤上限杀掉。
