@@ -164,10 +164,10 @@
       "tier": "spec"
     },
     "docs/design/e2-plan.md": {
-      "expires": "2026-12-29",
-      "reason": "初始登记（第 512 轮）：清理后存活的活文档按性质分档（分档 process = 90 天）",
-      "renewed": "2026-09-30",
-      "tier": "process"
+      "expires": "2027-03-31",
+      "renewed": "2026-12-31",
+      "tier": "process",
+      "reason": "仍是 scripts/plan.py 的默认计划输入（CI queue-lint 每推跑 plan.py check），docs/ONBOARDING.md §2 与 docs/README.md 仍指向本档作为 E2 现行契约与收口索引；全部环节已收口，90 天后复审是否归档并迁走 plan.py 输入"
     },
     "docs/design/edit-latency.md": {
       "expires": "2027-10-01",
@@ -356,10 +356,10 @@
       "reason": "记录内容版本快照（snapshot id + 三方校验）的实现契约与判据，供后续维护者改 worker/预检/插件时对照"
     },
     "docs/notes/dsh-project-assets.md": {
-      "expires": "2026-12-29",
-      "reason": "初始登记（第 512 轮）：清理后存活的活文档按性质分档（分档 record = 90 天）",
-      "renewed": "2026-09-30",
-      "tier": "record"
+      "expires": "2027-03-31",
+      "renewed": "2026-12-31",
+      "tier": "record",
+      "reason": "仍是 docs/design/deepseek-harness.md 的调研底稿（path:line 证据），且 crates/cli/tests/dsh.rs 的 dsh_documentation_and_launcher_exist 断言本档存在并含 path:line 与 customSkillDirs；H6-E 仍为 backlog，90 天后按当前 DSH 版本复审"
     },
     "docs/notes/learn-backend-split.md": {
       "expires": "2027-06-11",
